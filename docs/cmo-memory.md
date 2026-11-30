@@ -1,6 +1,6 @@
 # CMO memory: Tinct marketing state
 
-**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 24 Nov 2026.
+**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 30 Nov 2026.
 
 ## How Anders likes to work
 - **Plain language, short answers,** a clear recommendation rather than a survey of options. "Explain like I'm 13" when he asks.
@@ -37,6 +37,7 @@
 - **Talk to the 2–5 fans:** why they came back, what nearly stopped them, who else they know.
 - **First reading group** ("Hamlet in 4 weeks" or "Odyssey in 6 weeks"); 3–5 book clubs; teachers and homeschool groups; LinkedIn.
 - **Launch video** (92s, Suno music: check the licence before posting). 24 Nov advice: post on X/LinkedIn now as a soft "here's what I'm building" (not a big launch), with one ask (reading group / Founding Readers / feedback), tagged link (`utm_source=x&utm_campaign=launch-video`). Measure 7-day return of X visitors vs cold ad visitors. **Hold Product Hunt and Show HN** until ~20 fans, a few testimonials and a return loop. Make a 20–25s cut for Reddit.
+- **Young readers path** (30 Nov): illustrated age-by-age page (5–7 read aloud → 8–10 → 10–12 retellings → 13–15 full texts in modern English → 16+), threads Greek myths / Shakespeare / adventure. Draft artifact only: https://claude.ai/artifact/7AEDf8oDewH91dsQy4bLMW. Possible uses: a /try-style parents page, a teacher/homeschool handout, a Pinterest/Reddit (r/homeschool) post. Not live on tinct.app.
 - **"Why I left" X post:** drafts in `docs/x-post-ideas.md`.
 - **SEO tooling:** the OpenSEO method is adapted in `docs/seo-method.md`. Claude SEO plugin (free) suggested for Anders's Mac. DataForSEO only as a $1 test.
 
