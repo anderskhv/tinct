@@ -1,6 +1,11 @@
 const KEY='tinct:display-profile'
 export function readEinkProfile(){
- try { const query=new URLSearchParams(location.search).get('eink');if(query==='1'||query==='0')return query==='1';return localStorage.getItem(KEY)==='eink' } catch { return false }
+ try {
+  const query=new URLSearchParams(location.search).get('eink');if(query==='1'||query==='0')return query==='1'
+  // No choice saved: on in the Android app on a known e-reader (TinctEink/ in its user agent, MainActivity.java).
+  const stored=localStorage.getItem(KEY);if(stored===null)return /\bTinctEink\//.test(navigator.userAgent||'')
+  return stored==='eink'
+ } catch { return false }
 }
 export function applyEinkProfile(enabled){
  document.documentElement.toggleAttribute('data-eink',enabled)

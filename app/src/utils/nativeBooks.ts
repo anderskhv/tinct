@@ -1,5 +1,4 @@
 import { registerNativeChapterShards } from '../data/editionLoader'
-import downloadStyle from './nativeBooks.css?inline'
 import { registerPlugin } from '@capacitor/core'
 import { BOOKS } from '../data/bookRegistry'
 import { PRE_READER_CATALOGUE, LAB_COVER_ART_BOOK_IDS, type PreReaderBookViewModel, type SerializablePreReaderCatalogue } from '../preReader/catalogue'
@@ -61,41 +60,64 @@ export async function nativeLibraryCatalogue(): Promise<SerializablePreReaderCat
   }
   return snapshot!.catalogue
 }
+function nativeBookReady(bookId: string, editions: string[]): boolean {
+  if (!snapshot?.ready.includes(bookId)) return false
+  const installed = snapshot.readyEditions?.[bookId] ?? snapshot.books.find(book => book.id === bookId)?.book.editions.map(edition => edition.key) ?? []
+  return editions.every(key => installed.includes(key))
+}
+
+/** The book's catalogue entry, refreshed from tinct.app when this app has not seen the book yet. */
+async function nativeBookEntry(bookId: string): Promise<Entry> {
+  await initializeNativeBooks()
+  let entry = snapshot!.books.find(book => book.id === bookId)
+  if (!entry) { applyNativeBookCatalogue(await store.refresh()); entry = snapshot!.books.find(book => book.id === bookId) }
+  if (!entry) throw new Error('This book is not available in this app yet.')
+  return entry
+}
+
+function startNativeDownload(bookId: string): Promise<void> {
+  const running = downloads.get(bookId)
+  if (running) return running
+  const job = store.download({ bookId }).then(applyNativeBookCatalogue).finally(() => downloads.delete(bookId))
+  downloads.set(bookId, job)
+  return job
+}
+
+/** Downloads the book (and the given editions) for offline reading, and waits until it is installed. */
 export async function ensureNativeBook(bookId: string, editions: string[] = []): Promise<void> {
   if (!isNativeCapacitor()) return
   await initializeNativeBooks()
-  if (snapshot?.ready.includes(bookId) && editions.every(key => (snapshot?.readyEditions?.[bookId] ?? snapshot?.books.find(book => book.id === bookId)?.book.editions.map(edition => edition.key) ?? []).includes(key))) return
-  if (downloads.has(bookId)) return downloads.get(bookId)!
-  const job = (async () => {
-    let entry = snapshot!.books.find(book => book.id === bookId)
-    if (!entry) { applyNativeBookCatalogue(await store.refresh()); entry = snapshot!.books.find(book => book.id === bookId) }
-    if (!entry) throw new Error('This book is not available in this app yet.')
-    if (!document.getElementById('native-book-download-style')) {
-      const style = document.createElement('style'); style.id = 'native-book-download-style'; style.textContent = downloadStyle; document.head.append(style)
-    }
-    const panel = document.createElement('dialog')
-    panel.className = 'native-book-download'
-    const title = document.createElement('p'), detail = document.createElement('p'), progress = document.createElement('progress'), cancel = document.createElement('button')
-    title.textContent = 'Downloading ' + entry.book.title
-    detail.textContent = 'Available offline when finished · ' + Math.max(1, Math.ceil(entry.bytes / 1048576)) + ' MB'
-    progress.max = entry.bytes; progress.value = 0; progress.setAttribute('aria-label', 'Download progress')
-    cancel.type = 'button'; cancel.textContent = 'Cancel'
-    const stop = () => { cancel.disabled = true; cancel.textContent = 'Cancelling…'; void store.cancel() }
-    cancel.onclick = stop
-    panel.addEventListener('cancel', event => { event.preventDefault(); stop() })
-    panel.append(title, detail, progress, cancel); document.body.append(panel); panel.showModal()
-    let listener: { remove(): Promise<void> } | undefined
-    try {
-      listener = await store.addListener('progress', value => {
-        if (value.bookId === bookId) { progress.max = value.total; progress.value = value.bytes }
-      })
-      applyNativeBookCatalogue(await store.download({ bookId }))
-    } finally { await listener?.remove(); panel.close(); panel.remove() }
-  })()
-  downloads.set(bookId, job)
-  try { await job } finally { downloads.delete(bookId) }
+  if (nativeBookReady(bookId, editions)) return
+  await nativeBookEntry(bookId)
+  await downloads.get(bookId)?.catch(() => {})
+  if (nativeBookReady(bookId, editions)) return
+  await startNativeDownload(bookId)
+}
+
+/**
+ * The library knows the book (its introduction and edition choice), with nothing downloaded yet: a book downloads
+ * once reading starts (openNativeBook).
+ */
+export async function knowNativeBook(bookId: string): Promise<void> {
+  if (!isNativeCapacitor()) return
+  await initializeNativeBooks()
+  if (snapshot?.ready.includes(bookId)) return
+  await nativeBookEntry(bookId)
+}
+
+/**
+ * Reading starts: the book opens at once and downloads in the background for offline reading (Anders, 30 Nov 2026:
+ * "all books you read should be downloaded automatically when you open them"). Until it is installed its text is
+ * read from tinct.app (MainActivity.java, NativeBooksStore.remote), so nobody waits on a download.
+ */
+export async function openNativeBook(bookId: string, editions: string[] = []): Promise<void> {
+  if (!isNativeCapacitor()) return
+  await initializeNativeBooks()
+  if (nativeBookReady(bookId, editions)) return
+  await nativeBookEntry(bookId)
+  if (!downloads.has(bookId)) startNativeDownload(bookId).catch(error => console.warn('Tinct: ' + bookId + ' did not finish downloading; it will try again next time it opens.', error))
 }
 
 if (typeof window !== 'undefined') {
-  ;(window as Window & { __tinctNativeBooks?: unknown }).__tinctNativeBooks = { catalogue: nativeLibraryCatalogue, ensure: ensureNativeBook, initialize: initializeNativeBooks }
+  ;(window as Window & { __tinctNativeBooks?: unknown }).__tinctNativeBooks = { catalogue: nativeLibraryCatalogue, ensure: ensureNativeBook, open: openNativeBook, know: knowNativeBook, initialize: initializeNativeBooks }
 }

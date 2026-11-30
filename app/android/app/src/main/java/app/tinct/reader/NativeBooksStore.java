@@ -316,6 +316,36 @@ final class NativeBooksStore {
         for (byte value : MessageDigest.getInstance("SHA-256").digest(data)) hex.append(String.format(java.util.Locale.ROOT, "%02x", value & 255));
         return hex.toString();
     }
+    /**
+     * A public book file that is neither downloaded nor bundled, read from tinct.app (the same files a download
+     * fetches), so a book opens at once while it downloads in the background. Null when it is bundled (the app's
+     * own assets serve it) or the network fails; never for a path that leaves the public book folders.
+     */
+    WebResourceResponse remote(String path) {
+        if (!path.startsWith("/") || path.contains("..") || path.contains("//") || path.contains("?") || path.contains("#")) return null;
+        try (InputStream bundledFile = context.getAssets().open("public" + path)) { return null; } catch (IOException notBundled) { /* read it from tinct.app */ }
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(origin + path).openConnection();
+            connection.setInstanceFollowRedirects(false);
+            connection.setConnectTimeout(12000); connection.setReadTimeout(30000);
+            int status = connection.getResponseCode();
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Cache-Control", "no-cache");
+            String mime = path.endsWith(".webp") ? "image/webp" : path.endsWith(".jpg") ? "image/jpeg" : path.endsWith(".png") ? "image/png"
+                : path.endsWith(".txt") ? "text/plain" : "application/json";
+            if (status != 200) { connection.disconnect(); return new WebResourceResponse(mime, null, status, "Not available", headers, new ByteArrayInputStream(new byte[0])); }
+            final HttpURLConnection open = connection;
+            InputStream body = new FilterInputStream(connection.getInputStream()) {
+                @Override public void close() throws IOException { try { super.close(); } finally { open.disconnect(); } }
+            };
+            return new WebResourceResponse(mime, mime.startsWith("image/") ? null : "UTF-8", 200, "OK", headers, body);
+        } catch (IOException offline) {
+            if (connection != null) connection.disconnect();
+            return null;
+        }
+    }
+
     WebResourceResponse asset(String path) {
         File file = activeFiles.get(path);
         if (file == null) return null;

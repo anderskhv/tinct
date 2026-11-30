@@ -240,7 +240,9 @@ try {
   const dark = typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
   const resolved = [...new Set(themes.map(theme => theme === 'system' ? (dark ? 'dark' : 'light') : theme))];
   const paper = resolved.length === 1 ? {dark:'#171411',book:'#e7dcc7',white:'#ffffff'}[resolved[0]] : null;
-  if (paper && localStorage.getItem('tinct:display-profile') !== 'eink') document.documentElement.style.setProperty('--reader-paper', paper);
+  const profile = localStorage.getItem('tinct:display-profile');
+  const eink = profile === 'eink' || (profile === null && /\bTinctEink\//.test(navigator.userAgent || ''));
+  if (paper && !eink) document.documentElement.style.setProperty('--reader-paper', paper);
 } catch {}
 // Preserve the existing recent-reader shortcut only at the bare home entry.
 // Explicit Library, book links and review modes always display the library.

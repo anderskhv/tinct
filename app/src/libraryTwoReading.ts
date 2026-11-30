@@ -53,7 +53,8 @@ import { ownReadingNowWithAccount } from './lab/userBook/ownSync'
 // (2026-10-21, scripts/check-library-speed.mjs: no longer downloaded and parsed before the desk).
 const nativeBooks = () => (isNativeCapacitor() ? import('./utils/nativeBooks') : null)
 async function nativeLibraryCatalogue() { return (await nativeBooks())?.nativeLibraryCatalogue() ?? null }
-async function ensureNativeBook(bookId: string) { await (await nativeBooks())?.ensureNativeBook(bookId) }
+// The library only needs the book known; it downloads once reading starts (nativeBooks.ts openNativeBook).
+async function knowNativeBook(bookId: string) { await (await nativeBooks())?.knowNativeBook(bookId) }
 // A book a reader added (pd-…) joins that registry before the reader opens it; only such a book loads it.
 async function ensurePublicBook(bookId: string) { if (isPublicBookId(bookId)) await (await import('./utils/publicBooks')).ensurePublicBook(bookId) }
 
@@ -349,7 +350,7 @@ async function openingEdition(
   preferredEdition?: string | null,
   choice?: { explicit?: boolean },
 ) {
-  await ensureNativeBook(bookId)
+  await knowNativeBook(bookId)
   await ensurePublicBook(bookId).catch(() => {})
   const [books, place] = await Promise.all([loadCatalogue(), placeFor(bookId).catch(() => null)])
   const book = books.get(bookId)
