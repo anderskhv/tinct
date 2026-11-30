@@ -70,12 +70,12 @@ describe('the plays come from the registry', () => {
     expect(shakespearePlays([getBook('cymbeline')!, getBook('hamlet')!]).map(play => play.id)).toEqual(['hamlet', 'cymbeline'])
   })
 
-  it('opens every play in the reader\'s free mode, from its cover', () => {
+  it('opens every play in the reader\'s free mode, from its cover, in Compare on the desktop', () => {
     const links = [...html.matchAll(/<li><a href="([^"]+)"><img src="([^"]+)"[^>]*><span>([^<]+)<\/span><\/a><\/li>/g)]
     expect(links).toHaveLength(plays.length)
     links.forEach((link, index) => {
       const play = plays[index]
-      expect(link[1].replace(/&amp;/g, '&')).toBe(`/reader?book=${play.id}&mode=free&ref=shakespeare`)
+      expect(link[1].replace(/&amp;/g, '&')).toBe(`/reader?book=${play.id}&mode=free&ref=shakespeare&view=compare`)
       expect(link[2]).toBe(`/covers/v2/${play.id}.webp`)
       expect(existsSync(`public${link[2]}`), link[2]).toBe(true)
       expect(link[3]).toBe(play.title)
