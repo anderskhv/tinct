@@ -86,14 +86,16 @@ console.log(`✓ bundle ${bundle} contains all expected env vars and no leaked s
 // /lab/library-add.js imported chunks the deploy had removed; 2026-11-06: an
 // unbumped hand tag kept library_2/reviewed-introductions.js stale).
 const { checkDist } = require('./check-lab-bundle.cjs')
-const labProblems = checkDist(path.join(__dirname, '..', 'dist'), path.join(__dirname, '..', 'public'))
+// The Android release (TINCT_BUNDLE=android, android-release.yml) checks imports only: no web cache tags there.
+const androidBundle = process.env.TINCT_BUNDLE === 'android'
+const labProblems = checkDist(path.join(__dirname, '..', 'dist'), path.join(__dirname, '..', 'public'), { cacheTags: !androidBundle })
 if (labProblems.length) {
   console.error('\n✗ LAB BUNDLE CHECK FAILED:')
   for (const line of labProblems) console.error('  •', line)
   console.error('\nRe-run `npm run build` (it stamps the /lab and /omarchy tags). Do NOT deploy.\n')
   process.exit(1)
 }
-console.log('✓ lab bundle: every import exists and every /lab and /omarchy tag matches its content')
+console.log(androidBundle ? '✓ lab bundle (Android): every import exists' : '✓ lab bundle: every import exists and every /lab and /omarchy tag matches its content')
 
 // Add a book's `?v=__TINCT_BUILD__` (public/lab/addbook) is replaced with the
 // build's bundle hash by scripts/stamp-lab-entry-tags.cjs; one left in dist
