@@ -6,6 +6,7 @@ import {
   FREE_MODE_COMMANDS,
   FREE_MODE_HUBS,
   FREE_MODE_HUB_NAMES,
+  freeModeBothMain,
   freeModeEditionFor,
   freeModeEditions,
   freeModeHubFor,
@@ -241,3 +242,13 @@ describe('free reading mode sends nothing to AI but the guest routes, nor to nar
     expect(beacon).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('Both from /shakespeare: the original on the left (30 Nov 2026)', () => {
+  it('makes the original the main edition of Both from /shakespeare only', () => {
+    expect(freeModeBothMain('shakespeare')).toBe('original-en')
+    expect(freeModeBothMain('modern-english')).toBeNull()
+    expect(freeModeBothMain('nudansk')).toBeNull()
+    expect(freeModeBothMain(null)).toBeNull()
+  })
+})
+

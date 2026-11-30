@@ -13,6 +13,7 @@ import {
   renderShakespearePage,
   shakespeareDemo,
   shakespearePlays,
+  shakespearePoems,
   type EditionFile,
   type VerseLineFile,
 } from './shakespearePage'
@@ -29,7 +30,8 @@ const script = readFileSync('public/lab/shakespeare/shakespeare.js', 'utf8')
 
 const plays = shakespearePlays()
 const demo = shakespeareDemo(original, modern, lines, getBook('hamlet')!)
-const html = renderShakespearePage(ASSETS, { plays, demo })
+const poems = shakespearePoems()
+const html = renderShakespearePage(ASSETS, { plays, demo, poems })
 const text = (markup: string) => markup.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ')
 
 describe('the plays come from the registry', () => {
@@ -70,8 +72,21 @@ describe('the plays come from the registry', () => {
     expect(shakespearePlays([getBook('cymbeline')!, getBook('hamlet')!]).map(play => play.id)).toEqual(['hamlet', 'cymbeline'])
   })
 
+  it('gives the Sonnets a section of their own under the plays, not counted among them (30 Nov 2026)', () => {
+    expect(poems.map(poem => poem.id)).toEqual(['sonnets'])
+    expect(plays.some(play => play.id === 'sonnets')).toBe(false)
+    const section = html.slice(html.indexOf('<section class="shk-plays shk-poems" id="poems"'), html.indexOf('</main>'))
+    expect(html.indexOf('id="poems"')).toBeGreaterThan(html.indexOf('id="plays"'))
+    expect(section).toContain('<h2 id="poems-title">The Sonnets</h2>')
+    expect(section.replace(/&amp;/g, '&')).toContain('<li><a href="/reader?book=sonnets&mode=free&ref=shakespeare&view=compare"><img src="/covers/v2/sonnets.webp"')
+    expect(section).toContain("<span>Shakespeare's Sonnets</span>")
+    // Without poems the page has no such section.
+    expect(renderShakespearePage(ASSETS, { plays, demo })).not.toContain('id="poems"')
+  })
+
   it('opens every play in the reader\'s free mode, from its cover, in Compare on the desktop', () => {
-    const links = [...html.matchAll(/<li><a href="([^"]+)"><img src="([^"]+)"[^>]*><span>([^<]+)<\/span><\/a><\/li>/g)]
+    const playsSection = html.slice(html.indexOf('id="plays"'), html.indexOf('</section>', html.indexOf('id="plays"')))
+    const links = [...playsSection.matchAll(/<li><a href="([^"]+)"><img src="([^"]+)"[^>]*><span>([^<]+)<\/span><\/a><\/li>/g)]
     expect(links).toHaveLength(plays.length)
     links.forEach((link, index) => {
       const play = plays[index]
@@ -80,8 +95,9 @@ describe('the plays come from the registry', () => {
       expect(existsSync(`public${link[2]}`), link[2]).toBe(true)
       expect(link[3]).toBe(play.title)
     })
-    // No other way into the reader, and no chapter in the address: the reader opens the play's first scene.
-    expect(html.match(/href="\/reader/g)).toHaveLength(plays.length)
+    // No other way into the reader than the covers (the plays and the Sonnets), and no chapter in the address: the
+    // reader opens the first scene.
+    expect(html.match(/href="\/reader/g)).toHaveLength(plays.length + poems.length)
     expect(html).not.toMatch(/\/reader\?[^"]*chapter=/)
   })
 })

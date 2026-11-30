@@ -207,9 +207,15 @@ async function listenTo(page, until, play) {
 const behindVoice = s => s.voice && s.saved?.ch === CHAPTER ? wordsBetween(s.saved, s.voice) : null
 /**
  * The voice ran ahead faster than any voice reads (×30), and saves made as it reads on are spaced in real time
- * (LISTEN_PLACE_MIN_GAP_MS). At its true speed again, the saved place catches up within that spacing.
+ * (LISTEN_PLACE_MIN_GAP_MS). At its true speed again, the saved place catches up within that spacing: onto the page
+ * the voice is on. (A save made during the fast run can sit within a page's words of the voice yet on an earlier page;
+ * accepting it raced the next save, 30 Nov 2026 on #931's runner: saved 9:36, voice 12:2, reopened 179 words back.)
  */
-const savedCatchesUp = page => waitFor(page, s => { const behind = behindVoice(s); return behind !== null && behind >= 0 && behind <= PAGE_WORDS }, 40000)
+const savedCatchesUp = page => waitFor(page, s => {
+  const behind = behindVoice(s)
+  if (behind === null || behind < 0 || behind > PAGE_WORDS) return false
+  return !s.pageStart || wordsBetween(s.pageStart, s.saved) >= 0
+}, 40000)
 
 // ── Phone (WebKit, iPhone 13) ────────────────────────────────────────────────────────────────────────────────────
 const phoneBrowser = await markInternal(await webkit.launch({ headless: true }))
