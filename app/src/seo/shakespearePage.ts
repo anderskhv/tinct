@@ -36,7 +36,7 @@ export const PLAY_ORDER: readonly string[] = [
   'much-ado-about-nothing', 'julius-caesar',
   'merchant-of-venice', 'as-you-like-it', 'taming-of-the-shrew', 'richard-iii', 'henry-v', 'antony-and-cleopatra',
   'winters-tale', 'measure-for-measure', 'comedy-of-errors', 'coriolanus', 'merry-wives-of-windsor', 'henry-iv-part-2',
-  'cymbeline',
+  'cymbeline', 'henry-iv-part-1', 'richard-ii', 'two-gentlemen-of-verona',
 ]
 
 /** A Shakespeare play: by him, and on one of the library's Shakespeare shelves (tragedy, comedy, history, romance). */

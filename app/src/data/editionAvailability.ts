@@ -63,6 +63,11 @@ export const OFFERED_DANISH_EDITIONS: ReadonlySet<string> = new Set([
   'the-secret-garden/modern-da',
   'story-of-king-arthur-and-his-knights/modern-da',
   // End of young readers.
+  // Four Shakespeare titles, 30 Nov 2026 (books/wip/<id>; assigned by Anders).
+  'henry-iv-part-1/modern-da',
+  'richard-ii/modern-da',
+  'two-gentlemen-of-verona/modern-da',
+  'sonnets/modern-da',
   'ivan-ilyich/modern-da',
   'werther/modern-da',
   'communist-manifesto/modern-da',
