@@ -65,6 +65,13 @@ export const OFFERED_DANISH_EDITIONS: ReadonlySet<string> = new Set([
   // End of young readers.
   // Danish batch 2, 30 Nov 2026: published with the English book (Anders).
   'adventures-of-sherlock-holmes/modern-da',
+  // Four Shakespeare titles, 30 Nov 2026 (books/wip/<id>; assigned by Anders).
+  'henry-iv-part-1/modern-da',
+  'richard-ii/modern-da',
+  'two-gentlemen-of-verona/modern-da',
+  'sonnets/modern-da',
+  // Danish batch 2, 30 Nov 2026 (books/wip/sense-and-sensibility; assigned by Anders).
+  'sense-and-sensibility/modern-da',
   'ivan-ilyich/modern-da',
   'werther/modern-da',
   'communist-manifesto/modern-da',

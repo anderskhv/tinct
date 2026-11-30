@@ -52,6 +52,12 @@ const published = registry.match(/export const BOOKS: Book\[\] = \[([^\]]+)\]/)[
 const books = [...registry.matchAll(/export const (\w+): Book = \{([\s\S]*?)\n\}/g)]
   .filter(([, key, body]) => published.split(',').map(s => s.trim()).includes(key) && body.includes("author: 'William Shakespeare'"))
   .map(([, , body]) => body.match(/id: '([^']+)'/)[1])
+// The plays: on a Shakespeare shelf (tragedy, comedy, history, romance), as /shakespeare counts them. His other books
+// (the Sonnets, 30 Nov 2026) have no speakers: none may be found in them.
+const taxonomy = await fs.readFile('src/data/libraryTaxonomy.ts', 'utf8')
+const plays = new Set([...taxonomy.matchAll(/"id": "([^"]+)",[\s\S]*?"shelves": \[([^\]]*)\]/g)]
+  .filter(([, , shelves]) => /"shakespeare-/.test(shelves)).map(([, id]) => id))
+assert(plays.has('hamlet') && plays.has('henry-v') && !plays.has('sonnets'), 'the plays are read from the Shakespeare shelves')
 for (const [engine, browserType] of Object.entries({ chromium, webkit })) {
   // Capture bounded transport evidence without changing acceptance behavior.
   // Default NetLog privacy mode excludes cookies and raw response bytes.
@@ -133,7 +139,8 @@ for (const [engine, browserType] of Object.entries({ chromium, webkit })) {
         assert(actual.words.length > 0)
         assert(!actual.overflow)
         for (const word of actual.words) assert.equal(word.label, verseSpeakerEnd(paragraphs[word.p], word.i) > word.i, `${name} paragraph ${word.p} word ${word.i} label coverage`)
-        {
+        if (!plays.has(scenario.book)) assert.equal(actual.labels.length, 0, name + ' (not a play) has no speaker labels')
+        else {
           assert(actual.labels.length > 0, name + ' has speaker labels')
           for (const label of actual.labels) {
             assert.equal(label.display, 'block', name + ' ' + label.text)

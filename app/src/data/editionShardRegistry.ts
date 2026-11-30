@@ -84,6 +84,7 @@ export const CHAPTER_SHARDED_EDITION_IDS = [
   "pinocchio-modern-da",
   "pinocchio-modern-en",
   "pinocchio-original-it",
+  "sense-and-sensibility-modern-da",
   "sense-and-sensibility-modern-en",
   "sense-and-sensibility-original-en",
   "story-of-king-arthur-and-his-knights-modern-da",
