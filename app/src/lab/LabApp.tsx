@@ -243,7 +243,7 @@ import type { ChatConversation, HighlightColor } from '../types'
 import { buildHighlightRange, type LabHighlight, type LabHighlightRange } from './labHighlights'
 import { TRY_DEMO, TRY_DEMO_DESKTOP_FONT_SIZE, tryDemoTell, useTryDemo, type TryDemoHandles } from './tryDemo/tryDemo'
 import { MarginFirstHint, marginStartCard } from './marginFirstHint'
-import { FREE_MODE, FREE_MODE_COMMANDS, FREE_MODE_HOME, FREE_MODE_HOME_NAME, FREE_MODE_REF, freeModeAllowsAccountPrompt, freeModeEditionFor, freeModeEditions, freeModeMenuRows, freeModeSourceLine, otherFreeModeEdition, withFreeMode } from './freeMode/freeMode'
+import { FREE_MODE, FREE_MODE_COMMANDS, FREE_MODE_HOME, FREE_MODE_HOME_NAME, FREE_MODE_REF, freeModeAllowsAccountPrompt, freeModeBothMain, freeModeEditionFor, freeModeEditions, freeModeMenuRows, freeModeSourceLine, otherFreeModeEdition, withFreeMode } from './freeMode/freeMode'
 import { freeModeAiRowKey, pressFreeModeAiRow } from './freeMode/freeModeAiRows'
 import { LabFreeModeEditions, LabFreeModePhoneBand } from './freeMode/LabFreeMode'
 import { FreeModeSourceContext } from './freeMode/freeModeContext'
@@ -676,7 +676,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (userBookEditionKey) return userBookPrefs(synced, userBookEditionKey)
     // Free reading mode reads Original or Modern English, with the other beside it for Both (freeMode.ts).
     if (FREE_MODE) {
-      const primary = freeModeEditionFor(book.editions ?? [], synced.primaryEdition)
+      // Opened in Both on the desktop (a /shakespeare cover): the page's main edition for Both, the original on the left.
+      const openedInBoth = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'compare'
+      const bothMain = !showPhoneChrome && openedInBoth ? freeModeBothMain(FREE_MODE_REF) : null
+      const primary = freeModeEditionFor(book.editions ?? [], bothMain ?? synced.primaryEdition)
       if (primary) return syncLabAudioEdition({ ...synced, primaryEdition: primary, compareEdition: otherFreeModeEdition(primary), compareOpen: true, compareChosen: true }, book.editions ?? [])
     }
     // Compare chosen in the margin preview's Layout: its compare edition is shown, even after an earlier None.
@@ -2041,7 +2044,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
    * the editions are paragraph-aligned and the layout switch opens at the word the outgoing view was at.
    */
   const chooseFreeModeView = (view: string) => {
-    if (view === 'both') { if (!showPhoneChrome) chooseSharedDesktopLayout('compare'); return }
+    if (view === 'both') {
+      if (showPhoneChrome) return
+      // From /shakespeare, Both reads the original on the left and the modern on the right (freeModeBothMain).
+      const main = freeModeBothMain(FREE_MODE_REF)
+      if (main && prefs.primaryEdition !== main && bookEditions.some(edition => edition.key === main)) updatePrefs({ ...prefs, primaryEdition: main, compareEdition: otherFreeModeEdition(main), compareOpen: true })
+      chooseSharedDesktopLayout('compare')
+      return
+    }
     const target = bookEditions.find(edition => edition.key === view)
     if (!target) return
     if (!showPhoneChrome && desktopCompareActive) chooseSharedDesktopLayout(privateDesktopClassic ? 'two-page' : 'margin')
