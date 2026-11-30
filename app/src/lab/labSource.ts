@@ -2,7 +2,7 @@ import { registerLoadedChapter } from './labPoetry'
 import { leadingPreface, noteChapterEdition } from './labEditionSwitch'
 import { bibleEditionHasChapter } from '../data/bibleEditionChapters'
 import { setsNewlineVerse, type Edition, type Section, type ThreadCharacter } from '../types'
-import { ensureNativeBook } from '../utils/nativeBooks'
+import { openNativeBook } from '../utils/nativeBooks'
 import { ensurePublicBook, isPublicBookId } from '../utils/publicBooks'
 import { loadPublicModernEdition, modernChapterPending, modernChapterWritten, MODERN_EDITION_KEY } from './labModernEdition'
 import { getBook } from '../data/bookRegistry'
@@ -560,7 +560,7 @@ export async function loadLabBookSource(input: LabBookSourceSelection): Promise<
     const source = await loadUserBookSource(input)
     return houseStyleSource(source, source.editions?.[0]?.language)
   }
-  await ensureNativeBook(input.bookId, [input.primaryEditionKey, input.compareEditionKey].filter((key): key is string => !!key))
+  await openNativeBook(input.bookId, [input.primaryEditionKey, input.compareEditionKey].filter((key): key is string => !!key))
   // A public book readers added (pd-…) is registered from the server first.
   await ensurePublicBook(input.bookId)
   // One migration for every caller, before the book id is even dispatched on:
@@ -721,7 +721,7 @@ export async function loadLabChapterList(bookId: string, requestedEditionKey: st
     const source = await loadUserBookSource({ bookId })
     return houseStyleChapters(source.chapters, source.editions?.[0]?.language)
   }
-  await ensureNativeBook(bookId, [requestedEditionKey])
+  await openNativeBook(bookId, [requestedEditionKey])
   await ensurePublicBook(bookId)
   const editionKey = migrateWithheldEdition(bookId, requestedEditionKey)
   if (bookId === 'bible') return (await loadBibleManifest(editionKey)).chapters

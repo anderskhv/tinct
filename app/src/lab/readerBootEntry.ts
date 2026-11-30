@@ -52,7 +52,7 @@ try {
     const theme = readerBootTheme(
       prefs,
       typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches,
-      readerBootEink(location.search, read(() => localStorage, 'tinct:display-profile')),
+      readerBootEink(location.search, read(() => localStorage, 'tinct:display-profile'), navigator.userAgent),
       readerBootProfile({
         userAgent: navigator.userAgent,
         innerWidth: window.innerWidth,

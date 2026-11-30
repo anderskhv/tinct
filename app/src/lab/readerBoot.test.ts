@@ -293,6 +293,15 @@ describe('reading face and e-ink', () => {
     expect(readerBootEink('?eink=1', null)).toBe(true)
     expect(readerBootEink('', 'normal')).toBe(false)
   })
+
+  // The Android app marks a known e-reader in its user agent (MainActivity.java); 30 Nov 2026.
+  it('a known e-reader starts in e-ink until the reader chooses otherwise', () => {
+    const boox = 'Mozilla/5.0 (Linux; Android 12; Go7) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36 TinctEink/1'
+    expect(readerBootEink('', null, boox)).toBe(true)
+    expect(readerBootEink('', 'normal', boox)).toBe(false)
+    expect(readerBootEink('?eink=0', null, boox)).toBe(false)
+    expect(readerBootEink('', null, 'Mozilla/5.0 (Linux; Android 14; Pixel 8) Mobile Safari/537.36')).toBe(false)
+  })
 })
 
 describe('readerBootMarginPreview (round 3)', () => {

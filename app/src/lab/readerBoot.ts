@@ -253,9 +253,16 @@ export function readerBootUsesDefaultFace(rawPrefs: string | null): boolean {
 }
 
 /** Mirrors `readEinkProfile` in public/lab/display-profile.js. */
-export function readerBootEink(search: string, storedProfile: string | null): boolean {
+/**
+ * The Android app adds this to its user agent on a known e-reader (MainActivity.java). With no display choice saved,
+ * e-ink is on there (Anders, 30 Nov 2026); a reader who turned it off ('normal') keeps it off.
+ */
+export const EINK_DEVICE_MARKER = /\bTinctEink\//
+
+export function readerBootEink(search: string, storedProfile: string | null, userAgent = ''): boolean {
   const query = new URLSearchParams(search).get('eink')
   if (query === '1' || query === '0') return query === '1'
+  if (storedProfile === null) return EINK_DEVICE_MARKER.test(userAgent)
   return storedProfile === 'eink'
 }
 
