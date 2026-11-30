@@ -731,6 +731,72 @@ export const HENRY_IV_PART_2: Book = {
   ],
 }
 
+// Four Shakespeare titles, 30 Nov 2026 (books/wip/<id>; assigned by Anders). No recorded audio.
+export const HENRY_IV_PART_1: Book = {
+  id: 'henry-iv-part-1',
+  title: 'Henry IV, Part 1',
+  author: 'William Shakespeare',
+  description: 'Henry IV, Part 1 opens a year after Henry Bolingbroke took the crown from Richard II. The new king wants peace and a crusade, but his throne is shaky. The Percy family, who helped him to power, feel cheated and turn against him, led by the fiery young Hotspur. Meanwhile the king\'s own son, Prince Hal, spends his days in the taverns of Eastcheap with Sir John Falstaff, a fat, witty, cowardly and endlessly inventive old knight.',
+  year: 1597,
+  wordCount: 25000,
+  coverColor: '#1c1a26',
+  coverAccent: '#b09060',
+  editions: [
+    { key: 'original-en', language: 'en', style: 'original', label: 'Shakespeare (1598)', year: 1598, aligned: true },
+    { key: 'modern-en', language: 'en', style: 'modern', label: 'Modern English', aligned: true },
+    { key: 'modern-da', language: 'da', style: 'modern', label: 'Moderne Dansk', aligned: true, hasAudio: false },
+  ],
+}
+
+export const RICHARD_II: Book = {
+  id: 'richard-ii',
+  title: 'Richard II',
+  author: 'William Shakespeare',
+  description: 'Richard II tells how an anointed king lost his crown. Richard is eloquent, vain and extravagant. When his cousin Henry Bolingbroke and the Duke of Norfolk accuse each other of treason, Richard stops their trial by combat at the last moment and banishes them both. When Bolingbroke\'s father, John of Gaunt, dies, Richard seizes his lands to pay for a war in Ireland.',
+  year: 1595,
+  wordCount: 22000,
+  coverColor: '#22191c',
+  coverAccent: '#c0a060',
+  editions: [
+    { key: 'original-en', language: 'en', style: 'original', label: 'Shakespeare (1597)', year: 1597, aligned: true },
+    { key: 'modern-en', language: 'en', style: 'modern', label: 'Modern English', aligned: true },
+    { key: 'modern-da', language: 'da', style: 'modern', label: 'Moderne Dansk', aligned: true, hasAudio: false },
+  ],
+}
+
+export const TWO_GENTLEMEN_OF_VERONA: Book = {
+  id: 'two-gentlemen-of-verona',
+  title: 'The Two Gentlemen of Verona',
+  author: 'William Shakespeare',
+  description: 'The Two Gentlemen of Verona is probably one of Shakespeare\'s first comedies. Valentine and Proteus are best friends. Valentine travels to Milan, where he falls in love with Silvia, the Duke\'s daughter. Proteus stays in Verona with his beloved Julia, but his father soon sends him to Milan too, and the moment he sees Silvia he forgets both his love and his friendship.',
+  year: 1590,
+  wordCount: 17000,
+  coverColor: '#1d2620',
+  coverAccent: '#b8a868',
+  editions: [
+    { key: 'original-en', language: 'en', style: 'original', label: 'Shakespeare (1623)', year: 1623, aligned: true },
+    { key: 'modern-en', language: 'en', style: 'modern', label: 'Modern English', aligned: true },
+    { key: 'modern-da', language: 'da', style: 'modern', label: 'Moderne Dansk', aligned: true, hasAudio: false },
+  ],
+}
+
+export const SONNETS: Book = {
+  id: 'sonnets',
+  title: 'Shakespeare\'s Sonnets',
+  author: 'William Shakespeare',
+  description: 'Shakespeare\'s 154 sonnets were published in 1609, though many were probably written in the 1590s. Each is a fourteen-line poem with a fixed rhyme scheme and a turn in the final couplet. Read in order, they tell a loose, mysterious story.',
+  year: 1609,
+  wordCount: 17800,
+  coverColor: '#241a22',
+  coverAccent: '#c8a070',
+  editions: [
+    // Each sonnet's fourteen lines end with a newline; the reader sets them as verse lines, as for Gilgamesh.
+    { key: 'original-en', language: 'en', style: 'original', label: 'Shakespeare (1609)', year: 1609, aligned: true, newlineVerse: true },
+    { key: 'modern-en', language: 'en', style: 'modern', label: 'Modern English', aligned: true },
+    { key: 'modern-da', language: 'da', style: 'modern', label: 'Moderne Dansk', aligned: true, hasAudio: false },
+  ],
+}
+
 export const MERRY_WIVES_OF_WINDSOR: Book = {
   id: 'merry-wives-of-windsor',
   title: 'The Merry Wives of Windsor',
@@ -3703,7 +3769,7 @@ export const THE_SECRET_GARDEN: Book = {
 /** The five Conjecture books, in publication order (shelf Critical Rationalism). */
 export const CONJECTURE_BOOKS: Book[] = [THE_SOVEREIGN_CHILD, LORDS_OF_THE_COSMOS, BOLD_CONJECTURES_VOLUME_1, BOLD_CONJECTURES_VOLUME_2, THE_FARTHEST_REACHES]
 
-export const BOOKS: Book[] = [TO_THE_LIGHTHOUSE, ODYSSEY, ULYSSES, WAR_AND_PEACE, BIBLE, GILGAMESH, HAMLET, MACBETH, MIDSUMMER, ROMEO_AND_JULIET, THE_TEMPEST, THE_ART_OF_WAR, PRIDE_AND_PREJUDICE, CRIME_AND_PUNISHMENT, THE_REPUBLIC, MEDITATIONS, DIVINE_COMEDY, JANE_EYRE, THE_AENEID, PARADISE_LOST, FRANKENSTEIN, THE_MANUAL, APOLOGY, SYMPOSIUM, PHAEDO, CRITO, PHAEDRUS, POETICS, MOBY_DICK, GREAT_EXPECTATIONS, THE_HISTORIES, NIELS_LYHNE, IMITATION_OF_CHRIST, JERUSALEM, THE_AWAKENING, BROTHERS_KARAMAZOV, ILIAD, NICOMACHEAN_ETHICS, THE_PRINCE, BEYOND_GOOD_AND_EVIL, KANT_GROUNDWORK, BEOWULF, CANDIDE, DEMOCRACY_IN_AMERICA, OEDIPUS_REX, OEDIPUS_AT_COLONUS, ANTIGONE, GENEALOGY_OF_MORALS, DESCARTES_MEDITATIONS, ON_LIBERTY, UTILITARIANISM, PELOPONNESIAN_WAR, ARISTOTLE_POLITICS, LEVIATHAN, FEAR_AND_TREMBLING, COMMUNIST_MANIFESTO, SECOND_TREATISE, HUME_ENQUIRY, SOCIAL_CONTRACT, WEALTH_OF_NATIONS, WERTHER, FAUST_PART_1, ORESTEIA, BACCHAE, MEDEA, CONFESSIONS, NOTES_FROM_UNDERGROUND, MAGNA_CARTA, US_FOUNDING_DOCUMENTS, FEDERALIST_PAPERS, FREDERICK_DOUGLASS, A_LITTLE_PRINCESS, THE_JUNGLE_BOOK, AROUND_THE_WORLD_IN_80_DAYS, HEART_OF_DARKNESS, DISCOURSE_ON_INEQUALITY, JEKYLL_AND_HYDE, WALDEN, VINDICATION_RIGHTS_OF_WOMAN, COMEDY_OF_ERRORS, MERCHANT_OF_VENICE, HENRY_V, AS_YOU_LIKE_IT, WINTERS_TALE, JULIUS_CAESAR, TWELFTH_NIGHT, MEASURE_FOR_MEASURE, HENRY_IV_PART_2, MERRY_WIVES_OF_WINDSOR, OTHELLO, KING_LEAR, MUCH_ADO_ABOUT_NOTHING, TAMING_OF_THE_SHREW, ANTONY_AND_CLEOPATRA, RICHARD_III, CORIOLANUS, CYMBELINE, ANNA_KARENINA, DON_QUIXOTE, ESSAYS_MONTAIGNE, IVAN_ILYICH, ALICE_IN_WONDERLAND, WUTHERING_HEIGHTS, MIDDLEMARCH, SENSE_AND_SENSIBILITY, THE_SOVEREIGN_CHILD, LORDS_OF_THE_COSMOS, BOLD_CONJECTURES_VOLUME_1, BOLD_CONJECTURES_VOLUME_2, THE_FARTHEST_REACHES, GRIMMS_FAIRY_TALES, ARABIAN_NIGHTS, MASTER_AND_MARGARITA, PINOCCHIO, STORY_OF_THE_ODYSSEY, STORY_OF_THE_ILIAD, MERRY_ADVENTURES_OF_ROBIN_HOOD, WONDER_BOOK_AND_TANGLEWOOD_TALES, BEAUTIFUL_STORIES_FROM_SHAKESPEARE, WIND_IN_THE_WILLOWS, STORY_OF_KING_ARTHUR, THE_SECRET_GARDEN]
+export const BOOKS: Book[] = [TO_THE_LIGHTHOUSE, ODYSSEY, ULYSSES, WAR_AND_PEACE, BIBLE, GILGAMESH, HAMLET, MACBETH, MIDSUMMER, ROMEO_AND_JULIET, THE_TEMPEST, THE_ART_OF_WAR, PRIDE_AND_PREJUDICE, CRIME_AND_PUNISHMENT, THE_REPUBLIC, MEDITATIONS, DIVINE_COMEDY, JANE_EYRE, THE_AENEID, PARADISE_LOST, FRANKENSTEIN, THE_MANUAL, APOLOGY, SYMPOSIUM, PHAEDO, CRITO, PHAEDRUS, POETICS, MOBY_DICK, GREAT_EXPECTATIONS, THE_HISTORIES, NIELS_LYHNE, IMITATION_OF_CHRIST, JERUSALEM, THE_AWAKENING, BROTHERS_KARAMAZOV, ILIAD, NICOMACHEAN_ETHICS, THE_PRINCE, BEYOND_GOOD_AND_EVIL, KANT_GROUNDWORK, BEOWULF, CANDIDE, DEMOCRACY_IN_AMERICA, OEDIPUS_REX, OEDIPUS_AT_COLONUS, ANTIGONE, GENEALOGY_OF_MORALS, DESCARTES_MEDITATIONS, ON_LIBERTY, UTILITARIANISM, PELOPONNESIAN_WAR, ARISTOTLE_POLITICS, LEVIATHAN, FEAR_AND_TREMBLING, COMMUNIST_MANIFESTO, SECOND_TREATISE, HUME_ENQUIRY, SOCIAL_CONTRACT, WEALTH_OF_NATIONS, WERTHER, FAUST_PART_1, ORESTEIA, BACCHAE, MEDEA, CONFESSIONS, NOTES_FROM_UNDERGROUND, MAGNA_CARTA, US_FOUNDING_DOCUMENTS, FEDERALIST_PAPERS, FREDERICK_DOUGLASS, A_LITTLE_PRINCESS, THE_JUNGLE_BOOK, AROUND_THE_WORLD_IN_80_DAYS, HEART_OF_DARKNESS, DISCOURSE_ON_INEQUALITY, JEKYLL_AND_HYDE, WALDEN, VINDICATION_RIGHTS_OF_WOMAN, COMEDY_OF_ERRORS, MERCHANT_OF_VENICE, HENRY_V, AS_YOU_LIKE_IT, WINTERS_TALE, JULIUS_CAESAR, TWELFTH_NIGHT, MEASURE_FOR_MEASURE, HENRY_IV_PART_2, MERRY_WIVES_OF_WINDSOR, OTHELLO, KING_LEAR, MUCH_ADO_ABOUT_NOTHING, TAMING_OF_THE_SHREW, ANTONY_AND_CLEOPATRA, RICHARD_III, CORIOLANUS, CYMBELINE, ANNA_KARENINA, DON_QUIXOTE, ESSAYS_MONTAIGNE, IVAN_ILYICH, ALICE_IN_WONDERLAND, WUTHERING_HEIGHTS, MIDDLEMARCH, SENSE_AND_SENSIBILITY, THE_SOVEREIGN_CHILD, LORDS_OF_THE_COSMOS, BOLD_CONJECTURES_VOLUME_1, BOLD_CONJECTURES_VOLUME_2, THE_FARTHEST_REACHES, GRIMMS_FAIRY_TALES, ARABIAN_NIGHTS, MASTER_AND_MARGARITA, PINOCCHIO, STORY_OF_THE_ODYSSEY, STORY_OF_THE_ILIAD, MERRY_ADVENTURES_OF_ROBIN_HOOD, WONDER_BOOK_AND_TANGLEWOOD_TALES, BEAUTIFUL_STORIES_FROM_SHAKESPEARE, WIND_IN_THE_WILLOWS, STORY_OF_KING_ARTHUR, THE_SECRET_GARDEN, HENRY_IV_PART_1, RICHARD_II, TWO_GENTLEMEN_OF_VERONA, SONNETS]
 
 export const ALL_BOOKS: Book[] = BOOKS
 
