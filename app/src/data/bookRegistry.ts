@@ -1107,6 +1107,8 @@ export const PARADISE_LOST: Book = {
       year: 1674,
       aligned: true,
       hasAudio: true,
+      // Milton's blank verse keeps its lines (Anders, 30 Nov 2026): each line already ends with a newline in the text.
+      newlineVerse: true,
     },
     {
       key: 'modern-en',
