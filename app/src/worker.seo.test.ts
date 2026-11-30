@@ -213,6 +213,36 @@ describe('worker SEO routing', () => {
     expect(resp.headers.get('Location')).toBe('/library?book=odyssey')
   })
 
+  // X's card fetcher does not follow the redirect (30 Nov 2026: tinct.app/bible showed no card on X).
+  it.each([
+    ['Twitterbot/1.0'],
+    ['facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)'],
+    ['Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)'],
+    ['WhatsApp/2.23.20.0'],
+  ])('gives a link-preview fetcher (%s) the book\'s card at a bare book URL', async (agent) => {
+    const resp = await worker.fetch(new Request('https://tinct.app/bible', { headers: { 'User-Agent': agent } }), routerEnv() as never, ctx)
+    expect(resp.status).toBe(200)
+    const html = await resp.text()
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image">')
+    expect(html).toContain('<meta property="og:image" content="https://tinct.app/brand/20260921/books/bible.jpg">')
+    expect(html).toContain('<meta name="twitter:image" content="https://tinct.app/brand/20260921/books/bible.jpg">')
+    expect(html).toMatch(/<meta property="og:title" content="The Bible">/)
+    expect(html).toContain('<link rel="canonical" href="https://tinct.app/read/bible">')
+    expect(html).toContain('<meta http-equiv="refresh" content="0; url=/library?book=bible">')
+    expect(resp.headers.get('Cache-Control')).toBe('no-store')
+    expect(resp.headers.get('Vary')).toBe('User-Agent')
+  })
+
+  it('still redirects people and search engines from a bare book URL', async () => {
+    for (const agent of ['Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 Safari/605.1.15', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', '']) {
+      const resp = await worker.fetch(new Request('https://tinct.app/bible', { headers: agent ? { 'User-Agent': agent } : {} }), routerEnv() as never, ctx)
+      expect(resp.status, agent).toBe(302)
+      expect(resp.headers.get('Location'), agent).toBe('/library?book=bible')
+    }
+    const unknown = await worker.fetch(new Request('https://tinct.app/not-a-real-book', { headers: { 'User-Agent': 'Twitterbot/1.0' } }), routerEnv() as never, ctx)
+    expect(unknown.status).toBe(404)
+  })
+
   it.each(['/notes', '/notes/'])('opens the normal Notes cover with the explicit post-author-note start from %s', async (pathname) => {
     const resp = await worker.fetch(new Request(`https://tinct.app${pathname}`), routerEnv() as never, ctx)
     expect(resp.status).toBe(302)

@@ -87,6 +87,36 @@ function brandedHtml(html: string, bookId?: string, bookPage = false, share?: { 
   return next.replace('</head>', BRAND_INSTALL + tags + '</head>')
 }
 
+/**
+ * The fetchers that build a link's preview card in a post or a chat (X, Facebook and Instagram, LinkedIn, Slack,
+ * Discord, Telegram, WhatsApp, iMessage, Reddit, Pinterest, Skype, Mastodon, Bluesky, Signal-style unfurlers).
+ * Some do not follow a redirect for the card. Search engines are not here: they follow redirects, and the book's
+ * page for them is /read/{bookId}.
+ */
+const LINK_PREVIEW_FETCHERS = /twitterbot|facebookexternalhit|facebot|meta-externalagent|linkedinbot|slackbot|slack-imgproxy|discordbot|telegrambot|whatsapp|applebot|redditbot|pinterest|skypeuripreview|mastodon|bluesky|cardyb|embedly|iframely|vkshare|snapchat|bitlybot|tumblr/i
+
+export function isLinkPreviewFetcher(request: Request): boolean {
+  return LINK_PREVIEW_FETCHERS.test(request.headers.get('User-Agent') || '')
+}
+
+/**
+ * A bare book link's page for a link-preview fetcher: the book's card (title, description, image), its canonical
+ * book page, and a refresh to the library for anyone who opens it.
+ */
+function bookLinkPreviewPage(requestMethod: string, bookId: string, destination: string): Response {
+  const meta = BOOK_META[bookId] || GENERATED_BOOK_META[bookId]
+  const html = brandedHtml('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tinct</title>'
+    + `<link rel="canonical" href="https://tinct.app/read/${encodeURIComponent(bookId)}">`
+    + `<meta name="description" content="${htmlEscape(meta?.description || '')}">`
+    + `<meta property="og:url" content="https://tinct.app/read/${encodeURIComponent(bookId)}"><meta property="og:type" content="book"><meta property="og:site_name" content="Tinct">`
+    + `<meta http-equiv="refresh" content="0; url=${htmlEscape(destination)}"></head>`
+    + `<body><a href="${htmlEscape(destination)}">${htmlEscape(meta?.bookName || 'Tinct')}</a></body></html>`, bookId, true)
+  return new Response(requestMethod === 'HEAD' ? null : html, {
+    status: 200,
+    headers: { ...SECURITY_HEADERS, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', Vary: 'User-Agent' },
+  })
+}
+
 const PUBLIC_BOOK_IDS = new Set([...Object.keys(GENERATED_BOOK_META), ...Object.keys(BOOK_META)])
 // Discovery metadata intentionally omits whole-book holds. Retained JSON must
 // still pass the asset allowlist so existing readers can recover their data.
@@ -882,6 +912,9 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       if (BOOK_META[bookId] || GENERATED_BOOK_META[bookId]) {
         const target = new URL('/library', url.origin)
         target.searchParams.set('book', bookId)
+        // Link previews (30 Nov 2026): X's card fetcher does not follow this redirect, so tinct.app/bible posted on X
+        // showed no card. A link-preview fetcher gets the book's card at this address; people get the redirect.
+        if (isLinkPreviewFetcher(request)) return bookLinkPreviewPage(request.method, bookId, target.pathname + target.search)
         return new Response(null, {
           status: 302,
           headers: { Location: target.pathname + target.search, 'Cache-Control': 'no-store' },
