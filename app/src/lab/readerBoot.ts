@@ -211,12 +211,12 @@ function storedAppearances(raw: string | null): Array<{ theme: StoredTheme; font
   if (src.version === 2 && src.shared && typeof src.shared === 'object') {
     return ['phone', 'desktop'].map(profile => {
       const appearance = src[profile] && typeof src[profile] === 'object' ? src[profile] as Record<string, unknown> : {}
-      return { theme: storedTheme(appearance) ?? 'system', fontFamily: appearance.fontFamily }
+      return { theme: storedTheme(appearance) ?? 'light', fontFamily: appearance.fontFamily }
     })
   }
   // Version 1 was one flat object shared by both profiles.
   const theme = storedTheme(src)
-    ?? (Object.keys(src).length ? (src.darkMode === true ? 'dark' : 'light') : 'system')
+    ?? (src.darkMode === true ? 'dark' : 'light')
   return [{ theme, fontFamily: src.fontFamily }]
 }
 

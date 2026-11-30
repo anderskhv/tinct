@@ -222,9 +222,16 @@ describe('readerBootTheme', () => {
     expect(readerBootTheme(JSON.stringify({ theme: 'light', paper: 'white' }), true, false)).toBe('white')
   })
 
-  it('a new reader follows the system', () => {
-    expect(readerBootTheme(null, true, false)).toBe('dark')
+  // Light for a new reader, on a dark device too (Anders, 30 Nov 2026; was: follows the system).
+  it('a new reader starts in Light, whatever the device', () => {
+    expect(readerBootTheme(null, true, false)).toBe('light')
     expect(readerBootTheme(null, false, false)).toBe('light')
+    expect(readerBootTheme(JSON.stringify({ fontSize: 1.2 }), true, false)).toBe('light')
+  })
+
+  it('a reader who chose System still follows the device', () => {
+    expect(readerBootTheme(JSON.stringify({ theme: 'system' }), true, false)).toBe('dark')
+    expect(readerBootTheme(JSON.stringify({ theme: 'system' }), false, false)).toBe('light')
   })
 
   it('reads the version 1 flat shape', () => {

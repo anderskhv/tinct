@@ -235,8 +235,8 @@ try {
   // The layout the reader will use (src/lab/labChrome.ts isLabPhoneSurface, as readerBootProfile applies it) picks the phone or desktop theme.
   const phone = /iPhone|iPod/i.test(navigator.userAgent || '') || ((navigator.maxTouchPoints || 0) > 0 && typeof screen !== 'undefined' && screen.width <= 430) || innerWidth <= 430 || (typeof matchMedia === 'function' && matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches);
   const themes = prefs.version === 2 && prefs.shared && typeof prefs.shared === 'object'
-    ? [valid(phone ? prefs.phone : prefs.desktop) || 'system']
-    : [valid(prefs) || (Object.keys(prefs).length ? (prefs.darkMode === true ? 'dark' : 'light') : 'system')];
+    ? [valid(phone ? prefs.phone : prefs.desktop) || 'light']
+    : [valid(prefs) || (prefs.darkMode === true ? 'dark' : 'light')];
   const dark = typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
   const resolved = [...new Set(themes.map(theme => theme === 'system' ? (dark ? 'dark' : 'light') : theme))];
   const paper = resolved.length === 1 ? {dark:'#171411',book:'#e7dcc7',white:'#ffffff'}[resolved[0]] : null;

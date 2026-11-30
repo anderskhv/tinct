@@ -330,7 +330,8 @@ try {
     if (name.startsWith('chapter')) {
       const layout = await page.evaluate(() => { const lab = document.querySelector('.lab'); return { phone: lab.classList.contains('is-phone'), theme: lab.dataset.theme } })
       assert.equal(layout.phone, name.includes('phone'), `${name}: layout`)
-      if (name.includes('dark')) assert.equal(layout.theme, 'dark', `${name}: theme`)
+      // A new reader on a dark device reads in Light (Anders, 30 Nov 2026; was: follows the device, so dark).
+      if (name.includes('dark')) assert.equal(layout.theme, 'light', `${name}: a new reader on a dark device reads in Light`)
     }
     await page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: false })
     if (scrollTo) await page.screenshot({ path: path.join(OUT, `${name}-text.png`), fullPage: false })

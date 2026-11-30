@@ -34,6 +34,8 @@ describe('PDF theme: the reader’s own setting', () => {
     expect(theme.resolveTheme(v2('dark', 'book'), 'desktop', false, false)).toBe('book')
     expect(theme.resolveTheme(v2('system', 'system'), 'desktop', true, false)).toBe('dark')
     expect(theme.resolveTheme(null, 'desktop', false, false)).toBe('light')
+    // A new reader on a dark device: Light, as the reader (30 Nov 2026).
+    expect(theme.resolveTheme(null, 'desktop', true, false)).toBe('light')
     expect(theme.resolveTheme(JSON.stringify({ darkMode: true }), 'phone', false, false)).toBe('dark')
     expect(theme.resolveTheme(v2('dark', 'dark'), 'phone', false, true)).toBe('eink')
     expect(theme.readEink('?eink=1', null)).toBe(true)
