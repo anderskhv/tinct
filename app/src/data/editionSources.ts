@@ -20,7 +20,7 @@ export const ENGLISH_ORIGINAL_BOOKS: ReadonlySet<string> = new Set([
   'middlemarch', 'frankenstein', 'moby-dick', 'great-expectations', 'heart-of-darkness', 'the-awakening',
   'a-little-princess', 'jungle-book', 'jekyll-and-hyde', 'alice-in-wonderland', 'paradise-lost', 'on-liberty',
   'utilitarianism', 'leviathan', 'hume-enquiry', 'wealth-of-nations', 'frederick-douglass', 'walden',
-  'vindication-rights-of-woman',
+  'vindication-rights-of-woman', 'adventures-of-sherlock-holmes',
   // Shakespeare
   'hamlet', 'macbeth', 'midsummer', 'romeo-and-juliet', 'the-tempest', 'comedy-of-errors', 'merchant-of-venice',
   'henry-v', 'as-you-like-it', 'winters-tale', 'julius-caesar', 'twelfth-night', 'measure-for-measure',

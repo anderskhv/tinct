@@ -62,6 +62,8 @@ export const LAB_COVER_ART_2X_BOOK_IDS: readonly string[] = [
   'frankenstein',
   'meditations',
   'frederick-douglass',
+  // Its 2× cover shipped with the 1× on 19 Nov 2026, while the book was staged.
+  'adventures-of-sherlock-holmes',
 ]
 
 /**

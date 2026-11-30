@@ -2606,7 +2606,8 @@ export const LIBRARY_BOOK_META: LibraryBookMeta[] = [
       "detective-fiction"
     ],
     "langs": [
-      "EN"
+      "EN",
+      "DA"
     ]
   },
   {

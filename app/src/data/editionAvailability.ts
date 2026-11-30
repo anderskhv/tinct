@@ -63,6 +63,8 @@ export const OFFERED_DANISH_EDITIONS: ReadonlySet<string> = new Set([
   'the-secret-garden/modern-da',
   'story-of-king-arthur-and-his-knights/modern-da',
   // End of young readers.
+  // Danish batch 2, 30 Nov 2026: published with the English book (Anders).
+  'adventures-of-sherlock-holmes/modern-da',
   'ivan-ilyich/modern-da',
   'werther/modern-da',
   'communist-manifesto/modern-da',
