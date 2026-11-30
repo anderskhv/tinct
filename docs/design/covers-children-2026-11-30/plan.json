@@ -1,0 +1,179 @@
+{
+ "fonts": "family=Alice&family=Cinzel:wght@600&family=Cormorant+Garamond:ital,wght@1,600&family=EB+Garamond:wght@400;500&family=Fraunces:opsz,wght@144,900&family=IM+Fell+English&family=Playfair+Display:wght@800&family=Rozha+One&family=Uncial+Antiqua",
+ "shelves": [
+  {
+   "label": "Ages 6 to 9",
+   "books": [
+    {
+     "id": "grimms-fairy-tales",
+     "pick": 1,
+     "layout": "round",
+     "ground": "#4d1b33",
+     "ground2": "#2c0f1e",
+     "ink": "#f7c2d3",
+     "font": "'Uncial Antiqua'",
+     "weight": 400,
+     "size": 46,
+     "case": "none",
+     "track": "0",
+     "lh": 1.1,
+     "title": "Grimms'|Fairy Tales",
+     "author": "Jacob and Wilhelm Grimm",
+     "pos": "50% 40%",
+     "zoom": 1.15,
+     "contrast": 9.0
+    },
+    {
+     "id": "pinocchio",
+     "pick": 1,
+     "layout": "band",
+     "ground": "#4fb7c0",
+     "ink": "#3a1d0b",
+     "font": "'Fraunces'",
+     "weight": 900,
+     "size": 54,
+     "case": "none",
+     "track": "0",
+     "lh": 1.0,
+     "title": "The Adventures|of Pinocchio",
+     "author": "Carlo Collodi",
+     "pos": "50% 40%",
+     "contrast": 6.5
+    },
+    {
+     "id": "alice-in-wonderland",
+     "pick": 2,
+     "layout": "plate",
+     "ground": "#e9def2",
+     "ink": "#4b2a6b",
+     "font": "'Alice'",
+     "weight": 400,
+     "size": 46,
+     "case": "none",
+     "track": "0",
+     "lh": 1.08,
+     "title": "Alice's Adventures|in Wonderland",
+     "author": "Lewis Carroll",
+     "pos": "50% 62%",
+     "contrast": 8.8
+    },
+    {
+     "id": "jungle-book",
+     "pick": 3,
+     "layout": "full",
+     "ink": "#f4c25b",
+     "font": "'Rozha One'",
+     "weight": 400,
+     "size": 56,
+     "case": "none",
+     "track": "0",
+     "lh": 1.0,
+     "title": "The Jungle|Book",
+     "author": "Rudyard Kipling",
+     "tint": [
+      26,
+      27,
+      16
+     ],
+     "contrast": 7.2
+    }
+   ]
+  },
+  {
+   "label": "Ages 8 to 11",
+   "books": [
+    {
+     "id": "wind-in-the-willows",
+     "pick": 2,
+     "layout": "band",
+     "ground": "#e6c14e",
+     "ink": "#1d3a22",
+     "font": "'IM Fell English'",
+     "weight": 400,
+     "size": 58,
+     "case": "none",
+     "track": "0",
+     "lh": 1.0,
+     "title": "The Wind|in the Willows",
+     "author": "Kenneth Grahame",
+     "pos": "50% 78%",
+     "contrast": 7.2
+    },
+    {
+     "id": "the-secret-garden",
+     "pick": 2,
+     "layout": "arch",
+     "ground": "#f1e9d4",
+     "ink": "#2a5229",
+     "font": "'Cormorant Garamond'",
+     "weight": 600,
+     "style": "italic",
+     "size": 64,
+     "case": "none",
+     "track": "0",
+     "lh": 0.98,
+     "title": "The Secret|Garden",
+     "author": "Frances Hodgson Burnett",
+     "pos": "46% 72%",
+     "contrast": 7.4
+    },
+    {
+     "id": "a-little-princess",
+     "pick": 2,
+     "layout": "round",
+     "ground": "#1d2d4d",
+     "ground2": "#111a2e",
+     "ink": "#dcb968",
+     "font": "'EB Garamond'",
+     "weight": 500,
+     "size": 38,
+     "case": "uppercase",
+     "track": ".16em",
+     "lh": 1.2,
+     "title": "A Little|Princess",
+     "author": "Frances Hodgson Burnett",
+     "pos": "50% 86%",
+     "zoom": 1.25,
+     "contrast": 7.3
+    },
+    {
+     "id": "arabian-nights",
+     "pick": 2,
+     "layout": "full",
+     "ink": "#ffd27a",
+     "font": "'Playfair Display'",
+     "weight": 800,
+     "size": 52,
+     "case": "none",
+     "track": "0",
+     "lh": 1.05,
+     "title": "The Arabian|Nights",
+     "author": "Andrew Lang",
+     "tint": [
+      35,
+      20,
+      28
+     ],
+     "contrast": 9.1
+    },
+    {
+     "id": "wonder-book-and-tanglewood-tales",
+     "pick": 2,
+     "layout": "panel",
+     "ground": "#ebe5d8",
+     "ink": "#1b3a63",
+     "font": "'Cinzel'",
+     "weight": 600,
+     "size": 34,
+     "case": "uppercase",
+     "track": ".06em",
+     "lh": 1.22,
+     "title": "A Wonder Book|and Tanglewood Tales",
+     "author": "Nathaniel Hawthorne",
+     "pos": "50% 30%",
+     "contrast": 9.1
+    }
+   ]
+  }
+ ]
+}
