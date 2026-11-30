@@ -493,7 +493,9 @@ try {
     .filter(word => word.getBoundingClientRect().height > 0).map(word => ({ p: Number(word.dataset.paragraphIndex), w: Number(word.dataset.wordIndex) })))
   const expected = pageWords.find(word => begins(word.p, word.w)) ?? pageWords[0]
   await page.getByTestId('lab-listen-from-here').click()
-  now = await waitFor(page, s => !s.pills && s.voice && near(s.voice, expected), 3000)
+  // The place follows the voice a render later: wait for both (30 Nov 2026, #927's runner read place 5:40 with the
+  // voice already at 8:0; the re-run read 8:0). The assertion below is unchanged.
+  now = await waitFor(page, s => !s.pills && s.voice && near(s.voice, expected) && near(parse(s.place), expected, 6), 3000)
   ok('phone: Listen from here starts at the first sentence that begins on that page', !!expected && near(now.voice, expected), { expected, voice: now.voice, text: expected && tokens[expected.p].slice(Math.max(0, expected.w - 2), expected.w + 4).join(' ') })
   ok('phone: the pills go; the voice plays on, its page on screen; the place is that spot', !now.pills && now.playing && now.voiceOnScreen && near(parse(now.place), expected, 6), now)
   await page.screenshot({ path: path.join(output, 'phone-after-listen.png') })
