@@ -9,6 +9,11 @@ Disallow: /data/
 Disallow: /api/
 Disallow: /audio/
 
+# The reader app (/reader?book=…&chapter=…). Every public book and chapter page links into it, which makes
+# thousands of parameter addresses that each answer noindex, so crawling them only spends the crawl budget the
+# /read pages need (Bing Webmaster Tools, 30 Nov 2026: "Limited crawl capacity"). /read/... is not affected.
+Disallow: /reader
+
 # Private reading-chrome demo. Its scripts and styles stay crawlable: every
 # /read/{book} page loads them, and a crawler needs them to render the page.
 # /lab HTML pages also answer with X-Robots-Tag: noindex.
