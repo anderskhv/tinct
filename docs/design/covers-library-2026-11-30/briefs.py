@@ -37,10 +37,10 @@ SC = {
 'crime-and-punishment':('OS',"A haunted young student in a shabby coat standing on a bridge over a St Petersburg canal in the hot yellow summer haze, tenements behind."),
 'the-republic':('MC',"Inside a deep cave: prisoners chained in a row facing a wall of flickering shadows cast by a fire behind them, while one freed prisoner climbs up toward the bright sunlit mouth of the cave."),
 'meditations':('CZ',"A Roman emperor writing by lamplight alone in his tent at a frontier camp by the Danube, legion campfires visible through the tent flap."),
-'divine-comedy':('UA',"Two poets climbing the terraced mountain of Purgatory at dawn toward a radiant golden sky, the sea far below."),
+'divine-comedy':('CSC',"Two poets climbing the terraced mountain of Purgatory at dawn toward a radiant golden sky, the sea far below."),
 'jane-eyre':('DM',"A young governess in a grey cloak alone on a wild moor at dusk, looking back at a great house burning on the horizon."),
 'the-aeneid':('CZ',"A Trojan warrior carrying his old father on his shoulders and leading his small son by the hand out of a burning city at night."),
-'paradise-lost':('LC',"Eve in the lush Garden of Eden reaching up toward a fruit on a tree, a serpent coiled in the branches, golden light, animals at peace."),
+'paradise-lost':('LC',"A great winged fallen angel standing on a dark crag at the edge of chaos, looking across a vast gulf toward a small radiant new world hanging from the gates of heaven on a golden chain, swirling clouds lit gold and violet."),
 'frankenstein':('PD',"A huge solitary figure walking away across endless Arctic ice under green northern lights, a small ship trapped in the ice far behind."),
 'the-manual':('MC',"An old lame philosopher with a crutch sitting serenely on a bench in a small bare whitewashed room, a single oil lamp, sunlight on the floor."),
 'confessions':('UA',"A man weeping under a fig tree in a Milan garden, a closed book on the bench beside him, a child's voice implied by a small child playing beyond the wall."),
@@ -111,9 +111,9 @@ SC = {
 'adventures-of-sherlock-holmes':('BD',"A tall detective in a deerstalker and his companion in a hansom cab rattling through foggy gaslit London at night."),
 'odyssey-for-boys-and-girls':('FR',"A one-eyed giant in his cave at a rocky entrance with a flock of sheep, men clinging underneath the woolly sheep to escape."),
 'iliad-for-boys-and-girls':('YS',"A huge wooden horse on wheels being pulled through the gates of Troy at night by crowds of Trojans with torches."),
-'merry-adventures-of-robin-hood':('UA',"An outlaw in green and a giant fighting with quarterstaffs on a narrow log bridge over a forest stream, one about to fall in."),
+'merry-adventures-of-robin-hood':('CSC',"An outlaw in green and a giant fighting with quarterstaffs on a narrow log bridge over a forest stream, one about to fall in."),
 'beautiful-stories-from-shakespeare':('FR',"A colourful children's toy theatre with a red curtain and tiny painted figures of kings, fairies and a shipwreck on its little stage."),
-'story-of-king-arthur-and-his-knights':('UA',"A boy pulling a sword from a stone in a churchyard at dawn, knights turning in astonishment."),
+'story-of-king-arthur-and-his-knights':('F',"A boy pulling a sword from a stone in a churchyard at dawn, knights turning in astonishment."),
 }
 FONTS = {
  'CZ':("'Cinzel'",600,'normal','uppercase','.06em'),'MC':("'Marcellus'",400,'normal','none','.02em'),'F':("'IM Fell English'",400,'normal','none','0'),
@@ -122,6 +122,6 @@ FONTS = {
  'BD':("'Bodoni Moda'",700,'normal','none','0'),'AF':("'Abril Fatface'",400,'normal','none','.01em'),'LC':("'Libre Caslon Display'",400,'normal','none','0'),
  'OS':("'Old Standard TT'",700,'normal','none','0'),'DM':("'DM Serif Display'",400,'normal','none','0'),'SM':("'Sorts Mill Goudy'",400,'italic','none','0'),
  'UF':("'UnifrakturCook'",700,'normal','none','0'),'CSC':("'Cormorant SC'",600,'normal','none','.04em'),'PO':("'Poiret One'",400,'normal','uppercase','.08em'),
- 'JS':("'Josefin Sans'",300,'normal','uppercase','.12em'),'IT':("'Italiana'",400,'normal','none','.02em'),'GL':("'Gloock'",400,'normal','none','0'),'YS':("'Young Serif'",400,'normal','none','0'),
+ 'JS':("'Josefin Sans'",400,'normal','uppercase','.12em'),'IT':("'Italiana'",400,'normal','none','.02em'),'GL':("'Gloock'",400,'normal','none','0'),'YS':("'Young Serif'",400,'normal','none','0'),
 }
-GFONTS="family=Abril+Fatface&family=Bodoni+Moda:wght@700&family=Cinzel:wght@600&family=Cormorant+Garamond:ital,wght@1,600&family=Cormorant+SC:wght@600&family=DM+Serif+Display&family=EB+Garamond:wght@400;500&family=Fraunces:opsz,wght@144,900&family=Gloock&family=IM+Fell+English&family=IM+Fell+English+SC&family=Italiana&family=Josefin+Sans:wght@300&family=Libre+Caslon+Display&family=Marcellus&family=Old+Standard+TT:wght@700&family=Playfair+Display:wght@800&family=Poiret+One&family=Sorts+Mill+Goudy:ital@1&family=Uncial+Antiqua&family=UnifrakturCook:wght@700&family=Young+Serif"
+GFONTS="family=Abril+Fatface&family=Bodoni+Moda:wght@700&family=Cinzel:wght@600&family=Cormorant+Garamond:ital,wght@1,600&family=Cormorant+SC:wght@600&family=DM+Serif+Display&family=EB+Garamond:wght@400;500&family=Fraunces:opsz,wght@144,900&family=Gloock&family=IM+Fell+English&family=IM+Fell+English+SC&family=Italiana&family=Josefin+Sans:wght@400&family=Libre+Caslon+Display&family=Marcellus&family=Old+Standard+TT:wght@700&family=Playfair+Display:wght@800&family=Poiret+One&family=Sorts+Mill+Goudy:ital@1&family=Uncial+Antiqua&family=UnifrakturCook:wght@700&family=Young+Serif"
