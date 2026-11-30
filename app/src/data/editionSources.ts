@@ -26,6 +26,7 @@ export const ENGLISH_ORIGINAL_BOOKS: ReadonlySet<string> = new Set([
   'henry-v', 'as-you-like-it', 'winters-tale', 'julius-caesar', 'twelfth-night', 'measure-for-measure',
   'henry-iv-part-2', 'merry-wives-of-windsor', 'othello', 'king-lear', 'much-ado-about-nothing',
   'taming-of-the-shrew', 'antony-and-cleopatra', 'richard-iii', 'coriolanus', 'cymbeline',
+  'henry-iv-part-1', 'richard-ii', 'two-gentlemen-of-verona', 'sonnets',
 ])
 
 export type EditionSource =
