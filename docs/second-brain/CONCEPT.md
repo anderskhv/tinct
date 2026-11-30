@@ -36,3 +36,11 @@ A memory of how a reader reads, written for Claude, so that answers get better o
 - **Use:** inject into the companion's context.
 - **Privacy:** needs a privacy-policy line (what is derived, where it is stored, how to see and delete it), checked against `app/public/privacy.html`.
 - **Cost:** generating it costs AI spend per reader, which is Anders's decision.
+
+## The reader shapes the profile (Anders, 30 Nov)
+In the first test, the reader corrected three things in one session: an overstated pattern (catch-ups happened mainly while listening), a voice that wasn't his, and a project only he could state. So conversation about the profile is part of the feature:
+- **Two kinds of claim.** Each one is marked as either *in the reader's own words* or *inferred from reading data*. Own words outrank inferences; a conflicting inference is rewritten or removed.
+- **A correction triggers a recheck.** "That's not me" or "I don't recall that" makes the AI check the data (count it), then fix the file, not only apologise in chat.
+- **No silent edits.** The AI proposes a one-line change, the reader confirms, then it's saved. The reader can always ask "what does my profile say about me?".
+- **A change log** with dates and undo.
+- **Only the reader's own actions count.** App-generated events (such as background catch-up preparation) are filtered out, or the profile describes the app, not the reader.
