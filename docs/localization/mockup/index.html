@@ -1,0 +1,43 @@
+<title>Danish Reader Mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=EB+Garamond&display=swap">
+<style>
+/* Layout: a review sheet, steps top to bottom, phone beside desktop. */
+:root { --bg: #ece7db; --ink: #1a1612; --dim: #6a6256; --line: #cfc6b3 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #171411; --ink: #e8e0d3; --dim: #a99f92; --line: #3f382f; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #171411; --ink: #e8e0d3; --dim: #a99f92; --line: #3f382f; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, system-ui, sans-serif }
+.w { max-width: 1240px; margin: 0 auto; padding-block: 32px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+h1 { font: 600 32px/1.1 'Playfair Display', Georgia, serif; margin: 0 }
+.lede { font: 19px/1.45 'EB Garamond', Georgia, serif; color: var(--dim); margin: 8px 0 0; max-width: 62ch }
+section { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 20px }
+h2 { font: 600 18px/1.3 -apple-system, system-ui, sans-serif; margin: 0 0 4px }
+.note { color: var(--dim); margin: 0 0 14px; max-width: 70ch }
+.row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 18px; align-items: start }
+img { width: 100%; height: auto; display: block; border-radius: 8px; box-shadow: 0 0 0 1px var(--line) }
+@media (max-width: 700px) { .row { grid-template-columns: 1fr } .row img.m { max-width: 280px } }
+</style>
+<div class="w">
+  <h1>Tinct på dansk</h1>
+  <p class="lede">The live reader on tinct.app with the reading screens in Danish and the AI answering in Danish. Desktop left, phone right.</p>
+
+  <section><h2>1 · The door picks the language</h2>
+  <p class="note">A reader who comes in through /nudansk, a Danish search page or a Danish link is reading in Danish from the first screen. No question is asked. This page is live today.</p>
+  <div class="row"><img src="d-0-door.jpg" alt="The /nudansk page on desktop"><img class="m" src="m-0-door.jpg" alt="The /nudansk page on a phone"></div></section>
+
+  <section><h2>2 · The reader in Danish</h2>
+  <p class="note">Hint, edition switch (Original · Nudansk · Begge) and labels in Danish. Today these are English.</p>
+  <div class="row"><img src="d-1-rest.jpg" alt="Desktop reader in Danish"><img class="m" src="m-1-rest.jpg" alt="Phone reader in Danish"></div></section>
+
+  <section><h2>3 · Selecting text</h2>
+  <p class="note">The selection bar says Spørg · Forklar · Gør enklere.</p>
+  <div class="row"><img src="d-2-select.jpg" alt="Desktop selection"><img class="m" src="m-2-select.jpg" alt="Phone selection"></div></section>
+
+  <section><h2>4 · The AI answers in Danish</h2>
+  <p class="note">Explain on a Danish passage answers in Danish, and the follow-up field says Spørg videre. Today it answers in English. This is step 1 of the concept and the smallest job.</p>
+  <div class="row"><img src="d-3-explain.jpg" alt="Desktop Explain card in Danish"><img class="m" src="m-3-explain.jpg" alt="Phone Explain sheet in Danish"></div></section>
+
+  <section><h2>5 · Changing it later: T menu → Sprog</h2>
+  <p class="note">One row in the menu: Sprog · Dansk. Picking English switches the screens and the AI back; the book keeps its edition and place.</p>
+  <div class="row"><img src="d-4-menu.jpg" alt="Desktop menu with Sprog"><img class="m" src="m-4-menu.jpg" alt="Phone menu with Sprog"></div></section>
+</div>
