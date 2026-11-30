@@ -43,5 +43,8 @@
 - **"Why I left" X post:** drafts in `docs/x-post-ideas.md`.
 - **SEO tooling:** the OpenSEO method is adapted in `docs/seo-method.md`. Claude SEO plugin (free) suggested for Anders's Mac. DataForSEO only as a $1 test.
 
+## Localization
+- **Localization concept (30 Nov):** `docs/localization/CONCEPT.md`. Danish first; steps: companion answers in Danish → reader UI in Danish (~300 strings) → Danish chapter pages for search → Danish sign-in/landing. Awaiting Anders's decisions.
+
 ## Where the details live
 `MARKETING.md` (Reddit rules, review checklist, lessons log §8) · `docs/seo-method.md` (method + SEO strategy, see 'Strategy' section) · `docs/google-ads-plan-2026-11.md` · `docs/seo-chapter-pages-brief-2026-11-16.md` · `docs/x-post-ideas.md` · `GROWTH-PLAN.md` · `STRATEGY.md`
