@@ -55,7 +55,23 @@ export function shakespearePlays(books: Book[] = BOOKS): ShakespearePlay[] {
     // On the desktop a play opens in Both, the original and the modern side by side (Anders, 30 Nov 2026: "when a
     // play opens on desktop from /shakespeare it should open in compare"). The reader honours `view=compare` on the
     // desktop only; a phone, which has no Compare, opens the Modern English as before.
-    .map(({ book }) => ({ id: book.id, title: book.title, href: `${freeReaderHref(book.id, SHAKESPEARE_REF)}&view=compare` }))
+    .map(({ book }) => ({ id: book.id, title: book.title, href: shakespeareHref(book.id) }))
+}
+
+/** The reader link for a cover: free mode from this page, in Compare on the desktop. */
+function shakespeareHref(id: string): string {
+  return `${freeReaderHref(id, SHAKESPEARE_REF)}&view=compare`
+}
+
+/**
+ * His poems: Shakespeare's books with a live Modern English edition that are not plays (the Sonnets, 30 Nov 2026).
+ * They have a section of their own under the plays (Anders, 30 Nov 2026), and are not counted among the plays.
+ */
+export function shakespearePoems(books: Book[] = BOOKS): ShakespearePlay[] {
+  const shelvesOf = new Map<string, readonly string[]>(LIBRARY_BOOK_META.map(entry => [entry.id, entry.shelves]))
+  return books
+    .filter(book => book.author === 'William Shakespeare' && !isShakespearePlay(book, shelvesOf) && hasLiveModernEnglish(book))
+    .map(book => ({ id: book.id, title: book.title, href: shakespeareHref(book.id) }))
 }
 
 // ---- The passage: Hamlet, Act 3, Scene 1, cut from the edition files ----
@@ -153,6 +169,8 @@ export interface ShakespearePageAssets {
 export interface ShakespearePageContent {
   plays: ShakespearePlay[]
   demo: ShakespeareDemo
+  /** shakespearePoems(): a section of their own under the plays, when there is one. */
+  poems?: ShakespearePlay[]
 }
 
 export const SHAKESPEARE_COPY = {
@@ -164,6 +182,8 @@ export const SHAKESPEARE_COPY = {
   pick: 'Pick a play',
   plays: (count: number) => `All ${count} plays`,
   playsSub: 'Every one in the original and in modern English, free.',
+  poems: 'The Sonnets',
+  poemsSub: 'All 154, each beside the same poem in plain modern English.',
   original: 'As written',
   modern: 'In modern English',
 } as const
@@ -172,7 +192,7 @@ export const SHAKESPEARE_COPY = {
 const EAGER_COVERS = 9
 
 export function renderShakespearePage(assets: ShakespearePageAssets, content: ShakespearePageContent): string {
-  const { plays, demo } = content
+  const { plays, demo, poems = [] } = content
   const copy = SHAKESPEARE_COPY
   const description = copy.description(plays.length)
   const canonical = `https://tinct.app${SHAKESPEARE_PATH}`
@@ -241,6 +261,14 @@ export function renderShakespearePage(assets: ShakespearePageAssets, content: Sh
     ${plays.map(cover).join('\n    ')}
   </ul>
 </section>
+${poems.length ? `
+<section class="shk-plays shk-poems" id="poems" aria-labelledby="poems-title">
+  <h2 id="poems-title">${esc(copy.poems)}</h2>
+  <p>${esc(copy.poemsSub)}</p>
+  <ul class="shk-covers">
+    ${poems.map((poem, index) => cover(poem, EAGER_COVERS + index)).join('\n    ')}
+  </ul>
+</section>` : ''}
 </main>
 
 <footer class="try-footer">

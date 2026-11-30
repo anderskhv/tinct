@@ -58,6 +58,8 @@
 .shk-plays { max-width: 1400px; margin: 0 auto; padding: 44px 32px 72px 56px; scroll-margin-top: 48px; }
 .shk-plays h2 { margin: 0 0 4px; font: 600 26px/1.15 var(--tui-font-display); }
 .shk-plays > p { margin: 0 0 14px; font: 400 17px/1.4 var(--tui-font-serif); color: var(--try-muted-on-dark); }
+/* The Sonnets, under the plays: the same covers, closer to them. */
+.shk-plays + .shk-poems { padding-top: 0; }
 .shk-covers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 22px 14px; }
 .shk-covers a { display: block; font: 400 15px/1.2 var(--tui-font-serif); color: var(--try-cream-ink); text-decoration: none; }
 .shk-covers img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 2px; margin-bottom: 6px; background: #1a1713; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); }
