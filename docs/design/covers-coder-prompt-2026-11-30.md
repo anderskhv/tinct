@@ -1,13 +1,13 @@
 Coding task, assigned by Anders: publish the approved new book covers.
 
 Source, on branch claude/happy-brown-0x2zcz (git fetch origin claude/happy-brown-0x2zcz):
-- docs/design/covers-children-2026-11-30/ : 9 covers (<id>.webp), plan.json, briefs, render-layouts.cjs, plan_check.py
-- docs/design/covers-library-2026-11-30/ : 114 covers (covers/<id>.webp), plan.json, briefs.py, build_plan.py, render-all.cjs, paint-all.cjs
+- docs/design/covers-final-2026-11-30/<id>.webp : the 123 approved covers, final, 1080x1620. These are the files to ship.
+- docs/design/covers-children-2026-11-30/ and docs/design/covers-library-2026-11-30/ : the plans, briefs and renderers they were made with (reference for step 5)
 - DECISIONS.md entries of 30 Nov 2026 (cover variety, titles, layouts, children's shelves, library covers, approval)
-Approved covers are final: do not repaint, recrop or restyle any of them. The five Conjecture Institute books keep their covers.
+Approved covers are final: do not repaint, recrop, re-render or restyle any of them. Resize only where a surface needs a smaller file. The five Conjecture Institute books keep their covers.
 
 Do, on a new branch from main:
-1. Render at double size. The webp files are 540x810. Re-render all 123 from their plan.json and source paintings at deviceScaleFactor 2 (1080x1620), using the renderers in those folders unchanged except the scale. The paintings (out/<id>.jpg, newcovers/<id>-<n>-painting.jpg) are not in the repo: ask Anders for them if you cannot find them; if they are unavailable, ship the 540x810 files rather than upscale, and say so.
+1. Check the 123 files are all present and 1080x1620; stop and tell Anders if any is missing.
 2. Replace app/public/covers/v2/<id>.webp for all 123 books. Keep every replaced file, unchanged, in app/public/covers/archive-2026-11/ so any cover can be rolled back.
 3. The library prefers its own painting for 15 books (PAINTED_COVER_IDS in app/public/lab/book-cover.js: frankenstein, jekyll-and-hyde, candide, julius-caesar, the-prince, meditations, jane-eyre, odyssey, crime-and-punishment, pride-and-prejudice, to-the-lighthouse, iliad, the-republic, confessions, nicomachean-ethics). Those must show the new cover too, on every surface book-cover.js serves. Choose the smallest correct change (replace their assets/<id>.jpg and thumbs, or drop them from the list so covers/v2 is used), keep the old files in the archive folder, then rerun node scripts/build-cover-derivatives.mjs and keep src/libraryCoverDerivatives.test.ts and the other cover tests passing. Hardcoded cover paths (for example library_2/reading-table.js) must still resolve.
 4. Treasure Island has no cover today: give it its new one wherever covers are registered.
