@@ -61,3 +61,9 @@ A concept for Anders to decide on. It builds on `docs/danish-plan-2026-10-19.md`
 2. **How much of the interface to translate:** recommendation, only the reading surface (step 2), not the whole app.
 3. **How the language is chosen:** recommendation, set by the Danish link or chosen in Settings, never guessed.
 4. **Who spot-checks:** Anders, plus one or two Danish readers, one chapter per book and the copy table once.
+
+## Signed-in readers (Anders, 30 Nov)
+
+- **The language follows the book:** reading a Danish edition means Danish screens and Danish AI answers. An English book keeps everything in English, as today. Nothing to set up.
+- **Sprog in the T menu:** "Følg bogen" (follow the book, the default), "Dansk" or "English". The choice is saved with the account, so it follows the reader across devices. Store it alongside the existing reading-languages profile setting; if that needs a schema change, ask Anders first.
+- **Shown once:** the first time a Danish edition opens after the change, one quiet line: "Tinct taler nu dansk her. Skift under menuen → Sprog." No pop-up.
