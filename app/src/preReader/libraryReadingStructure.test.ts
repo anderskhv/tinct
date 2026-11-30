@@ -12,8 +12,9 @@ describe('Library 2 published reading structures', () => {
   it('gives every published book an honest, non-Danish structure', () => {
     // 113 with The Master and Margarita (2026-11-05).
     // 114 with Pinocchio (2026-11-10).
-    // 122 with the eight young-reader books (2026-11-20).
-    expect(catalogue.books).toHaveLength(122)
+    // 122 with the eight young-reader books (2026-11-20); 126 with four Shakespeare titles (2026-11-30).
+    // 127 with The Adventures of Sherlock Holmes (2026-11-30).
+    expect(catalogue.books).toHaveLength(127)
     for (const book of catalogue.books) {
       expect(book.readingStructure.editionKey).toBeTruthy()
       expect(book.editions.find(edition => edition.key === book.readingStructure.editionKey)?.language).not.toBe('da')

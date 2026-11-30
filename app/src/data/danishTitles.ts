@@ -85,6 +85,7 @@ export const DANISH_TITLES: Record<string, DanishTitle> = {
   'war-and-peace': { titles: ['Krig og fred'], source: 'established' },
   'great-expectations': { titles: ['Store forventninger'], source: 'established' },
   'sense-and-sensibility': { titles: ['Fornuft og følelse'], source: 'established' },
+  'adventures-of-sherlock-holmes': { titles: ["Sherlock Holmes' eventyr"], source: 'established' },
   'wuthering-heights': { titles: ['Stormfulde højder'], source: 'established' },
   'alice-in-wonderland': { titles: ['Alice i Eventyrland'], source: 'established' },
   'jungle-book': { titles: ['Junglebogen'], source: 'established' },
@@ -107,6 +108,10 @@ export const DANISH_TITLES: Record<string, DanishTitle> = {
   'as-you-like-it': { titles: ['Som man behager'], source: 'established' },
   'measure-for-measure': { titles: ['Lige for lige'], source: 'established' },
   'henry-iv-part-2': { titles: ['Henrik IV'], source: 'established' },
+  // Four Shakespeare titles, 30 Nov 2026: the titles their Danish onboarding (books/wip/<id>) uses.
+  'henry-iv-part-1': { titles: ['Henry IV, del 1', 'Henrik IV'], source: repo('henry-iv-part-1') },
+  'two-gentlemen-of-verona': { titles: ['De to herrer fra Verona'], source: repo('two-gentlemen-of-verona') },
+  'sonnets': { titles: ['Shakespeares sonetter', 'Sonetter'], source: repo('sonnets') },
   // Looked up for /nudansk (Anders, 27 Nov 2026: "use what the normal Danish title is", never our own translation),
   // in the Royal Library's catalogue (soeg.kb.dk) and lex.dk. Four books on that page have no Danish edition under
   // any title that could be found (Church's two Homer retellings, Hawthorne's two volumes as one book, Nesbit's

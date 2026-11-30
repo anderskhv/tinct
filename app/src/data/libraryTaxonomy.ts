@@ -1117,6 +1117,102 @@ export const LIBRARY_BOOK_META: LibraryBookMeta[] = [
     ]
   },
   {
+    "id": "henry-iv-part-1",
+    "title": "Henry IV, Part 1",
+    "author": "William Shakespeare",
+    "year": "c. 1597",
+    "ySort": 1597.4,
+    "form": "drama",
+    "era": "early-modern",
+    "hue": 350,
+    "sub": "history",
+    "blurb": "A wild prince, a fat knight and a hot-headed rebel meet at Shrewsbury.",
+    "themes": [
+      "kingship",
+      "honour",
+      "friendship"
+    ],
+    "shelves": [
+      "shakespeare-history"
+    ],
+    "langs": [
+      "EN",
+      "DA"
+    ]
+  },
+  {
+    "id": "richard-ii",
+    "title": "Richard II",
+    "author": "William Shakespeare",
+    "year": "c. 1595",
+    "ySort": 1595.4,
+    "form": "drama",
+    "era": "early-modern",
+    "hue": 20,
+    "sub": "history",
+    "blurb": "An anointed king loses his crown, and finds himself when it is gone.",
+    "themes": [
+      "kingship",
+      "legitimacy",
+      "loss"
+    ],
+    "shelves": [
+      "shakespeare-history"
+    ],
+    "langs": [
+      "EN",
+      "DA"
+    ]
+  },
+  {
+    "id": "two-gentlemen-of-verona",
+    "title": "The Two Gentlemen of Verona",
+    "author": "William Shakespeare",
+    "year": "c. 1590",
+    "ySort": 1590.4,
+    "form": "drama",
+    "era": "early-modern",
+    "hue": 120,
+    "sub": "comedy",
+    "blurb": "Two best friends, one woman in Milan, and a heroine in disguise.",
+    "themes": [
+      "friendship",
+      "love",
+      "betrayal"
+    ],
+    "shelves": [
+      "shakespeare-comedy"
+    ],
+    "langs": [
+      "EN",
+      "DA"
+    ]
+  },
+  {
+    "id": "sonnets",
+    "title": "Shakespeare's Sonnets",
+    "author": "William Shakespeare",
+    "year": "1609",
+    "ySort": 1609.4,
+    "form": "epic",
+    "era": "early-modern",
+    "hue": 330,
+    "sub": "poetry",
+    "blurb": "154 poems of love, time and desire.",
+    "themes": [
+      "love",
+      "time",
+      "beauty"
+    ],
+    "shelves": [
+      "poetry"
+    ],
+    "langs": [
+      "EN",
+      "DA"
+    ]
+  },
+  {
     "id": "merry-wives-of-windsor",
     "title": "The Merry Wives of Windsor",
     "author": "William Shakespeare",
@@ -2606,7 +2702,8 @@ export const LIBRARY_BOOK_META: LibraryBookMeta[] = [
       "detective-fiction"
     ],
     "langs": [
-      "EN"
+      "EN",
+      "DA"
     ]
   },
   {
@@ -3397,6 +3494,11 @@ export const LIBRARY_SHELVES: Record<string, LibraryShelf> = {
     "sub": "Dante and Milton",
     "hue": 265
   },
+  "poetry": {
+    "title": "Poetry",
+    "sub": "Sonnets and shorter poems",
+    "hue": 330
+  },
   "medieval-epics": {
     "title": "Medieval Epics",
     "sub": "Beowulf",
@@ -3534,7 +3636,8 @@ export const LIBRARY_HOUSES: LibraryHouse[] = [
     "shelves": [
       "ancient-epics",
       "sacred-epics",
-      "medieval-epics"
+      "medieval-epics",
+      "poetry"
     ]
   },
   {

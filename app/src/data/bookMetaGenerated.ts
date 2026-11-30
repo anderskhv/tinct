@@ -718,4 +718,34 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     bookName: 'The Secret Garden',
     author: 'Frances Hodgson Burnett',
   },
+  'henry-iv-part-1': {
+    title: 'Henry IV, Part 1 in modern English, free to read | Tinct',
+    description: 'Henry IV, Part 1 in modern English, with the original edition to compare. Read free, no ads, with an AI companion that explains any passage.',
+    bookName: 'Henry IV, Part 1',
+    author: 'William Shakespeare',
+  },
+  'richard-ii': {
+    title: 'Richard II in modern English, free to read | Tinct',
+    description: 'Richard II in modern English, with the original edition to compare. Read free, no ads, with an AI companion that explains any passage.',
+    bookName: 'Richard II',
+    author: 'William Shakespeare',
+  },
+  'two-gentlemen-of-verona': {
+    title: 'The Two Gentlemen of Verona in modern English | Tinct',
+    description: 'The Two Gentlemen of Verona in modern English, with the original edition to compare. Read free, no ads, with an AI companion that explains any passage.',
+    bookName: 'The Two Gentlemen of Verona',
+    author: 'William Shakespeare',
+  },
+  'sonnets': {
+    title: 'Shakespeare\'s Sonnets in modern English | Tinct',
+    description: 'Shakespeare\'s Sonnets in modern English, with the original edition to compare. Read free, no ads, with an AI companion that explains any passage.',
+    bookName: 'Shakespeare\'s Sonnets',
+    author: 'William Shakespeare',
+  },
+  'adventures-of-sherlock-holmes': {
+    title: 'Read The Adventures of Sherlock Holmes online free, in modern English | Tinct',
+    description: 'The Adventures of Sherlock Holmes has 12 chapters. Read the full text free online in modern English beside Arthur Conan Doyle\'s original. No sign-up, no ads.',
+    bookName: 'The Adventures of Sherlock Holmes',
+    author: 'Arthur Conan Doyle',
+  },
 }
