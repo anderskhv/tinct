@@ -232,7 +232,8 @@ export const DEFAULT_LAB_PREFS: LabPrefs = {
   audioFollowsPrimary: true,
   audioSpeed: 1,
   darkMode: false,
-  theme: 'system',
+  // Light for a reader who has not chosen (Anders, 30 Nov 2026; was System, which opened dark on a dark device).
+  theme: 'light',
   fontFamily: null,
   fontSize: LAB_PHONE_DEFAULT_FONT_SIZE,
   fontSizeExplicit: false,
