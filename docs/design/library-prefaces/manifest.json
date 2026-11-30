@@ -1222,6 +1222,46 @@
       "sha256": "55dc16d3be5e4abc23856f76f3d2db591745f22bedbc4bd13b302d787be5d6a3",
       "wordCount": 81,
       "reviewStatus": "content-package-onboarding-about"
+    },
+    {
+      "bookId": "henry-iv-part-1",
+      "title": "Henry IV, Part 1",
+      "author": "William Shakespeare",
+      "language": "en",
+      "sourceFile": "app/src/data/prefaces/henry-iv-part-1.txt",
+      "sha256": "fef80bf1014d0d458729403d7c15a0cf601d33f61b76ce2ecfa34169493c90c8",
+      "wordCount": 168,
+      "reviewStatus": "content-package-onboarding-about"
+    },
+    {
+      "bookId": "richard-ii",
+      "title": "Richard II",
+      "author": "William Shakespeare",
+      "language": "en",
+      "sourceFile": "app/src/data/prefaces/richard-ii.txt",
+      "sha256": "ae79d21f374dd89df87eb2b95a36f8e59a7707ea54441c211fe6c07919d60b64",
+      "wordCount": 166,
+      "reviewStatus": "content-package-onboarding-about"
+    },
+    {
+      "bookId": "two-gentlemen-of-verona",
+      "title": "The Two Gentlemen of Verona",
+      "author": "William Shakespeare",
+      "language": "en",
+      "sourceFile": "app/src/data/prefaces/two-gentlemen-of-verona.txt",
+      "sha256": "29a73abcdb307435373ff02d426ac4132270d9a1b274107353d50450aeaa121d",
+      "wordCount": 173,
+      "reviewStatus": "content-package-onboarding-about"
+    },
+    {
+      "bookId": "sonnets",
+      "title": "Shakespeare's Sonnets",
+      "author": "William Shakespeare",
+      "language": "en",
+      "sourceFile": "app/src/data/prefaces/sonnets.txt",
+      "sha256": "8897319e77e66f22393d05abc9fe9b2ebadc3a0a1225f29c8514b40522c93043",
+      "wordCount": 181,
+      "reviewStatus": "content-package-onboarding-about"
     }
   ]
 }
