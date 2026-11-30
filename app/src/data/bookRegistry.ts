@@ -3419,6 +3419,8 @@ export const SENSE_AND_SENSIBILITY: Book = {
   editions: [
     { key: 'original-en', language: 'en', style: 'original', label: 'Austen (Original)', year: 1811, aligned: true, hasAudio: true },
     { key: 'modern-en', language: 'en', style: 'modern', label: 'Modern English', aligned: true, hasAudio: true },
+    // Danish batch 2 (books/wip/sense-and-sensibility; Anders, 30 Nov 2026). Text only: no recordings.
+    { key: 'modern-da', language: 'da', style: 'modern', label: 'Moderne Dansk', aligned: true, hasAudio: false },
   ],
 }
 
