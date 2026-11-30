@@ -151,6 +151,15 @@ export function freeModeEditionFor(available: Array<Pick<Edition, 'key'>>, saved
   return keys.has('original-en') ? 'original-en' : null
 }
 
+/**
+ * The main edition of Both, where the page the reader came from sets one: from /shakespeare the original, so it is the
+ * left column and the modern the right (Anders, 30 Nov 2026: "the original on left, translation on right"). Null
+ * keeps the reader's current main edition (the other pages).
+ */
+export function freeModeBothMain(ref: FreeModeRef | null): FreeModeEdition | null {
+  return ref === 'shakespeare' ? 'original-en' : null
+}
+
 /** The other of the two: the Compare edition behind Both, and the one the switch goes to. */
 export function otherFreeModeEdition(key: string, modern: FreeModeModernEdition = FREE_MODE_MODERN): FreeModeEdition {
   return key === 'original-en' ? modern : 'original-en'
