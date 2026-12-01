@@ -50,13 +50,15 @@ public class MainActivity extends BridgeActivity {
         WebView webView = getBridge().getWebView();
         getBridge().setWebViewClient(new BridgeWebViewClient(getBridge()) {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                // Book files, covers and library images (NativeBooksStore.REMOTE_PREFIXES): a downloaded book's own
+                // copy first; else the bundled file (remote answers null and Capacitor serves it); else tinct.app.
                 if ("https".equals(request.getUrl().getScheme()) && "localhost".equals(request.getUrl().getHost())
-                    && "GET".equals(request.getMethod()) && request.getUrl().getPath() != null
-                    && (request.getUrl().getPath().startsWith("/data/") || request.getUrl().getPath().startsWith("/covers/") || request.getUrl().getPath().startsWith("/lab/prefaces/"))) {
+                    && "GET".equals(request.getMethod()) && NativeBooksStore.servesRemotely(request.getUrl().getPath())) {
                     NativeBooksStore store = NativeBooksStore.get(getApplicationContext());
                     WebResourceResponse cached = store.asset(request.getUrl().getPath());
                     if (cached != null) return cached;
-                    // A book not on this device yet reads from tinct.app while it downloads (nativeBooks.ts).
+                    // A book not on this device yet reads from tinct.app while it downloads (nativeBooks.ts); library
+                    // images the APK leaves out arrive the same way and are kept for offline use.
                     WebResourceResponse remote = store.remote(request.getUrl().getPath());
                     if (remote != null) return remote;
                 }

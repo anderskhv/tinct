@@ -1,10 +1,29 @@
 # Android APK release
 
-Tinct uses the shared library and reader inside its Capacitor Android app. E-ink is an explicit display preference shared across the library, reader and account pages. The base contains the Bible and Frankenstein, five reader fonts, dictionaries, cover artwork and existing annotation recovery assets. Other published books download when opened.
+Tinct uses the shared library and reader inside its Capacitor Android app. E-ink is an explicit display preference shared across the library, reader and account pages. The base contains the Bible and Frankenstein, five reader fonts, dictionaries, their cover artwork and annotation recovery assets. Other published books download when opened; their library images arrive on demand (see below).
 
 A book opens at once. Once reading starts, the reader downloads it in the background for offline reading; until it is installed, its text is read from tinct.app (`NativeBooksStore.remote`). The library only registers a book; nothing downloads before reading starts. On a known e-reader (by maker: Onyx Boox, PocketBook, Kobo/tolino, Bigme, Meebook, Boyue/Likebook, Ratta, inkBOOK, MobiScribe) the app adds `TinctEink/1` to its user agent, and e-ink is on until the reader chooses otherwise. In the reader, page keys and the volume keys turn pages; while the voice plays, volume keys stay volume (1.2, 30 Nov 2026).
 
 Downloaded books are hash checked and activated atomically. Already installed text remains pinned; adding a book or edition never clears private reading records. APK review builds use `app.tinct.reader.review`, separately from the production package `app.tinct.reader`.
+
+## What the APK carries (1.3, 1 Dec 2026)
+
+The APK is about 47 MB (178 MB before 1.3). `app/scripts/android/prepare-assets.mjs` removes from the bundled web build, by the rule in `app/scripts/android/native-assets.mjs`:
+
+- **Website-only files**, never requested by the app: the story page's assets (`assets/about-v20`), the About page's demo (`lab/try`), e-mail art, share images, landing images and the library's desktop films (`lab/library_2/assets/scenes`; phones and e-readers show the still painting). In the app, `/about` and `/story` open the reader shell, as before.
+- **Other books' library images and maps, read on demand**: catalogue covers (`covers/v2`), painted covers and their copies, author portraits (`lab/library_2/assets/author-flaps`), pictures inside books (`data/figures`) and edition-revision maps (`data/edition-migrations`).
+
+The app shell, the library's rooms and scenes, fonts, dictionaries and every file of the Bible and Frankenstein stay bundled, so those two read fully offline from first launch.
+
+`NativeBooksStore.remote` serves a missing file under `/data/`, `/covers/`, `/lab/prefaces/` or `/lab/library_2/assets/` from tinct.app (GET on `https://localhost` only, no redirects, no `..`, `//`, `?` or `#`; the films are never fetched). Images (`/covers/`, `/data/figures/`, `/lab/library_2/assets/`) are kept in `remote-cache/` in the app's no-backup files: written atomically, at most 100 MB, oldest first out, read again from tinct.app after 30 days when online and used however old when offline. Book text and revision maps are not cached there; text is kept by downloading the book.
+
+Offline behaviour:
+
+- **First launch, offline**: the library opens with the Bible and Frankenstein whole; other books show the paper cover (title and author) and no author portrait, and open once online.
+- **After an image has been shown once online**: it shows offline (until evicted from the 100 MB cache).
+- **After a book download**: its text, Cast, introduction and cover work offline; its pictures (`data/figures`) only once shown online. A reader whose saved places predate a text revision of a non-bundled book keeps the old place offline; it moves when the revision map can be read.
+
+The acceptance workflow's `app/scripts/android/inspect-apk.py` fails when the debug APK exceeds 60 MB, when a website-only folder is bundled again, or when one of the bundled books' offline files is missing.
 
 ## Signing and delivery
 

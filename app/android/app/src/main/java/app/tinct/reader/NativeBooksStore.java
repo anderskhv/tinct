@@ -23,6 +23,7 @@ final class NativeBooksStore {
     }
     private final Context context;
     private final File root;
+    private final File remoteCache;
     private final Map<String, File> activeFiles = new ConcurrentHashMap<>();
     private final Map<String, JSONObject> pinned = new ConcurrentHashMap<>();
     private volatile JSONObject index;
@@ -34,6 +35,11 @@ final class NativeBooksStore {
         this.context = context;
         root = new File(context.getNoBackupFilesDir(), "native-books");
         root.mkdirs();
+        // Library images and book pictures read from tinct.app (keptRemote); public files only, never reader data.
+        remoteCache = new File(context.getNoBackupFilesDir(), "remote-cache");
+        remoteCache.mkdirs();
+        File[] unfinished = remoteCache.listFiles((dir, name) -> name.endsWith(".partial"));
+        if (unfinished != null) for (File file : unfinished) file.delete();
         try {
             index = readJsonAsset("public/native-books/index.json");
             JSONObject config = readJsonAsset("public/native-books/bundled.json");
@@ -317,13 +323,55 @@ final class NativeBooksStore {
         return hex.toString();
     }
     /**
-     * A public book file that is neither downloaded nor bundled, read from tinct.app (the same files a download
-     * fetches), so a book opens at once while it downloads in the background. Null when it is bundled (the app's
-     * own assets serve it) or the network fails; never for a path that leaves the public book folders.
+     * URL prefixes of public files the app reads from tinct.app when they are not bundled (the APK leaves most
+     * books' files and library images out: scripts/android/native-assets.mjs, NATIVE_REMOTE_PREFIXES).
+     */
+    static final String[] REMOTE_PREFIXES = { "/data/", "/covers/", "/lab/prefaces/", "/lab/library_2/assets/" };
+    /** Of those, the images kept in remote-cache/ after first view, so they show offline (NATIVE_CACHED_PREFIXES). */
+    static final String[] CACHED_PREFIXES = { "/covers/", "/data/figures/", "/lab/library_2/assets/" };
+    /** Never fetched: the desktop library films (NATIVE_REMOTE_EXCLUDED); the painting stays in their place. */
+    static final String[] REMOTE_EXCLUDED = { "/lab/library_2/assets/scenes/" };
+    /** remote-cache/ keeps at most this much; the oldest kept files go first. */
+    static final long REMOTE_CACHE_LIMIT = 100L * 1024 * 1024;
+    private static final int REMOTE_CACHE_FILE_LIMIT = 16 * 1024 * 1024;
+    /** A kept image is read again from tinct.app after this long when online; offline it is used however old. */
+    private static final long REMOTE_CACHE_FRESH_MS = 30L * 24 * 60 * 60 * 1000;
+    private final Object remoteCacheLock = new Object();
+
+    /** A public path remote() may read: one of REMOTE_PREFIXES, never one that could leave it or carry a query. */
+    static boolean servesRemotely(String path) {
+        if (path == null || !path.startsWith("/") || path.contains("..") || path.contains("//") || path.contains("?")
+            || path.contains("#") || path.contains("\\")) return false;
+        for (String prefix : REMOTE_EXCLUDED) if (path.startsWith(prefix)) return false;
+        for (String prefix : REMOTE_PREFIXES) if (path.startsWith(prefix)) return true;
+        return false;
+    }
+    private static boolean keptRemotely(String path) {
+        for (String prefix : CACHED_PREFIXES) if (path.startsWith(prefix)) return true;
+        return false;
+    }
+    private static String mimeType(String path) {
+        return path.endsWith(".webp") ? "image/webp" : path.endsWith(".jpg") || path.endsWith(".jpeg") ? "image/jpeg"
+            : path.endsWith(".png") ? "image/png" : path.endsWith(".txt") ? "text/plain" : "application/json";
+    }
+    private static WebResourceResponse respond(String mime, int status, String reason, InputStream body, long length) {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Cache-Control", "no-cache");
+        if (length >= 0) headers.put("Content-Length", String.valueOf(length));
+        return new WebResourceResponse(mime, mime.startsWith("image/") ? null : "UTF-8", status, reason, headers, body);
+    }
+
+    /**
+     * A public file that is neither downloaded nor bundled, read from tinct.app (for a book, the same files a download
+     * fetches), so a book opens at once while it downloads in the background. Library images and a book's pictures are
+     * kept in remote-cache/ (keptRemote). Null when it is bundled (the app's own assets serve it) or the network fails
+     * with nothing kept; never for a path outside REMOTE_PREFIXES.
      */
     WebResourceResponse remote(String path) {
-        if (!path.startsWith("/") || path.contains("..") || path.contains("//") || path.contains("?") || path.contains("#")) return null;
+        if (!servesRemotely(path)) return null;
         try (InputStream bundledFile = context.getAssets().open("public" + path)) { return null; } catch (IOException notBundled) { /* read it from tinct.app */ }
+        String mime = mimeType(path);
+        if (keptRemotely(path)) return keptRemote(path, mime);
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection) new URL(origin + path).openConnection();
@@ -332,8 +380,6 @@ final class NativeBooksStore {
             int status = connection.getResponseCode();
             Map<String, String> headers = new HashMap<>();
             headers.put("Cache-Control", "no-cache");
-            String mime = path.endsWith(".webp") ? "image/webp" : path.endsWith(".jpg") ? "image/jpeg" : path.endsWith(".png") ? "image/png"
-                : path.endsWith(".txt") ? "text/plain" : "application/json";
             if (status != 200) { connection.disconnect(); return new WebResourceResponse(mime, null, status, "Not available", headers, new ByteArrayInputStream(new byte[0])); }
             final HttpURLConnection open = connection;
             InputStream body = new FilterInputStream(connection.getInputStream()) {
@@ -343,6 +389,93 @@ final class NativeBooksStore {
         } catch (IOException offline) {
             if (connection != null) connection.disconnect();
             return null;
+        }
+    }
+
+    /**
+     * A library image or book picture: the kept copy while fresh; else tinct.app's, kept (atomically) for next time;
+     * else, offline or when tinct.app cannot answer, the kept copy however old. Null offline with nothing kept: the
+     * page shows the paper cover or its placeholder, as for any image that fails.
+     */
+    private WebResourceResponse keptRemote(String path, String mime) {
+        // Named by the path's hash, so no request can name a file of its own choosing.
+        String name = path.substring(path.lastIndexOf('/') + 1);
+        String extension = name.matches(".*\\.[a-z0-9]{1,5}") ? name.substring(name.lastIndexOf('.')) : "";
+        File kept;
+        try {
+            kept = new File(remoteCache, sha256(path.getBytes(StandardCharsets.UTF_8)) + extension);
+        } catch (Exception unavailable) { return null; }
+        if (kept.isFile() && System.currentTimeMillis() - kept.lastModified() < REMOTE_CACHE_FRESH_MS) {
+            WebResourceResponse fresh = keptResponse(kept, mime);
+            if (fresh != null) return fresh;
+        }
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(origin + path).openConnection();
+            connection.setInstanceFollowRedirects(false);
+            connection.setConnectTimeout(12000); connection.setReadTimeout(30000);
+            int status = connection.getResponseCode();
+            if (status != 200) {
+                WebResourceResponse old = keptResponse(kept, mime);
+                return old != null ? old : respond(mime, status, "Not available", new ByteArrayInputStream(new byte[0]), 0);
+            }
+            byte[] body;
+            try (InputStream stream = connection.getInputStream(); ByteArrayOutputStream result = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[32768]; int count;
+                while ((count = stream.read(buffer)) != -1) {
+                    if ((long) result.size() + count > REMOTE_CACHE_FILE_LIMIT) throw new IOException("Image too large to keep");
+                    result.write(buffer, 0, count);
+                }
+                body = result.toByteArray();
+            }
+            keep(kept, body);
+            return respond(mime, 200, "OK", new ByteArrayInputStream(body), body.length);
+        } catch (IOException offline) {
+            return keptResponse(kept, mime);
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+    private static WebResourceResponse keptResponse(File kept, String mime) {
+        try {
+            return respond(mime, 200, "OK", new FileInputStream(kept), kept.length());
+        } catch (IOException missing) { return null; }
+    }
+    /** Written whole to a temporary file, then renamed into place: a reader never sees half an image. */
+    private void keep(File target, byte[] body) {
+        File partial = null;
+        try {
+            remoteCache.mkdirs();
+            partial = File.createTempFile(target.getName(), ".partial", remoteCache);
+            try (FileOutputStream stream = new FileOutputStream(partial)) { stream.write(body); stream.getFD().sync(); }
+            if (!partial.renameTo(target)) throw new IOException("Could not keep an image");
+            partial = null;
+            trimRemoteCache();
+        } catch (IOException error) {
+            android.util.Log.w("TinctBooks", "Could not keep a library image for offline use");
+        } finally {
+            if (partial != null) partial.delete();
+        }
+    }
+    /** Holds remote-cache/ to REMOTE_CACHE_LIMIT, removing the oldest kept files first. */
+    private void trimRemoteCache() {
+        synchronized (remoteCacheLock) {
+            File[] files = remoteCache.listFiles();
+            if (files == null) return;
+            List<File> kept = new ArrayList<>();
+            final Map<File, Long> written = new HashMap<>();
+            long total = 0;
+            for (File file : files) {
+                if (!file.isFile() || file.getName().endsWith(".partial")) continue;
+                kept.add(file); written.put(file, file.lastModified()); total += file.length();
+            }
+            if (total <= REMOTE_CACHE_LIMIT) return;
+            Collections.sort(kept, (a, b) -> Long.compare(written.get(a), written.get(b)));
+            for (File file : kept) {
+                if (total <= REMOTE_CACHE_LIMIT) break;
+                long size = file.length();
+                if (file.delete()) total -= size;
+            }
         }
     }
 
