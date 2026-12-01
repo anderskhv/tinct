@@ -1,4 +1,4 @@
-<title>Careful Highlighter</title>
+<title>Careful Highlighter Handoff</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
@@ -41,6 +41,11 @@ mark{background:none;color:inherit;cursor:pointer}
 .notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 @media (max-width:760px){.notes{grid-template-columns:1fr}}
 .notes div{display:grid;gap:4px;align-content:start} .notes b{font:500 17px/1.25 var(--serif)} .notes p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+.spec{background:var(--paper);border-radius:12px;padding:22px 26px;box-shadow:0 4px 14px rgba(40,30,15,.08);display:grid;gap:8px}
+.spec h3{margin:10px 0 0;font:500 18px/1.25 var(--serif)}
+.spec p,.spec li{font-size:14.5px;line-height:1.55;color:var(--muted);margin:0}
+.spec ul{margin:0;padding-left:20px;display:grid;gap:5px}
+.spec code{font-family:inherit;color:var(--text);background:rgba(32,26,19,.06);padding:1px 5px;border-radius:5px}
 </style>
 
 <div class="wrap">
@@ -70,6 +75,33 @@ mark{background:none;color:inherit;cursor:pointer}
     <div class="inks" id="inks"></div>
   </section>
 
+  <section class="spec" aria-label="Handoff spec">
+    <h2>Handoff spec: binding</h2>
+    <p>Approved by Anders on 1 Dec 2026. This replaces section 1 (highlights) of reader-feel-handoff-2026-11-19.html. The function <code>stroke()</code> and <code>draw()</code> in this file's script are the reference implementation: port them, do not reinvent them. Every value below is copied as written. If something cannot match exactly, stop that part, explain why, propose the smallest deviation and wait for Anders's yes.</p>
+    <h3>Scope</h3>
+    <ul><li>Only how a highlight is drawn changes. How highlights are made, stored, synced, coloured in menus and removed stays exactly as today.</li>
+    <li>Light and Book papers. Night and e-ink keep today's highlight look; propose values separately and ask Anders before changing them.</li></ul>
+    <h3>Structure</h3>
+    <ul><li>One stroke per line fragment of a highlight (the range's client rects), drawn as an SVG at the fragment's true pixel size. Never one shape stretched over a highlight.</li>
+    <li>Strokes live in a layer behind the text, with <code>mix-blend-mode: multiply</code>. The text is drawn on top and is never filtered, recoloured or moved.</li>
+    <li>Randomness is seeded from a stable hash of the highlight's id plus the fragment index, so a highlight keeps exactly the same shape across renders, reloads and devices.</li>
+    <li>Redraw when layout changes (resize, font size, edition, page turn). Draw only visible pages; no work per animation frame.</li></ul>
+    <h3>Geometry (font size f, fragment width w)</h3>
+    <ul><li>Band height <code>h = 1.18 f</code>, centred on the fragment's vertical middle, moved down by <code>0.04 f</code>.</li>
+    <li>Left end: first fragment starts <code>1.5px ± 0.5</code> before the text; a continuation line starts 3px before. Right end: last fragment ends <code>1.5px + 0 to 1.5</code> after the text; a continuation line ends 3px after.</li>
+    <li>Chisel slant <code>s = min(0.26 h, 8px)</code>, centred on each end: the top edge is shifted <code>+s/2</code>, the bottom edge <code>−s/2</code>.</li>
+    <li>Top edge at <code>1.2px ± 0.25</code>, bottom edge at <code>h − 1.2px ± 0.25</code>. Both edges drift together by up to <code>±0.6px</code> along the line and carry a sine wobble of 0.25px, drawn as cubic curves with control points at 30% and 70% of the width.</li></ul>
+    <h3>Ink (opacity a per colour)</h3>
+    <ul><li>Vertical gradient: <code>1.32a</code> at the top edge, <code>a</code> at 16%, <code>0.96a</code> at 84%, <code>1.26a</code> at the bottom edge.</li>
+    <li>Landing and lifting: the first fragment adds <code>0.55a</code> at its start, fading to nothing over <code>min(14px, 25% of w)</code>; the last fragment adds <code>0.4a</code> at its end, over <code>min(9px, 20% of w)</code>.</li>
+    <li>Felt streaks: <code>feTurbulence</code> fractalNoise, baseFrequency <code>(0.006 to 0.010, 0.55)</code>, numOctaves 2, mapped to alpha <code>0.28 R + 0.8</code> and multiplied into the stroke.</li>
+    <li>Soft edge: <code>feTurbulence</code> baseFrequency 0.9 into <code>feDisplacementMap</code> scale 0.9, then <code>feGaussianBlur</code> 0.3.</li>
+    <li>Colours, rgb and a: yellow 255,214,40 at .46 · pink 255,120,150 at .36 · green 120,205,95 at .36 · blue 95,170,235 at .34 · violet 175,140,235 at .34. They replace today's gold, rose, sage, sky and lavender, in that order, in the drawing only.</li>
+    <li>No sweep or other animation when a highlight appears.</li></ul>
+    <h3>Acceptance</h3>
+    <ul><li>Screenshots at 1440 x 900 and 390 x 844, Light and Book papers: one highlight per colour, one spanning three lines, one of a single word, one at the end of a justified line. Compare each with this page at the same font size; they must match.</li>
+    <li>The same highlight looks identical after reload and on a second device. Text selection, the highlight menu and removing a highlight behave as before. Night and e-ink are unchanged unless Anders approved new values.</li></ul>
+  </section>
   <section class="notes">
     <div><b>Why it reads as real</b><p>A highlighter is a flat felt chisel. It lays one even band, cuts its ends at the angle of the tip, and leaves a little more ink where it lands and where it lifts. Those three things, done steadily, are what a careful hand looks like.</p></div>
     <div><b>What changed from before</b><p>The first version wobbled and was grainy, so it looked broken. The approved one stretched one shape to fit, so it looked drawn by a computer. This one draws each line at its true size, so the texture never distorts.</p></div>

@@ -123,7 +123,9 @@ mark.ink.fresh{animation:inkin .38s ease-out both}
     <li><b>Proof is a side-by-side.</b> Each item in the checklist at the end is shown as a screenshot of the reader next to the same state in this file, at the same viewport.</li>
   </ul>
 
-  <h3>1. Highlights: a hand-drawn marker</h3>
+  <h3>1. Highlights: replaced on 1 Dec 2026</h3>
+  <ul><li><b>This section is superseded.</b> Build highlights from <code>docs/design/highlight-careful-hand-2026-12-01.html</code> instead. The old values below are kept for the record only.</li></ul>
+  <h3>1 (old). Highlights: a hand-drawn marker</h3>
   <ul>
     <li>Each highlighted line fragment gets one SVG stroke as its background, stretched to the fragment: <code>background-size:100% 100%; background-repeat:no-repeat; box-decoration-break:clone; padding:.04em 3px; margin:0 -3px</code>. Letters are never filtered or distorted.</li>
     <li>Stroke: <code>viewBox="0 0 200 20" preserveAspectRatio="none"</code>, one of three paths (in <code>INK_PATHS</code> in the script), chosen by a stable hash of the highlight's id, so a highlight never changes shape between renders.</li>
