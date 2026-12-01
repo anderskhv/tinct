@@ -200,9 +200,11 @@ export function renderShakespearePage(assets: ShakespearePageAssets, content: Sh
   const row = (entry: ShakespeareDemoRow) => '<div class="shk-row">'
     + `<p class="shk-original">${entry.original.map(line => `<span class="shk-line">${esc(line)}</span>`).join(' ')}</p>`
     + `<p class="shk-modern">${esc(entry.modern)}</p></div>`
-  const cover = (play: ShakespearePlay, index: number) => `<li><a href="${esc(play.href)}">`
-    + `<img src="${coverArtSrc(play.id)}" alt="" width="300" height="450"${index < EAGER_COVERS ? '' : ' loading="lazy"'} decoding="async">`
-    + `<span>${esc(play.title)}</span></a></li>`
+  // The cover opens the play in free mode, as before; the title links the play's own page, /read/{id}, which search
+  // engines may crawl (/reader is disallowed). Anders, 1 Dec 2026, "C".
+  const cover = (play: ShakespearePlay, index: number) => `<li><a class="shk-cover" href="${esc(play.href)}" aria-label="${esc(`Read ${play.title} free`)}">`
+    + `<img src="${coverArtSrc(play.id)}" alt="" width="300" height="450"${index < EAGER_COVERS ? '' : ' loading="lazy"'} decoding="async"></a>`
+    + `<a class="shk-title" href="/read/${esc(play.id)}"><span>${esc(play.title)}</span></a></li>`
   return `<!doctype html>
 <html lang="en">
 <head>

@@ -244,10 +244,19 @@ export function renderModernEnglishPage(assets: ModernEnglishPageAssets, list?: 
   const copy = COPY[locale]
   const books = list ?? (locale === 'da' ? nudanskBooks() : modernEnglishBooks())
   const shelves = modernEnglishShelves(books, locale)
-  const card = (book: ModernEnglishBook) => `<li class="me-card" data-era="${book.era}"><a href="${esc(book.href)}">`
-    + `<img src="${cover(book.id)}" alt="" width="300" height="450" loading="lazy" decoding="async">`
-    + `<span class="me-card-title">${esc(book.title)}</span><span class="me-card-author">${esc(book.author)}</span>`
-    + (book.source ? `<span class="me-card-source">${esc(book.source)}</span>` : '') + '</a></li>'
+  // English cards (Anders, 1 Dec 2026, "C"): the cover and the lines under the title open the book in free mode, as
+  // before; the title links the book's own page, /read/{id}, which search engines may crawl (/reader is disallowed).
+  // /nudansk keeps one link per card: there are no Danish /read/ pages yet.
+  // A country-restricted book (Master and Margarita: US, RU) answers 451 where Google crawls, so its title keeps free mode.
+  const crawlableHref = (book: ModernEnglishBook) => BOOKS.find(entry => entry.id === book.id)?.restrictedCountries?.length ? book.href : `/read/${book.id}`
+  const details = (book: ModernEnglishBook) => `<span class="me-card-author">${esc(book.author)}</span>`
+    + (book.source ? `<span class="me-card-source">${esc(book.source)}</span>` : '')
+  const image = (book: ModernEnglishBook) => `<img src="${cover(book.id)}" alt="" width="300" height="450" loading="lazy" decoding="async">`
+  const card = (book: ModernEnglishBook) => locale === 'da'
+    ? `<li class="me-card" data-era="${book.era}"><a href="${esc(book.href)}">${image(book)}<span class="me-card-title">${esc(book.title)}</span>${details(book)}</a></li>`
+    : `<li class="me-card is-split" data-era="${book.era}"><a class="me-card-open" href="${esc(book.href)}" aria-label="${esc(`Read ${book.title} free`)}">${image(book)}</a>`
+      + `<a class="me-card-title" href="${esc(crawlableHref(book))}">${esc(book.title)}</a>`
+      + `<a class="me-card-details" href="${esc(book.href)}" tabindex="-1" aria-hidden="true">${details(book)}</a></li>`
   const search = books.map(book => ({ id: book.id, t: book.title, a: book.author, s: book.source, h: book.href }))
   const description = copy.description(books.length)
   const canonical = `https://tinct.app${copy.path}`
