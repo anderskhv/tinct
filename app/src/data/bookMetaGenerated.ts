@@ -408,7 +408,7 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
   },
   'federalist-papers': {
     title: 'Read The Federalist Papers free in modern English | Tinct',
-    description: 'The Federalist Papers has 85 no.s. Read the full text free online in modern English beside the original. No sign-up, no ads.',
+    description: 'The Federalist Papers has 85 no.s. Read the full text free online in modern English beside Hamilton, Madison and Jay\'s original. No sign-up, no ads.',
     bookName: 'The Federalist Papers',
     author: 'Hamilton, Madison, Jay (as "Publius")',
   },
@@ -588,7 +588,7 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
   },
   'ivan-ilyich': {
     title: 'Read The Death of Ivan Ilyich free in modern English | Tinct',
-    description: 'The Death of Ivan Ilyich has 12 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
+    description: 'The Death of Ivan Ilyich has 12 chapters. Read the full text free online in modern English beside Louise & Aylmer Maude\'s translation. No sign-up, no ads.',
     bookName: 'The Death of Ivan Ilyich',
     author: 'Leo Tolstoy',
   },
