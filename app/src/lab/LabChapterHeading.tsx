@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { bookOpening } from './labParagraphStyle'
 import { unitName, useMarginPhone, type MarginBookStart } from './marginPhone/marginPhoneContext'
 import { FREE_MODE, useFreeModeSourceLine } from './freeMode/freeModeContext'
+import { useLanguageNoticeLine } from './labLanguageNotice'
 
 /**
  * Shared by visible pages and inert measurement surfaces. A reader's own book
@@ -60,6 +61,9 @@ export function LabChapterHeading({ title, preview: previewAsked = false, busy =
   // Free reading mode (freeMode.ts): the bare heading, the line naming the Modern English's source and, on a first
   // visit, the phone's hint line; no actions.
   const sourceLine = useFreeModeSourceLine()
+  // The one-time line the first time an edition in another language opens (labLanguageNotice.ts), under the heading
+  // in painted pages and measuring copies alike.
+  const languageNotice = useLanguageNoticeLine()
   const margin = FREE_MODE ? null : marginPills
   const preview = previewAsked && !FREE_MODE
   // The phone's start actions (approved mockup, 9 Nov 2026): soft pills under the book's opening and the heading.
@@ -89,6 +93,7 @@ export function LabChapterHeading({ title, preview: previewAsked = false, busy =
     {/* Kept, hidden, when it repeats the opening: the paginators read its face from it. */}
     <h1 className="lab-passage-headline" data-testid={measuring ? undefined : "lab-passage-headline"} hidden={repeats || undefined}>{title}</h1>
     {sourceLine && <p className="lab-free-source" data-testid={measuring ? undefined : 'lab-free-source'}>{sourceLine}</p>}
+    {languageNotice && <p className="lab-language-notice" lang={languageNotice.lang} data-testid={measuring ? undefined : 'lab-language-notice'}>{languageNotice.text}</p>}
     {/* Each chapter keeps the reader's existing chips (Anders, 10 Nov 2026): ✧ Primer · ✧ Summary. No Quiz on the
         phone; the desktop Margin reader keeps Quiz me in its chapter cards. */}
     {phone && margin && <div className="lab-unit-pills is-start" data-testid={measuring ? undefined : 'lab-unit-start'}>

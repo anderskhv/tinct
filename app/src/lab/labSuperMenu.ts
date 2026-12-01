@@ -6,7 +6,7 @@
  * and Play already sits in the top bar. No section headers, no sub-labels.
  */
 
-export type LabSuperMenuId = 'librarian' | 'conversation' | 'chat' | 'talk' | 'summarize' | 'catchup' | 'snip' | 'notebook' | 'text' | 'editions' | 'audio' | 'ai' | 'angle' | 'library' | 'account'
+export type LabSuperMenuId = 'librarian' | 'conversation' | 'chat' | 'talk' | 'summarize' | 'catchup' | 'snip' | 'notebook' | 'language' | 'text' | 'editions' | 'audio' | 'ai' | 'angle' | 'library' | 'account'
 /** Explain a figure (`snip`) is added by the Original PDF reader itself (PdfOriginalReaderShell), never by labSuperMenuRows. */
 
 export interface LabSuperMenuRow {
@@ -60,6 +60,17 @@ export function readingAngleRow(angle: string): LabSuperMenuRow {
   return { id: 'angle', label: LAB_READING_ANGLE_LABEL, chevron: true, detail: angle.trim() ? angle.trim() : 'Not set' }
 }
 
+/**
+ * Sprog (Danish step 1, Anders 1 Dec 2026): the language of Tinct's answers, for readers who read in a language
+ * besides English (labLanguageNotice.ts decides who). Its own row with a rule before it, ahead of the settings groups,
+ * as on the approved mockup; the detail is the current choice ("Følg bogen", "Dansk", "English"). The label is one of
+ * the fixed Danish strings (i18n/languages.ts REPLY_LANGUAGE_MENU, kept in step by labSuperMenu.test.ts).
+ */
+export const LAB_LANGUAGE_LABEL = 'Sprog'
+export function languageRow(detail: string): LabSuperMenuRow {
+  return { id: 'language', label: LAB_LANGUAGE_LABEL, chevron: true, detail, ruleBefore: true }
+}
+
 const SETTINGS_ROWS: LabSuperMenuRow[] = [
   ...LAB_SETTINGS_GROUPS.map((group, index) => ({ id: group.id, label: group.label, chevron: true, ...(index === 0 ? { ruleBefore: true } : {}) })),
   { id: 'ai', label: LAB_AI_SETTINGS_LABEL, chevron: true },
@@ -85,8 +96,10 @@ function phoneRows(privateBook: boolean): LabSuperMenuRow[] {
  * Chapter actions (Catch me up, approved 2026-09-30, sits right under
  * Summarize), the settings groups, then library (phone only) and account.
  */
-export function labSuperMenuRows({ phone = false, privateBook = false, ownPdf = false, sharedReader = false, summarize = false, readingAngle }: {
+export function labSuperMenuRows({ phone = false, privateBook = false, ownPdf = false, sharedReader = false, summarize = false, readingAngle, language }: {
   phone?: boolean; privateBook?: boolean; ownPdf?: boolean
+  /** Sprog's current choice: adds the Sprog row before the settings groups. Absent: no row (an English-only reader). */
+  language?: string
   /** The open book's reading angle ('' for none): adds the Reading angle row after AI settings. Absent: no row. */
   readingAngle?: string
   /**
@@ -106,7 +119,8 @@ export function labSuperMenuRows({ phone = false, privateBook = false, ownPdf = 
     { id: 'account', label: 'Profile', chevron: true, ruleBefore: true },
   ]
   const withSummary = summarize ? all.flatMap(row => row.id === 'conversation' ? [row, { id: 'summarize' as const, label: 'Summarize' }] : [row]) : all
-  const rows = readingAngle !== undefined ? withSummary.flatMap(row => row.id === 'ai' ? [row, readingAngleRow(readingAngle)] : [row]) : withSummary
+  const withAngle = readingAngle !== undefined ? withSummary.flatMap(row => row.id === 'ai' ? [row, readingAngleRow(readingAngle)] : [row]) : withSummary
+  const rows = language !== undefined ? withAngle.flatMap(row => row.id === 'text' ? [languageRow(language), row] : [row]) : withAngle
   // A reader's own book (userBook/): Chat, Talk and Catch me up as for any
   // book (2026-10-08; its recap is built from this device's text, one chapter
   // at a time). Book settings appears only for separate source choices (PDF

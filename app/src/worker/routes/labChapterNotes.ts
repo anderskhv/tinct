@@ -20,6 +20,7 @@ import {
   type ChapterNotesResponse,
 } from '../../chapterNotes'
 import { aiPrefsPromptLines, aiShorterLength, parseAiRequestPrefs, type AiRequestPrefs } from '../../aiSettings'
+import { replyLanguageLine, resolveReplyLanguage, type ReplyLanguage } from '../../companion/replyLanguage'
 import { createBookRetrieval, parseBookRef, type AssetsBinding, type BookRetrieval, type ChapterEntry, type ChapterText, type SectionNode } from '../lib/bookRetrieval'
 import { AI_RESTING_TYPE, aiRestingBody, estimateAiCostMicros, type ReserveGuestSpend } from '../lib/aiSpend'
 import { allowanceUsedBody } from '../lib/aiAllowance'
@@ -158,14 +159,18 @@ export const CHAPTER_NOTES_LENGTH_LINES: Readonly<Record<ChapterNotesKind, Reado
 })
 const PRIMER_LAST_BEAT = 'The card keeps the primer\'s order: the first beat is still the chapter\'s role in its book, the second is still titled "How it\'s built", and the last is still titled "Watch for". The spoiler rule above still holds.'
 
-/** The kind's system prompt with the reader's settings after it (unchanged for Detailed without instructions). */
-export function chapterNotesSystem(kind: ChapterNotesKind, ai: AiRequestPrefs | undefined): string {
+/**
+ * The kind's system prompt with the reader's settings after it (unchanged for Detailed without instructions), then
+ * the reply-language line when the card is not English on an English edition (replyLanguage.ts).
+ */
+export function chapterNotesSystem(kind: ChapterNotesKind, ai: AiRequestPrefs | undefined, reply?: ReplyLanguage): string {
   const base = CHAPTER_NOTES_SYSTEM[kind]
-  if (!ai) return base
   const length = aiShorterLength(ai)
+  const language = replyLanguageLine(reply)
   const lines = [
     ...(length ? [CHAPTER_NOTES_LENGTH_LINES[kind][length], ...(kind === 'primer' ? [PRIMER_LAST_BEAT] : [])] : []),
     ...aiPrefsPromptLines(ai, { length: false }),
+    ...(language ? [language] : []),
   ]
   return lines.length ? `${base}\n${lines.join('\n')}` : base
 }
@@ -352,7 +357,8 @@ export async function handleLabChapterNotes(
   }
   const where = parsed.bookTitle ? `${parsed.bookTitle}, ${chapter.title}` : chapter.title
   const content = `Location: ${where}.\n\n${passage}\n\nWrite the card as JSON.`
-  const system = chapterNotesSystem(parsed.kind, parsed.ai)
+  // The card's language: the reader's Sprog, else the edition's on the allowlist.
+  const system = chapterNotesSystem(parsed.kind, parsed.ai, resolveReplyLanguage(parsed.bookId, parsed.editionKey, parsed.ai?.replyLanguage))
   const model = CHAPTER_NOTES_MODEL[parsed.kind]
   // No length setting raises the bound: Detailed is the prompt as written.
   const maxTokens = CHAPTER_NOTES_MAX_TOKENS[parsed.kind]

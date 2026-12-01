@@ -40,7 +40,9 @@ import {
   type LabPlaybackSkip,
 } from './labAsk'
 import { useReadingAngle } from './labReadingAngle'
-import { readAiSettings, withAiPrefs } from './labAiPrefs'
+import { readAiSettings, useAiSettings, withAiPrefs } from './labAiPrefs'
+import { aiReplyLanguage } from '../aiSettings'
+import { resolveReplyLanguage } from '../companion/replyLanguage'
 import {
   LabChatError,
   labChatErrorType,
@@ -649,13 +651,17 @@ export function useLabAsk(options: UseLabAskOptions) {
     return () => { live = false }
   }, [storyBookId])
   const storyChapters = story && story.bookId === storyBookId ? story.chapters : null
+  // Talk answers in the reader's Sprog, resolved against the edition as the Worker does for typed answers.
+  const [aiSettings] = useAiSettings()
+  const replyChoice = aiReplyLanguage(aiSettings)
   // Reference material only: the Tinct prompt itself lives in grokConfig.ts.
   const talkPrompt = useMemo(
     () => buildLabTalkPrompt(askContext,
       (selectedConversationTurns ?? turns).map(turn => ({ ...turn, content: chapterChatHistoryContent(turn) })),
       storyChapters,
+      resolveReplyLanguage(askContext.bookId, askContext.editionKey, replyChoice),
     ),
-    [askContext, selectedConversationTurns, turns, storyChapters],
+    [askContext, selectedConversationTurns, turns, storyChapters, replyChoice],
   )
   const talkReference = talkPrompt.reference
   const tinctVoiceTools = useTinctVoiceTools(options.voiceToolAdapter)
