@@ -591,8 +591,11 @@ ${related.map(other => `      <li><a href="/read/${other.id}"><span class="glanc
   </section>`
 }
 
+// The covers' version tag (public/lab/book-cover.js COVER_ART_TAG), so a replaced cover is fetched anew.
+const COVER_ART_TAG = fs.readFileSync(path.join(APP_DIR, 'public/lab/book-cover.js'), 'utf8').match(/COVER_ART_TAG = '([\w.-]+)'/)[1]
+
 function bookCoverSrc(bookId) {
-  return fs.existsSync(path.join(APP_DIR, 'public/covers/v2', `${bookId}.webp`)) ? `/covers/v2/${bookId}.webp` : null
+  return fs.existsSync(path.join(APP_DIR, 'public/covers/v2', `${bookId}.webp`)) ? `/covers/v2/${bookId}.webp?v=${COVER_ART_TAG}` : null
 }
 
 function bookSceneSrc(bookId) {

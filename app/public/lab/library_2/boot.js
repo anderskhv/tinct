@@ -122,7 +122,7 @@ function markup(model){
     </div>
     <a class="rt-continue read-button" tabindex="-1">${b.linked?'Read':'Continue'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-6-6 6 6-6 6"/></svg></a></div>`;
 }
-const url=value=>typeof value==='string'&&/^(\/|assets\/)[\w\-./]+$/.test(value)&&!value.includes('..')?value:null;
+const url=value=>typeof value==='string'&&/^(\/|assets\/)[\w\-./@]+(\?v=[\w.-]+)?$/.test(value)&&!value.includes('..')?value:null;
 const text=(value,max)=>typeof value==='string'&&value.length<=max?value:null;
 /**
  * What the table will show first, from the record, the device's table snapshot
@@ -293,7 +293,7 @@ for(const dep of /*__BRIDGE_DEPS__*/[]){const link=document.createElement('link'
 if(!shelf)try{const first=JSON.parse(localStorage.getItem('tinct:library-2-first-paint')||'null');const owner=signedInUser();if(first&&(first.v===1||first.v===2)&&owner&&first.owner===owner){
 const model=first.v===2&&!linked?desk.model(first,owner):null;window.__library2Boot.desk=model?{model,paint:hero=>desk.paint(hero,model)}:null;
 const shown=model?model.books[model.current]:first;
-for(const href of [shown.cover,/^[a-z]+$/.test(shown.spine||'')?`assets/spines/spine-${shown.spine}.jpg`:null]){if(typeof href!=='string'||!/^(\/|assets\/)[\w\-./]+$/.test(href)||href.includes('..'))continue;const link=document.createElement('link');link.rel='preload';link.as='image';link.href=href;link.fetchPriority='high';document.head.append(link);}}}catch{}}if(!hint&&!linked&&!conjecture){const cover=document.createElement('link');cover.rel='preload';cover.as='image';cover.href='assets/covers/frankenstein-960.webp';cover.fetchPriority='high';document.head.append(cover);}})();
+for(const href of [shown.cover,/^[a-z]+$/.test(shown.spine||'')?`assets/spines/spine-${shown.spine}.jpg`:null]){if(typeof href!=='string'||!/^(\/|assets\/)[\w\-./@]+(\?v=[\w.-]+)?$/.test(href)||href.includes('..'))continue;const link=document.createElement('link');link.rel='preload';link.as='image';link.href=href;link.fetchPriority='high';document.head.append(link);}}}catch{}}if(!hint&&!linked&&!conjecture){const cover=document.createElement('link');cover.rel='preload';cover.as='image';cover.href="/covers/v2/frankenstein@2x.webp?v=20261201";cover.fetchPriority='high';document.head.append(cover);}})();
 
 
 

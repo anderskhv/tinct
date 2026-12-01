@@ -37,7 +37,7 @@ describe('scene pages', () => {
     expect(html).toContain('<title>Hamlet, Act 3, Scene 1 of 4: full text in modern English | Tinct</title>')
     expect(html).toContain('<link rel="canonical" href="https://tinct.app/read/hamlet/act-3-scene-1">')
     expect(html).toContain('To be, or not to be — that is the question.')
-    expect(html).toContain('<meta property="og:image" content="https://tinct.app/brand/20260921/books/hamlet.jpg">')
+    expect(html).toContain('<meta property="og:image" content="https://tinct.app/brand/20261201/books/hamlet.jpg">')
   })
 
   it('is the same page for a signed-in reader: static, no redirect, no reading position', async () => {

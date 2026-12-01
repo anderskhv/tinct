@@ -120,7 +120,7 @@ function BookActions({ books, onOpen = openBook }: { books: LibraryCatalogueBook
   if (!books.length) return null
   return <div className="library-assistant-books" aria-label="Recommended books">
     {books.map(book => <button type="button" key={book.id} onClick={() => onOpen(book.id)}>
-      {book.art?.src && <img src={book.art.src} srcSet={book.art.srcSet} alt="" />}
+      {book.art?.src && <img src={book.art.src} srcSet={book.art.srcSet} sizes="38px" alt="" />}
       <span><strong>{book.title}</strong><small>{book.author}{estimatedHours(book.wordCount) ? ` · ${estimatedHours(book.wordCount)}` : ''}</small></span>
     </button>)}
   </div>

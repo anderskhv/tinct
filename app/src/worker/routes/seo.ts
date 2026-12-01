@@ -78,7 +78,9 @@ export function filterHeldDiscoveryCards(html: string): string {
 /** Public metadata uses only the catalogue, never saved passages or chat. */
 function brandedHtml(html: string, bookId?: string, bookPage = false, share?: { image: string; alt: string }): string {
   const meta = !share && bookId && PUBLIC_BOOK_IDS.has(bookId) ? BOOK_META[bookId] || GENERATED_BOOK_META[bookId] : undefined
-  const image = share ? share.image : meta ? `https://tinct.app/brand/20260921/books/${bookId}.jpg` : BRAND_IMAGE
+  // A book's link preview card (1200×630, its cover beside its title; scripts/generate-brand-cards.mjs). A new folder
+  // when the covers change (20261201: the approved covers), so link-preview caches fetch the new card.
+  const image = share ? share.image : meta ? `https://tinct.app/brand/20261201/books/${bookId}.jpg` : BRAND_IMAGE
   const alt = share ? share.alt : meta ? `${meta.bookName} by ${meta.author} — read with Tinct` : 'Tinct — No text is beyond you.'
   let next = filterHeldDiscoveryCards(html).replace(/<link\b[^>]*rel=["'](?:icon|shortcut icon|apple-touch-icon|manifest)["'][^>]*>\s*/gi, '')
     .replace(/<meta\b[^>]*(?:property|name)=["'](?:og:image(?::[^"']*)?|twitter:image(?::[^"']*)?|twitter:card)["'][^>]*>\s*/gi, '')

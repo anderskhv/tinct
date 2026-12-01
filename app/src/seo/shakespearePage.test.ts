@@ -78,7 +78,7 @@ describe('the plays come from the registry', () => {
     const section = html.slice(html.indexOf('<section class="shk-plays shk-poems" id="poems"'), html.indexOf('</main>'))
     expect(html.indexOf('id="poems"')).toBeGreaterThan(html.indexOf('id="plays"'))
     expect(section).toContain('<h2 id="poems-title">The Sonnets</h2>')
-    expect(section.replace(/&amp;/g, '&')).toContain('<li><a href="/reader?book=sonnets&mode=free&ref=shakespeare&view=compare"><img src="/covers/v2/sonnets.webp"')
+    expect(section.replace(/&amp;/g, '&')).toContain('<li><a href="/reader?book=sonnets&mode=free&ref=shakespeare&view=compare"><img src="/covers/v2/sonnets.webp?v=20261201"')
     expect(section).toContain("<span>Shakespeare's Sonnets</span>")
     // Without poems the page has no such section.
     expect(renderShakespearePage(ASSETS, { plays, demo })).not.toContain('id="poems"')
@@ -91,8 +91,8 @@ describe('the plays come from the registry', () => {
     links.forEach((link, index) => {
       const play = plays[index]
       expect(link[1].replace(/&amp;/g, '&')).toBe(`/reader?book=${play.id}&mode=free&ref=shakespeare&view=compare`)
-      expect(link[2]).toBe(`/covers/v2/${play.id}.webp`)
-      expect(existsSync(`public${link[2]}`), link[2]).toBe(true)
+      expect(link[2]).toBe(`/covers/v2/${play.id}.webp?v=20261201`)
+      expect(existsSync(`public${link[2].split("?")[0]}`), link[2]).toBe(true)
       expect(link[3]).toBe(play.title)
     })
     // No other way into the reader than the covers (the plays and the Sonnets), and no chapter in the address: the
