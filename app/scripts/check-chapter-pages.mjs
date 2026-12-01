@@ -130,6 +130,7 @@ try {
   {
     const robots = await (await crawl('/robots.txt')).text()
     assert.ok(/^Disallow: \/lab$/m.test(robots) && /^Allow: \/lab\/\*\.js$/m.test(robots) && /^Allow: \/lab\/\*\.css$/m.test(robots))
+    assert.ok(/^Allow: \/privacy$/m.test(robots) && !robots.includes('privacy-policy.html'), 'robots.txt names /privacy')
     const design = await crawl('/lab/design-system.html')
     assert.equal(design.headers.get('x-robots-tag'), 'noindex, noarchive')
     const script = await crawl('/lab/display-profile.js')
@@ -148,6 +149,8 @@ try {
     assert.ok(sitemap.includes('<loc>https://tinct.app/modern-english</loc>'), '/modern-english is listed')
     assert.ok(sitemap.includes('<loc>https://tinct.app/nudansk</loc>'), '/nudansk is listed')
     assert.ok(sitemap.includes('<loc>https://tinct.app/shakespeare</loc>'), '/shakespeare is listed')
+    assert.ok(sitemap.includes('<loc>https://tinct.app/byob</loc>'), '/byob is listed')
+    assert.ok(!sitemap.includes('<loc>https://tinct.app/story</loc>'), '/story is not listed (noindex)')
     ok('sitemap lists chapter pages only for allowlisted books', `${chapterBooks.size} books, ${(sitemap.match(/\/chapter-\d+<\/loc>/g) || []).length} pages; not listed: ${allowlist.filter(id => !chapterBooks.has(id)).join(', ')}`)
   }
   {
@@ -157,6 +160,23 @@ try {
     const other = await crawl('/read/shelf/stoics')
     assert.equal(other.headers.get('x-robots-tag'), 'noindex, follow')
     ok('hubs: /read/shelf/russian-novels indexable, /read/shelf/stoics noindex, follow')
+  }
+  {
+    // The crawl graph (SEO, 1 Dec 2026): one address per page, the hub reaching every indexable shelf hub.
+    const read = await crawl('/read')
+    assert.equal(read.status, 301)
+    assert.equal(read.headers.get('location'), '/read/')
+    assert.equal(read.headers.get('cache-control'), 'no-store')
+    const index = await crawl('/index.html')
+    assert.equal(index.status, 301)
+    assert.equal(index.headers.get('location'), '/')
+    const hubPage = await (await crawl('/read/')).text()
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/chapterPages.generated.json'), 'utf8')).hubs
+    for (const [shelf, indexable] of Object.entries(manifest)) if (indexable) assert.ok(hubPage.includes(`href="/read/shelf/${shelf}"`), `/read/ links /read/shelf/${shelf}`)
+    assert.ok(!/href="(?:\/library|\/read|\/app\?view=library)[?"]/.test(hubPage), '/read/ has no /library or bare /read link')
+    const frankenstein = await (await crawl('/read/frankenstein')).text()
+    assert.ok(frankenstein.includes('href="/read/shelf/gothic-novels"'), '/read/frankenstein links its shelf hub')
+    ok('/read and /index.html redirect once; /read/ links every indexable shelf hub; a book page links its hubs')
   }
 
   // ===== Browser: attribution through the hand-off, and screenshots =====

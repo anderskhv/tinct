@@ -17,6 +17,7 @@ import { OFFERED_DANISH_EDITIONS, editionHold, isBookTemporarilyHeld } from '../
 import { isEditionWithheld } from '../data/withheldEditions'
 import { LIBRARY_BOOK_META, LIBRARY_HOUSES } from '../data/libraryTaxonomy'
 import type { Book } from '../types'
+import { coverArtSrc } from '../../public/lab/book-cover.js'
 
 export const MODERN_ENGLISH_PATH = '/modern-english'
 export const MODERN_ENGLISH_REF = 'modern-english'
@@ -175,7 +176,7 @@ export function modernEnglishShelves(list: ModernEnglishBook[], locale: ModernEn
 }
 
 const esc = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const cover = (id: string) => `/covers/v2/${id}.webp`
+const cover = (id: string) => coverArtSrc(id)
 
 export interface ModernEnglishPageAssets {
   /** Versioned addresses of the page's stylesheet and script. */
@@ -205,6 +206,8 @@ interface PageCopy {
   note: string
   footer: string
   footerLinks: [string, string, string, string]
+  /** Links to Tinct's sibling collection pages, ahead of the footer's own (HTML). */
+  crossLinks: string
 }
 
 const COPY: Record<ModernEnglishLocale, PageCopy> = {
@@ -219,6 +222,7 @@ const COPY: Record<ModernEnglishLocale, PageCopy> = {
     none: 'No book on these shelves matches both. Clear one of the two.',
     note: 'Made with AI from the original, or from the older translation named under each book. A way in, not a scholarly translation. Free to read, in both versions.',
     footer: 'About', footerLinks: ['Privacy', 'Terms', 'Credits', 'About Tinct'],
+    crossLinks: '<a href="/shakespeare">Shakespeare in modern English</a><a href="/nudansk" lang="da">Klassikere på nudansk</a>',
   },
   da: {
     lang: 'da', ogLocale: 'da_DK', path: NUDANSK_PATH,
@@ -231,6 +235,7 @@ const COPY: Record<ModernEnglishLocale, PageCopy> = {
     none: 'Ingen bog på hylderne passer til begge. Fjern den ene af de to.',
     note: 'Lavet med AI ud fra Tincts moderne engelske udgave. En vej ind, ikke en videnskabelig oversættelse. Gratis at læse, i begge udgaver.',
     footer: 'Om', footerLinks: ['Privatliv', 'Vilkår', 'Kilder', 'Om Tinct'],
+    crossLinks: '',
   },
 }
 
@@ -239,10 +244,19 @@ export function renderModernEnglishPage(assets: ModernEnglishPageAssets, list?: 
   const copy = COPY[locale]
   const books = list ?? (locale === 'da' ? nudanskBooks() : modernEnglishBooks())
   const shelves = modernEnglishShelves(books, locale)
-  const card = (book: ModernEnglishBook) => `<li class="me-card" data-era="${book.era}"><a href="${esc(book.href)}">`
-    + `<img src="${cover(book.id)}" alt="" width="300" height="450" loading="lazy" decoding="async">`
-    + `<span class="me-card-title">${esc(book.title)}</span><span class="me-card-author">${esc(book.author)}</span>`
-    + (book.source ? `<span class="me-card-source">${esc(book.source)}</span>` : '') + '</a></li>'
+  // English cards (Anders, 1 Dec 2026, "C"): the cover and the lines under the title open the book in free mode, as
+  // before; the title links the book's own page, /read/{id}, which search engines may crawl (/reader is disallowed).
+  // /nudansk keeps one link per card: there are no Danish /read/ pages yet.
+  // A country-restricted book (Master and Margarita: US, RU) answers 451 where Google crawls, so its title keeps free mode.
+  const crawlableHref = (book: ModernEnglishBook) => BOOKS.find(entry => entry.id === book.id)?.restrictedCountries?.length ? book.href : `/read/${book.id}`
+  const details = (book: ModernEnglishBook) => `<span class="me-card-author">${esc(book.author)}</span>`
+    + (book.source ? `<span class="me-card-source">${esc(book.source)}</span>` : '')
+  const image = (book: ModernEnglishBook) => `<img src="${cover(book.id)}" alt="" width="300" height="450" loading="lazy" decoding="async">`
+  const card = (book: ModernEnglishBook) => locale === 'da'
+    ? `<li class="me-card" data-era="${book.era}"><a href="${esc(book.href)}">${image(book)}<span class="me-card-title">${esc(book.title)}</span>${details(book)}</a></li>`
+    : `<li class="me-card is-split" data-era="${book.era}"><a class="me-card-open" href="${esc(book.href)}" aria-label="${esc(`Read ${book.title} free`)}">${image(book)}</a>`
+      + `<a class="me-card-title" href="${esc(crawlableHref(book))}">${esc(book.title)}</a>`
+      + `<a class="me-card-details" href="${esc(book.href)}" tabindex="-1" aria-hidden="true">${details(book)}</a></li>`
   const search = books.map(book => ({ id: book.id, t: book.title, a: book.author, s: book.source, h: book.href }))
   const description = copy.description(books.length)
   const canonical = `https://tinct.app${copy.path}`
@@ -275,7 +289,7 @@ export function renderModernEnglishPage(assets: ModernEnglishPageAssets, list?: 
   <div class="me-scene" aria-hidden="true"></div>
   <div class="me-top">
     <div class="me-claim">
-      <a class="me-wordmark" href="/library" aria-label="${esc(copy.library)}">Tinct.</a>
+      <a class="me-wordmark" href="/" aria-label="${esc(copy.library)}">Tinct.</a>
       <h1>${esc(copy.h1)}</h1>
       <p class="me-sub">${esc(copy.sub)}</p>
       <div class="me-search" role="search">
@@ -296,7 +310,7 @@ ${shelves.map(shelf => `    <section class="me-shelf" data-house="${shelf.house}
   </div>
   <p class="me-note">${esc(copy.note)}</p>
 </main>
-<footer class="me-footer"><nav aria-label="${esc(copy.footer)}"><a href="/privacy">${esc(privacy)}</a><a href="/terms">${esc(terms)}</a><a href="/credits">${esc(credits)}</a><a href="/about">${esc(about)}</a></nav></footer>
+<footer class="me-footer"><nav aria-label="${esc(copy.footer)}">${copy.crossLinks}<a href="/privacy">${esc(privacy)}</a><a href="/terms">${esc(terms)}</a><a href="/credits">${esc(credits)}</a><a href="/about">${esc(about)}</a></nav></footer>
 <script type="application/json" id="me-books">${JSON.stringify(search).replace(/</g, '\\u003c')}</script>
 </body>
 </html>

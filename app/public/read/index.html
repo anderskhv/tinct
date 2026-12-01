@@ -200,6 +200,20 @@
       color: var(--ink);
     }
 
+    ul.shelf-links {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 24px;
+      margin-top: 16px;
+    }
+    ul.shelf-links a {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 19px;
+      text-decoration: none;
+    }
+    ul.shelf-links a:hover { color: var(--accent); }
+
     footer.site {
       border-top: 1px solid var(--ink);
       padding: 24px 48px;
@@ -229,7 +243,7 @@
 
   <nav class="top">
     <a href="/" class="logo">Tinct<span>.</span></a>
-    <a href="/read" class="top-cta">Open the reader →</a>
+    <a href="/" class="top-cta">Open the reader →</a>
   </nav>
 
   <main>
@@ -685,7 +699,7 @@
         <p class="shelf-sub">Goethe's Faust</p>
         <ul class="books">
         <li class="book">
-          <a href="/library?book=faust-part-1&edition=original-de&view=book-detail"><span class="book-title">Faust, Part One</span></a>
+          <a href="/?book=faust-part-1&edition=original-de&view=book-detail"><span class="book-title">Faust, Part One</span></a>
           <span class="book-meta">Johann Wolfgang von Goethe · 1808</span>
           <span class="book-blurb">Original German available. English editions are temporarily unavailable.</span>
         </li>
@@ -1093,6 +1107,22 @@
           <span class="book-meta">William Shakespeare</span>
           <span class="book-blurb"></span>
         </li>
+      </ul>
+    </section>
+
+    <section class="house" aria-labelledby="shelves-title">
+      <h2 class="section" id="shelves-title">Shelves</h2>
+      <ul class="shelf-links">
+        <li><a href="/read/shelf/greek-tragedy">Greek Tragedy</a></li>
+        <li><a href="/read/shelf/russian-novels">The Russians</a></li>
+        <li><a href="/read/shelf/english-novels">19th-Century English Novels</a></li>
+        <li><a href="/read/shelf/american-novels">American Novels</a></li>
+        <li><a href="/read/shelf/gothic-novels">The Gothic</a></li>
+        <li><a href="/read/shelf/adventure">Adventure</a></li>
+        <li><a href="/read/shelf/ancient-epics">Ancient Epics</a></li>
+        <li><a href="/read/shelf/medieval-epics">Medieval Epics</a></li>
+        <li><a href="/read/shelf/ancient-history">Ancient History</a></li>
+        <li><a href="/read/shelf/on-war">On War</a></li>
       </ul>
     </section>
   </main>

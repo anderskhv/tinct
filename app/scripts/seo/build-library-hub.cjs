@@ -66,7 +66,7 @@ function esc(s) {
 }
 
 function bookHref(bookId) {
-  if (bookId === 'faust-part-1') return '/library?book=faust-part-1&edition=original-de&view=book-detail'
+  if (bookId === 'faust-part-1') return '/?book=faust-part-1&edition=original-de&view=book-detail'
   return `/read/${bookId}`
 }
 
@@ -154,6 +154,20 @@ ${shelfBlocks.join('\n')}
       <h2 class="section">Also in the library</h2>
       <ul class="books">
 ${lis}
+      </ul>
+    </section>`)
+  }
+
+  // Every indexable shelf hub, once, in the library's shelf order: a book is listed above under its first shelf
+  // only, so a hub whose books all sit under another shelf (Gothic novels, On war) is linked from here.
+  const hubLinks = houses.flatMap(house => house.shelves)
+    .filter((shelfId, index, order) => order.indexOf(shelfId) === index && shelfHubs[shelfId] === true && shelves[shelfId])
+    .map(shelfId => `        <li><a href="/read/shelf/${shelfId}">${esc(shelves[shelfId].title)}</a></li>`)
+  if (hubLinks.length > 0) {
+    houseSections.push(`    <section class="house" aria-labelledby="shelves-title">
+      <h2 class="section" id="shelves-title">Shelves</h2>
+      <ul class="shelf-links">
+${hubLinks.join('\n')}
       </ul>
     </section>`)
   }
@@ -343,6 +357,20 @@ ${lis}
       color: var(--ink);
     }
 
+    ul.shelf-links {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 24px;
+      margin-top: 16px;
+    }
+    ul.shelf-links a {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 19px;
+      text-decoration: none;
+    }
+    ul.shelf-links a:hover { color: var(--accent); }
+
     footer.site {
       border-top: 1px solid var(--ink);
       padding: 24px 48px;
@@ -372,7 +400,7 @@ ${lis}
 
   <nav class="top">
     <a href="/" class="logo">Tinct<span>.</span></a>
-    <a href="/read" class="top-cta">Open the reader →</a>
+    <a href="/" class="top-cta">Open the reader →</a>
   </nav>
 
   <main>

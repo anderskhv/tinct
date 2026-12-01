@@ -56,6 +56,10 @@ for (const [name, text] of Object.entries(scripts)) {
 const { loadPublicBooks } = require('../generate-sitemap.cjs')
 const holds = require('../../src/data/editionAvailability.json').editions
 const publicBooks = new Map(loadPublicBooks().map(book => [book.id, book]))
+// The shelf hubs, as the last chapter-page build wrote them (it runs after this, from the same sources): each play's
+// book page links to the indexable hubs of its shelves.
+let hubIndexable = {}
+try { hubIndexable = JSON.parse(readFileSync(join(root, 'src/data/chapterPages.generated.json'), 'utf8')).hubs || {} } catch { /* no hubs */ }
 const edition = (bookId, key) => {
   const file = join(EDITIONS_DIR, `${bookId}-${key}.json`)
   return !holds[`${bookId}/${key}`] && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
@@ -78,7 +82,7 @@ for (const bookId of renderer.SCENE_PAGE_BOOKS) {
   const { source, note } = renderer.playEditionNote(bookId)
   const pages = renderer.renderScenePages({
     book: { id: book.id, title: book.title, author: book.author }, modern, original: edition(bookId, 'original-en'), originalLines: lines,
-    note, bookPage: { source },
+    note, bookPage: { source, shelves: renderer.bookShelfLinks(bookId, hubIndexable) },
   })
   mkdirSync(dir, { recursive: true })
   for (const page of pages) {
