@@ -7,6 +7,9 @@
 //   node scripts/build-cover-derivatives.mjs
 // Uses sharp, already installed with wrangler/miniflare. Prints the sizes table for book-cover.js,
 // which src/libraryCoverDerivatives.test.ts holds to the files.
+// Since 1 Dec 2026 PAINTED_COVER_IDS is empty (every Tinct book wears its approved covers/v2 cover),
+// so this makes nothing; the paintings' 480 px copies it made earlier remain as profile-picture
+// sources (src/cards/cardViews.ts AVATAR_480_IDS).
 import { readFileSync, mkdirSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'

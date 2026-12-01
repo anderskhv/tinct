@@ -12,6 +12,7 @@ import {
 } from '../data/libraryTaxonomy'
 import type { Book, Edition, EditionKey, Language, Style } from '../types'
 import { defaultCompareEditionKey, defaultPrimaryEditionKey } from '../data/editionDefaults'
+import { COVER_ART_WIDTHS, coverArtSrc } from '../../public/lab/book-cover.js'
 
 const FALLBACK_COVER_BACKGROUND = '#2c2417'
 const FALLBACK_COVER_ACCENT = '#c9a45c'
@@ -29,7 +30,9 @@ export interface PreReaderCoverViewModel {
 }
 
 /**
- * Real cover art shipped as an app asset (2:3, 540×810 WebP, optional 2×).
+ * Real cover art shipped as an app asset (2:3, 540×810 WebP, with a 1080×1620
+ * 2× for every approved cover), its URL carrying the covers' version tag (`?v=`,
+ * book-cover.js COVER_ART_TAG).
  * The art carries its own title and author, so the cover component is the
  * image alone. Books without art keep the generated typographic placeholder.
  */
@@ -48,23 +51,28 @@ export interface PreReaderCoverArt {
 export const LAB_COVER_ART_BOOK_IDS: readonly string[] = BOOKS.map(book => book.id)
 
 /**
- * Covers with a 1080×1620 2× variant. The v2 masters are 1024×1536, so a 2×
- * derivative is an upscale with no extra detail; it exists only for the pilot
- * titles that shipped one. Everything else serves the 540×810 asset, which
- * already covers the largest cover slot (220 CSS px) at 2× device pixels.
+ * The five Conjecture Institute books keep their own covers, which have no
+ * 2× copy (540×810 only).
  */
-export const LAB_COVER_ART_2X_BOOK_IDS: readonly string[] = [
-  'odyssey',
-  'the-republic',
-  'pride-and-prejudice',
-  'the-histories',
-  'the-art-of-war',
-  'frankenstein',
-  'meditations',
-  'frederick-douglass',
-  // Its 2× cover shipped with the 1× on 19 Nov 2026, while the book was staged.
-  'adventures-of-sherlock-holmes',
+export const LAB_COVER_ART_1X_ONLY_BOOK_IDS: readonly string[] = [
+  'the-sovereign-child',
+  'lords-of-the-cosmos',
+  'bold-conjectures-volume-1',
+  'bold-conjectures-volume-2',
+  'the-farthest-reaches',
 ]
+
+/**
+ * Covers with a 1080×1620 2× copy: since 1 Dec 2026 every approved cover
+ * (DECISIONS.md, 30 Nov 2026). The @2x file is the approved cover itself,
+ * byte for byte; the 540×810 1× is it resized. The srcset names both by width
+ * (540w, 1080w), so a surface with `sizes` (the book switcher's 32 px rows)
+ * takes the 1×, and the library's hero and introduction (about 300 CSS px, so
+ * 600+ device px) take the 2× (lab/library_2/cover-assets.js coverSources).
+ */
+export const LAB_COVER_ART_2X_BOOK_IDS: readonly string[] = BOOKS
+  .map(book => book.id)
+  .filter(id => !LAB_COVER_ART_1X_ONLY_BOOK_IDS.includes(id))
 
 /**
  * The popular shelf, in shelf order (left to right). The first eight are the
@@ -87,8 +95,10 @@ export const LAB_POPULAR_BOOK_IDS: readonly string[] = [
 
 export function labCoverArt(bookId: string): PreReaderCoverArt | null {
   if (!LAB_COVER_ART_BOOK_IDS.includes(bookId)) return null
-  const src = `/covers/v2/${bookId}.webp`
-  const srcSet = LAB_COVER_ART_2X_BOOK_IDS.includes(bookId) ? `${src} 1x, /covers/v2/${bookId}@2x.webp 2x` : `${src} 1x`
+  const src = coverArtSrc(bookId)
+  const srcSet = LAB_COVER_ART_2X_BOOK_IDS.includes(bookId)
+    ? `${src} ${COVER_ART_WIDTHS.oneX}w, ${coverArtSrc(bookId, { twoX: true })} ${COVER_ART_WIDTHS.twoX}w`
+    : `${src} 1x`
   return { src, srcSet }
 }
 

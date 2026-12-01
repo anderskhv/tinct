@@ -23,6 +23,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { coverArtSrc } from '../../public/lab/book-cover.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const require = createRequire(import.meta.url)
@@ -118,7 +119,7 @@ const indexableBooks = new Set(plans.filter(plan => plan.indexable).map(plan => 
 const hubs = renderer.renderShelfHubs({
   books: publicBooks.map(book => ({
     id: book.id, title: book.title, modern: sitemap.hasModernEdition(book),
-    cover: existsSync(join(root, 'public/covers/v2', `${book.id}.webp`)) ? `/covers/v2/${book.id}.webp` : null,
+    cover: existsSync(join(root, 'public/covers/v2', `${book.id}.webp`)) ? coverArtSrc(book.id) : null,
   })),
   indexableBooks,
 })

@@ -45,10 +45,11 @@ describe('the chapter pills in the phone margin mode', () => {
     expect(onCatchUp).toHaveBeenCalledTimes(1)
   })
 
-  it('at a chapter end: ✧ Summary, ✧ Quiz me and Note, with no "End of" label', () => {
+  // Note was removed from the chapter end (Anders, 1 Dec 2026).
+  it('at a chapter end: ✧ Summary and ✧ Quiz me, with no "End of" label', () => {
     const onQuiz = vi.fn()
     render(<MarginPhoneContext.Provider value={{ onQuiz }}><LabChapterEnd chapterTitle="Chapter 3" hasNext onDiscuss={() => {}} onNote={() => {}} /></MarginPhoneContext.Provider>)
-    expect(screen.getByTestId('lab-chapter-end').textContent).toMatch(/^✧Summary✧Quiz meNoteNext chapter/)
+    expect(screen.getByTestId('lab-chapter-end').textContent).toMatch(/^✧Summary✧Quiz meNext chapter/)
     expect(screen.queryByTestId('lab-unit-end')).toBeNull()
     const trigger = screen.getByTestId('lab-unit-quiz')
     const anchor = { left: 500, right: 590, top: 640, bottom: 670 } as DOMRect

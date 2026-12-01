@@ -71,7 +71,7 @@ describe('chapter pages', () => {
     expect(html).toContain('<link rel="canonical" href="https://tinct.app/read/moby-dick/chapter-2">')
     expect(text(html)).toContain('I stuffed a shirt or two into my old carpet-bag')
     expect(html).toContain('class="chapter-col chapter-col-original"')
-    expect(html).toContain('<meta property="og:image" content="https://tinct.app/brand/20260921/books/moby-dick.jpg">')
+    expect(html).toContain('<meta property="og:image" content="https://tinct.app/brand/20261201/books/moby-dick.jpg">')
     expect(html.match(/<!--tinct:chapter-page/g)).toBeNull()
   })
 

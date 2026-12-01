@@ -30,6 +30,7 @@ import {
   restrictedBookIdsIn,
 } from '../../data/regionRestrictions'
 import { corsHeaders } from './responses'
+import { coverArtSrc } from '../../../public/lab/book-cover.js'
 
 export const RESTRICTED_BOOKS_PATH = '/api/restricted-books'
 export const REGION_REFUSAL_ERROR = 'not_available_in_your_country'
@@ -172,7 +173,7 @@ const DARK_TOKENS = '--tui-paper:#111610;--tui-ink:#eee7d0;--tui-ink-muted:#b8be
  */
 export function regionRefusalPage(request: Request, bookId?: string | null): Response {
   const book = bookId ? getBook(bookId) : undefined
-  const cover = book ? `<img src="/covers/v2/${htmlEscape(book.id)}.webp" alt="" width="112" height="168">` : ''
+  const cover = book ? `<img src="${coverArtSrc(htmlEscape(book.id))}" alt="" width="112" height="168">` : ''
   const line = book ? `<p class="book">${htmlEscape(book.title)} · ${htmlEscape(book.author)}</p>` : ''
   const html = '<!doctype html><html lang="en"><head><meta charset="utf-8">'
     + '<meta name="viewport" content="width=device-width, initial-scale=1">'
