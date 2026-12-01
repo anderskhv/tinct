@@ -95,8 +95,9 @@ try{
   await context.close()
  }
  // An e-reader (the app's TinctEink/ user agent) whose reader chose Night instead of E-ink: the panel stays on, Night
- // is black paper with near-white ink, and the returning reader's table is flat white paper (Android 1.4).
- {
+ // is black paper with near-white ink, and the returning reader's table is flat white paper (Android 1.4). The live run checks
+ // today's production, which has this only once the PR is released, so it runs on the built dist only.
+ if(!live){
   const context=await browser.newContext({viewport:{width:600,height:800},serviceWorkers:'block',hasTouch:true,
    userAgent:'Mozilla/5.0 (Linux; Android 12; Go 7; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Safari/537.36 TinctEink/1'})
   const page=await context.newPage(),errors=[]
