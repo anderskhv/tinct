@@ -461,6 +461,9 @@ jobs:
       - name: Verify chapter pages, book pages, hubs and robots on this build (Googlebot, Bingbot, signed-out browser)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-chapter-pages.mjs
+      - name: Verify the Danish book, chapter and scene pages on this build (all Danish, noindex as the English, hreflang both ways)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-danish-pages.mjs
       # check-lighthouse-characters stays after deploy only: against a local build its phone character card did not
       # open (20 Nov 2026), while it passes on production; its local mode needs repair before it can gate PRs.
       - name: Verify Lighthouse publication and its book page on this build

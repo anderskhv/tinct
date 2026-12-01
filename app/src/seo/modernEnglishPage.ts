@@ -19,6 +19,7 @@ import { LIBRARY_BOOK_META, LIBRARY_HOUSES } from '../data/libraryTaxonomy'
 import type { Book } from '../types'
 import { coverArtSrc } from '../../public/lab/book-cover.js'
 import { collectionJsonLd } from './structuredData'
+import danishPages from '../data/danishPages.generated.json'
 
 export const MODERN_ENGLISH_PATH = '/modern-english'
 export const MODERN_ENGLISH_REF = 'modern-english'
@@ -209,6 +210,8 @@ interface PageCopy {
   footerLinks: [string, string, string, string]
   /** Links to Tinct's sibling collection pages, ahead of the footer's own (HTML). */
   crossLinks: string
+  /** A card cover's name: it opens the book in free mode. */
+  readFree: (title: string) => string
 }
 
 const COPY: Record<ModernEnglishLocale, PageCopy> = {
@@ -224,6 +227,7 @@ const COPY: Record<ModernEnglishLocale, PageCopy> = {
     note: 'Made with AI from the original, or from the older translation named under each book. A way in, not a scholarly translation. Free to read, in both versions.',
     footer: 'About', footerLinks: ['Privacy', 'Terms', 'Credits', 'About Tinct'],
     crossLinks: '<a href="/shakespeare">Shakespeare in modern English</a><a href="/nudansk" lang="da">Klassikere på nudansk</a>',
+    readFree: title => `Read ${title} free`,
   },
   da: {
     lang: 'da', ogLocale: 'da_DK', path: NUDANSK_PATH,
@@ -237,6 +241,7 @@ const COPY: Record<ModernEnglishLocale, PageCopy> = {
     note: 'Lavet med AI ud fra Tincts moderne engelske udgave. En vej ind, ikke en videnskabelig oversættelse. Gratis at læse, i begge udgaver.',
     footer: 'Om', footerLinks: ['Privatliv', 'Vilkår', 'Kilder', 'Om Tinct'],
     crossLinks: '',
+    readFree: title => `Læs ${title} gratis`,
   },
 }
 
@@ -245,17 +250,17 @@ export function renderModernEnglishPage(assets: ModernEnglishPageAssets, list?: 
   const copy = COPY[locale]
   const books = list ?? (locale === 'da' ? nudanskBooks() : modernEnglishBooks())
   const shelves = modernEnglishShelves(books, locale)
-  // English cards (Anders, 1 Dec 2026, "C"): the cover and the lines under the title open the book in free mode, as
-  // before; the title links the book's own page, /read/{id}, which search engines may crawl (/reader is disallowed).
-  // /nudansk keeps one link per card: there are no Danish /read/ pages yet.
+  // Cards (Anders, 1 Dec 2026, "C"): the cover and the lines under the title open the book in free mode, as before;
+  // the title links the book's own page, which search engines may crawl (/reader is disallowed): /read/{id} on the
+  // English page, the Danish book page /nudansk/{slug} (danishPages.ts, written by the chapter-page build) on /nudansk.
   // A country-restricted book (Master and Margarita: US, RU) answers 451 where Google crawls, so its title keeps free mode.
-  const crawlableHref = (book: ModernEnglishBook) => BOOKS.find(entry => entry.id === book.id)?.restrictedCountries?.length ? book.href : `/read/${book.id}`
+  const danishSlugs = (danishPages as { books: Record<string, { slug: string }> }).books
+  const pageHref = (id: string) => locale === 'da' ? (danishSlugs[id] ? `/nudansk/${danishSlugs[id].slug}` : null) : `/read/${id}`
+  const crawlableHref = (book: ModernEnglishBook) => BOOKS.find(entry => entry.id === book.id)?.restrictedCountries?.length ? book.href : pageHref(book.id) ?? book.href
   const details = (book: ModernEnglishBook) => `<span class="me-card-author">${esc(book.author)}</span>`
     + (book.source ? `<span class="me-card-source">${esc(book.source)}</span>` : '')
   const image = (book: ModernEnglishBook) => `<img src="${cover(book.id)}" alt="" width="300" height="450" loading="lazy" decoding="async">`
-  const card = (book: ModernEnglishBook) => locale === 'da'
-    ? `<li class="me-card" data-era="${book.era}"><a href="${esc(book.href)}">${image(book)}<span class="me-card-title">${esc(book.title)}</span>${details(book)}</a></li>`
-    : `<li class="me-card is-split" data-era="${book.era}"><a class="me-card-open" href="${esc(book.href)}" aria-label="${esc(`Read ${book.title} free`)}">${image(book)}</a>`
+  const card = (book: ModernEnglishBook) => `<li class="me-card is-split" data-era="${book.era}"><a class="me-card-open" href="${esc(book.href)}" aria-label="${esc(copy.readFree(book.title))}">${image(book)}</a>`
       + `<a class="me-card-title" href="${esc(crawlableHref(book))}">${esc(book.title)}</a>`
       + `<a class="me-card-details" href="${esc(book.href)}" tabindex="-1" aria-hidden="true">${details(book)}</a></li>`
   const search = books.map(book => ({ id: book.id, t: book.title, a: book.author, s: book.source, h: book.href }))

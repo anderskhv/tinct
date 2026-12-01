@@ -93,6 +93,28 @@ describe('chapter pages (main, 16 Nov 2026)', () => {
   }
 })
 
+describe('Danish pages (/nudansk/{title}, 1 Dec 2026)', () => {
+  it('every Danish page of the book, under any of its names, and its own pack are the book’s content', () => {
+    for (const path of ['/nudansk/mesteren-og-margarita', '/nudansk/mesteren-og-margarita/', '/nudansk/Mesteren-og-Margarita/kapitel-3', `/nudansk/${BOOK}`, '/nudansk/mesteren-og-margarita.html']) {
+      expect(contentBookIdForPath(path), path).toBe(BOOK)
+    }
+    expect(contentBookIdForPath(`/seo/da-packs/${BOOK}/0.txt`)).toBe(BOOK)
+    expect(contentBookIdForPath('/nudansk/kriton')).toBe('crito')
+    expect(contentBookIdForPath('/nudansk/no-such-book')).toBeNull()
+  })
+  for (const country of ['US', 'RU']) {
+    it(`${country}: the Danish book and chapter pages show the message, without reading a pack`, async () => {
+      for (const path of ['/nudansk/mesteren-og-margarita', '/nudansk/mesteren-og-margarita/kapitel-3', `/nudansk/${BOOK}`]) {
+        const { ASSETS, assets } = env()
+        const response = await worker.fetch(request(path, country), { ASSETS } as never, ctx)
+        expect(response.status, path).toBe(451)
+        expect(response.headers.get('Content-Type'), path).toContain('text/html')
+        expect(assets).not.toHaveBeenCalled()
+      }
+    })
+  }
+})
+
 describe('public pages that link the book (shelf hubs, the /read hub, other books’ pages)', () => {
   it('finds a card that links the book, and only that card', () => {
     expect(linksRestrictableBook(HUB)).toBe(true)

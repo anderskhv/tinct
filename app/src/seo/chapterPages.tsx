@@ -31,6 +31,7 @@ import {
 } from './scenePages'
 export { bookShelfLinks } from './scenePages'
 import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, fitTitle, structureFacts, type StructureFacts } from './bookStructure'
+import { hreflangLinks, type DanishCounterpart } from './hreflang'
 export { besidePhrase, bookPageDescription, bookPageTitle } from './bookStructure'
 
 export { editionNoteHtml, editionSource, SEO_INDEX_ALLOWLIST, sceneAssetPlaceholder }
@@ -191,7 +192,7 @@ function chapterStyles(): string {
  * The header with the t button's hidden animation frames left out: a static page never animates it, and the
  * frames are most of the header's bytes on thousands of pages. The shown frame (0) is unchanged.
  */
-function restingHeader(header: string): string {
+export function restingHeader(header: string): string {
   return header.replace(/<g class="lab-super-frame" data-frame="(?!0")\d+" style="opacity:0"[^>]*><g [^>]*>(?:<path [^>]*><\/path>)*<\/g><\/g>/g, '')
 }
 
@@ -239,6 +240,8 @@ export function renderChapterPage(input: {
   indexable: boolean
   positions?: Map<number, { label: string; of: number | null }>
   bookPage?: BookPageFrame | null
+  /** The book's Danish pages (danishPages.ts), for the hreflang pair; set only where both pages may be indexed. */
+  danish?: DanishCounterpart | null
 }): ChapterPage {
   const { book, chapters, labels, chapterNumber, original, note, indexable, bookPage } = input
   const positions = input.positions ?? chapterPositions(labels)
@@ -253,6 +256,7 @@ export function renderChapterPage(input: {
   const pathOf = (number: number) => number === first.number ? bookPagePath(book.id) : chapterPagePath(book.id, number)
   const path = bookPage ? bookPagePath(book.id) : chapterPagePath(book.id, chapter.number)
   const canonical = `${CHAPTER_PAGE_ORIGIN}${pathOf(chapter.number)}`
+  const danishPath = input.danish ? (bookPage || chapter.number === first.number ? input.danish.book : input.danish.chapter(chapter.number)) : null
   const title = bookPage ? bookPageTitle(book) : chapterPageTitle(book, position.label, position.of, chapter.number)
   const description = bookPage ? bookPageDescription(book, bookPage.structure.units, bookPage.source) : chapterPageDescription(book, position.label)
   const previous = chapters[index - 1]
@@ -333,7 +337,7 @@ ${chapters.map(item => `<li><a href="${pathOf(item.number)}" data-scene-keep>${e
   <meta property="og:title" content="${escapeHtml(title.replace(/ \| Tinct$/, ''))}">
   <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:url" content="${escapeHtml(canonical)}">
-  <meta property="og:type" content="${bookPage ? 'book' : 'article'}">
+  ${danishPath ? `${hreflangLinks(canonical, `${CHAPTER_PAGE_ORIGIN}${danishPath}`)}\n  ` : ''}<meta property="og:type" content="${bookPage ? 'book' : 'article'}">
   <meta property="og:site_name" content="Tinct">
   <script type="application/ld+json">${JSON.stringify(pageJsonLd).replace(/</g, '\\u003c')}</script>
   <!--/tinct:seo-->
@@ -404,6 +408,8 @@ export function renderChapterPages(input: {
   bookPage?: boolean
   /** The indexable shelf hubs the book is on, for the book page's "Shelves:" line. */
   shelves?: readonly ShelfLink[]
+  /** The book's Danish pages: hreflang on the book page, and on the chapter pages when they are indexable. */
+  danish?: DanishCounterpart | null
 }): ChapterPage[] {
   const { book, modern } = input
   const originals = new Map((input.original?.chapters ?? []).map(chapter => [chapter.number, chapter]))
@@ -419,6 +425,7 @@ export function renderChapterPages(input: {
     modernLabel: editionLabel(book, 'modern-en'),
     // The book page stays indexable for every book, as /read/{bookId} always was; the allowlist decides the chapters.
     note: input.note, indexable: input.indexable || !!bookPage, bookPage,
+    danish: input.danish && (bookPage || input.indexable) ? input.danish : null,
   })
   const pages = modern.chapters.map(chapter => render(chapter, null))
   if (!input.bookPage || !modern.chapters.length) return pages

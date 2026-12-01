@@ -30,6 +30,7 @@ import {
   restrictedBookIdsIn,
 } from '../../data/regionRestrictions'
 import { corsHeaders } from './responses'
+import { nudanskBookForSlug } from '../../seo/nudanskLinks'
 import { coverArtSrc } from '../../../public/lab/book-cover.js'
 
 export const RESTRICTED_BOOKS_PATH = '/api/restricted-books'
@@ -69,8 +70,11 @@ export function contentBookIdForPath(pathname: string): string | null {
   try { path = decodeURIComponent(pathname) } catch { return null }
   const data = path.match(/^\/data\/([a-z0-9_-]+)\/([^/]+)/i)
   if (data) return data[1] === 'dict' ? null : bookIdFromName(data[2])
-  const pack = path.match(/^\/seo\/chapter-packs\/([a-z0-9-]+)\//)
+  const pack = path.match(/^\/seo\/(?:chapter|da)-packs\/([a-z0-9-]+)\//)
   if (pack) return BOOK_IDS.includes(pack[1]) ? pack[1] : null
+  // A book's Danish pages (/nudansk/{its Danish title}[/kapitel-N], seo/danishPages.ts), under any of its names.
+  const danish = path.match(/^\/nudansk\/([^/]+)/i)
+  if (danish) return nudanskBookForSlug(danish[1].replace(/\.html$/i, ''))
   const library = path.match(/^\/lab\/library_2\/(?:intro-data|primer-data)\/([^/]+)$/) || path.match(/^\/lab\/prefaces\/([^/]+)$/)
   if (library) return bookIdFromName(library[1])
   const page = path.match(/^\/read\/([a-z0-9-]+)(?:\/|\.html$|$)/i)
@@ -263,7 +267,7 @@ export async function regionGate(request: Request, env: RegionGateEnv): Promise<
   if (read) {
     const contentBook = contentBookIdForPath(url.pathname)
     if (contentBook && restricted(contentBook)) {
-      return url.pathname.startsWith('/read/') ? regionRefusalPage(request, contentBook) : regionRefusalJson(request)
+      return url.pathname.startsWith('/read/') || url.pathname.startsWith('/nudansk/') ? regionRefusalPage(request, contentBook) : regionRefusalJson(request)
     }
     // A direct link to the book (`/reader?book=<id>`, the library's `?book=<id>`) shows the message, not the book.
     if (BOOK_LINK_PATHS.has(url.pathname)) {

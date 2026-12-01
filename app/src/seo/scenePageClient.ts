@@ -40,12 +40,17 @@ export function withAttribution(href: string, search: string, origin = 'https://
   return url.pathname + url.search + url.hash
 }
 
+/** The editions a page may hand over in: the English pages' modern-en, the Danish pages' modern-da (danishPages.ts). */
+export function handoffEdition(value: string | undefined): string {
+  return value === 'modern-da' ? value : SCENE_HANDOFF_EDITION
+}
+
 /** The reader at this scene doing `action`; a selection opens the reader at its first word. */
 export function readerHandoffHref(input: {
   bookId: string; chapterNumber: number; action: SceneHandoffAction; search: string
-  selection?: SceneSelection; question?: string; atParagraph?: number
+  selection?: SceneSelection; question?: string; atParagraph?: number; edition?: string
 }): string {
-  const query = new URLSearchParams({ book: input.bookId, chapter: String(input.chapterNumber), edition: SCENE_HANDOFF_EDITION })
+  const query = new URLSearchParams({ book: input.bookId, chapter: String(input.chapterNumber), edition: handoffEdition(input.edition) })
   const at = input.selection ? { paragraph: input.selection.paragraphIndex, word: input.selection.wordIndex } : input.atParagraph ? { paragraph: input.atParagraph, word: 0 } : null
   if (at) {
     query.set('paragraph', String(at.paragraph))
@@ -157,14 +162,20 @@ export function createSceneDuration(deps: {
 
 // ===== The text switch and the saved place =====
 
-/** The visitor's place in a book's public pages, on this device only. */
-export const READ_PLACE_KEY = (bookId: string) => `tinct-read-place:${bookId}`
+/** The visitor's place in a book's public pages, on this device only; the Danish pages keep their own (`da:`). */
+export const READ_PLACE_KEY = (bookId: string, lang = 'en') => `tinct-read-place:${lang === 'da' ? 'da:' : ''}${bookId}`
 export interface ReadPlace { chapter: number; path: string; label: string; anchor: string | null }
 
-export function parseReadPlace(raw: string | null): ReadPlace | null {
+/** The words the page script writes itself, per page language (the page's own words are in its HTML, pageCopy.ts). */
+export const CLIENT_WORDS: Record<'en' | 'da', { continueAt: string }> = {
+  en: { continueAt: 'Continue at' },
+  da: { continueAt: 'Læs videre ved' },
+}
+
+export function parseReadPlace(raw: string | null, lang = 'en'): ReadPlace | null {
   try {
     const value = raw ? JSON.parse(raw) : null
-    if (!value || !Number.isInteger(value.chapter) || typeof value.path !== 'string' || !value.path.startsWith('/read/')) return null
+    if (!value || !Number.isInteger(value.chapter) || typeof value.path !== 'string' || !value.path.startsWith(lang === 'da' ? '/nudansk/' : '/read/')) return null
     const anchor = typeof value.anchor === 'string' && /^(?:lab|orig)-p-\d{1,5}$/.test(value.anchor) ? value.anchor : null
     return { chapter: value.chapter, path: value.path, label: typeof value.label === 'string' ? value.label.slice(0, 120) : '', anchor }
   } catch { return null }
@@ -180,7 +191,7 @@ export function topParagraph(root: HTMLElement, headerBottom: number): HTMLEleme
   return null
 }
 
-function startTextAndPlace(doc: Document, root: HTMLElement, bookId: string, chapterNumber: number): void {
+function startTextAndPlace(doc: Document, root: HTMLElement, bookId: string, chapterNumber: number, lang: 'en' | 'da'): void {
   const storage = (() => { try { const store = localStorage; store.setItem('tinct-read-probe', '1'); store.removeItem('tinct-read-probe'); return store } catch { return null } })()
   const phone = root.classList.contains('is-phone')
   const show = (view: ReadView) => {
@@ -205,8 +216,8 @@ function startTextAndPlace(doc: Document, root: HTMLElement, bookId: string, cha
   if (!storage) return
   // The place is saved only when the browser keeps it, and only then does the page say so.
   for (const note of root.querySelectorAll<HTMLElement>('[data-place-note]')) note.hidden = false
-  const key = READ_PLACE_KEY(bookId)
-  const saved = parseReadPlace(storage.getItem(key))
+  const key = READ_PLACE_KEY(bookId, lang)
+  const saved = parseReadPlace(storage.getItem(key), lang)
   const label = root.dataset.chapterLabel || ''
   const path = location.pathname
   const firstVisit = saved?.chapter === chapterNumber && saved.anchor && !location.hash
@@ -219,7 +230,7 @@ function startTextAndPlace(doc: Document, root: HTMLElement, bookId: string, cha
   const resume = root.querySelector<HTMLAnchorElement>('[data-place-resume]')
   if (resume && saved && saved.chapter !== chapterNumber && saved.label) {
     resume.href = `${saved.path}${saved.anchor ? `#${saved.anchor}` : ''}`
-    resume.textContent = `Continue at ${saved.label} →`
+    resume.textContent = `${CLIENT_WORDS[lang].continueAt} ${saved.label} →`
     resume.hidden = false
   }
   let pending = 0
@@ -248,13 +259,17 @@ export function startScenePage(doc: Document = document): void {
   const bookId = root.dataset.bookId || ''
   const chapterNumber = Number(root.dataset.chapter)
   const search = location.search
-  try { startTextAndPlace(doc, root, bookId, chapterNumber) } catch { /* the page stays as served */ }
+  // A Danish page (danishPages.ts): its own saved place, its edition in every hand-over, and no selection bar (the
+  // reader takes a selection only in modern-en).
+  const lang = root.getAttribute('lang') === 'da' ? 'da' : 'en'
+  const edition = handoffEdition(root.dataset.readerEdition)
+  try { startTextAndPlace(doc, root, bookId, chapterNumber, lang) } catch { /* the page stays as served */ }
   // The visitor's first touch is this page (a search result, a shared link), as it would have been the reader.
   try { captureAttribution() } catch { /* storage is optional */ }
 
   const go = (action: SceneHandoffAction, extra: { selection?: SceneSelection; question?: string; atParagraph?: number } = {}) => {
     send([{ name: 'scene_handoff', props: { action, book: bookId, chapter: chapterNumber } }])
-    location.assign(readerHandoffHref({ bookId, chapterNumber, action, search, ...extra }))
+    location.assign(readerHandoffHref({ bookId, chapterNumber, action, search, edition, ...extra }))
   }
 
   // Links keep the visitor's attribution: into the reader, to the library, to the neighbouring scenes.
@@ -283,6 +298,7 @@ export function startScenePage(doc: Document = document): void {
     size()
   }
 
+  if (lang === 'da') { startAnalytics(doc, bookId, chapterNumber); return }
   // The reader's selection bar over a selection in the modern text.
   const bar = doc.createElement('div')
   bar.className = 'selection-popup is-lab is-desk-bar lab-pbar is-desk scene-selection-bar'
@@ -325,7 +341,10 @@ export function startScenePage(doc: Document = document): void {
     const action = (event.target as Element | null)?.closest<HTMLElement>('[data-act]')?.dataset.act as SceneHandoffAction | undefined
     if (action && picked) go(action, { selection: picked })
   })
+  startAnalytics(doc, bookId, chapterNumber)
+}
 
+function startAnalytics(doc: Document, bookId: string, chapterNumber: number): void {
   send([{ name: 'pageview', props: { book: bookId, chapter: chapterNumber } }])
   if (analyticsOn()) {
     const duration = createSceneDuration({
