@@ -52,11 +52,15 @@ body.me { margin: 0; background: var(--me-room); color: var(--me-text); font: 15
 .me-results .me-result-meta { font: italic 14px/1.3 var(--me-book); color: var(--me-faint); display: block; }
 .me-results .me-empty { padding: 10px; font: 16px var(--me-book); color: var(--me-dim); }
 
-.me-pills { display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+/* Each pill takes a 40px tap without looking any different (SEO audit, 1 Dec 2026): its hit area reaches 4px above and
+   below it, and the row keeps 4px of room for that (padding the row scrolls inside), with the same spacing as before. */
+.me-pills { display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 6px; margin-bottom: -4px; padding-block: 4px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
 .me-pills::-webkit-scrollbar { display: none; }
-.me-search + .me-pills { margin-top: 16px; }
+.me-search + .me-pills { margin-top: 12px; }
 .me-pills button { flex: none; height: 32px; padding: 0 12px; border-radius: 16px; border: 0; background: rgba(20, 17, 13, 0.55); color: var(--me-dim);
   font: 13px var(--me-ui); box-shadow: inset 0 0 0 1px rgba(239, 232, 219, 0.22); cursor: pointer; }
+.me-pills button { position: relative; }
+.me-pills button::after { content: ''; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
 .me-pills button:hover { color: var(--me-text); }
 .me-pills button[aria-pressed="true"] { background: var(--me-text); color: var(--me-room); box-shadow: none; }
 .me-pills button:focus-visible { outline: 2px solid var(--me-text); outline-offset: 2px; }

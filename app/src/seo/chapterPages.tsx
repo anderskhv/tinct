@@ -18,6 +18,7 @@ import { BOOKS } from '../data/bookRegistry'
 import { SEO_INDEX_ALLOWLIST } from '../data/seoIndexAllowlist'
 import { editionNoteHtml, editionSource, type EditionSource } from '../data/editionSources'
 import { LIBRARY_BOOK_META, LIBRARY_HOUSES, LIBRARY_SHELVES } from '../data/libraryTaxonomy'
+import { bookHasCountryRestriction } from '../data/regionRestrictions'
 import { FIGURE_MARK } from '../lab/labFigures'
 import { stripUnderscoreEmphasis } from '../lab/emphasisText'
 import { resetVerseLines } from '../lab/labVerseLines'
@@ -25,11 +26,11 @@ import { SCENE_HANDOFF_EDITION, type SceneHandoffAction } from '../lab/labSceneH
 import type { Book } from '../types'
 import {
   READER_CSS_PLACEHOLDER, READER_ROOT_STYLE, SCENE_PAGE_ORIGIN, act, askField, escapeHtml, headerHtml, pageStyles,
-  positionHtml, renderParagraph, sceneAssetPlaceholder, sceneHandoffHref, viewSwitchHtml, bookShelvesHtml, type Edition, type EditionChapter,
+  positionHtml, renderParagraph, sceneAssetPlaceholder, sceneHandoffHref, viewSwitchHtml, bookShelvesHtml, headingBookHtml, pageFooterHtml, type Edition, type EditionChapter,
   type ShelfLink,
 } from './scenePages'
 export { bookShelfLinks } from './scenePages'
-import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, structureFacts, type StructureFacts } from './bookStructure'
+import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, fitTitle, structureFacts, type StructureFacts } from './bookStructure'
 export { besidePhrase, bookPageDescription, bookPageTitle } from './bookStructure'
 
 export { editionNoteHtml, editionSource, SEO_INDEX_ALLOWLIST, sceneAssetPlaceholder }
@@ -118,9 +119,16 @@ export function chapterLabels(chapters: readonly Pick<EditionChapter, 'number' |
   return new Map(chapters.map((chapter, index) => [chapter.number, distinct ? own[index]! : `Chapter ${chapter.number}`]))
 }
 
-/** A chapter page's title, by search intent (Anders, 19 Nov 2026): "Jane Eyre, Chapter 26 of 38: full text in modern English | Tinct". */
-export function chapterPageTitle(book: ChapterPageBook, label: string, of: number | null = null): string {
-  return `${book.title}, ${label}${of ? ` of ${of}` : ''}: full text in modern English | Tinct`
+/**
+ * A chapter page's title, by search intent (Anders, 19 Nov 2026): "Jane Eyre, Chapter 26 of 38: full text in modern
+ * English | Tinct", in the longest form that fits MAX_TITLE_CHARS (SEO, 1 Dec 2026): "Jane Eyre, Chapter 26 of 38 in
+ * modern English | Tinct", then without "in modern English", then "War and Peace — Ch. 45 | Tinct" (`number`, the
+ * chapter's address), the book's title cut short as a last resort.
+ */
+export function chapterPageTitle(book: ChapterPageBook, label: string, of: number | null = null, number: number | null = null): string {
+  const at = `${book.title}, ${label}${of ? ` of ${of}` : ''}`
+  const tail = number ? ` — Ch. ${number} | Tinct` : `, ${label} | Tinct`
+  return fitTitle([`${at}: full text in modern English | Tinct`, `${at} in modern English | Tinct`, `${at} | Tinct`, `${book.title}${tail}`], { head: book.title, tail })
 }
 
 /** "Read Chapter 26 of Jane Eyre free, in modern English beside the original. No sign-up." */
@@ -245,7 +253,7 @@ export function renderChapterPage(input: {
   const pathOf = (number: number) => number === first.number ? bookPagePath(book.id) : chapterPagePath(book.id, number)
   const path = bookPage ? bookPagePath(book.id) : chapterPagePath(book.id, chapter.number)
   const canonical = `${CHAPTER_PAGE_ORIGIN}${pathOf(chapter.number)}`
-  const title = bookPage ? bookPageTitle(book) : chapterPageTitle(book, position.label, position.of)
+  const title = bookPage ? bookPageTitle(book) : chapterPageTitle(book, position.label, position.of, chapter.number)
   const description = bookPage ? bookPageDescription(book, bookPage.structure.units, bookPage.source) : chapterPageDescription(book, position.label)
   const previous = chapters[index - 1]
   const next = chapters[index + 1]
@@ -345,7 +353,7 @@ ${renderChapterMinimap(chapters, chapter.number)}
 <div class="continuous-reader-paper"><div class="continuous-reader-window">
 <article class="lab-passage lab-book is-reading is-compare is-aligned-compare" data-scene-text="true">
 ${bookHead}
-<header class="lab-passage-header"><${headingTag} class="lab-passage-headline">${positionHtml(position.label, position.of)}</${headingTag}>${name ? `<p class="chapter-name">${escapeHtml(name)}</p>` : ''}${switchPhone}</header>
+<header class="lab-passage-header"><${headingTag} class="lab-passage-headline">${bookPage ? '' : headingBookHtml(book.title)}${positionHtml(position.label, position.of)}</${headingTag}>${name ? `<p class="chapter-name">${escapeHtml(name)}</p>` : ''}${switchPhone}</header>
 <div class="lab-hearing-stage chapter-pairs" data-scene-modern="true">
 <div class="chapter-col chapter-col-modern">
 <p class="chapter-col-head">${escapeHtml(input.modernLabel)}</p>
@@ -372,6 +380,7 @@ ${askField('Or ask about this chapter', '', 'Ask about this chapter')}
 </div></section></aside>
 </div>
 </div></div>
+${pageFooterHtml()}
 ${askField('Ask about this chapter', 'scene-dock', 'Ask about this chapter')}
 </div>
 </div>
@@ -423,11 +432,33 @@ export interface ShelfHub { shelfId: string; heading: string; indexable: boolean
 
 export const shelfHubPath = (shelfId: string) => `/read/shelf/${shelfId}`
 
+/** The longest meta description a search result shows whole. */
+const MAX_DESCRIPTION_CHARS = 155
+
+/**
+ * A shelf hub's meta description, from the library's own words (SEO audit, 1 Dec 2026): the shelf's line, how many
+ * books it holds and their titles, as many as fit. "Doubles, monsters, dark houses. 4 books to read free on Tinct in
+ * modern English: Frankenstein, Dracula, …". A book some countries do not get (regionRestrictions.ts) is not named,
+ * and then the count is left out, since those visitors see one book fewer.
+ */
+export function shelfHubDescription(sub: string, books: ReadonlyArray<{ id: string; title: string }>, modern: boolean): string {
+  const titles = books.filter(book => !bookHasCountryRestriction(book.id)).map(book => book.title)
+  const counted = titles.length === books.length
+  const lead = `${sub.replace(/[.\s]+$/, '')}. ${counted ? `${titles.length} ${titles.length === 1 ? 'book' : 'books'}` : 'Books'} to read free on Tinct${modern ? ' in modern English' : ''}`
+  const list = (shown: readonly string[], more: boolean) => shown.length === 1 && !more ? shown[0]
+    : more ? `${shown.join(', ')} and more` : `${shown.slice(0, -1).join(', ')} and ${shown[shown.length - 1]}`
+  for (let count = titles.length; count >= 1; count -= 1) {
+    const text = `${lead}: ${list(titles.slice(0, count), count < titles.length || !counted)}.`
+    if (text.length <= MAX_DESCRIPTION_CHARS) return text
+  }
+  return `${lead}.`
+}
+
 /**
  * One page per library shelf (`/read/shelf/{shelf}`), built only from what the library already has: the shelf's
- * title as a one-line heading, and each book's title, cover and link to its book page. "in modern English" is
- * added to the heading only when every book listed has a Modern English edition. Indexable only when it lists an
- * indexable book.
+ * title as a one-line heading, the shelf's line under it, and each book's title, cover, author, year and one-line
+ * blurb (LIBRARY_BOOK_META) with a link to its book page. "in modern English" is added to the heading only when
+ * every book listed has a Modern English edition. Indexable only when it lists an indexable book.
  */
 export function renderShelfHubs(input: {
   /** Books with a book page, in the registry's order. */
@@ -446,10 +477,30 @@ export function renderShelfHubs(input: {
     const heading = books.every(book => book.modern) ? `${shelf.title} in modern English` : shelf.title
     const indexable = books.some(book => input.indexableBooks.has(book.id))
     const canonical = `${CHAPTER_PAGE_ORIGIN}${shelfHubPath(shelfId)}`
-    const items = books.map(book => `<li><a href="/read/${book.id}">${book.cover ? `<img src="${escapeHtml(book.cover)}" alt="" width="180" height="270" loading="lazy" decoding="async">` : '<span class="hub-cover-blank" aria-hidden="true"></span>'}<span class="tui-book-title">${escapeHtml(book.title)}</span></a></li>`).join('\n')
+    const metaOf = new Map(metas.map(meta => [meta.id, meta]))
+    const facts = (id: string) => {
+      const meta = metaOf.get(id)!
+      const line = [meta.author, meta.year].filter(Boolean).join(' · ')
+      return `${line ? `<span class="hub-meta">${escapeHtml(line)}</span>` : ''}${meta.blurb ? `<span class="hub-blurb">${escapeHtml(meta.blurb)}</span>` : ''}`
+    }
+    const items = books.map(book => `<li><a href="/read/${book.id}">${book.cover ? `<img src="${escapeHtml(book.cover)}" alt="" width="180" height="270" loading="lazy" decoding="async">` : '<span class="hub-cover-blank" aria-hidden="true"></span>'}<span class="tui-book-title">${escapeHtml(book.title)}</span>${facts(book.id)}</a></li>`).join('\n')
+    const description = shelfHubDescription(shelf.sub, books, books.every(book => book.modern))
     const jsonLd = {
-      '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': `${canonical}#page`, url: canonical, name: heading,
-      hasPart: books.map(book => ({ '@type': 'Book', name: book.title, url: `${CHAPTER_PAGE_ORIGIN}/read/${book.id}` })),
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage', '@id': `${canonical}#page`, url: canonical, name: heading, description,
+          // Flat entries: the region gate (withoutRestrictedCards) removes a book's entry by its braces.
+          hasPart: books.map(book => ({ '@type': 'Book', name: book.title, url: `${CHAPTER_PAGE_ORIGIN}/read/${book.id}` })),
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Library', item: `${CHAPTER_PAGE_ORIGIN}/read/` },
+            { '@type': 'ListItem', position: 2, name: shelf.title, item: canonical },
+          ],
+        },
+      ],
     }
     const html = `<!doctype html>
 <html lang="en" data-tui-theme="dark">
@@ -457,9 +508,11 @@ export function renderShelfHubs(input: {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!--tinct:seo-->
-  <title>${escapeHtml(heading)} | Tinct</title>
+  <title>${escapeHtml(fitTitle([`${heading} | Tinct`, `${shelf.title} | Tinct`], { head: shelf.title, tail: ' | Tinct' }))}</title>
+  <meta name="description" content="${escapeHtml(description)}">
   ${indexable ? '' : '<meta name="robots" content="noindex, follow">\n  '}<link rel="canonical" href="${escapeHtml(canonical)}">
   <meta property="og:title" content="${escapeHtml(heading)}">
+  <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:url" content="${escapeHtml(canonical)}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Tinct">
@@ -477,10 +530,14 @@ export function renderShelfHubs(input: {
     main { max-width: 1180px; margin: 0 auto; padding: 24px max(20px, 2.5vw) 80px; }
     /* Two families on the screen: the books' serif (title and book titles) and the system face for the links. */
     h1 { margin: 0 0 32px; font: 500 var(--tui-text-3xl)/1.1 var(--tui-font-serif); letter-spacing: -.01em; }
+    .hub-sub { margin: -22px 0 32px; font-size: var(--tui-text-ui); color: var(--tui-ink-muted); }
     .hub-books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 32px 24px; }
     .hub-books a { display: grid; gap: 10px; color: var(--tui-ink); text-decoration: none; }
     .hub-books img, .hub-cover-blank { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 2px; box-shadow: var(--tui-shadow-sm); background: var(--tui-surface-2); }
+    .hub-books a { align-content: start; }
     .hub-books .tui-book-title { font-size: var(--tui-text-body); line-height: 1.25; }
+    .hub-meta { margin-top: -6px; font-size: 13px; line-height: 1.35; color: var(--tui-ink-muted); }
+    .hub-blurb { font-size: 14px; line-height: 1.4; color: var(--tui-ink-muted); }
     .hub-books a:hover .tui-book-title, .hub-books a:focus-visible .tui-book-title { text-decoration: underline; text-underline-offset: 3px; }
     @media (max-width: 520px) { .hub-books { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; } }
   </style>
@@ -489,7 +546,7 @@ export function renderShelfHubs(input: {
 <nav class="hub-top"><a class="hub-logo" href="/">tinct</a><span class="hub-links"><a href="/modern-english">Every classic in modern English</a><a href="/read/">Library</a></span></nav>
 <main>
 <h1>${escapeHtml(heading)}</h1>
-<ul class="hub-books">
+${shelf.sub ? `<p class="hub-sub">${escapeHtml(shelf.sub)}</p>\n` : ''}<ul class="hub-books">
 ${items}
 </ul>
 </main>

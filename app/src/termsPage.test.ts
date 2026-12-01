@@ -28,8 +28,10 @@ describe('/terms', () => {
   })
 
   it('carries none of the draft-only notes', () => {
-    expect(main).not.toMatch(/draft|for Anders|Not live|\[date|mockup|Changes from the mockup/i)
-    expect(html).toContain('Last updated: 8 October 2026')
+    // "draft" as a word: §6 says modern editions are "drafted with AI" (1 Dec 2026).
+    expect(main).not.toMatch(/\bdraft\b|for Anders|Not live|\[date|mockup|Changes from the mockup/i)
+    expect(main).toContain('Modern editions are drafted with AI and checked by a separate AI review, and narration is made with AI, so both may contain errors.')
+    expect(html).toContain('Last updated: 1 December 2026')
   })
 
   it('numbers the sections 1-10 and anchors each one, so "Terms §4" can link to #section-4', () => {

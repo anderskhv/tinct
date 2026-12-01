@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Read your own books in Tinct</title>
+<title>Read Your Own PDFs &amp; EPUBs with AI Margin Help | Tinct</title>
 <meta name="description" content="Read a PDF, an EPUB or an article you paste in Tinct, with the margin reader, Explain, audio narration and Talk. Private to your account.">
 <link rel="canonical" href="https://tinct.app/byob">
-<meta property="og:title" content="Read your own books in Tinct">
+<meta property="og:title" content="Read Your Own PDFs &amp; EPUBs with AI Margin Help | Tinct">
 <meta property="og:url" content="https://tinct.app/byob">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tinct">
@@ -100,6 +100,16 @@ h1{font:400 clamp(52px,5vw,72px)/1.02 var(--serif);letter-spacing:-.025em;margin
   .foot{text-align:center}
 }
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Below the fold (SEO audit, 1 Dec 2026): what can be added and what it does, every line from the privacy notice and
+   the add-book code. The page's own type: the serif for headings, the UI face for the text. */
+/* Quiet fine print below the page (Anders, 1 Dec 2026: "not too visible"). */
+.more{position:relative;z-index:2;background:var(--bg);border-top:1px solid var(--line);padding:28px max(20px,env(safe-area-inset-right)) 32px max(20px,env(safe-area-inset-left))}
+.more-in{max-width:640px;margin:0 auto}
+.more h2{font:600 12px/1.3 var(--sans,system-ui,sans-serif);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.more h3{font:600 13px/1.35 var(--sans,system-ui,sans-serif);color:var(--muted);margin:14px 0 2px}
+.more p{font-size:13px;line-height:1.55;color:var(--muted);margin:0}
+.more p a{color:inherit;text-underline-offset:3px}
+.more .more-plan{margin-top:14px}
 </style>
 </head>
 <body>
@@ -131,6 +141,18 @@ h1{font:400 clamp(52px,5vw,72px)/1.02 var(--serif);letter-spacing:-.025em;margin
     <p class="foot" id="foot-library">Already reading? <a href="/">Open your Library</a></p>
   </main>
 </div>
+<section class="more" aria-labelledby="more-title">
+  <div class="more-in">
+    <h2 id="more-title">How it works</h2>
+    <h3>What you can add</h3>
+    <p>A PDF, an EPUB or a plain-text file from your device; a link to an article online, or to a PDF or EPUB, which Tinct fetches once for you; or any text you copy and paste. A scanned PDF, whose pages are images, has its text recognised, so it reads as Tinct text.</p>
+    <h3>Explain, Listen, Talk</h3>
+    <p>Explain: select a passage, and the margin explains it, simplifies it or answers your question about it. Listen: Tinct reads the text aloud, and the audio is kept privately in your account. Talk: a spoken conversation about the passage you are on, using your microphone only while it is open.</p>
+    <h3>Private to you</h3>
+    <p>Only you can open the books you add: they are never shared with other readers, searched or indexed, and nothing from them is used to train AI models. A private copy is kept in your account, so a book opens on your other devices too. Before you sign in, a file or text you add here stays in this browser for up to 30 minutes, and nothing is sent. You can remove a book at any time, and deleting your account deletes them all. The <a href="/privacy">privacy notice</a> has the details.</p>
+    <p class="more-plan">Adding books is part of Premium. The first month is free, and no credit card is needed.</p>
+  </div>
+</section>
 <script type="module" src="/byob.js?v=20261109add3"></script>
 </body>
 </html>

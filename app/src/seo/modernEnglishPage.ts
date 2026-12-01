@@ -18,6 +18,7 @@ import { isEditionWithheld } from '../data/withheldEditions'
 import { LIBRARY_BOOK_META, LIBRARY_HOUSES } from '../data/libraryTaxonomy'
 import type { Book } from '../types'
 import { coverArtSrc } from '../../public/lab/book-cover.js'
+import { collectionJsonLd } from './structuredData'
 
 export const MODERN_ENGLISH_PATH = '/modern-english'
 export const MODERN_ENGLISH_REF = 'modern-english'
@@ -278,6 +279,7 @@ export function renderModernEnglishPage(assets: ModernEnglishPageAssets, list?: 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tinct">
 <meta property="og:locale" content="${copy.ogLocale}">
+<script type="application/ld+json">${collectionJsonLd({ url: canonical, name: copy.ogTitle, description, inLanguage: copy.lang, breadcrumb: copy.ogTitle })}</script>
 <link rel="stylesheet" href="/fonts/tinct-fonts.css">
 <link rel="stylesheet" href="${esc(assets.css)}">
 <script type="module" src="/lab/internal-traffic.js"></script>

@@ -32,7 +32,7 @@ import { SCENE_HANDOFF_EDITION, sceneHandoffHash, type SceneHandoffAction } from
 import { editionNoteHtml, editionSource, type EditionSource } from '../data/editionSources'
 import { BOOKS } from '../data/bookRegistry'
 import { LIBRARY_BOOK_META, LIBRARY_HOUSES, LIBRARY_SHELVES } from '../data/libraryTaxonomy'
-import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, structureFacts } from './bookStructure'
+import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, fitTitle, structureFacts } from './bookStructure'
 
 export const SCENE_PAGE_ORIGIN = 'https://tinct.app'
 /** The five plays with scene pages (brief, 13 Nov 2026). Other books keep their book page only. */
@@ -78,7 +78,10 @@ export const SCENE_SLUG_RE = /^(?:act-\d{1,2}-scene-\d{1,2}|act-\d{1,2}-prologue
 
 /** "Hamlet, Act 3, Scene 1 of 4: full text in modern English | Tinct" (Anders, 19 Nov 2026: titles by search intent). */
 export function scenePageTitle(book: ScenePageBook, chapterTitle: string, of: number | null = null): string {
-  return `${book.title}, ${splitSceneTitle(chapterTitle).scene}${of ? ` of ${of}` : ''}: full text in modern English | Tinct`
+  const { scene } = splitSceneTitle(chapterTitle)
+  const at = `${book.title}, ${scene}${of ? ` of ${of}` : ''}`
+  // The longest form that fits MAX_TITLE_CHARS (SEO, 1 Dec 2026).
+  return fitTitle([`${at}: full text in modern English | Tinct`, `${at} in modern English | Tinct`, `${at} | Tinct`], { head: book.title, tail: `, ${scene} | Tinct` })
 }
 
 /** The play's edition source and note, from the registry (null when it does not say). */
@@ -255,6 +258,21 @@ html.tinct-scene #root { height: auto; min-height: 100svh; display: block; overf
 .tinct-scene .lab.is-phone .lab-book { padding: 12px max(20px, env(safe-area-inset-left, 0px)) 140px max(20px, env(safe-area-inset-right, 0px)); }
 .tinct-scene .lab.is-phone .scene-dock { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; margin: 0; background: var(--lab-paper); border-top: 1px solid var(--lab-border, rgba(32,26,19,.12)); padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .tinct-scene .lab.is-phone .scene-dock .lab-pcard-follow { margin: 0; }
+.tinct-scene .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Tap targets (SEO audit, 1 Dec 2026): the header's book and chapter links and the text switch take a 40px tap, drawn as before. */
+.tinct-scene .lab-header :is(.lab-header-book, .lab-header-chapter), .tinct-scene .chapter-view-switch button { position: relative; }
+.tinct-scene .lab-header :is(.lab-header-book, .lab-header-chapter)::after, .tinct-scene .chapter-view-switch button::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 40px; margin-top: -20px; }
+/* The boxes that clip the header's text (overflow: hidden) would clip that tap area too: they grow to 40px with padding
+   and give it back as a negative margin, so nothing moves; on a phone the chapter pill clips its label instead of itself. */
+.tinct-scene .lab-header :is(.lab-header-brand, .lab-header-work) { padding-block: 12px; margin-block: -12px; }
+.tinct-scene .lab:is(.is-phone, .has-phone-chrome) .lab-header .lab-header-chapter { overflow: visible; }
+.tinct-scene .lab:is(.is-phone, .has-phone-chrome) .lab-header .lab-header-chapter-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-block: .25em; margin-block: -.25em; padding-left: .2em; margin-left: -.2em; }
+/* The site footer, small and muted at the very bottom (pageFooterHtml). */
+.tinct-scene .site-foot { margin: 0; padding: 22px max(20px, 2.5vw) 28px; border-top: 1px solid var(--lab-border, rgba(32,26,19,.12)); background: var(--lab-paper); font: 400 13px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--lab-ink-muted); }
+.tinct-scene .site-foot ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 0; padding: 0; }
+.tinct-scene .site-foot a { color: inherit; text-decoration: none; }
+.tinct-scene .site-foot a:hover, .tinct-scene .site-foot a:focus-visible { color: var(--lab-ink); text-decoration: underline; text-underline-offset: 3px; }
+.tinct-scene .lab.is-phone .site-foot { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 ${viewStyles()}
 </style>`
 }
@@ -370,6 +388,21 @@ export function askField(placeholder: string, className = '', label = 'Ask about
 
 export const act = (label: string, href: string, action: SceneHandoffAction, className = '') =>
   `<a${className ? ` class="${className}"` : ''} href="${escapeHtml(href)}" data-scene-action="${action}"><span><span class="lab-chapter-primer-mark" aria-hidden="true">✧</span>${label}</span></a>`
+
+/**
+ * The page heading's hidden lead (SEO audit, 1 Dec 2026): "Hamlet: " before "Act 3, Scene 1", for screen readers and
+ * search engines, so every scene and chapter page has its own h1 while the page looks as before.
+ */
+export const headingBookHtml = (title: string) => `<span class="sr-only">${escapeHtml(title)}: </span>`
+
+/** The links every book, chapter and scene page ends with (SEO audit, 1 Dec 2026): small and muted, at the very bottom. */
+export const PAGE_FOOTER_LINKS: ReadonlyArray<[string, string]> = [
+  ['/about', 'About'], ['/read/', 'Library'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/credits', 'Credits'],
+  ['/copyright', 'Copyright'], ['mailto:contact@tinct.app', 'contact@tinct.app'],
+]
+export function pageFooterHtml(): string {
+  return `<footer class="site-foot"><nav aria-label="Tinct"><ul>${PAGE_FOOTER_LINKS.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></nav></footer>`
+}
 
 /** A shelf hub (`/read/shelf/{id}`) a book page links to, under the shelf's library title. */
 export interface ShelfLink { id: string; title: string }
@@ -530,7 +563,7 @@ ${renderMinimap(chapters, chapter.number)}
 <div class="continuous-reader-paper"><div class="continuous-reader-window">
 <article class="lab-passage lab-book is-reading" data-scene-text="true">
 ${bookHead}
-<header class="lab-passage-header"><${headingTag} class="lab-passage-headline">${positionHtml(position.label, position.of)}</${headingTag}>${place ? `<p class="chapter-name">${escapeHtml(place)}</p>` : ''}${original ? viewSwitchHtml('phone', view) : ''}</header>
+<header class="lab-passage-header"><${headingTag} class="lab-passage-headline">${bookPage ? '' : headingBookHtml(book.title)}${positionHtml(position.label, position.of)}</${headingTag}>${place ? `<p class="chapter-name">${escapeHtml(place)}</p>` : ''}${original ? viewSwitchHtml('phone', view) : ''}</header>
 <div class="lab-hearing-stage chapter-pairs" data-scene-modern="true">
 <div class="chapter-col chapter-col-modern">
 <p class="chapter-col-head">Modern English</p>
@@ -557,6 +590,7 @@ ${askField('Or ask about this scene')}
 </div></section></aside>
 </div>
 </div></div>
+${pageFooterHtml()}
 ${askField('Ask about this scene', 'scene-dock')}
 </div>
 </div>

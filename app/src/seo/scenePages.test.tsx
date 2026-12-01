@@ -35,7 +35,10 @@ describe('scene addresses', () => {
 
   it('titles and describes the scene as the brief asks', () => {
     // Titles and descriptions by search intent (Anders, 19 Nov 2026, docs/seo-brief-2026-11-19.md §3).
-    expect(scenePageTitle(book('hamlet'), 'Act 3, Scene 1 — A Room in the Castle', 4)).toBe('Hamlet, Act 3, Scene 1 of 4: full text in modern English | Tinct')
+    // At most 60 characters since 1 Dec 2026 (SEO audit): the longest form that fits.
+    expect(scenePageTitle(book('hamlet'), 'Act 3, Scene 1 — A Room in the Castle', 4)).toBe('Hamlet, Act 3, Scene 1 of 4 in modern English | Tinct')
+    expect(scenePageTitle(book('hamlet'), 'Prologue')).toBe('Hamlet, Prologue: full text in modern English | Tinct')
+    expect(scenePageTitle(book('romeo-and-juliet'), 'Act 2, Scene 2 — Capulet\'s Orchard', 6)).toBe('Romeo and Juliet, Act 2, Scene 2 of 6 | Tinct')
     const description = scenePageDescription(book('hamlet'), 'Act 3, Scene 1 — A Room in the Castle')
     expect(description).toBe('Read Act 3, Scene 1 of Hamlet free, in modern English beside the original. No sign-up.')
     expect(description.length).toBeLessThanOrEqual(155)
@@ -66,12 +69,16 @@ describe('scene page text', () => {
       for (const [at, text] of chapter.paragraphs.entries()) {
         if (!text.includes('_')) expect(paragraphs[at].textContent).toBe(curlyQuotes(text))
       }
-      // "Act 3, Scene 1 of 4" in the heading, the place under it.
+      // "Act 3, Scene 1 of 4" in the heading, the place under it; the play's name leads it, hidden (SEO audit, 1 Dec 2026).
       const [scene, place] = chapter.title.split(' — ')
-      expect(doc.querySelector('h1')!.textContent).toMatch(new RegExp(`^${scene}( of \\d+)?$`))
+      const h1 = doc.querySelector('h1')!
+      expect(h1.querySelector('.sr-only')!.textContent).toBe(`${BOOKS[id]}: `)
+      expect(h1.textContent).toMatch(new RegExp(`^${BOOKS[id]}: ${scene}( of \\d+)?$`))
       if (place) expect(doc.querySelector('.chapter-name')!.textContent).toBe(place)
       expect(doc.querySelectorAll('h1')).toHaveLength(1)
-      expect(doc.title).toBe(`${BOOKS[id]}, ${doc.querySelector('h1')!.textContent}: full text in modern English | Tinct`)
+      const shown = h1.textContent!.slice(BOOKS[id].length + 2)
+      expect(doc.title.length).toBeLessThanOrEqual(60)
+      expect([`${BOOKS[id]}, ${shown}: full text in modern English | Tinct`, `${BOOKS[id]}, ${shown} in modern English | Tinct`, `${BOOKS[id]}, ${shown} | Tinct`]).toContain(doc.title)
       // The first scene is the play's book page (/read/{play}), so it points there.
       expect(doc.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe(index === 0 ? `https://tinct.app/read/${id}` : `https://tinct.app/read/${id}/${page.slug}`)
       // No Listen, anywhere.
@@ -146,7 +153,7 @@ describe('the play\'s book page', () => {
 
   it('is the first scene under the play\'s header, with the scene list below, at /read/{play}', () => {
     expect(pages[0].chapterNumber).toBe(0)
-    expect(doc.title).toBe('Read Hamlet online free, scene by scene in modern English | Tinct')
+    expect(doc.title).toBe('Read Hamlet free, scene by scene in modern English | Tinct')
     expect(doc.querySelector('meta[name="description"]')!.getAttribute('content')).toBe("Hamlet has 5 acts and 20 scenes. Read the full text free online in modern English beside William Shakespeare's original. No sign-up, no ads.")
     expect(doc.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe('https://tinct.app/read/hamlet')
     expect(doc.querySelector('h1')!.textContent).toBe('Hamlet')

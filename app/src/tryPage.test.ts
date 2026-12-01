@@ -37,8 +37,9 @@ describe('/about is the Try page, and /try redirects to it', () => {
     expect(html).toContain('<h1 class="try-headline">Read and listen anywhere, with help always at hand.</h1>')
     expect(page).toContain('<link rel="canonical" href="https://tinct.app/about">')
     expect(page).toContain('<meta property="og:url" content="https://tinct.app/about">')
-    expect(page).toContain('<title>About Tinct — No text is beyond you</title>')
-    expect(page).toContain('<meta property="og:title" content="About Tinct — No text is beyond you">')
+    // The title by search intent since 1 Dec 2026 (SEO audit).
+    expect(page).toContain('<title>Tinct Reading App — Modern Classics, AI Margin Help &amp; Audio</title>')
+    expect(page).toContain('<meta property="og:title" content="Tinct Reading App — Modern Classics, AI Margin Help &amp; Audio">')
     expect(page.match(/<h1\b/g)).toHaveLength(1)
   })
 
