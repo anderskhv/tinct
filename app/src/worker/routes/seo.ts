@@ -3,6 +3,7 @@ import { TEMPORARY_EDITION_HOLDS, editionHold, isBookTemporarilyHeld, TEMPORARY_
 import { GENERATED_BOOK_META, type BookMetaEntry } from '../../data/bookMetaGenerated'
 import { isLabPath, legacyLabPageRedirect } from '../../lab/labRoute'
 import { htmlEscape } from '../lib/html'
+import { jsonLd } from '../../seo/structuredData'
 import { isPublicBookId } from '../../../public/lab/public-books.js'
 import { composeBookLibraryPage, prefillLibraryHero, readGeneratedBookPage, type GeneratedBookPage } from '../lib/bookLibraryPage'
 import { withStaticCache } from '../lib/staticCache'
@@ -61,6 +62,29 @@ export function isBlockedBot(request: Request): boolean {
 // 16 Nov 2026: the Odyssey's stale entry ("…Modern Translation, AI Companion, Audiobook | Tinct") was
 // removed, so it is titled like every other book.
 const BOOK_META: Record<string, BookMetaEntry & { image?: string }> = {}
+
+// The home page (/): its title and its one h1, read by screen readers and search engines (SEO audit, 1 Dec 2026).
+export const HOME_TITLE = 'Read Classics in Modern English with an AI Companion | Tinct'
+export const HOME_H1 = 'Tinct — Read classic books in modern English'
+/**
+ * Who runs Tinct and the site itself, as schema.org data on the home page. Every fact is on the site already: the
+ * operator, Copenhagen, Denmark and contact@tinct.app in terms.html §1; the logo is the brand's touch icon. No sameAs.
+ */
+export const HOME_JSON_LD = jsonLd({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization', '@id': 'https://tinct.app/#organization', name: 'Tinct', url: 'https://tinct.app',
+      logo: 'https://tinct.app/brand/20260921/apple-touch-icon.png', email: 'contact@tinct.app',
+      founder: { '@type': 'Person', name: 'Anders K. Hvelplund' },
+      address: { '@type': 'PostalAddress', addressLocality: 'Copenhagen', addressCountry: 'DK' },
+    },
+    {
+      '@type': 'WebSite', '@id': 'https://tinct.app/#website', name: 'Tinct', url: 'https://tinct.app/', inLanguage: 'en',
+      publisher: { '@id': 'https://tinct.app/#organization' },
+    },
+  ],
+})
 
 // The shared link preview for every page that is not a book (option 6, Anders 25 Nov 2026); made by scripts/seo/generate-og-image.cjs.
 const BRAND_IMAGE = 'https://tinct.app/brand/20261125/share-tinct-1200x630.jpg'
@@ -633,15 +657,15 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
     if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname === '/') {
       const home = await serveLabPreReader(request.method, url, env, LIBRARY_ENTRY_PATH)
       if (home) {
-        const homeTitle = 'Tinct — No text is beyond you'
+        const homeTitle = HOME_TITLE
         const homeDescription = "Read, listen and talk with the world&#39;s great books, or your own PDFs and articles. The original beside a modern edition, narration, and a companion you can ask anything."
         const html = request.method === 'HEAD' ? null : (await home.text())
           .replace(/<meta\s+name="robots"[^>]*>/i, '')
           .replace(/<title>[^<]*<\/title>/i, `<title>${homeTitle}</title>`)
           // One <h1>, about Tinct. The featured book's title is a section heading here.
           .replace(/<h1 id="hero-title">([^<]*)<\/h1>/, '<h2 id="hero-title">$1</h2>')
-          .replace('<main id="library">', '<main id="library"><h1 class="sr-only">Tinct</h1>')
-          .replace('</head>', `<meta name="description" content="${homeDescription}"><link rel="canonical" href="https://tinct.app/"><meta property="og:title" content="${homeTitle}"><meta property="og:description" content="${homeDescription}"><meta property="og:url" content="https://tinct.app/"><meta property="og:type" content="website"><meta property="og:site_name" content="Tinct"><meta property="og:image" content="https://tinct.app/brand/20261125/share-tinct-1200x630.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${homeTitle}"><meta name="twitter:description" content="${homeDescription}"><meta name="twitter:image" content="https://tinct.app/brand/20261125/share-tinct-1200x630.jpg"></head>`)
+          .replace('<main id="library">', `<main id="library"><h1 class="sr-only">${HOME_H1}</h1>`)
+          .replace('</head>', `<script type="application/ld+json">${HOME_JSON_LD}</script><meta name="description" content="${homeDescription}"><link rel="canonical" href="https://tinct.app/"><meta property="og:title" content="${homeTitle}"><meta property="og:description" content="${homeDescription}"><meta property="og:url" content="https://tinct.app/"><meta property="og:type" content="website"><meta property="og:site_name" content="Tinct"><meta property="og:image" content="https://tinct.app/brand/20261125/share-tinct-1200x630.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${homeTitle}"><meta name="twitter:description" content="${homeDescription}"><meta name="twitter:image" content="https://tinct.app/brand/20261125/share-tinct-1200x630.jpg"></head>`)
         const response = new Response(html == null ? null : brandedHtml(html, url.searchParams.get('book') || undefined, true), home)
         response.headers.delete('X-Robots-Tag')
         response.headers.delete('Content-Length')

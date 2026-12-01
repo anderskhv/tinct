@@ -434,7 +434,7 @@ function pageShell({ title, description, canonical, body, jsonLd, image = DEFAUL
   <meta name="twitter:title" content="${escapeHtml(title)}">
   <meta name="twitter:description" content="${escapeHtml(description)}">
   <meta name="twitter:image" content="${escapeHtml(image)}">
-  ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
+  ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
   <!--/tinct:seo-->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/fonts/tinct-fonts.css">
@@ -789,16 +789,28 @@ ${libraryHero(book)}
     canonical: `${ORIGIN}/read/${book.id}`,
     body,
     styles: bookPageStyles(),
+    // The book and its place in the library (BreadcrumbList, SEO audit 1 Dec 2026), as the reading book pages have them.
     jsonLd: {
       '@context': 'https://schema.org',
-      '@type': 'Book',
-      '@id': `${ORIGIN}/read/${book.id}#book`,
-      name: book.title,
-      author: { '@type': 'Person', name: book.author },
-      description,
-      url: `${ORIGIN}/read/${book.id}`,
-      isAccessibleForFree: true,
-      publisher: permission ? { '@type': 'Organization', name: permission.publisher } : { '@type': 'Organization', name: 'Tinct', url: ORIGIN },
+      '@graph': [
+        {
+          '@type': 'Book',
+          '@id': `${ORIGIN}/read/${book.id}#book`,
+          name: book.title,
+          author: { '@type': 'Person', name: book.author },
+          description,
+          url: `${ORIGIN}/read/${book.id}`,
+          isAccessibleForFree: true,
+          publisher: permission ? { '@type': 'Organization', name: permission.publisher } : { '@type': 'Organization', name: 'Tinct', url: ORIGIN },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Library', item: `${ORIGIN}/read/` },
+            { '@type': 'ListItem', position: 2, name: book.title, item: `${ORIGIN}/read/${book.id}` },
+          ],
+        },
+      ],
     },
   })
 }

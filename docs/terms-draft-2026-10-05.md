@@ -62,7 +62,7 @@ They aren't medical, legal, financial, psychological, religious or any other pro
 Check anything that matters against the text and reliable sources. You are responsible for how you use AI answers, including under your school's rules on AI.
 
 ## 6. The public library and Tinct's materials
-If you're reading from outside the US and EU, you're responsible for checking that a text is in the public domain where you are. Tinct's modern editions, introductions, narration, design and software belong to Tinct. You may use them for your own reading, but you may not copy, scrape, redistribute or resell them, or use them to train AI models. Modern editions and narration are prepared with AI and editorial review, so they may contain errors. Please report any you find.
+If you're reading from outside the US and EU, you're responsible for checking that a text is in the public domain where you are. Tinct's modern editions, introductions, narration, design and software belong to Tinct. You may use them for your own reading, but you may not copy, scrape, redistribute or resell them, or use them to train AI models. Modern editions are drafted with AI and checked by a separate AI review, and narration is made with AI, so both may contain errors. Please report any you find.
 
 ## 7. Acceptable use
 Don't share or resell your account, use bots or scrapers, get around usage limits or payment, or use the AI features to produce unlawful or harmful content.
