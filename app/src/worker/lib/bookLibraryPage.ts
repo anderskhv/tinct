@@ -55,7 +55,7 @@ export function readGeneratedBookPage(html: string, bookId: string): GeneratedBo
         title: data.title,
         author: data.author,
         question: typeof data.question === 'string' ? data.question : '',
-        cover: typeof data.cover === 'string' && /^\/covers\/[a-z0-9/._-]+$/i.test(data.cover) ? data.cover : null,
+        cover: typeof data.cover === 'string' && /^\/covers\/[a-z0-9/._@-]+(?:\?v=[\w.-]+)?$/i.test(data.cover) ? data.cover : null,
         portrait: data.portrait && typeof data.portrait.src === 'string' && /^\/lab\/library_2\/assets\/[a-z0-9/._-]+$/i.test(data.portrait.src)
           ? { src: data.portrait.src, alt: typeof data.portrait.alt === 'string' ? data.portrait.alt : '' }
           : null,

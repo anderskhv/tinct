@@ -58,7 +58,7 @@
       list.innerHTML = hits.length
         ? hits.slice(0, 8).map(function (book, k) {
             return '<li role="presentation"><a role="option" id="me-result-' + k + '" href="' + esc(book.h) + '" aria-selected="false">'
-              + '<img src="/covers/v2/' + esc(book.id) + '.webp" alt="" width="36" height="54">'
+              + '<img src="/covers/v2/' + esc(book.id) + '.webp?v=20261201" alt="" width="36" height="54">'
               + '<span><span class="me-result-title">' + esc(book.t) + '</span><span class="me-result-meta">' + esc(book.a) + (book.s ? ' · ' + esc(book.s) : '') + '</span></span></a></li>'
           }).join('')
         : '<li class="me-empty" role="presentation">' + esc(list.getAttribute('data-empty') || 'No book by that name. Try the author.') + '</li>'

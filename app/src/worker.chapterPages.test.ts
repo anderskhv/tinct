@@ -29,7 +29,7 @@ function packsOf(id: string): Map<string, string> {
   })
   return packs
 }
-const packs = new Map([...packsOf('moby-dick'), ...packsOf('odyssey'), ...packsOf('the-art-of-war')])
+const packs = new Map([...packsOf('moby-dick'), ...packsOf('odyssey'), ...packsOf('imitation-of-christ')])
 const hubs = renderShelfHubs({
   books: [{ id: 'crime-and-punishment', title: 'Crime and Punishment', modern: true, cover: null }, { id: 'meditations', title: 'Meditations', modern: true, cover: null }],
   indexableBooks: new Set(['crime-and-punishment']),
@@ -67,11 +67,11 @@ describe('chapter pages', () => {
     expect(resp.headers.get('Cache-Control')).toBe('public, max-age=300, stale-while-revalidate=86400')
     const html = await resp.text()
     expect(html).not.toMatch(/name="robots"/)
-    expect(html).toContain('<title>Moby Dick, Chapter 2 of 135: full text in modern English | Tinct</title>')
+    expect(html).toContain('<title>Moby Dick, Chapter 2 of 135 in modern English | Tinct</title>')
     expect(html).toContain('<link rel="canonical" href="https://tinct.app/read/moby-dick/chapter-2">')
     expect(text(html)).toContain('I stuffed a shirt or two into my old carpet-bag')
     expect(html).toContain('class="chapter-col chapter-col-original"')
-    expect(html).toContain('<meta property="og:image" content="https://tinct.app/brand/20260921/books/moby-dick.jpg">')
+    expect(html).toContain('<meta property="og:image" content="https://tinct.app/brand/20261201/books/moby-dick.jpg">')
     expect(html.match(/<!--tinct:chapter-page/g)).toBeNull()
   })
 
@@ -86,7 +86,7 @@ describe('chapter pages', () => {
   it('serve the first chapter with the book page as its canonical', async () => {
     const html = await (await get('/read/moby-dick/chapter-1')).text()
     expect(html).toContain('<link rel="canonical" href="https://tinct.app/read/moby-dick">')
-    expect(html).toContain('<title>Moby Dick, Chapter 1 of 135: full text in modern English | Tinct</title>')
+    expect(html).toContain('<title>Moby Dick, Chapter 1 of 135 in modern English | Tinct</title>')
   })
 
   it('serve the Odyssey (wave 2) as indexable', async () => {
@@ -97,12 +97,14 @@ describe('chapter pages', () => {
   })
 
   it('serve another book\'s chapter live, but noindex, follow (header and meta tag)', async () => {
-    const resp = await get('/read/the-art-of-war/chapter-2')
+    // A book off the allowlist (the Art of War was this fixture until Wave 3, 1 Dec 2026).
+    expect(SEO_INDEX_ALLOWLIST).not.toContain('imitation-of-christ')
+    const resp = await get('/read/imitation-of-christ/chapter-2')
     expect(resp.status).toBe(200)
     expect(resp.headers.get('X-Robots-Tag')).toBe('noindex, follow')
     const html = await resp.text()
     expect(html).toContain('<meta name="robots" content="noindex, follow">')
-    expect(text(html)).toContain(edition('the-art-of-war', 'modern-en').chapters[1].paragraphs[0].slice(0, 30))
+    expect(text(html)).toContain(edition('imitation-of-christ', 'modern-en').chapters[1].paragraphs[0].slice(0, 30))
   })
 
   it('are the same page signed in', async () => {
@@ -160,7 +162,7 @@ describe('book pages', () => {
   })
 
   it('stay indexable for a book whose chapters are not', async () => {
-    const resp = await get('/read/the-art-of-war')
+    const resp = await get('/read/imitation-of-christ')
     expect(resp.status).toBe(200)
     expect(resp.headers.get('X-Robots-Tag')).toBeNull()
     expect(await resp.text()).not.toMatch(/name="robots"/)
@@ -197,8 +199,12 @@ describe('the sitemap', () => {
     const indexable = Object.entries(books).filter(([, entry]) => entry.indexable).map(([id]) => id)
     expect([...listed].sort()).toEqual(indexable.sort())
     expect(indexable.every(id => SEO_INDEX_ALLOWLIST.includes(id))).toBe(true)
-    expect(listed.size).toBe(18)
-    expect(listed.has('ivan-ilyich')).toBe(false)
+    expect(listed.size).toBe(27)
+    // 1 Dec 2026: Ivan Ilyich and Wave 3 listed, the Histories' 1,524 chapter pages not (its book page is).
+    expect(listed.has('ivan-ilyich')).toBe(true)
+    expect(listed.has('the-prince')).toBe(true)
+    expect(listed.has('the-histories')).toBe(false)
+    expect(locs).toContain('https://tinct.app/read/the-histories')
     expect(listed.has('odyssey')).toBe(true)
     // The first chapter is the book page, which is listed instead (docs/seo-brief-2026-11-19.md §1).
     for (const id of indexable) {

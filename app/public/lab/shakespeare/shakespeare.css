@@ -109,3 +109,4 @@
   .shk-covers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .shk-pick span { animation: none; } }
+.shk-covers li:has(.shk-cover:hover) .shk-title span { text-decoration: underline; text-underline-offset: 3px; }

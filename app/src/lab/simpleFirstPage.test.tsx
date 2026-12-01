@@ -49,19 +49,12 @@ describe('the phone’s simple first page (Anders, 16 Nov 2026)', () => {
 describe('the reading angle at the end of the first chapter (16 Nov 2026)', () => {
   const offered: string[] = []
   const value = (title: string | null): MarginPhonePills => ({ layout: 'phone', angleOffer: title ? { chapterTitle: title, onOpen: () => offered.push(title) } : null })
-  it('beside Summary and Quiz me at the end of the first chapter only, while the book has no angle', () => {
+  // "Read with an angle" was removed from the chapter end (Anders, 1 Dec 2026); the angle stays in the t menu.
+  it('is no longer offered at the chapter end, even at the first chapter of a book with no angle', () => {
     render(<MarginPhoneContext.Provider value={value('Letter 1')}><LabChapterEnd chapterTitle="Letter 1" hasNext onDiscuss={() => {}} /></MarginPhoneContext.Provider>)
-    const offer = screen.getByTestId('lab-chapter-angle')
-    expect(offer.textContent).toBe('✧Read with an angle')
-    expect([...document.querySelectorAll('.lab-chapter-end-actions button')].map(node => node.textContent)).toEqual(['✧Summary', '✧Quiz me', '✧Read with an angle', 'Note', 'Next chapter →'])
-    offer.click()
-    expect(offered).toEqual(['Letter 1'])
-    cleanup()
-    render(<MarginPhoneContext.Provider value={value('Letter 1')}><LabChapterEnd chapterTitle="Letter 2" hasNext /></MarginPhoneContext.Provider>)
     expect(screen.queryByTestId('lab-chapter-angle')).toBeNull()
-    cleanup()
-    render(<MarginPhoneContext.Provider value={value(null)}><LabChapterEnd chapterTitle="Letter 1" hasNext /></MarginPhoneContext.Provider>)
-    expect(screen.queryByTestId('lab-chapter-angle')).toBeNull()
+    expect([...document.querySelectorAll('.lab-chapter-end-actions button')].map(node => node.textContent)).toEqual(['✧Summary', '✧Quiz me', 'Next chapter →'])
+    expect(offered).toEqual([])
   })
 })
 

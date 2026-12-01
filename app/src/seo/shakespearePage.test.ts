@@ -51,7 +51,7 @@ describe('the plays come from the registry', () => {
     expect(html).toContain(`<meta name="description" content="${plays.length} Shakespeare plays, `)
     const fewer = renderShakespearePage(ASSETS, { plays: plays.slice(0, 7), demo })
     expect(fewer).toContain('<h2 id="plays-title">All 7 plays</h2>')
-    expect(fewer.match(/<li><a href="\/reader/g)).toHaveLength(7)
+    expect(fewer.match(/<li><a class="shk-cover" href="\/reader/g)).toHaveLength(7)
   })
 
   it('leaves out a play whose Modern English is not live, and one that is not on a Shakespeare shelf', () => {
@@ -78,22 +78,26 @@ describe('the plays come from the registry', () => {
     const section = html.slice(html.indexOf('<section class="shk-plays shk-poems" id="poems"'), html.indexOf('</main>'))
     expect(html.indexOf('id="poems"')).toBeGreaterThan(html.indexOf('id="plays"'))
     expect(section).toContain('<h2 id="poems-title">The Sonnets</h2>')
-    expect(section.replace(/&amp;/g, '&')).toContain('<li><a href="/reader?book=sonnets&mode=free&ref=shakespeare&view=compare"><img src="/covers/v2/sonnets.webp"')
-    expect(section).toContain("<span>Shakespeare's Sonnets</span>")
+    expect(section.replace(/&amp;/g, '&')).toContain('<li><a class="shk-cover" href="/reader?book=sonnets&mode=free&ref=shakespeare&view=compare"')
+    expect(section).toContain('<img src="/covers/v2/sonnets.webp?v=20261201"')
+    expect(section).toContain('<a class="shk-title" href="/read/sonnets"><span>Shakespeare&#39;s Sonnets</span></a>'.replace('&#39;', section.includes('&#39;') ? '&#39;' : "'"))
     // Without poems the page has no such section.
     expect(renderShakespearePage(ASSETS, { plays, demo })).not.toContain('id="poems"')
   })
 
-  it('opens every play in the reader\'s free mode, from its cover, in Compare on the desktop', () => {
+  it('opens every play in the reader\'s free mode, from its cover, in Compare on the desktop; its title links its page', () => {
+    // Since 1 Dec 2026 (Anders, "C") the title is its own link, to the play's crawlable /read/ page.
     const playsSection = html.slice(html.indexOf('id="plays"'), html.indexOf('</section>', html.indexOf('id="plays"')))
-    const links = [...playsSection.matchAll(/<li><a href="([^"]+)"><img src="([^"]+)"[^>]*><span>([^<]+)<\/span><\/a><\/li>/g)]
+    const links = [...playsSection.matchAll(/<li><a class="shk-cover" href="([^"]+)"[^>]*><img src="([^"]+)"[^>]*><\/a><a class="shk-title" href="([^"]+)"><span>([^<]+)<\/span><\/a><\/li>/g)]
     expect(links).toHaveLength(plays.length)
     links.forEach((link, index) => {
       const play = plays[index]
       expect(link[1].replace(/&amp;/g, '&')).toBe(`/reader?book=${play.id}&mode=free&ref=shakespeare&view=compare`)
-      expect(link[2]).toBe(`/covers/v2/${play.id}.webp`)
-      expect(existsSync(`public${link[2]}`), link[2]).toBe(true)
-      expect(link[3]).toBe(play.title)
+      expect(link[2]).toBe(`/covers/v2/${play.id}.webp?v=20261201`)
+      expect(existsSync(`public${link[2].split("?")[0]}`), link[2]).toBe(true)
+      expect(link[3]).toBe(`/read/${play.id}`)
+      expect(existsSync(`public/read/${play.id}/book.html`), link[3]).toBe(true)
+      expect(link[4]).toBe(play.title)
     })
     // No other way into the reader than the covers (the plays and the Sonnets), and no chapter in the address: the
     // reader opens the first scene.
@@ -202,11 +206,11 @@ describe('the page', () => {
     expect(html).not.toMatch(/<meta name="robots"/)
     expect(html).toContain('<link rel="canonical" href="https://tinct.app/shakespeare">')
     expect(html).toContain('<meta property="og:url" content="https://tinct.app/shakespeare">')
-    expect(html).toContain('<title>Shakespeare in the original and in modern English, free | Tinct</title>')
+    expect(html).toContain('<title>Shakespeare in the original and in modern English | Tinct</title>')
     expect(html.indexOf(ASSETS.tokens)).toBeLessThan(html.indexOf(ASSETS.about))
     expect(html.indexOf(ASSETS.about)).toBeLessThan(html.indexOf(ASSETS.css))
-    // The Worker's content policy allows scripts from files only.
-    for (const tag of html.match(/<script\b[^>]*>/g)!) expect(tag).toMatch(/\ssrc="\/lab\//)
+    // The Worker's content policy allows scripts from files only; structured data (JSON-LD) is data, never run.
+    for (const tag of html.match(/<script\b[^>]*>/g)!.filter(tag => !tag.includes('type="application/ld+json"'))) expect(tag).toMatch(/\ssrc="\/lab\//)
     expect(html).not.toMatch(/\son[a-z]+="/)
     expect(html).not.toMatch(/location\.replace|tinct_auth/)
   })
@@ -303,5 +307,15 @@ describe('built and served like the modern-English page', () => {
     expect(readFileSync('scripts/generate-sitemap.cjs', 'utf8')).toContain('${ORIGIN}/shakespeare')
     expect(readFileSync('public/llms.txt', 'utf8')).toContain('https://tinct.app/shakespeare')
     expect(readFileSync('public/robots.txt', 'utf8')).not.toContain('shakespeare')
+  })
+})
+
+// The crawl graph (SEO, 1 Dec 2026): home, the library hub and the Modern English page, never the noindex /library.
+describe('links', () => {
+  it('links home, the library hub and Classics in modern English, never /library', () => {
+    expect(html).toContain('<a class="try-logo" href="/" aria-label="Tinct home">Tinct.</a>')
+    expect(html).toContain('<a href="/read/">Library</a>')
+    expect(html).toContain('<a href="/modern-english">Classics in modern English</a>')
+    expect(html).not.toMatch(/href="\/library|href="\/read"/)
   })
 })

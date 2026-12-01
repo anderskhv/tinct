@@ -62,7 +62,7 @@ body { margin: 0; background: var(--bg); color: var(--cream); font-family: var(-
 a { color: var(--cream); text-underline-offset: 2px; text-decoration-color: var(--line); }
 a:hover { text-decoration-color: var(--cream); }
 .logo { font-size: 26px; letter-spacing: -1.2px; text-decoration: none; display: inline-block; margin-bottom: 40px; }
-h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+h1 { font-size: 28px; font-weight: 400; line-height: 1.15; letter-spacing: -0.01em; margin: 0 0 16px; }
 h2 { font-size: 15px; font-weight: 700; margin: 36px 0 6px; }
 p { margin: 0 0 10px; }
 .muted { color: var(--muted); }
@@ -104,9 +104,8 @@ function buildCredits() {
 <a class="logo" href="/">tinct</a>
 <h1>Tinct credits</h1>
 
-<h2>Credits</h2>
 ${creditsSection()}
-<p class="footer"><a href="/library">Library</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:contact@tinct.app">contact@tinct.app</a><a href="/copyright">Copyright</a></p>
+<p class="footer"><a href="/read/">Library</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:contact@tinct.app">contact@tinct.app</a><a href="/copyright">Copyright</a></p>
 </div>
 </body>
 </html>

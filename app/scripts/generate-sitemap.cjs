@@ -8,7 +8,7 @@
  *   - app/public/read/{bookId}/    → which books have static SEO pages
  *   - app/public/data/editions/{bookId}-modern-en.json → chapter count
  *
- * The sitemap lists only real pages: /, /about, /credits, /story, /privacy, /terms, /copyright,
+ * The sitemap lists only real pages: /, /about, /credits, /byob, /privacy, /terms, /copyright,
  * /read/, one /read/{bookId} per public book, the scene pages the build wrote
  * (/read/{bookId}/{scene}, scripts/seo/build-scene-pages.mjs, which runs first), the chapter pages of
  * the indexable books and the shelf hubs that list one (scripts/seo/build-chapter-pages.mjs). Each
@@ -434,7 +434,7 @@ function pageShell({ title, description, canonical, body, jsonLd, image = DEFAUL
   <meta name="twitter:title" content="${escapeHtml(title)}">
   <meta name="twitter:description" content="${escapeHtml(description)}">
   <meta name="twitter:image" content="${escapeHtml(image)}">
-  ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
+  ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
   <!--/tinct:seo-->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/fonts/tinct-fonts.css">
@@ -580,6 +580,20 @@ function relatedBooks(book, books) {
   return picked.map(id => pages.get(id))
 }
 
+/**
+ * The book page's "Shelves:" line: a link to each indexable shelf hub (/read/shelf/{shelf}) the book is on, in the
+ * library's shelf order (as src/seo/scenePages.tsx bookShelfLinks does for the chapter and scene book pages).
+ */
+function bookShelvesHtml(bookId) {
+  const { books: metas, shelves, houses } = libraryTaxonomy()
+  const hubs = loadChapterManifest().hubs
+  const order = houses.flatMap(house => house.shelves)
+  const rank = id => (order.indexOf(id) + order.length + 1) % (order.length + 1)
+  const own = (metas.find(meta => meta.id === bookId)?.shelves || []).filter(id => hubs[id] === true && shelves[id])
+  if (!own.length) return ''
+  return `\n  <p class="breadcrumb book-shelves">Shelves: ${own.sort((a, b) => rank(a) - rank(b)).map(id => `<a href="/read/shelf/${id}">${escapeHtml(shelves[id].title)}</a>`).join(' · ')}</p>`
+}
+
 function relatedBooksHtml(book, books) {
   const related = relatedBooks(book, books)
   if (!related.length) return ''
@@ -591,8 +605,11 @@ ${related.map(other => `      <li><a href="/read/${other.id}"><span class="glanc
   </section>`
 }
 
+// The covers' version tag (public/lab/book-cover.js COVER_ART_TAG), so a replaced cover is fetched anew.
+const COVER_ART_TAG = fs.readFileSync(path.join(APP_DIR, 'public/lab/book-cover.js'), 'utf8').match(/COVER_ART_TAG = '([\w.-]+)'/)[1]
+
 function bookCoverSrc(bookId) {
-  return fs.existsSync(path.join(APP_DIR, 'public/covers/v2', `${bookId}.webp`)) ? `/covers/v2/${bookId}.webp` : null
+  return fs.existsSync(path.join(APP_DIR, 'public/covers/v2', `${bookId}.webp`)) ? `/covers/v2/${bookId}.webp?v=${COVER_ART_TAG}` : null
 }
 
 function bookSceneSrc(bookId) {
@@ -702,7 +719,7 @@ function buildBookIndexPage(book, edition, books = []) {
   const editionKey = path.basename(edition.file).slice(book.id.length + 1, -5)
   // Start reading opens the book the way the library does: the flap, the
   // introduction and the edition choice, then the reader.
-  const readerHref = `/library?book=${book.id}`
+  const readerHref = `/?book=${book.id}`
   const description = seoBookDescription(book)
   const languageLabel = editionKey.endsWith("-de") ? "Original German" : "Original English translation"
   // A play with scene pages lists its scenes, each linking to its page; other books link chapters into the reader.
@@ -745,7 +762,7 @@ function buildBookIndexPage(book, edition, books = []) {
 <main>
   <div class="breadcrumb">
     <a href="/">Tinct</a> · <a href="/read/">Library</a> · <span>${escapeHtml(book.title)}</span>
-  </div>
+  </div>${bookShelvesHtml(book.id)}
 
   ${book.id === 'bible' ? '' : `<section class="glance-section" id="chapters" aria-label="${scenes.length ? 'Scenes in modern English' : 'Chapters'}">
     <div class="glance-label">${scenes.length ? 'Scenes in modern English' : 'Chapters'}</div>
@@ -772,16 +789,28 @@ ${libraryHero(book)}
     canonical: `${ORIGIN}/read/${book.id}`,
     body,
     styles: bookPageStyles(),
+    // The book and its place in the library (BreadcrumbList, SEO audit 1 Dec 2026), as the reading book pages have them.
     jsonLd: {
       '@context': 'https://schema.org',
-      '@type': 'Book',
-      '@id': `${ORIGIN}/read/${book.id}#book`,
-      name: book.title,
-      author: { '@type': 'Person', name: book.author },
-      description,
-      url: `${ORIGIN}/read/${book.id}`,
-      isAccessibleForFree: true,
-      publisher: permission ? { '@type': 'Organization', name: permission.publisher } : { '@type': 'Organization', name: 'Tinct', url: ORIGIN },
+      '@graph': [
+        {
+          '@type': 'Book',
+          '@id': `${ORIGIN}/read/${book.id}#book`,
+          name: book.title,
+          author: { '@type': 'Person', name: book.author },
+          description,
+          url: `${ORIGIN}/read/${book.id}`,
+          isAccessibleForFree: true,
+          publisher: permission ? { '@type': 'Organization', name: permission.publisher } : { '@type': 'Organization', name: 'Tinct', url: ORIGIN },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Library', item: `${ORIGIN}/read/` },
+            { '@type': 'ListItem', position: 2, name: book.title, item: `${ORIGIN}/read/${book.id}` },
+          ],
+        },
+      ],
     },
   })
 }
@@ -871,7 +900,8 @@ function buildSitemap(books, state = loadLastmodState(), next = {}) {
   entry(`${ORIGIN}/`, { changefreq: 'weekly', priority: 1.0 }, path.join(APP_DIR, 'public/landing.html'))
   entry(`${ORIGIN}/about`, { changefreq: 'monthly', priority: 0.8 }, path.join(APP_DIR, 'public/about.html'))
   entry(`${ORIGIN}/credits`, { changefreq: 'monthly', priority: 0.3 }, path.join(APP_DIR, 'public/credits.html'))
-  entry(`${ORIGIN}/story`, { changefreq: 'monthly', priority: 0.6 }, path.join(APP_DIR, 'public/story.html'))
+  // /byob: reading your own PDFs and EPUBs (listed 1 Dec 2026).
+  entry(`${ORIGIN}/byob`, { changefreq: 'monthly', priority: 0.6 }, path.join(APP_DIR, 'public/byob.html'))
   entry(`${ORIGIN}/privacy`, { changefreq: 'yearly', priority: 0.3 }, path.join(APP_DIR, 'public/privacy.html'))
   entry(`${ORIGIN}/terms`, { changefreq: 'yearly', priority: 0.3 }, path.join(APP_DIR, 'public/terms.html'))
   entry(`${ORIGIN}/copyright`, { changefreq: 'yearly', priority: 0.3 }, path.join(APP_DIR, 'public/copyright.html'))

@@ -37,8 +37,9 @@ describe('/about is the Try page, and /try redirects to it', () => {
     expect(html).toContain('<h1 class="try-headline">Read and listen anywhere, with help always at hand.</h1>')
     expect(page).toContain('<link rel="canonical" href="https://tinct.app/about">')
     expect(page).toContain('<meta property="og:url" content="https://tinct.app/about">')
-    expect(page).toContain('<title>About Tinct — No text is beyond you</title>')
-    expect(page).toContain('<meta property="og:title" content="About Tinct — No text is beyond you">')
+    // The title by search intent since 1 Dec 2026 (SEO audit).
+    expect(page).toContain('<title>Tinct Reading App — Modern Classics, AI Margin Help &amp; Audio</title>')
+    expect(page).toContain('<meta property="og:title" content="Tinct Reading App — Modern Classics, AI Margin Help &amp; Audio">')
     expect(page.match(/<h1\b/g)).toHaveLength(1)
   })
 
@@ -107,7 +108,9 @@ describe('/about content', () => {
   })
 
   it('has the footer of the public pages, with /copyright', () => {
-    for (const href of ['/library', '/privacy', '/terms', 'mailto:contact@tinct.app', '/copyright']) expect(page).toContain(`href="${href}"`)
+    for (const href of ['/read/', '/privacy', '/terms', 'mailto:contact@tinct.app', '/copyright']) expect(page).toContain(`href="${href}"`)
+    // The crawl graph (1 Dec 2026): the library is / (the app) or /read/ (the hub), never /library (noindex).
+    expect(page).not.toMatch(/href="\/library/)
   })
 
   it('never uses mono and keeps sentence case on buttons', () => {
@@ -194,9 +197,9 @@ describe('the reader plays itself (Anders, 19 Nov 2026)', () => {
 
   it('opens Meditations Book 2 from the frames, and the library from its action', () => {
     expect([...page.matchAll(/href="(\/reader\?[^"]+)"/g)].map(match => match[1])).toEqual(['/reader?book=meditations&amp;chapter=1'])
-    expect(page).toContain('href="/library" data-try-start>Start reading</a>')
+    expect(page).toContain('href="/" data-try-start>Start reading</a>')
     expect(page).not.toContain('try-closing')
-    expect(page).toContain('<a class="try-pill try-pill--cream try-only-phone" href="/library">Start reading</a>')
+    expect(page).toContain('<a class="try-pill try-pill--cream try-only-phone" href="/">Start reading</a>')
     expect(page).toContain('<a class="try-phone-more" href="#pricing">')
   })
 

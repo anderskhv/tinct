@@ -294,8 +294,8 @@ export const MACBETH: Book = {
       language: 'da',
       style: 'modern',
       label: 'Moderne Dansk',
-      // Paragraph structure differs from the repaired English editions (806 against 840).
-      aligned: false,
+      // Repaired 1 Dec 2026: 840 paragraphs, aligned 1:1 with the English editions.
+      aligned: true,
       hasAudio: true,
     },
   ],
@@ -554,8 +554,8 @@ export const AS_YOU_LIKE_IT: Book = {
     { key: 'modern-en', language: 'en', style: 'modern', label: 'Modern English', aligned: true,
       hasAudio: true,
     },
-    // Chapter structure differs from the repaired English editions (17 chapters against 23).
-    { key: 'modern-da', language: 'da', style: 'modern', label: 'Moderne Dansk', aligned: false },
+    // Repaired 1 Dec 2026: 23 scenes and 931 paragraphs, aligned 1:1 with the English editions.
+    { key: 'modern-da', language: 'da', style: 'modern', label: 'Moderne Dansk', aligned: true },
   ],
 }
 
@@ -1316,8 +1316,8 @@ export const JERUSALEM: Book = {
       language: 'da',
       style: 'modern',
       label: 'Moderne Dansk',
-      // 18 chapters against the repaired English editions' 17.
-      aligned: false,
+      // Repaired 1 Dec 2026: 17 chapters and 1,782 paragraphs, aligned 1:1 with the English editions.
+      aligned: true,
       hasAudio: true,
     },
   ],
@@ -2168,8 +2168,8 @@ export const FAUST_PART_1: Book = {
       language: 'da',
       style: 'modern',
       label: 'Moderne Dansk',
-      // Built on the earlier English text (895 paragraphs), not the Taylor replacement (1,060).
-      aligned: false,
+      // Repaired 1 Dec 2026: rebuilt on the Taylor-based Modern English, 28 chapters and 1,060 paragraphs.
+      aligned: true,
       hasAudio: true,
     },
   ],
@@ -2215,8 +2215,8 @@ export const FEAR_AND_TREMBLING: Book = {
       language: 'da',
       style: 'modern',
       label: 'Moderne Dansk',
-      // 232 paragraphs against the accepted 184.
-      aligned: false,
+      // Repaired 1 Dec 2026: the accepted 184 paragraphs, aligned 1:1 with Modern English and the 1843 original.
+      aligned: true,
       hasAudio: true,
     },
   ],
@@ -3336,7 +3336,10 @@ export const IVAN_ILYICH: Book = {
   coverAccent: '#b0894e',
   editions: [
     { key: 'original-ru', language: 'ru', style: 'original', label: 'Смерть Ивана Ильича (1886)', year: 1886, aligned: false },
-    { key: 'original-en', language: 'en', style: 'original', label: 'Maude', translator: 'Louise & Aylmer Maude', aligned: true },
+    // Year (1 Dec 2026, Anders): the library catalogue record "Ivan Ilych and Hadji Murad, translated by Louise and
+    // Aylmer Maude… London, H. Milford, Oxford University Press [1935], The World's Classics"
+    // (ex.catalog.lionlibraries.org).
+    { key: 'original-en', language: 'en', style: 'original', label: 'Maude', translator: 'Louise & Aylmer Maude', year: 1935, aligned: true },
     { key: 'modern-en', language: 'en', style: 'modern', label: 'Modern English', aligned: true },
     { key: 'modern-da', language: 'da', style: 'modern', label: 'Moderne Dansk', aligned: true, hasAudio: false },
   ],

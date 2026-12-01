@@ -7,7 +7,7 @@ import notes from '../data/editionNotes.generated.json'
 import { SEO_INDEX_ALLOWLIST } from '../data/seoIndexAllowlist'
 import { editionNoteText, editionSource } from '../data/editionSources'
 import {
-  chapterLabels, chapterOwnLabel, chapterPagePlans, chapterPageTitle, renderChapterPages, renderShelfHubs,
+  chapterLabels, chapterOwnLabel, chapterPagePlans, chapterPageTitle, renderChapterPages, renderShelfHubs, shelfHubDescription,
 } from './chapterPages'
 import { paragraphPlainText } from './scenePages'
 import { curlyQuotes } from './bookStructure'
@@ -37,13 +37,18 @@ describe('which books get chapter pages', () => {
   })
 
   it('indexes only the allowlist, and only a book whose source the registry names', () => {
-    // Wave 2 (Anders, 19 Nov 2026): the Odyssey, the Oresteia, the Histories and Beowulf.
-    expect(SEO_INDEX_ALLOWLIST).toHaveLength(19)
+    // Wave 2 (Anders, 19 Nov 2026): the Odyssey, the Oresteia and Beowulf; the Histories left on 1 Dec 2026.
+    // Wave 3 (Anders, 1 Dec 2026): nine books already getting page-1 impressions.
+    expect(SEO_INDEX_ALLOWLIST).toHaveLength(27)
+    expect(SEO_INDEX_ALLOWLIST).not.toContain('the-histories')
+    expect(SEO_INDEX_ALLOWLIST).not.toContain('master-and-margarita')
     const indexable = plans.filter(plan => plan.indexable).map(plan => plan.book.id).sort()
-    expect(indexable).toEqual(SEO_INDEX_ALLOWLIST.filter(id => id !== 'ivan-ilyich').slice().sort())
-    // The Maudes' Ivan Ilyich has no year in the registry: its source is unknown, so it cannot be indexed.
-    expect(editionSource(book('ivan-ilyich'))).toBeNull()
-    expect(planOf('ivan-ilyich')!.indexable).toBe(false)
+    expect(indexable).toEqual(SEO_INDEX_ALLOWLIST.slice().sort())
+    // The Maudes' Ivan Ilyich has its year since 1 Dec 2026 (the 1935 World's Classics edition), so it is indexed.
+    expect(editionSource(book('ivan-ilyich'))).toEqual({ kind: 'translation', translator: 'Louise & Aylmer Maude', year: 1935 })
+    expect(planOf('ivan-ilyich')!.indexable).toBe(true)
+    // The Histories keeps its chapter pages, noindex, follow; its book page stays indexed (renderChapterPages).
+    expect(planOf('the-histories')!.indexable).toBe(false)
     for (const plan of plans) expect((manifest.books as Record<string, { indexable: boolean }>)[plan.book.id].indexable, plan.book.id).toBe(plan.indexable)
   })
 
@@ -60,6 +65,8 @@ describe('the edition note', () => {
     expect(editionNoteText(editionSource(book('crime-and-punishment'))!)).toBe("Tinct's modern English is drafted with AI from Constance Garnett's public-domain translation (1914), then checked by a separate AI review against that translation. The original is one tap away, and if you spot a mistake, tell us.")
     expect(editionNoteText(editionSource(book('moby-dick'))!)).toBe("Tinct's modern English is drafted with AI from Herman Melville's original text, then checked by a separate AI review against it. The original is one tap away, and if you spot a mistake, tell us.")
     expect((notes.books as Record<string, string>)['moby-dick']).toBe("<strong>How this edition was made.</strong> Tinct's modern English is drafted with AI from Herman Melville's original text, then checked by a separate AI review against it. The original is one tap away, and if you spot a mistake, tell us.")
+    // Federalist Papers: several authors, named as in ENGLISH_ORIGINAL_AUTHORS (1 Dec 2026, a draft for Anders).
+    expect(editionNoteText(editionSource(book('federalist-papers'))!)).toBe("Tinct's modern English is drafted with AI from Hamilton, Madison and Jay's original text, then checked by a separate AI review against it. The original is one tap away, and if you spot a mistake, tell us.")
     // Every note is one of the two sentences with only the registry's values filled in.
     const translated = /^<strong>How this edition was made\.<\/strong> Tinct's modern English is drafted with AI from (.+)'s public-domain translation \((\d{3,4})\), then checked by a separate AI review against that translation\. The original is one tap away, and if you spot a mistake, tell us\.$/
     const english = /^<strong>How this edition was made\.<\/strong> Tinct's modern English is drafted with AI from (.+)'s original text, then checked by a separate AI review against it\. The original is one tap away, and if you spot a mistake, tell us\.$/
@@ -72,7 +79,7 @@ describe('the edition note', () => {
   })
 
   it('has no note for a book whose source is unknown', () => {
-    for (const id of ['ivan-ilyich', 'imitation-of-christ', 'fear-and-trembling', 'master-and-margarita', 'pinocchio', 'grimms-fairy-tales', 'arabian-nights']) {
+    for (const id of ['imitation-of-christ', 'fear-and-trembling', 'master-and-margarita', 'pinocchio', 'grimms-fairy-tales', 'arabian-nights']) {
       expect(editionSource(book(id)), id).toBeNull()
       expect((notes.books as Record<string, string>)[id], id).toBeUndefined()
     }
@@ -101,21 +108,28 @@ describe('chapter titles', () => {
     expect(chapterLabels(edition('moby-dick', 'modern-en').chapters).get(136)).toBe('Epilogue')
     // Anna Karenina numbers its chapters within each part: "Chapter 19" twice.
     expect(chapterLabels(edition('anna-karenina', 'modern-en').chapters).get(239)).toBe('Chapter 239')
-    expect(chapterPageTitle({ id: 'war-and-peace', title: 'War and Peace', author: 'Leo Tolstoy' }, 'Book One (1805), Chapter 1')).toBe('War and Peace, Book One (1805), Chapter 1: full text in modern English | Tinct')
-    expect(chapterPageTitle({ id: 'jane-eyre', title: 'Jane Eyre', author: 'Charlotte Brontë' }, 'Chapter 26', 38)).toBe('Jane Eyre, Chapter 26 of 38: full text in modern English | Tinct')
+    // At most 60 characters since 1 Dec 2026 (SEO audit): the longest form that fits, then "Ch. N", then a cut title.
+    expect(chapterPageTitle({ id: 'war-and-peace', title: 'War and Peace', author: 'Leo Tolstoy' }, 'Book One (1805), Chapter 1')).toBe('War and Peace, Book One (1805), Chapter 1 | Tinct')
+    expect(chapterPageTitle({ id: 'jane-eyre', title: 'Jane Eyre', author: 'Charlotte Brontë' }, 'Chapter 26', 38)).toBe('Jane Eyre, Chapter 26 of 38 in modern English | Tinct')
+    expect(chapterPageTitle({ id: 'walden', title: 'Walden', author: 'Henry David Thoreau' }, 'Chapter 2', 18)).toBe('Walden, Chapter 2 of 18: full text in modern English | Tinct')
+    expect(chapterPageTitle({ id: 'war-and-peace', title: 'War and Peace', author: 'Leo Tolstoy' }, 'Book Fifteen (1812), Chapter 120', 130, 300)).toBe('War and Peace — Ch. 300 | Tinct')
+    const long = chapterPageTitle({ id: 'x', title: 'The Story of King Arthur and His Knights of the Round Table Retold', author: 'A' }, 'Part 1, Chapter 3', 9, 12)
+    expect(long).toBe('The Story of King Arthur and His Knights… — Ch. 12 | Tinct')
+    expect(long.length).toBeLessThanOrEqual(60)
   })
 })
 
 describe('a chapter page', () => {
   const moby = renderChapterPages({ book: book('moby-dick'), modern: edition('moby-dick', 'modern-en'), original: edition('moby-dick', 'original-en'), originalKey: 'original-en', note: (notes.books as Record<string, string>)['moby-dick'], indexable: true })
-  const artOfWar = renderChapterPages({ book: book('the-art-of-war'), modern: edition('the-art-of-war', 'modern-en'), original: edition('the-art-of-war', 'original-en'), originalKey: 'original-en', note: null, indexable: false })
+  // A book that is not on the allowlist and whose source is unknown (the Art of War was this fixture until Wave 3).
+  const unlisted = renderChapterPages({ book: book('imitation-of-christ'), modern: edition('imitation-of-christ', 'modern-en'), original: edition('imitation-of-christ', 'original-en'), originalKey: 'original-en', note: null, indexable: false })
 
   // Since 19 Nov 2026 (docs/seo-brief-2026-11-19.md): "of N" titles, the first chapter's canonical is the book page,
   // curly quotes in the Modern English, Modern English alone by default with the original in the HTML behind a switch.
   it('is the whole chapter in both versions as HTML, indexable, the first chapter pointing at the book page', () => {
     const page = moby[0].html
     expect(moby).toHaveLength(136)
-    expect(page).toContain('<title>Moby Dick, Chapter 1 of 135: full text in modern English | Tinct</title>')
+    expect(page).toContain('<title>Moby Dick, Chapter 1 of 135 in modern English | Tinct</title>')
     expect(page).toContain('<link rel="canonical" href="https://tinct.app/read/moby-dick">')
     expect(moby[1].html).toContain('<link rel="canonical" href="https://tinct.app/read/moby-dick/chapter-2">')
     expect(page).toContain('data-view="modern"')
@@ -153,9 +167,10 @@ describe('a chapter page', () => {
   })
 
   it('is noindex, follow for a book not on the allowlist, and has no note when the source is unknown', () => {
-    expect(artOfWar[1].html).toContain('<meta name="robots" content="noindex, follow">')
-    expect(artOfWar[1].html).toContain('<link rel="canonical" href="https://tinct.app/read/the-art-of-war/chapter-2">')
-    expect(artOfWar[1].html).not.toContain('How this edition was made.')
+    expect(SEO_INDEX_ALLOWLIST).not.toContain('imitation-of-christ')
+    expect(unlisted[1].html).toContain('<meta name="robots" content="noindex, follow">')
+    expect(unlisted[1].html).toContain('<link rel="canonical" href="https://tinct.app/read/imitation-of-christ/chapter-2">')
+    expect(unlisted[1].html).not.toContain('How this edition was made.')
   })
 })
 
@@ -171,16 +186,28 @@ describe('shelf hubs', () => {
   })
   const hub = (id: string) => hubs.find(entry => entry.shelfId === id)!
 
-  it('are a one-line heading and the shelf\'s books (title, cover, link), nothing written', () => {
+  it('are a one-line heading, the shelf\'s line and its books (title, cover, author, year, blurb, link), nothing new written', () => {
     const russians = hub('russian-novels')
     expect(russians.heading).toBe('The Russians in modern English')
     expect(russians.bookIds).toEqual(['crime-and-punishment', 'master-and-margarita'])
     const body = russians.html.slice(russians.html.indexOf('<body>'))
-    expect(body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).toBe('tinct Every classic in modern English Library The Russians in modern English Crime and Punishment The Master and Margarita')
+    // Since 1 Dec 2026 (SEO audit): the shelf's sub line and each book's author, year and blurb, all from libraryTaxonomy.ts.
+    expect(body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).toBe('tinct Every classic in modern English Library The Russians in modern English Dostoevsky, Tolstoy and Bulgakov Crime and Punishment Fyodor Dostoevsky · 1866 A student commits a murder, then has to live with it. The Master and Margarita Mikhail Bulgakov · 1928–1940 The devil comes to 1930s Moscow; a procurator cannot forget a prisoner.')
     // Every shelf page links the listed /modern-english page (23 Nov 2026).
     expect(body).toContain('<a href="/modern-english">Every classic in modern English</a>')
     expect(body).toContain('<a href="/read/crime-and-punishment"><img src="/covers/v2/crime-and-punishment.webp"')
-    expect(russians.html).not.toContain('name="description"')
+  })
+
+  it('each have their own meta description, from the shelf\'s line and its books, and a breadcrumb', () => {
+    const descriptions = hubs.map(entry => new JSDOM(entry.html).window.document.querySelector('meta[name="description"]')!.getAttribute('content')!)
+    expect(new Set(descriptions).size).toBe(hubs.length)
+    for (const description of descriptions) expect(description.length).toBeLessThanOrEqual(155)
+    // The Master and Margarita is not offered in every country: it is not named, and the count is left out.
+    expect(descriptions[hubs.indexOf(hub('russian-novels'))]).toBe('Dostoevsky, Tolstoy and Bulgakov. Books to read free on Tinct in modern English: Crime and Punishment and more.')
+    expect(shelfHubDescription('Doubles, monsters, dark houses', [{ id: 'frankenstein', title: 'Frankenstein' }, { id: 'dracula', title: 'Dracula' }], true)).toBe('Doubles, monsters, dark houses. 2 books to read free on Tinct in modern English: Frankenstein and Dracula.')
+    const graph = JSON.parse(new JSDOM(hub('russian-novels').html).window.document.querySelector('script[type="application/ld+json"]')!.textContent!)['@graph']
+    expect(graph.map((node: { '@type': string }) => node['@type'])).toEqual(['CollectionPage', 'BreadcrumbList'])
+    expect(graph[1].itemListElement.map((item: { item: string }) => item.item)).toEqual(['https://tinct.app/read/', 'https://tinct.app/read/shelf/russian-novels'])
   })
 
   it('are indexable only when they list an allowlisted book', () => {
@@ -224,8 +251,13 @@ describe('the book page', () => {
 
   it('counts chapter 26 of 38', () => {
     const page = new JSDOM(pages[26].html).window.document
-    expect(page.title).toBe('Jane Eyre, Chapter 26 of 38: full text in modern English | Tinct')
-    expect(page.querySelector('h1')!.textContent).toBe('Chapter 26 of 38')
+    expect(page.title).toBe('Jane Eyre, Chapter 26 of 38 in modern English | Tinct')
+    // The book's name leads the heading, hidden, so every chapter page's h1 is its own (SEO audit, 1 Dec 2026).
+    expect(page.querySelector('h1')!.textContent).toBe('Jane Eyre: Chapter 26 of 38')
+    expect(page.querySelector('h1 .sr-only')!.textContent).toBe('Jane Eyre: ')
+    expect(page.querySelector('h1')!.innerHTML).toBe('<span class="sr-only">Jane Eyre: </span>Chapter 26<span class="chapter-of"> of 38</span>')
+    // The shared footer, at the very bottom.
+    expect([...page.querySelectorAll('footer.site-foot a')].map(a => a.getAttribute('href'))).toEqual(['/about', '/read/', '/privacy', '/terms', '/credits', '/copyright', 'mailto:contact@tinct.app'])
     expect(page.querySelector('.lab-header-chapter-label')!.textContent).toBe('Chapter 26 of 38')
     expect(page.querySelector('meta[name="description"]')!.getAttribute('content')).toBe('Read Chapter 26 of Jane Eyre free, in modern English beside the original. No sign-up.')
   })
