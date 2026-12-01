@@ -37,8 +37,11 @@ export function placingUnits(label: string): LabelUnit[] {
   return units.slice(0, last + 1)
 }
 
+/** Units whose label is an abbreviation, by the name a sentence uses: The Federalist's "No. 10" is one of its 85 essays. */
+const UNIT_NAMES: Record<string, string> = { 'no.': 'essay' }
+
 const plural = (word: string, count: number) => {
-  const lower = word.toLowerCase()
+  const lower = UNIT_NAMES[word.toLowerCase()] ?? word.toLowerCase()
   return count === 1 ? lower : `${lower}s`
 }
 

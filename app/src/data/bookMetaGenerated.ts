@@ -408,7 +408,7 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
   },
   'federalist-papers': {
     title: 'Read The Federalist Papers online free, in modern English | Tinct',
-    description: 'The Federalist Papers has 85 no.s. Read the full text free online in modern English beside the original. No sign-up, no ads.',
+    description: 'The Federalist Papers has 85 essays. Read the full text free online in modern English beside the original. No sign-up, no ads.',
     bookName: 'The Federalist Papers',
     author: 'Hamilton, Madison, Jay (as "Publius")',
   },
