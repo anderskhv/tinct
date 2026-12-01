@@ -93,11 +93,17 @@ describe('the page', () => {
 
   it('names the author on every card, under the title, and keeps the source line below it', () => {
     // Anders, 26 Nov 2026: the cards showed only the source, so Plato's dialogues all read "Jowett".
-    const cards = [...html.matchAll(/<li class="me-card"[^>]*>(.*?)<\/li>/g)].map(match => match[1])
+    // Since 1 Dec 2026 (Anders, "C") the title is its own link, to the book's crawlable page; author and source follow it.
+    const cards = [...html.matchAll(/<li class="me-card is-split"[^>]*>(.*?)<\/li>/g)].map(match => match[1])
     expect(cards).toHaveLength(modernEnglishBooks().length)
-    for (const card of cards) expect(card).toMatch(/<span class="me-card-title">[^<]+<\/span><span class="me-card-author">[^<]+<\/span><span class="me-card-source">from [^<]+<\/span>/)
+    for (const card of cards) expect(card).toMatch(/<a class="me-card-title" href="(\/read\/[a-z0-9-]+|\/reader\?[^"]+)">[^<]+<\/a><a class="me-card-details"[^>]*><span class="me-card-author">[^<]+<\/span><span class="me-card-source">from [^<]+<\/span>/)
+    // Every title links its /read/ page, except a country-restricted book's (451 where Google crawls), which keeps free mode.
+    const restricted = modernEnglishBooks().filter(entry => getBook(entry.id)?.restrictedCountries?.length)
+    expect(restricted.map(entry => entry.id)).toContain('master-and-margarita')
+    for (const entry of modernEnglishBooks()) expect(html.replace(/&amp;/g, '&')).toContain(`<a class="me-card-title" href="${restricted.some(item => item.id === entry.id) ? entry.href : `/read/${entry.id}`}">`)
     const meditations = getBook('meditations')!
-    expect(html).toContain(`<span class="me-card-title">${meditations.title}</span><span class="me-card-author">${meditations.author}</span><span class="me-card-source">from George Long, 1862</span>`)
+    expect(html).toContain(`<a class="me-card-title" href="/read/meditations">${meditations.title}</a>`)
+    expect(html).toContain(`<span class="me-card-author">${meditations.author}</span><span class="me-card-source">from George Long, 1862</span>`)
     const jowett = modernEnglishBooks().filter(entry => entry.source.includes('Jowett'))
     expect(jowett.length).toBeGreaterThan(0)
     for (const entry of jowett) expect(entry.author).not.toMatch(/Jowett/)

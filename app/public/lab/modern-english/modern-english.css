@@ -102,6 +102,10 @@ body.me { margin: 0; background: var(--me-room); color: var(--me-text); font: 15
 .me-card-author { font: 14px/1.3 var(--me-book); color: var(--me-dim); }
 .me-card-source { font: italic 13px/1.3 var(--me-book); color: var(--me-faint); }
 .me-card a:hover .me-card-title { text-decoration: underline; text-underline-offset: 3px; }
+/* English cards split their links (cover and details: free mode; title: the book's page) but keep the same layout. */
+.me-card.is-split { display: flex; flex-direction: column; gap: 3px; scroll-snap-align: start; }
+.me-card.is-split > a { display: flex; flex-direction: column; gap: 3px; }
+.me-card.is-split > a.me-card-title:hover, .me-card.is-split:has(.me-card-open:hover) .me-card-title { text-decoration: underline; text-underline-offset: 3px; }
 .me-none { font: 18px var(--me-book); color: var(--me-dim); padding-top: 20px; margin: 0; }
 @media (min-width: 900px) {
   .me-reel { grid-auto-columns: 150px; gap: 18px; }
