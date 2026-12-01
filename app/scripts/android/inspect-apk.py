@@ -21,10 +21,11 @@ print(json.dumps(report,indent=2))
 public='assets/public/'
 for path in ['index.html','lab/library_2/index.html','native-books/index.json','native-books/bundled.json',
              'covers/v2/frankenstein.webp','covers/v2/bible.webp','lab/library_2/assets/frankenstein.jpg',
-             'lab/library_2/assets/covers/frankenstein-960.webp','lab/library_2/assets/author-flaps/mary-shelley.jpg',
+             'lab/library_2/assets/covers/frankenstein-480.webp','lab/library_2/assets/author-flaps/mary-shelley.jpg',
              'data/editions/frankenstein-original-en.json','data/editions-chapters/bible-kjv-en/manifest.json']:
     assert public+path in names,'bundled for offline first launch: '+path
 # What it must remove: website-only pages and art, and the library films.
-for prefix in ['assets/about-v20/','lab/try/','email-art/','lab/library_2/assets/scenes/','brand/20260921/books/']:
+for prefix in ['assets/about-v20/','lab/try/','email-art/','lab/library_2/assets/scenes/','brand/20260921/books/',
+               'brand/20261201/books/','covers/archive-2026-11/']:
     assert not any(name.startswith(public+prefix) for name in names),'website-only files are bundled again: '+prefix
 assert report['apkBytes']<=BUDGET_BYTES,'APK is %d bytes, over the %d byte budget; see size-report.json'%(report['apkBytes'],BUDGET_BYTES)

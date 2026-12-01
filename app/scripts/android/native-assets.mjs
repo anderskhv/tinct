@@ -21,7 +21,9 @@ const WEBSITE_ONLY_PREFIXES = Object.freeze([
   'email-art/', // e-mail art, sent by the Worker
   'demo-screens/', // landing page screenshots
   'curation-demo/',
-  'brand/20260921/books/', // per-book share images (og:image), referenced by absolute tinct.app URLs
+  // Per-book share images (og:image) in any dated brand folder (brand/<date>/books/): BOOK_SHARE_IMAGES below.
+  // Cover archives (covers/archive-<month>/): retired covers kept for restoring, never requested (book-cover.js).
+  'covers/archive-',
   // Filmed loops of the wide library paintings: desktop only (scene-video.js: width >= 900 and a fine
   // pointer). Without the film the painting stays, as on every phone and e-reader.
   'lab/library_2/assets/scenes/',
@@ -31,6 +33,8 @@ const WEBSITE_ONLY_FILES = Object.freeze(new Set([
 ]))
 /** Share images (og:image) in the dated brand folders; the icons and favicons beside them stay. */
 const SHARE_IMAGE = /^brand\/[^/]+\/share-[^/]+\.jpg$/
+/** Per-book share images (og:image, referenced by absolute tinct.app URLs), in every dated brand folder (20260921, 20261201). */
+const BOOK_SHARE_IMAGES = /^brand\/[^/]+\/books\//
 /** Pencil character studies no page references (the library draws the -character-ink sheets). */
 const CHARACTER_STUDIES = /^lab\/library_2\/assets\/[a-z0-9-]+-character-studies\.(?:png|jpg)$/
 
@@ -51,7 +55,7 @@ export const NATIVE_REMOTE_EXCLUDED = Object.freeze(['/lab/library_2/assets/scen
 export function nativeAssetFate(path, { bundledBooks, bookIds, keep = [] }) {
   if (new Set(keep).has(path)) return 'bundled'
   if (WEBSITE_ONLY_FILES.has(path) || WEBSITE_ONLY_PREFIXES.some(prefix => path.startsWith(prefix))
-    || SHARE_IMAGE.test(path) || CHARACTER_STUDIES.test(path)) return 'website-only'
+    || SHARE_IMAGE.test(path) || BOOK_SHARE_IMAGES.test(path) || CHARACTER_STUDIES.test(path)) return 'website-only'
   const bundled = new Set(bundledBooks), books = new Set(bookIds)
   // Author portraits on the book slip (author-images.json); a bundled book's are kept by `keep`.
   if (path.startsWith('lab/library_2/assets/author-flaps/')) return 'on-demand'

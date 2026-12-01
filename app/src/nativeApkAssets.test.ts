@@ -52,7 +52,8 @@ describe('the native app and its asset rule name the same tinct.app paths', () =
 describe('nativeAssetFate', () => {
   it('drops pages and art only the website requests', () => {
     for (const path of ['assets/about-v20/about-v21.js', 'lab/try/frames/desktop-01.webp', 'email-art/library.jpg', 'hero-bg.png',
-      'og-image.png', 'brand/20260921/books/odyssey.jpg', 'brand/20261125/share-tinct-1200x630.jpg', 'demo-screens/read.jpg',
+      'og-image.png', 'brand/20260921/books/odyssey.jpg', 'brand/20261201/books/odyssey.jpg', 'covers/archive-2026-11/v2/odyssey.webp',
+      'covers/archive-2026-11/library-paintings/covers/frankenstein-960.webp', 'brand/20261125/share-tinct-1200x630.jpg', 'demo-screens/read.jpg',
       'lab/library_2/assets/scenes/room-wide-v2.mp4', 'lab/library_2/assets/frankenstein-character-studies.png'])
       expect(nativeAssetFate(path, context), path).toBe('website-only')
   })
@@ -67,7 +68,7 @@ describe('nativeAssetFate', () => {
   it('keeps the app, the library\'s rooms and every file of the bundled books', () => {
     for (const path of ['index.html', 'assets/index-abc.js', 'lab/library_2/app.js', 'lab/library_2/author-images.json', 'fonts/tinct-fonts.css',
       'brand/20260921/favicon.svg', 'brand/conjecture/conjecture-institute-cream.png',
-      'lab/library_2/assets/frankenstein.jpg', 'lab/library_2/assets/covers/frankenstein-960.webp', 'lab/library_2/assets/thumbs/frankenstein.webp',
+      'lab/library_2/assets/frankenstein.jpg', 'lab/library_2/assets/covers/frankenstein-480.webp', 'lab/library_2/assets/thumbs/frankenstein.webp',
       'lab/library_2/assets/bible.jpg', 'lab/library_2/assets/author-flaps/mary-shelley.jpg', 'lab/library_2/assets/author-flaps/bible-collection.jpg',
       'lab/library_2/assets/mary-shelley-portrait.jpg', 'lab/library_2/assets/frankenstein-character-ink.png',
       'lab/library_2/assets/room.jpg', 'lab/library_2/assets/room-wide-v2.jpg', 'lab/library_2/assets/scene-odyssey-phone.jpg',
