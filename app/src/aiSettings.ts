@@ -2,7 +2,9 @@
  * AI settings (10 Nov 2026; two tabs, General and This book, 11 Nov 2026):
  * how long Tinct's answers are per action, for every book and for one book,
  * and the reader's own instructions. Answers come in the language the reader
- * asks in; there is no language setting (Anders, 11 Nov 2026).
+ * asks in, or the edition's, unless the reader picks one in the menu's Sprog
+ * (`replyLanguage`, Danish step 1, Anders 1 Dec 2026; companion/replyLanguage.ts).
+ * The older "Answer in" setting (11 Nov 2026) stays removed.
  * Shared by the reader (which stores them with the account and resolves them
  * per request) and the Worker (which validates what a request carries and
  * turns it into prompt lines and an output bound). Pure: no browser or Worker
@@ -12,6 +14,8 @@
  * answering from the text and the safety rules always stand. A book's own
  * value (its reading angle) wins over the general ones.
  */
+
+import { parseReplyLanguageChoice, type ReplyLanguageChoice } from './companion/replyLanguage'
 
 export type AiLength = 'brief' | 'standard' | 'detailed'
 /** The rows of the Length grid. Summary and Recap share one row. */
@@ -63,10 +67,20 @@ export interface AiSettings {
   instructions: string
   /** Optional, one action each. */
   perAction: Partial<Record<AiInstructionAction, string>>
+  /**
+   * The menu's Sprog: the language every answer is in. 'book' (Følg bogen, the default) answers in the edition's
+   * language; a code answers in that language on every book. Absent from settings saved before it existed.
+   */
+  replyLanguage?: ReplyLanguageChoice
 }
 
 export function defaultAiSettings(): AiSettings {
   return { length: { ...AI_LENGTH_DEFAULTS }, books: {}, instructions: '', perAction: {} }
+}
+
+/** The reader's Sprog, 'book' when unset. */
+export function aiReplyLanguage(settings: AiSettings): ReplyLanguageChoice {
+  return parseReplyLanguageChoice(settings.replyLanguage)
 }
 
 const isLength = (value: unknown): value is AiLength => value === 'brief' || value === 'standard' || value === 'detailed'
@@ -85,7 +99,9 @@ export function normalizeAiSettings(raw: unknown): AiSettings {
   const r = raw as Record<string, unknown>
   const length = r.length && typeof r.length === 'object' ? r.length as Record<string, unknown> : {}
   for (const action of AI_LENGTH_ACTIONS) if (isLength(length[action])) out.length[action] = length[action] as AiLength
-  // A stored `language` (the removed "Answer in") is ignored.
+  // A stored `language` (the removed "Answer in") is ignored; Sprog is `replyLanguage`.
+  const replyLanguage = parseReplyLanguageChoice(r.replyLanguage)
+  if (replyLanguage !== 'book') out.replyLanguage = replyLanguage
   const books = r.books && typeof r.books === 'object' && !Array.isArray(r.books) ? r.books as Record<string, unknown> : {}
   for (const [bookId, raw] of Object.entries(books).slice(-AI_BOOK_LENGTHS_MAX)) {
     if (!bookId || bookId.length > AI_BOOK_ID_MAX_CHARS || !raw || typeof raw !== 'object') continue
@@ -110,6 +126,7 @@ export function isDefaultAiSettings(settings: AiSettings): boolean {
     && !Object.keys(settings.books).length
     && !settings.instructions.trim()
     && AI_INSTRUCTION_ACTIONS.every(action => !settings.perAction[action]?.trim())
+    && aiReplyLanguage(settings) === 'book'
 }
 
 /** The length a row resolves to: General's. Per-book lengths were removed (Anders, 12 Nov 2026: "this book should only
@@ -131,6 +148,12 @@ export interface AiRequestPrefs {
   row?: AiLengthAction
   /** The general instructions, then the action's own; each at most AI_INSTRUCTIONS_MAX_CHARS. */
   instructions?: string[]
+  /**
+   * The reader's Sprog when it names a language; absent for Følg bogen. The Worker resolves the answer's language from
+   * it and the edition on its allowlist (companion/replyLanguage.ts). Never part of aiPrefsSignature: cache keys
+   * carry the resolved language instead, so a choice that matches the book shares the book's entries.
+   */
+  replyLanguage?: Exclude<ReplyLanguageChoice, 'book'>
 }
 
 /** `null`: an action with no row or box of its own (Define, Simplify, Fact-check…): the general instructions only. */
@@ -138,9 +161,11 @@ export function aiPrefsForAction(settings: AiSettings, action: AiInstructionActi
   const row = action ? AI_LENGTH_ROW[action] : null
   const length = row ? aiLengthFor(settings, row, bookId) : undefined
   const instructions = [settings.instructions, (action && settings.perAction[action]) || ''].map(text => text.trim()).filter(Boolean)
+  const replyLanguage = aiReplyLanguage(settings)
   const prefs: AiRequestPrefs = {
     ...(length && row ? { length, row } : {}),
     ...(instructions.length ? { instructions } : {}),
+    ...(replyLanguage !== 'book' ? { replyLanguage } : {}),
   }
   return Object.keys(prefs).length ? prefs : undefined
 }
@@ -154,10 +179,12 @@ export function parseAiRequestPrefs(raw: unknown): AiRequestPrefs | undefined {
   const instructions = Array.isArray(r.instructions)
     ? r.instructions.slice(0, 2).map(cleanInstruction).map(text => text.trim()).filter(Boolean)
     : []
+  const replyLanguage = parseReplyLanguageChoice(r.replyLanguage)
   const prefs: AiRequestPrefs = {
     ...(length ? { length } : {}),
     ...(row ? { row } : {}),
     ...(instructions.length ? { instructions } : {}),
+    ...(replyLanguage !== 'book' ? { replyLanguage } : {}),
   }
   return Object.keys(prefs).length ? prefs : undefined
 }

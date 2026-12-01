@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useReaderWindow } from './useReaderWindow'
 import { LabPhoneCard } from './marginPhone/LabPhoneCard'
 import './labCatchUp.css'
+import type { LanguageCode } from '../i18n/languages'
 
 /** The whole book's Primer, from the book's start actions (Anders, 9 Nov 2026). */
 export const BOOK_PRIMER_TITLE = 'Primer'
@@ -9,6 +10,8 @@ export const BOOK_PRIMER_TITLE = 'Primer'
 /**
  * A Tinct book's introduction as the library shows it (`/lab/library_2/primer-data/<id>.en.json`, authored and
  * reviewed per book, no AI): its opening, how the book unfolds, and its people. Static: costs nothing to open.
+ * A reader whose answers are in Danish (Danish step 1) gets the book's `<id>.da.json` instead, the English one
+ * where a book has none.
  */
 export interface BookPrimerData {
   opening: string
@@ -16,8 +19,8 @@ export interface BookPrimerData {
   people: Array<{ name: string; role?: string }>
 }
 
-export function bookPrimerUrl(bookId: string): string {
-  return `/lab/library_2/primer-data/${encodeURIComponent(bookId)}.en.json`
+export function bookPrimerUrl(bookId: string, language: LanguageCode = 'en'): string {
+  return `/lab/library_2/primer-data/${encodeURIComponent(bookId)}.${language}.json`
 }
 
 const memory = new Map<string, BookPrimerData | null>()
@@ -35,15 +38,20 @@ export function parseBookPrimer(raw: unknown): BookPrimerData | null {
   }
 }
 
-export async function loadBookPrimer(bookId: string, fetchImpl: typeof fetch = fetch): Promise<BookPrimerData | null> {
-  if (memory.has(bookId)) return memory.get(bookId) ?? null
+const memoryKey = (bookId: string, language: LanguageCode) => language === 'en' ? bookId : `${language}:${bookId}`
+
+/** The book's primer in `language`; in English where the book has none in it. */
+export async function loadBookPrimer(bookId: string, fetchImpl: typeof fetch = fetch, language: LanguageCode = 'en'): Promise<BookPrimerData | null> {
+  const key = memoryKey(bookId, language)
+  if (memory.has(key)) return memory.get(key) ?? null
   try {
-    const response = await fetchImpl(bookPrimerUrl(bookId))
+    const response = await fetchImpl(bookPrimerUrl(bookId, language))
     const data = response.ok ? parseBookPrimer(await response.json()) : null
-    memory.set(bookId, data)
+    if (!data && language !== 'en') return loadBookPrimer(bookId, fetchImpl)
+    memory.set(key, data)
     return data
   } catch {
-    return null
+    return language !== 'en' ? loadBookPrimer(bookId, fetchImpl) : null
   }
 }
 
@@ -63,9 +71,11 @@ export function bookPrimerText(title: string, data: BookPrimerData): string {
   return [`${title}`, data.opening, ...data.structure.map(row => `${row.title}: ${row.text}`)].join('\n\n')
 }
 
-export function LabBookPrimerSheet({ bookId, bookTitle, card, embedded = false, onClose, follow, thread, onReady }: {
+export function LabBookPrimerSheet({ bookId, bookTitle, language = 'en', card, embedded = false, onClose, follow, thread, onReady }: {
   bookId: string
   bookTitle: string
+  /** The reader's answer language (the Sprog resolved against the edition): which primer file is read. */
+  language?: LanguageCode
   /** The phone: shown as the bottom card with this label. */
   card?: { label: string }
   embedded?: boolean
@@ -74,13 +84,13 @@ export function LabBookPrimerSheet({ bookId, bookTitle, card, embedded = false, 
   thread?: ReactNode
   onReady?: (text: string) => void
 }) {
-  const [data, setData] = useState<BookPrimerData | null | undefined>(() => memory.get(bookId))
+  const [data, setData] = useState<BookPrimerData | null | undefined>(() => memory.get(memoryKey(bookId, language)))
   const windowRef = useReaderWindow<HTMLElement>('catchup', !card && !embedded)
   useEffect(() => {
     let live = true
-    void loadBookPrimer(bookId).then(result => { if (live) setData(result) })
+    void loadBookPrimer(bookId, fetch, language).then(result => { if (live) setData(result) })
     return () => { live = false }
-  }, [bookId])
+  }, [bookId, language])
   useEffect(() => {
     if (embedded || card) return
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); onClose() } }

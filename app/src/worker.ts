@@ -93,6 +93,7 @@ import { handleReadingTime } from './worker/routes/readingTime'
 import { handleGoogleAuth, isGoogleAuthPath } from './worker/routes/googleAuth'
 import { BEAT_MIN_GAP_MS } from './readingTime/model'
 import { regionGate, regionResponse, shareRegion } from './worker/lib/regionGate'
+import { withWorkersDevNoindex, workersDevRobotsResponse } from './worker/lib/workersDev'
 import { resetJwksCacheForTest, verifySupabaseJwtLocally } from './worker/lib/supabaseJwt'
 
 
@@ -566,20 +567,25 @@ const worker = {
   },
 }
 
+async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  try {
+    // Books not served in the request's country (lib/regionGate.ts): decided per request, never stored.
+    const gated = await regionGate(request, env)
+    if (gated instanceof Response) return gated
+    return await regionResponse(request, await worker.fetch(gated ?? request, env, ctx))
+  } catch (error) {
+    if (!(error instanceof AuthUnavailableError)) throw error
+    console.warn(JSON.stringify({ event: 'auth_unavailable', reason: error.reason }))
+    const response = jsonResponse({ error: error.message, reason: 'auth_unavailable' }, 503, request)
+    response.headers.set('Cache-Control', 'no-store')
+    return response
+  }
+}
+
 export default {
   ...worker,
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    try {
-      // Books not served in the request's country (lib/regionGate.ts): decided per request, never stored.
-      const gated = await regionGate(request, env)
-      if (gated instanceof Response) return gated
-      return await regionResponse(request, await worker.fetch(gated ?? request, env, ctx))
-    } catch (error) {
-      if (!(error instanceof AuthUnavailableError)) throw error
-      console.warn(JSON.stringify({ event: 'auth_unavailable', reason: error.reason }))
-      const response = jsonResponse({ error: error.message, reason: 'auth_unavailable' }, 503, request)
-      response.headers.set('Cache-Control', 'no-store')
-      return response
-    }
+    // The *.workers.dev address stays out of search indexes (lib/workersDev.ts); tinct.app is unaffected.
+    return workersDevRobotsResponse(request) ?? withWorkersDevNoindex(request, await serve(request, env, ctx))
   },
 }

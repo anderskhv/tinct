@@ -134,9 +134,32 @@ export function curlyQuotes(text: string): string {
     .replace(/'/g, '’')
 }
 
-/** The book page's title: it is the first chapter, so it answers "read {book} online". */
+/** The longest page title a search result shows whole (SEO, 1 Dec 2026): a longer title takes a shorter form. */
+export const MAX_TITLE_CHARS = 60
+
+/**
+ * The first title that fits MAX_TITLE_CHARS, longest first. When none does, the `clip` part is cut at a word and
+ * marked "…" so the title fits ("The Story of King Arthur and His Knights… — Ch. 12 | Tinct").
+ */
+export function fitTitle(candidates: readonly string[], clip?: { head: string; tail: string }): string {
+  const fits = candidates.find(candidate => candidate.length <= MAX_TITLE_CHARS)
+  if (fits) return fits
+  if (!clip) return candidates[candidates.length - 1]
+  const room = MAX_TITLE_CHARS - clip.tail.length - 1
+  const cut = clip.head.slice(0, room + 1).replace(/[\s,;:—–-]*\S*$/, '').replace(/[\s,;:—–-]+$/, '')
+  return `${cut || clip.head.slice(0, room)}…${clip.tail}`
+}
+
+/**
+ * The book page's title: it is the first chapter, so it answers "read {book} online". A long book title takes a
+ * shorter form (fitTitle).
+ */
 export function bookPageTitle(book: { title: string }, play = false): string {
-  return play ? `Read ${book.title} online free, scene by scene in modern English | Tinct` : `Read ${book.title} online free, in modern English | Tinct`
+  const t = book.title
+  return fitTitle(play
+    ? [`Read ${t} online free, scene by scene in modern English | Tinct`, `Read ${t} free, scene by scene in modern English | Tinct`, `${t} in modern English, scene by scene | Tinct`, `${t} in modern English | Tinct`, `${t} | Tinct`]
+    : [`Read ${t} online free, in modern English | Tinct`, `Read ${t} free in modern English | Tinct`, `${t} in modern English | Tinct`, `${t} | Tinct`],
+  { head: t, tail: ' | Tinct' })
 }
 
 /** Whose text the Modern English sits beside, for the book page's description. */

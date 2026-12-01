@@ -104,6 +104,7 @@
       text-decoration: none;
       white-space: nowrap;
     }
+    .nf-more { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 28px; }
     .nf-foot {
       font-family: var(--lib-sans);
       font-size: 13px;
@@ -124,9 +125,10 @@
       <h1 class="nf-h1">This page isn’t on the shelf.</h1>
       <p class="nf-lede">The link may be old, or the address mistyped. The library is still here — every book, every edition, right where you left them.</p>
       <div class="nf-actions">
-        <a class="nf-cta" href="/library">Browse the library</a>
+        <a class="nf-cta" href="/read/">Browse the library</a>
         <a class="nf-ghost" href="/">Back to the start</a>
       </div>
+      <nav class="nf-more" aria-label="More from Tinct"><a class="nf-lnk" href="/modern-english">Classics in modern English</a><a class="nf-lnk" href="/shakespeare">Shakespeare in modern English</a><a class="nf-lnk" href="/byob">Read your own PDFs and EPUBs</a></nav>
     </div>
     <p class="nf-foot">Tinct — a new way to read.</p>
   </main>

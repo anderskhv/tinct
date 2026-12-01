@@ -153,6 +153,9 @@ export const DANISH_AUTHOR_NAMES: Record<string, string[]> = {
   'Jacob and Wilhelm Grimm': ['Jacob og Wilhelm Grimm', 'Brødrene Grimm'],
   // King John is Johan uden Land in Danish (Magna Carta's author line on /nudansk).
   'Anonymous (sealed by King John)': ['Anonym (beseglet af kong Johan uden Land)'],
+  // Gilgamesh (and Beowulf) and the US founding documents: the English author lines left on /nudansk (1 Dec 2026).
+  'Anonymous': ['Anonym'],
+  'Various (Jefferson, Madison, et al.)': ['Flere forfattere (Jefferson, Madison m.fl.)'],
 }
 
 /** A book's Danish titles, first the one to show, or []. */

@@ -54,6 +54,7 @@ describe('/credits', () => {
     for (const header of ['Cache-Control', 'Content-Type', 'Content-Security-Policy', 'X-Content-Type-Options', 'X-Frame-Options', 'Referrer-Policy', 'Strict-Transport-Security']) {
       expect(credits.headers.get(header), header).toBe(about.headers.get(header))
     }
-    expect(await credits.text()).toContain('<h2>Credits</h2>')
+    // The page's heading is shown since 1 Dec 2026 (SEO audit), in place of the hidden h1 and a "Credits" h2.
+    expect(await credits.text()).toContain('<h1>Tinct credits</h1>')
   })
 })
