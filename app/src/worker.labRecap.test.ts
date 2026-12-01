@@ -373,3 +373,40 @@ describe('signed-out AI ceiling', () => {
     expect(fetchAnthropic).not.toHaveBeenCalled()
   })
 })
+
+describe('the "so far" summary in the reader\'s language (Danish step 1, 1 Dec 2026)', () => {
+  const danishEnv = { ANTHROPIC_API_KEY: 'anthropic-key', ASSETS: fakeAssets({ 645: proverbs17, 644: proverbs16 }) }
+  const danishPlace = { bookId: 'apology', editionKey: 'modern-da', chapterNumber: 645, paragraphIndex: 3, bookTitle: 'Forsvarstalen' }
+
+  it('a Danish edition is summarised in Danish (brief and full), under its own key; English is unchanged', async () => {
+    const { ctx, pending } = makeContext()
+    const cache = fakeCache()
+    const fetchAnthropic = anthropicOk('Sokrates taler.')
+    await handleLabRecap(recapRequest(danishPlace), danishEnv, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+    await handleLabRecap(recapRequest({ ...danishPlace, editionKey: 'modern-en' }), danishEnv, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+    const [danish] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
+    const [english] = fetchAnthropic.mock.calls[1] as unknown as [Record<string, unknown>]
+    expect(String(danish.system)).toContain('one paragraph of plain declarative Danish in the present tense')
+    expect(String(danish.system)).toContain('Reply language: Danish.')
+    expect(String(english.system)).toContain('plain declarative English')
+    expect(String(english.system)).not.toContain('Reply language:')
+    await Promise.all(pending)
+    const keys = [...cache.entries.keys()]
+    expect(keys[0]).toMatch(new RegExp(`/__lab-recap/${RECAP_PROMPT_VERSION}/apology/modern-da/645/645/\\d+/reply-da$`))
+    expect(keys[1]).toMatch(new RegExp(`/__lab-recap/${RECAP_PROMPT_VERSION}/apology/modern-en/645/645/\\d+$`))
+  })
+
+  it('Sprog rides in ai.replyLanguage; a summary in another language never takes a prepared (English) recap', async () => {
+    expect(parseRecapRequest({ ...place, ai: { replyLanguage: 'da' } })).toMatchObject({ replyLanguage: 'da' })
+    expect(parseRecapRequest({ ...place, ai: { replyLanguage: 'fr' } })).not.toHaveProperty('replyLanguage')
+    const { ctx } = makeContext()
+    const fetchAnthropic = anthropicOk('Ordsprog om visdom.')
+    const payload = { summary: 'Prepared passage.', model: 'mock', version: RECAP_PROMPT_VERSION, cached: false, coverage: { chapterNumber: 645, throughParagraph: 3, paragraphCount: 6, complete: false, fromChapterNumber: null } }
+    const prepared = vi.fn(async () => payload)
+    const response = await handleLabRecap(recapRequest({ ...place, ai: { replyLanguage: 'da' } }), env, ctx, allow, { reserveGuestSpend: spend, cache: null, fetchAnthropic, prepared })
+    expect(await response.json()).toMatchObject({ summary: 'Ordsprog om visdom.' })
+    expect(prepared).not.toHaveBeenCalled()
+    const [sent] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
+    expect(String(sent.system)).toContain('Reply language: Danish.')
+  })
+})

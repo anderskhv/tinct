@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { COMPANION_LOOKUP_MODEL, COMPANION_MAX_TOKENS, COMPANION_NEARBY_PARAGRAPHS, LAB_EXPLAIN_PROMPT, buildCompanionSystem, buildCompanionSystemParts, parseCompanionRequest } from './companion/companionRequest'
+import { COMPANION_LOOKUP_MODEL, COMPANION_MAX_TOKENS, COMPANION_NEARBY_PARAGRAPHS, LAB_EXPLAIN_PROMPT, buildCompanionSystem, buildCompanionSystemParts, buildMarginSystemParts, companionReplyLanguage, parseCompanionRequest } from './companion/companionRequest'
+import { DANISH, ENGLISH } from './i18n/languages'
 import { buildLabAskInstructions } from './companion/labAskPrompt'
 import { CONTEXTUAL_LOOKUP_PROMPT } from './components/reader/contextualLookup'
 import { handleChat, handleLabChat, resetLibraryCatalogueCacheForTest } from './worker/routes/chat'
@@ -260,3 +261,81 @@ describe('PDF figure Explain (2 Nov 2026)', () => {
   })
 })
 
+
+describe('reply language (Danish step 1, 1 Dec 2026)', () => {
+  const danish = { ...context, bookTitle: 'Forsvarstalen', bookAuthor: 'Platon', bookId: 'apology', editionKey: 'modern-da', editionLabel: 'Moderne Dansk' }
+  const english = { ...context, bookId: 'apology', editionKey: 'modern-en' }
+  const OLD_DEFAULT = 'If the reader writes their question in Danish, answer in Danish. Keep structured response keys unchanged.'
+
+  it('a Danish edition request carries da, an English one en, from the allowlist', () => {
+    expect(companionReplyLanguage(parseCompanionRequest({ intent: 'ask', context: danish })!)?.code).toBe('da')
+    expect(companionReplyLanguage(parseCompanionRequest({ intent: 'ask', context: english })!)?.code).toBe('en')
+    expect(companionReplyLanguage(parseCompanionRequest({ intent: 'ask', context })!)?.code).toBe('en')
+    // A Danish key that is not on the allowlist is not Danish; a language the client names is never read.
+    expect(companionReplyLanguage(parseCompanionRequest({ intent: 'ask', context: { ...danish, bookId: 'bible' } })!)?.code).toBe('en')
+    expect(companionReplyLanguage(parseCompanionRequest({ intent: 'ask', context: { ...english, reply: { code: 'da', edition: 'da', chosen: true }, language: 'da' } })!)?.code).toBe('en')
+  })
+
+  it('the reader\'s Sprog rides in ai.replyLanguage and wins over the edition; anything else follows the book', () => {
+    expect(companionReplyLanguage(parseCompanionRequest({ intent: 'ask', context: english, ai: { replyLanguage: 'da' } })!)).toEqual({ code: 'da', edition: 'en', chosen: true })
+    expect(companionReplyLanguage(parseCompanionRequest({ intent: 'ask', context: danish, ai: { replyLanguage: 'en' } })!)).toEqual({ code: 'en', edition: 'da', chosen: true })
+    expect(companionReplyLanguage(parseCompanionRequest({ intent: 'ask', context: english, ai: { replyLanguage: 'book' } })!)?.code).toBe('en')
+    expect(companionReplyLanguage(parseCompanionRequest({ intent: 'ask', context: english, ai: { replyLanguage: 'Danish' } })!)?.code).toBe('en')
+    expect(parseCompanionRequest({ intent: 'ask', context: english, ai: { replyLanguage: 'da' } })!.ai).toEqual({ replyLanguage: 'da' })
+  })
+
+  it('every answer on a Danish edition gets the one Danish line: Explain, Simplify, Define, Ask, chapter actions', () => {
+    const intents = [
+      { intent: 'explain', selection: 'Athena spoke.' },
+      { intent: 'simplify', selection: 'Athena spoke.' },
+      { intent: 'define', selection: 'Athena' },
+      { intent: 'ask' },
+    ]
+    for (const extra of intents) {
+      const system = buildCompanionSystem(parseCompanionRequest({ ...extra, context: danish })!)
+      expect(system).toContain(DANISH.ai.reply)
+      expect(system).not.toContain(OLD_DEFAULT)
+      // The line sits in the cached part, with the rules.
+      expect(buildCompanionSystemParts(parseCompanionRequest({ ...extra, context: danish })!)!.stable).toContain(DANISH.ai.reply)
+    }
+    const action = { kind: 'discuss', bookId: 'apology', editionKey: 'modern-da', chapterNumber: 1, chapterLabel: 'Forsvaret', targetChapterNumber: 1, targetChapterLabel: 'Forsvaret' }
+    expect(buildCompanionSystem(parseCompanionRequest({ intent: 'chapter', context: danish, chapter: { action } })!)).toContain(`You are Tinct’s reading companion. ${DANISH.ai.reply} `)
+  })
+
+  it('English is unchanged: no new line on an English edition with Følg bogen', () => {
+    for (const ctxt of [english, context]) {
+      const system = buildCompanionSystem(parseCompanionRequest({ intent: 'ask', context: ctxt })!)
+      expect(system).toContain(OLD_DEFAULT)
+      expect(system).not.toContain('Reply language:')
+      expect(system).toBe(buildLabAskInstructions(ctxt))
+    }
+    const action = { kind: 'discuss', bookId: 'apology', editionKey: 'modern-en', chapterNumber: 1, chapterLabel: 'The Defence', targetChapterNumber: 1, targetChapterLabel: 'The Defence' }
+    expect(buildCompanionSystem(parseCompanionRequest({ intent: 'chapter', context: english, chapter: { action } })!)).toContain('You are Tinct’s reading companion. The reader requested a summary')
+  })
+
+  it('Dansk on an English book answers in Danish; English on a Danish book answers in English', () => {
+    const danishOnEnglish = buildCompanionSystem(parseCompanionRequest({ intent: 'simplify', context: english, selection: 'Athena spoke.', ai: { replyLanguage: 'da' } })!)
+    expect(danishOnEnglish).toContain(DANISH.ai.reply)
+    expect(danishOnEnglish).toContain('Simplify gives plain, everyday Danish.')
+    const englishOnDanish = buildCompanionSystem(parseCompanionRequest({ intent: 'explain', context: danish, selection: 'Athena spoke.', ai: { replyLanguage: 'en' } })!)
+    expect(englishOnDanish).toContain(ENGLISH.ai.reply)
+    expect(englishOnDanish).not.toContain(DANISH.ai.reply)
+  })
+
+  it('a reader\'s own document keeps its old line unless the reader chose a language', () => {
+    const pdf = { kind: 'pdf', bookTitle: 'Paper', bookAuthor: '', chapterLabel: 'Page 1', paragraphs: [], pages: [{ n: 1, text: 'Hello.' }], paragraphIndex: 0 }
+    const document = { kind: 'pdf', units: [{ n: 1, text: 'Hello.' }] }
+    const plain = buildMarginSystemParts(parseCompanionRequest({ intent: 'explain', context: pdf, selection: 'Hello.', document })!)
+    expect(plain?.volatile).toContain('If the edition or the reader’s question is Danish, answer in Danish')
+    const chosen = buildMarginSystemParts(parseCompanionRequest({ intent: 'explain', context: pdf, selection: 'Hello.', document, ai: { replyLanguage: 'da' } })!)
+    expect(chosen?.volatile).toContain(DANISH.ai.reply)
+  })
+
+  it('the Worker sends the Danish line to the model for a Danish edition, and nothing new for English', async () => {
+    const { bodies } = captureAnthropic()
+    await handleLabChat(post({ companion: { intent: 'explain', context: danish, selection: 'Athena spoke.' } }), { ANTHROPIC_API_KEY: 'k' }, ctx().ctx, async () => true, async () => true)
+    await handleLabChat(post({ companion: { intent: 'explain', context: english, selection: 'Athena spoke.' } }), { ANTHROPIC_API_KEY: 'k' }, ctx().ctx, async () => true, async () => true)
+    expect(JSON.stringify(bodies[0].system)).toContain('Reply language: Danish.')
+    expect(JSON.stringify(bodies[1].system)).not.toContain('Reply language:')
+  })
+})

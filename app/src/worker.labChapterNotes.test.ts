@@ -246,3 +246,40 @@ describe('POST /api/lab-chapter-notes', () => {
     })
   })
 })
+
+describe('chapter notes in the reader\'s language (Danish step 1, 1 Dec 2026)', () => {
+  it('a Danish edition\'s card is written in Danish and kept under its own key; English keeps its old key and prompt', async () => {
+    const cache = fakeCache(); const fetchAnthropic = anthropic(); const { ctx: c, pending } = ctx()
+    await handleLabChapterNotes(post({ bookId: 'apology', editionKey: 'modern-da', chapterNumber: 2, kind: 'end' }), env, c, allow, { cache, fetchAnthropic, reserveGuestSpend: spend })
+    await handleLabChapterNotes(post({ bookId: 'apology', editionKey: 'modern-en', chapterNumber: 2, kind: 'end' }), env, c, allow, { cache, fetchAnthropic, reserveGuestSpend: spend })
+    const [danish] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
+    const [english] = fetchAnthropic.mock.calls[1] as unknown as [Record<string, unknown>]
+    expect(String(danish.system)).toContain('Reply language: Danish.')
+    expect(english.system).toBe(CHAPTER_NOTES_SYSTEM.end)
+    await Promise.all(pending)
+    const keys = [...cache.entries.keys()]
+    expect(keys).toContain(`https://tinct.app/__lab-chapter-notes/${CHAPTER_NOTES_PROMPT_VERSIONS.end}/apology/modern-da/2/end/all/reply-da`)
+    expect(keys).toContain(`https://tinct.app/__lab-chapter-notes/${CHAPTER_NOTES_PROMPT_VERSIONS.end}/apology/modern-en/2/end/all`)
+  })
+
+  it('never serves a Danish edition\'s card cached before (no language rule) or the other language\'s card', async () => {
+    const cache = fakeCache(); const fetchAnthropic = anthropic()
+    // What the old Worker cached for the Danish edition, made with no language rule.
+    cache.entries.set(`https://tinct.app/__lab-chapter-notes/${CHAPTER_NOTES_PROMPT_VERSIONS.end}/apology/modern-da/2/end/all`, beatsJson)
+    const response = await handleLabChapterNotes(post({ bookId: 'apology', editionKey: 'modern-da', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache, fetchAnthropic, reserveGuestSpend: spend })
+    expect(await response.json()).toMatchObject({ source: 'model' })
+    expect(chapterNotesCacheKey({ bookId: 'apology', editionKey: 'modern-en', chapterNumber: 2, kind: 'end', ai: { replyLanguage: 'da' } })).toMatch(/\/reply-da$/)
+    expect(chapterNotesCacheKey({ bookId: 'apology', editionKey: 'modern-da', chapterNumber: 2, kind: 'end', ai: { replyLanguage: 'en' } })).toMatch(/\/reply-en$/)
+    // A choice that matches the book shares the book's card.
+    expect(chapterNotesCacheKey({ bookId: 'apology', editionKey: 'modern-da', chapterNumber: 2, kind: 'end', ai: { replyLanguage: 'da' } }))
+      .toBe(chapterNotesCacheKey({ bookId: 'apology', editionKey: 'modern-da', chapterNumber: 2, kind: 'end' }))
+  })
+
+  it('Dansk on an English book writes the card in Danish', async () => {
+    const fetchAnthropic = anthropic()
+    await handleLabChapterNotes(post({ bookId: 'apology', editionKey: 'modern-en', chapterNumber: 2, kind: 'primer', ai: { replyLanguage: 'da' } }), env, ctx().ctx, allow, { cache: null, fetchAnthropic, reserveGuestSpend: spend })
+    const [payload] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
+    expect(String(payload.system)).toContain('Reply language: Danish.')
+    expect(String(payload.system).startsWith(CHAPTER_NOTES_SYSTEM.primer)).toBe(true)
+  })
+})

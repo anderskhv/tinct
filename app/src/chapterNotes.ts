@@ -7,6 +7,7 @@
  * the chat feed).
  */
 import { aiPrefsSignature, type AiRequestPrefs } from './aiSettings'
+import { replyLanguageKeyFor } from './companion/replyLanguage'
 
 export const CHAPTER_NOTES_ROUTE = '/api/lab-chapter-notes'
 export const CHAPTER_NOTES_CACHE_TTL_SECONDS = 30 * 24 * 60 * 60
@@ -98,5 +99,9 @@ export function chapterNotesCacheKey(input: { bookId: string; editionKey: string
   // One shared card per shorter length (Standard, Brief); a reader with instructions has their own; Detailed and
   // a request that names no length share the key the cards always had.
   const prefs = aiPrefsSignature(input.ai)
-  return `${CHAPTER_NOTES_PROMPT_VERSIONS[input.kind]}/${input.bookId}/${input.editionKey}/${input.chapterNumber}/${input.kind}/${input.through ?? 'all'}${prefs ? `/${prefs}` : ''}`
+  // The answer's language (Danish step 1): no segment for English on an English edition, so those cards keep their
+  // keys; `reply-<code>` otherwise, so a Danish card never shares an English one's key and a Danish edition's cards
+  // from before (no language rule) are never served again.
+  const language = replyLanguageKeyFor(input.bookId, input.editionKey, input.ai?.replyLanguage)
+  return `${CHAPTER_NOTES_PROMPT_VERSIONS[input.kind]}/${input.bookId}/${input.editionKey}/${input.chapterNumber}/${input.kind}/${input.through ?? 'all'}${prefs ? `/${prefs}` : ''}${language ? `/${language}` : ''}`
 }

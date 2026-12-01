@@ -268,3 +268,26 @@ describe('AI settings on the chapter-notes cards (Summary and Primer)', () => {
     }
   })
 })
+
+describe('AI settings: Sprog, the reply language (Danish step 1, 1 Dec 2026)', () => {
+  it('is kept as replyLanguage: Følg bogen is the default and sends nothing; a language rides with every action', () => {
+    expect(normalizeAiSettings({ replyLanguage: 'da' }).replyLanguage).toBe('da')
+    expect(normalizeAiSettings({ replyLanguage: 'en' }).replyLanguage).toBe('en')
+    expect('replyLanguage' in normalizeAiSettings({ replyLanguage: 'book' })).toBe(false)
+    expect('replyLanguage' in normalizeAiSettings({ replyLanguage: 'klingon' })).toBe(false)
+    // The removed "Answer in" (`language`) is still ignored; Sprog is its own field.
+    expect('replyLanguage' in normalizeAiSettings({ language: 'da' })).toBe(false)
+    const danish = { ...defaultAiSettings(), replyLanguage: 'da' as const }
+    expect(aiPrefsForAction(danish, 'explain')).toEqual({ length: 'standard', row: 'explain', replyLanguage: 'da' })
+    expect(aiPrefsForAction(danish, null)).toEqual({ replyLanguage: 'da' })
+    expect(aiPrefsForAction(defaultAiSettings(), null)).toBeUndefined()
+    // A shared card's signature is about length and instructions only: the language goes into keys resolved.
+    expect(aiPrefsSignature({ replyLanguage: 'da' })).toBe('')
+  })
+
+  it('the Worker reads ai.replyLanguage and nothing else as the choice', () => {
+    expect(parseCompanionRequest({ intent: 'ask', context, ai: { replyLanguage: 'da' } })!.ai).toEqual({ replyLanguage: 'da' })
+    expect(parseCompanionRequest({ intent: 'ask', context, ai: { replyLanguage: 'book' } })!.ai).toBeUndefined()
+    expect(parseCompanionRequest({ intent: 'ask', context, ai: { replyLanguage: 'sv' } })!.ai).toBeUndefined()
+  })
+})

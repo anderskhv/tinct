@@ -56,7 +56,11 @@ import { useNarrationPrefetch } from './useNarrationPrefetch'
 import { useVoicePersonaSync } from './useVoicePersonaSync'
 import { useAiSettingsAccountSync } from './labAiAccount'
 import { useSelectionActions } from './labSelectionActions'
-import { aiPrefsFor, setAiSettingsBook } from './labAiPrefs'
+import { aiPrefsFor, setAiSettingsBook, useAiSettings, writeReplyLanguageChoice } from './labAiPrefs'
+import { aiReplyLanguage } from '../aiSettings'
+import { ENGLISH, REPLY_LANGUAGE_MENU, editionLanguage, languagePackage } from '../i18n/languages'
+import { parseReplyLanguageChoice, resolveReplyLanguage } from '../companion/replyLanguage'
+import { LanguageNoticeContext, readReadingLanguages, replyLanguageMenuLanguages, useLanguageNotice } from './labLanguageNotice'
 import { useSwipeDownClose } from './useSwipeDownClose'
 import { flushSync } from 'react-dom'
 import { readerPreviewSearch } from '../../public/lab/library-model.js'
@@ -2091,6 +2095,28 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userBook, positionSync.markChapterFinished])
   const initialResolving = !initialPositionResolved || remoteResumePending
+  // Danish step 1 (Anders, 1 Dec 2026). The edition's language, on the allowlist (i18n/languages.ts); the reader's
+  // Sprog (their AI settings' reply language, labAiPrefs.ts); the one-time line the first time an edition in another
+  // language opens (labLanguageNotice.ts), decided once the reader's place and edition are resolved.
+  const readerLanguage = privateBook ? 'en' : editionLanguage(book.bookId || 'bible', readerEditionKey)
+  const [readerAiSettings] = useAiSettings()
+  const replyChoice = aiReplyLanguage(readerAiSettings)
+  // The language Tinct answers in here: the Sprog, or the edition's for Følg bogen (as the Worker resolves it).
+  const replyCode = resolveReplyLanguage(privateBook ? null : book.bookId || 'bible', readerEditionKey, replyChoice).code
+  const languageNoticeState = useLanguageNotice(authUser?.id ?? null, !authUser && likelyAuthenticated, initialResolving ? null : readerLanguage)
+  const languageNoticeLang = languageNoticeState.notice?.lang ?? null
+  const languageNoticeText = languageNoticeState.notice?.text ?? null
+  const languageNotice = useMemo(() => languageNoticeLang && languageNoticeText ? { lang: languageNoticeLang, text: languageNoticeText } : null, [languageNoticeLang, languageNoticeText])
+  // Sprog in the t menu: only for a reader who reads a language besides English (labLanguageNotice.ts).
+  const menuLanguages = replyLanguageMenuLanguages({ readingLanguages: readReadingLanguages(), opened: languageNoticeState.opened, current: readerLanguage, chosen: replyChoice })
+  const languageMenu = menuLanguages.length ? {
+    detail: replyChoice === 'book' ? REPLY_LANGUAGE_MENU.followBook : languagePackage(replyChoice).name,
+    choices: [
+      { value: 'book', label: REPLY_LANGUAGE_MENU.followBook, detail: languagePackage(readerLanguage).name },
+      ...menuLanguages.map(code => ({ value: code, label: languagePackage(code).name })),
+      { value: 'en', label: ENGLISH.name },
+    ],
+  } : null
   // A book opened from the Danish page is read in Danish (labReaderHandoff.ts linkedEditionKey). The reader's place
   // is resolved first, as for any open; then the edition changes the way the reader's own edition choice does,
   // which keeps the place. The link asks again on a reload (the place is saved in Danish only at the next page
@@ -3821,6 +3847,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // the first chapter's "Read with an angle". A change lays the chapter out again, anchored on the reader's word,
     // as a type change is, so the place never moves.
     marginPhone || sharedReader ? `${firstVisit ? 'first' : 'used'}/${!bookAngle.trim() && book.chapters[0]?.number === book.chapterNumber ? 'angle' : ''}` : '',
+    // The one-time language line under the heading (labLanguageNotice.ts): its arrival lays the chapter out again,
+    // anchored on the reader's word, as the first visit's line does.
+    languageNotice ? `notice-${languageNotice.lang}` : '',
   ].join(':')
   const desktopLayoutKey = `${layoutKeyFor(readerEditionKey)}:${desktopCompareActive}:${book.bookId}`
   const [desktopEndInFooter, setDesktopEndInFooter] = useState(false)
@@ -3841,6 +3870,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     prefs.lineSpacing,
     prefs.margins,
     prefs.paragraphSpacing,
+    // Book scroll and the page tails measure the heading too: the one-time language line is part of it.
+    ...(languageNotice ? [`notice-${languageNotice.lang}`] : []),
   ].join('|')
   // The held words-per-page belongs to one type setting; the leaf height it was
   // measured at is carried with it so a resized leaf re-measures on its own.
@@ -6334,6 +6365,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [resolvedDarkMode, showPhoneChrome, authUser?.id, book.bookId, book.bookTitle, signedIn, authToken])
   const handleSuperMenuSelect = useCallback((id: LabSuperMenuId, from: 'menu' | 'elsewhere' = 'menu') => {
     setSuperMenuOpen(false)
+    // Sprog: its choices, in the settings sheet (free mode keeps it too: /nudansk opens there).
+    if (id === 'language') { setSuperSheet('language'); return }
     if (FREE_MODE) {
       // Free reading mode's own rows (freeMode.ts freeModeMenuRows; Anders, 27 Nov 2026). Appearance, Book settings
       // and, with no page to go back to, Library are the reader's own below.
@@ -7599,7 +7632,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     desktopMarginEntries.push({ id, label: `${kind === 'primer' ? BOOK_PRIMER_TITLE : BOOK_SUMMARY_TITLE} · ${title}`, source: bookStartSource, order: bookCardBand + (kind === 'primer' ? -9 : -8), free: true,
       open: desktopOpenId === id, preview: desktopBookPreviews[kind], onToggle: () => toggleMargin(id), onDelete: close,
       content: kind === 'primer'
-        ? <LabBookPrimerSheet embedded bookId={book.bookId || 'bible'} bookTitle={title} onClose={() => setDesktopOpenId(null)} follow={follow} onReady={text => setDesktopBookPreviews(current => current.primer === text ? current : { ...current, primer: text })} />
+        ? <LabBookPrimerSheet embedded bookId={book.bookId || 'bible'} bookTitle={title} language={replyCode} onClose={() => setDesktopOpenId(null)} follow={follow} onReady={text => setDesktopBookPreviews(current => current.primer === text ? current : { ...current, primer: text })} />
         : userBook
           ? <LabOwnCatchUpSheet embedded wholeBook bookHex={userBook.hex} bookTitle={book.bookTitle} chapters={userBook.edition.chapters} chapterNumber={book.chapterNumber} paragraphIndex={0} completed readToken={ownCatchUpToken}
               onClose={() => setDesktopOpenId(null)} onChat={text => continueCatchUp('chat', text)} onTalk={text => continueCatchUp('talk', text)} follow={follow}
@@ -7731,6 +7764,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   return (
     <FreeModeSourceContext.Provider value={freeModeSource}>
+    <LanguageNoticeContext.Provider value={languageNotice}>
     <SavePlaceContext.Provider value={savePlaceReader}>
     <MarginPhoneContext.Provider value={marginPills}>
     <div
@@ -7980,7 +8014,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {!frontispieceVisible && (
         <LabSuperMenu
           open={superMenuOpen}
-          rows={FREE_MODE ? freeModeMenuRows() : undefined}
+          rows={FREE_MODE ? freeModeMenuRows(undefined, languageMenu?.detail) : undefined}
+          language={languageMenu?.detail}
           phone={showPhoneChrome}
           privateBook={privateBook}
           ownPdf={ownEditions}
@@ -8046,6 +8081,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             ? { price: formatModernPrice(modern.status.offer.cents), busy: modernCheckoutBusy, onBuy: () => { void buyModernEdition() } }
             : undefined}
           readingAngle={FREE_MODE ? null : { onOpen: openReadingAngle }}
+          language={languageMenu ? {
+            choice: replyChoice,
+            note: REPLY_LANGUAGE_MENU.note,
+            choices: languageMenu.choices,
+            onChoose: value => writeReplyLanguageChoice(parseReplyLanguageChoice(value)),
+          } : null}
         />
       )}
       {figureCard && (
@@ -8098,7 +8139,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           thread: pillCardThread(bookAction.openedAt),
         } : {}
         const close = () => setBookAction(null)
-        if (bookAction.kind === 'primer') return <LabBookPrimerSheet key={bookAction.openedAt} bookId={book.bookId || 'bible'} bookTitle={title} onClose={close}
+        if (bookAction.kind === 'primer') return <LabBookPrimerSheet key={bookAction.openedAt} bookId={book.bookId || 'bible'} bookTitle={title} language={replyCode} onClose={close}
           card={marginPhone ? { label: `${name} · ${title}` } : undefined} {...phoneFollow} />
         if (userBook) return <LabOwnCatchUpSheet key={bookAction.openedAt} wholeBook bookHex={userBook.hex} bookTitle={book.bookTitle} chapters={userBook.edition.chapters}
           chapterNumber={book.chapterNumber} paragraphIndex={0} completed readToken={ownCatchUpToken} onClose={close}
@@ -9241,6 +9282,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     </div>
     </MarginPhoneContext.Provider>
     </SavePlaceContext.Provider>
+    </LanguageNoticeContext.Provider>
     </FreeModeSourceContext.Provider>
   )
 }

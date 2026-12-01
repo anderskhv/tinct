@@ -546,3 +546,48 @@ describe('POST /api/lab-catch-up', () => {
     expect((globalFetch.mock.calls[0] as unknown as [string])[0]).toBe('https://api.anthropic.com/v1/messages')
   })
 })
+
+describe('Catch me up in the reader\'s language (Danish step 1, 1 Dec 2026)', () => {
+  const danishPart = { bookId: 'apology', editionKey: 'modern-da', unitId: 'part-part-1', bookTitle: 'Forsvarstalen' }
+
+  it('a Danish edition\'s entry is written in Danish, under its own key; English keeps its old prompt and key', async () => {
+    const { ctx, pending } = makeContext()
+    const cache = fakeCache()
+    const fetchAnthropic = anthropicOk('Anna ankommer i sneen.')
+    const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
+    await handleLabCatchUp(catchUpRequest(danishPart), env, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+    await handleLabCatchUp(catchUpRequest({ ...danishPart, editionKey: 'modern-en' }), env, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+    const [danish] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
+    const [english] = fetchAnthropic.mock.calls[1] as unknown as [Record<string, unknown>]
+    expect(danish.system).toBe(`${CATCH_UP_BLOCK_SYSTEM_PROMPT}\nReply language: Danish. Write every answer in Danish, whatever the language of the book, the passage or the question, unless the reader explicitly asks for another language in this conversation. Simplify gives plain, everyday Danish. Keep structured response keys, JSON field names and any required output format unchanged.`)
+    expect(english.system).toBe(CATCH_UP_BLOCK_SYSTEM_PROMPT)
+    await Promise.all(pending)
+    expect([...cache.entries.keys()]).toEqual([
+      `https://tinct.app/__lab-catch-up/${CATCH_UP_PROMPT_VERSION}/apology/modern-da/part-part-1/end/reply-da`,
+      `https://tinct.app/__lab-catch-up/${CATCH_UP_PROMPT_VERSION}/apology/modern-en/part-part-1/end`,
+    ])
+  })
+
+  it('reads the reader\'s Sprog from ai.replyLanguage, and never serves an entry cached before for a Danish edition', async () => {
+    expect(parseCatchUpRequest({ ...danishPart, ai: { replyLanguage: 'en' } })).toMatchObject({ replyLanguage: 'en' })
+    expect(parseCatchUpRequest({ ...danishPart, ai: { replyLanguage: 'book' } })).not.toHaveProperty('replyLanguage')
+    expect(catchUpCacheKey({ ...danishPart, replyLanguage: 'en' })).toBe(`${CATCH_UP_PROMPT_VERSION}/apology/modern-da/part-part-1/end/reply-en`)
+    expect(catchUpCacheKey({ ...danishPart, editionKey: 'modern-en', replyLanguage: 'da' })).toBe(`${CATCH_UP_PROMPT_VERSION}/apology/modern-en/part-part-1/end/reply-da`)
+    const { ctx } = makeContext()
+    const cache = fakeCache()
+    cache.entries.set(`https://tinct.app/__lab-catch-up/${CATCH_UP_PROMPT_VERSION}/apology/modern-da/part-part-1/end`, JSON.stringify({ summary: 'Anna arrives in the snow.' }))
+    const fetchAnthropic = anthropicOk('Anna ankommer i sneen.')
+    const response = await handleLabCatchUp(catchUpRequest(danishPart), { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+    expect(await response.json()).toMatchObject({ summary: 'Anna ankommer i sneen.', source: 'model' })
+  })
+
+  it('a pre-written file (in the edition\'s language) never answers for another language', async () => {
+    const { ctx } = makeContext()
+    const assets = fakeAssets({ staticFile: { version: 1, units: { 'part-part-1': { summary: 'Prewritten in English.' } } } })
+    const fetchAnthropic = anthropicOk('Anna ankommer i sneen.')
+    const english = await handleLabCatchUp(catchUpRequest({ ...partOne }), { ANTHROPIC_API_KEY: 'k', ASSETS: assets }, ctx, allow, { reserveGuestSpend: spend, cache: null, fetchAnthropic })
+    expect(await english.json()).toMatchObject({ source: 'static' })
+    const danish = await handleLabCatchUp(catchUpRequest({ ...partOne, ai: { replyLanguage: 'da' } }), { ANTHROPIC_API_KEY: 'k', ASSETS: assets }, ctx, allow, { reserveGuestSpend: spend, cache: null, fetchAnthropic })
+    expect(await danish.json()).toMatchObject({ summary: 'Anna ankommer i sneen.', source: 'model' })
+  })
+})
