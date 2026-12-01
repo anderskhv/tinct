@@ -3336,7 +3336,10 @@ export const IVAN_ILYICH: Book = {
   coverAccent: '#b0894e',
   editions: [
     { key: 'original-ru', language: 'ru', style: 'original', label: 'Смерть Ивана Ильича (1886)', year: 1886, aligned: false },
-    { key: 'original-en', language: 'en', style: 'original', label: 'Maude', translator: 'Louise & Aylmer Maude', aligned: true },
+    // Year (1 Dec 2026, Anders): the library catalogue record "Ivan Ilych and Hadji Murad, translated by Louise and
+    // Aylmer Maude… London, H. Milford, Oxford University Press [1935], The World's Classics"
+    // (ex.catalog.lionlibraries.org).
+    { key: 'original-en', language: 'en', style: 'original', label: 'Maude', translator: 'Louise & Aylmer Maude', year: 1935, aligned: true },
     { key: 'modern-en', language: 'en', style: 'modern', label: 'Modern English', aligned: true },
     { key: 'modern-da', language: 'da', style: 'modern', label: 'Moderne Dansk', aligned: true, hasAudio: false },
   ],

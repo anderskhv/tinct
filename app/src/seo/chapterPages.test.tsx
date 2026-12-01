@@ -37,13 +37,18 @@ describe('which books get chapter pages', () => {
   })
 
   it('indexes only the allowlist, and only a book whose source the registry names', () => {
-    // Wave 2 (Anders, 19 Nov 2026): the Odyssey, the Oresteia, the Histories and Beowulf.
-    expect(SEO_INDEX_ALLOWLIST).toHaveLength(19)
+    // Wave 2 (Anders, 19 Nov 2026): the Odyssey, the Oresteia and Beowulf; the Histories left on 1 Dec 2026.
+    // Wave 3 (Anders, 1 Dec 2026): nine books already getting page-1 impressions.
+    expect(SEO_INDEX_ALLOWLIST).toHaveLength(27)
+    expect(SEO_INDEX_ALLOWLIST).not.toContain('the-histories')
+    expect(SEO_INDEX_ALLOWLIST).not.toContain('master-and-margarita')
     const indexable = plans.filter(plan => plan.indexable).map(plan => plan.book.id).sort()
-    expect(indexable).toEqual(SEO_INDEX_ALLOWLIST.filter(id => id !== 'ivan-ilyich').slice().sort())
-    // The Maudes' Ivan Ilyich has no year in the registry: its source is unknown, so it cannot be indexed.
-    expect(editionSource(book('ivan-ilyich'))).toBeNull()
-    expect(planOf('ivan-ilyich')!.indexable).toBe(false)
+    expect(indexable).toEqual(SEO_INDEX_ALLOWLIST.slice().sort())
+    // The Maudes' Ivan Ilyich has its year since 1 Dec 2026 (the 1935 World's Classics edition), so it is indexed.
+    expect(editionSource(book('ivan-ilyich'))).toEqual({ kind: 'translation', translator: 'Louise & Aylmer Maude', year: 1935 })
+    expect(planOf('ivan-ilyich')!.indexable).toBe(true)
+    // The Histories keeps its chapter pages, noindex, follow; its book page stays indexed (renderChapterPages).
+    expect(planOf('the-histories')!.indexable).toBe(false)
     for (const plan of plans) expect((manifest.books as Record<string, { indexable: boolean }>)[plan.book.id].indexable, plan.book.id).toBe(plan.indexable)
   })
 
@@ -60,6 +65,8 @@ describe('the edition note', () => {
     expect(editionNoteText(editionSource(book('crime-and-punishment'))!)).toBe("Tinct's modern English is drafted with AI from Constance Garnett's public-domain translation (1914), then checked by a separate AI review against that translation. The original is one tap away, and if you spot a mistake, tell us.")
     expect(editionNoteText(editionSource(book('moby-dick'))!)).toBe("Tinct's modern English is drafted with AI from Herman Melville's original text, then checked by a separate AI review against it. The original is one tap away, and if you spot a mistake, tell us.")
     expect((notes.books as Record<string, string>)['moby-dick']).toBe("<strong>How this edition was made.</strong> Tinct's modern English is drafted with AI from Herman Melville's original text, then checked by a separate AI review against it. The original is one tap away, and if you spot a mistake, tell us.")
+    // Federalist Papers: several authors, named as in ENGLISH_ORIGINAL_AUTHORS (1 Dec 2026, a draft for Anders).
+    expect(editionNoteText(editionSource(book('federalist-papers'))!)).toBe("Tinct's modern English is drafted with AI from Hamilton, Madison and Jay's original text, then checked by a separate AI review against it. The original is one tap away, and if you spot a mistake, tell us.")
     // Every note is one of the two sentences with only the registry's values filled in.
     const translated = /^<strong>How this edition was made\.<\/strong> Tinct's modern English is drafted with AI from (.+)'s public-domain translation \((\d{3,4})\), then checked by a separate AI review against that translation\. The original is one tap away, and if you spot a mistake, tell us\.$/
     const english = /^<strong>How this edition was made\.<\/strong> Tinct's modern English is drafted with AI from (.+)'s original text, then checked by a separate AI review against it\. The original is one tap away, and if you spot a mistake, tell us\.$/
@@ -72,7 +79,7 @@ describe('the edition note', () => {
   })
 
   it('has no note for a book whose source is unknown', () => {
-    for (const id of ['ivan-ilyich', 'imitation-of-christ', 'fear-and-trembling', 'master-and-margarita', 'pinocchio', 'grimms-fairy-tales', 'arabian-nights']) {
+    for (const id of ['imitation-of-christ', 'fear-and-trembling', 'master-and-margarita', 'pinocchio', 'grimms-fairy-tales', 'arabian-nights']) {
       expect(editionSource(book(id)), id).toBeNull()
       expect((notes.books as Record<string, string>)[id], id).toBeUndefined()
     }
@@ -108,7 +115,8 @@ describe('chapter titles', () => {
 
 describe('a chapter page', () => {
   const moby = renderChapterPages({ book: book('moby-dick'), modern: edition('moby-dick', 'modern-en'), original: edition('moby-dick', 'original-en'), originalKey: 'original-en', note: (notes.books as Record<string, string>)['moby-dick'], indexable: true })
-  const artOfWar = renderChapterPages({ book: book('the-art-of-war'), modern: edition('the-art-of-war', 'modern-en'), original: edition('the-art-of-war', 'original-en'), originalKey: 'original-en', note: null, indexable: false })
+  // A book that is not on the allowlist and whose source is unknown (the Art of War was this fixture until Wave 3).
+  const unlisted = renderChapterPages({ book: book('imitation-of-christ'), modern: edition('imitation-of-christ', 'modern-en'), original: edition('imitation-of-christ', 'original-en'), originalKey: 'original-en', note: null, indexable: false })
 
   // Since 19 Nov 2026 (docs/seo-brief-2026-11-19.md): "of N" titles, the first chapter's canonical is the book page,
   // curly quotes in the Modern English, Modern English alone by default with the original in the HTML behind a switch.
@@ -153,9 +161,10 @@ describe('a chapter page', () => {
   })
 
   it('is noindex, follow for a book not on the allowlist, and has no note when the source is unknown', () => {
-    expect(artOfWar[1].html).toContain('<meta name="robots" content="noindex, follow">')
-    expect(artOfWar[1].html).toContain('<link rel="canonical" href="https://tinct.app/read/the-art-of-war/chapter-2">')
-    expect(artOfWar[1].html).not.toContain('How this edition was made.')
+    expect(SEO_INDEX_ALLOWLIST).not.toContain('imitation-of-christ')
+    expect(unlisted[1].html).toContain('<meta name="robots" content="noindex, follow">')
+    expect(unlisted[1].html).toContain('<link rel="canonical" href="https://tinct.app/read/imitation-of-christ/chapter-2">')
+    expect(unlisted[1].html).not.toContain('How this edition was made.')
   })
 })
 

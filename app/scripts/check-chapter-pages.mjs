@@ -117,11 +117,31 @@ try {
     }
   }
   {
-    const resp = await crawl('/read/the-art-of-war/chapter-2')
-    assert.equal(resp.status, 200)
-    assert.equal(resp.headers.get('x-robots-tag'), 'noindex, follow')
-    assert.ok((await resp.text()).includes('<meta name="robots" content="noindex, follow">'))
-    ok('Googlebot /read/the-art-of-war/chapter-2 (not allowlisted): 200, X-Robots-Tag and meta noindex, follow')
+    // A book off the allowlist (the Art of War was this check's book until Wave 3, 1 Dec 2026), and the Histories,
+    // whose chapter pages left the allowlist that day while its book page stays indexed.
+    for (const bookId of ['imitation-of-christ', 'the-histories']) {
+      const resp = await crawl(`/read/${bookId}/chapter-2`)
+      assert.equal(resp.status, 200, bookId)
+      assert.equal(resp.headers.get('x-robots-tag'), 'noindex, follow', bookId)
+      assert.ok((await resp.text()).includes('<meta name="robots" content="noindex, follow">'), bookId)
+    }
+    const histories = await crawl('/read/the-histories')
+    assert.equal(histories.status, 200)
+    assert.equal(histories.headers.get('x-robots-tag'), null)
+    assert.ok(!/name="robots"/.test(await histories.text()))
+    ok('Googlebot /read/imitation-of-christ/chapter-2 and /read/the-histories/chapter-2 (not allowlisted): 200, X-Robots-Tag and meta noindex, follow; /read/the-histories indexable')
+  }
+  {
+    // Ivan Ilyich (its Maude translation dated 1935) and wave 3 (1 Dec 2026): indexable, with the edition note.
+    for (const [bookId, note] of [['ivan-ilyich', "Louise &amp; Aylmer Maude's public-domain translation (1935)"], ['the-prince', "W.K. Marriott's public-domain translation (1908)"], ['federalist-papers', "Hamilton, Madison and Jay's original text"]]) {
+      const resp = await crawl(`/read/${bookId}/chapter-2`)
+      assert.equal(resp.status, 200, bookId)
+      assert.equal(resp.headers.get('x-robots-tag'), null, bookId)
+      const html = await resp.text()
+      assert.ok(!/name="robots"/.test(html), bookId)
+      assert.ok(html.includes(`<p class="chapter-note"><strong>How this edition was made.</strong> Tinct's modern English is drafted with AI from ${note}`), `${bookId} note`)
+    }
+    ok('Googlebot /read/ivan-ilyich, /read/the-prince and /read/federalist-papers chapter-2: 200, indexable, edition note')
   }
   for (const [pathname, status] of [['/read/moby-dick/chapter-137', 404], ['/read/odyssey/chapter-0', 404], ['/seo/chapter-packs/moby-dick/0.txt', 404], ['/seo/book-pages/hamlet.html', 404], ['/read/moby-dick/chapter-0', 404], ['/read/moby-dick/chapter-1/', 301], ['/read/hamlet/chapter-8', 301]]) {
     assert.equal((await crawl(pathname)).status, status, pathname)
@@ -142,7 +162,8 @@ try {
     const chapterBooks = new Set([...sitemap.matchAll(/<loc>https:\/\/tinct\.app\/read\/([a-z0-9-]+)\/chapter-\d+<\/loc>/g)].map(match => match[1]))
     const allowlist = fs.readFileSync(path.join(ROOT, 'src/data/seoIndexAllowlist.ts'), 'utf8').match(/'([a-z0-9-]+)',/g).map(id => id.slice(1, -2))
     assert.ok([...chapterBooks].every(id => allowlist.includes(id)), 'only allowlisted books')
-    assert.equal(chapterBooks.size, 18)
+    assert.equal(chapterBooks.size, 27)
+    assert.ok(!chapterBooks.has('the-histories') && sitemap.includes('<loc>https://tinct.app/read/the-histories</loc>'), 'the Histories: book page listed, chapter pages not')
     assert.ok(!sitemap.includes('<loc>https://tinct.app/read/jane-eyre/chapter-1</loc>') && sitemap.includes('<loc>https://tinct.app/read/jane-eyre</loc>'), 'chapter 1 is the book page')
     assert.ok(!sitemap.includes('<loc>https://tinct.app/read/hamlet/act-1-scene-1</loc>'), 'the first scene is the book page')
     assert.ok(sitemap.includes('<loc>https://tinct.app/modern-english</loc>'), '/modern-english is listed')
@@ -165,6 +186,18 @@ try {
   const local = async context => {
     await context.route('**/*', route => new URL(route.request().url()).host === new URL(ORIGIN).host ? route.continue() : route.abort())
     return context
+  }
+  {
+    // The edition note is on screen, not only in the HTML (Ivan Ilyich, 1 Dec 2026).
+    const context = await local(await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' }))
+    const page = await context.newPage()
+    await page.goto(`${ORIGIN}/read/ivan-ilyich/chapter-2`, { waitUntil: 'networkidle' })
+    const note = page.locator('.chapter-note')
+    await note.scrollIntoViewIfNeeded()
+    assert.ok(await note.isVisible(), 'the note is visible')
+    assert.ok((await note.innerText()).includes('(1935)'))
+    await context.close()
+    ok('/read/ivan-ilyich/chapter-2 shows the edition note with the 1935 translation')
   }
   {
     const context = await local(await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' }))
