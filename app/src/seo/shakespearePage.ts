@@ -16,6 +16,7 @@ import { BOOKS } from '../data/bookRegistry'
 import { LIBRARY_BOOK_META } from '../data/libraryTaxonomy'
 import type { Book } from '../types'
 import { freeReaderHref, hasLiveModernEnglish } from './modernEnglishPage'
+import { collectionJsonLd } from './structuredData'
 import { coverArtSrc } from '../../public/lab/book-cover.js'
 
 export const SHAKESPEARE_PATH = '/shakespeare'
@@ -175,7 +176,7 @@ export interface ShakespearePageContent {
 }
 
 export const SHAKESPEARE_COPY = {
-  title: 'Shakespeare in the original and in modern English, free | Tinct',
+  title: 'Shakespeare in the original and in modern English | Tinct',
   ogTitle: 'Shakespeare in the original and in modern English, free',
   description: (count: number) => `${count} Shakespeare plays, every line as he wrote it next to the same line in modern English. Free to read.`,
   h1: 'Shakespeare as he wrote it, and in plain English.',
@@ -216,6 +217,7 @@ export function renderShakespearePage(assets: ShakespearePageAssets, content: Sh
 <meta property="og:url" content="${canonical}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tinct">
+<script type="application/ld+json">${collectionJsonLd({ url: canonical, name: copy.ogTitle, description, inLanguage: 'en', breadcrumb: 'Shakespeare in modern English' })}</script>
 <link rel="stylesheet" href="/fonts/tinct-fonts.css">
 <link rel="stylesheet" href="${esc(assets.tokens)}">
 <link rel="stylesheet" href="${esc(assets.about)}">

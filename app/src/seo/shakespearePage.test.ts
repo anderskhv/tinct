@@ -202,11 +202,11 @@ describe('the page', () => {
     expect(html).not.toMatch(/<meta name="robots"/)
     expect(html).toContain('<link rel="canonical" href="https://tinct.app/shakespeare">')
     expect(html).toContain('<meta property="og:url" content="https://tinct.app/shakespeare">')
-    expect(html).toContain('<title>Shakespeare in the original and in modern English, free | Tinct</title>')
+    expect(html).toContain('<title>Shakespeare in the original and in modern English | Tinct</title>')
     expect(html.indexOf(ASSETS.tokens)).toBeLessThan(html.indexOf(ASSETS.about))
     expect(html.indexOf(ASSETS.about)).toBeLessThan(html.indexOf(ASSETS.css))
-    // The Worker's content policy allows scripts from files only.
-    for (const tag of html.match(/<script\b[^>]*>/g)!) expect(tag).toMatch(/\ssrc="\/lab\//)
+    // The Worker's content policy allows scripts from files only; structured data (JSON-LD) is data, never run.
+    for (const tag of html.match(/<script\b[^>]*>/g)!.filter(tag => !tag.includes('type="application/ld+json"'))) expect(tag).toMatch(/\ssrc="\/lab\//)
     expect(html).not.toMatch(/\son[a-z]+="/)
     expect(html).not.toMatch(/location\.replace|tinct_auth/)
   })

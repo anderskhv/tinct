@@ -67,7 +67,7 @@ describe('chapter pages', () => {
     expect(resp.headers.get('Cache-Control')).toBe('public, max-age=300, stale-while-revalidate=86400')
     const html = await resp.text()
     expect(html).not.toMatch(/name="robots"/)
-    expect(html).toContain('<title>Moby Dick, Chapter 2 of 135: full text in modern English | Tinct</title>')
+    expect(html).toContain('<title>Moby Dick, Chapter 2 of 135 in modern English | Tinct</title>')
     expect(html).toContain('<link rel="canonical" href="https://tinct.app/read/moby-dick/chapter-2">')
     expect(text(html)).toContain('I stuffed a shirt or two into my old carpet-bag')
     expect(html).toContain('class="chapter-col chapter-col-original"')
@@ -86,7 +86,7 @@ describe('chapter pages', () => {
   it('serve the first chapter with the book page as its canonical', async () => {
     const html = await (await get('/read/moby-dick/chapter-1')).text()
     expect(html).toContain('<link rel="canonical" href="https://tinct.app/read/moby-dick">')
-    expect(html).toContain('<title>Moby Dick, Chapter 1 of 135: full text in modern English | Tinct</title>')
+    expect(html).toContain('<title>Moby Dick, Chapter 1 of 135 in modern English | Tinct</title>')
   })
 
   it('serve the Odyssey (wave 2) as indexable', async () => {
