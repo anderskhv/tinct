@@ -1,0 +1,140 @@
+<title>Careful Highlighter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+/* Layout: a reading page with live highlights, then the same passage under a loupe, then the five inks. Each highlighted line is its own SVG stroke drawn at true pixel size behind the text. */
+:root{
+  --board:#e6e0d2; --paper:#f6f1e6; --text:#1b1915; --muted:#6a6256; --faint:#867d6e; --line:rgba(32,26,19,.14); --accent:#1f4a5c;
+  --serif:'EB Garamond',Georgia,serif; --ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--board);color:var(--text);font-family:var(--ui);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 56px}
+.wrap{max-width:980px;margin:0 auto;display:grid;gap:36px}
+h1{margin:0;font:500 32px/1.15 var(--serif)} h2{margin:0;font:500 22px/1.2 var(--serif)}
+.lead{margin:0;font-size:15px;line-height:1.55;color:var(--muted);max-width:66ch}
+section{display:grid;gap:14px}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{border-color:var(--text)}
+.sw:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{font:13.5px var(--ui);border:1px solid var(--line);background:none;color:var(--text);border-radius:999px;padding:7px 13px;cursor:pointer}
+.hint{font-size:13px;color:var(--faint)}
+.page{position:relative;background:var(--paper);border-radius:12px;box-shadow:0 10px 30px rgba(40,30,15,.12);padding:40px clamp(20px,6vw,64px)}
+.paper-grain{position:absolute;inset:0;border-radius:12px;pointer-events:none;opacity:.35;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.text{position:relative;font:400 21px/1.6 var(--serif);text-align:justify;hyphens:auto;-webkit-hyphens:auto;max-width:640px;margin:0 auto}
+.text p{margin:0 0 .8em;text-indent:1.4em;position:relative;z-index:1}
+.text p:first-of-type{text-indent:0}
+.ink{position:absolute;inset:0;pointer-events:none;z-index:0;mix-blend-mode:multiply}
+.ink svg{position:absolute;overflow:visible}
+mark{background:none;color:inherit;cursor:pointer}
+.text ::selection{background:rgba(31,74,92,.16)}
+.loupe{position:relative;height:clamp(200px,34vw,300px);overflow:hidden;border-radius:12px;box-shadow:0 10px 30px rgba(40,30,15,.12);background:var(--paper)}
+.loupe{height:auto;padding:28px clamp(16px,4vw,40px)} .text.big{font-size:clamp(30px,6.2vw,60px);line-height:1.5;text-align:left;max-width:none;white-space:nowrap} .text.big p{text-indent:0;margin:0}
+.inks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.inks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.inkcard{background:var(--paper);border-radius:10px;padding:14px 12px;box-shadow:0 4px 14px rgba(40,30,15,.08);display:grid;gap:6px}
+.inkcard .text{font-size:19px;line-height:1.5;text-align:left}
+.inkcard .text p{text-indent:0;margin:0}
+.inkcard small{font-size:12px;color:var(--faint)}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media (max-width:760px){.notes{grid-template-columns:1fr}}
+.notes div{display:grid;gap:4px;align-content:start} .notes b{font:500 17px/1.25 var(--serif)} .notes p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:10px">
+    <h1>A careful hand with a real highlighter</h1>
+    <p class="lead">Each highlighted line is drawn as its own stroke: one steady band, chisel-cut ends, ink that gathers where the tip landed and lifted, soft edges and faint streaks from the felt. The letters sit on top, untouched. Select words to highlight them; click a highlight to remove it.</p>
+  </header>
+
+  <section>
+    <div class="controls" id="controls"></div>
+    <article class="page"><div class="paper-grain"></div>
+      <div class="text" id="main">
+        <p>Call me Ishmael. Some years ago, never mind how long precisely, having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. <mark data-c="yellow">It is a way I have of driving off the spleen and regulating the circulation.</mark> Whenever I find myself growing grim about the mouth; <mark data-c="pink">whenever it is a damp, drizzly November in my soul;</mark> whenever I find myself involuntarily pausing before coffin warehouses, and bringing up the rear of every funeral I meet; and especially whenever my hypos get such an upper hand of me, that it requires a strong moral principle to prevent me from deliberately stepping into the street, and methodically knocking people's hats off, then, I account it high time to get to sea as soon as I can.</p>
+        <p>This is my substitute for pistol and ball. With a philosophical flourish Cato throws himself upon his sword; I quietly take to the ship. <mark data-c="green">There is nothing surprising in this.</mark> If they but knew it, almost all men in their degree, some time or other, cherish very nearly the same feelings towards the ocean with me.</p>
+      </div>
+    </article>
+  </section>
+
+  <section>
+    <h2>Under the loupe</h2>
+    <p class="lead">Two highlights drawn at three times the size, to judge the edges, the ends and the streaks.</p>
+    <div class="loupe" id="loupe"><div class="paper-grain"></div><div class="text big" id="big"><p>the spleen and <mark data-c="yellow">regulating the circulation.</mark> Whenever</p><p><mark data-c="pink">a damp, drizzly November</mark> in my soul;</p></div></div>
+  </section>
+
+  <section>
+    <h2>The five inks</h2>
+    <div class="inks" id="inks"></div>
+  </section>
+
+  <section class="notes">
+    <div><b>Why it reads as real</b><p>A highlighter is a flat felt chisel. It lays one even band, cuts its ends at the angle of the tip, and leaves a little more ink where it lands and where it lifts. Those three things, done steadily, are what a careful hand looks like.</p></div>
+    <div><b>What changed from before</b><p>The first version wobbled and was grainy, so it looked broken. The approved one stretched one shape to fit, so it looked drawn by a computer. This one draws each line at its true size, so the texture never distorts.</p></div>
+    <div><b>Not covered yet</b><p>Light and Book papers only. On the night paper the ink needs a different blend; that would be the next study.</p></div>
+  </section>
+</div>
+
+<script>
+const INKS={yellow:{rgb:'255,214,40',a:.46,name:'Yellow'},pink:{rgb:'255,120,150',a:.36,name:'Pink'},green:{rgb:'120,205,95',a:.36,name:'Green'},blue:{rgb:'95,170,235',a:.34,name:'Blue'},violet:{rgb:'175,140,235',a:.34,name:'Violet'}};
+let colour='yellow';
+function rnd(seed){ let s=seed>>>0||1; return ()=>{ s^=s<<13; s^=s>>>17; s^=s<<5; return ((s>>>0)%10000)/10000; }; }
+function hash(str){ let h=2166136261; for(const c of str){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
+let fid=0;
+/* One stroke, drawn at true size w x h. */
+function stroke(w,h,ink,seed,first,last){
+  const r=rnd(seed), j=(n)=>(r()-.5)*n, s=Math.min(h*.26,8), id='f'+(fid++), hs=s/2;
+  const top=1.2+j(.5), bot=h-1.2+j(.5), drift=j(1.2);           // a steady hand: under a pixel of wobble, slight drift
+  const x0=first?-1.5+j(1):-3, x1=w+(last?1.5+j(1.5):3);
+  const yT=t=>top+drift*t+Math.sin(t*Math.PI*(1+r()))*.25, yB=t=>bot+drift*t+Math.sin(t*Math.PI*(1+r()))*.25;
+  const d=`M${x0+hs},${yT(0)} C${w*.3},${yT(.3)} ${w*.7},${yT(.7)} ${x1+hs},${yT(1)} L${x1-hs},${yB(1)} C${w*.7},${yB(.7)} ${w*.3},${yB(.3)} ${x0-hs},${yB(0)} Z`;
+  const a=ink.a, c=`rgb(${ink.rgb})`;
+  const capL=Math.min(14,w*.25), capR=Math.min(9,w*.2);
+  return `<svg width="${w+16}" height="${h+4}" viewBox="${-8} ${-2} ${w+16} ${h+4}" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="${a*1.32}"/><stop offset=".16" stop-color="${c}" stop-opacity="${a}"/><stop offset=".84" stop-color="${c}" stop-opacity="${a*.96}"/><stop offset="1" stop-color="${c}" stop-opacity="${a*1.26}"/></linearGradient>
+    <linearGradient id="${id}h" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x1}" y2="0">
+      <stop offset="0" stop-color="${c}" stop-opacity="${first?a*.55:0}"/><stop offset="${capL/w}" stop-color="${c}" stop-opacity="0"/>
+      <stop offset="${1-capR/w}" stop-color="${c}" stop-opacity="0"/><stop offset="1" stop-color="${c}" stop-opacity="${last?a*.4:0}"/></linearGradient>
+    <filter id="${id}" x="-2%" y="-20%" width="104%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="${(0.006+r()*.004).toFixed(4)} 0.55" numOctaves="2" seed="${seed%997}" result="n"/>
+      <feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.28 0 0 0 0.8" result="m"/>
+      <feComposite in="SourceGraphic" in2="m" operator="in" result="s"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="${(seed>>3)%997}" result="e"/>
+      <feDisplacementMap in="s" in2="e" scale="0.9" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="0.3"/>
+    </filter>
+  </defs>
+  <g filter="url(#${id})"><path d="${d}" fill="url(#${id}v)"/><path d="${d}" fill="url(#${id}h)"/></g></svg>`;
+}
+function draw(root){
+  let layer=root.querySelector(':scope > .ink'); if(!layer){ layer=document.createElement('div'); layer.className='ink'; root.prepend(layer); }
+  layer.innerHTML=''; const base=root.getBoundingClientRect(); const sc=root.getBoundingClientRect().width/root.offsetWidth||1;
+  root.querySelectorAll('mark').forEach(m=>{
+    const ink=INKS[m.dataset.c]||INKS.yellow; const rects=[...m.getClientRects()].filter(q=>q.width>1);
+    const lh=parseFloat(getComputedStyle(m).fontSize);
+    rects.forEach((q,k)=>{ const w=q.width/sc, h=lh*1.18, x=(q.left-base.left)/sc, mid=((q.top+q.bottom)/2-base.top)/sc;
+      const host=document.createElement('div'); host.style.cssText=`position:absolute;left:${x-8}px;top:${mid-h/2-2+lh*.04}px`;
+      host.innerHTML=stroke(w,h,ink,hash(m.textContent+k+m.dataset.c),k===0,k===rects.length-1); layer.append(host); });
+  });
+}
+const main=document.getElementById('main');
+/* controls */
+const ctl=document.getElementById('controls');
+for(const [k,v] of Object.entries(INKS)){ const b=document.createElement('button'); b.type='button'; b.className='sw'; b.style.background=`rgba(${v.rgb},${Math.min(1,v.a*1.8)})`; b.setAttribute('aria-label',v.name+' ink'); b.setAttribute('aria-pressed',String(k===colour));
+  b.onclick=()=>{ colour=k; ctl.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); }; ctl.append(b); }
+const hint=document.createElement('span'); hint.className='hint'; hint.textContent='Pick an ink, then select words on the page.'; ctl.append(hint);
+/* highlight by selection */
+document.addEventListener('mouseup',()=>setTimeout(()=>{ const sel=getSelection(); if(!sel||sel.isCollapsed)return; const r=sel.getRangeAt(0);
+  if(!main.contains(r.commonAncestorContainer))return; if(r.startContainer!==r.endContainer||r.startContainer.nodeType!==3)return; if(r.startContainer.parentElement.closest('mark'))return;
+  const m=document.createElement('mark'); m.dataset.c=colour; try{ r.surroundContents(m); }catch(e){ return; } sel.removeAllRanges(); refresh(); },0));
+main.addEventListener('click',e=>{ const m=e.target.closest('mark'); if(!m||!getSelection().isCollapsed)return; m.replaceWith(...m.childNodes); main.normalize(); refresh(); });
+/* ink cards */
+const inks=document.getElementById('inks');
+for(const [k,v] of Object.entries(INKS)){ const c=document.createElement('div'); c.className='inkcard'; c.innerHTML=`<div class="text"><p>I quietly take to the ship. <mark data-c="${k}">There is nothing surprising in this.</mark></p></div><small>${v.name}</small>`; inks.append(c); }
+function refresh(){ draw(main); inks.querySelectorAll('.text').forEach(draw); draw(document.getElementById('big')); }
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(refresh);
+let t; addEventListener('resize',()=>{ clearTimeout(t); t=setTimeout(refresh,120); });
+</script>
