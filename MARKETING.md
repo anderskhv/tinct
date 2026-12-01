@@ -142,6 +142,7 @@ Lessons from drafting it: answer the question they actually asked (here: what th
 | Date | Post | Result | Lesson |
 |---|---|---|---|
 | 2026-10-08 | r/classicliterature: stock Frankenstein cover + Jeanette Winterson quote, title "attention earthlings: …" | 0 votes, 0 comments | A publisher's cover plus someone else's praise gives nobody anything to respond to. The gimmicky opener reads as low effort. |
+| ~2026-11-11 | r/FreeEBOOKS: link post with the marketing banner, title "read the classics free… original language and modern-English", body with AI note and the paid-tier paragraph | 923 views, 0 score, 0 comments (at least one downvote) | Wrong audience (they want downloadable files, not a web app). The banner reads as an ad. "Made with AI and reviewed" implies human review, so use "checked by a separate AI review". "Original language" is wrong for translated books. The pricing paragraph reads as a sales pitch. Lead with a real page screenshot instead. |
 
 **Patterns that tend to work on book subreddits**
 - Your own experience: "I just finished X and can't stop thinking about Y."
