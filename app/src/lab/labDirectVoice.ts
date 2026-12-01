@@ -5,6 +5,7 @@ import type { VoiceApplicationToolResult } from '../voice/types'
 import { GROK_STORY_SO_FAR_RULE, GROK_VOICE_INSTRUCTIONS, buildGrokVoiceInstructions } from '../voice/grokConfig'
 import { hasStorySoFar, storySoFarBefore, type StorySoFarChapter } from '../voice/storySoFar'
 import type { LabAskContext } from './labAsk'
+import { replyLanguageLine, resolveReplyLanguage, type ReplyLanguage } from '../companion/replyLanguage'
 
 /** Most chapters one get_book_passage call may return, as typed chat's read_chapter. */
 export const VOICE_PASSAGE_MAX_CHAPTERS = 14
@@ -89,14 +90,17 @@ export function buildLabTalkPrompt(
   context: LabAskContext,
   turns: Parameters<typeof buildLabTalkReference>[1],
   story?: readonly StorySoFarChapter[] | null,
+  /** The answer's language (the reader's Sprog against the edition); absent: the edition's own. */
+  reply?: ReplyLanguage,
 ): { reference: string; instructions?: string } {
   const reference = buildLabTalkReference(context, turns, story)
-  if (!story) return { reference }
-  const supplied = storySoFarBefore(story, context.chapterNumber).length > 0
-  return {
-    reference,
-    instructions: buildGrokVoiceInstructions(reference, supplied ? `${GROK_VOICE_INSTRUCTIONS}\n${GROK_STORY_SO_FAR_RULE}` : GROK_VOICE_INSTRUCTIONS),
-  }
+  // Talk speaks the reply language (Danish step 1): its line after Tinct's prompt, none for an English edition the
+  // reader did not change, so that prompt stays as it was.
+  const language = replyLanguageLine(reply ?? resolveReplyLanguage(context.bookId, context.editionKey), 'talk')
+  if (!story && !language) return { reference }
+  const supplied = !!story && storySoFarBefore(story, context.chapterNumber).length > 0
+  const base = [GROK_VOICE_INSTRUCTIONS, ...(supplied ? [GROK_STORY_SO_FAR_RULE] : []), ...(language ? [language] : [])].join('\n')
+  return { reference, instructions: buildGrokVoiceInstructions(reference, base) }
 }
 
 const PASSAGE_ANSWER_INSTRUCTIONS = 'Answer the reader using the retrieved text and conversation context. Distinguish quotation from interpretation. If more text is required, retrieve it before answering. Never tell the reader what text you have or lack and never offer to pull up or read a chapter: answer, filling any gap from your knowledge of the book. Do not narrate the retrieval or change reading position.'

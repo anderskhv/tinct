@@ -40,6 +40,7 @@ import {
 import { PRIMER_MAX_TOKENS, buildPrimerInstructions, buildPrimerTask, primerPages, primerUserTurn } from './primerPrompt'
 import { buildMarginPrefixParts, buildMarginVolatile, parseMarginDocument, parseMarginPassages, type MarginDocument, type MarginPassage } from './marginContext'
 import { MARGIN_ROUTES, marginRouteKey, type MarginRoute } from './marginRoutes'
+import { replyLanguageLine, resolveReplyLanguage, type ReplyLanguage } from './replyLanguage'
 import { AI_EXPLAIN_LENGTH_LINES, aiPrefsPromptLines, aiShorterLength, parseAiRequestPrefs, type AiRequestPrefs } from '../aiSettings'
 
 /**
@@ -503,12 +504,25 @@ function parsePrimerRequest(r: Record<string, unknown>, chapter: Record<string, 
   return { intent: 'chapter', context: { ...parsed.context, lookups: false }, chapter: { action }, pdf: true, ...(parsed.epub ? { epub: true as const } : {}), ...(document ? { document } : {}), ...(r.speculative === true ? { speculative: true } : {}) }
 }
 
+/**
+ * The language a parsed request is answered in (replyLanguage.ts): the one the Worker put on its context, else the
+ * edition's own on the allowlist. `null` for a request without a context (the librarian).
+ */
+export function companionReplyLanguage(request: CompanionRequest): ReplyLanguage | null {
+  const context = request.context
+  return context ? context.reply ?? resolveReplyLanguage(context.bookId, context.editionKey) : null
+}
+
 /** Validates and bounds a structured request. `null` = not a valid companion request. */
 export function parseCompanionRequest(raw: unknown): CompanionRequest | null {
   const request = parseCompanionRequestBody(raw)
   if (!request || request.intent === 'library') return request
   const ai = parseAiRequestPrefs((raw as Record<string, unknown>).ai)
-  return ai ? { ...request, ai } : request
+  // The answer's language: the reader's Sprog, else the edition's on the allowlist (never a language the client
+  // names). Kept on the context only when it says something: an English edition with Følg bogen parses as before.
+  const reply = request.context ? resolveReplyLanguage(request.context.bookId, request.context.editionKey, ai?.replyLanguage) : null
+  const context = request.context && reply && replyLanguageLine(reply) ? { ...request.context, reply } : request.context
+  return { ...request, ...(context ? { context } : {}), ...(ai ? { ai } : {}) }
 }
 
 function parseCompanionRequestBody(raw: unknown): CompanionRequest | null {
@@ -695,7 +709,9 @@ export function buildCompanionSystem(request: CompanionRequest, extras: Companio
       // Before you start (a user's PDF only): its own builder, so a book's chapter actions are untouched.
       const ai = companionAiLines(request)
       const tail = ai.length ? `\n\n${ai.join('\n\n')}` : ''
-      if (chapter.action.kind === 'primer') return `${buildPrimerInstructions(chapter.action, context)}${tail}`
+      // A reader's own document has no edition on the allowlist: a primer gets the reply-language line only for a chosen language.
+      const language = replyLanguageLine(context.reply)
+      if (chapter.action.kind === 'primer') return `${buildPrimerInstructions(chapter.action, context)}${language ? `\n\n${language}` : ''}${tail}`
       const target = chapter.action.kind === 'prepare' ? chapter.target ?? [] : context.paragraphs
       return `${buildChapterChatInstructions({ action: chapter.action, context, activity: chapter.activity }, target)}${tail}`
     }
@@ -817,7 +833,8 @@ export function buildMarginSystemParts(request: CompanionRequest, extras: Compan
   const primer = isPrimerRequest(request)
   const image = extras.image && (request.intent === 'explain' || request.intent === 'define') ? [PASSAGE_IMAGE_LINE] : []
   const task = primer ? [buildPrimerTask(request.chapter.action, context, doc)] : [...marginTask(request, extras), ...image]
-  task.push('If the edition or the reader’s question is Danish, answer in Danish unless they request another language. This includes Simplify; keep structured response keys unchanged.')
+  // A reader's own document has no edition on the allowlist: its old line stands unless the reader chose a language.
+  task.push(replyLanguageLine(context.reply) ?? 'If the edition or the reader’s question is Danish, answer in Danish unless they request another language. This includes Simplify; keep structured response keys unchanged.')
   task.push(...companionAiLines(request))
   const volatile = buildMarginVolatile({
     kind: doc.kind,

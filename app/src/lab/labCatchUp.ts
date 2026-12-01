@@ -9,6 +9,8 @@ import { requestLabRecapSummary } from '../preReader/recapSummaryClient'
 import { internalTrafficHeaders } from '../utils/internalTraffic'
 import { allowanceAuthHeaders, isAllowanceUsedResponse } from './labAiAllowance'
 import { AI_RESTING_ERROR_TYPE, labChatErrorType } from './labCompanion'
+import { replyLanguageAi } from './labAiPrefs'
+import { replyLanguageKeyFor } from '../companion/replyLanguage'
 
 /** Requests in flight at once. The oldest entries go first, in reading order. */
 export const CATCH_UP_CONCURRENCY = 3
@@ -34,10 +36,15 @@ type FetchLike = (input: string, init: RequestInit) => Promise<{ ok: boolean; st
 const memory = new Map<string, string>()
 const MEMORY_MAX = 400
 
-/** Per tab only (nothing is stored); the prompt version is part of it, as of the Worker's cache key. */
-export function catchUpMemoryKey(entry: CatchUpEntry): string {
+/**
+ * Per tab only (nothing is stored); the prompt version is part of it, as of the Worker's cache key, and so is the
+ * entry's language (the reader's Sprog resolved against the edition), so a change of Sprog never shows the other
+ * language's entry.
+ */
+export function catchUpMemoryKey(entry: CatchUpEntry, ai = replyLanguageAi()): string {
   const request = entry.request
-  return `${CATCH_UP_PROMPT_VERSION}/${request.bookId}/${request.editionKey}/${entry.key}`
+  const language = replyLanguageKeyFor(request.bookId, request.editionKey, ai?.replyLanguage)
+  return `${CATCH_UP_PROMPT_VERSION}/${request.bookId}/${request.editionKey}/${entry.key}${language ? `/${language}` : ''}`
 }
 
 /**
@@ -66,13 +73,14 @@ export function resetCatchUpMemory(): void {
   memory.clear()
 }
 
-function remember(entry: CatchUpEntry, summary: string): void {
+function remember(entry: CatchUpEntry, summary: string, ai: ReturnType<typeof replyLanguageAi>): void {
   if (!isUsableRecapSummary(summary)) return
   if (memory.size >= MEMORY_MAX) {
     const oldest = memory.keys().next().value
     if (oldest !== undefined) memory.delete(oldest)
   }
-  memory.set(catchUpMemoryKey(entry), summary)
+  // Under the language the entry was asked for in, even if Sprog changed while it was on its way.
+  memory.set(catchUpMemoryKey(entry, ai), summary)
 }
 
 /** Why a refused entry was refused, read from its (still unread) body. */
@@ -90,17 +98,19 @@ async function refusal(response: Awaited<ReturnType<FetchLike>>): Promise<CatchU
 export async function fetchCatchUpEntry(entry: CatchUpEntry, options: { token?: string | null; fetchImpl?: FetchLike } = {}): Promise<CatchUpEntryResult> {
   const fetchImpl = options.fetchImpl ?? (typeof fetch === 'function' ? (url: string, init: RequestInit) => fetch(url, init) : null)
   if (!fetchImpl) return { ok: false, status: 0 }
+  // The reader's Sprog rides with each entry's request (aiSettings.ts), as the other AI requests carry it.
+  const ai = replyLanguageAi()
   if (entry.kind === 'current') {
     let status = 0
     const seen: { response: Awaited<ReturnType<FetchLike>> | null } = { response: null }
     const recorded: FetchLike = async (url, init) => { const response = await fetchImpl(url, init); status = response.status; seen.response = response; return response }
-    const result = await requestLabRecapSummary({ request: entry.request, token: options.token, fetchImpl: recorded })
+    const result = await requestLabRecapSummary({ request: ai ? { ...entry.request, ai } : entry.request, token: options.token, fetchImpl: recorded })
     if (!result.ok) {
       if (result.empty) return { ok: false, status, empty: true }
       // A refused recap's body is still unread (requestLabRecapSummary reads only a 2xx).
       return seen.response ? await refusal(seen.response) : { ok: false, status }
     }
-    remember(entry, result.response.summary)
+    remember(entry, result.response.summary, ai)
     return { ok: true, summary: result.response.summary }
   }
   // Hard guard: an entry that reaches the reader's chapter is never asked for.
@@ -110,7 +120,7 @@ export async function fetchCatchUpEntry(entry: CatchUpEntry, options: { token?: 
     const response = await fetchImpl(CATCH_UP_ROUTE, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...allowanceAuthHeaders(options.token), ...internalTrafficHeaders() },
-      body: JSON.stringify(entry.request),
+      body: JSON.stringify(ai ? { ...entry.request, ai } : entry.request),
     })
     if (!response.ok) return await refusal(response)
     const data = await response.json() as Partial<CatchUpResponse> | null
@@ -121,7 +131,7 @@ export async function fetchCatchUpEntry(entry: CatchUpEntry, options: { token?: 
     const summary = typeof data?.summary === 'string' ? data.summary.trim() : ''
     if (data?.empty === true || (summary && !isUsableRecapSummary(summary))) return { ok: false, status: response.status, empty: true }
     if (!summary) return { ok: false, status: response.status }
-    remember(entry, summary)
+    remember(entry, summary, ai)
     return { ok: true, summary }
   } catch {
     return { ok: false, status: 0 }

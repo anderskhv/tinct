@@ -14,6 +14,8 @@
  * chapters are 3–12 paragraphs — keep the exact paragraph, because rounding
  * down four paragraphs there would drop most of what was read.
  */
+import { replyLanguageKeyFor, type ReplyLanguageChoice } from './companion/replyLanguage'
+
 export const LAB_RECAP_ROUTE = '/api/lab-recap'
 export const RECAP_PROMPT_VERSION = 'lab-recap-v1'
 export const RECAP_BUCKET_PARAGRAPHS = 5
@@ -38,6 +40,11 @@ export interface LabRecapRequest {
   bookTitle?: string
   /** Catch me up's short entry (about 40 words, fast model) instead of the 90-word "so far". */
   brief?: boolean
+  /**
+   * The reader's Sprog when it names a language (aiSettings.ts AiRequestPrefs); absent for Følg bogen. The Worker
+   * resolves the summary's language from it and the edition on its allowlist (companion/replyLanguage.ts).
+   */
+  ai?: { replyLanguage?: Exclude<ReplyLanguageChoice, 'book'> }
 }
 
 export interface LabRecapCoverage {
@@ -100,6 +107,8 @@ export function recapCacheKey(input: {
   completed: boolean
   previousChapterNumber?: number | null
   brief?: boolean
+  /** The reader's Sprog; the key carries the resolved language (companion/replyLanguage.ts replyLanguageKey). */
+  replyLanguage?: ReplyLanguageChoice
 }): string {
   const through = input.completed
     ? 'end'
@@ -107,7 +116,10 @@ export function recapCacheKey(input: {
       ? String(clampIndex(input.paragraphIndex, RECAP_MAX_PARAGRAPH_INDEX + 1))
       : String(recapCoverageThrough({ paragraphIndex: input.paragraphIndex, paragraphCount: input.paragraphCount, completed: false }))
   const from = input.previousChapterNumber ?? input.chapterNumber
-  return `${input.brief ? `${RECAP_BRIEF_VERSION}/` : ''}${RECAP_PROMPT_VERSION}/${input.bookId}/${input.editionKey}/${input.chapterNumber}/${from}/${through}`
+  // The summary's language (Danish step 1): no segment for English on an English edition, so those entries keep
+  // their keys; `reply-<code>` otherwise.
+  const language = replyLanguageKeyFor(input.bookId, input.editionKey, input.replyLanguage)
+  return `${input.brief ? `${RECAP_BRIEF_VERSION}/` : ''}${RECAP_PROMPT_VERSION}/${input.bookId}/${input.editionKey}/${input.chapterNumber}/${from}/${through}${language ? `/${language}` : ''}`
 }
 
 /** Catch me up's brief entry: v2 answers through a structured tool call and may return an empty entry. */
