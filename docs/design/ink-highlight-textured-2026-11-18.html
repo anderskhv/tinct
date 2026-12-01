@@ -1,0 +1,269 @@
+<title>Ink Highlights and Page Edges</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+/* Layout: a board with two studies. 1) ink vs flat highlights on one page, live. 2) a paginated page whose edges stack up as you read. Reader colours copied from Tinct (index.css, lab.css). */
+:root{
+  --board:#e4ded0; --surface:#f4efe4; --ink:#0b0b0b; --muted:#6a6256; --faint:#82796b;
+  --line:rgba(32,26,19,.14); --line-strong:#c8c0ae; --accent:#1f4a5c; --primary:#0b0b0b; --on-primary:#ece7db;
+  --serif:'EB Garamond',Georgia,'Times New Roman',serif;
+  --ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --board:#0d110c; --surface:#151b14; --ink:#eee7d0; --muted:#b8bea9; --faint:#8e957f;
+  --line:rgba(238,231,208,.16); --line-strong:rgba(238,231,208,.32); --accent:#78aabd; --primary:#eee7d0; --on-primary:#222b20; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --board:#0d110c; --surface:#151b14; --ink:#eee7d0; --muted:#b8bea9; --faint:#8e957f;
+  --line:rgba(238,231,208,.16); --line-strong:rgba(238,231,208,.32); --accent:#78aabd; --primary:#eee7d0; --on-primary:#222b20; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--board);color:var(--ink);font-family:var(--ui);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 56px}
+.wrap{max-width:1120px;margin:0 auto;display:grid;gap:56px}
+header{display:grid;gap:8px;max-width:640px}
+h1{margin:0;font:500 32px/1.15 var(--serif)}
+h2{margin:0;font:500 26px/1.2 var(--serif)}
+.lead{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+section{display:grid;gap:18px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:3px;gap:2px}
+.seg button{font:13px var(--ui);border:0;background:none;color:var(--ink);padding:7px 13px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--primary);color:var(--on-primary)}
+.swatches{display:inline-flex;gap:8px;align-items:center}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hint{font-size:13px;color:var(--faint)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:820px){.pair{grid-template-columns:1fr}}
+.cap{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:0 0 8px}
+
+/* reader page themes */
+.page{--paper:#ece7db;--text:#0b0b0b;--meta:#6a6256;
+  --hl-gold:#f5e6c8;--hl-rose:#f5d0d0;--hl-sage:#cde3b4;--hl-sky:#d0e0f5;--hl-lavender:#e0d0f5;
+  --ink-gold:#f0cf6b;--ink-rose:#efa3a0;--ink-sage:#a9cf86;--ink-sky:#9cc2ea;--ink-lavender:#c3a7ea;
+  --blend:multiply;--ink-alpha:.62;
+  background:var(--paper);color:var(--text);border-radius:14px;box-shadow:0 10px 30px rgba(20,15,8,.14);min-width:0}
+.page[data-paper="book"]{--paper:#f3ead6;--text:#2a2117;--meta:#7b6a52;
+  --hl-gold:#dcca98;--hl-rose:#dbb8af;--hl-sage:#bac69f;--hl-sky:#b6c9ce;--hl-lavender:#c5bdd0}
+.page[data-paper="night"]{--paper:#171411;--text:#bdb3a7;--meta:#8a8176;
+  --hl-gold:#5c4a2e;--hl-rose:#5c3030;--hl-sage:#4a5c2e;--hl-sky:#2e3a5c;--hl-lavender:#3a2e5c;
+  --ink-gold:#c9a24a;--ink-rose:#c46f6a;--ink-sage:#86a85d;--ink-sky:#5f8ab8;--ink-lavender:#8e74b8;
+  --blend:normal;--ink-alpha:.34}
+.text{padding:30px 32px 26px;font:400 19px/1.62 var(--serif);text-wrap:pretty;hyphens:auto}
+.text p{margin:0 0 .8em;text-indent:1.4em}
+.text p:first-child{text-indent:0}
+.folio{display:flex;justify-content:space-between;font:13px var(--serif);color:var(--meta);padding:0 32px 22px}
+.text::selection,.text *::selection{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+
+/* flat highlight: today */
+mark.flat{color:inherit;padding:0;background:var(--hl-gold)}
+mark.flat[data-c="rose"]{background:var(--hl-rose)} mark.flat[data-c="sage"]{background:var(--hl-sage)}
+mark.flat[data-c="sky"]{background:var(--hl-sky)} mark.flat[data-c="lavender"]{background:var(--hl-lavender)}
+
+/* ink highlight: proposed */
+mark.ink{--c:var(--ink-gold);--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6 .05' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -1.6 1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");color:inherit;background-color:transparent;padding:0 .14em;margin:0 -.14em;
+  background-image:var(--grain),
+    linear-gradient(100deg, transparent 0, color-mix(in srgb,var(--c) calc(var(--ink-alpha)*100%),transparent) .32em,
+      color-mix(in srgb,var(--c) calc(var(--ink-alpha)*82%),transparent) 40%,
+      color-mix(in srgb,var(--c) calc(var(--ink-alpha)*100%),transparent) 70%,
+      color-mix(in srgb,var(--c) calc(var(--ink-alpha)*90%),transparent) calc(100% - .45em), transparent 100%),
+    linear-gradient(100deg, transparent .5em, color-mix(in srgb,var(--c) calc(var(--ink-alpha)*45%),transparent) 1em, color-mix(in srgb,var(--c) calc(var(--ink-alpha)*45%),transparent) calc(100% - 1.2em), transparent calc(100% - .4em));
+  background-size:160px 60%,100% 60%,100% 74%;background-position:0 74%,0 74%,.15em 62%;background-repeat:repeat-x,no-repeat,no-repeat;
+  border-radius:.5em .2em .6em .25em / .9em .4em .8em .5em;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;mix-blend-mode:var(--blend)}
+.page[data-paper="night"] mark.ink{--grain:none}
+mark.ink[data-c="rose"]{--c:var(--ink-rose)} mark.ink[data-c="sage"]{--c:var(--ink-sage)}
+mark.ink[data-c="sky"]{--c:var(--ink-sky)} mark.ink[data-c="lavender"]{--c:var(--ink-lavender)}
+mark.ink.fresh{animation:swipe .42s cubic-bezier(.3,.7,.2,1) both}
+@keyframes swipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){mark.ink.fresh{animation:none}}
+
+/* page edges */
+.reader{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:28px;align-items:start}
+@media (max-width:820px){.reader{grid-template-columns:1fr}}
+.book{position:relative;display:flex;align-items:stretch;justify-content:center;padding:18px 0}
+.stack{flex:none;overflow:visible;align-self:stretch;margin-block:6px;transition:width .35s ease;position:relative;
+  background:repeating-linear-gradient(90deg,var(--edge-line) 0 1px,var(--edge-gap) 1px 2.2px);}
+.stack.left{border-radius:6px 0 0 6px;box-shadow:inset -3px 0 4px rgba(0,0,0,.08)}
+.stack.right{border-radius:0 6px 6px 0;box-shadow:inset 3px 0 4px rgba(0,0,0,.08)}
+.book .page{border-radius:4px;width:min(100%,430px);display:flex;flex-direction:column;
+  --edge-line:color-mix(in srgb,var(--text) 22%,var(--paper));--edge-gap:var(--paper)}
+.book{--edge-line:#c9c0ad;--edge-gap:#efe9dd}
+.book[data-paper="night"]{--edge-line:#3a342d;--edge-gap:#1d1915}
+.book[data-paper="book"]{--edge-line:#cdbf9f;--edge-gap:#f5eedd}
+.book .text{font-size:18px;padding:26px 26px 18px;min-height:300px}
+.book .folio{padding:0 26px 18px}
+.tab{position:absolute;top:-9px;width:5px;height:14px;border-radius:2px 2px 0 0;transform:translateX(-50%);box-shadow:0 1px 1px rgba(0,0,0,.15)}
+.chap{position:absolute;bottom:0;width:1px;height:12px;transform:translateX(-50%);background:var(--accent)}
+.side{display:grid;gap:16px;align-content:start}
+.side label{font-size:13px;color:var(--muted);display:grid;gap:8px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:14px var(--ui);border-radius:999px;padding:9px 16px;border:1px solid var(--line-strong);background:none;color:var(--ink);cursor:pointer}
+.readout{font-size:14px;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+.readout b{color:var(--ink);font-weight:600}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media (max-width:820px){.notes{grid-template-columns:1fr}}
+.notes div{display:grid;gap:4px;align-content:start}
+.notes b{font:500 18px/1.25 var(--serif)}
+.notes p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+</style>
+
+
+
+<div class="wrap">
+  <header>
+    <h1>Ink highlights and page edges</h1>
+    <p class="lead">Two studies for the reader. Select any words on the pages below to highlight them. The text is Moby-Dick, chapter 1.</p>
+  </header>
+
+  <section>
+    <h2>Ink highlights</h2>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Paper">
+        <button type="button" data-paper="light" aria-pressed="true">Light</button>
+        <button type="button" data-paper="book" aria-pressed="false">Book</button>
+        <button type="button" data-paper="night" aria-pressed="false">Night</button>
+      </div>
+      <div class="swatches" role="group" aria-label="Highlight colour" id="swatches"></div>
+      <span class="hint">Select words to highlight. Tap a highlight to remove it.</span>
+    </div>
+    <div class="pair">
+      <div>
+        <p class="cap">Today · flat</p>
+        <article class="page" data-paper="light">
+          <div class="text" data-style="flat">
+            <p>Call me Ishmael. Some years ago, never mind how long precisely, having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. <mark class="flat" data-c="gold">It is a way I have of driving off the spleen and regulating the circulation.</mark></p>
+            <p>Whenever I find myself growing grim about the mouth; <mark class="flat" data-c="sky">whenever it is a damp, drizzly November in my soul;</mark> whenever I find myself involuntarily pausing before coffin warehouses, then, I account it high time to get to sea as soon as I can.</p>
+          </div>
+          <div class="folio"><span>Loomings</span><span>1</span></div>
+        </article>
+      </div>
+      <div>
+        <p class="cap">Proposed · ink</p>
+        <article class="page" data-paper="light">
+          <div class="text" data-style="ink">
+            <p>Call me Ishmael. Some years ago, never mind how long precisely, having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. <mark class="ink" data-c="gold">It is a way I have of driving off the spleen and regulating the circulation.</mark></p>
+            <p>Whenever I find myself growing grim about the mouth; <mark class="ink" data-c="sky">whenever it is a damp, drizzly November in my soul;</mark> whenever I find myself involuntarily pausing before coffin warehouses, then, I account it high time to get to sea as soon as I can.</p>
+          </div>
+          <div class="folio"><span>Loomings</span><span>1</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Page-edge progress</h2>
+    <p class="lead">The pages you've read stack up on the left and the rest of the book thins on the right. Coloured tabs mark your highlights, and teal ticks mark where chapters start.</p>
+    <div class="reader">
+      <div class="book" id="book" data-paper="light">
+        <div class="stack left" id="left"></div>
+        <article class="page" data-paper="light">
+          <div class="text" data-style="ink" id="pagetext"></div>
+          <div class="folio"><span id="chapname">Loomings</span><span id="pageno">1</span></div>
+        </article>
+        <div class="stack right" id="right"></div>
+      </div>
+      <div class="side">
+        <div class="row">
+          <button class="btn" type="button" id="prev">Previous page</button>
+          <button class="btn" type="button" id="next">Next page</button>
+        </div>
+        <label for="scrub">Jump through the book
+          <input type="range" id="scrub" min="1" max="640" value="1">
+        </label>
+        <div class="readout" id="readout"></div>
+        <div class="seg" role="group" aria-label="Edge style">
+          <button type="button" data-edge="tabs" aria-pressed="true">With tabs</button>
+          <button type="button" data-edge="plain" aria-pressed="false">Edges only</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div><b>Why ink</b><p>A stroke that starts and ends a little ragged reads as yours, not as a selection. It also makes shared quote images look handmade.</p></div>
+    <div><b>Night</b><p>On the dark page the ink loses its multiply blend and drops to a third of its strength, so it glows faintly instead of shouting.</p></div>
+    <div><b>Why edges</b><p>You can feel how far you are without a number. The edge grows slowly, so a 600-page book never looks empty after one sitting.</p></div>
+  </section>
+</div>
+
+<script>
+const COLORS=['gold','rose','sage','sky','lavender'];
+const SW={gold:'#f0cf6b',rose:'#efa3a0',sage:'#a9cf86',sky:'#9cc2ea',lavender:'#c3a7ea'};
+let color='gold';
+const swWrap=document.getElementById('swatches');
+COLORS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='sw';b.style.background=SW[c];b.setAttribute('aria-label',c);b.setAttribute('aria-pressed',String(c===color));
+  b.onclick=()=>{color=c;swWrap.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};swWrap.appendChild(b)});
+
+document.querySelectorAll('[data-paper]').forEach(btn=>{ if(btn.tagName!=='BUTTON')return;
+  btn.onclick=()=>{const v=btn.dataset.paper;btn.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)));
+    document.querySelectorAll('article.page').forEach(p=>p.dataset.paper=v);document.getElementById('book').dataset.paper=v;}});
+
+function highlight(textEl){
+  const sel=window.getSelection(); if(!sel||sel.isCollapsed)return;
+  const r=sel.getRangeAt(0); if(!textEl.contains(r.commonAncestorContainer))return;
+  const style=textEl.dataset.style;
+  try{
+    const m=document.createElement('mark');m.className=style+(style==='ink'?' fresh':'');m.dataset.c=color;
+    m.appendChild(r.extractContents());r.insertNode(m);
+    m.querySelectorAll('mark').forEach(inner=>inner.replaceWith(...inner.childNodes));
+    sel.removeAllRanges();
+    if(textEl.id==='pagetext'){marks[page]=marks[page]||[];marks[page].push(color);drawEdges();}
+  }catch(e){}
+}
+document.querySelectorAll('.text').forEach(t=>{
+  t.addEventListener('mouseup',()=>setTimeout(()=>highlight(t),0));
+  t.addEventListener('touchend',()=>setTimeout(()=>highlight(t),250));
+  t.addEventListener('click',e=>{const m=e.target.closest('mark');if(m&&window.getSelection().isCollapsed){m.replaceWith(...m.childNodes);}});
+});
+
+/* page-edge study */
+const TOTAL=640;
+const chapters=[[1,'Loomings'],[9,'The Carpet-Bag'],[16,'The Spouter-Inn'],[42,'The Counterpane'],[47,'Breakfast'],[62,'The Chapel'],[80,'The Sermon'],[118,'The Ship'],[160,'The Quarter-Deck'],[230,'Moby Dick'],[330,'The Whiteness of the Whale'],[450,'The Grand Armada'],[560,'The Symphony'],[600,'The Chase, First Day'],[630,'Epilogue']];
+const passages=[
+ 'Call me Ishmael. Some years ago, never mind how long precisely, having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world.',
+ 'There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs; commerce surrounds it with her surf. Right and left, the streets take you waterward.',
+ 'Circumambulate the city of a dreamy Sabbath afternoon. Go from Corlears Hook to Coenties Slip, and from thence, by Whitehall, northward. What do you see? Posted like silent sentinels all around the town, stand thousands upon thousands of mortal men fixed in ocean reveries.',
+ 'Yes, as every one knows, meditation and water are wedded for ever. Why did the poor poet of Tennessee, upon suddenly receiving two handfuls of silver, deliberate whether to buy him a coat, which he sadly needed, or invest his money in a pedestrian trip to Rockaway Beach?'
+];
+const marks={3:['gold'],58:['sky'],61:['sky','gold'],140:['rose'],233:['gold'],336:['lavender'],338:['lavender'],452:['sage']};
+let page=1, tabs=true;
+const L=document.getElementById('left'),R=document.getElementById('right'),PT=document.getElementById('pagetext');
+const scrub=document.getElementById('scrub');
+function edgeW(n){ return n<=0?0:Math.min(26, 3+Math.sqrt(n)*0.9); }
+function chapOf(p){let c=chapters[0];for(const ch of chapters)if(ch[0]<=p)c=ch;return c}
+function nextChap(p){return (chapters.find(ch=>ch[0]>p)||[TOTAL+1])[0]}
+function drawEdges(){
+  const read=page-1,left=TOTAL-page;
+  L.style.width=edgeW(read)+'px'; R.style.width=edgeW(left)+'px';
+  L.innerHTML='';R.innerHTML='';
+  if(!tabs)return;
+  const place=(n,el)=>{ const onLeft=n<page; const target=onLeft?L:R;
+    const frac=onLeft?(n-1)/Math.max(1,page-1):(n-page)/Math.max(1,TOTAL-page);
+    el.style.left=(Math.min(.98,Math.max(.02,frac))*100)+'%'; target.appendChild(el); };
+  for(const [p,cs] of Object.entries(marks)){ const n=+p; if(n===page)continue;
+    const t=document.createElement('span');t.className='tab';t.style.background=SW[cs[cs.length-1]];
+    t.title='Highlight on page '+n; place(n,t); }
+  for(const [p] of chapters){ if(p===page)continue;
+    const tick=document.createElement('span');tick.className='chap';place(p,tick); }
+}
+function render(){
+  const ch=chapOf(page);
+  document.getElementById('chapname').textContent=ch[1];
+  document.getElementById('pageno').textContent=page;
+  PT.innerHTML='<p>'+passages[page%passages.length]+'</p><p>'+passages[(page+1)%passages.length]+'</p>';
+  (marks[page]||[]).forEach((c,i)=>{const ps=PT.querySelectorAll('p');const p=ps[i%ps.length];p.innerHTML=p.innerHTML.replace(/^([^.;?]+[.;?])/, `<mark class="ink" data-c="${c}">$1</mark>`)});
+  scrub.value=page;
+  const toNext=nextChap(page)-page;
+  document.getElementById('readout').innerHTML=`<b>Page ${page} of ${TOTAL}</b><br>${toNext<=TOTAL?toNext+' pages left in '+ch[1]:''}<br>${Math.round((page-1)/TOTAL*100)}% through Moby-Dick`;
+  drawEdges();
+}
+document.getElementById('prev').onclick=()=>{page=Math.max(1,page-1);render()};
+document.getElementById('next').onclick=()=>{page=Math.min(TOTAL,page+1);render()};
+scrub.oninput=()=>{page=+scrub.value;render()};
+document.querySelectorAll('[data-edge]').forEach(b=>b.onclick=()=>{tabs=b.dataset.edge==='tabs';b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawEdges()});
+page=214; render();
+addEventListener('resize',drawEdges);
+</script>
