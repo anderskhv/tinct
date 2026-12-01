@@ -90,9 +90,9 @@ describe('how it is set', () => {
     expect(css).not.toMatch(/\.metadata-author \{[^}]*white-space:nowrap/)
   })
 
-  it('the year and reading time sit at the foot of the card, level along a row', () => {
-    expect(css).toContain('.book-row .card-wrap.is-titled { display:flex; flex-direction:column; }')
-    expect(css).toMatch(/\.cover-metadata\[data-titled\] \{ flex:1;/)
-    expect(css).toMatch(/\.cover-metadata\[data-titled\] \.metadata-details \{ margin-top:auto;/)
+  it('the year and reading time follow the author directly, not pinned to the foot of the row (Anders, 1 Dec 2026)', () => {
+    // Pinned level along the row (27 Nov), they left a gap under short titles.
+    expect(css).toMatch(/\.cover-metadata\[data-titled\] \.metadata-details \{ padding-top:3px; \}/)
+    expect(css).not.toMatch(/\.cover-metadata\[data-titled\] \.metadata-details \{[^}]*margin-top:auto/)
   })
 })
