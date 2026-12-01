@@ -296,7 +296,9 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
       for (let step = 0; step < 24 && !(await page.getByRole('button', { name: 'Summary of this chapter', exact: true }).count()); step++) {
         await page.mouse.wheel(0, 700); await page.waitForTimeout(80)
       }
-      for (const label of ['Summary of this chapter', 'Quiz me on this chapter', 'Chapter note']) await page.getByRole('button', { name: label, exact: true }).first().waitFor()
+      for (const label of ['Summary of this chapter', 'Quiz me on this chapter']) await page.getByRole('button', { name: label, exact: true }).first().waitFor()
+      // The chapter Note pill was removed from the chapter end (Anders, 1 Dec 2026).
+      assert.equal(await page.getByRole('button', { name: 'Chapter note', exact: true }).count(), 0, 'the chapter end has no Note pill')
       assert.equal(await page.getByRole('button', { name: /^Recap/ }).count(), 0, 'no Recap pill at a chapter end')
       // Transcripts keep their bold speakers.
       await page.goto(`${origin}/reader?book=bold-conjectures-volume-1&edition=original-en&chapter=3&view=margin&sharedReader=1&layout=desktop`, { waitUntil: 'domcontentloaded' }); await s.ready()
