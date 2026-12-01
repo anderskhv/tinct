@@ -84,7 +84,10 @@ describe('the page', () => {
     expect(html).not.toMatch(/href="\/try\b/)
     expect(html).not.toContain('<header')
     // The one brand mark (Anders, 23 Nov): a wordmark to the library, and no account prompt.
-    expect(html).toContain('<a class="me-wordmark" href="/library" aria-label="Tinct library">Tinct.</a>')
+    expect(html).toContain('<a class="me-wordmark" href="/" aria-label="Tinct library">Tinct.</a>')
+    // Cross-links to the sibling collection pages (1 Dec 2026).
+    expect(html).toContain('<a href="/shakespeare">Shakespeare in modern English</a>')
+    expect(html).toContain('<a href="/nudansk" lang="da">Klassikere på nudansk</a>')
     expect(html).not.toMatch(/Create account/i)
   })
 
@@ -154,6 +157,10 @@ describe('the Danish page', () => {
     expect(danishAuthor('Gilbert and Sullivan')).toBe('Gilbert og Sullivan')
     expect(danishAuthor('William Shakespeare')).toBe('William Shakespeare')
     for (const entry of list) expect(entry.author, entry.id).not.toMatch(/ and /)
+    // The last two English author lines (1 Dec 2026): Gilgamesh and the US founding documents.
+    expect(list.find(entry => entry.id === 'gilgamesh')!.author).toBe('Anonym')
+    expect(list.find(entry => entry.id === 'us-founding-documents')!.author).toBe('Flere forfattere (Jefferson, Madison m.fl.)')
+    for (const entry of list) expect(entry.author, entry.id).not.toMatch(/Anonymous|Various/)
     // No source line on the Danish page.
     expect(html).not.toContain('me-card-source')
   })

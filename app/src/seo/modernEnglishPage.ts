@@ -206,6 +206,8 @@ interface PageCopy {
   note: string
   footer: string
   footerLinks: [string, string, string, string]
+  /** Links to Tinct's sibling collection pages, ahead of the footer's own (HTML). */
+  crossLinks: string
 }
 
 const COPY: Record<ModernEnglishLocale, PageCopy> = {
@@ -220,6 +222,7 @@ const COPY: Record<ModernEnglishLocale, PageCopy> = {
     none: 'No book on these shelves matches both. Clear one of the two.',
     note: 'Made with AI from the original, or from the older translation named under each book. A way in, not a scholarly translation. Free to read, in both versions.',
     footer: 'About', footerLinks: ['Privacy', 'Terms', 'Credits', 'About Tinct'],
+    crossLinks: '<a href="/shakespeare">Shakespeare in modern English</a><a href="/nudansk" lang="da">Klassikere på nudansk</a>',
   },
   da: {
     lang: 'da', ogLocale: 'da_DK', path: NUDANSK_PATH,
@@ -232,6 +235,7 @@ const COPY: Record<ModernEnglishLocale, PageCopy> = {
     none: 'Ingen bog på hylderne passer til begge. Fjern den ene af de to.',
     note: 'Lavet med AI ud fra Tincts moderne engelske udgave. En vej ind, ikke en videnskabelig oversættelse. Gratis at læse, i begge udgaver.',
     footer: 'Om', footerLinks: ['Privatliv', 'Vilkår', 'Kilder', 'Om Tinct'],
+    crossLinks: '',
   },
 }
 
@@ -276,7 +280,7 @@ export function renderModernEnglishPage(assets: ModernEnglishPageAssets, list?: 
   <div class="me-scene" aria-hidden="true"></div>
   <div class="me-top">
     <div class="me-claim">
-      <a class="me-wordmark" href="/library" aria-label="${esc(copy.library)}">Tinct.</a>
+      <a class="me-wordmark" href="/" aria-label="${esc(copy.library)}">Tinct.</a>
       <h1>${esc(copy.h1)}</h1>
       <p class="me-sub">${esc(copy.sub)}</p>
       <div class="me-search" role="search">
@@ -297,7 +301,7 @@ ${shelves.map(shelf => `    <section class="me-shelf" data-house="${shelf.house}
   </div>
   <p class="me-note">${esc(copy.note)}</p>
 </main>
-<footer class="me-footer"><nav aria-label="${esc(copy.footer)}"><a href="/privacy">${esc(privacy)}</a><a href="/terms">${esc(terms)}</a><a href="/credits">${esc(credits)}</a><a href="/about">${esc(about)}</a></nav></footer>
+<footer class="me-footer"><nav aria-label="${esc(copy.footer)}">${copy.crossLinks}<a href="/privacy">${esc(privacy)}</a><a href="/terms">${esc(terms)}</a><a href="/credits">${esc(credits)}</a><a href="/about">${esc(about)}</a></nav></footer>
 <script type="application/json" id="me-books">${JSON.stringify(search).replace(/</g, '\\u003c')}</script>
 </body>
 </html>

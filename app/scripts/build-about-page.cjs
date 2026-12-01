@@ -106,7 +106,7 @@ function buildCredits() {
 
 <h2>Credits</h2>
 ${creditsSection()}
-<p class="footer"><a href="/library">Library</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:contact@tinct.app">contact@tinct.app</a><a href="/copyright">Copyright</a></p>
+<p class="footer"><a href="/read/">Library</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:contact@tinct.app">contact@tinct.app</a><a href="/copyright">Copyright</a></p>
 </div>
 </body>
 </html>

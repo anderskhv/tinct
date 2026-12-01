@@ -49,7 +49,7 @@ describe('/terms', () => {
     for (const tag of privacy.match(/<link rel="(?:preload|stylesheet|icon)"[^>]*>/g)!) expect(html).toContain(tag)
     expect(html).toContain('<meta name="theme-color" content="#ece7db">')
     const footer = block(html, '<footer', '</footer>')
-    for (const href of ['/read', '/about', '/privacy', 'mailto:contact@tinct.app']) expect(footer).toContain(`href="${href}"`)
+    for (const href of ['/read/', '/about', '/privacy', 'mailto:contact@tinct.app']) expect(footer).toContain(`href="${href}"`)
   })
 
   it('is self-canonical and indexable, with one h1 and no script (CSP script-src self)', () => {

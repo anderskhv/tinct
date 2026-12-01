@@ -25,8 +25,10 @@ import { SCENE_HANDOFF_EDITION, type SceneHandoffAction } from '../lab/labSceneH
 import type { Book } from '../types'
 import {
   READER_CSS_PLACEHOLDER, READER_ROOT_STYLE, SCENE_PAGE_ORIGIN, act, askField, escapeHtml, headerHtml, pageStyles,
-  positionHtml, renderParagraph, sceneAssetPlaceholder, sceneHandoffHref, viewSwitchHtml, type Edition, type EditionChapter,
+  positionHtml, renderParagraph, sceneAssetPlaceholder, sceneHandoffHref, viewSwitchHtml, bookShelvesHtml, type Edition, type EditionChapter,
+  type ShelfLink,
 } from './scenePages'
+export { bookShelfLinks } from './scenePages'
 import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, structureFacts, type StructureFacts } from './bookStructure'
 export { besidePhrase, bookPageDescription, bookPageTitle } from './bookStructure'
 
@@ -197,6 +199,8 @@ export interface ChapterPage {
 export interface BookPageFrame {
   structure: StructureFacts
   source: EditionSource | null
+  /** The indexable shelf hubs the book is on (bookShelfLinks). */
+  shelves?: readonly ShelfLink[]
 }
 
 /** The chapter's own name when its title says more than its position ("Chapter 1 — Loomings" → "Loomings"). */
@@ -300,7 +304,7 @@ export function renderChapterPage(input: {
   const bookHead = bookPage ? `<header class="book-head">
 <h1 class="book-head-title">${escapeHtml(book.title)}</h1>
 <p class="book-head-author">${escapeHtml(book.author)}</p>
-<p class="book-head-facts"><span class="book-structure" id="book-structure">${escapeHtml(bookPage.structure.pill)}</span><a href="#chapters" data-scene-keep>All ${chapters.length === 1 ? 'chapters' : `${chapters.length} chapters`}</a></p>
+<p class="book-head-facts"><span class="book-structure" id="book-structure">${escapeHtml(bookPage.structure.pill)}</span><a href="#chapters" data-scene-keep>All ${chapters.length === 1 ? 'chapters' : `${chapters.length} chapters`}</a></p>${bookShelvesHtml(bookPage.shelves)}
 <a class="book-resume" href="${path}" data-place-resume hidden></a>
 </header>` : ''
   const chapterList = bookPage ? `<section class="book-chapters" id="chapters" aria-labelledby="chapters-title">
@@ -389,6 +393,8 @@ export function renderChapterPages(input: {
   note: string | null
   indexable: boolean
   bookPage?: boolean
+  /** The indexable shelf hubs the book is on, for the book page's "Shelves:" line. */
+  shelves?: readonly ShelfLink[]
 }): ChapterPage[] {
   const { book, modern } = input
   const originals = new Map((input.original?.chapters ?? []).map(chapter => [chapter.number, chapter]))
@@ -407,7 +413,7 @@ export function renderChapterPages(input: {
   })
   const pages = modern.chapters.map(chapter => render(chapter, null))
   if (!input.bookPage || !modern.chapters.length) return pages
-  const front = render(modern.chapters[0], { structure: structureFacts(labels.values()), source: editionSource(book) })
+  const front = render(modern.chapters[0], { structure: structureFacts(labels.values()), source: editionSource(book), shelves: input.shelves })
   return [{ ...front, chapterNumber: 0 }, ...pages]
 }
 

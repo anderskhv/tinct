@@ -192,7 +192,8 @@ describe('every removal path uses the motion', () => {
     expect(lib('index.html')).toContain('library-search.js?v=20261113dasearch')
     expect(lib('app.js')).toContain('scene-life.js?v=20261021still')
     expect(lib('index.html')).toContain('quiet-loads.js?v=20261015quietopen')
-    expect(lib('index.html')).toContain('styles.css?v=20261109bulk')
+    // The home page's crawlable footer (20261201foot) changed styles.css.
+    expect(lib('index.html')).toContain('styles.css?v=20261201foot')
     expect(lib('index.html')).toContain('boot.js?v=20261109white')
     // The one-sentence author bios (20261112bios) changed the intro-data tag in reviewed-introductions.js, so every
     // module importing it, and their importers in turn: catalogue.js, reading-table.js, bookshelf-view.js, bookshelf.js.

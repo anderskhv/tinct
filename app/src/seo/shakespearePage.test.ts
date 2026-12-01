@@ -305,3 +305,13 @@ describe('built and served like the modern-English page', () => {
     expect(readFileSync('public/robots.txt', 'utf8')).not.toContain('shakespeare')
   })
 })
+
+// The crawl graph (SEO, 1 Dec 2026): home, the library hub and the Modern English page, never the noindex /library.
+describe('links', () => {
+  it('links home, the library hub and Classics in modern English, never /library', () => {
+    expect(html).toContain('<a class="try-logo" href="/" aria-label="Tinct home">Tinct.</a>')
+    expect(html).toContain('<a href="/read/">Library</a>')
+    expect(html).toContain('<a href="/modern-english">Classics in modern English</a>')
+    expect(html).not.toMatch(/href="\/library|href="\/read"/)
+  })
+})
