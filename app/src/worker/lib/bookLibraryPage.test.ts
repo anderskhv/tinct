@@ -20,6 +20,13 @@ describe('book links in the library', () => {
     }
   })
 
+  it('keeps the cover\'s version tag (book-cover.js COVER_ART_TAG, 1 Dec 2026) and refuses anything else after the path', () => {
+    const page = (cover: string) => bookPage('odyssey').replace(/"cover":"[^"]*"/, `"cover":"${cover}"`)
+    expect(readGeneratedBookPage(page('/covers/v2/odyssey.webp?v=20261201'), 'odyssey')!.hero.cover).toBe('/covers/v2/odyssey.webp?v=20261201')
+    expect(readGeneratedBookPage(page('/covers/v2/odyssey.webp'), 'odyssey')!.hero.cover).toBe('/covers/v2/odyssey.webp')
+    expect(readGeneratedBookPage(page('/covers/v2/odyssey.webp?x=<b>'), 'odyssey')!.hero.cover).toBeNull()
+  })
+
   it('refuses a page for another book or without its markers', () => {
     expect(readGeneratedBookPage(bookPage('wuthering-heights'), 'jane-eyre')).toBeNull()
     expect(readGeneratedBookPage('<html>odyssey marketing</html>', 'odyssey')).toBeNull()

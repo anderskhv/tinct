@@ -90,6 +90,20 @@ test('warms the page and the room first, then the desk the device will paint, ac
   expect(requests).toHaveBeenCalledWith(urls[0], expect.objectContaining({ priority: 'low', signal: expect.any(AbortSignal) }))
 })
 
+test('warms the covers by their versioned URLs (book-cover.js COVER_ART_TAG, 1 Dec 2026), the @2x too', async () => {
+  const requests = setup()
+  localStorage.setItem('tinct:library-2-first-paint', JSON.stringify({
+    v: 2, owner: 'a', bookId: 'candide', cover: '/covers/v2/candide.webp?v=20261201', spine: 'green',
+    art: { candide: { u: '/covers/v2/candide.webp?v=20261201' }, odyssey: { u: '/covers/v2/odyssey@2x.webp?v=20261201' } },
+  }))
+  sessionStorage.setItem('tinct:library-2-artwork', JSON.stringify(['/covers/v2/hamlet.webp?v=20261201', '/covers/v2/hamlet.webp?v=bad tag']))
+  warmLibraryPreview()
+  await vi.waitFor(() => expect(requests.mock.calls.length).toBeGreaterThan(25))
+  const urls = warmed(requests)
+  expect(urls).toEqual(expect.arrayContaining(['/covers/v2/candide.webp?v=20261201', '/covers/v2/odyssey@2x.webp?v=20261201', '/covers/v2/hamlet.webp?v=20261201']))
+  expect(urls.some(url => url.includes('bad tag'))).toBe(false)
+})
+
 test('does not spend bandwidth when Save Data is enabled', () => {
   const requests = setup(true)
   warmLibraryPreview()

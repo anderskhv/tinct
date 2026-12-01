@@ -286,7 +286,7 @@ import { ownQuickBookRows, quickBookCompletedIds, quickBookPositions, quickBookR
 import { ownReadingNow, readOwnShelf } from './userBook/ownShelf'
 import { ownReadingNowWithAccount } from './userBook/ownSync'
 import { loadShelfMembership, readShelfMembership } from '../libraryTwoSaved'
-import { resolveBookCover } from '../../public/lab/book-cover.js'
+import { coverArtSrc, resolveBookCover } from '../../public/lab/book-cover.js'
 import { fetchPublicBooksIndex, mentionsPublicBook, registeredPublicCover, registeredPublicEntries } from '../utils/publicBooks'
 import { useReadingAngle } from './labReadingAngle'
 import { MarginPhoneContext, catchUpAvailable, unitName, type MarginPhonePills } from './marginPhone/marginPhoneContext'
@@ -526,7 +526,7 @@ function quickCatalogueFallback(current: LabSource): QuickBookCatalogueEntry[] {
     id: book.id,
     title: book.title,
     author: book.author,
-    art: { src: `/covers/v2/${book.id}.webp` },
+    art: { src: coverArtSrc(book.id) },
     readingStructure: book.id === currentBookId
       ? { chapters: current.chapters.map(chapter => ({ number: chapter.number, title: chapter.title })) }
       : null,
@@ -540,7 +540,7 @@ function quickCatalogueFallback(current: LabSource): QuickBookCatalogueEntry[] {
 function currentSwitcherCover(bookId: string, ownBook: { cover?: string | null; storedCover?: string | null } | null | undefined): { coverSrc: string; coverSrcSet: string | null } {
   const cover = ownBook
     ? resolveBookCover({ bookId, ownCover: ownBook.cover ?? null, storedCover: ownBook.storedCover ?? null })
-    : resolveBookCover({ bookId, art: isPublicBookId(bookId) ? registeredPublicCover(bookId) : `/covers/v2/${bookId}.webp` })
+    : resolveBookCover({ bookId, art: isPublicBookId(bookId) ? registeredPublicCover(bookId) : coverArtSrc(bookId) })
   return { coverSrc: cover?.src ?? '', coverSrcSet: cover?.srcSet ?? null }
 }
 
@@ -1736,7 +1736,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     bookTitle: book.bookTitle,
     chapterTitle: book.chapterLabel,
     // An own book has no cover on the server; asking for one would name it.
-    coverSrc: privateBook ? undefined : `/covers/v2/${book.bookId || 'bible'}.webp`,
+    coverSrc: privateBook ? undefined : coverArtSrc(book.bookId || 'bible'),
     paragraphs: listenSource.paragraphs,
     followParagraphs: listenSource.followParagraphs,
     chapterNumber: listenSource.chapterNumber,
@@ -4088,7 +4088,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!session) return
     const title = book.bookTitle || 'Tinct'
     // A reader's own book has no cover: its id never goes into an artwork URL.
-    const artwork = privateBook ? [] : [{ src: new URL(`/covers/v2/${book.bookId || 'bible'}.webp`, window.location.href).href, sizes: '540x810', type: 'image/webp' }]
+    const artwork = privateBook ? [] : [{ src: new URL(coverArtSrc(book.bookId || 'bible'), window.location.href).href, sizes: '540x810', type: 'image/webp' }]
     try {
       session.metadata = readerMediaMetadata({ title: `Talking about ${title}`, artist: 'Tinct', album: title, artwork })
       session.playbackState = 'playing'

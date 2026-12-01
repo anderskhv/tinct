@@ -4,15 +4,40 @@
 // public-books.js. No browser APIs at import time.
 //
 // The rule, in order:
-//   1. the library's painting of a Tinct book (assets/<id>.jpg);
-//   2. the catalogue's own art (/covers/v2/…, or an added book's painting from the Worker);
+//   1. a library painting of a Tinct book (assets/<id>.jpg), for a book in PAINTED_COVER_IDS
+//      (none since 1 Dec 2026: the approved covers replaced the paintings as covers);
+//   2. the catalogue's own art (/covers/v2/…, coverArtSrc below, or an added book's painting from the Worker);
 //   3. a reader's own book: its own picture, kept on this device (a data: URL);
 //   4. else the small copy of that picture kept with the book's account copy, read on
 //      another device of the account (a data: URL kept on this device; userBook/ownCovers.ts);
 //   5. nothing (null): the surface draws the paper cover (paperCover below).
 
-/** Tinct books the library has a painting of (assets/<id>.jpg, 1024 px; thumbs/<id>.webp, 240 px). */
-export const PAINTED_COVER_IDS = Object.freeze(['frankenstein', 'jekyll-and-hyde', 'candide', 'julius-caesar', 'the-prince', 'meditations', 'jane-eyre', 'odyssey', 'crime-and-punishment', 'pride-and-prejudice', 'to-the-lighthouse', 'iliad', 'the-republic', 'confessions', 'nicomachean-ethics']);
+/**
+ * The version of the catalogue's cover files (public/covers/v2), carried as `?v=` on every URL built
+ * for them: the Worker lets a browser keep a cover for a day and then serve it stale for a week
+ * (src/worker/lib/staticCache.ts), so a replaced cover needs a new URL. Bump it whenever files in
+ * covers/v2 are replaced (1 Dec 2026: the 123 approved covers).
+ */
+export const COVER_ART_TAG = '20261201';
+/** The catalogue cover's width in px, and its @2x copy's (2:3, so 540×810 and 1080×1620). */
+export const COVER_ART_WIDTHS = Object.freeze({ oneX: 540, twoX: 1080 });
+/** A Tinct book's catalogue cover URL: /covers/v2/<id>.webp (540 px), or with `twoX` its @2x copy (1080 px). */
+export function coverArtSrc(bookId, { twoX = false } = {}) {
+  return `/covers/v2/${bookId}${twoX ? '@2x' : ''}.webp?v=${COVER_ART_TAG}`;
+}
+
+/**
+ * Tinct books whose cover is a library painting (assets/<id>.jpg; thumbs/<id>.webp, 240 px; copies
+ * at assets/covers/<id>-<width>.webp). Empty since 1 Dec 2026: the fifteen painted books (frankenstein,
+ * jekyll-and-hyde, candide, julius-caesar, the-prince, meditations, jane-eyre, odyssey,
+ * crime-and-punishment, pride-and-prejudice, to-the-lighthouse, iliad, the-republic, confessions,
+ * nicomachean-ethics) left the list so they wear their approved covers/v2 cover on every surface. The
+ * paintings and their 480 px copies stay in assets/, because profile pictures are cut from them
+ * (src/social/profileRules.ts, src/cards/cardViews.ts); the cover-only copies (thumbs, 960 px) are kept
+ * in public/covers/archive-2026-11/library-paintings/. To give a book its painting back, restore those
+ * copies and put its id here again.
+ */
+export const PAINTED_COVER_IDS = Object.freeze([]);
 const painted = new Set(PAINTED_COVER_IDS);
 const PAINTED_BASE = '/lab/library_2/assets/';
 /** The widths of a painting's two files, for srcset. */
@@ -21,14 +46,11 @@ export const PAINTED_WIDTHS = Object.freeze({ full: 1024, thumb: 240 });
  * The smaller copies of each painting (assets/covers/<id>-<width>.webp, scripts/build-cover-derivatives.mjs)
  * and the painting's own width: a surface takes the smallest file with at least the pixels it draws
  * (paintedCoverAt), so a phone, a laptop at 2× and a 1× desktop each download about what they show.
- * The four 768 px paintings have a 480 copy only. src/libraryCoverDerivatives.test.ts holds this to the files.
+ * A painting narrower than 1024 px gets its own entry (its copies stop below its width).
+ * src/libraryCoverDerivatives.test.ts holds this to the files.
  */
 export const PAINTED_SIZES = Object.freeze({
   default: Object.freeze({ widths: Object.freeze([480, 960]), full: 1024 }),
-  confessions: Object.freeze({ widths: Object.freeze([480]), full: 768 }),
-  iliad: Object.freeze({ widths: Object.freeze([480]), full: 768 }),
-  'nicomachean-ethics': Object.freeze({ widths: Object.freeze([480]), full: 768 }),
-  'the-republic': Object.freeze({ widths: Object.freeze([480]), full: 768 }),
 });
 
 /** The library's painting of a book, or null. */

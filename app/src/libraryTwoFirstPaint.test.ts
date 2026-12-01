@@ -130,8 +130,8 @@ describe('library first paint: boot.js preloads the shown book', () => {
   it('a first-time visitor gets no engine, no desk preloads', () => {
     const { appended } = boot({ user: null, signedCookie: false })
     expect(appended.some(el => el.rel === 'modulepreload')).toBe(false)
-    expect(appended.filter(el => el.rel === 'preload' && el.as === 'image').map(el => el.href)).toEqual(['assets/room-sharp.jpg', 'assets/covers/frankenstein-960.webp'])
-    expect(read('lab/library_2/initial-cover.js')).toContain('document.getElementById("hero-cover-preview").src="assets/covers/frankenstein-960.webp"')
+    expect(appended.filter(el => el.rel === 'preload' && el.as === 'image').map(el => el.href)).toEqual(['assets/room-sharp.jpg', '/covers/v2/frankenstein@2x.webp?v=20261201'])
+    expect(read('lab/library_2/initial-cover.js')).toContain('document.getElementById("hero-cover-preview").src="/covers/v2/frankenstein@2x.webp?v=20261201"')
   })
 })
 

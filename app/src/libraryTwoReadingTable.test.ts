@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 // @ts-expect-error -- plain browser module of the library page
 import { keepShownOrder, firstPaintRecord, FIRST_PAINT_KEY } from '../public/lab/library_2/reading-table-first-paint.js'
 
-const row = (bookId: string, extra: Record<string, unknown> = {}) => ({ bookId, title: bookId, author: '', cover: `/lab/library_2/assets/${bookId}.jpg`, tone: null, chapterLabel: 'Chapter 1', headline: '', percent: 10, recap: null, ...extra })
+const row = (bookId: string, extra: Record<string, unknown> = {}) => ({ bookId, title: bookId, author: '', cover: `/covers/v2/${bookId}.webp?v=20261201`, tone: null, chapterLabel: 'Chapter 1', headline: '', percent: 10, recap: null, ...extra })
 
 describe('reading table: the account read reconciles quietly (2026-10-10)', () => {
   it('keeps the shown order when the fresh table holds the same books in another order, carrying the fresh facts', () => {
@@ -36,8 +36,8 @@ describe('reading table: the record boot.js preloads the shown book from', () =>
   }
   it('names the account, the shown book, its cover and spine texture, and nothing about the reading', () => {
     const table = { reading: [row('frankenstein', { percent: 42, recap: 'secret' }), row('meditations')] }
-    expect(firstPaintRecord(table, view(0, 'green'), 'reader-a', cover)).toEqual({ v: 1, owner: 'reader-a', bookId: 'frankenstein', cover: '/lab/library_2/assets/frankenstein.jpg', spine: 'green' })
-    expect(firstPaintRecord(table, view(1, 'navy'), 'reader-a', cover)).toEqual({ v: 1, owner: 'reader-a', bookId: 'meditations', cover: '/lab/library_2/assets/meditations.jpg', spine: 'navy' })
+    expect(firstPaintRecord(table, view(0, 'green'), 'reader-a', cover)).toEqual({ v: 1, owner: 'reader-a', bookId: 'frankenstein', cover: '/covers/v2/frankenstein.webp?v=20261201', spine: 'green' })
+    expect(firstPaintRecord(table, view(1, 'navy'), 'reader-a', cover)).toEqual({ v: 1, owner: 'reader-a', bookId: 'meditations', cover: '/covers/v2/meditations.webp?v=20261201', spine: 'navy' })
     expect(FIRST_PAINT_KEY).toBe('tinct:library-2-first-paint')
   })
   it('a paper spine is not a texture; an unknown binding leaves the spine out', () => {
@@ -103,7 +103,7 @@ describe('reading table: the first paint\'s placeholder is the table\'s own stru
     row('meditations', { title: 'Meditations', wordCount: 45000, percent: null, recap: null, headline: '' }),
   ]
   const table = { mode: 'returning', reading: rows, finished: [] }
-  // The desk's cover rule (the painting's 480 px copy), as the table records it.
+  // The desk's cover rule (catalogue art as it is since 1 Dec 2026; a painting would take its 480 px copy), as the table records it.
   const coverOf = deskCover
   /** The real table's markup with what its drawing adds (a sampled binding, the covers' shapes). */
   function drawn() {
@@ -133,8 +133,8 @@ describe('reading table: the first paint\'s placeholder is the table\'s own stru
   it('deskRecord names every book\'s binding, colour, shape, spine title and public cover, and the hero\'s size', () => {
     const { view, hero } = drawn()
     const record = deskRecord(table, view, 'reader-a', coverOf, hero)
-    expect(record).toMatchObject({ v: 2, owner: 'reader-a', bookId: 'frankenstein', cover: '/lab/library_2/assets/covers/frankenstein-480.webp', spine: 'navy', hero: { w: 393, h: 702 } })
-    expect(record.art.frankenstein).toEqual({ t: 'Frankenstein', b: 'navy', c: '#253c5c', a: 0.666667, u: '/lab/library_2/assets/covers/frankenstein-480.webp' })
+    expect(record).toMatchObject({ v: 2, owner: 'reader-a', bookId: 'frankenstein', cover: '/covers/v2/frankenstein.webp?v=20261201', spine: 'navy', hero: { w: 393, h: 702 } })
+    expect(record.art.frankenstein).toEqual({ t: 'Frankenstein', b: 'navy', c: '#253c5c', a: 0.666667, u: '/covers/v2/frankenstein.webp?v=20261201' })
     expect(record.art['pd-en-leaves-of-grass']).toEqual({ t: 'Leaves of Grass', b: 'paper', c: '#e6dfca', a: 0.534167, u: null })
     expect(record.art.meditations.b).toMatch(/^[a-z]+$/)
     // Nothing about the reading beyond what the device's table snapshot already holds: no percent, recap or place here.
@@ -168,7 +168,7 @@ describe('reading table: the first paint\'s placeholder is the table\'s own stru
       expect(twin.querySelector('.rt-spine em')!.getAttribute('style')).toBe(box.querySelector('.rt-spine em')!.getAttribute('style'))
       expect(twin.querySelector('.rt-gilt')!.getAttribute('style')).toBe(box.querySelector('.rt-gilt')!.getAttribute('style'))
       // Only the shown book's cover is fetched; the spine-out books carry no image.
-      expect(twin.querySelector('img')!.getAttribute('src')).toBe(i === 0 ? '/lab/library_2/assets/covers/frankenstein-480.webp' : null)
+      expect(twin.querySelector('img')!.getAttribute('src')).toBe(i === 0 ? '/covers/v2/frankenstein.webp?v=20261201' : null)
       expect(twin.style.getPropertyValue('--cover')).toBe(i === 0 ? box.style.getPropertyValue('--cover') : '')
     })
     // The shown book's facts, as the table first paints them from the same snapshot.
