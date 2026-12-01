@@ -4,11 +4,12 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { LabChapterEnd } from './LabChapterEnd'
 import { LabChapterHeading } from './LabChapterHeading'
 afterEach(cleanup)
-it('offers recap and the chapter note at the book end, with no automatic action or end heading', () => {
+// The chapter Note pill was removed (Anders, 1 Dec 2026).
+it('offers the recap at the book end, with no automatic action or end heading', () => {
   const onContinue = vi.fn(), onDiscuss = vi.fn()
   render(<LabChapterEnd hasNext={false} onContinue={onContinue} onDiscuss={onDiscuss} />)
   expect(screen.queryByRole('heading')).toBeNull()
-  expect(screen.getAllByRole('button').map(button => button.getAttribute('aria-label'))).toEqual(['Summary of this chapter', 'Chapter note'])
+  expect(screen.getAllByRole('button').map(button => button.getAttribute('aria-label'))).toEqual(['Summary of this chapter'])
   expect(onContinue).not.toHaveBeenCalled()
   expect(onDiscuss).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Summary of this chapter' }))
