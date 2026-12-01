@@ -16,6 +16,7 @@ import { BOOKS } from '../data/bookRegistry'
 import { LIBRARY_BOOK_META } from '../data/libraryTaxonomy'
 import type { Book } from '../types'
 import { freeReaderHref, hasLiveModernEnglish } from './modernEnglishPage'
+import { coverArtSrc } from '../../public/lab/book-cover.js'
 
 export const SHAKESPEARE_PATH = '/shakespeare'
 /** The `ref` the page's reader links carry (the reader's free mode reads it; freeMode.ts FREE_MODE_HUBS). */
@@ -200,7 +201,7 @@ export function renderShakespearePage(assets: ShakespearePageAssets, content: Sh
     + `<p class="shk-original">${entry.original.map(line => `<span class="shk-line">${esc(line)}</span>`).join(' ')}</p>`
     + `<p class="shk-modern">${esc(entry.modern)}</p></div>`
   const cover = (play: ShakespearePlay, index: number) => `<li><a href="${esc(play.href)}">`
-    + `<img src="/covers/v2/${play.id}.webp" alt="" width="300" height="450"${index < EAGER_COVERS ? '' : ' loading="lazy"'} decoding="async">`
+    + `<img src="${coverArtSrc(play.id)}" alt="" width="300" height="450"${index < EAGER_COVERS ? '' : ' loading="lazy"'} decoding="async">`
     + `<span>${esc(play.title)}</span></a></li>`
   return `<!doctype html>
 <html lang="en">

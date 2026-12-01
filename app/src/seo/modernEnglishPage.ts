@@ -17,6 +17,7 @@ import { OFFERED_DANISH_EDITIONS, editionHold, isBookTemporarilyHeld } from '../
 import { isEditionWithheld } from '../data/withheldEditions'
 import { LIBRARY_BOOK_META, LIBRARY_HOUSES } from '../data/libraryTaxonomy'
 import type { Book } from '../types'
+import { coverArtSrc } from '../../public/lab/book-cover.js'
 
 export const MODERN_ENGLISH_PATH = '/modern-english'
 export const MODERN_ENGLISH_REF = 'modern-english'
@@ -175,7 +176,7 @@ export function modernEnglishShelves(list: ModernEnglishBook[], locale: ModernEn
 }
 
 const esc = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const cover = (id: string) => `/covers/v2/${id}.webp`
+const cover = (id: string) => coverArtSrc(id)
 
 export interface ModernEnglishPageAssets {
   /** Versioned addresses of the page's stylesheet and script. */

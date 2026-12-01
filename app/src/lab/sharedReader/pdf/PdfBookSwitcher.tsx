@@ -13,6 +13,7 @@ import { ownReadingNowWithAccount } from '../../userBook/ownSync'
 import { continueHandoff } from '../../../preReader/continueHandoff'
 import { LAB_READER_HANDOFF_KEY } from '../../labReaderHandoff'
 import { sharedReaderDestination } from '../sharedReaderFlag'
+import { coverArtSrc } from '../../../../public/lab/book-cover.js'
 
 /** Same Reading now rows and saved-place handoff as the text reader. */
 export function PdfBookSwitcher({ owner: providedOwner, bookId, title, chapterLabel, onClose, beforeLeave }: { owner?: string; bookId: string; title: string; chapterLabel: string; onClose: () => void; beforeLeave: () => void }) {
@@ -32,7 +33,7 @@ export function PdfBookSwitcher({ owner: providedOwner, bookId, title, chapterLa
     const build = (catalogue: QuickBookCatalogueEntry[], added = registeredPublicEntries(), complete = false) => {
       try { tinct = quickBookRows({ catalogue, positions: quickBookPositions(accountLabPositionRecord(readLabPositionLocal(), null, owner), catalogue, key => localStorage.getItem(key)), memory: readDeviceReadingMemory(), viewer: owner, completedBookIds: quickBookCompletedIds(localStorage), membership: readShelfMembership(owner), added: { entries: added, complete } }); paint() } catch { /* local data may be unavailable */ }
     }
-    build(BOOKS.map(book => ({ id: book.id, title: book.title, author: book.author, art: { src: `/covers/v2/${book.id}.webp` } })))
+    build(BOOKS.map(book => ({ id: book.id, title: book.title, author: book.author, art: { src: coverArtSrc(book.id) } })))
     void readOwnShelf(owner).then(books => { if (!ownSettled) { own = ownQuickBookRows(ownReadingNow(books)); paint() } }, () => {})
     const ownReady = ownReadingNowWithAccount(owner).then(books => { ownSettled = true; own = ownQuickBookRows(books); paint() }, () => {})
     void Promise.all([fetch('/lab/catalogue.json', { signal: controller.signal }).then(response => { if (!response.ok) throw new Error(); return response.json() }), fetchPublicBooksIndex()]).then(([payload, added]) => {

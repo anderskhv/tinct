@@ -452,8 +452,8 @@ it('leads the first paint with the book the reader just left, before the account
  await vi.waitFor(()=>expect(onCached).toHaveBeenCalled());
  const first=onCached.mock.calls[0][0];
  expect(first.reading.map((book:{bookId:string})=>book.bookId)).toEqual(['confessions','bible','to-the-lighthouse']);
- // The library's painting of Confessions, as every surface draws it (book-cover.js).
- expect(first.reading[0]).toMatchObject({title:'Confessions',chapterLabel:'Book 3',cover:'/lab/library_2/assets/confessions.jpg'});
+ // Confessions' catalogue art, as every surface draws it (book-cover.js; no painting since 1 Dec 2026).
+ expect(first.reading[0]).toMatchObject({title:'Confessions',chapterLabel:'Book 3',cover:'/covers/confessions.webp'});
  expect(calls.readingList).not.toHaveBeenCalled();
  completed.resolve({data:[],error:null});await result;
 })

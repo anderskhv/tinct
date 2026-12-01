@@ -129,8 +129,8 @@ async function main(){
   const files=[...[...NARRATED_EDITIONS,...TEXT_ONLY_EDITIONS].map(ed=>'data/editions/'+book+'-'+ed+'.json'),'data/onboarding/'+book+'.json']
   // Character cards and Cast are optional: anthologies such as Grimm and the Arabian Nights have neither.
   for(const optional of ['data/characters/'+book+'.v1.json','data/editions/'+book+'-threads.json'])if(fs.existsSync('public/'+optional))files.push(optional)
-  for(const asset of ['covers/v2/'+book+'.webp','brand/20260921/books/'+book+'.jpg'])if(fs.existsSync('public/'+asset))files.push(asset)
-  if(book==='symposium')files.push('brand/20260921/books/to-the-lighthouse.jpg')
+  for(const asset of ['covers/v2/'+book+'.webp','brand/20261201/books/'+book+'.jpg'])if(fs.existsSync('public/'+asset))files.push(asset)
+  if(book==='symposium')files.push('brand/20261201/books/to-the-lighthouse.jpg')
   for(const ed of [...NARRATED_EDITIONS,...TEXT_ONLY_EDITIONS]){
    const dir='data/editions-chapters/'+book+'-'+ed
    // Small editions (Alice's original) are served whole and have no shards.

@@ -35,7 +35,7 @@ describe('the direct-link message (mockup b)', () => {
     const html = await response.text()
     expect(html).toContain('<h1 id="unavailable-title">This book isn’t available in your country.</h1>')
     expect(html).toContain('<p class="book">The Master and Margarita · Mikhail Bulgakov</p>')
-    expect(html).toContain(`<img src="/covers/v2/${BOOK}.webp" alt=""`)
+    expect(html).toContain(`<img src="/covers/v2/${BOOK}.webp?v=20261201" alt=""`)
     expect(html).toContain('<a class="tui-btn tui-btn--primary" href="/library">Browse the library</a>')
     expect(html).toContain('/lab/tinct-ui.css?v=')
     expect(html).toContain('/fonts/tinct-fonts.css')

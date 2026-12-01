@@ -43,7 +43,14 @@ Push the package and record the branch, exact commit, package path, acceptance s
 
 ## Every new book gets a painted cover
 
-A book is not ready to publish with the plain paper cover (Anders, 6 Nov 2026). At integration, make its cover in the series style with `app/scripts/make-book-cover.mjs` (xAI image model, `XAI_API_KEY`; about $0.04 per painting): describe one quiet symbolic scene from the book, generate three candidates, choose the one that sits best beside the shelf's painted covers, and copy it to `app/public/covers/v2/<id>.webp` (540×810). Show Anders the chosen cover with the release. The author flap needs the reviewed introduction's `author` block (name, years, occupation, biography); never ship a book whose flap would fall back to the book's description.
+A book is not ready to publish with the plain paper cover (Anders, 6 Nov 2026). At integration, make its cover in the series system approved on 30 Nov 2026 with `app/scripts/make-book-cover.mjs` (xAI image model, `XAI_API_KEY`; about $0.04 per painting):
+
+- **Brief.** Describe a scene only this book has, a different kind of picture from its shelf neighbours, in its own colour and light (not a dark still life). The script adds the series style note (painterly, quiet space at top and bottom, no lettering).
+- **Layout and type.** Choose one of the six layouts (`--layout band | arch | round | full | panel | plate`) and a title face suited to the book's era and voice (`--face`, a code from `FACES` in `app/scripts/lib/cover-design.mjs`). Pass the books beside it on its shelf as `--neighbours`: their grounds are skipped, and a shared layout or face is flagged, so neighbours never match. The title is auto-fitted (`|` forces a line break); ground and ink come from the fixed palette.
+- **Readable title.** The script measures the title against its ground (on a full-picture cover, against the brightest 2% behind it) and refuses any cover under 4.5:1; pick another layout, `--ground` or `--ink`.
+- **Files.** Generate three candidates, choose the one that sits best on its shelf, and copy `<id>-<k>@2x.webp` (1080×1620, the cover) to `app/public/covers/v2/<id>@2x.webp` and `<id>-<k>.webp` (540×810) to `app/public/covers/v2/<id>.webp`; add its `<id>-<k>.json` row to `app/scripts/cover-plan-2026-11-30.json`. When a cover replaces an existing one, archive the old files and bump `COVER_ART_TAG` in `app/public/lab/book-cover.js`.
+
+The title faces are bundled in `app/scripts/cover-fonts/` (OFL); nothing is fetched from Google. `--painting <file>` sets the type over a painting you already have, at no cost. Show Anders the chosen cover with the release. The author flap needs the reviewed introduction's `author` block (name, years, occupation, biography); never ship a book whose flap would fall back to the book's description.
 
 ## Explicit coding assignments remain possible
 

@@ -21,7 +21,7 @@ import {takeHandoffFiles,peekPasteHandoff} from '../addbook/js/file-handoff.js?v
 import {openOwnStart} from './own-start.js?v=20261109add3';
 import {librarySearch} from './library-search.js?v=20261113dasearch';
 import {recordRects,playFlip,fadeOut,markGone} from './shelf-motion.js?v=20261009cover';
-import {coverSources} from './cover-assets.js?v=20261009owncover';
+import {catalogueArt,coverSources} from './cover-assets.js?v=20261009owncover';
 import {shortTitle} from '../book-title.js?v=20261009owncover';
 import {bookCoverSrc} from '../book-cover.js?v=20261009owncover';
 import {createQuietLoads,stopOnAbort} from './quiet-loads.js?v=20261015quietopen';
@@ -43,7 +43,8 @@ let noticeTimer;function notice(text){$('notice').textContent=text;$('notice').h
 const images={};const textures=new Map();
 // Optional warming (other books' scenes, sketches, hero covers) yields to a book being opened.
 const quiet=createQuietLoads();
-for(const book of books)book.coverSources=coverSources(book.id,{src:book.cover});
+// The starter books wear their approved cover (covers/v2 and its @2x, 1 Dec 2026), as the catalogue gives it.
+for(const book of books){const art=catalogueArt(book.id);book.cover=art.src;book.coverSources=coverSources(book.id,art);}
 // Books held from the shelves that a typed search still finds (War and Peace, 2026-10-08): not in `books`, but they have covers.
 const searchOnlyBooks=[];
 /** A book by id among every book the page paints: the shelves' books and the search-only ones. */

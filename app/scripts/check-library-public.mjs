@@ -405,6 +405,6 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
   // Link previews: crawlers get the book's own title and image.
   const preview=await (await fetch(`https://tinct.app/read/${LINKED}/`,{headers:{'user-agent':'Twitterbot/1.0'}})).text();
   assert.match(preview,/<meta property="og:title" content="[^"]*Wuthering Heights/);
-  assert(preview.includes(`<meta property="og:image" content="https://tinct.app/brand/20260921/books/${LINKED}.jpg">`),'book preview image');
+  assert(preview.includes(`<meta property="og:image" content="https://tinct.app/brand/20261201/books/${LINKED}.jpg">`),'book preview image');
  }
 }
