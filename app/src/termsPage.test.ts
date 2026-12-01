@@ -28,8 +28,10 @@ describe('/terms', () => {
   })
 
   it('carries none of the draft-only notes', () => {
-    expect(main).not.toMatch(/draft|for Anders|Not live|\[date|mockup|Changes from the mockup/i)
-    expect(html).toContain('Last updated: 8 October 2026')
+    // "draft" as a word: §6 says modern editions are "drafted with AI" (1 Dec 2026).
+    expect(main).not.toMatch(/\bdraft\b|for Anders|Not live|\[date|mockup|Changes from the mockup/i)
+    expect(main).toContain('Modern editions are drafted with AI and checked by a separate AI review, and narration is made with AI, so both may contain errors.')
+    expect(html).toContain('Last updated: 1 December 2026')
   })
 
   it('numbers the sections 1-10 and anchors each one, so "Terms §4" can link to #section-4', () => {
@@ -49,7 +51,7 @@ describe('/terms', () => {
     for (const tag of privacy.match(/<link rel="(?:preload|stylesheet|icon)"[^>]*>/g)!) expect(html).toContain(tag)
     expect(html).toContain('<meta name="theme-color" content="#ece7db">')
     const footer = block(html, '<footer', '</footer>')
-    for (const href of ['/read', '/about', '/privacy', 'mailto:contact@tinct.app']) expect(footer).toContain(`href="${href}"`)
+    for (const href of ['/read/', '/about', '/privacy', 'mailto:contact@tinct.app']) expect(footer).toContain(`href="${href}"`)
   })
 
   it('is self-canonical and indexable, with one h1 and no script (CSP script-src self)', () => {

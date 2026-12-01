@@ -126,7 +126,7 @@ try {
         await page.mouse.move(firstPoint.x,firstPoint.y); await page.mouse.down(); await page.mouse.move(lastPoint.x,lastPoint.y,{steps:18})
         const paint = () => page.evaluate(() => ({
           ranges: [...(CSS.highlights?.entries() || [])].map(([name, highlight]) => ({ name, ranges:[...highlight].map(range => ({ text:range.toString(),rects:[...range.getClientRects()].map(rect=>({x:rect.x,y:rect.y,width:rect.width,height:rect.height})) })) })),
-          underlays:[...document.querySelectorAll('.continuous-reader .lab-highlight-fill,.continuous-reader .lab-highlight-seam')].map(node=>({box:node.getBoundingClientRect().toJSON(),background:getComputedStyle(node).backgroundColor}))
+          underlays:[...document.querySelectorAll('.continuous-reader .lab-highlight-fill,.continuous-reader .lab-highlight-seam,.continuous-reader .lab-highlight-stroke')].map(node=>({box:node.getBoundingClientRect().toJSON(),background:getComputedStyle(node).backgroundColor,ink:node.querySelector('stop')?.getAttribute('stop-color')??null}))
         }))
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)))
         const before = await selected(), beforePaint = await paint()
@@ -161,7 +161,9 @@ try {
             const rose=await page.evaluate(()=>{const root=document.querySelector('.lab'),probe=document.createElement('span');probe.style.color='var(--highlight-rose)';root.append(probe);const color=getComputedStyle(probe).color;probe.remove();return color})
             const selectedBoxes=source.slice(start,end+1).map(word=>word.rect)
             const fills=keptPaint.underlays.filter(ink=>selectedBoxes.some(box=>ink.box.left<=box.x+box.width/2&&ink.box.right>=box.x+box.width/2&&ink.box.top<=box.y+box.height/2&&ink.box.bottom>=box.y+box.height/2))
-            assert(fills.length>0&&fills.every(ink=>ink.background===rose),'continuous highlight ink under selected words uses actual rose colour')
+            // A saved highlight is a careful-hand stroke in the rose ink on paper (1 Dec 2026), a flat rose fill on e-ink.
+            const roseInk='rgb(255,70,165)' // CARE_INKS.rose in src/lab/careHighlight.ts
+            assert(fills.length>0&&fills.every(ink=>ink.background===rose||ink.ink===roseInk),'continuous highlight ink under selected words uses actual rose colour')
             await page.screenshot({path:`${output}/${engineName}-${wrapped?'wrapped':'normal'}-${grouped?'grouped':'clean'}-first-highlight-rose.png`})
             assert.equal(await page.locator('[data-testid^="lab-dbar-color-"]').count(),0,'first highlight click does not open palette')
             await page.getByTestId('lab-dbar-highlight').click()

@@ -101,8 +101,9 @@ try {
       const html = await (await crawl('/read/jane-eyre/chapter-1', ua)).text()
       assert.ok(html.includes('<link rel="canonical" href="https://tinct.app/read/jane-eyre">'))
       const c26 = await (await crawl('/read/jane-eyre/chapter-26', ua)).text()
-      assert.ok(c26.includes('<title>Jane Eyre, Chapter 26 of 38: full text in modern English | Tinct</title>'))
-      assert.ok(c26.includes('Chapter 26<span class="chapter-of"> of 38</span>'))
+      // Titles at most 60 characters and the book's name leading the h1, hidden (SEO audit, 1 Dec 2026).
+      assert.ok(c26.includes('<title>Jane Eyre, Chapter 26 of 38 in modern English | Tinct</title>'))
+      assert.ok(c26.includes('<span class="sr-only">Jane Eyre: </span>Chapter 26<span class="chapter-of"> of 38</span>'))
       assert.ok(c26.includes('<link rel="canonical" href="https://tinct.app/read/jane-eyre/chapter-26">'))
       const odyssey = await crawl('/read/odyssey/chapter-1', ua)
       assert.equal(odyssey.status, 200)
@@ -112,7 +113,7 @@ try {
       assert.equal(llms.status, 200)
       assert.ok((await llms.text()).includes('https://tinct.app/read/{book}/chapter-N'))
       const hamlet = await (await crawl('/read/hamlet', ua)).text()
-      assert.ok(hamlet.includes('<title>Read Hamlet online free, scene by scene in modern English | Tinct</title>') && hamlet.includes('id="book-structure">5 acts · 20 scenes<'))
+      assert.ok(hamlet.includes('<title>Read Hamlet free, scene by scene in modern English | Tinct</title>') && hamlet.includes('id="book-structure">5 acts · 20 scenes<'))
       ok(`${bot}: chapter-1 canonical → /read/jane-eyre; chapter-26 "of 38" and its title; /read/odyssey/chapter-1 indexable; /llms.txt; /read/hamlet`)
     }
   }
@@ -150,6 +151,7 @@ try {
   {
     const robots = await (await crawl('/robots.txt')).text()
     assert.ok(/^Disallow: \/lab$/m.test(robots) && /^Allow: \/lab\/\*\.js$/m.test(robots) && /^Allow: \/lab\/\*\.css$/m.test(robots))
+    assert.ok(/^Allow: \/privacy$/m.test(robots) && !robots.includes('privacy-policy.html'), 'robots.txt names /privacy')
     const design = await crawl('/lab/design-system.html')
     assert.equal(design.headers.get('x-robots-tag'), 'noindex, noarchive')
     const script = await crawl('/lab/display-profile.js')
@@ -169,6 +171,8 @@ try {
     assert.ok(sitemap.includes('<loc>https://tinct.app/modern-english</loc>'), '/modern-english is listed')
     assert.ok(sitemap.includes('<loc>https://tinct.app/nudansk</loc>'), '/nudansk is listed')
     assert.ok(sitemap.includes('<loc>https://tinct.app/shakespeare</loc>'), '/shakespeare is listed')
+    assert.ok(sitemap.includes('<loc>https://tinct.app/byob</loc>'), '/byob is listed')
+    assert.ok(!sitemap.includes('<loc>https://tinct.app/story</loc>'), '/story is not listed (noindex)')
     ok('sitemap lists chapter pages only for allowlisted books', `${chapterBooks.size} books, ${(sitemap.match(/\/chapter-\d+<\/loc>/g) || []).length} pages; not listed: ${allowlist.filter(id => !chapterBooks.has(id)).join(', ')}`)
   }
   {
@@ -178,6 +182,58 @@ try {
     const other = await crawl('/read/shelf/stoics')
     assert.equal(other.headers.get('x-robots-tag'), 'noindex, follow')
     ok('hubs: /read/shelf/russian-novels indexable, /read/shelf/stoics noindex, follow')
+  }
+  {
+    // The crawl graph (SEO, 1 Dec 2026): one address per page, the hub reaching every indexable shelf hub.
+    const read = await crawl('/read')
+    assert.equal(read.status, 301)
+    assert.equal(read.headers.get('location'), '/read/')
+    assert.equal(read.headers.get('cache-control'), 'no-store')
+    const index = await crawl('/index.html')
+    assert.equal(index.status, 301)
+    assert.equal(index.headers.get('location'), '/')
+    const hubPage = await (await crawl('/read/')).text()
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/chapterPages.generated.json'), 'utf8')).hubs
+    for (const [shelf, indexable] of Object.entries(manifest)) if (indexable) assert.ok(hubPage.includes(`href="/read/shelf/${shelf}"`), `/read/ links /read/shelf/${shelf}`)
+    assert.ok(!/href="(?:\/library|\/read|\/app\?view=library)[?"]/.test(hubPage), '/read/ has no /library or bare /read link')
+    const frankenstein = await (await crawl('/read/frankenstein')).text()
+    assert.ok(frankenstein.includes('href="/read/shelf/gothic-novels"'), '/read/frankenstein links its shelf hub')
+    ok('/read and /index.html redirect once; /read/ links every indexable shelf hub; a book page links its hubs')
+  }
+  {
+    // Structured data, titles and the footer on this build (SEO audit, 1 Dec 2026): every JSON-LD block the Worker
+    // serves parses and has the types the page needs; titles fit 60 characters; book, chapter and scene pages end
+    // with the shared footer.
+    const reading = new Set([...fs.readdirSync(path.join(DIST, 'seo/chapter-packs')), ...fs.readdirSync(path.join(DIST, 'seo/book-pages')).map(file => file.replace(/\.html$/, ''))])
+    const libraryBook = fs.readdirSync(path.join(DIST, 'read')).find(id => fs.existsSync(path.join(DIST, 'read', id, 'book.html')) && !reading.has(id))
+    const FOOTER = ['/about', '/read/', '/privacy', '/terms', '/credits', '/copyright', 'mailto:contact@tinct.app']
+    const expected = [
+      ['/', ['Organization', 'WebSite']],
+      ['/about', ['SoftwareApplication', 'BreadcrumbList', 'FAQPage']],
+      ['/modern-english', ['CollectionPage', 'BreadcrumbList']],
+      ['/nudansk', ['CollectionPage', 'BreadcrumbList']],
+      ['/shakespeare', ['CollectionPage', 'BreadcrumbList']],
+      ['/read/jane-eyre', ['Book', 'BreadcrumbList'], 'footer'],
+      ['/read/jane-eyre/chapter-26', ['WebPage', 'BreadcrumbList'], 'footer'],
+      ['/read/hamlet', ['Book', 'BreadcrumbList'], 'footer'],
+      ['/read/hamlet/act-3-scene-1', ['WebPage', 'BreadcrumbList'], 'footer'],
+      ['/read/shelf/gothic-novels', ['CollectionPage', 'BreadcrumbList']],
+      ...(libraryBook ? [[`/read/${libraryBook}`, ['Book', 'BreadcrumbList']]] : []),
+    ]
+    for (const [pathname, types, footer] of expected) {
+      const resp = await crawl(pathname)
+      assert.equal(resp.status, 200, pathname)
+      const html = await resp.text()
+      const found = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+        .flatMap(match => { const data = JSON.parse(match[1]); return data['@graph'] ?? [data] })
+        .map(node => node['@type'])
+      for (const type of types) assert.ok(found.includes(type), `${pathname}: ${type} in ${found.join(', ')}`)
+      const title = text(html.match(/<title>([^<]*)<\/title>/)[1])
+      assert.ok(title.length <= 60, `${pathname}: title of ${title.length} characters: ${title}`)
+      assert.equal((html.match(/<h1\b/g) || []).length, 1, `${pathname}: one h1`)
+      if (footer) assert.deepEqual([...html.slice(html.indexOf('<footer class="site-foot">')).matchAll(/href="([^"]+)"/g)].slice(0, FOOTER.length).map(match => match[1]), FOOTER, `${pathname}: the footer`)
+    }
+    ok('JSON-LD parses with the types each page needs, titles fit 60 characters, one h1, the footer on book, chapter and scene pages', `${expected.length} pages; library book page: /read/${libraryBook}`)
   }
 
   // ===== Browser: attribution through the hand-off, and screenshots =====

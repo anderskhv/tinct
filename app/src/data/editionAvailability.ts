@@ -85,6 +85,14 @@ export const OFFERED_DANISH_EDITIONS: ReadonlySet<string> = new Set([
   'jekyll-and-hyde/modern-da',
   'aristotle-politics/modern-da',
   'hume-enquiry/modern-da',
+  // Danish repair, 1 Dec 2026 (books/wip/danish-repair-2026-12; assigned by Anders).
+  'macbeth/modern-da',
+  'as-you-like-it/modern-da',
+  'paradise-lost/modern-da',
+  'jerusalem/modern-da',
+  'faust-part-1/modern-da',
+  'vindication-rights-of-woman/modern-da',
+  'fear-and-trembling/modern-da',
   // Recovered Danish batch 01, 18 Nov 2026 (books/wip/danish-recovered-batch-01).
   'antigone/modern-da',
   'candide/modern-da',

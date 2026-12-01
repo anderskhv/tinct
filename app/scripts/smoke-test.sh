@@ -207,6 +207,27 @@ else
   fail "CSS file not found in HTML"
 fi
 
+# 10. Search engines: the *.workers.dev address is kept out of the index (src/worker/lib/workersDev.ts); on
+#     tinct.app the public pages stay indexable. Never a redirect between the two.
+echo "10. Robots for this host"
+HOST=$(printf '%s' "$URL" | sed -E 's#^[a-z]+://##; s#[:/].*$##')
+ROBOTS=$(curl -sf "$URL/robots.txt" 2>/dev/null || echo "FAIL")
+HUB_ROBOTS=$(curl -sI "$URL/read/" 2>/dev/null | tr -d '\r' | awk -F': ' 'tolower($1)=="x-robots-tag" { $1=""; sub(/^ /, ""); print }')
+case "$HOST" in
+  *.workers.dev)
+    if [ "$ROBOTS" = "$(printf 'User-agent: *\nDisallow: /')" ] && printf '%s' "$HUB_ROBOTS" | grep -q 'noindex, nofollow'; then
+      pass "$HOST: robots.txt disallows everything and pages answer noindex, nofollow"
+    else
+      fail "$HOST: robots.txt or X-Robots-Tag does not keep the workers.dev address out of the index"
+    fi ;;
+  *)
+    if printf '%s\n' "$ROBOTS" | grep -q '^Sitemap: https://tinct.app/sitemap.xml' && [ -z "$HUB_ROBOTS" ]; then
+      pass "$HOST: robots.txt lists the sitemap and /read/ is indexable"
+    else
+      fail "$HOST: robots.txt has no sitemap line, or /read/ answers X-Robots-Tag: $HUB_ROBOTS"
+    fi ;;
+esac
+
 # Summary
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
