@@ -645,10 +645,10 @@ describe('temporary edition direct links', () => {
   })
 
   it('retains the requested book and coordinates for a withdrawn reader edition', async () => {
-    const response = await worker.fetch(new Request('https://tinct.app/reader?book=macbeth&edition=modern-da&chapter=8&paragraph=2&word=4'), routerEnv() as never, ctx)
+    const response = await worker.fetch(new Request('https://tinct.app/reader?book=julius-caesar&edition=modern-da&chapter=8&paragraph=2&word=4'), routerEnv() as never, ctx)
     const html = await response.text()
     expect(html).toContain('Temporarily unavailable')
-    expect(html).toContain('heldBook=macbeth')
+    expect(html).toContain('heldBook=julius-caesar')
     expect(html).not.toContain('heldBook=reader')
     expect(html).toContain('heldEdition=modern-da')
     expect(html).toContain('chapter=8')
@@ -658,7 +658,7 @@ describe('temporary edition direct links', () => {
 
   it('explains holds before serving cached pages and retains exact recovery coordinates', async () => {
     // Only the withdrawn Danish editions remain held; no whole book is held.
-    for (const path of ['/read/macbeth/chapter-8?edition=modern-da', '/read/jerusalem?edition=modern-da&chapter=6&paragraph=59&word=2', '/library?book=faust-part-1&edition=modern-da', '/jerusalem?edition=modern-da']) {
+    for (const path of ['/read/julius-caesar/chapter-8?edition=modern-da', '/read/jane-eyre?edition=modern-da&chapter=6&paragraph=59&word=2', '/library?book=odyssey&edition=modern-da', '/jane-eyre?edition=modern-da']) {
       const response = await handleSeoAndStaticRequest(new Request('https://tinct.app' + path), routerEnv(), { waitUntil() {} } as unknown as ExecutionContext)
       expect(response.status).toBe(200)
       expect(response.headers.get('Cache-Control')).toBe('no-store')
@@ -691,7 +691,7 @@ it('never labels a retained English static excerpt as Faust original German', as
 })
 
 it('retains one-based library start links when opening held-edition recovery', async () => {
-  const response = await handleSeoAndStaticRequest(new Request('https://tinct.app/library?book=macbeth&edition=modern-da&start=8.3'), routerEnv(), { waitUntil() {} } as unknown as ExecutionContext)
+  const response = await handleSeoAndStaticRequest(new Request('https://tinct.app/library?book=julius-caesar&edition=modern-da&start=8.3'), routerEnv(), { waitUntil() {} } as unknown as ExecutionContext)
   const html = await response.text()
   expect(html).toContain('chapter=8')
   expect(html).toContain('paragraph=2')
