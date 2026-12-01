@@ -77,7 +77,7 @@ describe('scene page client', () => {
     vi.stubGlobal('location', { ...window.location, search: '?utm_campaign=autumn', pathname: '/read/hamlet/act-3-scene-1', hostname: 'localhost', origin: 'https://tinct.app', assign })
     startScenePage(document)
     expect(document.querySelector('a[rel="next"]')!.getAttribute('href')).toBe('/read/hamlet/act-3-scene-2?utm_campaign=autumn')
-    expect(document.querySelector('a.lab-v2-library-back')!.getAttribute('href')).toBe('/library?book=hamlet&utm_campaign=autumn')
+    expect(document.querySelector('a.lab-v2-library-back')!.getAttribute('href')).toBe('/?book=hamlet&utm_campaign=autumn')
     const field = document.querySelector<HTMLTextAreaElement>('.scene-margin textarea')!
     const send = document.querySelector<HTMLButtonElement>('.scene-margin button[type="submit"]')!
     expect(send.disabled).toBe(true)

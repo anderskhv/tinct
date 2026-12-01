@@ -198,12 +198,48 @@ describe('worker SEO routing', () => {
     expect(scriptDirective).not.toContain("'unsafe-inline'")
   })
 
-  it.each(['/read', '/read/'])('serves the crawlable hub directly at %s instead of redirecting or falling back', async (pathname) => {
-    const resp = await worker.fetch(new Request(`https://tinct.app${pathname}`), routerEnv() as never, ctx)
+  it('serves the crawlable hub directly at /read/ instead of redirecting or falling back', async () => {
+    const resp = await worker.fetch(new Request('https://tinct.app/read/'), routerEnv() as never, ctx)
     expect(resp.status).toBe(200)
     expect(resp.headers.get('Location')).toBeNull()
     expect(resp.headers.get('Cache-Control')).toBe('public, max-age=300, stale-while-revalidate=86400')
     expect(await resp.text()).toContain('href="/read/odyssey"')
+  })
+
+  // The crawl graph (SEO, 1 Dec 2026): one address per page.
+  it('sends a signed-out /read to /read/ once, permanently, and never cached', async () => {
+    for (const method of ['GET', 'HEAD']) {
+      const resp = await worker.fetch(new Request('https://tinct.app/read', { method }), routerEnv() as never, ctx)
+      expect(resp.status, method).toBe(301)
+      expect(resp.headers.get('Location'), method).toBe('/read/')
+      expect(resp.headers.get('Cache-Control'), method).toBe('no-store')
+    }
+  })
+
+  it('keeps a signed-in /read, and any /read with a query, going to the app', async () => {
+    const signedIn = await worker.fetch(new Request('https://tinct.app/read', { headers: { Cookie: 'tinct_auth=1' } }), routerEnv() as never, ctx)
+    expect(signedIn.status).toBe(302)
+    expect(signedIn.headers.get('Location')).toBe('/app')
+    expect(signedIn.headers.get('Cache-Control')).toBe('no-store')
+    const intent = await worker.fetch(new Request('https://tinct.app/read?signin=1'), routerEnv() as never, ctx)
+    expect(intent.status).toBe(302)
+    expect(intent.headers.get('Location')).toBe('/app?signin=1')
+  })
+
+  it('sends /index.html to / permanently, never to the build\'s landing page', async () => {
+    const env = routerEnv()
+    const assets = env.ASSETS.fetch
+    let landingFetched = false
+    env.ASSETS.fetch = async (request: Request) => {
+      if (new URL(request.url).pathname === '/index.html') { landingFetched = true; return new Response('old landing', { headers: { 'Content-Type': 'text/html' } }) }
+      return assets(request)
+    }
+    for (const [path, location] of [['/index.html', '/'], ['/index.html?book=odyssey', '/?book=odyssey']]) {
+      const resp = await worker.fetch(new Request(`https://tinct.app${path}`), env as never, ctx)
+      expect(resp.status, path).toBe(301)
+      expect(resp.headers.get('Location'), path).toBe(location)
+    }
+    expect(landingFetched).toBe(false)
   })
 
   it.each(['/odyssey', '/odyssey/'])('sends bare book URL %s to that book in the current library', async (pathname) => {
@@ -284,7 +320,7 @@ describe('worker SEO routing', () => {
     expect(resp.headers.get('Content-Type')).toContain('text/html')
     const html = await resp.text()
     expect(html).toContain('Tinct')
-    expect(html).toContain('/library')
+    expect(html).toContain('href="/read/"')
   })
 
   it('keeps missing files as plain 404s rather than serving an HTML page', async () => {
@@ -711,7 +747,7 @@ it('routes Faust recommendation cards through the labelled German book landing',
   expect(filterHeldDiscoveryCards(card)).toBe('<a href="/read/faust-part-1" class="guide-card"><div>Faust</div></a>')
 })
 
- it.each(['/','/index.html','/library','/library/'])('serves the cinematic library at %s',async path=>{
+ it.each(['/','/library','/library/'])('serves the cinematic library at %s',async path=>{
  const result=await worker.fetch(new Request('https://tinct.app'+path),routerEnv() as never,ctx)
  expect(await result.text()).toContain('approved cinematic library')
  expect(result.headers.get('Cache-Control')).toBe('no-store')
