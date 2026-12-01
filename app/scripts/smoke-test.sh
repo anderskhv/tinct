@@ -42,7 +42,8 @@ echo ""
 # 1. Landing page loads
 echo "1. Landing page"
 LANDING=$(curl -sf "$URL/" 2>/dev/null || echo "FAIL")
-if printf '%s\n' "$LANDING" | grep -q '<title>Tinct'; then
+# The home page title ends with "| Tinct" since 1 Dec 2026 (#949: "Read Classics in Modern English … | Tinct").
+if printf '%s\n' "$LANDING" | grep -Eq '<title>[^<]*Tinct[^<]*</title>'; then
   pass "Landing page loads"
 else
   fail "Landing page did not load"
