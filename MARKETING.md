@@ -81,6 +81,7 @@ Fill this in as you go. Record each sub's actual rules after reading the sidebar
 |---|---|---|---|
 | r/classicliterature | _verify_ | High | Edition and translation questions are the core A lead. |
 | r/books | _verify_ (historically strict) | Medium | Assume no product mentions unless the rules say otherwise. |
+| r/ELATeachers | **No standalone self-promotion; only in the weekly "Self-Promotion Friday" post** (verified 1 Dec 2026, rule 3) | High | Teachers; disclose AI. Help in Shakespeare threads during the week, link only when asked. |
 | r/suggestmeabook | _verify_ | Medium | Recommend books, not apps. |
 | r/AskLiteraryStudies, r/literature | _verify_ | Low–medium | Expert audience; an AI reader will get pushback. Help without links. |
 | r/TrueChristian, r/Bible, r/Christianity | _verify_ | Low–medium | B leads mostly: habit advice, no link unless asked for a reading tool. |
