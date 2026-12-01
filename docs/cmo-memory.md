@@ -1,6 +1,6 @@
 # CMO memory: Tinct marketing state
 
-**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 30 Nov 2026.
+**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 1 Dec 2026.
 
 ## How Anders likes to work
 - **Plain language, short answers,** a clear recommendation rather than a survey of options. "Explain like I'm 13" when he asks.
@@ -38,6 +38,9 @@
 - **First reading group** ("Hamlet in 4 weeks" or "Odyssey in 6 weeks"); 3–5 book clubs; teachers and homeschool groups; LinkedIn.
 - **Launch video** (92s, Suno music: check the licence before posting). 24 Nov advice: post on X/LinkedIn now as a soft "here's what I'm building" (not a big launch), with one ask (reading group / Founding Readers / feedback), tagged link (`utm_source=x&utm_campaign=launch-video`). Measure 7-day return of X visitors vs cold ad visitors. **Hold Product Hunt and Show HN** until ~20 fans, a few testimonials and a return loop. Make a 20–25s cut for Reddit.
 - **Young readers path** (30 Nov): illustrated age-by-age page (5–7 read aloud → 8–10 → 10–12 retellings → 13–15 full texts in modern English → 16+), threads Greek myths / Shakespeare / adventure. Draft artifact only: https://claude.ai/artifact/7AEDf8oDewH91dsQy4bLMW. Possible uses: a /try-style parents page, a teacher/homeschool handout, a Pinterest/Reddit (r/homeschool) post. Not live on tinct.app.
+- **Content assets (30 Nov–1 Dec):** (1) Young-readers carousel: 5 warm 4:5 cards, public-domain first-edition covers/paintings (X allows 4 images: cards 1–4 in the post, card 5 in the reply). (2) "How hard is it, really?" chart: 51 classics, difficulty (sentence length + uncommon-word share, wordfreq Zipf<3) × reading hours at 250 wpm, computed from repo texts. Finding: Garnett's Dostoevsky is easy, Beowulf hardest, Shakespeare mid. (3) Gutenberg-vs-Tinct X post: Gutenberg is clean text, not scans; disclose AI in the post or first reply.
+- **Verified quotes for posts:** Einstein "Dostojewski gives me more than any scientist, more than Gauss!" (Moszkowski 1921); Oppenheimer learned Sanskrit for the Gita; Paul Graham calls Austen "the best novelist of all time"; Jobs "I loved King Lear" (Isaacson, teen years); Tolkien "spent most of my time learning Latin and Greek… Shakespeare (which I disliked cordially)" (letter to Auden 1955); J.S. Mill Greek at 3; Dylan read the Odyssey "in grammar school" (Nobel lecture). **Rejected:** Einstein "fairy tales", Feynman "ornithology", Jobs "afternoon with Socrates" (unchecked).
+- **r/ELATeachers post** drafted 1 Dec: "No Fear"-style framing, AI disclosed, links tinct.app/shakespeare, asks two questions. Check the result.
 - **"Why I left" X post:** drafts in `docs/x-post-ideas.md`.
 - **SEO tooling:** the OpenSEO method is adapted in `docs/seo-method.md`. Claude SEO plugin (free) suggested for Anders's Mac. DataForSEO only as a $1 test.
 
