@@ -44,7 +44,6 @@ export interface ReadingPageCopy {
   /** Per kind of page: the end's name, the turns' name, the list's heading, "All 38 chapters", the ask field. */
   chapter: UnitCopy
   scene: UnitCopy
-  shelves: string
   footerAria: string
   footerLinks: ReadonlyArray<readonly [string, string]>
 }
@@ -91,7 +90,6 @@ export const EN_PAGE_COPY: ReadingPageCopy = {
     all: count => `All ${count} scenes`,
     ask: 'Ask about this scene', orAsk: 'Or ask about this scene',
   },
-  shelves: 'Shelves:',
   footerAria: 'Tinct',
   footerLinks: [
     ['/about', 'About'], ['/read/', 'Library'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/credits', 'Credits'],
@@ -135,7 +133,6 @@ export const DA_PAGE_COPY: ReadingPageCopy = {
     all: count => `Alle ${count} scener`,
     ask: 'Spørg om denne scene', orAsk: 'Eller spørg om denne scene',
   },
-  shelves: 'Hylder:',
   footerAria: 'Tinct',
   footerLinks: [
     ['/nudansk', 'Klassikere på nudansk'], ['/about', 'Om Tinct'], ['/privacy', 'Privatliv'], ['/terms', 'Vilkår'],
@@ -171,7 +168,7 @@ export function englishInterfaceStrings(): string[] {
   return [
     copy.back.label, copy.contentsAria(''), copy.notebook, copy.appearance, copy.viewAria,
     copy.viewDesk.modern, copy.viewDesk.both, copy.viewPhone.modern, copy.continueReading, copy.placeSaved,
-    copy.recap, copy.quiz, copy.contents, copy.margin, copy.hint!, copy.primerFor(''), copy.shelves,
+    copy.recap, copy.quiz, copy.contents, copy.margin, copy.hint!, copy.primerFor(''), 'Shelves:',
     ...fromUnits(copy.chapter), ...fromUnits(copy.scene),
     ...copy.footerLinks.filter(([href]) => !href.startsWith('mailto:')).map(([, label]) => label),
     'How this edition was made', 'in modern English', 'Read the full text', 'No sign-up', 'Selection', 'Explain', 'Simplify',

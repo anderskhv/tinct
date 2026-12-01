@@ -67,7 +67,8 @@ for(const engine of [chromium,webkit].filter(e=>(process.env.READER_ENGINES||'ch
   assert.equal(await p.locator('.lab').getAttribute('data-chapter'),'917','Selecting the right leaf must not navigate');
   assert.equal(await p.locator('.lab-book-col:first-child [data-testid="lab-word"].is-hl-sage').count(),0,'No wrong-chapter paint');
   assert.equal(await opening.locator('.is-hl-sage[data-testid="lab-opening-word"]').count(),6);
-  assert.ok(await opening.locator('.lab-highlight-fill').count()>0,'Visible highlight paint in WebKit and Chromium');
+  // A saved highlight is a careful-hand stroke on paper (1 Dec 2026); a flat fill only on e-ink.
+  assert.ok(await opening.locator('.lab-highlight-stroke, .lab-highlight-fill').count()>0,'Visible highlight paint in WebKit and Chromium');
   await p.keyboard.press('Escape');await p.screenshot({path:path.join(out,engine.name()+'-saved-opening.png')});
   await p.reload();await ready(p);
   assert.equal(await p.locator('.lab-next-chapter-opening .is-hl-sage[data-testid="lab-opening-word"]').count(),6,'Restored mark paints on the opening');
