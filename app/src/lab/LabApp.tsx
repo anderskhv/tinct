@@ -1,4 +1,4 @@
-import { readingChatTurns, readingChatFocusTurn } from './readingChatTurns'
+import { readingChatTurns, readingChatFocusTurn, freshAskConversation, freshAskTurns, type FreshAsk } from './readingChatTurns'
 import { useReadingScrollActivity } from './sharedReader/useReadingScrollActivity'
 import { ReaderNotebookIcon } from './ReaderNotebookIcon'
 import { bibleBookTransition } from '../narration/bookTransition'
@@ -1205,6 +1205,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The composer draft lives outside this component's state, so a keystroke renders only the field (labDraftStore).
   const [draftStore] = useState(() => createDraftStore())
   const setDraft = draftStore.set
+  // An Ask (a passage or a figure) opens blank and is its own conversation; Chat shows the whole thread (1 Dec 2026).
+  const [askFresh, setAskFresh] = useState<FreshAsk | null>(null)
+  // Closing the companion ends an Ask; the next open is Chat.
+  useEffect(() => { if (!phoneAskOpen && !desktopAskOpen) setAskFresh(null) }, [phoneAskOpen, desktopAskOpen])
   const [askAttachment, setAskAttachment] = useState<{ bookId: string; text: string; figure?: LabFigure; sourceLocation?: { chapterNumber: number; chapterLabel: string; paragraphIndex: number } } | null>(null)
   // The figure card over the page (LabFigure.tsx); an overlay only, it never moves the reader.
   const [figureCard, setFigureCard] = useState<LabFigure | null>(null)
@@ -5848,6 +5852,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [ask])
 
   const handleChat = useCallback(() => {
+    setAskFresh(null)
     setContentsConversation(null)
     setTocOpen(false)
     if (!showPhoneChrome) {
@@ -5905,6 +5910,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [ask, openChatForFigure])
   const askAboutFigure = useCallback((figure: LabFigure) => {
     openChatForFigure()
+    setAskFresh({ bookId: book.bookId || 'bible', since: Date.now() })
     setAskAttachment({ bookId: book.bookId || 'bible', text: figureReadingText(figure), figure })
     setDraft('')
   }, [book.bookId, openChatForFigure])
@@ -6204,7 +6210,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setDesktopAskOpen(true)
     const attachment = askAttachment?.bookId === book.bookId ? askAttachment : null
     const figure = attachment?.figure
+    // In an Ask: the first question starts its conversation, follow-ups continue it.
+    const fresh = askFresh && askFresh.bookId === (book.bookId || 'bible') ? askFresh : null
+    const freshConversation = fresh ? freshAskConversation(ask.turns, fresh) : null
     void ask.sendTyped(value, undefined, undefined, {
+      ...(fresh ? { conversationId: freshConversation, fresh: !freshConversation } : {}),
       highlightedText: attachment?.text, sourceLocation: attachment?.sourceLocation,
       ...(figure ? { image: () => figureImageBlock(figure) } : {}),
       onAccepted: () => {
@@ -6212,7 +6222,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         setAskAttachment(null)
       },
     })
-  }, [ask, askAttachment, book.bookId, interruptHearForAsk, resumeListenAfterAsk])
+  }, [ask, askAttachment, askFresh, book.bookId, interruptHearForAsk, resumeListenAfterAsk])
 
   const handleChapterChat = useCallback((kind: 'discuss' | 'prepare' | 'preview') => {
     if (ask.typedLoading || initialResolving || book.chaptersProvisional) return
@@ -6763,6 +6773,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setDesktopOpenId(null)
     setContentsConversation(null)
     setDesktopContinuationId(null)
+    setAskFresh({ bookId: book.bookId || 'bible', since: Date.now() })
     setAskAttachment({ bookId: book.bookId || 'bible', text: passage.text, sourceLocation: { chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel, paragraphIndex: passage.paragraphIndex } })
     setSelectionPopup(null)
     setDraft(initialQuestion ?? '')
@@ -7086,7 +7097,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             voiceActive={ask.voiceActive}
             typedLoading={ask.typedLoading}
             typedStatus={ask.typedStatus}
-            turns={readingChatTurns(ask.turns, ask.conversations)}
+            turns={askFresh && askFresh.bookId === (book.bookId || 'bible') ? freshAskTurns(readingChatTurns(ask.turns, ask.conversations), askFresh) : readingChatTurns(ask.turns, ask.conversations)}
             historyStatus={ask.historyStatus}
             draft={draft}
             attachment={askAttachment && askAttachment.bookId === book.bookId ? { text: askAttachment.text, kind: askAttachment.figure ? 'figure' : 'highlight' } : null}

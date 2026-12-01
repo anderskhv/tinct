@@ -540,3 +540,17 @@ it('keeps the selected source location when Ask opens away from the visible para
     chapterNumber: 794, paragraphIndex: 12, conversationId: 'selected-source', highlightedText: 'The exact selected words',
   })
 })
+
+// An Ask is its own conversation: earlier chat is not sent with it (Anders, 1 Dec 2026).
+it('a fresh Ask starts its own conversation and sends none of the earlier chat', async () => {
+  const fetcher = vi.fn(async () => ok())
+  vi.stubGlobal('fetch', fetcher)
+  const { result } = renderHook(() => useLabAsk(base))
+  await act(async () => { await result.current.sendTyped('Should he talk her out of marrying?') })
+  await act(async () => { await result.current.sendTyped('When to flee, when to stay?', undefined, undefined, { conversationId: null, fresh: true, highlightedText: 'and fled to the Lycaonian cities' }) })
+  const second = String((fetcher.mock.calls as unknown as Array<[unknown, { body?: unknown }]>)[1][1]?.body)
+  expect(second).toContain('When to flee, when to stay?')
+  expect(second).not.toContain('talk her out of marrying')
+  const ask = result.current.turns.find(turn => turn.content === 'When to flee, when to stay?')
+  expect(ask?.conversationId).toMatch(/^conv_/)
+})
