@@ -4,6 +4,10 @@ Tinct uses the shared library and reader inside its Capacitor Android app. E-ink
 
 A book opens at once. Once reading starts, the reader downloads it in the background for offline reading; until it is installed, its text is read from tinct.app (`NativeBooksStore.remote`). The library only registers a book; nothing downloads before reading starts. On a known e-reader (by maker: Onyx Boox, PocketBook, Kobo/tolino, Bigme, Meebook, Boyue/Likebook, Ratta, inkBOOK, MobiScribe) the app adds `TinctEink/1` to its user agent, and e-ink is on until the reader chooses otherwise. In the reader, page keys and the volume keys turn pages; while the voice plays, volume keys stay volume (1.2, 30 Nov 2026).
 
+## E-ink panel (1.4, 1 Dec 2026)
+
+On a known e-reader the screen stays an e-ink panel whichever paper the reader picks (`data-eink-panel`, `public/lab/display-profile.js`); picking Light, White, Book or Night only turns off the E-ink paper. On the panel (`public/lab/display-profile.css`): every light paper is flat white with near-black ink, Night is black (`#000`) with near-white ink (`#eee`) and light grey meta text, every fill is one of the panel's 16 greys so nothing is dithered into grain, saved highlights are flat, the returning reader's room photo and textured spines give way to white paper, and covers are greyed and lifted (`grayscale(1) contrast(.72) brightness(1.3)`) so dark covers keep their title and art. The status bar follows the paper (black with light icons on Night, white with dark icons otherwise) through the app's `TinctStatusBar` plugin; no new dependency. `npm run build:android` builds with `VITE_SHARED_READER_DEFAULT=1`, as production does, so the APK's selection menu and Explain card are the web reader's. Phones and the web are unchanged.
+
 Downloaded books are hash checked and activated atomically. Already installed text remains pinned; adding a book or edition never clears private reading records. APK review builds use `app.tinct.reader.review`, separately from the production package `app.tinct.reader`.
 
 ## What the APK carries (1.3, 1 Dec 2026)

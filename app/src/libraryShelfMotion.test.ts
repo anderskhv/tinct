@@ -184,7 +184,10 @@ describe('every removal path uses the motion', () => {
     expect(lib('index.html')).toContain(`reviewed-introductions.js?v=${young}`)
     expect(lib('index.html')).toContain(`taxonomy.js?v=${young}`)
     expect(lib('index.html')).toContain(`browse-groups.js?v=${young}`)
-    expect(lib('index.html')).toContain(`app.js?v=${young}`)
+    // The e-ink panel's reduced motion (20261201eink, Android 1.4) changed app.js and scene-video.js.
+    expect(lib('index.html')).toContain('app.js?v=20261201eink')
+    expect(lib('index.html')).toContain('scene-video.js?v=20261201eink')
+    expect(lib('app.js')).toContain("scene-video.js?v=20261201eink")
     expect(lib('app.js')).toContain(`taxonomy.js?v=${young}`)
     expect(lib('app.js')).toContain(`browse-groups.js?v=${young}`)
     expect(lib('book-metadata.js')).toContain(`taxonomy.js?v=${young}`)

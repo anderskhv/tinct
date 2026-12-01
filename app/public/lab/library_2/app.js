@@ -12,7 +12,7 @@ import {books} from './books.js?v=20260928covers';
 import {opensReader} from './reader-href.js?v=20261020open';
 import {loadCatalogueData,loadCatalogue,libraryBook,attachCatalogue,loadIntroduction,loadPrimer,readerDestination,readingApi} from './catalogue.js?v=20261120shelf';
 import {drawSceneLife,drawSceneFilm,scenePainting,sceneLifeBoxes} from './scene-life.js?v=20261021still';
-import {mountSceneVideo} from './scene-video.js?v=20261001v4';
+import {mountSceneVideo} from './scene-video.js?v=20261201eink';
 import {categories,eras,metadata} from './taxonomy.js?v=20261120shelf';
 import {clamp,ease,mix,destination,bookPages,orbFrame,sceneCrop,panelBounds,TUCK,tuckAt,tuckStep,tuckRelease,tuckSettled,tuckShape,tuckRestY,tuckCovers} from './motion.js?v=20261112winopen';
 import {renderBookMetadata,readingTime,bookCategory} from './book-metadata.js?v=20261120shelf';
@@ -30,7 +30,7 @@ const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)
 // The Conjecture Institute link (/conjecture; boot.js, conjecture-hero.js): its hero replaces the featured scene.
 const conjecture=window.__library2Boot?.collection==='conjecture';
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
-const reduced={get matches(){return motionPreference.matches||document.documentElement.dataset.eink==='true';}};
+const reduced={get matches(){return motionPreference.matches||document.documentElement.dataset.eink==='true'||document.documentElement.dataset.einkPanel==='true';}};
 let savedBooks=new Set(),savedReady=false;const pendingSaves=new Map();
 const iconPaths={readArrow:'<path d="M2 12h20m-6-6 6 6-6 6"/>',search:'<circle cx="10.8" cy="10.8" r="7.3"/><path d="m16 16 5 5"/>',play:'<path d="m6 3 15 9-15 9z"/>',minus:'<path d="M5 12h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/>',mute:'<path d="m3 3 18 18M9 9v3a3 3 0 0 0 5 2M9 5a3 3 0 0 1 6 0v4M5 10v2a7 7 0 0 0 12 5M19 10v2M12 19v3"/>',chat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.4L3 21l2.1-5.5A8.5 8.5 0 1 1 21 11.5Z"/>',end:'<path d="m6 6 12 12M18 6 6 18"/>',send:'<path d="m22 2-7 20-4-9L2 9 22 2ZM11 13 22 2"/>'};
 function icon(name){return `<svg viewBox="0 0 24 24" aria-hidden="true">${iconPaths[name]||''}</svg>`;}

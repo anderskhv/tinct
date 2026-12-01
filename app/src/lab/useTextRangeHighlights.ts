@@ -86,14 +86,14 @@ export function rangeHighlightName(color: string, selecting = false): string {
 
 /**
  * The rules on `.lab` itself (` `: on every element inside it as well). The selection keeps today's flat colour on
- * every paper. A saved highlight keeps it on e-ink only: on Light, Book, White and Night papers it is drawn as
+ * every paper. A saved highlight keeps it on an e-ink panel only (any paper): on Light, Book, White and Night papers it is drawn as
  * careful-hand strokes behind the text (paintRanges), so its flat colour is off there (1 Dec 2026).
  */
 function sharedRules(scope: '' | ' '): string {
   return Object.entries(COLORS).map(([color, [token, light, dark]]) => {
     const selection = rangeHighlightName(color, true), saved = rangeHighlightName(color)
     return `.lab${scope}::highlight(${selection}){background-color:var(--highlight-${token},${light});color:inherit}.lab.is-night${scope}::highlight(${selection}){background-color:var(--highlight-${token},${dark})}`
-      + `.lab${scope}::highlight(${saved}){background-color:transparent;color:inherit}html[data-eink="true"] .lab${scope}::highlight(${saved}){background-color:var(--highlight-${token},${light})}html[data-eink="true"] .lab.is-night${scope}::highlight(${saved}){background-color:var(--highlight-${token},${dark})}`
+      + `.lab${scope}::highlight(${saved}){background-color:transparent;color:inherit}html[data-eink-panel="true"] .lab${scope}::highlight(${saved}){background-color:var(--highlight-${token},${light})}html[data-eink-panel="true"] .lab.is-night${scope}::highlight(${saved}){background-color:var(--highlight-${token},${dark})}`
   }).join('\n')
 }
 
@@ -315,7 +315,8 @@ function coversWhole(range: Range, el: Element): boolean {
  */
 export type CarePaper = 'paper' | 'night' | 'flat'
 export function carePaper(root: Element): CarePaper {
-  if (root.ownerDocument.documentElement.getAttribute('data-eink') === 'true') return 'flat'
+  // Any e-ink panel (data-eink-panel: the e-ink profile, or an e-reader on another paper): the textured stroke dithers to grain.
+  if (root.ownerDocument.documentElement.getAttribute('data-eink-panel') === 'true') return 'flat'
   return root.closest('.is-night') ? 'night' : 'paper'
 }
 export function drawsCarefulHand(root: Element): boolean {

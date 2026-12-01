@@ -20,6 +20,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(NativeAuthStoragePlugin.class);
         registerPlugin(NativeBooksPlugin.class);
         registerPlugin(NativeMediaSessionPlugin.class);
+        registerPlugin(TinctStatusBarPlugin.class);
         super.onCreate(savedInstanceState);
 
         // Suppress the Android system selection action mode (Copy / Share /
