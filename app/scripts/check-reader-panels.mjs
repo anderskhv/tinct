@@ -651,10 +651,18 @@ async function highlightBodyPaint(page){
   const image=new Image();image.src='data:image/png;base64,'+pixels;await image.decode()
   const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height
   const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);const ratio=image.width/innerWidth
-  const color=getComputedStyle(document.querySelector('.lab-highlight-seam')).backgroundColor.match(/[0-9.]+/g).slice(0,3).map(Number)
+  const rgb=value=>value.match(/[0-9.]+/g).slice(0,3).map(Number)
+  const seam=document.querySelector('.lab-highlight-seam')
+  // Flat fills: pixels of the fill colour. Careful-hand strokes (1 Dec 2026) are textured ink, so there: pixels that are
+  // neither the paper behind the line nor the text colour.
+  const color=seam&&rgb(getComputedStyle(seam).backgroundColor)
+  const strokeLine=!seam&&document.querySelector('.lab-highlight-stroke')?.parentElement
+  const paper=strokeLine&&rgb(getComputedStyle(strokeLine).backgroundColor),text=strokeLine&&rgb(getComputedStyle(strokeLine).color)
+  const far=(a,b,d)=>a.some((v,i)=>Math.abs(v-b[i])>d)
+  const inked=rgba=>color?color.every((v,i)=>Math.abs(v-rgba[i])<4):far(paper,rgba,18)&&far(text,rgba,60)
   let matched=0,total=0
   for(const r of geometry)for(let y=Math.ceil((r.top+3)*ratio);y<(r.bottom-3)*ratio;y+=2)for(let x=Math.ceil((r.left+2)*ratio);x<(r.right-2)*ratio;x+=2){
-   const rgba=ctx.getImageData(x,y,1,1).data;if(color.every((v,i)=>Math.abs(v-rgba[i])<4))matched++;total++
+   const rgba=ctx.getImageData(x,y,1,1).data;if(inked([...rgba].slice(0,3)))matched++;total++
   }
   return {fraction:matched/Math.max(1,total),total}
  },{pixels,geometry})
@@ -695,6 +703,20 @@ async function safariPaintProbe(){
 }
 
 async function checkHighlightPaint(page){
+  // Careful-hand strokes (1 Dec 2026): one stroke per line, with a gap between lines as a real highlighter leaves, so
+  // instead of a continuous band every saved word must sit inside its highlight's stroke.
+  if(!(await page.locator('.lab-highlight-seam').count())&&await page.locator('.lab-highlight-stroke').count()){
+    const result=await page.evaluate(()=>{
+      const strokes=[...document.querySelectorAll('.lab-highlight-stroke')].map(node=>({id:node.dataset.highlightId,box:node.getBoundingClientRect()}))
+      // Each line's piece of a word: a word that wraps has one box per line, and its outer box spans the gap between them.
+      const words=[...document.querySelectorAll('[data-testid="lab-word"].is-hl-warm')].flatMap(node=>[...node.getClientRects()].map(box=>({id:node.dataset.highlightId,box}))).filter(w=>w.box.width&&w.box.top>=0&&w.box.bottom<=innerHeight)
+      const outside=words.filter(w=>{const x=(w.box.left+w.box.right)/2,y=(w.box.top+w.box.bottom)/2;return !strokes.some(s=>s.id===w.id&&s.box.left<=x&&x<=s.box.right&&s.box.top<=y&&y<=s.box.bottom)})
+      return {strokes:strokes.length,words:words.length,outside:outside.map(w=>w.box.toJSON())}
+    })
+    assert(result.strokes>0&&result.words>0,'fixture must exercise saved highlight strokes')
+    assert.equal(result.outside.length,0,'every saved word sits inside its highlight stroke: '+JSON.stringify(result.outside))
+    return {strokes:result.strokes,words:result.words}
+  }
   // Read the ready geometry atomically: an unrelated React commit can
   // replace the paint-only nodes between waitFor() and evaluateAll().
   const handle=await page.waitForFunction(()=>{
