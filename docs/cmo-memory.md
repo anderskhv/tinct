@@ -22,6 +22,13 @@
 - Book page `/read/{book}` opens on Chapter 1 (option B). Chapter pages: single-column Modern English, Original | Modern | Both switch, "of N", Continue reading. Titles by intent ("Read {Book} online free, in modern English"). Structure pill. Wave 2 indexed (odyssey, oresteia, the-histories, beowulf; master-and-margarita awaits note wording). `/modern-english` hub. llms.txt rewritten.
 - Next: Anders requests indexing for key pages; Search Console/Bing review in mid-December.
 
+## Proposed focus (1 Dec 2026, awaiting Anders's decision)
+**Go where a reading schedule already exists; stop buying one-time visitors.** Evidence: ads (~DKK 1,400, 0 accounts), Reddit (923 views, 0 replies) and X reach people once; the only repeat reading seen is Anders's own three kids.
+- **Bet 1: classical/Charlotte Mason homeschool families.** AmblesideOnline's booklists match the young-readers shelf (Pyle's Robin Hood and Hawthorne's Wonder Book Y2, Nesbit Y1–3, Pyle's King Arthur Y5, Church's Odyssey/Iliad Y6). Weekly schedule = fans. Anders-as-dad is the voice. Risk: screen and AI distrust; pitch modern English as help for the parent. Test: 5 families by hand, one book over 2 weeks.
+- **Bet 2: teachers, "the free No Fear Shakespeare".** SparkNotes paywalled most No Fear in April 2022 (PLUS $29.99/yr). One class ≈ 25 fans. r/ELATeachers: modmail sent/drafted, else Self-Promotion Friday. Email 10 teachers directly.
+- **Stop/hold:** pause Google Ads (rule was ≤ DKK 50 per engaged reader; at 2–3×) unless customer-success numbers say otherwise; no cold Reddit posts; hold Product Hunt/HN. Founders-and-classics research (`research_notes/founders-and-classics/`) feeds Anders's own X posts only.
+- **Needs a release go-ahead:** young-readers path as a real tinct.app page (mention matching homeschool years).
+
 ## Decisions made (do not reopen)
 - Publish modern-English text openly as crawlable HTML, by allowlist waves.
 - **Edition note wording is fixed:** "drafted with AI from {translator}'s public-domain translation ({year}), then checked by a separate AI review…". Never claim human review.
