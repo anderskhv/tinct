@@ -36,6 +36,9 @@ import { jsonResponse } from '../lib/responses'
 import { bookAssets } from './publicBooks'
 import { RECAP_ENTRY_INSTRUCTION, RECAP_ENTRY_TOOL_PAYLOAD, readRecapEntry } from '../lib/recapEntry'
 import { createAiMeter, ledgerGuestKey, type LedgerEnv } from '../lib/aiUsage'
+import { parseAiRequestPrefs } from '../../aiSettings'
+import { languagePackage } from '../../i18n/languages'
+import { replyLanguageKey, replyLanguageLine, resolveReplyLanguage, type ReplyLanguage, type ReplyLanguageChoice } from '../../companion/replyLanguage'
 
 export type LabRecapEnv = LedgerEnv & {
   ANTHROPIC_API_KEY?: string
@@ -94,6 +97,17 @@ export const RECAP_BRIEF_SYSTEM_PROMPT = `${RECAP_SYSTEM_PROMPT
 /** Room for the 40-word entry and its tool call: a cut-off call is no entry (labCatchUp.ts CATCH_UP_MAX_TOKENS). */
 export const RECAP_BRIEF_MAX_TOKENS = 400
 
+/**
+ * The prompt for a summary in `reply`'s language: unchanged for English on an English edition; otherwise "plain
+ * declarative English" names the language, and the reply-language line follows (companion/replyLanguage.ts).
+ */
+export function recapSystemPrompt(brief: boolean, reply?: ReplyLanguage): string {
+  const base = brief ? RECAP_BRIEF_SYSTEM_PROMPT : RECAP_SYSTEM_PROMPT
+  const line = replyLanguageLine(reply)
+  if (!line || !reply) return base
+  return `${base.replace('plain declarative English', `plain declarative ${languagePackage(reply.code).englishName}`)}\n${line}`
+}
+
 function labGuestIp(request: Request): string {
   return request.headers.get('cf-connecting-ip')
     || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
@@ -104,6 +118,8 @@ export type ParsedRecapRequest = Required<Pick<LabRecapRequest, 'bookId' | 'edit
   previousChapterNumber: number | null
   bookTitle: string | null
   brief: boolean
+  /** The reader's Sprog when it names a language (`ai.replyLanguage`); absent for Følg bogen. */
+  replyLanguage?: Exclude<ReplyLanguageChoice, 'book'>
 }
 
 /** Validate the body; malformed input is a 400, never a model call. */
@@ -118,7 +134,8 @@ export function parseRecapRequest(raw: unknown): ParsedRecapRequest | null {
   const previous = value.previousChapterNumber
   const previousChapterNumber = typeof previous === 'number' && Number.isInteger(previous) && previous >= 1 && previous === book.chapterNumber - 1 ? previous : null
   const bookTitle = typeof value.bookTitle === 'string' && value.bookTitle.trim() ? value.bookTitle.trim().slice(0, MAX_TITLE_CHARS) : null
-  return { bookId: book.bookId, editionKey: book.editionKey, chapterNumber: book.chapterNumber, paragraphIndex, completed, previousChapterNumber, bookTitle, brief: value.brief === true }
+  const replyLanguage = parseAiRequestPrefs(value.ai)?.replyLanguage
+  return { bookId: book.bookId, editionKey: book.editionKey, chapterNumber: book.chapterNumber, paragraphIndex, completed, previousChapterNumber, bookTitle, brief: value.brief === true, ...(replyLanguage ? { replyLanguage } : {}) }
 }
 
 function cleanParagraph(text: string): string {
@@ -239,7 +256,10 @@ export async function handleLabRecap(
     completed: coverage.complete,
     previousChapterNumber: coverage.fromChapterNumber,
     brief: parsed.brief,
+    replyLanguage: parsed.replyLanguage,
   })
+  // The summary's language: the reader's Sprog, else the edition's on the allowlist.
+  const reply = resolveReplyLanguage(parsed.bookId, parsed.editionKey, parsed.replyLanguage)
   const emptyEntry = (model: string) => jsonResponse({
     summary: '', empty: true, coverage, model, version: RECAP_PROMPT_VERSION, cached: false,
   } satisfies LabRecapResponse, 200, request)
@@ -251,8 +271,9 @@ export async function handleLabRecap(
     ...(previous?.paragraphs ?? []),
     ...chapter.paragraphs.slice(0, throughParagraph + 1),
   ]) < RECAP_BRIEF_MIN_NARRATIVE_WORDS) return emptyEntry(RECAP_FAST_MODEL)
-  // Prepared recaps are the 90-word "so far"; a brief entry is never one of them.
-  if (deps.prepared && !parsed.brief) {
+  // Prepared recaps are the 90-word "so far"; a brief entry is never one of them. They are English, written for
+  // English editions only (recapPreparation.ts), so a summary in another language never takes one.
+  if (deps.prepared && !parsed.brief && !replyLanguageKey(reply)) {
     try {
       const ready = await deps.prepared({ ...parsed, previousChapterNumber: parsed.previousChapterNumber ?? undefined, bookTitle: parsed.bookTitle ?? undefined })
       if (ready && ready.version === RECAP_PROMPT_VERSION && ready.coverage.throughParagraph <= throughParagraph && isUsableRecapSummary(ready.summary)) return jsonResponse({ ...ready, cached: true },200,request)
@@ -273,7 +294,7 @@ export async function handleLabRecap(
 
   const passage = buildRecapPassage({ chapter, throughParagraph, previous })
   const content = userMessage({ parsed, chapter, coverage, passage })
-  const system = parsed.brief ? RECAP_BRIEF_SYSTEM_PROMPT : RECAP_SYSTEM_PROMPT
+  const system = recapSystemPrompt(parsed.brief, reply)
   const model = parsed.brief ? RECAP_FAST_MODEL : COMPANION_MODEL
   const maxTokens = parsed.brief ? RECAP_BRIEF_MAX_TOKENS : RECAP_MAX_TOKENS
   const estimate = estimateAiCostMicros({ inputChars: system.length + content.length, maxTokens })

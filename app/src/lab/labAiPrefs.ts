@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { aiPrefsForAction, defaultAiSettings, normalizeAiSettings, type AiInstructionAction, type AiRequestPrefs, type AiSettings } from '../aiSettings'
+import { aiPrefsForAction, aiReplyLanguage, defaultAiSettings, normalizeAiSettings, type AiInstructionAction, type AiRequestPrefs, type AiSettings } from '../aiSettings'
+import type { ReplyLanguageChoice } from '../companion/replyLanguage'
 import { storage } from '../services/storage'
 
 /**
@@ -45,6 +46,27 @@ export function aiSettingsBook(): string | null { return openBookId }
 /** What an AI request for `action` carries: its length (the open book's own, else General's) and the reader's instructions. */
 export function aiPrefsFor(action: AiInstructionAction | null, bookId: string | null = openBookId): AiRequestPrefs | undefined {
   return aiPrefsForAction(readAiSettings(), action, bookId)
+}
+
+/** The reader's Sprog (the menu's language for Tinct's answers), 'book' for Følg bogen. */
+export function readReplyLanguageChoice(): ReplyLanguageChoice {
+  return aiReplyLanguage(readAiSettings())
+}
+
+/** Set the reader's Sprog; it follows the account with the rest of the AI settings (labAiAccount.ts). */
+export function writeReplyLanguageChoice(choice: ReplyLanguageChoice): void {
+  const settings = readAiSettings()
+  if (aiReplyLanguage(settings) === choice) return
+  const next: AiSettings = { ...settings }
+  if (choice === 'book') delete next.replyLanguage
+  else next.replyLanguage = choice
+  writeAiSettings(next)
+}
+
+/** What a card's request carries for the reader's Sprog (catch-up, recap): `{ replyLanguage }`, or nothing for Følg bogen. */
+export function replyLanguageAi(): { replyLanguage: Exclude<ReplyLanguageChoice, 'book'> } | undefined {
+  const choice = readReplyLanguageChoice()
+  return choice === 'book' ? undefined : { replyLanguage: choice }
 }
 
 /** The AI settings action a structured companion request is (its Length row and instruction box), or null (general only). */

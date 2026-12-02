@@ -37,6 +37,7 @@
 import type { Section } from './types'
 import type { LabRecapRequest } from './recapSummary'
 import { contentsBooks } from './lab/labContents'
+import { replyLanguageKeyFor, type ReplyLanguageChoice } from './companion/replyLanguage'
 
 export const CATCH_UP_ROUTE = '/api/lab-catch-up'
 export const CATCH_UP_PROMPT_VERSION = 'catch-up-v5'
@@ -98,6 +99,11 @@ export interface CatchUpRequest {
    * past the reader's place is ever summarised or sent.
    */
   placeChapter?: number
+  /**
+   * The reader's Sprog when it names a language (aiSettings.ts AiRequestPrefs); absent for Følg bogen. The
+   * Worker resolves the entry's language from it and the edition on its allowlist (companion/replyLanguage.ts).
+   */
+  ai?: { replyLanguage?: Exclude<ReplyLanguageChoice, 'book'> }
 }
 
 export interface CatchUpResponse {
@@ -410,8 +416,11 @@ export function catchUpPlan(input: {
 }
 
 /** Cache key for one entry; the prompt version is part of it so a prompt change never serves a stale entry. */
-export function catchUpCacheKey(input: { bookId: string; editionKey: string; unitId: string; throughChapter?: number | null }): string {
-  return `${CATCH_UP_PROMPT_VERSION}/${input.bookId}/${input.editionKey}/${input.unitId}/${input.throughChapter ?? 'end'}`
+export function catchUpCacheKey(input: { bookId: string; editionKey: string; unitId: string; throughChapter?: number | null; replyLanguage?: ReplyLanguageChoice }): string {
+  // The entry's language (Danish step 1): no segment for English on an English edition, so those entries keep their
+  // keys; `reply-<code>` otherwise (companion/replyLanguage.ts replyLanguageKey).
+  const language = replyLanguageKeyFor(input.bookId, input.editionKey, input.replyLanguage)
+  return `${CATCH_UP_PROMPT_VERSION}/${input.bookId}/${input.editionKey}/${input.unitId}/${input.throughChapter ?? 'end'}${language ? `/${language}` : ''}`
 }
 
 /** Key inside a pre-written static recap file: the unit id, or `unit@chapter` for a partial unit. */

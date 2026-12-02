@@ -47,6 +47,8 @@ import { describeEntryLimit, entryFits, entrySentences, entryWordCount, trimEntr
 import { sampleCatchUpText } from '../../ownCatchUp'
 import type { RecapCache } from './labRecap'
 import { bookAssets } from './publicBooks'
+import { parseAiRequestPrefs } from '../../aiSettings'
+import { replyLanguageLine, resolveReplyLanguage, type ReplyLanguage, type ReplyLanguageChoice } from '../../companion/replyLanguage'
 
 export { CATCH_UP_BLOCK_LIMIT, CATCH_UP_CHAPTER_LIMIT }
 
@@ -150,6 +152,8 @@ export interface ParsedCatchUpRequest {
   bookTitle: string | null
   /** The reader's chapter: no coverage at or after it is ever served. Null from an older client. */
   placeChapter: number | null
+  /** The reader's Sprog when it names a language (`ai.replyLanguage`); absent for Følg bogen. */
+  replyLanguage?: Exclude<ReplyLanguageChoice, 'book'>
 }
 
 /** Validate the body; malformed input is a 400, never a fetch or a model call. */
@@ -166,10 +170,18 @@ export function parseCatchUpRequest(raw: unknown): ParsedCatchUpRequest | null {
   if (place !== undefined && place !== null
     && (typeof place !== 'number' || !Number.isInteger(place) || place < 1 || place > MAX_CHAPTER_NUMBER)) return null
   const bookTitle = typeof value.bookTitle === 'string' && value.bookTitle.trim() ? value.bookTitle.trim().slice(0, MAX_TITLE_CHARS) : null
+  const replyLanguage = parseAiRequestPrefs(value.ai)?.replyLanguage
   return {
     bookId: book.bookId, editionKey: book.editionKey, unitId: value.unitId, throughChapter: typeof through === 'number' ? through : null, bookTitle,
     placeChapter: typeof place === 'number' ? place : null,
+    ...(replyLanguage ? { replyLanguage } : {}),
   }
+}
+
+/** A catch-up prompt with the reply-language line after it, when the entry is not English on an English edition. */
+export function catchUpSystem(base: string, reply: ReplyLanguage): string {
+  const language = replyLanguageLine(reply)
+  return language ? `${base}\n${language}` : base
 }
 
 /**
@@ -270,20 +282,23 @@ export async function enforceCatchUpLength(input: {
   meter?: (usage: AnthropicMessage['usage']) => void
   reserve?: ReserveGuestSpend
   budgetMs?: number
+  /** The entry's language (replyLanguage.ts): the rewrite keeps it. */
+  reply?: ReplyLanguage
 }): Promise<EnforcedEntry> {
   const { summary, limit } = input
   if (entryFits(summary, limit)) return { summary, settled: Promise.resolve(summary), outcome: 'fits' }
   const trimmed = trimEntryToLimit(summary, limit)
   const content = `Location: ${input.where}.\n\nThe entry below is ${entryWordCount(summary)} words in ${entrySentences(summary).length} sentences. `
     + `The limit is ${describeEntryLimit(limit)}. Rewrite it within the limit.\n\nEntry:\n\n${summary}`
-  const estimate = estimateAiCostMicros({ inputChars: CATCH_UP_SHORTEN_SYSTEM_PROMPT.length + content.length, maxTokens: CATCH_UP_SHORTEN_MAX_TOKENS })
+  const shortenSystem = input.reply ? catchUpSystem(CATCH_UP_SHORTEN_SYSTEM_PROMPT, input.reply) : CATCH_UP_SHORTEN_SYSTEM_PROMPT
+  const estimate = estimateAiCostMicros({ inputChars: shortenSystem.length + content.length, maxTokens: CATCH_UP_SHORTEN_MAX_TOKENS })
   if (!input.reserve || !await input.reserve(estimate)) return { summary: trimmed, settled: Promise.resolve(trimmed), outcome: 'trimmed' }
   const rewrite = (async (): Promise<{ summary: string; rewritten: boolean }> => {
     try {
       const response = await input.send({
         model: RECAP_FAST_MODEL,
         max_tokens: CATCH_UP_SHORTEN_MAX_TOKENS,
-        system: CATCH_UP_SHORTEN_SYSTEM_PROMPT,
+        system: shortenSystem,
         messages: [{ role: 'user', content }],
         ...RECAP_ENTRY_TOOL_PAYLOAD,
       })
@@ -356,7 +371,10 @@ export async function handleLabCatchUp(
     ...(empty ? { empty: true } : {}),
   } satisfies CatchUpResponse, 200, request)
 
-  const prewritten = await staticSummary(env.ASSETS, origin, { ...parsed, throughChapter })
+  // The entry's language: the reader's Sprog, else the edition's on the allowlist. A pre-written file is in the
+  // edition's language, so it serves only an entry in that language.
+  const reply = resolveReplyLanguage(parsed.bookId, parsed.editionKey, parsed.replyLanguage)
+  const prewritten = reply.code === reply.edition ? await staticSummary(env.ASSETS, origin, { ...parsed, throughChapter }) : null
   if (prewritten) return respond(prewritten, 'static')
 
   const cache = deps.cache === undefined ? defaultCache() : deps.cache
@@ -384,7 +402,7 @@ export async function handleLabCatchUp(
     : `The reader is part-way through ${unit.title}; the passage ends with the last chapter they finished.`
   const content = `Location: ${where}. ${status}\n\nPassage:\n\n${passage}\n\nWrite the catch-up entry.`
   const block = coverage.chapters.length > 1
-  const system = block ? CATCH_UP_BLOCK_SYSTEM_PROMPT : CATCH_UP_SYSTEM_PROMPT
+  const system = catchUpSystem(block ? CATCH_UP_BLOCK_SYSTEM_PROMPT : CATCH_UP_SYSTEM_PROMPT, reply)
   const maxTokens = block ? CATCH_UP_BLOCK_MAX_TOKENS : CATCH_UP_MAX_TOKENS
   const estimate = estimateAiCostMicros({ inputChars: system.length + content.length, maxTokens })
   // Cached and prepared entries above cost nothing and are always served.
@@ -426,6 +444,7 @@ export async function handleLabCatchUp(
       send,
       meter: usage => meter.anthropic(usage),
       reserve: deps.reserveGuestSpend,
+      reply,
     })
     if (enforced.outcome !== 'fits') {
       // Lengths only, never the text.

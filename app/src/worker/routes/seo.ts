@@ -8,7 +8,9 @@ import { isPublicBookId } from '../../../public/lab/public-books.js'
 import { composeBookLibraryPage, prefillLibraryHero, readGeneratedBookPage, type GeneratedBookPage } from '../lib/bookLibraryPage'
 import { withStaticCache } from '../lib/staticCache'
 import { PLAY_BOOK_PAGE_PREFIX, isScenePage, playBookPagePath, scenePageForChapter } from '../lib/scenePages'
-import { NUDANSK_LINK_PREFIX, nudanskBookForSlug } from '../../seo/nudanskLinks'
+import { DANISH_UNIT_RE, NUDANSK_LINK_PREFIX, nudanskBookForSlug } from '../../seo/nudanskLinks'
+import { DANISH_PACK_PREFIX, danishBookPagePath, danishPageEntry } from '../lib/danishPages'
+import { DANISH_AUTHOR_NAMES, danishTitlesFor } from '../../data/danishTitles'
 import { CHAPTER_PACK_PREFIX, bookPageEntry, chapterPageEntry, chapterPageFromPack, hasChapterPages, shelfHubIndexable } from '../lib/chapterPages'
 
 export type SeoEnv = {
@@ -465,14 +467,46 @@ async function serveModernEnglishPage(request: Request, url: URL, env: SeoEnv, p
   return page
 }
 /**
- * `/nudansk/<a book's Danish title>` (seo/nudanskLinks.ts): that book in modern Danish, as its card on /nudansk
- * opens it. A name that is no book goes to the page itself. Temporary, since a title on the page may change.
+ * `/nudansk/<a book's Danish title>` (seo/nudanskLinks.ts). Since 1 Dec 2026 (Anders: "google and bing need access to
+ * danish books too") it is the book's Danish page (seo/danishPages.ts: its first chapter or scene under the book's
+ * head, built in packs like the chapter pages), and `/nudansk/<title>/kapitel-N` (or a play's `akt-A-scene-S`) a
+ * chapter or scene; the same page for everyone, signed in or not. Every other name of the book (another Danish
+ * title, the English title, the id), a capital, `.html` or a trailing slash answers one permanent redirect to that
+ * address. A book the build wrote no Danish page for still opens in free mode in Danish (302, as before); a name
+ * that is no book goes to /nudansk.
  */
-function redirectNudanskBook(url: URL): Response {
-  const name = url.pathname.slice(NUDANSK_LINK_PREFIX.length).replace(/\/+$/, '')
-  const bookId = name && !name.includes('/') ? nudanskBookForSlug(name) : null
-  const location = bookId ? `/reader?book=${encodeURIComponent(bookId)}&mode=free&ref=nudansk` : NUDANSK_PAGE_PATH
-  return new Response(null, { status: 302, headers: { Location: location, 'Cache-Control': 'public, max-age=300', 'X-Robots-Tag': 'noindex' } })
+async function serveNudanskBook(request: Request, url: URL, env: SeoEnv): Promise<Response> {
+  const rest = url.pathname.slice(NUDANSK_LINK_PREFIX.length)
+  const [rawName = '', rawUnit = '', ...extra] = rest.replace(/(?:\.html)?\/*$/, '').split('/')
+  const bookId = rawName ? nudanskBookForSlug(rawName) : null
+  const bookPath = bookId ? danishBookPagePath(bookId) : null
+  if (!bookId || extra.length) return new Response(null, { status: 302, headers: { Location: NUDANSK_PAGE_PATH, 'Cache-Control': 'public, max-age=300', 'X-Robots-Tag': 'noindex' } })
+  if (!bookPath) {
+    if (rawUnit) return serveNotFound(request.method, url, env)
+    return new Response(null, { status: 302, headers: { Location: `/reader?book=${encodeURIComponent(bookId)}&mode=free&ref=nudansk`, 'Cache-Control': 'public, max-age=300', 'X-Robots-Tag': 'noindex' } })
+  }
+  const unit = rawUnit.toLowerCase()
+  if (unit && !DANISH_UNIT_RE.test(unit)) return serveNotFound(request.method, url, env)
+  const entry = danishPageEntry(bookId, unit)
+  if (!entry) return serveNotFound(request.method, url, env)
+  const clean = unit ? `${bookPath}/${unit}` : bookPath
+  if (url.pathname !== clean) {
+    return new Response(null, { status: 301, headers: { Location: clean + url.search, 'Cache-Control': 'public, max-age=86400' } })
+  }
+  const packResp = await env.ASSETS.fetch(new Request(`${url.origin}${entry.pack}`))
+  const page = packResp.ok ? chapterPageFromPack(await packResp.text(), entry.chapter, 'da') : null
+  if (!page) return serveNotFound(request.method, url, env)
+  // The book's link-preview card, described in Danish (brandedHtml's own alt is English).
+  const title = danishTitlesFor(bookId)[0] ?? GENERATED_BOOK_META[bookId]?.bookName ?? BOOK_META[bookId]?.bookName ?? 'Tinct'
+  const author = GENERATED_BOOK_META[bookId]?.author ?? BOOK_META[bookId]?.author ?? ''
+  const share = { image: `https://tinct.app/brand/20261201/books/${bookId}.jpg`, alt: author ? `${title}, ${DANISH_AUTHOR_NAMES[author.trim()]?.[0] ?? author.replace(/ and /g, ' og ')}` : title }
+  const resp = new Response(request.method === 'HEAD' ? null : brandedHtml(page, bookId, false, share), {
+    status: 200,
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': PUBLIC_PAGE_CACHE },
+  })
+  for (const [key, value] of Object.entries(SECURITY_HEADERS)) resp.headers.set(key, value)
+  if (!entry.indexable) resp.headers.set('X-Robots-Tag', 'noindex, follow')
+  return resp
 }
 export const isLabPathnameForTest = isLabPathname
 
@@ -630,7 +664,7 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       return serveModernEnglishPage(request, url, env, NUDANSK_PAGE_PATH)
     }
     if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith(NUDANSK_LINK_PREFIX)) {
-      return redirectNudanskBook(url)
+      return serveNudanskBook(request, url, env)
     }
     if ((request.method === 'GET' || request.method === 'HEAD') && /^\/shakespeare(?:\.html|\/)?$/.test(url.pathname)) {
       return serveModernEnglishPage(request, url, env, SHAKESPEARE_PAGE_PATH)
@@ -774,7 +808,7 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
     }
 
     // The chapter packs are read by the chapter route below, never fetched by a visitor.
-    if (url.pathname.startsWith(CHAPTER_PACK_PREFIX) || url.pathname.startsWith(PLAY_BOOK_PAGE_PREFIX)) return missingFileResponse(request.method)
+    if (url.pathname.startsWith(CHAPTER_PACK_PREFIX) || url.pathname.startsWith(DANISH_PACK_PREFIX) || url.pathname.startsWith(PLAY_BOOK_PAGE_PREFIX)) return missingFileResponse(request.method)
 
     // Chapter pages (16 Nov 2026): /read/{bookId}/chapter-N, the whole chapter in
     // Modern English beside its original (scripts/seo/build-chapter-pages.mjs),

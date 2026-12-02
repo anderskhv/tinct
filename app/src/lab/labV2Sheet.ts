@@ -20,10 +20,10 @@ import {
   type LabTheme,
 } from './labPrefs'
 import { defaultCompareEditionKey } from '../data/editionDefaults'
-import { LAB_SETTINGS_GROUPS } from './labSuperMenu'
+import { LAB_LANGUAGE_LABEL, LAB_SETTINGS_GROUPS } from './labSuperMenu'
 import type { Edition } from '../types'
 
-export type LabV2SheetLayer = 'reading' | 'advanced' | 'font' | 'account' | 'editions' | 'audio' | 'mainEdition' | 'audioEdition' | 'compareEdition' | 'catchup'
+export type LabV2SheetLayer = 'reading' | 'advanced' | 'font' | 'account' | 'editions' | 'audio' | 'mainEdition' | 'audioEdition' | 'compareEdition' | 'catchup' | 'language'
 
 /**
  * One height, in pixels, for every layer. Capped against the viewport so a
@@ -126,6 +126,8 @@ export const LAB_V2_SHEET_TITLES: Record<LabV2SheetLayer, string> = {
   font: 'Font',
   account: 'Account',
   catchup: 'Catch me up',
+  // Sprog (Danish step 1): the language of Tinct's answers (labSuperMenu.ts LAB_LANGUAGE_LABEL).
+  language: LAB_LANGUAGE_LABEL,
 }
 
 export function labV2SheetTitle(layer: LabV2SheetLayer): string {

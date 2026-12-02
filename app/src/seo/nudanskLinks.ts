@@ -54,3 +54,23 @@ export function nudanskBookForSlug(name: string): string | null {
   try { decoded = decodeURIComponent(name) } catch { /* a stray % is read as written */ }
   return slugs().get(danishSlug(decoded)) ?? null
 }
+
+// ===== The Danish book pages (Anders, 1 Dec 2026: crawlable Danish pages; src/seo/danishPages.ts) =====
+// `/nudansk/<slug>` is the book's Danish page (its first chapter or scene under the book's head, the list below);
+// `/nudansk/<slug>/kapitel-<n>` a chapter, `/nudansk/<slug>/akt-<a>-scene-<s>` (or `prolog`, `akt-<a>-prolog`) a
+// scene of the five plays with English scene pages. <slug> is the address above; the other names keep answering,
+// with a permanent redirect to it.
+
+/** A chapter's Danish page. `/nudansk/frankenstein/kapitel-5`. */
+export function danishChapterPath(bookId: string, chapter: number): string | null {
+  const book = nudanskBookPath(bookId)
+  return book ? `${book}/kapitel-${chapter}` : null
+}
+
+/** The Danish name of an English scene address: act-3-scene-1 → akt-3-scene-1, prologue → prolog, act-2-prologue → akt-2-prolog. */
+export function danishSceneSlug(englishSlug: string): string {
+  return englishSlug.replace(/^act-/, 'akt-').replace(/(^|-)prologue$/, '$1prolog')
+}
+
+/** The address under a Danish book page the Worker answers: a chapter or a scene. */
+export const DANISH_UNIT_RE = /^(?:kapitel-\d{1,5}|akt-\d{1,2}-scene-\d{1,2}|akt-\d{1,2}-prolog|prolog)$/

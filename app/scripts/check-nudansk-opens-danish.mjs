@@ -1,7 +1,7 @@
 // A book opened from the Danish page is read in Danish (Anders, 27 Nov 2026: "you pick a Danish book and then you
 // open it in English"). A guest gets free mode in modern Danish. A signed-in visitor gets the normal reader at the
 // same address (freeMode.ts), which opened the edition of their saved place, or English for a book they had not
-// opened. Now the link's mark (ref=nudansk, also what /nudansk/<title> redirects to) asks for modern Danish:
+// opened. Now the link's mark (ref=nudansk: the /nudansk card covers, and a /nudansk/<title> link without a Danish page) asks for modern Danish:
 // the reader opens at the reader's place, then changes edition the way its own edition choice does.
 // On a built app (dist/), in Chromium, on the desktop (1440×900) and a phone (390×844):
 // - signed in, Crito saved in the original at chapter 2 paragraph 4: opens in modern Danish, still chapter 2

@@ -169,14 +169,15 @@ export function otherFreeModeEdition(key: string, modern: FreeModeModernEdition 
  * The t menu in free mode (approved mockup, Anders 27 Nov 2026), made of the normal menu's own rows (labSuperMenu.ts),
  * so each keeps its icon and chevron:
  * - Summarize this chapter and Catch me up, each one of the device's free AI actions (freeModeAiRows.ts);
+ * - Sprog (Danish step 1, 1 Dec 2026), for a reader in a Danish edition or who reads Danish: /nudansk opens free mode;
  * - Appearance and Book settings;
  * - the way back to the page the reader came from, named for it ("Modern English classics"; the row's icon is the
  *   back arrow), or Library when the address names no such page; then Create profile, where a signed-in reader has
  *   Profile: the sign-up sheet, which returns to this address.
  * No counter and no selling line.
  */
-export function freeModeMenuRows(ref: FreeModeRef | null = FREE_MODE_REF): LabSuperMenuRow[] {
-  const normal = labSuperMenuRows({ phone: true, summarize: true })
+export function freeModeMenuRows(ref: FreeModeRef | null = FREE_MODE_REF, language?: string): LabSuperMenuRow[] {
+  const normal = labSuperMenuRows({ phone: true, summarize: true, language })
   const row = (id: LabSuperMenuId, change: Partial<LabSuperMenuRow> = {}): LabSuperMenuRow => {
     const own = { ...normal.find(item => item.id === id)! }
     delete own.ruleBefore
@@ -185,6 +186,8 @@ export function freeModeMenuRows(ref: FreeModeRef | null = FREE_MODE_REF): LabSu
   return [
     row('summarize', { label: 'Summarize this chapter' }),
     row('catchup'),
+    // Sprog, for a reader in a Danish edition (the /nudansk door) or who reads Danish (labLanguageNotice.ts).
+    ...(language !== undefined ? [row('language', { ruleBefore: true })] : []),
     row('text', { ruleBefore: true }),
     row('editions'),
     row('library', { label: ref ? FREE_MODE_HUB_NAMES[ref] : 'Library', ruleBefore: true }),

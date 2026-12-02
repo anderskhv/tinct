@@ -1,7 +1,8 @@
 /**
  * What a static scene page (`/read/{bookId}/{scene}`, src/seo/scenePages.tsx) asks the reader to do when it hands
- * over. The page opens `/reader?book=…&chapter=…&edition=modern-en` (a normal deep link) with the action in the
- * hash: `#scene=explain&sel=12.3-12.18`, `#scene=ask&q=…`, `#scene=primer`. The hash never reaches a server, a
+ * over. The page opens `/reader?book=…&chapter=…&edition=modern-en` (a normal deep link; `edition=modern-da` from a
+ * Danish page) with the action in the hash: `#scene=explain&sel=12.3-12.18`, `#scene=ask&q=…`, `#scene=primer`.
+ * The hash never reaches a server, a
  * referrer or the attribution record, so a reader's question is not written into any log; the reader reads it once
  * with the deep link and removes it from the address (labReaderHandoff.ts), so a reload never replays it.
  *
@@ -10,6 +11,15 @@
 
 /** The edition a scene page shows, and so the edition the reader opens for a hand-over. */
 export const SCENE_HANDOFF_EDITION = 'modern-en'
+
+/**
+ * The editions a page may hand over in, and so the editions a handed-over selection's word indexes may count in: the
+ * English pages' modern-en and the Danish pages' modern-da (/nudansk/{slug}, seo/danishPages.ts). Anything else is
+ * read as modern-en.
+ */
+export function sceneHandoffEdition(value: string | null | undefined): string {
+  return value === 'modern-da' ? value : SCENE_HANDOFF_EDITION
+}
 
 export const SCENE_HANDOFF_ACTIONS = [
   // A selection's actions (the reader's selection bar), or a typed question about the scene (`ask` with `q`).

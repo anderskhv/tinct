@@ -72,7 +72,9 @@
     const general = settings.length?.[row];
     const length = row ? (isLength(general) ? general : 'standard') : null;
     const instructions = [settings.instructions, action && settings.perAction?.[action]].map(t => typeof t === 'string' ? t.trim().slice(0, 400) : '').filter(Boolean);
-    const ai = { ...(length ? { length, row } : {}), ...(instructions.length ? { instructions } : {}) };
+    // The reader's Sprog (src/aiSettings.ts replyLanguage, set in the book reader's t menu): a named language for every answer.
+    const replyLanguage = settings.replyLanguage === 'da' || settings.replyLanguage === 'en' ? settings.replyLanguage : null;
+    const ai = { ...(length ? { length, row } : {}), ...(instructions.length ? { instructions } : {}), ...(replyLanguage ? { replyLanguage } : {}) };
     return Object.keys(ai).length ? ai : undefined;
   }
   function readingAngle(bookId) {
