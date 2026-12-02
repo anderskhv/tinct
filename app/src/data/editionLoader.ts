@@ -4,6 +4,7 @@ import { apiUrl } from '../utils/apiUrl'
 import { perfMark, perfMeasure } from '../utils/perf'
 import { CHAPTER_SHARDED_EDITION_IDS } from './editionShardRegistry'
 import { editionPatchesPath, editionShardManifestUrl, editionShardUrl, editionWholeUrl } from './editionUrls'
+import { chapterFileOf, chapterFromFile, isChapterManifestFormat, legacyChapterFile } from './chapterPacks'
 
 const cache = new Map<string, EditionData>()
 const inFlight = new Map<string, Promise<EditionData>>()
@@ -11,6 +12,13 @@ const manifestCache = new Map<string, ChapterShardManifest>()
 /** A chapter shard's text and the structure that travels beside it (kinds, links, figures). */
 type ChapterShard = Pick<Chapter, 'paragraphs' | 'kinds' | 'links' | 'figures'>
 const chapterShardCache = new Map<string, ChapterShard>()
+/**
+ * Chapter files in flight or fetched. A pack holds several chapters, so one
+ * request serves the reading window and the page turns after it. Bounded;
+ * the chapters taken from them stay in chapterShardCache.
+ */
+const chapterFileCache = new Map<string, Promise<unknown>>()
+const CHAPTER_FILE_CACHE_LIMIT = 24
 
 function chapterShardOf(chapter: { paragraphs: string[]; kinds?: unknown; links?: unknown; figures?: unknown }): ChapterShard {
   const shard: ChapterShard = { paragraphs: chapter.paragraphs }
@@ -40,14 +48,16 @@ interface EditionPatch {
 }
 
 interface ChapterShardManifest {
-  format: 'tinct-edition-chapters-v1'
+  /** v1 names each chapter's own file (`path`); v2 the pack that holds it (`pack`, src/data/chapterPacks.ts). */
+  format: 'tinct-edition-chapters-v1' | 'tinct-edition-chapters-v2'
   bookId: string
   editionKey: EditionKey
   chapters: Array<{
     number: number
     title: string
     section?: string
-    path: string
+    path?: string
+    pack?: string
     paragraphCount?: number
     /** Recorded by scripts/split-edition-chapters.cjs since 14 Oct 2026; older manifests omit it. */
     wordCount?: number
@@ -136,7 +146,7 @@ function isChapterShardManifest(data: unknown, bookId: string, editionKey: Editi
   if (!data || typeof data !== 'object') return false
   const d = data as Partial<ChapterShardManifest>
   return (
-    d.format === 'tinct-edition-chapters-v1' &&
+    isChapterManifestFormat(d.format) &&
     d.bookId === bookId &&
     d.editionKey === editionKey &&
     Array.isArray(d.chapters) &&
@@ -145,7 +155,7 @@ function isChapterShardManifest(data: unknown, bookId: string, editionKey: Editi
       ch &&
       typeof ch.number === 'number' &&
       typeof ch.title === 'string' &&
-      typeof ch.path === 'string'
+      (typeof ch.path === 'string' || typeof ch.pack === 'string')
     ))
   )
 }
@@ -191,20 +201,81 @@ async function loadChapterShard(
   if (!opts.bypassCache && chapterShardCache.has(cacheKey)) {
     return chapterShardCache.get(cacheKey)!
   }
-  const base = `/data/editions-chapters/${bookId}-${editionKey}/`
-  const chapterUrl = opts.bypassCache
-    ? `${base}${entry.path}?fresh=1`
-    : editionShardUrl(bookId, editionKey, entry.path, __BUILD_VERSION__)
-  const fetchInit: RequestInit = opts.bypassCache ? { cache: 'no-store' } : {}
-  const chapter = await fetchJson(chapterUrl, fetchInit)
-  if (!chapter || typeof chapter !== 'object' || !Array.isArray((chapter as { paragraphs?: unknown }).paragraphs)) {
-    throw new Error(`Edition ${bookId}-${editionKey} chapter ${entry.number} is malformed`)
-  }
-  const shard = chapterShardOf(chapter as { paragraphs: string[] })
+  const shard = chapterShardOf(await readChapterEntry(bookId, editionKey, entry, !!opts.bypassCache))
   if (!opts.bypassCache) {
     chapterShardCache.set(cacheKey, shard)
   }
   return shard
+}
+
+/**
+ * One chapter file (a pack or a v1 chapter file), fetched once for every
+ * chapter it holds. A failed fetch is forgotten, so the next read asks again.
+ */
+function fetchChapterFile(bookId: string, editionKey: string, file: string, bypassCache: boolean): Promise<unknown> {
+  if (bypassCache) return fetchJson(`/data/editions-chapters/${bookId}-${editionKey}/${file}?fresh=1`, { cache: 'no-store' })
+  const key = `${bookId}-${editionKey}/${file}`
+  const cached = chapterFileCache.get(key)
+  if (cached) {
+    // Most recently used last.
+    chapterFileCache.delete(key)
+    chapterFileCache.set(key, cached)
+    return cached
+  }
+  const version = typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : 'dev'
+  const pending = fetchJson(editionShardUrl(bookId, editionKey, file, version), {})
+  chapterFileCache.set(key, pending)
+  pending.catch(() => { if (chapterFileCache.get(key) === pending) chapterFileCache.delete(key) })
+  while (chapterFileCache.size > CHAPTER_FILE_CACHE_LIMIT) {
+    chapterFileCache.delete(chapterFileCache.keys().next().value as string)
+  }
+  return pending
+}
+
+type ChapterShardData = { paragraphs: string[]; kinds?: unknown; links?: unknown; figures?: unknown }
+
+function isChapterShardData(value: unknown): value is ChapterShardData {
+  return !!value && typeof value === 'object' && Array.isArray((value as { paragraphs?: unknown }).paragraphs)
+}
+
+/**
+ * A chapter's text from the file its manifest names. A pack that cannot be
+ * read falls back to the chapter's own v1 file: a reader who saved the book
+ * offline before packs existed keeps those in the service worker's cache,
+ * and an interrupted re-save can leave the new manifest before every pack.
+ */
+async function readChapterEntry(
+  bookId: string,
+  editionKey: string,
+  entry: { number: number; path?: string; pack?: string },
+  bypassCache: boolean,
+): Promise<ChapterShardData> {
+  const file = chapterFileOf(entry)
+  const malformed = new Error(`Edition ${bookId}-${editionKey} chapter ${entry.number} is malformed`)
+  try {
+    const chapter = chapterFromFile(await fetchChapterFile(bookId, editionKey, file, bypassCache), entry.number)
+    if (isChapterShardData(chapter)) return chapter
+    throw malformed
+  } catch (err) {
+    const legacy = legacyChapterFile(entry.number)
+    if (file === legacy) throw err
+    const chapter = chapterFromFile(await fetchChapterFile(bookId, editionKey, legacy, bypassCache).catch(() => null), entry.number)
+    if (isChapterShardData(chapter)) return chapter
+    throw err
+  }
+}
+
+/**
+ * One chapter's file contents for a manifest entry of this edition, for
+ * loaders that read the manifest themselves (the Bible's, labSource.ts).
+ * Shares the pack cache with the window loader. Throws when it cannot be read.
+ */
+export function readEditionChapterEntry(
+  bookId: string,
+  editionKey: string,
+  entry: { number: number; path?: string; pack?: string },
+): Promise<ChapterShardData> {
+  return readChapterEntry(bookId, editionKey, entry, false)
 }
 
 async function loadChapterShardedEdition(
@@ -449,6 +520,9 @@ export async function reloadEdition(bookId: string, editionKey: EditionKey): Pro
   manifestCache.delete(cacheKey)
   for (const key of chapterShardCache.keys()) {
     if (key.startsWith(`${cacheKey}-ch`)) chapterShardCache.delete(key)
+  }
+  for (const key of chapterFileCache.keys()) {
+    if (key.startsWith(`${cacheKey}/`)) chapterFileCache.delete(key)
   }
   return loadEdition(bookId, editionKey, { bypassCache: true })
 }

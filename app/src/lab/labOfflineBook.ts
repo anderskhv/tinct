@@ -13,7 +13,8 @@
  */
 import { CHAPTER_SHARDED_EDITION_IDS } from '../data/editionShardRegistry'
 import { bookHasThreads } from '../data/threadsAvailability'
-import { editionShardManifestUrl, editionShardPath, editionShardUrl, editionWholeUrl } from '../data/editionUrls'
+import { editionShardManifestUrl, editionShardUrl, editionWholeUrl } from '../data/editionUrls'
+import { manifestChapterFiles, type ChapterFileEntry } from '../data/chapterPacks'
 
 /** The service worker's edition/audio cache (CACHE_NAME in public/sw.js). */
 export const OFFLINE_EDITION_CACHE = 'tinct-offline-v3'
@@ -45,17 +46,22 @@ export function offlineEditionEntry(bookId: string, editionKey: string, version:
     : { editionKey, wholeUrl: editionWholeUrl(bookId, editionKey, version) }
 }
 
-/** Every chapter file a manifest names, as the loaders request it. */
+/** Every chapter file a manifest names (each pack once), as the loaders request it. */
 export function offlineChapterUrls(bookId: string, editionKey: string, version: string, manifest: unknown): string[] {
   const chapters = (manifest as { chapters?: unknown })?.chapters
   if (!Array.isArray(chapters)) return []
-  const urls: string[] = []
-  for (const entry of chapters as Array<{ number?: unknown; path?: unknown }>) {
-    if (typeof entry?.number !== 'number') continue
-    const path = typeof entry.path === 'string' && entry.path ? entry.path : editionShardPath(entry.number)
-    urls.push(editionShardUrl(bookId, editionKey, path, version))
-  }
-  return [...new Set(urls)]
+  return manifestChapterFiles(chapters as ChapterFileEntry[]).map(file => editionShardUrl(bookId, editionKey, file, version))
+}
+
+/**
+ * Cached files of a chapter-read edition that its current manifest no longer
+ * names: the per-chapter files a save before chapter packs left behind.
+ */
+export function staleOfflineChapterPaths(cachedPaths: Iterable<string>, bookId: string, editionKey: string, keptUrls: string[]): string[] {
+  const directory = `/data/editions-chapters/${bookId}-${editionKey}/`
+  const kept = new Set(keptUrls.map(url => new URL(url, 'https://tinct.app').pathname))
+  kept.add(`${directory}manifest.json`)
+  return [...new Set(cachedPaths)].filter(path => path.startsWith(directory) && !kept.has(path))
 }
 
 /** Book-level files the reader asks for beside the text: its cast, and verse lines for plays. */
@@ -223,10 +229,15 @@ export async function saveBookOffline({ bookId, editionKeys, hasVerseLines, onPr
   let total = entries.length + extras.length + 1
   onProgress(done, total)
   const chapterUrls: string[] = []
+  const chapterUrlsByEdition = new Map<string, string[]>()
   for (const entry of entries) {
     const response = await cacheOne(cache, paths, (entry.manifestUrl || entry.wholeUrl)!, { ...options, anyVersion: !entry.manifestUrl })
     if (!response) throw new Error(`Missing ${entry.editionKey}`)
-    if (entry.manifestUrl) chapterUrls.push(...offlineChapterUrls(bookId, entry.editionKey, version, await response.clone().json()))
+    if (entry.manifestUrl) {
+      const urls = offlineChapterUrls(bookId, entry.editionKey, version, await response.clone().json())
+      chapterUrlsByEdition.set(entry.editionKey, urls)
+      chapterUrls.push(...urls)
+    }
     done += 1
     total = entries.length + extras.length + 1 + chapterUrls.length
     onProgress(done, total)
@@ -238,6 +249,15 @@ export async function saveBookOffline({ bookId, editionKeys, hasVerseLines, onPr
   })
   // Removed while it ran: the reader's choice stands.
   if (background && (background.signal?.aborted || offlineBookRemoved(bookId))) throw new Error('stopped')
+  // Every file the manifests name is saved: the ones they no longer name go
+  // (a save before chapter packs kept one file per chapter).
+  for (const [editionKey, urls] of chapterUrlsByEdition) {
+    const stale = new Set(staleOfflineChapterPaths(paths, bookId, editionKey, urls))
+    if (!stale.size) continue
+    const requests = await cache.keys()
+    await Promise.all(requests.filter(request => stale.has(new URL(request.url).pathname)).map(request => cache.delete(request)))
+    for (const path of stale) paths.delete(path)
+  }
   const shell = await cacheAppShell()
   if (!shell) throw new Error('reader page not cached')
   done += 1

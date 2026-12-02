@@ -43,10 +43,13 @@ for (const name of await readdir(shardRoot)) {
   const manifest=JSON.parse(await readFile(join(dir,'manifest.json'),'utf8'))
   const whole=JSON.parse(await readFile(join(root,'data/editions',name+'.json'),'utf8'))
   if(manifest.chapters.length!==whole.chapters.length)mismatches.push('chapter-count')
+  // The build serves chapters in packs (scripts/chapter-packs.ts): `pack` names the file, keyed by chapter number.
+  const files=new Map()
+  const fileOf=async file=>{if(!files.has(file))files.set(file,JSON.parse(await readFile(join(dir,file),'utf8')));return files.get(file)}
   for(const entry of manifest.chapters) {
     const chapter=whole.chapters.find(c=>c.number===entry.number)
-    const shard=JSON.parse(await readFile(join(dir,entry.path),'utf8'))
-    if(!chapter || JSON.stringify(chapter.paragraphs)!==JSON.stringify(shard.paragraphs))
+    const shard=entry.pack?(await fileOf(entry.pack)).chapters?.[String(entry.number)]:await fileOf(entry.path)
+    if(!chapter || !shard || JSON.stringify(chapter.paragraphs)!==JSON.stringify(shard.paragraphs))
       mismatches.push(entry.number)
   }
   if(mismatches.length) { retained.push({edition:name,reason:'different source copies',chapters:mismatches});continue }
