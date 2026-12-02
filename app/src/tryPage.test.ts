@@ -34,7 +34,7 @@ describe('/about is the Try page, and /try redirects to it', () => {
     expect(response.headers.get('Cache-Control')).toBe('public, max-age=300, stale-while-revalidate=86400')
     expect(response.headers.get('Content-Security-Policy')).toContain("script-src 'self'")
     const html = await response.text()
-    expect(html).toContain('<h1 class="try-headline">Read and listen anywhere, with help always at hand.</h1>')
+    expect(html).toContain('<h1 class="try-headline">No text is beyond you.</h1>')
     expect(page).toContain('<link rel="canonical" href="https://tinct.app/about">')
     expect(page).toContain('<meta property="og:url" content="https://tinct.app/about">')
     // The title by search intent since 1 Dec 2026 (SEO audit).
@@ -177,30 +177,27 @@ describe('the reader in demo mode', () => {
 
 })
 
-describe('the reader plays itself (Anders, 19 Nov 2026)', () => {
-  const frames = [...script.matchAll(/\['(\d\d)', (\d), \d+\]/g)].map(match => ({ file: match[1], step: Number(match[2]) }))
-
-  it('shows four steps in the order the frames play them, and asks the visitor to do nothing', () => {
-    const titles = [...script.matchAll(/\{ title: '((?:[^'\\]|\\.)*)'|\{ title: "([^"]+)"/g)].map(match => match[1] ?? match[2])
-    expect(titles).toEqual(['Explain anything', "Read it in today's words", 'Hear it as you read', 'Get the gist in a minute'])
-    expect(page).toContain('<span data-try-title>Explain anything</span>')
-    expect(frames.map(frame => frame.step)).toEqual([...frames.map(frame => frame.step)].sort())
-    expect(new Set(frames.map(frame => frame.step))).toEqual(new Set([0, 1, 2, 3]))
+describe('the interactive reader preview (2 Dec 2026 redesign)', () => {
+  it('shows four active-reading moments and three sample texts (classic, Bible, PDF)', () => {
+    const steps = [...page.matchAll(/data-try-step="(\d)"/g)].map(match => Number(match[1]))
+    expect(steps).toEqual([0, 1, 2, 3])
+    expect(page).toContain('Explain it in the margin.')
+    expect(page).toContain('Argue with it.')
+    expect(page).toContain('Switch to modern English.')
+    expect(page).toContain('Listen in sync, or Talk.')
+    const books = [...page.matchAll(/data-try-book="([a-z]+)"/g)].map(match => match[1])
+    expect(books).toEqual(['meditations', 'romans', 'attention'])
     expect(page).not.toMatch(/data-try-item|data-try-hint|data-try-limit|<iframe/)
   })
 
-  it('has a desktop and a phone frame for every moment it plays', () => {
-    for (const { file } of frames) for (const kind of ['desktop', 'phone']) {
-      expect(statSync(`public/lab/try/frames/${kind}-${file}.webp`).size, `${kind}-${file}`).toBeGreaterThan(1000)
-    }
-  })
-
-  it('opens Meditations Book 2 from the frames, and the library from its action', () => {
+  it('links the hero and shelf to the library, Meditations, real books and /byob', () => {
     expect([...page.matchAll(/href="(\/reader\?[^"]+)"/g)].map(match => match[1])).toEqual(['/reader?book=meditations&amp;chapter=1'])
-    expect(page).toContain('href="/" data-try-start>Start reading</a>')
-    expect(page).not.toContain('try-closing')
-    expect(page).toContain('<a class="try-pill try-pill--cream try-only-phone" href="/">Start reading</a>')
-    expect(page).toContain('<a class="try-phone-more" href="#pricing">')
+    expect(page).toContain('href="/" data-try-start>Start reading free</a>')
+    expect(page).toContain('href="/byob"')
+    for (const cover of ['bible', 'odyssey', 'hamlet', 'meditations']) {
+      expect(page).toContain(`/covers/v2/${cover}.webp`)
+      expect(statSync(`public/covers/v2/${cover}.webp`).size, cover).toBeGreaterThan(1000)
+    }
   })
 
   it('calls nothing and scrolls nothing', () => {
