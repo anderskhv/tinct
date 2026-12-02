@@ -116,7 +116,7 @@ for (const plan of daPlans) {
   const linesFile = join(EDITIONS_DIR, `${bookId}-lines.json`)
   const rendered = da.renderDanishPages({
     plan, modern: readEdition(bookId, 'modern-da'), english: readEdition(bookId, 'modern-en'),
-    original: originalKey ? readEdition(bookId, originalKey) : null,
+    original: originalKey ? readEdition(bookId, originalKey) : null, originalKey,
     originalLines: plan.kind === 'scenes' && existsSync(linesFile) ? JSON.parse(readFileSync(linesFile, 'utf8')) : null,
   })
   const numbers = rendered.filter(page => page.chapterNumber > 0).map(page => page.chapterNumber)

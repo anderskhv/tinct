@@ -79,7 +79,7 @@ describe('The offered Danish editions (explicit allowlist)', () => {
  const book = getBook('to-the-lighthouse')!
  const edition = book.editions.find(e => e.key === 'modern-da')!
  it('uses explicit identities, never inferred from the language', () => {
-  expect([...OFFERED_DANISH_EDITIONS].sort()).toEqual(['a-little-princess/modern-da', 'adventures-of-sherlock-holmes/modern-da', 'alice-in-wonderland/modern-da', 'antigone/modern-da', 'apology/modern-da', 'arabian-nights/modern-da', 'aristotle-politics/modern-da', 'around-the-world-80-days/modern-da', 'as-you-like-it/modern-da', 'bacchae/modern-da', 'beautiful-stories-from-shakespeare/modern-da', 'beyond-good-and-evil/modern-da', 'candide/modern-da', 'comedy-of-errors/modern-da', 'communist-manifesto/modern-da', 'confessions/modern-da', 'coriolanus/modern-da', 'crime-and-punishment/modern-da', 'crito/modern-da', 'descartes-meditations/modern-da', 'faust-part-1/modern-da', 'fear-and-trembling/modern-da', 'frankenstein/modern-da', 'frederick-douglass/modern-da', 'genealogy-of-morals/modern-da', 'gilgamesh/modern-da', 'grimms-fairy-tales/modern-da', 'hamlet/modern-da', 'heart-of-darkness/modern-da', 'henry-iv-part-1/modern-da', 'hume-enquiry/modern-da', 'iliad-for-boys-and-girls/modern-da', 'ivan-ilyich/modern-da', 'jekyll-and-hyde/modern-da', 'jerusalem/modern-da', 'jungle-book/modern-da', 'kant-groundwork/modern-da', 'king-lear/modern-da', 'macbeth/modern-da', 'magna-carta/modern-da', 'master-and-margarita/modern-da', 'medea/modern-da', 'meditations/modern-da', 'merry-adventures-of-robin-hood/modern-da', 'middlemarch/modern-da', 'midsummer/modern-da', 'moby-dick/modern-da', 'notes-from-underground/modern-da', 'odyssey-for-boys-and-girls/modern-da', 'oedipus-at-colonus/modern-da', 'oedipus-rex/modern-da', 'on-liberty/modern-da', 'oresteia/modern-da', 'othello/modern-da', 'paradise-lost/modern-da', 'phaedo/modern-da', 'phaedrus/modern-da', 'pinocchio/modern-da', 'poetics/modern-da', 'richard-ii/modern-da', 'romeo-and-juliet/modern-da', 'sense-and-sensibility/modern-da', 'sonnets/modern-da', 'story-of-king-arthur-and-his-knights/modern-da', 'the-aeneid/modern-da', 'the-art-of-war/modern-da', 'the-manual/modern-da', 'the-prince/modern-da', 'the-republic/modern-da', 'the-secret-garden/modern-da', 'the-tempest/modern-da', 'to-the-lighthouse/modern-da', 'twelfth-night/modern-da', 'two-gentlemen-of-verona/modern-da', 'us-founding-documents/modern-da', 'utilitarianism/modern-da', 'vindication-rights-of-woman/modern-da', 'walden/modern-da', 'war-and-peace/modern-da', 'werther/modern-da', 'wind-in-the-willows/modern-da', 'wonder-book-and-tanglewood-tales/modern-da', 'wuthering-heights/modern-da'])
+  expect([...OFFERED_DANISH_EDITIONS].sort()).toEqual(['a-little-princess/modern-da', 'adventures-of-sherlock-holmes/modern-da', 'alice-in-wonderland/modern-da', 'antigone/modern-da', 'apology/modern-da', 'arabian-nights/modern-da', 'aristotle-politics/modern-da', 'around-the-world-80-days/modern-da', 'as-you-like-it/modern-da', 'bacchae/modern-da', 'beautiful-stories-from-shakespeare/modern-da', 'beyond-good-and-evil/modern-da', 'candide/modern-da', 'comedy-of-errors/modern-da', 'communist-manifesto/modern-da', 'confessions/modern-da', 'coriolanus/modern-da', 'crime-and-punishment/modern-da', 'crito/modern-da', 'descartes-meditations/modern-da', 'faust-part-1/modern-da', 'fear-and-trembling/modern-da', 'fear-and-trembling/original-da', 'frankenstein/modern-da', 'frederick-douglass/modern-da', 'genealogy-of-morals/modern-da', 'gilgamesh/modern-da', 'grimms-fairy-tales/modern-da', 'hamlet/modern-da', 'heart-of-darkness/modern-da', 'henry-iv-part-1/modern-da', 'hume-enquiry/modern-da', 'iliad-for-boys-and-girls/modern-da', 'ivan-ilyich/modern-da', 'jekyll-and-hyde/modern-da', 'jerusalem/modern-da', 'jungle-book/modern-da', 'kant-groundwork/modern-da', 'king-lear/modern-da', 'macbeth/modern-da', 'magna-carta/modern-da', 'master-and-margarita/modern-da', 'medea/modern-da', 'meditations/modern-da', 'merry-adventures-of-robin-hood/modern-da', 'middlemarch/modern-da', 'midsummer/modern-da', 'moby-dick/modern-da', 'notes-from-underground/modern-da', 'odyssey-for-boys-and-girls/modern-da', 'oedipus-at-colonus/modern-da', 'oedipus-rex/modern-da', 'on-liberty/modern-da', 'oresteia/modern-da', 'othello/modern-da', 'paradise-lost/modern-da', 'phaedo/modern-da', 'phaedrus/modern-da', 'pinocchio/modern-da', 'poetics/modern-da', 'richard-ii/modern-da', 'romeo-and-juliet/modern-da', 'sense-and-sensibility/modern-da', 'sonnets/modern-da', 'story-of-king-arthur-and-his-knights/modern-da', 'the-aeneid/modern-da', 'the-art-of-war/modern-da', 'the-manual/modern-da', 'the-prince/modern-da', 'the-republic/modern-da', 'the-secret-garden/modern-da', 'the-tempest/modern-da', 'to-the-lighthouse/modern-da', 'twelfth-night/modern-da', 'two-gentlemen-of-verona/modern-da', 'us-founding-documents/modern-da', 'utilitarianism/modern-da', 'vindication-rights-of-woman/modern-da', 'walden/modern-da', 'war-and-peace/modern-da', 'werther/modern-da', 'wind-in-the-willows/modern-da', 'wonder-book-and-tanglewood-tales/modern-da', 'wuthering-heights/modern-da'])
   expect(edition).toMatchObject({ language: 'da', style: 'modern', label: 'Moderne Dansk', aligned: true, hasAudio: false })
   expect(isOfferedDanishEdition('to-the-lighthouse', 'modern-da')).toBe(true)
   // Same book, other Danish keys; same key, other books: still withdrawn.
@@ -114,5 +114,31 @@ describe('The offered Danish editions (explicit allowlist)', () => {
   expect(hasRecordedAudio('to-the-lighthouse', 'modern-da')).toBe(false)
   expect(hasRecordedAudio('to-the-lighthouse', 'modern-en')).toBe(false)
   expect(searchPreReaderBooks('To the Lighthouse').some(b => b.id === 'to-the-lighthouse')).toBe(true)
+ })
+})
+
+describe("Kierkegaard's Danish original of Fear and Trembling (Anders, 2 Dec 2026)", () => {
+ const book = getBook('fear-and-trembling')!
+ const original = book.editions.find(e => e.key === 'original-da')!
+ it('is offered by its exact identity: readable, selectable and comparable with Modern English', () => {
+  expect(original).toMatchObject({ language: 'da', style: 'original', label: 'Original (1843)', aligned: true })
+  expect(editionHold('fear-and-trembling', 'original-da')).toBeUndefined()
+  expect(isEditionDiscoverable('fear-and-trembling', original)).toBe(true)
+  // Another book's Danish original stays withdrawn.
+  expect(editionHold('niels-lyhne', 'original-da')?.reason).toContain('Danish editions')
+  expect(selectableLabEditions('fear-and-trembling', book.editions).map(e => e.key)).toContain('original-da')
+  expect(getEditionSelectionViewModel('fear-and-trembling', 'original-da')!.compareOptions.map(e => e.key)).toContain('modern-en')
+  expect(getEditionSelectionViewModel('fear-and-trembling', 'modern-en')!.compareOptions.map(e => e.key)).toContain('original-da')
+ })
+ it('never becomes a default, and has no recorded audio to ask for', () => {
+  expect(defaultPrimaryEditionKey('fear-and-trembling', book.editions)).toBe('modern-en')
+  expect(defaultCompareEditionKey('fear-and-trembling', book.editions, 'modern-en', book.year)).toBeUndefined()
+  expect(hasRecordedAudio('fear-and-trembling', 'original-da')).toBe(false)
+ })
+ it('has the 184 paragraphs of the Modern Danish and Modern English editions, chapter by chapter', () => {
+  const counts = (key: string) => (JSON.parse(readFileSync(new URL(`../../public/data/editions/fear-and-trembling-${key}.json`, import.meta.url), 'utf8')) as { chapters: { paragraphs: string[] }[] }).chapters.map(c => c.paragraphs.length)
+  expect(counts('original-da')).toEqual([4, 15, 14, 35, 29, 22, 61, 4])
+  expect(counts('modern-en')).toEqual(counts('original-da'))
+  expect(counts('modern-da')).toEqual(counts('original-da'))
  })
 })

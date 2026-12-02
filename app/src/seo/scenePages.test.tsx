@@ -70,12 +70,14 @@ describe('scene page text', () => {
       for (const [at, text] of chapter.paragraphs.entries()) {
         if (!text.includes('_')) expect(paragraphs[at].textContent).toBe(curlyQuotes(text))
       }
-      // "Act 3, Scene 1 of 4" in the heading, the place under it; the play's name leads it, hidden (SEO audit, 1 Dec 2026).
+      // The play's name in the heading, "Act 3, Scene 1 of 4" after it, hidden (SEO audit, 1 Dec 2026; Anders, 2 Dec
+      // 2026: the scene shows in the top bar), the place under the author.
       const [scene, place] = chapter.title.split(' — ')
       const h1 = doc.querySelector('h1')!
-      expect(h1.querySelector('.sr-only')!.textContent).toBe(`${BOOKS[id]}: `)
+      expect(h1.querySelector('.sr-only')!.textContent).toMatch(new RegExp(`^: ${scene}( of \\d+)?$`))
       expect(h1.textContent).toMatch(new RegExp(`^${BOOKS[id]}: ${scene}( of \\d+)?$`))
-      if (place) expect(doc.querySelector('.chapter-name')!.textContent).toBe(place)
+      expect(doc.querySelector('.book-head-author')!.textContent).toBe('William Shakespeare')
+      if (place) expect(doc.querySelector('.book-head .chapter-name')!.textContent).toBe(place)
       expect(doc.querySelectorAll('h1')).toHaveLength(1)
       const shown = h1.textContent!.slice(BOOKS[id].length + 2)
       expect(doc.title.length).toBeLessThanOrEqual(60)
@@ -170,8 +172,12 @@ describe('the play\'s book page', () => {
     expect(doc.querySelector('meta[name="description"]')!.getAttribute('content')).toBe("Hamlet has 5 acts and 20 scenes. Read the full text free online in modern English beside William Shakespeare's original. No sign-up, no ads.")
     expect(doc.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe('https://tinct.app/read/hamlet')
     expect(doc.querySelector('h1')!.textContent).toBe('Hamlet')
-    expect(doc.querySelector('#book-structure')!.textContent).toBe('5 acts · 20 scenes')
-    expect(doc.querySelector('h2.lab-passage-headline')!.textContent).toBe('Act 1, Scene 1 of 5')
+    // Only the title and author above the text (Anders, 2 Dec 2026): no structure pill, no "All 20 scenes", the scene
+    // named in a hidden h2; the list is reached by the end-of-scene Contents link.
+    expect(doc.querySelector('#book-structure')).toBeNull()
+    expect(doc.querySelector('.book-head-facts:not(.book-head-shelves)')).toBeNull()
+    expect(doc.querySelector('.book-head h2.sr-only')!.textContent).toBe('Act 1, Scene 1 of 5')
+    expect(doc.querySelector('.scene-contents')!.getAttribute('href')).toBe('/read/hamlet#chapters')
     const list = [...doc.querySelectorAll('#chapters ol > li > a')]
     expect(list).toHaveLength(20)
     expect(list[0].getAttribute('href')).toBe('/read/hamlet')

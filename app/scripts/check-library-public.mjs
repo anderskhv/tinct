@@ -363,10 +363,11 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
   assert(await link.isVisible(),'the book page links chapter 3 to its chapter page');
   await link.click();
   await p.waitForURL(url=>url.pathname===`/read/${LINKED}/chapter-3`,{waitUntil:'domcontentloaded'});
-  await p.waitForFunction(([book,heading])=>{const root=document.querySelector('[data-chapter-page]');
-   const h1=document.querySelector('h1'),lead=h1?.querySelector('.sr-only')?.textContent||'';
-   // The book's name leads the h1, visually hidden (SEO audit, 1 Dec 2026): the shown heading is the rest.
-   return root?.dataset.bookId===book&&root.dataset.chapter==='3'&&lead==='Wuthering Heights: '&&h1.textContent.slice(lead.length).trim()===heading;},[LINKED,CHAPTER_3],{timeout:45000});
+  await p.waitForFunction(([book,title,heading])=>{const root=document.querySelector('[data-chapter-page]');
+   const h1=document.querySelector('h1'),hidden=h1?.querySelector('.sr-only')?.textContent||'';
+   // The h1 shows the book's title and names the chapter after it, visually hidden (SEO audit, 1 Dec 2026; since
+   // 2 Dec 2026 only the title and author stand above the text, the chapter shows in the top bar).
+   return root?.dataset.bookId===book&&root.dataset.chapter==='3'&&hidden===': '+heading&&h1.textContent===title+': '+heading;},[LINKED,TITLE,CHAPTER_3],{timeout:45000});
   await p.screenshot({path:`${shots}/${label}-chapter-link-reader.png`});
   console.log('BOOK_LINK_CHAPTER '+JSON.stringify({engine,url:p.url()}));
   await c.close();

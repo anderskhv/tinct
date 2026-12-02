@@ -11,7 +11,7 @@ import {
 } from './danishPages'
 import { nudanskBooks } from './modernEnglishPage'
 import { danishSceneSlug, nudanskBookForSlug } from './nudanskLinks'
-import { DA_PAGE_COPY, EN_PAGE_COPY, englishLeaksIn } from './pageCopy'
+import { DA_PAGE_COPY, EN_PAGE_COPY, danishLanguageName, englishLeaksIn } from './pageCopy'
 import { renderScenePages } from './scenePages'
 
 const holds = availability.editions as Record<string, unknown>
@@ -99,10 +99,42 @@ describe('the pages', () => {
     expect(crito[0].html).toContain('<p class="book-head-author">Platon</p>')
     expect(crito[0].html).toContain(`<p id="lab-p-0" class="lab-hearing-line" data-p="0">`)
     expect(frankenstein[0].html).toContain('<title>Frankenstein på nudansk, gratis | Tinct</title>')
-    expect(frankenstein[0].html).toContain('4 breve · 24 kapitler')
-    expect(frankenstein[0].html).toContain('<a href="/read/frankenstein" hreflang="en" data-scene-keep>Læs på engelsk</a>')
+    // Only the title and author above the text (Anders, 2 Dec 2026): no structure pill, no "Alle 28 kapitler", no
+    // "Læs på engelsk" (hreflang names the English page); the book's units stay in its description.
+    expect(frankenstein[0].html).toContain('4 breve og 24 kapitler')
+    expect(frankenstein[0].html).not.toMatch(/book-structure|book-head-facts|Læs på engelsk|Alle 28 kapitler|lab-passage-headline/)
+    expect(frankenstein[0].html).toContain('<h1 class="book-head-title">Frankenstein</h1>\n<p class="book-head-author">Mary Shelley</p>')
+    expect(frankenstein[0].html).toContain('<h2 class="sr-only">Brev 1 af 4</h2>')
+    expect(frankenstein[5].html).toContain('<h1 class="book-head-title">Frankenstein<span class="sr-only">: Kapitel 1 af 24</span></h1>')
+    expect(frankenstein[5].html.match(/<h1\b/g)).toHaveLength(1)
+    expect(frankenstein[5].html).toContain('<a class="scene-contents" href="/nudansk/frankenstein#chapters" data-scene-keep>Indhold</a>')
     expect(frankenstein[0].html).toContain('<a class="lab-v2-library-back" href="/nudansk"')
-    expect(hamlet[0].html).toContain('5 akter · 20 scener')
+    expect(hamlet[0].html).toContain('Hamlet af William Shakespeare: 20 scener på nudansk')
+    expect(hamlet[0].html).not.toContain('5 akter · 20 scener')
+  })
+
+  it('name the other text by its language in the switch (Anders, 2 Dec 2026: "Nudansk | Engelsk")', () => {
+    const switches = (html: string) => [...html.matchAll(/<div class="chapter-view-switch is-(desk|phone)"[^>]*>(.*?)<\/div>/g)]
+      .map(match => `${match[1]}: ${[...match[2].matchAll(/>([^<]+)<\/button>/g)].map(button => button[1]).join(' | ')}`)
+    for (const page of [frankenstein[0], frankenstein[5], hamlet[3]]) {
+      expect(switches(page.html)).toEqual(['desk: Engelsk | Nudansk | Begge', 'phone: Nudansk | Engelsk'])
+      expect(page.html).toContain('<div class="chapter-col chapter-col-original" lang="en">\n<p class="chapter-col-head" lang="da">Engelsk</p>')
+    }
+    // An original in another language is named by that language, and its column carries it.
+    const fear = renderDanishPages({
+      plan: planOf('fear-and-trembling'), modern: edition('fear-and-trembling', 'modern-da'), english: edition('fear-and-trembling', 'modern-en'),
+      original: edition('fear-and-trembling', 'original-da'), originalKey: 'original-da',
+    })
+    expect(switches(fear[2].html)).toEqual(['desk: Dansk | Nudansk | Begge', 'phone: Nudansk | Dansk'])
+    expect(fear[2].html).toContain('<div class="chapter-col chapter-col-original" lang="da">')
+    const pinocchio = renderDanishPages({
+      plan: planOf('pinocchio'), modern: edition('pinocchio', 'modern-da'), english: edition('pinocchio', 'modern-en'),
+      original: edition('pinocchio', 'original-it'), originalKey: 'original-it',
+    })
+    expect(switches(pinocchio[2].html)).toEqual(['desk: Italiensk | Nudansk | Begge', 'phone: Nudansk | Italiensk'])
+    expect(danishLanguageName('ru')).toBe('Russisk')
+    expect(danishLanguageName('de')).toBe('Tysk')
+    expect(danishLanguageName('xx')).toBe('Original')
   })
 
   it('show no English interface string', () => {

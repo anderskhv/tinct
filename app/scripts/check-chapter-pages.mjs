@@ -89,21 +89,25 @@ try {
       const html = await resp.text()
       assert.ok(!/name="robots"/.test(html))
       assert.ok(html.includes('<title>Read Jane Eyre online free, in modern English | Tinct</title>'), 'book title')
-      assert.ok(html.includes('<span class="book-structure" id="book-structure">38 chapters</span>'), 'structure pill')
+      // Title and author above the text, nothing else (Anders, 2 Dec 2026); the book's units are in the description.
+      assert.ok(html.includes('<h1 class="book-head-title">Jane Eyre</h1>\n<p class="book-head-author">Charlotte Brontë</p>'), 'title and author')
+      assert.ok(!html.includes('book-structure') && html.includes('Jane Eyre has 38 chapters.'), 'no pill; the units in the description')
+      assert.ok(html.includes('<a class="scene-contents" href="/read/jane-eyre#chapters" data-scene-keep>Contents</a>'), 'the Contents link')
       assert.ok(html.includes('<link rel="canonical" href="https://tinct.app/read/jane-eyre">'))
       assert.ok(html.includes('class="chapter-col chapter-col-modern"') && html.includes('class="chapter-col chapter-col-original"'), 'both texts')
       assert.ok(text(html).includes('There was no possibility of taking a walk that day.'), 'original chapter 1')
       assert.ok(html.includes('<a href="/read/jane-eyre/chapter-38" data-scene-keep>'), 'chapter list')
       assert.ok(!html.includes('<!--tinct:reader-css-->') && /<link[^>]+href="\/assets\/[^"]+\.css"/.test(html), 'reader CSS stamped')
-      ok(`${bot} /read/jane-eyre: chapter 1 text in both versions, the pill, the new title, the chapter list`, `${html.length} bytes`)
+      ok(`${bot} /read/jane-eyre: chapter 1 text in both versions, title and author, the new title, the chapter list and Contents link`, `${html.length} bytes`)
     }
     {
       const html = await (await crawl('/read/jane-eyre/chapter-1', ua)).text()
       assert.ok(html.includes('<link rel="canonical" href="https://tinct.app/read/jane-eyre">'))
       const c26 = await (await crawl('/read/jane-eyre/chapter-26', ua)).text()
-      // Titles at most 60 characters and the book's name leading the h1, hidden (SEO audit, 1 Dec 2026).
+      // Titles at most 60 characters; the h1 names the book and, hidden, the chapter (SEO audit, 1 Dec 2026; Anders,
+      // 2 Dec 2026: the chapter shows in the top bar).
       assert.ok(c26.includes('<title>Jane Eyre, Chapter 26 of 38 in modern English | Tinct</title>'))
-      assert.ok(c26.includes('<span class="sr-only">Jane Eyre: </span>Chapter 26<span class="chapter-of"> of 38</span>'))
+      assert.ok(c26.includes('<h1 class="book-head-title">Jane Eyre<span class="sr-only">: Chapter 26 of 38</span></h1>'))
       assert.ok(c26.includes('<link rel="canonical" href="https://tinct.app/read/jane-eyre/chapter-26">'))
       const odyssey = await crawl('/read/odyssey/chapter-1', ua)
       assert.equal(odyssey.status, 200)
@@ -113,7 +117,7 @@ try {
       assert.equal(llms.status, 200)
       assert.ok((await llms.text()).includes('https://tinct.app/read/{book}/chapter-N'))
       const hamlet = await (await crawl('/read/hamlet', ua)).text()
-      assert.ok(hamlet.includes('<title>Read Hamlet free, scene by scene in modern English | Tinct</title>') && hamlet.includes('id="book-structure">5 acts · 20 scenes<'))
+      assert.ok(hamlet.includes('<title>Read Hamlet free, scene by scene in modern English | Tinct</title>') && !hamlet.includes('book-structure') && hamlet.includes('<h2 class="sr-only">Act 1, Scene 1 of 5</h2>'))
       ok(`${bot}: chapter-1 canonical → /read/jane-eyre; chapter-26 "of 38" and its title; /read/odyssey/chapter-1 indexable; /llms.txt; /read/hamlet`)
     }
   }
