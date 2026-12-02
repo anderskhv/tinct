@@ -91,7 +91,7 @@ describe('the shared e-ink sheet only paints an e-ink panel', () => {
     // Light papers on the panel: white, near-black ink, the selection bar black with white words.
     const light = declsFor('html[data-eink-paper="light"],html[data-eink-paper="light"] body,\nhtml[data-eink-paper="light"] .lab') + declsFor('html[data-eink-paper="light"] .lab')
     expect(light).toMatch(/--lab-paper:#fff!important/)
-    expect(light).toMatch(/--lab-pbar:#111!important/)
+    expect(light).toMatch(/--lab-pbar:#fff!important;--lab-pbar-ink:#111!important/) // round 6: a light bar with an ink hairline
   })
 
   test('saved highlights are flat strokes on any panel, not the textured careful-hand filter', () => {
@@ -118,10 +118,10 @@ describe('Android 1.4', () => {
     expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty('@capacitor/status-bar')
   })
 
-  test('version 1.7-eink, versionCode 8', () => {
+  test('version 1.8-eink, versionCode 9', () => {
     const gradle = read('android/app/build.gradle')
-    expect(gradle).toMatch(/versionCode 8\n/)
-    expect(gradle).toContain('versionName "1.7-eink"')
+    expect(gradle).toMatch(/versionCode 9\n/)
+    expect(gradle).toContain('versionName "1.8-eink"')
   })
 })
 
@@ -201,7 +201,7 @@ describe('round 3 (2 Dec 2026, Anders on the round-2 panel sheets)', () => {
     expect(panelBarTip(boxes, true)).toBe(110)
     expect(panelBarTip(boxes, false)).toBe(500)
     const bar = read('src/lab/marginPhone/LabPhoneBar.tsx')
-    expect(bar).toContain("const gap = panel ? 6 : 12")
+    expect(bar).toContain('panelBarPlace({ top, bottom }, lines, height, window.innerHeight)')
   })
 })
 
@@ -215,7 +215,10 @@ describe('round 4 (2 Dec 2026)', () => {
 
   test('the colour swatches are perfect circles on the panel', () => {
     const swatch = declsFor('html[data-eink-panel="true"] .lab .lab-pbar .lab-pbar-swatch')
-    for (const decl of ['flex:0 0 20px!important', 'width:20px!important', 'height:20px!important', 'min-height:20px!important', 'max-height:20px!important', 'aspect-ratio:1/1', 'border-radius:50%!important']) expect(swatch).toContain(decl)
+    // Round 6: 16px circles in a thin ink ring (they were 20px).
+    for (const decl of ['flex:0 0 16px!important', 'width:16px!important', 'height:16px!important', 'min-height:16px!important', 'max-height:16px!important']) expect(swatch).toContain(decl)
+    expect(ruleFor('html[data-eink-panel="true"] .lab .lab-pbar .lab-pbar-swatch[data-testid')).toBe('')
+    expect(declsFor('html[data-eink-panel="true"] .lab .lab-pbar .lab-pbar-swatch[aria-pressed="true"]')).toContain('outline:1px solid var(--lab-pbar-ink)!important;outline-offset:3px!important')
   })
 })
 
@@ -232,16 +235,57 @@ describe('round 5 (2 Dec 2026)', () => {
     expect(declsFor('html[data-eink-panel="true"] .lab .lab-contents-v2')).toMatch(/--row:44px!important/)
   })
 
-  test('library proposal B, "Quiet table": one flat #ddd field down to the books\' horizon, Playfair heads, no drawing', () => {
-    expect(ruleFor('html[data-eink-paper="light"] .hero-book::before')).toMatch(/background:#ddd;z-index:-1/)
-    expect(ruleFor('html[data-eink-paper="light"] .rt-stage::before')).toMatch(/bottom:calc\(var\(--bh,240px\)\*\.05\);background:#ddd/)
-    expect(ruleFor('html[data-eink-paper="light"] .shelf h2')).toMatch(/'Playfair Display'/)
-    expect(sheet).not.toMatch(/linear-gradient|radial-gradient|box-shadow:[^n]/)
-  })
-
   test('the panel loads Tinct\'s fonts for the library, on a panel only', () => {
     const js = read('public/lab/display-profile.js')
     expect(js).toContain("if(panel)loadPanelFonts()")
     expect(js).toContain("link.href='/fonts/tinct-fonts.css'")
+  })
+})
+
+describe('round 6 (2 Dec 2026)', () => {
+  test('library "C · Bookplate" (Anders\'s pick): centred page, matted covers, small-caps heads between hairlines', () => {
+    expect(ruleFor('html[data-eink-paper="light"] #header')).toMatch(/border-bottom:3px double #111!important/)
+    expect(ruleFor('html[data-eink-paper="light"] .hero-book canvas.cover')).toMatch(/outline:1px solid #111!important;outline-offset:6px!important/)
+    expect(ruleFor('html[data-eink-paper="light"] .shelf h2')).toMatch(/font-variant:small-caps!important/)
+    expect(ruleFor('html[data-eink-paper="light"] .shelf h2::before')).toMatch(/flex:1;height:1px;background:#111/)
+    expect(ruleFor('html[data-eink-paper="light"] .hero-copy')).toMatch(/text-align:center!important/)
+    // B's field is gone.
+    expect(sheet).not.toMatch(/hero-book::before|rt-stage::before|Quiet table/)
+    expect(sheet).not.toMatch(/linear-gradient|radial-gradient|box-shadow:[^n]/)
+  })
+
+  test('the panel selection bar is a light print tool with a hairline, not a black slab', () => {
+    const bar = declsFor('html[data-eink-panel="true"] .lab .lab-pbar')
+    expect(bar).toMatch(/height:34px!important/)
+    expect(bar).toMatch(/border:1px solid var\(--lab-pbar-ink\)!important/)
+    expect(declsFor('html[data-eink-paper="night"] .lab')).toMatch(/--lab-pbar:#000!important;--lab-pbar-ink:#eee!important/)
+    expect(declsFor('html[data-eink-panel="true"] .lab .lab-pbar.is-away::after')).toMatch(/display:none!important/)
+    // In the margin above the first line (or below the last) it spans the page and stands in for the running head.
+    expect(declsFor('html[data-eink-panel="true"] .lab .lab-pbar.is-edge')).toMatch(/right:10px!important;width:auto!important/)
+    expect(declsFor('html[data-eink-panel="true"] .lab:has(.lab-pbar.is-edge.is-above) .lab-header')).toMatch(/visibility:hidden!important/)
+  })
+
+  test('the panel selection bar never covers a line of text', async () => {
+    const { panelBarPlace, textRows } = await import('./lab/marginPhone/LabPhoneBar')
+    // Lines 30px tall with 8px gaps between 100 and 556; the page is 600 tall; the bar is 34px.
+    const lines = textRows(Array.from({ length: 12 }, (_, i) => ({ top: 100 + i * 38, bottom: 130 + i * 38, width: 500, height: 30 })))
+    const clear = (top: number) => lines.every(line => top + 34 <= line.top || top >= line.bottom)
+    // A selection mid-page: no gap fits, so the bar goes to the nearer margin (above the first line here).
+    const mid = panelBarPlace({ top: 252, bottom: 282 }, lines, 34, 600)
+    expect(clear(mid.top)).toBe(true)
+    expect(mid.adjacent).toBe(false)
+    // On the first line: right above it, 6px off the words, with its pointer.
+    const first = panelBarPlace({ top: 100, bottom: 130 }, lines, 34, 600)
+    expect(first).toEqual({ top: 60, below: false, adjacent: true, edge: true })
+    // On the last line: right below it.
+    const last = panelBarPlace({ top: 518, bottom: 548 }, lines, 34, 600)
+    expect(last).toEqual({ top: 554, below: true, adjacent: true, edge: true })
+    expect(clear(last.top)).toBe(true)
+    // A paragraph gap that holds the bar is used before a margin: 48px between line 5 and line 6.
+    const rects = Array.from({ length: 12 }, (_, i) => ({ top: 100 + i * 38 + (i >= 5 ? 40 : 0), bottom: 130 + i * 38 + (i >= 5 ? 40 : 0), width: 500, height: 30 }))
+    const spaced = textRows(rects)
+    const gapPlace = panelBarPlace({ top: 330, bottom: 360 }, spaced, 34, 700)
+    expect(spaced.every(line => gapPlace.top + 34 <= line.top || gapPlace.top >= line.bottom)).toBe(true)
+    expect(gapPlace).toEqual({ top: 290, below: false, adjacent: true, edge: false })
   })
 })

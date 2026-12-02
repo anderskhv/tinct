@@ -76,6 +76,48 @@ function onEinkPanel(): boolean {
   return typeof document !== 'undefined' && document.documentElement.getAttribute('data-eink-panel') === 'true'
 }
 
+/** The page's text on an e-ink panel: every line the bar must keep clear of. */
+const PANEL_TEXT = '.lab .lab-passage .lab-hearing-word, .lab .lab-passage-headline, .lab .lab-book-opening-title, .lab .lab-book-opening-author, .lab .lab-first-hint-line'
+type Band = { top: number; bottom: number }
+/** Text boxes merged into visual lines (rows), top to bottom. */
+export function textRows(rects: ReadonlyArray<{ top: number; bottom: number; width: number; height: number }>): Band[] {
+  const rows: Band[] = []
+  for (const r of rects.filter(r => r.width > 0 && r.height > 0).map(r => ({ top: r.top, bottom: r.bottom })).sort((a, b) => a.top - b.top)) {
+    const last = rows[rows.length - 1]
+    if (last && r.top < last.bottom - 1) last.bottom = Math.max(last.bottom, r.bottom)
+    else rows.push({ ...r })
+  }
+  return rows
+}
+/**
+ * Where the panel's bar goes: the free band (between two text lines, or the margin above the first line or below the
+ * last) nearest the selection that holds the bar, above the selection first. In a band next to the selection the bar
+ * sits 6px from the words and keeps its pointer (adjacent); in a farther band it is centred there without one.
+ */
+export function panelBarPlace(sel: Band, lines: ReadonlyArray<Band>, height: number, viewHeight: number): { top: number; below: boolean; adjacent: boolean; edge?: boolean } {
+  const GAP = 6, EDGE = 4
+  const bands: Band[] = []
+  let from = EDGE
+  for (const line of lines) { if (line.top > from) bands.push({ top: from, bottom: line.top }); from = Math.max(from, line.bottom) }
+  bands.push({ top: from, bottom: viewHeight - EDGE })
+  const fits = bands.filter(band => band.bottom - band.top >= height + 2)
+  const above = fits.filter(band => band.bottom <= sel.top + 1).sort((a, b) => b.bottom - a.bottom)[0]
+  const below = fits.filter(band => band.top >= sel.bottom - 1).sort((a, b) => a.top - b.top)[0]
+  const distance = (band: Band | undefined, isAbove: boolean) => !band ? Infinity : isAbove ? sel.top - band.bottom : band.top - sel.bottom
+  const useAbove = distance(above, true) <= distance(below, false)
+  const band = useAbove ? above : below
+  if (!band) return { top: Math.max(EDGE, sel.top - GAP - height), below: false, adjacent: true }
+  const adjacent = useAbove ? sel.top - band.bottom < 8 : band.top - sel.bottom < 8
+  // The margin above the first line or below the last: the bar spans the page there, like a running head.
+  const edge = band === bands[0] || band === bands[bands.length - 1]
+  const room = band.bottom - band.top - height
+  if (adjacent) {
+    const gap = Math.min(GAP, Math.max(1, room))
+    return { top: useAbove ? band.bottom - gap - height : band.top + gap, below: !useAbove, adjacent, edge }
+  }
+  return { top: band.top + Math.round(room / 2), below: !useAbove, adjacent, edge }
+}
+
 const LAST_COLOR_KEY = 'tinct-highlight-color'
 export function lastHighlightColor(): HighlightColor {
   try { const saved = localStorage.getItem(LAST_COLOR_KEY); return HIGHLIGHT_COLORS.find(c => c.key === saved)?.key ?? 'gold' } catch { return 'gold' }
@@ -125,7 +167,7 @@ export function LabPhoneBar(props: LabPhoneBarProps) {
   // A newly applied mark keeps the same toolbar; only its next highlighter
   // press opens colours. Opening a different saved mark may show them directly.
   useEffect(() => { setPaletteOpen(!!existingColor) }, [text, props.fallbackX, fallbackY])
-  const [place, setPlace] = useState<{ top: number; left: number; tip: number; below: boolean } | null>(null)
+  const [place, setPlace] = useState<{ top: number; left: number; tip: number; below: boolean; adjacent?: boolean; edge?: boolean } | null>(null)
   useReaderSelectionCopy(text)
   useLayoutEffect(() => {
     const at = () => {
@@ -141,9 +183,23 @@ export function LabPhoneBar(props: LabPhoneBarProps) {
       // An e-ink panel (Anders, 2 Dec 2026: the bar sat away from the words on a Boox): the bar points at the
       // selection's nearest line (its last line below it, its first line above it), 6px from the words.
       const panel = document.documentElement.getAttribute('data-eink-panel') === 'true'
-      const gap = panel ? 6 : 12
+      if (panel && boxes.length) {
+        // Round 6 (Anders): on a panel the bar never covers a line of text. It goes in the nearest free band
+        // between text lines (above the selection first), else in the margin above or below the text block.
+        // Only text on this page: a paginated chapter keeps its other pages' lines beside the window.
+        const onPage = (r: DOMRect) => r.right > 0 && r.left < window.innerWidth && r.bottom > 0 && r.top < window.innerHeight
+        const lines = textRows(Array.from(document.querySelectorAll(PANEL_TEXT)).flatMap(node => Array.from(node.getClientRects())).filter(onPage))
+        const spot = panelBarPlace({ top, bottom }, lines, height, window.innerHeight)
+        const tip = panelBarTip(boxes, spot.below)
+        const across = spot.edge
+          ? { left: 10, tip: Math.round(Math.max(26, Math.min(window.innerWidth - 26, tip)) - 10) }
+          : phoneBarLeft(tip, Math.ceil(ref.current?.getBoundingClientRect().width || 0), window.innerWidth)
+        setPlace({ top: spot.top, ...across, below: spot.below, adjacent: spot.adjacent, edge: spot.edge })
+        return
+      }
+      const gap = 12
       const below = bottom + gap + height <= low || top - gap - height < header + 8
-      const tip = panel && boxes.length ? panelBarTip(boxes, below) : first ? first.left + Math.min(first.width / 2, 24) : props.fallbackX ?? window.innerWidth / 2
+      const tip = first ? first.left + Math.min(first.width / 2, 24) : props.fallbackX ?? window.innerWidth / 2
       const across = phoneBarLeft(tip, Math.ceil(ref.current?.getBoundingClientRect().width || 0), window.innerWidth)
       setPlace({ top: below ? Math.min(low - height, bottom + gap) : Math.max(header + 8, top - gap - height), ...across, below })
     }
@@ -194,7 +250,7 @@ export function LabPhoneBar(props: LabPhoneBarProps) {
   return (
     <div
       ref={ref}
-      className={`lab-pbar${place?.below === false ? ' is-above' : ''}`}
+      className={`lab-pbar${place?.below === false ? ' is-above' : ''}${place?.adjacent === false ? ' is-away' : ''}${place?.edge ? ' is-edge' : ''}`}
       data-testid="lab-phone-bar"
       data-state={existingColor && paletteOpen ? 'existing' : 'menu'}
       role="toolbar"
