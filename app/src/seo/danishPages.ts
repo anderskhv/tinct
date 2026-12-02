@@ -21,6 +21,10 @@
  * LabApp's scene hand-over), so the Danish pages have no selection bar and no "Highlight any passage" hint; the
  * margin's introduction and the ask field hand over at edition=modern-da.
  *
+ * The text switch names the other text by its language, in Danish (Anders, 2 Dec 2026: "make the switch between
+ * nudansk and 'english' and then its implied that its orig-english"): "Nudansk | Engelsk" beside an English original
+ * or English translation, "Dansk", "Tysk", "Italiensk", "Russisk" … beside an original in that language.
+ *
  * Pure: no file system. scripts/seo/build-chapter-pages.mjs bundles this module and writes the files.
  */
 import { BOOKS } from '../data/bookRegistry'
@@ -34,10 +38,10 @@ import { CHAPTER_CSS_PLACEHOLDER, chapterLabels, chapterName, renderChapterMinim
 import { hreflangLinks, type DanishCounterpart } from './hreflang'
 import { danishAuthor, hasLiveModernDanish, NUDANSK_PATH } from './modernEnglishPage'
 import { danishChapterPath, danishSceneSlug, nudanskBookPath } from './nudanskLinks'
-import { DA_PAGE_COPY, DA_WORDS, type UnitCopy } from './pageCopy'
+import { DA_PAGE_COPY, DA_WORDS, danishLanguageName, type ReadingPageCopy, type UnitCopy } from './pageCopy'
 import {
   READER_CSS_PLACEHOLDER, READER_ROOT_STYLE, SCENE_PAGE_BOOKS, SCENE_PAGE_ORIGIN, act, askField, escapeHtml, headerHtml,
-  headingBookHtml, pageFooterHtml, positionHtml, renderMinimap, renderParagraph, sceneAssetPlaceholder, sceneHandoffHref,
+  bookHeadHtml, pageFooterHtml, positionHtml, renderMinimap, renderParagraph, sceneAssetPlaceholder, sceneHandoffHref,
   sceneSlug, splitSceneTitle, viewSwitchHtml, type Edition, type EditionChapter, type TextView,
 } from './scenePages'
 import type { SceneHandoffAction } from '../lab/labSceneHandoff'
@@ -218,6 +222,8 @@ export function renderDanishPages(input: {
   modern: Edition
   english: Edition
   original: Edition | null
+  /** The original's edition key ("original-en", "original-da"): its language names it in the switch. */
+  originalKey?: string | null
   /** `{bookId}-lines.json` when it lineates original-en (Hamlet, Macbeth). */
   originalLines?: VerseLineSidecar | null
 }): DanishPage[] {
@@ -243,6 +249,9 @@ export function renderDanishPages(input: {
   const structure = structureFacts(labels.values(), DANISH_STRUCTURE_WORDS)
   const originals = new Map((input.original?.chapters ?? []).map(chapter => [chapter.number, chapter]))
   const unitCopy: UnitCopy = scenes ? copy.scene : copy.chapter
+  const originalLang = input.originalKey?.split('-').pop() || 'en'
+  const otherName = danishLanguageName(originalLang)
+  const switchCopy: ReadingPageCopy = { ...copy, viewDesk: { ...copy.viewDesk, original: otherName }, viewPhone: { ...copy.viewPhone, original: otherName } }
   const view: TextView = scenes ? 'both' : 'modern'
   const fullLabel = (number: number) => {
     const at = positions.get(number)!
@@ -295,15 +304,13 @@ export function renderDanishPages(input: {
         { '@type': 'BreadcrumbList', itemListElement: crumbs },
       ],
     }
-    const switchDesk = original ? viewSwitchHtml('desk', view, copy) : ''
-    const switchPhone = original ? viewSwitchHtml('phone', view, copy) : ''
-    const headingTag = bookPage ? 'h2' : 'h1'
-    const bookHead = bookPage ? `<header class="book-head">
-<h1 class="book-head-title">${escapeHtml(title)}</h1>
-<p class="book-head-author">${escapeHtml(author)}</p>
-<p class="book-head-facts">${structure.pill ? `<span class="book-structure" id="book-structure">${escapeHtml(structure.pill)}</span>` : ''}<a href="#chapters" data-scene-keep>${escapeHtml(unitCopy.all(modern.chapters.length))}</a><a href="/read/${book.id}" hreflang="en" data-scene-keep>${escapeHtml(DA_WORDS.readInEnglish)}</a></p>
-<a class="book-resume" href="${bookPath}" data-place-resume hidden></a>
-</header>` : ''
+    const switchDesk = original ? viewSwitchHtml('desk', view, switchCopy) : ''
+    const switchPhone = original ? viewSwitchHtml('phone', view, switchCopy) : ''
+    // The English page is named by hreflang (and the reader's Sprog choice), not by a link above the text.
+    const bookHead = bookHeadHtml({
+      title, author, unit: fullLabel(chapter.number), bookPage, name, switchHtml: switchPhone,
+      extra: bookPage ? `\n<a class="book-resume" href="${bookPath}" data-place-resume hidden></a>` : '',
+    })
     const list = bookPage ? `<section class="book-chapters" id="chapters" aria-labelledby="chapters-title">
 <h2 id="chapters-title">${escapeHtml(unitCopy.listHeading)}</h2>
 <ol>
@@ -347,14 +354,13 @@ ${scenes ? renderMinimap(modern.chapters, chapter.number) : renderChapterMinimap
 <div class="continuous-reader-paper"><div class="continuous-reader-window">
 <article class="lab-passage lab-book is-reading${scenes ? '' : ' is-compare is-aligned-compare'}" data-scene-text="true">
 ${bookHead}
-<header class="lab-passage-header"><${headingTag} class="lab-passage-headline">${bookPage ? '' : headingBookHtml(title)}${positionHtml(position.label, position.of, copy)}</${headingTag}>${name ? `<p class="chapter-name">${escapeHtml(name)}</p>` : ''}${switchPhone}</header>
 <div class="lab-hearing-stage chapter-pairs" data-scene-modern="true">
 <div class="chapter-col chapter-col-modern">
 <p class="chapter-col-head">${escapeHtml(copy.modernHead)}</p>
 ${modernParagraphs.map((text, at) => paragraph(text, at, 'lab-p-', 'is-modern')).join('\n')}
 </div>
-${original ? `<div class="chapter-col chapter-col-original" lang="en">
-<p class="chapter-col-head" lang="da">${escapeHtml(copy.viewPhone.original)}</p>
+${original ? `<div class="chapter-col chapter-col-original" lang="${originalLang}">
+<p class="chapter-col-head" lang="da">${escapeHtml(otherName)}</p>
 ${original.paragraphs.map((text, at) => paragraph(text, at, 'orig-p-', 'is-original')).join('\n')}
 </div>` : ''}
 </div>
