@@ -230,7 +230,6 @@ import { readCachedSupabaseUser, readLabLibraryBootSnapshot, snapshotWithReaderP
 import { LAB_THEME_PAPER } from './readerBoot'
 import { hyphenLangForEdition, loadHyphenator } from './labHyphenate'
 import { LAB_READER_HANDOFF_KEY, consumeLabReaderHandoffForPage, deepLinkViewForPage, linkedEditionForPage, modernReturnForPage, sharedLinkForPage, pendingLabSourceForHandoff, prefsFromLabReaderHandoff, prefsFromLabResumePlace, releaseLabReaderHandoffForPage, sceneHandoffForPage, type PageSceneHandoff } from './labReaderHandoff'
-import { SCENE_HANDOFF_EDITION } from './labSceneHandoff'
 import { chosenDesktopReaderLayout, defaultDesktopReaderLayout, desktopLayoutDevice, initialDesktopReaderLayout, marginReaderRoom, readsMarginOnHandheld, storeDesktopReaderLayout, type DesktopLayoutDevice, type DesktopReaderLayout } from './labDesktopLayout'
 import { marginPreviewOptedIn } from './marginPreview/marginPreviewFlag'
 import { isMarginPreviewBook, marginPreviewReturnHref } from './marginPreview/marginPreviewModel'
@@ -6865,7 +6864,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   // A static scene page (/read/{bookId}/{scene}) handed over to do one thing here, in the chapter it linked to: what
   // its margin, its selection bar, its ask field or its top bar asked for, run through the reader's own actions, as
-  // if the reader had pressed them. A passage is words by index in the scene page's edition (modern-en); anything
+  // if the reader had pressed them. A passage is words by index in the page's edition (modern-en, or modern-da from a
+  // Danish page) and is taken only when the reader shows that edition; anything
   // that does not fit this chapter's text is dropped, never guessed at. Nothing here writes the reading place: the
   // deep link already opened the chapter.
   const runSceneHandoffRef = useRef<(intent: PageSceneHandoff) => void>(() => {})
@@ -6875,7 +6875,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       editionKey: readerEditionKey, paragraphs: book.paragraphs, ranges: [{ chapterNumber: book.chapterNumber, range }] })
     const selected = () => {
       const s = intent.selection
-      if (!s || readerEditionKey !== SCENE_HANDOFF_EDITION) return null
+      if (!s || readerEditionKey !== intent.editionKey) return null
       const words = (index: number) => (book.paragraphs[index] || '').split(/\s+/).filter(Boolean).length
       if (s.endParagraphIndex >= book.paragraphs.length || s.wordIndex >= words(s.paragraphIndex) || s.endWordIndex >= words(s.endParagraphIndex)) return null
       return buildHighlightRange(book.paragraphs, { paragraphIndex: s.paragraphIndex, wordIndex: s.wordIndex }, { paragraphIndex: s.endParagraphIndex, wordIndex: s.endWordIndex })

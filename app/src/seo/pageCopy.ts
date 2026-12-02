@@ -38,8 +38,8 @@ export interface ReadingPageCopy {
   quiz: string
   contents: string
   margin: string
-  /** The margin's first hint (null: none; the Danish pages have no selection bar, see danishPages.ts). */
-  hint: string | null
+  /** The margin's first hint: what a selection in the text offers (the page script's selection bar). */
+  hint: string
   primerFor: (unit: string) => string
   /** Per kind of page: the end's name, the turns' name, the list's heading, "All 38 chapters", the ask field. */
   chapter: UnitCopy
@@ -121,7 +121,7 @@ export const DA_PAGE_COPY: ReadingPageCopy = {
   quiz: 'Quiz mig',
   contents: 'Indhold',
   margin: 'Margen',
-  hint: null,
+  hint: 'Markér et stykke tekst for at få det forklaret eller forenklet, eller for at spørge om det.',
   primerFor: unit => `Introduktion til ${unit.charAt(0).toLowerCase()}${unit.slice(1)}`,
   chapter: {
     endAria: 'Kapitlets slutning', turnsAria: 'Kapitler', listHeading: 'Kapitler',
@@ -168,7 +168,7 @@ export function englishInterfaceStrings(): string[] {
   return [
     copy.back.label, copy.contentsAria(''), copy.notebook, copy.appearance, copy.viewAria,
     copy.viewDesk.modern, copy.viewDesk.both, copy.viewPhone.modern, copy.continueReading, copy.placeSaved,
-    copy.recap, copy.quiz, copy.contents, copy.margin, copy.hint!, copy.primerFor(''), 'Shelves:',
+    copy.recap, copy.quiz, copy.contents, copy.margin, copy.hint, copy.primerFor(''), 'Shelves:',
     ...fromUnits(copy.chapter), ...fromUnits(copy.scene),
     ...copy.footerLinks.filter(([href]) => !href.startsWith('mailto:')).map(([, label]) => label),
     'How this edition was made', 'in modern English', 'Read the full text', 'No sign-up', 'Selection', 'Explain', 'Simplify',
