@@ -8,7 +8,7 @@ import { buildHighlightRange, type LabHighlight, type LabHighlightRange } from '
 import { continuousReaderWindows } from './ContinuousReader'
 import { type ContinuousReaderAnchor } from './continuousReaderWindow'
 import type { ContinuousReaderEpoch } from './continuousReaderEpoch'
-import { bookScrollMounted, chapterAtReadingLine, chapterWordEstimate, type BookScrollBlock, type BookScrollUnit } from './bookScroll'
+import { bookScrollLandingMove, bookScrollMounted, chapterAtReadingLine, chapterWordEstimate, type BookScrollBlock, type BookScrollUnit } from './bookScroll'
 import { chapterWords, NO_WORDS, type ChapterWords } from './bookScrollWords'
 import type { BookScrollChapterText } from './useBookScrollChapters'
 import type { FollowTarget } from '../labFollow'
@@ -463,7 +463,10 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
       if (!heardInView) {
         suppressScrollRef.current = true
         // While narration reads, the word lands where the follow effect keeps it, so the page moves once.
-        host.scrollTop += top - (passage.playing && !passage.browseWhileListening ? host.clientHeight * .24 : lineOffset(host))
+        // A first-word landing keeps the chapter's own opening (a title above paragraph 0) in view.
+        const block = blockNode(live)
+        const blockTop = block ? block.getBoundingClientRect().top - host.getBoundingClientRect().top : null
+        host.scrollTop += bookScrollLandingMove(top - (passage.playing && !passage.browseWhileListening ? host.clientHeight * .24 : lineOffset(host)), anchor, blockTop)
         lastScrollTop.current = host.scrollTop
         invalidate()
       }
