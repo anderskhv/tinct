@@ -21,6 +21,7 @@ import { createServer } from 'node:http'
 import { chromium, webkit, devices } from '@playwright/test'
 import { build } from 'esbuild'
 import { markInternal } from './lib/internalTraffic.cjs'
+import { readChapter } from './lib/chapterFiles.cjs'
 
 const dist = path.resolve(process.env.TINCT_DIST || 'dist')
 const output = path.resolve(process.env.TINCT_LISTEN_FROM_HERE_OUTPUT || 'artifacts/listen-from-here')
@@ -37,7 +38,7 @@ async function chapterParagraphs(n) {
   if (!chapters.has(n)) {
     let paragraphs = []
     try {
-      const raw = JSON.parse(await fs.readFile(path.join(dist, 'data', 'editions-chapters', `${BOOK}-${EDITION}`, `ch${String(n).padStart(4, '0')}.json`), 'utf8'))
+      const raw = readChapter(dist, `${BOOK}-${EDITION}`, n) || {}
       paragraphs = (raw.paragraphs || []).map(p => typeof p === 'string' ? p : p?.text ?? '')
     } catch { /* none */ }
     chapters.set(n, paragraphs)

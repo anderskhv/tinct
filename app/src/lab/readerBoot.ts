@@ -14,7 +14,7 @@
  * Everything here is a pure function of its inputs so the tests can compare
  * it with what the loaders really fetch. Keep imports import-free modules.
  */
-import { editionPatchesPath, editionShardManifestUrl, editionShardPath, editionShardUrl, editionWholeUrl } from '../data/editionUrls'
+import { editionPatchesPath, editionShardManifestUrl, editionShardUrl, editionWholeUrl } from '../data/editionUrls'
 import { LAB_PHONE_QUERY, isLabPhoneSurface } from './labChrome'
 
 export const READER_BOOT_HANDOFF_KEY = 'tinct:lab-reader-handoff'
@@ -138,35 +138,46 @@ export interface ReaderBootPreloadOptions {
 
 /**
  * The requests `loadLabBookSource` makes first for this handoff, most
- * urgent first. The Bible reads its chapter manifest and one chapter; a
- * chapter-sharded book its manifest, the chapter and the one before (the
- * loader's window, less the next chapter, which may not exist); any other book its whole edition. Non-Bible text is
- * joined by its patches, which the loader waits on for up to 350 ms.
+ * urgent first. The Bible reads its chapter manifest; a chapter-sharded book
+ * its manifest and patches; any other book its whole edition and patches
+ * (the loader waits on patches for up to 350 ms). Which file holds a chapter
+ * is in the manifest (a pack, src/data/chapterPacks.ts), so the boot script
+ * reads the manifest and then preloads that file (readerBootChapterPreloads).
  */
 export function readerBootPreloads(handoff: ReaderBootHandoff, options: ReaderBootPreloadOptions): string[] {
-  const { bookId, primaryEditionKey: key, chapterNumber } = handoff
+  const { bookId, primaryEditionKey: key } = handoff
   const { version } = options
-  if (bookId === READER_BOOT_BIBLE_ID) {
-    return [
-      editionShardManifestUrl(bookId, key, version),
-      editionShardUrl(bookId, key, editionShardPath(chapterNumber), version),
-    ]
-  }
+  if (bookId === READER_BOOT_BIBLE_ID) return [editionShardManifestUrl(bookId, key, version)]
   const patches = editionPatchesPath(bookId, key)
   if (options.shardedEditionIds.includes(`${bookId}-${key}`)) {
     // A reader who switched the window off may be on the whole-book path;
     // guess nothing rather than download a book twice.
     if (options.shardWindowDisabled) return []
-    // The next chapter is left to the loader: without the manifest the boot
-    // script cannot know it exists, and a preload past the last chapter 404s.
-    const window = [chapterNumber, chapterNumber - 1].filter(number => number >= 1)
-    return [
-      editionShardManifestUrl(bookId, key, version),
-      ...window.map(number => editionShardUrl(bookId, key, editionShardPath(number), version)),
-      patches,
-    ]
+    return [editionShardManifestUrl(bookId, key, version), patches]
   }
   return [editionWholeUrl(bookId, key, version), patches]
+}
+
+/**
+ * Once the manifest `readerBootPreloads` named has arrived: the files that
+ * hold the opening chapters, as the loaders request them. The Bible's loader
+ * reads one chapter; the window loader the chapter and the one before (the
+ * next is left to the loader; it is usually in the same pack). The boot calls
+ * it only for the manifest readerBootPreloads named; nothing for one it cannot read.
+ */
+export function readerBootChapterPreloads(handoff: ReaderBootHandoff, manifest: unknown, options: ReaderBootPreloadOptions): string[] {
+  const { bookId, primaryEditionKey: key, chapterNumber } = handoff
+  const bible = bookId === READER_BOOT_BIBLE_ID
+  const chapters = (manifest as { chapters?: unknown } | null)?.chapters
+  if (!Array.isArray(chapters)) return []
+  const files: string[] = []
+  // Kept small (it runs in the head script): chapterFileOf in src/data/chapterPacks.ts reads entries the same way.
+  for (const number of bible ? [chapterNumber] : [chapterNumber, chapterNumber - 1]) {
+    const entry = (chapters as Array<{ number?: unknown; pack?: unknown; path?: unknown } | null>).find(item => item?.number === number)
+    const file = entry && (entry.pack || entry.path)
+    if (typeof file === 'string' && !files.includes(file)) files.push(file)
+  }
+  return files.map(file => editionShardUrl(bookId, key, file, options.version))
 }
 
 /**

@@ -1,4 +1,5 @@
 const { markInternal } = require('./lib/internalTraffic.cjs')
+const { chapterFileName, servedFile } = require('./lib/chapterFiles.cjs')
 // Isolated, muted reader acceptance for the reviewed WEB Revelation cleanup.
 const { chromium, webkit } = require('playwright')
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict')
@@ -14,6 +15,8 @@ const m = asset.editions['web-en'].mentions.find(m => m.chapterNumber === 1189 &
 assert.ok(m)
 const wordIndex = [...chapter.paragraphs[4].matchAll(/\S+/g)].findIndex(w => w.index === m.startOffset)
 assert.ok(wordIndex >= 0)
+// The file that holds Revelation 22 as served: a chapter pack in a build (scripts/chapter-packs.ts).
+const revelationFile = '/data/editions-chapters/bible-web-en/' + chapterFileName(fs.existsSync('dist/data/editions-chapters/bible-web-en') ? 'dist' : 'public', 'bible-web-en', 1189)
 ;(async () => {
  const results = []
  for (const [device, engine] of [['phone', webkit], ['desktop', chromium]]) {
@@ -24,10 +27,10 @@ assert.ok(wordIndex >= 0)
    const responses = [], checks = []
    page.on('response', response => {
     const url = new URL(response.url())
-    const targets = ['/data/characters/bible.v1.web-en.json', '/data/editions/bible-web-en.json', '/data/editions-chapters/bible-web-en/ch1189.json']
+    const targets = ['/data/characters/bible.v1.web-en.json', '/data/editions/bible-web-en.json', revelationFile]
     if (targets.includes(url.pathname)) checks.push((async () => {
      assert.equal(response.status(), 200)
-     assert.deepEqual(await response.body(), fs.readFileSync('public' + url.pathname))
+     assert.deepEqual(await response.body(), fs.readFileSync(servedFile(url.pathname)))
      responses.push(url.pathname + url.search)
     })())
    })
@@ -68,7 +71,7 @@ assert.ok(wordIndex >= 0)
     assert.equal(await page.getByTestId('lab-root').getAttribute('data-place'), place)
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]').length), 0)
     await Promise.all(checks)
-    for (const prefix of ['/data/characters/bible.v1.web-en.json?', '/data/editions/bible-web-en.json?', '/data/editions-chapters/bible-web-en/ch1189.json?']) assert.ok(responses.some(url => url.startsWith(prefix)), prefix)
+    for (const prefix of ['/data/characters/bible.v1.web-en.json?', '/data/editions/bible-web-en.json?', revelationFile + '?']) assert.ok(responses.some(url => url.startsWith(prefix)), prefix)
     await page.screenshot({ path: `${dir}/${device}-card.png` })
     results.push({ device, place, responses })
     await page.context().tracing.stop()
