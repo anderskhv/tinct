@@ -67,16 +67,11 @@ html[data-eink-panel="true"] .lab :is(img,canvas):not([class*="cover"],[class*="
 /* A light cover on white paper keeps its edge. */
 html[data-eink-paper="light"] canvas.cover { outline:1px solid #777;outline-offset:-1px; }
 
-/* Library: the returning reader's room photo (and any scene behind the hero) gives way to light paper with a very
-   simple flat line drawing of the room (round 4: a window top left, a bookcase top right; #ccc and #bbb
-   strokes; no floor line, the shelves overlap the hero's foot, no gradients, sized in CSS px so they never crop),
-   a table line under the reading table's books and a board under each shelf row; the
-   reading table's spines (textured leather photos under a gradient) are drawn as outlined white spines. */
-html[data-eink-paper="light"] :is(#hero,.hero) { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 190'%3E%3Cg fill='none' stroke='%23ccc' stroke-width='3'%3E%3Crect x='1.5' y='1.5' width='147' height='170'/%3E%3Cpath d='M75 1.5V171.5M1.5 86H148.5M-1 182H151'/%3E%3C/g%3E%3C/svg%3E") left 6% top 14%/clamp(90px,14vw,170px) auto no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 260'%3E%3Cg fill='none' stroke='%23ccc' stroke-width='3'%3E%3Crect x='1.5' y='1.5' width='147' height='257'/%3E%3Cpath d='M1.5 86H148.5M1.5 172H148.5'/%3E%3C/g%3E%3Cg fill='none' stroke='%23bbb' stroke-width='3'%3E%3Cpath d='M14 86V28M24 86V34M34 86V22M46 86V38M56 86V30M80 86V26M90 86V36M100 86V30M124 86V40M134 86V24M14 172V112M26 172V120M36 172V108M60 172V116M70 172V124M82 172V110M92 172V118M116 172V114M128 172V122M14 258V198M24 258V204M34 258V194M46 258V208M70 258V200M80 258V196M104 258V206M116 258V198M136 258V202'/%3E%3C/g%3E%3C/svg%3E") right 5% top 12%/clamp(90px,14vw,170px) auto no-repeat,#fff!important; }
+/* Library: the returning reader's room photo (and any scene behind the hero) gives way to flat paper; the
+   reading table's spines (textured leather photos under a gradient) are drawn as outlined white spines. The
+   library's own look on the panel is set in the design block at the end of this sheet. */
+html[data-eink-paper="light"] :is(#hero,.hero) { background:#fff!important; }
 html[data-eink-paper="light"] :is(.reading-table,.rt-stage) { background:transparent!important; }
-/* The table the books stand on, and a shelf board under each shelf row: one line each, one exact grey. */
-html[data-eink-paper="light"] .rt-stage::after { content:"";position:absolute;left:6%;right:6%;bottom:calc(var(--bh,240px)*.05 - 2px);height:2px;background:#999;pointer-events:none; }
-html[data-eink-paper="light"] .book-row { border-bottom:2px solid #bbb!important; }
 html[data-eink-paper="light"] .rt-spine { background:#fff!important;filter:none!important;outline:1px solid #111;outline-offset:-1px; }
 html[data-eink-paper="light"] .rt-spine em { color:#111!important; }
 html[data-eink-paper="light"] .rt-spine .rt-gilt { visibility:hidden!important; }
@@ -144,22 +139,22 @@ html[data-eink-paper="light"] .menu-links>a.menu-about { color:#111!important; }
 html[data-eink-paper="light"] #book-overlay { --page:#fff!important;--page-ink:#111!important;--page-soft:#333!important;--page-rule:#777!important; }
 html[data-eink-paper="light"] #panel-resize { color:#444!important; }
 
-/* Highlights: three exact panel greys for the five inks (round 4, Anders: one shared grey hid the colours, five
-   levels were too fine). Warm inks light, cool inks mid, lavender dark:
+/* Highlights: three exact panel greys for the five inks (round 4/5, Anders). Warm inks light, cool inks mid,
+   lavender dark:
      gold + sage   Light #ddd   Night #555
      rose + sky    Light #bbb   Night #444
      lavender      Light #999   Night #333
-   Text stays at least 5:1 (Light #111 on #999 6.6:1; Night #eee on #555 6.4:1). In the colour menu each swatch shows
-   its grey; the second ink of a shared grey (sage, sky) carries a small dot in the bar's colour, so the two read apart. */
+   Text stays at least 5:1 (Light #111 on #999 6.6:1; Night #eee on #555 6.4:1). The colour menu offers only the
+   three greys on a panel (LabPhoneBar PANEL_INKS: gold, rose, lavender), so a choice still writes a real colour. */
 html[data-eink-paper="light"] .lab { --highlight-gold:#ddd!important;--highlight-sage:#ddd!important;--highlight-rose:#bbb!important;--highlight-sky:#bbb!important;--highlight-lavender:#999!important; }
 html[data-eink-paper="night"] .lab { --highlight-gold:#555!important;--highlight-sage:#555!important;--highlight-rose:#444!important;--highlight-sky:#444!important;--highlight-lavender:#333!important; }
-html[data-eink-paper="light"] .lab .lab-pbar-swatch:is([data-testid$="-gold"],[data-testid$="-sage"]) { background:#ddd!important; }
-html[data-eink-paper="light"] .lab .lab-pbar-swatch:is([data-testid$="-rose"],[data-testid$="-sky"]) { background:#bbb!important; }
+html[data-eink-paper="light"] .lab .lab-pbar-swatch[data-testid$="-gold"] { background:#ddd!important; }
+html[data-eink-paper="light"] .lab .lab-pbar-swatch[data-testid$="-rose"] { background:#bbb!important; }
 html[data-eink-paper="light"] .lab .lab-pbar-swatch[data-testid$="-lavender"] { background:#999!important; }
-html[data-eink-paper="night"] .lab .lab-pbar-swatch:is([data-testid$="-gold"],[data-testid$="-sage"]) { background:#555!important; }
-html[data-eink-paper="night"] .lab .lab-pbar-swatch:is([data-testid$="-rose"],[data-testid$="-sky"]) { background:#444!important; }
+html[data-eink-paper="night"] .lab .lab-pbar-swatch[data-testid$="-gold"] { background:#555!important; }
+html[data-eink-paper="night"] .lab .lab-pbar-swatch[data-testid$="-rose"] { background:#444!important; }
 html[data-eink-paper="night"] .lab .lab-pbar-swatch[data-testid$="-lavender"] { background:#333!important; }
-html[data-eink-panel="true"] .lab .lab-pbar .lab-pbar-swatch:is([data-testid$="-sage"],[data-testid$="-sky"])::after { content:'';position:absolute;left:7px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--lab-pbar); }
+/* The chosen grey keeps a ring (the panel drops box-shadows, which draw it on phones). */
 html[data-eink-panel="true"] .lab .lab-pbar .lab-pbar-swatch[aria-pressed="true"] { outline:2px solid var(--lab-pbar-ink)!important;outline-offset:2px!important; }
 /* Swatches are perfect 20px circles on the panel too (the e-ink profile's tap-target sizing stretched them into
    vertical ovals): fixed box, no stretch, no shrink. */
@@ -212,3 +207,67 @@ html[data-eink-paper="night"] .lab .lab-super-panel { background:#000!important;
 /* The reading table has no cast shadows or reflections on the panel (radial gradients dither into grain). */
 html[data-eink-panel="true"] :is(.rt-shadow,.rt-cast,.rt-refl) { display:none!important; }
 html[data-eink-panel="true"] .rt-front::after { background:none!important; }
+
+/* ── Round 5 (2 Dec 2026) ────────────────────────────────────────────────────────────────────────────── */
+
+/* Contents (the Bible's 66 books, 1,189 chapters, and every other book): the gold accent and cream wash are tints
+   that dither on the panel, so they become ink; rows and labels grow to a comfortable size for a finger and the eye. */
+html[data-eink-paper="light"] .lab .lab-contents-v2 { --paper:#fff!important;--ink:#111!important;--muted:#444!important;--line:#999!important;--gold:#111!important;--wash:#eee!important; }
+html[data-eink-paper="night"] .lab .lab-contents-v2 { --paper:#000!important;--ink:#eee!important;--muted:#ccc!important;--line:#777!important;--gold:#eee!important;--wash:#222!important; }
+html[data-eink-panel="true"] .lab .lab-contents-v2 { --row:44px!important;font-size:15px!important; }
+html[data-eink-panel="true"] .lab .lab-contents-v2 :is(.label,.nested .branch>.node>.label) { font-size:16px!important; }
+html[data-eink-panel="true"] .lab .lab-contents-v2 .crumbs { font-size:14px!important; }
+html[data-eink-panel="true"] .lab .lab-contents-v2 .title { font-size:24px!important; }
+html[data-eink-panel="true"] .lab .lab-contents-v2 :is(.label,.result):hover { background:var(--wash)!important; }
+
+/* Library on the panel: PROPOSAL "B · Quiet table" (round 5; Anders picks between A, B and C,
+   out-round5/proposals). One flat light field (#ddd, two panel levels below white, so it survives the panel) from
+   the top of the page down to a single horizon where the books stand; everything below is white paper. Playfair
+   Display heads, EB Garamond titles, system UI chrome; type 12 / 15 / 17 / 19 / 21 / 32 / 40, spacing 4 / 8 / 12 /
+   16 / 24 on the 20px gutter. No illustration, gradients, shadows or texture. */
+html[data-eink-paper="light"] #header { background:#ddd!important;border-bottom:0!important; }
+html[data-eink-paper="light"] .logo { font:400 28px/1 'Playfair Display',Georgia,serif!important;letter-spacing:-.01em!important;color:#111!important; }
+html[data-eink-paper="light"] .sign-in { font:500 14px/1 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif!important;color:#111!important; }
+
+/* The field: drawn from the cover (first run) or the table's book base (returning reader) up to the page top. */
+html[data-eink-paper="light"] .hero-book::before { content:'';position:absolute;left:-200vw;right:-200vw;top:-200vh;bottom:0;background:#ddd;z-index:-1;pointer-events:none; }
+html[data-eink-paper="light"] .reading-table:not([hidden]) ~ .hero-book::before, html[data-eink-paper="light"] .hero:has(.reading-table:not([hidden])) .hero-book::before { display:none; }
+html[data-eink-paper="light"] .rt-stage::before { content:'';position:absolute;left:-200vw;right:-200vw;top:-200vh;bottom:calc(var(--bh,240px)*.05);background:#ddd;z-index:-1;pointer-events:none; }
+html[data-eink-paper="light"] :is(.hero-book,.rt-front,.book-row,.search-result) canvas.cover { outline:1px solid #999!important;outline-offset:-1px!important; }
+
+html[data-eink-paper="light"] #hero-author { font:italic 400 17px/1.3 'EB Garamond',Georgia,serif!important;color:#444!important;margin:0 0 4px!important; }
+html[data-eink-paper="light"] .hero :is(h1,h2)#hero-title { font:400 40px/1.08 'Playfair Display',Georgia,serif!important;letter-spacing:-.01em!important;color:#111!important;margin:0 0 8px!important; }
+html[data-eink-paper="light"] .hero .question { font:400 19px/1.35 'EB Garamond',Georgia,serif!important;color:#333!important;margin:0 0 16px!important;max-width:30em!important; }
+html[data-eink-paper="light"] .hero .book-meta span { background:#fff!important;border:1px solid #999!important;color:#333!important; }
+html[data-eink-paper="light"] .hero-dots button::after { background:#bbb!important; }
+html[data-eink-paper="light"] .hero-dots button.active::after { background:#111!important; }
+
+/* Shelves on white */
+html[data-eink-paper="light"] #shelves { padding-top:16px!important; }
+html[data-eink-paper="light"] .shelf { margin-top:24px!important; }
+html[data-eink-paper="light"] .shelf h2 { font:400 21px/1.25 'Playfair Display',Georgia,serif!important;color:#111!important;margin:0 0 16px!important; }
+html[data-eink-paper="light"] .cover-metadata[data-titled] { margin-top:12px!important;gap:2px!important; }
+html[data-eink-paper="light"] .cover-metadata .metadata-title { font:500 17px/1.25 'EB Garamond','Tinct Shelf Garamond',Georgia,serif!important;color:#111!important; }
+html[data-eink-paper="light"] .cover-metadata .metadata-author { font:400 15px/1.3 'EB Garamond','Tinct Shelf Garamond',Georgia,serif!important;color:#444!important; }
+html[data-eink-paper="light"] :is(.cover-metadata,.rt-book-metadata) :is(.metadata-details,.metadata-details *) { font:400 12px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif!important;font-variant-numeric:tabular-nums!important;color:#444!important; }
+
+/* Returning reader */
+html[data-eink-paper="light"] #rt-title { font:400 32px/1.1 'Playfair Display',Georgia,serif!important;letter-spacing:-.01em!important;color:#111!important; }
+html[data-eink-paper="light"] #rt-recap { font:italic 400 17px/1.4 'EB Garamond',Georgia,serif!important;color:#333!important; }
+
+/* The book's flap: white paper resting on the field */
+html[data-eink-paper="light"] #book-backdrop { background:#ddd!important; }
+html[data-eink-paper="light"] #intro-heading { font:400 34px/1.1 'Playfair Display',Georgia,serif!important;color:#111!important; }
+html[data-eink-paper="light"] .intro-opening,html[data-eink-paper="light"] #slip-copy { font:400 19px/1.45 'EB Garamond',Georgia,serif!important;color:#111!important; }
+html[data-eink-paper="light"] #slip-caption { font:italic 400 19px/1.35 'EB Garamond',Georgia,serif!important;color:#333!important; }
+
+/* Search: the toolbar is the field, the input a white well */
+html[data-eink-paper="light"] .search-toolbar { background:#ddd!important;margin:0 -20px!important;padding:0 20px!important; }
+html[data-eink-paper="light"] #search-input { background:#fff!important;border:1px solid #999!important;border-radius:12px!important;padding:0 12px!important;font:400 19px/1.2 'EB Garamond',Georgia,serif!important; }
+html[data-eink-paper="light"] .search-result > span { font:500 17px/1.25 'EB Garamond',Georgia,serif!important;color:#111!important; }
+html[data-eink-paper="light"] .search-result > small { font:400 15px/1.3 'EB Garamond',Georgia,serif!important;color:#444!important; }
+html[data-eink-paper="light"] #search-input:focus-visible { outline:0!important;border:2px solid #111!important; }
+/* The field paints inside the table's stage; the book's details stay above it wherever the layout puts them. */
+html[data-eink-paper="light"] .rt-info { position:relative;z-index:1; }
+/* Tablet layout: the hero is a page section, not a screen, capped so the book and its title share one view without a void above. */
+@media (min-width:700px) { html[data-eink-paper="light"] .hero { height:min(92svh,760px)!important;min-height:540px!important;max-height:none!important; } }

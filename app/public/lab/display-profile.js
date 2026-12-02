@@ -44,6 +44,12 @@ function postPanel(paper){
   cap.nativePromise('TinctStatusBar','setPaper',{paper}).catch(()=>{lastPosted=null})
  }catch{}
 }
+// The panel's library is set in Playfair Display and EB Garamond (display-profile.css). Pages that do not already
+// link Tinct's fonts (the library) get them on a panel only, so phones and the web load and render nothing new.
+function loadPanelFonts(){
+ if(document.querySelector('link[href^="/fonts/tinct-fonts.css"]'))return
+ const link=document.createElement('link');link.rel='stylesheet';link.href='/fonts/tinct-fonts.css';link.dataset.panelFonts='';document.head.appendChild(link)
+}
 export function applyEinkProfile(enabled){
  const root=document.documentElement
  root.toggleAttribute('data-eink',enabled)
@@ -52,6 +58,7 @@ export function applyEinkProfile(enabled){
  root.toggleAttribute('data-eink-panel',panel)
  if(panel)root.setAttribute('data-eink-panel','true')
  syncPaper()
+ if(panel)loadPanelFonts()
  if(window.__TINCT_PLATFORM){window.__TINCT_PLATFORM.isEink=enabled;window.__TINCT_PLATFORM.isEinkPanel=panel}
  window.dispatchEvent(new CustomEvent('tinct:display-profile',{detail:{eink:enabled,panel}}))
 }

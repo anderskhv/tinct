@@ -61,6 +61,21 @@ export function panelBarTip(boxes: ReadonlyArray<{ left: number; right: number; 
   return (Math.min(...line.map(box => box.left)) + Math.max(...line.map(box => box.right))) / 2
 }
 
+/**
+ * An e-ink panel shows three greys, not five colours (Anders, 2 Dec 2026): light (gold, and sage drawn the same),
+ * mid (rose, and sky) and dark (lavender). The colour menu offers those three, and choosing one writes gold, rose or
+ * lavender, so the highlight keeps a real colour on a phone. A saved sage or sky shows as its grey's choice.
+ */
+export const PANEL_INKS: ReadonlyArray<{ key: HighlightColor; label: string }> = [
+  { key: 'gold', label: 'Light grey' }, { key: 'rose', label: 'Mid grey' }, { key: 'lavender', label: 'Dark grey' },
+]
+export function panelInk(color: HighlightColor): HighlightColor {
+  return color === 'sage' ? 'gold' : color === 'sky' ? 'rose' : color
+}
+function onEinkPanel(): boolean {
+  return typeof document !== 'undefined' && document.documentElement.getAttribute('data-eink-panel') === 'true'
+}
+
 const LAST_COLOR_KEY = 'tinct-highlight-color'
 export function lastHighlightColor(): HighlightColor {
   try { const saved = localStorage.getItem(LAST_COLOR_KEY); return HIGHLIGHT_COLORS.find(c => c.key === saved)?.key ?? 'gold' } catch { return 'gold' }
@@ -169,7 +184,11 @@ export function LabPhoneBar(props: LabPhoneBarProps) {
     window.addEventListener('keydown', onKey, true)
     return () => { window.removeEventListener('pointerdown', outside, true); window.removeEventListener('keydown', onKey, true) }
   }, [])
-  const current = HIGHLIGHT_COLORS.find(color => color.key === (existingColor ?? lastHighlightColor())) ?? HIGHLIGHT_COLORS[0]
+  const panel = onEinkPanel()
+  const current = HIGHLIGHT_COLORS.find(color => color.key === (existingColor ?? (panel ? panelInk(lastHighlightColor()) : lastHighlightColor()))) ?? HIGHLIGHT_COLORS[0]
+  const swatches = panel
+    ? PANEL_INKS.map(ink => ({ key: ink.key, label: ink.label, hex: HIGHLIGHT_COLORS.find(color => color.key === ink.key)?.hex ?? '', pressed: !!existingColor && panelInk(existingColor) === ink.key }))
+    : HIGHLIGHT_COLORS.map(color => ({ key: color.key, label: color.label, hex: color.hex, pressed: color.key === existingColor }))
   const keep = (event: React.PointerEvent | React.MouseEvent) => event.preventDefault()
   const sep = <span className="lab-pbar-sep" aria-hidden="true" />
   return (
@@ -190,9 +209,9 @@ export function LabPhoneBar(props: LabPhoneBarProps) {
           {sep}
           <button type="button" className="lab-pbar-item is-text" data-testid="lab-pbar-explain" onClick={props.onExplain}>Explain</button>
           {sep}
-          {HIGHLIGHT_COLORS.map(color => (
+          {swatches.map(color => (
             <button key={color.key} type="button" className="lab-pbar-swatch" data-testid={`lab-pbar-color-${color.key}`} aria-label={color.label}
-              aria-pressed={color.key === existingColor} style={{ background: color.hex }}
+              aria-pressed={color.pressed} style={{ background: color.hex }}
               onClick={() => { rememberColor(color.key); props.onHighlight(color.key) }} />
           ))}
           {sep}

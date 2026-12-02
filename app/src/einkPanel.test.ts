@@ -6,7 +6,8 @@ import { describe, expect, test } from 'vitest'
 const ROOT = new URL('../', import.meta.url)
 const read = (path: string) => readFileSync(new URL(path, ROOT), 'utf8')
 const sheet = read('public/lab/display-profile.css')
-const rules = sheet.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map(rule => rule.trim()).filter(Boolean)
+// A rule inside @media is read as its own selector and declarations (the media query is a layout condition, not a scope).
+const rules = sheet.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map(rule => rule.trim().replace(/^@media[^{]*\{\s*/, '')).filter(Boolean)
 const selectorOf = (rule: string) => rule.slice(0, rule.indexOf('{')).trim()
 const ruleFor = (needle: string) => rules.find(rule => selectorOf(rule).includes(needle)) ?? ''
 /** Every declaration given to exactly this selector, across the sheet. */
@@ -50,15 +51,9 @@ describe('the shared e-ink sheet only paints an e-ink panel', () => {
   })
 
   test("the returning reader's room photo and dark spines give way to flat paper", () => {
-    // Round 4: light paper with a simple flat line drawing of the room (two exact greys), no photo.
-    const hero = ruleFor('html[data-eink-paper="light"] :is(#hero,.hero)')
-    expect(hero).toMatch(/,#fff!important;\s*$/)
-    const drawings = [...hero.matchAll(/url\("data:image\/svg\+xml,([^"]+)"\)/g)].map(m => decodeURIComponent(m[1]))
-    expect(drawings).toHaveLength(2) // a window and a bookcase
-    for (const drawing of drawings) {
-      expect(drawing).not.toMatch(/Gradient|filter|<image|opacity/)
-      for (const [, grey] of drawing.matchAll(/(?:stroke|fill)='(#[0-9a-f]+)'/g)) expect(['#ccc', '#bbb']).toContain(grey)
-    }
+    // Round 5: the round-4 line drawing is gone; the hero is flat paper and the library's look is the design block.
+    expect(ruleFor('html[data-eink-paper="light"] :is(#hero,.hero)')).toMatch(/background:#fff!important/)
+    expect(sheet).not.toMatch(/viewBox='0 0 150 (190|260)'/)
     expect(ruleFor('html[data-eink-paper="light"] :is(.reading-table,.rt-stage)')).toMatch(/background:transparent!important/)
     const spine = ruleFor('html[data-eink-paper="light"] .rt-spine')
     expect(spine).toMatch(/background:#fff!important/)
@@ -123,10 +118,10 @@ describe('Android 1.4', () => {
     expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty('@capacitor/status-bar')
   })
 
-  test('version 1.6-eink, versionCode 7', () => {
+  test('version 1.7-eink, versionCode 8', () => {
     const gradle = read('android/app/build.gradle')
-    expect(gradle).toMatch(/versionCode 7\n/)
-    expect(gradle).toContain('versionName "1.6-eink"')
+    expect(gradle).toMatch(/versionCode 8\n/)
+    expect(gradle).toContain('versionName "1.7-eink"')
   })
 })
 
@@ -157,14 +152,13 @@ describe('round 2 (2 Dec 2026, simulated Boox panel)', () => {
       expect(light).toContain(`--highlight-${token}:${onLight}!important`)
       expect(night).toContain(`--highlight-${token}:${onNight}!important`)
     }
-    expect(declsFor('html[data-eink-paper="light"] .lab .lab-pbar-swatch:is([data-testid$="-gold"],[data-testid$="-sage"])')).toContain('background:#ddd!important')
-    expect(declsFor('html[data-eink-paper="light"] .lab .lab-pbar-swatch:is([data-testid$="-rose"],[data-testid$="-sky"])')).toContain('background:#bbb!important')
-    expect(declsFor('html[data-eink-paper="light"] .lab .lab-pbar-swatch[data-testid$="-lavender"]')).toContain('background:#999!important')
-    expect(declsFor('html[data-eink-paper="night"] .lab .lab-pbar-swatch:is([data-testid$="-gold"],[data-testid$="-sage"])')).toContain('background:#555!important')
-    expect(declsFor('html[data-eink-paper="night"] .lab .lab-pbar-swatch:is([data-testid$="-rose"],[data-testid$="-sky"])')).toContain('background:#444!important')
-    expect(declsFor('html[data-eink-paper="night"] .lab .lab-pbar-swatch[data-testid$="-lavender"]')).toContain('background:#333!important')
-    // The second ink of a shared grey carries a dot, so the swatches read apart.
-    expect(declsFor('html[data-eink-panel="true"] .lab .lab-pbar .lab-pbar-swatch:is([data-testid$="-sage"],[data-testid$="-sky"])::after')).toContain('background:var(--lab-pbar)')
+    // Round 5: the colour menu offers three greys on a panel (gold, rose, lavender), with no dots.
+    const swatches = { gold: ['#ddd', '#555'], rose: ['#bbb', '#444'], lavender: ['#999', '#333'] }
+    for (const [token, [onLight, onNight]] of Object.entries(swatches)) {
+      expect(declsFor(`html[data-eink-paper="light"] .lab .lab-pbar-swatch[data-testid$="-${token}"]`)).toContain(`background:${onLight}!important`)
+      expect(declsFor(`html[data-eink-paper="night"] .lab .lab-pbar-swatch[data-testid$="-${token}"]`)).toContain(`background:${onNight}!important`)
+    }
+    expect(sheet).not.toMatch(/lab-pbar-swatch[^{]*::after/)
     for (const decls of [light, night]) {
       expect(decls).toMatch(/--lab-v2-page-dim:transparent!important/)
       expect(decls).toMatch(/--lab-v2-panel-fill:1!important/)
@@ -222,5 +216,32 @@ describe('round 4 (2 Dec 2026)', () => {
   test('the colour swatches are perfect circles on the panel', () => {
     const swatch = declsFor('html[data-eink-panel="true"] .lab .lab-pbar .lab-pbar-swatch')
     for (const decl of ['flex:0 0 20px!important', 'width:20px!important', 'height:20px!important', 'min-height:20px!important', 'max-height:20px!important', 'aspect-ratio:1/1', 'border-radius:50%!important']) expect(swatch).toContain(decl)
+  })
+})
+
+describe('round 5 (2 Dec 2026)', () => {
+  test('the colour menu on a panel offers three greys and writes gold, rose or lavender', async () => {
+    const { PANEL_INKS, panelInk } = await import('./lab/marginPhone/LabPhoneBar')
+    expect(PANEL_INKS.map(ink => ink.key)).toEqual(['gold', 'rose', 'lavender'])
+    expect(['gold', 'sage', 'rose', 'sky', 'lavender'].map(color => panelInk(color as never))).toEqual(['gold', 'gold', 'rose', 'rose', 'lavender'])
+  })
+
+  test('contents: the gold accent and cream wash become ink on the panel, rows and labels grow', () => {
+    expect(declsFor('html[data-eink-paper="light"] .lab .lab-contents-v2')).toMatch(/--gold:#111!important;--wash:#eee!important/)
+    expect(declsFor('html[data-eink-paper="night"] .lab .lab-contents-v2')).toMatch(/--gold:#eee!important;--wash:#222!important/)
+    expect(declsFor('html[data-eink-panel="true"] .lab .lab-contents-v2')).toMatch(/--row:44px!important/)
+  })
+
+  test('library proposal B, "Quiet table": one flat #ddd field down to the books\' horizon, Playfair heads, no drawing', () => {
+    expect(ruleFor('html[data-eink-paper="light"] .hero-book::before')).toMatch(/background:#ddd;z-index:-1/)
+    expect(ruleFor('html[data-eink-paper="light"] .rt-stage::before')).toMatch(/bottom:calc\(var\(--bh,240px\)\*\.05\);background:#ddd/)
+    expect(ruleFor('html[data-eink-paper="light"] .shelf h2')).toMatch(/'Playfair Display'/)
+    expect(sheet).not.toMatch(/linear-gradient|radial-gradient|box-shadow:[^n]/)
+  })
+
+  test('the panel loads Tinct\'s fonts for the library, on a panel only', () => {
+    const js = read('public/lab/display-profile.js')
+    expect(js).toContain("if(panel)loadPanelFonts()")
+    expect(js).toContain("link.href='/fonts/tinct-fonts.css'")
   })
 })
