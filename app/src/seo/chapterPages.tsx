@@ -26,7 +26,7 @@ import { SCENE_HANDOFF_EDITION, type SceneHandoffAction } from '../lab/labSceneH
 import type { Book } from '../types'
 import {
   READER_CSS_PLACEHOLDER, READER_ROOT_STYLE, SCENE_PAGE_ORIGIN, act, askField, escapeHtml, headerHtml, pageStyles,
-  positionHtml, renderParagraph, sceneAssetPlaceholder, sceneHandoffHref, viewSwitchHtml, bookShelvesHtml, headingBookHtml, pageFooterHtml, type Edition, type EditionChapter,
+  positionHtml, renderParagraph, sceneAssetPlaceholder, sceneHandoffHref, viewSwitchHtml, bookShelvesHtml, bookHeadHtml, pageFooterHtml, type Edition, type EditionChapter,
   type ShelfLink,
 } from './scenePages'
 export { bookShelfLinks } from './scenePages'
@@ -223,8 +223,8 @@ export function chapterName(title: string, label: string): string | null {
 }
 
 /**
- * One chapter page; with `bookPage`, the book page (`/read/{book}`): the same first chapter under a slim header
- * (title, author, structure, a link to the chapter list), the chapter list below it, its own title and canonical.
+ * One chapter page; with `bookPage`, the book page (`/read/{book}`): the same first chapter under the book's title
+ * and author (as every chapter page), the chapter list below it, its own title and canonical.
  * `chapters` are the modern edition's, in order; `original` is the same chapter of the original.
  */
 export function renderChapterPage(input: {
@@ -274,7 +274,6 @@ export function renderChapterPage(input: {
     ? `<p class="lab-hearing-line chapter-figure ${figureClass}" aria-hidden="true"></p>`
     : prefix === 'lab-p-' ? renderParagraph(curlyQuotes(text), at) : renderParagraph(text, at, prefix).replace(` data-p="${at}"`, '')
   const name = chapterName(chapter.title, position.label)
-  const headingTag = bookPage ? 'h2' : 'h1'
   const view = 'modern'
   const switchDesk = original ? viewSwitchHtml('desk', view) : ''
   const switchPhone = original ? viewSwitchHtml('phone', view) : ''
@@ -313,12 +312,10 @@ export function renderChapterPage(input: {
           },
         ],
       }
-  const bookHead = bookPage ? `<header class="book-head">
-<h1 class="book-head-title">${escapeHtml(book.title)}</h1>
-<p class="book-head-author">${escapeHtml(book.author)}</p>
-<p class="book-head-facts"><span class="book-structure" id="book-structure">${escapeHtml(bookPage.structure.pill)}</span><a href="#chapters" data-scene-keep>All ${chapters.length === 1 ? 'chapters' : `${chapters.length} chapters`}</a></p>${bookShelvesHtml(bookPage.shelves)}
-<a class="book-resume" href="${path}" data-place-resume hidden></a>
-</header>` : ''
+  const bookHead = bookHeadHtml({
+    title: book.title, author: book.author, unit: positionLabel(chapter), bookPage: !!bookPage, name, switchHtml: switchPhone,
+    extra: bookPage ? `${bookShelvesHtml(bookPage.shelves)}\n<a class="book-resume" href="${path}" data-place-resume hidden></a>` : '',
+  })
   const chapterList = bookPage ? `<section class="book-chapters" id="chapters" aria-labelledby="chapters-title">
 <h2 id="chapters-title">Chapters</h2>
 <ol>
@@ -357,7 +354,6 @@ ${renderChapterMinimap(chapters, chapter.number)}
 <div class="continuous-reader-paper"><div class="continuous-reader-window">
 <article class="lab-passage lab-book is-reading is-compare is-aligned-compare" data-scene-text="true">
 ${bookHead}
-<header class="lab-passage-header"><${headingTag} class="lab-passage-headline">${bookPage ? '' : headingBookHtml(book.title)}${positionHtml(position.label, position.of)}</${headingTag}>${name ? `<p class="chapter-name">${escapeHtml(name)}</p>` : ''}${switchPhone}</header>
 <div class="lab-hearing-stage chapter-pairs" data-scene-modern="true">
 <div class="chapter-col chapter-col-modern">
 <p class="chapter-col-head">${escapeHtml(input.modernLabel)}</p>
