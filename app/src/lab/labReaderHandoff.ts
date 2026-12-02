@@ -8,7 +8,7 @@ import { syncLabAudioEdition } from './labPrefs'
 import { libraryResumePlace, resumePlace, type LabBookPlace, type LabPositionState } from './labPosition'
 import { readLabPositionLocal } from './labPositionStore'
 import type { LabSource } from './labSource'
-import { parseSceneHandoff, type SceneHandoff } from './labSceneHandoff'
+import { parseSceneHandoff, sceneHandoffEdition, type SceneHandoff } from './labSceneHandoff'
 import { FREE_MODE_PARAM, FREE_MODE_VALUE, freeModeEditionFor, otherFreeModeEdition } from './freeMode/freeMode'
 import { isEditionWithheld } from '../data/withheldEditions'
 
@@ -41,8 +41,11 @@ export function linkedEditionForPage(): { bookId: string; editionKey: string } |
   return pageLinkedEdition
 }
 
-/** A static scene page's hand-over (labSceneHandoff.ts): what to do once the deep-linked chapter is open. */
-export type PageSceneHandoff = SceneHandoff & { bookId: string; chapterNumber: number }
+/**
+ * A static scene page's hand-over (labSceneHandoff.ts): what to do once the deep-linked chapter is open. `editionKey`
+ * is the edition the page showed (modern-en, or modern-da from a Danish page), the one a selection's words count in.
+ */
+export type PageSceneHandoff = SceneHandoff & { bookId: string; chapterNumber: number; editionKey: string }
 let pageSceneHandoff: PageSceneHandoff | null = null
 
 /** The scene page hand-over this page was opened with, read with the deep link before the address is cleaned. */
@@ -267,7 +270,7 @@ export function consumeLabReaderHandoffForPage(): ReaderHandoffIntent | null {
     const sceneHash = typeof window === 'undefined' ? null : parseSceneHandoff(window.location.hash)
     pageSceneHandoff = sceneHash && !heldBook && pageHandoff && params?.has('chapter') && pageHandoff.bookId === params.get('book')
       && pageHandoff.savedPlace?.chapterNumber === Number(params.get('chapter'))
-      ? { ...sceneHash, bookId: pageHandoff.bookId, chapterNumber: pageHandoff.savedPlace.chapterNumber }
+      ? { ...sceneHash, bookId: pageHandoff.bookId, chapterNumber: pageHandoff.savedPlace.chapterNumber, editionKey: sceneHandoffEdition(params.get('edition')) }
       : null
     if (!heldBook && pageHandoff && params?.has('chapter') && readerHandoffFromUrlParams(params)) forgetDeepLinkParams(params)
   }

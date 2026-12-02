@@ -147,6 +147,11 @@ describe('the pages', () => {
     expect(EN_PAGE_COPY.lang).toBe('en')
   })
 
+  it('say in the margin, in Danish, what a selection offers (the page script\'s selection bar)', () => {
+    for (const page of all) expect(page.html, `${page.bookId} ${page.unit}`).toContain(`<div class="lab-first-hint" data-testid="margin-first-hint">\n<p class="lab-first-hint-text">${DA_PAGE_COPY.hint}</p>`)
+    expect(DA_PAGE_COPY.hint).toBe('Markér et stykke tekst for at få det forklaret eller forenklet, eller for at spørge om det.')
+  })
+
   it('carry the edition note /nudansk uses, sentence for sentence', () => {
     for (const page of all) expect(page.html).toContain('<p class="chapter-note"><strong>Sådan er udgaven lavet.</strong> Lavet med AI ud fra Tincts moderne engelske udgave. En vej ind, ikke en videnskabelig oversættelse. Originalen er altid ét tryk væk.</p>')
   })

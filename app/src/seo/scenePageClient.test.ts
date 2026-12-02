@@ -136,6 +136,37 @@ describe('the Danish pages (danishPages.ts, 1 Dec 2026)', async () => {
     expect(handoffEdition(undefined)).toBe('modern-en')
     expect(readerHandoffHref({ bookId: 'crito', chapterNumber: 2, action: 'primer', search: '', edition: 'modern-da' })).toBe('/reader?book=crito&chapter=2&edition=modern-da#scene=primer')
   })
+  it('show the selection bar in Danish and hand a selection over in modern Danish, at its first word', async () => {
+    window.history.replaceState(null, '', '/nudansk/hamlet/akt-3-scene-1')
+    const stage = mountScene()
+    const root = document.querySelector<HTMLElement>('[data-scene-page]')!
+    root.setAttribute('lang', 'da')
+    root.dataset.readerEdition = 'modern-da'
+    const assign = vi.fn()
+    vi.stubGlobal('location', { ...window.location, search: '', pathname: '/nudansk/hamlet/akt-3-scene-1', hostname: 'localhost', origin: 'https://tinct.app', assign })
+    const rect = Range.prototype.getBoundingClientRect
+    Range.prototype.getBoundingClientRect = () => new DOMRect(100, 300, 200, 20)
+    try {
+      startScenePage(document)
+      const bar = document.querySelector<HTMLElement>('.scene-selection-bar')!
+      expect(bar.getAttribute('aria-label')).toBe('Markering')
+      expect([...bar.querySelectorAll('button')].map(button => button.textContent || button.getAttribute('aria-label'))).toEqual(['Spørg', 'Forklar', 'Forenkl', 'Mere'])
+      expect(bar.hidden).toBe(true)
+      getSelection()!.removeAllRanges()
+      getSelection()!.addRange(rangeOver(stage, 1, 3, 1, 9))
+      document.dispatchEvent(new Event('selectionchange'))
+      await new Promise(resolve => setTimeout(resolve, 200))
+      expect(bar.hidden).toBe(false)
+      bar.querySelector<HTMLButtonElement>('[data-act="explain"]')!.click()
+      const url = new URL(assign.mock.calls[0][0], 'https://tinct.app')
+      expect(Object.fromEntries(url.searchParams)).toEqual({ book: 'hamlet', chapter: '8', edition: 'modern-da', paragraph: '1', word: '3' })
+      expect(parseSceneHandoff(url.hash)).toEqual({ action: 'explain', selection: { paragraphIndex: 1, wordIndex: 3, endParagraphIndex: 1, endWordIndex: 9 } })
+    } finally {
+      Range.prototype.getBoundingClientRect = rect
+      getSelection()!.removeAllRanges()
+      vi.unstubAllGlobals()
+    }
+  })
   it('keep their own place on this device, at a /nudansk address, said in Danish', () => {
     expect(READ_PLACE_KEY('crito')).toBe('tinct-read-place:crito')
     expect(READ_PLACE_KEY('crito', 'da')).toBe('tinct-read-place:da:crito')
@@ -144,5 +175,7 @@ describe('the Danish pages (danishPages.ts, 1 Dec 2026)', async () => {
     expect(parseReadPlace(place)).toBeNull()
     expect(parseReadPlace(JSON.stringify({ chapter: 2, path: '/read/crito/chapter-2', label: '', anchor: null }), 'da')).toBeNull()
     expect(CLIENT_WORDS.da.continueAt).toBe('Læs videre ved')
+    // The selection bar's words: the same buttons as the English pages, in Danish.
+    expect(Object.keys(CLIENT_WORDS.da)).toEqual(Object.keys(CLIENT_WORDS.en))
   })
 })

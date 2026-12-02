@@ -17,9 +17,9 @@
  * book whose English chapter pages are (seoIndexAllowlist.ts, chapterPagePlans), and `noindex, follow` otherwise; the
  * plays' scene pages are indexable as the English ones are. Pages that may both be indexed name each other (hreflang).
  *
- * A selection is not handed to the reader from a Danish page (the reader takes a selection only in modern-en,
- * LabApp's scene hand-over), so the Danish pages have no selection bar and no "Highlight any passage" hint; the
- * margin's introduction and the ask field hand over at edition=modern-da.
+ * Every hand-over opens the reader at edition=modern-da: the margin's introduction, the ask field and, as on the
+ * English pages, a selection in the Danish text (the page script's selection bar, in Danish; the margin's hint says
+ * so), which the reader opens in modern Danish at the passage with the selection ready (LabApp's scene hand-over).
  *
  * The text switch names the other text by its language, in Danish (Anders, 2 Dec 2026: "make the switch between
  * nudansk and 'english' and then its implied that its orig-english"): "Nudansk | Engelsk" beside an English original
@@ -373,6 +373,7 @@ ${list}
 </div></div>
 <aside class="scene-margin" aria-label="${escapeHtml(copy.margin)}"><section class="source-margin-item is-open is-actions is-hint"><div class="source-margin-content">
 <div class="lab-first-hint" data-testid="margin-first-hint">
+<p class="lab-first-hint-text">${escapeHtml(copy.hint)}</p>
 <div class="lab-start-acts">${act(escapeHtml(copy.primerFor(label)), reader('primer'), 'primer')}</div>
 </div>
 ${askField(unitCopy.orAsk, '', unitCopy.ask, copy)}
