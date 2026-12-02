@@ -51,6 +51,16 @@ export function phoneBarLeft(tipX: number, barWidth: number, viewWidth: number):
   return { left: Math.floor(left), tip: Math.round(x - Math.floor(left)) }
 }
 
+/**
+ * On an e-ink panel the tip points at the middle of the selection's line next to the bar: the last line when the
+ * bar is below, the first when it is above, so the bar reads as part of the words it acts on.
+ */
+export function panelBarTip(boxes: ReadonlyArray<{ left: number; right: number; top: number; bottom: number }>, below: boolean): number {
+  const edge = below ? Math.max(...boxes.map(box => box.bottom)) : Math.min(...boxes.map(box => box.top))
+  const line = boxes.filter(box => below ? Math.abs(box.bottom - edge) < 2 : Math.abs(box.top - edge) < 2)
+  return (Math.min(...line.map(box => box.left)) + Math.max(...line.map(box => box.right))) / 2
+}
+
 const LAST_COLOR_KEY = 'tinct-highlight-color'
 export function lastHighlightColor(): HighlightColor {
   try { const saved = localStorage.getItem(LAST_COLOR_KEY); return HIGHLIGHT_COLORS.find(c => c.key === saved)?.key ?? 'gold' } catch { return 'gold' }
@@ -112,11 +122,15 @@ export function LabPhoneBar(props: LabPhoneBarProps) {
       const top = boxes.length ? Math.min(...boxes.map(box => box.top)) : fallbackY
       const bottom = boxes.length ? Math.max(...boxes.map(box => box.bottom)) : fallbackY
       const first = boxes[0]
-      const tip = first ? first.left + Math.min(first.width / 2, 24) : props.fallbackX ?? window.innerWidth / 2
       const low = window.innerHeight - 16
-      const below = bottom + 12 + height <= low || top - 12 - height < header + 8
+      // An e-ink panel (Anders, 2 Dec 2026: the bar sat away from the words on a Boox): the bar points at the
+      // selection's nearest line (its last line below it, its first line above it), 6px from the words.
+      const panel = document.documentElement.getAttribute('data-eink-panel') === 'true'
+      const gap = panel ? 6 : 12
+      const below = bottom + gap + height <= low || top - gap - height < header + 8
+      const tip = panel && boxes.length ? panelBarTip(boxes, below) : first ? first.left + Math.min(first.width / 2, 24) : props.fallbackX ?? window.innerWidth / 2
       const across = phoneBarLeft(tip, Math.ceil(ref.current?.getBoundingClientRect().width || 0), window.innerWidth)
-      setPlace({ top: below ? Math.min(low - height, bottom + 12) : Math.max(header + 8, top - 12 - height), ...across, below })
+      setPlace({ top: below ? Math.min(low - height, bottom + gap) : Math.max(header + 8, top - gap - height), ...across, below })
     }
     at()
     window.addEventListener('resize', at)

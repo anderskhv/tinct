@@ -133,6 +133,7 @@ html[data-eink-paper="light"] .mode-buttons button:first-child { background:#111
 html[data-eink-paper="light"] .rt-remove { background:#fff!important;color:#111!important;border:1px solid #111!important; }
 html[data-eink-paper="light"] .rt-mark i { background:#111!important; }
 html[data-eink-paper="light"] .menu-links hr { border-top-color:#777!important; }
+html[data-eink-paper="light"] .menu-links>a.menu-about { color:#111!important; }
 html[data-eink-paper="light"] #book-overlay { --page:#fff!important;--page-ink:#111!important;--page-soft:#333!important;--page-rule:#777!important; }
 html[data-eink-paper="light"] #panel-resize { color:#444!important; }
 
@@ -180,8 +181,6 @@ html[data-eink-paper="night"][data-eink-follows-reader] :is(.rt-quote,.rt-book-m
 html[data-eink-paper="night"][data-eink-follows-reader] :is(.menu-links button,.menu-links summary,.menu-links h2,.menu-links small,.collection-card p,.metadata-category,.metadata-details,.edition-options small,.edition-note,.edition-field h3,.intro-tabs button,.rt-remove-dialog p,#collection-empty,#collection-home,#slip-copy,#slip-caption) { color:#ccc!important; }
 html[data-eink-paper="night"][data-eink-follows-reader] :is(.edition-option[aria-pressed="true"],.intro-tabs button[aria-selected="true"]) { background:#222!important;border-color:#eee!important; }
 html[data-eink-paper="night"][data-eink-follows-reader] :is(#hero-book,.hero-book::after) { filter:none!important; }
-html[data-eink-paper="night"][data-eink-follows-reader] :is(#book-backdrop,.rt-remove-dialog::backdrop) { background:#222!important; }
-html[data-eink-paper="night"][data-eink-follows-reader] canvas.cover { outline:1px solid #888;outline-offset:-1px; }
 html[data-eink-paper="night"][data-eink-follows-reader] .rt-spine { background:#000!important;filter:none!important;outline:1px solid #eee;outline-offset:-1px; }
 html[data-eink-paper="night"][data-eink-follows-reader] .rt-spine em { color:#eee!important; }
 html[data-eink-paper="night"][data-eink-follows-reader] .rt-spine .rt-gilt { visibility:hidden!important; }
@@ -195,6 +194,7 @@ html[data-eink-paper="night"][data-eink-follows-reader] .mode-buttons button:fir
 html[data-eink-paper="night"][data-eink-follows-reader] .rt-remove { background:#000!important;color:#eee!important;border:1px solid #eee!important; }
 html[data-eink-paper="night"][data-eink-follows-reader] .rt-mark i { background:#eee!important; }
 html[data-eink-paper="night"][data-eink-follows-reader] .menu-links hr { border-top-color:#888!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .menu-links>a.menu-about { color:#eee!important; }
 html[data-eink-paper="night"][data-eink-follows-reader] #book-overlay { --page:#000!important;--page-ink:#eee!important;--page-soft:#ccc!important;--page-rule:#888!important; }
 html[data-eink-paper="night"][data-eink-follows-reader] #panel-resize { color:#ccc!important; }
 html[data-eink-paper="night"][data-eink-follows-reader] :is(.auth-page,.auth-top,.auth-card,.auth-provider,.auth-secondary,.auth-status,.auth-file) { background:#000!important;color:#eee!important;border:1px solid #888!important; }
@@ -203,3 +203,37 @@ html[data-eink-paper="night"][data-eink-follows-reader] :is(.auth-copy,.auth-fin
 html[data-eink-paper="night"][data-eink-follows-reader] .auth-legal a { text-decoration:underline!important; }
 html[data-eink-paper="night"][data-eink-follows-reader] .auth-primary { background:#eee!important;color:#000!important;border:1px solid #eee!important; }
 html[data-eink-paper="night"][data-eink-follows-reader] .auth-code-box { background:#000!important;color:#eee!important; }
+
+/* ── Round 3 (2 Dec 2026, Anders on the round-2 panel sheets) ─────────────────────────────────────────── */
+
+/* Explain and the Ask chat read at close to the page's size on the panel (17px answers were too small). */
+html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-answer,.lab-pcard-lead,.lab-pcard-question,.popup-define-list,.popup-character,.popup-define-result,.popup-define-status) { font-size:21px!important;line-height:1.5!important; }
+html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-label,.lab-pcard-status) { font-size:17px!important; }
+html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-you,.lab-pcard-follow-input) { font-size:19px!important; }
+html[data-eink-panel="true"] .lab .lab-pcard .lab-pcard-headword { font-size:25px!important; }
+html[data-eink-panel="true"] .lab .tc { --tc-answer:21px!important;--tc-question:19px!important; }
+html[data-eink-panel="true"] .lab .tc :is(.tc-input,.tc-field textarea) { font-size:19px!important; }
+html[data-eink-panel="true"] .lab .tc :is(.tc-time,.tc-note,.tc-status,.tc-attached,.tc-quote) { font-size:16px!important; }
+
+/* The chat inside its sheet has no frame of its own: chat-thread.css frames .lab-ask in the e-ink profile (for the
+   desktop companion) and the surface rules above colour its 1px border; inside the phone sheet that drew a square. */
+html[data-eink-panel="true"] .lab .lab-pcard .lab-ask.tc.tc { border-color:transparent!important;outline:0!important; }
+
+/* The reader menu: one solid fill, one crisp 1px edge, a smaller radius, so the page does not show at its corners. */
+html[data-eink-paper="light"] .lab .lab-super-panel { background:#fff!important;outline:1px solid #111;outline-offset:-1px;border-radius:10px!important; }
+html[data-eink-paper="night"] .lab .lab-super-panel { background:#000!important;outline:1px solid #eee;outline-offset:-1px;border-radius:10px!important; }
+
+/* Night library on the panel (round 3, recommended design "A: framed on black"; Anders chooses between A and B,
+   out-round3/proposals). Every book on the table and every cover reads whatever its own colour: covers and spines
+   carry a 2px near-white frame, the page block is flat light grey, spine titles near-white; no cast shadows or
+   reflections (gradients). The book's flap is black paper in a 2px frame on a black backdrop. */
+html[data-eink-panel="true"] :is(.rt-shadow,.rt-cast,.rt-refl) { display:none!important; }
+html[data-eink-panel="true"] .rt-front::after { background:none!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .rt-front { outline:2px solid #eee;outline-offset:-2px; }
+html[data-eink-paper="night"][data-eink-follows-reader] .rt-spine { outline:2px solid #eee!important;outline-offset:-2px!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .rt-fore { background:#ccc!important;box-shadow:none!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] canvas.cover { outline:2px solid #eee;outline-offset:-2px; }
+html[data-eink-paper="night"][data-eink-follows-reader] :is(#book-backdrop,.rt-remove-dialog::backdrop) { background:#000!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] :is(.book-slip,#paper) { background:#000!important;outline:2px solid #eee;outline-offset:-2px; }
+html[data-eink-paper="night"][data-eink-follows-reader] .book-slip::before { background:none!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .book-slip img { outline:1px solid #eee;outline-offset:-1px; }

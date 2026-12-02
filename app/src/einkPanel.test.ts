@@ -156,3 +156,43 @@ describe('round 2 (2 Dec 2026, simulated Boox panel)', () => {
     expect(declsFor('html[data-eink-paper="night"] .lab .lab-v2-pill')).toMatch(/background:#222!important/)
   })
 })
+
+describe('round 3 (2 Dec 2026, Anders on the round-2 panel sheets)', () => {
+  test('Explain and the Ask chat read close to the page size on the panel', () => {
+    expect(ruleFor('html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-answer')).toMatch(/font-size:21px!important/)
+    expect(declsFor('html[data-eink-panel="true"] .lab .tc')).toMatch(/--tc-answer:21px!important;--tc-question:19px!important/)
+  })
+
+  test("the chat in its sheet has no square frame (it outranks chat-thread.css's e-ink frame)", () => {
+    const frame = read('public/lab/chat-thread.css').match(/html\[data-eink="true"\] \.lab \.lab-ask\.tc\.tc[^{]*\{[^}]*\}/)?.[0] ?? ''
+    expect(frame).toContain('border: 1px solid #777 !important')
+    expect(declsFor('html[data-eink-panel="true"] .lab .lab-pcard .lab-ask.tc.tc')).toMatch(/border-color:transparent!important/)
+  })
+
+  test('the reader menu is one solid fill with one crisp edge, no page at its corners', () => {
+    expect(declsFor('html[data-eink-paper="light"] .lab .lab-super-panel')).toMatch(/background:#fff!important;outline:1px solid #111/)
+    expect(declsFor('html[data-eink-paper="night"] .lab .lab-super-panel')).toMatch(/background:#000!important;outline:1px solid #eee/)
+  })
+
+  test('Night library: every book and cover framed, the flap in a frame on black, no cast shadows', () => {
+    const night = 'html[data-eink-paper="night"][data-eink-follows-reader]'
+    expect(declsFor(`${night} .rt-front`)).toMatch(/outline:2px solid #eee/)
+    expect(declsFor(`${night} .rt-spine`)).toMatch(/outline:2px solid #eee!important/)
+    expect(declsFor(`${night} canvas.cover`)).toMatch(/outline:2px solid #eee/)
+    expect(declsFor(`${night} :is(.book-slip,#paper)`)).toMatch(/outline:2px solid #eee/)
+    expect(ruleFor('html[data-eink-panel="true"] :is(.rt-shadow,.rt-cast,.rt-refl)')).toMatch(/display:none!important/)
+  })
+
+  test('the selection bar points at the line next to it on a panel', async () => {
+    const { panelBarTip } = await import('./lab/marginPhone/LabPhoneBar')
+    const boxes = [
+      { left: 400, right: 600, top: 100, bottom: 130 },
+      { left: 30, right: 600, top: 130, bottom: 160 },
+      { left: 30, right: 190, top: 170, bottom: 200 },
+    ]
+    expect(panelBarTip(boxes, true)).toBe(110)
+    expect(panelBarTip(boxes, false)).toBe(500)
+    const bar = read('src/lab/marginPhone/LabPhoneBar.tsx')
+    expect(bar).toContain("const gap = panel ? 6 : 12")
+  })
+})
