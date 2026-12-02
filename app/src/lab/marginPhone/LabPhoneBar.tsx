@@ -108,7 +108,7 @@ export function panelBarPlace(sel: Band, lines: ReadonlyArray<Band>, height: num
   const band = useAbove ? above : below
   if (!band) return { top: Math.max(EDGE, sel.top - GAP - height), below: false, adjacent: true }
   const adjacent = useAbove ? sel.top - band.bottom < 8 : band.top - sel.bottom < 8
-  // The margin above the first line or below the last: the bar spans the page there, like a running head.
+  // The margin above the first line or below the last (the running head or page foot steps aside there).
   const edge = band === bands[0] || band === bands[bands.length - 1]
   const room = band.bottom - band.top - height
   if (adjacent) {
@@ -191,9 +191,8 @@ export function LabPhoneBar(props: LabPhoneBarProps) {
         const lines = textRows(Array.from(document.querySelectorAll(PANEL_TEXT)).flatMap(node => Array.from(node.getClientRects())).filter(onPage))
         const spot = panelBarPlace({ top, bottom }, lines, height, window.innerHeight)
         const tip = panelBarTip(boxes, spot.below)
-        const across = spot.edge
-          ? { left: 10, tip: Math.round(Math.max(26, Math.min(window.innerWidth - 26, tip)) - 10) }
-          : phoneBarLeft(tip, Math.ceil(ref.current?.getBoundingClientRect().width || 0), window.innerWidth)
+        // Round 7 (Anders): the bar keeps its own width everywhere, the page margins included, and sits over the words.
+        const across = phoneBarLeft(tip, Math.ceil(ref.current?.getBoundingClientRect().width || 0), window.innerWidth)
         setPlace({ top: spot.top, ...across, below: spot.below, adjacent: spot.adjacent, edge: spot.edge })
         return
       }

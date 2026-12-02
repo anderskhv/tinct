@@ -260,8 +260,9 @@ describe('round 6 (2 Dec 2026)', () => {
     expect(bar).toMatch(/border:1px solid var\(--lab-pbar-ink\)!important/)
     expect(declsFor('html[data-eink-paper="night"] .lab')).toMatch(/--lab-pbar:#000!important;--lab-pbar-ink:#eee!important/)
     expect(declsFor('html[data-eink-panel="true"] .lab .lab-pbar.is-away::after')).toMatch(/display:none!important/)
-    // In the margin above the first line (or below the last) it spans the page and stands in for the running head.
-    expect(declsFor('html[data-eink-panel="true"] .lab .lab-pbar.is-edge')).toMatch(/right:10px!important;width:auto!important/)
+    // In the margin above the first line (or below the last) it keeps its own width (round 7: never full width);
+    // the running head steps aside while it is open.
+    expect(declsFor('html[data-eink-panel="true"] .lab .lab-pbar.is-edge')).toBe('')
     expect(declsFor('html[data-eink-panel="true"] .lab:has(.lab-pbar.is-edge.is-above) .lab-header')).toMatch(/visibility:hidden!important/)
   })
 

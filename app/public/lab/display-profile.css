@@ -289,9 +289,7 @@ html[data-eink-panel="true"] .lab .lab-pbar { z-index:340!important;height:34px!
 html[data-eink-panel="true"] .lab .lab-pbar::after { width:9px!important;height:9px!important;top:-5px!important;border-radius:0!important;border:solid var(--lab-pbar-ink);border-width:1px 0 0 1px; }
 html[data-eink-panel="true"] .lab .lab-pbar.is-above::after { top:auto!important;bottom:-5px!important;border-width:0 1px 1px 0; }
 html[data-eink-panel="true"] .lab .lab-pbar.is-away::after { display:none!important; }
-/* In the margin above the first line or below the last, the bar spans the page like a running head, items centred. */
-html[data-eink-panel="true"] .lab .lab-pbar.is-edge { right:10px!important;width:auto!important;max-width:none!important;justify-content:center!important; }
-/* There it stands in for the running head (or the page foot) while it is open, so nothing peeks round its edges. */
+/* In the margin above the first line or below the last, the running head (or the page foot) steps aside while the bar is open. */
 html[data-eink-panel="true"] .lab:has(.lab-pbar.is-edge.is-above) .lab-header { visibility:hidden!important; }
 html[data-eink-panel="true"] .lab:has(.lab-pbar.is-edge:not(.is-above)) :is(.lab-page-number,.lab-foot-progress,.lab-chapter-progress,.lab-desktop-page-footer) { visibility:hidden!important; }
 html[data-eink-panel="true"] .lab .lab-pbar-item { height:30px!important;padding:0 10px!important;border-radius:4px!important; }
