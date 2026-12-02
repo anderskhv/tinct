@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {afterEach,expect,test,vi} from 'vitest'
-import {applyEinkProfile,einkPaper,followedTheme,readEinkPanel,readEinkProfile,setEinkProfile} from '../../public/lab/display-profile.js'
+import {applyEinkProfile,einkPaper,readEinkPanel,readEinkProfile,setEinkProfile} from '../../public/lab/display-profile.js'
 const realAgent=navigator.userAgent
 const useAgent=(agent:string)=>Object.defineProperty(navigator,'userAgent',{configurable:true,get:()=>agent})
 const EREADER='Mozilla/5.0 (Linux; Android 12; Go 7; wv) AppleWebKit/537.36 Chrome/131.0 Safari/537.36 TinctEink/1'
@@ -70,39 +70,4 @@ test('the Android status bar is told the paper on an e-reader, and only there',a
  root.setAttribute('data-theme','light')
  await settle()
  expect(nativePromise).toHaveBeenLastCalledWith('TinctStatusBar','setPaper',{paper:'light'})
-})
-test('the library and sign-in keep the reader\'s Night on an e-reader, so the panel does not flash white',async()=>{
- useAgent(EREADER)
- setEinkProfile(false)
- root.setAttribute('data-theme','dark') // a Night book in the reader
- await settle()
- expect(localStorage.getItem('tinct:eink-paper')).toBe('night')
- root.removeAttribute('data-theme') // the library: no reader theme, marked to follow the reader
- root.setAttribute('data-eink-follows-reader','')
- try {
-  applyEinkProfile(false)
-  expect(followedTheme(root)).toBe('dark')
-  expect(root.dataset.einkPaper).toBe('night')
-  setEinkProfile(true) // the E-ink paper is always light
-  expect(root.dataset.einkPaper).toBe('light')
-  setEinkProfile(false)
-  localStorage.setItem('tinct:eink-paper','light')
-  applyEinkProfile(false)
-  expect(root.dataset.einkPaper).toBe('light')
-  // A page that does not opt in keeps light paper whatever the reader last showed.
-  localStorage.setItem('tinct:eink-paper','night')
-  root.removeAttribute('data-eink-follows-reader')
-  applyEinkProfile(false)
-  expect(root.dataset.einkPaper).toBe('light')
- } finally { root.removeAttribute('data-eink-follows-reader') }
-})
-test('phones and the web ignore the followed paper',()=>{
- useAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1')
- localStorage.setItem('tinct:eink-paper','night')
- root.setAttribute('data-eink-follows-reader','')
- try {
-  applyEinkProfile(readEinkProfile())
-  expect(root.hasAttribute('data-eink-panel')).toBe(false)
-  expect(root.hasAttribute('data-eink-paper')).toBe(false)
- } finally { root.removeAttribute('data-eink-follows-reader') }
 })

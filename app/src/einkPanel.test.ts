@@ -50,7 +50,16 @@ describe('the shared e-ink sheet only paints an e-ink panel', () => {
   })
 
   test("the returning reader's room photo and dark spines give way to flat paper", () => {
-    expect(ruleFor('html[data-eink-paper="light"] :is(#hero,.hero,.reading-table,.rt-stage)')).toMatch(/background:#fff!important/)
+    // Round 4: light paper with a simple flat line drawing of the room (two exact greys), no photo.
+    const hero = ruleFor('html[data-eink-paper="light"] :is(#hero,.hero)')
+    expect(hero).toMatch(/,#fff!important;\s*$/)
+    const drawings = [...hero.matchAll(/url\("data:image\/svg\+xml,([^"]+)"\)/g)].map(m => decodeURIComponent(m[1]))
+    expect(drawings).toHaveLength(2) // a window and a bookcase
+    for (const drawing of drawings) {
+      expect(drawing).not.toMatch(/Gradient|filter|<image|opacity/)
+      for (const [, grey] of drawing.matchAll(/(?:stroke|fill)='(#[0-9a-f]+)'/g)) expect(['#ccc', '#bbb']).toContain(grey)
+    }
+    expect(ruleFor('html[data-eink-paper="light"] :is(.reading-table,.rt-stage)')).toMatch(/background:transparent!important/)
     const spine = ruleFor('html[data-eink-paper="light"] .rt-spine')
     expect(spine).toMatch(/background:#fff!important/)
     expect(spine).toMatch(/filter:none!important/)
@@ -114,10 +123,10 @@ describe('Android 1.4', () => {
     expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty('@capacitor/status-bar')
   })
 
-  test('version 1.5-eink, versionCode 6', () => {
+  test('version 1.6-eink, versionCode 7', () => {
     const gradle = read('android/app/build.gradle')
-    expect(gradle).toMatch(/versionCode 6\n/)
-    expect(gradle).toContain('versionName "1.5-eink"')
+    expect(gradle).toMatch(/versionCode 7\n/)
+    expect(gradle).toContain('versionName "1.6-eink"')
   })
 })
 
@@ -142,10 +151,20 @@ describe('round 2 (2 Dec 2026, simulated Boox panel)', () => {
 
   test('highlights, menus, the scrim and the Aa sheet sit on exact panel levels', () => {
     const light = declsFor('html[data-eink-paper="light"] .lab'), night = declsFor('html[data-eink-paper="night"] .lab')
-    for (const token of ['gold', 'rose', 'sage', 'sky', 'lavender']) {
-      expect(light).toContain(`--highlight-${token}:#ccc!important`)
-      expect(night).toContain(`--highlight-${token}:#444!important`)
+    // Round 4: three exact greys for the five inks (they were one shared grey: #ccc / #444).
+    const inks = { gold: ['#ddd', '#555'], sage: ['#ddd', '#555'], rose: ['#bbb', '#444'], sky: ['#bbb', '#444'], lavender: ['#999', '#333'] }
+    for (const [token, [onLight, onNight]] of Object.entries(inks)) {
+      expect(light).toContain(`--highlight-${token}:${onLight}!important`)
+      expect(night).toContain(`--highlight-${token}:${onNight}!important`)
     }
+    expect(declsFor('html[data-eink-paper="light"] .lab .lab-pbar-swatch:is([data-testid$="-gold"],[data-testid$="-sage"])')).toContain('background:#ddd!important')
+    expect(declsFor('html[data-eink-paper="light"] .lab .lab-pbar-swatch:is([data-testid$="-rose"],[data-testid$="-sky"])')).toContain('background:#bbb!important')
+    expect(declsFor('html[data-eink-paper="light"] .lab .lab-pbar-swatch[data-testid$="-lavender"]')).toContain('background:#999!important')
+    expect(declsFor('html[data-eink-paper="night"] .lab .lab-pbar-swatch:is([data-testid$="-gold"],[data-testid$="-sage"])')).toContain('background:#555!important')
+    expect(declsFor('html[data-eink-paper="night"] .lab .lab-pbar-swatch:is([data-testid$="-rose"],[data-testid$="-sky"])')).toContain('background:#444!important')
+    expect(declsFor('html[data-eink-paper="night"] .lab .lab-pbar-swatch[data-testid$="-lavender"]')).toContain('background:#333!important')
+    // The second ink of a shared grey carries a dot, so the swatches read apart.
+    expect(declsFor('html[data-eink-panel="true"] .lab .lab-pbar .lab-pbar-swatch:is([data-testid$="-sage"],[data-testid$="-sky"])::after')).toContain('background:var(--lab-pbar)')
     for (const decls of [light, night]) {
       expect(decls).toMatch(/--lab-v2-page-dim:transparent!important/)
       expect(decls).toMatch(/--lab-v2-panel-fill:1!important/)
@@ -174,12 +193,7 @@ describe('round 3 (2 Dec 2026, Anders on the round-2 panel sheets)', () => {
     expect(declsFor('html[data-eink-paper="night"] .lab .lab-super-panel')).toMatch(/background:#000!important;outline:1px solid #eee/)
   })
 
-  test('Night library: every book and cover framed, the flap in a frame on black, no cast shadows', () => {
-    const night = 'html[data-eink-paper="night"][data-eink-follows-reader]'
-    expect(declsFor(`${night} .rt-front`)).toMatch(/outline:2px solid #eee/)
-    expect(declsFor(`${night} .rt-spine`)).toMatch(/outline:2px solid #eee!important/)
-    expect(declsFor(`${night} canvas.cover`)).toMatch(/outline:2px solid #eee/)
-    expect(declsFor(`${night} :is(.book-slip,#paper)`)).toMatch(/outline:2px solid #eee/)
+  test('the reading table has no cast shadows or reflections on the panel', () => {
     expect(ruleFor('html[data-eink-panel="true"] :is(.rt-shadow,.rt-cast,.rt-refl)')).toMatch(/display:none!important/)
   })
 
@@ -194,5 +208,19 @@ describe('round 3 (2 Dec 2026, Anders on the round-2 panel sheets)', () => {
     expect(panelBarTip(boxes, false)).toBe(500)
     const bar = read('src/lab/marginPhone/LabPhoneBar.tsx')
     expect(bar).toContain("const gap = panel ? 6 : 12")
+  })
+})
+
+describe('round 4 (2 Dec 2026)', () => {
+  test('the library and sign-in stay light on the panel whatever paper the reader uses', () => {
+    // Anders found the Night library too dark: round 2's "library follows Night" is reverted.
+    expect(sheet).not.toContain('data-eink-follows-reader')
+    expect(read('public/lab/display-profile.js')).not.toMatch(/tinct:eink-paper|follows-reader/)
+    for (const page of ['public/lab/library_2/index.html', 'public/lab/sign-in/index.html']) expect(read(page)).not.toContain('data-eink-follows-reader')
+  })
+
+  test('the colour swatches are perfect circles on the panel', () => {
+    const swatch = declsFor('html[data-eink-panel="true"] .lab .lab-pbar .lab-pbar-swatch')
+    for (const decl of ['flex:0 0 20px!important', 'width:20px!important', 'height:20px!important', 'min-height:20px!important', 'max-height:20px!important', 'aspect-ratio:1/1', 'border-radius:50%!important']) expect(swatch).toContain(decl)
   })
 })

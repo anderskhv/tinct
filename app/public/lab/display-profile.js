@@ -26,17 +26,9 @@ export function einkPaper(panel,eink,theme){
  if(!panel)return null
  return !eink&&theme==='dark'?'night':'light'
 }
-// The reader's last panel paper, so the library and sign-in (pages without a reader theme, marked
-// data-eink-follows-reader) stay on Night after a Night book instead of flashing white (round 2, 2 Dec 2026).
-const PAPER_KEY='tinct:eink-paper'
-export function followedTheme(root){
- if(root.hasAttribute('data-theme')||!root.hasAttribute('data-eink-follows-reader'))return root.getAttribute('data-theme')
- try { return localStorage.getItem(PAPER_KEY)==='night'?'dark':null } catch { return null }
-}
 function syncPaper(){
  const root=document.documentElement
- const paper=einkPaper(root.dataset.einkPanel==='true',root.dataset.eink==='true',followedTheme(root))
- if(paper&&root.hasAttribute('data-theme'))try{if(localStorage.getItem(PAPER_KEY)!==paper)localStorage.setItem(PAPER_KEY,paper)}catch{}
+ const paper=einkPaper(root.dataset.einkPanel==='true',root.dataset.eink==='true',root.getAttribute('data-theme'))
  if(paper){if(root.dataset.einkPaper!==paper)root.dataset.einkPaper=paper}else if(root.hasAttribute('data-eink-paper'))root.removeAttribute('data-eink-paper')
  if(paper)postPanel(paper)
 }
