@@ -27,9 +27,9 @@ import type { Book } from '../types'
 import {
   READER_CSS_PLACEHOLDER, READER_ROOT_STYLE, SCENE_PAGE_ORIGIN, act, askField, escapeHtml, headerHtml,
   positionHtml, renderParagraph, sceneAssetPlaceholder, sceneHandoffHref, viewSwitchHtml, bookShelvesHtml, bookHeadHtml, pageFooterHtml, type Edition, type EditionChapter,
-  type ShelfLink,
+  type ShelfLink, relatedBooksHtml, type RelatedBookLink,
 } from './scenePages'
-export { bookShelfLinks } from './scenePages'
+export { bookShelfLinks, SCENE_PAGE_BOOKS } from './scenePages'
 import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, fitTitle, structureFacts, type StructureFacts } from './bookStructure'
 import { hreflangLinks, type DanishCounterpart } from './hreflang'
 export { besidePhrase, bookPageDescription, bookPageTitle } from './bookStructure'
@@ -192,6 +192,8 @@ export interface BookPageFrame {
   source: EditionSource | null
   /** The indexable shelf hubs the book is on (bookShelfLinks). */
   shelves?: readonly ShelfLink[]
+  /** Related books (generate-sitemap.cjs relatedBooks), for the "Related books:" line after the text. */
+  related?: readonly RelatedBookLink[]
 }
 
 /** The chapter's own name when its title says more than its position ("Chapter 1 — Loomings" → "Loomings"). */
@@ -350,7 +352,7 @@ ${next ? `<div class="chapter-continue"><a class="chapter-continue-link" href="$
 <section class="lab-chapter-end" aria-label="End of the chapter"><div class="lab-chapter-end-actions">${act('Recap', reader('recap', lastParagraph), 'recap', 'lab-chapter-recap')}${act('Quiz me', reader('quiz'), 'quiz', 'lab-chapter-recap')}</div></section>
 <nav class="scene-turns" aria-label="Chapters">${turn(previous, 'prev')}<a class="scene-contents" href="/read/${book.id}#chapters" data-scene-keep>Contents</a>${turn(next, 'next')}</nav>
 ${note ? `<p class="chapter-note">${note}</p>` : ''}
-${chapterList}
+${chapterList}${bookPage ? relatedBooksHtml(bookPage.related) : ''}
 </article>
 </div></div>
 <aside class="scene-margin" aria-label="Margin"><section class="source-margin-item is-open is-actions is-hint"><div class="source-margin-content">
@@ -386,6 +388,8 @@ export function renderChapterPages(input: {
   bookPage?: boolean
   /** The indexable shelf hubs the book is on, for the book page's "Shelves:" line. */
   shelves?: readonly ShelfLink[]
+  /** Related books, for the book page's "Related books:" line after the text. */
+  related?: readonly RelatedBookLink[]
   /** The book's Danish pages: hreflang on the book page, and on the chapter pages when they are indexable. */
   danish?: DanishCounterpart | null
 }): ChapterPage[] {
@@ -407,7 +411,7 @@ export function renderChapterPages(input: {
   })
   const pages = modern.chapters.map(chapter => render(chapter, null))
   if (!input.bookPage || !modern.chapters.length) return pages
-  const front = render(modern.chapters[0], { structure: structureFacts(labels.values()), source: editionSource(book), shelves: input.shelves })
+  const front = render(modern.chapters[0], { structure: structureFacts(labels.values()), source: editionSource(book), shelves: input.shelves, related: input.related })
   return [{ ...front, chapterNumber: 0 }, ...pages]
 }
 

@@ -18,6 +18,14 @@ export function scenePageForChapter(bookId: string, chapter: number): string | n
   return scene ? `/read/${bookId}/${scene.slug}` : null
 }
 
+/**
+ * Whether `slug` is the play's first scene: the play's book page (/read/{bookId}) shows that scene and is its
+ * canonical, so the scene's own address redirects there (2 Dec 2026).
+ */
+export function isFirstScene(bookId: string, slug: string): boolean {
+  return BOOKS[bookId]?.[0]?.slug === slug
+}
+
 /** Every scene of a book, in reading order (empty for a book without scene pages). */
 export function scenePagesOf(bookId: string): readonly SceneEntry[] {
   return BOOKS[bookId] ?? []

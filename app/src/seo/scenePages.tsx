@@ -468,8 +468,21 @@ export function bookShelvesHtml(shelves: readonly ShelfLink[] | undefined): stri
   return `\n<p class="book-head-facts book-head-shelves"><span>Shelves:</span>${shelves.map(shelf => `<a href="/read/shelf/${escapeHtml(shelf.id)}" data-scene-keep>${escapeHtml(shelf.title)}</a>`).join('')}</p>`
 }
 
+/** A book a book page names under "Related books:" (generate-sitemap.cjs relatedBooks: same author, then same shelf). */
+export interface RelatedBookLink { id: string; title: string }
+
+/**
+ * The book page's "Related books:" line, after the text and its contents list (restored 2 Dec 2026: the library page
+ * listed them since 16 Nov, the reading book pages that replaced it on 19 Nov did not): a link to each related book's
+ * page in the book head's compact style, or nothing.
+ */
+export function relatedBooksHtml(related: readonly RelatedBookLink[] | undefined): string {
+  if (!related?.length) return ''
+  return `\n<nav class="book-head-facts book-related" aria-label="Related books"><span>Related books:</span>${related.map(book => `<a href="/read/${escapeHtml(book.id)}" data-scene-keep>${escapeHtml(book.title)}</a>`).join('')}</nav>`
+}
+
 /** What the play's book page adds around its first scene (docs/seo-brief-2026-11-19.md §1). */
-export interface PlayBookPage { source: EditionSource | null; shelves?: readonly ShelfLink[] }
+export interface PlayBookPage { source: EditionSource | null; shelves?: readonly ShelfLink[]; related?: readonly RelatedBookLink[] }
 
 /**
  * One scene page; with `bookPage`, the play's book page (`/read/{bookId}`): the first scene under the play's title
@@ -620,7 +633,7 @@ ${next ? `<div class="chapter-continue"><a class="chapter-continue-link" href="$
 <section class="lab-chapter-end" aria-label="End of the scene"><div class="lab-chapter-end-actions">${act('Recap', reader('recap', lastParagraph), 'recap', 'lab-chapter-recap')}${act('Quiz me', reader('quiz'), 'quiz', 'lab-chapter-recap')}</div></section>
 <nav class="scene-turns" aria-label="Scenes">${turn(previous, 'prev')}<a class="scene-contents" href="/read/${book.id}#chapters" data-scene-keep>Contents</a>${turn(next, 'next')}</nav>
 ${input.note ? `<p class="chapter-note">${input.note}</p>` : ''}
-${sceneList}
+${sceneList}${bookPage ? relatedBooksHtml(bookPage.related) : ''}
 </article>
 </div></div>
 <aside class="scene-margin" aria-label="Margin"><section class="source-margin-item is-open is-actions is-hint"><div class="source-margin-content">
