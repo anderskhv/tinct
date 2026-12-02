@@ -27,8 +27,9 @@ import type { Book } from '../types'
 import {
   READER_CSS_PLACEHOLDER, READER_ROOT_STYLE, SCENE_PAGE_ORIGIN, act, askField, escapeHtml, headerHtml,
   positionHtml, renderParagraph, sceneAssetPlaceholder, sceneHandoffHref, viewSwitchHtml, bookShelvesHtml, bookHeadHtml, pageFooterHtml, type Edition, type EditionChapter,
-  type ShelfLink, relatedBooksHtml, type RelatedBookLink,
+  type ShelfLink, passageDescription, passageTitle, withPassageSentence, relatedBooksHtml, type RelatedBookLink,
 } from './scenePages'
+import { pagePassage, passageLine, type FamousPassage } from './famousPassages'
 export { bookShelfLinks, SCENE_PAGE_BOOKS } from './scenePages'
 import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, fitTitle, structureFacts, type StructureFacts } from './bookStructure'
 import { hreflangLinks, type DanishCounterpart } from './hreflang'
@@ -126,15 +127,18 @@ export function chapterLabels(chapters: readonly Pick<EditionChapter, 'number' |
  * modern English | Tinct", then without "in modern English", then "War and Peace — Ch. 45 | Tinct" (`number`, the
  * chapter's address), the book's title cut short as a last resort.
  */
-export function chapterPageTitle(book: ChapterPageBook, label: string, of: number | null = null, number: number | null = null): string {
+export function chapterPageTitle(book: ChapterPageBook, label: string, of: number | null = null, number: number | null = null, passage: FamousPassage | null = null): string {
+  // A famous passage leads where it fits (famousPassages.ts): "Jane Eyre, Chapter 38: “Reader, I married him” | Tinct".
+  const withPassage = passage ? passageTitle(book.title, `${book.title}, ${label}`, passage) : null
+  if (withPassage) return withPassage
   const at = `${book.title}, ${label}${of ? ` of ${of}` : ''}`
   const tail = number ? ` — Ch. ${number} | Tinct` : `, ${label} | Tinct`
   return fitTitle([`${at}: full text in modern English | Tinct`, `${at} in modern English | Tinct`, `${at} | Tinct`, `${book.title}${tail}`], { head: book.title, tail })
 }
 
-/** "Read Chapter 26 of Jane Eyre free, in modern English beside the original. No sign-up." */
-export function chapterPageDescription(book: ChapterPageBook, label: string): string {
-  return `Read ${label} of ${book.title} free, in modern English beside the original. No sign-up.`
+/** "Read Chapter 26 of Jane Eyre free, in modern English beside the original. No sign-up." (with a famous passage: passageDescription) */
+export function chapterPageDescription(book: ChapterPageBook, label: string, passage: FamousPassage | null = null): string {
+  return passageDescription(label, book.title, passage)
 }
 
 export const chapterPagePath = (bookId: string, chapter: number) => `/read/${bookId}/chapter-${chapter}`
@@ -241,8 +245,9 @@ export function renderChapterPage(input: {
   const path = bookPage ? bookPagePath(book.id) : chapterPagePath(book.id, chapter.number)
   const canonical = `${CHAPTER_PAGE_ORIGIN}${pathOf(chapter.number)}`
   const danishPath = input.danish ? (bookPage || chapter.number === first.number ? input.danish.book : input.danish.chapter(chapter.number)) : null
-  const title = bookPage ? bookPageTitle(book) : chapterPageTitle(book, position.label, position.of, chapter.number)
-  const description = bookPage ? bookPageDescription(book, bookPage.structure.units, bookPage.source) : chapterPageDescription(book, position.label)
+  const passage = pagePassage(book.id, chapter.number, first.number, !!bookPage)
+  const title = bookPage ? bookPageTitle(book) : chapterPageTitle(book, position.label, position.of, chapter.number, passage)
+  const description = bookPage ? withPassageSentence(bookPageDescription(book, bookPage.structure.units, bookPage.source), passage) : chapterPageDescription(book, position.label, passage)
   const previous = chapters[index - 1]
   const next = chapters[index + 1]
   const lastParagraph = Math.max(0, chapter.paragraphs.length - 1)
@@ -298,6 +303,7 @@ export function renderChapterPage(input: {
       }
   const bookHead = bookHeadHtml({
     title: book.title, author: book.author, unit: positionLabel(chapter), bookPage: !!bookPage, name, switchHtml: switchPhone,
+    includes: passage ? passageLine(passage) : null,
     extra: bookPage ? `${bookShelvesHtml(bookPage.shelves)}\n<a class="book-resume" href="${path}" data-place-resume hidden></a>` : '',
   })
   const chapterList = bookPage ? `<section class="book-chapters" id="chapters" aria-labelledby="chapters-title">
