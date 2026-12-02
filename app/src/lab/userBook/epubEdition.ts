@@ -1184,7 +1184,7 @@ const FRONT_UNTITLED_WORDS = 120
 const PART_TITLE = /^(?:part|book|volume|vol\.?)(?=$|[\s.:,;—–-])/i
 
 /**
- * Rules 13: a part or section title page ("Part I: Wealth" over one line, "Building Wealth" over its motto): a
+ * Rules 13: a part or section title page ("Part Two" over one line, a section's name over its motto): a
  * heading and fewer than DIVIDER_WORDS words besides, and either its contents entry stands over the next one or its
  * title names a part. A short chapter that is neither (a poem, a brief note) stays a chapter.
  */

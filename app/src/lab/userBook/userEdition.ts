@@ -86,8 +86,8 @@ export const editionSource = (edition: { source?: unknown } | null | undefined):
 export type UserBookParagraphKind = ParagraphKind
 
 /**
- * Rules 13: a part or section title page the chapter opens under ("Part I: Wealth" over "How to get rich without
- * getting lucky."): its title and the lines set under it. Drawn above the chapter's heading, never one of its paragraphs.
+ * Rules 13: a part or section title page the chapter opens under ("Part Two" over a one-line motto): its title and
+ * the lines set under it. Drawn above the chapter's heading, never one of its paragraphs.
  */
 export interface ChapterDivider { title: string; lines?: string[] }
 /** Rules 13: the book's dedication or epigraph, drawn between the book's title and its first chapter's heading. */

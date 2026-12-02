@@ -43,15 +43,15 @@ const outline = (edition: UserBookEdition) => edition.chapters.map(chapter => ch
 
 /**
  * A trade non-fiction book: a dedication page (untitled, its paragraph classed as one), an introduction, "Part I"
- * over its name and one line in a contents without depth, a section page ("Building Things" over its motto) whose
+ * over its name and one line in a contents without depth, a section page ("Joinery" over its motto) whose
  * entry holds its chapters, a short chapter of its own ("A Short Note") and "Part II" the same way.
  */
-function tradeBook(dedication = '<p class="scribe_dedication">For my parents, who taught me to make things.</p>') {
+function tradeBook(dedication = '<p class="scribe_dedication">For Ada and Ben, at the bench.</p>') {
   return epub({
     nav: [
       ['Introduction', 'intro.xhtml#intro'],
-      ['Part I: Making', 'part1.xhtml#p1'],
-      ['Building Things', 'build.xhtml#build', [['Start Small', 'build.xhtml#small'], ['Finish Things', 'build.xhtml#finish']]],
+      ['Part I: Wood', 'part1.xhtml#p1'],
+      ['Joinery', 'build.xhtml#build', [['Start Small', 'build.xhtml#small'], ['Finish Things', 'build.xhtml#finish']]],
       ['A Short Note', 'note.xhtml#note'],
       ['Part II: Keeping', 'part2.xhtml#p2'],
       ['Keeping Things', 'keep.xhtml#keep'],
@@ -59,8 +59,8 @@ function tradeBook(dedication = '<p class="scribe_dedication">For my parents, wh
     docs: [
       ['ded.xhtml', page(`<div>${dedication}</div>`)],
       ['intro.xhtml', page(`<h1 id="intro">Introduction</h1>${prose('opening')}`)],
-      ['part1.xhtml', page('<h1 class="part-number">Part I</h1><h1 id="p1" class="part-title"><span class="hide">Part I: </span>Making</h1><p class="callout">How to make things without waiting for luck.</p>')],
-      ['build.xhtml', page(`<h1 id="build">Building Things</h1><p class="callout">Making is not a thing you do, it is a skill you learn.</p><h2 id="small">Start Small</h2>${prose('small')}<h2 id="finish">Finish Things</h2>${prose('finish')}`)],
+      ['part1.xhtml', page('<h1 class="part-number">Part I</h1><h1 id="p1" class="part-title"><span class="hide">Part I: </span>Wood</h1><p class="callout">Tools, benches and the first cut.</p>')],
+      ['build.xhtml', page(`<h1 id="build">Joinery</h1><p class="callout">Measure twice, then cut once.</p><h2 id="small">Start Small</h2>${prose('small')}<h2 id="finish">Finish Things</h2>${prose('finish')}`)],
       ['note.xhtml', page('<h1 id="note">A Short Note</h1><p>Keep the bench clear.</p>')],
       ['part2.xhtml', page('<h1 id="p2">Part II: Keeping</h1><p>What you make, keep.</p>')],
       ['keep.xhtml', page(`<h1 id="keep">Keeping Things</h1>${prose('keeping')}`)],
@@ -78,18 +78,18 @@ describe('conversion rules 13: part and section title pages', () => {
     expect(USER_EDITION_CONVERTER).toBe(13)
     expect(now.converter).toBe(13)
     // Rules 12, as books converted before keep it: each title page a chapter of one line.
-    expect(outline(before)).toEqual(['Introduction', 'Part 1: Making', 'Building Things', 'Start Small', 'Finish Things', 'A Short Note', 'Part 2: Keeping', 'Keeping Things'])
-    expect(before.chapters[1].paragraphs).toEqual(['How to make things without waiting for luck.'])
+    expect(outline(before)).toEqual(['Introduction', 'Part 1: Wood', 'Joinery', 'Start Small', 'Finish Things', 'A Short Note', 'Part 2: Keeping', 'Keeping Things'])
+    expect(before.chapters[1].paragraphs).toEqual(['Tools, benches and the first cut.'])
     expect(before.chapters.some(chapter => chapter.dividers)).toBe(false)
     // Rules 13: no chapter of one line; the part and the section stand above "Start Small", outermost first.
     expect(outline(now)).toEqual(['Introduction', 'Start Small', 'Finish Things', 'A Short Note', 'Keeping Things'])
     const small = now.chapters[1]
     expect(small.dividers).toEqual([
-      { title: 'Part I: Making', lines: ['How to make things without waiting for luck.'] },
-      { title: 'Building Things', lines: ['Making is not a thing you do, it is a skill you learn.'] },
+      { title: 'Part I: Wood', lines: ['Tools, benches and the first cut.'] },
+      { title: 'Joinery', lines: ['Measure twice, then cut once.'] },
     ])
     expect(small.paragraphs[0]).toMatch(/^The small workshop opened early/)
-    expect(small.paragraphs.join(' ')).not.toMatch(/Making is not a thing|without waiting for luck/)
+    expect(small.paragraphs.join(' ')).not.toMatch(/Measure twice|the first cut/)
     // A part named "Part" with its line: above the chapter after it, whatever the contents' depth.
     expect(now.chapters[4].dividers).toEqual([{ title: 'Part II: Keeping', lines: ['What you make, keep.'] }])
     // A short chapter that is neither a part nor over the entries after it stays a chapter.
@@ -122,10 +122,10 @@ describe('conversion rules 13: a dedication before the first contents entry', ()
     const bytes = tradeBook()
     const now = await epubToEdition(bytes)
     const before = await epubToEdition(bytes, { rules: 12 })
-    expect(before.chapters[0].paragraphs[0]).toBe('For my parents, who taught me to make things.')
+    expect(before.chapters[0].paragraphs[0]).toBe('For Ada and Ben, at the bench.')
     expect(before.chapters[0].front).toBeUndefined()
     expect(now.chapters[0].title).toBe('Introduction')
-    expect(now.chapters[0].front).toEqual({ kind: 'dedication', lines: ['For my parents, who taught me to make things.'] })
+    expect(now.chapters[0].front).toEqual({ kind: 'dedication', lines: ['For Ada and Ben, at the bench.'] })
     expect(now.chapters[0].paragraphs[0]).toMatch(/^The opening workshop opened early/)
     expect(now.chapters[0].paragraphs).toEqual(before.chapters[0].paragraphs.slice(1))
   })
@@ -166,13 +166,13 @@ describe('conversion rules 13: drawn and published', () => {
     const order = [...header.children].map(node => node.getAttribute('data-testid'))
     expect(order.slice(0, 3)).toEqual(['lab-book-opening', 'lab-book-front', 'lab-passage-headline'])
     expect(first.getByTestId('lab-book-front').className).toContain('is-dedication')
-    expect(first.getByTestId('lab-book-front').textContent).toBe('For my parents, who taught me to make things.')
+    expect(first.getByTestId('lab-book-front').textContent).toBe('For Ada and Ben, at the bench.')
     first.unmount()
     const small = render(<LabChapterHeading title="Start Small" />)
     const children = [...small.container.querySelector('header')!.children].map(node => node.getAttribute('data-testid'))
     expect(children.indexOf('lab-chapter-dividers')).toBeLessThan(children.indexOf('lab-passage-headline'))
-    expect([...small.container.querySelectorAll('.lab-chapter-divider-title')].map(node => node.textContent)).toEqual(['Part I: Making', 'Building Things'])
-    expect(small.container.querySelector('.lab-chapter-divider-line')?.textContent).toBe('How to make things without waiting for luck.')
+    expect([...small.container.querySelectorAll('.lab-chapter-divider-title')].map(node => node.textContent)).toEqual(['Part I: Wood', 'Joinery'])
+    expect(small.container.querySelector('.lab-chapter-divider-line')?.textContent).toBe('Tools, benches and the first cut.')
     // Measuring copies draw the same lines (the paginators lay the page out with them), without test ids.
     small.unmount()
     const measured = render(<LabChapterHeading title="Start Small" measuring />)
@@ -183,8 +183,8 @@ describe('conversion rules 13: drawn and published', () => {
   it('publishes the dedication and the title pages as the chapters\' opening paragraphs, a part\'s title a heading', async () => {
     const edition = await epubToEdition(tradeBook())
     const [intro, small] = publicChapters(edition.chapters)
-    expect(intro.paragraphs[0]).toBe('For my parents, who taught me to make things.')
-    expect(small.paragraphs.slice(0, 4)).toEqual(['Part I: Making', 'How to make things without waiting for luck.', 'Building Things', 'Making is not a thing you do, it is a skill you learn.'])
+    expect(intro.paragraphs[0]).toBe('For Ada and Ben, at the bench.')
+    expect(small.paragraphs.slice(0, 4)).toEqual(['Part I: Wood', 'Tools, benches and the first cut.', 'Joinery', 'Measure twice, then cut once.'])
     expect(small.kinds?.slice(0, 4)).toEqual(['heading', null, 'heading', null])
   })
 })
