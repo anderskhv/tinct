@@ -383,7 +383,7 @@ ${hubLinks.join('\n')}
       text-transform: uppercase;
       color: var(--dim);
     }
-    .footer-links { display: flex; gap: 20px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 10px 20px; }
     .footer-links a { color: var(--dim); text-decoration: none; }
     .footer-links a:hover { color: var(--accent); }
 
@@ -416,6 +416,8 @@ ${houseSections.join('\n\n')}
     <div class="footer-links">
       <a href="/">Home</a>
       <a href="/about">About</a>
+      <a href="/modern-english">Classics in modern English</a>
+      <a href="/shakespeare">Shakespeare in modern English</a>
       <a href="/#pricing">Pricing</a>
       <a href="mailto:contact@tinct.app">contact@tinct.app</a>
     </div>
