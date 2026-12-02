@@ -16,7 +16,6 @@
 //                                               each after <!--tinct:da-page N--> (src/seo/danishPages.ts, 1 Dec 2026)
 //   public/seo/da-packs/{bookId}/{n}.txt        the Danish pages of a book without English chapter pages (the plays)
 //   public/read/shelf/{shelf}.html              the shelf hubs
-//   public/read/chapter-page.css                the chapter pages' own stylesheet
 // and the committed manifests src/data/chapterPages.generated.json (the Worker's routes, the sitemap and the book
 // pages read it), src/data/editionNotes.generated.json (the book pages' edition notes) and
 // src/data/danishPages.generated.json (the Danish pages' routes and packs).
@@ -63,18 +62,13 @@ await build({
 const da = await import(pathToFileURL(daRendererFile).href)
 rmSync(daRendererFile, { force: true })
 
-// The scene pages' scripts (build-scene-pages.mjs wrote them), at the same versioned addresses.
+// The scene pages' scripts and the shared stylesheet (build-scene-pages.mjs wrote them), at the same versioned addresses.
 const scriptUrl = {}
-for (const name of ['scene-page.js', 'scene-layout.js']) {
+for (const name of ['scene-page.js', 'scene-layout.js', 'chapter-page.css']) {
   const file = join(READ_DIR, name)
   if (!existsSync(file)) throw new Error(`[chapter pages] ${file} is missing: run scripts/seo/build-scene-pages.mjs first`)
   scriptUrl[name] = `/read/${name}?v=${createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10)}`
 }
-
-// The chapter pages' stylesheet, versioned by its content.
-const css = renderer.chapterPageCss()
-writeFileSync(join(READ_DIR, 'chapter-page.css'), css)
-scriptUrl[renderer.CHAPTER_CSS_PLACEHOLDER] = `/read/chapter-page.css?v=${createHash('sha256').update(css).digest('hex').slice(0, 10)}`
 
 const sitemap = require('../generate-sitemap.cjs')
 const availability = require('../../src/data/editionAvailability.json')
@@ -105,7 +99,7 @@ const hubs = renderer.renderShelfHubs({
 const hubIndexable = Object.fromEntries(hubs.map(hub => [hub.shelfId, hub.indexable]))
 
 const withAssets = html => {
-  for (const [name, url] of Object.entries(scriptUrl)) html = html.split(name === renderer.CHAPTER_CSS_PLACEHOLDER ? name : renderer.sceneAssetPlaceholder(name)).join(url)
+  for (const [name, url] of Object.entries(scriptUrl)) html = html.split(renderer.sceneAssetPlaceholder(name)).join(url)
   return html
 }
 
