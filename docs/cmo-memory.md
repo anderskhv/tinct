@@ -1,6 +1,6 @@
 # CMO memory: Tinct marketing state
 
-**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 1 Dec 2026.
+**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 2 Dec 2026.
 
 ## How Anders likes to work
 - **Plain language, short answers,** a clear recommendation rather than a survey of options. "Explain like I'm 13" when he asks.
@@ -28,6 +28,15 @@
 - **Bet 2: teachers, "the free No Fear Shakespeare".** SparkNotes paywalled most No Fear in April 2022 (PLUS $29.99/yr). One class ≈ 25 fans. r/ELATeachers: modmail sent/drafted, else Self-Promotion Friday. Email 10 teachers directly.
 - **Stop/hold:** pause Google Ads (rule was ≤ DKK 50 per engaged reader; at 2–3×) unless customer-success numbers say otherwise; no cold Reddit posts; hold Product Hunt/HN. Founders-and-classics research (`research_notes/founders-and-classics/`) feeds Anders's own X posts only.
 - **Needs a release go-ahead:** young-readers path as a real tinct.app page (mention matching homeschool years).
+
+## Messaging gaps (2 Dec 2026, proposed; from a review of the founder's own usage, details kept out of the repo)
+- **We market the translation; fan behaviour is the conversation.** Lead with the companion ("a tutor at your elbow who knows your page"), translation second. It also reframes AI from "AI rewrote the book" to "AI helps you read the real one".
+- **The fan-making feature needs an account, and SEO/ad landing pages never ask for one.** Possible cause of 0 accounts from ads. If extras are still free with a free account until early January, say so in every post.
+- **A daily-chapter text creates the daily habit.** The Bible is in the library but absent from marketing; it fits the homeschool bet. Distinctive angle: the tradition's voices (Calvin, Keller, Augustine, the Catholic view) beside the great books. Sensitive and crowded: Anders decides; test with one post first.
+- **The barrier is motivation and orientation ("why should I care?", "who is who?"), not hard words.** Abandonment came from boredom. The free reading angle is unmarketed.
+- **Own books (EPUB/PDF/papers) never appear in posts**; likely the better hook for the X audience.
+- **Caveat:** one reader, the founder. Check against the other fans' companion use (needs Anders's approval).
+- **Note:** `STRATEGY.md` records kids editions dropped 2026-03-25; the homeschool bet uses the real children's classics, not simplified editions.
 
 ## Decisions made (do not reopen)
 - Publish modern-English text openly as crawlable HTML, by allowlist waves.
