@@ -10,6 +10,19 @@ describe('static asset caching (worker/lib/staticCache)', () => {
     expect(staticCacheControl(at('/assets/shared-index-DEwtTf7j.js'), 200, js)).toBe('public, max-age=31536000, immutable')
     expect(staticCacheControl(at('/assets/index-kNGlBG-i.css'), 200, 'text/css')).toBe('public, max-age=31536000, immutable')
   })
+  it('keeps the reading pages\' content-tagged stylesheet and scripts for a year, immutable', () => {
+    const year = 'public, max-age=31536000, immutable'
+    expect(staticCacheControl(at('/read/chapter-page.css?v=3f9a01bc2d'), 200, 'text/css')).toBe(year)
+    expect(staticCacheControl(at('/read/scene-page.js?v=0123456789'), 200, js)).toBe(year)
+    expect(staticCacheControl(at('/read/scene-layout.js?v=abcdef0123'), 200, js)).toBe(year)
+    // Only the build's tag (10 hex of the content hash): untagged, hand-tagged or other /read files keep revalidating.
+    expect(staticCacheControl(at('/read/chapter-page.css'), 200, 'text/css')).toBeNull()
+    expect(staticCacheControl(at('/read/chapter-page.css?v=20261202'), 200, 'text/css')).toBeNull()
+    expect(staticCacheControl(at('/read/chapter-page.css?v=3F9A01BC2D'), 200, 'text/css')).toBeNull()
+    expect(staticCacheControl(at('/read/other.css?v=3f9a01bc2d'), 200, 'text/css')).toBeNull()
+    expect(staticCacheControl(at('/read/hamlet/chapter-page.css?v=3f9a01bc2d'), 200, 'text/css')).toBeNull()
+    expect(staticCacheControl(at('/read/chapter-page.css?v=3f9a01bc2d'), 304, null)).toBeNull()
+  })
   it('reuses a cache-tagged library or lab file for a day and refreshes it in the background for a week', () => {
     const day = 'public, max-age=86400, stale-while-revalidate=604800'
     expect(staticCacheControl(at('/lab/library_2/app.js?v=20261014talkwake'), 200, js)).toBe(day)

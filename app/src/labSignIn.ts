@@ -26,6 +26,7 @@ import { enhanceSignInPage } from './social/signUpSteps'
 import { SIGN_IN_FREE_LINE, currentSignInEntry, signInBookTitle, signInSheetCopy } from './lab/signInEntry'
 import { fetchOwnProfile } from './social/socialClient'
 import { GOOGLE_FAILED_MESSAGE, GOOGLE_RETURN_CALLBACK, finishGoogleReturn, googleClientId, googleClientIdKnown, parseGoogleReturn, peekGoogleReturnTo, startGoogleSignIn, takeGoogleFlow } from './lab/googleSignIn'
+import { recordSignupConsent, rememberSignupConsent, signupConsentMetadata, takeSignupConsent } from './lab/signUpConsent'
 import { EMAIL_CODE_LENGTH, EMAIL_CODE_RESEND_SECONDS, codeFromText, emailCodeErrorMessage, isGmailAddress, looksLikeEmail } from './lab/labEmailCode'
 
 /** signin: Google or an email code. code: the code for signing in. confirm: the one-time code that confirms an
@@ -43,6 +44,8 @@ const codeBox = root?.querySelector<HTMLElement>('[data-code]')
 const codeInput = root?.querySelector<HTMLInputElement>('[data-code-input]')
 const codeResend = root?.querySelector<HTMLButtonElement>('[data-code-resend]')
 const codeWait = root?.querySelector<HTMLElement>('[data-code-wait]')
+// The unticked reading-email line above Google (Anders, 2 Dec 2026; lab/signUpConsent.ts).
+const emailOptIn = root?.querySelector<HTMLInputElement>('[name=emailOptIn]')
 const initialParams = new URLSearchParams(location.search)
 // The old account page (?mode=account, "Your Tinct account") is the Account card now:
 // signed in, the reader goes straight to it over the page they came from; signed
@@ -159,6 +162,8 @@ async function completeSignIn(session: Session, newAccount = false, method: stri
     if (visit?.mode === 'discovery' && visit.auto) sessionStorage.removeItem('tinct:library-2-visit')
   } catch { /* private mode */ }
   rememberPendingProvider(null)
+  // Taken on every sign-in, so a choice left from an earlier try never reaches a later account.
+  const consent = takeSignupConsent()
   const clean = new URL(withoutOAuthReturnParams(location.href), location.origin)
   clean.searchParams.delete('callback')
   history.replaceState(null, '', clean)
@@ -167,6 +172,9 @@ async function completeSignIn(session: Session, newAccount = false, method: stri
     try { rememberEmptyLibrary(window.localStorage, session.user.id) } catch { /* private mode */ }
     setFunnelToken(session.access_token)
     trackSignupCompleted(session.user.id, method)
+    // A ticked box at sign-up: saved on the new account before leaving (bounded; lab/signUpConsent.ts).
+    // A returning reader's choice stays theirs: ticking at sign-in changes nothing, as before.
+    if (social) await recordSignupConsent(session.access_token, consent)
   }
   // One step (Anders, 24 Nov 2026): a new account goes straight back to where the reader was, the same
   // book, place and edition, as a returning one does; no profile step and no welcome card. The profile is
@@ -192,6 +200,7 @@ async function submitAuth(event: SubmitEvent) {
     if (mode === 'signin') {
       if (!looksLikeEmail(values.email)) throw new Error('Please enter your email address.')
       trackFunnel('signup_started', { method: 'email_code' })
+      rememberSignupConsent(emailOptIn?.checked === true)
       await sendCode(values.email, 'code')
       return
     }
@@ -239,7 +248,10 @@ let resendTimer = 0
 /** Send a 6-digit code and show the code screen. 'code' signs in (and makes a new account); 'confirm' never does. */
 async function sendCode(address: string, purpose: 'code' | 'confirm') {
   if (!supabase) throw new Error('Sign in is temporarily unavailable.')
-  const { error } = await supabase.auth.signInWithOtp({ email: address, options: { shouldCreateUser: purpose === 'code' } })
+  // A ticked box rides in the new user's metadata; Supabase applies it only when it makes the account, and the
+  // sign-up trigger copies it onto the profile (supabase/migrations/20261002_privacy_consent.sql).
+  const data = purpose === 'code' ? signupConsentMetadata(emailOptIn?.checked === true) : undefined
+  const { error } = await supabase.auth.signInWithOtp({ email: address, options: { shouldCreateUser: purpose === 'code', ...(data ? { data } : {}) } })
   if (error) throw error
   codeEmail = address
   showCodeScreen(purpose)
@@ -420,6 +432,7 @@ async function signInWithProvider(button: HTMLElement) {
   setBusy(true)
   setStatus()
   rememberPendingProvider(provider)
+  rememberSignupConsent(emailOptIn?.checked === true)
   trackFunnel('signup_started', { method: provider || 'oauth' })
   let failure: unknown = null
   try {

@@ -879,11 +879,11 @@ function contentLastmod(state, next, loc, ...files) {
   return lastmod
 }
 
-/** As contentLastmod, for a scene page: its text, not the versioned script addresses a code change rewrites. */
+/** As contentLastmod, for a scene page: its text, not the versioned script and stylesheet addresses a code change rewrites. */
 function sceneLastmod(state, next, loc, file) {
   let html = ''
   try { html = fs.readFileSync(file, 'utf8') } catch { html = `missing:${path.basename(file)}` }
-  const digest = require('crypto').createHash('sha256').update(html.replace(/\/read\/scene-[a-z]+\.js\?v=[0-9a-f]+/g, '')).digest('hex').slice(0, 16)
+  const digest = require('crypto').createHash('sha256').update(html.replace(/\/read\/(?:scene-[a-z]+\.js|chapter-page\.css)\?v=[0-9a-f]+/g, '')).digest('hex').slice(0, 16)
   const lastmod = state[loc]?.hash === digest ? state[loc].lastmod : BUILD_DATE
   next[loc] = { hash: digest, lastmod }
   return lastmod

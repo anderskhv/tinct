@@ -41,8 +41,11 @@ export const SCENE_PAGE_ORIGIN = 'https://tinct.app'
 export const SCENE_PAGE_BOOKS = ['hamlet', 'macbeth', 'romeo-and-juliet', 'julius-caesar', 'othello'] as const
 /** Replaced after `vite build` by the reader's own stylesheet links, read from the built app.html. */
 export const READER_CSS_PLACEHOLDER = '<!--tinct:reader-css-->'
-/** Replaced at build time by the versioned address of a scene page script (public/read/scene-*.js). */
-export const sceneAssetPlaceholder = (name: 'scene-page.js' | 'scene-layout.js') => `__TINCT_SCENE_ASSET_${name}__`
+/**
+ * Replaced at build time by the versioned address of a reading page asset (scripts/seo/build-scene-pages.mjs): the
+ * scripts public/read/scene-*.js and the shared stylesheet public/read/chapter-page.css (readingPageCss()).
+ */
+export const sceneAssetPlaceholder = (name: 'scene-page.js' | 'scene-layout.js' | 'chapter-page.css') => `__TINCT_SCENE_ASSET_${name}__`
 
 export interface EditionChapter { number: number; title: string; paragraphs: string[] }
 export interface Edition { chapters: EditionChapter[] }
@@ -226,8 +229,27 @@ export function renderMinimap(chapters: readonly EditionChapter[], chapterNumber
 /** Reader style defaults for a reader with no preferences (LabApp's root style with DEFAULT_LAB_PREFS). */
 export const READER_ROOT_STYLE = "--lab-font-reader: 'Literata', 'EB Garamond', Georgia, serif; --lab-font-size: 1.1; --lab-text-align: left; --lab-line-height: 1.48; --lab-reader-margin: 1.55rem; --lab-reader-margin-scale: 1; --lab-paragraph-gap: .28em;"
 
+/**
+ * The reading pages' own stylesheet, public/read/chapter-page.css: every scene, chapter and Danish page links it at a
+ * content-versioned address that the browser keeps for a year (lib/staticCache.ts). The scene page's rules and the
+ * chapter pages' few additions; inline, they were 12 kB repeated in every scene page (2 Dec 2026).
+ */
+export function readingPageCss(): string {
+  return [pageStyles(), chapterStyles()].map(block => block.replace(/^<style>\n?|<\/style>$/g, '')).join('')
+}
+
+/** Page-only layout for the chapter pages' side-by-side text, on top of the scene page's rules (html.tinct-chapter only). */
+function chapterStyles(): string {
+  return `<style>
+.tinct-chapter .chapter-figure { margin: 0; }
+.tinct-chapter .chapter-note { margin: 34px 0 0; padding-top: 16px; border-top: 1px solid var(--lab-border, rgba(32,26,19,.12)); font: 400 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--lab-ink-muted); }
+.tinct-chapter .chapter-note strong { font-weight: 600; color: var(--lab-ink); }
+.tinct-chapter .scene-turns .scene-contents { margin: 0 auto; }
+</style>`
+}
+
 /** Page-only rules: a document that scrolls (the reader scrolls an inner box), the margin beside the paper, the ask field. */
-export function pageStyles(): string {
+function pageStyles(): string {
   return `<style>
 html.tinct-scene { overflow-x: hidden; background: var(--scene-room, #ece7db); }
 html.tinct-scene body { height: auto; min-height: 100%; overflow: visible; background: var(--scene-room, #ece7db); }
@@ -307,7 +329,8 @@ function viewStyles(): string {
 .tinct-scene .chapter-view-switch.is-desk { margin-right: 14px; }
 .tinct-scene .chapter-view-switch.is-phone { display: none; }
 .tinct-scene .lab.is-phone .chapter-view-switch.is-desk { display: none; }
-.tinct-scene .lab.is-phone .chapter-view-switch.is-phone { display: inline-flex; margin: 16px 0 0; }
+/* On a phone the switch sits centred under the left-aligned title and author (Anders, 2 Dec 2026). */
+.tinct-scene .lab.is-phone .chapter-view-switch.is-phone { display: flex; width: fit-content; margin: 16px auto 0; }
 .tinct-scene .chapter-of { color: var(--lab-ink-muted); }
 .tinct-scene .chapter-view-switch button { white-space: nowrap; }
 .tinct-scene .chapter-name { margin: 4px 0 18px; font: italic 400 19px/1.35 'EB Garamond', Georgia, serif; color: var(--lab-ink-muted); }
@@ -569,7 +592,7 @@ ${chapters.map(item => `<li><a href="${pathOf(item)}" data-scene-keep>${escapeHt
   <!--/tinct:seo-->
   <link rel="stylesheet" href="/fonts/tinct-fonts.css">
   ${READER_CSS_PLACEHOLDER}
-  ${pageStyles()}
+  <link rel="stylesheet" href="${sceneAssetPlaceholder('chapter-page.css')}">
   <script type="module" src="${sceneAssetPlaceholder('scene-page.js')}"></script>
 </head>
 <body>
