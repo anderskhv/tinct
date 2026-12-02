@@ -7,8 +7,9 @@
  * or search the book. These helpers back the `read_chapter` and
  * `find_in_book` tools served by `/api/chat` and `/api/lab-chat`.
  *
- * Edition data is read through the Worker's static asset binding:
- * `/data/editions-chapters/{bookId}-{editionKey}/chNNNN.json` (sharded) or,
+ * Edition data is read through the Worker's static asset binding: for
+ * sharded editions the file `/data/editions-chapters/{bookId}-{editionKey}/manifest.json`
+ * names for a chapter (a pack of chapters, src/data/chapterPacks.ts) or,
  * for editions that are not sharded, `/data/editions/{bookId}-{editionKey}.json`.
  * Work is bounded: a chapter is trimmed to READ_CHAPTER_MAX_CHARS, a search
  * scans at most FIND_SCAN_CAP chapters, nearest-first, and stops at
@@ -16,6 +17,7 @@
  */
 
 import { isEditionWithheld, migrateWithheldEdition } from '../../data/withheldEditions'
+import { chapterFileOf, chapterFromFile, legacyChapterFile } from '../../data/chapterPacks'
 
 export type AssetsBinding = { fetch: (request: Request) => Promise<Response> }
 
@@ -67,7 +69,10 @@ export interface ChapterText {
 export interface ChapterEntry {
   number: number
   title: string
+  /** v1 manifest: the chapter's own file. */
   path?: string
+  /** v2 manifest: the pack holding it (src/data/chapterPacks.ts). */
+  pack?: string
 }
 
 export interface SectionNode {
@@ -163,7 +168,7 @@ export function parseReadingTrailChapters(raw: unknown): number[] {
 }
 
 export function chapterShardPath(chapterNumber: number): string {
-  return `ch${String(chapterNumber).padStart(4, '0')}.json`
+  return legacyChapterFile(chapterNumber)
 }
 
 function cleanParagraph(text: string): string {
@@ -393,6 +398,20 @@ export function createBookRetrieval(input: {
     }
   }
 
+  // A pack holds several chapters: one asset request per pack for this
+  // request, so neighbouring chapters (a recap's previous chapter, a nearby
+  // search) cost nothing more against the subrequest budget.
+  const chapterFiles = new Map<string, Promise<unknown | null>>()
+  const fetchChapterFile = (file: string): Promise<unknown | null> => {
+    const key = `${editionId}/${file}`
+    let pending = chapterFiles.get(key)
+    if (!pending) {
+      pending = fetchJson(`/data/editions-chapters/${key}`)
+      chapterFiles.set(key, pending)
+    }
+    return pending
+  }
+
   const loadEditionIndex = async (id: string): Promise<EditionIndex | null> => {
     const cached = indexCache.get(id)
     if (cached) return cached
@@ -404,12 +423,13 @@ export function createBookRetrieval(input: {
       if (manifest && Array.isArray(manifest.chapters) && manifest.chapters.length > 0) {
         const chapters: ChapterEntry[] = []
         for (const raw of manifest.chapters) {
-          const entry = raw as { number?: unknown; title?: unknown; path?: unknown }
+          const entry = raw as { number?: unknown; title?: unknown; path?: unknown; pack?: unknown }
           if (!isChapterNumber(entry.number)) continue
           chapters.push({
             number: entry.number,
             title: typeof entry.title === 'string' ? entry.title : `Chapter ${entry.number}`,
             path: typeof entry.path === 'string' ? entry.path : undefined,
+            ...(typeof entry.pack === 'string' ? { pack: entry.pack } : {}),
           })
         }
         const index: EditionIndex = {
@@ -473,7 +493,7 @@ export function createBookRetrieval(input: {
       const entry = index.chapters.find(item => item.number === chapterNumber)
       if (!entry) return null
       if (index.whole) return index.whole.get(chapterNumber) ?? null
-      const data = await fetchJson(`/data/editions-chapters/${editionId}/${entry.path || chapterShardPath(chapterNumber)}`)
+      const data = chapterFromFile(await fetchChapterFile(chapterFileOf(entry)), chapterNumber)
       const chapter = parseChapterText(data, chapterNumber)
       if (!chapter) return null
       return { ...chapter, number: chapterNumber, title: chapter.title || entry.title }

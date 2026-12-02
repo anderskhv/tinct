@@ -1,5 +1,6 @@
 import { BOOKS } from './src/data/bookRegistry'
 import { buildNativeBooks } from './scripts/android/native-books'
+import { packAllEditions, writePackedEditions, type PackedEdition } from './scripts/chapter-packs'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import type { IncomingMessage, ServerResponse } from 'http'
@@ -22,6 +23,10 @@ const entryPrefaces = new Map(JSON.parse(serializedPreReaderCatalogue).books.fla
   const file = path.resolve(process.cwd(), 'src/data/prefaces', `${book.id}.txt`)
   return fs.existsSync(file) ? [[book.id, JSON.stringify({bookId:book.id, language:'en', paragraphs:fs.readFileSync(file,'utf8').trim().split(/\n\s*\n/)})]] : []
 }))
+
+// The served chapter files, computed once per build (the native catalogue and dist share them).
+let packedEditionsCache: Map<string, PackedEdition> | null = null
+const packedEditions = () => (packedEditionsCache ??= packAllEditions(path.resolve(process.cwd(), 'public')))
 
 export default defineConfig(({ mode, command }) => {
   // Production is serialized and accepted by GitHub Actions. Workers Builds
@@ -220,7 +225,7 @@ export default defineConfig(({ mode, command }) => {
         })
       },
       generateBundle() {
-        const native = buildNativeBooks(path.resolve(process.cwd(), 'public'), BOOKS, JSON.parse(serializedPreReaderCatalogue), entryPrefaces as Map<string, string>)
+        const native = buildNativeBooks(path.resolve(process.cwd(), 'public'), BOOKS, JSON.parse(serializedPreReaderCatalogue), entryPrefaces as Map<string, string>, packedEditions())
         this.emitFile({type:'asset', fileName:'native-books/index.json', source:native.index})
         for (const [fileName, source] of Object.entries(native.manifests)) this.emitFile({type:'asset', fileName, source})
         for(const [id,source] of entryPrefaces) this.emitFile({type:'asset',fileName:`lab/prefaces/${id}.json`,source:source as string})
@@ -229,6 +234,14 @@ export default defineConfig(({ mode, command }) => {
           fileName: 'lab/catalogue.json',
           source: serializedPreReaderCatalogue,
         })
+      },
+      // Vite copies public/ into dist before writing the bundle; the chapter
+      // shards it copied are replaced by their packs (scripts/chapter-packs.ts):
+      // the Worker's free plan holds 20,000 static files.
+      writeBundle(options) {
+        const outDir = options.dir || path.resolve(process.cwd(), 'dist')
+        const result = writePackedEditions(outDir, packedEditions())
+        console.log(`[chapter-packs] ${result.editions} editions: ${result.removed} chapter files replaced by ${result.written} packs and manifests`)
       },
     },
     {
