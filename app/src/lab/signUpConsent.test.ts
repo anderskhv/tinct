@@ -9,7 +9,7 @@ function memory() {
 
 describe('sign-up email consent', () => {
   it('Anders\'s line, under the version used before (2 Dec 2026)', () => {
-    expect(SIGNUP_CONSENT_TEXT).toBe('Email me where I left off')
+    expect(SIGNUP_CONSENT_TEXT).toBe('Email me about my reading and next books')
     expect(SIGNUP_CONSENT_VERSION).toBe(EMAIL_CONSENT_VERSION)
     expect(SIGNUP_CONSENT_VERSION).toBe('2026-10-07')
   })

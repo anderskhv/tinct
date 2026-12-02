@@ -721,7 +721,7 @@ describe('sign-up email consent', () => {
     expect(box().type).toBe('checkbox')
     expect(box().checked).toBe(false)
     expect(box().hasAttribute('checked')).toBe(false)
-    expect(label().textContent).toBe('Email me where I left off')
+    expect(label().textContent).toBe('Email me about my reading and next books')
     expect(label().contains(box())).toBe(true)
     expect(label().compareDocumentPosition(document.querySelector('[data-oauth="google"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     label().querySelector('span')!.click()

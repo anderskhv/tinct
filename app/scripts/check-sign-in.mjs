@@ -97,7 +97,7 @@ for (const [engine, type] of Object.entries({ chromium, webkit })) {
             }
             // The reading-email line above Google (Anders, 2 Dec 2026): unticked, one line, its words toggle it.
             // Live before a release, production may not have it yet.
-            const consentBox = page.getByRole('checkbox', { name: 'Email me where I left off' })
+            const consentBox = page.getByRole('checkbox', { name: 'Email me about my reading and next books' })
             const consentShown = (test === 'signed-out' || test === 'email-code') && await consentBox.count() === 1
             if ((test === 'signed-out' || test === 'email-code') && !consentShown) {
               assert(live, 'the sign-up consent line is missing')
@@ -111,9 +111,9 @@ for (const [engine, type] of Object.entries({ chromium, webkit })) {
                 return { lines: new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size, above: node.getBoundingClientRect().bottom <= google.top }
               })
               assert.deepEqual(line, { lines: 1, above: true })
-              await page.getByText('Email me where I left off').click()
+              await page.getByText('Email me about my reading and next books').click()
               assert.equal(await consentBox.isChecked(), true)
-              await page.getByText('Email me where I left off').click()
+              await page.getByText('Email me about my reading and next books').click()
               assert.equal(await consentBox.isChecked(), false)
             }
             if (test === 'email-code') {

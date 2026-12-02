@@ -18,12 +18,12 @@
 import { EMAIL_CONSENT_VERSION } from '../social/profileRules'
 import { saveProfile } from '../social/socialClient'
 
-/** The line on the sheet. Anders's words, 2 Dec 2026. */
-export const SIGNUP_CONSENT_TEXT = 'Email me where I left off'
 /**
- * Stored with the consent. Anders (2 Dec 2026): the same version as before, though the line now
- * reads differently from EMAIL_CONSENT_TEXT (the Settings wording of that version).
+ * The line on the sheet (Anders, 2 Dec 2026): EMAIL_CONSENT_TEXT's meaning, reading progress and ideas for
+ * what to read next, short enough for one line at 390 px on the dark and e-ink sheets (285 px of 296).
  */
+export const SIGNUP_CONSENT_TEXT = 'Email me about my reading and next books'
+/** Stored with the consent: the same version as the Settings line, whose meaning this line shares. */
 export const SIGNUP_CONSENT_VERSION = EMAIL_CONSENT_VERSION
 /** Same key as the earlier sign-up steps used. */
 export const SIGNUP_CONSENT_KEY = 'tinct:signup-consent'
