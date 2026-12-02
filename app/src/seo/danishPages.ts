@@ -45,6 +45,7 @@ import {
   sceneSlug, splitSceneTitle, viewSwitchHtml, type Edition, type EditionChapter, type TextView,
 } from './scenePages'
 import type { SceneHandoffAction } from '../lab/labSceneHandoff'
+import { pageEndBarHtml } from './pageEndBar'
 
 /** The edition the Danish pages show, and so the edition the reader opens for a hand-over. */
 export const DANISH_PAGE_EDITION = 'modern-da'
@@ -366,6 +367,7 @@ ${original.paragraphs.map((text, at) => paragraph(text, at, 'orig-p-', 'is-origi
 </div>
 ${next ? `<div class="chapter-continue"><a class="chapter-continue-link" href="${pathOf(next.number)}" rel="next" data-scene-keep>${escapeHtml(copy.continueReading)}: ${escapeHtml(fullLabel(next.number))} <span aria-hidden="true">→</span></a><p class="chapter-saved" data-place-note hidden>${escapeHtml(copy.placeSaved)}</p></div>` : ''}
 <section class="lab-chapter-end" aria-label="${escapeHtml(unitCopy.endAria)}"><div class="lab-chapter-end-actions">${act(escapeHtml(copy.recap), reader('recap', Math.max(0, chapter.paragraphs.length - 1)), 'recap', 'lab-chapter-recap')}${act(escapeHtml(copy.quiz), reader('quiz'), 'quiz', 'lab-chapter-recap')}</div></section>
+${pageEndBarHtml({ copy, readerHref: sceneHandoffHref(book.id, chapter.number, null, Math.max(0, chapter.paragraphs.length - 1), DANISH_PAGE_EDITION) })}
 <nav class="scene-turns" aria-label="${escapeHtml(unitCopy.turnsAria)}">${turn(previous, 'prev')}<a class="scene-contents" href="${bookPath}#chapters" data-scene-keep>${escapeHtml(copy.contents)}</a>${turn(next, 'next')}</nav>
 <p class="chapter-note">${danishNoteHtml(!!input.original)}</p>
 ${list}

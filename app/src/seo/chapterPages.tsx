@@ -32,6 +32,8 @@ import {
 export { bookShelfLinks } from './scenePages'
 import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, fitTitle, structureFacts, type StructureFacts } from './bookStructure'
 import { hreflangLinks, type DanishCounterpart } from './hreflang'
+import { EN_PAGE_COPY } from './pageCopy'
+import { pageEndBarHtml } from './pageEndBar'
 export { besidePhrase, bookPageDescription, bookPageTitle } from './bookStructure'
 
 export { editionNoteHtml, editionSource, SEO_INDEX_ALLOWLIST, sceneAssetPlaceholder }
@@ -366,6 +368,7 @@ ${original.paragraphs.map((text, at) => paragraph(text, at, 'orig-p-', 'is-origi
 </div>
 ${next ? `<div class="chapter-continue"><a class="chapter-continue-link" href="${pathOf(next.number)}" rel="next" data-scene-keep>Continue reading: ${escapeHtml(positionLabel(next))} <span aria-hidden="true">→</span></a><p class="chapter-saved" data-place-note hidden>Your place is saved on this device. No account needed.</p></div>` : ''}
 <section class="lab-chapter-end" aria-label="End of the chapter"><div class="lab-chapter-end-actions">${act('Recap', reader('recap', lastParagraph), 'recap', 'lab-chapter-recap')}${act('Quiz me', reader('quiz'), 'quiz', 'lab-chapter-recap')}</div></section>
+${pageEndBarHtml({ copy: EN_PAGE_COPY, readerHref: sceneHandoffHref(book.id, chapter.number, null, lastParagraph) })}
 <nav class="scene-turns" aria-label="Chapters">${turn(previous, 'prev')}<a class="scene-contents" href="/read/${book.id}#chapters" data-scene-keep>Contents</a>${turn(next, 'next')}</nav>
 ${note ? `<p class="chapter-note">${note}</p>` : ''}
 ${chapterList}

@@ -10,6 +10,8 @@ import { isInternal } from '../../public/lab/internal-traffic.js'
 import { captureAttribution, readAttributionPayload, TRACKED_PARAMS } from '../utils/attribution'
 import { READ_VIEW_KEY, resolveReadView, type ReadView } from './sceneLayout'
 import { SCENE_QUESTION_MAX, sceneHandoffEdition, sceneHandoffHash, type SceneHandoffAction, type SceneSelection } from '../lab/labSceneHandoff'
+import { rememberSignInBook } from '../lab/signInEntry'
+import { hasSignedInCookie } from '../utils/authCookie'
 
 /** Character spans of the words in a paragraph's text, as the reader counts words (/\S+/). */
 export function wordSpans(text: string): Array<[number, number]> {
@@ -248,6 +250,67 @@ function startTextAndPlace(doc: Document, root: HTMLElement, bookId: string, cha
   doc.addEventListener('visibilitychange', () => { if (doc.visibilityState === 'hidden') save() })
 }
 
+// ===== The chapter-end card (pageEndBar.ts) =====
+
+/** Set when a visitor closes the chapter-end card: it stays closed on every page, on this device. */
+export const END_BAR_CLOSED_KEY = 'tinct-read-end-bar-closed'
+
+type KeyedStorage = Pick<Storage, 'length' | 'key' | 'getItem'>
+
+/**
+ * Whether this browser looks signed in to Tinct, as landing.html tells: the `tinct_auth` cookie, or a non-empty
+ * Supabase session (`sb-<ref>-auth-token`, or one of its chunks). Permissive on purpose: a signed-in reader should
+ * never be offered an account.
+ */
+export function looksSignedIn(cookie: string, storage: KeyedStorage | null): boolean {
+  if (hasSignedInCookie(cookie)) return true
+  if (!storage) return false
+  try {
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i)
+      if (!key || !key.startsWith('sb-') || !/-auth-token(?:\.\d+)?$/.test(key)) continue
+      const raw = storage.getItem(key)
+      if (raw && raw !== 'null' && raw !== '""') return true
+    }
+  } catch { /* storage unavailable */ }
+  return false
+}
+
+/** Shows the card to a visitor who does not look signed in and has not closed it; Close remembers that. */
+function startEndBar(doc: Document, root: HTMLElement, bookId: string, chapterNumber: number): void {
+  const bar = root.querySelector<HTMLElement>('[data-end-bar]')
+  if (!bar) return
+  const storage = (() => { try { return localStorage } catch { return null } })()
+  let cookie = ''
+  try { cookie = doc.cookie } catch { /* sandboxed */ }
+  let closed = false
+  try { closed = storage?.getItem(END_BAR_CLOSED_KEY) === '1' } catch { /* blocked */ }
+  if (closed || looksSignedIn(cookie, storage)) { bar.remove(); return }
+  bar.hidden = false
+  const props = { moment: 'page_end', book: bookId, chapter: chapterNumber }
+  if (typeof IntersectionObserver === 'function') {
+    const seen = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return
+      seen.disconnect()
+      send([{ name: 'save_place_prompt_shown', props }])
+    }, { threshold: 0.5 })
+    seen.observe(bar)
+  }
+  bar.querySelector('[data-end-bar-close]')?.addEventListener('click', () => {
+    try { storage?.setItem(END_BAR_CLOSED_KEY, '1') } catch { /* full or blocked: closed for this page only */ }
+    send([{ name: 'save_place_prompt_clicked', props: { ...props, target: 'close' } }])
+    bar.remove()
+  })
+  for (const link of bar.querySelectorAll<HTMLAnchorElement>('[data-end-bar-go]')) {
+    link.addEventListener('click', () => {
+      const target = link.dataset.endBarGo || ''
+      // The account sheet names the book (signInEntry.ts: this tab only, never the URL).
+      if (target === 'signup') rememberSignInBook(root.querySelector('.lab-header-book')?.textContent)
+      send([{ name: 'save_place_prompt_clicked', props: { ...props, target } }])
+    })
+  }
+}
+
 // ===== The page =====
 
 const MORE_ICON = '<svg viewBox="0 0 18 18" aria-hidden="true" focusable="false" class="lab-picon"><circle cx="4" cy="9" r=".9"></circle><circle cx="9" cy="9" r=".9"></circle><circle cx="14" cy="9" r=".9"></circle></svg>'
@@ -263,6 +326,7 @@ export function startScenePage(doc: Document = document): void {
   const lang = root.getAttribute('lang') === 'da' ? 'da' : 'en'
   const edition = handoffEdition(root.dataset.readerEdition)
   try { startTextAndPlace(doc, root, bookId, chapterNumber, lang) } catch { /* the page stays as served */ }
+  try { startEndBar(doc, root, bookId, chapterNumber) } catch { /* the card stays hidden */ }
   // The visitor's first touch is this page (a search result, a shared link), as it would have been the reader.
   try { captureAttribution() } catch { /* storage is optional */ }
 

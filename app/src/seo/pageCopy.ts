@@ -46,6 +46,20 @@ export interface ReadingPageCopy {
   scene: UnitCopy
   footerAria: string
   footerLinks: ReadonlyArray<readonly [string, string]>
+  /** The card at a chapter's or scene's end for signed-out visitors (pageEndBar.ts). */
+  endBar: EndBarCopy
+}
+
+export interface EndBarCopy {
+  title: string
+  /** What a selection and the reader offer. */
+  body: string
+  /** The account, second. */
+  account: string
+  /** The link into the reader at this chapter's end. */
+  reader: string
+  signUp: string
+  close: string
 }
 
 export interface UnitCopy {
@@ -95,6 +109,14 @@ export const EN_PAGE_COPY: ReadingPageCopy = {
     ['/about', 'About'], ['/read/', 'Library'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/credits', 'Credits'],
     ['/copyright', 'Copyright'], ['mailto:contact@tinct.app', 'contact@tinct.app'],
   ],
+  endBar: {
+    title: 'Ask about any line',
+    body: 'Highlight a passage and Tinct explains it, simplifies it or answers your question. It can read the text aloud too.',
+    account: 'Free to try. With a free account, your place is kept on every device.',
+    reader: 'Keep reading in the reader',
+    signUp: 'Create a free account',
+    close: 'Close',
+  },
 }
 
 /**
@@ -138,6 +160,14 @@ export const DA_PAGE_COPY: ReadingPageCopy = {
     ['/nudansk', 'Klassikere på nudansk'], ['/about', 'Om Tinct'], ['/privacy', 'Privatliv'], ['/terms', 'Vilkår'],
     ['/credits', 'Kilder'], ['mailto:contact@tinct.app', 'contact@tinct.app'],
   ],
+  endBar: {
+    title: 'Spørg om enhver linje',
+    body: 'Markér et stykke tekst, så forklarer Tinct det, forenkler det eller svarer på dit spørgsmål. Tinct kan også læse teksten højt.',
+    account: 'Gratis at prøve. Med en gratis konto er dit sted gemt på alle dine enheder.',
+    reader: 'Læs videre i læseren',
+    signUp: 'Opret en gratis konto',
+    close: 'Luk',
+  },
 }
 
 /**
@@ -180,6 +210,8 @@ export function englishInterfaceStrings(): string[] {
     copy.back.label, copy.contentsAria(''), copy.notebook, copy.appearance, copy.viewAria,
     copy.viewDesk.modern, copy.viewDesk.both, copy.viewPhone.modern, copy.continueReading, copy.placeSaved,
     copy.recap, copy.quiz, copy.contents, copy.margin, copy.hint, copy.primerFor(''), 'Shelves:',
+    copy.endBar.title, copy.endBar.body, copy.endBar.account, copy.endBar.reader,
+    copy.endBar.signUp,
     ...fromUnits(copy.chapter), ...fromUnits(copy.scene),
     ...copy.footerLinks.filter(([href]) => !href.startsWith('mailto:')).map(([, label]) => label),
     'How this edition was made', 'in modern English', 'Read the full text', 'No sign-up', 'Selection', 'Explain', 'Simplify',

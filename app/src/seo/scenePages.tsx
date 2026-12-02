@@ -35,6 +35,7 @@ import { LIBRARY_BOOK_META, LIBRARY_HOUSES, LIBRARY_SHELVES } from '../data/libr
 import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, fitTitle, structureFacts } from './bookStructure'
 import { EN_PAGE_COPY, type ReadingPageCopy } from './pageCopy'
 import { hreflangLinks, type DanishCounterpart } from './hreflang'
+import { pageEndBarHtml, pageEndBarStyles } from './pageEndBar'
 
 export const SCENE_PAGE_ORIGIN = 'https://tinct.app'
 /** The five plays with scene pages (brief, 13 Nov 2026). Other books keep their book page only. */
@@ -276,6 +277,7 @@ html.tinct-scene #root { height: auto; min-height: 100svh; display: block; overf
 .tinct-scene .site-foot a:hover, .tinct-scene .site-foot a:focus-visible { color: var(--lab-ink); text-decoration: underline; text-underline-offset: 3px; }
 .tinct-scene .lab.is-phone .site-foot { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 ${viewStyles()}
+${pageEndBarStyles()}
 </style>`
 }
 
@@ -595,6 +597,7 @@ ${original.paragraphs.map((text, at) => renderParagraph(text, at, 'orig-p-').rep
 </div>
 ${next ? `<div class="chapter-continue"><a class="chapter-continue-link" href="${pathOf(next)}" rel="next" data-scene-keep>Continue reading: ${escapeHtml(positionLabel(next))} <span aria-hidden="true">→</span></a><p class="chapter-saved" data-place-note hidden>Your place is saved on this device. No account needed.</p></div>` : ''}
 <section class="lab-chapter-end" aria-label="End of the scene"><div class="lab-chapter-end-actions">${act('Recap', reader('recap', lastParagraph), 'recap', 'lab-chapter-recap')}${act('Quiz me', reader('quiz'), 'quiz', 'lab-chapter-recap')}</div></section>
+${pageEndBarHtml({ copy: EN_PAGE_COPY, readerHref: sceneHandoffHref(book.id, chapter.number, null, lastParagraph) })}
 <nav class="scene-turns" aria-label="Scenes">${turn(previous, 'prev')}<a class="scene-contents" href="/read/${book.id}#chapters" data-scene-keep>Contents</a>${turn(next, 'next')}</nav>
 ${input.note ? `<p class="chapter-note">${input.note}</p>` : ''}
 ${sceneList}
