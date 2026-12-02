@@ -333,6 +333,14 @@ try {
     const switchSel = device === 'desktop' ? '.chapter-view-switch.is-desk' : '.chapter-view-switch.is-phone'
     assert.ok(await page.locator(switchSel).isVisible(), `${device}: switch visible`)
     assert.ok(!(await page.locator(device === 'desktop' ? '.chapter-view-switch.is-phone' : '.chapter-view-switch.is-desk').isVisible()), `${device}: only one switch`)
+    if (device === 'phone') {
+      // Centred under the left-aligned title and author (Anders, 2 Dec 2026).
+      const off = await page.evaluate(() => {
+        const head = document.querySelector('.book-head').getBoundingClientRect(), sw = document.querySelector('.chapter-view-switch.is-phone').getBoundingClientRect()
+        return Math.abs((sw.left + sw.right) / 2 - (head.left + head.right) / 2)
+      })
+      assert.ok(off <= 1, `phone: the switch is centred (off by ${off}px)`)
+    }
     await page.locator(`${switchSel} button[data-view="original"]`).click()
     assert.deepEqual(await shown(), { view: 'original', modern: 'none', original: 'block' }, `${device}: Original`)
     await page.screenshot({ path: path.join(OUT, `switch-original-${device}.png`) })

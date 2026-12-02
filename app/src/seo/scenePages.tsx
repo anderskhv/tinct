@@ -329,7 +329,8 @@ function viewStyles(): string {
 .tinct-scene .chapter-view-switch.is-desk { margin-right: 14px; }
 .tinct-scene .chapter-view-switch.is-phone { display: none; }
 .tinct-scene .lab.is-phone .chapter-view-switch.is-desk { display: none; }
-.tinct-scene .lab.is-phone .chapter-view-switch.is-phone { display: inline-flex; margin: 16px 0 0; }
+/* On a phone the switch sits centred under the left-aligned title and author (Anders, 2 Dec 2026). */
+.tinct-scene .lab.is-phone .chapter-view-switch.is-phone { display: flex; width: fit-content; margin: 16px auto 0; }
 .tinct-scene .chapter-of { color: var(--lab-ink-muted); }
 .tinct-scene .chapter-view-switch button { white-space: nowrap; }
 .tinct-scene .chapter-name { margin: 4px 0 18px; font: italic 400 19px/1.35 'EB Garamond', Georgia, serif; color: var(--lab-ink-muted); }
