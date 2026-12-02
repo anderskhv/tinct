@@ -65,7 +65,9 @@ function loadPublicBooks() {
     const description = pickString(body, 'description')
     // Contemporary books with no Modern English edition (Book.noModernEdition).
     const noModernEdition = /\bnoModernEdition:\s*true\b/.test(body)
-    if (id) constToBook.set(constName, { id, title, author, description, noModernEdition })
+    // Countries the book is not served in (Book.restrictedCountries; the Worker answers 451 there).
+    const restrictedCountries = (body.match(/\brestrictedCountries:\s*\[([^\]]*)\]/)?.[1].match(/[A-Za-z]{2}/g) || []).map(code => code.toUpperCase())
+    if (id) constToBook.set(constName, { id, title, author, description, noModernEdition, restrictedCountries })
   }
 
   // The BOOKS array is the public list. Only include those — local-only
@@ -603,6 +605,23 @@ function relatedBooks(book, books) {
 }
 
 /**
+ * Whether the book is not served in some countries (Book.restrictedCountries): the Worker answers 451 there, so the
+ * sitemap leaves out all its addresses (US Googlebot would be sent to a 451) and other pages do not name it as related.
+ */
+function isCountryRestricted(book) {
+  return !!book.restrictedCountries?.length
+}
+
+/**
+ * The related books of a reading book page (src/seo/chapterPages.tsx and scenePages.tsx, "Related books:"), as
+ * { id, title }: relatedBooks among `books` (those with a page), leaving out country-restricted books, whose links
+ * would make every page naming them private to a country (worker/lib/regionGate.ts regionResponse).
+ */
+function relatedBookLinks(book, books) {
+  return relatedBooks(book, books.filter(other => !isCountryRestricted(other))).map(other => ({ id: other.id, title: other.title }))
+}
+
+/**
  * The book page's "Shelves:" line: a link to each indexable shelf hub (/read/shelf/{shelf}) the book is on, in the
  * library's shelf order (as src/seo/scenePages.tsx bookShelfLinks does for the chapter and scene book pages).
  */
@@ -751,11 +770,12 @@ function buildBookIndexPage(book, edition, books = []) {
   const original = chapterPages?.original ? JSON.parse(fs.readFileSync(path.join(EDITIONS_DIR, `${book.id}-${chapterPages.original}.json`), 'utf8')) : null
   const chapterLinks = chapterPages
     // A book with chapter pages links every chapter to its page.
-    ? modern.chapters.map(chapter => `<li><a href="/read/${book.id}/chapter-${chapter.number}"><span class="glance-num">Chapter ${chapter.number}</span><span class="glance-text">${emphasisHtml(chapter.title || `Chapter ${chapter.number}`)}</span></a></li>`).join('\n')
+    // The first chapter is the book page (its chapter-1 address redirects there).
+    ? modern.chapters.map((chapter, index) => `<li><a href="/read/${book.id}${index ? `/chapter-${chapter.number}` : ''}"><span class="glance-num">Chapter ${chapter.number}</span><span class="glance-text">${emphasisHtml(chapter.title || `Chapter ${chapter.number}`)}</span></a></li>`).join('\n')
     : scenes.length
-    ? scenes.map(scene => {
+    ? scenes.map((scene, index) => {
         const [where, ...place] = scene.title.split(' — ')
-        return `<li><a href="/read/${book.id}/${scene.slug}"><span class="glance-num">${escapeHtml(where)}</span><span class="glance-text">${escapeHtml(place.join(' — ') || where)}</span></a></li>`
+        return `<li><a href="/read/${book.id}${index ? `/${scene.slug}` : ''}"><span class="glance-num">${escapeHtml(where)}</span><span class="glance-text">${escapeHtml(place.join(' — ') || where)}</span></a></li>`
       }).join('\n')
     : chapters
       .map((chapter, index) => `<li><a href="${bookChapterHref(book.id, index + 1)}"><span class="glance-num">Chapter ${index + 1}</span><span class="glance-text">${emphasisHtml(chapter.title || `Chapter ${index + 1}`)}</span></a></li>`)
@@ -941,7 +961,10 @@ function buildSitemap(books, state = loadLastmodState(), next = {}) {
   // the sitemap too, so its lastmod follows the registry, the page's own source, the passage it shows and the About
   // page, whose Questions it carries.
   entry(`${ORIGIN}/shakespeare`, { changefreq: 'weekly', priority: 0.8 }, path.join(APP_DIR, 'src/data/bookRegistry.ts'), path.join(APP_DIR, 'src/seo/shakespearePage.ts'), path.join(APP_DIR, 'public/lab/shakespeare/shakespeare.css'), path.join(APP_DIR, 'public/data/editions/hamlet-original-en.json'), path.join(APP_DIR, 'public/data/editions/hamlet-modern-en.json'), path.join(APP_DIR, 'public/about.html'))
-  for (const b of books) {
+  // A country-restricted book (Master and Margarita) is left out with all its addresses, English and Danish: the
+  // Worker answers 451 to a request from a restricted country, US Googlebot's included (2 Dec 2026).
+  const listed = books.filter(b => !isCountryRestricted(b))
+  for (const b of listed) {
     const page = path.join(READ_DIR, b.id, 'book.html')
     if (!fs.existsSync(page)) continue
     // The book page: the reading page (first chapter or scene) when the build wrote one, else the library page.
@@ -968,7 +991,7 @@ function buildSitemap(books, state = loadLastmodState(), next = {}) {
   }
   // The Danish pages (danishPages.ts): every book page; its chapter and scene pages when they are indexable (the
   // English allowlist; the plays' scenes). The first chapter or scene is the book page (its canonical), so it is not listed.
-  for (const b of books) {
+  for (const b of listed) {
     const danish = danishPagesOf(b.id)
     if (!danish) continue
     const pages = chapterPagesInPacks(b.id, danish.pack === 'da-packs' ? DANISH_PACK_DIR : CHAPTER_PACK_DIR, 'da')
@@ -1075,6 +1098,8 @@ module.exports = {
   seoBookDescription,
   readingBookPage,
   danishPagesOf,
+  relatedBookLinks,
+  isCountryRestricted,
   metaDescription,
   MAX_META_TITLE_CHARS,
   MAX_META_DESCRIPTION_CHARS,

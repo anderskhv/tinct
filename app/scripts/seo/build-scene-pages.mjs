@@ -62,9 +62,11 @@ for (const [name, text] of Object.entries(scripts)) {
   scriptUrl[name] = `/read/${name}?v=${createHash('sha256').update(text).digest('hex').slice(0, 10)}`
 }
 
-const { loadPublicBooks } = require('../generate-sitemap.cjs')
+const { loadPublicBooks, preferredEditionPath, relatedBookLinks } = require('../generate-sitemap.cjs')
 const holds = require('../../src/data/editionAvailability.json').editions
 const publicBooks = new Map(loadPublicBooks().map(book => [book.id, book]))
+// Related books on a play's book page: books with a page of their own (generate-sitemap.cjs relatedBookLinks).
+const withPages = [...publicBooks.values()].filter(book => preferredEditionPath(book.id))
 // The shelf hubs, as the last chapter-page build wrote them (it runs after this, from the same sources): each play's
 // book page links to the indexable hubs of its shelves.
 let hubIndexable = {}
@@ -96,7 +98,7 @@ for (const bookId of renderer.SCENE_PAGE_BOOKS) {
   const { source, note } = renderer.playEditionNote(bookId)
   const pages = renderer.renderScenePages({
     book: { id: book.id, title: book.title, author: book.author }, modern, original: edition(bookId, 'original-en'), originalLines: lines,
-    note, bookPage: { source, shelves: renderer.bookShelfLinks(bookId, hubIndexable) },
+    note, bookPage: { source, shelves: renderer.bookShelfLinks(bookId, hubIndexable), related: relatedBookLinks(book, withPages) },
     danish: daBooks.has(bookId) ? da.danishCounterpart(bookId) : null,
   })
   mkdirSync(dir, { recursive: true })

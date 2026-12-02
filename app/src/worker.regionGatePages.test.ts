@@ -83,7 +83,8 @@ describe('chapter pages (main, 16 Nov 2026)', () => {
   })
   for (const country of ['US', 'RU']) {
     it(`${country}: a chapter page, its .html and slash forms, and a pack slice are refused without reading the pack`, async () => {
-      for (const path of [`/read/${BOOK}/chapter-3`, `/read/${BOOK}/chapter-3.html`, `/read/${BOOK}/chapter-3/`, `/read/${BOOK}/chapter-999`, `/seo/chapter-packs/${BOOK}/0.txt`]) {
+      // chapter-1 too: the gate answers before its redirect to the book page (2 Dec 2026).
+      for (const path of [`/read/${BOOK}/chapter-3`, `/read/${BOOK}/chapter-3.html`, `/read/${BOOK}/chapter-3/`, `/read/${BOOK}/chapter-999`, `/read/${BOOK}/chapter-1`, `/seo/chapter-packs/${BOOK}/0.txt`]) {
         const { ASSETS, assets } = env()
         const response = await worker.fetch(request(path, country), { ASSETS } as never, ctx)
         expect(response.status, path).toBe(451)
@@ -104,7 +105,7 @@ describe('Danish pages (/nudansk/{title}, 1 Dec 2026)', () => {
   })
   for (const country of ['US', 'RU']) {
     it(`${country}: the Danish book and chapter pages show the message, without reading a pack`, async () => {
-      for (const path of ['/nudansk/mesteren-og-margarita', '/nudansk/mesteren-og-margarita/kapitel-3', `/nudansk/${BOOK}`]) {
+      for (const path of ['/nudansk/mesteren-og-margarita', '/nudansk/mesteren-og-margarita/kapitel-3', '/nudansk/mesteren-og-margarita/kapitel-1', `/nudansk/${BOOK}`]) {
         const { ASSETS, assets } = env()
         const response = await worker.fetch(request(path, country), { ASSETS } as never, ctx)
         expect(response.status, path).toBe(451)
@@ -113,6 +114,16 @@ describe('Danish pages (/nudansk/{title}, 1 Dec 2026)', () => {
       }
     })
   }
+  it('DK: the first chapter, English and Danish, redirects to its book page, kept private to the country', async () => {
+    for (const [path, target] of [[`/read/${BOOK}/chapter-1?ref=x`, `/read/${BOOK}?ref=x`], ['/nudansk/mesteren-og-margarita/kapitel-1?ref=x', '/nudansk/mesteren-og-margarita?ref=x']]) {
+      const { ASSETS, assets } = env()
+      const response = await worker.fetch(request(path, 'DK'), { ASSETS } as never, ctx)
+      expect(response.status, path).toBe(301)
+      expect(response.headers.get('Location'), path).toBe(target)
+      expect(response.headers.get('Cache-Control'), path).toContain('private')
+      expect(assets).not.toHaveBeenCalled()
+    }
+  })
 })
 
 describe('public pages that link the book (shelf hubs, the /read hub, other books’ pages)', () => {

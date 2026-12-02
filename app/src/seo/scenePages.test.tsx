@@ -169,5 +169,20 @@ describe('the play\'s book page', () => {
     expect(list).toHaveLength(20)
     expect(list[0].getAttribute('href')).toBe('/read/hamlet')
     expect(list[1].getAttribute('href')).toBe('/read/hamlet/act-1-scene-2')
+    expect(doc.querySelector('.book-related')).toBeNull()
+  })
+
+  it('names related books after the text and the scene list, in the head\'s compact style (2 Dec 2026); scene pages do not', () => {
+    const related = [{ id: 'macbeth', title: 'Macbeth' }, { id: 'midsummer', title: "A Midsummer Night's Dream" }]
+    const withRelated = renderScenePages({ book: book('hamlet'), modern: edition('hamlet', 'modern-en'), original: null, bookPage: { source: null, related } })
+    const page = new JSDOM(withRelated[0].html).window.document
+    const nav = page.querySelector('nav.book-related')!
+    expect(nav.getAttribute('aria-label')).toBe('Related books')
+    expect(nav.classList.contains('book-head-facts')).toBe(true)
+    expect(nav.textContent).toBe("Related books:MacbethA Midsummer Night's Dream")
+    expect([...nav.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['/read/macbeth', '/read/midsummer'])
+    expect(nav.previousElementSibling!.id).toBe('chapters')
+    expect(nav.closest('.book-head')).toBeNull()
+    expect(withRelated.slice(1).every(scene => !scene.html.includes('book-related'))).toBe(true)
   })
 })
