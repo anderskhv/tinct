@@ -13,6 +13,7 @@ import {
   readerBootEink,
   readerBootHandoff,
   readerBootPreloads,
+  readerBootChapterPreloads,
   readerBootTheme,
   readerBootProfile,
   readerBootUsesDefaultFace,
@@ -62,20 +63,32 @@ describe('readerBootPreloads matches the loader byte for byte', () => {
       .filter(url => !/-(threads|lines)\.json/.test(url)))]
   }
 
-  function network(requested: string[]) {
+  // The served form is chapter packs (v2, scripts/chapter-packs.ts): five chapters a pack here,
+  // p0001 holding 1-5, p0006 6-10 and so on. `packed: false` serves the repository's v1 files.
+  const PACK = 5
+  const packOf = (number: number) => `p${String(Math.floor((number - 1) / PACK) * PACK + 1).padStart(4, '0')}.json`
+  function fakeManifest(bookId: string, editionKey: string, packed: boolean) {
+    const chapters = Array.from({ length: 30 }, (_, index) => ({ number: index + 1, title: `Chapter ${index + 1}`, ...(packed ? { pack: packOf(index + 1) } : { path: editionShardPath(index + 1) }), paragraphCount: 1 }))
+    return { format: packed ? 'tinct-edition-chapters-v2' : 'tinct-edition-chapters-v1', bookId, editionKey, chapters }
+  }
+
+  function network(requested: string[], packed = true) {
     return vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)
       requested.push(url)
       const json = (value: unknown) => new Response(JSON.stringify(value), { status: 200 })
       if (url.startsWith('/api/edition-patches')) return json([])
-      const shard = url.match(/^\/data\/editions-chapters\/([a-z0-9-]+?)-((?:original|modern|bsb|kjv|web)-[a-z]{2})\/(manifest|ch(\d{4}))\.json/)
+      const shard = url.match(/^\/data\/editions-chapters\/([a-z0-9-]+?)-((?:original|modern|bsb|kjv|web)-[a-z]{2})\/(manifest|ch(\d{4})|p(\d{4}))\.json/)
       if (shard) {
-        const [, bookId, editionKey, file, number] = shard
-        if (file === 'manifest') {
-          const chapters = Array.from({ length: 30 }, (_, index) => ({ number: index + 1, title: `Chapter ${index + 1}`, path: editionShardPath(index + 1), paragraphCount: 1 }))
-          return json({ format: 'tinct-edition-chapters-v1', bookId, editionKey, chapters })
+        const [, bookId, editionKey, file, number, first] = shard
+        if (file === 'manifest') return json(fakeManifest(bookId, editionKey, packed))
+        if (first && packed) {
+          const chapters = Object.fromEntries(Array.from({ length: PACK }, (_, index) => Number(first) + index).filter(n => n <= 30)
+            .map(n => [String(n), { number: n, title: `Chapter ${n}`, paragraphs: [`Paragraph of chapter ${n}.`] }]))
+          return json({ format: 'tinct-edition-chapter-pack-v1', bookId, editionKey, chapters })
         }
-        return json({ paragraphs: [`Paragraph of chapter ${Number(number)}.`] })
+        if (number && !packed) return json({ paragraphs: [`Paragraph of chapter ${Number(number)}.`] })
+        return new Response('{}', { status: 404 })
       }
       if (/^\/data\/editions\/[a-z0-9-]+-(original|modern)-en\.json/.test(url)) {
         return json({ chapters: Array.from({ length: 6 }, (_, index) => ({ number: index + 1, title: `Chapter ${index + 1}`, paragraphs: [`Text ${index + 1}.`] })) })
@@ -84,10 +97,10 @@ describe('readerBootPreloads matches the loader byte for byte', () => {
     })
   }
 
-  async function loaderRequests(bookId: string, primaryEditionKey: string, chapterNumber: number): Promise<string[]> {
+  async function loaderRequests(bookId: string, primaryEditionKey: string, chapterNumber: number, packed = true): Promise<string[]> {
     vi.stubGlobal('__BUILD_VERSION__', VERSION)
     const requested: string[] = []
-    vi.stubGlobal('fetch', network(requested))
+    vi.stubGlobal('fetch', network(requested, packed))
     const { loadLabBookSource } = await import('./labSource')
     // The reader's first load: reading first, no Compare.
     const source = await loadLabBookSource({ bookId, primaryEditionKey, chapterNumber, readingFirst: true })
@@ -99,6 +112,12 @@ describe('readerBootPreloads matches the loader byte for byte', () => {
     readerBootHandoff(handoff(bookId, key, chapter))!,
     { version: VERSION, shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS },
   )
+  /** Everything the boot script starts: the preloads, then the chapter files the manifest names. */
+  const bootRequests = (bookId: string, key: string, chapter: number, packed = true) => {
+    const options = { version: VERSION, shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS }
+    const plan = readerBootHandoff(handoff(bookId, key, chapter))!
+    return [...readerBootPreloads(plan, options), ...readerBootChapterPreloads(plan, fakeManifest(bookId, key, packed), options)]
+  }
 
   it('a whole-book edition: the edition JSON and its patches', async () => {
     expect(CHAPTER_SHARDED_EDITION_IDS).not.toContain('the-awakening-modern-en')
@@ -107,12 +126,32 @@ describe('readerBootPreloads matches the loader byte for byte', () => {
     expect((await loaderRequests('the-awakening', 'modern-en', 3)).sort()).toEqual([...expected].sort())
   })
 
-  it('a chapter-sharded edition: the manifest, the chapter window and patches', async () => {
+  it('a chapter-sharded edition: the manifest and patches, then the pack holding the chapter window', async () => {
     expect(CHAPTER_SHARDED_EDITION_IDS).toContain('moby-dick-modern-en')
-    const expected = preloads('moby-dick', 'modern-en', 12)
+    // Manifest and patches at once; the manifest names the file for chapters 12 and 11.
+    expect(preloads('moby-dick', 'modern-en', 12)).toHaveLength(2)
+    const expected = bootRequests('moby-dick', 'modern-en', 12)
+    // Chapters 11 and 12 are both in p0011: one file, as the loader asks for it.
+    expect(expected.filter(url => url.includes('/p0011.json'))).toHaveLength(1)
+    expect(expected).toHaveLength(3)
+    const requested = await loaderRequests('moby-dick', 'modern-en', 12)
+    expect(expected.every(url => requested.includes(url))).toBe(true)
+    // Chapter 13 is in the same pack: no other request.
+    expect(requested.filter(url => !expected.includes(url))).toHaveLength(0)
+  })
+
+  it('a chapter window across two packs preloads both, and the loader asks for nothing else', async () => {
+    const expected = bootRequests('moby-dick', 'modern-en', 6)
+    expect(expected.filter(url => /\/p\d{4}\.json/.test(url)).map(url => url.match(/(p\d{4})\.json/)![1])).toEqual(['p0006', 'p0001'])
+    const requested = await loaderRequests('moby-dick', 'modern-en', 6)
+    expect(requested.sort()).toEqual([...expected].sort())
+  })
+
+  it('the repository\'s per-chapter files (dev server, older offline copies) preload as before', async () => {
+    const expected = bootRequests('moby-dick', 'modern-en', 12, false)
     // Manifest, chapters 12 and 11, patches; chapter 13 is left to the loader.
     expect(expected).toHaveLength(4)
-    const requested = await loaderRequests('moby-dick', 'modern-en', 12)
+    const requested = await loaderRequests('moby-dick', 'modern-en', 12, false)
     expect(expected.every(url => requested.includes(url))).toBe(true)
     expect(requested.filter(url => !expected.includes(url))).toHaveLength(1)
   })
@@ -121,27 +160,34 @@ describe('readerBootPreloads matches the loader byte for byte', () => {
     const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../public/data/editions-chapters/moby-dick-modern-en/manifest.json'), 'utf8')) as { chapters: Array<{ number: number; path: string }> }
     const last = Math.max(...manifest.chapters.map(chapter => chapter.number))
     const published = new Set(manifest.chapters.map(chapter => chapter.path))
-    const shards = preloads('moby-dick', 'modern-en', last).filter(url => /\/ch\d+\.json/.test(url))
-    expect(shards.length).toBeGreaterThan(0)
+    const plan = readerBootHandoff(handoff('moby-dick', 'modern-en', last + 1))!
+    const options = { version: VERSION, shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS }
+    // The chapter files come from the manifest alone: past its end there is no file to name.
+    const shards = readerBootChapterPreloads(plan, manifest, options)
+    expect(shards).toHaveLength(1)
     for (const url of shards) expect(published.has(url.match(/(ch\d+\.json)/)![1])).toBe(true)
+    expect(readerBootChapterPreloads(readerBootHandoff(handoff('moby-dick', 'modern-en', last + 2))!, manifest, options)).toEqual([])
   })
 
   it('a sharded first chapter has no chapter 0 to fetch', async () => {
-    const expected = preloads('moby-dick', 'original-en', 1)
-    expect(expected.some(url => url.includes('ch0000'))).toBe(false)
+    const expected = bootRequests('moby-dick', 'original-en', 1)
+    expect(expected.some(url => url.includes('ch0000') || url.includes('p0000'))).toBe(false)
     const requested = await loaderRequests('moby-dick', 'original-en', 1)
     expect(expected.every(url => requested.includes(url))).toBe(true)
   })
 
-  it('the Bible: its manifest and the one chapter', async () => {
-    const expected = preloads('bible', 'bsb-en', 19)
+  it('the Bible: its manifest and the pack holding the one chapter', async () => {
+    expect(preloads('bible', 'bsb-en', 19)).toHaveLength(1)
+    const expected = bootRequests('bible', 'bsb-en', 19)
     expect(expected).toHaveLength(2)
+    expect(expected[1]).toContain('/p0016.json')
     expect((await loaderRequests('bible', 'bsb-en', 19)).sort()).toEqual([...expected].sort())
   })
 
   it('guesses nothing when the reader switched the chapter window off', () => {
     const plan = readerBootHandoff(handoff('moby-dick', 'modern-en', 12))!
-    expect(readerBootPreloads(plan, { version: VERSION, shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS, shardWindowDisabled: true })).toEqual([])
+    const options = { version: VERSION, shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS, shardWindowDisabled: true }
+    expect(readerBootPreloads(plan, options)).toEqual([])
   })
 
   it('every published chapter manifest names its chapters as the preload does', () => {

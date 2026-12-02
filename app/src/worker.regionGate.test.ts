@@ -54,6 +54,7 @@ const PATHS: Array<{ name: string; path: string; init?: RequestInit; page?: bool
   { name: 'Moderne Dansk edition', path: `/data/editions/${BOOK}-modern-da.json?v=1` },
   { name: 'Russian original', path: `/data/editions/${BOOK}-original-ru.json?v=1` },
   { name: 'chapter shard', path: `/data/editions-chapters/${BOOK}-modern-en/ch0001.json?v=1` },
+  { name: 'chapter pack', path: `/data/editions-chapters/${BOOK}-modern-en/p0001.json?v=1` },
   { name: 'shard manifest', path: `/data/editions-chapters/${BOOK}-original-ru/manifest.json` },
   { name: 'threads', path: `/data/editions/${BOOK}-threads.json` },
   { name: 'character cards', path: `/data/characters/${BOOK}.v1.json` },
