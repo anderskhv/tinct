@@ -11,14 +11,24 @@
  * englishLeaksIn, the book text left out); noindex exactly where the English chapter pages are; each hreflang pair
  * named both ways (the English chapter, scene or book page names the Danish one back); the sitemap lists every
  * indexable Danish page and no noindex one. Then it drives the Worker's own routing in-process over dist/ (as
- * check-chapter-pages.mjs does) for Googlebot and Bingbot fetches of a book, chapter and scene page. No browser, no
- * network.
+ * check-chapter-pages.mjs does) for Googlebot and Bingbot fetches of a book, chapter and scene page.
+ *
+ * Then, in Chromium on the desktop (1440x900) and a phone (390x844), behind a local server running that routing (every
+ * other host is aborted; nothing reaches production): a selection on /nudansk/frankenstein/kapitel-1 shows the
+ * selection bar in Danish at the selection, and the margin says so; Forklar opens the reader in modern Danish at the
+ * passage; the bar's last button (Mere) opens it there with the reader's own selection over the same words (the
+ * selection ready). Screenshots go to DANISH_OUT (default artifacts/danish-pages).
  */
 import { build } from 'esbuild'
+import { chromium } from '@playwright/test'
 import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
 import fs from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+
+const { markInternal } = createRequire(import.meta.url)('./lib/internalTraffic.cjs')
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const DIST = path.join(ROOT, 'dist')
@@ -153,4 +163,109 @@ for (const agent of [GOOGLEBOT, BINGBOT]) {
 const nudansk = await (await fetchAs(`${ORIGIN}/nudansk`, GOOGLEBOT)).text()
 assert.ok(nudansk.includes('<a class="me-card-title" href="/nudansk/kriton">'), '/nudansk links the Danish book pages')
 
-console.log(`[danish pages] ${Object.keys(danish).length} books, ${pages} pages (${indexable} indexable, ${pages - indexable} noindex); ${pairs} hreflang pairs named both ways; ${[...listed].filter(loc => loc.startsWith(`${ORIGIN}/nudansk/`)).length} Danish URLs in the sitemap; no English interface string`)
+// ===== In a browser: a selection on a Danish page hands over to the reader in modern Danish =====
+const OUT = process.env.DANISH_OUT || path.join(ROOT, 'artifacts/danish-pages')
+fs.mkdirSync(OUT, { recursive: true })
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' }
+/** The assets binding with content types, which a browser needs (the crawler checks above read text only). */
+const TYPED_ASSETS = {
+  fetch: async request => {
+    const response = await ASSETS.fetch(request)
+    if (!response.ok) return response
+    const pathname = decodeURIComponent(new URL(request.url).pathname)
+    return new Response(response.body, { headers: { 'Content-Type': TYPES[path.extname(pathname) || '.html'] || 'application/octet-stream' } })
+  },
+}
+const server = createServer(async (req, res) => {
+  try {
+    const headers = new Headers()
+    for (const [key, value] of Object.entries(req.headers)) if (typeof value === 'string') headers.set(key, value)
+    const response = await handleSeoAndStaticRequest(new Request(`${ORIGIN}${req.url}`, { method: req.method, headers }), { ASSETS: TYPED_ASSETS }, { waitUntil() {} })
+    const out = {}
+    response.headers.forEach((value, key) => { if (key !== 'content-security-policy' && key !== 'strict-transport-security') out[key] = value })
+    res.writeHead(response.status, out)
+    res.end(Buffer.from(await response.arrayBuffer()))
+  } catch (error) {
+    res.writeHead(500, { 'Content-Type': 'text/plain' })
+    res.end(String(error?.stack || error))
+  }
+})
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+const LOCAL = `http://127.0.0.1:${server.address().port}`
+const executablePath = process.env.PW_CHROMIUM || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined)
+const browser = await markInternal(await chromium.launch({ ...(executablePath ? { executablePath } : {}), args: ['--mute-audio'] }))
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+const DEVICES = [
+  ['desktop', { viewport: { width: 1440, height: 900 } }],
+  ['phone', { viewport: { width: 390, height: 844 }, userAgent: IPHONE, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],
+]
+const DA_HINT = 'Markér et stykke tekst for at få det forklaret eller forenklet, eller for at spørge om det.'
+let handovers = 0
+try {
+  for (const [device, options] of DEVICES) {
+    for (const action of ['explain', 'more']) {
+      const context = await browser.newContext({ ...options, serviceWorkers: 'block', reducedMotion: 'reduce' })
+      await context.route('**/*', route => new URL(route.request().url()).host === new URL(LOCAL).host ? route.continue() : route.abort())
+      const page = await context.newPage()
+      const errors = []
+      page.on('pageerror', error => errors.push(error.message))
+      const where = `${device} ${action}`
+      await page.goto(`${LOCAL}/nudansk/frankenstein/kapitel-1`, { waitUntil: 'networkidle' })
+      const hint = page.locator('[data-testid="margin-first-hint"] .lab-first-hint-text')
+      assert.equal((await hint.textContent()).trim(), DA_HINT, `${where}: the margin's hint, in Danish`)
+      if (device === 'desktop') assert.ok(await hint.isVisible(), `${where}: the hint is on screen`)
+      // The start of the third paragraph of the Danish text, as a reader would select it (a selection that ends inside
+      // a word takes the whole word).
+      const picked = await page.evaluate(() => {
+        const p = document.querySelector('[data-scene-modern] p[data-p="2"]')
+        const range = document.createRange()
+        range.setStart(p.firstChild, 0)
+        range.setEnd(p.firstChild, 40)
+        getSelection().removeAllRanges()
+        getSelection().addRange(range)
+        const spans = [...(p.textContent || '').matchAll(/\S+/g)]
+        const last = spans.findLastIndex(match => match.index < 40)
+        return { words: spans.slice(0, last + 1).map(match => match[0]), rect: range.getBoundingClientRect().toJSON() }
+      })
+      const bar = page.locator('.scene-selection-bar:not([hidden])')
+      await bar.waitFor()
+      assert.equal(await bar.getAttribute('aria-label'), 'Markering', `${where}: the bar's name`)
+      assert.deepEqual(await page.locator('.scene-selection-bar button').evaluateAll(buttons => buttons.map(button => button.textContent.trim() || button.getAttribute('aria-label'))), ['Spørg', 'Forklar', 'Forenkl', 'Mere'], `${where}: the bar's buttons`)
+      // On screen, just above or below the selection (the app's phone rule docked it after the page's last paragraph).
+      const box = await bar.boundingBox()
+      const onScreen = box.y >= 0 && box.y + box.height <= options.viewport.height
+      const atSelection = Math.abs(box.y + box.height - picked.rect.top) < 40 || Math.abs(box.y - picked.rect.bottom) < 40
+      assert.ok(onScreen && atSelection, `${where}: the bar is on screen at the selection (bar ${JSON.stringify(box)}, selection ${JSON.stringify(picked.rect)})`)
+      if (action === 'more') await page.screenshot({ path: path.join(OUT, `selection-bar-${device}.png`) })
+      const handover = page.waitForRequest(request => new URL(request.url()).pathname === '/reader')
+      await page.locator(`.scene-selection-bar [data-act="${action}"]`).click()
+      const query = new URL((await handover).url()).searchParams
+      assert.deepEqual({ book: query.get('book'), chapter: query.get('chapter'), edition: query.get('edition'), paragraph: query.get('paragraph') }, { book: 'frankenstein', chapter: '1', edition: 'modern-da', paragraph: '2' }, `${where}: the hand-over's link`)
+      // The reader: modern Danish, chapter 1, at the passage, the hand-over gone from the address.
+      await page.waitForFunction(() => document.querySelector('.lab')?.dataset.readerReady === 'true', null, { timeout: 30000 })
+      const reader = await page.evaluate(() => { const lab = document.querySelector('.lab'); return { edition: lab.dataset.readerEdition, chapter: lab.dataset.chapter, place: lab.dataset.place, hash: location.hash } })
+      assert.equal(reader.edition, 'modern-da', `${where}: the reader opens in modern Danish`)
+      assert.equal(reader.chapter, '1', `${where}: at chapter 1`)
+      assert.equal(reader.place?.split(':')[0], '2', `${where}: at the passage's paragraph (${reader.place})`)
+      assert.equal(reader.hash, '', `${where}: the hand-over leaves the address`)
+      if (action === 'more') {
+        // Mere: the reader's own selection over the same words, its actions ready.
+        await page.waitForFunction(() => document.querySelector('[data-testid="lab-word"][data-paragraph-index="2"].is-selecting'), null, { timeout: 15000 })
+        const selected = await page.evaluate(() => [...document.querySelectorAll('[data-testid="lab-word"].is-selecting')].map(word => ({ paragraph: word.dataset.paragraphIndex, word: Number(word.dataset.wordIndex), text: word.textContent })))
+        assert.ok(selected.every(word => word.paragraph === '2'), `${where}: the selection is in paragraph 2`)
+        assert.deepEqual(selected.map(word => word.word), picked.words.map((_, index) => index), `${where}: the same words are selected`)
+        assert.equal(selected.map(word => word.text).join(' ').replace(/­/g, ''), picked.words.join(' '), `${where}: the same Danish words`)
+        await page.waitForTimeout(400)
+        await page.screenshot({ path: path.join(OUT, `reader-selection-${device}.png`) })
+      }
+      assert.deepEqual(errors, [], `${where}: no page errors`)
+      await context.close()
+      handovers += 1
+    }
+  }
+} finally {
+  await browser.close()
+  server.close()
+}
+
+console.log(`[danish pages] ${Object.keys(danish).length} books, ${pages} pages (${indexable} indexable, ${pages - indexable} noindex); ${pairs} hreflang pairs named both ways; ${[...listed].filter(loc => loc.startsWith(`${ORIGIN}/nudansk/`)).length} Danish URLs in the sitemap; no English interface string; ${handovers} selection hand-overs into the reader in modern Danish (desktop and phone)`)
