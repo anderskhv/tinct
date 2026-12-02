@@ -93,6 +93,9 @@ export const OFFERED_DANISH_EDITIONS: ReadonlySet<string> = new Set([
   'faust-part-1/modern-da',
   'vindication-rights-of-woman/modern-da',
   'fear-and-trembling/modern-da',
+  // Kierkegaard's own Danish (Frygt og Bæven, 3rd ed., Reitzel 1895, 1843 orthography; Kierkegaard's
+  // footnotes are not in this text), 2 Dec 2026: Anders approved publishing it. The only Danish original offered.
+  'fear-and-trembling/original-da',
   // Recovered Danish batch 01, 18 Nov 2026 (books/wip/danish-recovered-batch-01).
   'antigone/modern-da',
   'candide/modern-da',

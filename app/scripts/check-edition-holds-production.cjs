@@ -78,20 +78,20 @@ const get = async (path, expectedStatus = 200) => {
  // check the refusal instead of the served bytes, so the gate itself is verified.
  const {restrictedBookIds}=await (await get('/api/restricted-books')).json()
  assert.ok(Array.isArray(restrictedBookIds),'restricted-books answers a list')
- for(const bookId of offeredDanish.map(key=>key.split('/')[0])){
-   const identity=bookId+'/modern-da',book=catalogue.books.find(b=>b.id===bookId)
-   assert.equal(book.editions.find(e=>e.key==='modern-da')?.discoveryAvailable,true,identity+' offered')
+ for(const identity of offeredDanish){
+   const [bookId,editionKey]=identity.split('/'),book=catalogue.books.find(b=>b.id===bookId)
+   assert.equal(book.editions.find(e=>e.key===editionKey)?.discoveryAvailable,true,identity+' offered')
    if(restrictedBookIds.includes(bookId)){
-     await get('/read/'+bookId+'?edition=modern-da',451)
-     await get('/data/editions/'+bookId+'-modern-da.json?v='+version,451)
+     await get('/read/'+bookId+'?edition='+editionKey,451)
+     await get('/data/editions/'+bookId+'-'+editionKey+'.json?v='+version,451)
      results.push({identity,restrictedHere:true})
      continue
    }
    assert.equal(book.defaultEditionKey,'modern-en',identity+' not a new-reader default')
-   assert.notEqual(book.defaultCompareEditionKey,'modern-da',identity+' not a default compare')
-   assert.ok(!(await (await get('/read/'+bookId+'?edition=modern-da')).text()).includes('<h2>Temporarily unavailable</h2>'),identity+' not held')
-   const local=fs.readFileSync('public/data/editions/'+bookId+'-modern-da.json')
-   const sha256=createHash('sha256').update(Buffer.from(await (await get('/data/editions/'+bookId+'-modern-da.json?v='+version)).arrayBuffer())).digest('hex')
+   assert.notEqual(book.defaultCompareEditionKey,editionKey,identity+' not a default compare')
+   assert.ok(!(await (await get('/read/'+bookId+'?edition='+editionKey)).text()).includes('<h2>Temporarily unavailable</h2>'),identity+' not held')
+   const local=fs.readFileSync('public/data/editions/'+bookId+'-'+editionKey+'.json')
+   const sha256=createHash('sha256').update(Buffer.from(await (await get('/data/editions/'+bookId+'-'+editionKey+'.json?v='+version)).arrayBuffer())).digest('hex')
    assert.equal(sha256,createHash('sha256').update(local).digest('hex'),identity+' served bytes')
    results.push({identity,sha256,discovery:true,held:false})
  }
