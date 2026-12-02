@@ -41,10 +41,20 @@ const kinds = new Map<string, LabParagraphKind | null>()
 /** Paragraph text -> external links by word range [from, to). */
 const links = new Map<string, Array<[number, number, string]> | null>()
 
-export interface LabBookOpening { title: string; subtitle?: string; author?: string }
+export interface LabBookOpening {
+  title: string; subtitle?: string; author?: string
+  /** A reader's own book's dedication or epigraph, set between its title and its first chapter's heading. */
+  front?: { kind: 'dedication' | 'epigraph'; lines: string[] }
+}
+
+/** A part or section title page a chapter opens under: its title and the lines set under it. */
+export interface LabChapterDivider { title: string; lines?: string[] }
 
 /** Chapter title -> the book's title opening shown above that chapter's heading. */
 const openings = new Map<string, LabBookOpening>()
+
+/** Chapter title -> the part and section title pages shown above that chapter's heading, outermost first. */
+const dividers = new Map<string, LabChapterDivider[]>()
 
 export function registerParagraphKinds(paragraphs: string[], list: ReadonlyArray<LabParagraphKind | null | undefined> | undefined): void {
   if (!list) return
@@ -243,9 +253,19 @@ export function bookOpening(chapterTitle: string | undefined): LabBookOpening | 
   return chapterTitle ? openings.get(chapterTitle) ?? null : null
 }
 
+/** A reader's own book (conversion rules 13): the part or section title pages a chapter opens under. */
+export function registerChapterDividers(chapterTitle: string, list: readonly LabChapterDivider[] | undefined): void {
+  if (chapterTitle && list?.length) dividers.set(chapterTitle, [...list])
+}
+
+export function chapterDividers(chapterTitle: string | undefined): LabChapterDivider[] | null {
+  return chapterTitle ? dividers.get(chapterTitle) ?? null : null
+}
+
 /** Test seam. */
 export function resetParagraphStyles(): void {
   kinds.clear()
   links.clear()
   openings.clear()
+  dividers.clear()
 }

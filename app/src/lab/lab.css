@@ -5105,6 +5105,51 @@ html[data-eink="true"] .lab-modern-ready { box-shadow: none; }
   color: var(--lab-ink-muted, #6a6256);
 }
 
+/* A reader's own book's dedication or epigraph (conversion rules 13): between the book's title and the first
+   chapter's heading, centred and italic in the book face, set apart from the text. */
+.lab .lab-book-front {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  margin: .4rem auto 2.2rem;
+  max-width: 30rem;
+  text-align: center;
+}
+.lab .lab-book-front p {
+  margin: 0;
+  text-align: center;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  line-height: 1.5;
+  color: var(--lab-ink-muted, #6a6256);
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+.lab .lab-book-front p + p { margin-top: .5rem; }
+
+/* The part or section title pages a chapter of a reader's own book opens under (conversion rules 13): a small
+   line above the chapter's heading, the part's title in the UI face and the line under it quieter. */
+.lab .lab-chapter-dividers {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  margin: 0 0 .9rem;
+}
+.lab .lab-chapter-divider + .lab-chapter-divider { margin-top: .7rem; }
+.lab .lab-chapter-dividers p { margin: 0; text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+.lab .lab-chapter-dividers p.lab-chapter-divider-title {
+  font: 600 .82rem/1.35 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: .02em;
+  color: var(--lab-accent, #1f4a5c);
+}
+.lab .lab-chapter-dividers p.lab-chapter-divider-line {
+  margin-top: .2rem;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.02rem;
+  line-height: 1.4;
+  color: var(--lab-ink-muted, #6a6256);
+}
+
 /* At most two hyphenated lines in a row where the browser still hyphenates
    (Compare, a book without patterns). A block property: on the word spans
    (above) it never applied. */

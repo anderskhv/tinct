@@ -201,7 +201,7 @@ try {
 
   // 2. A highlight in section 3 (the third chapter after the front matter).
   const third = chapters[chapters.findIndex(number => number > 0) + 5] // Dedication, About, Preface, Chapter 1, 2, 3
-  await page.evaluate(({ h, chapter }) => localStorage.setItem(`tinct-addbook:place:${h}`, JSON.stringify({ chapterNumber: chapter, paragraphIndex: 4, wordIndex: 0, updatedAt: Date.now(), converter: 12 })), { h: hex, chapter: third })
+  await page.evaluate(({ h, chapter }) => localStorage.setItem(`tinct-addbook:place:${h}`, JSON.stringify({ chapterNumber: chapter, paragraphIndex: 4, wordIndex: 0, updatedAt: Date.now(), converter: 13 })), { h: hex, chapter: third })
   await openBook(hex)
   ok('section 3 opens as the reader\'s own', await own() === third, { own: await own(), third })
   const words = page.locator('.book-scroll-chapter.is-own [data-testid="lab-word"]')
@@ -224,7 +224,7 @@ try {
     const second = await other.newPage()
     await second.goto(`${origin}/`)
     await seed(`epub:${hex}`, epub, 'The Fabric of Scrolling', second)
-    await second.evaluate(({ h, chapter }) => localStorage.setItem(`tinct-addbook:place:${h}`, JSON.stringify({ chapterNumber: chapter, paragraphIndex: 4, wordIndex: 0, updatedAt: 1, converter: 12 })), { h: hex, chapter: third })
+    await second.evaluate(({ h, chapter }) => localStorage.setItem(`tinct-addbook:place:${h}`, JSON.stringify({ chapterNumber: chapter, paragraphIndex: 4, wordIndex: 0, updatedAt: 1, converter: 13 })), { h: hex, chapter: third })
     await second.goto(`${origin}/reader?userBook=${hex}`, { waitUntil: 'domcontentloaded' })
     await second.waitForFunction(() => document.querySelector('.lab')?.dataset.readerReady === 'true', null, { timeout: 90000 })
     await second.waitForTimeout(2500)
@@ -250,7 +250,7 @@ try {
     const ids = [...document.querySelectorAll('[data-testid="source-margin-item"]')].map(item => item.dataset.cardId)
     return ids.filter((id, index) => ids.indexOf(id) !== index)
   })
-  await page.evaluate(({ h, chapter }) => localStorage.setItem(`tinct-addbook:place:${h}`, JSON.stringify({ chapterNumber: chapter, paragraphIndex: 8, wordIndex: 0, updatedAt: Date.now(), converter: 12 })), { h: hex, chapter: third })
+  await page.evaluate(({ h, chapter }) => localStorage.setItem(`tinct-addbook:place:${h}`, JSON.stringify({ chapterNumber: chapter, paragraphIndex: 8, wordIndex: 0, updatedAt: Date.now(), converter: 13 })), { h: hex, chapter: third })
   await openBook(hex)
   {
     const list = page.locator('.book-scroll-chapter.is-own [data-testid="lab-word"]')
@@ -286,7 +286,7 @@ try {
   await page.screenshot({ path: path.join(output, 'catch-me-up.png') })
   await page.keyboard.press('Escape'); await page.waitForTimeout(400)
   // "Before you start" at the book's start: the whole book's actions with the first section's.
-  await page.evaluate(h => localStorage.setItem(`tinct-addbook:place:${h}`, JSON.stringify({ chapterNumber: 1, paragraphIndex: 0, wordIndex: 0, updatedAt: Date.now(), converter: 12 })), hex)
+  await page.evaluate(h => localStorage.setItem(`tinct-addbook:place:${h}`, JSON.stringify({ chapterNumber: 1, paragraphIndex: 0, wordIndex: 0, updatedAt: Date.now(), converter: 13 })), hex)
   await openBook(hex)
   const beforeStart = page.locator('[data-testid="source-margin-item"]').filter({ has: page.locator('.source-margin-label', { hasText: 'Before you start' }) })
   const hasBefore = await beforeStart.first().waitFor({ timeout: 10000 }).then(() => true, () => false)
@@ -317,7 +317,7 @@ try {
 
   // 3. The place at section 7 survives a reload, a font-size change and a resize.
   const seventh = chapters[chapters.indexOf(third) + 4]
-  const place = { chapterNumber: seventh, paragraphIndex: 20, wordIndex: 37, updatedAt: Date.now(), converter: 12 }
+  const place = { chapterNumber: seventh, paragraphIndex: 20, wordIndex: 37, updatedAt: Date.now(), converter: 13 }
   await page.evaluate(({ h, place }) => localStorage.setItem(`tinct-addbook:place:${h}`, JSON.stringify(place)), { h: hex, place })
   await openBook(hex)
   const at = await placeOnScreen(place)
