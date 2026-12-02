@@ -179,7 +179,8 @@ describe('lab sign-in providers', () => {
     expect([...legal.querySelectorAll('a')].map(a => [a.textContent, a.getAttribute('href')])).toEqual([['Terms', '/terms'], ['Privacy notice', '/privacy']])
     expect(legal.querySelector('input')).toBeNull()
     expect(document.querySelector('[data-auth-providers]')!.compareDocumentPosition(legal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(document.querySelector('[name=emailOptIn]')).toBeNull()
+    // Changed 2 Dec 2026 (Anders): the reading-email box is back on the sheet, above Google (before: none here).
+    expect(legal.contains(document.querySelector('[name=emailOptIn]'))).toBe(false)
   })
 
   it('sends each provider through Supabase OAuth with the reader\'s returnTo', async () => {
@@ -662,5 +663,125 @@ describe('Google sign-in on tinct.app', () => {
     await back('#code=c&state=state-1')
     expect(auth.signInWithOAuth).toHaveBeenCalledWith({ provider: 'google', options: { redirectTo: `${location.origin}/sign-in?callback=oauth&returnTo=${encodeURIComponent('/reader?book=bible#p12')}` } })
     expect(auth.signInWithIdToken).not.toHaveBeenCalled()
+  })
+})
+
+// The reading-email consent above Google (Anders, 2 Dec 2026; lab/signUpConsent.ts). Recorded as before the
+// one-step sheet: the new auth user's metadata for an email code, and POST /api/profile { consent } for a new
+// account (Google round trip included). A returning reader's choice is never touched from here.
+describe('sign-up email consent', () => {
+  const box = () => document.querySelector<HTMLInputElement>('[name=emailOptIn]')!
+  const label = () => document.querySelector<HTMLLabelElement>('[data-email-optin-field]')!
+  const profilePosts = () => workerFetch.mock.calls
+    .filter(([url, init]) => String(url).endsWith('/api/profile') && init?.method === 'POST')
+    .map(([, init]) => JSON.parse(String(init!.body)))
+  const fresh = { id: 'new-reader', email: 'new@example.com', created_at: '2026-11-02T10:00:00Z', last_sign_in_at: '2026-11-02T10:04:00Z' }
+  const old = { ...fresh, id: 'old-reader', created_at: '2026-01-01T00:00:00Z' }
+  let meta: HTMLMetaElement
+  beforeEach(() => {
+    // Profiles on, as the Worker marks the page in production (SOCIAL_PROFILES "1").
+    meta = document.createElement('meta'); meta.name = 'tinct-social'; meta.content = '1'; document.head.append(meta)
+    workerFetch.mockImplementation(async (url: string, init?: RequestInit) => String(url).endsWith('/api/profile') && init?.method === 'POST'
+      ? Response.json({ enabled: true, available: true, profile: { handle: 'r', emailOptIn: true } })
+      : switchedOff())
+  })
+  afterEach(() => { meta.remove() })
+
+  const settle = async () => { for (let i = 0; i < 6; i++) await flush() }
+  const signedOut = async () => {
+    auth.getSession.mockResolvedValueOnce({ data: { session: null } } as never)
+    history.replaceState(null, '', '/sign-in?returnTo=%2Freader%3Fbook%3Dbible')
+    mountSignInShell()
+    await import('./labSignIn')
+    await flush()
+  }
+  const signInByCode = async (user: typeof fresh, tick: boolean) => {
+    await signedOut()
+    if (tick) label().click()
+    document.querySelector<HTMLInputElement>('[name=email]')!.value = user.email
+    document.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    await flush()
+    auth.verifyOtp.mockResolvedValueOnce({ data: { session: { access_token: 't', user } }, error: null })
+    const input = document.querySelector<HTMLInputElement>('[data-code-input]')!
+    input.value = '123456'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await settle()
+  }
+  const backFromGoogle = async (user: typeof fresh) => {
+    vi.resetModules(); document.body.innerHTML = ''
+    auth.getSession.mockResolvedValueOnce({ data: { session: { access_token: 't', user } } } as never)
+    history.replaceState(null, '', '/sign-in?callback=oauth&returnTo=%2Freader%3Fbook%3Dbible')
+    mountSignInShell()
+    await import('./labSignIn')
+    await settle()
+  }
+
+  it('is one unticked line above Continue with Google, and its words toggle it', async () => {
+    await signedOut()
+    expect(box().type).toBe('checkbox')
+    expect(box().checked).toBe(false)
+    expect(box().hasAttribute('checked')).toBe(false)
+    expect(label().textContent).toBe('Email me about my reading and next books')
+    expect(label().contains(box())).toBe(true)
+    expect(label().compareDocumentPosition(document.querySelector('[data-oauth="google"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    label().querySelector('span')!.click()
+    expect(box().checked).toBe(true)
+    label().querySelector('span')!.click()
+    expect(box().checked).toBe(false)
+  })
+
+  it('an email code, ticked, for a new account: metadata with the code request, then the consent on the profile', async () => {
+    await signInByCode(fresh, true)
+    const call = auth.signInWithOtp.mock.calls[0][0] as { email: string; options: { shouldCreateUser: boolean; data: Record<string, unknown> } }
+    expect(call.options.shouldCreateUser).toBe(true)
+    expect(call.options.data).toMatchObject({ email_opt_in: true, email_consent_version: '2026-10-07' })
+    expect(Number.isNaN(Date.parse(String(call.options.data.email_opt_in_at)))).toBe(false)
+    expect(profilePosts()).toEqual([{ consent: { optIn: true, version: '2026-10-07' } }])
+    expect(navigation).toHaveBeenCalledWith('/reader?book=bible')
+    expect(sessionStorage.getItem('tinct:signup-consent')).toBeNull()
+  })
+
+  it('an email code, unticked: no metadata and nothing written', async () => {
+    await signInByCode(fresh, false)
+    expect(auth.signInWithOtp).toHaveBeenCalledExactlyOnceWith({ email: 'new@example.com', options: { shouldCreateUser: true } })
+    expect(profilePosts()).toEqual([])
+    expect(navigation).toHaveBeenCalledWith('/reader?book=bible')
+  })
+
+  it('a returning reader who ticks it at sign-in: their own choice stays as it is', async () => {
+    await signInByCode(old, true)
+    expect(profilePosts()).toEqual([])
+    expect(navigation).toHaveBeenCalledWith('/reader?book=bible')
+  })
+
+  it('Google, ticked: the choice crosses the round trip and is saved once the new account is back', async () => {
+    await signedOut()
+    label().click()
+    document.querySelector<HTMLButtonElement>('[data-oauth="google"]')!.click()
+    await settle()
+    expect(auth.signInWithOAuth).toHaveBeenCalledTimes(1)
+    expect(JSON.parse(sessionStorage.getItem('tinct:signup-consent')!)).toEqual({ optIn: true, version: '2026-10-07' })
+    await backFromGoogle({ ...fresh, last_sign_in_at: '2026-11-02T10:00:01Z' })
+    expect(profilePosts()).toEqual([{ consent: { optIn: true, version: '2026-10-07' } }])
+    expect(sessionStorage.getItem('tinct:signup-consent')).toBeNull()
+    expect(navigation).toHaveBeenCalledWith('/reader?book=bible')
+  })
+
+  it('Google, ticked, an existing account: nothing written; unticked, a new account: nothing written', async () => {
+    await signedOut()
+    label().click()
+    document.querySelector<HTMLButtonElement>('[data-oauth="google"]')!.click()
+    await settle()
+    await backFromGoogle({ ...old, last_sign_in_at: '2026-12-02T10:00:00Z' })
+    expect(profilePosts()).toEqual([])
+
+    vi.resetModules(); document.body.innerHTML = ''; navigation.mockClear()
+    await signedOut()
+    document.querySelector<HTMLButtonElement>('[data-oauth="google"]')!.click()
+    await settle()
+    expect(JSON.parse(sessionStorage.getItem('tinct:signup-consent')!)).toEqual({ optIn: false, version: '2026-10-07' })
+    await backFromGoogle({ ...fresh, last_sign_in_at: '2026-11-02T10:00:01Z' })
+    expect(profilePosts()).toEqual([])
+    expect(navigation).toHaveBeenCalledWith('/reader?book=bible')
   })
 })
