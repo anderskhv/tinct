@@ -9,6 +9,7 @@
 //   public/seo/book-pages/{bookId}.html  the play's book page (/read/{bookId}): the first scene under the play's header
 //   public/read/scene-page.js           the page script (src/seo/scenePageClient.ts)
 //   public/read/scene-layout.js         the first-paint layout and theme script (src/seo/sceneLayout.ts)
+//   public/read/chapter-page.css        the stylesheet of the scene, chapter and Danish pages (readingPageCss())
 // and the committed manifest src/data/scenePages.generated.json (the Worker's routes and the sitemap read it).
 // Only a book in the public list with an unheld modern-en edition gets pages. Book text is read, never written.
 import { build } from 'esbuild'
@@ -55,6 +56,8 @@ async function browserScript(entry, format) {
 const scripts = {
   'scene-page.js': await browserScript('src/seo/scenePageClient.ts', 'esm'),
   'scene-layout.js': await browserScript('src/seo/sceneLayout.ts', 'iife'),
+  // The reading pages' shared stylesheet (scene, chapter and Danish pages), linked rather than inlined in each page.
+  'chapter-page.css': renderer.readingPageCss(),
 }
 const scriptUrl = {}
 for (const [name, text] of Object.entries(scripts)) {

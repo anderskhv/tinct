@@ -25,7 +25,7 @@ import { resetVerseLines } from '../lab/labVerseLines'
 import { SCENE_HANDOFF_EDITION, type SceneHandoffAction } from '../lab/labSceneHandoff'
 import type { Book } from '../types'
 import {
-  READER_CSS_PLACEHOLDER, READER_ROOT_STYLE, SCENE_PAGE_ORIGIN, act, askField, escapeHtml, headerHtml, pageStyles,
+  READER_CSS_PLACEHOLDER, READER_ROOT_STYLE, SCENE_PAGE_ORIGIN, act, askField, escapeHtml, headerHtml,
   positionHtml, renderParagraph, sceneAssetPlaceholder, sceneHandoffHref, viewSwitchHtml, bookShelvesHtml, bookHeadHtml, pageFooterHtml, type Edition, type EditionChapter,
   type ShelfLink, relatedBooksHtml, type RelatedBookLink,
 } from './scenePages'
@@ -167,26 +167,8 @@ export function renderChapterMinimap(chapters: readonly EditionChapter[], chapte
   return `<svg class="source-minimap" style="height:min(calc(100dvh - 200px), ${mapHeight}px)" viewBox="0 0 34 ${mapHeight}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><pattern id="chapter-map-lines" width="34" height="4" patternUnits="userSpaceOnUse"><line x1="6" x2="25" y1="1.5" y2="1.5" class="source-minimap-line"/></pattern></defs><rect width="34" height="${mapHeight}" fill="url(#chapter-map-lines)"/><rect x=".5" y="${top}" width="33" height="${height}" rx="5" class="source-minimap-window"/><text x="17" y="${mapHeight + 20}" class="source-minimap-progress">${Math.round(offset / total * 100)}%</text></svg>`
 }
 
-/** Replaced at build time by the versioned address of public/read/chapter-page.css (chapterPageCss()). */
-export const CHAPTER_CSS_PLACEHOLDER = '__TINCT_CHAPTER_CSS__'
-
-/**
- * The chapter pages' own stylesheet: the scene page's rules and the side-by-side layout, one file for every
- * chapter page (inline, they would repeat thousands of times).
- */
-export function chapterPageCss(): string {
-  return [pageStyles(), chapterStyles()].map(block => block.replace(/^<style>\n?|<\/style>$/g, '')).join('')
-}
-
-/** Page-only layout for the side-by-side text, on top of the scene page's rules. Colours are the reader's tokens. */
-function chapterStyles(): string {
-  return `<style>
-.tinct-chapter .chapter-figure { margin: 0; }
-.tinct-chapter .chapter-note { margin: 34px 0 0; padding-top: 16px; border-top: 1px solid var(--lab-border, rgba(32,26,19,.12)); font: 400 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--lab-ink-muted); }
-.tinct-chapter .chapter-note strong { font-weight: 600; color: var(--lab-ink); }
-.tinct-chapter .scene-turns .scene-contents { margin: 0 auto; }
-</style>`
-}
+/** Replaced at build time by the versioned address of public/read/chapter-page.css (scenePages.tsx readingPageCss()). */
+export const CHAPTER_CSS_PLACEHOLDER = sceneAssetPlaceholder('chapter-page.css')
 
 /**
  * The header with the t button's hidden animation frames left out: a static page never animates it, and the
