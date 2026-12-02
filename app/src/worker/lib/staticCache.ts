@@ -19,6 +19,11 @@
  * - Avatar crops (`/lab/library_2/assets/avatars/<name>-<hash>.webp`,
  *   scripts/build-avatar-crops.mjs) carry their content hash in the name: a
  *   year, immutable, like the bundles.
+ * - The reading pages' shared stylesheet and scripts (`/read/chapter-page.css`,
+ *   `/read/scene-page.js`, `/read/scene-layout.js`, scripts/seo/build-scene-pages.mjs)
+ *   are linked as `?v=<first 10 hex of the file's sha256>`, written by the build
+ *   and never by hand: a new file always has a new address, so the tagged URL
+ *   is kept for a year, immutable. Without that tag they keep revalidating.
  *
  * HTML is never touched here (the pages set their own headers), and only a
  * 200 is given a new header: a conditional 304 passes through untouched.
@@ -30,6 +35,9 @@ const HASHED_BUNDLE = /^\/assets\/[\w.-]+-[\w-]{8}\.(?:js|css|woff2?|svg|png|jpe
 const AVATAR_CROP = /^\/lab\/library_2\/assets\/avatars\/[a-z0-9-]+-[0-9a-f]{8}\.webp$/
 // Code and styles only: JSON under /lab is data (the catalogue changes with every book release) and keeps revalidating.
 const TAGGED_CODE = /^\/(?:lab|omarchy)\/[\w\-./]+\.(?:js|css)$/
+// The reading pages' assets, tagged by the build with their content hash (never by hand).
+const READING_PAGE_ASSET = /^\/read\/(?:chapter-page\.css|scene-page\.js|scene-layout\.js)$/
+const CONTENT_TAG = /^[0-9a-f]{10}$/
 const IMAGE_DIRS = [/^\/covers\/[\w\-./]+\.(?:webp|jpe?g|png|avif|svg)$/, /^\/lab\/library_2\/(?:assets|shelf-study)\/[\w\-./]+\.(?:webp|jpe?g|png|avif|svg)$/]
 
 export function staticCacheControl(url: URL, status: number, contentType: string | null): string | null {
@@ -37,6 +45,7 @@ export function staticCacheControl(url: URL, status: number, contentType: string
   if ((contentType || '').includes('text/html')) return null
   const path = url.pathname
   if (HASHED_BUNDLE.test(path) || AVATAR_CROP.test(path)) return IMMUTABLE
+  if (READING_PAGE_ASSET.test(path) && CONTENT_TAG.test(url.searchParams.get('v') || '')) return IMMUTABLE
   if (TAGGED_CODE.test(path) && /^[\w.-]+$/.test(url.searchParams.get('v') || '')) return ONE_DAY
   if (IMAGE_DIRS.some(pattern => pattern.test(path))) return ONE_DAY
   return null
