@@ -1,3 +1,4 @@
+import { nudanskBookPath } from './nudanskLinks'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { BOOKS, getBook } from '../data/bookRegistry'
@@ -154,7 +155,7 @@ describe('the Danish page', () => {
     for (const entry of list) expect(entry.title, entry.id).toBe(danishTitlesFor(entry.id)[0] ?? getBook(entry.id)!.title)
     expect(list.find(entry => entry.id === 'king-lear')!.title).toBe('Kong Lear')
     expect(list.find(entry => entry.id === 'hamlet')!.title).toBe('Hamlet')
-    expect(html).toContain('<span class="me-card-title">Kong Lear</span><span class="me-card-author">William Shakespeare</span></a></li>')
+    expect(html).toContain('<a class="me-card-title" href="/nudansk/kong-lear">Kong Lear</a><a class="me-card-details" href="/reader?book=king-lear&amp;mode=free&amp;ref=nudansk" tabindex="-1" aria-hidden="true"><span class="me-card-author">William Shakespeare</span></a></li>')
   })
 
   it('names authors in Danish where a spelling is on file, else with "og" for "and"', () => {
@@ -171,10 +172,19 @@ describe('the Danish page', () => {
     expect(html).not.toContain('me-card-source')
   })
 
-  it('opens every book in free mode in Danish, and shelves it in the approved order', () => {
-    const links = [...html.matchAll(/href="(\/reader[^"]*)"/g)].map(match => match[1].replace(/&amp;/g, '&'))
-    expect(links).toHaveLength(list.length)
-    for (const link of links) expect(link).toMatch(/^\/reader\?book=[a-z0-9-]+&mode=free&ref=nudansk$/)
+  it('opens every book in free mode in Danish from its cover, its Danish page from its title, and shelves it in the approved order', () => {
+    // Option C, as on /modern-english (1 Dec 2026): the cover and the author line open free mode; the title links the
+    // book's crawlable Danish page, /nudansk/{slug} (danishPages.ts), except for a country-restricted book.
+    const cards = [...html.matchAll(/<li class="me-card is-split"[^>]*>(.*?)<\/li>/g)].map(match => match[1])
+    expect(cards).toHaveLength(list.length)
+    for (const card of cards) {
+      const [open, title, details] = [...card.matchAll(/href="([^"]*)"/g)].map(match => match[1].replace(/&amp;/g, '&'))
+      expect(open).toMatch(/^\/reader\?book=[a-z0-9-]+&mode=free&ref=nudansk$/)
+      expect(details).toBe(open)
+      const id = open.match(/book=([a-z0-9-]+)/)![1]
+      expect(title, id).toBe(getBook(id)!.restrictedCountries?.length ? open : nudanskBookPath(id))
+      expect(card, id).toMatch(/aria-label="Læs .+ gratis"/)
+    }
     const shelves = modernEnglishShelves(list, 'da')
     expect(shelves.map(shelf => shelf.title)).toEqual(DANISH_SHELVES.map(shelf => shelf.label))
     expect(shelves.reduce((sum, shelf) => sum + shelf.books.length, 0)).toBe(list.length)

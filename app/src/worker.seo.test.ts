@@ -403,7 +403,8 @@ describe('worker SEO routing', () => {
       expect(html).toContain('data-linked-book="wuthering-heights"')
       expect(html).toContain('<h1 id="hero-title">Wuthering Heights</h1>')
       expect(html).toContain('<p class="author" id="hero-author">Emily Brontë’s</p>')
-      expect(html).toContain('src="/covers/v2/wuthering-heights.webp"')
+      // The cover carries its art tag (book-cover.js COVER_ART_TAG) once the book pages are regenerated.
+      expect(html).toMatch(/src="\/covers\/v2\/wuthering-heights\.webp(?:\?v=\w+)?"/)
       expect(html).not.toContain('Frankenstein</h1>')
       expect(html).toContain('<script src="boot.js')
       // Its crawlable text: the book's own opening and chapter links to its chapter pages (since 16 Nov 2026; they

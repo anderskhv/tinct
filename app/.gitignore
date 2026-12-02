@@ -24,6 +24,8 @@ public/read/scene-page.js
 public/read/scene-layout.js
 # Chapter pages (in packs), their stylesheet and the shelf hubs, generated in prebuild by scripts/seo/build-chapter-pages.mjs
 public/seo/chapter-packs/
+# The Danish book, chapter and scene pages (/nudansk/{slug}, src/seo/danishPages.ts), in packs, from the same script
+public/seo/da-packs/
 public/read/chapter-page.css
 public/read/shelf/
 # The modern-English page and its Danish sibling (nudansk), generated in prebuild from the registry by scripts/seo/build-modern-english.mjs

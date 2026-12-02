@@ -33,6 +33,8 @@ import { editionNoteHtml, editionSource, type EditionSource } from '../data/edit
 import { BOOKS } from '../data/bookRegistry'
 import { LIBRARY_BOOK_META, LIBRARY_HOUSES, LIBRARY_SHELVES } from '../data/libraryTaxonomy'
 import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, fitTitle, structureFacts } from './bookStructure'
+import { EN_PAGE_COPY, type ReadingPageCopy } from './pageCopy'
+import { hreflangLinks, type DanishCounterpart } from './hreflang'
 
 export const SCENE_PAGE_ORIGIN = 'https://tinct.app'
 /** The five plays with scene pages (brief, 13 Nov 2026). Other books keep their book page only. */
@@ -105,8 +107,8 @@ export function scenePagePath(bookId: string, slug: string): string {
  * hash never reaches a server, a referrer or the attribution record (which keep path and query only); the reader
  * reads it once and removes it. `atParagraph` opens the reader at that paragraph (a selection, or the scene's end).
  */
-export function sceneHandoffHref(bookId: string, chapterNumber: number, action: SceneHandoffAction | null, atParagraph?: number): string {
-  const query = `book=${encodeURIComponent(bookId)}&chapter=${chapterNumber}&edition=${SCENE_HANDOFF_EDITION}${atParagraph ? `&paragraph=${atParagraph}` : ''}`
+export function sceneHandoffHref(bookId: string, chapterNumber: number, action: SceneHandoffAction | null, atParagraph?: number, edition: string = SCENE_HANDOFF_EDITION): string {
+  const query = `book=${encodeURIComponent(bookId)}&chapter=${chapterNumber}&edition=${edition}${atParagraph ? `&paragraph=${atParagraph}` : ''}`
   return `/reader?${query}${action ? sceneHandoffHash({ action }) : ''}`
 }
 
@@ -333,19 +335,22 @@ function viewStyles(): string {
 .tinct-scene .chapter-saved { margin: 10px 0 0; font: 400 14px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--lab-ink-muted); }`
 }
 
-/** The header's icons, drawn once per build: the same markup on every page. */
-let headerIcons: { back: string; notebook: string; menu: string } | null = null
-function icons() {
-  headerIcons ??= {
+/** The header's icons, drawn once per build (and per menu name): the same markup on every page. */
+const headerIcons = new Map<string, { back: string; notebook: string; menu: string }>()
+function icons(menuLabel = EN_PAGE_COPY.menu) {
+  const drawn = headerIcons.get(menuLabel)
+  if (drawn) return drawn
+  const made = {
     back: renderToStaticMarkup(<LibraryBackIcon size={LAB_V2_PLAY_PX} />),
     notebook: renderToStaticMarkup(<ReaderNotebookIcon />),
     // The reader's own t button, at rest; a click hands over to the reader's menu.
-    menu: renderToStaticMarkup(<LabSuperButton open={false} onToggle={() => {}} />)
+    menu: renderToStaticMarkup(<LabSuperButton open={false} onToggle={() => {}} label={menuLabel} />)
       .replace('<button ', `<button data-scene-action="menu" `)
       // The button shows its first frame (the t); the reader sets the frames' opacity on mount.
       .replace(/data-frame="(\d+)"/g, (_, frame: string) => `data-frame="${frame}" style="opacity:${frame === '0' ? 1 : 0}"`),
   }
-  return headerIcons
+  headerIcons.set(menuLabel, made)
+  return made
 }
 
 export type TextView = 'modern' | 'original' | 'both'
@@ -355,35 +360,40 @@ export type TextView = 'modern' | 'original' | 'both'
  * "Modern English | Original" under the heading. `selected` is the page's default; the page script and the layout
  * script keep the reader's own choice from page to page.
  */
-export function viewSwitchHtml(kind: 'desk' | 'phone', selected: TextView): string {
+export function viewSwitchHtml(kind: 'desk' | 'phone', selected: TextView, copy: ReadingPageCopy = EN_PAGE_COPY): string {
   const items: Array<[TextView, string]> = kind === 'desk'
-    ? [['original', 'Original'], ['modern', 'Modern'], ['both', 'Both']]
-    : [['modern', 'Modern English'], ['original', 'Original']]
+    ? [['original', copy.viewDesk.original], ['modern', copy.viewDesk.modern], ['both', copy.viewDesk.both]]
+    : [['modern', copy.viewPhone.modern], ['original', copy.viewPhone.original]]
   const pressed = (view: TextView) => view === selected || (kind === 'phone' && selected === 'both' && view === 'modern')
-  return `<div class="chapter-view-switch is-${kind}" role="group" aria-label="Text shown">${items.map(([view, label]) => `<button type="button" data-view="${view}" aria-pressed="${pressed(view)}">${label}</button>`).join('')}</div>`
+  return `<div class="chapter-view-switch is-${kind}" role="group" aria-label="${escapeHtml(copy.viewAria)}">${items.map(([view, label]) => `<button type="button" data-view="${view}" aria-pressed="${pressed(view)}">${label}</button>`).join('')}</div>`
 }
 
 /** "Chapter 26 of 38" with the "of 38" dimmer; just the label when the unit has no count. */
-export function positionHtml(label: string, of: number | null): string {
-  return `${escapeHtml(label)}${of ? `<span class="chapter-of"> of ${of}</span>` : ''}`
+export function positionHtml(label: string, of: number | null, copy: ReadingPageCopy = EN_PAGE_COPY): string {
+  return `${escapeHtml(label)}${of ? `<span class="chapter-of"> ${copy.of} ${of}</span>` : ''}`
 }
 
-export function headerHtml(book: ScenePageBook, chapter: EditionChapter, options: { labelHtml?: string; switchHtml?: string } = {}): string {
-  const { back, notebook, menu } = icons()
-  const handoff = (action: SceneHandoffAction) => escapeHtml(sceneHandoffHref(book.id, chapter.number, action))
+export function headerHtml(book: ScenePageBook, chapter: EditionChapter, options: {
+  labelHtml?: string; switchHtml?: string
+  /** Another language's page (danishPages.ts): its words, its back link, its book page and the reader's edition. */
+  copy?: ReadingPageCopy; backHref?: string; bookHref?: string; edition?: string
+} = {}): string {
+  const copy = options.copy ?? EN_PAGE_COPY
+  const { back, notebook, menu } = icons(copy.menu)
+  const handoff = (action: SceneHandoffAction) => escapeHtml(sceneHandoffHref(book.id, chapter.number, action, undefined, options.edition))
   return `<header class="lab-header">
-<a class="lab-v2-library-back" href="/?book=${encodeURIComponent(book.id)}" aria-label="Back to library" title="Library" data-scene-keep>${back}</a>
-<div class="lab-header-brand"><p class="lab-header-work"><a class="lab-header-book" href="/read/${book.id}" data-scene-keep><span>${escapeHtml(book.title)}</span></a></p><span class="lab-title-sep" aria-hidden="true"> · </span><a class="lab-header-chapter" href="${handoff('contents')}" data-scene-action="contents" aria-label="Table of contents, ${escapeHtml(chapter.title)}"><span class="lab-header-chapter-label">${options.labelHtml ?? escapeHtml(chapter.title)}</span><span class="lab-header-chevron" aria-hidden="true">∨</span></a></div>
-<div class="lab-header-controls">${options.switchHtml ?? ''}<button type="button" class="lab-header-notebook" aria-label="Notebook" title="Notebook" data-scene-action="notebook">${notebook}</button><button type="button" class="lab-v2-aa" aria-label="Reading appearance" title="Reading appearance" data-scene-action="appearance">Aa</button>${menu}</div>
+<a class="lab-v2-library-back" href="${options.backHref ?? `/?book=${encodeURIComponent(book.id)}`}" aria-label="${escapeHtml(copy.back.label)}" title="${escapeHtml(copy.back.title)}" data-scene-keep>${back}</a>
+<div class="lab-header-brand"><p class="lab-header-work"><a class="lab-header-book" href="${options.bookHref ?? `/read/${book.id}`}" data-scene-keep><span>${escapeHtml(book.title)}</span></a></p><span class="lab-title-sep" aria-hidden="true"> · </span><a class="lab-header-chapter" href="${handoff('contents')}" data-scene-action="contents" aria-label="${escapeHtml(copy.contentsAria(chapter.title))}"><span class="lab-header-chapter-label">${options.labelHtml ?? escapeHtml(chapter.title)}</span><span class="lab-header-chevron" aria-hidden="true">∨</span></a></div>
+<div class="lab-header-controls">${options.switchHtml ?? ''}<button type="button" class="lab-header-notebook" aria-label="${escapeHtml(copy.notebook)}" title="${escapeHtml(copy.notebook)}" data-scene-action="notebook">${notebook}</button><button type="button" class="lab-v2-aa" aria-label="${escapeHtml(copy.appearance)}" title="${escapeHtml(copy.appearance)}" data-scene-action="appearance">Aa</button>${menu}</div>
 </header>`
 }
 
 let sendIcon: string | null = null
 /** The reader's own ask field (PhoneFollow: the margin cards' "Ask a follow-up"), sending to the reader. */
-export function askField(placeholder: string, className = '', label = 'Ask about this scene'): string {
+export function askField(placeholder: string, className = '', label = EN_PAGE_COPY.scene.ask, copy: ReadingPageCopy = EN_PAGE_COPY): string {
   sendIcon ??= renderToStaticMarkup(<PhoneIcon name="up" />)
   const send = sendIcon
-  return `<form class="scene-ask-form${className ? ` ${className}` : ''}" action="/reader" data-scene-ask><div class="lab-pcard-follow"><div class="lab-pcard-follow-box"><textarea class="lab-pcard-follow-input" name="q" rows="1" maxlength="500" enterkeyhint="send" placeholder="${escapeHtml(placeholder)}" aria-label="${escapeHtml(label)}"></textarea><button type="submit" class="lab-pcard-send" aria-label="Send" disabled>${send}</button></div></div></form>`
+  return `<form class="scene-ask-form${className ? ` ${className}` : ''}" action="/reader" data-scene-ask><div class="lab-pcard-follow"><div class="lab-pcard-follow-box"><textarea class="lab-pcard-follow-input" name="q" rows="1" maxlength="500" enterkeyhint="send" placeholder="${escapeHtml(placeholder)}" aria-label="${escapeHtml(label)}"></textarea><button type="submit" class="lab-pcard-send" aria-label="${escapeHtml(copy.send)}" disabled>${send}</button></div></div></form>`
 }
 
 export const act = (label: string, href: string, action: SceneHandoffAction, className = '') =>
@@ -396,12 +406,9 @@ export const act = (label: string, href: string, action: SceneHandoffAction, cla
 export const headingBookHtml = (title: string) => `<span class="sr-only">${escapeHtml(title)}: </span>`
 
 /** The links every book, chapter and scene page ends with (SEO audit, 1 Dec 2026): small and muted, at the very bottom. */
-export const PAGE_FOOTER_LINKS: ReadonlyArray<[string, string]> = [
-  ['/about', 'About'], ['/read/', 'Library'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/credits', 'Credits'],
-  ['/copyright', 'Copyright'], ['mailto:contact@tinct.app', 'contact@tinct.app'],
-]
-export function pageFooterHtml(): string {
-  return `<footer class="site-foot"><nav aria-label="Tinct"><ul>${PAGE_FOOTER_LINKS.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></nav></footer>`
+export const PAGE_FOOTER_LINKS: ReadonlyArray<readonly [string, string]> = EN_PAGE_COPY.footerLinks
+export function pageFooterHtml(copy: ReadingPageCopy = EN_PAGE_COPY): string {
+  return `<footer class="site-foot"><nav aria-label="${escapeHtml(copy.footerAria)}"><ul>${copy.footerLinks.map(([href, label]) => `<li><a href="${href}">${escapeHtml(label)}</a></li>`).join('')}</ul></nav></footer>`
 }
 
 /** A shelf hub (`/read/shelf/{id}`) a book page links to, under the shelf's library title. */
@@ -444,6 +451,8 @@ export function renderScenePage(input: {
   originalLines?: VerseLineSidecar | null
   note?: string | null
   bookPage?: PlayBookPage | null
+  /** The play's Danish pages (danishPages.ts), for the hreflang pair. */
+  danish?: DanishCounterpart | null
 }): ScenePage {
   const { book, chapters, chapterNumber, original, originalLines, bookPage } = input
   const index = chapters.findIndex(chapter => chapter.number === chapterNumber)
@@ -466,6 +475,7 @@ export function renderScenePage(input: {
   // The first scene's own page points search engines at the play's book page, which is the same scene.
   const pathOf = (target: EditionChapter) => target.number === first.number ? `/read/${book.id}` : scenePagePath(book.id, sceneSlug(target.title))
   const canonical = `${SCENE_PAGE_ORIGIN}${pathOf(chapter)}`
+  const danishPath = input.danish ? (chapter.number === first.number ? input.danish.book : input.danish.scene(slug)) : null
   const structure = bookPage ? structureFacts(labels.values()) : null
   // "5 acts and 20 scenes" reads better in a sentence than the pill's "5 acts · 20 scenes".
   const units = structure ? (structure.pill.includes('+') ? structure.units : structure.pill.replace(' · ', ' and ')) : ''
@@ -540,7 +550,7 @@ ${chapters.map(item => `<li><a href="${pathOf(item)}" data-scene-keep>${escapeHt
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}">
   <link rel="canonical" href="${escapeHtml(canonical)}">
-  <meta property="og:title" content="${escapeHtml(title.replace(/ \| Tinct$/, ''))}">
+  ${danishPath ? `${hreflangLinks(canonical, `${SCENE_PAGE_ORIGIN}${danishPath}`)}\n  ` : ''}<meta property="og:title" content="${escapeHtml(title.replace(/ \| Tinct$/, ''))}">
   <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:url" content="${escapeHtml(canonical)}">
   <meta property="og:type" content="${bookPage ? 'book' : 'article'}">
@@ -608,11 +618,12 @@ export function renderScenePages(input: {
   originalLines?: VerseLineSidecar | null
   note?: string | null
   bookPage?: PlayBookPage | null
+  danish?: DanishCounterpart | null
 }): ScenePage[] {
   const originals = new Map((input.original?.chapters ?? []).map(chapter => [chapter.number, chapter]))
   const render = (chapter: EditionChapter, bookPage: PlayBookPage | null) => renderScenePage({
     book: input.book, chapters: input.modern.chapters, chapterNumber: chapter.number,
-    original: originals.get(chapter.number) ?? null, originalLines: input.originalLines, note: input.note, bookPage,
+    original: originals.get(chapter.number) ?? null, originalLines: input.originalLines, note: input.note, bookPage, danish: input.danish,
   })
   const pages = input.modern.chapters.map(chapter => render(chapter, null))
   const slugs = new Set(pages.map(page => page.slug))

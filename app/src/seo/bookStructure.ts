@@ -40,9 +40,14 @@ export function placingUnits(label: string): LabelUnit[] {
 /** Units whose label is an abbreviation, by the name a sentence uses: The Federalist's "No. 10" is one of its 85 essays. */
 const UNIT_NAMES: Record<string, string> = { 'no.': 'essay' }
 
-const plural = (word: string, count: number) => {
-  const lower = UNIT_NAMES[word.toLowerCase()] ?? word.toLowerCase()
-  return count === 1 ? lower : `${lower}s`
+/** The words a structure is told in: a unit's plural and the "and" before the last count. */
+export interface StructureWords { plural: (word: string, count: number) => string; and: string }
+export const ENGLISH_STRUCTURE_WORDS: StructureWords = {
+  plural: (word, count) => {
+    const lower = UNIT_NAMES[word.toLowerCase()] ?? word.toLowerCase()
+    return count === 1 ? lower : `${lower}s`
+  },
+  and: 'and',
 }
 
 /**
@@ -82,7 +87,8 @@ export interface StructureFacts {
  * ones beside them (an epilogue), then the numbered leaf units (chapters, letters, scenes) with any unnumbered
  * ones (a prelude, a finale).
  */
-export function structureFacts(labels: Iterable<string>): StructureFacts {
+export function structureFacts(labels: Iterable<string>, words: StructureWords = ENGLISH_STRUCTURE_WORDS): StructureFacts {
+  const plural = words.plural
   const topNumbered = new Map<string, Set<string>>()
   const topExtra = new Map<string, number>()
   const leafNumbered = new Map<string, number>()
@@ -100,7 +106,7 @@ export function structureFacts(labels: Iterable<string>): StructureFacts {
           set.add(top.text)
           topNumbered.set(top.word, set)
         } else {
-          const base = top.word.replace(/^(First|Second|Third) /, '')
+          const base = top.word.replace(/^(First|Second|Third|Første|Anden|Tredje) /, '')
           topExtra.set(base, (topExtra.get(base) ?? 0) + 1)
         }
       }
@@ -115,7 +121,7 @@ export function structureFacts(labels: Iterable<string>): StructureFacts {
   const tail = [leaves.join(' · '), ...leafExtra].filter(Boolean).join(' + ')
   return {
     pill: [head, tail].filter(Boolean).join(' · '),
-    units: leaves.length > 1 ? `${leaves.slice(0, -1).join(', ')} and ${leaves[leaves.length - 1]}` : (leaves[0] ?? ''),
+    units: leaves.length > 1 ? `${leaves.slice(0, -1).join(', ')} ${words.and} ${leaves[leaves.length - 1]}` : (leaves[0] ?? ''),
   }
 }
 
