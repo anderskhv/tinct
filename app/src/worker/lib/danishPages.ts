@@ -31,9 +31,9 @@ export function danishBookPagePath(bookId: string): string | null {
 
 /**
  * The pack and page of a Danish page: `unit` '' is the book page (page 0), else a chapter (`kapitel-N`) or a scene.
- * Null when the book has no Danish pages or no such page.
+ * Null when the book has no Danish pages or no such page. `first`: the unit is the book's first chapter or scene.
  */
-export function danishPageEntry(bookId: string, unit: string): { pack: string; chapter: number; indexable: boolean } | null {
+export function danishPageEntry(bookId: string, unit: string): { pack: string; chapter: number; indexable: boolean; first: boolean } | null {
   const book = Object.prototype.hasOwnProperty.call(BOOKS, bookId) ? BOOKS[bookId] : null
   if (!book) return null
   let chapter = 0
@@ -44,5 +44,7 @@ export function danishPageEntry(bookId: string, unit: string): { pack: string; c
   }
   let pack = 0
   for (let index = 0; index < book.packs.length; index += 1) if (book.packs[index] <= chapter) pack = index
-  return { pack: `/seo/${book.pack}/${bookId}/${pack}.txt`, chapter, indexable: chapter === 0 || book.indexable }
+  // The first chapter or scene: the book page (page 0) shows it and is its canonical, so its own address redirects there.
+  const firstChapter = book.kind === 'scenes' && book.units ? Math.min(...Object.values(book.units)) : 1
+  return { pack: `/seo/${book.pack}/${bookId}/${pack}.txt`, chapter, indexable: chapter === 0 || book.indexable, first: chapter === firstChapter }
 }

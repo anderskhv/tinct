@@ -265,8 +265,20 @@ describe('the book page', () => {
     expect(page.querySelector('.book-head .chapter-view-switch.is-phone')).not.toBeNull()
     expect(page.querySelector('#book-structure, .book-head-facts, .lab-passage-headline')).toBeNull()
     // The shared footer, at the very bottom.
-    expect([...page.querySelectorAll('footer.site-foot a')].map(a => a.getAttribute('href'))).toEqual(['/about', '/read/', '/privacy', '/terms', '/credits', '/copyright', 'mailto:contact@tinct.app'])
+    expect([...page.querySelectorAll('footer.site-foot a')].map(a => a.getAttribute('href'))).toEqual(['/about', '/read/', '/modern-english', '/shakespeare', '/privacy', '/terms', '/credits', '/copyright', 'mailto:contact@tinct.app'])
     expect(page.querySelector('.lab-header-chapter-label')!.textContent).toBe('Chapter 26 of 38')
     expect(page.querySelector('meta[name="description"]')!.getAttribute('content')).toBe('Read Chapter 26 of Jane Eyre free, in modern English beside the original. No sign-up.')
+  })
+
+  it('names related books on the book page only, after the text and the chapter list (2 Dec 2026)', () => {
+    expect(doc.querySelector('.book-related')).toBeNull()
+    const related = [{ id: 'pride-and-prejudice', title: 'Pride and Prejudice' }, { id: 'wuthering-heights', title: 'Wuthering Heights' }]
+    const withRelated = renderChapterPages({ book: book('jane-eyre'), modern: edition('jane-eyre', 'modern-en'), original: null, originalKey: null, note: null, indexable: true, bookPage: true, related })
+    const page = new JSDOM(withRelated[0].html).window.document
+    const nav = page.querySelector('nav.book-related')!
+    expect(nav.textContent).toBe('Related books:Pride and PrejudiceWuthering Heights')
+    expect([...nav.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['/read/pride-and-prejudice', '/read/wuthering-heights'])
+    expect(nav.previousElementSibling!.id).toBe('chapters')
+    expect(withRelated.slice(1).every(chapter => !chapter.html.includes('book-related'))).toBe(true)
   })
 })

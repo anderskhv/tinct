@@ -45,6 +45,8 @@ async function bundle(entry, name) {
 }
 const { englishLeaksIn } = await bundle('src/seo/pageCopy.ts', 'copy')
 const { nudanskBooks } = await bundle('src/seo/modernEnglishPage.ts', 'nudansk')
+// A country-restricted book's pages are never in the sitemap (2 Dec 2026: US Googlebot got 451).
+const { bookHasCountryRestriction } = await bundle('src/data/regionRestrictions.ts', 'region')
 
 const danish = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/danishPages.generated.json'), 'utf8')).books
 const english = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/chapterPages.generated.json'), 'utf8')).books
@@ -95,7 +97,7 @@ for (const [bookId, entry] of Object.entries(danish)) {
     if (shouldIndex) indexable += 1
     // The sitemap: every indexable page under its canonical (the first chapter is the book page), never a noindex one.
     const own = number === 0 ? base : number === 1 ? null : urlOf(number)
-    if (own && shouldIndex !== listed.has(own)) failures.push(`${where}: ${own} is ${listed.has(own) ? '' : 'not '}in the sitemap`)
+    if (own && (shouldIndex && !bookHasCountryRestriction(bookId)) !== listed.has(own)) failures.push(`${where}: ${own} is ${listed.has(own) ? '' : 'not '}in the sitemap`)
     // The pair, both ways.
     const pair = alternates(html)
     if (!shouldIndex) { if (Object.keys(pair).length) failures.push(`${where}: a noindex page names alternates`); continue }
@@ -155,6 +157,12 @@ for (const agent of [GOOGLEBOT, BINGBOT]) {
   const alias = await fetchAs(`${ORIGIN}/nudansk/crito`, agent)
   assert.equal(alias.status, 301)
   assert.equal(alias.headers.get('Location'), '/nudansk/kriton')
+  // The first chapter or scene is the book page: one permanent redirect there, keeping the query (2 Dec 2026).
+  for (const [from, to] of [['/nudansk/frankenstein/kapitel-1?ref=x', '/nudansk/frankenstein?ref=x'], ['/nudansk/hamlet/akt-1-scene-1', '/nudansk/hamlet'], ['/nudansk/romeo-og-julie/prolog', '/nudansk/romeo-og-julie']]) {
+    const first = await fetchAs(`${ORIGIN}${from}`, agent)
+    assert.equal(first.status, 301, from)
+    assert.equal(first.headers.get('Location'), to, from)
+  }
   const english = await (await fetchAs(`${ORIGIN}/read/frankenstein`, agent)).text()
   assert.equal(alternates(english).da, `${ORIGIN}/nudansk/frankenstein`, '/read/frankenstein names its Danish page')
   const library = await (await fetchAs(`${ORIGIN}/read/king-lear`, agent)).text()

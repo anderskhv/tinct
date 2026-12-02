@@ -17,6 +17,7 @@ import {
 } from './scenePages'
 import { curlyQuotes } from './bookStructure'
 import { parseSceneHandoff } from '../lab/labSceneHandoff'
+import { famousPassage, passageTitleNames } from './famousPassages'
 import manifest from '../data/scenePages.generated.json'
 
 const edition = (bookId: string, key: string): Edition => JSON.parse(readFileSync(`public/data/editions/${bookId}-${key}.json`, 'utf8'))
@@ -81,7 +82,10 @@ describe('scene page text', () => {
       expect(doc.querySelectorAll('h1')).toHaveLength(1)
       const shown = h1.textContent!.slice(BOOKS[id].length + 2)
       expect(doc.title.length).toBeLessThanOrEqual(60)
-      expect([`${BOOKS[id]}, ${shown}: full text in modern English | Tinct`, `${BOOKS[id]}, ${shown} in modern English | Tinct`, `${BOOKS[id]}, ${shown} | Tinct`]).toContain(doc.title)
+      // A scene with a famous passage names it instead of "of N" (famousPassages.ts).
+      const passage = index === 0 ? null : famousPassage(id, chapter.number)
+      if (passage) expect(passageTitleNames(passage).some(name => doc.title.includes(name)) && doc.title.includes(BOOKS[id])).toBe(true)
+      else expect([`${BOOKS[id]}, ${shown}: full text in modern English | Tinct`, `${BOOKS[id]}, ${shown} in modern English | Tinct`, `${BOOKS[id]}, ${shown} | Tinct`]).toContain(doc.title)
       // The first scene is the play's book page (/read/{play}), so it points there.
       expect(doc.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe(index === 0 ? `https://tinct.app/read/${id}` : `https://tinct.app/read/${id}/${page.slug}`)
       // No Listen, anywhere.
@@ -182,5 +186,20 @@ describe('the play\'s book page', () => {
     expect(list).toHaveLength(20)
     expect(list[0].getAttribute('href')).toBe('/read/hamlet')
     expect(list[1].getAttribute('href')).toBe('/read/hamlet/act-1-scene-2')
+    expect(doc.querySelector('.book-related')).toBeNull()
+  })
+
+  it('names related books after the text and the scene list, in the head\'s compact style (2 Dec 2026); scene pages do not', () => {
+    const related = [{ id: 'macbeth', title: 'Macbeth' }, { id: 'midsummer', title: "A Midsummer Night's Dream" }]
+    const withRelated = renderScenePages({ book: book('hamlet'), modern: edition('hamlet', 'modern-en'), original: null, bookPage: { source: null, related } })
+    const page = new JSDOM(withRelated[0].html).window.document
+    const nav = page.querySelector('nav.book-related')!
+    expect(nav.getAttribute('aria-label')).toBe('Related books')
+    expect(nav.classList.contains('book-head-facts')).toBe(true)
+    expect(nav.textContent).toBe("Related books:MacbethA Midsummer Night's Dream")
+    expect([...nav.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['/read/macbeth', '/read/midsummer'])
+    expect(nav.previousElementSibling!.id).toBe('chapters')
+    expect(nav.closest('.book-head')).toBeNull()
+    expect(withRelated.slice(1).every(scene => !scene.html.includes('book-related'))).toBe(true)
   })
 })

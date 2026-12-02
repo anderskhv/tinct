@@ -92,7 +92,8 @@ export const EN_PAGE_COPY: ReadingPageCopy = {
   },
   footerAria: 'Tinct',
   footerLinks: [
-    ['/about', 'About'], ['/read/', 'Library'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/credits', 'Credits'],
+    ['/about', 'About'], ['/read/', 'Library'], ['/modern-english', 'Classics in modern English'], ['/shakespeare', 'Shakespeare in modern English'],
+    ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/credits', 'Credits'],
     ['/copyright', 'Copyright'], ['mailto:contact@tinct.app', 'contact@tinct.app'],
   ],
 }
