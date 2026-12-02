@@ -9,7 +9,7 @@
 import { isInternal } from '../../public/lab/internal-traffic.js'
 import { captureAttribution, readAttributionPayload, TRACKED_PARAMS } from '../utils/attribution'
 import { READ_VIEW_KEY, resolveReadView, type ReadView } from './sceneLayout'
-import { SCENE_HANDOFF_EDITION, SCENE_QUESTION_MAX, sceneHandoffHash, type SceneHandoffAction, type SceneSelection } from '../lab/labSceneHandoff'
+import { SCENE_QUESTION_MAX, sceneHandoffEdition, sceneHandoffHash, type SceneHandoffAction, type SceneSelection } from '../lab/labSceneHandoff'
 
 /** Character spans of the words in a paragraph's text, as the reader counts words (/\S+/). */
 export function wordSpans(text: string): Array<[number, number]> {
@@ -42,7 +42,7 @@ export function withAttribution(href: string, search: string, origin = 'https://
 
 /** The editions a page may hand over in: the English pages' modern-en, the Danish pages' modern-da (danishPages.ts). */
 export function handoffEdition(value: string | undefined): string {
-  return value === 'modern-da' ? value : SCENE_HANDOFF_EDITION
+  return sceneHandoffEdition(value)
 }
 
 /** The reader at this scene doing `action`; a selection opens the reader at its first word. */
@@ -167,9 +167,9 @@ export const READ_PLACE_KEY = (bookId: string, lang = 'en') => `tinct-read-place
 export interface ReadPlace { chapter: number; path: string; label: string; anchor: string | null }
 
 /** The words the page script writes itself, per page language (the page's own words are in its HTML, pageCopy.ts). */
-export const CLIENT_WORDS: Record<'en' | 'da', { continueAt: string }> = {
-  en: { continueAt: 'Continue at' },
-  da: { continueAt: 'Læs videre ved' },
+export const CLIENT_WORDS: Record<'en' | 'da', { continueAt: string; selection: string; ask: string; explain: string; simplify: string; more: string }> = {
+  en: { continueAt: 'Continue at', selection: 'Selection', ask: 'Ask', explain: 'Explain', simplify: 'Simplify', more: 'More' },
+  da: { continueAt: 'Læs videre ved', selection: 'Markering', ask: 'Spørg', explain: 'Forklar', simplify: 'Forenkl', more: 'Mere' },
 }
 
 export function parseReadPlace(raw: string | null, lang = 'en'): ReadPlace | null {
@@ -259,8 +259,7 @@ export function startScenePage(doc: Document = document): void {
   const bookId = root.dataset.bookId || ''
   const chapterNumber = Number(root.dataset.chapter)
   const search = location.search
-  // A Danish page (danishPages.ts): its own saved place, its edition in every hand-over, and no selection bar (the
-  // reader takes a selection only in modern-en).
+  // A Danish page (danishPages.ts): its own saved place, its edition in every hand-over (a selection too), its own words.
   const lang = root.getAttribute('lang') === 'da' ? 'da' : 'en'
   const edition = handoffEdition(root.dataset.readerEdition)
   try { startTextAndPlace(doc, root, bookId, chapterNumber, lang) } catch { /* the page stays as served */ }
@@ -298,16 +297,16 @@ export function startScenePage(doc: Document = document): void {
     size()
   }
 
-  if (lang === 'da') { startAnalytics(doc, bookId, chapterNumber); return }
   // The reader's selection bar over a selection in the modern text.
+  const words = CLIENT_WORDS[lang]
   const bar = doc.createElement('div')
   bar.className = 'selection-popup is-lab is-desk-bar lab-pbar is-desk scene-selection-bar'
   bar.setAttribute('role', 'toolbar')
-  bar.setAttribute('aria-label', 'Selection')
+  bar.setAttribute('aria-label', words.selection)
   bar.hidden = true
-  bar.innerHTML = '<button type="button" class="lab-pbar-item is-ask" data-act="ask">Ask</button><span class="lab-pbar-sep" aria-hidden="true"></span>'
-    + '<button type="button" class="lab-pbar-item is-text" data-act="explain">Explain</button><button type="button" class="lab-pbar-item is-text" data-act="simplify">Simplify</button>'
-    + `<button type="button" class="lab-pbar-item" data-act="more" aria-label="More">${MORE_ICON}</button>`
+  bar.innerHTML = `<button type="button" class="lab-pbar-item is-ask" data-act="ask">${words.ask}</button><span class="lab-pbar-sep" aria-hidden="true"></span>`
+    + `<button type="button" class="lab-pbar-item is-text" data-act="explain">${words.explain}</button><button type="button" class="lab-pbar-item is-text" data-act="simplify">${words.simplify}</button>`
+    + `<button type="button" class="lab-pbar-item" data-act="more" aria-label="${words.more}">${MORE_ICON}</button>`
   root.appendChild(bar)
   let picked: SceneSelection | null = null
   const hide = () => { bar.hidden = true; picked = null }
@@ -328,8 +327,12 @@ export function startScenePage(doc: Document = document): void {
     const left = Math.min(Math.max(rect.left + rect.width / 2 - width / 2, 8), window.innerWidth - width - 8)
     const above = rect.top - height - 10
     const top = above >= header + 4 ? above : rect.bottom + 10
-    bar.style.left = `${left - box.left}px`
-    bar.style.top = `${top - box.top}px`
+    // Important: the app's phone rule docks `.selection-popup` at the bottom (top: auto, left: 10px, both !important),
+    // which on a long static page put the bar after the last paragraph, off screen. Here it stays at the selection.
+    bar.style.setProperty('left', `${left - box.left}px`, 'important')
+    bar.style.setProperty('top', `${top - box.top}px`, 'important')
+    bar.style.setProperty('right', 'auto', 'important')
+    bar.style.setProperty('bottom', 'auto', 'important')
   }
   let timer = 0
   doc.addEventListener('selectionchange', () => { window.clearTimeout(timer); timer = window.setTimeout(place, 120) })
