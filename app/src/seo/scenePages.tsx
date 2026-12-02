@@ -307,21 +307,19 @@ function viewStyles(): string {
 .tinct-scene .chapter-view-switch.is-desk { margin-right: 14px; }
 .tinct-scene .chapter-view-switch.is-phone { display: none; }
 .tinct-scene .lab.is-phone .chapter-view-switch.is-desk { display: none; }
-.tinct-scene .lab.is-phone .chapter-view-switch.is-phone { display: inline-flex; margin: 2px 0 20px; }
+.tinct-scene .lab.is-phone .chapter-view-switch.is-phone { display: inline-flex; margin: 16px 0 0; }
 .tinct-scene .chapter-of { color: var(--lab-ink-muted); }
-/* "Chapter 26 of 38" on one line on a phone, still above the text size. */
-.tinct-scene .lab.is-phone .lab-passage-headline { font-size: calc(1.75rem * (var(--lab-font-size, 1.3) / 1.3)); line-height: 1.25; }
-.tinct-scene .lab.is-phone .lab-passage-headline .chapter-of { white-space: nowrap; }
 .tinct-scene .chapter-view-switch button { white-space: nowrap; }
 .tinct-scene .chapter-name { margin: 4px 0 18px; font: italic 400 19px/1.35 'EB Garamond', Georgia, serif; color: var(--lab-ink-muted); }
 .tinct-scene .chapter-continue { margin: 40px 0 8px; }
 .tinct-scene .chapter-continue-link { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px; background: var(--lab-ink); color: var(--lab-paper) !important; font: 500 16px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif; text-decoration: none; }
 .tinct-scene .chapter-continue-link:hover, .tinct-scene .chapter-continue-link:focus-visible { opacity: .9; }
-.tinct-scene .book-head { margin: 0 0 34px; padding: 0 0 22px; border-bottom: 1px solid var(--lab-border, rgba(32,26,19,.12)); }
+.tinct-scene .book-head { margin: 0 0 28px; padding: 0; }
+.tinct-scene .lab.is-phone .book-head { margin-bottom: 22px; }
+.tinct-scene .book-head .chapter-name { margin: 10px 0 0; }
 .tinct-scene .book-head-title { margin: 0; font: 600 clamp(30px, 4vw, 42px)/1.1 'EB Garamond', Georgia, serif; color: var(--lab-ink); letter-spacing: -.005em; }
 .tinct-scene .book-head-author { margin: 6px 0 0; font: italic 400 20px/1.3 'EB Garamond', Georgia, serif; color: var(--lab-ink-muted); }
 .tinct-scene .book-head-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 16px 0 0; font: 400 14px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--lab-ink-muted); }
-.tinct-scene .book-structure { padding: 4px 11px; border: 1px solid var(--lab-border, rgba(32,26,19,.18)); border-radius: 999px; }
 .tinct-scene .book-head-facts a { color: var(--lab-ink-muted); text-decoration: underline; text-underline-offset: 3px; }
 .tinct-scene .book-resume { display: inline-flex; margin: 16px 0 0; font: 500 15px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--lab-ink); text-decoration: underline; text-underline-offset: 3px; }
 .tinct-scene .book-resume[hidden] { display: none; }
@@ -357,7 +355,7 @@ export type TextView = 'modern' | 'original' | 'both'
 
 /**
  * The text switch (Anders, 19 Nov 2026): on a desktop "Original | Modern | Both" in the top bar, on a phone
- * "Modern English | Original" under the heading. `selected` is the page's default; the page script and the layout
+ * "Modern English | Original" under the title and author. `selected` is the page's default; the page script and the layout
  * script keep the reader's own choice from page to page.
  */
 export function viewSwitchHtml(kind: 'desk' | 'phone', selected: TextView, copy: ReadingPageCopy = EN_PAGE_COPY): string {
@@ -400,10 +398,24 @@ export const act = (label: string, href: string, action: SceneHandoffAction, cla
   `<a${className ? ` class="${className}"` : ''} href="${escapeHtml(href)}" data-scene-action="${action}"><span><span class="lab-chapter-primer-mark" aria-hidden="true">✧</span>${label}</span></a>`
 
 /**
- * The page heading's hidden lead (SEO audit, 1 Dec 2026): "Hamlet: " before "Act 3, Scene 1", for screen readers and
- * search engines, so every scene and chapter page has its own h1 while the page looks as before.
+ * What stands above the text on a book, chapter or scene page (Anders, 2 Dec 2026: "cut 4 breve-24 kapitler, brev 1
+ * af 4, alle 28 kapitler og læs på engelsk"): the book's title and author, the chapter's own name where it has one,
+ * and on a phone the text switch. The chapter shows in the top bar's chapter menu, so it is not repeated here; for
+ * screen readers and search engines it stays in the headings (SEO audit, 1 Dec 2026: one h1 per page that names the
+ * book and the chapter): a chapter or scene page's h1 is "Hamlet: Act 3, Scene 1 of 4" with the chapter hidden, and
+ * the book page, whose h1 is the book, names its first chapter in a hidden h2. `unit` is plain text ("Letter 1 of 4");
+ * `extra` is what a book page adds under the author (the shelves line, the resume link).
  */
-export const headingBookHtml = (title: string) => `<span class="sr-only">${escapeHtml(title)}: </span>`
+export function bookHeadHtml(input: {
+  title: string; author: string; unit: string; bookPage: boolean
+  extra?: string; name?: string | null; switchHtml?: string
+}): string {
+  const { title, author, unit, bookPage } = input
+  return `<header class="book-head">
+<h1 class="book-head-title">${escapeHtml(title)}${bookPage ? '' : `<span class="sr-only">: ${escapeHtml(unit)}</span>`}</h1>
+<p class="book-head-author">${escapeHtml(author)}</p>${input.extra ?? ''}${bookPage ? `\n<h2 class="sr-only">${escapeHtml(unit)}</h2>` : ''}${input.name ? `\n<p class="chapter-name">${escapeHtml(input.name)}</p>` : ''}${input.switchHtml ? `\n${input.switchHtml}` : ''}
+</header>`
+}
 
 /** The links every book, chapter and scene page ends with (SEO audit, 1 Dec 2026): small and muted, at the very bottom. */
 export const PAGE_FOOTER_LINKS: ReadonlyArray<readonly [string, string]> = EN_PAGE_COPY.footerLinks
@@ -437,8 +449,8 @@ export function bookShelvesHtml(shelves: readonly ShelfLink[] | undefined): stri
 export interface PlayBookPage { source: EditionSource | null; shelves?: readonly ShelfLink[] }
 
 /**
- * One scene page; with `bookPage`, the play's book page (`/read/{bookId}`): the first scene under a slim header
- * (title, author, structure, a link to the scene list), the scene list below it, its own title and canonical.
+ * One scene page; with `bookPage`, the play's book page (`/read/{bookId}`): the first scene under the play's title
+ * and author, the scene list below it, its own title and canonical.
  * `chapters` are the modern edition's, in order; `original` is the same chapter of original-en. Both texts are in
  * the HTML; desktop shows them side by side, a phone the Modern English, and the switch changes that.
  */
@@ -493,7 +505,6 @@ export function renderScenePage(input: {
     ? `<a href="${pathOf(target)}" rel="${rel}" data-scene-keep>${rel === 'prev' ? '← ' : ''}${escapeHtml(splitSceneTitle(target.title).scene)}${rel === 'next' ? ' →' : ''}</a>`
     : '<span></span>'
   const view: TextView = 'both'
-  const headingTag = bookPage ? 'h2' : 'h1'
   const jsonLd = bookPage
     ? {
         '@context': 'https://schema.org',
@@ -529,12 +540,11 @@ export function renderScenePage(input: {
           },
         ],
       }
-  const bookHead = bookPage && structure ? `<header class="book-head">
-<h1 class="book-head-title">${escapeHtml(book.title)}</h1>
-<p class="book-head-author">${escapeHtml(book.author)}</p>
-<p class="book-head-facts"><span class="book-structure" id="book-structure">${escapeHtml(structure.pill)}</span><a href="#chapters" data-scene-keep>All ${chapters.length} scenes</a></p>${bookShelvesHtml(bookPage.shelves)}
-<a class="book-resume" href="/read/${book.id}" data-place-resume hidden></a>
-</header>` : ''
+  const bookHead = bookHeadHtml({
+    title: book.title, author: book.author, unit: positionLabel(chapter), bookPage: !!bookPage, name: place || null,
+    extra: bookPage ? `${bookShelvesHtml(bookPage.shelves)}\n<a class="book-resume" href="/read/${book.id}" data-place-resume hidden></a>` : '',
+    switchHtml: original ? viewSwitchHtml('phone', view) : '',
+  })
   const sceneList = bookPage ? `<section class="book-chapters" id="chapters" aria-labelledby="chapters-title">
 <h2 id="chapters-title">Scenes</h2>
 <ol>
@@ -573,7 +583,6 @@ ${renderMinimap(chapters, chapter.number)}
 <div class="continuous-reader-paper"><div class="continuous-reader-window">
 <article class="lab-passage lab-book is-reading" data-scene-text="true">
 ${bookHead}
-<header class="lab-passage-header"><${headingTag} class="lab-passage-headline">${bookPage ? '' : headingBookHtml(book.title)}${positionHtml(position.label, position.of)}</${headingTag}>${place ? `<p class="chapter-name">${escapeHtml(place)}</p>` : ''}${original ? viewSwitchHtml('phone', view) : ''}</header>
 <div class="lab-hearing-stage chapter-pairs" data-scene-modern="true">
 <div class="chapter-col chapter-col-modern">
 <p class="chapter-col-head">Modern English</p>
