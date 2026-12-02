@@ -25,12 +25,12 @@ import { resetVerseLines } from '../lab/labVerseLines'
 import { SCENE_HANDOFF_EDITION, type SceneHandoffAction } from '../lab/labSceneHandoff'
 import type { Book } from '../types'
 import {
-  READER_CSS_PLACEHOLDER, READER_ROOT_STYLE, SCENE_PAGE_ORIGIN, act, askField, escapeHtml, headerHtml, pageStyles,
+  READER_CSS_PLACEHOLDER, READER_ROOT_STYLE, SCENE_PAGE_ORIGIN, act, askField, escapeHtml, headerHtml,
   positionHtml, renderParagraph, sceneAssetPlaceholder, sceneHandoffHref, viewSwitchHtml, bookShelvesHtml, bookHeadHtml, pageFooterHtml, type Edition, type EditionChapter,
-  type ShelfLink, passageDescription, passageTitle, withPassageSentence,
+  type ShelfLink, passageDescription, passageTitle, withPassageSentence, relatedBooksHtml, type RelatedBookLink,
 } from './scenePages'
 import { pagePassage, passageLine, type FamousPassage } from './famousPassages'
-export { bookShelfLinks } from './scenePages'
+export { bookShelfLinks, SCENE_PAGE_BOOKS } from './scenePages'
 import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, fitTitle, structureFacts, type StructureFacts } from './bookStructure'
 import { hreflangLinks, type DanishCounterpart } from './hreflang'
 export { besidePhrase, bookPageDescription, bookPageTitle } from './bookStructure'
@@ -171,26 +171,8 @@ export function renderChapterMinimap(chapters: readonly EditionChapter[], chapte
   return `<svg class="source-minimap" style="height:min(calc(100dvh - 200px), ${mapHeight}px)" viewBox="0 0 34 ${mapHeight}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><pattern id="chapter-map-lines" width="34" height="4" patternUnits="userSpaceOnUse"><line x1="6" x2="25" y1="1.5" y2="1.5" class="source-minimap-line"/></pattern></defs><rect width="34" height="${mapHeight}" fill="url(#chapter-map-lines)"/><rect x=".5" y="${top}" width="33" height="${height}" rx="5" class="source-minimap-window"/><text x="17" y="${mapHeight + 20}" class="source-minimap-progress">${Math.round(offset / total * 100)}%</text></svg>`
 }
 
-/** Replaced at build time by the versioned address of public/read/chapter-page.css (chapterPageCss()). */
-export const CHAPTER_CSS_PLACEHOLDER = '__TINCT_CHAPTER_CSS__'
-
-/**
- * The chapter pages' own stylesheet: the scene page's rules and the side-by-side layout, one file for every
- * chapter page (inline, they would repeat thousands of times).
- */
-export function chapterPageCss(): string {
-  return [pageStyles(), chapterStyles()].map(block => block.replace(/^<style>\n?|<\/style>$/g, '')).join('')
-}
-
-/** Page-only layout for the side-by-side text, on top of the scene page's rules. Colours are the reader's tokens. */
-function chapterStyles(): string {
-  return `<style>
-.tinct-chapter .chapter-figure { margin: 0; }
-.tinct-chapter .chapter-note { margin: 34px 0 0; padding-top: 16px; border-top: 1px solid var(--lab-border, rgba(32,26,19,.12)); font: 400 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--lab-ink-muted); }
-.tinct-chapter .chapter-note strong { font-weight: 600; color: var(--lab-ink); }
-.tinct-chapter .scene-turns .scene-contents { margin: 0 auto; }
-</style>`
-}
+/** Replaced at build time by the versioned address of public/read/chapter-page.css (scenePages.tsx readingPageCss()). */
+export const CHAPTER_CSS_PLACEHOLDER = sceneAssetPlaceholder('chapter-page.css')
 
 /**
  * The header with the t button's hidden animation frames left out: a static page never animates it, and the
@@ -214,6 +196,8 @@ export interface BookPageFrame {
   source: EditionSource | null
   /** The indexable shelf hubs the book is on (bookShelfLinks). */
   shelves?: readonly ShelfLink[]
+  /** Related books (generate-sitemap.cjs relatedBooks), for the "Related books:" line after the text. */
+  related?: readonly RelatedBookLink[]
 }
 
 /** The chapter's own name when its title says more than its position ("Chapter 1 — Loomings" → "Loomings"). */
@@ -374,7 +358,7 @@ ${next ? `<div class="chapter-continue"><a class="chapter-continue-link" href="$
 <section class="lab-chapter-end" aria-label="End of the chapter"><div class="lab-chapter-end-actions">${act('Recap', reader('recap', lastParagraph), 'recap', 'lab-chapter-recap')}${act('Quiz me', reader('quiz'), 'quiz', 'lab-chapter-recap')}</div></section>
 <nav class="scene-turns" aria-label="Chapters">${turn(previous, 'prev')}<a class="scene-contents" href="/read/${book.id}#chapters" data-scene-keep>Contents</a>${turn(next, 'next')}</nav>
 ${note ? `<p class="chapter-note">${note}</p>` : ''}
-${chapterList}
+${chapterList}${bookPage ? relatedBooksHtml(bookPage.related) : ''}
 </article>
 </div></div>
 <aside class="scene-margin" aria-label="Margin"><section class="source-margin-item is-open is-actions is-hint"><div class="source-margin-content">
@@ -410,6 +394,8 @@ export function renderChapterPages(input: {
   bookPage?: boolean
   /** The indexable shelf hubs the book is on, for the book page's "Shelves:" line. */
   shelves?: readonly ShelfLink[]
+  /** Related books, for the book page's "Related books:" line after the text. */
+  related?: readonly RelatedBookLink[]
   /** The book's Danish pages: hreflang on the book page, and on the chapter pages when they are indexable. */
   danish?: DanishCounterpart | null
 }): ChapterPage[] {
@@ -431,7 +417,7 @@ export function renderChapterPages(input: {
   })
   const pages = modern.chapters.map(chapter => render(chapter, null))
   if (!input.bookPage || !modern.chapters.length) return pages
-  const front = render(modern.chapters[0], { structure: structureFacts(labels.values()), source: editionSource(book), shelves: input.shelves })
+  const front = render(modern.chapters[0], { structure: structureFacts(labels.values()), source: editionSource(book), shelves: input.shelves, related: input.related })
   return [{ ...front, chapterNumber: 0 }, ...pages]
 }
 

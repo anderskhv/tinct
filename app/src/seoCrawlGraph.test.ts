@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { bookShelfLinks, bookShelvesHtml } from './seo/scenePages'
+import { PAGE_FOOTER_LINKS, bookShelfLinks, bookShelvesHtml } from './seo/scenePages'
+import { DA_PAGE_COPY } from './seo/pageCopy'
 
 // The crawl graph (SEO, 1 Dec 2026): the home page's footer, no links to the noindex /library (or the redirects
 // /app?view=library and bare /read) on public pages, and every indexable shelf hub reachable from /read/ and from
@@ -48,6 +49,14 @@ describe('public pages link the indexable library, never /library', () => {
     const links = hrefs(read('public/404.html'))
     for (const href of ['/', '/read/', '/modern-english', '/shakespeare', '/byob']) expect(links, href).toContain(href)
   })
+
+  it('gives /read/ and every reading page\'s footer the collection pages (2 Dec 2026)', () => {
+    const hub = read('public/read/index.html')
+    const footer = hub.slice(hub.indexOf('<footer class="site">'), hub.indexOf('</footer>'))
+    for (const href of ['/modern-english', '/shakespeare']) expect(hrefs(footer), href).toContain(href)
+    for (const href of ['/modern-english', '/shakespeare']) expect(PAGE_FOOTER_LINKS.map(([link]) => link), href).toContain(href)
+    expect(DA_PAGE_COPY.footerLinks.map(([link]) => link)).toContain('/nudansk')
+  })
 })
 
 describe('shelf hubs', () => {
@@ -58,6 +67,15 @@ describe('shelf hubs', () => {
     const list = hub.slice(hub.indexOf('<ul class="shelf-links">'), hub.indexOf('</ul>', hub.indexOf('<ul class="shelf-links">')))
     expect(hrefs(list).sort()).toEqual(indexable.map(id => `/read/shelf/${id}`).sort())
     expect(indexable).toEqual(expect.arrayContaining(['gothic-novels', 'on-war']))
+  })
+
+  it('count the plays with scene pages as indexable books: the tragedies hub is indexable and the plays link it (2 Dec 2026)', () => {
+    expect(hubs['shakespeare-tragedy']).toBe(true)
+    // No play with scene pages is a comedy, history or romance.
+    expect([hubs['shakespeare-comedy'], hubs['shakespeare-history'], hubs['shakespeare-romance']]).toEqual([false, false, false])
+    for (const play of ['hamlet', 'macbeth', 'othello', 'julius-caesar', 'romeo-and-juliet']) {
+      expect(bookShelfLinks(play, hubs).map(shelf => shelf.id), play).toContain('shakespeare-tragedy')
+    }
   })
 
   it('are linked from the book pages of their books, only when indexable', () => {

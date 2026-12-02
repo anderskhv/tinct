@@ -9,6 +9,7 @@
 //   public/seo/book-pages/{bookId}.html  the play's book page (/read/{bookId}): the first scene under the play's header
 //   public/read/scene-page.js           the page script (src/seo/scenePageClient.ts)
 //   public/read/scene-layout.js         the first-paint layout and theme script (src/seo/sceneLayout.ts)
+//   public/read/chapter-page.css        the stylesheet of the scene, chapter and Danish pages (readingPageCss())
 // and the committed manifest src/data/scenePages.generated.json (the Worker's routes and the sitemap read it).
 // Only a book in the public list with an unheld modern-en edition gets pages. Book text is read, never written.
 import { build } from 'esbuild'
@@ -55,6 +56,8 @@ async function browserScript(entry, format) {
 const scripts = {
   'scene-page.js': await browserScript('src/seo/scenePageClient.ts', 'esm'),
   'scene-layout.js': await browserScript('src/seo/sceneLayout.ts', 'iife'),
+  // The reading pages' shared stylesheet (scene, chapter and Danish pages), linked rather than inlined in each page.
+  'chapter-page.css': renderer.readingPageCss(),
 }
 const scriptUrl = {}
 for (const [name, text] of Object.entries(scripts)) {
@@ -62,9 +65,11 @@ for (const [name, text] of Object.entries(scripts)) {
   scriptUrl[name] = `/read/${name}?v=${createHash('sha256').update(text).digest('hex').slice(0, 10)}`
 }
 
-const { loadPublicBooks } = require('../generate-sitemap.cjs')
+const { loadPublicBooks, preferredEditionPath, relatedBookLinks } = require('../generate-sitemap.cjs')
 const holds = require('../../src/data/editionAvailability.json').editions
 const publicBooks = new Map(loadPublicBooks().map(book => [book.id, book]))
+// Related books on a play's book page: books with a page of their own (generate-sitemap.cjs relatedBookLinks).
+const withPages = [...publicBooks.values()].filter(book => preferredEditionPath(book.id))
 // The shelf hubs, as the last chapter-page build wrote them (it runs after this, from the same sources): each play's
 // book page links to the indexable hubs of its shelves.
 let hubIndexable = {}
@@ -96,7 +101,7 @@ for (const bookId of renderer.SCENE_PAGE_BOOKS) {
   const { source, note } = renderer.playEditionNote(bookId)
   const pages = renderer.renderScenePages({
     book: { id: book.id, title: book.title, author: book.author }, modern, original: edition(bookId, 'original-en'), originalLines: lines,
-    note, bookPage: { source, shelves: renderer.bookShelfLinks(bookId, hubIndexable) },
+    note, bookPage: { source, shelves: renderer.bookShelfLinks(bookId, hubIndexable), related: relatedBookLinks(book, withPages) },
     danish: daBooks.has(bookId) ? da.danishCounterpart(bookId) : null,
   })
   mkdirSync(dir, { recursive: true })

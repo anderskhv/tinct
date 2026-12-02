@@ -101,15 +101,20 @@ try {
       ok(`${bot} /read/jane-eyre: chapter 1 text in both versions, title and author, the new title, the chapter list and Contents link`, `${html.length} bytes`)
     }
     {
-      const html = await (await crawl('/read/jane-eyre/chapter-1', ua)).text()
-      assert.ok(html.includes('<link rel="canonical" href="https://tinct.app/read/jane-eyre">'))
+      // Chapter 1 is the book page: one permanent redirect there, keeping the query (2 Dec 2026).
+      const first = await crawl('/read/jane-eyre/chapter-1?utm_source=x', ua)
+      assert.equal(first.status, 301)
+      assert.equal(first.headers.get('location'), '/read/jane-eyre?utm_source=x')
+      const firstScene = await crawl('/read/hamlet/act-1-scene-1', ua)
+      assert.equal(firstScene.status, 301)
+      assert.equal(firstScene.headers.get('location'), '/read/hamlet')
       const c26 = await (await crawl('/read/jane-eyre/chapter-26', ua)).text()
       // Titles at most 60 characters; the h1 names the book and, hidden, the chapter (SEO audit, 1 Dec 2026; Anders,
       // 2 Dec 2026: the chapter shows in the top bar).
       assert.ok(c26.includes('<title>Jane Eyre, Chapter 26 of 38 in modern English | Tinct</title>'))
       assert.ok(c26.includes('<h1 class="book-head-title">Jane Eyre<span class="sr-only">: Chapter 26 of 38</span></h1>'))
       assert.ok(c26.includes('<link rel="canonical" href="https://tinct.app/read/jane-eyre/chapter-26">'))
-      const odyssey = await crawl('/read/odyssey/chapter-1', ua)
+      const odyssey = await crawl('/read/odyssey/chapter-2', ua)
       assert.equal(odyssey.status, 200)
       assert.equal(odyssey.headers.get('x-robots-tag'), null)
       assert.ok(!/name="robots"/.test(await odyssey.text()))
@@ -118,7 +123,10 @@ try {
       assert.ok((await llms.text()).includes('https://tinct.app/read/{book}/chapter-N'))
       const hamlet = await (await crawl('/read/hamlet', ua)).text()
       assert.ok(hamlet.includes('<title>Read Hamlet free, scene by scene in modern English | Tinct</title>') && !hamlet.includes('book-structure') && hamlet.includes('<h2 class="sr-only">Act 1, Scene 1 of 5</h2>'))
-      ok(`${bot}: chapter-1 canonical → /read/jane-eyre; chapter-26 "of 38" and its title; /read/odyssey/chapter-1 indexable; /llms.txt; /read/hamlet`)
+      // The book page names related books after the text; the play's book page links the tragedies hub (2 Dec 2026).
+      assert.ok(hamlet.includes('href="/read/shelf/shakespeare-tragedy"'), '/read/hamlet links its shelf hub')
+      assert.ok(/<nav class="book-head-facts book-related" aria-label="Related books"><span>Related books:<\/span>(?:<a href="\/read\/[a-z0-9-]+" data-scene-keep>[^<]+<\/a>){4,6}<\/nav>/.test(hamlet), '/read/hamlet names related books')
+      ok(`${bot}: chapter-1 and the first scene 301 to the book page; chapter-26 "of 38" and its title; /read/odyssey/chapter-2 indexable; /llms.txt; /read/hamlet with its hub and related books`)
     }
   }
   {
@@ -148,7 +156,7 @@ try {
     }
     ok('Googlebot /read/ivan-ilyich, /read/the-prince and /read/federalist-papers chapter-2: 200, indexable, edition note')
   }
-  for (const [pathname, status] of [['/read/moby-dick/chapter-137', 404], ['/read/odyssey/chapter-0', 404], ['/seo/chapter-packs/moby-dick/0.txt', 404], ['/seo/book-pages/hamlet.html', 404], ['/read/moby-dick/chapter-0', 404], ['/read/moby-dick/chapter-1/', 301], ['/read/hamlet/chapter-8', 301]]) {
+  for (const [pathname, status] of [['/read/moby-dick/chapter-137', 404], ['/read/odyssey/chapter-0', 404], ['/seo/chapter-packs/moby-dick/0.txt', 404], ['/seo/book-pages/hamlet.html', 404], ['/read/moby-dick/chapter-0', 404], ['/read/moby-dick/chapter-2/', 301], ['/read/moby-dick/chapter-1/', 301], ['/read/hamlet/chapter-8', 301]]) {
     assert.equal((await crawl(pathname)).status, status, pathname)
   }
   ok('missing chapter 404, packs not served, trailing slash 301, plays keep their scene redirect')
@@ -210,7 +218,7 @@ try {
     // with the shared footer.
     const reading = new Set([...fs.readdirSync(path.join(DIST, 'seo/chapter-packs')), ...fs.readdirSync(path.join(DIST, 'seo/book-pages')).map(file => file.replace(/\.html$/, ''))])
     const libraryBook = fs.readdirSync(path.join(DIST, 'read')).find(id => fs.existsSync(path.join(DIST, 'read', id, 'book.html')) && !reading.has(id))
-    const FOOTER = ['/about', '/read/', '/privacy', '/terms', '/credits', '/copyright', 'mailto:contact@tinct.app']
+    const FOOTER = ['/about', '/read/', '/modern-english', '/shakespeare', '/privacy', '/terms', '/credits', '/copyright', 'mailto:contact@tinct.app']
     const expected = [
       ['/', ['Organization', 'WebSite']],
       ['/about', ['SoftwareApplication', 'BreadcrumbList', 'FAQPage']],
@@ -414,10 +422,10 @@ try {
     ['scene-phone-hamlet', '/read/hamlet/act-3-scene-1', { viewport: { width: 390, height: 844 }, userAgent: IPHONE, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],
     ['book-desktop-crime', '/read/crime-and-punishment', { viewport: { width: 1440, height: 900 } }],
     ['book-chapter-list-desktop', '/read/jane-eyre', { viewport: { width: 1440, height: 900 } }, '#chapters'],
-    ['chapter-desktop-light', '/read/moby-dick/chapter-1', { viewport: { width: 1440, height: 900 }, colorScheme: 'light' }],
-    ['chapter-desktop-dark', '/read/moby-dick/chapter-1', { viewport: { width: 1440, height: 900 }, colorScheme: 'dark' }],
-    ['chapter-phone-light', '/read/moby-dick/chapter-1', { viewport: { width: 390, height: 844 }, colorScheme: 'light', userAgent: IPHONE, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],
-    ['chapter-phone-dark', '/read/moby-dick/chapter-1', { viewport: { width: 390, height: 844 }, colorScheme: 'dark', userAgent: IPHONE, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],
+    ['chapter-desktop-light', '/read/moby-dick/chapter-2', { viewport: { width: 1440, height: 900 }, colorScheme: 'light' }],
+    ['chapter-desktop-dark', '/read/moby-dick/chapter-2', { viewport: { width: 1440, height: 900 }, colorScheme: 'dark' }],
+    ['chapter-phone-light', '/read/moby-dick/chapter-2', { viewport: { width: 390, height: 844 }, colorScheme: 'light', userAgent: IPHONE, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],
+    ['chapter-phone-dark', '/read/moby-dick/chapter-2', { viewport: { width: 390, height: 844 }, colorScheme: 'dark', userAgent: IPHONE, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],
     ['chapter-desktop-odyssey', '/read/odyssey/chapter-2', { viewport: { width: 1440, height: 900 }, colorScheme: 'light' }],
     ['hub-desktop', '/read/shelf/russian-novels', { viewport: { width: 1440, height: 900 } }],
     ['hub-phone', '/read/shelf/russian-novels', { viewport: { width: 390, height: 844 }, userAgent: IPHONE, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],

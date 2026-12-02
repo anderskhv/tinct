@@ -93,6 +93,7 @@ import { handleReadingTime } from './worker/routes/readingTime'
 import { handleGoogleAuth, isGoogleAuthPath } from './worker/routes/googleAuth'
 import { BEAT_MIN_GAP_MS } from './readingTime/model'
 import { regionGate, regionResponse, shareRegion } from './worker/lib/regionGate'
+import { withEdgeHtmlCache } from './worker/lib/edgeHtmlCache'
 import { withWorkersDevNoindex, workersDevRobotsResponse } from './worker/lib/workersDev'
 import { resetJwksCacheForTest, verifySupabaseJwtLocally } from './worker/lib/supabaseJwt'
 
@@ -185,6 +186,8 @@ interface Env {
   /** "1" (with SOCIAL_PROFILES "1"): social ship 3, follows, leaderboard, @profiles (routes/social.ts). Off by default. */
   SOCIAL_FRIENDS?: string
   ASSETS: { fetch: (request: Request) => Promise<Response> }
+  /** This Worker version (wrangler.jsonc version_metadata): keys the SEO pages' edge cache, so a deploy starts it empty. */
+  CF_VERSION_METADATA?: { id: string }
 }
 
 /**
@@ -540,7 +543,10 @@ const worker = {
       case '/api/audio-file': return handleAudioFile(request, env)
     }
 
-    const page = await handleSeoAndStaticRequest(request, env, ctx)
+    // The SEO pages (book, chapter, scene, shelf and Danish pages, the hubs) come from the edge cache when this
+    // version already rendered them there (lib/edgeHtmlCache.ts); every other request is rendered as before.
+    const edgeCache = (globalThis as { caches?: { default?: Cache } }).caches?.default ?? null
+    const page = await withEdgeHtmlCache(request, ctx, { cache: edgeCache, version: env.CF_VERSION_METADATA?.id }, () => handleSeoAndStaticRequest(request, env, ctx))
     return social ? withSocialMarkers(page, request, friends ? FRIENDS_META : '') : page
   },
 

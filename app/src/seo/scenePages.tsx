@@ -42,8 +42,11 @@ export const SCENE_PAGE_ORIGIN = 'https://tinct.app'
 export const SCENE_PAGE_BOOKS = ['hamlet', 'macbeth', 'romeo-and-juliet', 'julius-caesar', 'othello'] as const
 /** Replaced after `vite build` by the reader's own stylesheet links, read from the built app.html. */
 export const READER_CSS_PLACEHOLDER = '<!--tinct:reader-css-->'
-/** Replaced at build time by the versioned address of a scene page script (public/read/scene-*.js). */
-export const sceneAssetPlaceholder = (name: 'scene-page.js' | 'scene-layout.js') => `__TINCT_SCENE_ASSET_${name}__`
+/**
+ * Replaced at build time by the versioned address of a reading page asset (scripts/seo/build-scene-pages.mjs): the
+ * scripts public/read/scene-*.js and the shared stylesheet public/read/chapter-page.css (readingPageCss()).
+ */
+export const sceneAssetPlaceholder = (name: 'scene-page.js' | 'scene-layout.js' | 'chapter-page.css') => `__TINCT_SCENE_ASSET_${name}__`
 
 export interface EditionChapter { number: number; title: string; paragraphs: string[] }
 export interface Edition { chapters: EditionChapter[] }
@@ -266,8 +269,27 @@ export function renderMinimap(chapters: readonly EditionChapter[], chapterNumber
 /** Reader style defaults for a reader with no preferences (LabApp's root style with DEFAULT_LAB_PREFS). */
 export const READER_ROOT_STYLE = "--lab-font-reader: 'Literata', 'EB Garamond', Georgia, serif; --lab-font-size: 1.1; --lab-text-align: left; --lab-line-height: 1.48; --lab-reader-margin: 1.55rem; --lab-reader-margin-scale: 1; --lab-paragraph-gap: .28em;"
 
+/**
+ * The reading pages' own stylesheet, public/read/chapter-page.css: every scene, chapter and Danish page links it at a
+ * content-versioned address that the browser keeps for a year (lib/staticCache.ts). The scene page's rules and the
+ * chapter pages' few additions; inline, they were 12 kB repeated in every scene page (2 Dec 2026).
+ */
+export function readingPageCss(): string {
+  return [pageStyles(), chapterStyles()].map(block => block.replace(/^<style>\n?|<\/style>$/g, '')).join('')
+}
+
+/** Page-only layout for the chapter pages' side-by-side text, on top of the scene page's rules (html.tinct-chapter only). */
+function chapterStyles(): string {
+  return `<style>
+.tinct-chapter .chapter-figure { margin: 0; }
+.tinct-chapter .chapter-note { margin: 34px 0 0; padding-top: 16px; border-top: 1px solid var(--lab-border, rgba(32,26,19,.12)); font: 400 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--lab-ink-muted); }
+.tinct-chapter .chapter-note strong { font-weight: 600; color: var(--lab-ink); }
+.tinct-chapter .scene-turns .scene-contents { margin: 0 auto; }
+</style>`
+}
+
 /** Page-only rules: a document that scrolls (the reader scrolls an inner box), the margin beside the paper, the ask field. */
-export function pageStyles(): string {
+function pageStyles(): string {
   return `<style>
 html.tinct-scene { overflow-x: hidden; background: var(--scene-room, #ece7db); }
 html.tinct-scene body { height: auto; min-height: 100%; overflow: visible; background: var(--scene-room, #ece7db); }
@@ -489,8 +511,21 @@ export function bookShelvesHtml(shelves: readonly ShelfLink[] | undefined): stri
   return `\n<p class="book-head-facts book-head-shelves"><span>Shelves:</span>${shelves.map(shelf => `<a href="/read/shelf/${escapeHtml(shelf.id)}" data-scene-keep>${escapeHtml(shelf.title)}</a>`).join('')}</p>`
 }
 
+/** A book a book page names under "Related books:" (generate-sitemap.cjs relatedBooks: same author, then same shelf). */
+export interface RelatedBookLink { id: string; title: string }
+
+/**
+ * The book page's "Related books:" line, after the text and its contents list (restored 2 Dec 2026: the library page
+ * listed them since 16 Nov, the reading book pages that replaced it on 19 Nov did not): a link to each related book's
+ * page in the book head's compact style, or nothing.
+ */
+export function relatedBooksHtml(related: readonly RelatedBookLink[] | undefined): string {
+  if (!related?.length) return ''
+  return `\n<nav class="book-head-facts book-related" aria-label="Related books"><span>Related books:</span>${related.map(book => `<a href="/read/${escapeHtml(book.id)}" data-scene-keep>${escapeHtml(book.title)}</a>`).join('')}</nav>`
+}
+
 /** What the play's book page adds around its first scene (docs/seo-brief-2026-11-19.md §1). */
-export interface PlayBookPage { source: EditionSource | null; shelves?: readonly ShelfLink[] }
+export interface PlayBookPage { source: EditionSource | null; shelves?: readonly ShelfLink[]; related?: readonly RelatedBookLink[] }
 
 /**
  * One scene page; with `bookPage`, the play's book page (`/read/{bookId}`): the first scene under the play's title
@@ -615,7 +650,7 @@ ${chapters.map(item => `<li><a href="${pathOf(item)}" data-scene-keep>${escapeHt
   <!--/tinct:seo-->
   <link rel="stylesheet" href="/fonts/tinct-fonts.css">
   ${READER_CSS_PLACEHOLDER}
-  ${pageStyles()}
+  <link rel="stylesheet" href="${sceneAssetPlaceholder('chapter-page.css')}">
   <script type="module" src="${sceneAssetPlaceholder('scene-page.js')}"></script>
 </head>
 <body>
@@ -643,7 +678,7 @@ ${next ? `<div class="chapter-continue"><a class="chapter-continue-link" href="$
 <section class="lab-chapter-end" aria-label="End of the scene"><div class="lab-chapter-end-actions">${act('Recap', reader('recap', lastParagraph), 'recap', 'lab-chapter-recap')}${act('Quiz me', reader('quiz'), 'quiz', 'lab-chapter-recap')}</div></section>
 <nav class="scene-turns" aria-label="Scenes">${turn(previous, 'prev')}<a class="scene-contents" href="/read/${book.id}#chapters" data-scene-keep>Contents</a>${turn(next, 'next')}</nav>
 ${input.note ? `<p class="chapter-note">${input.note}</p>` : ''}
-${sceneList}
+${sceneList}${bookPage ? relatedBooksHtml(bookPage.related) : ''}
 </article>
 </div></div>
 <aside class="scene-margin" aria-label="Margin"><section class="source-margin-item is-open is-actions is-hint"><div class="source-margin-content">
