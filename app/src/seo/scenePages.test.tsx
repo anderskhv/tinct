@@ -16,6 +16,7 @@ import {
 } from './scenePages'
 import { curlyQuotes } from './bookStructure'
 import { parseSceneHandoff } from '../lab/labSceneHandoff'
+import { famousPassage, passageTitleNames } from './famousPassages'
 import manifest from '../data/scenePages.generated.json'
 
 const edition = (bookId: string, key: string): Edition => JSON.parse(readFileSync(`public/data/editions/${bookId}-${key}.json`, 'utf8'))
@@ -80,7 +81,10 @@ describe('scene page text', () => {
       expect(doc.querySelectorAll('h1')).toHaveLength(1)
       const shown = h1.textContent!.slice(BOOKS[id].length + 2)
       expect(doc.title.length).toBeLessThanOrEqual(60)
-      expect([`${BOOKS[id]}, ${shown}: full text in modern English | Tinct`, `${BOOKS[id]}, ${shown} in modern English | Tinct`, `${BOOKS[id]}, ${shown} | Tinct`]).toContain(doc.title)
+      // A scene with a famous passage names it instead of "of N" (famousPassages.ts).
+      const passage = index === 0 ? null : famousPassage(id, chapter.number)
+      if (passage) expect(passageTitleNames(passage).some(name => doc.title.includes(name)) && doc.title.includes(BOOKS[id])).toBe(true)
+      else expect([`${BOOKS[id]}, ${shown}: full text in modern English | Tinct`, `${BOOKS[id]}, ${shown} in modern English | Tinct`, `${BOOKS[id]}, ${shown} | Tinct`]).toContain(doc.title)
       // The first scene is the play's book page (/read/{play}), so it points there.
       expect(doc.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe(index === 0 ? `https://tinct.app/read/${id}` : `https://tinct.app/read/${id}/${page.slug}`)
       // No Listen, anywhere.
