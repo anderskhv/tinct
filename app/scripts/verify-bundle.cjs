@@ -118,3 +118,16 @@ if (unstamped.length) {
   process.exit(1)
 }
 console.log(`✓ build stamp: no ${BUILD_PLACEHOLDER} left in dist`)
+
+// Chapter-sharded editions ship as chapter packs (scripts/chapter-packs.ts):
+// every chapter is in the pack its manifest names, and dist stays far below
+// Cloudflare's 20,000-file limit per Worker version (free plan).
+const { checkChapterPacks } = require('./check-chapter-packs.cjs')
+const packCheck = checkChapterPacks(distDir, { fileBudget: androidBundle ? 0 : undefined })
+if (packCheck.problems.length) {
+  console.error('\n✗ CHAPTER PACK CHECK FAILED:')
+  for (const line of packCheck.problems.slice(0, 30)) console.error('  •', line)
+  console.error('\nRe-run `npm run build` (it writes the packs). Do NOT deploy.\n')
+  process.exit(1)
+}
+console.log(`✓ chapter packs: ${packCheck.editions} editions in ${packCheck.packs} packs; dist holds ${packCheck.total} files`)
