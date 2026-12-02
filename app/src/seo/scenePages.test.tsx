@@ -6,6 +6,7 @@ import {
   renderParagraph,
   renderScenePages,
   READER_CSS_PLACEHOLDER,
+  readingPageCss,
   SCENE_PAGE_BOOKS,
   SCENE_SLUG_RE,
   sceneAssetPlaceholder,
@@ -87,6 +88,18 @@ describe('scene page text', () => {
       expect(page.html).not.toMatch(/lab-v2-play|aria-label="(?:Listen|Play)/)
       expect(page.html).toContain(READER_CSS_PLACEHOLDER)
       expect(page.html).toContain(sceneAssetPlaceholder('scene-page.js'))
+      // The page's rules come from the shared stylesheet, linked after the reader's CSS, never inline (2 Dec 2026).
+      expect(page.html).toContain(`${READER_CSS_PLACEHOLDER}\n  <link rel="stylesheet" href="${sceneAssetPlaceholder('chapter-page.css')}">`)
+      expect(page.html).not.toContain('<style')
+    }
+  })
+
+  it('puts every page rule in the shared stylesheet the scene, chapter and Danish pages link', () => {
+    const css = readingPageCss()
+    expect(css).not.toMatch(/<\/?style/)
+    // The scene page's rules, the text switch and the chapter pages' additions, each once.
+    for (const rule of ['html.tinct-scene { overflow-x: hidden;', '.tinct-scene .chapter-view-switch {', '.tinct-chapter .chapter-note {', '.tinct-scene .site-foot {']) {
+      expect(css.split(rule)).toHaveLength(2)
     }
   })
 
