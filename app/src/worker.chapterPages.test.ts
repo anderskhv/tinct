@@ -142,15 +142,16 @@ describe('chapter pages', () => {
 
 describe('book pages', () => {
   // Since 19 Nov 2026 (docs/seo-brief-2026-11-19.md §1) /read/{bookId} opens straight into the first chapter, under
-  // the book's header (title, author, structure pill), with the chapter list below; it was the library page.
-  it('open into the first chapter signed out, both texts in the HTML, the structure pill and the chapter list', async () => {
+  // the book's title and author (since 2 Dec 2026 no structure pill, Anders), with the chapter list below; it was the library page.
+  it('open into the first chapter signed out, both texts in the HTML, title and author and the chapter list', async () => {
     const resp = await get('/read/moby-dick')
     expect(resp.status).toBe(200)
     expect(resp.headers.get('X-Robots-Tag')).toBeNull()
     const html = await resp.text()
     expect(html).toContain('<title>Read Moby Dick online free, in modern English | Tinct</title>')
     expect(html).toContain('<link rel="canonical" href="https://tinct.app/read/moby-dick">')
-    expect(html).toContain('<span class="book-structure" id="book-structure">135 chapters + epilogue</span>')
+    expect(html).toContain('<h1 class="book-head-title">Moby Dick</h1>\n<p class="book-head-author">Herman Melville</p>')
+    expect(html).not.toContain('book-structure')
     expect(html).toContain("<strong>How this edition was made.</strong> Tinct's modern English is drafted with AI from Herman Melville's original text, then checked by a separate AI review against it. The original is one tap away, and if you spot a mistake, tell us.")
     expect(html).toContain('<p class="chapter-col-head">Modern English</p>')
     expect(html).toContain('<p class="chapter-col-head" lang="en">Original (1851)</p>')

@@ -45,7 +45,9 @@ export const QUERIES = [
   ['Brødrene Karamasov', { absent: 'brothers-karamazov' }],
   ['Bibelen', { absent: 'bible' }],
   ['Købmanden i Venedig', { absent: 'merchant-of-venice' }],
-  ['Frygt og Bæven', { absent: 'fear-and-trembling' }],
+  // Danish since 1 Dec 2026 (modern-da) and Kierkegaard's own Danish since 2 Dec 2026 (original-da).
+  ['Frygt og Bæven', 'fear-and-trembling'],
+  ['frygt og baeven', 'fear-and-trembling'],
   ['Søren Kierkegaard', 'fear-and-trembling'],
   ['Soeren Kierkegaard', 'fear-and-trembling'],
   ['Platon', { author: 'Plato' }],

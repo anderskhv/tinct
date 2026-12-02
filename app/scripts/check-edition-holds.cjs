@@ -79,8 +79,7 @@ if (!process.env.TEST_ORIGIN) {
    }
   }
   // Positive case: every offered Danish edition (OFFERED_DANISH_EDITIONS) is not held and opens.
-  for (const [bookId,width] of offeredDanish.map(key=>key.split('/')[0]).flatMap(b=>[390,1440].map(w=>[b,w]))) {
-   const editionKey='modern-da'
+  for (const [bookId,editionKey,width] of offeredDanish.map(key=>key.split('/')).flatMap(([b,k])=>[390,1440].map(w=>[b,k,w]))) {
    const context=await (width < 900 ? browsers.phone : browsers.desktop).newContext({serviceWorkers:'block',viewport:{width,height:900},isMobile:width<900,hasTouch:width<900})
    const page=await context.newPage(),errors=[]
    page.on('pageerror',e=>errors.push(e.message))
