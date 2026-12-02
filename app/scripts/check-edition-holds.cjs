@@ -17,8 +17,10 @@ if (!process.env.TEST_ORIGIN) {
     assert.ok(!hub.includes('/read/'+id),id+' absent from static discovery')
     assert.ok(!sitemap.includes('/read/'+id),id+' absent from sitemap')
   }
-  // The offered Danish editions (OFFERED_DANISH_EDITIONS) stay out of static discovery and the sitemap.
-  for(const text of [hub,sitemap,fs.readFileSync('dist/read/to-the-lighthouse/book.html','utf8')])assert.ok(!/modern-da|Moderne Dansk|lang="da"/.test(text),'Danish edition absent from static discovery')
+  // The offered Danish editions (OFFERED_DANISH_EDITIONS) stay out of the English book pages, the hub and the sitemap as
+  // editions. Since 1 Dec 2026 a book's own Danish page (/nudansk/{slug}, src/seo/danishPages.ts) is named by an
+  // hreflang="da" alternate and listed in the sitemap; that is not the edition, so hreflang is not counted here.
+  for(const text of [hub,sitemap,fs.readFileSync('dist/read/to-the-lighthouse/book.html','utf8')])assert.ok(!/modern-da|Moderne Dansk|(?<!href)lang="da"/.test(text),'Danish edition absent from static discovery')
   server = http.createServer((req,res) => {
     const url = new URL(req.url, origin)
     const file = path.resolve('dist', '.' + (['/reader'].includes(url.pathname) ? '/app.html' : url.pathname))

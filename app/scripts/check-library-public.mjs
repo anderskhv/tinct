@@ -314,7 +314,7 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
   await p.goto('https://tinct.app'+entry,{waitUntil:'domcontentloaded'});
   await p.locator('[data-book-page]').waitFor();
   const head=await p.evaluate(()=>({title:document.title,canonical:document.querySelector('link[rel=canonical]')?.href,robots:document.querySelector('meta[name=robots]')?.content||null,h1:document.querySelector('h1')?.textContent,text:document.querySelector('.chapter-pairs')?.textContent||'',list:document.querySelectorAll('#chapters ol > li').length}));
-  assert.equal(head.title,'Read Wuthering Heights online free, in modern English | Tinct');assert.equal(head.canonical,'https://tinct.app/read/'+LINKED);assert.equal(head.robots,null,'the shared page is indexable');
+  assert.equal(head.title,'Read Wuthering Heights free in modern English | Tinct');assert.equal(head.canonical,'https://tinct.app/read/'+LINKED);assert.equal(head.robots,null,'the shared page is indexable');
   assert.equal(head.h1,TITLE);assert(head.text.includes('I have just returned from a visit to my landlord'),where+': the first chapter is on the page');assert.equal(head.list,34,where+': every chapter listed');
   assert.equal(new URL(p.url()).pathname,entry,where+': the address stays the shared link');
   await p.screenshot({path:`${shots}/${label}-fresh-read.png`});
@@ -364,7 +364,9 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
   await link.click();
   await p.waitForURL(url=>url.pathname===`/read/${LINKED}/chapter-3`,{waitUntil:'domcontentloaded'});
   await p.waitForFunction(([book,heading])=>{const root=document.querySelector('[data-chapter-page]');
-   return root?.dataset.bookId===book&&root.dataset.chapter==='3'&&document.querySelector('h1')?.textContent.trim()===heading;},[LINKED,CHAPTER_3],{timeout:45000});
+   const h1=document.querySelector('h1'),lead=h1?.querySelector('.sr-only')?.textContent||'';
+   // The book's name leads the h1, visually hidden (SEO audit, 1 Dec 2026): the shown heading is the rest.
+   return root?.dataset.bookId===book&&root.dataset.chapter==='3'&&lead==='Wuthering Heights: '&&h1.textContent.slice(lead.length).trim()===heading;},[LINKED,CHAPTER_3],{timeout:45000});
   await p.screenshot({path:`${shots}/${label}-chapter-link-reader.png`});
   console.log('BOOK_LINK_CHAPTER '+JSON.stringify({engine,url:p.url()}));
   await c.close();
@@ -405,6 +407,6 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
   // Link previews: crawlers get the book's own title and image.
   const preview=await (await fetch(`https://tinct.app/read/${LINKED}/`,{headers:{'user-agent':'Twitterbot/1.0'}})).text();
   assert.match(preview,/<meta property="og:title" content="[^"]*Wuthering Heights/);
-  assert(preview.includes(`<meta property="og:image" content="https://tinct.app/brand/20260921/books/${LINKED}.jpg">`),'book preview image');
+  assert(preview.includes(`<meta property="og:image" content="https://tinct.app/brand/20261201/books/${LINKED}.jpg">`),'book preview image');
  }
 }

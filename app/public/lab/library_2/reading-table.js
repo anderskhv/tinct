@@ -10,7 +10,7 @@
 import { readingApi, loadCatalogueData } from './catalogue.js?v=20261120shelf';
 import { opensReader } from './reader-href.js?v=20261020open';
 import { coverAsset } from './cover-assets.js?v=20261009owncover';
-import { paintedCoverAt } from '../book-cover.js?v=20261009owncover';
+import { coverArtSrc, paintedCoverAt } from '../book-cover.js?v=20261009owncover';
 
 import {renderBookMetadata} from './book-metadata.js?v=20261120shelf';
 import { hasPaperSpine, hasStoredSpineTone } from './spine.js?v=20261009rel10';
@@ -61,15 +61,15 @@ function prepareTexture(name) {
 const DEMO = {
   mode: 'returning',
   reading: [
-    { bookId: 'crime-and-punishment', title: 'Crime and Punishment', cover: '/covers/v2/crime-and-punishment.webp', wordCount: 211000, tone: '#2a2622', chapterLabel: 'Part One · Chapter 4', headline: 'You’re in the middle of Part One, Chapter 4', percent: 18, recap: 'Raskolnikov has read his mother’s letter: Dunya is to marry the calculating Luzhin to secure his future. Furious at the sacrifice, he wanders the city and, on the boulevard, tries to protect a drunk young girl from a man following her.' },
-    { bookId: 'frankenstein', title: 'Frankenstein', cover: '/covers/v2/frankenstein.webp', wordCount: 75000, tone: '#0a1a0a', chapterLabel: 'Chapter 7', headline: 'You’re in the middle of Chapter 7', percent: 42, recap: 'Victor returns to Geneva after William’s murder. In the storm near Plainpalais he glimpses the creature and becomes certain it is the killer — but Justine, the family’s servant, has been accused and will stand trial.' },
-    { bookId: 'meditations', title: 'Meditations', cover: '/covers/v2/meditations.webp', wordCount: 45000, tone: '#14243a', chapterLabel: 'Book Four', headline: 'You’re at the start of Book Four', percent: 63, recap: null },
-    { bookId: 'hamlet', title: 'Hamlet', cover: '/covers/v2/hamlet.webp', wordCount: 30000, tone: '#1c1c20', chapterLabel: 'Act 1, Scene 3', headline: 'You’re in the middle of Act 1, Scene 3', percent: 12, recap: null },
-    { bookId: 'odyssey', title: 'The Odyssey', cover: '/covers/v2/odyssey.webp', wordCount: 120000, tone: '#1a2638', chapterLabel: 'Book Two', headline: 'You’re at the start of Book Two', percent: 8, recap: null },
+    { bookId: 'crime-and-punishment', title: 'Crime and Punishment', cover: coverArtSrc('crime-and-punishment'), wordCount: 211000, tone: '#2a2622', chapterLabel: 'Part One · Chapter 4', headline: 'You’re in the middle of Part One, Chapter 4', percent: 18, recap: 'Raskolnikov has read his mother’s letter: Dunya is to marry the calculating Luzhin to secure his future. Furious at the sacrifice, he wanders the city and, on the boulevard, tries to protect a drunk young girl from a man following her.' },
+    { bookId: 'frankenstein', title: 'Frankenstein', cover: coverArtSrc('frankenstein'), wordCount: 75000, tone: '#0a1a0a', chapterLabel: 'Chapter 7', headline: 'You’re in the middle of Chapter 7', percent: 42, recap: 'Victor returns to Geneva after William’s murder. In the storm near Plainpalais he glimpses the creature and becomes certain it is the killer — but Justine, the family’s servant, has been accused and will stand trial.' },
+    { bookId: 'meditations', title: 'Meditations', cover: coverArtSrc('meditations'), wordCount: 45000, tone: '#14243a', chapterLabel: 'Book Four', headline: 'You’re at the start of Book Four', percent: 63, recap: null },
+    { bookId: 'hamlet', title: 'Hamlet', cover: coverArtSrc('hamlet'), wordCount: 30000, tone: '#1c1c20', chapterLabel: 'Act 1, Scene 3', headline: 'You’re in the middle of Act 1, Scene 3', percent: 12, recap: null },
+    { bookId: 'odyssey', title: 'The Odyssey', cover: coverArtSrc('odyssey'), wordCount: 120000, tone: '#1a2638', chapterLabel: 'Book Two', headline: 'You’re at the start of Book Two', percent: 8, recap: null },
   ],
   finished: [
-    { bookId: 'pride-and-prejudice', title: 'Pride and Prejudice', cover: '/covers/v2/pride-and-prejudice.webp', finishedAt: Date.now() - 40 * 864e5 },
-    { bookId: 'the-prince', title: 'The Prince', cover: '/covers/v2/the-prince.webp', finishedAt: Date.now() - 120 * 864e5 },
+    { bookId: 'pride-and-prejudice', title: 'Pride and Prejudice', cover: coverArtSrc('pride-and-prejudice'), finishedAt: Date.now() - 40 * 864e5 },
+    { bookId: 'the-prince', title: 'The Prince', cover: coverArtSrc('the-prince'), finishedAt: Date.now() - 120 * 864e5 },
   ],
 };
 

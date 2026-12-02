@@ -1,0 +1,231 @@
+{
+ "note": "Static instances served by the Google Fonts css2 API for the cover title faces (the same instances the approved covers of 30 Nov 2026 were set in). Downloaded once on 2026-12-01; the cover script loads them from here, never from Google.",
+ "query": "family=Abril+Fatface&family=Alice&family=Bodoni+Moda:wght@700&family=Cinzel:wght@600&family=Cormorant+Garamond:ital,wght@1,600&family=Cormorant+SC:wght@600&family=DM+Serif+Display&family=EB+Garamond:wght@400;500&family=Fraunces:opsz,wght@144,900&family=Gloock&family=IM+Fell+English&family=IM+Fell+English+SC&family=Italiana&family=Josefin+Sans:wght@400&family=Libre+Caslon+Display&family=Marcellus&family=Old+Standard+TT:wght@700&family=Playfair+Display:wght@800&family=Poiret+One&family=Rozha+One&family=Sorts+Mill+Goudy:ital@1&family=Uncial+Antiqua&family=UnifrakturCook:wght@700&family=Young+Serif",
+ "faces": [
+  {
+   "family": "Abril Fatface",
+   "weight": 400,
+   "style": "normal",
+   "file": "AbrilFatface-400.ttf",
+   "source": "https://fonts.gstatic.com/s/abrilfatface/v25/zOL64pLDlL1D99S8g8PtiKchm-A.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/AbrilFatface-OFL.txt"
+  },
+  {
+   "family": "Alice",
+   "weight": 400,
+   "style": "normal",
+   "file": "Alice-400.ttf",
+   "source": "https://fonts.gstatic.com/s/alice/v21/OpNCnoEEmtHa6FcJ.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/Alice-OFL.txt"
+  },
+  {
+   "family": "Bodoni Moda",
+   "weight": 700,
+   "style": "normal",
+   "file": "BodoniModa-700.ttf",
+   "source": "https://fonts.gstatic.com/s/bodonimoda/v28/aFT67PxzY382XsXX63LUYL6GYFcan6NJrKp-VPjfJMShrpsGFUt8oandwIA.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/BodoniModa-OFL.txt"
+  },
+  {
+   "family": "Cinzel",
+   "weight": 600,
+   "style": "normal",
+   "file": "Cinzel-600.ttf",
+   "source": "https://fonts.gstatic.com/s/cinzel/v26/8vIU7ww63mVu7gtR-kwKxNvkNOjw-gjgTYo.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/Cinzel-OFL.txt"
+  },
+  {
+   "family": "Cormorant Garamond",
+   "weight": 600,
+   "style": "italic",
+   "file": "CormorantGaramond-600-italic.ttf",
+   "source": "https://fonts.gstatic.com/s/cormorantgaramond/v21/co3smX5slCNuHLi8bLeY9MK7whWMhyjYrGFEsdtdc62E6zd5LDfOjw.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/CormorantGaramond-OFL.txt"
+  },
+  {
+   "family": "Cormorant SC",
+   "weight": 600,
+   "style": "normal",
+   "file": "CormorantSC-600.ttf",
+   "source": "https://fonts.gstatic.com/s/cormorantsc/v19/0ybmGD4kxqXBmOVLG30OGwsmdBQU_Q.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/CormorantSC-OFL.txt"
+  },
+  {
+   "family": "DM Serif Display",
+   "weight": 400,
+   "style": "normal",
+   "file": "DMSerifDisplay-400.ttf",
+   "source": "https://fonts.gstatic.com/s/dmserifdisplay/v17/-nFnOHM81r4j6k0gjAW3mujVU2B2K_c.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/DMSerifDisplay-OFL.txt"
+  },
+  {
+   "family": "EB Garamond",
+   "weight": 400,
+   "style": "normal",
+   "file": "EBGaramond-400.ttf",
+   "source": "https://fonts.gstatic.com/s/ebgaramond/v33/SlGDmQSNjdsmc35JDF1K5E55YMjF_7DPuGi-6_RUAw.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/EBGaramond-OFL.txt"
+  },
+  {
+   "family": "EB Garamond",
+   "weight": 500,
+   "style": "normal",
+   "file": "EBGaramond-500.ttf",
+   "source": "https://fonts.gstatic.com/s/ebgaramond/v33/SlGDmQSNjdsmc35JDF1K5E55YMjF_7DPuGi-2fRUAw.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/EBGaramond-OFL.txt"
+  },
+  {
+   "family": "Fraunces",
+   "weight": 900,
+   "style": "normal",
+   "file": "Fraunces-900.ttf",
+   "source": "https://fonts.gstatic.com/s/fraunces/v38/6NUh8FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0K7iN7hzFUPJH58njr1a03gg7S2nfgRYIcHhyjDg.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/Fraunces-OFL.txt"
+  },
+  {
+   "family": "Gloock",
+   "weight": 400,
+   "style": "normal",
+   "file": "Gloock-400.ttf",
+   "source": "https://fonts.gstatic.com/s/gloock/v8/Iurb6YFw84WUY4N5jw.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/Gloock-OFL.txt"
+  },
+  {
+   "family": "IM Fell English",
+   "weight": 400,
+   "style": "normal",
+   "file": "IMFellEnglish-400.ttf",
+   "source": "https://fonts.gstatic.com/s/imfellenglish/v14/Ktk1ALSLW8zDe0rthJysWrnLsAz3Fw.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/IMFellEnglish-OFL.txt"
+  },
+  {
+   "family": "IM Fell English SC",
+   "weight": 400,
+   "style": "normal",
+   "file": "IMFellEnglishSC-400.ttf",
+   "source": "https://fonts.gstatic.com/s/imfellenglishsc/v16/a8IENpD3CDX-4zrWfr1VY879qFF05pZLOw.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/IMFellEnglishSC-OFL.txt"
+  },
+  {
+   "family": "Italiana",
+   "weight": 400,
+   "style": "normal",
+   "file": "Italiana-400.ttf",
+   "source": "https://fonts.gstatic.com/s/italiana/v21/QldNNTtLsx4E__B0XTmR.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/Italiana-OFL.txt"
+  },
+  {
+   "family": "Josefin Sans",
+   "weight": 400,
+   "style": "normal",
+   "file": "JosefinSans-400.ttf",
+   "source": "https://fonts.gstatic.com/s/josefinsans/v34/Qw3PZQNVED7rKGKxtqIqX5E-AVSJrOCfjY46_DjQXME.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/JosefinSans-OFL.txt"
+  },
+  {
+   "family": "Libre Caslon Display",
+   "weight": 400,
+   "style": "normal",
+   "file": "LibreCaslonDisplay-400.ttf",
+   "source": "https://fonts.gstatic.com/s/librecaslondisplay/v18/TuGOUUFxWphYQ6YI6q9Xp61FQzxDRKmzr2lR.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/LibreCaslonDisplay-OFL.txt"
+  },
+  {
+   "family": "Marcellus",
+   "weight": 400,
+   "style": "normal",
+   "file": "Marcellus-400.ttf",
+   "source": "https://fonts.gstatic.com/s/marcellus/v14/wEO_EBrOk8hQLDvIAF8FUQ.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/Marcellus-OFL.txt"
+  },
+  {
+   "family": "Old Standard TT",
+   "weight": 700,
+   "style": "normal",
+   "file": "OldStandardTT-700.ttf",
+   "source": "https://fonts.gstatic.com/s/oldstandardtt/v22/MwQrbh3o1vLImiwAVvYawgcf2eVWEX-dTA.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/OldStandardTT-OFL.txt"
+  },
+  {
+   "family": "Playfair Display",
+   "weight": 800,
+   "style": "normal",
+   "file": "PlayfairDisplay-800.ttf",
+   "source": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKfFukDQ.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/PlayfairDisplay-OFL.txt"
+  },
+  {
+   "family": "Poiret One",
+   "weight": 400,
+   "style": "normal",
+   "file": "PoiretOne-400.ttf",
+   "source": "https://fonts.gstatic.com/s/poiretone/v18/UqyVK80NJXN4zfRgbdfbk5k.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/PoiretOne-OFL.txt"
+  },
+  {
+   "family": "Rozha One",
+   "weight": 400,
+   "style": "normal",
+   "file": "RozhaOne-400.ttf",
+   "source": "https://fonts.gstatic.com/s/rozhaone/v17/AlZy_zVFtYP12Zncg2khdQ.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/RozhaOne-OFL.txt"
+  },
+  {
+   "family": "Sorts Mill Goudy",
+   "weight": 400,
+   "style": "italic",
+   "file": "SortsMillGoudy-400-italic.ttf",
+   "source": "https://fonts.gstatic.com/s/sortsmillgoudy/v16/Qw3AZR9MED_6PSuS_50nEaVrfzgEbH8Eig.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/SortsMillGoudy-OFL.txt"
+  },
+  {
+   "family": "Uncial Antiqua",
+   "weight": 400,
+   "style": "normal",
+   "file": "UncialAntiqua-400.ttf",
+   "source": "https://fonts.gstatic.com/s/uncialantiqua/v22/N0bM2S5WOex4OUbESzoESK-i-PfR.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/UncialAntiqua-OFL.txt"
+  },
+  {
+   "family": "UnifrakturCook",
+   "weight": 700,
+   "style": "normal",
+   "file": "UnifrakturCook-700.ttf",
+   "source": "https://fonts.gstatic.com/s/unifrakturcook/v25/IurA6Yli8YOdcoky-0PTTdkm56n05Uw1.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/UnifrakturCook-OFL.txt"
+  },
+  {
+   "family": "Young Serif",
+   "weight": 400,
+   "style": "normal",
+   "file": "YoungSerif-400.ttf",
+   "source": "https://fonts.gstatic.com/s/youngserif/v2/3qTpojO2nS2VtkB3KtkQZ2t6.ttf",
+   "licence": "SIL Open Font License 1.1",
+   "licenceFile": "licences/YoungSerif-OFL.txt"
+  }
+ ]
+}

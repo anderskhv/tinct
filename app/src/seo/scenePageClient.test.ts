@@ -77,7 +77,7 @@ describe('scene page client', () => {
     vi.stubGlobal('location', { ...window.location, search: '?utm_campaign=autumn', pathname: '/read/hamlet/act-3-scene-1', hostname: 'localhost', origin: 'https://tinct.app', assign })
     startScenePage(document)
     expect(document.querySelector('a[rel="next"]')!.getAttribute('href')).toBe('/read/hamlet/act-3-scene-2?utm_campaign=autumn')
-    expect(document.querySelector('a.lab-v2-library-back')!.getAttribute('href')).toBe('/library?book=hamlet&utm_campaign=autumn')
+    expect(document.querySelector('a.lab-v2-library-back')!.getAttribute('href')).toBe('/?book=hamlet&utm_campaign=autumn')
     const field = document.querySelector<HTMLTextAreaElement>('.scene-margin textarea')!
     const send = document.querySelector<HTMLButtonElement>('.scene-margin button[type="submit"]')!
     expect(send.disabled).toBe(true)
@@ -124,5 +124,25 @@ describe('scene page visible time (page_duration, the reader\'s rules)', () => {
     expect(quick.reports).toEqual([])
     const background = setup(false); background.advance(90_000); background.beat(); background.duration.visibility(false)
     expect(background.reports).toEqual([])
+  })
+})
+
+describe('the Danish pages (danishPages.ts, 1 Dec 2026)', async () => {
+  const { handoffEdition, parseReadPlace, READ_PLACE_KEY, CLIENT_WORDS } = await import('./scenePageClient')
+  it('hand over in modern Danish, and nothing else but modern-en', () => {
+    expect(handoffEdition('modern-da')).toBe('modern-da')
+    expect(handoffEdition('modern-en')).toBe('modern-en')
+    expect(handoffEdition('original-en')).toBe('modern-en')
+    expect(handoffEdition(undefined)).toBe('modern-en')
+    expect(readerHandoffHref({ bookId: 'crito', chapterNumber: 2, action: 'primer', search: '', edition: 'modern-da' })).toBe('/reader?book=crito&chapter=2&edition=modern-da#scene=primer')
+  })
+  it('keep their own place on this device, at a /nudansk address, said in Danish', () => {
+    expect(READ_PLACE_KEY('crito')).toBe('tinct-read-place:crito')
+    expect(READ_PLACE_KEY('crito', 'da')).toBe('tinct-read-place:da:crito')
+    const place = JSON.stringify({ chapter: 2, path: '/nudansk/kriton/kapitel-2', label: 'Kapitel 2 af 3', anchor: 'lab-p-4' })
+    expect(parseReadPlace(place, 'da')).toEqual({ chapter: 2, path: '/nudansk/kriton/kapitel-2', label: 'Kapitel 2 af 3', anchor: 'lab-p-4' })
+    expect(parseReadPlace(place)).toBeNull()
+    expect(parseReadPlace(JSON.stringify({ chapter: 2, path: '/read/crito/chapter-2', label: '', anchor: null }), 'da')).toBeNull()
+    expect(CLIENT_WORDS.da.continueAt).toBe('Læs videre ved')
   })
 })

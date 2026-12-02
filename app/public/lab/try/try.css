@@ -69,6 +69,9 @@ html[data-eink="true"] .try-backdrop { display: none; }
 .try-sections a:hover { color: var(--try-cream-ink); }
 .try-sections a[aria-current="true"] { color: var(--try-cream-ink); border-bottom-color: #d8b56a; }
 .try-account { justify-self: end; display: flex; gap: 12px; }
+/* The top bar's links take a 40px tap without looking any different (SEO audit, 1 Dec 2026). */
+.try-nav a { position: relative; }
+.try-nav a::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 40px; margin-top: -20px; }
 
 /* ---- Hero: the step beside the playing reader ---- */
 .try-hero { padding: 104px 0 64px; }

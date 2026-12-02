@@ -489,6 +489,21 @@
   line-height: 1.45;
 }
 
+/* The one-time line under the chapter heading the first time an edition in another language opens (Danish step 1,
+   labLanguageNotice.ts): small UI type in the paper's quiet ink, part of the heading so the paginators measure it. */
+.lab .lab-language-notice {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  margin: .35em auto 0;
+  max-width: 38rem;
+  font: 400 13.5px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  color: var(--lab-ink-muted, #6a6256);
+  hyphens: none;
+}
+
 .lab-passage.is-hearing .lab-hearing {
   padding: 0;
   min-height: 0;
@@ -1306,6 +1321,15 @@
 /* The seam underlay belongs behind ink inside its own paragraph. */
 .lab .lab-passage.has-text-range-highlights .lab-hearing-line { position:relative; isolation:isolate; }
 .lab-highlight-seam, .lab-highlight-fill { position:absolute; z-index:-1; pointer-events:none; user-select:none; }
+/* Careful-hand strokes (careHighlight.ts; Light, Book and White papers, 1 Dec 2026): one SVG per line fragment at
+   true size, behind the text, multiplied into the paper. The text is drawn on top, untouched. */
+.lab-highlight-stroke { position:absolute; z-index:-1; pointer-events:none; user-select:none; line-height:0; mix-blend-mode:multiply; }
+.lab-highlight-stroke > svg { display:block; overflow:visible; }
+/* Night paper is too dark to multiply into: there a stroke lies over the paper in its Night ink (careHighlight.ts). */
+.lab.is-night .lab-highlight-stroke { mix-blend-mode:normal; }
+/* The line is isolated (above), so its strokes stay behind its text and above the leaf; inside that group multiply
+   needs the paper as its backdrop, or the ink blends as plain colour and comes out lighter than the approved study. */
+.lab .lab-passage.has-text-range-highlights .lab-hearing-line:has(> .lab-highlight-stroke) { background-color: var(--lab-paper); }
 .lab .lab-passage.has-text-range-highlights .lab-hearing-word[class*="is-hl-"],
 .lab .lab-passage.has-text-range-highlights .lab-highlight-gap,
 .lab .lab-passage.has-text-range-highlights .lab-hearing-word[class~="is-selecting"] { background: transparent !important; }

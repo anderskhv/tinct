@@ -37,9 +37,17 @@ export function placingUnits(label: string): LabelUnit[] {
   return units.slice(0, last + 1)
 }
 
-const plural = (word: string, count: number) => {
-  const lower = word.toLowerCase()
-  return count === 1 ? lower : `${lower}s`
+/** Units whose label is an abbreviation, by the name a sentence uses: The Federalist's "No. 10" is one of its 85 essays. */
+const UNIT_NAMES: Record<string, string> = { 'no.': 'essay' }
+
+/** The words a structure is told in: a unit's plural and the "and" before the last count. */
+export interface StructureWords { plural: (word: string, count: number) => string; and: string }
+export const ENGLISH_STRUCTURE_WORDS: StructureWords = {
+  plural: (word, count) => {
+    const lower = UNIT_NAMES[word.toLowerCase()] ?? word.toLowerCase()
+    return count === 1 ? lower : `${lower}s`
+  },
+  and: 'and',
 }
 
 /**
@@ -79,7 +87,8 @@ export interface StructureFacts {
  * ones beside them (an epilogue), then the numbered leaf units (chapters, letters, scenes) with any unnumbered
  * ones (a prelude, a finale).
  */
-export function structureFacts(labels: Iterable<string>): StructureFacts {
+export function structureFacts(labels: Iterable<string>, words: StructureWords = ENGLISH_STRUCTURE_WORDS): StructureFacts {
+  const plural = words.plural
   const topNumbered = new Map<string, Set<string>>()
   const topExtra = new Map<string, number>()
   const leafNumbered = new Map<string, number>()
@@ -97,7 +106,7 @@ export function structureFacts(labels: Iterable<string>): StructureFacts {
           set.add(top.text)
           topNumbered.set(top.word, set)
         } else {
-          const base = top.word.replace(/^(First|Second|Third) /, '')
+          const base = top.word.replace(/^(First|Second|Third|Første|Anden|Tredje) /, '')
           topExtra.set(base, (topExtra.get(base) ?? 0) + 1)
         }
       }
@@ -112,7 +121,7 @@ export function structureFacts(labels: Iterable<string>): StructureFacts {
   const tail = [leaves.join(' · '), ...leafExtra].filter(Boolean).join(' + ')
   return {
     pill: [head, tail].filter(Boolean).join(' · '),
-    units: leaves.length > 1 ? `${leaves.slice(0, -1).join(', ')} and ${leaves[leaves.length - 1]}` : (leaves[0] ?? ''),
+    units: leaves.length > 1 ? `${leaves.slice(0, -1).join(', ')} ${words.and} ${leaves[leaves.length - 1]}` : (leaves[0] ?? ''),
   }
 }
 
@@ -131,9 +140,32 @@ export function curlyQuotes(text: string): string {
     .replace(/'/g, '’')
 }
 
-/** The book page's title: it is the first chapter, so it answers "read {book} online". */
+/** The longest page title a search result shows whole (SEO, 1 Dec 2026): a longer title takes a shorter form. */
+export const MAX_TITLE_CHARS = 60
+
+/**
+ * The first title that fits MAX_TITLE_CHARS, longest first. When none does, the `clip` part is cut at a word and
+ * marked "…" so the title fits ("The Story of King Arthur and His Knights… — Ch. 12 | Tinct").
+ */
+export function fitTitle(candidates: readonly string[], clip?: { head: string; tail: string }): string {
+  const fits = candidates.find(candidate => candidate.length <= MAX_TITLE_CHARS)
+  if (fits) return fits
+  if (!clip) return candidates[candidates.length - 1]
+  const room = MAX_TITLE_CHARS - clip.tail.length - 1
+  const cut = clip.head.slice(0, room + 1).replace(/[\s,;:—–-]*\S*$/, '').replace(/[\s,;:—–-]+$/, '')
+  return `${cut || clip.head.slice(0, room)}…${clip.tail}`
+}
+
+/**
+ * The book page's title: it is the first chapter, so it answers "read {book} online". A long book title takes a
+ * shorter form (fitTitle).
+ */
 export function bookPageTitle(book: { title: string }, play = false): string {
-  return play ? `Read ${book.title} online free, scene by scene in modern English | Tinct` : `Read ${book.title} online free, in modern English | Tinct`
+  const t = book.title
+  return fitTitle(play
+    ? [`Read ${t} online free, scene by scene in modern English | Tinct`, `Read ${t} free, scene by scene in modern English | Tinct`, `${t} in modern English, scene by scene | Tinct`, `${t} in modern English | Tinct`, `${t} | Tinct`]
+    : [`Read ${t} online free, in modern English | Tinct`, `Read ${t} free in modern English | Tinct`, `${t} in modern English | Tinct`, `${t} | Tinct`],
+  { head: t, tail: ' | Tinct' })
 }
 
 /** Whose text the Modern English sits beside, for the book page's description. */

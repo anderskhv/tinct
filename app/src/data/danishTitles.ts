@@ -99,6 +99,8 @@ export const DANISH_TITLES: Record<string, DanishTitle> = {
     'peloponnesian-war': { titles: ['Den peloponnesiske krig'], source: 'established', checked: 'https://www.igl.ku.dk/aigis/2016,1/AS-Thuk4.pdf' },
   'imitation-of-christ': { titles: ['Kristi efterfølgelse', 'Om Kristi efterfølgelse', 'Fire bøger om Kristi efterfølgelse'], source: 'established', checked: 'https://lex.dk/Thomas_%C3%A0_Kempis' },
   'on-liberty': { titles: ['Om friheden'], source: 'established' },
+  // Claus Bratt Østergaard's translation (Informations Forlag 2012); the cited article capitalises it as an English title.
+  'vindication-rights-of-woman': { titles: ['Et forsvar for kvindens rettigheder'], source: 'established', checked: 'https://tidsskrift.dk/slagmark/article/download/144201/187637/315787' },
   'kant-groundwork': { titles: ['Grundlæggelse af moralens metafysik'], source: 'established' }, // Hans Reitzels Klassikere (Danish translation 1993); no page found to cite
   'oresteia': { titles: ['Orestien'], source: 'established' },
   'bacchae': { titles: ['Bakkantinderne'], source: 'established' },
@@ -151,6 +153,9 @@ export const DANISH_AUTHOR_NAMES: Record<string, string[]> = {
   'Jacob and Wilhelm Grimm': ['Jacob og Wilhelm Grimm', 'Brødrene Grimm'],
   // King John is Johan uden Land in Danish (Magna Carta's author line on /nudansk).
   'Anonymous (sealed by King John)': ['Anonym (beseglet af kong Johan uden Land)'],
+  // Gilgamesh (and Beowulf) and the US founding documents: the English author lines left on /nudansk (1 Dec 2026).
+  'Anonymous': ['Anonym'],
+  'Various (Jefferson, Madison, et al.)': ['Flere forfattere (Jefferson, Madison m.fl.)'],
 }
 
 /** A book's Danish titles, first the one to show, or []. */

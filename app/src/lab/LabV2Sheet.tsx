@@ -94,6 +94,17 @@ export interface LabV2SheetProps {
    * quiet row that opens it there.
    */
   readingAngle?: { onOpen: () => void } | null
+  /**
+   * Sprog (Danish step 1, Anders 1 Dec 2026): the language of Tinct's answers, one ✓ among Følg bogen, the reader's
+   * languages and English. It sets only the AI's reply language (labAiPrefs.ts writeReplyLanguageChoice).
+   */
+  language?: {
+    choice: string
+    /** A short note under the title (REPLY_LANGUAGE_MENU.note). */
+    note: string
+    choices: Array<{ value: string; label: string; detail?: string }>
+    onChoose: (value: string) => void
+  } | null
 }
 
 /** A row's value and chevron, right-aligned in the mono the canvas uses. */
@@ -215,7 +226,7 @@ const TuneIcon = () => (
  * over a page that is dimmed and never blurred, so the words of the page read
  * through it while a setting is being changed.
  */
-export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', phoneShakespeare = false, layer, onLayer, onClose, prefs, onPrefs, editions, audioEditions = matchingAudioEditions(prefs.primaryEdition, editions), compare = null, compareFromLayout = false, margin = null, readerLayout = null, bookScroll = null, pdfSource, compareUnavailable = false, compareChoice = true, chapterNumber, modernOffer, ownPdf = false, editionRows = true, readingAngle = null }: LabV2SheetProps) {
+export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', phoneShakespeare = false, layer, onLayer, onClose, prefs, onPrefs, editions, audioEditions = matchingAudioEditions(prefs.primaryEdition, editions), compare = null, compareFromLayout = false, margin = null, readerLayout = null, bookScroll = null, pdfSource, compareUnavailable = false, compareChoice = true, chapterNumber, modernOffer, ownPdf = false, editionRows = true, readingAngle = null, language = null }: LabV2SheetProps) {
   const [eink, updateEink] = useState(readEinkProfile)
   const [einkOffered] = useState(readEinkProfile)
   useEffect(() => {
@@ -303,7 +314,7 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
     </div>
   )
 
-  const head = layer === 'reading' || layer === 'editions' || layer === 'audio'
+  const head = layer === 'reading' || layer === 'editions' || layer === 'audio' || layer === 'language'
     ? (
       <div className="lab-v2-head is-titled" data-reader-window-handle>
         <h2 className="lab-v2-title">{title}</h2>
@@ -475,6 +486,21 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
                   hasVerseLines={editions.some(edition => edition.hasVerseLines)} />
               </>}
               </>}
+            </div>
+          )}
+
+          {layer === 'language' && language && (
+            <div className="lab-v2-edition-choices" role="group" aria-label={title} data-testid="lab-v2-language">
+              <p className="lab-v2-row-note">{language.note}</p>
+              {language.choices.map(option => (
+                <button key={option.value} type="button" className="lab-v2-edition-option" aria-pressed={language.choice === option.value}
+                  data-language={option.value} data-testid={`lab-v2-language-${option.value}`} onClick={() => language.onChoose(option.value)}>
+                  <span className="lab-v2-edition-name">{option.label}
+                    {option.detail && <span className="lab-v2-difficulty">{option.detail}</span>}
+                  </span>
+                  <span className="lab-v2-edition-check" aria-hidden="true">{language.choice === option.value ? '✓' : ''}</span>
+                </button>
+              ))}
             </div>
           )}
 

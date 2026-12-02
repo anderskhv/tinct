@@ -198,12 +198,48 @@ describe('worker SEO routing', () => {
     expect(scriptDirective).not.toContain("'unsafe-inline'")
   })
 
-  it.each(['/read', '/read/'])('serves the crawlable hub directly at %s instead of redirecting or falling back', async (pathname) => {
-    const resp = await worker.fetch(new Request(`https://tinct.app${pathname}`), routerEnv() as never, ctx)
+  it('serves the crawlable hub directly at /read/ instead of redirecting or falling back', async () => {
+    const resp = await worker.fetch(new Request('https://tinct.app/read/'), routerEnv() as never, ctx)
     expect(resp.status).toBe(200)
     expect(resp.headers.get('Location')).toBeNull()
     expect(resp.headers.get('Cache-Control')).toBe('public, max-age=300, stale-while-revalidate=86400')
     expect(await resp.text()).toContain('href="/read/odyssey"')
+  })
+
+  // The crawl graph (SEO, 1 Dec 2026): one address per page.
+  it('sends a signed-out /read to /read/ once, permanently, and never cached', async () => {
+    for (const method of ['GET', 'HEAD']) {
+      const resp = await worker.fetch(new Request('https://tinct.app/read', { method }), routerEnv() as never, ctx)
+      expect(resp.status, method).toBe(301)
+      expect(resp.headers.get('Location'), method).toBe('/read/')
+      expect(resp.headers.get('Cache-Control'), method).toBe('no-store')
+    }
+  })
+
+  it('keeps a signed-in /read, and any /read with a query, going to the app', async () => {
+    const signedIn = await worker.fetch(new Request('https://tinct.app/read', { headers: { Cookie: 'tinct_auth=1' } }), routerEnv() as never, ctx)
+    expect(signedIn.status).toBe(302)
+    expect(signedIn.headers.get('Location')).toBe('/app')
+    expect(signedIn.headers.get('Cache-Control')).toBe('no-store')
+    const intent = await worker.fetch(new Request('https://tinct.app/read?signin=1'), routerEnv() as never, ctx)
+    expect(intent.status).toBe(302)
+    expect(intent.headers.get('Location')).toBe('/app?signin=1')
+  })
+
+  it('sends /index.html to / permanently, never to the build\'s landing page', async () => {
+    const env = routerEnv()
+    const assets = env.ASSETS.fetch
+    let landingFetched = false
+    env.ASSETS.fetch = async (request: Request) => {
+      if (new URL(request.url).pathname === '/index.html') { landingFetched = true; return new Response('old landing', { headers: { 'Content-Type': 'text/html' } }) }
+      return assets(request)
+    }
+    for (const [path, location] of [['/index.html', '/'], ['/index.html?book=odyssey', '/?book=odyssey']]) {
+      const resp = await worker.fetch(new Request(`https://tinct.app${path}`), env as never, ctx)
+      expect(resp.status, path).toBe(301)
+      expect(resp.headers.get('Location'), path).toBe(location)
+    }
+    expect(landingFetched).toBe(false)
   })
 
   it.each(['/odyssey', '/odyssey/'])('sends bare book URL %s to that book in the current library', async (pathname) => {
@@ -224,8 +260,8 @@ describe('worker SEO routing', () => {
     expect(resp.status).toBe(200)
     const html = await resp.text()
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image">')
-    expect(html).toContain('<meta property="og:image" content="https://tinct.app/brand/20260921/books/bible.jpg">')
-    expect(html).toContain('<meta name="twitter:image" content="https://tinct.app/brand/20260921/books/bible.jpg">')
+    expect(html).toContain('<meta property="og:image" content="https://tinct.app/brand/20261201/books/bible.jpg">')
+    expect(html).toContain('<meta name="twitter:image" content="https://tinct.app/brand/20261201/books/bible.jpg">')
     expect(html).toMatch(/<meta property="og:title" content="The Bible">/)
     expect(html).toContain('<link rel="canonical" href="https://tinct.app/read/bible">')
     expect(html).toContain('<meta http-equiv="refresh" content="0; url=/library?book=bible">')
@@ -284,7 +320,7 @@ describe('worker SEO routing', () => {
     expect(resp.headers.get('Content-Type')).toContain('text/html')
     const html = await resp.text()
     expect(html).toContain('Tinct')
-    expect(html).toContain('/library')
+    expect(html).toContain('href="/read/"')
   })
 
   it('keeps missing files as plain 404s rather than serving an HTML page', async () => {
@@ -355,11 +391,11 @@ describe('worker SEO routing', () => {
       expect(resp.headers.get('X-Robots-Tag')).toBeNull()
       const html = await resp.text()
       expect(html).not.toMatch(/name="robots"/)
-      expect(html).toContain('<title>Read Wuthering Heights online free, in modern English | Tinct</title>')
+      expect(html).toContain('<title>Read Wuthering Heights free in modern English | Tinct</title>')
       expect(html).toContain('<link rel="canonical" href="https://tinct.app/read/wuthering-heights">')
-      expect(html).toContain('<meta property="og:title" content="Read Wuthering Heights online free, in modern English | Tinct">')
-      expect(html).toContain('<meta property="og:image" content="https://tinct.app/brand/20260921/books/wuthering-heights.jpg">')
-      expect(html).toContain('<meta name="twitter:image" content="https://tinct.app/brand/20260921/books/wuthering-heights.jpg">')
+      expect(html).toContain('<meta property="og:title" content="Read Wuthering Heights free in modern English | Tinct">')
+      expect(html).toContain('<meta property="og:image" content="https://tinct.app/brand/20261201/books/wuthering-heights.jpg">')
+      expect(html).toContain('<meta name="twitter:image" content="https://tinct.app/brand/20261201/books/wuthering-heights.jpg">')
       expect(html).not.toContain('og-image-v4.jpg')
       expect(html.match(/<title>/g)).toHaveLength(1)
       expect(html).toContain('"@type":"Book"')
@@ -367,7 +403,8 @@ describe('worker SEO routing', () => {
       expect(html).toContain('data-linked-book="wuthering-heights"')
       expect(html).toContain('<h1 id="hero-title">Wuthering Heights</h1>')
       expect(html).toContain('<p class="author" id="hero-author">Emily Brontë’s</p>')
-      expect(html).toContain('src="/covers/v2/wuthering-heights.webp"')
+      // The cover carries its art tag (book-cover.js COVER_ART_TAG) once the book pages are regenerated.
+      expect(html).toMatch(/src="\/covers\/v2\/wuthering-heights\.webp(?:\?v=\w+)?"/)
       expect(html).not.toContain('Frankenstein</h1>')
       expect(html).toContain('<script src="boot.js')
       // Its crawlable text: the book's own opening and chapter links to its chapter pages (since 16 Nov 2026; they
@@ -410,7 +447,7 @@ describe('worker SEO routing', () => {
       const resp = await worker.fetch(new Request('https://tinct.app/'), env as never, ctx)
       expect(resp.status).toBe(200)
       const html = await resp.text()
-      expect(html.match(/<h1\b[^>]*>[^<]*<\/h1>/g)).toEqual(['<h1 class="sr-only">Tinct</h1>'])
+      expect(html.match(/<h1\b[^>]*>[^<]*<\/h1>/g)).toEqual(['<h1 class="sr-only">Tinct — Read classic books in modern English</h1>'])
       expect(html).toContain('<h2 id="hero-title">')
     })
 
@@ -513,7 +550,7 @@ describe('worker SEO routing', () => {
       expect(body).toContain('<meta property="og:image" content="https://tinct.app/brand/20261125/share-tinct-1200x630.jpg">')
       expect(body).toContain('<meta name="twitter:image" content="https://tinct.app/brand/20261125/share-tinct-1200x630.jpg">')
       expect(body).toContain('<meta property="og:description" content="Read, listen and talk with the world&#39;s great books, or your own PDFs and articles. The original beside a modern edition, narration, and a companion you can ask anything.">')
-      expect(body).toContain('<title>Tinct — No text is beyond you</title>')
+      expect(body).toContain('<title>Read Classics in Modern English with an AI Companion | Tinct</title>')
       for (const tag of ['twitter:card', 'og:image"', 'twitter:image"']) expect(body.split(tag).length - 1, tag).toBe(1)
     }
   })
@@ -629,7 +666,7 @@ describe('approved brand entry metadata', () => {
   it('uses the requested public book for a library link without exposing private query text', async () => {
     const response=await worker.fetch(new Request('https://tinct.app/library?book=frankenstein&note=private-secret'),routerEnv() as never,ctx)
     const html=await response.text()
-    expect(html).toContain('/brand/20260921/books/frankenstein.jpg')
+    expect(html).toContain('/brand/20261201/books/frankenstein.jpg')
     expect(html).toContain('Frankenstein')
     expect(html).not.toContain('private-secret')
   })
@@ -645,10 +682,10 @@ describe('temporary edition direct links', () => {
   })
 
   it('retains the requested book and coordinates for a withdrawn reader edition', async () => {
-    const response = await worker.fetch(new Request('https://tinct.app/reader?book=macbeth&edition=modern-da&chapter=8&paragraph=2&word=4'), routerEnv() as never, ctx)
+    const response = await worker.fetch(new Request('https://tinct.app/reader?book=julius-caesar&edition=modern-da&chapter=8&paragraph=2&word=4'), routerEnv() as never, ctx)
     const html = await response.text()
     expect(html).toContain('Temporarily unavailable')
-    expect(html).toContain('heldBook=macbeth')
+    expect(html).toContain('heldBook=julius-caesar')
     expect(html).not.toContain('heldBook=reader')
     expect(html).toContain('heldEdition=modern-da')
     expect(html).toContain('chapter=8')
@@ -658,7 +695,7 @@ describe('temporary edition direct links', () => {
 
   it('explains holds before serving cached pages and retains exact recovery coordinates', async () => {
     // Only the withdrawn Danish editions remain held; no whole book is held.
-    for (const path of ['/read/macbeth/chapter-8?edition=modern-da', '/read/jerusalem?edition=modern-da&chapter=6&paragraph=59&word=2', '/library?book=faust-part-1&edition=modern-da', '/jerusalem?edition=modern-da']) {
+    for (const path of ['/read/julius-caesar/chapter-8?edition=modern-da', '/read/jane-eyre?edition=modern-da&chapter=6&paragraph=59&word=2', '/library?book=odyssey&edition=modern-da', '/jane-eyre?edition=modern-da']) {
       const response = await handleSeoAndStaticRequest(new Request('https://tinct.app' + path), routerEnv(), { waitUntil() {} } as unknown as ExecutionContext)
       expect(response.status).toBe(200)
       expect(response.headers.get('Cache-Control')).toBe('no-store')
@@ -691,7 +728,7 @@ it('never labels a retained English static excerpt as Faust original German', as
 })
 
 it('retains one-based library start links when opening held-edition recovery', async () => {
-  const response = await handleSeoAndStaticRequest(new Request('https://tinct.app/library?book=macbeth&edition=modern-da&start=8.3'), routerEnv(), { waitUntil() {} } as unknown as ExecutionContext)
+  const response = await handleSeoAndStaticRequest(new Request('https://tinct.app/library?book=julius-caesar&edition=modern-da&start=8.3'), routerEnv(), { waitUntil() {} } as unknown as ExecutionContext)
   const html = await response.text()
   expect(html).toContain('chapter=8')
   expect(html).toContain('paragraph=2')
@@ -711,7 +748,7 @@ it('routes Faust recommendation cards through the labelled German book landing',
   expect(filterHeldDiscoveryCards(card)).toBe('<a href="/read/faust-part-1" class="guide-card"><div>Faust</div></a>')
 })
 
- it.each(['/','/index.html','/library','/library/'])('serves the cinematic library at %s',async path=>{
+ it.each(['/','/library','/library/'])('serves the cinematic library at %s',async path=>{
  const result=await worker.fetch(new Request('https://tinct.app'+path),routerEnv() as never,ctx)
  expect(await result.text()).toContain('approved cinematic library')
  expect(result.headers.get('Cache-Control')).toBe('no-store')

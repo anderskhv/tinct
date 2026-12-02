@@ -35,7 +35,7 @@ describe('the direct-link message (mockup b)', () => {
     const html = await response.text()
     expect(html).toContain('<h1 id="unavailable-title">This book isn’t available in your country.</h1>')
     expect(html).toContain('<p class="book">The Master and Margarita · Mikhail Bulgakov</p>')
-    expect(html).toContain(`<img src="/covers/v2/${BOOK}.webp" alt=""`)
+    expect(html).toContain(`<img src="/covers/v2/${BOOK}.webp?v=20261201" alt=""`)
     expect(html).toContain('<a class="tui-btn tui-btn--primary" href="/library">Browse the library</a>')
     expect(html).toContain('/lab/tinct-ui.css?v=')
     expect(html).toContain('/fonts/tinct-fonts.css')
@@ -87,6 +87,28 @@ describe('chapter pages (main, 16 Nov 2026)', () => {
         const { ASSETS, assets } = env()
         const response = await worker.fetch(request(path, country), { ASSETS } as never, ctx)
         expect(response.status, path).toBe(451)
+        expect(assets).not.toHaveBeenCalled()
+      }
+    })
+  }
+})
+
+describe('Danish pages (/nudansk/{title}, 1 Dec 2026)', () => {
+  it('every Danish page of the book, under any of its names, and its own pack are the book’s content', () => {
+    for (const path of ['/nudansk/mesteren-og-margarita', '/nudansk/mesteren-og-margarita/', '/nudansk/Mesteren-og-Margarita/kapitel-3', `/nudansk/${BOOK}`, '/nudansk/mesteren-og-margarita.html']) {
+      expect(contentBookIdForPath(path), path).toBe(BOOK)
+    }
+    expect(contentBookIdForPath(`/seo/da-packs/${BOOK}/0.txt`)).toBe(BOOK)
+    expect(contentBookIdForPath('/nudansk/kriton')).toBe('crito')
+    expect(contentBookIdForPath('/nudansk/no-such-book')).toBeNull()
+  })
+  for (const country of ['US', 'RU']) {
+    it(`${country}: the Danish book and chapter pages show the message, without reading a pack`, async () => {
+      for (const path of ['/nudansk/mesteren-og-margarita', '/nudansk/mesteren-og-margarita/kapitel-3', `/nudansk/${BOOK}`]) {
+        const { ASSETS, assets } = env()
+        const response = await worker.fetch(request(path, country), { ASSETS } as never, ctx)
+        expect(response.status, path).toBe(451)
+        expect(response.headers.get('Content-Type'), path).toContain('text/html')
         expect(assets).not.toHaveBeenCalled()
       }
     })

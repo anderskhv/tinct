@@ -36,13 +36,18 @@ export function bookPageEntry(bookId: string): { pack: string; indexable: boolea
   return { pack: `${CHAPTER_PACK_PREFIX}${bookId}/0.txt`, indexable: book.indexable }
 }
 
-/** One page out of a pack (each page follows its `<!--tinct:chapter-page N-->` marker), or null. */
-export function chapterPageFromPack(pack: string, chapter: number): string | null {
-  const marker = `<!--tinct:chapter-page ${chapter}-->\n`
+/**
+ * One page out of a pack (each page follows its `<!--tinct:chapter-page N-->` marker), or null. Since 1 Dec 2026 a
+ * pack also carries the book's Danish pages after its English ones (`<!--tinct:da-page N-->`, seo/danishPages.ts):
+ * `kind` 'da' reads one of those. A page ends at the next marker of either kind.
+ */
+export function chapterPageFromPack(pack: string, chapter: number, kind: 'chapter' | 'da' = 'chapter'): string | null {
+  const marker = `<!--tinct:${kind}-page ${chapter}-->\n`
   const start = pack.indexOf(marker)
   if (start < 0) return null
-  const end = pack.indexOf('<!--tinct:chapter-page ', start + marker.length)
-  return pack.slice(start + marker.length, end < 0 ? undefined : end)
+  const from = start + marker.length
+  const ends = [pack.indexOf('<!--tinct:chapter-page ', from), pack.indexOf('<!--tinct:da-page ', from)].filter(at => at >= 0)
+  return pack.slice(from, ends.length ? Math.min(...ends) : undefined)
 }
 
 /** Whether the shelf hub exists, and whether it may be indexed (null: no such hub). */

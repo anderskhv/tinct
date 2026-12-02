@@ -40,7 +40,9 @@ import {
   type LabPlaybackSkip,
 } from './labAsk'
 import { useReadingAngle } from './labReadingAngle'
-import { readAiSettings, withAiPrefs } from './labAiPrefs'
+import { readAiSettings, useAiSettings, withAiPrefs } from './labAiPrefs'
+import { aiReplyLanguage } from '../aiSettings'
+import { resolveReplyLanguage } from '../companion/replyLanguage'
 import {
   LabChatError,
   labChatErrorType,
@@ -107,6 +109,8 @@ export interface LabAskAttachment {
   sourceLocation?: { chapterNumber: number; chapterLabel: string; paragraphIndex: number }
   /** null starts ordinary chat; a string continues an existing saved discussion. */
   conversationId?: string | null
+  /** An Ask: start its own conversation, so earlier chat is neither shown nor sent as context (Anders, 1 Dec 2026). */
+  fresh?: boolean
   highlightedText?: string
   onAccepted?: () => void
   /** The picture to send with the question (signed in only), drawn as the companion takes pictures. */
@@ -647,13 +651,17 @@ export function useLabAsk(options: UseLabAskOptions) {
     return () => { live = false }
   }, [storyBookId])
   const storyChapters = story && story.bookId === storyBookId ? story.chapters : null
+  // Talk answers in the reader's Sprog, resolved against the edition as the Worker does for typed answers.
+  const [aiSettings] = useAiSettings()
+  const replyChoice = aiReplyLanguage(aiSettings)
   // Reference material only: the Tinct prompt itself lives in grokConfig.ts.
   const talkPrompt = useMemo(
     () => buildLabTalkPrompt(askContext,
       (selectedConversationTurns ?? turns).map(turn => ({ ...turn, content: chapterChatHistoryContent(turn) })),
       storyChapters,
+      resolveReplyLanguage(askContext.bookId, askContext.editionKey, replyChoice),
     ),
-    [askContext, selectedConversationTurns, turns, storyChapters],
+    [askContext, selectedConversationTurns, turns, storyChapters, replyChoice],
   )
   const talkReference = talkPrompt.reference
   const tinctVoiceTools = useTinctVoiceTools(options.voiceToolAdapter)
@@ -893,7 +901,7 @@ export function useLabAsk(options: UseLabAskOptions) {
     const requestBookId = chapterRequest?.action.bookId ?? retry?.userTurn.bookId ?? chatBookIdRef.current
     if (!text || sendingRef.current || requestBookId !== chatBookIdRef.current) return
     let requestConversationId = (retry ? retry.userTurn.conversationId : attachment?.conversationId !== undefined ? attachment.conversationId : optionsRef.current.conversationId) ?? null
-    const startConversation = !retry && !requestConversationId && !!attachment?.sourceLocation
+    const startConversation = !retry && !requestConversationId && (!!attachment?.sourceLocation || !!attachment?.fresh)
     if (startConversation) requestConversationId = `conv_${nextId()}`
     const discussion = requestConversationId ? conversationsRef.current.find(row => row.id === requestConversationId && row.bookId === requestBookId) : null
     const visibleContext = askContextNow([])

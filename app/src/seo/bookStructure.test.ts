@@ -20,6 +20,13 @@ describe('structure facts (docs/seo-brief-2026-11-19.md §2, §4)', () => {
     expect(structureFacts(labels.values()).pill).toBe('2 acts · 3 scenes')
     expect(chapterPositions(labels).get(2)).toEqual({ label: 'Act 1, Scene 2', of: 2 })
   })
+
+  it('names an abbreviated unit in words (The Federalist read "85 no.s")', () => {
+    const labels = new Map([[1, 'No. 1'], [2, 'No. 2'], [3, 'No. 3']])
+    expect(structureFacts(labels.values())).toEqual({ pill: '3 essays', units: '3 essays' })
+    expect(structureFacts(['No. 1'])).toEqual({ pill: '1 essay', units: '1 essay' })
+    expect(chapterPositions(labels).get(2)).toEqual({ label: 'No. 2', of: 3 })
+  })
 })
 
 describe('curly quotes', () => {

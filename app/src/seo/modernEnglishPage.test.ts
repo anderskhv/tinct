@@ -1,3 +1,4 @@
+import { nudanskBookPath } from './nudanskLinks'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { BOOKS, getBook } from '../data/bookRegistry'
@@ -84,17 +85,26 @@ describe('the page', () => {
     expect(html).not.toMatch(/href="\/try\b/)
     expect(html).not.toContain('<header')
     // The one brand mark (Anders, 23 Nov): a wordmark to the library, and no account prompt.
-    expect(html).toContain('<a class="me-wordmark" href="/library" aria-label="Tinct library">Tinct.</a>')
+    expect(html).toContain('<a class="me-wordmark" href="/" aria-label="Tinct library">Tinct.</a>')
+    // Cross-links to the sibling collection pages (1 Dec 2026).
+    expect(html).toContain('<a href="/shakespeare">Shakespeare in modern English</a>')
+    expect(html).toContain('<a href="/nudansk" lang="da">Klassikere på nudansk</a>')
     expect(html).not.toMatch(/Create account/i)
   })
 
   it('names the author on every card, under the title, and keeps the source line below it', () => {
     // Anders, 26 Nov 2026: the cards showed only the source, so Plato's dialogues all read "Jowett".
-    const cards = [...html.matchAll(/<li class="me-card"[^>]*>(.*?)<\/li>/g)].map(match => match[1])
+    // Since 1 Dec 2026 (Anders, "C") the title is its own link, to the book's crawlable page; author and source follow it.
+    const cards = [...html.matchAll(/<li class="me-card is-split"[^>]*>(.*?)<\/li>/g)].map(match => match[1])
     expect(cards).toHaveLength(modernEnglishBooks().length)
-    for (const card of cards) expect(card).toMatch(/<span class="me-card-title">[^<]+<\/span><span class="me-card-author">[^<]+<\/span><span class="me-card-source">from [^<]+<\/span>/)
+    for (const card of cards) expect(card).toMatch(/<a class="me-card-title" href="(\/read\/[a-z0-9-]+|\/reader\?[^"]+)">[^<]+<\/a><a class="me-card-details"[^>]*><span class="me-card-author">[^<]+<\/span><span class="me-card-source">from [^<]+<\/span>/)
+    // Every title links its /read/ page, except a country-restricted book's (451 where Google crawls), which keeps free mode.
+    const restricted = modernEnglishBooks().filter(entry => getBook(entry.id)?.restrictedCountries?.length)
+    expect(restricted.map(entry => entry.id)).toContain('master-and-margarita')
+    for (const entry of modernEnglishBooks()) expect(html.replace(/&amp;/g, '&')).toContain(`<a class="me-card-title" href="${restricted.some(item => item.id === entry.id) ? entry.href : `/read/${entry.id}`}">`)
     const meditations = getBook('meditations')!
-    expect(html).toContain(`<span class="me-card-title">${meditations.title}</span><span class="me-card-author">${meditations.author}</span><span class="me-card-source">from George Long, 1862</span>`)
+    expect(html).toContain(`<a class="me-card-title" href="/read/meditations">${meditations.title}</a>`)
+    expect(html).toContain(`<span class="me-card-author">${meditations.author}</span><span class="me-card-source">from George Long, 1862</span>`)
     const jowett = modernEnglishBooks().filter(entry => entry.source.includes('Jowett'))
     expect(jowett.length).toBeGreaterThan(0)
     for (const entry of jowett) expect(entry.author).not.toMatch(/Jowett/)
@@ -145,7 +155,7 @@ describe('the Danish page', () => {
     for (const entry of list) expect(entry.title, entry.id).toBe(danishTitlesFor(entry.id)[0] ?? getBook(entry.id)!.title)
     expect(list.find(entry => entry.id === 'king-lear')!.title).toBe('Kong Lear')
     expect(list.find(entry => entry.id === 'hamlet')!.title).toBe('Hamlet')
-    expect(html).toContain('<span class="me-card-title">Kong Lear</span><span class="me-card-author">William Shakespeare</span></a></li>')
+    expect(html).toContain('<a class="me-card-title" href="/nudansk/kong-lear">Kong Lear</a><a class="me-card-details" href="/reader?book=king-lear&amp;mode=free&amp;ref=nudansk" tabindex="-1" aria-hidden="true"><span class="me-card-author">William Shakespeare</span></a></li>')
   })
 
   it('names authors in Danish where a spelling is on file, else with "og" for "and"', () => {
@@ -154,14 +164,27 @@ describe('the Danish page', () => {
     expect(danishAuthor('Gilbert and Sullivan')).toBe('Gilbert og Sullivan')
     expect(danishAuthor('William Shakespeare')).toBe('William Shakespeare')
     for (const entry of list) expect(entry.author, entry.id).not.toMatch(/ and /)
+    // The last two English author lines (1 Dec 2026): Gilgamesh and the US founding documents.
+    expect(list.find(entry => entry.id === 'gilgamesh')!.author).toBe('Anonym')
+    expect(list.find(entry => entry.id === 'us-founding-documents')!.author).toBe('Flere forfattere (Jefferson, Madison m.fl.)')
+    for (const entry of list) expect(entry.author, entry.id).not.toMatch(/Anonymous|Various/)
     // No source line on the Danish page.
     expect(html).not.toContain('me-card-source')
   })
 
-  it('opens every book in free mode in Danish, and shelves it in the approved order', () => {
-    const links = [...html.matchAll(/href="(\/reader[^"]*)"/g)].map(match => match[1].replace(/&amp;/g, '&'))
-    expect(links).toHaveLength(list.length)
-    for (const link of links) expect(link).toMatch(/^\/reader\?book=[a-z0-9-]+&mode=free&ref=nudansk$/)
+  it('opens every book in free mode in Danish from its cover, its Danish page from its title, and shelves it in the approved order', () => {
+    // Option C, as on /modern-english (1 Dec 2026): the cover and the author line open free mode; the title links the
+    // book's crawlable Danish page, /nudansk/{slug} (danishPages.ts), except for a country-restricted book.
+    const cards = [...html.matchAll(/<li class="me-card is-split"[^>]*>(.*?)<\/li>/g)].map(match => match[1])
+    expect(cards).toHaveLength(list.length)
+    for (const card of cards) {
+      const [open, title, details] = [...card.matchAll(/href="([^"]*)"/g)].map(match => match[1].replace(/&amp;/g, '&'))
+      expect(open).toMatch(/^\/reader\?book=[a-z0-9-]+&mode=free&ref=nudansk$/)
+      expect(details).toBe(open)
+      const id = open.match(/book=([a-z0-9-]+)/)![1]
+      expect(title, id).toBe(getBook(id)!.restrictedCountries?.length ? open : nudanskBookPath(id))
+      expect(card, id).toMatch(/aria-label="Læs .+ gratis"/)
+    }
     const shelves = modernEnglishShelves(list, 'da')
     expect(shelves.map(shelf => shelf.title)).toEqual(DANISH_SHELVES.map(shelf => shelf.label))
     expect(shelves.reduce((sum, shelf) => sum + shelf.books.length, 0)).toBe(list.length)

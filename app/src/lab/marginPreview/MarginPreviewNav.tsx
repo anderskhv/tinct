@@ -19,7 +19,7 @@ import { ownQuickBookRows, quickBookCompletedIds, quickBookPositions, quickBookR
 import { readDeviceReadingMemory } from '../../readingMemory'
 import type { Section } from '../../types'
 import { fetchPublicBooksIndex, mentionsPublicBook, registeredPublicCover, registeredPublicEntries } from '../../utils/publicBooks'
-import { resolveBookCover } from '../../../public/lab/book-cover.js'
+import { coverArtSrc, resolveBookCover } from '../../../public/lab/book-cover.js'
 import { readerPreviewSearch } from '../../../public/lab/library-model.js'
 import { isPublicBookId } from '../../../public/lab/public-books.js'
 import { LabBookSwitcher } from '../LabBookSwitcher'
@@ -97,7 +97,7 @@ function catalogueFallback(model: MarginNavBook): QuickBookCatalogueEntry[] {
     id: book.id,
     title: book.title,
     author: book.author,
-    art: { src: `/covers/v2/${book.id}.webp` },
+    art: { src: coverArtSrc(book.id) },
     readingStructure: book.id === model.bookId ? { chapters: model.chapters.map(c => ({ number: c.number, title: c.title })) } : null,
   }))
 }
@@ -218,7 +218,7 @@ export function MarginPreviewNav({ model, request, onDone }: { model: MarginNavB
   const own = isUserBookId(bookId)
   const cover = own
     ? { src: ('cover' in model && model.cover) || '', srcSet: null }
-    : resolveBookCover({ bookId, art: isPublicBookId(bookId) ? registeredPublicCover(bookId) : `/covers/v2/${bookId}.webp` })
+    : resolveBookCover({ bookId, art: isPublicBookId(bookId) ? registeredPublicCover(bookId) : coverArtSrc(bookId) })
   const theme = request.theme === 'dark' ? ' is-night' : request.theme === 'book' ? ' is-book-theme' : request.theme === 'white' ? ' is-white-theme' : ''
   return <div
     className={`lab is-desktop margin-preview-nav${theme}`}

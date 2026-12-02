@@ -9,6 +9,9 @@ export interface BookCoverInput {
   /** The account's small copy of an own book's cover (a data: URL), used when this device has none. */
   storedCover?: string | null
 }
+export const COVER_ART_TAG: string
+export const COVER_ART_WIDTHS: Readonly<{ oneX: number; twoX: number }>
+export function coverArtSrc(bookId: string, options?: { twoX?: boolean }): string
 export const PAINTED_COVER_IDS: readonly string[]
 export const PAINTED_WIDTHS: Readonly<{ full: number; thumb: number }>
 export const PAINTED_SIZES: Readonly<Record<string, Readonly<{ widths: readonly number[]; full: number }>>>
