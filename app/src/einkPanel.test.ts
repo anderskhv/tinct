@@ -38,7 +38,13 @@ describe('the shared e-ink sheet only paints an e-ink panel', () => {
 
   test('dark covers are lifted on the panel, not merely greyed', () => {
     const cover = ruleFor('html[data-eink-panel="true"] :is(img,.cover,canvas)')
-    expect(cover).toMatch(/filter:grayscale\(1\) contrast\(\.72\) brightness\(1\.3\)!important/)
+    expect(cover).toMatch(/filter:grayscale\(1\) contrast\(\.72\) brightness\(1\.3\) url\("data:image\/svg\+xml,[^"]+#q"\)!important/)
+    // Round 2: then posterized onto the panel's 16 greys, so a cover's flat areas do not dither between two levels.
+    const svg = decodeURIComponent(cover.match(/url\("data:image\/svg\+xml,([^"#]+)#q"\)/)?.[1] ?? '')
+    expect(svg).toContain("color-interpolation-filters='sRGB'")
+    const tables = [...svg.matchAll(/<feFunc([RGB]) type='discrete' tableValues='([^']+)'\/>/g)]
+    expect(tables.map(m => m[1])).toEqual(['R', 'G', 'B'])
+    for (const [, , values] of tables) expect(values.split(' ').map(v => Math.round(Number(v) * 255))).toEqual(Array.from({ length: 16 }, (_, k) => k * 17))
     // A figure in the book's own text keeps plain greyscale.
     expect(ruleFor('html[data-eink-panel="true"] .lab :is(img,canvas)')).toMatch(/filter:grayscale\(1\)!important/)
   })
@@ -108,9 +114,45 @@ describe('Android 1.4', () => {
     expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty('@capacitor/status-bar')
   })
 
-  test('version 1.4-eink, versionCode 5', () => {
+  test('version 1.5-eink, versionCode 6', () => {
     const gradle = read('android/app/build.gradle')
-    expect(gradle).toMatch(/versionCode 5\n/)
-    expect(gradle).toContain('versionName "1.4-eink"')
+    expect(gradle).toMatch(/versionCode 6\n/)
+    expect(gradle).toContain('versionName "1.5-eink"')
+  })
+})
+
+describe('round 2 (2 Dec 2026, simulated Boox panel)', () => {
+  test('sign-in and "Keep your place" key their dark sheet on the panel, not on the e-ink profile alone', () => {
+    const page = read('public/lab/sign-in/index.html')
+    // With Light, White, Book or Night picked on an e-reader, data-eink is off but the panel is on.
+    expect(page).not.toMatch(/html:not\(\[data-eink="true"\]\)|html\[data-eink="true"\]/)
+    expect(page).toContain('html:not([data-eink-panel="true"]) .auth-page::before')
+    expect(ruleFor('html[data-eink-paper="light"] :is(.auth-logo,.auth-card h1')).toMatch(/color:#111!important/)
+    expect(ruleFor('html[data-eink-paper="light"] :is(.auth-free,.auth-or,.auth-note,.auth-legal,.auth-legal a')).toMatch(/color:#333!important/)
+  })
+
+  test('library shelves: dark titles and authors, solid-edged save buttons, a readable Talk and ×', () => {
+    expect(ruleFor('html[data-eink-paper="light"] .cover-metadata :is(.metadata-title')).toMatch(/color:#111!important/)
+    expect(ruleFor('html[data-eink-paper="light"] .cover-metadata .metadata-author')).toMatch(/color:#333!important/)
+    expect(declsFor('html[data-eink-paper="light"] .save-toggle')).toMatch(/border:1px solid #111!important/)
+    expect(declsFor('html[data-eink-paper="light"] .mode-buttons button:first-child')).toMatch(/background:#111!important;color:#fff!important/)
+    expect(declsFor('html[data-eink-paper="light"] .rt-remove')).toMatch(/color:#111!important/)
+    expect(declsFor('html[data-eink-paper="light"] .rt-mark i')).toMatch(/background:#111!important/)
+  })
+
+  test('highlights, menus, the scrim and the Aa sheet sit on exact panel levels', () => {
+    const light = declsFor('html[data-eink-paper="light"] .lab'), night = declsFor('html[data-eink-paper="night"] .lab')
+    for (const token of ['gold', 'rose', 'sage', 'sky', 'lavender']) {
+      expect(light).toContain(`--highlight-${token}:#ccc!important`)
+      expect(night).toContain(`--highlight-${token}:#444!important`)
+    }
+    for (const decls of [light, night]) {
+      expect(decls).toMatch(/--lab-v2-page-dim:transparent!important/)
+      expect(decls).toMatch(/--lab-v2-panel-fill:1!important/)
+      expect(decls).not.toMatch(/--lab-v2-[a-z-]+:rgba/)
+    }
+    expect(ruleFor('html[data-eink-panel="true"] .lab .lab-super-scrim')).toMatch(/background:transparent!important/)
+    expect(ruleFor('html[data-eink-panel="true"] .lab .lab-v2-theme-label')).toMatch(/font-size:12px!important/)
+    expect(declsFor('html[data-eink-paper="night"] .lab .lab-v2-pill')).toMatch(/background:#222!important/)
   })
 })

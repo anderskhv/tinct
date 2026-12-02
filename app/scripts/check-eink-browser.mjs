@@ -128,6 +128,20 @@ try{
   assert.deepEqual(night,{paper:'rgb(0, 0, 0)',ink:'rgb(238, 238, 238)'},'Night on e-ink is black paper with near-white ink')
   assert.equal(await page.locator('.lab-page-wrap').evaluate(n=>getComputedStyle(n,'::after').backgroundImage),'none','no fold shading on Night either')
   await page.screenshot({path:output+'/eink-panel-night.png'})
+  // Round 2 (2 Dec 2026): back in the library after a Night book the panel stays black (no white flash), and so does
+  // "Keep your place"; both read the reader's last panel paper (display-profile.js, data-eink-follows-reader).
+  await page.goto(origin+'/library?demo=reading',{waitUntil:'domcontentloaded'})
+  await page.locator('#hero').waitFor()
+  await page.waitForTimeout(1500)
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.einkPaper),'night','the library follows the reader\'s Night on the panel')
+  const nightHero=await page.locator('#hero').evaluate(n=>({paper:getComputedStyle(n).backgroundColor,image:getComputedStyle(n).backgroundImage}))
+  assert.deepEqual(nightHero,{paper:'rgb(0, 0, 0)',image:'none'},'the Night library is flat black paper')
+  await page.screenshot({path:output+'/eink-panel-night-library.png'})
+  await page.goto(origin+'/lab/sign-in/index.html',{waitUntil:'domcontentloaded'})
+  await page.waitForFunction(()=>document.querySelector('#tinct-lab-sign-in')?.dataset.ready==='true',null,{timeout:20000})
+  const nightAccount=await page.locator('.auth-card').evaluate(n=>({paper:getComputedStyle(n).backgroundColor,ink:getComputedStyle(n).color}))
+  assert.deepEqual(nightAccount,{paper:'rgb(0, 0, 0)',ink:'rgb(238, 238, 238)'},'Keep your place on Night: black card, near-white ink')
+  await page.screenshot({path:output+'/eink-panel-night-account.png'})
   assert.deepEqual(errors,[])
   await context.close()
  }

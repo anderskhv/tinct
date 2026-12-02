@@ -57,8 +57,11 @@ html[data-eink-paper="light"] .auth-primary { background:#111!important;color:#f
    levels (cream paper, a translucent pill, a gradient) is dithered and reads as grain. */
 
 /* Covers and pictures: greyscale, lifted so a dark cover keeps its title and art (Bible, Phaedo, the old
-   Frankenstein and Jekyll). Light covers keep their whites. A figure inside the book's text keeps plain greyscale. */
-html[data-eink-panel="true"] :is(img,.cover,canvas) { filter:grayscale(1) contrast(.72) brightness(1.3)!important; }
+   Frankenstein and Jekyll). Light covers keep their whites. A figure inside the book's text keeps plain greyscale.
+   Round 2 (2 Dec 2026): then posterized to the panel's 16 greys (the SVG filter in the data URL: a discrete
+   transfer onto 0, 1/15 … 1), so a cover's large flat areas land on a level instead of dithering between two.
+   Where a page's policy refuses the data URL, the url() step is skipped and the lift above still applies. */
+html[data-eink-panel="true"] :is(img,.cover,canvas) { filter:grayscale(1) contrast(.72) brightness(1.3) url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%3E%3Cfilter%20id%3D%27q%27%20color-interpolation-filters%3D%27sRGB%27%3E%3CfeComponentTransfer%3E%3CfeFuncR%20type%3D%27discrete%27%20tableValues%3D%270%200.0667%200.1333%200.2%200.2667%200.3333%200.4%200.4667%200.5333%200.6%200.6667%200.7333%200.8%200.8667%200.9333%201%27%2F%3E%3CfeFuncG%20type%3D%27discrete%27%20tableValues%3D%270%200.0667%200.1333%200.2%200.2667%200.3333%200.4%200.4667%200.5333%200.6%200.6667%200.7333%200.8%200.8667%200.9333%201%27%2F%3E%3CfeFuncB%20type%3D%27discrete%27%20tableValues%3D%270%200.0667%200.1333%200.2%200.2667%200.3333%200.4%200.4667%200.5333%200.6%200.6667%200.7333%200.8%200.8667%200.9333%201%27%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#q")!important; }
 html[data-eink-panel="true"] .lab :is(img,canvas):not([class*="cover"],[class*="cover"] *) { filter:grayscale(1)!important; }
 
 /* A light cover on white paper keeps its edge. */
@@ -107,3 +110,96 @@ html[data-eink-paper="night"] .lab .lab-header-chapter { background:#000!importa
 html[data-eink-paper="night"] .lab :is(.lab-super-panel,.lab-v2-sheet,.lab-super-menu,.lab-contents-v2,.lab-ask,.lab-ask-pane,.lab-ask-chrome,.lab-ask-composer,.lab-voice-panel,.lab-audio-speed-popover,.lab-contextual-explain,.toc-panel,.selection-popup,.lab-selection-popup) { background:#000!important;color:#eee!important;border-color:#888!important; }
 html[data-eink-paper="night"] .lab :is(input,textarea,select) { background:#000!important;color:#eee!important;border-color:#888!important; }
 html[data-eink-paper="night"] .lab :is(button,a):focus-visible { outline:2px solid #eee!important;outline-offset:3px; }
+
+/* ── Round 2 (2 Dec 2026, simulated Boox panel) ───────────────────────────────────────────────────────── */
+
+/* Sign-in and "Keep your place" follow the panel, whatever paper is picked (lab/sign-in keys its dark sheet on
+   data-eink-panel): a white page, near-black heading and logo, small print and links well above 4.5:1. */
+html[data-eink-paper="light"] :is(.auth-logo,.auth-card h1,.auth-code b,.auth-file b) { color:#111!important; }
+html[data-eink-paper="light"] :is(.auth-free,.auth-or,.auth-note,.auth-legal,.auth-legal a,.auth-inline,.auth-link,.auth-file span) { color:#333!important;opacity:1!important; }
+html[data-eink-paper="light"] .auth-legal a { text-decoration:underline!important; }
+
+/* Library shelves: dark titles and authors under the covers; the "+" save button keeps a solid edge. */
+html[data-eink-paper="light"] .cover-metadata :is(.metadata-title,.metadata-details,.metadata-details *) { color:#111!important;opacity:1!important; }
+html[data-eink-paper="light"] .cover-metadata .metadata-author { color:#333!important;opacity:1!important; }
+html[data-eink-paper="light"] .save-toggle { background:#fff!important;color:#111!important;border:1px solid #111!important;opacity:1!important; }
+html[data-eink-paper="light"] .save-toggle.on { background:#111!important;color:#fff!important; }
+
+/* The librarian's Talk button: white words on the black pill, at full strength while it loads. */
+html[data-eink-paper="light"] .mode-buttons button { background:#fff!important;color:#111!important;border:1px solid #111!important;opacity:1!important; }
+html[data-eink-paper="light"] .mode-buttons button:first-child { background:#111!important;color:#fff!important; }
+
+/* The returning table: the remove "×" is black on a white disc; the bookmark ribbon is flat black. */
+html[data-eink-paper="light"] .rt-remove { background:#fff!important;color:#111!important;border:1px solid #111!important; }
+html[data-eink-paper="light"] .rt-mark i { background:#111!important; }
+html[data-eink-paper="light"] .menu-links hr { border-top-color:#777!important; }
+html[data-eink-paper="light"] #book-overlay { --page:#fff!important;--page-ink:#111!important;--page-soft:#333!important;--page-rule:#777!important; }
+html[data-eink-paper="light"] #panel-resize { color:#444!important; }
+
+/* Highlights on an exact panel level: Light #ccc under #111 ink, Night #444 under #eee ink (8.3:1). */
+html[data-eink-paper="light"] .lab { --highlight-gold:#ccc!important;--highlight-rose:#ccc!important;--highlight-sage:#ccc!important;--highlight-sky:#ccc!important;--highlight-lavender:#ccc!important; }
+html[data-eink-paper="night"] .lab { --highlight-gold:#444!important;--highlight-rose:#444!important;--highlight-sage:#444!important;--highlight-sky:#444!important;--highlight-lavender:#444!important; }
+
+/* Menus and the Aa sheet: solid surfaces, no scrim over the page, a track and thumb that read. */
+html[data-eink-paper="light"] .lab {
+ --lab-v2-panel-ink:255,255,255!important;--lab-v2-panel-fill:1!important;--lab-v2-panel-fill-top:1!important;
+ --lab-v2-page-dim:transparent!important;--lab-v2-hairline:#777!important;--lab-v2-chevron:#444!important;
+ --lab-v2-disc:#ddd!important;--lab-v2-disc-open:#eee!important;--lab-v2-well:#fff!important;
+ --lab-v2-track:#999!important;--lab-v2-track-fill:#111!important;--lab-v2-knob:#111!important;
+ --lab-v2-quiet:#333!important;--lab-v2-faint:#444!important;
+}
+html[data-eink-paper="night"] .lab {
+ --lab-v2-panel-ink:0,0,0!important;--lab-v2-panel-fill:1!important;--lab-v2-panel-fill-top:1!important;
+ --lab-v2-page-dim:transparent!important;--lab-v2-hairline:#888!important;--lab-v2-chevron:#ccc!important;
+ --lab-v2-disc:#333!important;--lab-v2-disc-open:#222!important;--lab-v2-well:#000!important;
+ --lab-v2-track:#777!important;--lab-v2-track-fill:#eee!important;--lab-v2-knob:#eee!important;
+ --lab-v2-quiet:#ddd!important;--lab-v2-faint:#ccc!important;
+}
+html[data-eink-panel="true"] .lab .lab-super-scrim { background:transparent!important; }
+html[data-eink-paper="light"] .lab .lab-v2-pill { background:#eee!important;color:#111!important;outline:1px solid #777;outline-offset:-1px; }
+html[data-eink-paper="night"] .lab .lab-v2-pill { background:#222!important;color:#eee!important;outline:1px solid #888;outline-offset:-1px; }
+html[data-eink-panel="true"] .lab .lab-v2-theme-label { font-size:12px!important;opacity:1!important; }
+html[data-eink-paper="light"] .lab .lab-v2-theme-label { color:#111!important; }
+html[data-eink-paper="light"] .lab .lab-v2-theme-face { outline:1px solid #777;outline-offset:-1px; }
+html[data-eink-paper="night"] .lab .lab-v2-theme-label { color:#eee!important; }
+html[data-eink-paper="light"] .lab :is(.lab-title-sep,.lab-header-chevron,.lab-super-row-chevron) { color:#444!important;opacity:1!important; }
+html[data-eink-paper="night"] .lab :is(.lab-title-sep,.lab-header-chevron,.lab-super-row-chevron) { color:#ddd!important;opacity:1!important; }
+
+/* Library and sign-in on Night (round 2): after a Night book the panel stays black instead of flashing to the
+   white library and back (display-profile.js keeps the reader's last panel paper for pages marked
+   data-eink-follows-reader; these rules apply there only). The same surfaces as the light library above, in Night's #000 / #eee / #ccc / #888. */
+html[data-eink-paper="night"][data-eink-follows-reader],html[data-eink-paper="night"][data-eink-follows-reader] body { --bg:#000;--cream:#eee;--muted:#ccc;--ink:#000;--line:#888; }
+html[data-eink-paper="night"][data-eink-follows-reader] :is(.search-panel,#header,#librarian-panel,#library-menu,#paper,.book-slip,.cover-back,.edition-select,.edition-options,.edition-option,.rt-remove-dialog,#reader,#hero,.hero,.reading-table,.rt-stage) { background:#000!important;color:#eee!important;border-color:#888!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] :is(input,textarea,select) { background:#000!important;color:#eee!important;border-color:#888!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] :is(button,a,input,textarea,select):focus-visible { outline:2px solid #eee!important;outline-offset:3px; }
+html[data-eink-paper="night"][data-eink-follows-reader] :is(.read-button,#begin-reading,#slip-next) { background:#eee!important;color:#000!important;border:1px solid #eee!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .book-meta span { background:#000!important;color:#ddd!important;border:1px solid #888; }
+html[data-eink-paper="night"][data-eink-follows-reader] #librarian { background:#000!important;color:#eee!important;border:1px solid #eee!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] :is(.rt-book-metadata,.rt-book-metadata *,.rt-meta,.rt-meta *,.rt-recap,.rt-recap *,#rt-more,.soft,.eyebrow,.author) { color:#ccc!important;opacity:1!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] :is(.rt-quote,.rt-book-metadata,.rt-meta) { border-color:#888!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] :is(.menu-links button,.menu-links summary,.menu-links h2,.menu-links small,.collection-card p,.metadata-category,.metadata-details,.edition-options small,.edition-note,.edition-field h3,.intro-tabs button,.rt-remove-dialog p,#collection-empty,#collection-home,#slip-copy,#slip-caption) { color:#ccc!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] :is(.edition-option[aria-pressed="true"],.intro-tabs button[aria-selected="true"]) { background:#222!important;border-color:#eee!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] :is(#hero-book,.hero-book::after) { filter:none!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] :is(#book-backdrop,.rt-remove-dialog::backdrop) { background:#222!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] canvas.cover { outline:1px solid #888;outline-offset:-1px; }
+html[data-eink-paper="night"][data-eink-follows-reader] .rt-spine { background:#000!important;filter:none!important;outline:1px solid #eee;outline-offset:-1px; }
+html[data-eink-paper="night"][data-eink-follows-reader] .rt-spine em { color:#eee!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .rt-spine .rt-gilt { visibility:hidden!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] #hero-own { background:#000!important;color:#eee!important;border:1px solid #eee!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .cover-metadata :is(.metadata-title,.metadata-details,.metadata-details *) { color:#eee!important;opacity:1!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .cover-metadata .metadata-author { color:#ccc!important;opacity:1!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .save-toggle { background:#000!important;color:#eee!important;border:1px solid #eee!important;opacity:1!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .save-toggle.on { background:#eee!important;color:#000!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .mode-buttons button { background:#000!important;color:#eee!important;border:1px solid #eee!important;opacity:1!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .mode-buttons button:first-child { background:#eee!important;color:#000!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .rt-remove { background:#000!important;color:#eee!important;border:1px solid #eee!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .rt-mark i { background:#eee!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .menu-links hr { border-top-color:#888!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] #book-overlay { --page:#000!important;--page-ink:#eee!important;--page-soft:#ccc!important;--page-rule:#888!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] #panel-resize { color:#ccc!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] :is(.auth-page,.auth-top,.auth-card,.auth-provider,.auth-secondary,.auth-status,.auth-file) { background:#000!important;color:#eee!important;border:1px solid #888!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] :is(.auth-logo,.auth-card h1,.auth-code b,.auth-file b) { color:#eee!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] :is(.auth-copy,.auth-fine,.auth-legal,.auth-field,.auth-link,.auth-back,.auth-eyebrow,.auth-account-email,.auth-free,.auth-or,.auth-note,.auth-legal a,.auth-inline,.auth-file span) { color:#ccc!important;opacity:1!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .auth-legal a { text-decoration:underline!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .auth-primary { background:#eee!important;color:#000!important;border:1px solid #eee!important; }
+html[data-eink-paper="night"][data-eink-follows-reader] .auth-code-box { background:#000!important;color:#eee!important; }

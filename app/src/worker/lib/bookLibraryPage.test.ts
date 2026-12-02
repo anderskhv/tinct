@@ -36,7 +36,7 @@ describe('book links in the library', () => {
     const html = prefillLibraryHero(library, { id: 'wuthering-heights', title: 'Wuthering Heights', author: 'Emily Brontë', question: 'What does a family pass on besides its name?', cover: '/covers/v2/wuthering-heights.webp' })
     // The author flap further down is filled when a book opens; the hero names only the linked book.
     expect(html.match(/<section class="hero"[\s\S]*?<\/section>/)?.[0]).not.toMatch(/Frankenstein|Mary Shelley/)
-    expect(html).toContain('<html lang="en" data-linked-book="wuthering-heights">')
+    expect(html).toContain('<html lang="en" data-eink-follows-reader data-linked-book="wuthering-heights">')
     expect(html).toContain('<p class="author" id="hero-author">Emily Brontë’s</p><h1 id="hero-title">Wuthering Heights</h1><p class="question">What does a family pass on besides its name?</p>')
     expect(html).toContain('<span id="hero-genre"></span><span id="hero-time"></span>')
     expect(html).toContain('<button id="hero-book" class="hero-book cover-button" aria-label="Open Wuthering Heights"><img id="hero-cover-preview" alt="" fetchpriority="high" decoding="async" src="/covers/v2/wuthering-heights.webp"><canvas class="cover" data-book="wuthering-heights">')
