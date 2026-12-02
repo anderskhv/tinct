@@ -12,6 +12,7 @@ import { DANISH_UNIT_RE, NUDANSK_LINK_PREFIX, nudanskBookForSlug } from '../../s
 import { DANISH_PACK_PREFIX, danishBookPagePath, danishPageEntry } from '../lib/danishPages'
 import { DANISH_AUTHOR_NAMES, danishTitlesFor } from '../../data/danishTitles'
 import { CHAPTER_PACK_PREFIX, bookPageEntry, chapterPageEntry, chapterPageFromPack, hasChapterPages, shelfHubIndexable } from '../lib/chapterPages'
+import { legacyChapterBody, legacyChapterRequest } from '../lib/legacyChapterFile'
 
 export type SeoEnv = {
   INDEXNOW_KEY?: string
@@ -621,7 +622,13 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       // edition (Apology's modern text, #703, 2 Nov 2026) was served stale for up
       // to 30 days and failed the release's publication check. Static assets are
       // already served from Cloudflare's own asset cache, which a deploy replaces.
-      const assetResp = await env.ASSETS.fetch(request)
+      let assetResp = await env.ASSETS.fetch(request)
+      // A per-chapter file from before chapter packs (lib/legacyChapterFile.ts).
+      const legacyChapter = assetResp.status === 404 ? legacyChapterRequest(url.pathname) : null
+      if (legacyChapter) {
+        const body = await legacyChapterBody(env.ASSETS, url.origin, legacyChapter.edition, legacyChapter.chapterNumber)
+        if (body) assetResp = new Response(request.method === 'HEAD' ? null : body, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } })
+      }
       const contentType = assetResp.headers.get('content-type') || ''
       if (assetResp.ok && contentType.includes('application/json')) {
         const cacheable = new Response(assetResp.body, assetResp)

@@ -16,6 +16,7 @@ import {
   readerBootMarginPreview,
   readerBootPositionToken,
   readerBootPreloads,
+  readerBootChapterPreloads,
   readerBootResume,
   readerBootTheme,
   readerBootProfile,
@@ -79,11 +80,19 @@ try {
       ?? readerBootDeepLink(location.search, __READER_BOOT_PRIMARY_EXCEPTIONS__)
       ?? readerBootResume(location.search, read(() => localStorage, 'tinct-lab-position'), entries, CHAPTER_SHARDED_EDITION_IDS)
     if (handoff) {
-      for (const href of readerBootPreloads(handoff, {
+      const options = {
         version: __BUILD_VERSION__,
         shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS,
         shardWindowDisabled: read(() => localStorage, 'tinct:chapter-sharded-editions') === '0',
-      })) preload(href, 'fetch')
+      }
+      const hrefs = readerBootPreloads(handoff, options)
+      for (const href of hrefs) preload(href, 'fetch')
+      // The manifest names the file (a pack) holding the opening chapter: read it, then start that file.
+      if (/\/manifest\.json/.test(hrefs[0])) {
+        fetch(hrefs[0]).then(res => res.json())
+          .then(manifest => readerBootChapterPreloads(handoff, manifest, options).forEach(href => preload(href, 'fetch')))
+          .catch(() => { /* the loader asks again */ })
+      }
     } else {
       // The margin preview reads its whole edition (marginPreviewLoad): started here, not after the app bundle.
       for (const href of readerBootMarginPreview(location.search, key => read(() => localStorage, key), prefs, __READER_BOOT_PRIMARY_EXCEPTIONS__, __BUILD_VERSION__)) preload(href, 'fetch')
