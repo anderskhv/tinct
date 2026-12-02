@@ -5,6 +5,7 @@ import { CATCH_UP_COOLDOWN_MS, catchUpContextText, catchUpShouldCoolDown } from 
 import { RowIcon } from '../LabSuperMenu.tsx'
 import { BOOK_SUMMARY_TITLE, CATCH_UP_TITLE } from '../LabCatchUpSheet'
 import { buildOwnCatchUp, ownCatchUpFailureReason, ownCatchUpPlan } from './ownCatchUp'
+import { startOwnBookSummary, type OwnBookSummaryState } from './ownBookSummary'
 import type { UserBookChapter } from './userEdition'
 import '../labCatchUp.css'
 
@@ -61,6 +62,16 @@ export function LabOwnCatchUpSheet(props: LabOwnCatchUpSheetProps) {
   const sheetTitle = wholeBook ? BOOK_SUMMARY_TITLE : CATCH_UP_TITLE
   const [status, setStatus] = useState<State>({ state: 'loading', done: 0, total: steps.length })
   const [attempt, setAttempt] = useState(0)
+  // The whole book's Summary runs on its own (ownBookSummary.ts): this card only shows it, so closing the card
+  // or opening another leaves it running, and opening it again picks up where it is.
+  const [summary, setSummary] = useState<OwnBookSummaryState | null>(null)
+  const [force, setForce] = useState(0)
+  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set())
+  const toggle = useCallback((chapter: number) => setOpen(prev => {
+    const next = new Set(prev)
+    if (!next.delete(chapter)) next.add(chapter)
+    return next
+  }), [])
   // A floating reader window only as a sheet of its own. Embedded in a margin card it is laid out by the card: as a
   // window it was placed at the screen's left, over the overview rail and the text (Anders, 13 Nov 2026).
   const windowRef = useReaderWindow<HTMLElement>('catchup', !embedded)
@@ -82,6 +93,26 @@ export function LabOwnCatchUpSheet(props: LabOwnCatchUpSheetProps) {
   }, [onClose, embedded])
 
   useEffect(() => {
+    if (!wholeBook) return
+    const job = startOwnBookSummary({ bookHex, bookTitle, steps, readToken, force: force > 0 })
+    const show = (state: OwnBookSummaryState) => {
+      if (!mounted.current) return
+      setSummary(state)
+      setStatus(state.phase === 'ok' ? { state: 'ok', recap: state.overview ?? '' }
+        : state.phase === 'error' ? {
+          state: 'error', status: state.error?.status ?? 0,
+          reason: ownCatchUpFailureReason({ ok: false, status: state.error?.status ?? 0, ...state.error }),
+          ...(state.error?.allowanceUsed ? { allowanceUsed: true as const } : {}),
+        }
+        : { state: 'loading', done: Object.keys(state.notes).length + state.failed.length, total: state.total })
+    }
+    show(job.state())
+    // Leaving unsubscribes only: the run goes on.
+    return job.subscribe(show)
+  }, [attempt, force, bookHex, bookTitle, readToken, steps, wholeBook])
+
+  useEffect(() => {
+    if (wholeBook) return
     let cancelled = false
     setStatus({ state: 'loading', done: 0, total: steps.length })
     void (async () => {
@@ -97,7 +128,7 @@ export function LabOwnCatchUpSheet(props: LabOwnCatchUpSheetProps) {
       })
     })()
     return () => { cancelled = true }
-  }, [attempt, bookHex, bookTitle, readToken, steps])
+  }, [attempt, bookHex, bookTitle, readToken, steps, wholeBook])
 
   // A rate limit or a resting AI: ask again on our own after the built-in sheet's cooldown.
   useEffect(() => {
@@ -107,6 +138,12 @@ export function LabOwnCatchUpSheet(props: LabOwnCatchUpSheetProps) {
   }, [status])
 
   const retry = useCallback(() => setAttempt(n => n + 1), [])
+  // Retry after a Summary that left chapters out: those chapters, then the overview again.
+  const retryMissing = useCallback(() => setForce(n => n + 1), [])
+  const missing = wholeBook && summary?.phase === 'ok' ? summary.failed : []
+  const titleOf = (chapter: number) => steps.find(step => step.chapter === chapter)?.title || `Chapter ${chapter}`
+  // Each chapter's note as soon as it is written, in reading order, one line each until tapped.
+  const notes = wholeBook && summary ? steps.filter(step => summary.notes[step.chapter]) : []
   const shownText = () => catchUpContextText([{ title: entryTitle, summary: status.state === 'ok' ? status.recap : undefined }])
 
   const readyRef = useRef(onReady); readyRef.current = onReady
@@ -130,12 +167,34 @@ export function LabOwnCatchUpSheet(props: LabOwnCatchUpSheetProps) {
                   <span className="lab-catch-up-placeholder" aria-hidden="true"><i /><i /><i /></span>
                   {status.total > 1 && (
                     <p className="lab-catch-up-progress" data-testid="lab-catch-up-progress">
-                      Chapter {Math.min(status.done + 1, status.total)} of {status.total}
+                      {wholeBook
+                        ? `${Math.min(status.done, status.total)} of ${status.total} chapters summarised`
+                        : `Chapter ${Math.min(status.done + 1, status.total)} of ${status.total}`}
                     </p>
                   )}
                 </>)}
+                {missing.length > 0 && (<>
+                  <p className="lab-catch-up-balance" role="status" data-testid="lab-catch-up-missing">
+                    Left out, could not be summarised: {missing.map(chapter => `“${titleOf(chapter)}”`).join(', ')}.
+                  </p>
+                  <button type="button" className="lab-catch-up-retry" data-testid="lab-catch-up-retry" onClick={retryMissing}>Retry</button>
+                </>)}
               </li>
             )}
+            {notes.map(step => {
+              const expanded = open.has(step.chapter)
+              const note = summary!.notes[step.chapter]
+              return (
+                <li key={step.chapter} className="lab-catch-up-entry is-unit is-folded" data-state="ok" data-testid="lab-catch-up-note"
+                  data-chapter={step.chapter} data-expanded={expanded ? 'true' : 'false'}>
+                  <span className="lab-catch-up-dot" aria-hidden="true" />
+                  <h3 className="lab-catch-up-title">
+                    <button type="button" className="lab-catch-up-fold" aria-expanded={expanded} onClick={() => toggle(step.chapter)}>{step.title || `Chapter ${step.chapter}`}</button>
+                  </h3>
+                  {expanded ? <p className="lab-catch-up-text">{note}</p> : <p className="lab-catch-up-text is-line" onClick={() => toggle(step.chapter)}>{note}</p>}
+                </li>
+              )
+            })}
             {!wholeBook && <li className="lab-catch-up-here" data-testid="lab-catch-up-here">
               <span className="lab-catch-up-dot" aria-hidden="true" />
               You are here
