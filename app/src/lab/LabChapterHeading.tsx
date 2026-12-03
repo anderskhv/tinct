@@ -3,6 +3,8 @@ import { bookOpening, chapterDividers } from './labParagraphStyle'
 import { unitName, useMarginPhone, type MarginBookStart } from './marginPhone/marginPhoneContext'
 import { FREE_MODE, useFreeModeSourceLine } from './freeMode/freeModeContext'
 import { useLanguageNoticeLine } from './labLanguageNotice'
+import { useReaderText } from '../i18n/useReaderCopy'
+import type { ReaderText } from '../i18n/readerCopy'
 
 /**
  * Shared by visible pages and inert measurement surfaces. A reader's own book
@@ -32,8 +34,8 @@ export function StartActionIcon({ name }: { name: 'primer' | 'summary' | 'angle'
 interface Segment { key: string; icon: 'primer' | 'summary' | 'angle' | 'quiz'; label: string; aria: string; testId: string; run?: (anchor: DOMRect) => void }
 
 /** One soft pill of segments (approved option C): paper-tone fill, no border, hairlines between. */
-function StartPill({ kind, segments, measuring, busy, testId }: { kind: 'book' | 'chapter'; segments: Segment[]; measuring: boolean; busy: boolean; testId: string }): ReactNode {
-  return <div className={`lab-start-pill is-${kind}`} role="group" aria-label={kind === 'book' ? 'The whole book' : 'This chapter'} data-testid={measuring ? undefined : testId}>
+function StartPill({ kind, segments, measuring, busy, testId, t }: { kind: 'book' | 'chapter'; segments: Segment[]; measuring: boolean; busy: boolean; testId: string; t: ReaderText }): ReactNode {
+  return <div className={`lab-start-pill is-${kind}`} role="group" aria-label={t(kind === 'book' ? 'start.wholeBook' : 'start.thisChapter')} data-testid={measuring ? undefined : testId}>
     {segments.map(segment => <button key={segment.key} type="button" className="lab-start-seg" data-testid={measuring ? undefined : segment.testId}
       disabled={busy} tabIndex={measuring ? -1 : 0} aria-label={segment.aria}
       onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
@@ -43,17 +45,19 @@ function StartPill({ kind, segments, measuring, busy, testId }: { kind: 'book' |
   </div>
 }
 
-function bookSegments(book: MarginBookStart): Segment[] {
+function bookSegments(book: MarginBookStart, t: ReaderText): Segment[] {
   return [
-    ...(book.primer ? [{ key: 'primer', icon: 'primer' as const, label: 'Primer', aria: `Primer for ${book.title}`, testId: 'lab-book-primer', run: () => book.onPrimer?.() }] : []),
-    { key: 'summary', icon: 'summary', label: 'Summary', aria: `Summary of ${book.title}`, testId: 'lab-book-summary', run: () => book.onSummary?.() },
-    ...(book.onAngle ? [{ key: 'angle', icon: 'angle' as const, label: 'Reading angle', aria: 'Reading angle', testId: 'lab-book-angle', run: () => book.onAngle?.() }] : []),
+    ...(book.primer ? [{ key: 'primer', icon: 'primer' as const, label: t('start.primer'), aria: t('start.primerFor', { title: book.title }), testId: 'lab-book-primer', run: () => book.onPrimer?.() }] : []),
+    { key: 'summary', icon: 'summary', label: t('start.summary'), aria: t('start.summaryOf', { title: book.title }), testId: 'lab-book-summary', run: () => book.onSummary?.() },
+    ...(book.onAngle ? [{ key: 'angle', icon: 'angle' as const, label: t('menu.readingAngle'), aria: t('menu.readingAngle'), testId: 'lab-book-angle', run: () => book.onAngle?.() }] : []),
   ]
 }
 
 export function LabChapterHeading({ title, preview: previewAsked = false, busy = false, measuring = false, onPreview }: {
   title: string; preview?: boolean; busy?: boolean; measuring?: boolean; onPreview?: () => void
 }) {
+  // The pills' words in the reader's interface language (i18n/readerCopy.ts), in painted pages and measuring copies alike.
+  const t = useReaderText()
   const opening = bookOpening(title)
   // A reader's own book: the part or section title pages this chapter opens under, above its heading.
   const dividers = chapterDividers(title)
@@ -85,12 +89,12 @@ export function LabChapterHeading({ title, preview: previewAsked = false, busy =
       <p className="lab-book-opening-title">{opening.title}</p>
       {opening.subtitle && <p className="lab-book-opening-subtitle">{opening.subtitle}</p>}
       {opening.author && <p className="lab-book-opening-author">{opening.author}</p>}
-      {bookPill && <StartPill kind="book" segments={bookSegments(book)} measuring={measuring} busy={busy} testId="lab-book-start" />}
+      {bookPill && <StartPill kind="book" segments={bookSegments(book, t)} measuring={measuring} busy={busy} testId="lab-book-start" t={t} />}
     </div>}
     {!opening && book && <div className="lab-book-opening is-tinct" data-testid={measuring ? undefined : 'lab-book-opening'}>
       <p className="lab-book-opening-title">{book.title}</p>
       {book.author && <p className="lab-book-opening-author">{book.author}</p>}
-      {bookPill && <StartPill kind="book" segments={bookSegments(book)} measuring={measuring} busy={busy} testId="lab-book-start" />}
+      {bookPill && <StartPill kind="book" segments={bookSegments(book, t)} measuring={measuring} busy={busy} testId="lab-book-start" t={t} />}
     </div>}
     {opening?.front && <div className={`lab-book-front is-${opening.front.kind}`} data-testid={measuring ? undefined : 'lab-book-front'}>
       {opening.front.lines.map((line, index) => <p key={index}>{line}</p>)}
@@ -110,41 +114,41 @@ export function LabChapterHeading({ title, preview: previewAsked = false, busy =
     {phone && margin && <div className="lab-unit-pills is-start" data-testid={measuring ? undefined : 'lab-unit-start'}>
       <div className="lab-unit-acts">
         <button type="button" className="lab-chapter-preview" data-testid={measuring ? undefined : 'lab-unit-primer'} disabled={busy}
-          tabIndex={measuring ? -1 : 0} aria-label={`Primer for ${title}`}
+          tabIndex={measuring ? -1 : 0} aria-label={t('start.primerFor', { title })}
           onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
           onClick={event => { event.stopPropagation(); if (!measuring) onPreview?.() }}>
-          <span><span className="lab-chapter-primer-mark" aria-hidden="true">✧</span>Primer</span>
+          <span><span className="lab-chapter-primer-mark" aria-hidden="true">✧</span>{t('start.primer')}</span>
         </button>
         {margin.summary !== false && !firstVisit && <button type="button" className="lab-chapter-preview" data-testid={measuring ? undefined : 'lab-unit-summary'} disabled={busy}
-          tabIndex={measuring ? -1 : 0} aria-label={`Summary of ${unitName(title)}`}
+          tabIndex={measuring ? -1 : 0} aria-label={t('start.summaryOf', { title: unitName(title) })}
           onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
           onClick={event => { event.stopPropagation(); if (!measuring) margin.onSummary?.() }}>
-          <span><span className="lab-chapter-primer-mark" aria-hidden="true">✧</span>Summary</span>
+          <span><span className="lab-chapter-primer-mark" aria-hidden="true">✧</span>{t('start.summary')}</span>
         </button>}
       </div>
     </div>}
-    {((firstVisit && book) || freeHint) && <p className="lab-first-hint-line" data-testid={measuring ? undefined : 'lab-first-hint'}>Press and hold any passage to have it explained, simplified, or to ask about it.</p>}
+    {((firstVisit && book) || freeHint) && <p className="lab-first-hint-line" data-testid={measuring ? undefined : 'lab-first-hint'}>{t('start.firstHint')}</p>}
     {chips && margin && <div className="lab-unit-pills is-start" data-testid={measuring ? undefined : 'lab-unit-start'}>
       <div className="lab-unit-acts">
         <button type="button" className="lab-chapter-preview" data-testid={measuring ? undefined : 'lab-unit-primer'} disabled={busy}
-          tabIndex={onPreview ? 0 : -1} aria-label={`Primer for ${title}`}
+          tabIndex={onPreview ? 0 : -1} aria-label={t('start.primerFor', { title })}
           onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
           onClick={event => { event.stopPropagation(); onPreview?.() }}>
-          <span><span className="lab-chapter-primer-mark" aria-hidden="true">✧</span>Primer</span>
+          <span><span className="lab-chapter-primer-mark" aria-hidden="true">✧</span>{t('start.primer')}</span>
         </button>
         {margin.catchUp !== false && <button type="button" className="lab-chapter-preview" data-testid={measuring ? undefined : 'lab-unit-catchup'} disabled={busy}
-          tabIndex={measuring ? -1 : 0} aria-label={`Catch me up on what came before ${unitName(title)}`}
+          tabIndex={measuring ? -1 : 0} aria-label={t('start.catchUpOn', { title: unitName(title) })}
           onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
           onClick={event => { event.stopPropagation(); if (!measuring) margin.onCatchUp?.() }}>
-          <span><span className="lab-chapter-primer-mark" aria-hidden="true">✧</span>Catch me up</span>
+          <span><span className="lab-chapter-primer-mark" aria-hidden="true">✧</span>{t('start.catchUp')}</span>
         </button>}
       </div>
     </div>}
     {preview && !margin && <button type="button" className="lab-chapter-preview" disabled={busy}
-      tabIndex={onPreview ? 0 : -1} aria-label={`Primer for ${title}`}
+      tabIndex={onPreview ? 0 : -1} aria-label={t('start.primerFor', { title })}
       onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
       onClick={event => { event.stopPropagation(); onPreview?.() }}>
-      <span><span className="lab-chapter-primer-mark" aria-hidden="true">✧</span>Primer</span>
+      <span><span className="lab-chapter-primer-mark" aria-hidden="true">✧</span>{t('start.primer')}</span>
     </button>}
   </header>
 }

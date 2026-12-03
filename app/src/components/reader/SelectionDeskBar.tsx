@@ -4,6 +4,7 @@ import { PhoneIcon } from '../../lab/marginPhone/LabPhoneCard'
 import { deskBarPlace, deskMorePlace, firstAndLastLine, leafAt, type DeskBox } from './deskBarPlace'
 import { labKeyboardInsetPx } from '../../lab/labChrome'
 import { deskBarShortcut, deskBarShortcutLabel, type DeskBarShortcut } from './deskBarShortcuts'
+import { useReaderText } from '../../i18n/useReaderCopy'
 import '../../lab/marginPhone/marginPhone.css'
 import './selectionDeskBar.css'
 
@@ -18,7 +19,7 @@ const DESK_KEYBOARD_MIN_PX = 80
 export type DeskBarState = 'menu' | 'colors' | 'existing'
 export type DeskMoreId = 'define' | 'factcheck' | 'counterpoint' | 'quiz' | 'gallery' | 'copy' | 'share' | 'page'
 
-/** The margin reader's ••• rows on desktop (margin.js MORE_ROWS and MORE_ROWS_2), with the lines it shows under them. */
+/** The margin reader's ••• rows on desktop (margin.js MORE_ROWS and MORE_ROWS_2), with the lines it shows under them: the English column of i18n/readerCopy.ts more.* (the bar shows the reader's language). */
 export const DESK_MORE_ROWS: Record<DeskMoreId, [string, string]> = {
   define: ['Define', 'The word, as this text uses it'],
   factcheck: ['Evaluate', 'Does it still hold? Searches the web'],
@@ -95,6 +96,8 @@ export const SelectionDeskBar = forwardRef<HTMLDivElement, SelectionDeskBarProps
     else if (forwarded) forwarded.current = node
   }
   const [place, setPlace] = useState<{ left: number; top: number; below: boolean; tip: number } | null>(null)
+  // The bar's words in the reader's interface language (i18n/readerCopy.ts); English outside the reader.
+  const t = useReaderText()
   const [moreOpen, setMoreOpen] = useState(false)
   const [askOpen, setAskOpen] = useState(false)
   const [question, setQuestion] = useState('')
@@ -273,28 +276,30 @@ export const SelectionDeskBar = forwardRef<HTMLDivElement, SelectionDeskBarProps
   const sep = <span className="lab-pbar-sep" aria-hidden="true" />
   const current = HIGHLIGHT_COLORS.find(item => item.key === color) ?? HIGHLIGHT_COLORS[0]
   const swatches = HIGHLIGHT_COLORS.map(item => (
-    <button key={item.key} type="button" className="lab-pbar-swatch" data-testid={`lab-dbar-color-${item.key}`} aria-label={item.label}
+    <button key={item.key} type="button" className="lab-pbar-swatch" data-testid={`lab-dbar-color-${item.key}`} aria-label={t(`color.${item.key}`)}
       aria-pressed={marked && item.key === color} style={{ background: DESK_SWATCH[item.key] }} onClick={() => props.onSwatch(item.key)} />
   ))
-  const keyHint = (action: DeskBarShortcut, label: string) => { const key = deskBarShortcutLabel(action, typeToAsk); return { title: `${label} (${key.hint})`, 'aria-keyshortcuts': key.aria } }
-  const note = props.onNote && <button type="button" className="lab-pbar-item" data-testid="lab-dbar-note" aria-label={noted ? 'Edit note' : 'Add note'} {...keyHint('note', noted ? 'Edit note' : 'Add note')} onClick={props.onNote}><PhoneIcon name="note" /></button>
-  const listen = props.onListen && <><button type="button" className="lab-pbar-item" data-testid="lab-dbar-listen" aria-label="Listen from here" title="Listen from here" onClick={props.onListen}><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8L10.2 6z" fill="currentColor" /></svg></button>{sep}</>
+  const keyHint = (action: DeskBarShortcut, label: string) => { const key = deskBarShortcutLabel(action, typeToAsk); return { title: t('bar.keyHint', { label, key: key.hint }), 'aria-keyshortcuts': key.aria } }
+  const noteLabel = t(noted ? 'bar.editNote' : 'bar.addNote')
+  const highlightLabel = t('bar.highlightIn', { color: t(`color.${current.key}`) })
+  const note = props.onNote && <button type="button" className="lab-pbar-item" data-testid="lab-dbar-note" aria-label={noteLabel} {...keyHint('note', noteLabel)} onClick={props.onNote}><PhoneIcon name="note" /></button>
+  const listen = props.onListen && <><button type="button" className="lab-pbar-item" data-testid="lab-dbar-listen" aria-label={t('bar.listen')} title={t('bar.listen')} onClick={props.onListen}><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8L10.2 6z" fill="currentColor" /></svg></button>{sep}</>
   const more = (rows: DeskMoreId[][]) => rows.some(group => group.length)
-    ? <button type="button" className="lab-pbar-item" data-testid="lab-dbar-more" aria-label="More" aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen(open => !open)}><PhoneIcon name="more" /></button>
+    ? <button type="button" className="lab-pbar-item" data-testid="lab-dbar-more" aria-label={t('bar.more')} aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen(open => !open)}><PhoneIcon name="more" /></button>
     : null
   let body: ReactNode
   if (state === 'existing') {
     body = <>
       {listen}
-      <button ref={askButtonRef} type="button" className="lab-pbar-item is-text" data-testid="lab-dbar-ask" {...keyHint('ask', 'Ask')} onClick={() => openAsk()}>Ask</button>
+      <button ref={askButtonRef} type="button" className="lab-pbar-item is-text" data-testid="lab-dbar-ask" {...keyHint('ask', t('bar.ask'))} onClick={() => openAsk()}>{t('bar.ask')}</button>
       {sep}
-      <button type="button" className="lab-pbar-item is-text" data-testid="lab-dbar-explain" {...keyHint('explain', 'Explain')} onClick={props.onExplain}>Explain</button>
+      <button type="button" className="lab-pbar-item is-text" data-testid="lab-dbar-explain" {...keyHint('explain', t('bar.explain'))} onClick={props.onExplain}>{t('bar.explain')}</button>
       {more(moreRows)}
       {sep}
       {swatches}
       {sep}
       {note}
-      <button type="button" className="lab-pbar-item" data-testid="lab-dbar-remove" aria-label="Remove highlight" title="Remove highlight" onClick={props.onRemove}><PhoneIcon name="close" /></button>
+      <button type="button" className="lab-pbar-item" data-testid="lab-dbar-remove" aria-label={t('bar.removeHighlight')} title={t('bar.removeHighlight')} onClick={props.onRemove}><PhoneIcon name="close" /></button>
     </>
   } else if (state === 'colors') {
     body = <>
@@ -307,13 +312,13 @@ export const SelectionDeskBar = forwardRef<HTMLDivElement, SelectionDeskBarProps
   } else {
     body = <>
       {listen}
-      <button ref={askButtonRef} type="button" className="lab-pbar-item is-ask" data-testid="lab-dbar-ask" {...keyHint('ask', 'Ask')} onClick={() => openAsk()}>Ask<span className="lab-dbar-caret" aria-hidden="true" /></button>
+      <button ref={askButtonRef} type="button" className="lab-pbar-item is-ask" data-testid="lab-dbar-ask" {...keyHint('ask', t('bar.ask'))} onClick={() => openAsk()}>{t('bar.ask')}<span className="lab-dbar-caret" aria-hidden="true" /></button>
       {sep}
-      <button type="button" className="lab-pbar-item is-text" data-testid="lab-dbar-explain" {...keyHint('explain', 'Explain')} onClick={props.onExplain}>Explain</button>
-      {props.onSimplify && <button type="button" className="lab-pbar-item is-text" data-testid="lab-dbar-simplify" onClick={props.onSimplify}>Simplify</button>}
+      <button type="button" className="lab-pbar-item is-text" data-testid="lab-dbar-explain" {...keyHint('explain', t('bar.explain'))} onClick={props.onExplain}>{t('bar.explain')}</button>
+      {props.onSimplify && <button type="button" className="lab-pbar-item is-text" data-testid="lab-dbar-simplify" onClick={props.onSimplify}>{t('bar.simplify')}</button>}
       {more(moreRows)}
       {sep}
-      <button type="button" className="lab-pbar-item is-hl" data-testid="lab-dbar-highlight" aria-label={`Highlight in ${current.label}`} {...keyHint('highlight', `Highlight in ${current.label}`)} onClick={props.onHighlight}>
+      <button type="button" className="lab-pbar-item is-hl" data-testid="lab-dbar-highlight" aria-label={highlightLabel} {...keyHint('highlight', highlightLabel)} onClick={props.onHighlight}>
         <span className="lab-pbar-hl"><PhoneIcon name="highlight" /><span className="lab-pbar-dot" style={{ background: DESK_SWATCH[current.key] }} /></span>
       </button>
       {note}
@@ -330,7 +335,7 @@ export const SelectionDeskBar = forwardRef<HTMLDivElement, SelectionDeskBarProps
       data-ask-open={askOpen ? 'true' : undefined}
       data-keyboard={onKeyboard ? 'true' : undefined}
       role="toolbar"
-      aria-label={props.ariaLabel ?? "Selection"}
+      aria-label={props.ariaLabel ?? t('bar.selection')}
       style={onKeyboard
         ? { position: 'fixed', top: 'auto', bottom: keyboardInset + 8, left: 12, right: 12, width: 'auto', maxWidth: 'none' }
         : { position: 'fixed', top: place?.top ?? -999, left: place?.left ?? 16, ['--tip' as string]: `${place?.tip ?? 40}px`, visibility: place ? undefined : 'hidden' }}
@@ -342,20 +347,20 @@ export const SelectionDeskBar = forwardRef<HTMLDivElement, SelectionDeskBarProps
         const text = question.trim()
         if (text && props.onAskQuestion) props.onAskQuestion(text)
       }}>
-        <label className="lab-dbar-ask-label" htmlFor="lab-dbar-ask-field">Ask about this passage</label>
+        <label className="lab-dbar-ask-label" htmlFor="lab-dbar-ask-field">{t('bar.askLabel')}</label>
         <textarea autoComplete="off" ref={askRef} id="lab-dbar-ask-field" data-testid="lab-dbar-ask-field" className="lab-dbar-ask-field" value={question} rows={1}
-          onChange={event => setQuestion(event.target.value)} placeholder="Ask about this passage…" autoComplete="off" enterKeyHint="send"
+          onChange={event => setQuestion(event.target.value)} placeholder={t('bar.askPlaceholder')} autoComplete="off" enterKeyHint="send"
           onKeyDown={event => {
             if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeAsk(); return }
             // Enter sends; Shift+Enter starts a new line.
             if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit() }
           }} />
-        {props.onDictate && (!question.trim() || props.dictating) && <button type="button" className="lab-dbar-ask-mic" data-testid="lab-dbar-ask-mic" aria-label="Dictate" aria-pressed={!!props.dictating}
+        {props.onDictate && (!question.trim() || props.dictating) && <button type="button" className="lab-dbar-ask-mic" data-testid="lab-dbar-ask-mic" aria-label={t('bar.dictate')} aria-pressed={!!props.dictating}
           onClick={() => props.onDictate?.(question, setQuestion)}><PhoneIcon name="mic" /></button>}
-        <button type="submit" className="lab-dbar-ask-send" data-testid="lab-dbar-ask-send" aria-label="Send question" disabled={!question.trim()}><PhoneIcon name="up" /></button>
+        <button type="submit" className="lab-dbar-ask-send" data-testid="lab-dbar-ask-send" aria-label={t('bar.sendQuestion')} disabled={!question.trim()}><PhoneIcon name="up" /></button>
       </form> : body}
       {moreOpen && (
-        <div ref={moreRef} className={`lab-dmore${morePlace ? '' : ' is-measuring'}`} role="menu" aria-label="More" data-testid="lab-desk-more" data-shared-reader-menu=""
+        <div ref={moreRef} className={`lab-dmore${morePlace ? '' : ' is-measuring'}`} role="menu" aria-label={t('bar.more')} data-testid="lab-desk-more" data-shared-reader-menu=""
           onKeyDown={event => {
             if (!props.sharedReader) return
             if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setMoreOpen(false); ref.current?.querySelector<HTMLButtonElement>('[data-testid="lab-dbar-more"]')?.focus(); return }
@@ -372,7 +377,7 @@ export const SelectionDeskBar = forwardRef<HTMLDivElement, SelectionDeskBarProps
               {group.map(id => (
                 <button key={id} type="button" role="menuitem" className="lab-dmore-row" data-testid={`lab-dmore-${id}`}
                   onClick={() => { setMoreOpen(false); props.onMore(id) }}>
-                  <b>{DESK_MORE_ROWS[id][0]}</b><span>{DESK_MORE_ROWS[id][1]}</span>
+                  <b>{t(`more.${id}`)}</b><span>{t(`more.${id}Hint`)}</span>
                 </button>
               ))}
             </div>
