@@ -59,6 +59,8 @@ import { useSelectionActions } from './labSelectionActions'
 import { aiPrefsFor, setAiSettingsBook, useAiSettings, writeReplyLanguageChoice } from './labAiPrefs'
 import { aiReplyLanguage } from '../aiSettings'
 import { ENGLISH, REPLY_LANGUAGE_MENU, editionLanguage, languagePackage } from '../i18n/languages'
+import { readerTextFor } from '../i18n/readerCopy'
+import { ReaderLanguageContext } from '../i18n/useReaderCopy'
 import { parseReplyLanguageChoice, resolveReplyLanguage } from '../companion/replyLanguage'
 import { LanguageNoticeContext, readReadingLanguages, replyLanguageMenuLanguages, useLanguageNotice } from './labLanguageNotice'
 import { useSwipeDownClose } from './useSwipeDownClose'
@@ -298,7 +300,7 @@ import { LabPhoneCard, PhoneAnswer } from './marginPhone/LabPhoneCard'
 import { flashNotebookPassage } from './marginPhone/flashNotebookPassage'
 import { markPhoneCardPassage, onlyFieldEdits, type PhoneCardRange } from './marginPhone/phoneCardPassage'
 import { createDraftStore, WithDraft } from './labDraftStore'
-import { liveCardFollowupTurns, PHONE_CARD_NAMES, PhoneCharacterBody, PhoneFollowField, PhoneNoteBody, PhonePassageBody, PhoneQuizBody, PhoneStreamAnswer, PhoneTalkFrame, type PhoneCard, type PhonePassage } from './marginPhone/LabPhoneCards'
+import { liveCardFollowupTurns, PHONE_CARD_NAMES, phoneCardName, PhoneCharacterBody, PhoneFollowField, PhoneNoteBody, PhonePassageBody, PhoneQuizBody, PhoneStreamAnswer, PhoneTalkFrame, type PhoneCard, type PhonePassage } from './marginPhone/LabPhoneCards'
 import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
@@ -2102,6 +2104,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const replyChoice = aiReplyLanguage(readerAiSettings)
   // The language Tinct answers in here: the Sprog, or the edition's for Følg bogen (as the Worker resolves it).
   const replyCode = resolveReplyLanguage(privateBook ? null : book.bookId || 'bible', readerEditionKey, replyChoice).code
+  // Danish step 2 (Anders, 3 Dec 2026): the interface speaks the language Tinct answers in (i18n/readerCopy.ts), so a
+  // Danish edition under Følg bogen has Danish menus, bar, cards and foot; English everywhere else, as before.
+  const uiLang = replyCode
+  const ui = readerTextFor(uiLang)
   const languageNoticeState = useLanguageNotice(authUser?.id ?? null, !authUser && likelyAuthenticated, initialResolving ? null : readerLanguage)
   const languageNoticeLang = languageNoticeState.notice?.lang ?? null
   const languageNoticeText = languageNoticeState.notice?.text ?? null
@@ -4256,6 +4262,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     wordsPerPage: desktopPaging ? measuredWordsPerPage : phoneWordsPerPage,
     bookWordCount,
     heldTotalPages: null as number | null,
+    lang: uiLang,
   }
   // Printed books, Bibles included, number continuously through the volume.
   // The desktop spread therefore shows the book page, not the chapter page,
@@ -4301,7 +4308,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [progressMeasured])
   const liveProgressLabels = {
     phone: labReaderProgressLabel(progressInput),
-    book: readerProgressMode === 'book' ? `${bookPageEstimate.percent}% of book` : `${chapterProgress.percent}% of chapter`,
+    book: readerProgressMode === 'book' ? ui('foot.bookPercent', { percent: bookPageEstimate.percent }) : ui('foot.chapterPercent', { percent: chapterProgress.percent }),
   }
   const measuredProgressLabelsRef = useRef(liveProgressLabels)
   if (progressMeasured) measuredProgressLabelsRef.current = liveProgressLabels
@@ -7184,10 +7191,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       <><PhoneFollowField draft={draftStore} onChange={text => { dictation.stop(); setDraft(text) }} onSend={text => sendPhoneFollow(passage, text)}
         onMic={handleMic} micOn={dictation.state !== 'idle'} onTalk={talkAbout(passage)} inputRef={phoneFieldRef} placeholder={placeholder} disabled={ask.typedLoading} /></>
     )
-    const name = PHONE_CARD_NAMES[card.kind]
+    // The card's name as shown, in the reader's interface language; what is kept in the Notebook keeps the English name.
+    const name = phoneCardName(card.kind, uiLang)
+    const keptName = PHONE_CARD_NAMES[card.kind]
     if (card.kind === 'note' || card.kind === 'chapter-note') {
       return (
-        <ResponseCard {...(continuousReader ? { embedded: true } : {})} {...(sharedReader && !showPhoneChrome && 'passage' in card ? { passageText: card.passage?.text } : {})} {...(sharedReader && !showPhoneChrome ? { hasPassage: 'passage' in card && !!card.passage?.ranges?.length } : {})} label={phoneCardLabel(name, card.kind === 'note' ? card.passage.chapterLabel : card.chapterLabel)} kind={card.kind} onClose={closePhoneCard} onDelete={() => deletePhoneCard(card)} deleteLabel={card.kind === 'note' ? 'Delete note' : 'Delete chapter note'} foot={continuousReader ? <div className="lab-pcard-note-ask"><button type="button" className="lab-pcard-link" data-testid="lab-note-ask" onPointerDown={event => event.preventDefault()} onClick={() => {
+        <ResponseCard {...(continuousReader ? { embedded: true } : {})} {...(sharedReader && !showPhoneChrome && 'passage' in card ? { passageText: card.passage?.text } : {})} {...(sharedReader && !showPhoneChrome ? { hasPassage: 'passage' in card && !!card.passage?.ranges?.length } : {})} label={phoneCardLabel(name, card.kind === 'note' ? card.passage.chapterLabel : card.chapterLabel)} kind={card.kind} onClose={closePhoneCard} onDelete={() => deletePhoneCard(card)} deleteLabel={ui(card.kind === 'note' ? 'card.deleteNote' : 'card.deleteChapterNote')} foot={continuousReader ? <div className="lab-pcard-note-ask"><button type="button" className="lab-pcard-link" data-testid="lab-note-ask" onPointerDown={event => event.preventDefault()} onClick={() => {
           // "Ask" (Anders, 20 Nov 2026): the note's own field is gone (#879); this opens an Ask card about the note, with
           // the note on top and its question field ready. Nothing is sent until the reader asks, and the field is not
           // focused: no card field takes the focus by itself (iPhone feedback, 20 Oct 2026).
@@ -7199,7 +7208,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           closePhoneCard()
           openPhoneCard({kind:'ask', passage, openedAt})
           setDraft('')
-        }}>Ask</button></div> : undefined}>
+        }}>{ui('bar.ask')}</button></div> : undefined}>
           <PhoneNoteBody value={phoneNote} onChange={text => { setPhoneNote(text); if (continuousReader) { if (card.kind === 'note') highlightsApi.setNote(card.highlightId, text); else highlightsApi.setChapterNote(card.chapterNumber, text) } }} inputRef={phoneFieldRef as unknown as MutableRefObject<HTMLElement | null>} chapter={card.kind === 'chapter-note'} phone={showPhoneChrome} />
         </ResponseCard>
       )
@@ -7230,7 +7239,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             draft={draft} setDraft={setDraft} onMic={handleMic} micOn={dictation.state !== 'idle'} inputRef={phoneFieldRef}
             follow={summary => {
               const key = `quiz:${card.openedAt}`
-              const keep = () => { ask.keepExplanation(phoneCardLabel(name, card.chapterLabel), summary, passage.paragraphIndex, { bookId: book.bookId || 'bible', chapterNumber: card.chapterNumber }); return true }
+              const keep = () => { ask.keepExplanation(phoneCardLabel(keptName, card.chapterLabel), summary, passage.paragraphIndex, { bookId: book.bookId || 'bible', chapterNumber: card.chapterNumber }); return true }
               return pillCardFollow(key, keep, () => {
                 if (pillCardKeptRef.current !== key && keep()) pillCardKeptRef.current = key
                 ask.primeVoice()
@@ -7278,11 +7287,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       : <PhoneStreamAnswer key={`${card.kind}:${card.openedAt}`} request={onDelta => phoneCompanion(card.passage, card.kind === 'explain' ? undefined : card.kind, onDelta)} onReady={keep} plain={card.kind === 'simplify'} />
     return (
       <ResponseCard {...(continuousReader ? { embedded: true } : {})} {...(sharedReader && !showPhoneChrome && 'passage' in card ? { passageText: card.passage?.text } : {})} {...(sharedReader && !showPhoneChrome ? { hasPassage: 'passage' in card && !!card.passage?.ranges?.length } : {})} label={phoneCardLabel(name, card.passage.chapterLabel)} kind={card.kind} onClose={fromSelection ? () => leaveSelectionInfo() : closePhoneCard} onDelete={fromSelection ? () => leaveSelectionInfo() : closePhoneCard}
-        foot={follow(card.passage, card.kind === 'ask' ? 'Ask about this passage' : undefined)}>
+        foot={follow(card.passage, card.kind === 'ask' ? ui('bar.askLabel') : undefined)}>
         {desktopNoteConversionRef.current.get(card.openedAt) && turns[0]?.content !== desktopNoteConversionRef.current.get(card.openedAt)!.text && <div className="lab-pcard-you"><LabInlineMarkdown>{desktopNoteConversionRef.current.get(card.openedAt)!.text}</LabInlineMarkdown></div>}
         <PhonePassageBody lead={lead} turns={turns} pending={pending} />
         {/* A follow-up that failed stays in the card with Chat's notice and its Try again (29 Oct 2026). */}
-        {turns.length > 0 && ask.notice && !ask.typedLoading && <p className="lab-pcard-status" role="status" data-testid="lab-phone-card-notice">{ask.notice}{ask.retryTyped && <> <button type="button" className="lab-pcard-link" onPointerDown={event => { event.preventDefault(); event.stopPropagation() }} onClick={ask.retryTyped}>Try again</button></>}</p>}
+        {turns.length > 0 && ask.notice && !ask.typedLoading && <p className="lab-pcard-status" role="status" data-testid="lab-phone-card-notice">{ask.notice}{ask.retryTyped && <> <button type="button" className="lab-pcard-link" onPointerDown={event => { event.preventDefault(); event.stopPropagation() }} onClick={ask.retryTyped}>{ui('card.tryAgain')}</button></>}</p>}
         {sharedReader && cardSaveWarning && <p role="status">
           {<>{ask.cardSaveFailure === 'quota' ? 'Tinct’s storage on this device is full. This answer could not be saved.' : ask.cardSaveFailure === 'access' ? 'This device is blocking storage. This answer could not be saved.' : 'This answer could not be saved.'} Copy the answer before leaving the reader.</>}{' '}
           <button type="button" onClick={() => { const retained = phoneAnswerRef.current; if (retained?.card.openedAt === card.openedAt) keep(retained.answer) }}>Retry saving</button>{' '}
@@ -7420,7 +7429,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const liveIds = new Set([...desktopLiveCards.map(desktopCardId), ...desktopChapterCards.map(unitRailId), ...(desktopCatchupShown ? [`mc_unit_catchup_${book.chapterNumber}_${readerEditionKey}`] : [])])
   // A folded card's line (cardPreview.ts): a definition's own line, a structured answer as saved, else the bottom line.
   const marginAnswerPreview = (kind: string, raw: string) => kind === 'define' ? contextualLookupPreview(raw) : /^\s*[{[]/.test(raw) ? raw : answerLead(raw)
-  const marginActionLabel = (kind: string) => ({ catchup: CATCH_UP_TITLE, primer: 'Primer', recap: 'Recap', ...PHONE_CARD_NAMES } as Record<string, string>)[kind] || kind.charAt(0).toUpperCase() + kind.slice(1)
+  const marginActionLabel = (kind: string) => kind === 'catchup' ? ui('card.catchUp') : kind === 'primer' ? ui('card.primer') : kind === 'recap' ? ui('card.recap')
+    : kind in PHONE_CARD_NAMES ? phoneCardName(kind as PhoneCard['kind'], uiLang) : kind.charAt(0).toUpperCase() + kind.slice(1)
   const desktopMarginEntries: SourceMarginEntry[] = continuousReader ? marginConversations.filter(item => !liveIds.has(item.id) && cardInMargin(item.card!.kind, item.messages)).map(item => ({
     id: item.id, label: marginActionLabel(item.card!.kind),
     source: sourceForMargin(item.card!.anchor || (item.card!.data as {freeAnchor?: MarginSourceAnchor; unitAnchor?:MarginSourceAnchor} | undefined)?.freeAnchor || (item.card!.data as {unitAnchor?:MarginSourceAnchor} | undefined)?.unitAnchor, item.card!.kind === 'recap'), order: item.card!.kind === 'recap' ? 1e12 - 2 : item.card!.kind === 'primer' ? -2 : (item.card!.anchor?.paragraphIndex ?? (item.card!.data as {freeAnchor?: {paragraphIndex:number}} | undefined)?.freeAnchor?.paragraphIndex ?? 0) * 100000 + (item.card!.anchor?.fromWord ?? (item.card!.data as {freeAnchor?: {fromWord:number}} | undefined)?.freeAnchor?.fromWord ?? 0) + item.startTimestamp / 1e16,
@@ -7439,7 +7449,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const saved = marginConversations.find(item => item.id === id)
     // A chapter's Quiz me from its start card sits at the chapter's start; from its end, at its end.
     const quizAtStart = live.kind === 'quiz' && !passage && desktopQuizAtStartRef.current
-    desktopMarginEntries.push({ id, label: PHONE_CARD_NAMES[live.kind], source: sourceForMargin(range, !quizAtStart && (live.kind === 'chapter-note' || live.kind === 'quiz' && !passage)),
+    desktopMarginEntries.push({ id, label: phoneCardName(live.kind, uiLang), source: sourceForMargin(range, !quizAtStart && (live.kind === 'chapter-note' || live.kind === 'quiz' && !passage)),
       order: quizAtStart ? -3 : live.kind === 'chapter-note' || live.kind === 'quiz' && !passage ? 1e12 : (range?.paragraphIndex ?? 0) * 100000 + (range?.fromWord ?? 0),
       open: desktopOpenId === id, focusEditor: live.kind === 'note' || live.kind === 'chapter-note' || live.kind === 'ask', ...(saved ? foldedPreview(live.kind, saved.messages, raw => marginAnswerPreview(live.kind, raw)) : {}), ...(!saved?.messages.some(message => message.role === 'assistant') && live.kind === 'note' ? { preview: highlightsApi.allHighlights.find(mark => mark.id === live.highlightId)?.note, previewStyle: 'note' as const, previewNote: true } : {}),
       sourceText: passage?.text, free: live.kind === 'chapter-note' || (live.kind === 'note' || live.kind === 'ask') && isSourcePoint(range),
@@ -7499,13 +7509,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const rect = head?.getBoundingClientRect()
       return rect?.height ? { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom } : sourceForMargin(undefined)()
     }
-    const chapterTitle = unitName(book.chapterLabel || '') || book.chapterLabel || 'This chapter'
+    const chapterTitle = unitName(book.chapterLabel || '') || book.chapterLabel || ui('start.thisChapter')
     const act = (label: string, testId: string, run: (anchor: DOMRect) => void) => <button type="button" data-testid={testId}
       onClick={event => run(event.currentTarget.getBoundingClientRect())}><span className="lab-chapter-primer-mark" aria-hidden="true">✧</span>{label}</button>
-    const chapterActs = <div className="lab-start-acts" role="group" aria-label={`${chapterTitle} actions`}>
-      {act('Primer', 'margin-start-primer', () => openChapterNotes('primer', book.chapterNumber, 'pill'))}
-      {act('Summary', 'margin-start-summary', () => chapterSummaryRef.current())}
-      {act('Quiz me', 'margin-start-quiz', anchor => { if (!initialResolving && !book.chaptersProvisional) quizChapterRef.current(anchor, true) })}
+    const chapterActs = <div className="lab-start-acts" role="group" aria-label={ui('start.chapterActions', { chapter: chapterTitle })}>
+      {act(ui('start.primer'), 'margin-start-primer', () => openChapterNotes('primer', book.chapterNumber, 'pill'))}
+      {act(ui('start.summary'), 'margin-start-summary', () => chapterSummaryRef.current())}
+      {act(ui('end.quiz'), 'margin-start-quiz', anchor => { if (!initialResolving && !book.chaptersProvisional) quizChapterRef.current(anchor, true) })}
     </div>
     // Book scroll: level with the chapter's heading, where they stood while the chapter was a neighbour; anchored to
     // the first line of text they dropped by the heading's height at every chapter swap (Anders, 12 Nov 2026).
@@ -7517,15 +7527,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (startCard === 'hint') desktopMarginEntries.push({ id: `start:${book.chapterNumber}`, label: chapterTitle, actions: true, variant: 'hint',
       source: first ? startCardSource : bookScroll ? ownHeadingSource : sourceForMargin(undefined), order: -10, free: true, open: true, onToggle: () => {},
       content: <MarginFirstHint chapterTitle={chapterTitle} onPrimer={FREE_MODE ? undefined : () => openChapterNotes('primer', book.chapterNumber, 'pill')} /> })
-    else desktopMarginEntries.push({ id: `start:${book.chapterNumber}`, label: first ? 'Before you start' : chapterTitle, actions: true, variant: first ? 'start' : 'start-later',
+    else desktopMarginEntries.push({ id: `start:${book.chapterNumber}`, label: first ? ui('start.beforeYouStart') : chapterTitle, actions: true, variant: first ? 'start' : 'start-later',
       source: first ? startCardSource : bookScroll ? ownHeadingSource : sourceForMargin(undefined), order: -10, free: true,
       // "Before you start" opens folded to its greyed label and a + (Anders, 10 Nov 2026); later chapters' actions stay open.
       ...(first ? { collapsible: true, open: startCardOpen, onToggle: () => setStartCardOpen(open => !open) } : { open: true, onToggle: () => {} }),
       content: first ? <div className="lab-start-card" data-testid="margin-start-card">
-        <p className="lab-start-head">The whole book</p>
-        <div className="lab-start-acts" role="group" aria-label="The whole book">
-          {bookPrimer && act('Primer', 'margin-book-primer', () => openDesktopBookCard('primer'))}
-          {act('Summary', 'margin-book-summary', () => openDesktopBookCard('summary'))}
+        <p className="lab-start-head">{ui('start.wholeBook')}</p>
+        <div className="lab-start-acts" role="group" aria-label={ui('start.wholeBook')}>
+          {bookPrimer && act(ui('start.primer'), 'margin-book-primer', () => openDesktopBookCard('primer'))}
+          {act(ui('start.summary'), 'margin-book-summary', () => openDesktopBookCard('summary'))}
         </div>
         <p className="lab-start-head">{chapterTitle}</p>
         {chapterActs}
@@ -7569,14 +7579,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       // Above the reader's chapter, then the reader's chapter (orders -10 … 1e12), then below it.
       const base = index < ownIndex ? -1e16 + index * 1e13 : 1e15 + index * 1e13
       const chapter = unitChapters[index]
-      const title = unitName(chapter.title || '') || chapter.title || 'This chapter'
+      const title = unitName(chapter.title || '') || chapter.title || ui('start.thisChapter')
       if (neighbourStarts) desktopMarginEntries.push({ id: `start:${number}`, label: title, actions: true, variant: 'start-later', source: neighbourSource(number), order: base - 10, free: true,
         open: true, onToggle: () => {},
         content: <div className="lab-start-card is-later" data-testid="margin-neighbour-start-card" data-chapter={number}>
-          <div className="lab-start-acts" role="group" aria-label={`${title} actions`}>
-            {neighbourAct('Primer', 'margin-neighbour-start-primer', () => actOnChapter(number, () => bookScrollActs.current.openChapterNotes('primer', number, 'pill')))}
-            {neighbourAct('Summary', 'margin-neighbour-start-summary', () => actOnChapter(number, () => chapterSummaryRef.current()))}
-            {neighbourAct('Quiz me', 'margin-neighbour-start-quiz', anchor => actOnChapter(number, () => quizChapterRef.current(anchor, true)))}
+          <div className="lab-start-acts" role="group" aria-label={ui('start.chapterActions', { chapter: title })}>
+            {neighbourAct(ui('start.primer'), 'margin-neighbour-start-primer', () => actOnChapter(number, () => bookScrollActs.current.openChapterNotes('primer', number, 'pill')))}
+            {neighbourAct(ui('start.summary'), 'margin-neighbour-start-summary', () => actOnChapter(number, () => chapterSummaryRef.current()))}
+            {neighbourAct(ui('end.quiz'), 'margin-neighbour-start-quiz', anchor => actOnChapter(number, () => quizChapterRef.current(anchor, true)))}
           </div>
         </div> })
       for (const item of ask.conversations.map(inReaderEdition)) {
@@ -7629,7 +7639,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const follow = (shown: () => string) => <PhoneFollowField draft={draftStore} active={desktopOpenId === id} onChange={setDraft}
       onSend={question => { keep(shown()); dictation.stop(); void ask.sendTyped(question, undefined, undefined, { onAccepted: () => setDraft('') }) }}
       onMic={handleMic} micOn={dictation.state !== 'idle'} onTalk={() => continueCatchUp('talk', shown())} disabled={ask.typedLoading} />
-    desktopMarginEntries.push({ id, label: `${kind === 'primer' ? BOOK_PRIMER_TITLE : BOOK_SUMMARY_TITLE} · ${title}`, source: bookStartSource, order: bookCardBand + (kind === 'primer' ? -9 : -8), free: true,
+    desktopMarginEntries.push({ id, label: `${ui(kind === 'primer' ? 'card.primer' : 'card.summary')} · ${title}`, source: bookStartSource, order: bookCardBand + (kind === 'primer' ? -9 : -8), free: true,
       open: desktopOpenId === id, preview: desktopBookPreviews[kind], onToggle: () => toggleMargin(id), onDelete: close,
       content: kind === 'primer'
         ? <LabBookPrimerSheet embedded bookId={book.bookId || 'bible'} bookTitle={title} language={replyCode} onClose={() => setDesktopOpenId(null)} follow={follow} onReady={text => setDesktopBookPreviews(current => current.primer === text ? current : { ...current, primer: text })} />
@@ -7645,7 +7655,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const id = unitRailId(notes), kind = notes.request.kind === 'end' || notes.request.kind === 'sofar' ? 'recap' : 'primer'
     // 'sofar' is a chapter's Summary from its start card: at the chapter's start, named for the action.
     const atStart = notes.request.kind !== 'end' || (notes.as === 'summary' && !notes.atEnd)
-    desktopMarginEntries.push({ id, label: notes.request.kind === 'sofar' || notes.as === 'summary' ? BOOK_SUMMARY_TITLE : kind === 'recap' ? 'Recap' : 'Primer', source: sourceForMargin(notes.railAnchor, !atStart), order: atStart ? -2 : 1e12 - 2, open: desktopOpenId === id,
+    desktopMarginEntries.push({ id, label: ui(notes.request.kind === 'sofar' || notes.as === 'summary' ? 'card.summary' : kind === 'recap' ? 'card.recap' : 'card.primer'), source: sourceForMargin(notes.railAnchor, !atStart), order: atStart ? -2 : 1e12 - 2, open: desktopOpenId === id,
       preview: marginConversations.find(item => item.id === id)?.messages.find(message => message.role === 'assistant')?.content,
       onToggle: () => toggleMargin(id), onDelete: () => { const saved = marginConversations.find(item => item.id === id); if (saved) deleteMarginConversation(saved); setDesktopChapterCards(current => current.filter(item => unitRailId(item) !== id)); setDesktopOpenId(null) }, free: true,
       content: <LabChapterNotesSheet embedded request={notes.request} title={notes.title} own={notes.own} onClose={() => setDesktopOpenId(null)} onChat={(title, beats) => continueChapterNotes('chat', title, beats)} onTalk={(title, beats) => continueChapterNotes('talk', title, beats)} readToken={readSupabaseAccessToken}
@@ -7654,7 +7664,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   if (continuousReader && desktopCatchupShown && !userBook) {
     const id = `mc_unit_catchup_${book.chapterNumber}_${readerEditionKey}`
-    desktopMarginEntries.push({ id, label: desktopCatchupAsSummary ? BOOK_SUMMARY_TITLE : CATCH_UP_TITLE, source: () => sourceForMargin(desktopUnitAnchorsRef.current.get(id))() ?? sourceForFreeUnit(id)(), order: catchUpOrder(id), open: desktopOpenId === id, free: true,
+    desktopMarginEntries.push({ id, label: ui(desktopCatchupAsSummary ? 'card.summary' : 'card.catchUp'), source: () => sourceForMargin(desktopUnitAnchorsRef.current.get(id))() ?? sourceForFreeUnit(id)(), order: catchUpOrder(id), open: desktopOpenId === id, free: true,
       preview: marginConversations.find(item => item.id === id)?.messages.find(message => message.role === 'assistant')?.content,
       onToggle: () => toggleMargin(id), onDelete: () => { const saved = marginConversations.find(item => item.id === id); if (saved) deleteMarginConversation(saved); setDesktopCatchup(false); setDesktopOpenId(null) },
       content: <LabCatchUpSheet embedded bookId={book.bookId || 'bible'} editionKey={readerEditionKey} bookTitle={book.bookTitle} chapters={book.chapters} sections={book.sections} chapterNumber={book.chapterNumber} paragraphIndex={0} completed={false} readToken={readSupabaseAccessToken}
@@ -7665,13 +7675,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   if (continuousReader) for (const note of highlightsApi.chapterNotes.filter(note => note.chapterNumber === book.chapterNumber)) {
     const id = `chapter-note:${note.chapterNumber}`
     if (liveIds.has(id)) continue
-    desktopMarginEntries.push({ id, label: 'Note', source: sourceForMargin(undefined, true), order: 1e12, open: false, preview: note.note, previewStyle: 'note', previewNote: true, free: true, ...notePlacing(note),
+    desktopMarginEntries.push({ id, label: ui('card.note'), source: sourceForMargin(undefined, true), order: 1e12, open: false, preview: note.note, previewStyle: 'note', previewNote: true, free: true, ...notePlacing(note),
       onToggle: () => { setPhoneNote(note.note || ''); openPhoneCard({ kind: 'chapter-note', chapterNumber: note.chapterNumber, chapterLabel: book.chapterLabel }) },
       onDelete: () => { highlightsApi.setChapterNote(note.chapterNumber, ''); setMarginUndo(() => () => { highlightsApi.setChapterNote(note.chapterNumber, note.note || '') }) }, content: null })
   }
   if (continuousReader && desktopCatchup && userBook) {
     const id = `mc_unit_catchup_${book.chapterNumber}_${readerEditionKey}`
-    desktopMarginEntries.push({ id, label: desktopCatchupAsSummary ? BOOK_SUMMARY_TITLE : CATCH_UP_TITLE, source: () => sourceForMargin(desktopUnitAnchorsRef.current.get(id))() ?? sourceForFreeUnit(id)(), order: catchUpOrder(id), open: desktopOpenId === id, free: true,
+    desktopMarginEntries.push({ id, label: ui(desktopCatchupAsSummary ? 'card.summary' : 'card.catchUp'), source: () => sourceForMargin(desktopUnitAnchorsRef.current.get(id))() ?? sourceForFreeUnit(id)(), order: catchUpOrder(id), open: desktopOpenId === id, free: true,
       preview: marginConversations.find(item => item.id === id)?.messages.find(message => message.role === 'assistant')?.content,
       onToggle: () => toggleMargin(id), onDelete: () => { const saved = marginConversations.find(item => item.id === id); if (saved) deleteMarginConversation(saved); setDesktopCatchup(false); setDesktopOpenId(null) },
       content: <LabOwnCatchUpSheet embedded bookHex={userBook.hex} bookTitle={book.bookTitle} chapters={userBook.edition.chapters} chapterNumber={book.chapterNumber} paragraphIndex={0} completed={false} readToken={ownCatchUpToken}
@@ -7763,6 +7773,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   )
 
   return (
+    <ReaderLanguageContext.Provider value={uiLang}>
     <FreeModeSourceContext.Provider value={freeModeSource}>
     <LanguageNoticeContext.Provider value={languageNotice}>
     <SavePlaceContext.Provider value={savePlaceReader}>
@@ -7886,8 +7897,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             type="button"
             className="lab-v2-library-back"
             data-testid="lab-library-back"
-            aria-label={FREE_MODE ? `Back to ${FREE_MODE_HOME_NAME}` : 'Back to library'}
-            title={FREE_MODE ? FREE_MODE_HOME_NAME : privateBook ? 'Your books' : 'Library'}
+            aria-label={FREE_MODE ? ui('top.backTo', { place: FREE_MODE_HOME_NAME }) : ui('top.backToLibrary')}
+            title={FREE_MODE ? FREE_MODE_HOME_NAME : privateBook ? ui('menu.yourBooks') : ui('menu.library')}
             onClick={() => {
               // Free reading mode goes back to the page it came from (/modern-english, /nudansk, /shakespeare), its
               // place kept on this device; the t menu's back row goes to the same page.
@@ -7909,7 +7920,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               type="button"
               className="lab-free-back"
               data-testid="lab-free-back"
-              aria-label={`Back to ${FREE_MODE_HOME_NAME}`}
+              aria-label={ui('top.backTo', { place: FREE_MODE_HOME_NAME })}
               title={FREE_MODE_HOME_NAME}
               onClick={() => { notePlace('hide'); window.location.assign(FREE_MODE_HOME) }}
             >
@@ -7922,7 +7933,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               type="button"
               className="lab-header-book"
               data-testid="lab-header-book"
-              aria-label={`Switch books, currently ${book.bookTitle}`}
+              aria-label={ui('top.switchBooks', { title: book.bookTitle })}
               aria-expanded={bookSwitcherOpen}
               aria-haspopup="dialog"
               onClick={TRY_DEMO ? undefined : openBookSwitcher}
@@ -7935,7 +7946,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             type="button"
             className="lab-header-chapter"
             data-testid="lab-header-chapter"
-            aria-label={paintedChapterLabel ? `Table of contents, ${paintedChapterLabel}` : 'Table of contents'}
+            aria-label={paintedChapterLabel ? ui('top.contentsAt', { chapter: paintedChapterLabel }) : ui('top.contents')}
             onClick={() => { setReaderControlsVisible(true); setTocOpen(true) }}
           >
             <span className="lab-header-chapter-label">{paintedChapterLabel}</span>
@@ -7966,13 +7977,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
                 />
               )}
               {!FREE_MODE && !isPhone && <button type="button" className="lab-header-notebook" data-testid="lab-header-notebook"
-                aria-label="Notebook" title="Notebook"
+                aria-label={ui('menu.notebook')} title={ui('menu.notebook')}
                 onClick={() => handleSuperMenuSelect('notebook')}><ReaderNotebookIcon /></button>}
               {!FREE_MODE && (!privateBook || ownNarration) && <button
                 type="button"
                 className="lab-v2-play"
                 data-testid="lab-v2-play"
-                aria-label={narrationInfo?.loading ? 'Loading audio options' : listen.pending ? 'Cancel audio loading' : listen.playing ? LAB_COPY.pause : LAB_COPY.play}
+                aria-label={narrationInfo?.loading ? ui('top.loadingAudio') : listen.pending ? ui('top.cancelAudio') : listen.playing ? ui('top.pause') : ui('top.play')}
                 disabled={narrationInfo?.loading === true}
                 aria-busy={narrationInfo?.loading || listen.pending || undefined}
                 onClick={handleBarListen}
@@ -7981,7 +7992,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               </button>}
               {/* The /try page's phone reader has no menu (demo mode), so Aa stands in for the menu's Appearance there. */}
               {!FREE_MODE && (!showPhoneChrome || TRY_DEMO) && <button type="button" className="lab-v2-aa" data-testid="lab-header-aa"
-                aria-label="Reading appearance" title="Reading appearance"
+                aria-label={ui('top.appearance')} title={ui('top.appearance')}
                 onClick={() => { setSuperMenuOpen(false); setCompareFromLayout(false); setSuperSheet('reading') }}>Aa</button>}
 {!TRY_DEMO && <LabSuperButton
                 open={superMenuOpen}
@@ -8014,7 +8025,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {!frontispieceVisible && (
         <LabSuperMenu
           open={superMenuOpen}
-          rows={FREE_MODE ? freeModeMenuRows(undefined, languageMenu?.detail) : undefined}
+          rows={FREE_MODE ? freeModeMenuRows(undefined, languageMenu?.detail, uiLang) : undefined}
           language={languageMenu?.detail}
           phone={showPhoneChrome}
           privateBook={privateBook}
@@ -8125,7 +8136,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onChat={text => continueCatchUp('chat', text)}
           onTalk={text => continueCatchUp('talk', text)}
           onTopUp={() => setSuperSheet('account')}
-          card={marginPhone ? { label: phoneCardLabel(catchUpAsSummary ? BOOK_SUMMARY_TITLE : CATCH_UP_TITLE) } : undefined}
+          card={marginPhone ? { label: phoneCardLabel(ui(catchUpAsSummary ? 'card.summary' : 'card.catchUp')) } : undefined}
           {...(showPhoneChrome ? catchUpFollowProps : {})}
         />
       )}
@@ -8134,20 +8145,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const title = book.bookTitle || 'This book'
         const name = bookAction.kind === 'primer' ? BOOK_PRIMER_TITLE : BOOK_SUMMARY_TITLE
         const keep = (text: string) => { if (!text) return false; ask.keepExplanation(`${name} · ${title}`, text, Math.max(0, placeRef.current.paragraphIndex), { bookId: book.bookId || 'bible', chapterNumber: book.chapterNumber }); return true }
+        const shownName = ui(bookAction.kind === 'primer' ? 'card.primer' : 'card.summary')
         const phoneFollow = showPhoneChrome ? {
           follow: (shown: () => string) => pillCardFollow(`book:${bookAction.openedAt}`, () => keep(shown()), () => continueCatchUp('talk', shown())),
           thread: pillCardThread(bookAction.openedAt),
         } : {}
         const close = () => setBookAction(null)
         if (bookAction.kind === 'primer') return <LabBookPrimerSheet key={bookAction.openedAt} bookId={book.bookId || 'bible'} bookTitle={title} language={replyCode} onClose={close}
-          card={marginPhone ? { label: `${name} · ${title}` } : undefined} {...phoneFollow} />
+          card={marginPhone ? { label: `${shownName} · ${title}` } : undefined} {...phoneFollow} />
         if (userBook) return <LabOwnCatchUpSheet key={bookAction.openedAt} wholeBook bookHex={userBook.hex} bookTitle={book.bookTitle} chapters={userBook.edition.chapters}
           chapterNumber={book.chapterNumber} paragraphIndex={0} completed readToken={ownCatchUpToken} onClose={close}
           onChat={text => continueCatchUp('chat', text)} onTalk={text => continueCatchUp('talk', text)} onTopUp={() => { close(); setSuperSheet('account') }} {...phoneFollow} />
         return <LabCatchUpSheet key={bookAction.openedAt} wholeBook bookId={book.bookId || 'bible'} editionKey={readerEditionKey} bookTitle={book.bookTitle}
           chapters={book.chapters} sections={book.sections} chapterNumber={book.chapterNumber} paragraphIndex={0} completed={false}
           readToken={readSupabaseAccessToken} onClose={close} onChat={text => continueCatchUp('chat', text)} onTalk={text => continueCatchUp('talk', text)}
-          onTopUp={() => { close(); setSuperSheet('account') }} card={marginPhone ? { label: `${name} · ${title}` } : undefined} {...phoneFollow} />
+          onTopUp={() => { close(); setSuperSheet('account') }} card={marginPhone ? { label: `${shownName} · ${title}` } : undefined} {...phoneFollow} />
       })()}
       {!frontispieceVisible && chapterNotes && !continuousReader && (
         <LabChapterNotesSheet
@@ -9036,7 +9048,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         </LabPhoneCard>
       )}
       {marginPhone && callFullScreen && (
-        <LabPhoneCard label={phoneCardLabel('Talk')} kind="talk" onClose={endCall}>
+        <LabPhoneCard label={phoneCardLabel(ui('card.talk'))} kind="talk" onClose={endCall}>
           <PhoneTalkFrame>{orbSize => (
             <LabVoiceCall
               view={callView}
@@ -9284,6 +9296,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     </SavePlaceContext.Provider>
     </LanguageNoticeContext.Provider>
     </FreeModeSourceContext.Provider>
+    </ReaderLanguageContext.Provider>
   )
 }
 

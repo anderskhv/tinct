@@ -11,6 +11,9 @@ import type { PhoneCardRange } from './phoneCardPassage'
 import type { CharacterSelection, NamesakeNotice, ReleasedCard } from '../../services/characters/characterCards'
 import { subtitleRepeatsBody } from '../../services/characters/cardSubtitle'
 import { HeadwordLabel } from '../../components/reader/DefinitionFallback'
+import type { LanguageCode } from '../../i18n/languages'
+import { readerText, type ReaderCopyKey } from '../../i18n/readerCopy'
+import { useReaderText } from '../../i18n/useReaderCopy'
 
 /** The streamed lead already displays this initial saved projection. Keep it
  * in storage/chat, but omit the duplicate below the live card's answer. */
@@ -52,6 +55,16 @@ export const PHONE_CARD_NAMES: Record<PhoneCard['kind'], string> = {
   define: 'Define', ask: 'Ask', quiz: 'Quiz me', note: 'Note', 'chapter-note': 'Note',
 }
 
+/** The card's name in the copy table (i18n/readerCopy.ts): PHONE_CARD_NAMES is its English column. */
+const PHONE_CARD_COPY: Record<PhoneCard['kind'], ReaderCopyKey> = {
+  explain: 'card.explain', simplify: 'card.simplify', factcheck: 'card.factcheck', counterpoint: 'card.counterpoint',
+  define: 'card.define', ask: 'card.ask', quiz: 'card.quiz', note: 'card.note', 'chapter-note': 'card.note',
+}
+/** The card's name in the reader's interface language. Saved cards keep the English name (PHONE_CARD_NAMES). */
+export function phoneCardName(kind: PhoneCard['kind'], lang: LanguageCode = 'en'): string {
+  return readerText(lang, PHONE_CARD_COPY[kind])
+}
+
 /**
  * The same released snapshot and cutoff-limited gallery as the desktop character popup.
  *
@@ -63,11 +76,12 @@ export function PhoneCharacterBody({ character, renderFollow }: { character: Cha
   const [gallery, setGallery] = useState(false)
   const [galleryId, setGalleryId] = useState<string | null>(null)
   const card = galleryId ? character.gallery.find(entry => entry.card.id === galleryId)?.card : character.card
-  const roles: Record<string, string> = { central: 'Central figure', major: 'Major figure', supporting: 'Supporting figure', reference: 'Minor figure' }
-  const nonFigureRoles: Record<string, string> = { central: 'Central', major: 'Major', supporting: 'Supporting', reference: 'Minor' }
+  const t = useReaderText()
+  const roles: Record<string, string> = { central: t('card.roleCentralFigure'), major: t('card.roleMajorFigure'), supporting: t('card.roleSupportingFigure'), reference: t('card.roleMinorFigure') }
+  const nonFigureRoles: Record<string, string> = { central: t('card.roleCentral'), major: t('card.roleMajor'), supporting: t('card.roleSupporting'), reference: t('card.roleMinor') }
   const roleLabel = card?.role ? (['person', 'spirit', 'deity'].includes(card.kind) ? roles : nonFigureRoles)[card.role] : null
   const backToTapped = (from: 'gallery' | 'person') => (
-    <button type="button" className="lab-pcard-link lab-pcard-character-back" aria-label={`Back to ${character.card.name}`}
+    <button type="button" className="lab-pcard-link lab-pcard-character-back" aria-label={t('card.backTo', { name: character.card.name })}
       onClick={() => { layoutTrace('char-nav', { to: 'back', from }); setGalleryId(null); setGallery(false) }}>
       <span aria-hidden="true">← </span>{character.card.name}
     </button>
@@ -75,11 +89,11 @@ export function PhoneCharacterBody({ character, renderFollow }: { character: Cha
   return <div className="popup-character lab-pcard-character" data-testid="lab-phone-character-body">
     {gallery ? <>
       {backToTapped('gallery')}
-      <h2>People so far</h2>
+      <h2>{t('card.peopleSoFar')}</h2>
       <div className="popup-character-gallery">
         {[true, false].map(inPassage => {
           const entries = character.gallery.filter(entry => entry.inPassage === inPassage)
-          return entries.length ? <section key={String(inPassage)}><h3>{inPassage ? 'In this passage' : 'Introduced by this passage'}</h3>{entries.map(({ card: entry }, index) =>
+          return entries.length ? <section key={String(inPassage)}><h3>{inPassage ? t('card.inPassage') : t('card.introducedBy')}</h3>{entries.map(({ card: entry }, index) =>
             // The tapped person chosen again in the gallery is the card the reader started from: no way back to show.
             <button type="button" key={entry.id} onClick={() => { layoutTrace('char-nav', { to: 'person', inPassage, i: index }); setGalleryId(entry.id === character.card.id ? null : entry.id); setGallery(false) }}><strong>{entry.name}</strong><span>{entry.subtitle}</span></button>,
           )}</section> : null
@@ -92,7 +106,7 @@ export function PhoneCharacterBody({ character, renderFollow }: { character: Cha
       {card.subtitle && !subtitleRepeatsBody(card.subtitle, card.body) && <p className="popup-character-subtitle">{card.subtitle}</p>}
       <p>{card.body}</p>
       <div className="lab-pcard-character-links">
-        <button type="button" className="lab-pcard-link" onClick={() => { layoutTrace('char-nav', { to: 'gallery' }); setGallery(true) }}>People so far<span aria-hidden="true"> →</span></button>
+        <button type="button" className="lab-pcard-link" onClick={() => { layoutTrace('char-nav', { to: 'gallery' }); setGallery(true) }}>{t('card.peopleSoFar')}<span aria-hidden="true"> →</span></button>
       </div>
       {renderFollow(card)}
     </>}
@@ -104,6 +118,10 @@ export function PhoneCharacterBody({ character, renderFollow }: { character: Cha
  * hears the whole answer once (it is then carried into a follow-up).
  */
 export function PhoneStreamAnswer({ request, onReady, plain = false }: { request: (onDelta: (text: string) => void) => Promise<string>; onReady?: (answer: string) => void; /** No bold first sentence (Simplify). */ plain?: boolean }) {
+  const t = useReaderText()
+  const failedText = t('card.loadFailed')
+  const failedRef = useRef(failedText)
+  failedRef.current = failedText
   const [answer, setAnswer] = useState('')
   const [status, setStatus] = useState<'loading' | 'streaming' | 'ready' | 'error' | 'resting'>('loading')
   const [attempt, setAttempt] = useState(0)
@@ -118,14 +136,14 @@ export function PhoneStreamAnswer({ request, onReady, plain = false }: { request
     void requestRef.current(text => { if (active && text) { setAnswer(text); setStatus('streaming') } }).then(text => {
       if (!active) return
       setAnswer(text); setStatus('ready'); readyRef.current?.(text)
-    }).catch(error => { if (active) { setFailure(error instanceof LabChatError ? error.message : 'The answer could not be loaded. Please try again.'); setStatus(isAiRestingError(error) ? 'resting' : 'error') } })
+    }).catch(error => { if (active) { setFailure(error instanceof LabChatError ? error.message : failedRef.current); setStatus(isAiRestingError(error) ? 'resting' : 'error') } })
     return () => { active = false }
   }, [attempt])
   return (
     <div className="lab-pcard-stream" data-state={status} data-testid="lab-phone-card-stream" aria-live="polite" aria-busy={status === 'loading' || status === 'streaming'}>
       {answer ? <PhoneAnswer text={answer} plain={plain} /> : status === 'loading' ? <PhoneWait /> : null}
       {status === 'resting' && <p className="lab-pcard-status">{LAB_COPY.aiResting}</p>}
-      {status === 'error' && <p className="lab-pcard-status">{failure} <button type="button" className="lab-pcard-link" data-testid="lab-phone-card-retry" onClick={() => setAttempt(value => value + 1)}>Retry</button></p>}
+      {status === 'error' && <p className="lab-pcard-status">{failure} <button type="button" className="lab-pcard-link" data-testid="lab-phone-card-retry" onClick={() => setAttempt(value => value + 1)}>{t('card.retry')}</button></p>}
     </div>
   )
 }
@@ -266,6 +284,9 @@ export function PhoneQuizBody({ request, mark, draft, setDraft, onMic, micOn, in
   /** One completed result, as soon as the last question is marked or revealed (once per quiz). */
   onComplete?: (summary: string) => void
 }) {
+  // The card's words in the reader's interface language; the summary handed to the AI stays English (VERDICT_WORD).
+  const t = useReaderText()
+  const verdictWord = (verdict: QuizResult['verdict']) => verdict === 'shown' ? '' : t(verdict === 'right' ? 'quiz.right' : verdict === 'nearly' ? 'quiz.nearly' : 'quiz.notYet')
   const [questions, setQuestions] = useState<QuizQuestion[] | null>(null)
   const [status, setStatus] = useState<'loading' | 'streaming' | 'ready' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)
@@ -343,11 +364,11 @@ export function PhoneQuizBody({ request, mark, draft, setDraft, onMic, micOn, in
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done, attempt])
   const body = status === 'loading' || waitingNext
-    ? <div className="lab-pcard-quiz-writing" data-testid="lab-phone-quiz-writing" {...{ [PHONE_CARD_BUSY_ATTR]: '' }}><p className="lab-pcard-status">Writing questions…</p><PhoneWait /></div>
-    : status === 'error' || !questions ? <p className="lab-pcard-status"><button type="button" className="lab-pcard-link" data-testid="lab-phone-card-retry" onClick={() => setAttempt(value => value + 1)}>Retry</button></p>
+    ? <div className="lab-pcard-quiz-writing" data-testid="lab-phone-quiz-writing" {...{ [PHONE_CARD_BUSY_ATTR]: '' }}><p className="lab-pcard-status">{t('quiz.writing')}</p><PhoneWait /></div>
+    : status === 'error' || !questions ? <p className="lab-pcard-status"><button type="button" className="lab-pcard-link" data-testid="lab-phone-card-retry" onClick={() => setAttempt(value => value + 1)}>{t('card.retry')}</button></p>
     : (
       <div className="lab-pcard-quiz" data-testid="lab-phone-quiz">
-        <p className="lab-pcard-count">{at + 1} of {total}</p>
+        <p className="lab-pcard-count">{t('quiz.count', { n: at + 1, total })}</p>
         <p className="lab-pcard-question" data-testid="lab-phone-quiz-question">{questions[at].q}</p>
         {result && (result.turns?.length ?? 0) > 0 && <div className="lab-pcard-quiz-history" data-testid="lab-phone-quiz-history">
           {result.turns!.slice(0, -1).map((turn, turnIndex) => <p key={turnIndex} className={turn.role === 'reader' ? 'lab-pcard-question' : undefined}>{turn.text}</p>)}
@@ -355,11 +376,11 @@ export function PhoneQuizBody({ request, mark, draft, setDraft, onMic, micOn, in
         {result && <div className="lab-pcard-answer">
           {result.verdict === 'shown'
             ? <p><strong className="lab-pcard-lead">{questions[at].answer}</strong>{questions[at].why ? ` ${questions[at].why}` : ''}</p>
-            : <p><strong className="lab-pcard-lead">{VERDICT_WORD[result.verdict]}</strong>{result.feedback ? ` ${result.feedback}` : ''}</p>}
+            : <p><strong className="lab-pcard-lead">{verdictWord(result.verdict)}</strong>{result.feedback ? ` ${result.feedback}` : ''}</p>}
         </div>}
         {pendingAnswer && <p className="lab-pcard-question" data-testid="lab-phone-quiz-pending-answer">{pendingAnswer}</p>}
         {marking && <PhoneWait />}
-        {markError && <p role="status">Couldn’t check that answer. Please try again.</p>}
+        {markError && <p role="status">{t('quiz.checkFailed')}</p>}
       </div>
     )
   const asking = (status === 'ready' || writing) && !!questions && at < questions.length
@@ -372,15 +393,15 @@ export function PhoneQuizBody({ request, mark, draft, setDraft, onMic, micOn, in
         <div className="lab-pcard-quiz-foot">
           {!result
             ? <>
-                <PhoneFollow value={draft} onChange={setDraft} onSend={submit} onMic={onMic} micOn={micOn} placeholder="Your answer" label="Your answer" inputRef={inputRef} disabled={marking} />
-                <button type="button" className="lab-pcard-link" data-testid="lab-phone-quiz-show" disabled={marking} onClick={() => setResults(current => { const next = [...current]; next[at] = { verdict: 'shown', feedback: '' }; return next })}>Show answer</button>
+                <PhoneFollow value={draft} onChange={setDraft} onSend={submit} onMic={onMic} micOn={micOn} placeholder={t('quiz.yourAnswer')} label={t('quiz.yourAnswer')} inputRef={inputRef} disabled={marking} />
+                <button type="button" className="lab-pcard-link" data-testid="lab-phone-quiz-show" disabled={marking} onClick={() => setResults(current => { const next = [...current]; next[at] = { verdict: 'shown', feedback: '' }; return next })}>{t('quiz.showAnswer')}</button>
               </>
-            : <>{canReply && <PhoneFollow value={draft} onChange={setDraft} onSend={submit} onMic={onMic} micOn={micOn} placeholder="Ask about your answer" label="Ask about your answer" inputRef={inputRef} disabled={marking} />}
-              {!last && <button type="button" disabled={marking} className="lab-pcard-link" data-testid="lab-phone-quiz-next" onClick={() => { setIndex(value => value + 1); setDraft(''); setMarkError(false) }}>Next question →</button>}</>}
+            : <>{canReply && <PhoneFollow value={draft} onChange={setDraft} onSend={submit} onMic={onMic} micOn={micOn} placeholder={t('quiz.askAboutAnswer')} label={t('quiz.askAboutAnswer')} inputRef={inputRef} disabled={marking} />}
+              {!last && <button type="button" disabled={marking} className="lab-pcard-link" data-testid="lab-phone-quiz-next" onClick={() => { setIndex(value => value + 1); setDraft(''); setMarkError(false) }}>{t('quiz.next')}</button>}</>}
         </div>
       )}
       {done && questions && <div className="lab-pcard-body-inner">
-        <div className="lab-pcard-answer" data-testid="lab-phone-quiz-score"><p><strong className="lab-pcard-lead">{answered ? `${right} of ${answered}` : `${questions.length} of ${questions.length} shown`}</strong></p></div>
+        <div className="lab-pcard-answer" data-testid="lab-phone-quiz-score"><p><strong className="lab-pcard-lead">{answered ? t('quiz.score', { right, answered }) : t('quiz.allShown', { n: questions.length })}</strong></p></div>
         {thread}
       </div>}
       {done && <div className="lab-pcard-quiz-foot">
@@ -388,7 +409,7 @@ export function PhoneQuizBody({ request, mark, draft, setDraft, onMic, micOn, in
         <button type="button" className="lab-pcard-link" data-testid="lab-phone-quiz-again" onClick={() => {
           // Cleared in the same render as the new attempt, so the finished one is not completed again under its number.
           setStatus('loading'); setQuestions(null); setIndex(0); setResults([]); setMarkError(false); setDraft(''); setAttempt(value => value + 1)
-        }}>Try another quiz</button>
+        }}>{t('quiz.another')}</button>
       </div>}
     </>
   )
@@ -399,9 +420,10 @@ export function PhoneQuizBody({ request, mark, draft, setDraft, onMic, micOn, in
  * bold and italic (notes/NoteField.tsx, Anders 13 Nov 2026). On the phone its B / I / • row sits above the keyboard.
  */
 export function PhoneNoteBody({ value, onChange, inputRef, chapter = false, phone = false }: { value: string; onChange: (text: string) => void; inputRef?: MutableRefObject<HTMLElement | null>; chapter?: boolean; phone?: boolean }) {
+  const t = useReaderText()
   return (
     <NoteField value={value} onChange={onChange} inputRef={inputRef} keyboardBar={phone}
-      placeholder={chapter ? 'A note on this chapter' : 'Add a note…'} ariaLabel={chapter ? 'Chapter note' : 'Highlight note'} />
+      placeholder={t(chapter ? 'note.chapterPlaceholder' : 'note.placeholder')} ariaLabel={t(chapter ? 'note.chapterLabel' : 'note.highlightLabel')} />
   )
 }
 

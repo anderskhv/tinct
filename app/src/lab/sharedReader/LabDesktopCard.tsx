@@ -3,10 +3,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { useReaderWindow } from '../useReaderWindow'
 import { PhoneIcon, type LabPhoneCardProps } from '../marginPhone/LabPhoneCard'
 import { desktopCardPlace, type CardBox } from './desktopCardPlace'
+import { useReaderText } from '../../i18n/useReaderCopy'
 import './desktopCard.css'
 
 /** The same response body and Notebook flow as a phone card, placed outside selected ink. */
-export function LabDesktopCard({ label, kind, onClose, onDelete, deleteLabel = 'Delete', children, foot, testId = 'lab-phone-card', getAnchor, hasPassage = false, passageText, embedded = false, notebook = false }: LabPhoneCardProps & { getAnchor?: () => CardBox | null; hasPassage?: boolean; passageText?: string; embedded?: boolean }) {
+export function LabDesktopCard({ label, kind, onClose, onDelete, deleteLabel: deleteAsked, children, foot, testId = 'lab-phone-card', getAnchor, hasPassage = false, passageText, embedded = false, notebook = false }: LabPhoneCardProps & { getAnchor?: () => CardBox | null; hasPassage?: boolean; passageText?: string; embedded?: boolean }) {
+  const t = useReaderText()
+  const deleteLabel = deleteAsked ?? t('card.delete')
   const ref = useRef<HTMLElement | null>(null)
   const windowRef = useReaderWindow<HTMLElement>(`card-${kind}`, !embedded)
   const setRef = useCallback((node: HTMLElement | null) => { ref.current = node; windowRef(node) }, [windowRef])
@@ -66,7 +69,7 @@ export function LabDesktopCard({ label, kind, onClose, onDelete, deleteLabel = '
     <header className="lab-pcard-head" data-reader-window-handle>
       <span className="lab-pcard-label" data-testid="lab-phone-card-label">{label}</span>
       {onDelete && <button type="button" className="lab-pcard-bin" data-reader-window-control data-testid="lab-phone-card-delete" aria-label={deleteLabel} onClick={onDelete}><PhoneIcon name="trash" /></button>}
-      <button type="button" className="lab-pcard-bin" data-reader-window-control aria-label="Close card" onClick={onClose}><PhoneIcon name="close" /></button>
+      <button type="button" className="lab-pcard-bin" data-reader-window-control aria-label={t('card.close')} onClick={onClose}><PhoneIcon name="close" /></button>
     </header>
     <div className="lab-pcard-body" data-reader-window-control data-testid="lab-phone-card-body">{children}</div>
     {foot && <div className="lab-desktop-card-foot" data-reader-window-control>{foot}</div>}

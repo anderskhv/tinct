@@ -1,6 +1,7 @@
 import { useMemo, useState, type PointerEvent } from 'react'
 import { notePlainText } from '../notes/noteMarkdown'
 import { tokenizeHearingWords } from '../labHearing'
+import { useReaderText } from '../../i18n/useReaderCopy'
 import type { LabHighlight } from '../labHighlights'
 import type { ContinuousReaderAnchor } from './continuousReaderWindow'
 
@@ -27,6 +28,7 @@ export function SourceMinimap({ paragraphs, visible, visibleEnd, bookMap, highli
   /** Book scroll (try-out): a tick at every chapter's start, the reader's own included. */
   chapterMarks?: boolean
 }) {
+  const t = useReaderText()
   const model = useMemo(() => {
     const weights = paragraphs.map(p => Math.max(1, tokenizeHearingWords(p).length))
     const starts: number[] = []
@@ -100,9 +102,9 @@ export function SourceMinimap({ paragraphs, visible, visibleEnd, bookMap, highli
           <rect className="source-minimap-activity-ink" x={5} y={y} width={21} height={Math.max(2.5, height)} rx={.7} /></g>
     })
   }, [book, bookMap, unitMarks, mapHeight])
-  return <svg className="source-minimap" data-testid="source-minimap" style={{ height: `min(calc(100dvh - 200px), ${mapHeight}px)` }} viewBox={`0 0 34 ${mapHeight}`} preserveAspectRatio="none" role="group" aria-label="Chapter reading overview">
-    <g role="slider" tabIndex={0} aria-label={book ? "Book position" : "Chapter position"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}
-    aria-valuetext={`${Math.round(progress * 100)}% through ${book ? "this book" : "this chapter"}`}
+  return <svg className="source-minimap" data-testid="source-minimap" style={{ height: `min(calc(100dvh - 200px), ${mapHeight}px)` }} viewBox={`0 0 34 ${mapHeight}`} preserveAspectRatio="none" role="group" aria-label={t('foot.overview')}>
+    <g role="slider" tabIndex={0} aria-label={t(book ? 'foot.bookPosition' : 'foot.chapterPosition')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}
+    aria-valuetext={t(book ? 'foot.throughBook' : 'foot.throughChapter', { percent: Math.round(progress * 100) })}
     onPointerDown={event => { event.preventDefault(); event.currentTarget.setPointerCapture?.(event.pointerId); setDragging(true); jump(event) }}
     onPointerMove={event => { if (dragging) jump(event) }} onPointerUp={() => setDragging(false)} onPointerCancel={() => setDragging(false)}
     onKeyDown={event => {
@@ -163,6 +165,6 @@ export function SourceMinimap({ paragraphs, visible, visibleEnd, bookMap, highli
       </g>
     })}
     {unitMarkNodes}
-    <text x={17} y={mapHeight + 20} className="source-minimap-progress" data-testid="source-map-progress" aria-label={`${Math.round(progress * 100)}% through ${book ? 'this book' : 'this chapter'}`}>{Math.round(progress * 100)}%</text>
+    <text x={17} y={mapHeight + 20} className="source-minimap-progress" data-testid="source-map-progress" aria-label={t(book ? 'foot.throughBook' : 'foot.throughChapter', { percent: Math.round(progress * 100) })}>{Math.round(progress * 100)}%</text>
   </svg>
 }

@@ -23,6 +23,7 @@ import './labCatchUp.css'
 import { AI_ALLOWANCE_ENFORCED } from '../aiAllowanceSwitch'
 import { LabPhoneCard } from './marginPhone/LabPhoneCard'
 import { FREE_MODE } from './freeMode/freeModeContext'
+import { useReaderText } from '../i18n/useReaderCopy'
 
 export const CATCH_UP_TITLE = 'Catch me up'
 /** The whole book's Summary, from the book's start actions. */
@@ -81,6 +82,8 @@ interface EntryState { state: CatchUpLoadState; summary?: string; allowanceUsed?
  */
 export function LabCatchUpSheet(props: LabCatchUpSheetProps) {
   const { bookId, editionKey, bookTitle, chapters, sections, chapterNumber, paragraphIndex, completed, paragraphs, form, readToken, onClose, onChat, onTalk, onTopUp, card, follow, thread, embedded = false, onReady, wholeBook = false } = props
+  const t = useReaderText()
+  const sheetTitle = t(wholeBook ? 'card.summary' : 'card.catchUp')
   // The place is captured once, when the sheet opens.
   const [entries] = useState<CatchUpEntry[]>(() => {
     const units = catchUpUnits({ title: bookTitle || bookId, chapters, sections, bible: bookId === 'bible' })
@@ -223,7 +226,7 @@ export function LabCatchUpSheet(props: LabCatchUpSheetProps) {
                   ) : status?.state === 'error' ? (<>
                     {status.allowanceUsed && <LabBalanceEmptyLine onTopUp={onTopUp} testId="lab-catch-up-balance" />}
                     {status.resting && <p className="lab-catch-up-balance" data-testid="lab-catch-up-resting">{LAB_COPY.aiResting}</p>}
-                    <button type="button" className="lab-catch-up-retry" data-testid="lab-catch-up-retry" onClick={() => { setCoolUntil(0); load(entry) }}>Retry</button>
+                    <button type="button" className="lab-catch-up-retry" data-testid="lab-catch-up-retry" onClick={() => { setCoolUntil(0); load(entry) }}>{t('card.retry')}</button>
                   </>) : (
                     // Every entry's slot, in reading order, from the start: a quiet placeholder the size of the
                     // longest entry it can hold, so nothing below moves when the text arrives (Anders, 4 Nov 2026).
@@ -236,7 +239,7 @@ export function LabCatchUpSheet(props: LabCatchUpSheetProps) {
             })}
             {!wholeBook && <li className="lab-catch-up-here" data-testid="lab-catch-up-here">
               <span className="lab-catch-up-dot" aria-hidden="true" />
-              You are here
+              {t('card.youAreHere')}
             </li>}
           </ol>
           {thread}
@@ -244,9 +247,9 @@ export function LabCatchUpSheet(props: LabCatchUpSheetProps) {
   )
   const foot = follow ? <div className="lab-catch-up-foot is-follow">{follow(shownText)}</div> : (
         <div className="lab-catch-up-foot lab-chapter-notes-foot">
-          <button type="button" className="lab-chapter-notes-tool" data-testid="lab-catch-up-chat" aria-label="Chat" onClick={() => onChat(shownText())}><RowIcon id="chat" /></button>
+          <button type="button" className="lab-chapter-notes-tool" data-testid="lab-catch-up-chat" aria-label={t('menu.chat')} onClick={() => onChat(shownText())}><RowIcon id="chat" /></button>
           {/* Free reading mode offers no Talk (freeMode.ts). */}
-          {!FREE_MODE && <button type="button" className="lab-chapter-notes-tool" data-testid="lab-catch-up-talk" aria-label="Talk" onClick={() => onTalk(shownText())}><RowIcon id="talk" /></button>}
+          {!FREE_MODE && <button type="button" className="lab-chapter-notes-tool" data-testid="lab-catch-up-talk" aria-label={t('menu.talk')} onClick={() => onTalk(shownText())}><RowIcon id="talk" /></button>}
         </div>
   )
   const readyText = shownText()
@@ -256,11 +259,11 @@ export function LabCatchUpSheet(props: LabCatchUpSheetProps) {
   if (card) return <LabPhoneCard label={card.label} kind={wholeBook ? 'book-summary' : 'catchup'} onClose={onClose} foot={follow?.(shownText)} testId="lab-phone-card">{timeline}</LabPhoneCard>
   return (
     <div className="lab-v2-sheet-layer lab-catch-up-layer" data-testid="lab-catch-up-layer">
-      <button type="button" className="lab-super-scrim" data-testid="lab-catch-up-scrim" aria-label="Close" onClick={onClose} />
-      <section ref={windowRef} className="lab-v2-sheet lab-catch-up" data-testid="lab-catch-up" data-layer="catchup" aria-label={wholeBook ? BOOK_SUMMARY_TITLE : CATCH_UP_TITLE}>
+      <button type="button" className="lab-super-scrim" data-testid="lab-catch-up-scrim" aria-label={t('sheet.close')} onClick={onClose} />
+      <section ref={windowRef} className="lab-v2-sheet lab-catch-up" data-testid="lab-catch-up" data-layer="catchup" aria-label={sheetTitle}>
         <div className="lab-v2-head is-titled" data-reader-window-handle>
-          <h2 className="lab-v2-title">{wholeBook ? BOOK_SUMMARY_TITLE : CATCH_UP_TITLE}</h2>
-          <button type="button" className="lab-v2-dismiss" data-testid="lab-catch-up-close" aria-label="Close" onClick={onClose}>×</button>
+          <h2 className="lab-v2-title">{sheetTitle}</h2>
+          <button type="button" className="lab-v2-dismiss" data-testid="lab-catch-up-close" aria-label={t('sheet.close')} onClick={onClose}>×</button>
         </div>
         {timeline}
         {foot}

@@ -29,6 +29,8 @@ import { getBook } from '../data/bookRegistry'
 import { LabOfflineRow } from './LabOfflineRow'
 import { offlineEditionKeys } from './labOfflineBook'
 import { isUserBookId } from './userBook/userBookId'
+import { useReaderLanguage, useReaderText } from '../i18n/useReaderCopy'
+import type { ReaderCopyKey } from '../i18n/readerCopy'
 
 export interface LabV2SheetProps {
   bookId?: string
@@ -157,6 +159,7 @@ function LayoutSlider({ label, icon, value, min, max, step, onChange, testId }: 
   label: string; icon: ReactNode; value: number; min: number; max: number; step: number;
   onChange: (value: number) => void; testId: string
 }) {
+  const t = useReaderText()
   const [draft, setDraft] = useState(String(value))
   useEffect(() => setDraft(String(value)), [value])
   const commit = () => {
@@ -170,7 +173,7 @@ function LayoutSlider({ label, icon, value, min, max, step, onChange, testId }: 
     <span aria-hidden="true">{icon}</span>
     <input type="range" className="lab-v2-slider" aria-label={label} data-testid={testId}
       min={min} max={max} step={step} value={value} onChange={event => onChange(Number(event.target.value))} />
-    <input className="lab-v2-layout-value" inputMode="decimal" aria-label={label + ' value'}
+    <input className="lab-v2-layout-value" inputMode="decimal" aria-label={t('sheet.value', { label })}
       value={draft} onChange={event => setDraft(event.target.value)} onBlur={commit}
       onKeyDown={event => { if (event.key === 'Enter') { commit(); event.currentTarget.blur() } }} />
   </div>
@@ -235,6 +238,9 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
     return () => window.removeEventListener('tinct:display-profile', update)
   }, [])
   const windowRef = useReaderWindow<HTMLElement>('settings', !!layer)
+  // The sheets' words in the reader's interface language (i18n/readerCopy.ts).
+  const t = useReaderText()
+  const lang = useReaderLanguage()
   useEffect(() => {
     if (!layer) return
     const onKey = (event: KeyboardEvent) => {
@@ -251,7 +257,7 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
   if (!layer || layer === 'catchup' || layer === 'account') return null
 
   const font = labReadingFont(prefs.fontFamily)
-  const title = labV2SheetTitle(layer)
+  const title = labV2SheetTitle(layer, lang)
   const editionName = (key: string) => {
     const edition = editions.find(item => item.key === key)
     return edition ? readerEditionLabel(edition) : key
@@ -279,24 +285,24 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
   const voiceRows = (
     <div className="lab-v2-rows">
       <SelectRow
-        label="Voice"
+        label={t('sheet.voice')}
         testId="lab-v2-narration-voice"
         value={narrationPilot?.info?.provider !== 'grok' ? prefs.voicePersona
           : onAccountVoice ? (narrationPilot?.voice === 'm' ? 'male' : narrationPilot?.voice === 'f' ? 'female' : prefs.voicePersona)
           : prefs.audiobookVoice || prefs.voicePersona}
         options={narrationPilot?.info?.provider === 'grok' ? [
-          { value: 'female', label: 'Ara · Female' },
-          { value: 'male', label: 'Helios · Male' },
-          { value: 'orion', label: 'Orion · Male' },
-          { value: 'eve', label: 'Eve · Female' },
-        ] : [{ value: 'female', label: 'Female' }, { value: 'male', label: 'Male' }]}
+          { value: 'female', label: `Ara · ${t('sheet.female')}` },
+          { value: 'male', label: `Helios · ${t('sheet.male')}` },
+          { value: 'orion', label: `Orion · ${t('sheet.male')}` },
+          { value: 'eve', label: `Eve · ${t('sheet.female')}` },
+        ] : [{ value: 'female', label: t('sheet.female') }, { value: 'male', label: t('sheet.male') }]}
         onChange={value => {
           if (value !== 'orion' && value !== 'eve') onPrefs({ ...prefs, audiobookVoice: null, voicePersona: value === 'male' ? 'male' : 'female', voicePersonaChosen: true })
           else if (onAccountVoice) onAccountVoice()
           else onPrefs({ ...prefs, audiobookVoice: value, voicePersonaChosen: true })
         }}
       />
-      <SelectRow label="Speed" testId="lab-v2-audio-speed" value={String(prefs.audioSpeed)}
+      <SelectRow label={t('sheet.speed')} testId="lab-v2-audio-speed" value={String(prefs.audioSpeed)}
         options={[...new Set([0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, prefs.audioSpeed])].sort((a, b) => a - b).map(value => ({ value: String(value), label: value + '×' }))}
         onChange={value => onPrefs({ ...prefs, audioSpeed: Number(value) })} />
     </div>
@@ -306,10 +312,10 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
   // A play's layout (the phone): Book settings, the book's own layout.
   const shakespeareRow = (
     <div className="lab-v2-row is-select">
-      <span className="lab-v2-row-label">Shakespeare layout</span>
-      <Value>{prefs.shakespeareLayout === 'flowing' ? 'Flowing text' : 'Verse lines'}</Value>
-      <select className="lab-v2-row-select" aria-label="Shakespeare layout" value={prefs.shakespeareLayout || 'verse'} onChange={event => onPrefs({ ...prefs, shakespeareLayout: event.target.value as 'verse' | 'flowing' })}>
-        <option value="verse">Verse lines</option><option value="flowing">Flowing text</option>
+      <span className="lab-v2-row-label">{t('sheet.shakespeareLayout')}</span>
+      <Value>{t(prefs.shakespeareLayout === 'flowing' ? 'sheet.flowingText' : 'sheet.verseLines')}</Value>
+      <select className="lab-v2-row-select" aria-label={t('sheet.shakespeareLayout')} value={prefs.shakespeareLayout || 'verse'} onChange={event => onPrefs({ ...prefs, shakespeareLayout: event.target.value as 'verse' | 'flowing' })}>
+        <option value="verse">{t('sheet.verseLines')}</option><option value="flowing">{t('sheet.flowingText')}</option>
       </select>
     </div>
   )
@@ -318,22 +324,22 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
     ? (
       <div className="lab-v2-head is-titled" data-reader-window-handle>
         <h2 className="lab-v2-title">{title}</h2>
-        <button type="button" className="lab-v2-dismiss" data-testid="lab-v2-sheet-close" aria-label="Close" onClick={onClose}>×</button>
+        <button type="button" className="lab-v2-dismiss" data-testid="lab-v2-sheet-close" aria-label={t('sheet.close')} onClick={onClose}>×</button>
       </div>
     )
     : (
       <div className="lab-v2-head is-centred" data-reader-window-handle>
         {picker ? (
-          <button type="button" className="lab-v2-back" data-testid="lab-v2-sheet-back" onClick={() => onLayer(layer === 'audioEdition' ? 'audio' : layer === 'compareEdition' && compareFromLayout ? 'reading' : 'editions')}>{layer === 'audioEdition' ? '‹ Audio settings' : layer === 'compareEdition' && compareFromLayout ? '‹ Appearance' : '‹ Book settings'}</button>
+          <button type="button" className="lab-v2-back" data-testid="lab-v2-sheet-back" onClick={() => onLayer(layer === 'audioEdition' ? 'audio' : layer === 'compareEdition' && compareFromLayout ? 'reading' : 'editions')}>‹ {t(layer === 'audioEdition' ? 'menu.audioSettings' : layer === 'compareEdition' && compareFromLayout ? 'menu.appearance' : 'menu.bookSettings')}</button>
         ) : layer === 'font' ? (
-          <button type="button" className="lab-v2-back" data-testid="lab-v2-sheet-back" onClick={() => onLayer('advanced')}>‹ Advanced</button>
+          <button type="button" className="lab-v2-back" data-testid="lab-v2-sheet-back" onClick={() => onLayer('advanced')}>‹ {t('sheet.advancedBack')}</button>
         ) : layer === 'advanced' ? (
-          <button type="button" className="lab-v2-back" data-testid="lab-v2-sheet-back" onClick={() => onLayer('reading')}>‹ Appearance</button>
+          <button type="button" className="lab-v2-back" data-testid="lab-v2-sheet-back" onClick={() => onLayer('reading')}>‹ {t('menu.appearance')}</button>
         ) : (
-          <button type="button" className="lab-v2-dismiss" data-testid="lab-v2-sheet-close" aria-label="Close" onClick={onClose}>×</button>
+          <button type="button" className="lab-v2-dismiss" data-testid="lab-v2-sheet-close" aria-label={t('sheet.close')} onClick={onClose}>×</button>
         )}
         <h2 className="lab-v2-title">{title}</h2>
-        <button type="button" className="lab-v2-confirm" data-testid="lab-v2-sheet-confirm" aria-label="Done" onClick={onClose}>✓</button>
+        <button type="button" className="lab-v2-confirm" data-testid="lab-v2-sheet-confirm" aria-label={t('sheet.done')} onClick={onClose}>✓</button>
       </div>
     )
 
@@ -343,7 +349,7 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
         type="button"
         className="lab-super-scrim"
         data-testid="lab-v2-sheet-scrim"
-        aria-label="Close"
+        aria-label={t('sheet.close')}
         onClick={onClose}
       />
       <section
@@ -358,8 +364,8 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
           {layer === 'reading' && (
             <>
               {(readerLayout || margin) && (
-                <div className="lab-v2-layout-choices" role="group" aria-label="Layout">
-                  <p className="lab-v2-group-label">Layout</p>
+                <div className="lab-v2-layout-choices" role="group" aria-label={t('sheet.layout')}>
+                  <p className="lab-v2-group-label">{t('sheet.layout')}</p>
                   <div className="lab-v2-group">
                     {readerLayout
                       ? (['margin', 'two-page', ...(readerLayout.compareAvailable ? ['compare' as const] : [])] as const).map(layout => (
@@ -367,14 +373,14 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
                           data-testid={`lab-v2-layout-${layout}`} aria-pressed={readerLayout.active === layout}
                           onClick={() => readerLayout.onChoose(layout)}>
                           <span className={`lab-v2-layout-miniature is-${layout}`} aria-hidden="true"><i /><i /><i /></span>
-                          <span className="lab-v2-edition-name"><span>{layout === 'two-page' ? 'Two-page' : layout === 'compare' ? 'Compare' : 'Margin'}</span>
-                            <small className="lab-v2-layout-description">{layout === 'two-page' ? 'Turn through two facing pages.' : layout === 'compare' ? 'Read compatible versions side by side.' : 'Flowing text with room for passage cards.'}</small>
+                          <span className="lab-v2-edition-name"><span>{t(layout === 'two-page' ? 'sheet.layoutTwoPage' : layout === 'compare' ? 'sheet.layoutCompare' : 'sheet.layoutMargin')}</span>
+                            <small className="lab-v2-layout-description">{t(layout === 'two-page' ? 'sheet.layoutTwoPageHint' : layout === 'compare' ? 'sheet.layoutCompareHint' : 'sheet.layoutMarginHint')}</small>
                           </span>
                           <span className="lab-v2-edition-check" aria-hidden="true">{readerLayout.active === layout ? '✓' : ''}</span>
                         </button>
                       ))
                       : <button type="button" className="lab-v2-edition-option" data-testid="lab-v2-layout-margin" onClick={margin!.onOpen}>
-                          <span className="lab-v2-edition-name">Margin</span><span aria-hidden="true">›</span>
+                          <span className="lab-v2-edition-name">{t('sheet.layoutMargin')}</span><span aria-hidden="true">›</span>
                         </button>}
                   </div>
                 </div>
@@ -382,7 +388,7 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
               {bookScroll && (
                 <button type="button" className="lab-v2-row is-toggle" role="switch" aria-checked={bookScroll.on}
                   data-testid="lab-v2-book-scroll" onClick={bookScroll.onToggle}>
-                  <span className="lab-v2-row-label">Whole-book scroll</span>
+                  <span className="lab-v2-row-label">{t('sheet.bookScroll')}</span>
                   <span className="lab-v2-switch" aria-hidden="true"><span className="lab-v2-switch-knob" /></span>
                 </button>
               )}
@@ -397,13 +403,13 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
                     onClick={() => { setEinkProfile(false); window.dispatchEvent(new Event('tinct:appearance-reset')); onPrefs({ ...prefs, theme, darkMode: theme === 'dark' }) }}
                   >
                     <span className="lab-v2-theme-face">Aa</span>
-                    <span className="lab-v2-theme-label">{label}</span>
+                    <span className="lab-v2-theme-label">{t(`sheet.theme${theme.charAt(0).toUpperCase()}${theme.slice(1)}` as ReaderCopyKey) || label}</span>
                   </button>
                 ))}
                 {/* E-ink is the display profile of e-readers (set by the device or ?eink=1), not a theme to pick on phones or desktops. */}
                 {(eink || einkOffered) && <button type="button" className={`lab-v2-theme is-eink${eink ? ' is-active' : ''}`} data-testid="lab-v2-theme-eink" aria-pressed={eink}
                   onClick={() => { window.dispatchEvent(new Event('tinct:appearance-reset')); setEinkProfile(true); onPrefs({ ...prefs, theme:'light', darkMode:false }) }}>
-                  <span className="lab-v2-theme-face">Aa</span><span className="lab-v2-theme-label">E-ink</span>
+                  <span className="lab-v2-theme-face">Aa</span><span className="lab-v2-theme-label">{t('sheet.themeEink')}</span>
                 </button>}
               </div>
               <div className="lab-v2-size">
@@ -411,7 +417,7 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
                 <input
                   className="lab-v2-slider"
                   type="range"
-                  aria-label="Text size"
+                  aria-label={t('sheet.textSize')}
                   data-testid="lab-v2-size"
                   min={LAB_MIN_FONT_SIZE}
                   max={LAB_MAX_FONT_SIZE}
@@ -421,11 +427,11 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
                 />
                 <span className="lab-v2-size-large" aria-hidden="true">A</span>
               </div>
-              {pdfSource && <div className="lab-v2-layout-choices" role="group" aria-label="Book format">
-                <p className="lab-v2-group-label">Book format</p>
+              {pdfSource && <div className="lab-v2-layout-choices" role="group" aria-label={t('sheet.bookFormat')}>
+                <p className="lab-v2-group-label">{t('sheet.bookFormat')}</p>
                 <div className="lab-v2-group">
-                  <div className="lab-v2-edition-option" aria-current="true"><span className="lab-v2-edition-name">Tinct book</span><span aria-hidden="true">✓</span></div>
-                  <button type="button" className="lab-v2-edition-option" data-testid="lab-v2-original-pages" onClick={pdfSource.onOriginalPages}><span className="lab-v2-edition-name">Original pages<small className="lab-v2-layout-description">Return to the PDF at this reading place.</small></span><span aria-hidden="true">›</span></button>
+                  <div className="lab-v2-edition-option" aria-current="true"><span className="lab-v2-edition-name">{t('sheet.tinctBook')}</span><span aria-hidden="true">✓</span></div>
+                  <button type="button" className="lab-v2-edition-option" data-testid="lab-v2-original-pages" onClick={pdfSource.onOriginalPages}><span className="lab-v2-edition-name">{t('sheet.originalPages')}<small className="lab-v2-layout-description">{t('sheet.originalPagesHint')}</small></span><span aria-hidden="true">›</span></button>
                 </div>
               </div>}
               <div className="lab-v2-foot">
@@ -436,7 +442,7 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
                   onClick={() => onLayer('advanced')}
                 >
                   <TuneIcon />
-                  Advanced settings
+                  {t('sheet.advanced')}
                 </button>
               </div>
             </>
@@ -446,32 +452,32 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
             <div className="lab-v2-editions">
               {readingAngle && <>
                 <button type="button" className="lab-v2-row lab-v2-edition-link" data-testid="lab-reading-angle-link" onClick={readingAngle.onOpen}>
-                  <span className="lab-v2-edition-text"><span className="lab-v2-row-label">Reading angle</span><span className="lab-v2-edition-current">In AI settings</span></span>
+                  <span className="lab-v2-edition-text"><span className="lab-v2-row-label">{t('menu.readingAngle')}</span><span className="lab-v2-edition-current">{t('sheet.inAiSettings')}</span></span>
                   <span aria-hidden="true">›</span>
                 </button>
                 {editionRows && <div className="lab-v2-edition-divider" />}
               </>}
               {editionRows && <>
-              {editionRow('Main version', 'mainEdition', editionName(prefs.primaryEdition), 'lab-v2-main-edition')}
+              {editionRow(t('sheet.mainVersion'), 'mainEdition', editionName(prefs.primaryEdition), 'lab-v2-main-edition')}
               {!ownPdf && compareChoice && <>
               <div className="lab-v2-edition-divider" />
-              {editionRow('Compare version', 'compareEdition', prefs.compareOpen ? editionName(prefs.compareEdition) : 'None', 'lab-v2-compare-edition')}
+              {editionRow(t('sheet.compareVersion'), 'compareEdition', prefs.compareOpen ? editionName(prefs.compareEdition) : t('sheet.none'), 'lab-v2-compare-edition')}
               {compare && prefs.compareOpen && (
                 <button type="button" className="lab-v2-row is-toggle" role="switch" aria-checked={compare.active}
                   data-testid="lab-v2-show-compare" onClick={compare.onToggle}>
-                  <span className="lab-v2-row-label">Show compare</span>
+                  <span className="lab-v2-row-label">{t('sheet.showCompare')}</span>
                   <span className="lab-v2-switch" aria-hidden="true"><span className="lab-v2-switch-knob" /></span>
                 </button>
               )}
               {compareUnavailable && (
                 <p className="lab-v2-row-note" data-testid="lab-v2-compare-unavailable">
                   {compareUnavailable === 'verses'
-                    ? 'Side by side isn’t available for these two versions: they share no verse numbers to pair.'
+                    ? t('sheet.compareNoVerses')
                     : compareUnavailable === 'chapter'
-                      ? `The ${editionName(prefs.compareEdition)} doesn’t include this book, so there is nothing to compare here.`
+                      ? t('sheet.compareNoChapter', { edition: editionName(prefs.compareEdition) })
                       : compareUnavailable === 'numbering'
-                        ? 'These versions number this chapter differently (the Greek text adds verses), so Compare isn’t available here.'
-                        : 'Compare isn’t available for these two versions: their paragraphs don’t line up.'}
+                        ? t('sheet.compareNumbering')
+                        : t('sheet.compareNoParagraphs')}
                 </p>
               )}
               </>}
@@ -507,7 +513,7 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
           {layer === 'audio' && (
             <div className="lab-v2-editions">
               {editionRows && !ownPdf && <>
-                {editionRow('Audiobook version', 'audioEdition', prefs.audioFollowsPrimary === false ? editionName(prefs.audioEdition) : 'Follow main version', 'lab-v2-audio-edition')}
+                {editionRow(t('sheet.audiobookVersion'), 'audioEdition', prefs.audioFollowsPrimary === false ? editionName(prefs.audioEdition) : t('sheet.followMain'), 'lab-v2-audio-edition')}
                 <div className="lab-v2-edition-divider" />
               </>}
               {voiceRows}
@@ -517,7 +523,7 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
             <div className="lab-v2-edition-choices" role="group" aria-label={title}>
               {layer !== 'mainEdition' && (
                 <button type="button" className="lab-v2-edition-option" aria-pressed={selected === ''} onClick={() => choose('')}>
-                  <span>{layer === 'audioEdition' ? 'Follow main version' : 'None'}</span>
+                  <span>{t(layer === 'audioEdition' ? 'sheet.followMain' : 'sheet.none')}</span>
                   <span className="lab-v2-edition-check" aria-hidden="true">{selected === '' ? '✓' : ''}</span>
                 </button>
               )}
@@ -527,19 +533,19 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
                 const missing = layer === 'mainEdition' && bookId === 'bible' && chapterNumber != null && !bibleEditionHasChapter(edition.key, chapterNumber)
                 const compareReason = layer === 'compareEdition'
                   ? bookId === 'bible' && chapterNumber != null && !bibleEditionHasChapter(edition.key, chapterNumber)
-                    ? 'Doesn’t include this book'
+                    ? t('sheet.missingBook')
                     : bookId === 'bible' && chapterNumber != null && !bibleVerseNumbersCorrespond(prefs.primaryEdition, edition.key, chapterNumber)
-                      ? 'Verse numbers differ'
+                      ? t('sheet.versesDiffer')
                       : bookId !== 'bible' && (edition.aligned === false || editions.find(item => item.key === prefs.primaryEdition)?.aligned === false)
-                        ? 'Paragraphs don’t line up'
+                        ? t('sheet.paragraphsDiffer')
                         : null
                   : null
                 return <button key={edition.key} type="button" className="lab-v2-edition-option" aria-pressed={selected === edition.key}
                   data-edition={edition.key} disabled={missing || !!compareReason} onClick={() => choose(edition.key)}>
                   <span className="lab-v2-edition-name">{readerEditionLabel(edition)}
-                    {difficulty && <span className="lab-v2-difficulty" title="Reading difficulty">{difficulty}</span>}
-                    {edition.style === 'modern' && <span className="lab-v2-difficulty">AI-generated</span>}
-                    {missing && <span className="lab-v2-difficulty" data-testid="lab-v2-edition-missing-chapter">Doesn’t include this book</span>}
+                    {difficulty && <span className="lab-v2-difficulty" title={t('sheet.difficulty')}>{difficulty}</span>}
+                    {edition.style === 'modern' && <span className="lab-v2-difficulty">{t('sheet.aiGenerated')}</span>}
+                    {missing && <span className="lab-v2-difficulty" data-testid="lab-v2-edition-missing-chapter">{t('sheet.missingBook')}</span>}
                     {compareReason && <span className="lab-v2-difficulty">{compareReason}</span>}
                   </span>
                   <span className="lab-v2-edition-check" aria-hidden="true">{selected === edition.key ? '✓' : ''}</span>
@@ -559,7 +565,7 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
 
           {layer === 'advanced' && (
             <>
-              <Group label="Text">
+              <Group label={t('sheet.text')}>
                 <button
                   type="button"
                   className="lab-v2-row is-link"
@@ -567,37 +573,37 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
                   onClick={() => onLayer('font')}
                 >
                   <span className="lab-v2-row-icon" aria-hidden="true"><FontIcon /></span>
-                  <span className="lab-v2-row-label">Font</span>
+                  <span className="lab-v2-row-label">{t('sheet.font')}</span>
                   <Value>{labFontValue(font)}</Value>
                 </button>
                 <div className="lab-v2-row is-select">
                   <span className="lab-v2-row-icon" aria-hidden="true"><AlignIcon /></span>
-                  <span className="lab-v2-row-label">Alignment</span>
-                  <Value>{labAlignmentValue(prefs.alignment)}</Value>
+                  <span className="lab-v2-row-label">{t('sheet.alignment')}</span>
+                  <Value>{labAlignmentValue(prefs.alignment, lang)}</Value>
                   <select
                     className="lab-v2-row-select"
-                    aria-label="Alignment"
+                    aria-label={t('sheet.alignment')}
                     data-testid="lab-v2-alignment"
                     value={prefs.alignment}
                     onChange={event => onPrefs({ ...prefs, alignment: event.target.value as LabTextAlignment, alignmentExplicit: true })}
                   >
-                    <option value="justify">Justified</option>
-                    <option value="left">Left</option>
+                    <option value="justify">{t('sheet.justified')}</option>
+                    <option value="left">{t('sheet.left')}</option>
                   </select>
                 </div>
               </Group>
-              <Group label="Line spacing">
-                <LayoutSlider label="Line spacing" testId="lab-v2-line-spacing" icon={<LineIcon />}
+              <Group label={t('sheet.lineSpacing')}>
+                <LayoutSlider label={t('sheet.lineSpacing')} testId="lab-v2-line-spacing" icon={<LineIcon />}
                   value={labLineHeight(prefs.lineSpacing)} min={1.25} max={1.9} step={.01}
                   onChange={value => onPrefs({ ...prefs, lineSpacing: value })} />
               </Group>
-              <Group label="Paragraph spacing">
-                <LayoutSlider label="Paragraph spacing" testId="lab-v2-paragraph-spacing" icon={<ParagraphIcon />}
+              <Group label={t('sheet.paragraphSpacing')}>
+                <LayoutSlider label={t('sheet.paragraphSpacing')} testId="lab-v2-paragraph-spacing" icon={<ParagraphIcon />}
                   value={labParagraphGap(prefs.paragraphSpacing)} min={.08} max={.8} step={.01}
                   onChange={value => onPrefs({ ...prefs, paragraphSpacing: value })} />
               </Group>
-              <Group label="Margins">
-                <LayoutSlider label="Margins" testId="lab-v2-margins" icon={<MarginIcon />}
+              <Group label={t('sheet.margins')}>
+                <LayoutSlider label={t('sheet.margins')} testId="lab-v2-margins" icon={<MarginIcon />}
                   value={labMarginScale(prefs.margins)} min={.7} max={1.45} step={.01}
                   onChange={value => onPrefs({ ...prefs, margins: value })} />
               </Group>
@@ -607,7 +613,7 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
           {layer === 'font' && (
             <>
               {LAB_FONT_PICKER_GROUPS.map(group => (
-                <Group key={group.label ?? 'fonts'} label={group.label}>
+                <Group key={group.label ?? 'fonts'} label={group.label === 'Reading font' ? t('sheet.readingFont') : group.label === 'Accessibility' ? t('sheet.accessibility') : group.label}>
                   {group.fonts.map(family => (
                     <button
                       key={family}
@@ -629,7 +635,7 @@ export function LabV2Sheet({ narrationPilot, onAccountVoice, bookId = 'bible', p
             </>
           )}
 
-          {(layer === 'reading' || layer === 'advanced') && <button type="button" className="lab-v2-restore" onClick={() => onPrefs(restoreLabAppearance(prefs))}>Restore defaults</button>}
+          {(layer === 'reading' || layer === 'advanced') && <button type="button" className="lab-v2-restore" onClick={() => onPrefs(restoreLabAppearance(prefs))}>{t('sheet.restore')}</button>}
         </div>
       </section>
     </div>

@@ -16,7 +16,7 @@ check, then the build. Written by Claude without any translation service.
 - **How to check:** read the Danish column; a "?" in Notes marks a choice I was unsure of, with the alternative. Reply
   with the row's key and your word.
 
-208 strings, 41 marked "?".
+221 strings, 41 marked "?".
 
 ### The t menu
 
@@ -242,9 +242,21 @@ Code: LabPhoneCards.tsx, LabPhoneCard.tsx, LabDesktopCard.tsx, LabApp.tsx
 | `note.chapterLabel` | Chapter note | Note til kapitlet | The cards |  |
 | `note.highlightLabel` | Highlight note | Note til fremhævningen | The cards | ? as bar.highlightIn. |
 
+### The desktop margin's cards
+
+Code: SourceMarginRail.tsx
+
+| Key | English | Danish | Where it appears | Notes |
+|---|---|---|---|---|
+| `rail.move` | Move {label} | Flyt {label} | The desktop margin's cards |  |
+| `rail.drag` | Drag to move (⌥↑ ⌥↓) | Træk for at flytte (⌥↑ ⌥↓) | The desktop margin's cards |  |
+| `rail.minimise` | Minimise | Fold sammen | The desktop margin's cards |  |
+| `rail.open` | Open | Åbn | The desktop margin's cards |  |
+| `rail.delete` | Delete {label} | Slet {label} | The desktop margin's cards |  |
+
 ### A chapter's start
 
-Code: LabChapterHeading.tsx
+Code: LabChapterHeading.tsx, the desktop margin's start card in LabApp.tsx, marginFirstHint.tsx
 
 | Key | English | Danish | Where it appears | Notes |
 |---|---|---|---|---|
@@ -256,6 +268,9 @@ Code: LabChapterHeading.tsx
 | `start.primerFor` | Primer for {title} | Introduktion til {title} | A chapter's start |  |
 | `start.summaryOf` | Summary of {title} | Resumé af {title} | A chapter's start |  |
 | `start.catchUpOn` | Catch me up on what came before {title} | Bring mig ajour med det, der kom før {title} | A chapter's start | ? as menu.catchUp. |
+| `start.beforeYouStart` | Before you start | Før du begynder | A chapter's start |  |
+| `start.chapterActions` | {chapter} actions | {chapter}: handlinger | A chapter's start |  |
+| `start.firstHintDesktop` | Highlight any passage to have it explained, simplified, or to ask about it. | Markér et tekststykke for at få det forklaret eller forenklet, eller for at spørge om det. | A chapter's start |  |
 | `start.firstHint` | Press and hold any passage to have it explained, simplified, or to ask about it. | Hold fingeren på et tekststykke for at få det forklaret eller forenklet, eller for at spørge om det. | A chapter's start |  |
 
 ### A chapter's end
@@ -281,6 +296,11 @@ Code: LabApp.tsx, labPrefs.ts labReaderProgressLabel
 | `foot.bookPages` | {page} / {total} of book · {percent}% | {page} / {total} i bogen · {percent} % | The foot line | ? as foot.chapterPages. |
 | `foot.chapterPercent` | {percent}% of chapter | {percent} % af kapitlet | The foot line | ? as foot.chapterPages. |
 | `foot.bookPercent` | {percent}% of book | {percent} % af bogen | The foot line | ? as foot.chapterPages. |
+| `foot.overview` | Chapter reading overview | Overblik over kapitlet | The foot line |  |
+| `foot.chapterPosition` | Chapter position | Sted i kapitlet | The foot line |  |
+| `foot.bookPosition` | Book position | Sted i bogen | The foot line |  |
+| `foot.throughChapter` | {percent}% through this chapter | {percent} % gennem kapitlet | The foot line |  |
+| `foot.throughBook` | {percent}% through this book | {percent} % gennem bogen | The foot line |  |
 
 ## Not in this PR yet: proposed Danish
 

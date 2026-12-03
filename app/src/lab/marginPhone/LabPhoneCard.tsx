@@ -7,6 +7,7 @@ import { FREE_MODE } from '../freeMode/freeModeContext'
 import type { AiLength } from '../../aiSettings'
 import { PHONE_CARD_MAX_SHARE, type PhoneCardHeights, phoneCardExpectedHeight, phoneCardHoldStep, phoneCardLength, readPhoneCardHeights, recordPhoneCardHeight } from './phoneCardHeight'
 import { leadSentenceEnd } from './leadSentence'
+import { useReaderText } from '../../i18n/useReaderCopy'
 import './marginPhone.css'
 
 /** The margin reader's card icons (public/lab/addbook/js/margin.js ICONS), drawn on an 18px grid. */
@@ -67,7 +68,9 @@ const PHONE_CARD_ANSWER_SELECTOR = '.lab-pcard-answer, .tc-answer, [data-testid=
  * content, if taller) and keeps that height until it closes: a shorter answer leaves blank space at its foot, a
  * longer one or a follow-up scrolls inside it (phoneCardHeight.ts). It is fixed over the page and never moves it.
  */
-export function LabPhoneCard({ label, kind, onClose, onDelete, deleteLabel = 'Delete', closeLabel, children, foot, tall = false, busy = false, testId = 'lab-phone-card' }: LabPhoneCardProps) {
+export function LabPhoneCard({ label, kind, onClose, onDelete, deleteLabel: deleteAsked, closeLabel, children, foot, tall = false, busy = false, testId = 'lab-phone-card' }: LabPhoneCardProps) {
+  const t = useReaderText()
+  const deleteLabel = deleteAsked ?? t('card.delete')
   const ref = useRef<HTMLElement | null>(null)
   const dockRef = useRef<HTMLDivElement | null>(null)
   const kindRef = useRef(kind)
@@ -437,7 +440,8 @@ export function PhoneAnswer({ text, plain = false }: { text: string; plain?: boo
 
 /** Three faint dots while an answer has not begun. */
 export function PhoneWait() {
-  return <p className="lab-pcard-wait" data-testid="lab-phone-card-wait" aria-label="Loading"><i /><i /><i /></p>
+  const t = useReaderText()
+  return <p className="lab-pcard-wait" data-testid="lab-phone-card-wait" aria-label={t('card.loading')}><i /><i /><i /></p>
 }
 
 export interface PhoneFollowProps {
@@ -459,7 +463,10 @@ export interface PhoneFollowProps {
  * (iPhone feedback, 21 Oct 2026): a follow-up joins the card's conversation in the chat; Talk starts a voice
  * conversation about the card.
  */
-export function PhoneFollow({ value, onChange, onSend, onMic: micOffered, micOn = false, onTalk: talkOffered, placeholder = 'Ask a follow-up', label = 'Follow up', inputRef, disabled = false }: PhoneFollowProps) {
+export function PhoneFollow({ value, onChange, onSend, onMic: micOffered, micOn = false, onTalk: talkOffered, placeholder: placeholderAsked, label: labelAsked, inputRef, disabled = false }: PhoneFollowProps) {
+  const t = useReaderText()
+  const placeholder = placeholderAsked ?? t('card.followPlaceholder')
+  const label = labelAsked ?? t('card.followLabel')
   // Free reading mode offers no dictation or Talk (freeMode.ts): a card's follow-up is typed.
   const onMic = FREE_MODE ? undefined : micOffered
   const onTalk = FREE_MODE ? undefined : talkOffered
@@ -503,11 +510,11 @@ export function PhoneFollow({ value, onChange, onSend, onMic: micOffered, micOn 
           onChange={event => onChange(event.target.value)}
           onKeyDown={event => { if (event.key === 'Escape' && event.currentTarget.closest('.lab.is-desktop') && !event.currentTarget.closest('.source-margin-item')) { event.preventDefault(); event.stopPropagation(); event.currentTarget.blur(); return }; if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send() } }}
         />
-        {onMic && (!value.trim() || micOn) && <button type="button" className="lab-pcard-mic" data-testid="lab-phone-card-mic" aria-label="Dictate" aria-pressed={micOn}
+        {onMic && (!value.trim() || micOn) && <button type="button" className="lab-pcard-mic" data-testid="lab-phone-card-mic" aria-label={t('bar.dictate')} aria-pressed={micOn}
           onPointerDown={event => event.preventDefault()} onClick={onMic}><PhoneIcon name="mic" /></button>}
-        {onTalk && !value.trim() && <button type="button" className="lab-pcard-talkbtn" data-testid="lab-phone-card-talk" aria-label="Talk about this"
+        {onTalk && !value.trim() && <button type="button" className="lab-pcard-talkbtn" data-testid="lab-phone-card-talk" aria-label={t('card.talkAbout')}
           onPointerDown={event => event.preventDefault()} onClick={onTalk}><TalkIcon size={18} /></button>}
-        <button type="button" className="lab-pcard-send" data-testid="lab-phone-card-send" aria-label="Send" disabled={!value.trim() || disabled}
+        <button type="button" className="lab-pcard-send" data-testid="lab-phone-card-send" aria-label={t('card.send')} disabled={!value.trim() || disabled}
           onPointerDown={event => event.preventDefault()} onClick={send}><PhoneIcon name="up" /></button>
       </div>
     </div>

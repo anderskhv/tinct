@@ -22,6 +22,8 @@ import {
 import { defaultCompareEditionKey } from '../data/editionDefaults'
 import { LAB_LANGUAGE_LABEL, LAB_SETTINGS_GROUPS } from './labSuperMenu'
 import type { Edition } from '../types'
+import type { LanguageCode } from '../i18n/languages'
+import { readerText, type ReaderCopyKey } from '../i18n/readerCopy'
 
 export type LabV2SheetLayer = 'reading' | 'advanced' | 'font' | 'account' | 'editions' | 'audio' | 'mainEdition' | 'audioEdition' | 'compareEdition' | 'catchup' | 'language'
 
@@ -75,8 +77,8 @@ export function labMarginsValue(value: LabMargins): string {
   return typeof value === 'number' ? value.toFixed(2).replace('.', ',') : titleCase(value)
 }
 
-export function labAlignmentValue(value: LabTextAlignment): string {
-  return value === 'justify' ? 'Justified' : 'Left'
+export function labAlignmentValue(value: LabTextAlignment, lang: LanguageCode = 'en'): string {
+  return readerText(lang, value === 'justify' ? 'sheet.justified' : 'sheet.left')
 }
 
 export function labFontValue(family: LabFontFamily): string {
@@ -130,8 +132,16 @@ export const LAB_V2_SHEET_TITLES: Record<LabV2SheetLayer, string> = {
   language: LAB_LANGUAGE_LABEL,
 }
 
-export function labV2SheetTitle(layer: LabV2SheetLayer): string {
-  return LAB_V2_SHEET_TITLES[layer]
+/** Each title's row in the copy table (i18n/readerCopy.ts); LAB_V2_SHEET_TITLES is its English column. Sprog has none: it is Danish in every language. */
+const SHEET_TITLE_COPY: Partial<Record<LabV2SheetLayer, ReaderCopyKey>> = {
+  reading: 'menu.appearance', editions: 'menu.bookSettings', audio: 'menu.audioSettings', mainEdition: 'sheet.mainVersion',
+  audioEdition: 'sheet.audiobookVersion', compareEdition: 'sheet.compareVersion', advanced: 'sheet.advanced', font: 'sheet.font',
+  account: 'sheet.account', catchup: 'menu.catchUp',
+}
+
+export function labV2SheetTitle(layer: LabV2SheetLayer, lang: LanguageCode = 'en'): string {
+  const key = SHEET_TITLE_COPY[layer]
+  return key && lang !== 'en' ? readerText(lang, key) : LAB_V2_SHEET_TITLES[layer]
 }
 
 /**

@@ -31,6 +31,8 @@ import type { Book, Edition } from '../../types'
 // The extension is spelled out: the page builds bundle this module with esbuild, which otherwise takes
 // LabSuperMenu.tsx (the menu's component) for this name.
 import { labSuperMenuRows, type LabSuperMenuId, type LabSuperMenuRow } from '../labSuperMenu.ts'
+import type { LanguageCode } from '../../i18n/languages'
+import { readerText } from '../../i18n/readerCopy'
 
 export const FREE_MODE_PARAM = 'mode'
 export const FREE_MODE_VALUE = 'free'
@@ -176,22 +178,22 @@ export function otherFreeModeEdition(key: string, modern: FreeModeModernEdition 
  *   Profile: the sign-up sheet, which returns to this address.
  * No counter and no selling line.
  */
-export function freeModeMenuRows(ref: FreeModeRef | null = FREE_MODE_REF, language?: string): LabSuperMenuRow[] {
-  const normal = labSuperMenuRows({ phone: true, summarize: true, language })
+export function freeModeMenuRows(ref: FreeModeRef | null = FREE_MODE_REF, language?: string, lang: LanguageCode = 'en'): LabSuperMenuRow[] {
+  const normal = labSuperMenuRows({ phone: true, summarize: true, language, lang })
   const row = (id: LabSuperMenuId, change: Partial<LabSuperMenuRow> = {}): LabSuperMenuRow => {
     const own = { ...normal.find(item => item.id === id)! }
     delete own.ruleBefore
     return { ...own, ...change }
   }
   return [
-    row('summarize', { label: 'Summarize this chapter' }),
+    row('summarize', { label: readerText(lang, 'menu.summarizeChapter') }),
     row('catchup'),
     // Sprog, for a reader in a Danish edition (the /nudansk door) or who reads Danish (labLanguageNotice.ts).
     ...(language !== undefined ? [row('language', { ruleBefore: true })] : []),
     row('text', { ruleBefore: true }),
     row('editions'),
-    row('library', { label: ref ? FREE_MODE_HUB_NAMES[ref] : 'Library', ruleBefore: true }),
-    row('account', { label: 'Create profile' }),
+    row('library', { label: ref ? FREE_MODE_HUB_NAMES[ref] : readerText(lang, 'menu.library'), ruleBefore: true }),
+    row('account', { label: readerText(lang, 'menu.createProfile') }),
   ]
 }
 
