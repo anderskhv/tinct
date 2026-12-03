@@ -1,6 +1,6 @@
 # CMO memory: Tinct marketing state
 
-**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 2 Dec 2026.
+**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 3 Dec 2026.
 
 ## How Anders likes to work
 - **Plain language, short answers,** a clear recommendation rather than a survey of options. "Explain like I'm 13" when he asks.
@@ -57,6 +57,7 @@
 - **Content assets (30 Nov–1 Dec):** (1) Young-readers carousel: 5 warm 4:5 cards, public-domain first-edition covers/paintings (X allows 4 images: cards 1–4 in the post, card 5 in the reply). (2) "How hard is it, really?" chart: 51 classics, difficulty (sentence length + uncommon-word share, wordfreq Zipf<3) × reading hours at 250 wpm, computed from repo texts. Finding: Garnett's Dostoevsky is easy, Beowulf hardest, Shakespeare mid. (3) Gutenberg-vs-Tinct X post: Gutenberg is clean text, not scans; disclose AI in the post or first reply.
 - **Verified quotes for posts:** Einstein "Dostojewski gives me more than any scientist, more than Gauss!" (Moszkowski 1921); Oppenheimer learned Sanskrit for the Gita; Paul Graham calls Austen "the best novelist of all time"; Jobs "I loved King Lear" (Isaacson, teen years); Tolkien "spent most of my time learning Latin and Greek… Shakespeare (which I disliked cordially)" (letter to Auden 1955); J.S. Mill Greek at 3; Dylan read the Odyssey "in grammar school" (Nobel lecture). **Rejected:** Einstein "fairy tales", Feynman "ornithology", Jobs "afternoon with Socrates" (unchecked).
 - **r/ELATeachers post** drafted 1 Dec: "No Fear"-style framing, AI disclosed, links tinct.app/shakespeare, asks two questions. Check the result.
+- **X account (2–3 Dec, advice given, awaiting Anders):** rename the Tinct account "Tinct by Anders" with his face (handle stays @tinctapp), bio "Dad of three, reading the classics. Building Tinct, a free way to read them."; personal account keeps the founder story and quote-posts. Don't copy roll-call posts ("show that you exist") from a small account; reply inside other people's instead. Own post idea: "What's the one classic you want to finally read in 2027? Reply with the title and I'll tell you how many hours it takes" (answer from the measured reading times). Late December: launch a January reading group. **Gutenberg post final text** agreed 1 Dec ("One of the coolest facts about the internet…", Epictetus image pair, first reply discloses AI and links /read/the-manual); check whether it went out.
 - **"Why I left" X post:** drafts in `docs/x-post-ideas.md`.
 - **SEO tooling:** the OpenSEO method is adapted in `docs/seo-method.md`. Claude SEO plugin (free) suggested for Anders's Mac. DataForSEO only as a $1 test.
 
