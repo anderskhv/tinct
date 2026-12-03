@@ -266,3 +266,15 @@ export function funnel(surface: 'library' | 'reader' | 'sign-in' = 'reader'): Re
 /** signup_completed carries how sign-in began (`method`) and what opened the sheet (`entry`: save_place, listen, general). */
 export function trackFunnel(name: FunnelEventName, props?: Props): void { if (!withholdAnalytics(props)) funnel().track(name, props) }
 export function trackFunnelOnce(name: FunnelEventName, props?: Props, scope?: string): void { if (!withholdAnalytics([props, scope])) funnel().trackOnce(name, props, scope) }
+/**
+ * For an event on a link that leaves the page (the save-your-place box's link to /sign-in): queued and sent at once
+ * with everything queued before it, in the click, before the navigation starts. The send is sendBeacon (keepalive
+ * fetch when signed in), which the browser completes after the page is gone, and it never waits, so the navigation is
+ * not delayed. Left to the 4-second timer the event depended on pagehide to be sent at all.
+ */
+export function trackFunnelNow(name: FunnelEventName, props?: Props): void {
+  if (withholdAnalytics(props)) return
+  const instance = funnel()
+  instance.track(name, props)
+  instance.flush()
+}

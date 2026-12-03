@@ -933,6 +933,17 @@ function chapterPagesInPacks(bookId, packDir = CHAPTER_PACK_DIR, kind = 'chapter
   return pages
 }
 
+/**
+ * The books whose pages the sitemap lists, and llms-full.txt (scripts/seo/build-llms-txt.mjs) with them, so the two
+ * never disagree: public (BOOKS, not wholly held; loadPublicBooks), with a book page (public/read/{id}/book.html), and
+ * not country-restricted. A country-restricted book (Master and Margarita) is left out with all its addresses,
+ * English and Danish: the Worker answers 451 to a request from a restricted country, US Googlebot's included
+ * (2 Dec 2026).
+ */
+function listedBooks(books) {
+  return books.filter(b => !isCountryRestricted(b) && fs.existsSync(path.join(READ_DIR, b.id, 'book.html')))
+}
+
 function urlEntry(loc, opts = {}) {
   const { changefreq = 'monthly', priority = 0.5, lastmod = BUILD_DATE } = opts
   return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority.toFixed(1)}</priority>\n  </url>`
@@ -961,12 +972,9 @@ function buildSitemap(books, state = loadLastmodState(), next = {}) {
   // the sitemap too, so its lastmod follows the registry, the page's own source, the passage it shows and the About
   // page, whose Questions it carries.
   entry(`${ORIGIN}/shakespeare`, { changefreq: 'weekly', priority: 0.8 }, path.join(APP_DIR, 'src/data/bookRegistry.ts'), path.join(APP_DIR, 'src/seo/shakespearePage.ts'), path.join(APP_DIR, 'public/lab/shakespeare/shakespeare.css'), path.join(APP_DIR, 'public/data/editions/hamlet-original-en.json'), path.join(APP_DIR, 'public/data/editions/hamlet-modern-en.json'), path.join(APP_DIR, 'public/about.html'))
-  // A country-restricted book (Master and Margarita) is left out with all its addresses, English and Danish: the
-  // Worker answers 451 to a request from a restricted country, US Googlebot's included (2 Dec 2026).
-  const listed = books.filter(b => !isCountryRestricted(b))
+  const listed = listedBooks(books)
   for (const b of listed) {
     const page = path.join(READ_DIR, b.id, 'book.html')
-    if (!fs.existsSync(page)) continue
     // The book page: the reading page (first chapter or scene) when the build wrote one, else the library page.
     const reading = readingBookPage(b.id)
     const bookLoc = `${ORIGIN}/read/${b.id}`
@@ -1100,6 +1108,7 @@ module.exports = {
   danishPagesOf,
   relatedBookLinks,
   isCountryRestricted,
+  listedBooks,
   metaDescription,
   MAX_META_TITLE_CHARS,
   MAX_META_DESCRIPTION_CHARS,
