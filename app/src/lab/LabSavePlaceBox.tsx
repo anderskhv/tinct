@@ -10,7 +10,7 @@
  */
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
-import { trackFunnel } from '../utils/funnel'
+import { trackFunnel, trackFunnelNow } from '../utils/funnel'
 import { LAB_COPY } from './labCopy'
 import { labCurrentPath, labSignInHref } from './labAccountPrompt'
 import { chapterEndKey, decideChapterEndBox, markChapterEndBoxSeen, markWelcomeBackSeen, readSavePlace, SAVE_PLACE_SEEN_MS, type ChapterEndDecision } from './labSavePlace'
@@ -122,7 +122,8 @@ function SavePlaceLink({ children, bookTitle, moment, chapters, testId }: { chil
       // The address may have moved on (another chapter) since this rendered: sign-in returns to where the reader is now.
       event.currentTarget.href = labSignInHref('create', labCurrentPath(), 'save_place')
       rememberSignInBook(bookTitle)
-      trackFunnel('save_place_prompt_clicked', { moment, chapters })
+      // Sent in the click: the link leaves the page at once, before the funnel's timer would send it.
+      trackFunnelNow('save_place_prompt_clicked', { moment, chapters })
     }}>{children}</a>
 }
 
