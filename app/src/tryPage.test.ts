@@ -186,7 +186,7 @@ describe('the interactive reader preview (2 Dec 2026 redesign)', () => {
     expect(page).toContain('Switch to modern English.')
     expect(page).toContain('Listen in sync, or Talk.')
     const books = [...page.matchAll(/data-try-book="([a-z]+)"/g)].map(match => match[1])
-    expect(books).toEqual(['meditations', 'romans', 'attention'])
+    expect(books).toEqual(['meditations', 'romans', 'turing'])
     expect(page).not.toMatch(/data-try-item|data-try-hint|data-try-limit|<iframe/)
   })
 

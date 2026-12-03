@@ -620,7 +620,7 @@ html[data-eink="true"] .try-backdrop { display: none; }
 .try--v2 .try-audio-meta small { display: block; color: var(--try-muted-on-dark); font-size: 12px; }
 .try--v2 .try-talk-pill { padding: 4px 10px; border-radius: var(--tui-radius-pill); border: 1px solid rgba(216, 181, 106, .5); color: var(--try-gold); font-size: 12px; white-space: nowrap; }
 
-/* ---- Real covers + printed arXiv PDF shelf ---- */
+/* ---- Real covers + printed PDF shelf ---- */
 .try--v2 .try-shelf-links { grid-column: 1; display: flex; flex-wrap: wrap; gap: 14px 22px; margin-top: 4px; }
 .try--v2 .try-text-link {
   display: inline-flex; align-items: center; gap: 6px; font: 500 15px/1.3 var(--tui-font-ui); color: var(--try-cream-ink);

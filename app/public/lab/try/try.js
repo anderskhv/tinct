@@ -1,6 +1,6 @@
 /*
  * The About page (public/about.html; /try redirects here):
- * - Desktop (>= 900px): interactive 3-text margin reader (Meditations, Romans 7, Attention Is All You Need PDF)
+ * - Desktop (>= 900px): interactive 3-text margin reader (Meditations, Romans 7, Turing’s Computing Machinery and Intelligence PDF)
  *   with continuous highlight sweep, cursor-free streaming, seamless Explain -> Argue continuation,
  *   warm-yellow Modern toggle + wholesale top-to-bottom ink dissolve, and single-pass word-synced Listen.
  * - Phone (<= 899px): one calm Meditations paper sheet under 4 plain-text tabs (Explain / Argue / Modern / Listen)
@@ -61,25 +61,25 @@
       debateA: 'It’s one of the oldest splits in Christian reading. Augustine and Calvin read it as the ongoing fight inside a believer. Early Greek fathers read it as life under the law before the Spirit arrives in Romans 8. The Catholic reading holds both: grace heals the will, while disordered desire still pulls.',
       audioSample: 'I don’t even understand my own actions. I don’t do what I want to do; instead, I do the very thing I hate. And if I do what I don’t want to do, that proves I agree the law is good.',
     },
-    attention: {
-      title: 'Attention Is All You Need',
-      chapter: 'Abstract · Vaswani et al. (2017)',
+    turing: {
+      title: 'Computing Machinery and Intelligence',
+      chapter: '1. The Imitation Game · A. M. Turing (1950)',
       href: '/byob',
       openLabel: 'Drop a PDF →',
       hasModern: false,
-      editionNote: 'Uploaded PDF (arXiv:1706.03762) · private to your account',
+      editionNote: 'Uploaded PDF (Mind, 1950) · private to your account',
       modernNote: 'Already in modern English',
       original: {
         lead: '',
-        hl: 'We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.',
-        rest: ' Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train.',
-        p2: 'Recurrent models typically factor computation along the symbol positions of the input and output sequences. This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths.',
+        hl: 'I propose to consider the question, ‘Can machines think?’',
+        rest: ' This should begin with definitions of the meaning of the terms ‘machine’ and ‘think’.',
+        p2: 'Instead of attempting such a definition I shall replace the question by another, which is closely related to it and is expressed in relatively unambiguous words.',
       },
       modern: null,
-      explainBody: 'Earlier language models processed a sentence one word at a time, left to right, which made them slow to train and quick to forget earlier words. Self-attention lets every word weigh every other word in parallel.',
-      debateQ: 'If you drop recurrence completely, how does the model even know word order, like dog bites man vs man bites dog?',
-      debateA: 'On its own, self-attention is order-blind. The authors solve this in Section 3.5 with positional encodings: sine and cosine waves added directly to each word vector so the model can measure both position and distance.',
-      audioSample: 'We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable.',
+      explainBody: 'Turing won’t define “thinking”: any definition would just be a poll of how people use the word. So he swaps the question for a test you can actually run. Can a machine hold a typed conversation well enough that a judge can’t tell it from a person?',
+      debateQ: 'Isn’t that a dodge? Fooling a judge isn’t the same as actually thinking.',
+      debateA: 'That’s the classic objection, and Turing sees it coming. In Section 6 he answers the “argument from consciousness”: we can’t look inside other people’s minds either, yet we grant them thought by how they behave, the “polite convention”. Why should a machine not get the same courtesy?',
+      audioSample: 'I propose to consider the question, ‘Can machines think?’ This should begin with definitions of the meaning of the terms ‘machine’ and ‘think’.',
     },
   }
 
