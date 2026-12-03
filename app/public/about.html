@@ -50,21 +50,32 @@
   <div class="try-stage">
     <div class="try-intro">
       <h1 class="try-headline">No text is beyond you.</h1>
-      <p class="try-sub">Active reading for the books that fight back — 120+ classics, the Bible, or your own PDFs.</p>
+      <p class="try-sub">Active reading for the books that fight back<span class="try-sub-more"> — 120+ classics, the Bible, or your own PDFs</span>.</p>
       <div class="try-ctas">
         <a class="try-pill try-pill--cream try-pill--big" href="/" data-try-start>Start reading free</a>
-        <a class="try-pill try-pill--outline try-pill--big" href="/byob">Drop a PDF</a>
+        <a class="try-pill try-pill--outline try-pill--big try-cta-pdf" href="/byob">Drop a PDF</a>
       </div>
 
       <ol class="try-moments" aria-label="What happens in the reader">
-        <li><button type="button" data-try-step="0" aria-current="step">Passage dense? <em>Explain it in the margin.</em></button></li>
-        <li><button type="button" data-try-step="1">Want to push back? <em>Argue with it.</em></button></li>
-        <li><button type="button" data-try-step="2">Archaic phrasing? <em>Switch to modern English.</em></button></li>
-        <li><button type="button" data-try-step="3">Hands busy? <em>Listen in sync, or Talk.</em></button></li>
+        <li><button type="button" data-try-step="0" aria-current="step"><span class="try-moment-full">Passage dense? <em>Explain it in the margin.</em></span><span class="try-moment-short" aria-hidden="true">Explain</span></button></li>
+        <li><button type="button" data-try-step="1"><span class="try-moment-full">Want to push back? <em>Argue with it.</em></span><span class="try-moment-short" aria-hidden="true">Argue</span></button></li>
+        <li><button type="button" data-try-step="2"><span class="try-moment-full">Archaic phrasing? <em>Switch to modern English.</em></span><span class="try-moment-short" aria-hidden="true">Modern</span></button></li>
+        <li><button type="button" data-try-step="3"><span class="try-moment-full">Hands busy? <em>Listen in sync, or Talk.</em></span><span class="try-moment-short" aria-hidden="true">Listen</span></button></li>
       </ol>
     </div>
 
     <div class="try-stage-wrap">
+      <article class="try-phone-sheet" data-try-phone-sheet aria-live="polite">
+        <div class="try-ps-meta"><span>Meditations · Book 2</span><span class="try-ps-pill">Original (1862)</span></div>
+        <p class="try-ps-quote">1. <span class="try-hl-word is-lit">Begin the morning by saying to thyself, I shall meet with the busybody, the ungrateful, arrogant, deceitful, envious, unsocial. All these things happen to them by reason of their ignorance of what is good and evil.</span></p>
+        <div class="try-ps-note">
+          <div class="try-ps-turn1">
+            <span class="try-ps-label"><span class="try-ps-spark">✦</span> Explain</span>
+            <p>Marcus rehearses the day before it starts. He names the people who will irritate him, then reminds himself they act out of ignorance, not malice.</p>
+          </div>
+        </div>
+      </article>
+
       <div class="try-book-tabs" role="tablist" aria-label="Sample texts">
         <button type="button" class="try-book-tab" role="tab" data-try-book="meditations" aria-selected="true">Meditations <small>Classic</small></button>
         <button type="button" class="try-book-tab" role="tab" data-try-book="romans" aria-selected="false">Romans 7 <small>The Bible</small></button>
@@ -92,22 +103,17 @@
           <article class="try-book-page" data-try-page>
             <span class="try-edition-badge">George Long translation (1862)</span>
             <h2 class="try-book-heading">Book 2</h2>
-            <p>1. <span class="try-passage-hl">Begin the morning by saying to thyself, I shall meet with the busybody, the ungrateful, arrogant, deceitful, envious, unsocial.</span> All these things happen to them by reason of their ignorance of what is good and evil. But I who have seen the nature of the good that it is beautiful, and of the bad that it is ugly, and the nature of him who does wrong, that it is akin to me… can neither be injured by any of them, nor can I be angry with my kinsman, nor hate him.</p>
+            <p>1. <span class="try-passage-hl">Begin the morning by saying to thyself, I shall meet with the busybody, the ungrateful, arrogant, deceitful, envious, unsocial. All these things happen to them by reason of their ignorance of what is good and evil.</span> But I who have seen the nature of the good that it is beautiful, and of the bad that it is ugly, and the nature of him who does wrong, that it is akin to me… can neither be injured by any of them, nor can I be angry with my kinsman, nor hate him.</p>
             <p>For we are made for co-operation, like feet, like hands, like eyelids, like the rows of the upper and lower teeth. To act against one another, then, is contrary to nature.</p>
           </article>
           <aside class="try-margin-col" data-try-margin aria-label="Margin companion">
-            <div class="try-margin-links" aria-hidden="true">
-              <span>✦ Primer</span>
-              <span>✦ Summary</span>
-              <span>✦ Quiz me</span>
-            </div>
             <div class="try-margin-card">
               <div class="try-margin-kind"><span>Explain</span><span>Pinned to passage</span></div>
               <div class="try-margin-body">
-                <p><strong>Marcus is rehearsing the day before it starts.</strong> He names every type of person who will irritate him — meddlers, ingrates, cynics — so none of them catches him off guard. His move comes next: they act from ignorance, not malice, and remain his kin.</p>
+                <p>Marcus rehearses the day before it starts. He names the people who will irritate him, then reminds himself they act out of ignorance, not malice.</p>
               </div>
               <div class="try-followup-row">
-                <button type="button" class="try-followup-chip" data-try-argue>Push back: “Isn’t this cool Stoic detachment rather…” →</button>
+                <button type="button" class="try-followup-chip" data-try-argue>Respond →</button>
               </div>
             </div>
           </aside>
