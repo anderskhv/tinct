@@ -173,7 +173,6 @@ export function LabPhoneBar(props: LabPhoneBarProps) {
       {existingColor && paletteOpen ? (
         <>
           <button type="button" className="lab-pbar-item is-text" data-testid="lab-pbar-ask" onClick={props.onAsk}>Ask</button>
-          {sep}
           <button type="button" className="lab-pbar-item is-text" data-testid="lab-pbar-explain" onClick={props.onExplain}>Explain</button>
           {sep}
           {HIGHLIGHT_COLORS.map(color => (
@@ -190,7 +189,6 @@ export function LabPhoneBar(props: LabPhoneBarProps) {
         <>
           {props.onListen && <><button type="button" className="lab-pbar-item" data-testid="lab-pbar-listen" aria-label="Listen from here" title="Listen from here" onClick={props.onListen}><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8L10.2 6z" fill="currentColor" /></svg></button>{sep}</>}
           <button type="button" className="lab-pbar-item is-ask" data-testid="lab-pbar-ask" onClick={props.onAsk}>Ask</button>
-          {sep}
           <button type="button" className="lab-pbar-item is-text" data-testid="lab-pbar-explain" onClick={props.onExplain}>Explain</button>
           <button type="button" className="lab-pbar-item is-text" data-testid="lab-pbar-simplify" onClick={props.onSimplify}>Simplify</button>
           <button type="button" className="lab-pbar-item" data-testid="lab-pbar-more" aria-label="More" aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen(open => !open)}><PhoneIcon name="more" /></button>
