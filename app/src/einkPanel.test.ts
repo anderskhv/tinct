@@ -118,10 +118,10 @@ describe('Android 1.4', () => {
     expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty('@capacitor/status-bar')
   })
 
-  test('version 1.10-eink, versionCode 11', () => {
+  test('version 1.11-eink, versionCode 12', () => {
     const gradle = read('android/app/build.gradle')
-    expect(gradle).toMatch(/versionCode 11\n/)
-    expect(gradle).toContain('versionName "1.10-eink"')
+    expect(gradle).toMatch(/versionCode 12\n/)
+    expect(gradle).toContain('versionName "1.11-eink"')
   })
 })
 
