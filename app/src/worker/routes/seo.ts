@@ -7,11 +7,12 @@ import { jsonLd } from '../../seo/structuredData'
 import { isPublicBookId } from '../../../public/lab/public-books.js'
 import { composeBookLibraryPage, prefillLibraryHero, readGeneratedBookPage, type GeneratedBookPage } from '../lib/bookLibraryPage'
 import { withStaticCache } from '../lib/staticCache'
-import { PLAY_BOOK_PAGE_PREFIX, isScenePage, playBookPagePath, scenePageForChapter } from '../lib/scenePages'
+import { PLAY_BOOK_PAGE_PREFIX, isFirstScene, isScenePage, playBookPagePath, scenePageForChapter } from '../lib/scenePages'
 import { DANISH_UNIT_RE, NUDANSK_LINK_PREFIX, nudanskBookForSlug } from '../../seo/nudanskLinks'
 import { DANISH_PACK_PREFIX, danishBookPagePath, danishPageEntry } from '../lib/danishPages'
 import { DANISH_AUTHOR_NAMES, danishTitlesFor } from '../../data/danishTitles'
 import { CHAPTER_PACK_PREFIX, bookPageEntry, chapterPageEntry, chapterPageFromPack, hasChapterPages, shelfHubIndexable } from '../lib/chapterPages'
+import { legacyChapterBody, legacyChapterRequest } from '../lib/legacyChapterFile'
 
 export type SeoEnv = {
   INDEXNOW_KEY?: string
@@ -489,7 +490,8 @@ async function serveNudanskBook(request: Request, url: URL, env: SeoEnv): Promis
   if (unit && !DANISH_UNIT_RE.test(unit)) return serveNotFound(request.method, url, env)
   const entry = danishPageEntry(bookId, unit)
   if (!entry) return serveNotFound(request.method, url, env)
-  const clean = unit ? `${bookPath}/${unit}` : bookPath
+  // The first chapter or scene is the book page (its canonical): one permanent redirect there (2 Dec 2026).
+  const clean = unit && !entry.first ? `${bookPath}/${unit}` : bookPath
   if (url.pathname !== clean) {
     return new Response(null, { status: 301, headers: { Location: clean + url.search, 'Cache-Control': 'public, max-age=86400' } })
   }
@@ -621,7 +623,13 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       // edition (Apology's modern text, #703, 2 Nov 2026) was served stale for up
       // to 30 days and failed the release's publication check. Static assets are
       // already served from Cloudflare's own asset cache, which a deploy replaces.
-      const assetResp = await env.ASSETS.fetch(request)
+      let assetResp = await env.ASSETS.fetch(request)
+      // A per-chapter file from before chapter packs (lib/legacyChapterFile.ts).
+      const legacyChapter = assetResp.status === 404 ? legacyChapterRequest(url.pathname) : null
+      if (legacyChapter) {
+        const body = await legacyChapterBody(env.ASSETS, url.origin, legacyChapter.edition, legacyChapter.chapterNumber)
+        if (body) assetResp = new Response(request.method === 'HEAD' ? null : body, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } })
+      }
       const contentType = assetResp.headers.get('content-type') || ''
       if (assetResp.ok && contentType.includes('application/json')) {
         const cacheable = new Response(assetResp.body, assetResp)
@@ -692,7 +700,7 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       const home = await serveLabPreReader(request.method, url, env, LIBRARY_ENTRY_PATH)
       if (home) {
         const homeTitle = HOME_TITLE
-        const homeDescription = "Read, listen and talk with the world&#39;s great books, or your own PDFs and articles. The original beside a modern edition, narration, and a companion you can ask anything."
+        const homeDescription = "Read, listen and talk with great books, or your own PDFs and articles: the original beside a modern edition, narration, and a companion to ask anything."
         const html = request.method === 'HEAD' ? null : (await home.text())
           .replace(/<meta\s+name="robots"[^>]*>/i, '')
           .replace(/<title>[^<]*<\/title>/i, `<title>${homeTitle}</title>`)
@@ -821,6 +829,11 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       const chapter = Number(chapterMatch[2])
       const entry = chapterPageEntry(bookId, chapter)
       if (!entry) return serveNotFound(request.method, url, env)
+      // Chapter 1 is the book page (/read/{bookId} shows it under the book's head, and was its canonical): one
+      // permanent redirect there, keeping the query (2 Dec 2026; it answered noindex with a canonical elsewhere).
+      if (chapter === 1 && bookPageEntry(bookId)) {
+        return new Response(null, { status: 301, headers: { Location: `/read/${bookId}${url.search}`, 'Cache-Control': 'public, max-age=86400' } })
+      }
       const clean = `/read/${bookId}/chapter-${chapter}`
       if (url.pathname !== clean) {
         return new Response(null, { status: 301, headers: { Location: clean + url.search, 'Cache-Control': 'public, max-age=86400' } })
@@ -867,8 +880,10 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       const retiredBook = retiredMatch[1].toLowerCase()
       const bookId = /^bible-[a-z0-9-]+$/.test(retiredBook) ? 'bible' : retiredBook
       if (BOOK_META[bookId] || GENERATED_BOOK_META[bookId]) {
+        // The play's first scene is its book page (below), so its chapter-1 goes straight there.
         const scene = retiredMatch[2] ? scenePageForChapter(bookId, Number(retiredMatch[2])) : null
-        return new Response(null, { status: 301, headers: { Location: scene ?? `/read/${bookId}`, 'Cache-Control': 'public, max-age=86400' } })
+        const target = scene && !isFirstScene(bookId, scene.slice(scene.lastIndexOf('/') + 1)) ? scene : `/read/${bookId}`
+        return new Response(null, { status: 301, headers: { Location: target, 'Cache-Control': 'public, max-age=86400' } })
       }
       return serveNotFound(request.method, url, env)
     }
@@ -882,6 +897,11 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
     if ((request.method === 'GET' || request.method === 'HEAD') && sceneMatch && isScenePage(sceneMatch[1].toLowerCase(), sceneMatch[2].toLowerCase())) {
       const bookId = sceneMatch[1].toLowerCase()
       const slug = sceneMatch[2].toLowerCase()
+      // The first scene is the play's book page (/read/{bookId}, its canonical): one permanent redirect there,
+      // keeping the query (2 Dec 2026).
+      if (isFirstScene(bookId, slug)) {
+        return new Response(null, { status: 301, headers: { Location: `/read/${bookId}${url.search}`, 'Cache-Control': 'public, max-age=86400' } })
+      }
       const clean = `/read/${bookId}/${slug}`
       if (url.pathname !== clean) {
         return new Response(null, { status: 301, headers: { Location: clean + url.search, 'Cache-Control': 'public, max-age=86400' } })

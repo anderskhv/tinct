@@ -134,11 +134,13 @@ async function main(){
   for(const ed of [...NARRATED_EDITIONS,...TEXT_ONLY_EDITIONS]){
    const dir='data/editions-chapters/'+book+'-'+ed
    // Small editions (Alice's original) are served whole and have no shards.
-   if(fs.existsSync('public/'+dir))files.push(...fs.readdirSync('public/'+dir).map(f=>dir+'/'+f))
+   // The build serves chapter packs (scripts/chapter-packs.ts): compare the files dist/ deployed when it is here.
+   const shardRoot=fs.existsSync('dist/'+dir)?'dist/':'public/'
+   if(fs.existsSync(shardRoot+dir))files.push(...fs.readdirSync(shardRoot+dir).map(f=>dir+'/'+f))
   }
   if(book==='symposium')files.push('data/edition-migrations/symposium.positions.json','data/edition-migrations/symposium.highlights.json','data/editions/symposium-modern-da.json')
   for(const file of files){
-   const expected=fs.readFileSync('public/'+file),response=await fetch(origin+'/'+file+'?release='+hash(expected))
+   const expected=fs.readFileSync(file.startsWith('data/editions-chapters/')&&fs.existsSync('dist/'+file)?'dist/'+file:'public/'+file),response=await fetch(origin+'/'+file+'?release='+hash(expected))
    assert.equal(response.status,200,file);const bytes=Buffer.from(await response.arrayBuffer())
    assert.equal(hash(bytes),hash(expected),file)
    results.assets.push({path:'/'+file,sha256:hash(bytes),bytes:bytes.length})

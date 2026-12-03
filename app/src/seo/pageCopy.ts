@@ -92,7 +92,8 @@ export const EN_PAGE_COPY: ReadingPageCopy = {
   },
   footerAria: 'Tinct',
   footerLinks: [
-    ['/about', 'About'], ['/read/', 'Library'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/credits', 'Credits'],
+    ['/about', 'About'], ['/read/', 'Library'], ['/modern-english', 'Classics in modern English'], ['/shakespeare', 'Shakespeare in modern English'],
+    ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/credits', 'Credits'],
     ['/copyright', 'Copyright'], ['mailto:contact@tinct.app', 'contact@tinct.app'],
   ],
 }
@@ -142,11 +143,9 @@ export const DA_PAGE_COPY: ReadingPageCopy = {
 
 /**
  * The Danish pages' own words beyond the shared template: the book head, the edition note, titles and descriptions,
- * the breadcrumb and the link to the English page.
+ * the breadcrumb.
  */
 export const DA_WORDS = {
-  /** The book head's link to the same book in English. */
-  readInEnglish: 'Læs på engelsk',
   /** The breadcrumb's first step and the back link: /nudansk. */
   hub: 'Klassikere på nudansk',
   /** The edition note's lead (the English pages: "How this edition was made."). */
@@ -160,6 +159,19 @@ export const DA_WORDS = {
   /** "Kapitel 3 af 41" in a short title. */
   chapterShort: 'kap.',
 } as const
+
+/**
+ * The languages of the originals beside the Danish text, by edition-key suffix (original-en, original-da …), in
+ * Danish: the text switch's name for the other text ("Nudansk | Engelsk").
+ */
+const DANISH_LANGUAGE_NAMES: Readonly<Record<string, string>> = {
+  en: 'Engelsk', da: 'Dansk', de: 'Tysk', fr: 'Fransk', it: 'Italiensk', ru: 'Russisk', el: 'Græsk', grc: 'Græsk',
+  la: 'Latin', es: 'Spansk', no: 'Norsk', sv: 'Svensk',
+}
+/** The switch's name for an original in `lang` (an edition-key suffix), or "Original" for a language not listed. */
+export function danishLanguageName(lang: string): string {
+  return DANISH_LANGUAGE_NAMES[lang] ?? DA_PAGE_COPY.viewPhone.original
+}
 
 /** "Tinct's" words a Danish page must never show: every English interface string of the template (the leak check). */
 export function englishInterfaceStrings(): string[] {

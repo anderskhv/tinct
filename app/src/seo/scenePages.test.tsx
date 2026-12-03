@@ -6,6 +6,7 @@ import {
   renderParagraph,
   renderScenePages,
   READER_CSS_PLACEHOLDER,
+  readingPageCss,
   SCENE_PAGE_BOOKS,
   SCENE_SLUG_RE,
   sceneAssetPlaceholder,
@@ -16,6 +17,7 @@ import {
 } from './scenePages'
 import { curlyQuotes } from './bookStructure'
 import { parseSceneHandoff } from '../lab/labSceneHandoff'
+import { famousPassage, passageTitleNames } from './famousPassages'
 import manifest from '../data/scenePages.generated.json'
 
 const edition = (bookId: string, key: string): Edition => JSON.parse(readFileSync(`public/data/editions/${bookId}-${key}.json`, 'utf8'))
@@ -69,22 +71,39 @@ describe('scene page text', () => {
       for (const [at, text] of chapter.paragraphs.entries()) {
         if (!text.includes('_')) expect(paragraphs[at].textContent).toBe(curlyQuotes(text))
       }
-      // "Act 3, Scene 1 of 4" in the heading, the place under it; the play's name leads it, hidden (SEO audit, 1 Dec 2026).
+      // The play's name in the heading, "Act 3, Scene 1 of 4" after it, hidden (SEO audit, 1 Dec 2026; Anders, 2 Dec
+      // 2026: the scene shows in the top bar), the place under the author.
       const [scene, place] = chapter.title.split(' — ')
       const h1 = doc.querySelector('h1')!
-      expect(h1.querySelector('.sr-only')!.textContent).toBe(`${BOOKS[id]}: `)
+      expect(h1.querySelector('.sr-only')!.textContent).toMatch(new RegExp(`^: ${scene}( of \\d+)?$`))
       expect(h1.textContent).toMatch(new RegExp(`^${BOOKS[id]}: ${scene}( of \\d+)?$`))
-      if (place) expect(doc.querySelector('.chapter-name')!.textContent).toBe(place)
+      expect(doc.querySelector('.book-head-author')!.textContent).toBe('William Shakespeare')
+      if (place) expect(doc.querySelector('.book-head .chapter-name')!.textContent).toBe(place)
       expect(doc.querySelectorAll('h1')).toHaveLength(1)
       const shown = h1.textContent!.slice(BOOKS[id].length + 2)
       expect(doc.title.length).toBeLessThanOrEqual(60)
-      expect([`${BOOKS[id]}, ${shown}: full text in modern English | Tinct`, `${BOOKS[id]}, ${shown} in modern English | Tinct`, `${BOOKS[id]}, ${shown} | Tinct`]).toContain(doc.title)
+      // A scene with a famous passage names it instead of "of N" (famousPassages.ts).
+      const passage = index === 0 ? null : famousPassage(id, chapter.number)
+      if (passage) expect(passageTitleNames(passage).some(name => doc.title.includes(name)) && doc.title.includes(BOOKS[id])).toBe(true)
+      else expect([`${BOOKS[id]}, ${shown}: full text in modern English | Tinct`, `${BOOKS[id]}, ${shown} in modern English | Tinct`, `${BOOKS[id]}, ${shown} | Tinct`]).toContain(doc.title)
       // The first scene is the play's book page (/read/{play}), so it points there.
       expect(doc.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe(index === 0 ? `https://tinct.app/read/${id}` : `https://tinct.app/read/${id}/${page.slug}`)
       // No Listen, anywhere.
       expect(page.html).not.toMatch(/lab-v2-play|aria-label="(?:Listen|Play)/)
       expect(page.html).toContain(READER_CSS_PLACEHOLDER)
       expect(page.html).toContain(sceneAssetPlaceholder('scene-page.js'))
+      // The page's rules come from the shared stylesheet, linked after the reader's CSS, never inline (2 Dec 2026).
+      expect(page.html).toContain(`${READER_CSS_PLACEHOLDER}\n  <link rel="stylesheet" href="${sceneAssetPlaceholder('chapter-page.css')}">`)
+      expect(page.html).not.toContain('<style')
+    }
+  })
+
+  it('puts every page rule in the shared stylesheet the scene, chapter and Danish pages link', () => {
+    const css = readingPageCss()
+    expect(css).not.toMatch(/<\/?style/)
+    // The scene page's rules, the text switch and the chapter pages' additions, each once.
+    for (const rule of ['html.tinct-scene { overflow-x: hidden;', '.tinct-scene .chapter-view-switch {', '.tinct-chapter .chapter-note {', '.tinct-scene .site-foot {']) {
+      expect(css.split(rule)).toHaveLength(2)
     }
   })
 
@@ -157,11 +176,30 @@ describe('the play\'s book page', () => {
     expect(doc.querySelector('meta[name="description"]')!.getAttribute('content')).toBe("Hamlet has 5 acts and 20 scenes. Read the full text free online in modern English beside William Shakespeare's original. No sign-up, no ads.")
     expect(doc.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe('https://tinct.app/read/hamlet')
     expect(doc.querySelector('h1')!.textContent).toBe('Hamlet')
-    expect(doc.querySelector('#book-structure')!.textContent).toBe('5 acts · 20 scenes')
-    expect(doc.querySelector('h2.lab-passage-headline')!.textContent).toBe('Act 1, Scene 1 of 5')
+    // Only the title and author above the text (Anders, 2 Dec 2026): no structure pill, no "All 20 scenes", the scene
+    // named in a hidden h2; the list is reached by the end-of-scene Contents link.
+    expect(doc.querySelector('#book-structure')).toBeNull()
+    expect(doc.querySelector('.book-head-facts:not(.book-head-shelves)')).toBeNull()
+    expect(doc.querySelector('.book-head h2.sr-only')!.textContent).toBe('Act 1, Scene 1 of 5')
+    expect(doc.querySelector('.scene-contents')!.getAttribute('href')).toBe('/read/hamlet#chapters')
     const list = [...doc.querySelectorAll('#chapters ol > li > a')]
     expect(list).toHaveLength(20)
     expect(list[0].getAttribute('href')).toBe('/read/hamlet')
     expect(list[1].getAttribute('href')).toBe('/read/hamlet/act-1-scene-2')
+    expect(doc.querySelector('.book-related')).toBeNull()
+  })
+
+  it('names related books after the text and the scene list, in the head\'s compact style (2 Dec 2026); scene pages do not', () => {
+    const related = [{ id: 'macbeth', title: 'Macbeth' }, { id: 'midsummer', title: "A Midsummer Night's Dream" }]
+    const withRelated = renderScenePages({ book: book('hamlet'), modern: edition('hamlet', 'modern-en'), original: null, bookPage: { source: null, related } })
+    const page = new JSDOM(withRelated[0].html).window.document
+    const nav = page.querySelector('nav.book-related')!
+    expect(nav.getAttribute('aria-label')).toBe('Related books')
+    expect(nav.classList.contains('book-head-facts')).toBe(true)
+    expect(nav.textContent).toBe("Related books:MacbethA Midsummer Night's Dream")
+    expect([...nav.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['/read/macbeth', '/read/midsummer'])
+    expect(nav.previousElementSibling!.id).toBe('chapters')
+    expect(nav.closest('.book-head')).toBeNull()
+    expect(withRelated.slice(1).every(scene => !scene.html.includes('book-related'))).toBe(true)
   })
 })

@@ -232,8 +232,12 @@ describe('the book page', () => {
     expect(doc.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe('https://tinct.app/read/jane-eyre')
     expect(doc.querySelector('h1')!.textContent).toBe('Jane Eyre')
     expect(doc.querySelector('.book-head-author')!.textContent).toBe('Charlotte Brontë')
-    expect(doc.querySelector('#book-structure')!.textContent).toBe('38 chapters')
-    expect(doc.querySelector('h2.lab-passage-headline')!.textContent).toBe('Chapter 1 of 38')
+    // Only the title and author above the text (Anders, 2 Dec 2026): no structure pill, no "All 38 chapters", the
+    // chapter named in a hidden h2; the list is reached by the end-of-chapter Contents link.
+    expect(doc.querySelector('#book-structure')).toBeNull()
+    expect(doc.querySelector('.book-head-facts:not(.book-head-shelves)')).toBeNull()
+    expect(doc.querySelector('.book-head h2.sr-only')!.textContent).toBe('Chapter 1 of 38')
+    expect(doc.querySelector('.scene-contents')!.getAttribute('href')).toBe('/read/jane-eyre#chapters')
     expect(doc.querySelectorAll('.chapter-col-modern p[data-p]').length).toBe(edition('jane-eyre', 'modern-en').chapters[0].paragraphs.length)
     expect(doc.querySelectorAll('.chapter-col-original p[id^="orig-p-"]').length).toBe(edition('jane-eyre', 'original-en').chapters[0].paragraphs.length)
     const list = [...doc.querySelectorAll('#chapters ol > li > a')]
@@ -252,13 +256,29 @@ describe('the book page', () => {
   it('counts chapter 26 of 38', () => {
     const page = new JSDOM(pages[26].html).window.document
     expect(page.title).toBe('Jane Eyre, Chapter 26 of 38 in modern English | Tinct')
-    // The book's name leads the heading, hidden, so every chapter page's h1 is its own (SEO audit, 1 Dec 2026).
+    // The book's title and author above the text; the chapter follows the title in the h1, hidden, so every chapter
+    // page's h1 is its own (SEO audit, 1 Dec 2026) while the chapter shows in the top bar (Anders, 2 Dec 2026).
+    expect(page.querySelectorAll('h1')).toHaveLength(1)
     expect(page.querySelector('h1')!.textContent).toBe('Jane Eyre: Chapter 26 of 38')
-    expect(page.querySelector('h1 .sr-only')!.textContent).toBe('Jane Eyre: ')
-    expect(page.querySelector('h1')!.innerHTML).toBe('<span class="sr-only">Jane Eyre: </span>Chapter 26<span class="chapter-of"> of 38</span>')
+    expect(page.querySelector('h1')!.innerHTML).toBe('Jane Eyre<span class="sr-only">: Chapter 26 of 38</span>')
+    expect(page.querySelector('.book-head-author')!.textContent).toBe('Charlotte Brontë')
+    expect(page.querySelector('.book-head .chapter-view-switch.is-phone')).not.toBeNull()
+    expect(page.querySelector('#book-structure, .book-head-facts, .lab-passage-headline')).toBeNull()
     // The shared footer, at the very bottom.
-    expect([...page.querySelectorAll('footer.site-foot a')].map(a => a.getAttribute('href'))).toEqual(['/about', '/read/', '/privacy', '/terms', '/credits', '/copyright', 'mailto:contact@tinct.app'])
+    expect([...page.querySelectorAll('footer.site-foot a')].map(a => a.getAttribute('href'))).toEqual(['/about', '/read/', '/modern-english', '/shakespeare', '/privacy', '/terms', '/credits', '/copyright', 'mailto:contact@tinct.app'])
     expect(page.querySelector('.lab-header-chapter-label')!.textContent).toBe('Chapter 26 of 38')
     expect(page.querySelector('meta[name="description"]')!.getAttribute('content')).toBe('Read Chapter 26 of Jane Eyre free, in modern English beside the original. No sign-up.')
+  })
+
+  it('names related books on the book page only, after the text and the chapter list (2 Dec 2026)', () => {
+    expect(doc.querySelector('.book-related')).toBeNull()
+    const related = [{ id: 'pride-and-prejudice', title: 'Pride and Prejudice' }, { id: 'wuthering-heights', title: 'Wuthering Heights' }]
+    const withRelated = renderChapterPages({ book: book('jane-eyre'), modern: edition('jane-eyre', 'modern-en'), original: null, originalKey: null, note: null, indexable: true, bookPage: true, related })
+    const page = new JSDOM(withRelated[0].html).window.document
+    const nav = page.querySelector('nav.book-related')!
+    expect(nav.textContent).toBe('Related books:Pride and PrejudiceWuthering Heights')
+    expect([...nav.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['/read/pride-and-prejudice', '/read/wuthering-heights'])
+    expect(nav.previousElementSibling!.id).toBe('chapters')
+    expect(withRelated.slice(1).every(chapter => !chapter.html.includes('book-related'))).toBe(true)
   })
 })

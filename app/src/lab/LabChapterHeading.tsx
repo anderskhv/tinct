@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { bookOpening } from './labParagraphStyle'
+import { bookOpening, chapterDividers } from './labParagraphStyle'
 import { unitName, useMarginPhone, type MarginBookStart } from './marginPhone/marginPhoneContext'
 import { FREE_MODE, useFreeModeSourceLine } from './freeMode/freeModeContext'
 import { useLanguageNoticeLine } from './labLanguageNotice'
@@ -55,6 +55,8 @@ export function LabChapterHeading({ title, preview: previewAsked = false, busy =
   title: string; preview?: boolean; busy?: boolean; measuring?: boolean; onPreview?: () => void
 }) {
   const opening = bookOpening(title)
+  // A reader's own book: the part or section title pages this chapter opens under, above its heading.
+  const dividers = chapterDividers(title)
   // A first chapter named as the book (a PDF's text before its first heading) is not named twice.
   const repeats = !!opening && sameWords(opening.title, title)
   const marginPills = useMarginPhone()
@@ -89,6 +91,15 @@ export function LabChapterHeading({ title, preview: previewAsked = false, busy =
       <p className="lab-book-opening-title">{book.title}</p>
       {book.author && <p className="lab-book-opening-author">{book.author}</p>}
       {bookPill && <StartPill kind="book" segments={bookSegments(book)} measuring={measuring} busy={busy} testId="lab-book-start" />}
+    </div>}
+    {opening?.front && <div className={`lab-book-front is-${opening.front.kind}`} data-testid={measuring ? undefined : 'lab-book-front'}>
+      {opening.front.lines.map((line, index) => <p key={index}>{line}</p>)}
+    </div>}
+    {dividers && <div className="lab-chapter-dividers" data-testid={measuring ? undefined : 'lab-chapter-dividers'}>
+      {dividers.map((divider, index) => <div key={index} className="lab-chapter-divider">
+        <p className="lab-chapter-divider-title">{divider.title}</p>
+        {divider.lines?.map((line, at) => <p key={at} className="lab-chapter-divider-line">{line}</p>)}
+      </div>)}
     </div>}
     {/* Kept, hidden, when it repeats the opening: the paginators read its face from it. */}
     <h1 className="lab-passage-headline" data-testid={measuring ? undefined : "lab-passage-headline"} hidden={repeats || undefined}>{title}</h1>

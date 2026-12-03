@@ -30,11 +30,15 @@ export const USER_EDITION_FORMAT = 'tinct-user-edition-v1'
 // 12 (4 Nov 2026): prose in one document without a contents (a pasted web article): a piece under 2,500 words is one
 // chapter; only top-level headings start chapters, sub-sections ("i.", h3 under h2) stay inside; a section under 300
 // words opens the chapter after it (epubEdition.ts splitAtHeadings).
-export const USER_EDITION_CONVERTER = 12
+// 13 (2 Dec 2026): a part or section title page (a heading and under 25 words, above the next contents entry or
+// named Part, Book or Volume) is no chapter of its own: it stands above the next chapter's heading (`dividers`); a
+// short dedication or epigraph before the first contents entry stands between the book's title and the first
+// chapter's heading (`front`), no longer the first chapter's opening paragraph (epubEdition.ts piecesFromContents).
+export const USER_EDITION_CONVERTER = 13
 /** The rules every book converted before USER_EDITION_CONVERTER was converted with. */
 export const LEGACY_EDITION_CONVERTER = 5
 /** Every rule set a stored conversion may have been made with; each stays readable as it is. */
-export const USER_EDITION_CONVERTERS: readonly number[] = [LEGACY_EDITION_CONVERTER, 6, 7, 8, 9, 10, 11, USER_EDITION_CONVERTER]
+export const USER_EDITION_CONVERTERS: readonly number[] = [LEGACY_EDITION_CONVERTER, 6, 7, 8, 9, 10, 11, 12, USER_EDITION_CONVERTER]
 /**
  * Where an edition's text comes from: an EPUB's own text (the default, when
  * absent), a text PDF's text layer (public/lab/addbook/js/pdf-text.js, "Tinct
@@ -81,8 +85,20 @@ export const editionSource = (edition: { source?: unknown } | null | undefined):
 /** The general paragraph kinds every edition may carry (types/index.ts). */
 export type UserBookParagraphKind = ParagraphKind
 
+/**
+ * Rules 13: a part or section title page the chapter opens under ("Part Two" over a one-line motto): its title and
+ * the lines set under it. Drawn above the chapter's heading, never one of its paragraphs.
+ */
+export interface ChapterDivider { title: string; lines?: string[] }
+/** Rules 13: the book's dedication or epigraph, drawn between the book's title and its first chapter's heading. */
+export interface ChapterFront { kind: 'dedication' | 'epigraph'; lines: string[] }
+
 /** A chapter exactly as a built-in edition's chapter JSON has it: text, kinds, links, figures and its own writer. */
 export type UserBookChapter = Pick<Chapter, 'number' | 'title' | 'paragraphs' | 'kinds' | 'links' | 'figures' | 'author'> & {
+  /** Rules 13: the part or section title pages this chapter opens under, outermost first. */
+  dividers?: ChapterDivider[]
+  /** Rules 13, first chapter only: the dedication or epigraph before it. */
+  front?: ChapterFront
   /** A PDF's Tinct text: the page (1-based) each paragraph starts on. */
   pages?: number[]
   /** A PDF's Tinct text: where a paragraph runs onto a later page, as [paragraph, word, page]. */

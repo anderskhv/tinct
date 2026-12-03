@@ -147,7 +147,9 @@ describe('the Danish page', () => {
   it('lists exactly the books offered in modern Danish', () => {
     const offered = [...OFFERED_DANISH_EDITIONS].filter(identity => identity.endsWith('/modern-da')).map(identity => identity.split('/')[0])
     expect(list.map(entry => entry.id).sort()).toEqual([...offered].sort())
-    expect(list.length).toBe(OFFERED_DANISH_EDITIONS.size)
+    // Every offered identity is a modern-da except Kierkegaard's own Danish (fear-and-trembling/original-da, 2 Dec 2026),
+    // which /nudansk does not list: the book is there once, by its modern Danish.
+    expect(list.length).toBe(OFFERED_DANISH_EDITIONS.size - 1)
     expect(renderModernEnglishPage(ASSETS, undefined, 'da')).toBe(html)
   })
 

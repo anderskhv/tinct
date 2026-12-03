@@ -32,7 +32,8 @@ import { SCENE_HANDOFF_EDITION, sceneHandoffHash, type SceneHandoffAction } from
 import { editionNoteHtml, editionSource, type EditionSource } from '../data/editionSources'
 import { BOOKS } from '../data/bookRegistry'
 import { LIBRARY_BOOK_META, LIBRARY_HOUSES, LIBRARY_SHELVES } from '../data/libraryTaxonomy'
-import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, fitTitle, structureFacts } from './bookStructure'
+import { MAX_TITLE_CHARS, bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, fitTitle, structureFacts } from './bookStructure'
+import { pagePassage, passageLine, passageTitleNames, type FamousPassage } from './famousPassages'
 import { EN_PAGE_COPY, type ReadingPageCopy } from './pageCopy'
 import { hreflangLinks, type DanishCounterpart } from './hreflang'
 
@@ -41,8 +42,11 @@ export const SCENE_PAGE_ORIGIN = 'https://tinct.app'
 export const SCENE_PAGE_BOOKS = ['hamlet', 'macbeth', 'romeo-and-juliet', 'julius-caesar', 'othello'] as const
 /** Replaced after `vite build` by the reader's own stylesheet links, read from the built app.html. */
 export const READER_CSS_PLACEHOLDER = '<!--tinct:reader-css-->'
-/** Replaced at build time by the versioned address of a scene page script (public/read/scene-*.js). */
-export const sceneAssetPlaceholder = (name: 'scene-page.js' | 'scene-layout.js') => `__TINCT_SCENE_ASSET_${name}__`
+/**
+ * Replaced at build time by the versioned address of a reading page asset (scripts/seo/build-scene-pages.mjs): the
+ * scripts public/read/scene-*.js and the shared stylesheet public/read/chapter-page.css (readingPageCss()).
+ */
+export const sceneAssetPlaceholder = (name: 'scene-page.js' | 'scene-layout.js' | 'chapter-page.css') => `__TINCT_SCENE_ASSET_${name}__`
 
 export interface EditionChapter { number: number; title: string; paragraphs: string[] }
 export interface Edition { chapters: EditionChapter[] }
@@ -79,9 +83,12 @@ export function sceneSlug(title: string): string {
 export const SCENE_SLUG_RE = /^(?:act-\d{1,2}-scene-\d{1,2}|act-\d{1,2}-prologue|prologue)$/
 
 /** "Hamlet, Act 3, Scene 1 of 4: full text in modern English | Tinct" (Anders, 19 Nov 2026: titles by search intent). */
-export function scenePageTitle(book: ScenePageBook, chapterTitle: string, of: number | null = null): string {
+export function scenePageTitle(book: ScenePageBook, chapterTitle: string, of: number | null = null, passage: FamousPassage | null = null): string {
   const { scene } = splitSceneTitle(chapterTitle)
   const at = `${book.title}, ${scene}${of ? ` of ${of}` : ''}`
+  // A famous passage leads where it fits (famousPassages.ts): "Hamlet, Act 3, Scene 1: “To be, or not to be” | Tinct".
+  const withPassage = passage ? passageTitle(book.title, `${book.title}, ${scene}`, passage) : null
+  if (withPassage) return withPassage
   // The longest form that fits MAX_TITLE_CHARS (SEO, 1 Dec 2026).
   return fitTitle([`${at}: full text in modern English | Tinct`, `${at} in modern English | Tinct`, `${at} | Tinct`], { head: book.title, tail: `, ${scene} | Tinct` })
 }
@@ -94,9 +101,45 @@ export function playEditionNote(bookId: string): { source: EditionSource | null;
 }
 
 /** "Read Act 3, Scene 1 of Hamlet free, in modern English beside the original. No sign-up." */
-export function scenePageDescription(book: ScenePageBook, chapterTitle: string): string {
-  return `Read ${splitSceneTitle(chapterTitle).scene} of ${book.title} free, in modern English beside the original. No sign-up.`
+export function scenePageDescription(book: ScenePageBook, chapterTitle: string, passage: FamousPassage | null = null): string {
+  return passageDescription(splitSceneTitle(chapterTitle).scene, book.title, passage)
 }
+
+/**
+ * A title that names the passage, the first that fits MAX_TITLE_CHARS: "Hamlet, Act 3, Scene 1: “To be, or not to be”
+ * in modern English | Tinct", without "in modern English", then "“Tomorrow, and tomorrow, and tomorrow” — Macbeth |
+ * Tinct" (the scene stays in the h1 and the description); the same with the passage's short form; else null. `at` is
+ * "{book}, {chapter}".
+ */
+export function passageTitle(book: string, at: string, passage: FamousPassage): string | null {
+  for (const name of passageTitleNames(passage)) {
+    const fits = [`${at}: ${name} in modern English | Tinct`, `${at}: ${name} | Tinct`, `${name} — ${book} | Tinct`].find(title => title.length <= MAX_TITLE_CHARS)
+    if (fits) return fits
+  }
+  return null
+}
+
+/**
+ * "Read Act 3, Scene 1 of Hamlet free, in modern English beside the original. No sign-up."; with a famous passage, "Read
+ * Act 3, Scene 1 of Hamlet, with “To be, or not to be”, free in modern English beside the original. No sign-up." where
+ * that fits MAX_DESCRIPTION_CHARS.
+ */
+export function passageDescription(label: string, title: string, passage: FamousPassage | null = null): string {
+  const plainDescription = `Read ${label} of ${title} free, in modern English beside the original. No sign-up.`
+  if (!passage) return plainDescription
+  const withPassage = `Read ${label} of ${title}, with ${passage.name}, free in modern English beside the original. No sign-up.`
+  return withPassage.length <= MAX_DESCRIPTION_CHARS ? withPassage : plainDescription
+}
+
+/** The book page's description, with " Includes “Call me Ishmael”." where that fits MAX_DESCRIPTION_CHARS. */
+export function withPassageSentence(description: string, passage: FamousPassage | null): string {
+  if (!passage) return description
+  const longer = `${description} Includes ${passage.name}.`
+  return longer.length <= MAX_DESCRIPTION_CHARS ? longer : description
+}
+
+/** Meta descriptions stay within what search results show. */
+export const MAX_DESCRIPTION_CHARS = 155
 
 export function scenePagePath(bookId: string, slug: string): string {
   return `/read/${bookId}/${slug}`
@@ -226,8 +269,27 @@ export function renderMinimap(chapters: readonly EditionChapter[], chapterNumber
 /** Reader style defaults for a reader with no preferences (LabApp's root style with DEFAULT_LAB_PREFS). */
 export const READER_ROOT_STYLE = "--lab-font-reader: 'Literata', 'EB Garamond', Georgia, serif; --lab-font-size: 1.1; --lab-text-align: left; --lab-line-height: 1.48; --lab-reader-margin: 1.55rem; --lab-reader-margin-scale: 1; --lab-paragraph-gap: .28em;"
 
+/**
+ * The reading pages' own stylesheet, public/read/chapter-page.css: every scene, chapter and Danish page links it at a
+ * content-versioned address that the browser keeps for a year (lib/staticCache.ts). The scene page's rules and the
+ * chapter pages' few additions; inline, they were 12 kB repeated in every scene page (2 Dec 2026).
+ */
+export function readingPageCss(): string {
+  return [pageStyles(), chapterStyles()].map(block => block.replace(/^<style>\n?|<\/style>$/g, '')).join('')
+}
+
+/** Page-only layout for the chapter pages' side-by-side text, on top of the scene page's rules (html.tinct-chapter only). */
+function chapterStyles(): string {
+  return `<style>
+.tinct-chapter .chapter-figure { margin: 0; }
+.tinct-chapter .chapter-note { margin: 34px 0 0; padding-top: 16px; border-top: 1px solid var(--lab-border, rgba(32,26,19,.12)); font: 400 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--lab-ink-muted); }
+.tinct-chapter .chapter-note strong { font-weight: 600; color: var(--lab-ink); }
+.tinct-chapter .scene-turns .scene-contents { margin: 0 auto; }
+</style>`
+}
+
 /** Page-only rules: a document that scrolls (the reader scrolls an inner box), the margin beside the paper, the ask field. */
-export function pageStyles(): string {
+function pageStyles(): string {
   return `<style>
 html.tinct-scene { overflow-x: hidden; background: var(--scene-room, #ece7db); }
 html.tinct-scene body { height: auto; min-height: 100%; overflow: visible; background: var(--scene-room, #ece7db); }
@@ -307,22 +369,22 @@ function viewStyles(): string {
 .tinct-scene .chapter-view-switch.is-desk { margin-right: 14px; }
 .tinct-scene .chapter-view-switch.is-phone { display: none; }
 .tinct-scene .lab.is-phone .chapter-view-switch.is-desk { display: none; }
-.tinct-scene .lab.is-phone .chapter-view-switch.is-phone { display: inline-flex; margin: 2px 0 20px; }
+/* On a phone the switch sits centred under the left-aligned title and author (Anders, 2 Dec 2026). */
+.tinct-scene .lab.is-phone .chapter-view-switch.is-phone { display: flex; width: fit-content; margin: 16px auto 0; }
 .tinct-scene .chapter-of { color: var(--lab-ink-muted); }
-/* "Chapter 26 of 38" on one line on a phone, still above the text size. */
-.tinct-scene .lab.is-phone .lab-passage-headline { font-size: calc(1.75rem * (var(--lab-font-size, 1.3) / 1.3)); line-height: 1.25; }
-.tinct-scene .lab.is-phone .lab-passage-headline .chapter-of { white-space: nowrap; }
 .tinct-scene .chapter-view-switch button { white-space: nowrap; }
 .tinct-scene .chapter-name { margin: 4px 0 18px; font: italic 400 19px/1.35 'EB Garamond', Georgia, serif; color: var(--lab-ink-muted); }
 .tinct-scene .chapter-continue { margin: 40px 0 8px; }
 .tinct-scene .chapter-continue-link { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px; background: var(--lab-ink); color: var(--lab-paper) !important; font: 500 16px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif; text-decoration: none; }
 .tinct-scene .chapter-continue-link:hover, .tinct-scene .chapter-continue-link:focus-visible { opacity: .9; }
-.tinct-scene .book-head { margin: 0 0 34px; padding: 0 0 22px; border-bottom: 1px solid var(--lab-border, rgba(32,26,19,.12)); }
+.tinct-scene .book-head { margin: 0 0 28px; padding: 0; }
+.tinct-scene .lab.is-phone .book-head { margin-bottom: 22px; }
+.tinct-scene .book-head .chapter-name { margin: 10px 0 0; }
 .tinct-scene .book-head-title { margin: 0; font: 600 clamp(30px, 4vw, 42px)/1.1 'EB Garamond', Georgia, serif; color: var(--lab-ink); letter-spacing: -.005em; }
 .tinct-scene .book-head-author { margin: 6px 0 0; font: italic 400 20px/1.3 'EB Garamond', Georgia, serif; color: var(--lab-ink-muted); }
 .tinct-scene .book-head-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 16px 0 0; font: 400 14px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--lab-ink-muted); }
-.tinct-scene .book-structure { padding: 4px 11px; border: 1px solid var(--lab-border, rgba(32,26,19,.18)); border-radius: 999px; }
 .tinct-scene .book-head-facts a { color: var(--lab-ink-muted); text-decoration: underline; text-underline-offset: 3px; }
+.tinct-scene .book-head-includes { margin: 10px 0 0; font: 400 15px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--lab-ink-muted); }
 .tinct-scene .book-resume { display: inline-flex; margin: 16px 0 0; font: 500 15px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--lab-ink); text-decoration: underline; text-underline-offset: 3px; }
 .tinct-scene .book-resume[hidden] { display: none; }
 .tinct-scene .book-chapters { margin: 48px 0 0; }
@@ -357,7 +419,7 @@ export type TextView = 'modern' | 'original' | 'both'
 
 /**
  * The text switch (Anders, 19 Nov 2026): on a desktop "Original | Modern | Both" in the top bar, on a phone
- * "Modern English | Original" under the heading. `selected` is the page's default; the page script and the layout
+ * "Modern English | Original" under the title and author. `selected` is the page's default; the page script and the layout
  * script keep the reader's own choice from page to page.
  */
 export function viewSwitchHtml(kind: 'desk' | 'phone', selected: TextView, copy: ReadingPageCopy = EN_PAGE_COPY): string {
@@ -400,10 +462,26 @@ export const act = (label: string, href: string, action: SceneHandoffAction, cla
   `<a${className ? ` class="${className}"` : ''} href="${escapeHtml(href)}" data-scene-action="${action}"><span><span class="lab-chapter-primer-mark" aria-hidden="true">✧</span>${label}</span></a>`
 
 /**
- * The page heading's hidden lead (SEO audit, 1 Dec 2026): "Hamlet: " before "Act 3, Scene 1", for screen readers and
- * search engines, so every scene and chapter page has its own h1 while the page looks as before.
+ * What stands above the text on a book, chapter or scene page (Anders, 2 Dec 2026: "cut 4 breve-24 kapitler, brev 1
+ * af 4, alle 28 kapitler og læs på engelsk"): the book's title and author, the chapter's own name where it has one,
+ * and on a phone the text switch. The chapter shows in the top bar's chapter menu, so it is not repeated here; for
+ * screen readers and search engines it stays in the headings (SEO audit, 1 Dec 2026: one h1 per page that names the
+ * book and the chapter): a chapter or scene page's h1 is "Hamlet: Act 3, Scene 1 of 4" with the chapter hidden, and
+ * the book page, whose h1 is the book, names its first chapter in a hidden h2. `unit` is plain text ("Letter 1 of 4");
+ * `extra` is what a book page adds under the author (the shelves line, the resume link).
  */
-export const headingBookHtml = (title: string) => `<span class="sr-only">${escapeHtml(title)}: </span>`
+export function bookHeadHtml(input: {
+  title: string; author: string; unit: string; bookPage: boolean
+  extra?: string; name?: string | null; switchHtml?: string
+  /** One line naming the famous passage in this chapter (famousPassages.ts). */
+  includes?: string | null
+}): string {
+  const { title, author, unit, bookPage } = input
+  return `<header class="book-head">
+<h1 class="book-head-title">${escapeHtml(title)}${bookPage ? '' : `<span class="sr-only">: ${escapeHtml(unit)}</span>`}</h1>
+<p class="book-head-author">${escapeHtml(author)}</p>${input.extra ?? ''}${bookPage ? `\n<h2 class="sr-only">${escapeHtml(unit)}</h2>` : ''}${input.name ? `\n<p class="chapter-name">${escapeHtml(input.name)}</p>` : ''}${input.includes ? `\n<p class="book-head-includes">${escapeHtml(input.includes)}</p>` : ''}${input.switchHtml ? `\n${input.switchHtml}` : ''}
+</header>`
+}
 
 /** The links every book, chapter and scene page ends with (SEO audit, 1 Dec 2026): small and muted, at the very bottom. */
 export const PAGE_FOOTER_LINKS: ReadonlyArray<readonly [string, string]> = EN_PAGE_COPY.footerLinks
@@ -433,12 +511,25 @@ export function bookShelvesHtml(shelves: readonly ShelfLink[] | undefined): stri
   return `\n<p class="book-head-facts book-head-shelves"><span>Shelves:</span>${shelves.map(shelf => `<a href="/read/shelf/${escapeHtml(shelf.id)}" data-scene-keep>${escapeHtml(shelf.title)}</a>`).join('')}</p>`
 }
 
-/** What the play's book page adds around its first scene (docs/seo-brief-2026-11-19.md §1). */
-export interface PlayBookPage { source: EditionSource | null; shelves?: readonly ShelfLink[] }
+/** A book a book page names under "Related books:" (generate-sitemap.cjs relatedBooks: same author, then same shelf). */
+export interface RelatedBookLink { id: string; title: string }
 
 /**
- * One scene page; with `bookPage`, the play's book page (`/read/{bookId}`): the first scene under a slim header
- * (title, author, structure, a link to the scene list), the scene list below it, its own title and canonical.
+ * The book page's "Related books:" line, after the text and its contents list (restored 2 Dec 2026: the library page
+ * listed them since 16 Nov, the reading book pages that replaced it on 19 Nov did not): a link to each related book's
+ * page in the book head's compact style, or nothing.
+ */
+export function relatedBooksHtml(related: readonly RelatedBookLink[] | undefined): string {
+  if (!related?.length) return ''
+  return `\n<nav class="book-head-facts book-related" aria-label="Related books"><span>Related books:</span>${related.map(book => `<a href="/read/${escapeHtml(book.id)}" data-scene-keep>${escapeHtml(book.title)}</a>`).join('')}</nav>`
+}
+
+/** What the play's book page adds around its first scene (docs/seo-brief-2026-11-19.md §1). */
+export interface PlayBookPage { source: EditionSource | null; shelves?: readonly ShelfLink[]; related?: readonly RelatedBookLink[] }
+
+/**
+ * One scene page; with `bookPage`, the play's book page (`/read/{bookId}`): the first scene under the play's title
+ * and author, the scene list below it, its own title and canonical.
  * `chapters` are the modern edition's, in order; `original` is the same chapter of original-en. Both texts are in
  * the HTML; desktop shows them side by side, a phone the Modern English, and the switch changes that.
  */
@@ -479,8 +570,9 @@ export function renderScenePage(input: {
   const structure = bookPage ? structureFacts(labels.values()) : null
   // "5 acts and 20 scenes" reads better in a sentence than the pill's "5 acts · 20 scenes".
   const units = structure ? (structure.pill.includes('+') ? structure.units : structure.pill.replace(' · ', ' and ')) : ''
-  const title = bookPage ? bookPageTitle(book, true) : scenePageTitle(book, chapter.title, position.of)
-  const description = bookPage ? bookPageDescription(book, units, bookPage.source) : scenePageDescription(book, chapter.title)
+  const passage = pagePassage(book.id, chapter.number, first.number, !!bookPage)
+  const title = bookPage ? bookPageTitle(book, true) : scenePageTitle(book, chapter.title, position.of, passage)
+  const description = bookPage ? withPassageSentence(bookPageDescription(book, units, bookPage.source), passage) : scenePageDescription(book, chapter.title, passage)
   const previous = chapters[index - 1]
   const next = chapters[index + 1]
   const lastParagraph = Math.max(0, chapter.paragraphs.length - 1)
@@ -493,7 +585,6 @@ export function renderScenePage(input: {
     ? `<a href="${pathOf(target)}" rel="${rel}" data-scene-keep>${rel === 'prev' ? '← ' : ''}${escapeHtml(splitSceneTitle(target.title).scene)}${rel === 'next' ? ' →' : ''}</a>`
     : '<span></span>'
   const view: TextView = 'both'
-  const headingTag = bookPage ? 'h2' : 'h1'
   const jsonLd = bookPage
     ? {
         '@context': 'https://schema.org',
@@ -529,12 +620,12 @@ export function renderScenePage(input: {
           },
         ],
       }
-  const bookHead = bookPage && structure ? `<header class="book-head">
-<h1 class="book-head-title">${escapeHtml(book.title)}</h1>
-<p class="book-head-author">${escapeHtml(book.author)}</p>
-<p class="book-head-facts"><span class="book-structure" id="book-structure">${escapeHtml(structure.pill)}</span><a href="#chapters" data-scene-keep>All ${chapters.length} scenes</a></p>${bookShelvesHtml(bookPage.shelves)}
-<a class="book-resume" href="/read/${book.id}" data-place-resume hidden></a>
-</header>` : ''
+  const bookHead = bookHeadHtml({
+    title: book.title, author: book.author, unit: positionLabel(chapter), bookPage: !!bookPage, name: place || null,
+    includes: passage ? passageLine(passage) : null,
+    extra: bookPage ? `${bookShelvesHtml(bookPage.shelves)}\n<a class="book-resume" href="/read/${book.id}" data-place-resume hidden></a>` : '',
+    switchHtml: original ? viewSwitchHtml('phone', view) : '',
+  })
   const sceneList = bookPage ? `<section class="book-chapters" id="chapters" aria-labelledby="chapters-title">
 <h2 id="chapters-title">Scenes</h2>
 <ol>
@@ -559,7 +650,7 @@ ${chapters.map(item => `<li><a href="${pathOf(item)}" data-scene-keep>${escapeHt
   <!--/tinct:seo-->
   <link rel="stylesheet" href="/fonts/tinct-fonts.css">
   ${READER_CSS_PLACEHOLDER}
-  ${pageStyles()}
+  <link rel="stylesheet" href="${sceneAssetPlaceholder('chapter-page.css')}">
   <script type="module" src="${sceneAssetPlaceholder('scene-page.js')}"></script>
 </head>
 <body>
@@ -573,7 +664,6 @@ ${renderMinimap(chapters, chapter.number)}
 <div class="continuous-reader-paper"><div class="continuous-reader-window">
 <article class="lab-passage lab-book is-reading" data-scene-text="true">
 ${bookHead}
-<header class="lab-passage-header"><${headingTag} class="lab-passage-headline">${bookPage ? '' : headingBookHtml(book.title)}${positionHtml(position.label, position.of)}</${headingTag}>${place ? `<p class="chapter-name">${escapeHtml(place)}</p>` : ''}${original ? viewSwitchHtml('phone', view) : ''}</header>
 <div class="lab-hearing-stage chapter-pairs" data-scene-modern="true">
 <div class="chapter-col chapter-col-modern">
 <p class="chapter-col-head">Modern English</p>
@@ -588,7 +678,7 @@ ${next ? `<div class="chapter-continue"><a class="chapter-continue-link" href="$
 <section class="lab-chapter-end" aria-label="End of the scene"><div class="lab-chapter-end-actions">${act('Recap', reader('recap', lastParagraph), 'recap', 'lab-chapter-recap')}${act('Quiz me', reader('quiz'), 'quiz', 'lab-chapter-recap')}</div></section>
 <nav class="scene-turns" aria-label="Scenes">${turn(previous, 'prev')}<a class="scene-contents" href="/read/${book.id}#chapters" data-scene-keep>Contents</a>${turn(next, 'next')}</nav>
 ${input.note ? `<p class="chapter-note">${input.note}</p>` : ''}
-${sceneList}
+${sceneList}${bookPage ? relatedBooksHtml(bookPage.related) : ''}
 </article>
 </div></div>
 <aside class="scene-margin" aria-label="Margin"><section class="source-margin-item is-open is-actions is-hint"><div class="source-margin-content">

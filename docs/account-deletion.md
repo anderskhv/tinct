@@ -119,7 +119,8 @@ narration from the account's spend object (`own-user:<id>` in the
 
 `r2.ownBookRecaps` counts the Catch me up recaps of the reader's own books
 (objects and bytes under `u/<id>/recaps/`: one per finished chapter and one
-for the chapter in progress, per book, routes/ownCatchUp.ts), never the text.
+for the chapter in progress, per book, plus the whole book's Summary, one note
+per chapter and its overview, routes/ownCatchUp.ts), never the text.
 `r2.ownBookCovers` lists the small image of each own book's cover kept with
 the account copy (`u/<id>/covers/<bookHex>`: book hex, size, when stored;
 JPEG or WebP, at most 64 KB), without the bytes; the reader sees each one on

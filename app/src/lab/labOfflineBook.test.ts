@@ -8,6 +8,7 @@ import {
   offlineEditionEntry,
   offlineEditionIsSharded,
   offlineEditionKeys,
+  staleOfflineChapterPaths,
   waitForActiveServiceWorker,
 } from './labOfflineBook'
 
@@ -51,6 +52,37 @@ describe('offline book download list', () => {
     ])
     expect(offlineChapterUrls('bible', 'bsb-en', 'b1', null)).toEqual([])
     expect(offlineChapterUrls('bible', 'bsb-en', 'b1', { chapters: 'x' })).toEqual([])
+  })
+
+  it('lists each chapter pack once (the served form), as the loaders request it', () => {
+    const manifest = { format: 'tinct-edition-chapters-v2', chapters: [
+      { number: 1, title: 'Genesis 1', pack: 'p0001.json' },
+      { number: 2, title: 'Genesis 2', pack: 'p0001.json' },
+      { number: 35, title: 'Genesis 35', pack: 'p0035.json' },
+    ] }
+    expect(offlineChapterUrls('bible', 'bsb-en', 'b1', manifest)).toEqual([
+      editionShardUrl('bible', 'bsb-en', 'p0001.json', 'b1'),
+      editionShardUrl('bible', 'bsb-en', 'p0035.json', 'b1'),
+    ])
+  })
+
+  it('drops the per-chapter files an earlier save left once the packs are saved', () => {
+    const kept = offlineChapterUrls('bible', 'bsb-en', 'b2', { chapters: [{ number: 1, pack: 'p0001.json' }, { number: 2, pack: 'p0001.json' }] })
+    const cached = [
+      '/data/editions-chapters/bible-bsb-en/manifest.json',
+      '/data/editions-chapters/bible-bsb-en/ch0001.json',
+      '/data/editions-chapters/bible-bsb-en/ch0002.json',
+      '/data/editions-chapters/bible-bsb-en/p0001.json',
+      '/data/editions-chapters/bible-kjv-en/ch0001.json',
+      '/data/editions/bible-bsb-en.json',
+    ]
+    expect(staleOfflineChapterPaths(cached, 'bible', 'bsb-en', kept)).toEqual([
+      '/data/editions-chapters/bible-bsb-en/ch0001.json',
+      '/data/editions-chapters/bible-bsb-en/ch0002.json',
+    ])
+    // A per-chapter (v1) manifest keeps its files.
+    const v1 = offlineChapterUrls('bible', 'bsb-en', 'b2', { chapters: [{ number: 1, path: 'ch0001.json' }, { number: 2, path: 'ch0002.json' }] })
+    expect(staleOfflineChapterPaths(cached.slice(0, 3), 'bible', 'bsb-en', v1)).toEqual([])
   })
 
   it('adds the cast, and verse lines only for a book that has them', () => {

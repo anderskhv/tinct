@@ -16,7 +16,6 @@
 //                                               each after <!--tinct:da-page N--> (src/seo/danishPages.ts, 1 Dec 2026)
 //   public/seo/da-packs/{bookId}/{n}.txt        the Danish pages of a book without English chapter pages (the plays)
 //   public/read/shelf/{shelf}.html              the shelf hubs
-//   public/read/chapter-page.css                the chapter pages' own stylesheet
 // and the committed manifests src/data/chapterPages.generated.json (the Worker's routes, the sitemap and the book
 // pages read it), src/data/editionNotes.generated.json (the book pages' edition notes) and
 // src/data/danishPages.generated.json (the Danish pages' routes and packs).
@@ -63,18 +62,13 @@ await build({
 const da = await import(pathToFileURL(daRendererFile).href)
 rmSync(daRendererFile, { force: true })
 
-// The scene pages' scripts (build-scene-pages.mjs wrote them), at the same versioned addresses.
+// The scene pages' scripts and the shared stylesheet (build-scene-pages.mjs wrote them), at the same versioned addresses.
 const scriptUrl = {}
-for (const name of ['scene-page.js', 'scene-layout.js']) {
+for (const name of ['scene-page.js', 'scene-layout.js', 'chapter-page.css']) {
   const file = join(READ_DIR, name)
   if (!existsSync(file)) throw new Error(`[chapter pages] ${file} is missing: run scripts/seo/build-scene-pages.mjs first`)
   scriptUrl[name] = `/read/${name}?v=${createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10)}`
 }
-
-// The chapter pages' stylesheet, versioned by its content.
-const css = renderer.chapterPageCss()
-writeFileSync(join(READ_DIR, 'chapter-page.css'), css)
-scriptUrl[renderer.CHAPTER_CSS_PLACEHOLDER] = `/read/chapter-page.css?v=${createHash('sha256').update(css).digest('hex').slice(0, 10)}`
 
 const sitemap = require('../generate-sitemap.cjs')
 const availability = require('../../src/data/editionAvailability.json')
@@ -93,7 +87,13 @@ const daBooks = new Set(daPlans.map(plan => plan.book.id))
 
 // Shelf hubs: every book with a book page, its cover, and whether it has a Modern English edition.
 const publicBooks = sitemap.loadPublicBooks().filter(book => sitemap.preferredEditionPath(book.id))
-const indexableBooks = new Set(plans.filter(plan => plan.indexable).map(plan => plan.book.id))
+// A hub is indexable when it lists an indexable book: a book whose chapter pages are, or a play with scene pages
+// (build-scene-pages.mjs wrote them before this runs; every scene page is indexable), so /read/shelf/shakespeare-tragedy
+// is indexable and the plays' book pages link it.
+const indexableBooks = new Set([
+  ...plans.filter(plan => plan.indexable).map(plan => plan.book.id),
+  ...renderer.SCENE_PAGE_BOOKS.filter(bookId => sitemap.scenePagesOf(bookId).length),
+])
 const hubs = renderer.renderShelfHubs({
   books: publicBooks.map(book => ({
     id: book.id, title: book.title, modern: sitemap.hasModernEdition(book),
@@ -105,7 +105,7 @@ const hubs = renderer.renderShelfHubs({
 const hubIndexable = Object.fromEntries(hubs.map(hub => [hub.shelfId, hub.indexable]))
 
 const withAssets = html => {
-  for (const [name, url] of Object.entries(scriptUrl)) html = html.split(name === renderer.CHAPTER_CSS_PLACEHOLDER ? name : renderer.sceneAssetPlaceholder(name)).join(url)
+  for (const [name, url] of Object.entries(scriptUrl)) html = html.split(renderer.sceneAssetPlaceholder(name)).join(url)
   return html
 }
 
@@ -122,7 +122,7 @@ for (const plan of daPlans) {
   const linesFile = join(EDITIONS_DIR, `${bookId}-lines.json`)
   const rendered = da.renderDanishPages({
     plan, modern: readEdition(bookId, 'modern-da'), english: readEdition(bookId, 'modern-en'),
-    original: originalKey ? readEdition(bookId, originalKey) : null,
+    original: originalKey ? readEdition(bookId, originalKey) : null, originalKey,
     originalLines: plan.kind === 'scenes' && existsSync(linesFile) ? JSON.parse(readFileSync(linesFile, 'utf8')) : null,
   })
   const numbers = rendered.filter(page => page.chapterNumber > 0).map(page => page.chapterNumber)
@@ -144,7 +144,7 @@ for (const plan of plans) {
   const original = plan.originalKey ? readEdition(plan.book.id, plan.originalKey) : null
   const rendered = renderer.renderChapterPages({
     book: plan.book, modern, original, originalKey: plan.originalKey,
-    note: plan.source ? renderer.editionNoteHtml(plan.source) : null, indexable: plan.indexable, bookPage: true, shelves: renderer.bookShelfLinks(plan.book.id, hubIndexable),
+    note: plan.source ? renderer.editionNoteHtml(plan.source) : null, indexable: plan.indexable, bookPage: true, shelves: renderer.bookShelfLinks(plan.book.id, hubIndexable), related: sitemap.relatedBookLinks(plan.book, publicBooks),
     danish: daBooks.has(plan.book.id) ? da.danishCounterpart(plan.book.id) : null,
   })
   const dir = join(PACK_DIR, plan.book.id)
@@ -243,6 +243,6 @@ console.log(`[danish pages] Wrote ${daPages} Danish pages (${daPlans.length} boo
 
 const unknown = plans.filter(plan => !plan.source).map(plan => plan.book.id)
 const heldBack = plans.filter(plan => !plan.indexable && renderer.SEO_INDEX_ALLOWLIST.includes(plan.book.id)).map(plan => plan.book.id)
-console.log(`[chapter pages] Wrote ${pages} chapter pages for ${plans.length} books in ${packFiles} packs (${(packBytes / 1e6).toFixed(1)} MB with the Danish pages they carry); ${indexablePages} indexable (${indexableBooks.size} books); ${hubs.length} shelf hubs (${hubs.filter(hub => hub.indexable).length} indexable) in ${((Date.now() - started) / 1000).toFixed(1)} s`)
+console.log(`[chapter pages] Wrote ${pages} chapter pages for ${plans.length} books in ${packFiles} packs (${(packBytes / 1e6).toFixed(1)} MB with the Danish pages they carry); ${indexablePages} indexable (${plans.filter(plan => plan.indexable).length} books); ${hubs.length} shelf hubs (${hubs.filter(hub => hub.indexable).length} indexable) in ${((Date.now() - started) / 1000).toFixed(1)} s`)
 if (heldBack.length) console.warn(`[chapter pages] Allowlisted but not indexable (edition source unknown in the registry): ${heldBack.join(', ')}`)
 if (unknown.length) console.log(`[chapter pages] No edition note (source unknown in the registry): ${unknown.join(', ')}`)
