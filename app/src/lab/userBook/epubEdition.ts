@@ -24,7 +24,7 @@
 
 import { normalizeChapterTitles, romanValue } from '../../../public/lab/chapter-title.js'
 import { dropPrintedContents } from '../../../public/lab/printed-contents.js'
-import { LEGACY_EDITION_CONVERTER, USER_EDITION_CONVERTER, USER_EDITION_CONVERTERS, USER_EDITION_FORMAT, type UserBookChapter, type UserBookEdition, type UserBookParagraphKind } from './userEdition'
+import { LEGACY_EDITION_CONVERTER, USER_EDITION_CONVERTER, USER_EDITION_CONVERTERS, USER_EDITION_FORMAT, type ChapterDivider, type ChapterFront, type UserBookChapter, type UserBookEdition, type UserBookParagraphKind } from './userEdition'
 import type { ChapterFigure } from '../../types'
 import { figureToken } from '../labFigures'
 import { isPlayText } from '../labVerseLines'
@@ -190,6 +190,8 @@ interface Block {
   meta?: ChapterFigure
   /** The first block of a document whose head names its own author (`<meta name="author">`). */
   writer?: string
+  /** Rules 13: the source marks it a dedication or an epigraph (epub:type, role or class, on it or around it). */
+  front?: 'dedication' | 'epigraph'
 }
 
 /** A picture found in the text, before its image is read. */
@@ -305,6 +307,9 @@ const EMPTY_PARAGRAPH = /^[\s•●▪◦‣■□►➢]*$/
 const LINK_LABEL = /^(links?|url|web ?links?|web ?address)\s*:?$/i
 /** Headings are short; a long bold paragraph is emphasis, not a heading. */
 const HEADING_MAX_WORDS = 14
+/** Rules 13: a dedication or an epigraph, as epub:type, role or a class names it ("doc-dedication", "scribe_dedication"). */
+const FRONT_DEDICATION = /(?:^|[\s_:-])dedications?(?:$|[\s_\d-])/
+const FRONT_EPIGRAPH = /(?:^|[\s_:-])epigraphs?(?:$|[\s_\d-])/
 
 // Private-use marks around a link's words while a paragraph is joined; never kept.
 const LINK_START = '\uE000'
@@ -627,6 +632,9 @@ function documentBlocks(source: string, base = '', v6 = false, v8 = false, v9 = 
     if (!block.kind && (line || open.some(el => el.localName.toLowerCase() === 'span' && /(^|\s)(line|verse)(\s|$)/i.test(el.getAttribute('class') || '')))) block.kind = 'line'
     if (tokens.some(token => SUBTITLE_CLASS.test(token)) || /\bsubtitle\b/.test(types)) block.hint = 'subtitle'
     else if (tokens.some(token => BYLINE_CLASS.test(token)) || /\b(byline|doc-credit|author)\b/.test(types)) block.hint = 'byline'
+    const markedAs = `${docType} ${open.map(el => `${epubType(el)} ${el.getAttribute('role') || ''} ${el.getAttribute('class') || ''}`).join(' ')}`.toLowerCase()
+    if (FRONT_DEDICATION.test(markedAs)) block.front = 'dedication'
+    else if (FRONT_EPIGRAPH.test(markedAs)) block.front = 'epigraph'
     blocks.push(block)
   }
 
@@ -1022,6 +1030,10 @@ interface Piece {
   blocks: Block[]
   /** Rules 6: the chapter's own contents entry, when its title says more ("CHAPTER II" of "BOOK ONE, CHAPTER II"): its heading in the text is the title repeated. */
   alias?: string
+  /** Rules 13: the part or section title pages folded into this chapter, outermost first (`UserBookChapter.dividers`). */
+  dividers?: ChapterDivider[]
+  /** Rules 13: the book's dedication or epigraph, folded into its first chapter (`UserBookChapter.front`). */
+  front?: ChapterFront
 }
 
 /**
@@ -1033,6 +1045,9 @@ interface Piece {
  * under it, or "Chapter" in a chapter document; a story's numbered parts
  * carry the story; an epigraph set before its essay's own heading joins the
  * essay; and a book without a usable contents is cut at its own headings.
+ * Rules 13: a part or section title page with a line or two (dividerPage) is
+ * no chapter: it stands above the next chapter's heading; and a short
+ * dedication or epigraph before the first entry stands apart (frontOf).
  */
 function piecesFromContents(stream: Block[], placed: PlacedEntry[], docs: Array<{ at: number; title: string; docType: string }>, book: { title: string; author: string; rules: number }): Piece[] {
   const starts = new Map<number, PlacedEntry[]>()
@@ -1094,9 +1109,27 @@ function piecesFromContents(stream: Block[], placed: PlacedEntry[], docs: Array<
     a.blocks = [...a.blocks, ...b.blocks.filter((block, index) => !(index === 0 && key(block.text) === key(b.title)))]
     pieces.splice(i + 1, 1)
   }
+  // Rules 13: a part or section title page opens the chapter after it, drawn above that chapter's heading.
+  if (book.rules >= 13) {
+    let pending: ChapterDivider[] = []
+    for (let i = 0; i < pieces.length; i++) {
+      const piece = pieces[i]
+      const next = pieces[i + 1]
+      if (next && piece !== front && dividerPage(piece, next)) {
+        pending.push(dividerOf(piece))
+        pieces.splice(i, 1)
+        i -= 1
+        continue
+      }
+      if (pending.length) { piece.dividers = [...pending, ...(piece.dividers ?? [])]; pending = [] }
+    }
+  }
   // A short front matter is the first chapter's opening, not a chapter of its own.
   if (front && pieces[0] === front && pieces.length > 1 && blockWords(front.blocks) < FRONT_MATTER_WORDS) {
-    pieces[1].blocks = [...front.blocks, ...pieces[1].blocks]
+    // Rules 13: a dedication or an epigraph stands apart, between the book's title and the first chapter's heading.
+    const set = book.rules >= 13 ? frontOf(front.blocks) : null
+    if (set) pieces[1].front = set
+    else pieces[1].blocks = [...front.blocks, ...pieces[1].blocks]
     pieces.shift()
   }
   const counts = new Map<string, number>()
@@ -1141,6 +1174,45 @@ function piecesFromContents(stream: Block[], placed: PlacedEntry[], docs: Array<
     }
   })
   return pieces
+}
+
+/** Rules 13: a part or section title page has fewer words than this besides its headings. */
+const DIVIDER_WORDS = 25
+/** Rules 13: an untitled page before the first contents entry shorter than this is a dedication or an epigraph. */
+const FRONT_UNTITLED_WORDS = 120
+/** Rules 13: a title that names a part ("Part I", "Book Two", "Volume 3"). */
+const PART_TITLE = /^(?:part|book|volume|vol\.?)(?=$|[\s.:,;—–-])/i
+
+/**
+ * Rules 13: a part or section title page ("Part Two" over one line, a section's name over its motto): a
+ * heading and fewer than DIVIDER_WORDS words besides, and either its contents entry stands over the next one or its
+ * title names a part. A short chapter that is neither (a poem, a brief note) stays a chapter.
+ */
+function dividerPage(piece: Piece & { entry: PlacedEntry }, next: Piece & { entry: PlacedEntry }): boolean {
+  if (!piece.blocks.some(block => block.heading) || piece.blocks.some(block => block.figure)) return false
+  if (blockWords(piece.blocks.filter(block => !block.heading)) >= DIVIDER_WORDS) return false
+  const over = next.entry.depth > piece.entry.depth && next.entry.ancestors.some(label => norm(label) === norm(piece.entry.label))
+  return over || PART_TITLE.test(plain(piece.title))
+}
+
+/** A title page as it stands above a chapter: its title, then what is set under it (headings that only repeat the title left out). */
+function dividerOf(piece: Piece): ChapterDivider {
+  const title = clean(plain(piece.title)).slice(0, 200)
+  const key = norm(title)
+  const lines = piece.blocks.filter(block => !(block.heading && key.includes(norm(block.text)))).map(block => plain(block.text)).filter(Boolean)
+  return { title, ...(lines.length ? { lines } : {}) }
+}
+
+/**
+ * Rules 13: front matter that is a dedication or an epigraph: every block marked one by the source, or an untitled
+ * page shorter than FRONT_UNTITLED_WORDS. Anything else (a titled note, a longer text) stays the first chapter's opening.
+ */
+function frontOf(blocks: Block[]): ChapterFront | null {
+  const text = blocks.filter(block => !block.figure)
+  if (!text.length || text.length !== blocks.length) return null
+  const marked = text.every(block => block.front)
+  if (!marked && (text.some(block => block.heading || block.kind === 'heading') || blockWords(text) >= FRONT_UNTITLED_WORDS)) return null
+  return { kind: text.every(block => block.front === 'epigraph') ? 'epigraph' : 'dedication', lines: text.map(block => plain(block.text)) }
 }
 
 /** Rules 12: a piece shorter than this stays one chapter, its headings inside it. */
@@ -1732,6 +1804,8 @@ export async function convertEpub(input: ArrayBuffer | Uint8Array, options: Epub
     const blocks = opened.length ? opened : piece.blocks
     const sourceTitle = clean(titled).slice(0, 200)
     const chapter: UserBookChapter = { number: index + 1, title: sourceTitle, paragraphs: blocks.map(block => block.text) }
+    if (piece.dividers?.length) chapter.dividers = piece.dividers
+    if (piece.front) chapter.front = piece.front
     if (blocks.some(block => block.kind)) chapter.kinds = blocks.map(block => block.kind ?? null)
     const links = blocks.flatMap((block, paragraph) => (block.links ?? []).map(([from, to, href]): [number, number, number, string] => [paragraph, from, to, href]))
     if (links.length) chapter.links = links

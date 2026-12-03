@@ -87,7 +87,13 @@ const daBooks = new Set(daPlans.map(plan => plan.book.id))
 
 // Shelf hubs: every book with a book page, its cover, and whether it has a Modern English edition.
 const publicBooks = sitemap.loadPublicBooks().filter(book => sitemap.preferredEditionPath(book.id))
-const indexableBooks = new Set(plans.filter(plan => plan.indexable).map(plan => plan.book.id))
+// A hub is indexable when it lists an indexable book: a book whose chapter pages are, or a play with scene pages
+// (build-scene-pages.mjs wrote them before this runs; every scene page is indexable), so /read/shelf/shakespeare-tragedy
+// is indexable and the plays' book pages link it.
+const indexableBooks = new Set([
+  ...plans.filter(plan => plan.indexable).map(plan => plan.book.id),
+  ...renderer.SCENE_PAGE_BOOKS.filter(bookId => sitemap.scenePagesOf(bookId).length),
+])
 const hubs = renderer.renderShelfHubs({
   books: publicBooks.map(book => ({
     id: book.id, title: book.title, modern: sitemap.hasModernEdition(book),
@@ -138,7 +144,7 @@ for (const plan of plans) {
   const original = plan.originalKey ? readEdition(plan.book.id, plan.originalKey) : null
   const rendered = renderer.renderChapterPages({
     book: plan.book, modern, original, originalKey: plan.originalKey,
-    note: plan.source ? renderer.editionNoteHtml(plan.source) : null, indexable: plan.indexable, bookPage: true, shelves: renderer.bookShelfLinks(plan.book.id, hubIndexable),
+    note: plan.source ? renderer.editionNoteHtml(plan.source) : null, indexable: plan.indexable, bookPage: true, shelves: renderer.bookShelfLinks(plan.book.id, hubIndexable), related: sitemap.relatedBookLinks(plan.book, publicBooks),
     danish: daBooks.has(plan.book.id) ? da.danishCounterpart(plan.book.id) : null,
   })
   const dir = join(PACK_DIR, plan.book.id)
@@ -237,6 +243,6 @@ console.log(`[danish pages] Wrote ${daPages} Danish pages (${daPlans.length} boo
 
 const unknown = plans.filter(plan => !plan.source).map(plan => plan.book.id)
 const heldBack = plans.filter(plan => !plan.indexable && renderer.SEO_INDEX_ALLOWLIST.includes(plan.book.id)).map(plan => plan.book.id)
-console.log(`[chapter pages] Wrote ${pages} chapter pages for ${plans.length} books in ${packFiles} packs (${(packBytes / 1e6).toFixed(1)} MB with the Danish pages they carry); ${indexablePages} indexable (${indexableBooks.size} books); ${hubs.length} shelf hubs (${hubs.filter(hub => hub.indexable).length} indexable) in ${((Date.now() - started) / 1000).toFixed(1)} s`)
+console.log(`[chapter pages] Wrote ${pages} chapter pages for ${plans.length} books in ${packFiles} packs (${(packBytes / 1e6).toFixed(1)} MB with the Danish pages they carry); ${indexablePages} indexable (${plans.filter(plan => plan.indexable).length} books); ${hubs.length} shelf hubs (${hubs.filter(hub => hub.indexable).length} indexable) in ${((Date.now() - started) / 1000).toFixed(1)} s`)
 if (heldBack.length) console.warn(`[chapter pages] Allowlisted but not indexable (edition source unknown in the registry): ${heldBack.join(', ')}`)
 if (unknown.length) console.log(`[chapter pages] No edition note (source unknown in the registry): ${unknown.join(', ')}`)

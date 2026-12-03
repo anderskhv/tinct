@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bookScrollMounted, bookScrollSwitch, bookScrollUnit, chapterAtReadingLine, chapterDivision, chapterWordEstimate } from './bookScroll'
+import { bookScrollLandingMove, bookScrollMounted, bookScrollSwitch, bookScrollUnit, chapterAtReadingLine, chapterDivision, chapterWordEstimate } from './bookScroll'
 
 const memory = () => {
   const data = new Map<string, string>()
@@ -158,5 +158,22 @@ describe('a placeholder’s words', () => {
     expect(chapterWordEstimate({ wordCount: 1234, paragraphCount: 9 })).toBe(1234)
     expect(chapterWordEstimate({ paragraphCount: 10 }, 42)).toBe(420)
     expect(chapterWordEstimate({})).toBe(80)
+  })
+})
+
+describe('a landing at the first word of a chapter', () => {
+  it("never scrolls past the top of the chapter's own block, so a tall opening above paragraph 0 stays in view", () => {
+    // The first word sits 245px below the scroller's top; its block (title, author, rule) starts 40px below it.
+    // The reading line is 105px down: the word alone would move the page 140px, 100px past the block's top.
+    expect(bookScrollLandingMove(140, { paragraphIndex: 0, wordIndex: 0 }, 40)).toBe(40)
+    // A short heading (block top below the move) lands the word on the reading line as before.
+    expect(bookScrollLandingMove(140, { paragraphIndex: 0, wordIndex: 0 }, 200)).toBe(140)
+    // Moving up to the first word is unchanged.
+    expect(bookScrollLandingMove(-60, { paragraphIndex: 0, wordIndex: 0 }, 40)).toBe(-60)
+  })
+  it('leaves every other landing on the reading line', () => {
+    expect(bookScrollLandingMove(900, { paragraphIndex: 0, wordIndex: 3 }, 40)).toBe(900)
+    expect(bookScrollLandingMove(900, { paragraphIndex: 4, wordIndex: 0 }, 40)).toBe(900)
+    expect(bookScrollLandingMove(900, { paragraphIndex: 0, wordIndex: 0 }, null)).toBe(900)
   })
 })

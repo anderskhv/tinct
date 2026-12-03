@@ -34,7 +34,8 @@ describe('scene pages', () => {
     expect(resp.headers.get('Cache-Control')).toBe('public, max-age=300, stale-while-revalidate=86400')
     const html = await resp.text()
     expect(html).not.toMatch(/name="robots"/)
-    expect(html).toContain('<title>Hamlet, Act 3, Scene 1 of 4 in modern English | Tinct</title>')
+    // Act 3, Scene 1 names its famous passage in the title (famousPassages.ts).
+    expect(html).toContain('<title>Hamlet, Act 3, Scene 1: “To be, or not to be” | Tinct</title>')
     expect(html).toContain('<link rel="canonical" href="https://tinct.app/read/hamlet/act-3-scene-1">')
     expect(html).toContain('To be, or not to be — that is the question.')
     expect(html).toContain('<meta property="og:image" content="https://tinct.app/brand/20261201/books/hamlet.jpg">')
@@ -52,6 +53,16 @@ describe('scene pages', () => {
     expect(resp.headers.get('Location')).toBe('/read/hamlet/act-3-scene-1?utm_source=x')
   })
 
+  // Since 2 Dec 2026 the first scene redirects to the play's book page, which shows it and was its canonical.
+  it.each(['/read/hamlet/act-1-scene-1', '/read/hamlet/act-1-scene-1/', '/read/Hamlet/Act-1-Scene-1.html', '/read/romeo-and-juliet/prologue'])('sends the first scene %s to the book page, keeping the query', async path => {
+    const book = path.split('/')[2].toLowerCase()
+    for (const headers of [{}, { Cookie: 'tinct_auth=1' }]) {
+      const resp = await get(`${path}?utm_source=x`, headers)
+      expect(resp.status).toBe(301)
+      expect(resp.headers.get('Location')).toBe(`/read/${book}?utm_source=x`)
+    }
+  })
+
   it('has no scene pages for other books or scenes that do not exist', async () => {
     for (const path of ['/read/hamlet/act-9-scene-9', '/read/king-lear/act-1-scene-1', '/read/wuthering-heights/act-1-scene-1']) {
       const resp = await get(path)
@@ -64,7 +75,10 @@ describe('scene pages', () => {
     for (const [path, target] of [
       ['/read/hamlet/chapter-8', '/read/hamlet/act-3-scene-1'],
       ['/read/hamlet/chapter-8.html', '/read/hamlet/act-3-scene-1'],
-      ['/read/romeo-and-juliet/chapter-1', '/read/romeo-and-juliet/prologue'],
+      // The first scene is the play's book page (2 Dec 2026): one hop there, not through the scene's address.
+      ['/read/romeo-and-juliet/chapter-1', '/read/romeo-and-juliet'],
+      ['/read/hamlet/chapter-1', '/read/hamlet'],
+      ['/read/romeo-and-juliet/chapter-2', '/read/romeo-and-juliet/act-1-scene-1'],
       ['/read/othello/chapter-15', '/read/othello/act-5-scene-2'],
       ['/read/hamlet/chapter-99', '/read/hamlet'],
       ['/read/hamlet/summary', '/read/hamlet'],

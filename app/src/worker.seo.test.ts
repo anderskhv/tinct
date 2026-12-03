@@ -549,7 +549,9 @@ describe('worker SEO routing', () => {
       expect(body).toContain('href="https://tinct.app/"')
       expect(body).toContain('<meta property="og:image" content="https://tinct.app/brand/20261125/share-tinct-1200x630.jpg">')
       expect(body).toContain('<meta name="twitter:image" content="https://tinct.app/brand/20261125/share-tinct-1200x630.jpg">')
-      expect(body).toContain('<meta property="og:description" content="Read, listen and talk with the world&#39;s great books, or your own PDFs and articles. The original beside a modern edition, narration, and a companion you can ask anything.">')
+      expect(body).toContain('<meta property="og:description" content="Read, listen and talk with great books, or your own PDFs and articles: the original beside a modern edition, narration, and a companion to ask anything.">')
+      // At most 155 characters, as the HTML sends it (a result shows that much whole; 173 before 2 Dec 2026).
+      expect(body.match(/<meta name="description" content="([^"]*)">/)![1].length).toBeLessThanOrEqual(155)
       expect(body).toContain('<title>Read Classics in Modern English with an AI Companion | Tinct</title>')
       for (const tag of ['twitter:card', 'og:image"', 'twitter:image"']) expect(body.split(tag).length - 1, tag).toBe(1)
     }

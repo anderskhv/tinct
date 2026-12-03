@@ -79,7 +79,8 @@ export function LabPhoneCard({ label, kind, onClose, onDelete, deleteLabel = 'De
   // The height the card is held at (null: as tall as its content), the visible height the expected height is a
   // share of, whether the card opened with its answer on its way, and whether that first answer has been measured.
   // `questions`: the reader's questions shown in the body (-1 until the first look), so a new one is seen arriving.
-  const holdRef = useRef<{ held: number | null; base: number; openedBusy: boolean | null; measured: boolean; plan: { kind: string; length: AiLength | null; store: PhoneCardHeights } | null; questions: number; pin: HTMLElement | null; pinning: boolean }>({ held: null, base: 0, openedBusy: null, measured: false, plan: null, questions: -1, pin: null, pinning: false })
+  // `rest`: the visible height with the keyboard down, which the held height is a share of (see fit below).
+  const holdRef = useRef<{ held: number | null; base: number; rest: number; openedBusy: boolean | null; measured: boolean; plan: { kind: string; length: AiLength | null; store: PhoneCardHeights } | null; questions: number; pin: HTMLElement | null; pinning: boolean }>({ held: null, base: 0, rest: 0, openedBusy: null, measured: false, plan: null, questions: -1, pin: null, pinning: false })
   const holdNow = useRef<() => void>(() => {})
   useLayoutEffect(() => {
     const el = ref.current
@@ -116,16 +117,23 @@ export function LabPhoneCard({ label, kind, onClose, onDelete, deleteLabel = 'De
       // The reader's length and this device's measured heights, read once per card kind (not on every streamed word).
       if (state.plan?.kind !== kind) state.plan = { kind, length: phoneCardLength(kind), store: readPhoneCardHeights() }
       const { length, store } = state.plan
-      const expected = sized ? phoneCardExpectedHeight(kind, state.base, length, store) : null
+      // The held height is a share of the screen with the keyboard down, never of the smaller room above it: an empty
+      // Chat is held at its first question, which is sent with the keyboard up, and a height taken from that room
+      // stayed when the keyboard went, so the reply showed in a sheet a third of the screen tall (Anders, 3 Dec 2026).
+      const keyboardUp = el.hasAttribute('data-keyboard')
+      const rest = state.rest > 0 ? state.rest : state.base
+      const expected = sized ? phoneCardExpectedHeight(kind, rest, length, store) : null
       const answering = busyRef.current || !!el.querySelector(PHONE_CARD_BUSY_SELECTOR)
       if (state.openedBusy === null && expected !== null) state.openedBusy = answering
       const natural = expected !== null && (state.held !== null || !answering) ? naturalHeight() : undefined
       // The card's first answer has ended: remember how tall it was, so the next card of this kind opens closer to it.
-      if (!answering && state.openedBusy && !state.measured && typeof natural === 'number' && natural > 0 && state.base > 0) {
+      // Measured with the keyboard down only: above the keyboard the card is cut to the room left.
+      if (!answering && state.openedBusy && !state.measured && !keyboardUp && typeof natural === 'number' && natural > 0 && rest > 0) {
         state.measured = true
-        recordPhoneCardHeight(kind, length, natural / state.base)
+        recordPhoneCardHeight(kind, length, natural / rest)
       }
-      const cap = parseFloat(window.getComputedStyle(el).maxHeight)
+      // The cap with the keyboard down (the card's max-height then); while it is up, max-height is the room left.
+      const cap = keyboardUp && rest > 0 ? Math.round(rest * PHONE_CARD_MAX_SHARE) : parseFloat(window.getComputedStyle(el).maxHeight)
       const step = phoneCardHoldStep(state.held, {
         expected, busy: answering, current: el.offsetHeight, natural,
         cap: Number.isFinite(cap) ? cap : undefined,
@@ -168,9 +176,13 @@ export function LabPhoneCard({ label, kind, onClose, onDelete, deleteLabel = 'De
     const fit = () => {
       const typing = phoneCardTyping(el)
       const room = phoneCardRoom(window.visualViewport, window.innerHeight, document.documentElement?.clientHeight, typing)
-      // The expected height is a share of what the reader sees (above the keyboard while it is up). A held
-      // height never drops when the keyboard comes; the card's max-height keeps it inside the room left.
+      // The expected height is a share of what the reader sees with the keyboard down (`rest`). A held height never
+      // drops when the keyboard comes; apply() and the card's max-height keep it inside the room left.
       holdRef.current.base = room.height
+      // The visible height with the keyboard down: kept from the last look without it, or, if the card opened with the
+      // keyboard already up, the window's own height (iOS keeps the layout height while the keyboard is up).
+      if (!room.keyboard) holdRef.current.rest = room.height
+      else if (!(holdRef.current.rest > 0)) holdRef.current.rest = Math.max(room.height, window.innerHeight || 0, document.documentElement?.clientHeight || 0)
       dock.style.setProperty('--lab-pcard-top', `${room.top}px`)
       dock.style.setProperty('--lab-pcard-room', `${room.height}px`)
       el.toggleAttribute('data-keyboard', room.keyboard)
