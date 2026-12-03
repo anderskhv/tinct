@@ -1,39 +1,1473 @@
 # Tinct: guide for AI crawlers
 
-Tinct is a reader for public-domain classics: a modern English edition beside the original text, AI help for any passage, audio narration, notes, highlights and reading progress.
+Tinct (https://tinct.app) is a reader for public-domain classics: a modern English edition beside the original text, AI help for any passage, audio narration, notes, highlights and reading progress. Reading is free. Premium adds the AI companion, Talk and audio; the first month is free, with no card.
+
+This file lists every book in the public library (122 books; 116 with a Modern English edition, 82 also in modern Danish). It is generated from the library at each release. A shorter guide is at https://tinct.app/llms.txt.
 
 ## Public pages
 
 - `/read/{book}`: the book page. For a book with a modern English edition it opens on the first chapter (or the first scene of a play) in modern English, with the original text in the same page, the book's structure (for example "38 chapters" or "5 acts · 20 scenes") and the list of every chapter.
 - `/read/{book}/chapter-N`: one page per chapter, the whole chapter in modern English with the original in the same page. Chapter 1's canonical address is the book page.
 - `/read/{play}/act-N-scene-M`: one page per scene for Hamlet, Macbeth, Romeo and Juliet, Julius Caesar and Othello. The first scene's canonical address is the play's book page.
+- `/nudansk/{slug}`: a book offered in modern Danish, in Danish, with its chapters (`/nudansk/{slug}/kapitel-N`) or scenes.
 - `/read/shelf/{shelf}`: the books on one library shelf.
-- `/read`: the library.
+- `/read`: the library. `/modern-english`: every book in modern English. `/nudansk`: the books in modern Danish. `/shakespeare`: Shakespeare's plays.
 
 ## How the editions are made
 
 Tinct's modern English is drafted with AI from a public-domain translation (named on each book page, with its year) or from the author's original English text, then checked by a separate AI review against that source. The original is one tap away on every page.
 
-## Representative books
+## Books
 
-- https://tinct.app/read/odyssey
-- https://tinct.app/read/war-and-peace
-- https://tinct.app/read/crime-and-punishment
-- https://tinct.app/read/pride-and-prejudice
-- https://tinct.app/read/hamlet
-- https://tinct.app/read/the-republic
-- https://tinct.app/read/meditations
-- https://tinct.app/read/jane-eyre
-- https://tinct.app/read/frankenstein
-- https://tinct.app/read/divine-comedy
-- https://tinct.app/read/brothers-karamazov
-- https://tinct.app/read/moby-dick
-- https://tinct.app/read/macbeth
-- https://tinct.app/read/romeo-and-juliet
-- https://tinct.app/read/on-liberty
-- https://tinct.app/read/great-expectations
-- https://tinct.app/read/the-aeneid
-- https://tinct.app/read/beowulf
-- https://tinct.app/read/paradise-lost
+### The Adventures of Pinocchio
 
-Robots policy: public HTML pages are intended for indexing and citation. `/data/`, `/api/` and `/audio/` are not intended for crawling or bulk extraction.
+- Author: Carlo Collodi
+- URL: https://tinct.app/read/pinocchio
+- Structure: 36 chapters
+- Original publication: 1883
+- Editions: Le avventure di Pinocchio (1883); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/pinocchios-eventyr
+- Audio narration: English, Danish
+
+### The Adventures of Sherlock Holmes
+
+- Author: Arthur Conan Doyle
+- URL: https://tinct.app/read/adventures-of-sherlock-holmes
+- Structure: 12 chapters
+- Original publication: 1892
+- Modern English drafted from: Arthur Conan Doyle's original English text
+- Editions: Doyle (Original); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/sherlock-holmes-eventyr
+- Audio narration: English, Danish
+
+### The Aeneid
+
+- Author: Virgil
+- URL: https://tinct.app/read/the-aeneid
+- Structure: 12 books
+- Original publication: c. 19 BC
+- Modern English drafted from: John Dryden's public-domain translation (1697)
+- Editions: Dryden Translation (1697); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/aeneiden
+- Audio narration: English, Danish
+
+### Alice's Adventures in Wonderland
+
+- Author: Lewis Carroll
+- URL: https://tinct.app/read/alice-in-wonderland
+- Structure: 12 chapters
+- Original publication: 1865
+- Modern English drafted from: Lewis Carroll's original English text
+- Editions: Carroll (Original); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/alice-i-eventyrland
+- Audio narration: English, Danish
+
+### Anna Karenina
+
+- Author: Leo Tolstoy
+- URL: https://tinct.app/read/anna-karenina
+- Structure: 239 chapters
+- Original publication: 1877
+- Modern English drafted from: Constance Garnett's public-domain translation (1901)
+- Editions: Garnett (1901); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Antigone
+
+- Author: Sophocles
+- URL: https://tinct.app/read/antigone
+- Structure: 11 chapters
+- Original publication: c. 441 BC
+- Modern English drafted from: Francis Storr's public-domain translation (1912)
+- Editions: Storr (1912); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/antigone
+- Audio narration: English, Danish
+
+### Antony and Cleopatra
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/antony-and-cleopatra
+- Structure: 5 acts · 42 scenes
+- Original publication: 1606
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1623); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Apology
+
+- Author: Plato
+- URL: https://tinct.app/read/apology
+- Structure: 3 chapters
+- Original publication: c. 399 BC
+- Modern English drafted from: Benjamin Jowett's public-domain translation (1871)
+- Editions: Jowett (1871); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/sokrates-forsvarstale
+- Audio narration: English, Danish
+
+### The Arabian Nights Entertainments
+
+- Author: Andrew Lang
+- URL: https://tinct.app/read/arabian-nights
+- Structure: 35 chapters
+- Original publication: 1898
+- Editions: Lang (1898); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/tusind-og-en-nat
+- Audio narration: English, Danish
+
+### Around the World in Eighty Days
+
+- Author: Jules Verne
+- URL: https://tinct.app/read/around-the-world-80-days
+- Structure: 37 chapters
+- Original publication: 1872
+- Modern English drafted from: George Towle's public-domain translation (1873)
+- Editions: George Towle (1873); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/jorden-rundt-i-80-dage
+- Audio narration: English, Danish
+
+### The Art of War
+
+- Author: Sun Tzu
+- URL: https://tinct.app/read/the-art-of-war
+- Structure: 13 chapters
+- Original publication: c. 500 BC
+- Modern English drafted from: E. F. Calthrop's public-domain translation (1908)
+- Editions: Calthrop Translation (1908); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/krigskunsten
+- Audio narration: English, Danish
+
+### As You Like It
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/as-you-like-it
+- Structure: 5 acts · 22 scenes + epilogue
+- Original publication: 1599
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1623); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/som-man-behager
+- Audio narration: English, Danish
+
+### The Awakening
+
+- Author: Kate Chopin
+- URL: https://tinct.app/read/the-awakening
+- Structure: 39 chapters
+- Original publication: 1899
+- Modern English drafted from: Kate Chopin's original English text
+- Editions: Original (1899); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### The Bacchae
+
+- Author: Euripides
+- URL: https://tinct.app/read/bacchae
+- Structure: 11 chapters
+- Original publication: c. 405 BC
+- Modern English drafted from: Arthur S. Way's public-domain translation (1898)
+- Editions: Way (1898); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/bakkantinderne
+- Audio narration: English, Danish
+
+### Beautiful Stories from Shakespeare
+
+- Author: E. Nesbit
+- URL: https://tinct.app/read/beautiful-stories-from-shakespeare
+- Structure: 22 chapters
+- Original publication: 1907
+- Editions: Beautiful Stories from Shakespeare (1907); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/smukke-fortaellinger-fra-shakespeare
+- Audio narration: English, Danish
+
+### Beowulf
+
+- Author: Anonymous
+- URL: https://tinct.app/read/beowulf
+- Structure: 43 fitts
+- Original publication: 1000
+- Modern English drafted from: J. Lesslie Hall's public-domain translation (1892)
+- Editions: Hall (1892); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Beyond Good and Evil
+
+- Author: Friedrich Nietzsche
+- URL: https://tinct.app/read/beyond-good-and-evil
+- Structure: 11 chapters
+- Original publication: 1886
+- Modern English drafted from: Helen Zimmern's public-domain translation (1907)
+- Editions: Zimmern (1907); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/hinsides-godt-og-ondt
+- Audio narration: English, Danish
+
+### The Bible
+
+- Author: Various
+- URL: https://tinct.app/read/bible
+- Structure: 1189 chapters
+- Original publication: c. 1400 BC
+- Editions: Berean Standard Bible; King James Version (1611); World English Bible; World English Bible, Catholic Edition
+- Modern English (modern-en): no
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Bold Conjectures, Volume I
+
+- Author: Logan Chipkin (ed.)
+- URL: https://tinct.app/read/bold-conjectures-volume-1
+- Structure: 26 chapters
+- Original publication: 2025
+- Rights: in copyright, published on Tinct with the permission of Conjecture Institute
+- Editions: Chipkin, ed. (Original)
+- Modern English (modern-en): no
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Bold Conjectures, Volume II
+
+- Author: Logan Chipkin (ed.)
+- URL: https://tinct.app/read/bold-conjectures-volume-2
+- Structure: 18 chapters
+- Original publication: 2026
+- Rights: in copyright, published on Tinct with the permission of Conjecture Press
+- Editions: Chipkin, ed. (Original)
+- Modern English (modern-en): no
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### The Brothers Karamazov
+
+- Author: Fyodor Dostoevsky
+- URL: https://tinct.app/read/brothers-karamazov
+- Structure: 96 chapters
+- Original publication: 1880
+- Modern English drafted from: Constance Garnett's public-domain translation (1912)
+- Editions: Garnett (1912); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Candide
+
+- Author: Voltaire
+- URL: https://tinct.app/read/candide
+- Structure: 30 chapters
+- Original publication: 1759
+- Modern English drafted from: William F. Fleming's public-domain translation (1901)
+- Editions: Fleming (1901); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/candide
+- Audio narration: English, Danish
+
+### The Comedy of Errors
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/comedy-of-errors
+- Structure: 5 acts · 11 scenes
+- Original publication: 1594
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1623); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/tvillingerne
+- Audio narration: English, Danish
+
+### The Communist Manifesto
+
+- Author: Karl Marx & Friedrich Engels
+- URL: https://tinct.app/read/communist-manifesto
+- Structure: 5 chapters
+- Original publication: 1848
+- Modern English drafted from: Samuel Moore (edited by Engels)'s public-domain translation (1888)
+- Editions: Moore (1888); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/det-kommunistiske-manifest
+- Audio narration: English, Danish
+
+### Confessions
+
+- Author: Augustine
+- URL: https://tinct.app/read/confessions
+- Structure: 13 books
+- Original publication: c. AD 397
+- Modern English drafted from: Edward Bouverie Pusey's public-domain translation (1838)
+- Editions: Pusey (1838); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/bekendelser
+- Audio narration: English, Danish
+
+### Coriolanus
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/coriolanus
+- Structure: 5 acts · 29 scenes
+- Original publication: 1608
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1623); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/coriolanus
+- Audio narration: English, Danish
+
+### Crime and Punishment
+
+- Author: Fyodor Dostoevsky
+- URL: https://tinct.app/read/crime-and-punishment
+- Structure: 6 parts + epilogue · 41 chapters
+- Original publication: 1866
+- Modern English drafted from: Constance Garnett's public-domain translation (1914)
+- Editions: Garnett Translation (1914); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/forbrydelse-og-straf
+- Audio narration: English, Danish
+
+### Crito
+
+- Author: Plato
+- URL: https://tinct.app/read/crito
+- Structure: 3 chapters
+- Original publication: c. 399 BC
+- Modern English drafted from: Benjamin Jowett's public-domain translation (1871)
+- Editions: Jowett (1871); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/kriton
+- Audio narration: English, Danish
+
+### Cymbeline
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/cymbeline
+- Structure: 5 acts · 29 scenes
+- Original publication: 1610
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1623); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### The Death of Ivan Ilyich
+
+- Author: Leo Tolstoy
+- URL: https://tinct.app/read/ivan-ilyich
+- Structure: 12 chapters
+- Original publication: 1886
+- Modern English drafted from: Louise & Aylmer Maude's public-domain translation (1935)
+- Editions: Смерть Ивана Ильича (1886); Maude; Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/ivan-iljitjs-doed
+- Audio narration: English, Danish
+
+### Democracy in America
+
+- Author: Alexis de Tocqueville
+- URL: https://tinct.app/read/democracy-in-america
+- Structure: 96 chapters
+- Original publication: 1835
+- Modern English drafted from: Henry Reeve, revised by Francis Bowen's public-domain translation (1862)
+- Editions: Reeve / Bowen (1862); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### The Divine Comedy
+
+- Author: Dante Alighieri
+- URL: https://tinct.app/read/divine-comedy
+- Structure: inferno + purgatorio + paradiso · 100 cantos
+- Original publication: 1320
+- Modern English drafted from: Henry Wadsworth Longfellow's public-domain translation (1867)
+- Editions: Longfellow Translation (1867); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Don Quixote
+
+- Author: Miguel de Cervantes
+- URL: https://tinct.app/read/don-quixote
+- Structure: 2 parts · 126 chapters
+- Original publication: 1605
+- Modern English drafted from: John Ormsby's public-domain translation (1885)
+- Editions: Ormsby (1885); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### An Enquiry Concerning Human Understanding
+
+- Author: David Hume
+- URL: https://tinct.app/read/hume-enquiry
+- Structure: 19 chapters
+- Original publication: 1748
+- Modern English drafted from: David Hume's original English text
+- Editions: Hume (1748); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/en-undersoegelse-af-den-menneskelige-forstand
+- Audio narration: English, Danish
+
+### The Epic of Gilgamesh
+
+- Author: Anonymous
+- URL: https://tinct.app/read/gilgamesh
+- Structure: 12 tablets
+- Original publication: c. 2100 BC
+- Modern English drafted from: R. Campbell Thompson's public-domain translation (1928)
+- Editions: Thompson (1928); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/gilgamesh-eposet
+- Audio narration: English, Danish
+
+### Essays
+
+- Author: Michel de Montaigne
+- URL: https://tinct.app/read/essays-montaigne
+- Structure: 107 chapters
+- Original publication: 1580
+- Modern English drafted from: Charles Cotton, ed. William Hazlitt's public-domain translation (1877)
+- Editions: Cotton/Hazlitt (1877); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### The Farthest Reaches
+
+- Author: Brett Hall
+- URL: https://tinct.app/read/the-farthest-reaches
+- Structure: 25 chapters
+- Original publication: 2026
+- Rights: in copyright, published on Tinct with the permission of Conjecture Institute
+- Editions: Hall (Original)
+- Modern English (modern-en): no
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Faust, Part One
+
+- Author: Johann Wolfgang von Goethe
+- URL: https://tinct.app/read/faust-part-1
+- Structure: 28 chapters
+- Original publication: 1808
+- Modern English drafted from: Bayard Taylor's public-domain translation (1870)
+- Editions: Goethe (1808); Bayard Taylor (1870); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/faust-part-one
+- Audio narration: English, Danish
+
+### Fear and Trembling
+
+- Author: Søren Kierkegaard
+- URL: https://tinct.app/read/fear-and-trembling
+- Structure: 8 chapters
+- Original publication: 1843
+- Editions: Original (1843); Tinct Modern English — translated from Danish; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/frygt-og-baeven
+- Audio narration: English, Danish
+
+### The Federalist Papers
+
+- Author: Hamilton, Madison, Jay (as "Publius")
+- URL: https://tinct.app/read/federalist-papers
+- Structure: 85 essays
+- Original publication: 1788
+- Modern English drafted from: Hamilton, Madison and Jay's original English text
+- Editions: Original (1788); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Frankenstein
+
+- Author: Mary Shelley
+- URL: https://tinct.app/read/frankenstein
+- Structure: 4 letters · 24 chapters
+- Original publication: 1818
+- Modern English drafted from: Mary Shelley's original English text
+- Editions: Original (1831); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/frankenstein
+- Audio narration: English, Danish
+
+### Great Expectations
+
+- Author: Charles Dickens
+- URL: https://tinct.app/read/great-expectations
+- Structure: 59 chapters
+- Original publication: 1861
+- Modern English drafted from: Charles Dickens's original English text
+- Editions: Original (1861); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Grimms' Fairy Tales
+
+- Author: Jacob and Wilhelm Grimm
+- URL: https://tinct.app/read/grimms-fairy-tales
+- Structure: 65 chapters
+- Original publication: 1812
+- Editions: Taylor & Edwardes; Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/grimms-eventyr
+- Audio narration: English, Danish
+
+### Groundwork of the Metaphysics of Morals
+
+- Author: Immanuel Kant
+- URL: https://tinct.app/read/kant-groundwork
+- Structure: 3 sections + preface
+- Original publication: 1785
+- Modern English drafted from: Thomas Kingsmill Abbott's public-domain translation (1879)
+- Editions: Abbott (1879); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/grundlaeggelse-af-moralens-metafysik
+- Audio narration: English, Danish
+
+### Hamlet
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/hamlet
+- Structure: 5 acts · 20 scenes
+- Original publication: 1600
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Original Text; Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/hamlet
+- Audio narration: English, Danish
+
+### Heart of Darkness
+
+- Author: Joseph Conrad
+- URL: https://tinct.app/read/heart-of-darkness
+- Structure: 3 chapters
+- Original publication: 1899
+- Modern English drafted from: Joseph Conrad's original English text
+- Editions: Conrad (1899); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/moerkets-hjerte
+- Audio narration: English, Danish
+
+### Henry IV, Part 1
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/henry-iv-part-1
+- Structure: 5 acts · 19 scenes
+- Original publication: 1597
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1598); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/henry-iv-del-1
+- Audio narration: English, Danish
+
+### Henry IV, Part 2
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/henry-iv-part-2
+- Structure: 5 acts · 19 scenes
+- Original publication: 1598
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1600); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Henry V
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/henry-v
+- Structure: 5 acts · 23 scenes
+- Original publication: 1599
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1600); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### The Histories
+
+- Author: Herodotus
+- URL: https://tinct.app/read/the-histories
+- Structure: 1525 chapters
+- Original publication: c. 440 BC
+- Modern English drafted from: George Campbell Macaulay's public-domain translation (1890)
+- Editions: Macaulay (1890); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### History of the Peloponnesian War
+
+- Author: Thucydides
+- URL: https://tinct.app/read/peloponnesian-war
+- Structure: 8 books · 26 chapters
+- Original publication: c. 400 BC
+- Modern English drafted from: Richard Crawley's public-domain translation (1874)
+- Editions: Crawley (1874); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### The Iliad
+
+- Author: Homer
+- URL: https://tinct.app/read/iliad
+- Structure: 24 books
+- Original publication: c. 750 BC
+- Modern English drafted from: Samuel Butler's public-domain translation (1898)
+- Editions: Butler (1898); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### The Imitation of Christ
+
+- Author: Thomas à Kempis
+- URL: https://tinct.app/read/imitation-of-christ
+- Structure: 114 chapters
+- Original publication: 1418
+- Editions: Benham (1886); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Jane Eyre
+
+- Author: Charlotte Brontë
+- URL: https://tinct.app/read/jane-eyre
+- Structure: 38 chapters
+- Original publication: 1847
+- Modern English drafted from: Charlotte Brontë's original English text
+- Editions: Original (1847); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Jerusalem
+
+- Author: Selma Lagerlöf
+- URL: https://tinct.app/read/jerusalem
+- Structure: 17 chapters
+- Original publication: 1901
+- Modern English drafted from: Velma Swanston Howard's public-domain translation (1915)
+- Editions: Howard (1915); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/jerusalem
+- Audio narration: English, Danish
+
+### Julius Caesar
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/julius-caesar
+- Structure: 5 acts · 18 scenes
+- Original publication: 1599
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1623); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### The Jungle Book
+
+- Author: Rudyard Kipling
+- URL: https://tinct.app/read/jungle-book
+- Structure: 7 chapters
+- Original publication: 1894
+- Modern English drafted from: Rudyard Kipling's original English text
+- Editions: Kipling (1894); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/junglebogen
+- Audio narration: English, Danish
+
+### King Lear
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/king-lear
+- Structure: 5 acts · 26 scenes
+- Original publication: 1606
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1608); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/kong-lear
+- Audio narration: English, Danish
+
+### Leviathan
+
+- Author: Thomas Hobbes
+- URL: https://tinct.app/read/leviathan
+- Structure: 49 chapters
+- Original publication: 1651
+- Modern English drafted from: Thomas Hobbes's original English text
+- Editions: Hobbes (1651); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### A Little Princess
+
+- Author: Frances Hodgson Burnett
+- URL: https://tinct.app/read/a-little-princess
+- Structure: 19 chapters
+- Original publication: 1905
+- Modern English drafted from: Frances Hodgson Burnett's original English text
+- Editions: Original (1905); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/den-lille-prinsesse
+- Audio narration: English, Danish
+
+### Lords of the Cosmos
+
+- Author: Arjun Khemani and Logan Chipkin
+- URL: https://tinct.app/read/lords-of-the-cosmos
+- Structure: 30 chapters
+- Original publication: 2025
+- Rights: in copyright, published on Tinct with the permission of Conjecture Institute
+- Editions: Khemani & Chipkin (Original)
+- Modern English (modern-en): no
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Macbeth
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/macbeth
+- Structure: 5 acts · 28 scenes
+- Original publication: 1606
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Original Text; Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/macbeth
+- Audio narration: English, Danish
+
+### Magna Carta
+
+- Author: Anonymous (sealed by King John)
+- URL: https://tinct.app/read/magna-carta
+- Structure: 1 chapter
+- Original publication: 1215
+- Modern English drafted from: William Sharp McKechnie's public-domain translation (1914)
+- Editions: McKechnie (1914); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/magna-carta
+- Audio narration: English, Danish
+
+### The Manual
+
+- Author: Epictetus
+- URL: https://tinct.app/read/the-manual
+- Structure: 52 sections
+- Original publication: c. AD 125
+- Modern English drafted from: George Long's public-domain translation (1877)
+- Editions: Long (1877); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/haandbogen
+- Audio narration: English, Danish
+
+### Measure for Measure
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/measure-for-measure
+- Structure: 5 acts · 17 scenes
+- Original publication: 1604
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1623); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Medea
+
+- Author: Euripides
+- URL: https://tinct.app/read/medea
+- Structure: 7 chapters
+- Original publication: c. 431 BC
+- Modern English drafted from: Arthur S. Way's public-domain translation (1894)
+- Editions: Way (1894); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/medea
+- Audio narration: English, Danish
+
+### Meditations
+
+- Author: Marcus Aurelius
+- URL: https://tinct.app/read/meditations
+- Structure: 12 books
+- Original publication: c. AD 180
+- Modern English drafted from: George Long's public-domain translation (1862)
+- Editions: Long Translation (1862); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/selvbetragtninger
+- Audio narration: English, Danish
+
+### Meditations on First Philosophy
+
+- Author: René Descartes
+- URL: https://tinct.app/read/descartes-meditations
+- Structure: 9 chapters
+- Original publication: 1641
+- Modern English drafted from: John Veitch's public-domain translation (1901)
+- Editions: Veitch (1901); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/meditationer-over-den-foerste-filosofi
+- Audio narration: English, Danish
+
+### The Merchant of Venice
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/merchant-of-venice
+- Structure: 5 acts · 20 scenes
+- Original publication: 1596
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1600); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### The Merry Adventures of Robin Hood
+
+- Author: Howard Pyle
+- URL: https://tinct.app/read/merry-adventures-of-robin-hood
+- Structure: 23 chapters
+- Original publication: 1883
+- Editions: The Merry Adventures of Robin Hood (1883); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/den-vidtberoemte-robin-hood-og-hans-muntre-eventyr
+- Audio narration: English, Danish
+
+### The Merry Wives of Windsor
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/merry-wives-of-windsor
+- Structure: 5 acts · 23 scenes
+- Original publication: 1597
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1623); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Middlemarch
+
+- Author: George Eliot
+- URL: https://tinct.app/read/middlemarch
+- Structure: 8 books · 86 chapters + prelude + finale
+- Original publication: 1871
+- Modern English drafted from: George Eliot's original English text
+- Editions: Original (1871–72); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/middlemarch
+- Audio narration: English, Danish
+
+### A Midsummer Night's Dream
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/midsummer
+- Structure: 5 acts · 9 scenes
+- Original publication: 1595
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Original Text; Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/en-skaersommernats-droem
+- Audio narration: English, Danish
+
+### Moby Dick
+
+- Author: Herman Melville
+- URL: https://tinct.app/read/moby-dick
+- Structure: 135 chapters + epilogue
+- Original publication: 1851
+- Modern English drafted from: Herman Melville's original English text
+- Editions: Original (1851); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/moby-dick
+- Audio narration: English, Danish
+
+### Much Ado About Nothing
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/much-ado-about-nothing
+- Structure: 5 acts · 17 scenes
+- Original publication: 1599
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1600); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Narrative of the Life of Frederick Douglass
+
+- Author: Frederick Douglass
+- URL: https://tinct.app/read/frederick-douglass
+- Structure: 11 chapters + appendix
+- Original publication: 1845
+- Modern English drafted from: Frederick Douglass's original English text
+- Editions: Douglass (1845); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/beretning-om-frederick-douglass-liv
+- Audio narration: English, Danish
+
+### Nicomachean Ethics
+
+- Author: Aristotle
+- URL: https://tinct.app/read/nicomachean-ethics
+- Structure: 10 books
+- Original publication: c. 350 BC
+- Modern English drafted from: D.P. Chase's public-domain translation (1847)
+- Editions: Chase (1847) / Ross tradition; Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Niels Lyhne
+
+- Author: J.P. Jacobsen
+- URL: https://tinct.app/read/niels-lyhne
+- Structure: 14 chapters
+- Original publication: 1880
+- Modern English drafted from: Hanna Astrup Larsen's public-domain translation (1919)
+- Editions: Larsen (1919); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Notes from Underground
+
+- Author: Fyodor Dostoevsky
+- URL: https://tinct.app/read/notes-from-underground
+- Structure: 2 parts · 21 chapters
+- Original publication: 1864
+- Modern English drafted from: Constance Garnett's public-domain translation (1918)
+- Editions: Garnett (1918); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/kaeldermennesket
+- Audio narration: English, Danish
+
+### The Odyssey
+
+- Author: Homer
+- URL: https://tinct.app/read/odyssey
+- Structure: 24 books
+- Original publication: c. 800 BC
+- Modern English drafted from: Samuel Butler's public-domain translation (1900)
+- Editions: Butler (Prose, 1900); Modern English; Pope (Verse, 1726)
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Oedipus at Colonus
+
+- Author: Sophocles
+- URL: https://tinct.app/read/oedipus-at-colonus
+- Structure: 11 chapters
+- Original publication: c. 406 BC
+- Modern English drafted from: Francis Storr's public-domain translation (1912)
+- Editions: Storr (1912); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/oedipus-i-kolonos
+- Audio narration: English, Danish
+
+### Oedipus Rex
+
+- Author: Sophocles
+- URL: https://tinct.app/read/oedipus-rex
+- Structure: 11 chapters
+- Original publication: c. 429 BC
+- Modern English drafted from: Francis Storr's public-domain translation (1912)
+- Editions: Storr (1912); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/kong-oedipus
+- Audio narration: English, Danish
+
+### On Liberty
+
+- Author: John Stuart Mill
+- URL: https://tinct.app/read/on-liberty
+- Structure: 5 chapters
+- Original publication: 1859
+- Modern English drafted from: John Stuart Mill's original English text
+- Editions: Original (1859); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/om-friheden
+- Audio narration: English, Danish
+
+### On the Genealogy of Morals
+
+- Author: Friedrich Nietzsche
+- URL: https://tinct.app/read/genealogy-of-morals
+- Structure: 4 chapters
+- Original publication: 1887
+- Modern English drafted from: Horace B. Samuel's public-domain translation (1913)
+- Editions: Samuel (1913); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/moralens-genealogi
+- Audio narration: English, Danish
+
+### The Oresteia
+
+- Author: Aeschylus
+- URL: https://tinct.app/read/oresteia
+- Structure: 26 chapters
+- Original publication: c. 458 BC
+- Modern English drafted from: E. D. A. Morshead's public-domain translation (1881)
+- Editions: Morshead (1881); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/orestien
+- Audio narration: English, Danish
+
+### Othello
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/othello
+- Structure: 5 acts · 15 scenes
+- Original publication: 1603
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1622); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/othello
+- Audio narration: English, Danish
+
+### Paradise Lost
+
+- Author: John Milton
+- URL: https://tinct.app/read/paradise-lost
+- Structure: 12 books
+- Original publication: 1667
+- Modern English drafted from: John Milton's original English text
+- Editions: Original (1674); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/det-tabte-paradis
+- Audio narration: English, Danish
+
+### Phaedo
+
+- Author: Plato
+- URL: https://tinct.app/read/phaedo
+- Structure: 9 chapters
+- Original publication: c. 385 BC
+- Modern English drafted from: Benjamin Jowett's public-domain translation (1871)
+- Editions: Jowett (1871); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/faidon
+- Audio narration: English, Danish
+
+### Phaedrus
+
+- Author: Plato
+- URL: https://tinct.app/read/phaedrus
+- Structure: 6 chapters
+- Original publication: c. 370 BC
+- Modern English drafted from: Benjamin Jowett's public-domain translation (1871)
+- Editions: Jowett (1871); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/faidros
+- Audio narration: English, Danish
+
+### Poetics
+
+- Author: Aristotle
+- URL: https://tinct.app/read/poetics
+- Structure: 26 chapters
+- Original publication: c. 335 BC
+- Modern English drafted from: S. H. Butcher's public-domain translation (1895)
+- Editions: Butcher (1895); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/poetikken
+- Audio narration: English, Danish
+
+### Politics
+
+- Author: Aristotle
+- URL: https://tinct.app/read/aristotle-politics
+- Structure: 8 books
+- Original publication: c. 335 BC
+- Modern English drafted from: Benjamin Jowett's public-domain translation (1885)
+- Editions: Jowett (1885); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/politikken
+- Audio narration: English, Danish
+
+### Pride and Prejudice
+
+- Author: Jane Austen
+- URL: https://tinct.app/read/pride-and-prejudice
+- Structure: 61 chapters
+- Original publication: 1813
+- Modern English drafted from: Jane Austen's original English text
+- Editions: Original (1813); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### The Prince
+
+- Author: Niccolò Machiavelli
+- URL: https://tinct.app/read/the-prince
+- Structure: 27 chapters
+- Original publication: 1532
+- Modern English drafted from: W.K. Marriott's public-domain translation (1908)
+- Editions: Il Principe (1532); Marriott (1908); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/fyrsten
+- Audio narration: English, Danish
+
+### The Republic
+
+- Author: Plato
+- URL: https://tinct.app/read/the-republic
+- Structure: 10 books
+- Original publication: c. 375 BC
+- Modern English drafted from: Benjamin Jowett's public-domain translation (1871)
+- Editions: Jowett Translation (1871); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/staten
+- Audio narration: English, Danish
+
+### Richard II
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/richard-ii
+- Structure: 5 acts · 19 scenes
+- Original publication: 1595
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1597); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/richard-ii
+- Audio narration: English, Danish
+
+### Richard III
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/richard-iii
+- Structure: 5 acts · 25 scenes
+- Original publication: 1593
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1597); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### Romeo and Juliet
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/romeo-and-juliet
+- Structure: 5 acts · 24 scenes + prologue
+- Original publication: 1597
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Original Text; Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/romeo-og-julie
+- Audio narration: English, Danish
+
+### The Secret Garden
+
+- Author: Frances Hodgson Burnett
+- URL: https://tinct.app/read/the-secret-garden
+- Structure: 27 chapters
+- Original publication: 1911
+- Editions: The Secret Garden (1911); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/den-hemmelige-have
+- Audio narration: English, Danish
+
+### Sense and Sensibility
+
+- Author: Jane Austen
+- URL: https://tinct.app/read/sense-and-sensibility
+- Structure: 50 chapters
+- Original publication: 1811
+- Modern English drafted from: Jane Austen's original English text
+- Editions: Austen (Original); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/fornuft-og-foelelse
+- Audio narration: English, Danish
+
+### Shakespeare's Sonnets
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/sonnets
+- Structure: 8 chapters
+- Original publication: 1609
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1609); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/shakespeares-sonetter
+- Audio narration: English, Danish
+
+### The Sorrows of Young Werther
+
+- Author: Johann Wolfgang von Goethe
+- URL: https://tinct.app/read/werther
+- Structure: 84 chapters
+- Original publication: 1774
+- Modern English drafted from: R. D. Boylan's public-domain translation (1779)
+- Editions: Boylan (1779); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/den-unge-werthers-lidelser
+- Audio narration: English, Danish
+
+### The Sovereign Child
+
+- Author: Aaron Stupple with Logan Chipkin
+- URL: https://tinct.app/read/the-sovereign-child
+- Structure: 15 chapters
+- Original publication: 2025
+- Rights: in copyright, published on Tinct with the permission of Conjecture Institute
+- Editions: Stupple (Original)
+- Modern English (modern-en): no
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### The Story of King Arthur and His Knights
+
+- Author: Howard Pyle
+- URL: https://tinct.app/read/story-of-king-arthur-and-his-knights
+- Structure: 33 chapters
+- Original publication: 1903
+- Editions: The Story of King Arthur and His Knights (1903); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/kong-arthur-og-ridderne-af-det-runde-bord
+- Audio narration: English, Danish
+
+### The Story of the Iliad
+
+- Author: Alfred J. Church
+- URL: https://tinct.app/read/iliad-for-boys-and-girls
+- Structure: 24 chapters
+- Original publication: 1920
+- Editions: The Story of the Iliad (1920); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/iliaden-fortalt-for-boern
+- Audio narration: English, Danish
+
+### The Story of the Odyssey
+
+- Author: Alfred J. Church
+- URL: https://tinct.app/read/odyssey-for-boys-and-girls
+- Structure: 25 chapters
+- Original publication: 1892
+- Editions: The Story of the Odyssey (1892); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/odysseen-fortalt-for-boern
+- Audio narration: English, Danish
+
+### Strange Case of Dr Jekyll and Mr Hyde
+
+- Author: Robert Louis Stevenson
+- URL: https://tinct.app/read/jekyll-and-hyde
+- Structure: 10 chapters
+- Original publication: 1886
+- Modern English drafted from: Robert Louis Stevenson's original English text
+- Editions: Stevenson (1886); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/dr-jekyll-og-mr-hyde
+- Audio narration: English, Danish
+
+### The Taming of the Shrew
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/taming-of-the-shrew
+- Structure: 5 acts · 12 scenes
+- Original publication: 1592
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1623); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### The Tempest
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/the-tempest
+- Structure: 5 acts · 9 scenes + epilogue
+- Original publication: 1611
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Original Text; Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/stormen
+- Audio narration: English, Danish
+
+### To the Lighthouse
+
+- Author: Virginia Woolf
+- URL: https://tinct.app/read/to-the-lighthouse
+- Structure: 42 chapters
+- Original publication: 1927
+- Modern English drafted from: Virginia Woolf's original English text
+- Editions: Woolf (1927); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/til-fyret
+- Audio narration: English, Danish
+
+### Twelfth Night
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/twelfth-night
+- Structure: 5 acts · 18 scenes
+- Original publication: 1601
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1623); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/helligtrekongersaften
+- Audio narration: English, Danish
+
+### The Two Gentlemen of Verona
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/two-gentlemen-of-verona
+- Structure: 5 acts · 20 scenes
+- Original publication: 1590
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1623); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/de-to-herrer-fra-verona
+- Audio narration: English, Danish
+
+### Ulysses
+
+- Author: James Joyce
+- URL: https://tinct.app/read/ulysses
+- Structure: 18 episodes
+- Original publication: 1922
+- Modern English drafted from: James Joyce's original English text
+- Editions: Original (1922); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### The US Founding Documents
+
+- Author: Various (Jefferson, Madison, et al.)
+- URL: https://tinct.app/read/us-founding-documents
+- Structure: 4 chapters
+- Original publication: 1776
+- Editions: Original (1776–1992); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/usas-grundlaeggende-dokumenter
+- Audio narration: English, Danish
+
+### Utilitarianism
+
+- Author: John Stuart Mill
+- URL: https://tinct.app/read/utilitarianism
+- Structure: 5 chapters
+- Original publication: 1861
+- Modern English drafted from: John Stuart Mill's original English text
+- Editions: Mill (1863); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/utilitarismen
+- Audio narration: English, Danish
+
+### A Vindication of the Rights of Woman
+
+- Author: Mary Wollstonecraft
+- URL: https://tinct.app/read/vindication-rights-of-woman
+- Structure: 15 chapters
+- Original publication: 1792
+- Modern English drafted from: Mary Wollstonecraft's original English text
+- Editions: Wollstonecraft (1792); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/et-forsvar-for-kvindens-rettigheder
+- Audio narration: English, Danish
+
+### Walden
+
+- Author: Henry David Thoreau
+- URL: https://tinct.app/read/walden
+- Structure: 18 chapters
+- Original publication: 1854
+- Modern English drafted from: Henry David Thoreau's original English text
+- Editions: Thoreau (1854); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/walden
+- Audio narration: English, Danish
+
+### War and Peace
+
+- Author: Leo Tolstoy
+- URL: https://tinct.app/read/war-and-peace
+- Structure: 365 chapters
+- Original publication: 1869
+- Modern English drafted from: Aylmer & Louise Maude's public-domain translation (1922)
+- Editions: Maude Translation (1922); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/krig-og-fred
+- Audio narration: English, Danish
+
+### The Wealth of Nations
+
+- Author: Adam Smith
+- URL: https://tinct.app/read/wealth-of-nations
+- Structure: 32 chapters
+- Original publication: 1776
+- Modern English drafted from: Adam Smith's original English text
+- Editions: Smith (1776); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### The Wind in the Willows
+
+- Author: Kenneth Grahame
+- URL: https://tinct.app/read/wind-in-the-willows
+- Structure: 12 chapters
+- Original publication: 1908
+- Editions: The Wind in the Willows (1908); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/vinden-i-piletraeerne
+- Audio narration: English, Danish
+
+### The Winter's Tale
+
+- Author: William Shakespeare
+- URL: https://tinct.app/read/winters-tale
+- Structure: 5 acts · 15 scenes
+- Original publication: 1611
+- Modern English drafted from: William Shakespeare's original English text
+- Editions: Shakespeare (1623); Modern English
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): no
+- Audio narration: English
+
+### A Wonder Book and Tanglewood Tales
+
+- Author: Nathaniel Hawthorne
+- URL: https://tinct.app/read/wonder-book-and-tanglewood-tales
+- Structure: 14 chapters
+- Original publication: 1851
+- Editions: A Wonder Book and Tanglewood Tales (1851–1853); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/vidunderbogen-og-tanglewood-fortaellinger
+- Audio narration: English, Danish
+
+### Wuthering Heights
+
+- Author: Emily Brontë
+- URL: https://tinct.app/read/wuthering-heights
+- Structure: 34 chapters
+- Original publication: 1847
+- Modern English drafted from: Emily Brontë's original English text
+- Editions: Original (1847); Modern English; Moderne Dansk
+- Modern English (modern-en): yes
+- Modern Danish (modern-da): yes, https://tinct.app/nudansk/stormfulde-hoejder
+- Audio narration: English, Danish
+
+## Robots policy
+
+Public HTML pages are intended for indexing and citation. `/data/`, `/api/` and `/audio/` are not intended for crawling or bulk extraction.

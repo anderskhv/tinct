@@ -4,7 +4,11 @@ import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const tracked = vi.hoisted(() => [] as Array<[string, unknown]>)
-vi.mock('../utils/funnel', () => ({ trackFunnel: (name: string, props: unknown) => { tracked.push([name, props]) } }))
+vi.mock('../utils/funnel', () => ({
+  trackFunnel: (name: string, props: unknown) => { tracked.push([name, props]) },
+  // Sent in the click (no timer): marked so a test can tell it from a queued event.
+  trackFunnelNow: (name: string, props: unknown) => { tracked.push([`${name} (now)`, props]) },
+}))
 
 import { LabChapterEnd } from './LabChapterEnd'
 import { LabSavePlaceWelcome, SavePlaceContext, resetSavePlaceDecisions, type SavePlaceReader } from './LabSavePlaceBox'
@@ -54,17 +58,26 @@ describe('the chapter-end box', () => {
     render(chapterEnd(3))
     expect(box()).toBeNull()
     act(() => screenShows(section(), 1))
-    expect(box()?.textContent).toBe("You've read 3 chapters of The Odyssey. Keep your place on every device: create a free account")
+    expect(box()?.textContent).toBe("You've read 3 chapters of The Odyssey. Keep your place on every device and try the AI companion and audio free for a month: create a free account")
     const link = screen.getByTestId('lab-save-place-link')
     expect(link.getAttribute('href')).toBe('/sign-in?mode=create&returnTo=%2F&from=save_place')
     expect(link.className).toBe('lab-save-place-link')
     expect(screen.queryByRole('button', { name: /not now|dismiss|close/i })).toBeNull()
   })
 
+  it('sends the click in the click itself, before the link leaves the page', () => {
+    render(chapterEnd(3))
+    act(() => screenShows(section(), 1))
+    const link = screen.getByTestId('lab-save-place-link')
+    link.addEventListener('click', event => event.preventDefault())
+    act(() => { link.click() })
+    expect(tracked).toEqual([['save_place_prompt_clicked (now)', { moment: 'chapter_end', chapters: 3 }]])
+  })
+
   it('says "your first chapter" for the first', () => {
     render(chapterEnd(1, { ...reader, finished: new Set() }))
     act(() => screenShows(section(), 1))
-    expect(box()?.textContent).toMatch(/^You finished your first chapter of The Odyssey\. Keep your place on every device: create a free account$/)
+    expect(box()?.textContent).toMatch(/^You finished your first chapter of The Odyssey\. Keep your place on every device and try the AI companion and audio free for a month: create a free account$/)
   })
 
   it('never shows for a signed-in reader (no context)', () => {
@@ -156,7 +169,7 @@ describe('the welcome-back box', () => {
     const onGone = vi.fn()
     const { rerender } = render(<LabSavePlaceWelcome phone bookTitle="The Odyssey" chapters={2} goneKey="4:2" onGone={onGone} />)
     const welcome = screen.getByTestId('lab-save-place-welcome')
-    expect(welcome.textContent).toBe("Welcome back. You're where you left off on this device. Create a free account to keep your place everywhere.")
+    expect(welcome.textContent).toBe("Welcome back. You're where you left off on this device. Create a free account to keep your place everywhere and try the AI companion and audio free for a month.")
     expect(screen.getByTestId('lab-save-place-welcome-link').textContent).toBe('Create a free account')
     rerender(<LabSavePlaceWelcome phone bookTitle="The Odyssey" chapters={2} goneKey="4:3" onGone={onGone} />)
     expect(onGone).not.toHaveBeenCalled()
