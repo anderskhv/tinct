@@ -305,7 +305,7 @@ describe('lab bible book', () => {
       'And God made two great lights; the greater light to rule the day. ' + Array.from({ length: 70 }, (_, i) => `g1c${i}`).join(' '),
     ]
     const genesis2 = ['Thus the heavens and the earth were finished.', 'And on the seventh day God ended his work.']
-    const renderGenesis = () => {
+    const renderGenesis = ({ reopen = false } = {}) => {
       vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input)
         if (url.includes('bible-kjv-en/manifest.json')) return { ok: true, json: async () => ({ format: 'tinct-edition-chapters-v1', bookId: 'bible', editionKey: 'kjv-en', chapters: [{ number: 1, title: 'Genesis 1', path: 'ch0001.json' }, { number: 2, title: 'Genesis 2', path: 'ch0002.json' }] }) }
@@ -314,6 +314,8 @@ describe('lab bible book', () => {
         if (url.includes('bible-threads.json')) return { ok: true, json: async () => ({ characters: [] }) }
         return { ok: false, json: async () => ({}) }
       }))
+      // Reopening: the reader boots from the saved place on this device (its position record).
+      if (reopen) { render(<LabApp pathname="/lab/phone" />); return }
       render(<LabApp pathname="/lab/phone" source={{
         ...bibleFallbackSource(),
         paragraphs: genesis1,
@@ -367,6 +369,44 @@ describe('lab bible book', () => {
       await waitFor(() => expect(onLast()).toBe(false))
       expect(screen.getByTestId('lab-root').getAttribute('data-chapter')).toBe('1')
       expect(readLabPositionLocal().finished.bible ?? []).toEqual([])
+      await jumpToGenesis2()
+      expect(readLabPositionLocal().finished.bible ?? []).toEqual([])
+    })
+
+    // Anders, 3 Dec 2026: Proverbs 27 read to its last page one morning; the reader reopened there the next and he
+    // jumped on from Contents. Reopening on the reader's own saved place counts as having read on to it.
+    const reopenGenesisAt = (paragraphIndex: number, wordIndex: number) => {
+      resetLabBibleManifestCache()
+      resetLabChapterTextCache()
+      const pin = { bookId: 'genesis', headerBook: 'Genesis', chapterNumber: 1, sequentialChapter: 1, paragraphIndex, wordIndex, primaryEditionKey: 'kjv-en', readerMode: 'read', updatedAt: 100_000, deviceId: 'phone', rev: 1 }
+      localStorage.setItem('tinct-lab-device-id', 'phone')
+      localStorage.setItem('tinct-lab-position', JSON.stringify({ books: { genesis: pin }, finished: {}, lastSettledBookId: 'genesis', lastSettledAt: 100_000, updatedAt: 100_000, deviceId: 'phone' }))
+      renderGenesis({ reopen: true })
+    }
+
+    it('finishes it when the reader reopens on its saved place on the last page and jumps on from Contents', async () => {
+      reopenGenesisAt(2, 60)
+      await waitFor(() => expect(screen.getByTestId('lab-root').getAttribute('data-place')).toBe('2:60'))
+      await waitFor(() => expect(onLast()).toBe(true))
+      expect(readLabPositionLocal().finished.bible ?? []).toEqual([])
+      await jumpToGenesis2()
+      expect(readLabPositionLocal().finished.bible).toEqual([1])
+    })
+
+    it('leaves it unfinished when the reader reopens on a saved place before the last page and jumps on', async () => {
+      reopenGenesisAt(0, 5)
+      await waitFor(() => expect(screen.getByTestId('lab-root').getAttribute('data-place')).toBe('0:5'))
+      await waitFor(() => expect(progress()).toMatch(/^1 \//))
+      expect(onLast()).toBe(false)
+      await jumpToGenesis2()
+      expect(readLabPositionLocal().finished.bible ?? []).toEqual([])
+    })
+
+    it('leaves it unfinished when the reader reopens on the last page, turns back off it and jumps on', async () => {
+      reopenGenesisAt(2, 60)
+      await waitFor(() => expect(onLast()).toBe(true))
+      fireEvent.click(screen.getByTestId('lab-page-prev'))
+      await waitFor(() => expect(onLast()).toBe(false))
       await jumpToGenesis2()
       expect(readLabPositionLocal().finished.bible ?? []).toEqual([])
     })

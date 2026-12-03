@@ -1,6 +1,6 @@
 # CMO memory: Tinct marketing state
 
-**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 1 Dec 2026.
+**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 3 Dec 2026.
 
 ## How Anders likes to work
 - **Plain language, short answers,** a clear recommendation rather than a survey of options. "Explain like I'm 13" when he asks.
@@ -17,6 +17,7 @@
 | Google Ads "hamlet angles" + "Moby Dick" | Landing on scene/book pages, `utm_term={keyword}` in the campaign suffix, pdf/download negatives, Moby ads without the word "Dick" (appeal rejected). 16–19 Nov: ~DKK 460, 25 real visitors, 3 read ≥ 1 min, 0 accounts. Only "read X online / full text" searches produced readers. | **24 Nov:** screenshot + customer-success numbers. **30 Nov:** decide. Continue only if ≤ DKK 50 per engaged reader; stop at DKK 500 spent with no reader. Recommended: only "read it" keywords, DKK 50/day total. Card payment was declined 18 Nov: Anders to fix. |
 | SEO chapter/scene pages | Live (#838, #839): all books, wave 1 (15 novels) indexed, hubs `/read/shelf/*`. Hamlet 3.1 confirmed indexed 16 Nov. Requested indexing for the top 12 URLs. | **Mid-Dec:** Search Console → which wave 1 pages get impressions; then decide wave 2 (Odyssey first). |
 | Bing | Ranks Tinct position 6–8 on 517 queries (19 Nov), 2% click-through. | With the Google check. |
+| AI search (3 Dec 2026, PR waiting for release) | `llms-full.txt` now lists every live book (122: author, URL, structure, source, editions, Danish page, audio), generated at each build from the sitemap's book list; IndexNow pings Bing (which ChatGPT Search and others read) after every green deploy, once the `INDEXNOW_KEY` Actions secret is set (same value as the Worker secret). Save-place boxes now offer "try the AI companion and audio free for a month". | After release: confirm the deploy's `indexnow` job ran (or add the secret); watch `save_place_prompt_clicked` and sign-ups from the boxes for 2 weeks. |
 | SEO allowlist, wave 3 (1 Dec 2026) | Anders's Search Console audit: the Histories' 1,524 chapter pages were about half the sitemap with zero impressions, and "Discovered – currently not indexed" had spiked to 2,377. The Histories' chapter pages left the allowlist (its book page stays indexed; the Ancient History hub turns noindex). Added: Ivan Ilyich (Maude translation dated 1935) and wave 3, chosen because they already get page-1 impressions: Art of War, Gilgamesh, The Prince, The Awakening, Federalist Papers (its note waits for Anders), Descartes' Meditations, Antigone, Medea, Nicomachean Ethics. Sitemap 3,099 → 1,800 URLs. | **Re-check GSC in 2–4 weeks** (mid–late Dec): not-indexed count, impressions on the new chapter pages. |
 
 ## Briefs waiting for the coder (check whether shipped)

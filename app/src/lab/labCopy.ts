@@ -84,13 +84,19 @@ export const LAB_COPY = {
   accountCreate: 'Create free account',
   accountSignIn: 'Sign in',
   accountDismiss: 'Not now',
-  /** The save-your-place box at a signed-out reader's chapter end (labSavePlace.ts); {book} is the book's title. */
-  savePlaceFirstChapter: 'You finished your first chapter of {book}. Keep your place on every device: ',
+  /**
+   * The save-your-place box at a signed-out reader's chapter end (labSavePlace.ts); {book} is the book's title. The
+   * incentive is the sign-in sheet's offer (signInEntry.ts SIGN_IN_FREE_LINE, "Your first month of Premium is free, no
+   * card."; Premium adds the companion, Talk and audio, about.html), which every new account gets (the 30-day trial,
+   * worker/lib/aiAllowance.ts TRIAL_DAYS). Keep the first-chapter line the longest: it is the phone's reserved room
+   * (LabSavePlaceRoom).
+   */
+  savePlaceFirstChapter: 'You finished your first chapter of {book}. Keep your place on every device and try the AI companion and audio free for a month: ',
   /** {n} is the chapters of this book finished on this device (two or more). */
-  savePlaceChapters: "You've read {n} chapters of {book}. Keep your place on every device: ",
+  savePlaceChapters: "You've read {n} chapters of {book}. Keep your place on every device and try the AI companion and audio free for a month: ",
   savePlaceLink: 'create a free account',
   /** The welcome-back box, on a later day than the device's previous reading session. */
   savePlaceWelcomeBack: "Welcome back. You're where you left off on this device. ",
   savePlaceWelcomeBackLink: 'Create a free account',
-  savePlaceWelcomeBackTail: ' to keep your place everywhere.',
+  savePlaceWelcomeBackTail: ' to keep your place everywhere and try the AI companion and audio free for a month.',
 } as const

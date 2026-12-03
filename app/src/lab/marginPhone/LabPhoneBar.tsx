@@ -3,6 +3,8 @@ import { consumeDismissGesture } from '../../utils/consumeDismissGesture'
 import { HIGHLIGHT_COLORS, type HighlightColor } from '../../types'
 import { useReaderSelectionCopy } from '../../components/reader/useReaderSelectionCopy'
 import { PhoneIcon } from './LabPhoneCard'
+import { useReaderText } from '../../i18n/useReaderCopy'
+import type { ReaderCopyKey } from '../../i18n/readerCopy'
 import './marginPhone.css'
 
 export type PhoneMoreId = 'define' | 'factcheck' | 'counterpoint' | 'quiz' | 'copy'
@@ -241,9 +243,12 @@ export function LabPhoneBar(props: LabPhoneBarProps) {
   }, [])
   const panel = onEinkPanel()
   const current = HIGHLIGHT_COLORS.find(color => color.key === (existingColor ?? (panel ? panelInk(lastHighlightColor()) : lastHighlightColor()))) ?? HIGHLIGHT_COLORS[0]
+  // The bar's words in the reader's interface language (i18n/readerCopy.ts); the names above stay the English column.
+  const t = useReaderText()
+  const noteLabel = t(noted ? 'bar.editNote' : 'bar.addNote')
   const swatches = panel
     ? PANEL_INKS.map(ink => ({ key: ink.key, label: ink.label, hex: HIGHLIGHT_COLORS.find(color => color.key === ink.key)?.hex ?? '', pressed: !!existingColor && panelInk(existingColor) === ink.key }))
-    : HIGHLIGHT_COLORS.map(color => ({ key: color.key, label: color.label, hex: color.hex, pressed: color.key === existingColor }))
+    : HIGHLIGHT_COLORS.map(color => ({ key: color.key, label: t(`color.${color.key}`), hex: color.hex, pressed: color.key === existingColor }))
   const keep = (event: React.PointerEvent | React.MouseEvent) => event.preventDefault()
   const sep = <span className="lab-pbar-sep" aria-hidden="true" />
   return (
@@ -253,15 +258,15 @@ export function LabPhoneBar(props: LabPhoneBarProps) {
       data-testid="lab-phone-bar"
       data-state={existingColor && paletteOpen ? 'existing' : 'menu'}
       role="toolbar"
-      aria-label="Selection"
+      aria-label={t('bar.selection')}
       style={{ top: place?.top ?? -999, left: place?.left ?? 10, ['--tip' as string]: `${place?.tip ?? 0}px` }}
       onPointerDown={keep}
       onMouseDown={keep}
     >
       {existingColor && paletteOpen ? (
         <>
-          <button type="button" className="lab-pbar-item is-text" data-testid="lab-pbar-ask" onClick={props.onAsk}>Ask</button>
-          <button type="button" className="lab-pbar-item is-text" data-testid="lab-pbar-explain" onClick={props.onExplain}>Explain</button>
+          <button type="button" className="lab-pbar-item is-text" data-testid="lab-pbar-ask" onClick={props.onAsk}>{t('bar.ask')}</button>
+          <button type="button" className="lab-pbar-item is-text" data-testid="lab-pbar-explain" onClick={props.onExplain}>{t('bar.explain')}</button>
           {sep}
           {swatches.map(color => (
             <button key={color.key} type="button" className="lab-pbar-swatch" data-testid={`lab-pbar-color-${color.key}`} aria-label={color.label}
@@ -269,32 +274,32 @@ export function LabPhoneBar(props: LabPhoneBarProps) {
               onClick={() => { rememberColor(color.key); props.onHighlight(color.key) }} />
           ))}
           {sep}
-          <button type="button" className="lab-pbar-item" data-testid="lab-pbar-note" aria-label={noted ? 'Edit note' : 'Add note'} onClick={props.onNote}><PhoneIcon name="note" /></button>
-          {props.onShowPage && <button type="button" className="lab-pbar-item" data-testid="lab-pbar-more" aria-label="More" aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen(open => !open)}><PhoneIcon name="more" /></button>}
-          <button type="button" className="lab-pbar-item" data-testid="lab-pbar-remove" aria-label="Remove highlight" title="Remove highlight" onClick={props.onRemove}><PhoneIcon name="close" /></button>
+          <button type="button" className="lab-pbar-item" data-testid="lab-pbar-note" aria-label={noteLabel} onClick={props.onNote}><PhoneIcon name="note" /></button>
+          {props.onShowPage && <button type="button" className="lab-pbar-item" data-testid="lab-pbar-more" aria-label={t('bar.more')} aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen(open => !open)}><PhoneIcon name="more" /></button>}
+          <button type="button" className="lab-pbar-item" data-testid="lab-pbar-remove" aria-label={t('bar.removeHighlight')} title={t('bar.removeHighlight')} onClick={props.onRemove}><PhoneIcon name="close" /></button>
         </>
       ) : (
         <>
-          {props.onListen && <><button type="button" className="lab-pbar-item" data-testid="lab-pbar-listen" aria-label="Listen from here" title="Listen from here" onClick={props.onListen}><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8L10.2 6z" fill="currentColor" /></svg></button>{sep}</>}
-          <button type="button" className="lab-pbar-item is-ask" data-testid="lab-pbar-ask" onClick={props.onAsk}>Ask</button>
-          <button type="button" className="lab-pbar-item is-text" data-testid="lab-pbar-explain" onClick={props.onExplain}>Explain</button>
-          <button type="button" className="lab-pbar-item is-text" data-testid="lab-pbar-simplify" onClick={props.onSimplify}>Simplify</button>
-          <button type="button" className="lab-pbar-item" data-testid="lab-pbar-more" aria-label="More" aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen(open => !open)}><PhoneIcon name="more" /></button>
+          {props.onListen && <><button type="button" className="lab-pbar-item" data-testid="lab-pbar-listen" aria-label={t('bar.listen')} title={t('bar.listen')} onClick={props.onListen}><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8L10.2 6z" fill="currentColor" /></svg></button>{sep}</>}
+          <button type="button" className="lab-pbar-item is-ask" data-testid="lab-pbar-ask" onClick={props.onAsk}>{t('bar.ask')}</button>
+          <button type="button" className="lab-pbar-item is-text" data-testid="lab-pbar-explain" onClick={props.onExplain}>{t('bar.explain')}</button>
+          <button type="button" className="lab-pbar-item is-text" data-testid="lab-pbar-simplify" onClick={props.onSimplify}>{t('bar.simplify')}</button>
+          <button type="button" className="lab-pbar-item" data-testid="lab-pbar-more" aria-label={t('bar.more')} aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen(open => !open)}><PhoneIcon name="more" /></button>
           {sep}
-          <button type="button" className="lab-pbar-item is-hl" data-testid="lab-pbar-highlight" aria-label={`Highlight in ${current.label}`}
+          <button type="button" className="lab-pbar-item is-hl" data-testid="lab-pbar-highlight" aria-label={t('bar.highlightIn', { color: t(`color.${current.key}`) })}
             onClick={() => { if (existingColor) setPaletteOpen(true); else { rememberColor(current.key); props.onHighlight(current.key) } }}>
             <span className="lab-pbar-hl"><PhoneIcon name="highlight" /><span className="lab-pbar-dot" style={{ background: current.hex }} /></span>
           </button>
-          <button type="button" className="lab-pbar-item" data-testid="lab-pbar-note" aria-label={noted ? 'Edit note' : 'Add note'} onClick={props.onNote}><PhoneIcon name="note" /></button>
+          <button type="button" className="lab-pbar-item" data-testid="lab-pbar-note" aria-label={noteLabel} onClick={props.onNote}><PhoneIcon name="note" /></button>
         </>
       )}
       {moreOpen && (!(existingColor && paletteOpen) || props.onShowPage) && (
         <div ref={moreRef} className={`lab-pmore${morePlace?.above ? ' is-above' : ''}`} role="menu" data-testid="lab-phone-more"
           style={{ left: morePlace?.left ?? 0, visibility: morePlace ? undefined : 'hidden' }}>
-          {!existingColor && (props.withDefine ? [['define', 'Define'] as [PhoneMoreId, string], ...PHONE_MORE_ROWS] : PHONE_MORE_ROWS).map(([id, name]) => (
-            <button key={id} type="button" role="menuitem" data-testid={`lab-pmore-${id}`} onClick={() => { setMoreOpen(false); props.onMore(id) }}>{name}</button>
+          {!existingColor && (props.withDefine ? [['define', 'Define'] as [PhoneMoreId, string], ...PHONE_MORE_ROWS] : PHONE_MORE_ROWS).map(([id]) => (
+            <button key={id} type="button" role="menuitem" data-testid={`lab-pmore-${id}`} onClick={() => { setMoreOpen(false); props.onMore(id) }}>{t(`more.${id}` as ReaderCopyKey)}</button>
           ))}
-          {props.onShowPage && <button type="button" role="menuitem" data-testid="lab-pmore-page" onClick={() => { setMoreOpen(false); props.onShowPage?.() }}>Show page</button>}
+          {props.onShowPage && <button type="button" role="menuitem" data-testid="lab-pmore-page" onClick={() => { setMoreOpen(false); props.onShowPage?.() }}>{t('more.page')}</button>}
         </div>
       )}
     </div>

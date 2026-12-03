@@ -9,6 +9,8 @@ import { internalTrafficHeaders } from '../utils/internalTraffic'
 import { AI_ALLOWANCE_ENFORCED } from '../aiAllowanceSwitch'
 import { allowanceAuthHeaders, isAllowanceUsedResponse } from './labAiAllowance'
 import { AI_RESTING_ERROR_TYPE, labChatErrorType } from './labCompanion'
+import type { LanguageCode } from '../i18n/languages'
+import { readerText } from '../i18n/readerCopy'
 
 export const CHAPTER_NOTES_STORAGE_KEY = 'tinct:chapter-notes'
 export const EXPLANATIONS_STORAGE_KEY = 'tinct:explanations'
@@ -101,4 +103,16 @@ export function chapterNotesTitle(kind: 'primer' | 'end' | 'sofar', label: strin
   if (kind === 'primer') return `Primer · ${label}`
   if (kind === 'end') return `${as === 'summary' ? 'Summary' : 'Recap'} · ${label}`
   return `Summary · ${label} so far`
+}
+
+/**
+ * A chapter card's title as shown, in the reader's interface language (Danish step 2): the English title above keeps
+ * carrying the card into Chat and Talk; only its words are put in the language here ("Resumé · Kapitel 3").
+ */
+export function chapterNotesShownTitle(title: string, lang: LanguageCode): string {
+  if (lang === 'en') return title
+  const match = title.match(/^(Primer|Summary|Recap) · (.*?)( so far)?$/s)
+  if (!match) return title
+  const name = readerText(lang, match[1] === 'Primer' ? 'card.primer' : match[1] === 'Recap' ? 'card.recap' : 'card.summary')
+  return match[3] ? readerText(lang, 'card.soFar', { name, chapter: match[2] }) : `${name} · ${match[2]}`
 }

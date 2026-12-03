@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { labSuperMenuRows, type LabSuperMenuId, type LabSuperMenuRow } from './labSuperMenu'
 import { ChatIcon, TalkIcon } from './LabReaderIcons'
+import { useReaderLanguage } from '../i18n/useReaderCopy'
+import { readerText } from '../i18n/readerCopy'
 
 export interface LabSuperMenuProps {
   open: boolean
@@ -123,6 +125,7 @@ export function RowIcon({ id }: { id: LabSuperMenuId }) {
  */
 export function LabSuperMenu({ rows: suppliedRows, open, phone, privateBook, ownPdf, sharedReader, profileDot, request, readingAngle, language, footer, onSelect, onClose }: LabSuperMenuProps) {
   const layerRef = useRef<HTMLDivElement>(null)
+  const lang = useReaderLanguage()
   useLayoutEffect(() => {
     const layer = layerRef.current
     const header = layer?.closest('.lab')?.querySelector('.lab-header')
@@ -148,7 +151,9 @@ export function LabSuperMenu({ rows: suppliedRows, open, phone, privateBook, own
   }, [open, onClose])
 
   if (!open) return null
-  const rows: LabSuperMenuRow[] = suppliedRows ?? labSuperMenuRows({ phone, privateBook, ownPdf, sharedReader, readingAngle, language })
+  const rows: LabSuperMenuRow[] = suppliedRows ?? labSuperMenuRows({ phone, privateBook, ownPdf, sharedReader, readingAngle, language, lang })
+  const chat = readerText(lang, 'menu.chat')
+  const talk = readerText(lang, 'menu.talk')
 
   return (
     <div ref={layerRef} className="lab-super-layer" data-testid="lab-super-layer">
@@ -156,15 +161,15 @@ export function LabSuperMenu({ rows: suppliedRows, open, phone, privateBook, own
         type="button"
         className="lab-super-scrim"
         data-testid="lab-super-scrim"
-        aria-label="Close menu"
+        aria-label={readerText(lang, 'menu.close')}
         onClick={onClose}
       />
-      <nav className="lab-super-panel" data-testid="lab-super-menu" aria-label="Menu">
+      <nav className="lab-super-panel" data-testid="lab-super-menu" aria-label={readerText(lang, 'menu.name')}>
         {request}
         {/* Chat and Talk keep their existing destinations on every surface. */}
         {rows.map(row => row.modes && row.id === 'conversation' ? (
           // Chat · Talk, one row, each half its own button.
-          <div key={row.id} className="lab-super-row is-pair" data-row={row.id} role="group" aria-label="Chat or Talk">
+          <div key={row.id} className="lab-super-row is-pair" data-row={row.id} role="group" aria-label={readerText(lang, 'menu.chatOrTalk')}>
             {row.modes.map((mode, index) => (
               <button
                 key={mode}
@@ -175,7 +180,7 @@ export function LabSuperMenu({ rows: suppliedRows, open, phone, privateBook, own
                 onClick={() => onSelect(mode)}
               >
                 <span className="lab-super-row-icon" aria-hidden="true">{mode === 'chat' ? <ChatIcon size={18} /> : <TalkIcon size={18} />}</span>
-                <span className="lab-super-row-label">{mode === 'chat' ? 'Chat' : 'Talk'}</span>
+                <span className="lab-super-row-label">{mode === 'chat' ? chat : talk}</span>
               </button>
             ))}
           </div>
@@ -195,8 +200,8 @@ export function LabSuperMenu({ rows: suppliedRows, open, phone, privateBook, own
                 key={mode}
                 type="button"
                 className="lab-super-row-mode"
-                aria-label={mode === 'chat' ? 'Chat' : 'Talk'}
-                title={mode === 'chat' ? 'Chat' : 'Talk'}
+                aria-label={mode === 'chat' ? chat : talk}
+                title={mode === 'chat' ? chat : talk}
                 data-mode={mode}
                 data-testid={`lab-super-row-${mode}`}
                 onClick={() => onSelect(mode)}

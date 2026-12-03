@@ -6,6 +6,8 @@ import { isEditionWithheld, migrateWithheldEdition } from '../data/withheldEditi
 import { LAB_COMPARE_EDITION_KEY, LAB_EDITION_KEY } from './labSource'
 import { resolveAudioEditionKey } from '../utils/audioEditionSelection'
 import { clampTalkSpeed } from './labTalkSpeed'
+import type { LanguageCode } from '../i18n/languages'
+import { readerNumber, readerText } from '../i18n/readerCopy'
 
 /** Lab library route. Full navigation, never /app or a book id. */
 export const LAB_LIBRARY_URL = '/library'
@@ -836,9 +838,12 @@ export function labReaderProgressLabel(input: {
   heldTotalPages?: number | null
   /** Retained for callers that still pass it; the book page is measured, not word-summed. */
   chapterWordsRead?: number
+  /** The reader's interface language (i18n/readerCopy.ts foot.*); English by default. */
+  lang?: LanguageCode
 }): string {
+  const lang = input.lang ?? 'en'
   if (input.mode === 'chapter') {
-    return `${labPageNumber(input.currentPage)} / ${labPageNumber(input.totalPages)} of chapter \u00b7 ${input.chapterPercent}%`
+    return readerText(lang, 'foot.chapterPages', { page: readerNumber(lang, input.currentPage), total: readerNumber(lang, input.totalPages), percent: input.chapterPercent })
   }
   if (input.wordsPerPage == null) {
     // No full page to measure (a one-page chapter opened first): a page count
@@ -850,7 +855,7 @@ export function labReaderProgressLabel(input: {
       .reduce((total, chapter) => total + chapter.wordCount, 0)
     const chapterWords = at >= 0 ? weights[at].wordCount : 0
     const read = before + chapterWords * Math.max(1, input.currentPage) / Math.max(1, input.totalPages)
-    return `${clampPercent(read, totalWords)}% of book`
+    return readerText(lang, 'foot.bookPercent', { percent: clampPercent(read, totalWords) })
   }
   const estimate = labBookPageEstimate({
     currentPage: input.currentPage,
@@ -861,7 +866,7 @@ export function labReaderProgressLabel(input: {
     bookWordCount: input.bookWordCount,
     heldTotalPages: input.heldTotalPages,
   })
-  return `${labPageNumber(estimate.page)} / ${labPageNumber(estimate.totalPages)} of book \u00b7 ${estimate.percent}%`
+  return readerText(lang, 'foot.bookPages', { page: readerNumber(lang, estimate.page), total: readerNumber(lang, estimate.totalPages), percent: estimate.percent })
 }
 
 export function editionLabelFor(key: string, editions: Edition[]): string {

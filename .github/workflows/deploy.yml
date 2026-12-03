@@ -854,6 +854,55 @@ jobs:
           npm run rollback -- "$PREVIOUS_VERSION"
           echo "Rolled back to $PREVIOUS_VERSION. Fix forward, then push again." >> "$GITHUB_STEP_SUMMARY"
 
+  # ---- IndexNow (Bing, and the AI search that reads Bing's index) --------------------------------------
+  # Only once production is confirmed good: the new build went live (a direct deploy, or a promotion whose production
+  # checks passed), every acceptance group passed and no rollback ran. It submits the deployed sitemap's URLs. It can
+  # never roll back or turn the run red: no job needs it, the rollback job does not wait for it, and it is
+  # continue-on-error. Without the INDEXNOW_KEY Actions secret it skips with a notice. The key must equal the Worker
+  # secret INDEXNOW_KEY, which serves https://tinct.app/{key}.txt (src/worker/routes/seo.ts); the submitter checks that
+  # file before it posts.
+  indexnow:
+    needs: [deploy, checks, production-checks, rollback]
+    if: ${{ always() && needs.deploy.result == 'success' && needs.checks.result == 'success' && needs.rollback.result == 'skipped' && ((needs.deploy.outputs.staged != 'true' && needs.deploy.outputs.live == 'true') || (needs.deploy.outputs.staged == 'true' && needs.production-checks.result == 'success')) }}
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Skip without the IndexNow key
+        id: key
+        # Before the checkout there is no app/ to run in.
+        working-directory: ${{ github.workspace }}
+        run: |
+          if [ -z "$INDEXNOW_KEY" ]; then
+            echo '::notice::IndexNow skipped: the INDEXNOW_KEY Actions secret is not set (it must equal the Worker secret of the same name).'
+            echo 'set=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'set=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: ${{ steps.key.outputs.set == 'true' }}
+      - uses: actions/setup-node@v4
+        if: ${{ steps.key.outputs.set == 'true' }}
+        with:
+          node-version: '24.13.0'
+      - uses: actions/download-artifact@v4
+        if: ${{ steps.key.outputs.set == 'true' }}
+        with:
+          name: deployed-dist
+          path: ${{ runner.temp }}
+      # The sitemap that is live: the one in the deployed build, not the committed copy.
+      - name: Submit the deployed sitemap to IndexNow
+        if: ${{ steps.key.outputs.set == 'true' }}
+        continue-on-error: true
+        run: |
+          tar -I zstd -xf "$RUNNER_TEMP/deployed-dist.tar.zst" dist/sitemap.xml
+          INDEXNOW_KEY="$INDEXNOW_KEY" npm run indexnow -- --sitemap=dist/sitemap.xml
+
   # A repair release that passed every acceptance group without rollback: its version is the accepted reader the
   # next repair release may build on (read in the deploy job above).
   record-accepted:

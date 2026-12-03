@@ -378,7 +378,9 @@ try {
         const arrow = page.getByTestId(phone ? 'lab-free-back' : 'lab-library-back')
         if (!(await arrow.isVisible().catch(() => false))) { const header = await page.locator('.lab-header').boundingBox(); await page.mouse.click(header.x + header.width / 2, header.y + Math.min(20, header.height / 2)); await arrow.waitFor({ state: 'visible', timeout: 5000 }) }
         const arrowHome = ref ? home : '/modern-english'
-        ok(`${at} ref=${ref}: the back arrow is named for the same page`, await arrow.getAttribute('aria-label') === `Back to ${ref ? name : 'Modern English classics'}`, await arrow.getAttribute('aria-label'))
+        // From /nudansk the book is read in modern Danish, so its interface is Danish (Danish step 2, 3 Dec 2026).
+        const backTo = ref === 'nudansk' ? 'Tilbage til' : 'Back to'
+        ok(`${at} ref=${ref}: the back arrow is named for the same page`, await arrow.getAttribute('aria-label') === `${backTo} ${ref ? name : 'Modern English classics'}`, await arrow.getAttribute('aria-label'))
         await Promise.all([page.waitForURL(url => url.pathname === arrowHome, { timeout: 15000 }), arrow.click()])
         ok(`${at} ref=${ref}: the back arrow goes to ${arrowHome}${ref ? ', as the row does' : ' (as before; the row is the full library)'}`, new URL(page.url()).pathname === arrowHome, page.url())
         ok(`${at} ref=${ref}: no page errors`, run.errors.length === 0, run.errors)
