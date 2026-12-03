@@ -161,6 +161,42 @@ describe('the card holds its height in the page', () => {
     rerender(<div className="lab"><LabPhoneCard label="Explain" kind="explain" onClose={() => {}} testId="saved"><div className="lab-pcard-answer">A saved answer.</div><div aria-busy="true" /></LabPhoneCard></div>)
     expect(screen.getByTestId('saved').style.height).toBe(opened)
   })
+  // Anders, 3 Dec 2026 (iPhone, the Bible, Night): "once you've typed the question the window gets smaller so you can
+  // hardly read the reply". An empty Chat is first held when its question is sent, with the keyboard up; the held
+  // height was a share of the room above the keyboard and stayed when the keyboard went (a third of the screen).
+  it('a Chat whose first question is sent with the keyboard up keeps the full height when the keyboard goes', () => {
+    const viewport = new EventTarget() as EventTarget & { height: number; offsetTop: number }
+    viewport.height = window.innerHeight; viewport.offsetTop = 0
+    const real = Object.getOwnPropertyDescriptor(window, 'visualViewport')
+    Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => viewport })
+    try {
+      const view = (asked: boolean) => <div className="lab"><LabPhoneCard label="Chat" kind="chat" onClose={() => {}}>
+        {asked && <><div className="lab-pcard-you">Is this not what Deuteronomy warns about?</div><div className="lab-pcard-answer" aria-busy="true">Those warnings</div></>}
+        <textarea aria-label="Chat question" />
+      </LabPhoneCard></div>
+      const { rerender } = render(view(false))
+      const card = screen.getByTestId('lab-phone-card')
+      expect(card.hasAttribute('data-held')).toBe(false)
+      // The reader taps the field and the keyboard comes up.
+      act(() => screen.getByLabelText('Chat question').focus())
+      viewport.height = 420
+      act(() => { viewport.dispatchEvent(new Event('resize')) })
+      expect(card.hasAttribute('data-keyboard')).toBe(true)
+      // The question is sent: the card is held, shown inside the room above the keyboard while it is still up.
+      act(() => { rerender(view(true)) })
+      expect(card.hasAttribute('data-held')).toBe(true)
+      expect(card.style.height).toBe(`${Math.round(420 * 0.7)}px`)
+      // The keyboard goes: the card stands at Chat's height on the whole screen, not on the room the keyboard left.
+      act(() => screen.getByLabelText('Chat question').blur())
+      viewport.height = window.innerHeight
+      act(() => { viewport.dispatchEvent(new Event('resize')) })
+      expect(card.hasAttribute('data-keyboard')).toBe(false)
+      expect(card.style.height).toBe(`${Math.round(window.innerHeight * 0.66)}px`)
+    } finally {
+      if (real) Object.defineProperty(window, 'visualViewport', real)
+      else delete (window as { visualViewport?: unknown }).visualViewport
+    }
+  })
   // Was 'desktop cards and Talk are left alone; the settle is one transition, off without motion': the settle and
   // its transition are gone (13 Nov 2026).
   it('desktop cards are left alone; nothing animates the card down', () => {

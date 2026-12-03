@@ -1036,6 +1036,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // it from there for another chapter (Contents, a highlight, a chat) finishes
   // it, the same as turning past that page.
   const readToEndRef = useRef<number | null>(null)
+  // The reader's own saved place, as the reader reopened on it: this device's record, the account's, another
+  // device's, or an own book's. Reopening on a chapter's last page at that place arms readToEndRef too: reading
+  // put the place there. Anders, 3 Dec 2026: Proverbs 27 read to its last page one morning, the reader reopened
+  // there the next, and his jump on from Contents left it without a read mark.
+  const resumedPlaceRef = useRef<{ chapterNumber: number; paragraphIndex: number; wordIndex: number } | null>(
+    readerHandoff ? null
+      : userBook ? (userBook.place ? { chapterNumber: userBook.place.chapterNumber, paragraphIndex: userBook.place.paragraphIndex, wordIndex: userBook.place.wordIndex } : null)
+      : boot.resume ? { chapterNumber: boot.resume.sequentialChapter, paragraphIndex: boot.resume.paragraphIndex, wordIndex: boot.resume.wordIndex } : null,
+  )
   const [pageTurn, setPageTurn] = useState<{
     direction: 'next' | 'previous'
     nonce: number
@@ -1875,6 +1884,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     interactedRef: interactionRef,
     onMovedBack: (further) => { furtherPlaceSeenRef.current = false; setFurtherPlace(further) },
     onResolvedPlace: (place) => {
+      resumedPlaceRef.current = { chapterNumber: place.sequentialChapter, paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
       restorePlaceRef.current = { paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
       watchRestore(restorePlaceRef.current, labRestoreChapterKey(book.bookId, book.chapterNumber))
       placeRef.current = { paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
@@ -1924,6 +1934,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const loadedKey = labRestoreChapterKey(loaded.bookId, loaded.chapterNumber)
         restorePlaceRef.current = restoreTargetIn({ paragraphIndex, wordIndex }, loadedKey)
         watchRestore(restorePlaceRef.current, loadedKey)
+        resumedPlaceRef.current = { chapterNumber: loaded.chapterNumber, paragraphIndex, wordIndex }
         placeRef.current = { paragraphIndex, wordIndex }
         setContinuousAnchor(placeRef.current)
         restorePageRef.current = null
@@ -6496,15 +6507,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useEffect(() => {
     if (finalPageReached && !temporaryHold && !finishedChapters.has(book.chapterNumber)) markChapterFinished(book.chapterNumber)
   }, [finalPageReached, temporaryHold, finishedChapters, book.chapterNumber, markChapterFinished])
-  // Reaching a chapter's last page by reading on arms readToEndRef; turning
+  // Reaching a chapter's last page by reading on arms readToEndRef, and so
+  // does reopening on the reader's own saved place there (resumedPlaceRef;
+  // a place at the chapter's first word is only an opened chapter). Turning
   // back off it, or arriving anywhere else, disarms it. Browsing to the end
   // (Contents, a search) never arms it.
   const onLastPage = !initialResolving && !book.chaptersProvisional && progressMeasured && readingPages.length > 0
     && readingPageIndex + (desktopSpread && !openingOnRight ? 1 : 0) >= readingPages.length - 1
   useEffect(() => {
-    if (onLastPage && (pageTurn?.direction === 'next' || (enteredForwardRef.current === book.chapterNumber && readingPageIndex === 0))) readToEndRef.current = book.chapterNumber
+    const resumed = resumedPlaceRef.current
+    const reopenedHere = onLastPage && !pageTurn && resumed !== null && resumed.chapterNumber === book.chapterNumber
+      && (resumed.paragraphIndex > 0 || resumed.wordIndex > 0)
+      && pageIndexForPlace(readingPages, resumed.paragraphIndex, resumed.wordIndex) >= readingPageIndex
+    if (onLastPage && (pageTurn?.direction === 'next' || (enteredForwardRef.current === book.chapterNumber && readingPageIndex === 0) || reopenedHere)) readToEndRef.current = book.chapterNumber
     else if (readToEndRef.current !== book.chapterNumber || (!onLastPage && pageTurn?.direction === 'previous')) readToEndRef.current = null
-  }, [onLastPage, pageTurn, book.chapterNumber, readingPageIndex])
+  }, [onLastPage, pageTurn, book.chapterNumber, readingPageIndex, readingPages])
   // Social ship 3: the "Finished {book}" reading card at the end of a book (nothing while SOCIAL_FRIENDS is off).
   const finishedCard = useFinishedCard({ bookId: book.bookId || 'bible', title: book.bookTitle || 'the book', signedIn, privateBook })
 
