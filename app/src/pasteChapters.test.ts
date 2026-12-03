@@ -83,7 +83,7 @@ const outline = (edition: { chapters: Array<{ title: string; paragraphs: string[
 
 describe('chapters of a pasted article (rules 12)', () => {
   it('cuts a long read only at its top-level sections: "i." and "ii." stay inside IV', async () => {
-    expect(USER_EDITION_CONVERTER).toBe(12)
+    expect(USER_EDITION_CONVERTER).toBe(13)
     const expected = [
       // The article's opening (title, subtitle, byline, picture, two paragraphs) before its first section.
       ['Notes From the Lodge Lectures'],
@@ -95,7 +95,7 @@ describe('chapters of a pasted article (rules 12)', () => {
     for (const [source, format] of [[htmlPage(true), 'html'], [htmlPage(true, { same: true }), 'html'], [plainPage(true), 'plain']]) {
       const edition = await convert(source, format)
       expect(words(edition)).toBeGreaterThan(2500)
-      expect(edition.converter).toBe(12)
+      expect(edition.converter).toBe(13)
       // The opening's subtitle is a heading in the HTML and a paragraph in plain text; the chapters are the same.
       expect(outline(edition).map((entry, index) => index ? entry : [entry[0]])).toEqual(expected)
     }
