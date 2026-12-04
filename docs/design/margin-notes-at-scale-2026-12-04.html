@@ -86,21 +86,39 @@ section{display:grid;gap:14px}
 .sheet{position:absolute;left:0;right:0;bottom:0;background:#f7f3ea;border-radius:20px 20px 0 0;box-shadow:0 -10px 26px rgba(0,0,0,.16);padding:10px 18px 22px;font-family:var(--serif)}
 .grab{width:34px;height:4px;border-radius:2px;background:#d6cdbb;margin:0 auto 10px}
 .phone .cap{margin-top:8px}
+.pair2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+@media (max-width:860px){.pair2{grid-template-columns:1fr}}
+.pair2 .tag{margin:0 0 8px}
+.plus{position:absolute;left:-30px;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--acc);color:var(--acc);display:grid;place-items:center;font:500 15px/1 var(--ui)}
+.hoverline{position:absolute;left:-36px;width:30px;height:1px;background:rgba(31,74,92,.35)}
+.mn.draft .k{left:-20px}
+.selw{background:rgba(31,74,92,.16)}
 </style>
 <div class="wrap">
   <header style="display:grid;gap:12px"><h1>Many notes, open questions, and the pop-up</h1>
   <p class="lead">The chosen marginalia design under load: a page with twelve notes, follow-ups as open writing lines instead of buttons, and how selecting text should work.</p></header>
 
   <section><h2>A crowded page</h2>
-  <div class="stage" id="st"><div class="cv" id="cv">
-    <div class="page"><div class="rh">Loomings</div><div class="txt" id="txt"></div></div>
-    <div class="col" id="col"><div class="colhead">notes on this page</div>
+  <div class="stage" data-v="0"><div class="cv">
+    <div class="page"><div class="rh">Loomings</div><div class="txt"></div></div>
+    <div class="col"><div class="colhead">notes on this page</div>
       <div class="foot"><div class="field"><span class="ph">Ask about this page</span><span class="go">ask</span></div></div></div>
   </div></div>
   <ul class="why">
     <li><b>Notes fold to one line</b>Only the note you're reading is open. The rest shrink to a number, a label and one line, each level with its passage. One open note at a time keeps the margin calm.</li>
     <li><b>Overflow becomes a count</b>When notes would collide, the lowest ones gather into "and 3 more · 6 7 8". Clicking a number in the text, or in that line, opens its note in place.</li>
     <li><b>Ask by writing, not clicking</b>Under an open note sits a ruled line, like a margin you can write in. Type and press return; your question appears in italic and the answer below it. The foot of the column has the same line for questions about the whole page.</li>
+  </ul></section>
+
+  <section><h2>Adding a note in the middle of a crowded margin</h2>
+  <div class="pair2">
+    <div><p class="tag">1 · Hover the gutter</p><div class="stage" data-v="1"><div class="cv"><div class="page"><div class="rh">Loomings</div><div class="txt"></div></div><div class="col"><div class="colhead">notes on this page</div><div class="foot"><div class="field"><span class="ph">Ask about this page</span><span class="go">ask</span></div></div></div></div></div></div>
+    <div><p class="tag">2 · The new note opens in place</p><div class="stage" data-v="2"><div class="cv"><div class="page"><div class="rh">Loomings</div><div class="txt"></div></div><div class="col"><div class="colhead">notes on this page</div><div class="foot"><div class="field"><span class="ph">Ask about this page</span><span class="go">ask</span></div></div></div></div></div></div>
+  </div>
+  <ul class="why">
+    <li><b>The gutter is always free</b>Notes never cover the strip between the text and the margin. Hovering it shows a small teal plus level with the line under the pointer; clicking adds a note to that line, the way you'd click empty margin on a quiet page. Selecting words does the same, anchored to the words.</li>
+    <li><b>The new note takes the open slot</b>The draft opens level with its line, with the writing line ready and "explain · simplify · define · highlight" beneath it. Whatever note was open folds to one line. Notes below shift down; any that no longer fit join the "and more" line.</li>
+    <li><b>Numbers settle after saving</b>While drafting, the note is marked with a plus rather than a number, so nothing renumbers under your eyes. Once saved or answered, it takes its place in the order and the numbers below move up by one.</li>
   </ul></section>
 
   <section><h2>Selecting text: should there be a pop-up?</h2>
@@ -134,7 +152,7 @@ const NOTES=[
  {ph:'watery part of the world',lb:'define',tx:'Melville\'s phrase for the ocean, half joke, half awe.'},
  {ph:'driving off the spleen',lb:'explain',tx:'The spleen was thought to cause melancholy; "driving it off" means shaking off gloom.'},
  {ph:'damp, drizzly November in my soul',lb:'your note',note:1,tx:'Depression as weather. He never names it, he forecasts it.'},
- {ph:'my hypos get such an upper hand of me',lb:'explain',open:1},
+ {ph:'my hypos get such an upper hand of me',lb:'explain',open:1,tx:'"Hypos" is short for hypochondria, the period\'s word for low spirits.'},
  {ph:'pistol and ball',lb:'ask',q:'Is he talking about suicide?',tx:'Yes, obliquely. The sea is his substitute for it.'},
  {ph:'Cato throws himself upon his sword',lb:'ask',q:'Who is Cato here?',tx:'Cato the Younger, who killed himself rather than live under Caesar.'},
  {ph:'Manhattoes',lb:'define',tx:'An old name for the people of Manhattan, from the Dutch colony.'},
@@ -146,28 +164,35 @@ const NOTES=[
 ];
 function wrap(root,phrase){ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ const i=n.data.indexOf(phrase); if(i<0)continue; const r=document.createRange(); r.setStart(n,i); r.setEnd(n,i+phrase.length); const s=document.createElement('span'); s.className='anc'; r.surroundContents(s); return s; } }
 function strip(id,text,sel,n){ const el=document.getElementById(id); el.innerHTML=text.replace(sel,'<span class="sel">'+sel+'</span>'); }
-function build(){
-  const txt=document.getElementById('txt'), col=document.getElementById('col'), page=txt.parentElement;
+function build(root,v){
+  const txt=root.querySelector('.txt'), col=root.querySelector('.col'), page=txt.parentElement;
   txt.innerHTML=P.map((p,i)=>'<p'+(i===0?' style="text-indent:0"':'')+'>'+p+'</p>').join('');
   while(txt.offsetTop+txt.offsetHeight>page.offsetHeight-40){ const l=txt.lastElementChild; const w=l.innerHTML.split(' '); if(w.length<6){l.remove();continue;} w.pop(); l.innerHTML=w.join(' '); }
-  col.querySelectorAll('.mn,.more').forEach(e=>e.remove());
-  const found=NOTES.map(n=>({n,a:wrap(txt,n.ph)})).filter(x=>x.a);
-  found.forEach((f,i)=>{ const s=document.createElement('span'); s.className='ref'; s.textContent=i+1; f.a.after(s); });
+  col.querySelectorAll('.mn,.more,.plus,.hoverline').forEach(e=>e.remove());
+  const list=NOTES.map(n=>Object.assign({},n,{open:v===0?n.open:0}));
+  if(v===2) list.splice(4,0,{ph:'strong moral principle',draft:1});
+  const found=list.map(n=>({n,a:wrap(txt,n.ph)})).filter(x=>x.a);
+  let k=0; found.forEach(f=>{ if(f.n.draft){ f.a.className='selw'; return; } k++; f.k=k; const s=document.createElement('span'); s.className='ref'; s.textContent=k; f.a.after(s); });
   const sc=col.getBoundingClientRect().width/col.offsetWidth; const cTop=col.getBoundingClientRect().top;
   const LIMIT=col.offsetHeight-150; let bottom=40; const over=[];
-  found.forEach((f,i)=>{ const y=(f.a.getClientRects()[0].top-cTop)/sc-3; const n=f.n; const el=document.createElement('div'); el.className='mn'+(n.note?' note':'')+(n.open?' open':' one');
-    if(n.open){ f.a.classList.add('on'); el.innerHTML=`<span class="k">${i+1}</span><div class="lb">explain</div><div class="a"><p><span class="sc">"Hypos" is short for hypochondria,</span> the period's word for low spirits. Ishmael's dark moods get so strong he has to stop himself picking fights in the street.</p></div><div class="q">Why would he knock off hats?</div><div class="a"><p>It's a comic picture of despair turning into petty aggression: not violence, just rudeness. Going to sea is his alternative.</p></div><div class="field"><span class="ph typed">And why the sea, rather than anything else<span class="caret"></span></span><span class="go">ask ↵</span></div>`; }
-    else el.innerHTML=`<span class="k">${i+1}</span><div class="lb">${n.lb}</div><div class="tx">${n.q||n.tx}</div>`;
+  found.forEach(f=>{ const y=(f.a.getClientRects()[0].top-cTop)/sc-3; const n=f.n; const el=document.createElement('div');
+    if(n.draft){ el.className='mn open draft'; el.innerHTML=`<span class="k">+</span><div class="lb">new note</div><div class="field" style="margin-top:6px"><span class="ph">Ask, or write a note<span class="caret"></span></span></div><div style="margin-top:8px;font:400 12.5px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta)"><a style="color:var(--acc)">explain</a> · <a style="color:var(--acc)">simplify</a> · <a style="color:var(--acc)">define</a> · <a style="color:var(--acc)">highlight</a></div>`; }
+    else { el.className='mn'+(n.note?' note':'')+(n.open?' open':' one');
+      if(n.open){ f.a.classList.add('on'); el.innerHTML=`<span class="k">${f.k}</span><div class="lb">explain</div><div class="a"><p><span class="sc">"Hypos" is short for hypochondria,</span> the period's word for low spirits. Ishmael's dark moods get so strong he has to stop himself picking fights in the street.</p></div><div class="q">Why would he knock off hats?</div><div class="a"><p>It's a comic picture of despair turning into petty aggression: not violence, just rudeness. Going to sea is his alternative.</p></div><div class="field"><span class="ph typed">And why the sea, rather than anything else<span class="caret"></span></span><span class="go">ask ↵</span></div>`; }
+      else el.innerHTML=`<span class="k">${f.k}</span><div class="lb">${n.lb}</div><div class="tx">${n.q||n.tx}</div>`; }
     col.append(el); const top=Math.max(y,bottom+12);
-    if(top+el.offsetHeight>LIMIT){ el.remove(); over.push(i+1); return; }
+    if(top+el.offsetHeight>LIMIT){ el.remove(); over.push(f.k); return; }
     el.style.top=top+'px'; bottom=top+el.offsetHeight; });
-  if(over.length){ const m=document.createElement('div'); m.className='more'; m.style.top=(bottom+16)+'px'; m.innerHTML=`and ${over.length} more · `+over.map(k=>`<a>${k}</a>`).join(' '); col.append(m); }
+  if(over.length){ const m=document.createElement('div'); m.className='more'; m.style.top=(bottom+16)+'px'; m.innerHTML=`and ${over.length} more · `+over.map(x=>`<a>${x}</a>`).join(' '); col.append(m); }
+  if(v===1){ const a=wrap(txt,'coffin warehouses'); const y=(a.getClientRects()[0].top-cTop)/sc+6; a.outerHTML=a.innerHTML;
+    const pl=document.createElement('div'); pl.className='plus'; pl.textContent='+'; pl.style.top=(y-4)+'px'; col.append(pl);
+    const hl=document.createElement('div'); hl.className='hoverline'; hl.style.top=(y+6)+'px'; hl.style.left='-62px'; col.append(hl); }
 }
-function fit(){ const st=document.getElementById('st'); document.getElementById('cv').style.transform=`scale(${st.clientWidth/1440})`; }
+function fit(){ document.querySelectorAll('.stage[data-v]').forEach(st=>st.querySelector('.cv').style.transform=`scale(${st.clientWidth/1440})`); }
 const SEL="whenever my hypos get such an upper hand of me, that it requires a strong moral principle to prevent me from deliberately stepping into the street, and methodically knocking people's hats off";
 const T="Whenever I find myself growing grim about the mouth; and especially whenever my hypos get such an upper hand of me, that it requires a strong moral principle to prevent me from deliberately stepping into the street, and methodically knocking people's hats off—then, I account it high time to get to sea.";
 const sel2="methodically knocking people's hats off";
-(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{ fit(); build();
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{ fit(); document.querySelectorAll('.stage[data-v]').forEach(st=>build(st,+st.dataset.v));
   ['s1','s2','s3'].forEach(id=>strip(id,T,sel2)); strip('s4',T,sel2); strip('p1',T+' '+P[1].slice(0,300),sel2); strip('p2',T,'my hypos get such an upper hand of me'); });
-addEventListener('resize',()=>{ fit(); clearTimeout(window._t); window._t=setTimeout(build,150); });
+addEventListener('resize',()=>{ fit(); clearTimeout(window._t); window._t=setTimeout(()=>document.querySelectorAll('.stage[data-v]').forEach(st=>build(st,+st.dataset.v)),150); });
 </script>
