@@ -1,0 +1,244 @@
+<title>Irresistible Reader Wireframes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+/* Layout: a wireframe board. Four acts of a reading session (open, read, finish, step back), each a wrapping grid of phone and desktop frames with a caption: the move, why it pulls, how readability is protected. */
+:root{
+  --board:#e7e2d6; --card:#f8f5ee; --paper:#f4efe4; --ink:#1b1915; --muted:#6a6256; --faint:#9b9384; --line:#cfc6b4; --text:#c9c0ae;
+  --teal:#1f4a5c; --gold:#c49a3c; --rose:#c97b74; --hl:rgba(255,214,40,.45);
+  --serif:'EB Garamond',Georgia,serif; --ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--board:#121410;--card:#1b1e19;--paper:#ece6d8;--ink:#1b1915;--muted:#b8bea9;--faint:#8e957f;--line:#3a3f35;color-scheme:dark}}
+:root[data-theme="dark"]{--board:#121410;--card:#1b1e19;--paper:#ece6d8;--ink:#1b1915;--muted:#b8bea9;--faint:#8e957f;--line:#3a3f35;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--board);color:var(--muted);font-family:var(--ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:36px 64px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:48px}
+h1{margin:0;font:500 clamp(32px,4.5vw,46px)/1.08 var(--serif);color:var(--ink);text-wrap:balance}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) h1,:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) figcaption b{color:#eee7d0}}
+:root[data-theme="dark"] h1,:root[data-theme="dark"] h2,:root[data-theme="dark"] figcaption b{color:#eee7d0}
+h2{margin:0;font:500 26px/1.2 var(--serif);color:var(--ink)}
+.lead{margin:0;font:400 19px/1.5 var(--serif);max-width:64ch}
+.rule{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.rule{grid-template-columns:1fr}}
+.rule div{background:var(--card);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.45}
+.rule b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rule b{color:#eee7d0}}
+:root[data-theme="dark"] .rule b{color:#eee7d0}
+.act{display:grid;gap:18px}
+.act>p{margin:-8px 0 0;font-size:14px}
+.grid{display:flex;flex-wrap:wrap;gap:34px 28px;align-items:flex-start}
+figure{margin:0;display:grid;gap:12px;width:min(100%,var(--fw))}
+figure.m{--fw:290px} figure.d{--fw:560px}
+figcaption{display:grid;gap:4px;font-size:13.5px;line-height:1.45}
+figcaption .n{font:800 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) figcaption .n{color:#78aabd}}
+:root[data-theme="dark"] figcaption .n{color:#78aabd}
+figcaption b{font:500 20px/1.2 var(--serif);color:var(--ink)}
+figcaption i{font-style:normal;font-size:12.5px;color:var(--faint)}
+figcaption i::before{content:"Readability: ";font-weight:700}
+
+/* frames */
+.phone{width:100%;max-width:290px;aspect-ratio:290/600;border-radius:36px;background:#141414;padding:8px;box-shadow:0 14px 30px rgba(40,30,15,.18)}
+.desk{width:100%;aspect-ratio:560/350;border-radius:12px;background:#2a2c28;padding:22px 8px 8px;position:relative;box-shadow:0 14px 30px rgba(40,30,15,.18)}
+.desk::before{content:"● ● ●";position:absolute;top:4px;left:12px;font-size:8px;letter-spacing:2px;color:#6b6e66}
+.scr{position:relative;width:100%;height:100%;border-radius:29px;overflow:hidden;background:var(--paper);color:var(--ink)}
+.desk .scr{border-radius:5px}
+/* text stand-ins */
+.lines{background:repeating-linear-gradient(transparent 0 6px,var(--text) 6px 9px,transparent 9px 15px);border-radius:2px}
+.t{font:400 12.5px/1.55 var(--serif);color:var(--ink);text-align:justify;hyphens:auto}
+.t p{margin:0 0 .5em}
+.abs{position:absolute}
+.pill{display:inline-flex;align-items:center;gap:5px;font:600 10px var(--ui);padding:4px 9px;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12);color:var(--ink)}
+.note{font:600 9px var(--ui);color:var(--faint);letter-spacing:.06em;text-transform:uppercase}
+.btn{font:700 10px var(--ui);background:var(--ink);color:var(--paper);border-radius:999px;padding:8px 12px;text-align:center}
+mark{background:var(--hl);color:inherit}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fffdf7;border-radius:18px 18px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.16);padding:12px 14px 16px}
+.grab{width:34px;height:4px;border-radius:2px;background:#d6cdbb;margin:0 auto 10px}
+.ph{background:linear-gradient(135deg,#3d5c66,#1f3640);border-radius:6px}
+.ph.warm{background:linear-gradient(135deg,#7a5a3a,#3b2a1c)}
+.ph.sea{background:linear-gradient(170deg,#9fb9c4 0%,#4d7282 55%,#23404c 100%)}
+.edgeR{position:absolute;top:0;bottom:0;right:0;width:5px;background:repeating-linear-gradient(90deg,#d6ccb8 0 1px,#f1ebdf 1px 2px)}
+.rule2{height:1px;background:var(--line)}
+.foot{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:10px var(--serif);color:var(--faint)}
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:12px">
+    <h1>An irresistible reader, without touching the words</h1>
+    <p class="lead">Fifteen wireframes for phone, desktop and e-ink. Every move happens around the text, between chapters, or when the reader asks. While someone is reading, the page stays exactly as calm and legible as it is today.</p>
+  </header>
+  <div class="rule">
+    <div><b>Never on the text</b>Nothing animates, glows or pops over a line being read. Delight lives in margins, edges and the moments between.</div>
+    <div><b>Earned, not imposed</b>Each move appears at a natural pause: opening, a chapter's end, a tap. Turning it off leaves a plain book.</div>
+    <div><b>Specific to this book</b>A move feels irresistible when it could only belong to this book: its map, its cast, its sea.</div>
+  </div>
+
+  <section class="act"><h2>1. Opening the book</h2><p>The first ten seconds decide whether someone reads a second page.</p>
+  <div class="grid">
+    <figure class="m"><div class="phone"><div class="scr" style="background:#1f3640">
+      <div class="abs ph sea" style="inset:0;opacity:.9"></div>
+      <div class="abs" style="left:24px;right:24px;top:70px;text-align:center;color:#f3e7c5"><div style="font:500 26px/1.05 var(--serif)">Moby-Dick</div><div style="font:10px var(--ui);letter-spacing:.14em;margin-top:8px;opacity:.8">HERMAN MELVILLE</div></div>
+      <div class="sheet" style="padding-bottom:18px"><div class="grab"></div>
+        <div class="note">Why tonight</div><div class="t" style="margin:4px 0 10px">One man's obsession, told by the only sailor who lived. Funnier than its reputation.</div>
+        <div class="note">The shape</div><div class="lines" style="height:22px;margin:6px 0 10px"></div>
+        <div class="note">Notice</div><div class="t" style="margin:4px 0 12px;font-style:italic">Ishmael wanders off the story on purpose. Let him.</div>
+        <div class="btn">Start reading · 12 min to the first chapter's end</div></div>
+    </div></div>
+    <figcaption><span class="n">01 · Phone</span><b>The cover opens into the threshold</b><span>The cover fills the screen, then the page slides up over it with three lines: why tonight, the shape of the book, one thing to notice. One button, with a time that feels small.</span><i>The threshold is skippable and never returns once reading starts.</i></figcaption></figure>
+
+    <figure class="d"><div class="desk"><div class="scr" style="display:grid;grid-template-columns:1fr 1fr">
+      <div class="ph warm" style="border-radius:0;position:relative"><div class="abs" style="left:18px;bottom:16px;color:#f3e7c5;font:italic 400 15px/1.3 var(--serif);max-width:80%">"Call me Ishmael."</div></div>
+      <div style="padding:34px 30px"><div class="note" style="text-align:center">Chapter 1</div><div style="font:italic 400 22px var(--serif);text-align:center;margin:6px 0 14px">Loomings</div>
+        <div class="t"><p><span style="float:left;font-size:40px;line-height:.8;padding:4px 4px 0 0">C</span>all me Ishmael. Some years ago, never mind how long precisely, having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little.</p></div><div class="lines" style="height:60px;margin-top:6px"></div></div>
+    </div></div>
+    <figcaption><span class="n">02 · Desktop</span><b>Every chapter opens like a plate</b><span>Each chapter begins on a spread: a painting in the series style on the left, the opening page with a large drop cap on the right. It turns chapters into events worth reaching.</span><i>The plate is a page of its own. The text page is untouched, and the plate can be switched off.</i></figcaption></figure>
+  </div></section>
+
+  <section class="act"><h2>2. While reading</h2><p>The page stays quiet. Help is one tap away, and the edges carry the life.</p>
+  <div class="grid">
+    <figure class="m"><div class="phone"><div class="scr">
+      <div class="t" style="position:absolute;inset:44px 20px 0"><p>Upon waking next morning about daylight, I found <u style="text-decoration-color:var(--teal);text-underline-offset:3px">Queequeg</u>'s arm thrown over me in the most loving and affectionate manner.</p><div class="lines" style="height:120px"></div></div>
+      <div class="sheet"><div class="grab"></div><div style="display:flex;gap:10px;align-items:center"><div class="ph warm" style="width:54px;height:66px;flex:none"></div><div><div style="font:500 17px var(--serif)">Queequeg</div><div class="t" style="font-size:11.5px">A harpooner from the South Seas, prince of his island. Ishmael's bedfellow since chapter 3.</div></div></div>
+        <div class="note" style="margin-top:8px">Only what you've read so far</div></div><div class="edgeR"></div></div></div>
+    <figcaption><span class="n">03 · Phone</span><b>Tap a name, meet the person</b><span>Every character name is tappable. A card slides up with a painted portrait in the cover style and who they are so far. It makes a crowded classic feel like a cast you know.</span><i>Names look like normal text until tapped; cards never show anything past your page.</i></figcaption></figure>
+
+    <figure class="d"><div class="desk"><div class="scr" style="padding:26px 0 0;display:grid;grid-template-columns:90px 1fr 120px">
+      <div></div><div><div class="t"><p>It is a way I have of driving off the spleen and regulating the circulation. Whenever I find myself growing grim about the mouth; <mark>whenever it is a damp, drizzly November in my soul</mark>; whenever I find myself involuntarily pausing before coffin warehouses.</p></div><div class="lines" style="height:120px"></div></div>
+      <div style="padding:42px 0 0 14px;display:grid;gap:16px;align-content:start">
+        <div style="display:flex;gap:6px;align-items:center"><span style="width:6px;height:6px;border-radius:50%;background:var(--gold)"></span><span style="font:10px/1.3 var(--ui);color:var(--faint)">2,140 readers marked this</span></div>
+        <div style="display:flex;gap:6px;align-items:flex-start"><span style="width:6px;height:6px;border-radius:50%;background:var(--teal);margin-top:3px"></span><span style="font:italic 10.5px/1.35 var(--serif);color:var(--muted)">Nabokov: "the finest opening sentence…"</span></div>
+      </div>
+    </div></div>
+    <figcaption><span class="n">04 · Desktop</span><b>The margin remembers other readers</b><span>Small dots in the margin show where thousands of readers highlighted, and now and then a famous reader's note. You feel you're reading in company, and the best lines announce themselves.</span><i>Dots only, in the margin, never on the line. Off by default for a first read if you prefer.</i></figcaption></figure>
+
+    <figure class="m"><div class="phone"><div class="scr">
+      <div class="abs" style="top:14px;left:0;right:0;text-align:center" ><span class="note">Loomings</span></div>
+      <div class="t" style="position:absolute;inset:40px 22px 0"><p>Circumambulate the city of a dreamy Sabbath afternoon. Go from Corlears Hook to Coenties Slip, and from thence, by Whitehall, northward.</p><div class="lines" style="height:250px"></div></div>
+      <div class="edgeR" style="width:4px"></div>
+      <div class="abs" style="left:22px;right:22px;bottom:14px;display:flex;align-items:center;gap:8px"><div style="flex:1;height:3px;border-radius:2px;background:#e2d9c8"><div style="width:62%;height:100%;border-radius:2px;background:var(--teal)"></div></div><span style="font:10px var(--ui);color:var(--faint)">4 min left in chapter</span></div>
+    </div></div>
+    <figcaption><span class="n">05 · Phone</span><b>"Four minutes left" is the best hook</b><span>A whisper of a progress line and an honest time to the chapter's end. Knowing the finish is close is what makes people keep going at night.</span><i>Lives in the footer, fades while you read, and comes back when you pause.</i></figcaption></figure>
+
+    <figure class="d"><div class="desk"><div class="scr" style="padding:26px 0 0;display:grid;grid-template-columns:1fr 360px 1fr">
+      <div></div><div><div class="t"><p>Now, when I say that I am in the habit of going to sea whenever I begin to grow hazy about the eyes, I do not mean to have it inferred that I ever go to sea as a passenger.</p></div><div class="lines" style="height:130px"></div></div><div></div>
+      <div class="abs" style="right:16px;bottom:14px;display:flex;gap:8px;align-items:center"><span class="pill">♪ The sea, quietly</span><span class="pill" style="background:var(--ink);color:var(--paper)">Listen from here</span></div>
+    </div></div>
+    <figcaption><span class="n">06 · Desktop</span><b>The book has a room tone</b><span>An optional soundscape made for the book: a low swell for Moby-Dick, a crackling hearth for Dickens, wind on the moors for Wuthering Heights. It turns a screen into a place.</span><i>Sound only, never visual. Off until chosen, and remembered per book.</i></figcaption></figure>
+
+    <figure class="m"><div class="phone"><div class="scr">
+      <div class="t" style="position:absolute;inset:44px 22px 0"><p>There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs. <span style="background:rgba(31,74,92,.10);border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone">Right and left, the streets take you waterward.</span> Its extreme downtown is the battery.</p><div class="lines" style="height:200px"></div></div>
+      <div class="abs" style="left:14px;right:14px;bottom:14px;background:#fffdf7;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.14);padding:9px 12px;display:flex;align-items:center;gap:10px"><span style="width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:10px">❚❚</span><div style="flex:1"><div style="font:600 10.5px var(--ui)">Read with the narrator</div><div style="height:3px;background:#e2d9c8;border-radius:2px;margin-top:5px"><div style="width:38%;height:100%;background:var(--teal);border-radius:2px"></div></div></div><span style="font:10px var(--ui);color:var(--faint)">1.1×</span></div>
+    </div></div>
+    <figcaption><span class="n">07 · Phone</span><b>Read and listen as one</b><span>Narration and text move together: the current sentence wears a faint wash and pages turn themselves. Walk, wash up, come back to the page, and you're exactly where you left off.</span><i>One faint sentence wash, only while audio plays.</i></figcaption></figure>
+
+    <figure class="d"><div class="desk"><div class="scr" style="background:#efe2c9;padding:26px 0 0;display:grid;grid-template-columns:1fr 360px 1fr">
+      <div></div><div><div class="t"><p>But here is an artist. He desires to paint you the dreamiest, shadiest, quietest, most enchanting bit of romantic landscape in all the valley of the Saco.</p></div><div class="lines" style="height:130px"></div></div><div></div>
+      <div class="abs" style="right:16px;bottom:14px;display:grid;gap:4px;justify-items:end"><span class="pill">☾ Evening paper</span><span style="font:10px var(--ui);color:var(--faint)">Warmer after 21:00</span></div>
+    </div></div>
+    <figcaption><span class="n">08 · Desktop</span><b>The paper follows the day</b><span>Morning, Noon and Evening papers change on their own with the local time, warmer and dimmer at night, like reading by a lamp. People notice it once and never forget it.</span><i>Only paper and ink tones shift; contrast stays above the same minimum at every hour.</i></figcaption></figure>
+  </div></section>
+
+  <section class="act"><h2>3. Finishing a chapter</h2><p>The end of a chapter is where most people stop. Make it a reward and a reason.</p>
+  <div class="grid">
+    <figure class="m"><div class="phone"><div class="scr" style="display:grid;place-items:center;text-align:center;padding:26px">
+      <div style="display:grid;gap:12px;justify-items:center">
+        <div style="width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d4574b,#8e2a22);box-shadow:0 3px 0 #6d1f19;color:#f6dccb;display:grid;place-items:center;font:500 20px var(--serif)">I</div>
+        <div style="font:italic 400 20px var(--serif)">Loomings, read.</div>
+        <div class="t" style="text-align:center">Ishmael has decided to go whaling, and he is broke.</div>
+        <div class="rule2" style="width:60%"></div>
+        <div class="note">Next · 9 minutes</div><div style="font:500 16px var(--serif)">The Carpet-Bag</div>
+        <div class="t" style="text-align:center;font-style:italic">A cold night, an inn he can't afford, and a sign that reads "Coffin."</div>
+        <div class="btn" style="width:100%;margin-top:6px">Turn the page</div></div></div></div>
+    <figcaption><span class="n">09 · Phone</span><b>A seal for every chapter</b><span>A wax seal stamps the chapter done, a one-line recap confirms what happened, and the next chapter's opening tease is right there with its time. The cliffhanger is Melville's, not ours.</span><i>Shown after the chapter's last line, never over it.</i></figcaption></figure>
+
+    <figure class="m"><div class="phone"><div class="scr">
+      <div class="t" style="position:absolute;inset:44px 22px 0"><div class="lines" style="height:120px"></div><p><mark>Meditation and water are wedded for ever.</mark></p><div class="lines" style="height:60px"></div></div>
+      <div class="sheet"><div class="grab"></div>
+        <div style="background:#23404c;border-radius:10px;padding:18px 16px;color:#f3e7c5;text-align:center"><div style="font:italic 400 16px/1.35 var(--serif)">"Meditation and water are wedded for ever."</div><div style="font:9px var(--ui);letter-spacing:.14em;margin-top:10px;opacity:.75">MOBY-DICK · CHAPTER 1</div></div>
+        <div style="display:flex;gap:8px;margin-top:10px"><div class="btn" style="flex:1">Share card</div><div class="btn" style="flex:1;background:#e9e2d3;color:var(--ink)">Copy</div></div></div></div></div>
+    <figcaption><span class="n">10 · Phone</span><b>A line worth posting</b><span>Hold a highlight and it becomes a card dressed in that book's own cover colours and type. Every share is an advert that looks like it came from a beautiful edition.</span><i>Appears on request only.</i></figcaption></figure>
+
+    <figure class="d"><div class="desk"><div class="scr" style="display:grid;grid-template-columns:1fr 1fr">
+      <div style="padding:30px 28px"><div class="lines" style="height:150px"></div><div class="t" style="margin-top:6px">…and that very night I found myself sharing a bed with a cannibal.</div><div class="note" style="margin-top:16px;text-align:center">End of chapter 3</div></div>
+      <div style="padding:30px 28px;display:grid;align-content:center;gap:10px;text-align:center;border-left:1px solid var(--line)">
+        <div class="note">You and the book</div>
+        <div style="display:flex;justify-content:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:var(--teal)"></span><span style="width:10px;height:10px;border-radius:2px;background:var(--teal)"></span><span style="width:10px;height:10px;border-radius:2px;background:var(--teal)"></span><span style="width:10px;height:10px;border-radius:2px;background:#ddd3c0"></span><span style="width:10px;height:10px;border-radius:2px;background:#ddd3c0"></span><span style="width:10px;height:10px;border-radius:2px;background:#ddd3c0"></span></div>
+        <div style="font:500 18px var(--serif)">3 of 135 chapters · 6 evenings in a row</div>
+        <div class="t" style="text-align:center;font-style:italic">One question before you go: why does Ishmael think he needs the sea?</div>
+        <div style="display:flex;gap:8px;justify-content:center"><div class="btn">Answer in a sentence</div><div class="btn" style="background:#e9e2d3;color:var(--ink)">Skip</div></div></div>
+    </div></div>
+    <figcaption><span class="n">11 · Desktop</span><b>A quiet streak, a good question</b><span>The right-hand page after a chapter shows how far you've come in evenings, not points, and asks one thoughtful question. Answering it is how the chapter sticks.</span><i>Takes the place of a blank page; skippable in one click.</i></figcaption></figure>
+  </div></section>
+
+  <section class="act"><h2>4. Stepping back from the page</h2><p>Between sittings, the book should feel like a place you want to return to.</p>
+  <div class="grid">
+    <figure class="d"><div class="desk"><div class="scr" style="background:#eae2cf">
+      <div class="abs" style="inset:16px;border-radius:8px;background:radial-gradient(120% 90% at 60% 40%,#cfdde2,#9db7c1 60%,#7f9ea9)"></div>
+      <svg class="abs" style="inset:16px" viewBox="0 0 520 290" preserveAspectRatio="none"><path d="M40 230 C120 200 140 120 230 120 S360 170 420 90 470 50 500 40" stroke="#1f4a5c" stroke-width="3" fill="none" stroke-dasharray="0" /><path d="M300 140 C360 170 420 90 470 50" stroke="#f4efe4" stroke-width="3" fill="none" stroke-dasharray="6 6"/><circle cx="300" cy="140" r="7" fill="#c49a3c" stroke="#fff" stroke-width="2"/><circle cx="40" cy="230" r="4" fill="#1f4a5c"/></svg>
+      <div class="abs pill" style="left:300px;top:118px">You are here · chapter 48</div>
+      <div class="abs" style="left:30px;bottom:26px;font:500 16px var(--serif);color:#1f3640">The Pequod's voyage</div>
+    </div></div>
+    <figcaption><span class="n">12 · Desktop</span><b>The book as a map you fill in</b><span>For journeys, a map draws itself as you read: the Pequod's route, Odysseus's islands, Phileas Fogg's eighty days. A small compass in the corner opens it between sittings.</span><i>Lives behind a button; never inside the page.</i></figcaption></figure>
+
+    <figure class="m"><div class="phone"><div class="scr">
+      <div class="abs" style="left:150px;top:0;width:14px;height:118px;background:#a5342b;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)"></div>
+      <div class="abs" style="left:186px;top:0;width:12px;height:84px;background:#c49a3c;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)"></div>
+      <div class="t" style="position:absolute;inset:44px 22px 0"><div class="lines" style="height:300px"></div></div>
+      <div class="sheet"><div class="grab"></div><div class="note">Your ribbons</div>
+        <div style="display:grid;gap:7px;margin-top:8px;font:12px var(--serif)"><div style="display:flex;gap:8px;align-items:center"><span style="width:8px;height:16px;background:#a5342b"></span>Where you are · ch. 12</div><div style="display:flex;gap:8px;align-items:center"><span style="width:8px;height:16px;background:#c49a3c"></span>The sermon, to reread · ch. 9</div></div></div></div></div>
+    <figcaption><span class="n">13 · Phone</span><b>Real ribbons</b><span>Bookmarks are silk ribbons that hang from the top edge of the page. Pull one down to see where it goes. It's the most physical, most book-like gesture a screen can offer.</span><i>Ribbons sit in the top margin above the first line.</i></figcaption></figure>
+
+    <figure class="d"><div class="desk"><div class="scr" style="padding:20px 22px">
+      <div class="note">Moby-Dick · your book so far</div>
+      <div style="display:flex;gap:2px;align-items:flex-end;height:150px;margin-top:16px">
+        <script>document.currentScript.parentElement.innerHTML=Array.from({length:68},(_,i)=>`<span style="flex:1;height:${40+((i*37)%60)}%;border-radius:2px 2px 0 0;background:${i<24?'#1f4a5c':'#ddd3c0'};position:relative">${[3,8,15,21].includes(i)?'<i style="position:absolute;left:0;right:0;top:-8px;height:5px;border-radius:2px;background:#e8c446"></i>':''}</span>`).join('')</script></div>
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font:10px var(--ui);color:var(--faint)"><span>Chapter 1</span><span>You are here</span><span>Chapter 135</span></div>
+      <div class="abs pill" style="left:140px;top:80px">Ch. 16 · The Ship · 3 highlights</div>
+    </div></div>
+    <figcaption><span class="n">14 · Desktop</span><b>The whole book at a glance</b><span>Every chapter is a bar sized by its length: read ones in teal, highlights as gold marks on top. Hover to preview, click to jump. You can see the shape of what you've done and what's left.</span><i>A separate overview, opened from the chapter menu.</i></figcaption></figure>
+  </div></section>
+
+  <section class="act"><h2>5. On e-ink</h2><p>E-ink readers redraw slowly and show no colour, so every move needs a still, black-and-white version. Done well, e-ink is where Tinct feels most like a book.</p>
+  <div class="grid">
+    <figure class="m"><div class="phone" style="background:#d8d6d0;border-radius:22px;padding:14px 12px 34px;aspect-ratio:290/620;position:relative"><div class="scr" style="border-radius:4px;background:#f2f1ec;filter:grayscale(1);padding:20px 18px;text-align:center;display:grid;gap:9px;align-content:start">
+      <div style="height:1px;background:#222;margin:0 30px"></div>
+      <div style="font:400 10px var(--ui);letter-spacing:.14em;color:#444">END OF CHAPTER 1</div>
+      <div style="width:50px;height:50px;border-radius:50%;border:2px solid #111;margin:4px auto;display:grid;place-items:center;font:500 18px var(--serif);color:#111">I</div>
+      <div style="font:italic 400 18px var(--serif);color:#111">Loomings, read.</div>
+      <div class="t" style="text-align:center;color:#111">Ishmael has decided to go whaling, and he is broke.</div>
+      <div style="height:1px;background:#999;margin:2px 40px"></div>
+      <div style="font:10px var(--ui);letter-spacing:.1em;color:#444">NEXT · 9 MINUTES</div>
+      <div style="font:500 16px var(--serif);color:#111">The Carpet-Bag</div>
+      <div class="t" style="text-align:center;font-style:italic;color:#111">A cold night, an inn he can't afford, and a sign that reads "Coffin."</div>
+      <div style="border:1.5px solid #111;border-radius:6px;padding:8px;font:700 10px var(--ui);color:#111;margin-top:6px">Turn the page</div>
+      <div class="abs" style="top:0;bottom:0;right:0;width:4px;background:repeating-linear-gradient(90deg,#222 0 1px,#f2f1ec 1px 2px)"></div>
+      <div class="abs" style="left:18px;right:18px;bottom:10px;display:flex;justify-content:space-between;font:9px var(--ui);color:#333"><span>1 of 135</span><span>6 evenings in a row</span></div>
+    </div><div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:40px;height:10px;border-radius:5px;background:#bcbab3"></div></div>
+    <figcaption><span class="n">15 · E-ink</span><b>The same reward, drawn in ink</b><span>The chapter seal becomes an outlined stamp, the page edges a few hairlines, the streak a plain line of text. No motion and no grey washes, so the screen redraws once and stays crisp.</span><i>Black on white at full contrast; one full refresh per chapter end to clear ghosting.</i></figcaption></figure>
+
+    <div class="einktable" style="flex:1;min-width:280px;max-width:620px;background:var(--card);border-radius:14px;padding:16px 18px;display:grid;gap:7px;font-size:13.5px;line-height:1.4">
+      <b style="font:500 19px var(--serif);color:var(--ink)">Each move on e-ink</b>
+      <div><b>01 Threshold, 02 Chapter plate:</b> static pages; the painting shown in fine greyscale, which e-ink renders beautifully.</div>
+      <div><b>03 Tap a name:</b> a full-width panel with a 1px rule instead of a floating card; portrait in greyscale.</div>
+      <div><b>04 Margin:</b> solid black dots and small italic notes. Works as is.</div>
+      <div><b>05 Minutes left:</b> a static footer, updated only on page turns.</div>
+      <div><b>06 Room tone:</b> unchanged, where the device has sound.</div>
+      <div><b>07 Read along:</b> an underline on the current sentence instead of a wash, moved one sentence at a time.</div>
+      <div><b>08 Paper follows the day:</b> off; the device's own warm frontlight does this job.</div>
+      <div><b>09 Seal, 11 Streak:</b> outlines and text, as drawn on the left.</div>
+      <div><b>10 Share card:</b> sends the card to your phone.</div>
+      <div><b>12 Map, 14 Overview:</b> line drawings and black bars, tap instead of hover.</div>
+      <div><b>13 Ribbons:</b> black ribbons with labels. Works as is.</div>
+      <div><b>Page turns:</b> instant, never the roll.</div>
+    </div>
+  </div></section>
+
+  <section class="act"><h2>If I picked four to start</h2>
+    <div class="rule">
+      <div><b>05 and 09: the chapter loop</b>"Four minutes left" plus the seal and the next chapter's tease. Cheap to build, and aimed at the moment people stop.</div>
+      <div><b>03: tap a name</b>Turns the hardest part of classics, the crowded cast, into a pleasure. It reuses Tinct's character data.</div>
+      <div><b>08: the paper follows the day</b>Pure craft, almost free, and it's the detail people describe to friends.</div>
+    </div>
+  </section>
+</div>
