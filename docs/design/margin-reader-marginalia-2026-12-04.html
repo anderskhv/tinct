@@ -50,7 +50,7 @@ h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)} h2{margin:0;font:
 .prop .init{float:left;font:500 92px/.78 'EB Garamond',serif;color:#1f4a5c;margin:7px 10px 0 -2px}
 .prop .sc{font-variant:small-caps;letter-spacing:.05em}
 .prop .ref{font:500 12px 'EB Garamond',serif;color:#1f4a5c;vertical-align:super;margin-left:1px;font-variant-numeric:oldstyle-nums}
-.prop .mn{font-family:'EB Garamond',serif;color:#3a342c;padding-left:16px;position:relative}
+.prop .mn{font-family:'EB Garamond',serif;color:#3a342c;padding-left:16px;position:absolute}
 .prop .mn .k{position:absolute;left:0;top:1px;font:500 13px 'EB Garamond',serif;color:#1f4a5c;font-variant-numeric:oldstyle-nums}
 .prop .mn .lb{font:400 12px 'EB Garamond',serif;letter-spacing:.14em;font-variant:small-caps;color:#6a6256}
 .prop .mn .tx{font:400 16px/1.42 'EB Garamond',serif;color:#4a443b;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -68,6 +68,16 @@ h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)} h2{margin:0;font:
 @media (max-width:760px){.why{grid-template-columns:1fr}}
 .why li{border-top:1px solid var(--line);padding-top:10px;font-size:14px;line-height:1.5;color:var(--muted)}
 .why b{display:block;font:500 18px/1.25 var(--serif);color:var(--ink-ui);margin-bottom:2px}
+/* notes printed in the page's own margin, after the Stripe Press page */
+.onpage .page{left:110px;width:1220px;background:#ebe6d8;box-shadow:0 0 0 1px rgba(32,26,19,.08),0 20px 40px rgba(40,30,15,.12)}
+.onpage .ttl{position:absolute;left:72px;top:64px;font:600 34px/1.1 'EB Garamond',serif;color:#0b0b0b}
+.onpage .txt{left:236px;right:auto;width:610px;top:250px;font-size:20.5px;line-height:1.48;color:#141210}
+.onpage .txt p,.onpage .txt p.f{text-indent:0;margin:0 0 .85em}
+.onpage .rf{position:absolute;left:72px;right:72px;bottom:40px;display:flex;justify-content:space-between;font:400 14px var(--ui);color:#1a1712}
+.onpage .col{left:1012px;width:262px}
+.onpage .mn .tx{-webkit-line-clamp:3}
+.onpage .mn.open .a{font-size:15.5px;line-height:1.45}
+.why2{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--muted);max-width:80ch}
 </style>
 <div class="wrap">
   <header style="display:grid;gap:12px"><h1>The margin reader, as marginalia</h1>
@@ -78,8 +88,13 @@ h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)} h2{margin:0;font:
   <section><p class="tag new">Proposed</p><div class="stage" id="s2"><div class="cv prop" id="c2">
     <div class="page"><div class="rh">Moby-Dick</div><div class="num">CHAPTER I</div><div class="nm">Loomings</div><div class="acts"><a>primer</a></div><div class="txt" style="top:244px" id="t2"></div></div>
     <div class="col" id="col2"></div></div></div></section>
+  <section><p class="tag new">Proposed, with the notes on the page</p><div class="stage" id="s3"><div class="cv prop onpage" id="c3">
+    <div class="page"><div class="ttl">Loomings</div><div class="txt" id="t3"></div><div class="rf"><span>Loomings</span><span>1</span></div></div>
+    <div class="col" id="col3"></div></div></div>
+  <p class="why2">After the Stripe Press page you shared: the title hangs at the top left, the text block is sunk well down and set in from the left, paragraphs are separated by space instead of indents, and a small sans-serif running foot carries the chapter and page number. The notes keep their place in the right margin, on the same sheet. The primer moves into the margin too, as the first note, so the text page carries nothing but the book.</p></section>
   <section style="display:grid;gap:14px"><h2>What changes, and why</h2>
   <ul class="why">
+    <li><b>Notes on the paper</b>The page widens to hold its own margin: the text keeps a 66-character line, and the notes sit to its right on the same sheet, as in a scholarly edition. Nothing floats on the desk. The third version shows this, laid out after the Stripe Press page.</li>
     <li><b>Notes keyed by number, not lines</b>Each passage gets a small teal reference number, like a sidenote, and the note repeats it. The leader lines and dots go: with numbers, the eye finds the note without anything drawn across the gap.</li>
     <li><b>No cards on the margin</b>Open answers lose the white box and drop shadow. A single teal rule at the left marks the open note, the way an annotator draws a line beside a passage.</li>
     <li><b>Labels in small capitals</b>"Explain", "Ask", "Define" and "Your note" become small-caps labels in the running-head grey, matching the headpiece and tailpiece. No italics for labels; italic is kept for the reader's own words.</li>
@@ -97,36 +112,37 @@ const CARDS=[
  {k:4,phrase:'Manhattoes',kind:'Define',tx:'An old name for the people of Manhattan, from the Dutch colony.'},
 ];
 function wrap(root,phrase,cls,k,prop){ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ const i=n.data.indexOf(phrase); if(i<0)continue; const r=document.createRange(); r.setStart(n,i); r.setEnd(n,i+phrase.length); const s=document.createElement('span'); s.className=cls; r.surroundContents(s); if(prop){ const sup=document.createElement('span'); sup.className='ref'; sup.textContent=k; s.after(sup);} return s; } }
-function build(id,prop){
+function build(id,prop){ const plain=(id===3);
   const t=document.getElementById('t'+id); t.innerHTML='';
-  P.forEach((x,i)=>{ const p=document.createElement('p'); if(i===0){ p.className='f'; if(prop){ const w=x.slice(1).split(' '); p.innerHTML='<span class="init">'+x[0]+'</span><span class="sc">'+w.slice(0,3).join(' ')+'</span> '+w.slice(3).join(' '); } else p.textContent=x; } else p.textContent=x; t.append(p); });
+  P.forEach((x,i)=>{ const p=document.createElement('p'); if(i===0){ p.className='f'; if(prop&&!plain){ const w=x.slice(1).split(' '); p.innerHTML='<span class="init">'+x[0]+'</span><span class="sc">'+w.slice(0,3).join(' ')+'</span> '+w.slice(3).join(' '); } else p.textContent=x; } else p.textContent=x; t.append(p); });
   const cv=document.getElementById('c'+id), col=document.getElementById('col'+id), cvr=cv.getBoundingClientRect(), s=cvr.width/1440;
   const page=cv.querySelector('.page'); const lim=page.getBoundingClientRect().bottom-cvr.top;
-  while(t.getBoundingClientRect().bottom-cvr.top>lim/s*s-20*s){ const last=t.lastElementChild; const w=last.innerHTML.split(' '); if(w.length<6){last.remove();continue;} w.pop(); last.innerHTML=w.join(' '); }
+  const stopAt=plain?lim-90*s:lim-20*s; while(t.getBoundingClientRect().bottom-cvr.top>stopAt){ const last=t.lastElementChild; const w=last.innerHTML.split(' '); if(w.length<6){last.remove();continue;} w.pop(); last.innerHTML=w.join(' '); }
   col.innerHTML='';
   if(!prop){ const h=document.createElement('div'); h.className='card hint'; h.style.top='60px'; h.textContent='Highlight any passage to have it explained, simplified, or to ask about it.'; col.append(h);
     const tr=document.createElement('div'); tr.className='card trig'; tr.style.top='116px'; tr.innerHTML='<i>Primer for Chapter 1</i><span>Who Ishmael is, and why he goes to sea.</span>'; col.append(tr); }
+  else if(plain){ const h=document.createElement('div'); h.className='card mn'; h.style.top='208px'; h.innerHTML='<div class="lb">primer</div><div class="tx">Who Ishmael is, and why a man with no money goes to sea.</div>'; col.append(h); }
   else { const h=document.createElement('div'); h.className='card colhead'; h.style.top='0px'; h.textContent='notes on this page'; col.append(h); }
-  let bottom=prop?60:190; const leads=[];
+  let bottom=plain?264:(prop?60:190); const leads=[];
   const found=CARDS.map(c=>{ const a=wrap(t,c.phrase,'anchor',0,false); return a?{c,a,y:a.getClientRects()[0].top}:null; }).filter(Boolean).sort((x,y)=>x.y-y.y);
   found.forEach((f,i)=>{ f.c.k=i+1; if(prop){ const sup=document.createElement('span'); sup.className='ref'; sup.textContent=i+1; f.a.after(sup);} });
-  for(const {c,a} of found){ const ar=[...a.getClientRects()].pop(); const y=(ar.top-cvr.top)/s-34-6;
+  for(const {c,a} of found){ const ar=[...a.getClientRects()].pop(); const colR=col.getBoundingClientRect(), sc=colR.width/col.offsetWidth; const y=(a.getClientRects()[0].top-colR.top)/sc-4;
     const el=document.createElement('div'); el.className='card';
     if(!prop){
       if(c.open){ el.classList.add('open'); el.innerHTML=`<div class="lb">${c.kind}<span>✕</span></div><div class="quote">${c.phrase}</div><div class="ans">${c.todayAns}</div><div class="fol"><i></i><i></i>Ask a follow-up…</div>`; }
       else { el.classList.add('folded'); if(c.note)el.classList.add('note'); el.innerHTML=`<div class="lb">${c.kind}</div><div class="tx">${c.you||c.tx}</div>`; }
     } else {
       el.classList.add('mn'); if(c.note)el.classList.add('note');
-      if(c.open){ el.classList.add('open'); el.innerHTML=`<span class="k">${c.k}</span><div class="lb">explain</div><div class="a">${c.ans}</div><div class="more"><a>ask more</a><a>copy</a><a>keep</a></div>`; }
-      else el.innerHTML=`<span class="k">${c.k}</span><div class="lb">${c.kind.toLowerCase()}</div>${c.you?`<div class="tx" style="font-style:italic">${c.you}</div>`:`<div class="tx">${c.tx}</div>`}`;
+      if(c.open&&!plain){ el.classList.add('open'); el.innerHTML=`<span class="k">${c.k}</span><div class="lb">explain</div><div class="a">${c.ans}</div><div class="more"><a>ask more</a><a>copy</a><a>keep</a></div>`; }
+      else el.innerHTML=`<span class="k">${c.k}</span><div class="lb">${c.kind.toLowerCase()}</div>${c.open&&plain?`<div class="tx">"Hypos" is short for hypochondria, the period's word for low spirits.</div>`:c.you?`<div class="tx" style="font-style:italic">${c.you}</div>`:`<div class="tx">${c.tx}</div>`}`;
     }
     col.append(el); const top=Math.max(y,bottom+16); el.style.top=top+'px'; bottom=top+el.offsetHeight;
     leads.push({ax:(ar.right-cvr.left)/s, ay:(ar.top+ar.height/2-cvr.top)/s, cy:top+34+12});
   }
   if(!prop){ const svg=document.getElementById('l1'); svg.innerHTML=leads.map(l=>`<path d="M978,${l.ay} C990,${l.ay} 986,${l.cy} 1000,${l.cy}"/><circle cx="978" cy="${l.ay}" r="2.6"/>`).join(''); }
 }
-function fit(){ for(const id of [1,2]){ const st=document.getElementById('s'+id); document.getElementById('c'+id).style.transform=`scale(${st.clientWidth/1440})`; } }
-function all(){ fit(); build(1,false); build(2,true); }
+function fit(){ for(const id of [1,2,3]){ const st=document.getElementById('s'+id); document.getElementById('c'+id).style.transform=`scale(${st.clientWidth/1440})`; } }
+function all(){ fit(); build(1,false); build(2,true); build(3,true); }
 addEventListener('resize',()=>{ clearTimeout(window._t); window._t=setTimeout(all,150); });
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(all);
 </script>
