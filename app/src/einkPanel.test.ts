@@ -118,10 +118,20 @@ describe('Android 1.4', () => {
     expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty('@capacitor/status-bar')
   })
 
-  test('version 1.11-eink, versionCode 12', () => {
+  test('version 1.12a-eink, versionCode 13', () => {
     const gradle = read('android/app/build.gradle')
-    expect(gradle).toMatch(/versionCode 12\n/)
-    expect(gradle).toContain('versionName "1.11-eink"')
+    expect(gradle).toMatch(/versionCode 13\n/)
+    expect(gradle).toContain('versionName "1.12a-eink"')
+  })
+
+  test('1.12 diagnosis: crash reports in the review build only, and the status bar never throws', () => {
+    const gradle = read('android/app/build.gradle')
+    expect(gradle).toMatch(/debug \{[^}]*buildConfigField 'boolean', 'CRASH_REPORTS', 'true'/)
+    expect(gradle).toMatch(/release \{[^}]*buildConfigField 'boolean', 'CRASH_REPORTS', 'false'/)
+    const activity = read('android/app/src/main/java/app/tinct/reader/MainActivity.java')
+    expect(activity).toContain('TinctCrashReporter.install(this);')
+    expect(activity).toContain('public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail)')
+    expect(read('android/app/src/main/java/app/tinct/reader/TinctStatusBarPlugin.java')).toContain('String failure = attempt(() -> apply(activity.getWindow(), paper));')
   })
 })
 

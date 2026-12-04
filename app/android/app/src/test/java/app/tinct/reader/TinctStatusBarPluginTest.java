@@ -2,6 +2,7 @@ package app.tinct.reader;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -18,5 +19,20 @@ public class TinctStatusBarPluginTest {
     public void lightPaperIsWhiteWithDarkIcons() {
         assertEquals(0xFFFFFFFF, TinctStatusBarPlugin.paperColor("light"));
         assertFalse(TinctStatusBarPlugin.lightIcons("light"));
+    }
+
+    /** 1.12: a window that refuses the bar colour must not throw on the UI thread, where it would close the app. */
+    @Test
+    public void aFailingApplyIsCaughtAndDescribed() {
+        String failure = TinctStatusBarPlugin.attempt(() -> { throw new IllegalStateException("window refused"); });
+        assertTrue(failure.contains("IllegalStateException: window refused"));
+        String error = TinctStatusBarPlugin.attempt(() -> { throw new NoSuchMethodError("setStatusBarColor"); });
+        assertTrue(error.contains("NoSuchMethodError: setStatusBarColor"));
+    }
+
+    @Test
+    public void aCompletedApplyReportsNothing() {
+        assertNull(TinctStatusBarPlugin.attempt(() -> {}));
+        assertNull(TinctStatusBarPlugin.attempt(() -> TinctStatusBarPlugin.apply(null, "night")));
     }
 }

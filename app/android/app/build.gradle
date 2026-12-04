@@ -14,8 +14,8 @@ android {
         applicationId "app.tinct.reader"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 12
-        versionName "1.11-eink"
+        versionCode 13
+        versionName "1.12a-eink"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -37,8 +37,11 @@ android {
         debug {
             applicationIdSuffix '.review'
             versionNameSuffix '-review'
+            // Review builds keep why the app closed and show it at the next launch (TinctCrashReporter.java).
+            buildConfigField 'boolean', 'CRASH_REPORTS', 'true'
         }
         release {
+            buildConfigField 'boolean', 'CRASH_REPORTS', 'false'
             if (releaseSigningConfigured) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

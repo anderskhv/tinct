@@ -2,6 +2,7 @@ package app.tinct.reader;
 
 import android.app.Activity;
 import android.graphics.Color;
+import android.util.Log;
 import android.view.View;
 import android.view.Window;
 
@@ -46,9 +47,26 @@ public class TinctStatusBarPlugin extends Plugin {
             return;
         }
         activity.runOnUiThread(() -> {
-            apply(activity.getWindow(), paper);
-            call.resolve();
+            // Never throw on the UI thread: a device whose window refuses a bar colour keeps its bar and the app.
+            String failure = attempt(() -> apply(activity.getWindow(), paper));
+            if (failure == null) {
+                call.resolve();
+            } else {
+                Log.w("TinctStatusBar", "setPaper(" + paper + ") failed: " + failure);
+                TinctCrashReporter.record(activity, "Status bar setPaper(" + paper + ") failed (handled)", failure);
+                call.reject(failure);
+            }
         });
+    }
+
+    /** Runs `step`; returns null when it completed, else what it threw (any Throwable), with its stack. */
+    static String attempt(Runnable step) {
+        try {
+            step.run();
+            return null;
+        } catch (Throwable error) {
+            return TinctCrashReporter.stackTrace(error);
+        }
     }
 
     @SuppressWarnings("deprecation")

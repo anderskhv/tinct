@@ -29,6 +29,10 @@ Offline behaviour:
 
 The acceptance workflow's `app/scripts/android/inspect-apk.py` fails when the debug APK exceeds 60 MB, when a website-only folder is bundled again, or when one of the bundled books' offline files is missing.
 
+## Review crash reports (1.12, 4 Dec 2026)
+
+Review APKs (the debug build type, `BuildConfig.CRASH_REPORTS`; off in release) keep why the app closed in app-private storage (`TinctCrashReporter.java`): an uncaught Java exception with its stack, a WebView renderer that crashed or was killed (handled in `MainActivity.onRenderProcessGone`, so the app shows the report and relaunches instead of closing), and Android's record of the previous process exit on Android 11 and later (native crash, low-memory kill, ANR). Each entry carries the device model, Android version, WebView package and memory figures. At the next launch the report is shown with Copy and Close, then cleared. Nothing is sent anywhere.
+
 ## Signing and delivery
 
 The **Android APK acceptance** workflow builds an installable review APK and runs isolated emulator acceptance. The review key is temporary; this artifact is not a permanent update channel. Do not uninstall an older app to resolve a signing mismatch.
