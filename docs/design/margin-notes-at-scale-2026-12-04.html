@@ -1,0 +1,173 @@
+<title>Margin Notes at Scale</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+/* Layout: 1) a crowded 1440x1000 desktop page in the chosen marginalia style, scaled to fit; 2) four selection treatments side by side, drawn at real size on paper strips; 3) the phone. */
+:root{color-scheme:dark;--wall:#151612;--ink-ui:#eee7d0;--muted:#b8b29f;--faint:#8b8676;--line:rgba(238,231,208,.14);--gold:#d6bd7d;
+ --paper:#ece7db;--room:#e4ddcd;--ink:#0b0b0b;--meta:#6a6256;--note:#4a443b;--acc:#1f4a5c;--hair:rgba(32,26,19,.16);
+ --serif:'EB Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink-ui);font-family:var(--ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:34px 60px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:40px}
+h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)} h2{margin:0;font:500 25px/1.2 var(--serif)}
+.lead{margin:0;font:400 18.5px/1.5 var(--serif);color:var(--muted);max-width:72ch}
+section{display:grid;gap:14px}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 26px;margin:0;padding:0;list-style:none}
+@media (max-width:860px){.why{grid-template-columns:1fr}}
+.why li{border-top:1px solid var(--line);padding-top:10px;font-size:14px;line-height:1.5;color:var(--muted)}
+.why b{display:block;font:500 18px/1.25 var(--serif);color:var(--ink-ui);margin-bottom:2px}
+.sc{font-variant:small-caps;letter-spacing:.05em}
+/* page canvas */
+.stage{width:100%;aspect-ratio:1440/1000;position:relative;overflow:hidden;border-radius:10px}
+.cv{position:absolute;left:0;top:0;width:1440px;height:1000px;transform-origin:0 0;background:var(--room)}
+.page{position:absolute;left:150px;top:30px;width:820px;height:970px;background:var(--paper)}
+.rh{position:absolute;left:0;right:0;top:28px;text-align:center;font:400 12px var(--serif);letter-spacing:.16em;font-variant:small-caps;color:var(--meta)}
+.txt{position:absolute;left:66px;right:66px;top:76px;color:var(--ink);font:400 21px/1.5 var(--serif);text-align:justify;hyphens:auto}
+.txt p{margin:0;text-indent:1.2em}
+.anc{background:linear-gradient(transparent 92%,rgba(31,74,92,.5) 92%,rgba(31,74,92,.5) 99%,transparent 99%)}
+.anc.on{background:linear-gradient(transparent 6%,rgba(31,74,92,.12) 6%,rgba(31,74,92,.12) 96%,transparent 96%),linear-gradient(transparent 92%,rgba(31,74,92,.7) 92%,rgba(31,74,92,.7) 99%,transparent 99%)}
+.ref{font:500 12px var(--serif);color:var(--acc);vertical-align:super;margin-left:1px;font-variant-numeric:oldstyle-nums}
+.col{position:absolute;left:1010px;top:30px;width:380px;height:970px}
+.mn{position:absolute;left:0;right:0;padding-left:18px;font-family:var(--serif)}
+.mn .k{position:absolute;left:0;top:1px;font:500 13px var(--serif);color:var(--acc);font-variant-numeric:oldstyle-nums}
+.mn .lb{font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta)}
+.mn .tx{font:400 15.5px/1.4 var(--serif);color:var(--note);margin-top:1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mn.one .tx{-webkit-line-clamp:1}
+.mn.note .tx{font-style:italic}
+.mn.open{box-shadow:inset 1.5px 0 0 var(--acc)}
+.mn.open .k{left:-18px}
+.mn .a{font:400 16px/1.48 var(--serif);color:#1a1712;margin-top:5px}
+.mn .a p{margin:0 0 .45em}
+.mn .q{font:italic 400 15.5px/1.42 var(--serif);color:var(--meta);margin:8px 0 2px}
+.field{margin-top:10px;display:flex;align-items:baseline;gap:8px;border-bottom:1px solid var(--hair);padding:2px 0 5px}
+.field .ph{font:italic 400 15.5px var(--serif);color:#9a9183;flex:1}
+.field .ph.typed{color:#1a1712;font-style:normal}
+.caret{display:inline-block;width:1px;height:17px;background:#1a1712;vertical-align:-3px;margin-left:1px;opacity:.7}
+.field .go{font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--acc)}
+.more{position:absolute;left:0;right:0;padding-left:18px;font:400 12.5px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta)}
+.more a{color:var(--acc)}
+.foot{position:absolute;left:0;right:0;bottom:22px;padding-left:18px}
+.foot .field{margin-top:0}
+.colhead{position:absolute;left:18px;top:28px;font:400 12px var(--serif);letter-spacing:.16em;font-variant:small-caps;color:var(--meta)}
+/* popup studies */
+.studies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+@media (max-width:860px){.studies{grid-template-columns:1fr}}
+.st{display:grid;gap:10px;align-content:start}
+.strip{position:relative;background:var(--paper);border-radius:8px;height:260px;overflow:hidden;color:var(--ink)}
+.strip .t{position:absolute;left:28px;width:460px;top:116px;font:400 17px/1.5 var(--serif)}
+.sel{background:rgba(31,74,92,.2)}
+.tag{margin:0;font:700 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)} .tag.today{color:var(--faint)}
+.st p.c{margin:0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+/* today's dark bar, values from margin.css */
+.dbar{position:absolute;display:flex;align-items:center;height:44px;padding:0 6px;border-radius:12px;background:#1d1a17;color:#f1ece2;font:400 14px var(--ui);box-shadow:0 10px 28px rgba(0,0,0,.25);white-space:nowrap}
+.dbar::after{content:"";position:absolute;left:40px;bottom:-6px;width:12px;height:12px;background:#1d1a17;transform:rotate(45deg);border-radius:2px}
+.dbar span{padding:0 10px;height:34px;display:flex;align-items:center;gap:6px}
+.dbar i{width:1px;height:20px;background:rgba(241,236,226,.16);margin:0 4px}
+.dbar .dot{width:16px;height:16px;border-radius:50%;background:#e8c446;padding:0}
+/* proposed paper bar */
+.pbar{position:absolute;display:flex;align-items:center;gap:2px;height:42px;padding:0 6px 0 14px;border-radius:10px;background:#f7f3ea;box-shadow:0 0 0 1px var(--hair),0 8px 22px rgba(40,30,15,.14);white-space:nowrap}
+.pbar::after{content:"";position:absolute;left:40px;bottom:-6px;width:12px;height:12px;background:#f7f3ea;transform:rotate(45deg);box-shadow:1px 1px 0 var(--hair)}
+.pbar .in{font:italic 400 15.5px var(--serif);color:#9a9183;min-width:150px;padding-right:10px;border-right:1px solid var(--hair);display:flex;align-items:center;height:26px}
+.pbar .in.typed{color:#1a1712;font-style:normal;min-width:260px}
+.pbar .w{font:400 13px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--acc);padding:0 9px}
+.pbar .dots{display:flex;gap:5px;padding:0 8px;border-left:1px solid var(--hair);height:26px;align-items:center}
+.pbar .dots b{width:13px;height:13px;border-radius:50%;display:block}
+/* draft note in margin */
+.mstrip{position:relative;background:var(--room);border-radius:8px;height:250px;overflow:hidden}
+.mstrip .pg{position:absolute;left:0;top:0;bottom:0;width:62%;background:var(--paper)}
+.mstrip .t{position:absolute;left:24px;width:52%;top:40px;font:400 15.5px/1.5 var(--serif);color:var(--ink)}
+.mstrip .mn{left:67%;right:14px;top:92px}
+/* phone */
+.phones{display:flex;flex-wrap:wrap;gap:26px}
+.phone{width:300px;max-width:100%;aspect-ratio:300/620;border-radius:38px;background:#0d0d0d;padding:8px;position:relative}
+.phone .scr{position:relative;width:100%;height:100%;border-radius:30px;background:var(--paper);overflow:hidden;color:var(--ink)}
+.phone .t{position:absolute;left:22px;right:22px;top:50px;font:400 16px/1.5 var(--serif)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#f7f3ea;border-radius:20px 20px 0 0;box-shadow:0 -10px 26px rgba(0,0,0,.16);padding:10px 18px 22px;font-family:var(--serif)}
+.grab{width:34px;height:4px;border-radius:2px;background:#d6cdbb;margin:0 auto 10px}
+.phone .cap{margin-top:8px}
+</style>
+<div class="wrap">
+  <header style="display:grid;gap:12px"><h1>Many notes, open questions, and the pop-up</h1>
+  <p class="lead">The chosen marginalia design under load: a page with twelve notes, follow-ups as open writing lines instead of buttons, and how selecting text should work.</p></header>
+
+  <section><h2>A crowded page</h2>
+  <div class="stage" id="st"><div class="cv" id="cv">
+    <div class="page"><div class="rh">Loomings</div><div class="txt" id="txt"></div></div>
+    <div class="col" id="col"><div class="colhead">notes on this page</div>
+      <div class="foot"><div class="field"><span class="ph">Ask about this page</span><span class="go">ask</span></div></div></div>
+  </div></div>
+  <ul class="why">
+    <li><b>Notes fold to one line</b>Only the note you're reading is open. The rest shrink to a number, a label and one line, each level with its passage. One open note at a time keeps the margin calm.</li>
+    <li><b>Overflow becomes a count</b>When notes would collide, the lowest ones gather into "and 3 more · 6 7 8". Clicking a number in the text, or in that line, opens its note in place.</li>
+    <li><b>Ask by writing, not clicking</b>Under an open note sits a ruled line, like a margin you can write in. Type and press return; your question appears in italic and the answer below it. The foot of the column has the same line for questions about the whole page.</li>
+  </ul></section>
+
+  <section><h2>Selecting text: should there be a pop-up?</h2>
+  <div class="studies">
+    <div class="st"><p class="tag today">Today</p><div class="strip"><div class="t" id="s1"></div><div class="dbar" style="left:30px;top:56px"><span>Ask<b style="width:1.5px;height:15px;background:#f1ece2;display:inline-block;opacity:.7"></b></span><span>Explain</span><span>Simplify</span><i></i><span class="dot"></span><span>Note</span><span>More</span></div></div>
+      <p class="c">A dark bar of app buttons over the page. It works, but it's the one piece of the reader that looks like software, and "Ask" is a button that then becomes a field.</p></div>
+    <div class="st"><p class="tag">A · Paper bar, field first</p><div class="strip"><div class="t" id="s2"></div><div class="pbar" style="left:30px;top:58px"><span class="in">Ask about this<span class="caret"></span></span><span class="w">explain</span><span class="w">simplify</span><span class="w">define</span><span class="dots"><b style="background:#f2c94c"></b><b style="background:#f08ba1"></b><b style="background:#8fcf72"></b><b style="background:#6aaee8"></b><b style="background:#b79be8"></b></span></div></div>
+      <p class="c">If there is a pop-up, it is paper, not black: the field comes first with the caret already in it, so you can simply start typing. Actions follow in small capitals, then the five inks. A tap on an ink highlights; pressing N writes a note.</p></div>
+    <div class="st"><p class="tag">A · While typing</p><div class="strip"><div class="t" id="s3"></div><div class="pbar" style="left:30px;top:58px"><span class="in typed">Why would he knock off hats?<span class="caret"></span></span><span class="w">ask ↵</span></div></div>
+      <p class="c">Typing widens the field and hides the other actions. Return sends the question; the bar closes and the answer arrives in the margin as a new numbered note, with the question in italic above it.</p></div>
+    <div class="st"><p class="tag">B · No pop-up: a draft note in the margin</p><div class="mstrip"><div class="pg"></div><div class="t" id="s4"></div>
+      <div class="mn" style="box-shadow:inset 1.5px 0 0 var(--acc)"><span class="k" style="left:-18px">9</span><div class="lb">new note</div><div class="field" style="margin-top:6px"><span class="ph">Ask, or write a note<span class="caret"></span></span></div><div style="margin-top:8px;font:400 12.5px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta)"><a style="color:var(--acc)">explain</a> · <a style="color:var(--acc)">simplify</a> · <a style="color:var(--acc)">define</a> · <a style="color:var(--acc)">highlight</a></div></div></div>
+      <p class="c">My preference on desktop. Selecting text opens a draft note in the margin, level with the selection, with the field ready. Nothing floats over the page at all; the margin is where the conversation already lives.</p></div>
+  </div></section>
+
+  <section><h2>On the phone</h2>
+  <div class="phones">
+    <div><div class="phone"><div class="scr"><div class="t" id="p1"></div>
+      <div class="sheet"><div class="grab"></div><div class="field" style="margin-top:0"><span class="ph">Ask about this<span class="caret"></span></span></div>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span style="font:400 12.5px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--acc)">explain · simplify · define</span><span style="display:flex;gap:5px"><b style="width:14px;height:14px;border-radius:50%;background:#f2c94c"></b><b style="width:14px;height:14px;border-radius:50%;background:#f08ba1"></b><b style="width:14px;height:14px;border-radius:50%;background:#8fcf72"></b></span></div></div></div></div>
+      <p class="tag cap">Selecting</p></div>
+    <div><div class="phone"><div class="scr"><div class="t" id="p2"></div>
+      <div class="sheet" style="padding-bottom:16px"><div class="grab"></div><div class="mn open" style="position:relative;padding-left:14px"><div class="lb">explain</div><div class="a"><p><span class="sc">"Hypos" is short for hypochondria,</span> the period's word for low spirits.</p></div><div class="q">Why would he knock off hats?</div><div class="a"><p>It's a comic picture of despair turning into petty aggression. Going to sea is his alternative.</p></div><div class="field"><span class="ph">Ask more</span></div></div></div></div></div>
+      <p class="tag cap">The answer, with a follow-up line</p></div>
+  </div>
+  <p class="lead" style="font-size:16px">The phone has no margin, so the same note rises from the bottom as a sheet, and the passage stays visible above it. The field and the open writing line work exactly as on desktop.</p></section>
+</div>
+<script>
+const P=["Call me Ishmael. Some years ago\u2014never mind how long precisely\u2014having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. It is a way I have of driving off the spleen and regulating the circulation. Whenever I find myself growing grim about the mouth; whenever it is a damp, drizzly November in my soul; whenever I find myself involuntarily pausing before coffin warehouses, and bringing up the rear of every funeral I meet; and especially whenever my hypos get such an upper hand of me, that it requires a strong moral principle to prevent me from deliberately stepping into the street, and methodically knocking people\u2019s hats off\u2014then, I account it high time to get to sea as soon as I can. This is my substitute for pistol and ball. With a philosophical flourish Cato throws himself upon his sword; I quietly take to the ship. There is nothing surprising in this. If they but knew it, almost all men in their degree, some time or other, cherish very nearly the same feelings towards the ocean with me.", "There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs\u2014commerce surrounds it with her surf. Right and left, the streets take you waterward. Its extreme downtown is the battery, where that noble mole is washed by waves, and cooled by breezes, which a few hours previous were out of sight of land. Look at the crowds of water-gazers there.", "Circumambulate the city of a dreamy Sabbath afternoon. Go from Corlears Hook to Coenties Slip, and from thence, by Whitehall, northward. What do you see?\u2014Posted like silent sentinels all around the town, stand thousands upon thousands of mortal men fixed in ocean reveries. Some leaning against the spiles; some seated upon the pier-heads; some looking over the bulwarks of ships from China; some high aloft in the rigging, as if striving to get a still better seaward peep. But these are all landsmen; of week days pent up in lath and plaster\u2014tied to counters, nailed to benches, clinched to desks. How then is this? Are the green fields gone? What do they here?", "But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive. Strange! Nothing will content them but the extremest limit of the land; loitering under the shady lee of yonder warehouses will not suffice. No. They must get just as nigh the water as they possibly can without falling in. And there they stand\u2014miles of them\u2014leagues. Inlanders all, they come from lanes and alleys, streets and avenues\u2014north, east, south, and west. Yet here they all unite. Tell me, does the magnetic virtue of the needles of the compasses of all those ships attract them thither?", "Once more. Say you are in the country; in some high land of lakes. Take almost any path you please, and ten to one it carries you down in a dale, and leaves you there by a pool in the stream. There is magic in it. Let the most absent-minded of men be plunged in his deepest reveries\u2014stand that man on his legs, set his feet a-going, and he will infallibly lead you to water, if water there be in all that region. Should you ever be athirst in the great American desert, try this experiment, if your caravan happen to be supplied with a metaphysical professor. Yes, as every one knows, meditation and water are wedded for ever."];
+const NOTES=[
+ {ph:'watery part of the world',lb:'define',tx:'Melville\'s phrase for the ocean, half joke, half awe.'},
+ {ph:'driving off the spleen',lb:'explain',tx:'The spleen was thought to cause melancholy; "driving it off" means shaking off gloom.'},
+ {ph:'damp, drizzly November in my soul',lb:'your note',note:1,tx:'Depression as weather. He never names it, he forecasts it.'},
+ {ph:'my hypos get such an upper hand of me',lb:'explain',open:1},
+ {ph:'pistol and ball',lb:'ask',q:'Is he talking about suicide?',tx:'Yes, obliquely. The sea is his substitute for it.'},
+ {ph:'Cato throws himself upon his sword',lb:'ask',q:'Who is Cato here?',tx:'Cato the Younger, who killed himself rather than live under Caesar.'},
+ {ph:'Manhattoes',lb:'define',tx:'An old name for the people of Manhattan, from the Dutch colony.'},
+ {ph:'Circumambulate',lb:'define',tx:'To walk all the way around.'},
+ {ph:'water-gazers',lb:'your note',note:1,tx:'Everyone is drawn to the edge.'},
+ {ph:'Corlears Hook',lb:'define',tx:'A point on Manhattan\'s East River shore.'},
+ {ph:'silent sentinels',lb:'explain',tx:'Guards on watch: the crowds stand as if on duty, staring out to sea.'},
+ {ph:'all landsmen',lb:'ask',q:'Why stress that they are landsmen?',tx:''},
+];
+function wrap(root,phrase){ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ const i=n.data.indexOf(phrase); if(i<0)continue; const r=document.createRange(); r.setStart(n,i); r.setEnd(n,i+phrase.length); const s=document.createElement('span'); s.className='anc'; r.surroundContents(s); return s; } }
+function strip(id,text,sel,n){ const el=document.getElementById(id); el.innerHTML=text.replace(sel,'<span class="sel">'+sel+'</span>'); }
+function build(){
+  const txt=document.getElementById('txt'), col=document.getElementById('col'), page=txt.parentElement;
+  txt.innerHTML=P.map((p,i)=>'<p'+(i===0?' style="text-indent:0"':'')+'>'+p+'</p>').join('');
+  while(txt.offsetTop+txt.offsetHeight>page.offsetHeight-40){ const l=txt.lastElementChild; const w=l.innerHTML.split(' '); if(w.length<6){l.remove();continue;} w.pop(); l.innerHTML=w.join(' '); }
+  col.querySelectorAll('.mn,.more').forEach(e=>e.remove());
+  const found=NOTES.map(n=>({n,a:wrap(txt,n.ph)})).filter(x=>x.a);
+  found.forEach((f,i)=>{ const s=document.createElement('span'); s.className='ref'; s.textContent=i+1; f.a.after(s); });
+  const sc=col.getBoundingClientRect().width/col.offsetWidth; const cTop=col.getBoundingClientRect().top;
+  const LIMIT=col.offsetHeight-150; let bottom=40; const over=[];
+  found.forEach((f,i)=>{ const y=(f.a.getClientRects()[0].top-cTop)/sc-3; const n=f.n; const el=document.createElement('div'); el.className='mn'+(n.note?' note':'')+(n.open?' open':' one');
+    if(n.open){ f.a.classList.add('on'); el.innerHTML=`<span class="k">${i+1}</span><div class="lb">explain</div><div class="a"><p><span class="sc">"Hypos" is short for hypochondria,</span> the period's word for low spirits. Ishmael's dark moods get so strong he has to stop himself picking fights in the street.</p></div><div class="q">Why would he knock off hats?</div><div class="a"><p>It's a comic picture of despair turning into petty aggression: not violence, just rudeness. Going to sea is his alternative.</p></div><div class="field"><span class="ph typed">And why the sea, rather than anything else<span class="caret"></span></span><span class="go">ask ↵</span></div>`; }
+    else el.innerHTML=`<span class="k">${i+1}</span><div class="lb">${n.lb}</div><div class="tx">${n.q||n.tx}</div>`;
+    col.append(el); const top=Math.max(y,bottom+12);
+    if(top+el.offsetHeight>LIMIT){ el.remove(); over.push(i+1); return; }
+    el.style.top=top+'px'; bottom=top+el.offsetHeight; });
+  if(over.length){ const m=document.createElement('div'); m.className='more'; m.style.top=(bottom+16)+'px'; m.innerHTML=`and ${over.length} more · `+over.map(k=>`<a>${k}</a>`).join(' '); col.append(m); }
+}
+function fit(){ const st=document.getElementById('st'); document.getElementById('cv').style.transform=`scale(${st.clientWidth/1440})`; }
+const SEL="whenever my hypos get such an upper hand of me, that it requires a strong moral principle to prevent me from deliberately stepping into the street, and methodically knocking people's hats off";
+const T="Whenever I find myself growing grim about the mouth; and especially whenever my hypos get such an upper hand of me, that it requires a strong moral principle to prevent me from deliberately stepping into the street, and methodically knocking people's hats off—then, I account it high time to get to sea.";
+const sel2="methodically knocking people's hats off";
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{ fit(); build();
+  ['s1','s2','s3'].forEach(id=>strip(id,T,sel2)); strip('s4',T,sel2); strip('p1',T+' '+P[1].slice(0,300),sel2); strip('p2',T,'my hypos get such an upper hand of me'); });
+addEventListener('resize',()=>{ fit(); clearTimeout(window._t); window._t=setTimeout(build,150); });
+</script>
