@@ -1,0 +1,102 @@
+<title>Colour Mixer for Tinct</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+/* Layout: a mixer. Left: a large live book page (chapter opening plus running text with a highlight). Right: paper, ink and accent swatches, then contrast readout. Below: twelve curated presets as small pages; clicking one loads it into the mixer. */
+:root{color-scheme:dark;--wall:#161712;--ink-ui:#eee7d0;--muted:#b8b29f;--faint:#8b8676;--line:rgba(238,231,208,.16);--gold:#d6bd7d;--ok:#9fc48f;--warn:#e6a57a;
+ --paper:#efe2c4;--ink:#1b2230;--meta:#6a6256;--acc:#a3271f;--hl:255,214,40;--ha:.46;
+ --serif:'EB Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink-ui);font-family:var(--ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 60px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:34px}
+h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)} h2{margin:0;font:500 23px/1.2 var(--serif)}
+.lead{margin:0;font:400 18.5px/1.5 var(--serif);color:var(--muted);max-width:70ch}
+.mix{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:860px){.mix{grid-template-columns:1fr}}
+.page{background:var(--paper);color:var(--ink);border-radius:10px;padding:44px 11% 40px;box-shadow:0 18px 40px rgba(0,0,0,.45);transition:background .25s,color .25s;position:relative}
+.rh{text-align:center;font:400 11.5px var(--serif);letter-spacing:.16em;font-variant:small-caps;color:var(--meta)}
+.num{text-align:center;font:500 12px var(--serif);letter-spacing:.26em;color:var(--acc);margin-top:46px}
+.nm{text-align:center;font:italic 400 30px var(--serif);margin:6px 0 0}
+.acts{text-align:center;font:400 12.5px var(--serif);letter-spacing:.16em;font-variant:small-caps;color:var(--meta);margin:12px 0 22px}
+.acts a{color:var(--acc);margin:0 .4em}
+.txt{font:400 18px/1.55 var(--serif);text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.txt p{margin:0;text-indent:1em}.txt p:first-child{text-indent:0}
+.init{float:left;font:500 70px/.78 var(--serif);color:var(--acc);margin:6px 8px 0 -1px}
+.sc{font-variant:small-caps;letter-spacing:.05em}
+.hl{background:linear-gradient(100deg,transparent 0 2px,rgba(var(--hl),var(--ha)) 4px calc(100% - 4px),transparent calc(100% - 2px))}
+.orn{text-align:center;color:var(--acc);margin:16px 0}
+.fol{text-align:center;font:13px var(--serif);color:var(--meta);margin-top:18px;font-variant-numeric:oldstyle-nums}
+.ctl{display:grid;gap:18px;position:sticky;top:12px}
+.ctl h3{margin:0 0 8px;font:700 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{display:flex;align-items:center;gap:7px;font:12.5px var(--ui);color:var(--ink-ui);background:#22231e;border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 4px;cursor:pointer}
+.sw button i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);flex:none}
+.sw button[aria-pressed="true"]{border-color:var(--gold);background:#2c2c24}
+.sw button:focus-visible,.pre button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sw button[disabled]{opacity:.35;cursor:default}
+.cr{display:flex;flex-wrap:wrap;gap:14px;font:13px var(--ui);color:var(--muted);font-variant-numeric:tabular-nums}
+.cr b{font-weight:600}.ok{color:var(--ok)}.warn{color:var(--warn)}
+.name{font:500 20px var(--serif);color:var(--ink-ui)}
+.pre{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
+.pre button{all:unset;cursor:pointer;display:grid;gap:8px}
+.mini{aspect-ratio:2/3;border-radius:6px;padding:16% 12% 10%;box-shadow:0 10px 22px rgba(0,0,0,.4);overflow:hidden}
+.mini .n{text-align:center;font:500 7.5px var(--serif);letter-spacing:.24em}
+.mini .t{text-align:center;font:italic 400 15px var(--serif);margin:3px 0 10px}
+.mini .x{font:400 9px/1.5 var(--serif);text-align:justify}
+.mini .x b{float:left;font:500 31px/.78 var(--serif);margin:2px 4px 0 0}
+.pre .cap b{display:block;font:500 17px var(--serif);color:var(--ink-ui)}
+.pre .cap span{font-size:12.5px;line-height:1.4;color:var(--muted)}
+</style>
+<div class="wrap">
+  <header style="display:grid;gap:12px"><h1>Mix your own page</h1>
+  <p class="lead">Paper, ink and accent chosen separately. Two things are new here: coloured inks, like the iron-gall blue-black of old letters and sepia, and papers with a faint tint of their own. Start from a preset below, then change one thing at a time.</p></header>
+  <div class="mix">
+    <article class="page" id="page">
+      <div class="rh">Moby-Dick</div>
+      <div class="num">CHAPTER II</div><div class="nm">The Carpet-Bag</div>
+      <div class="acts"><a>primer</a><span>·</span><a>catch me up</a></div>
+      <div class="txt" id="txt"></div>
+      <div class="orn">⁂</div>
+      <div class="fol">15</div>
+    </article>
+    <div class="ctl">
+      <div><div class="name" id="name"></div><div class="cr" id="cr"></div></div>
+      <div><h3>Paper</h3><div class="sw" id="papers"></div></div>
+      <div><h3>Ink</h3><div class="sw" id="inks"></div></div>
+      <div><h3>Accent</h3><div class="sw" id="accs"></div></div>
+    </div>
+  </div>
+  <section style="display:grid;gap:14px"><h2>Twelve presets to start from</h2><div class="pre" id="pre"></div></section>
+</div>
+<script>
+const PAPERS=[["Bone", "#efe9dc"], ["Linen", "#ebe4d4"], ["Oatmeal", "#e6dcc8"], ["Parchment", "#efe2c4"], ["Ivory", "#f6f0e1"], ["Oyster", "#e9e7e1"], ["Mist", "#e6eaea"], ["Sage", "#e1e6d9"], ["Blush", "#f1e6e1"], ["White", "#fbfaf7"], ["Candle", "#1d1812"], ["Slate", "#161b21"], ["Forest night", "#141a16"], ["Ink blue", "#121826"]], INKS=[["Warm black", "#1a1712", "light"], ["Iron-gall blue-black", "#1b2230", "light"], ["Sepia", "#3a2a1c", "light"], ["Graphite", "#2a2b2d", "light"], ["Deep green", "#1c2a22", "light"], ["Mulberry", "#2e1c26", "light"], ["Candle ink", "#d9cbb0", "dark"], ["Moon ink", "#c9ccd2", "dark"], ["Bone ink", "#d8d2c2", "dark"]], ACC=[["Teal", "#1f4a5c", "#78aabd"], ["Rubric red", "#a3271f", "#d9796f"], ["Bottle green", "#2d5a3d", "#8fbf9c"], ["Slate blue", "#2f4f7a", "#8fa9d4"], ["Terracotta", "#a24a2c", "#d99372"], ["Umber", "#7a4a22", "#d0a06a"], ["Plum", "#6a2f55", "#c48fb4"], ["Gold", "#8a6a1f", "#c9a45c"], ["Ink (no colour)", "same", "same"]], PRE=[["Scriptorium", "Parchment", "Iron-gall blue-black", "Rubric red", "Warm parchment with blue-black ink and red initials, like a manuscript."], ["Library", "Linen", "Warm black", "Bottle green", "Linen paper and green, a reading-room edition."], ["Letterpress", "Bone", "Warm black", "Ink (no colour)", "No accent at all: black initials, like a fine Bembo paperback."], ["Correspondence", "Ivory", "Iron-gall blue-black", "Slate blue", "Blue-black ink on ivory, like a fountain-pen letter."], ["Antiquarian", "Oatmeal", "Sepia", "Umber", "Brown ink on oatmeal, an old book in a warm room."], ["Grey day", "Oyster", "Graphite", "Teal", "Cool and quiet, closest to Tinct today but softer."], ["Rose", "Blush", "Mulberry", "Plum", "Faintly pink paper and mulberry ink, for romance and drama."], ["Botanical", "Sage", "Deep green", "Terracotta", "Green-grey paper, green ink, terracotta initials."], ["Candlelight", "Candle", "Candle ink", "Gold", "Dark warm paper, cream ink and gold, by a fire."], ["Nocturne", "Ink blue", "Moon ink", "Slate blue", "Blue-black night with silvery ink."], ["Forest", "Forest night", "Bone ink", "Bottle green", "Deep green dark mode, softer than black."], ["Slate", "Slate", "Moon ink", "Teal", "Tinct teal on a cool dark slate."]], T=["I stuffed a shirt or two into my old carpet-bag, tucked it under my arm, and started for Cape Horn and the Pacific. Quitting the good city of old Manhatto, I duly arrived in New Bedford. It was a Saturday night in December. Much was I disappointed upon learning that the little packet for Nantucket had already sailed, and that no way of reaching that place would offer, till the following Monday.", "As most young candidates for the pains and penalties of whaling stop at this same New Bedford, thence to embark on their voyage, it may as well be related that I, for one, had no idea of so doing. For my mind was made up to sail in no other than a Nantucket craft, because there was a fine, boisterous something about everything connected with that famous old island, which amazingly pleased me. Besides though New Bedford has of late been gradually monopolising the business of whaling, and though in this matter poor old Nantucket is now much behind her, yet Nantucket was her great original\u2014the Tyre of this Carthage;\u2014the place where the first dead American whale was stranded. Where else but from Nantucket did those aboriginal whalemen, the Red-Men, first sally out in canoes to give chase to the Leviathan? And where but from Nantucket, too, did that first adventurous little sloop put forth, partly laden with imported cobblestones\u2014so goes the story\u2014to throw at the whales, in order to discover when they were nigh enough to risk a harpoon from the bowsprit?"];
+const isDark=h=>lum(h)<.2;
+function lum(h){ const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)); return .2126*c[0]+.7152*c[1]+.0722*c[2]; }
+function cr(a,b){ const x=lum(a),y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
+function mix(a,b,t){ const p=i=>parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t; return '#'+[1,3,5].map(i=>Math.round(p(i)).toString(16).padStart(2,'0')).join(''); }
+let st={paper:'Parchment',ink:'Iron-gall blue-black',acc:'Rubric red',name:'Scriptorium'};
+const get=(L,n)=>L.find(x=>x[0]===n);
+function apply(){
+  const paper=get(PAPERS,st.paper)[1], dark=isDark(paper);
+  let ink=get(INKS,st.ink); if((ink[2]==='dark')!==dark){ ink=INKS.find(x=>x[2]===(dark?'dark':'light')); st.ink=ink[0]; }
+  const a=get(ACC,st.acc); const acc=a[1]==='same'?ink[1]:(dark?a[2]:a[1]);
+  // secondary grey: mix ink toward paper until it is ~5:1
+  let meta=ink[1]; for(let t=0;t<=0.9;t+=0.02){ const m=mix(ink[1],paper,t); if(cr(m,paper)<5.2) break; meta=m; }
+  const r=document.documentElement.style; r.setProperty('--paper',paper); r.setProperty('--ink',ink[1]); r.setProperty('--meta',meta); r.setProperty('--acc',acc); r.setProperty('--ha',dark?'.32':'.46'); r.setProperty('--hl',dark?'200,160,40':'255,214,40');
+  document.getElementById('name').textContent=st.name||'Your mix';
+  const t=(v,m)=>`<b class="${v>=m?'ok':'warn'}">${v.toFixed(1)}</b>`;
+  document.getElementById('cr').innerHTML=`<span>Text ${t(cr(ink[1],paper),7)}</span><span>Grey ${t(cr(meta,paper),4.5)}</span><span>Accent ${t(cr(acc,paper),4.5)}</span><span>${st.paper} · ${st.ink} · ${st.acc}</span>`;
+  for(const [id,L,key] of [['papers',PAPERS,'paper'],['inks',INKS,'ink'],['accs',ACC,'acc']]) document.querySelectorAll('#'+id+' button').forEach(b=>{ b.setAttribute('aria-pressed',String(b.dataset.n===st[key])); if(key==='ink'){ const k=get(INKS,b.dataset.n)[2]; b.disabled=(k==='dark')!==dark; } });
+}
+function swatches(id,L,key,pick){ const host=document.getElementById(id); for(const x of L){ const b=document.createElement('button'); b.type='button'; b.dataset.n=x[0]; b.innerHTML=`<i style="background:${pick(x)}"></i>${x[0]}`; b.onclick=()=>{ st[key]=x[0]; st.name=''; apply(); }; host.append(b); } }
+swatches('papers',PAPERS,'paper',x=>x[1]); swatches('inks',INKS,'ink',x=>x[1]); swatches('accs',ACC,'acc',x=>x[1]==='same'?'#1a1712':x[1]);
+const first=T[0].slice(1).split(' ');
+document.getElementById('txt').innerHTML=`<p><span class="init">${T[0][0]}</span><span class="sc">${first.slice(0,3).join(' ')}</span> ${first.slice(3).join(' ').replace('a Saturday night in December','<span class="hl">a Saturday night in December</span>')}</p><p>${T[1]}</p>`;
+const pre=document.getElementById('pre');
+for(const p of PRE){ const paper=get(PAPERS,p[1])[1], dark=isDark(paper), ink=get(INKS,p[2])[1], a=get(ACC,p[3]); const acc=a[1]==='same'?ink:(dark?a[2]:a[1]);
+  const b=document.createElement('button'); b.type='button';
+  b.innerHTML=`<div class="mini" style="background:${paper};color:${ink}"><div class="n" style="color:${acc}">CHAPTER II</div><div class="t">The Carpet-Bag</div><div class="x"><b style="color:${acc}">I</b>${T[0].slice(1,260)}…</div></div><div class="cap"><b>${p[0]}</b><span>${p[4]}</span></div>`;
+  b.onclick=()=>{ st={paper:p[1],ink:p[2],acc:p[3],name:p[0]}; apply(); window.scrollTo({top:0,behavior:'smooth'}); }; pre.append(b); }
+apply();
+</script>
