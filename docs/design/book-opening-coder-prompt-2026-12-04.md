@@ -1,99 +1,151 @@
 # Brief: the book opening (library cover → open book)
 
-You are implementing a design that Anders has approved in mockups. This brief describes what changes in **existing** code; most of the machinery already exists. Read the whole brief before starting, then do step 0 and stop.
+You are implementing a design Anders approved in mockups. Almost all the machinery exists already; this brief says exactly what changes, what must not change, and how to show your work. **Read all of it, then do step 0 and stop.**
 
-## The design, in one paragraph
+## 1. The design in one paragraph
 
-Clicking a cover in the library lifts it off the shelf, flies it to the middle of the screen as a closed book, pauses for a breath, then the cover swings open on its spine. The inside of the cover is the **frontispiece** (the cover's painting, framed as a plate) and it faces the **title page** (title, the edition choice with a live sample sentence, a few quiet links, and "begin reading"). The binding around the pages is the cover's own colour and turns with the cover, so nothing changes colour. A reader who already has a place in the book gets a shorter version that goes straight on to their page in the reader.
+Clicking a cover in the library lifts it off the shelf and flies it to the middle of the screen as a closed book; after a breath the cover swings open on its spine. The inside of the cover is the **frontispiece** (the cover's picture, framed as a plate) and it faces the **title page**: author, title, the edition choice with a live sample sentence, *introduction · the cast*, **begin reading**, *add to shelf*. The binding is the cover's own colour and turns with the cover, so nothing changes colour. A reader who already has a place in the book gets a short version that goes straight on to their page in the reader.
 
-## The spec is the mockups
+## 2. Where things are
 
-Open these in a browser and play them; where this brief and a mockup disagree, ask.
+- **Start from `origin/main`** (it has the new covers, published 1 Dec, #941). Create your branch from it.
+- The mockups live only on branch `claude/happy-brown-0x2zcz`. Get them with `git fetch origin claude/happy-brown-0x2zcz && git checkout FETCH_HEAD -- docs/design/` into a scratch copy, or read them with `git show`. Do not commit them to your branch.
 
-| File (in `docs/design/`) | What it shows |
+| Mockup (`docs/design/`) | Use it for |
 |---|---|
-| `book-opening-motion-2026-12-04.html` | The motion, playable: first visit, returning reader, close, slow motion ×4, reduced motion. Beat table at the bottom. |
-| `book-opening-desktop-2026-12-04.html` | The front matter spreads at rest (spread 2 is the title spread this brief builds). |
-| `book-opening-mobile-2026-12-04.html` | Phone: the same pages one at a time. |
-| `bible-opening-stress-test-2026-12-04.html` | The same opening for the Bible (four editions, round frontispiece). |
-| `design-directions-2026-12-04.html` | Context only: all of the day's directions and which are agreed. |
+| `book-opening-motion-2026-12-04.html` | **The target.** Motion (first visit, returning reader, close, slow motion ×4, reduced motion), the landed title spread, and the beat table. `window.seek(ms, returning)` freezes any frame. |
+| `bible-opening-stress-test-2026-12-04.html` | **The target for the Bible**: round frontispiece, four editions, maroon binding. Only its top section (the motion and landed spread) is in scope; the contents, Genesis and Psalms spreads below it are a later reader brief. |
+| `book-opening-mobile-2026-12-04.html` | Phone page style only (step 4). Its half-title, colophon and contents pages are out of scope. |
+| `book-opening-desktop-2026-12-04.html`, `design-directions-2026-12-04.html` | Context only. Older details there (a "read with an angle" link, a frontispiece caption, the closed book as a click-through page) are **superseded**. |
 
-The mockups were built with scripts in a scratch area, not in this repo. Treat them as the visual target, not as code to copy.
+**This brief wins over every mockup.** If you find a difference not listed here, ask in step 0.
 
-## What exists today (verified 4 December; re-check line numbers)
+## 3. What changes and what does not
 
-- **The library is static HTML + plain JS modules**, not React: `app/public/lab/library_2/index.html`, `app.js`, `motion.js`, `catalogue.js`, `styles.css`, served at `/library` (`app/vite.config.ts` ~302).
-- **A cover-to-centre animation already exists.** `coverButton()` → `openBook(book, canvas)` (`app.js` ~239) → `animateBook(to)` (~224, 1500 ms open, 650 ms close, instant under `reduced`). Geometry: `destination()` and `bookFrame()` in `motion.js`. **Today the cover opens first, at the shelf, then zooms** (`bookFrame`: open over t 0–.48, zoom over .48–1).
-- The overlay is `#book-overlay` → `#book-shape` → `#paper` (`#intro`) and `#turning-cover` with `.cover-front` (canvas `#moving-cover`) and `.cover-back` (`#book-slip`, the author "flap": portrait, caption, biography).
-- The intro (`renderIntro()`, `app.js` ~247–295) has tabs Preface / Characters / Pick edition and buttons "Begin reading →", "＋ Add to shelf", "← Back".
-- Below 1100 px wide (or short screens) `destination()` returns a full-screen **tour** layout with `animateTour()`; that is the phone path.
-- **Begin reading** → `startReading()` → `readerDestination()` (`catalogue.js` ~107) → `api.readerDestination` (`app/src/libraryTwoReading.ts` ~275–326), which writes the sessionStorage hand-off `tinct:lab-reader-handoff` and returns `/reader`; `location.assign('/reader')`; leaving fades to paper (`body.leaving`).
-- The cover tone already exists: `--cover-tone` from `book.coverTone` (from `coverColor` in `bookRegistry.ts` via the catalogue).
-- `reduced` in `app.js` (~21) is true for prefers-reduced-motion **or** e-ink.
-- Saved places: the library's private `placeFor(bookId)` / `introductionProgress(bookId)` in `libraryTwoReading.ts`. Bible places are keyed per biblical book (`genesis`, `psalms`…), not `bible`.
-- Edition lists: `Book.editions` in `bookRegistry.ts`; Bible: `bibleEditions()` in `app/src/lab/labPrefs.ts`. Library side: `availableEditions()` / `choices()` in `app.js`.
-- Chapter text: `/data/editions-chapters/{bookId}-{editionKey}/ch0001.json` → `paragraphs[]` (check the exact folder naming per edition before relying on it).
+**Changes (library page only, `app/public/lab/library_2/`):**
+- The open/close motion for a cover click (`motion.js`, `animateBook`, `openBook`, `closeBook` in `app.js`).
+- What is inside the opened book: the author flap (`#book-slip` on `.cover-back`) and the tabbed intro (`renderIntro`) are replaced by the frontispiece and the title page. Their content moves (section 5); nothing is lost except "Compare with" (decision D2).
+- The phone tour (`animateTour`, `tourProgress`, flap → "Continue →" → intro) becomes cover → title page (step 4).
+- A new build script and one generated data file (section 6), plus the frontispiece images it produces.
+- The checks that assert on the old flap/tabs (section 8), updated to the new flow.
 
-## What to build
+**Does not change — do not touch, restyle or "tidy":**
+- **The reader** (`/reader`, everything under `app/src/lab/`): its pages, pagination, chapter headings, the Bible chapter covers (`LabChapterCover`), Psalms setting (`labPoetry.ts`), primer / catch me up / recap (those are a separate reader brief).
+- **The selection pop-up menu** (explain, ask, highlight, note…), **highlights** and their look, **notes**, the **margin** and chat/AI panel.
+- **The settings menu**, the **edition sheet** (`LabV2Sheet`, including compare), themes, fonts, e-ink settings, audio.
+- **Position and sync code**: `labPosition*`, `labPositionStore`, `useLabPositionSync`, `libraryTwoReading.ts` (call its existing API only), the reader hand-off format.
+- **The rest of the library**: shelves, search, the reading table, Reading now / Continue paths (they already go straight to the reader; leave them), the librarian orb, menus, sign-in, pricing, the featured hero.
+- **Cover artwork and `coverColor` in `bookRegistry.ts`.**
+- Anything not named under "Changes". If you think something else must change, stop and ask.
 
-### A. Motion (`motion.js`, `app.js`)
-1. Reorder the motion: **fly first, then open.** Beats and timings (first visit / returning):
+## 4. The motion
 
-   | Beat | First visit | Returning | What happens |
-   |---|---|---|---|
-   | Lift | 0–120 ms | 0–100 ms | Cover rises ~6 px, scale ×1.03, shadow deepens. |
-   | Fly | 120–640 ms | 100–520 ms | Cover grows from its shelf rectangle to the closed book, centred (the right-hand page's size, centred on screen). Page block (page edges) slides out from behind it. Library dims to the reading-room background. Easing `cubic-bezier(.2,.7,.2,1)`. |
-   | Rest | 640–780 ms | none | Closed book, still. |
-   | Open | 780–1680 ms | 520–1060 ms | Cover rotates 0 → −180° about its left edge (perspective ~2600 px) while the whole book slides right by half a page so the spread ends centred. Easing `cubic-bezier(.45,.05,.2,1)`. Right-hand board appears in the first 20 % of the turn. |
-   | Settle | 1560–1860 ms | 940–1200 ms | Quiet chrome (back link) fades in. |
+Pure functions in `motion.js` replace `bookFrame`'s normalised 0–1 model: export the two plans and a frame function, e.g. `openingFrame(source, target, ms, plan)` → `{x, y, w, h, angle, slide, lift}`; unit-test them.
 
-2. **Skip:** any click, key or wheel during the motion jumps to the end state.
-3. **Close** (back link, backdrop, Esc, browser back as today) plays the same motion backwards and returns the cover to its shelf slot, then restores focus to the cover (the existing `closeBook` behaviour).
-4. **Reduced motion / e-ink:** keep today's behaviour (instant). Do not add new motion paths for them.
-5. Lighting during the turn must stay subtle: at most ~30 % darkening on the cover's outside, ~10 % on its inside, ~22 % on the gutter side of the right page. The pages must never read as grey.
+| Beat | First visit | Returning | What happens |
+|---|---|---|---|
+| Lift | 0–120 ms | 0–100 ms | Cover rises ~6 px, ×1.03, shadow deepens. **Starts on click**, while data loads in parallel. |
+| Fly | 120–640 ms | 100–520 ms | Cover grows from its shelf rectangle to the closed book: the size of one page of the landed spread, centred on screen. Page edges slide out from behind it. Library dims to the reading-room background. `cubic-bezier(.2,.7,.2,1)`. |
+| Rest | 640–780 ms | — | Still. If data is not ready, the rest beat holds until it is (show nothing extra). |
+| Open | 780–1680 ms | 520–1060 ms | Cover rotates 0 → −180° about its left edge (perspective ~2600 px) while the book slides right by half a page so the spread ends centred. Right-hand board appears in the first 20 % of the turn. `cubic-bezier(.45,.05,.2,1)`. |
+| Settle | 1560–1860 ms | 940–1200 ms | The back link fades in. |
 
-### B. Binding (no colour change)
-- The board behind the right page and the board on the inside of the cover are both `var(--cover-tone)`; the inside board is attached to the turning cover, so the left half of the binding arrives with the cover. **No element may change colour or fade in its own colour after landing.** (This was the bug in an earlier mockup: a fixed teal binding faded in under a maroon Bible.)
+- **Close** (back link, backdrop, Esc, browser/phone back): the same motion backwards, compressed to **650 ms**, into the cover's current shelf slot (re-measure: the library may have scrolled, or it was opened from search), then focus returns to that cover, as `closeBook` does today.
+- **Input during the motion:** clicks and keys finish the motion and are swallowed (they must not close the book or hit the title page); input in the first 300 ms is ignored (no double-open); **Esc closes**.
+- **Reduced motion and e-ink** (`reduced` in `app.js`): no motion, the open spread is simply there; close is instant. Same for returning readers.
+- **Lighting during the turn:** at most ~30 % darkening on the cover's outside, ~10 % on its inside, ~22 % on the gutter edge of the right page. Pages must never read as grey.
 
-### C. The title spread (replaces the flap and the tabs)
-- **Left page (inside of the cover): frontispiece.** The cover painting without lettering, framed as a plate (1 px rule, 10 px paper, 1 px rule), centred, with nothing else. Round covers (layout `round`, e.g. the Bible) get a round plate. Source of the image: see Decision 1.
-- **Right page: title page**, top to bottom, centred: author in spaced small caps; title (EB Garamond 500, ~66 px desktop); subtitle in italic if the book has one; ornament ⁂ in teal; the **edition choice**; the **sample sentence**; a row of small-caps links **introduction · the cast** (cast only where the book has characters); **begin reading**; **add to shelf**; "TINCT" in spaced small caps at the foot.
-- **Edition choice:** pills, the current one filled ink. Two editions → one row; up to four → two rows (Bible). Picking one updates the sample instantly and is what "begin reading" opens.
-- **Sample sentence:** the opening of chapter 1 in the chosen edition, cut at a sentence end, ~120–200 characters, in italic, wrapped in quotation marks, verse numbers stripped. Fetch lazily; reserve its height so the page does not jump.
-- **introduction** opens today's Preface content plus the author section from today's flap (portrait, biography) **inside the book**, on the right page, with a back link to the title page. **the cast** opens today's Characters content the same way. Nothing is removed, only moved.
-- No "read with an angle" link (it has no UI today).
-- Phone (tour layout): the cover grows to fill the screen, then turns away onto the title page; frontispiece is skipped on phone.
+## 5. The open book
 
-### D. Returning readers
-- If the book (for the Bible: any biblical book) has a saved place, the short motion runs and then hands straight to `/reader` through the existing `readerDestination()` path with the saved place. No title page. The existing fade to paper covers the page load.
-- Where the library today already goes straight to `/reader` (Reading now, Continue, the shelf), add the short motion only if it is a one-line change; otherwise leave those paths alone and note it.
+**Binding (no colour change).** Both boards use the book's **binding colour** from the generated data (section 6): the board behind the right page, and the inside board attached to the turning cover, so the left half arrives with the cover. A slight top-to-bottom gradient of that colour is fine. No element may change colour, or fade in its own colour, after landing. Use the binding colour, not `--cover-tone` (`coverColor` is wrong for some books, e.g. the Bible's is brown while its cover is maroon).
 
-## Out of scope (do not touch)
-- The reader (`app/src/lab/**`), its pagination, and **all position code** (`labPosition*`, `useLabPositionSync`). The opening lives entirely in the library page. If you believe a reader change is needed, stop and ask.
-- Contents and dedication spreads, chapter one as a spread, page-curl turns, the Bible contents spread, Psalms line setting (`labPoetry.ts` joins Psalms lines on purpose today; changing that is a separate decision).
-- Cover artwork itself, pricing, sign-up, AI features.
+**Left page: frontispiece.** The generated frontispiece image as a plate (1 px rule, 10 px paper, 1 px rule), centred, nothing else: no caption. A round plate where the data says `round` (the Bible). Books with no frontispiece (books readers added, typeset covers): the inside of the cover is plain paper.
 
-## Decisions (defaults are the recommendation; Anders confirms in step 0)
-1. **Frontispiece source.** Best: the unlettered paintings from the 30 Nov cover run (Anders may have them; they were never committed). Default if not: crop the picture region out of each cover using its layout from `docs/design/covers-library-2026-11-30/plan.json` + the layout boxes in `render-all.cjs` (`band`, `arch`, `round`, `panel`, `plate`: the image box; `full`: the middle band, clear of title and author). Pre-generate these crops as static files with a script; never crop at runtime.
-2. **Returning-reader paths:** only cover clicks in the main library grid get the motion (D, second bullet).
-3. **Timing totals:** ~1.9 s first visit, ~1.2 s returning. If it feels slow in the browser, scale all beats together; do not drop the rest beat.
+**Right page: title page**, centred, top to bottom, as in the mockup's landed frame:
+1. Author line in spaced small caps (`authorLine` from the data, else the catalogue author).
+2. Title, EB Garamond 500 (~66 px desktop). Subtitle in italic only if the data has one.
+3. ⁂ in teal.
+4. **Edition pills**, one per selectable edition (`availableEditions()`), current one filled ink, label = the data's `editionLabel` override else `edition.label`. Wrap to more rows as needed. Picking one updates the sample at once and is what begin reading opens. Single-edition books: one filled pill.
+5. **Sample** for the chosen edition from the data, in italic quotation marks; for the Bible a small-caps reference line under it ("genesis 1 : 1–2"). Height reserved from the start (no jump). No sample in the data → leave the line out.
+6. *introduction · the cast* in small caps, teal (cast only when the book has characters).
+7. **begin reading**: EB Garamond italic ~22 px, teal, 1 px underline. The primary action; it calls the existing `startReading()` unchanged.
+8. *add to shelf*: small caps, muted, the existing save behaviour.
+9. "TINCT" in spaced small caps at the foot.
 
-## How to work (this is what keeps mistakes cheap)
-0. **Before writing code:** reply with (a) the plan as a short list of file changes, (b) every assumption you are making, (c) questions where this brief is unclear or conflicts with the code, (d) how you will verify each acceptance item below. Then wait for Anders.
-1. Make the change in small commits on a branch: motion reorder → binding → title spread → returning readers.
-2. Keep the motion math in pure functions in `motion.js` and unit-test them (beat boundaries, end states, reverse = mirror).
-3. After each step, capture Playwright screenshots of the stage at 1440×900 and 390×844 at t = 0, 350, 700, 1000, 1250 ms and the end state (pause the animation and seek, as the mockup's `seek()` does), and put them next to the matching mockup frames for Anders. Use `/opt/pw-browsers/chromium`; the dev server is on port 3001 (set `BASE_URL`, the Playwright configs default to 5173).
-4. Run `npm test` and the existing library checks (`app/public/lab/library_2/checks/`, `app/scripts/check-library-*.mjs`, `e2e/library-*.spec.ts`) before every push.
-5. **Do not deploy.** Push the branch and share screenshots; Anders reviews it live in the dev server first. This is a change to the reading experience, so it needs his sign-off (CLAUDE.md, Escalate).
+**introduction** shows today's Preface plus the author section from the old flap (portrait, caption, biography) on the right page, scrolling within the page, with "← title page" at its top. **the cast** shows today's Characters content the same way. The `book_intro_viewed` funnel event fires when the title page is shown.
 
-## Acceptance
-- [ ] First visit, desktop: motion matches the mockup frames; ends on frontispiece + title page; nothing changes colour at any frame.
-- [ ] Bible: maroon binding throughout, round frontispiece, four edition pills, sample changes with the pick (Genesis 1:1–2 differs by edition).
+**Dark reader theme:** the pages follow the existing `.reader-dark` variant; the binding stays the binding colour.
+
+## 6. Data, generated once (step 1)
+
+Write `app/scripts/build-book-openings.mjs` that writes `app/public/lab/library_2/openings.json` and `app/public/lab/library_2/frontispieces/{id}.webp` (+ `@2x`). Commit the outputs. The library loads `openings.json` once; nothing is computed at runtime. Shape (values are examples):
+
+```json
+{ "moby-dick": {
+    "binding": "#1d3540",
+    "frontispiece": { "src": "frontispieces/moby-dick.webp", "shape": "rect" },
+    "authorLine": null, "subtitle": "or, The Whale",
+    "samples": { "original-en": { "text": "Call me Ishmael. …" }, "modern-en": { "text": "…" } },
+    "editionLabel": {} },
+  "bible": { "binding": "#4a1a19", "frontispiece": { "src": "frontispieces/bible.webp", "shape": "round" },
+    "authorLine": "The Old and New Testaments",
+    "samples": { "bsb-en": { "text": "In the beginning God created…", "ref": "Genesis 1:1–2" } } } }
+```
+
+- **binding**: the median colour of the cover's outer 4 % border in `/covers/v2/{id}.webp`, darkened ~8 %.
+- **frontispiece**: crop the picture area of the cover using the layout in `docs/design/covers-library-2026-11-30/plan.json` (`layout` per id) and the image boxes in that folder's `render-all.cjs`: `band`, `arch`, `panel`, `plate` → their image box; `round` → the circle, `shape: "round"`; `full` → the middle band clear of title and author. Scale to the published cover size (they were re-rendered at double size). If Anders supplies the unlettered paintings from the cover run (decision D1), use those instead. No layout → omit the frontispiece.
+- **samples**: the opening of chapter 1 of each edition, read at build time from `app/public/data/editions/` or `editions-chapters/` (whichever the book has). Skip epigraphs, salutations, headings and lines in `_italics_`; strip verse numbers; end at a sentence end, 80–200 characters; if the first sentence is longer, cut at a clause and end with "…". Print every sample to a review file `app/scripts/book-openings-review.md` for Anders.
+- **overrides**: a hand-edited `app/scripts/book-openings-overrides.json` (subtitle, authorLine, sample text, editionLabel) merged last. Seed it with: Moby-Dick subtitle "or, The Whale"; Bible authorLine "The Old and New Testaments"; Bible edition labels "berean standard", "king james · 1611", "world english", "catholic · 73 books".
+
+## 7. Returning readers
+
+- In `openBook`, ask the existing API before choosing the plan: returning = `(await api.introductionProgress(book.id))` shows a place beyond chapter 1 page 1. For the Bible use `book.id = 'bible'`; the API already folds the biblical books in. Do not change `libraryTwoReading.ts`.
+- Returning: the short plan; the pages under the cover are blank paper; the existing fade to paper (`body.leaving`) starts when the cover starts opening; then the existing `startReading()` path with the saved place. No title page.
+- A finished book counts as returning.
+
+## 8. Checks that will break (update them, in the same commit as the change)
+
+These assert on `#slip-next`, `#book-slip`, `#slip-copy` or `[data-tab=characters]`:
+- `app/scripts/check-reviewed-introductions.mjs`
+- `app/scripts/check-library-public.mjs` (~136)
+- `app/scripts/android/check-native.mjs` (~54–62)
+- `app/e2e/library-add-to-tinct.spec.ts` (~498)
+
+Update them to the new flow. Do not keep hidden legacy elements to satisfy them, and do not delete assertions; list every changed assertion in your PR description. Bump the `?v=` query on every changed library file and import (`index.html`, imports in `app.js`).
+
+## 9. How to work
+
+0. **Before writing code, reply with:** (a) the plan as a list of file changes per step; (b) every assumption you are making; (c) questions where this brief is unclear or conflicts with the code; (d) how you will verify each acceptance item. Then wait for Anders.
+1. **Step 1: data.** Script, `openings.json`, frontispieces, review file. Show Anders a contact sheet of all frontispieces with their binding colours, and the samples file. Wait for sign-off.
+2. **Step 2: desktop.** Motion + binding + title spread + introduction/cast, in one reviewable step (the flap sits where the frontispiece goes, so they cannot be reviewed apart).
+3. **Step 3: returning readers.**
+4. **Step 4: phone** (`destination().tour`): the cover grows to fill the screen, then turns away onto the title page (no frontispiece); remove the flap step and `tourProgress`. Back link top left; phone back closes. Only after desktop is signed off.
+
+After steps 2–4: screenshots at 1440×900 and 390×844 of t = 0, 350, 700, 1000, 1250 ms and the end state (first visit), t = 300, 700 and end (returning), and t = 200, 450 ms of a close, each next to the matching mockup frame (`seek()`); plus a strip sampled every 40 ms where the binding pixels are measured to prove they never change colour.
+
+Run `npm test`, the four checks above, `app/public/lab/library_2/checks/`, `app/scripts/check-library-*.mjs` and `app/e2e/library-*.spec.ts` before every push. Dev server: port 3001; the Playwright configs (in `app/e2e/`) default to 5173, so set `BASE_URL`; Chromium is `/opt/pw-browsers/chromium`. To test a returning reader, seed a position for the test user or stub `introductionProgress`.
+
+**Do not deploy.** This overrides the deploy-after-verify default in `AGENTS.md`: it changes the reading experience, so Anders reviews it in the dev server first (CLAUDE.md, Escalate).
+
+## 10. Acceptance
+
+- [ ] First visit, desktop: frames match the mockup; lands on frontispiece + title page; the binding-pixel strip shows no colour change.
+- [ ] Bible: maroon binding throughout, round frontispiece, four edition pills, the sample and reference change with the pick.
+- [ ] Test books: Moby-Dick, Frankenstein, the Bible, a single-edition book, a book without characters, a book readers added (no frontispiece), a search-only book (War and Peace).
 - [ ] Edition pick + begin reading opens `/reader` at chapter 1 in that edition.
-- [ ] introduction / the cast open inside the book and come back to the title page; add to shelf works as today.
-- [ ] Returning reader (book or any biblical book with a saved place): short motion, lands at the saved place in `/reader`.
-- [ ] Close plays backwards to the right shelf slot (also after scrolling the library while open, and when opened from search) and focus returns to the cover.
-- [ ] Any click/key mid-motion skips to the end; no double-open on double click.
-- [ ] Reduced motion and e-ink: instant, no motion.
-- [ ] Phone (390×844): cover grows full screen, turns to the title page; begin reading works.
-- [ ] `npm test` and the library checks pass; no console errors.
+- [ ] introduction and the cast open inside the book and return to the title page; add to shelf works as today.
+- [ ] Returning reader (incl. any biblical book, and a finished book): short motion, lands at the saved place.
+- [ ] Close: 650 ms backwards into the right slot (also after scrolling, and from search); focus returns to the cover; Tab stays inside the open book.
+- [ ] Mid-motion clicks/keys only finish it; double-click opens once; Esc closes.
+- [ ] Reduced motion and e-ink: no motion anywhere.
+- [ ] Browser back from `/reader` restores the library correctly (bfcache `pageshow`).
+- [ ] No layout shift when the sample loads; no console errors.
+- [ ] Phone (390×844): cover grows full screen, turns to the title page; begin reading works; back closes.
+- [ ] Everything in "Does not change" behaves exactly as before.
+
+## 11. Decisions (defaults stand unless Anders says otherwise in step 0)
+
+- **D1 Frontispiece source:** crops from the covers (section 6). Better, if Anders has them: the unlettered paintings from the 30 Nov cover run.
+- **D2 "Compare with":** leaves the opening. The reader's edition sheet already offers compare; the default compare pairing stays as today.
+- **D3 Returning readers do not see the title page.** Its parts stay reachable in the reader (edition sheet) and the library's existing book-detail route.
+- **D4 Close speed:** 650 ms.
