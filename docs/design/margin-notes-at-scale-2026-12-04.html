@@ -13,7 +13,7 @@ body{margin:0;background:var(--wall);color:var(--ink-ui);font-family:var(--ui);p
 h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)} h2{margin:0;font:500 25px/1.2 var(--serif)}
 .lead{margin:0;font:400 18.5px/1.5 var(--serif);color:var(--muted);max-width:72ch}
 section{display:grid;gap:14px}
-.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 26px;margin:0;padding:0;list-style:none}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 26px;margin:0;padding:0;list-style:none}
 @media (max-width:860px){.why{grid-template-columns:1fr}}
 .why li{border-top:1px solid var(--line);padding-top:10px;font-size:14px;line-height:1.5;color:var(--muted)}
 .why b{display:block;font:500 18px/1.25 var(--serif);color:var(--ink-ui);margin-bottom:2px}
@@ -93,6 +93,12 @@ section{display:grid;gap:14px}
 .hoverline{position:absolute;left:-36px;width:30px;height:1px;background:rgba(31,74,92,.35)}
 .mn.draft .k{left:-20px}
 .selw{background:rgba(31,74,92,.16)}
+/* the reader's own notes: their ink, their highlight colour */
+.mn.note{box-shadow:inset 2px 0 0 #e0b437}
+.mn.note .k{color:#a67c12}
+.mn.note .lb{color:#8a6a1f}
+.mn.note .tx{font:italic 400 16.5px/1.4 var(--serif);color:#1a1712;-webkit-line-clamp:3}
+.mine{background:linear-gradient(100deg,transparent 0 2px,rgba(255,214,40,.42) 4px calc(100% - 4px),transparent calc(100% - 2px))}
 </style>
 <div class="wrap">
   <header style="display:grid;gap:12px"><h1>Many notes, open questions, and the pop-up</h1>
@@ -118,6 +124,8 @@ section{display:grid;gap:14px}
   <ul class="why">
     <li><b>The gutter is always free</b>Notes never cover the strip between the text and the margin. Hovering it shows a small teal plus level with the line under the pointer; clicking adds a note to that line, the way you'd click empty margin on a quiet page. Selecting words does the same, anchored to the words.</li>
     <li><b>The new note takes the open slot</b>The draft opens level with its line, with the writing line ready and "explain · simplify · define · highlight" beneath it. Whatever note was open folds to one line. Notes below shift down; any that no longer fit join the "and more" line.</li>
+    <li><b>Your notes are in your ink</b>Your own notes are set darker and a size larger than the AI's, in italic, with a rule and number in the colour of your highlight, and the passage carries that highlight. Their label is "you" and the date. AI notes stay grey and roman, so a glance down the margin shows what you thought and what you asked.</li>
+    <li><b>The plus only shows on hover</b>It is the second way in. Selecting words works everywhere, including touch screens, and pressing N writes a note at the current selection or line. The first time someone opens the margin, the plus shows once by the first line.</li>
     <li><b>Numbers settle after saving</b>While drafting, the note is marked with a plus rather than a number, so nothing renumbers under your eyes. Once saved or answered, it takes its place in the order and the numbers below move up by one.</li>
   </ul></section>
 
@@ -157,7 +165,7 @@ const NOTES=[
  {ph:'Cato throws himself upon his sword',lb:'ask',q:'Who is Cato here?',tx:'Cato the Younger, who killed himself rather than live under Caesar.'},
  {ph:'Manhattoes',lb:'define',tx:'An old name for the people of Manhattan, from the Dutch colony.'},
  {ph:'Circumambulate',lb:'define',tx:'To walk all the way around.'},
- {ph:'water-gazers',lb:'your note',note:1,tx:'Everyone is drawn to the edge.'},
+ {ph:'water-gazers',lb:'your note',note:1,d:'28 Nov',tx:'Everyone is drawn to the edge. Same as us on the pier at Dragør last summer.'},
  {ph:'Corlears Hook',lb:'define',tx:'A point on Manhattan\'s East River shore.'},
  {ph:'silent sentinels',lb:'explain',tx:'Guards on watch: the crowds stand as if on duty, staring out to sea.'},
  {ph:'all landsmen',lb:'ask',q:'Why stress that they are landsmen?',tx:''},
@@ -172,14 +180,14 @@ function build(root,v){
   const list=NOTES.map(n=>Object.assign({},n,{open:v===0?n.open:0}));
   if(v===2) list.splice(4,0,{ph:'strong moral principle',draft:1});
   const found=list.map(n=>({n,a:wrap(txt,n.ph)})).filter(x=>x.a);
-  let k=0; found.forEach(f=>{ if(f.n.draft){ f.a.className='selw'; return; } k++; f.k=k; const s=document.createElement('span'); s.className='ref'; s.textContent=k; f.a.after(s); });
+  let k=0; found.forEach(f=>{ if(f.n.draft){ f.a.className='selw'; return; } if(f.n.note) f.a.className='mine'; k++; f.k=k; const s=document.createElement('span'); s.className='ref'; s.textContent=k; f.a.after(s); });
   const sc=col.getBoundingClientRect().width/col.offsetWidth; const cTop=col.getBoundingClientRect().top;
   const LIMIT=col.offsetHeight-150; let bottom=40; const over=[];
   found.forEach(f=>{ const y=(f.a.getClientRects()[0].top-cTop)/sc-3; const n=f.n; const el=document.createElement('div');
     if(n.draft){ el.className='mn open draft'; el.innerHTML=`<span class="k">+</span><div class="lb">new note</div><div class="field" style="margin-top:6px"><span class="ph">Ask, or write a note<span class="caret"></span></span></div><div style="margin-top:8px;font:400 12.5px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta)"><a style="color:var(--acc)">explain</a> · <a style="color:var(--acc)">simplify</a> · <a style="color:var(--acc)">define</a> · <a style="color:var(--acc)">highlight</a></div>`; }
     else { el.className='mn'+(n.note?' note':'')+(n.open?' open':' one');
       if(n.open){ f.a.classList.add('on'); el.innerHTML=`<span class="k">${f.k}</span><div class="lb">explain</div><div class="a"><p><span class="sc">"Hypos" is short for hypochondria,</span> the period's word for low spirits. Ishmael's dark moods get so strong he has to stop himself picking fights in the street.</p></div><div class="q">Why would he knock off hats?</div><div class="a"><p>It's a comic picture of despair turning into petty aggression: not violence, just rudeness. Going to sea is his alternative.</p></div><div class="field"><span class="ph typed">And why the sea, rather than anything else<span class="caret"></span></span><span class="go">ask ↵</span></div>`; }
-      else el.innerHTML=`<span class="k">${f.k}</span><div class="lb">${n.lb}</div><div class="tx">${n.q||n.tx}</div>`; }
+      else el.innerHTML=`<span class="k">${f.k}</span><div class="lb">${n.note?'you · '+(n.d||'3 Dec'):n.lb}</div><div class="tx">${n.q||n.tx}</div>`; }
     col.append(el); const top=Math.max(y,bottom+12);
     if(top+el.offsetHeight>LIMIT){ el.remove(); over.push(f.k); return; }
     el.style.top=top+'px'; bottom=top+el.offsetHeight; });
