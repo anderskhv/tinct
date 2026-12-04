@@ -158,7 +158,7 @@ final class TinctCrashReporter {
                 ApplicationExitInfo exit = exits.get(i);
                 if (exit.getTimestamp() <= seen) continue;
                 newest = Math.max(newest, exit.getTimestamp());
-                if (!worthReporting(exit.getReason())) continue;
+                if (!worthReporting(exit.getReason(), context.getPackageName().equals(exit.getProcessName()), exit.getDescription())) continue;
                 StringBuilder detail = new StringBuilder();
                 detail.append("process: ").append(exit.getProcessName()).append('\n');
                 detail.append("ended: ").append(timestamp(exit.getTimestamp())).append('\n');
@@ -177,8 +177,14 @@ final class TinctCrashReporter {
         }
     }
 
-    /** Exits that are not a crash: the reader or the system stopping the app normally, an update, a self-restart. */
-    static boolean worthReporting(int reason) {
+    /**
+     * Whether an exit explains a closed app. The app's own process: anything but a normal stop (the reader or the
+     * system closing it, an update, the app's own restart). Another of its processes (the WebView renderer, which
+     * Android retires as "isolated not needed" whenever the app stops): only a crash, ANR or low-memory kill.
+     */
+    static boolean worthReporting(int reason, boolean mainProcess, String description) {
+        if (!mainProcess) return reason == 3 || reason == 4 || reason == 5 || reason == 6; // LOW_MEMORY, CRASH, CRASH_NATIVE, ANR
+        if (description != null && description.contains("isolated not needed")) return false;
         // REASON_EXIT_SELF 1, USER_REQUESTED 10, USER_STOPPED 11, PACKAGE_STATE_CHANGE 15, PACKAGE_UPDATED 16.
         return reason != 1 && reason != 10 && reason != 11 && reason != 15 && reason != 16;
     }

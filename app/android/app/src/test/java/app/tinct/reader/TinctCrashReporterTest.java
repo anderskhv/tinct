@@ -16,9 +16,14 @@ public class TinctCrashReporterTest {
 
     @Test
     public void crashesAndKillsAreReportedNormalExitsAreNot() {
-        for (int crash : new int[] { 0, 2, 3, 4, 5, 6, 7, 9, 12, 13 }) assertTrue(TinctCrashReporter.worthReporting(crash));
+        for (int crash : new int[] { 0, 2, 3, 4, 5, 6, 7, 9, 12, 13 }) assertTrue(TinctCrashReporter.worthReporting(crash, true, null));
         // Exit self (the app's own restart), the reader closing it, an update.
-        for (int normal : new int[] { 1, 10, 11, 15, 16 }) assertFalse(TinctCrashReporter.worthReporting(normal));
+        for (int normal : new int[] { 1, 10, 11, 15, 16 }) assertFalse(TinctCrashReporter.worthReporting(normal, true, null));
+        // The WebView renderer retired after the app stopped (seen on every relaunch in the emulator run) is not a crash;
+        // the renderer crashing or being killed for memory is.
+        assertFalse(TinctCrashReporter.worthReporting(13, false, "[ISOLATED NOT NEEDED] isolated not needed"));
+        assertFalse(TinctCrashReporter.worthReporting(13, true, "[ISOLATED NOT NEEDED] isolated not needed"));
+        for (int crash : new int[] { 3, 4, 5, 6 }) assertTrue(TinctCrashReporter.worthReporting(crash, false, null));
         assertEquals("native crash", TinctCrashReporter.reasonName(5));
         assertEquals("low memory (killed by Android)", TinctCrashReporter.reasonName(3));
     }
