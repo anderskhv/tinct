@@ -1,0 +1,170 @@
+<title>Beautiful Book Pages</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Crimson+Pro:ital,wght@0,400;1,400&family=EB+Garamond:ital,wght@0,400;0,500;0,700;1,400&family=Goudy+Bookletter+1911&family=IM+Fell+English:ital@0;1&family=Libre+Caslon+Text:ital@0;1&family=Playfair+Display:wght@700&display=swap">
+<style>
+/* Layout: a specimen wall. The same opening page of Moby-Dick set as each press or designer would have, on page cards of 2:3 proportion, with a caption naming the choices. Then paper and ink swatches, a row of chapter-opening styles, and the recommended Tinct page. */
+:root{
+  --wall:#1b1c19; --card:#24251f; --ink-ui:#eee7d0; --muted:#b8b29f; --faint:#8b8676; --line:rgba(238,231,208,.14); --gold:#d6bd7d;
+  --serif:'EB Garamond',Georgia,serif; --ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink-ui);font-family:var(--ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:52px}
+h1{margin:0;font:500 clamp(34px,4.6vw,50px)/1.06 var(--serif);text-wrap:balance}
+h2{margin:0;font:500 27px/1.2 var(--serif)}
+.lead{margin:0;font:400 19px/1.5 var(--serif);color:var(--muted);max-width:66ch}
+section{display:grid;gap:18px}
+.wallgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:34px 24px}
+figure{margin:0;display:grid;gap:12px;align-content:start}
+figcaption{display:grid;gap:4px;font-size:13.5px;line-height:1.45;color:var(--muted)}
+figcaption .y{font:700 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+figcaption b{font:500 20px/1.2 var(--serif);color:var(--ink-ui)}
+figcaption i{font-style:normal;font-size:12.5px;color:var(--faint)}
+/* the page: 2:3 */
+.pg{position:relative;width:100%;aspect-ratio:2/3;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.45);color:#1a1712}
+.pg .in{position:absolute;overflow:hidden}
+.pg p{margin:0}
+.j{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.sc{font-variant:small-caps;letter-spacing:.06em}
+/* specimen-specific */
+.doves{background:#f3ecda;font-family:'Crimson Pro',serif}
+.doves .in{left:11.1%;right:22.2%;top:11.1%;bottom:22.2%;font-size:11.6px;line-height:1.42}
+.doves .init{float:left;font:italic 500 62px/.76 'Cormorant Garamond',serif;color:#b3261e;margin:4px 6px 0 -3px}
+.kelm{background:#efe4c8;font-family:'Goudy Bookletter 1911',serif}
+.kelm .border{position:absolute;inset:6.5%;background:repeating-conic-gradient(#2a2219 0 25%,#efe4c8 0 50%) 0 0/8px 8px}
+.kelm .border::after{content:"";position:absolute;inset:9px;background:#efe4c8;box-shadow:inset 0 0 0 1.5px #2a2219}
+.kelm .in{left:13%;right:13%;top:12%;bottom:14%;font-size:11.4px;line-height:1.3;color:#1d1710}
+.kelm .init{float:left;width:46px;height:46px;margin:2px 6px 0 0;background:#2a2219;color:#efe4c8;display:grid;place-items:center;font:30px 'Goudy Bookletter 1911',serif;border-radius:2px;box-shadow:inset 0 0 0 3px #2a2219,inset 0 0 0 4px #efe4c8}
+.kelm .rub{color:#a3271f}
+.bremer{background:#f2ecdf;font-family:'Cardo',serif}
+.bremer .in{left:12%;right:16%;top:10%;bottom:18%;font-size:11.4px;line-height:1.48}
+.bremer .t{text-align:center;font:600 12px 'Cinzel',serif;letter-spacing:.32em;color:#a3271f;margin:8px 0 18px}
+.bremer .init{float:left;font:600 54px/.8 'Cinzel',serif;color:#a3271f;margin:3px 7px 0 0;padding:3px 5px;border:1.5px solid #a3271f}
+.rogers{background:#f5f0e4;font-family:'Cormorant Garamond',serif}
+.rogers .in{left:14%;right:14%;top:9%;bottom:16%;font-size:14px;line-height:1.3;font-weight:500}
+.rogers .t{text-align:center;font:500 11px 'Cinzel',serif;letter-spacing:.3em;margin:10px 0 16px}
+.rogers .init{float:left;font:500 50px/.78 'Cormorant Garamond',serif;margin:3px 5px 0 0}
+.gill{background:#f4efe3;font-family:'Libre Caslon Text',serif}
+.gill .in{left:13%;right:13%;top:10%;bottom:16%;font-size:10.8px;line-height:1.48;text-align:left;word-spacing:.02em}
+.gill .t{font:italic 400 15px 'Libre Caslon Text',serif;margin:0 0 14px}
+.gill .init{float:left;width:62px;height:62px;margin:2px 8px 2px 0;background:#f4efe3;border:1px solid #2a2622;display:grid;place-items:center;position:relative;overflow:hidden}
+.gill .init::before{content:"";position:absolute;inset:4px;background:repeating-linear-gradient(-35deg,#2a2622 0 1px,transparent 1px 5px);opacity:.55}
+.gill .init span{position:relative;font:400 44px/1 'Libre Caslon Text',serif;background:#f4efe3;padding:0 4px}
+.gill .pil{color:#a3271f}
+.borzoi{background:#f3efe6;font-family:'Libre Caslon Text',serif}
+.borzoi .band{position:absolute;left:12%;right:12%;top:9%;height:30px;background:
+  radial-gradient(circle at 10px 15px,#c46a4a 4px,transparent 4.5px) 0 0/20px 30px,
+  linear-gradient(90deg,transparent 0 8px,#3e6b6b 8px 12px,transparent 12px) 0 0/20px 30px,#e9dcc3;border-top:2px solid #3e6b6b;border-bottom:2px solid #3e6b6b}
+.borzoi .in{left:12%;right:12%;top:19%;bottom:16%;font-size:10.8px;line-height:1.5}
+.borzoi .t{text-align:center;font:400 10px var(--ui);letter-spacing:.3em;color:#3e6b6b;margin:0 0 4px}
+.borzoi .t2{text-align:center;font:italic 400 18px 'Libre Caslon Text',serif;margin:0 0 12px}
+.penguin{background:#f6f2e7;font-family:'Cardo',serif}
+.penguin .rh{position:absolute;top:6%;left:0;right:0;text-align:center;font:400 9px 'Cardo',serif;letter-spacing:.14em}
+.penguin .in{left:14%;right:14%;top:20%;bottom:13%;font-size:10.8px;line-height:1.42}
+.penguin .t{text-align:center;margin:0 0 16px}
+.penguin .t span{display:block}
+.penguin .num{font:400 13px 'Cardo',serif;letter-spacing:.12em}
+.penguin .nm{font:italic 400 16px 'Cardo',serif;margin-top:4px}
+.penguin .fol{position:absolute;bottom:6%;left:0;right:0;text-align:center;font:9.5px 'Cardo',serif}
+.today{background:#ece7db;font-family:'EB Garamond',serif}
+.today .in{left:9%;right:9%;top:7%;bottom:8%;font-size:12px;line-height:1.5}
+.today .t{font:700 14px 'EB Garamond',serif;margin:0 0 10px}
+.rec{background:#ece7db;font-family:'EB Garamond',serif}
+.rec .rh{position:absolute;top:5.5%;left:0;right:0;text-align:center;font:400 9.5px 'EB Garamond',serif;letter-spacing:.12em;color:#6a6256}
+.rec .in{left:12%;right:12%;top:20%;bottom:13%;font-size:11.8px;line-height:1.46}
+.rec .num{text-align:center;font:500 10.5px 'EB Garamond',serif;letter-spacing:.2em;color:#1f4a5c}
+.rec .nm{text-align:center;font:italic 400 19px 'EB Garamond',serif;margin:4px 0 18px}
+.rec .init{float:left;font:500 50px/.78 'EB Garamond',serif;color:#1f4a5c;margin:3px 6px 0 -1px}
+.rec .fol{position:absolute;bottom:5.5%;left:0;right:0;text-align:center;font:10px 'EB Garamond',serif;color:#6a6256;font-variant-numeric:oldstyle-nums}
+.rec .ast{text-align:center;color:#1f4a5c;margin:8px 0}
+/* swatches */
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.sw div{border-radius:10px;padding:56px 12px 10px;font-size:12.5px;color:#2a2622;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sw b{display:block;font:500 15px var(--serif)}
+/* openings */
+.op{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.op>div{background:#ece7db;color:#1a1712;border-radius:6px;padding:18px 16px;font:12.5px/1.5 'EB Garamond',serif;min-height:150px}
+.op .lab{font:700 10.5px var(--ui);letter-spacing:.07em;text-transform:uppercase;color:#6a6256;margin-bottom:10px;display:block}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media (max-width:760px){.notes{grid-template-columns:1fr}}
+.notes div{display:grid;gap:5px;align-content:start}
+.notes b{font:500 19px/1.25 var(--serif)}
+.notes p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:12px">
+    <h1>The same page, set by the masters</h1>
+    <p class="lead">The opening of Moby-Dick, set as eight great presses and designers would have set it, on pages of the classic 2:3 shape. Typefaces are close stand-ins from free fonts; the decisions about margins, initials, colour and spacing are theirs.</p>
+  </header>
+
+  <section>
+    <div class="wallgrid" id="wall"></div>
+  </section>
+
+  <section>
+    <h2>Paper and ink</h2>
+    <p class="lead">Admired books almost never use white or black. Each colour below is a close match, not a measured value; the research found no published colour specifications for historical books.</p>
+    <div class="sw">
+      <div style="background:#efe4c8"><b>Handmade rag</b>Kelmscott, Doves</div>
+      <div style="background:#f3ecda"><b>Cream laid</b>Private press editions</div>
+      <div style="background:#f6f2e7"><b>Warm white</b>Penguin, Library of America</div>
+      <div style="background:#f3ecd9"><b>Everyman cream</b>Acid-free, 1930s on</div>
+      <div style="background:#ece7db"><b>Tinct paper</b>#ece7db today</div>
+      <div style="background:#1a1712;color:#efe4c8"><b>Printer's black</b>A warm black, never pure</div>
+      <div style="background:#a3271f;color:#f6e9d6"><b>Rubric red</b>Initials and marks, 1450 to 1930s</div>
+      <div style="background:#1f4a5c;color:#e6eef0"><b>Tinct teal</b>Tinct's second colour</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Six ways to open a chapter</h2>
+    <div class="op">
+      <div><span class="lab">No initial · Penguin</span><span class="sc">Call me Ishmael.</span> Some years ago, never mind how long precisely, having little or no money in my purse, I thought I would sail about a little.</div>
+      <div><span class="lab">Small caps lead-in only</span><span class="sc" style="letter-spacing:.08em">CALL ME ISHMAEL. SOME YEARS AGO</span>, never mind how long precisely, having little or no money in my purse, I thought I would sail about.</div>
+      <div><span class="lab">Three-line sunk initial</span><span style="float:left;font:500 46px/.8 'EB Garamond';margin:3px 5px 0 0">C</span><span class="sc">all me Ishmael.</span> Some years ago, never mind how long precisely, having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail.</div>
+      <div><span class="lab">Raised initial</span><span style="font:500 38px/1 'EB Garamond';vertical-align:-1px">C</span><span class="sc">all me Ishmael.</span> Some years ago, never mind how long precisely, having little or no money in my purse, I thought I would sail about a little.</div>
+      <div><span class="lab">Red versal · Doves, Bremer</span><span style="float:left;font:italic 500 50px/.76 'Cormorant Garamond';color:#a3271f;margin:4px 5px 0 -2px">C</span>all me Ishmael. Some years ago, never mind how long precisely, having little or no money in my purse, and nothing particular to interest me on shore.</div>
+      <div><span class="lab">Hanging initial in the margin</span><div style="position:relative;padding-left:0"><span style="position:absolute;left:-14px;top:-2px;font:500 34px/1 'EB Garamond';color:#1f4a5c">C</span><span style="padding-left:12px" class="sc">all me Ishmael.</span> Some years ago, never mind how long precisely, having little or no money in my purse.</div></div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div><b>What every great page shares</b><p>One classic face with true italics and small caps, no bold. About 66 characters to the line. Margins that grow toward the bottom. Indented paragraphs with no gaps. A second colour, if any, only at the start of things.</p></div>
+    <div><b>What screens change</b><p>Bigger type: reading improved up to about 18pt in the main study. Dark text on a light page. And a choice of fonts, because each reader's speed varied by about a third between fonts.</p></div>
+    <div><b>What to borrow first</b><p>Drop the chapter title down the page and set it in the text face, not Playfair. Open with a teal three-line initial and small caps. Mark section breaks with one ornament. Keep everything else quiet.</p></div>
+  </section>
+</div>
+
+<script>
+const P1="Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. It is a way I have of driving off the spleen and regulating the circulation. Whenever I find myself growing grim about the mouth; whenever it is a damp, drizzly November in my soul; whenever I find myself involuntarily pausing before coffin warehouses, and bringing up the rear of every funeral I meet; and especially whenever my hypos get such an upper hand of me, that it requires a strong moral principle to prevent me from deliberately stepping into the street, and methodically knocking people's hats off—then, I account it high time to get to sea as soon as I can.";
+const P2="This is my substitute for pistol and ball. With a philosophical flourish Cato throws himself upon his sword; I quietly take to the ship. There is nothing surprising in this. If they but knew it, almost all men in their degree, some time or other, cherish very nearly the same feelings towards the ocean with me.";
+const P3="There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs—commerce surrounds it with her surf. Right and left, the streets take you waterward.";
+const rest=P1.slice(1);
+const S=[
+ {cls:'today',y:'Tinct today',b:'The current reader',c:'EB Garamond at a comfortable size, a bold chapter title at the top, no initial, narrow margins. Clean and legible, but nothing marks the start of a chapter as an event.',i:'Close to the live reader at a phone-page size.',
+  h:`<div class="in j"><p class="t">Chapter 1 — Loomings</p><p>${P1}</p><p style="text-indent:1em">${P2}</p><p style="text-indent:1em">${P3}</p></div>`},
+ {cls:'doves',y:'Doves Press · 1900–1916',b:'Doves: nothing but type and one red letter',c:'One size of a Jenson-style roman, no ornament at all, wide margins in the classic proportion, and a single calligraphic initial in red by Edward Johnston. Perhaps the most admired page ever printed.',i:'Stand-ins: Crimson Pro for Doves Type, Cormorant italic for the initial.',
+  h:`<div class="in j"><span class="init">C</span><p>${rest}</p><p style="text-indent:1.2em">${P2}</p></div>`},
+ {cls:'kelm',y:'Kelmscott Press · 1891–1898',b:'Kelmscott: the page as a tapestry',c:'Dense, dark type, a heavy woodcut border and framed initials, with red for headings. Morris wanted the open book to read as one block. Glorious in print and too heavy for long reading on a screen.',i:'Stand-in: Goudy Bookletter 1911 for Golden Type; border simplified.',
+  h:`<div class="border"></div><div class="in j"><p class="rub" style="font-size:12px;letter-spacing:.1em;margin-bottom:6px">CHAPTER I. LOOMINGS.</p><span class="init">C</span><p>${rest}</p><p>${P2}</p></div>`},
+ {cls:'bremer',y:'Bremer Presse · 1911–1939',b:'Bremer Presse: drawn capitals',c:'Pure roman text with titles and initials drawn by hand by Anna Simons, in widely spaced capitals and a strong red. The only ornament is lettering itself.',i:'Stand-ins: Cardo text, Cinzel for the drawn capitals.',
+  h:`<div class="in j"><p class="t">LOOMINGS</p><span class="init">C</span><p>${rest}</p><p style="text-indent:1.2em">${P2}</p></div>`},
+ {cls:'rogers',y:'Bruce Rogers · Oxford Lectern Bible, 1935',b:'Rogers: large type, no decoration',c:'A modified 22-point Centaur, set big and plain, "without decoration of any kind". Spaced capitals for the heading, a simple roman initial, and generous space. Proof that size and spacing alone can be majestic.',i:'Stand-in: Cormorant Garamond for Centaur.',
+  h:`<div class="in j"><p class="t">CHAPTER I · LOOMINGS</p><span class="init">C</span><p>${rest}</p></div>`},
+ {cls:'gill',y:'Eric Gill · 1931',b:'Gill: ragged right and pilcrows',c:'Even word spacing with a ragged right edge, paragraphs run on and marked with red pilcrows, and an initial engraved into a picture. Unusual, calm and very personal.',i:'Stand-in: Libre Caslon for Joanna; the engraving is suggested by hatching.',
+  h:`<div class="in"><p class="t">Loomings</p><span class="init"><span>C</span></span><p>${rest} <span class="pil">¶</span> ${P2} <span class="pil">¶</span> ${P3}</p></div>`},
+ {cls:'borzoi',y:'W. A. Dwiggins · Borzoi Books, 1920s–1950s',b:'Dwiggins: a band of ornament',c:'Clear modern text, a stencilled ornamental band in "faded bright colours" at the chapter head, small spaced capitals and a colophon telling the story of the typeface. Warm, playful and still readable.',i:'Stand-in: Libre Caslon for Electra; band drawn in CSS.',
+  h:`<div class="band"></div><div class="in j"><p class="t">CHAPTER ONE</p><p class="t2">Loomings</p><p><span class="sc">Call me Ishmael.</span>${P1.slice(16)}</p><p style="text-indent:1em">${P2}</p></div>`},
+ {cls:'penguin',y:'Jan Tschichold · Penguin, 1947–1949',b:'Tschichold: the quiet house style',c:'Bembo text, chapter dropped down the page, number and title centred, first words in small caps, a running head in spaced small caps, page number centred in the text face. No initial, no bold, nothing loud. The model for most good paperbacks since.',i:'Stand-in: Cardo for Bembo.',
+  h:`<div class="rh sc">MOBY-DICK</div><div class="in j"><div class="t"><span class="num sc">I</span><span class="nm">Loomings</span></div><p><span class="sc">Call me Ishmael.</span>${P1.slice(16)}</p><p style="text-indent:1em">${P2}</p></div><div class="fol">1</div>`},
+ {cls:'rec',y:'Recommended for Tinct',b:'Tinct: the tradition, made for a screen',c:'EB Garamond larger than print. The chapter dropped and set in the text face, not Playfair. A teal three-line initial with small caps, a running head, a centred old-style page number, an ornament between sections, and 1em indents with no gaps.',i:'Close to the recommended values in the report, scaled to this page.',
+  h:`<div class="rh sc">MOBY-DICK</div><div class="in j"><p class="num">CHAPTER I</p><p class="nm">Loomings</p><span class="init">C</span><p><span class="sc">all me Ishmael.</span>${P1.slice(16)}</p><p class="ast">⁂</p><p>${P3}</p></div><div class="fol">1</div>`},
+];
+const wall=document.getElementById('wall');
+for(const s of S){ const f=document.createElement('figure'); f.innerHTML=`<div class="pg ${s.cls}">${s.h}</div><figcaption><span class="y">${s.y}</span><b>${s.b}</b><span>${s.c}</span><i>${s.i}</i></figcaption>`; wall.append(f); }
+function trim(){ document.querySelectorAll('.pg .in').forEach(box=>{ const ps=[...box.querySelectorAll('p')].filter(p=>!p.classList.contains('t')&&!p.classList.contains('nm')&&!p.classList.contains('num')); let last=ps[ps.length-1]; while(last&&box.scrollHeight>box.clientHeight+1){ const w=last.innerHTML.split(' '); if(w.length<=1){ last.remove(); ps.pop(); last=ps[ps.length-1]; continue; } w.pop(); last.innerHTML=w.join(' '); } }); }
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(trim,50));
+</script>
