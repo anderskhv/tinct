@@ -1,51 +1,303 @@
 /* Explicit, shared e-ink appearance. It never changes source text or page metrics. */
-html[data-eink="true"],html[data-eink="true"] body,
-html[data-eink="true"] .lab {
+html[data-eink-paper="light"],html[data-eink-paper="light"] body,
+html[data-eink-paper="light"] .lab {
  color-scheme:light!important;
  --bg:#fff;--cream:#111;--muted:#444;--ink:#111;--line:#777;
  --lab-paper:#fff!important;--lab-ink:#111!important;--lab-ink-muted:#444!important;
- --lab-ink-faint:#555!important;--lab-surface:#f2f2f2!important;--lab-border:#777!important;
+ --lab-ink-faint:#555!important;--lab-surface:#eee!important;--lab-border:#777!important;
  background:#fff!important;color:#111!important;
 }
-html[data-eink="true"] *,html[data-eink="true"] *::before,html[data-eink="true"] *::after {
+html[data-eink-panel="true"] *,html[data-eink-panel="true"] *::before,html[data-eink-panel="true"] *::after {
  animation:none!important;transition:none!important;scroll-behavior:auto!important;
  text-shadow:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
 }
-html[data-eink="true"] :is(.lab-v2-sheet,.lab-super-menu,.lab-contents-v2,.lab-ask-pane,.lab-voice-desktop,.lab-selection-popup,.search-panel,#header,#librarian-panel) {
+html[data-eink-paper="light"] :is(.lab-v2-sheet,.lab-super-menu,.lab-contents-v2,.lab-ask-pane,.lab-voice-desktop,.lab-selection-popup,.search-panel,#header,#librarian-panel) {
  background:#fff!important;color:#111!important;border-color:#777!important;
 }
-html[data-eink="true"] :is(input,textarea,select) { background:#fff!important;color:#111!important;border-color:#777!important; }
-html[data-eink="true"] :is(img,.cover,canvas) { filter:grayscale(1)!important; }
+html[data-eink-paper="light"] :is(input,textarea,select) { background:#fff!important;color:#111!important;border-color:#777!important; }
+/* Covers and pictures: see the panel block at the end (greyscale, lifted for dark covers). */
 /* E-ink uses plain paper without the decorative room canvas or shade. */
-html[data-eink="true"] :is(.hero-shade,#scene) { display:none!important;background-image:none!important; }
-html[data-eink="true"] :is(button,a,input,textarea,select):focus-visible { outline:2px solid #111!important;outline-offset:3px; }
-html[data-eink="true"] :is(.lab-chapter-progress,.lab-page-number,.lab-foot-progress) { color:#444!important; }
+html[data-eink-panel="true"] :is(.hero-shade,#scene) { display:none!important;background-image:none!important; }
+html[data-eink-paper="light"] :is(button,a,input,textarea,select):focus-visible { outline:2px solid #111!important;outline-offset:3px; }
+html[data-eink-paper="light"] :is(.lab-chapter-progress,.lab-page-number,.lab-foot-progress) { color:#444!important; }
 .lab-v2-themes:has(.lab-v2-theme.is-eink) { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .lab-v2-theme.is-eink { background:#fff;color:#111;border:1px solid #777; }
 
-html[data-eink="true"] :is(.read-button,#begin-reading,#slip-next) { background:#111!important;color:#fff!important;border:1px solid #111!important; }
-html[data-eink="true"] .book-meta span { background:#fff!important;color:#222!important;border:1px solid #777; }
-html[data-eink="true"] #librarian { background:#111!important;color:#fff!important; }
-html[data-eink="true"] :is(.lab-page-prev,.lab-page-next) { background:#fff!important;color:#111!important;opacity:1!important;border-color:#777!important; }
+html[data-eink-paper="light"] :is(.read-button,#begin-reading,#slip-next) { background:#111!important;color:#fff!important;border:1px solid #111!important; }
+html[data-eink-paper="light"] .book-meta span { background:#fff!important;color:#222!important;border:1px solid #777; }
+html[data-eink-paper="light"] #librarian { background:#111!important;color:#fff!important; }
+html[data-eink-paper="light"] :is(.lab-page-prev,.lab-page-next) { background:#fff!important;color:#111!important;opacity:1!important;border-color:#777!important; }
 
 /* Returning-library copy uses fixed cream tones in normal mode. */
-html[data-eink="true"] :is(.rt-book-metadata,.rt-book-metadata *,.rt-meta,.rt-meta *,.rt-recap,.rt-recap *,#rt-more,.soft,.eyebrow,.author) { color:#333!important;opacity:1!important; }
-html[data-eink="true"] :is(.rt-quote,.rt-book-metadata,.rt-meta) { border-color:#777!important; }
+html[data-eink-paper="light"] :is(.rt-book-metadata,.rt-book-metadata *,.rt-meta,.rt-meta *,.rt-recap,.rt-recap *,#rt-more,.soft,.eyebrow,.author) { color:#333!important;opacity:1!important; }
+html[data-eink-paper="light"] :is(.rt-quote,.rt-book-metadata,.rt-meta) { border-color:#777!important; }
 
 /* Keep all shared library controls opaque and legible, including expanded menus. */
-html[data-eink="true"] :is(#library-menu,#paper,.book-slip,.cover-back,.edition-select,.edition-options,.edition-option,.rt-remove-dialog,#reader) { background:#fff!important;color:#111!important;border-color:#777!important; }
-html[data-eink="true"] :is(.menu-links button,.menu-links summary,.menu-links h2,.menu-links small,.collection-card p,.metadata-category,.metadata-details,.edition-options small,.edition-note,.edition-field h3,.intro-tabs button,.rt-remove-dialog p,#collection-empty,#collection-home,#slip-copy,#slip-caption) { color:#333!important; }
-html[data-eink="true"] :is(.edition-option[aria-pressed="true"],.intro-tabs button[aria-selected="true"]) { background:#eee!important;border-color:#111!important; }
-html[data-eink="true"] :is(#hero-book,.hero-book::after) { filter:none!important; }
-html[data-eink="true"] :is(#book-backdrop,.rt-remove-dialog::backdrop) { background:#ddd!important; }
+html[data-eink-paper="light"] :is(#library-menu,#paper,.book-slip,.cover-back,.edition-select,.edition-options,.edition-option,.rt-remove-dialog,#reader) { background:#fff!important;color:#111!important;border-color:#777!important; }
+html[data-eink-paper="light"] :is(.menu-links button,.menu-links summary,.menu-links h2,.menu-links small,.collection-card p,.metadata-category,.metadata-details,.edition-options small,.edition-note,.edition-field h3,.intro-tabs button,.rt-remove-dialog p,#collection-empty,#collection-home,#slip-copy,#slip-caption) { color:#333!important; }
+html[data-eink-paper="light"] :is(.edition-option[aria-pressed="true"],.intro-tabs button[aria-selected="true"]) { background:#eee!important;border-color:#111!important; }
+html[data-eink-paper="light"] :is(#hero-book,.hero-book::after) { filter:none!important; }
+html[data-eink-paper="light"] :is(#book-backdrop,.rt-remove-dialog::backdrop) { background:#ddd!important; }
 
 /* Reader controls share the same solid surfaces; the paper-fold gradient is decorative. */
-html[data-eink="true"] :is(.lab-super-panel,.lab-ask,.lab-ask-chrome,.lab-ask-composer,.lab-voice-panel,.lab-audio-speed-popover,.lab-phone-bar,.lab-desktop-audio,.selection-popup,.lab-contextual-explain,.toc-panel) { background:#fff!important;color:#111!important;border-color:#777!important; }
-html[data-eink="true"] .lab-page-wrap::after { background:none!important; }
-html[data-eink="true"] .lab-header-chapter { background:#eee!important;color:#111!important; }
-html[data-eink="true"] :is(.lab-header-chapter-label,.lab-chapter-progress-info,.lab-desktop-page-footer) { color:#444!important;opacity:1!important; }
+html[data-eink-paper="light"] :is(.lab-super-panel,.lab-ask,.lab-ask-chrome,.lab-ask-composer,.lab-voice-panel,.lab-audio-speed-popover,.lab-phone-bar,.lab-desktop-audio,.selection-popup,.lab-contextual-explain,.toc-panel) { background:#fff!important;color:#111!important;border-color:#777!important; }
+html[data-eink-paper="light"] .lab-page-wrap::after { background:none!important; }
+html[data-eink-paper="light"] .lab-header-chapter { background:#eee!important;color:#111!important; }
+html[data-eink-paper="light"] :is(.lab-header-chapter-label,.lab-chapter-progress-info,.lab-desktop-page-footer) { color:#444!important;opacity:1!important; }
 
 /* Account access is part of the same e-ink flow. */
-html[data-eink="true"] :is(.auth-page,.auth-top,.auth-card,.auth-provider,.auth-secondary,.auth-status) { background:#fff!important;color:#111!important;border:1px solid #777!important; }
-html[data-eink="true"] :is(.auth-copy,.auth-fine,.auth-legal,.auth-field,.auth-link,.auth-back,.auth-eyebrow,.auth-account-email) { color:#333!important; }
-html[data-eink="true"] .auth-primary { background:#111!important;color:#fff!important;border:1px solid #111!important; }
+html[data-eink-paper="light"] :is(.auth-page,.auth-top,.auth-card,.auth-provider,.auth-secondary,.auth-status) { background:#fff!important;color:#111!important;border:1px solid #777!important; }
+html[data-eink-paper="light"] :is(.auth-copy,.auth-fine,.auth-legal,.auth-field,.auth-link,.auth-back,.auth-eyebrow,.auth-account-email) { color:#333!important; }
+html[data-eink-paper="light"] .auth-primary { background:#111!important;color:#fff!important;border:1px solid #111!important; }
+
+/* ── E-ink panel (Android 1.4, 1 Dec 2026) ──────────────────────────────────────────────────────────────
+   data-eink-panel: an e-reader (TinctEink/ in the app's user agent) or the e-ink profile; display-profile.js.
+   data-eink-paper: light (every light paper: Light, White, Book, E-ink) or night (the reader's Night).
+   A panel shows 16 greys, so every fill is flat and on that grid (#000, #111 … #eee, #fff): a tint between two
+   levels (cream paper, a translucent pill, a gradient) is dithered and reads as grain. */
+
+/* Covers and pictures: greyscale, lifted so a dark cover keeps its title and art (Bible, Phaedo, the old
+   Frankenstein and Jekyll). Light covers keep their whites. A figure inside the book's text keeps plain greyscale.
+   Round 2 (2 Dec 2026): then posterized to the panel's 16 greys (the SVG filter in the data URL: a discrete
+   transfer onto 0, 1/15 … 1), so a cover's large flat areas land on a level instead of dithering between two.
+   Where a page's policy refuses the data URL, the url() step is skipped and the lift above still applies. */
+html[data-eink-panel="true"] :is(img,.cover,canvas) { filter:grayscale(1) contrast(.72) brightness(1.3) url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%3E%3Cfilter%20id%3D%27q%27%20color-interpolation-filters%3D%27sRGB%27%3E%3CfeComponentTransfer%3E%3CfeFuncR%20type%3D%27discrete%27%20tableValues%3D%270%200.0667%200.1333%200.2%200.2667%200.3333%200.4%200.4667%200.5333%200.6%200.6667%200.7333%200.8%200.8667%200.9333%201%27%2F%3E%3CfeFuncG%20type%3D%27discrete%27%20tableValues%3D%270%200.0667%200.1333%200.2%200.2667%200.3333%200.4%200.4667%200.5333%200.6%200.6667%200.7333%200.8%200.8667%200.9333%201%27%2F%3E%3CfeFuncB%20type%3D%27discrete%27%20tableValues%3D%270%200.0667%200.1333%200.2%200.2667%200.3333%200.4%200.4667%200.5333%200.6%200.6667%200.7333%200.8%200.8667%200.9333%201%27%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#q")!important; }
+html[data-eink-panel="true"] .lab :is(img,canvas):not([class*="cover"],[class*="cover"] *) { filter:grayscale(1)!important; }
+
+/* A light cover on white paper keeps its edge. */
+html[data-eink-paper="light"] canvas.cover { outline:1px solid #777;outline-offset:-1px; }
+
+/* Library: the returning reader's room photo (and any scene behind the hero) gives way to flat paper; the
+   reading table's spines (textured leather photos under a gradient) are drawn as outlined white spines. The
+   library's own look on the panel is set in the design block at the end of this sheet. */
+html[data-eink-paper="light"] :is(#hero,.hero) { background:#fff!important; }
+html[data-eink-paper="light"] :is(.reading-table,.rt-stage) { background:transparent!important; }
+html[data-eink-paper="light"] .rt-spine { background:#fff!important;filter:none!important;outline:1px solid #111;outline-offset:-1px; }
+html[data-eink-paper="light"] .rt-spine em { color:#111!important; }
+html[data-eink-paper="light"] .rt-spine .rt-gilt { visibility:hidden!important; }
+html[data-eink-paper="light"] #hero-own { background:#fff!important;color:#111!important;border:1px solid #111!important; }
+
+/* The reader's selection bar, answer card (Explain) and first hint: flat fills on the panel's greys. Outlines,
+   not borders, so no page metric moves. */
+html[data-eink-paper="light"] .lab {
+ --lab-pbar:#fff!important;--lab-pbar-ink:#111!important;--lab-pbar-soft:#111!important;--lab-pbar-sep:#111!important;
+ --lab-selection-tint:#ddd!important;--lab-pcard-fill:#fff!important;--lab-pcard-field:#fff!important;
+}
+html[data-eink-paper="night"] .lab {
+ --lab-pbar:#000!important;--lab-pbar-ink:#eee!important;--lab-pbar-soft:#eee!important;--lab-pbar-sep:#eee!important;
+ --lab-selection-tint:#555!important;--lab-pcard-fill:#000!important;--lab-pcard-field:#000!important;
+}
+html[data-eink-paper="light"] .lab .lab-pcard { outline:1px solid #111; }
+html[data-eink-paper="night"] .lab .lab-pcard { outline:1px solid #888; }
+html[data-eink-panel="true"] .lab .lab-pcard-scrim { background:transparent!important; }
+html[data-eink-panel="true"] .lab .lab-first-hint-line { background:transparent!important;outline:1px solid currentColor;outline-offset:-1px; }
+
+/* No grain on any paper: no page-fold shading, no gradient behind the text. Highlights are flat strokes
+   (useTextRangeHighlights.ts), not the textured "careful hand" filter. */
+html[data-eink-panel="true"] .lab-page-wrap::after { background:none!important; }
+html[data-eink-panel="true"] .lab :is(.lab-page-wrap,.lab-book,.lab-body,.lab-passage,.lab-hearing,.lab-hearing-stage) { background-image:none!important; }
+
+/* Night on a panel: black paper, near-white ink, light muted text. Night's own browns (#171411 / #bdb3a7) suit
+   OLED and dither to a dim grey on e-ink. */
+html[data-eink-paper="night"],html[data-eink-paper="night"] body { color-scheme:dark!important;background:#000!important;color:#eee!important; }
+html[data-eink-paper="night"] .lab {
+ --lab-paper:#000!important;--lab-ink:#eee!important;--lab-ink-muted:#ccc!important;--lab-ink-faint:#bbb!important;
+ --lab-surface:#000!important;--lab-border:#888!important;--lab-accent:#eee!important;
+ background:#000!important;color:#eee!important;
+}
+html[data-eink-paper="night"] .lab :is(.lab-body,.lab-page-wrap,.lab-book,.lab-passage,.lab-hearing,.lab-hearing-stage,.lab-header,.lab-passage-header,.lab-page-turn) { background:#000!important; }
+html[data-eink-paper="night"] .lab :is(.lab-hearing-line,.lab-hearing-line > span,.lab-passage-headline,.lab-header-work,.lab-page-turn-btn) { color:#eee!important; }
+html[data-eink-paper="night"] .lab :is(.lab-header-chapter-label,.lab-chapter-progress,.lab-chapter-progress-info,.lab-page-number,.lab-foot-progress,.lab-desktop-page-footer) { color:#ddd!important;opacity:1!important; }
+html[data-eink-paper="night"] .lab .lab-header-chapter { background:#000!important;color:#eee!important;border:1px solid #888!important; }
+html[data-eink-paper="night"] .lab :is(.lab-super-panel,.lab-v2-sheet,.lab-super-menu,.lab-contents-v2,.lab-ask,.lab-ask-pane,.lab-ask-chrome,.lab-ask-composer,.lab-voice-panel,.lab-audio-speed-popover,.lab-contextual-explain,.toc-panel,.selection-popup,.lab-selection-popup) { background:#000!important;color:#eee!important;border-color:#888!important; }
+html[data-eink-paper="night"] .lab :is(input,textarea,select) { background:#000!important;color:#eee!important;border-color:#888!important; }
+html[data-eink-paper="night"] .lab :is(button,a):focus-visible { outline:2px solid #eee!important;outline-offset:3px; }
+
+/* ── Round 2 (2 Dec 2026, simulated Boox panel) ───────────────────────────────────────────────────────── */
+
+/* Sign-in and "Keep your place" follow the panel, whatever paper is picked (lab/sign-in keys its dark sheet on
+   data-eink-panel): a white page, near-black heading and logo, small print and links well above 4.5:1. */
+html[data-eink-paper="light"] :is(.auth-logo,.auth-card h1,.auth-code b,.auth-file b) { color:#111!important; }
+html[data-eink-paper="light"] :is(.auth-free,.auth-or,.auth-note,.auth-legal,.auth-legal a,.auth-inline,.auth-link,.auth-file span) { color:#333!important;opacity:1!important; }
+html[data-eink-paper="light"] .auth-legal a { text-decoration:underline!important; }
+
+/* Library shelves: dark titles and authors under the covers; the "+" save button keeps a solid edge. */
+html[data-eink-paper="light"] .cover-metadata :is(.metadata-title,.metadata-details,.metadata-details *) { color:#111!important;opacity:1!important; }
+html[data-eink-paper="light"] .cover-metadata .metadata-author { color:#333!important;opacity:1!important; }
+html[data-eink-paper="light"] .save-toggle { background:#fff!important;color:#111!important;border:1px solid #111!important;opacity:1!important; }
+html[data-eink-paper="light"] .save-toggle.on { background:#111!important;color:#fff!important; }
+
+/* The librarian's Talk button: white words on the black pill, at full strength while it loads. */
+html[data-eink-paper="light"] .mode-buttons button { background:#fff!important;color:#111!important;border:1px solid #111!important;opacity:1!important; }
+html[data-eink-paper="light"] .mode-buttons button:first-child { background:#111!important;color:#fff!important; }
+
+/* The returning table: the remove "×" is black on a white disc; the bookmark ribbon is flat black. */
+html[data-eink-paper="light"] .rt-remove { background:#fff!important;color:#111!important;border:1px solid #111!important; }
+html[data-eink-paper="light"] .rt-mark i { background:#111!important; }
+html[data-eink-paper="light"] .menu-links hr { border-top-color:#777!important; }
+html[data-eink-paper="light"] .menu-links>a.menu-about { color:#111!important; }
+html[data-eink-paper="light"] #book-overlay { --page:#fff!important;--page-ink:#111!important;--page-soft:#333!important;--page-rule:#777!important; }
+html[data-eink-paper="light"] #panel-resize { color:#444!important; }
+
+/* Highlights: three exact panel greys for the five inks (round 4/5, Anders). Warm inks light, cool inks mid,
+   lavender dark:
+     gold + sage   Light #ddd   Night #555
+     rose + sky    Light #bbb   Night #444
+     lavender      Light #999   Night #333
+   Text stays at least 5:1 (Light #111 on #999 6.6:1; Night #eee on #555 6.4:1). The colour menu offers only the
+   three greys on a panel (LabPhoneBar PANEL_INKS: gold, rose, lavender), so a choice still writes a real colour. */
+html[data-eink-paper="light"] .lab { --highlight-gold:#ddd!important;--highlight-sage:#ddd!important;--highlight-rose:#bbb!important;--highlight-sky:#bbb!important;--highlight-lavender:#999!important; }
+html[data-eink-paper="night"] .lab { --highlight-gold:#555!important;--highlight-sage:#555!important;--highlight-rose:#444!important;--highlight-sky:#444!important;--highlight-lavender:#333!important; }
+html[data-eink-paper="light"] .lab .lab-pbar-swatch[data-testid$="-gold"] { background:#ddd!important; }
+html[data-eink-paper="light"] .lab .lab-pbar-swatch[data-testid$="-rose"] { background:#bbb!important; }
+html[data-eink-paper="light"] .lab .lab-pbar-swatch[data-testid$="-lavender"] { background:#999!important; }
+html[data-eink-paper="night"] .lab .lab-pbar-swatch[data-testid$="-gold"] { background:#555!important; }
+html[data-eink-paper="night"] .lab .lab-pbar-swatch[data-testid$="-rose"] { background:#444!important; }
+html[data-eink-paper="night"] .lab .lab-pbar-swatch[data-testid$="-lavender"] { background:#333!important; }
+
+/* Menus and the Aa sheet: solid surfaces, no scrim over the page, a track and thumb that read. */
+html[data-eink-paper="light"] .lab {
+ --lab-v2-panel-ink:255,255,255!important;--lab-v2-panel-fill:1!important;--lab-v2-panel-fill-top:1!important;
+ --lab-v2-page-dim:transparent!important;--lab-v2-hairline:#777!important;--lab-v2-chevron:#444!important;
+ --lab-v2-disc:#ddd!important;--lab-v2-disc-open:#eee!important;--lab-v2-well:#fff!important;
+ --lab-v2-track:#999!important;--lab-v2-track-fill:#111!important;--lab-v2-knob:#111!important;
+ --lab-v2-quiet:#333!important;--lab-v2-faint:#444!important;
+}
+html[data-eink-paper="night"] .lab {
+ --lab-v2-panel-ink:0,0,0!important;--lab-v2-panel-fill:1!important;--lab-v2-panel-fill-top:1!important;
+ --lab-v2-page-dim:transparent!important;--lab-v2-hairline:#888!important;--lab-v2-chevron:#ccc!important;
+ --lab-v2-disc:#333!important;--lab-v2-disc-open:#222!important;--lab-v2-well:#000!important;
+ --lab-v2-track:#777!important;--lab-v2-track-fill:#eee!important;--lab-v2-knob:#eee!important;
+ --lab-v2-quiet:#ddd!important;--lab-v2-faint:#ccc!important;
+}
+html[data-eink-panel="true"] .lab .lab-super-scrim { background:transparent!important; }
+html[data-eink-paper="light"] .lab .lab-v2-pill { background:#eee!important;color:#111!important;outline:1px solid #777;outline-offset:-1px; }
+html[data-eink-paper="night"] .lab .lab-v2-pill { background:#222!important;color:#eee!important;outline:1px solid #888;outline-offset:-1px; }
+html[data-eink-panel="true"] .lab .lab-v2-theme-label { font-size:12px!important;opacity:1!important; }
+html[data-eink-paper="light"] .lab .lab-v2-theme-label { color:#111!important; }
+html[data-eink-paper="light"] .lab .lab-v2-theme-face { outline:1px solid #777;outline-offset:-1px; }
+html[data-eink-paper="night"] .lab .lab-v2-theme-label { color:#eee!important; }
+html[data-eink-paper="light"] .lab :is(.lab-title-sep,.lab-header-chevron,.lab-super-row-chevron) { color:#444!important;opacity:1!important; }
+html[data-eink-paper="night"] .lab :is(.lab-title-sep,.lab-header-chevron,.lab-super-row-chevron) { color:#ddd!important;opacity:1!important; }
+
+/* ── Round 3 (2 Dec 2026, Anders on the round-2 panel sheets) ─────────────────────────────────────────── */
+
+/* Explain and the Ask chat read at close to the page's size on the panel (17px answers were too small). */
+html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-answer,.lab-pcard-lead,.lab-pcard-question,.popup-define-list,.popup-character,.popup-define-result,.popup-define-status) { font-size:21px!important;line-height:1.5!important; }
+html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-label,.lab-pcard-status) { font-size:17px!important; }
+html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-you,.lab-pcard-follow-input) { font-size:19px!important; }
+html[data-eink-panel="true"] .lab .lab-pcard .lab-pcard-headword { font-size:25px!important; }
+html[data-eink-panel="true"] .lab .tc { --tc-answer:21px!important;--tc-question:19px!important; }
+html[data-eink-panel="true"] .lab .tc :is(.tc-input,.tc-field textarea) { font-size:19px!important; }
+html[data-eink-panel="true"] .lab .tc :is(.tc-time,.tc-note,.tc-status,.tc-attached,.tc-quote) { font-size:16px!important; }
+
+/* The chat inside its sheet has no frame of its own: chat-thread.css frames .lab-ask in the e-ink profile (for the
+   desktop companion) and the surface rules above colour its 1px border; inside the phone sheet that drew a square. */
+html[data-eink-panel="true"] .lab .lab-pcard .lab-ask.tc.tc { border-color:transparent!important;outline:0!important; }
+
+/* The reader menu: one solid fill, one crisp 1px edge, a smaller radius, so the page does not show at its corners. */
+html[data-eink-paper="light"] .lab .lab-super-panel { background:#fff!important;outline:1px solid #111;outline-offset:-1px;border-radius:10px!important; }
+html[data-eink-paper="night"] .lab .lab-super-panel { background:#000!important;outline:1px solid #eee;outline-offset:-1px;border-radius:10px!important; }
+
+/* The reading table has no cast shadows or reflections on the panel (radial gradients dither into grain). */
+html[data-eink-panel="true"] :is(.rt-shadow,.rt-cast,.rt-refl) { display:none!important; }
+html[data-eink-panel="true"] .rt-front::after { background:none!important; }
+
+/* ── Round 5 (2 Dec 2026) ────────────────────────────────────────────────────────────────────────────── */
+
+/* Contents (the Bible's 66 books, 1,189 chapters, and every other book): the gold accent and cream wash are tints
+   that dither on the panel, so they become ink; rows and labels grow to a comfortable size for a finger and the eye. */
+html[data-eink-paper="light"] .lab .lab-contents-v2 { --paper:#fff!important;--ink:#111!important;--muted:#444!important;--line:#999!important;--gold:#111!important;--wash:#eee!important; }
+html[data-eink-paper="night"] .lab .lab-contents-v2 { --paper:#000!important;--ink:#eee!important;--muted:#ccc!important;--line:#777!important;--gold:#eee!important;--wash:#222!important; }
+html[data-eink-panel="true"] .lab .lab-contents-v2 { --row:44px!important;font-size:15px!important; }
+html[data-eink-panel="true"] .lab .lab-contents-v2 :is(.label,.nested .branch>.node>.label) { font-size:16px!important; }
+html[data-eink-panel="true"] .lab .lab-contents-v2 .crumbs { font-size:14px!important; }
+html[data-eink-panel="true"] .lab .lab-contents-v2 .title { font-size:24px!important; }
+html[data-eink-panel="true"] .lab .lab-contents-v2 :is(.label,.result):hover { background:var(--wash)!important; }
+
+/* Library on the panel: "C · Bookplate" (round 6, Anders's pick of three, out-round5/proposals). A centred,
+   classical page like a private-press title page: every block on the centre axis; covers rest in a 1px mat 6px off
+   the cover; section heads are Garamond small caps between two hairlines; the masthead closes with a double rule;
+   the book's flap is a plate inside a double rule. Playfair Display titles, EB Garamond book titles and text, system
+   UI chrome; type 12 / 15 / 17 / 19 / 32 / 34 / 40, spacing 4 / 8 / 16 / 24 / 32. No illustration, gradients,
+   shadows or texture; exact panel greys. */
+html[data-eink-paper="light"] #header { background:#fff!important;border-bottom:3px double #111!important; }
+html[data-eink-paper="light"] .logo { font:400 28px/1 'Playfair Display',Georgia,serif!important;letter-spacing:-.01em!important;color:#111!important; }
+html[data-eink-paper="light"] .sign-in { font:500 14px/1 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif!important;color:#111!important; }
+
+/* First-run hero: centred */
+html[data-eink-paper="light"] .hero-book canvas.cover,html[data-eink-paper="light"] .rt-front canvas.cover { outline:1px solid #111!important;outline-offset:6px!important; }
+html[data-eink-paper="light"] .hero-copy { text-align:center!important; }
+html[data-eink-paper="light"] :is(.hero .book-meta,.hero-actions) { justify-content:center!important; }
+html[data-eink-paper="light"] #hero-author { font:italic 400 19px/1.3 'EB Garamond',Georgia,serif!important;color:#444!important;margin:0 0 4px!important; }
+html[data-eink-paper="light"] .hero :is(h1,h2)#hero-title { font:400 40px/1.08 'Playfair Display',Georgia,serif!important;letter-spacing:-.01em!important;color:#111!important;margin:0 0 16px!important; }
+html[data-eink-paper="light"] .hero :is(h1,h2)#hero-title::after { content:'';display:block;width:48px;height:1px;background:#111;margin:16px auto 0; }
+html[data-eink-paper="light"] .hero .question { font:400 19px/1.35 'EB Garamond',Georgia,serif!important;color:#333!important;margin:0 auto 16px!important;max-width:24em!important; }
+html[data-eink-paper="light"] .hero .book-meta span { background:none!important;border:0!important;padding:0!important;font:400 15px/1.4 'EB Garamond',Georgia,serif!important;font-variant:small-caps!important;text-transform:lowercase!important;letter-spacing:.06em!important;color:#444!important; }
+html[data-eink-paper="light"] .hero .book-meta span+span::before { content:'·';margin:0 .6em; }
+html[data-eink-paper="light"] .hero-dots button::after { background:#bbb!important; }
+html[data-eink-paper="light"] .hero-dots button.active::after { background:#111!important; }
+
+/* Shelves: small-caps heads between hairlines, titles centred under the covers */
+html[data-eink-paper="light"] #shelves { padding-top:16px!important; }
+html[data-eink-paper="light"] .shelf { margin-top:32px!important; }
+html[data-eink-paper="light"] .shelf h2 { display:flex!important;align-items:center!important;gap:16px!important;font:400 19px/1.3 'EB Garamond',Georgia,serif!important;font-variant:small-caps!important;letter-spacing:.08em!important;text-transform:lowercase!important;color:#111!important;margin:0 0 24px!important; }
+html[data-eink-paper="light"] .shelf h2::before,html[data-eink-paper="light"] .shelf h2::after { content:'';flex:1;height:1px;background:#111; }
+html[data-eink-paper="light"] .book-row canvas.cover,html[data-eink-paper="light"] .search-result canvas.cover { outline:1px solid #111!important;outline-offset:0!important; }
+html[data-eink-paper="light"] .cover-metadata[data-titled] { margin-top:12px!important;gap:2px!important;text-align:center!important; }
+html[data-eink-paper="light"] .cover-metadata .metadata-title { font:500 17px/1.25 'EB Garamond','Tinct Shelf Garamond',Georgia,serif!important;color:#111!important; }
+html[data-eink-paper="light"] .cover-metadata .metadata-author { font:italic 400 15px/1.3 'EB Garamond','Tinct Shelf Garamond',Georgia,serif!important;color:#444!important; }
+html[data-eink-paper="light"] .cover-metadata[data-titled] .metadata-details { justify-content:center!important; }
+html[data-eink-paper="light"] :is(.cover-metadata,.rt-book-metadata) :is(.metadata-details,.metadata-details *) { font:400 12px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif!important;font-variant-numeric:tabular-nums!important;color:#444!important; }
+
+/* Returning reader: centred under the table */
+html[data-eink-paper="light"] .rt-info { text-align:center!important; }
+html[data-eink-paper="light"] :is(.rt-book-metadata,.rt-meta) { justify-content:center!important; }
+html[data-eink-paper="light"] .rt-quote { border:0!important;padding-left:0!important; }
+html[data-eink-paper="light"] #rt-title { font:400 32px/1.1 'Playfair Display',Georgia,serif!important;letter-spacing:-.01em!important;color:#111!important; }
+html[data-eink-paper="light"] #rt-recap { font:italic 400 17px/1.4 'EB Garamond',Georgia,serif!important;color:#333!important; }
+html[data-eink-paper="light"] #rt-continue { margin-left:auto!important;margin-right:auto!important; }
+/* The table's facts read as one line of Garamond small caps, like the hero's (year, time left, place). */
+html[data-eink-paper="light"] :is(.rt-book-metadata .metadata-details,.rt-book-metadata .metadata-details *,.rt-meta,.rt-meta *) { font:400 15px/1.4 'EB Garamond',Georgia,serif!important;font-variant:small-caps!important;font-variant-numeric:oldstyle-nums!important;text-transform:lowercase!important;letter-spacing:.06em!important;color:#444!important; }
+html[data-eink-paper="light"] .rt-quote small { font:400 13px/1.4 'EB Garamond',Georgia,serif!important;font-variant:small-caps!important;text-transform:lowercase!important;letter-spacing:.1em!important;color:#444!important; }
+
+/* The book's flap: a plate inside a double rule */
+html[data-eink-paper="light"] #book-backdrop { background:#fff!important; }
+html[data-eink-paper="light"] :is(#paper,.book-slip) { outline:3px double #111;outline-offset:-14px; }
+html[data-eink-paper="light"] #intro-heading { font:400 34px/1.1 'Playfair Display',Georgia,serif!important;color:#111!important;text-align:center!important; }
+html[data-eink-paper="light"] .intro-opening,html[data-eink-paper="light"] #slip-copy { font:400 19px/1.45 'EB Garamond',Georgia,serif!important;color:#111!important; }
+html[data-eink-paper="light"] #slip-caption { font:italic 400 19px/1.35 'EB Garamond',Georgia,serif!important;color:#333!important;text-align:center!important; }
+
+/* Search: centred field on a double rule */
+html[data-eink-paper="light"] #search-input { border:0!important;border-bottom:3px double #111!important;border-radius:0!important;padding:0 12px!important;font:400 21px/1.2 'EB Garamond',Georgia,serif!important;text-align:center!important;background:#fff!important; }
+html[data-eink-paper="light"] #search-label { text-align:center!important;font:400 15px/1.4 'EB Garamond',Georgia,serif!important;font-variant:small-caps!important;letter-spacing:.08em!important;text-transform:lowercase!important;color:#444!important; }
+html[data-eink-paper="light"] .search-result { text-align:center!important; }
+html[data-eink-paper="light"] #search-results { grid-template-columns:repeat(auto-fit,minmax(120px,190px))!important;justify-content:center!important; }
+html[data-eink-paper="light"] .search-result > span { font:500 17px/1.25 'EB Garamond',Georgia,serif!important;color:#111!important; }
+html[data-eink-paper="light"] .search-result > small { font:italic 400 15px/1.3 'EB Garamond',Georgia,serif!important;color:#444!important; }
+html[data-eink-paper="light"] #search-input:focus-visible { outline:0!important;border-bottom-width:3px!important; }
+/* Tablet layout: the hero is a page section, not a screen, capped so the book and its title share one view without a void above. */
+@media (min-width:700px) { html[data-eink-paper="light"] .hero { height:min(92svh,760px)!important;min-height:540px!important;max-height:none!important; } }
+
+/* ── Round 6 (2 Dec 2026, Anders) ─────────────────────────────────────────────────────────────────────── */
+
+/* The selection bar as a quiet print tool: paper-coloured, a 1px ink hairline, ink text and icons, 34px tall, even
+   10px items, hairline dividers, 16px grey circles with the chosen one in a thin ink ring. LabPhoneBar keeps it off
+   every text line (panelBarPlace), above the header when it sits in the top margin; far from the words it drops its
+   pointer (.is-away). */
+html[data-eink-panel="true"] .lab .lab-pbar { z-index:340!important;height:34px!important;padding:0 4px!important;border:1px solid var(--lab-pbar-ink)!important;border-radius:6px!important;font-size:14px!important; }
+html[data-eink-panel="true"] .lab .lab-pbar::after { width:9px!important;height:9px!important;top:-5px!important;border-radius:0!important;border:solid var(--lab-pbar-ink);border-width:1px 0 0 1px; }
+html[data-eink-panel="true"] .lab .lab-pbar.is-above::after { top:auto!important;bottom:-5px!important;border-width:0 1px 1px 0; }
+html[data-eink-panel="true"] .lab .lab-pbar.is-away::after { display:none!important; }
+/* In the margin above the first line or below the last, the running head (or the page foot) steps aside while the bar is open. */
+html[data-eink-panel="true"] .lab:has(.lab-pbar.is-edge.is-above) .lab-header { visibility:hidden!important; }
+html[data-eink-panel="true"] .lab:has(.lab-pbar.is-edge:not(.is-above)) :is(.lab-page-number,.lab-foot-progress,.lab-chapter-progress,.lab-desktop-page-footer) { visibility:hidden!important; }
+html[data-eink-panel="true"] .lab .lab-pbar-item { height:30px!important;padding:0 10px!important;border-radius:4px!important; }
+html[data-eink-panel="true"] .lab .lab-pbar-item:is(:active,[aria-expanded="true"]) { background:var(--lab-surface)!important; }
+html[data-eink-panel="true"] .lab .lab-pbar-sep { height:16px!important;background:var(--lab-pbar-sep)!important; }
+html[data-eink-panel="true"] .lab .lab-pbar .lab-picon { stroke:var(--lab-pbar-ink)!important;width:17px!important;height:17px!important; }
+html[data-eink-panel="true"] .lab .lab-pbar .lab-pbar-dot { outline:1px solid var(--lab-pbar-ink); }
+html[data-eink-panel="true"] .lab .lab-pbar .lab-pbar-swatch { flex:0 0 16px!important;width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;max-height:16px!important;margin:0 8px!important;outline:1px solid var(--lab-pbar-ink)!important;outline-offset:0!important; }
+html[data-eink-panel="true"] .lab .lab-pbar .lab-pbar-swatch[aria-pressed="true"] { outline:1px solid var(--lab-pbar-ink)!important;outline-offset:3px!important; }
+html[data-eink-panel="true"] .lab :is(.lab-pmore,.lab-dmore,.selection-popup.is-lab.is-desk-bar,.selection-popup.is-lab.is-compact.is-dark) { outline:1px solid var(--lab-pbar-ink);outline-offset:-1px;border-radius:6px!important; }
+html[data-eink-panel="true"] .lab .lab-pmore button:active { background:var(--lab-surface)!important; }

@@ -18,7 +18,7 @@
     "release:upload": "bash scripts/release.sh upload",
     "release:promote": "bash scripts/release.sh promote",
     "rollback": "bash scripts/release.sh rollback",
-    "build:android": "CAPACITOR=true vite build && node scripts/android/prepare-assets.mjs && npx cap sync android",
+    "build:android": "CAPACITOR=true VITE_SHARED_READER_DEFAULT=1 vite build && node scripts/android/prepare-assets.mjs && npx cap sync android",
     "android:open": "npx cap open android",
     "android:run": "npm run build:android && npx cap run android",
     "preview": "vite preview",

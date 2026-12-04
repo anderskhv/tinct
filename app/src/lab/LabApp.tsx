@@ -1014,7 +1014,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
     const query = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const onChange = () => setReducedMotion(query.matches || document.documentElement.dataset.eink === 'true')
+    const onChange = () => setReducedMotion(query.matches || document.documentElement.dataset.eink === 'true' || document.documentElement.dataset.einkPanel === 'true')
     onChange()
     query.addEventListener?.('change', onChange)
     window.addEventListener('tinct:display-profile', onChange)

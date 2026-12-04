@@ -6,6 +6,8 @@ import android.view.ActionMode;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.ViewGroup;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -14,12 +16,18 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
 
+    /** Review builds: the WebView renderer went away and its view was destroyed; nothing may touch it again. */
+    private boolean rendererGone = false;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // Review builds only (TinctCrashReporter.enabled): keep why the app closed, and show it at the next launch.
+        TinctCrashReporter.install(this);
         registerPlugin(HomeRolePlugin.class);
         registerPlugin(NativeAuthStoragePlugin.class);
         registerPlugin(NativeBooksPlugin.class);
         registerPlugin(NativeMediaSessionPlugin.class);
+        registerPlugin(TinctStatusBarPlugin.class);
         super.onCreate(savedInstanceState);
 
         // Suppress the Android system selection action mode (Copy / Share /
@@ -50,17 +58,42 @@ public class MainActivity extends BridgeActivity {
         WebView webView = getBridge().getWebView();
         getBridge().setWebViewClient(new BridgeWebViewClient(getBridge()) {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                // Book files, covers and library images (NativeBooksStore.REMOTE_PREFIXES): a downloaded book's own
+                // copy first; else the bundled file (remote answers null and Capacitor serves it); else tinct.app.
                 if ("https".equals(request.getUrl().getScheme()) && "localhost".equals(request.getUrl().getHost())
-                    && "GET".equals(request.getMethod()) && request.getUrl().getPath() != null
-                    && (request.getUrl().getPath().startsWith("/data/") || request.getUrl().getPath().startsWith("/covers/") || request.getUrl().getPath().startsWith("/lab/prefaces/"))) {
+                    && "GET".equals(request.getMethod()) && NativeBooksStore.servesRemotely(request.getUrl().getPath())) {
                     NativeBooksStore store = NativeBooksStore.get(getApplicationContext());
                     WebResourceResponse cached = store.asset(request.getUrl().getPath());
                     if (cached != null) return cached;
-                    // A book not on this device yet reads from tinct.app while it downloads (nativeBooks.ts).
+                    // A book not on this device yet reads from tinct.app while it downloads (nativeBooks.ts); library
+                    // images the APK leaves out arrive the same way and are kept for offline use.
                     WebResourceResponse remote = store.remote(request.getUrl().getPath());
                     if (remote != null) return remote;
                 }
                 return super.shouldInterceptRequest(view, request);
+            }
+
+            /**
+             * Review builds: a WebView renderer that crashes or is killed for memory would otherwise take the whole
+             * app with it (WebView's default when this returns false). Record it, drop the dead view, show the
+             * report and relaunch once it is closed. Release builds keep Capacitor's behaviour.
+             */
+            @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                if (!TinctCrashReporter.enabled()) return super.onRenderProcessGone(view, detail);
+                String url = null;
+                try { url = view.getUrl(); } catch (Throwable ignored) {}
+                TinctCrashReporter.record(MainActivity.this, "WebView renderer gone (didCrash=" + detail.didCrash() + ")",
+                    "didCrash: " + detail.didCrash() + " (false: Android killed it, usually for memory)\n"
+                    + "rendererPriorityAtExit: " + detail.rendererPriorityAtExit() + "\n"
+                    + "page: " + url);
+                rendererGone = true;
+                try { super.onRenderProcessGone(view, detail); } catch (Throwable ignored) {}
+                try {
+                    if (view.getParent() instanceof ViewGroup) ((ViewGroup) view.getParent()).removeView(view);
+                    view.destroy();
+                } catch (Throwable ignored) {}
+                TinctCrashReporter.showPending(MainActivity.this, true);
+                return true;
             }
         });
         // WebView doesn't expose setCustomSelectionActionModeCallback as a
@@ -86,6 +119,11 @@ public class MainActivity extends BridgeActivity {
         // microphone request after Android permission is granted, and owns
         // file selection, JavaScript dialogs and other bridge behavior.
 
+        // Review builds: why the last run ended, if Android recorded a crash, then any report waiting to be read.
+        if (TinctCrashReporter.enabled()) {
+            TinctCrashReporter.recordLastExit(this);
+            getWindow().getDecorView().post(() -> TinctCrashReporter.showPending(this, false));
+        }
     }
 
     /** E-readers by maker (Build.MANUFACTURER / BRAND): Boox is ONYX. */
@@ -105,6 +143,7 @@ public class MainActivity extends BridgeActivity {
     public boolean dispatchKeyEvent(KeyEvent event) {
         final int code = event.getKeyCode();
         final boolean volumeKey = code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN;
+        if (rendererGone) return super.dispatchKeyEvent(event);
         final WebView view = getBridge() == null ? null : getBridge().getWebView();
         final String url = view == null ? null : view.getUrl();
         final boolean reader = url != null && (url.contains("/reader") || url.contains("/lab/phone"));

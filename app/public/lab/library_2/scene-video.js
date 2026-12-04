@@ -40,7 +40,7 @@ export function mountSceneVideo(host, before) {
 
   const allowed = wide => sceneVideoAllowed({
     wide, width: innerWidth, finePointer: fine.matches, reducedMotion: motion.matches,
-    eink: document.documentElement.dataset.eink === 'true', saveData: !!navigator.connection?.saveData, h264,
+    eink: document.documentElement.dataset.eink === 'true' || document.documentElement.dataset.einkPanel === 'true', saveData: !!navigator.connection?.saveData, h264,
   });
   const pause = () => { if (video && !video.paused) video.pause(); };
   const cancel = () => { clearTimeout(timer); timer = 0; want = null; };

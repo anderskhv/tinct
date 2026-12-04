@@ -94,4 +94,57 @@ try{
   assert.deepEqual(errors,[])
   await context.close()
  }
+ // An e-reader (the app's TinctEink/ user agent) whose reader chose Night instead of E-ink: the panel stays on, Night
+ // is black paper with near-white ink, and the returning reader's table is flat white paper (Android 1.4). The live run checks
+ // today's production, which has this only once the PR is released, so it runs on the built dist only.
+ if(!live){
+  const context=await browser.newContext({viewport:{width:600,height:800},serviceWorkers:'block',hasTouch:true,
+   userAgent:'Mozilla/5.0 (Linux; Android 12; Go 7; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Safari/537.36 TinctEink/1'})
+  const page=await context.newPage(),errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  if(!live)await page.route('**/*',async route=>{
+   const req=route.request(),url=new URL(req.url())
+   if(url.origin!==origin)return route.abort()
+   if(url.pathname.startsWith('/api/'))return route.fulfill({status:404,json:{}})
+   if(req.method()!=='GET')return route.abort()
+   const pathname=url.pathname==='/reader'?readerShell:url.pathname==='/library'?'/lab/library_2/index.html':url.pathname
+   const file=path.resolve('dist','.'+pathname)
+   if(file.startsWith(path.resolve('dist')+'/'))try{if((await fs.stat(file)).isFile())return route.fulfill({path:file})}catch{}
+   return route.abort()
+  })
+  await page.addInitScript(()=>{localStorage.setItem('tinct:display-profile','normal');localStorage.setItem('tinct-lab-prefs',JSON.stringify({theme:'dark',darkMode:true}))})
+  await page.goto(origin+'/library?demo=reading',{waitUntil:'domcontentloaded'})
+  await page.locator('#hero').waitFor()
+  await page.waitForTimeout(1500)
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.einkPanel),'true','an e-reader is an e-ink panel with the profile off')
+  assert.equal(await page.evaluate(()=>document.documentElement.hasAttribute('data-eink')),false)
+  const hero=await page.locator('#hero').evaluate(n=>({paper:getComputedStyle(n).backgroundColor,image:getComputedStyle(n).backgroundImage}))
+  assert.equal(hero.paper,'rgb(255, 255, 255)',"the returning reader's room photo gives way to light paper")
+  assert.equal(hero.image,'none','flat paper, not the room photo')
+  await page.screenshot({path:output+'/eink-panel-table.png'})
+  await page.goto(origin+'/reader?book=frankenstein',{waitUntil:'domcontentloaded'})
+  await page.waitForFunction(()=>document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady==='true',null,{timeout:45000})
+  await page.waitForFunction(()=>document.documentElement.dataset.einkPaper==='night')
+  const night=await page.locator('.lab').evaluate(n=>({paper:getComputedStyle(n).backgroundColor,ink:getComputedStyle(n).color}))
+  assert.deepEqual(night,{paper:'rgb(0, 0, 0)',ink:'rgb(238, 238, 238)'},'Night on e-ink is black paper with near-white ink')
+  assert.equal(await page.locator('.lab-page-wrap').evaluate(n=>getComputedStyle(n,'::after').backgroundImage),'none','no fold shading on Night either')
+  await page.screenshot({path:output+'/eink-panel-night.png'})
+  // Round 4 (2 Dec 2026, Anders): back in the library after a Night book the panel is light again, and so is
+  // "Keep your place": the library is light on the panel whatever paper the reader uses.
+  await page.goto(origin+'/library?demo=reading',{waitUntil:'domcontentloaded'})
+  await page.locator('#hero').waitFor()
+  await page.waitForTimeout(1500)
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.einkPaper),'light','the library stays light on the panel after a Night book')
+  const lightHero=await page.locator('#hero').evaluate(n=>({paper:getComputedStyle(n).backgroundColor,image:getComputedStyle(n).backgroundImage}))
+  assert.equal(lightHero.paper,'rgb(255, 255, 255)','the library after a Night book is light paper')
+  assert.equal(lightHero.image,'none','flat paper, not the room photo')
+  await page.screenshot({path:output+'/eink-panel-library-after-night.png'})
+  await page.goto(origin+'/lab/sign-in/index.html',{waitUntil:'domcontentloaded'})
+  await page.waitForFunction(()=>document.querySelector('#tinct-lab-sign-in')?.dataset.ready==='true',null,{timeout:20000})
+  const accountAfterNight=await page.locator('.auth-card').evaluate(n=>({paper:getComputedStyle(n).backgroundColor,ink:getComputedStyle(n).color}))
+  assert.deepEqual(accountAfterNight,{paper:'rgb(255, 255, 255)',ink:'rgb(17, 17, 17)'},'Keep your place after a Night book: white card, near-black ink')
+  await page.screenshot({path:output+'/eink-panel-account-after-night.png'})
+  assert.deepEqual(errors,[])
+  await context.close()
+ }
 }finally{await browser.close()}

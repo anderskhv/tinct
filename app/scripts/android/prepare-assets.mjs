@@ -1,6 +1,7 @@
-/** Remove generated website-only pages from the native copy, never source data. */
+/** Remove website-only pages and other books' files from the native copy (dist/), never source data. */
 import { rm, stat, readdir, readFile, writeFile, mkdir, copyFile } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
+import { nativeAssetFate } from './native-assets.mjs'
 const root = resolve('dist')
 async function bytes(path) {
   try {
@@ -24,7 +25,7 @@ for (const name of ['search.js', 'file-handoff.js']) {
   await copyFile(resolve('public/lab/addbook/js', name), join(root, 'lab/addbook/js', name))
   removed -= (await stat(join(root, 'lab/addbook/js', name))).size
 }
-console.log(JSON.stringify({ nativeWebsiteBytesRemoved: removed, preserved: 'reader, catalogue, fonts, covers, all text and annotation recovery assets' }))
+console.log(JSON.stringify({ nativeWebsiteBytesRemoved: removed, preserved: 'reader, catalogue, fonts; the bundled books\' text, covers and recovery maps' }))
 
 
 // Only omit chapter files whose paragraph bytes exactly match the whole edition.
@@ -107,3 +108,28 @@ for(const entry of nativeIndex.books.filter(book=>Array.isArray(book.book?.restr
   }
 }
 console.log(JSON.stringify({countryRestrictedTextRemoved:regionRemoved}))
+
+// Website-only pages and art, and the large library images every book carries, leave the APK
+// (native-assets.mjs). The app reads the on-demand files from tinct.app when first shown
+// (NativeBooksStore.remote) and keeps the images for offline use. The bundled books keep
+// all of theirs: cover, painting, author portrait and recovery maps.
+const authorImages=JSON.parse(await readFile(join(root,'lab/library_2/author-images.json'),'utf8'))
+const keep=authorImages.books.filter(book=>bundledBooks.includes(book.bookId)).flatMap(book=>book.imageIds)
+  .map(id=>authorImages.images.find(image=>image.id===id)?.publicPath).filter(Boolean).map(path=>path.slice(1))
+const fateContext={bundledBooks,bookIds:nativeIndex.books.map(book=>book.id),keep}
+const trimmed={'website-only':{bytes:0,files:0},'on-demand':{bytes:0,files:0}}
+async function trim(relative) {
+  const path=join(root,relative)
+  if((await stat(path)).isDirectory()) {
+    for(const name of await readdir(path))await trim(relative?relative+'/'+name:name)
+    return
+  }
+  const fate=nativeAssetFate(relative,fateContext)
+  if(fate==='bundled')return
+  trimmed[fate].bytes+=(await stat(path)).size;trimmed[fate].files++
+  await rm(path,{force:true})
+}
+await trim('')
+const bundledBytes=await bytes(root)
+await writeFile('artifacts/android/native-asset-trim.json',JSON.stringify({...trimmed,bundledBytes,keptPortraits:keep},null,2))
+console.log(JSON.stringify({nativeAssetTrim:trimmed,bundledBytes}))

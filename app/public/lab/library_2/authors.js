@@ -36,6 +36,8 @@ export function renderAuthorFlap(images, target) {
   images.forEach((image,index)=>{
     const figure=document.createElement('figure'),portrait=document.createElement('img');
     figure.className='author-flap-figure';portrait.className='author-flap-image';if(index===0)portrait.id='slip-portrait';
+    // A portrait that cannot load (the Android app offline before first showing it) leaves no broken box.
+    portrait.addEventListener('error',()=>{figure.hidden=true;},{once:true});
     portrait.src=image.publicPath;portrait.alt=image.alt;portrait.decoding='async';
     figure.append(portrait);target.append(figure);
   });
