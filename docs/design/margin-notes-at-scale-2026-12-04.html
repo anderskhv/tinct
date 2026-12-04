@@ -108,10 +108,22 @@ section{display:grid;gap:14px}
 .anc.ai{background:linear-gradient(transparent 92%,rgba(31,74,92,.22) 92%,rgba(31,74,92,.22) 99%,transparent 99%)}
 .ref.ai{color:#9fb0b6}
 .more{padding-left:14px}
-/* a draft is neutral ink until it becomes a note (your colour) or a question (teal) */
-.mn.draft{box-shadow:inset 1.5px 0 0 #1a1712}
-.mn.draft .k{color:#1a1712}
-.selw{background:rgba(26,23,18,.10)}
+
+/* sticky notes: the reader's notes and drafts share one look */
+.mn.note,.mn.draft{background:#f4e7a6;box-shadow:0 1px 0 rgba(120,95,20,.18),0 6px 14px rgba(110,85,20,.10);border-radius:2px 2px 6px 2px;padding:7px 10px 8px 12px;transform:rotate(-.4deg)}
+.mn.note .k,.mn.draft .k{left:-22px;color:#8a6a1f}
+.mn.note .lb,.mn.draft .lb{color:#7a5e1c}
+.mn.note .tx{color:#2a2112}
+.mn.draft .field{border-bottom-color:rgba(120,95,20,.35)}
+.mn.draft .field .ph{color:#8a7a4e}
+.mn.draft div[style*="small-caps"] a{color:#7a5e1c!important}
+/* passage marks only while a note is hovered or open */
+.anc,.anc.ai,.mine,.selw{background:none!important}
+.anc.lit,.mine.lit{background:linear-gradient(transparent 6%,rgba(31,74,92,.13) 6%,rgba(31,74,92,.13) 96%,transparent 96%)!important}
+.mine.lit{background:linear-gradient(100deg,transparent 0 2px,rgba(244,215,90,.55) 4px calc(100% - 4px),transparent calc(100% - 2px))!important}
+.selw{background:rgba(26,23,18,.10)!important}
+.ref{color:#9fb0b6}.ref.mineref{color:#a67c12}
+.mn{cursor:default}
 </style>
 <div class="wrap">
   <header style="display:grid;gap:12px"><h1>Many notes, open questions, and the pop-up</h1>
@@ -137,9 +149,10 @@ section{display:grid;gap:14px}
   <ul class="why">
     <li><b>The gutter is always free</b>Notes never cover the strip between the text and the margin. Hovering it shows a small teal plus level with the line under the pointer; clicking adds a note to that line, the way you'd click empty margin on a quiet page. Selecting words does the same, anchored to the words.</li>
     <li><b>The new note takes the open slot</b>The draft opens level with its line, with the writing line ready and "explain · simplify · define · highlight" beneath it. Whatever note was open folds to one line. Notes below shift down; any that no longer fit join the "and more" line.</li>
-    <li><b>Your notes lead, the AI recedes</b>Your notes, labelled "note", are set darker and a size larger, in italic, with a rule and number in your highlight colour, and the passage carries that highlight. Earlier AI answers fade to a pale grey, their underlines and numbers too, so the margin reads as yours. The open note is always at full strength.</li>
+    <li><b>Your notes lead, the AI recedes</b>Your notes, labelled "note", are set darker, in italic, on their sticky slip. Earlier AI answers fade to a pale grey, their underlines and numbers too, so the margin reads as yours. The open note is always at full strength.</li>
     <li><b>The plus only shows on hover</b>It is the second way in. Selecting words works everywhere, including touch screens, and pressing N writes a note at the current selection or line. The first time someone opens the margin, the plus shows once by the first line.</li>
-    <li><b>A draft is plain ink</b>Until you choose, the new note has a black rule and the selection a soft grey. Writing makes it a note in your highlight colour; asking or explaining makes it a teal AI answer.</li>
+    <li><b>Your notes are sticky notes</b>Your notes and any new draft share one look: a pale yellow slip, very slightly askew, with a soft shadow. A draft stays yellow while you write; if you ask or tap explain instead, it turns into a grey AI answer.</li>
+    <li><b>Marks appear on hover</b>The text carries only small reference numbers. A passage is shaded only while you hover its note, or while its note is open, so the page itself stays clean.</li>
     <li><b>Numbers settle after saving</b>While drafting, the note is marked with a plus rather than a number, so nothing renumbers under your eyes. Once saved or answered, it takes its place in the order and the numbers below move up by one.</li>
   </ul></section>
 
@@ -152,7 +165,7 @@ section{display:grid;gap:14px}
     <div class="st"><p class="tag">A · While typing</p><div class="strip"><div class="t" id="s3"></div><div class="pbar" style="left:30px;top:58px"><span class="in typed">Why would he knock off hats?<span class="caret"></span></span><span class="w">ask ↵</span></div></div>
       <p class="c">Typing widens the field and hides the other actions. Return sends the question; the bar closes and the answer arrives in the margin as a new numbered note, with the question in italic above it.</p></div>
     <div class="st"><p class="tag">B · No pop-up: a draft note in the margin</p><div class="mstrip"><div class="pg"></div><div class="t" id="s4"></div>
-      <div class="mn draft" style="box-shadow:inset 1.5px 0 0 #1a1712"><span class="k" style="left:-18px;color:#1a1712">+</span><div class="lb">new note</div><div class="field" style="margin-top:6px"><span class="ph">Ask, or write a note<span class="caret"></span></span></div><div style="margin-top:8px;font:400 12.5px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta)"><a style="color:var(--acc)">explain</a> · <a style="color:var(--acc)">simplify</a> · <a style="color:var(--acc)">define</a> · <a style="color:var(--acc)">highlight</a></div></div></div>
+      <div class="mn draft"><span class="k">+</span><div class="lb">new note</div><div class="field" style="margin-top:6px"><span class="ph">Ask, or write a note<span class="caret"></span></span></div><div style="margin-top:8px;font:400 12.5px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta)"><a style="color:var(--acc)">explain</a> · <a style="color:var(--acc)">simplify</a> · <a style="color:var(--acc)">define</a> · <a style="color:var(--acc)">highlight</a></div></div></div>
       <p class="c">My preference on desktop. Selecting text opens a draft note in the margin, level with the selection, with the field ready. Nothing floats over the page at all; the margin is where the conversation already lives.</p></div>
   </div></section>
 
@@ -200,8 +213,10 @@ function build(root,v){
   found.forEach(f=>{ const y=(f.a.getClientRects()[0].top-cTop)/sc-3; const n=f.n; const el=document.createElement('div');
     if(n.draft){ el.className='mn open draft'; el.innerHTML=`<span class="k">+</span><div class="lb">new note</div><div class="field" style="margin-top:6px"><span class="ph">Ask, or write a note<span class="caret"></span></span></div><div style="margin-top:8px;font:400 12.5px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta)"><a style="color:var(--acc)">explain</a> · <a style="color:var(--acc)">simplify</a> · <a style="color:var(--acc)">define</a> · <a style="color:var(--acc)">highlight</a></div>`; }
     else { el.className='mn'+(n.note?' note':' ai')+(n.open?' open':' one'); if(!n.note&&!n.open){ f.a.classList.add('ai'); const r=f.a.nextElementSibling; if(r&&r.classList.contains('ref')) r.classList.add('ai'); }
-      if(n.open){ f.a.classList.add('on'); el.innerHTML=`<span class="k">${f.k}</span><div class="lb">explain</div><div class="a"><p><span class="sc">"Hypos" is short for hypochondria,</span> the period's word for low spirits. Ishmael's dark moods get so strong he has to stop himself picking fights in the street.</p></div><div class="q">Why would he knock off hats?</div><div class="a"><p>It's a comic picture of despair turning into petty aggression: not violence, just rudeness. Going to sea is his alternative.</p></div><div class="field"><span class="ph typed">And why the sea, rather than anything else<span class="caret"></span></span><span class="go">ask ↵</span></div>`; }
+      if(n.open){ f.a.classList.add('on','lit'); el.innerHTML=`<span class="k">${f.k}</span><div class="lb">explain</div><div class="a"><p><span class="sc">"Hypos" is short for hypochondria,</span> the period's word for low spirits. Ishmael's dark moods get so strong he has to stop himself picking fights in the street.</p></div><div class="q">Why would he knock off hats?</div><div class="a"><p>It's a comic picture of despair turning into petty aggression: not violence, just rudeness. Going to sea is his alternative.</p></div><div class="field"><span class="ph typed">And why the sea, rather than anything else<span class="caret"></span></span><span class="go">ask ↵</span></div>`; }
       else el.innerHTML=`<span class="k">${f.k}</span><div class="lb">${n.note?'note':n.lb}</div><div class="tx">${n.q||n.tx}</div>`; }
+    if(f.n.note){ const r=f.a.nextElementSibling; if(r&&r.classList.contains('ref')) r.classList.add('mineref'); }
+    el.addEventListener('mouseenter',()=>f.a.classList.add('lit')); el.addEventListener('mouseleave',()=>{ if(!f.n.open) f.a.classList.remove('lit'); });
     col.append(el); const top=Math.max(y,bottom+12);
     if(top+el.offsetHeight>LIMIT){ el.remove(); over.push(f.k); return; }
     el.style.top=top+'px'; bottom=top+el.offsetHeight; });
