@@ -33,6 +33,8 @@ The acceptance workflow's `app/scripts/android/inspect-apk.py` fails when the de
 
 Review APKs (the debug build type, `BuildConfig.CRASH_REPORTS`; off in release) keep why the app closed in app-private storage (`TinctCrashReporter.java`): an uncaught Java exception with its stack, a WebView renderer that crashed or was killed (handled in `MainActivity.onRenderProcessGone`, so the app shows the report and relaunches instead of closing), and Android's record of the previous process exit on Android 11 and later (native crash, low-memory kill, ANR). Each entry carries the device model, Android version, WebView package and memory figures. At the next launch the report is shown with Copy and Close, then cleared. Nothing is sent anywhere.
 
+The native file fallback (`NativeBooksStore.remote`) asks tinct.app for the percent-encoded path (a raw `@` in `@2x` covers draws a 307) and never hands a redirect status to `WebResourceResponse`, which throws on 3xx; 1.4 to 1.11 closed on launch from exactly that (1.12c). The interceptor in `MainActivity` also catches anything thrown and falls back to the bundled assets.
+
 ## Signing and delivery
 
 The **Android APK acceptance** workflow builds an installable review APK and runs isolated emulator acceptance. The review key is temporary; this artifact is not a permanent update channel. Do not uninstall an older app to resolve a signing mismatch.

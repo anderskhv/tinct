@@ -118,10 +118,10 @@ describe('Android 1.4', () => {
     expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty('@capacitor/status-bar')
   })
 
-  test('version 1.12a-eink, versionCode 13', () => {
+  test('version 1.12c-eink, versionCode 15', () => {
     const gradle = read('android/app/build.gradle')
-    expect(gradle).toMatch(/versionCode 13\n/)
-    expect(gradle).toContain('versionName "1.12a-eink"')
+    expect(gradle).toMatch(/versionCode 15\n/)
+    expect(gradle).toContain('versionName "1.12c-eink"')
   })
 
   test('1.12 diagnosis: crash reports in the review build only, and the status bar never throws', () => {
@@ -132,6 +132,15 @@ describe('Android 1.4', () => {
     expect(activity).toContain('TinctCrashReporter.install(this);')
     expect(activity).toContain('public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail)')
     expect(read('android/app/src/main/java/app/tinct/reader/TinctStatusBarPlugin.java')).toContain('String failure = attempt(() -> apply(activity.getWindow(), paper));')
+  })
+
+  test('1.12c fix: a tinct.app redirect never reaches WebResourceResponse, and the interceptor never throws', () => {
+    // 1.4 to 1.11 closed on launch: every "@2x" cover drew a 307, and a 3xx status makes WebResourceResponse throw.
+    const store = read('android/app/src/main/java/app/tinct/reader/NativeBooksStore.java')
+    expect(store.match(/new URL\(origin \+ urlPath\(path\)\)/g)).toHaveLength(2)
+    expect(store).not.toContain(', status, "Not available"')
+    expect(store.match(/servableStatus\(status\), "Not available"/g)).toHaveLength(2)
+    expect(read('android/app/src/main/java/app/tinct/reader/MainActivity.java')).toContain('Could not serve " + request.getUrl().getPath() + " (handled)"')
   })
 })
 

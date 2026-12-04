@@ -62,13 +62,21 @@ public class MainActivity extends BridgeActivity {
                 // copy first; else the bundled file (remote answers null and Capacitor serves it); else tinct.app.
                 if ("https".equals(request.getUrl().getScheme()) && "localhost".equals(request.getUrl().getHost())
                     && "GET".equals(request.getMethod()) && NativeBooksStore.servesRemotely(request.getUrl().getPath())) {
-                    NativeBooksStore store = NativeBooksStore.get(getApplicationContext());
-                    WebResourceResponse cached = store.asset(request.getUrl().getPath());
-                    if (cached != null) return cached;
-                    // A book not on this device yet reads from tinct.app while it downloads (nativeBooks.ts); library
-                    // images the APK leaves out arrive the same way and are kept for offline use.
-                    WebResourceResponse remote = store.remote(request.getUrl().getPath());
-                    if (remote != null) return remote;
+                    // Anything thrown here is re-thrown on the UI thread and closes the app: a file that cannot be
+                    // served falls through to the bundled assets (a missing image) instead.
+                    try {
+                        NativeBooksStore store = NativeBooksStore.get(getApplicationContext());
+                        WebResourceResponse cached = store.asset(request.getUrl().getPath());
+                        if (cached != null) return cached;
+                        // A book not on this device yet reads from tinct.app while it downloads (nativeBooks.ts);
+                        // library images the APK leaves out arrive the same way and are kept for offline use.
+                        WebResourceResponse remote = store.remote(request.getUrl().getPath());
+                        if (remote != null) return remote;
+                    } catch (Throwable error) {
+                        android.util.Log.e("TinctBooks", "Could not serve " + request.getUrl().getPath(), error);
+                        TinctCrashReporter.record(MainActivity.this, "Could not serve " + request.getUrl().getPath() + " (handled)",
+                            TinctCrashReporter.stackTrace(error));
+                    }
                 }
                 return super.shouldInterceptRequest(view, request);
             }
