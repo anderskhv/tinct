@@ -37,17 +37,12 @@ describe('the shared e-ink sheet only paints an e-ink panel', () => {
     expect(sheet).not.toMatch(/html\[data-eink="true"\]/)
   })
 
-  test('dark covers are lifted on the panel, not merely greyed', () => {
-    const cover = ruleFor('html[data-eink-panel="true"] :is(img,.cover,canvas)')
-    expect(cover).toMatch(/filter:grayscale\(1\) contrast\(\.72\) brightness\(1\.3\) url\("data:image\/svg\+xml,[^"]+#q"\)!important/)
-    // Round 2: then posterized onto the panel's 16 greys, so a cover's flat areas do not dither between two levels.
-    const svg = decodeURIComponent(cover.match(/url\("data:image\/svg\+xml,([^"#]+)#q"\)/)?.[1] ?? '')
-    expect(svg).toContain("color-interpolation-filters='sRGB'")
-    const tables = [...svg.matchAll(/<feFunc([RGB]) type='discrete' tableValues='([^']+)'\/>/g)]
-    expect(tables.map(m => m[1])).toEqual(['R', 'G', 'B'])
-    for (const [, , values] of tables) expect(values.split(' ').map(v => Math.round(Number(v) * 255))).toEqual(Array.from({ length: 16 }, (_, k) => k * 17))
-    // A figure in the book's own text keeps plain greyscale.
-    expect(ruleFor('html[data-eink-panel="true"] .lab :is(img,canvas)')).toMatch(/filter:grayscale\(1\)!important/)
+  test('1.12b: no filter on any image or canvas on the panel (1.4 to 1.11 closed on a Boox; the SVG filter is suspect)', () => {
+    // Was: covers greyed, lifted and posterized by an SVG url() filter; figures in the text greyed (1.4, round 2).
+    const imageRules = rules.filter(rule => /\b(img|canvas)\b|\.cover\b/.test(selectorOf(rule)))
+    expect(imageRules.filter(rule => /(^|[{;])\s*filter:(?!none)/.test(rule.slice(rule.indexOf('{'))))).toEqual([])
+    expect(sheet).not.toContain('data:image/svg+xml')
+    expect(sheet).not.toMatch(/grayscale\(/)
   })
 
   test("the returning reader's room photo and dark spines give way to flat paper", () => {
@@ -118,10 +113,10 @@ describe('Android 1.4', () => {
     expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty('@capacitor/status-bar')
   })
 
-  test('version 1.12a-eink, versionCode 13', () => {
+  test('version 1.12b-eink, versionCode 14', () => {
     const gradle = read('android/app/build.gradle')
-    expect(gradle).toMatch(/versionCode 13\n/)
-    expect(gradle).toContain('versionName "1.12a-eink"')
+    expect(gradle).toMatch(/versionCode 14\n/)
+    expect(gradle).toContain('versionName "1.12b-eink"')
   })
 
   test('1.12 diagnosis: crash reports in the review build only, and the status bar never throws', () => {
