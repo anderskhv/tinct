@@ -1,0 +1,132 @@
+<title>Margin Reader Redesign</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: two 1440x1000 desktop canvases, scaled to fit, stacked: today's margin reader rebuilt from app/public/lab/addbook/css/margin.css, then the proposed marginalia. Same text, same four cards, same positions; only the styling changes. */
+:root{color-scheme:dark;--wall:#151612;--ink-ui:#eee7d0;--muted:#b8b29f;--faint:#8b8676;--line:rgba(238,231,208,.14);--gold:#d6bd7d;
+ --serif:'EB Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink-ui);font-family:var(--ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:34px 60px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:40px}
+h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)} h2{margin:0;font:500 24px/1.2 var(--serif)}
+.lead{margin:0;font:400 18.5px/1.5 var(--serif);color:var(--muted);max-width:70ch}
+.tag{margin:0 0 8px;font:700 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)} .tag.new{color:var(--gold)}
+.stage{width:100%;aspect-ratio:1440/1000;position:relative;overflow:hidden;border-radius:10px}
+.cv{position:absolute;left:0;top:0;width:1440px;height:1000px;transform-origin:0 0;background:#e4ddcd}
+.cv .page{position:absolute;left:150px;top:34px;width:820px;height:966px;background:#ece7db;box-shadow:0 0 0 1px rgba(32,26,19,.08)}
+.cv .txt{position:absolute;left:66px;right:66px;color:#0b0b0b;font:400 21.5px/1.5 'EB Garamond',serif;text-align:justify;hyphens:auto}
+.cv .txt p{margin:0;text-indent:1.2em}.cv .txt p.f{text-indent:0}
+.cv .col{position:absolute;left:1010px;top:34px;width:380px;height:966px}
+.cv svg.leads{position:absolute;left:0;top:0;width:1440px;height:1000px;pointer-events:none;overflow:visible}
+.card{position:absolute;left:0;right:0}
+/* ---------- today, values from margin.css ---------- */
+.today .anchor{text-decoration:underline;text-decoration-color:rgba(32,26,19,.38);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.today .head{position:absolute;left:66px;right:66px;top:40px;font:600 24px 'EB Garamond',serif;color:#0b0b0b}
+.today .hint{position:absolute;left:0;right:0;top:0;font:14px var(--ui);color:#5f574b;line-height:1.45}
+.today .trig{padding:2px 0 2px 14px;box-shadow:inset 1.5px 0 0 rgba(32,26,19,.38);font-family:'EB Garamond',serif;color:#0b0b0b}
+.today .trig i{display:block;font-size:15px}.today .trig span{display:block;font-size:16px;margin-top:2px}
+.today .folded{padding:2px 0 2px 14px;box-shadow:inset 1.5px 0 0 rgba(32,26,19,.14);font-family:'EB Garamond',serif}
+.today .folded .lb{font-size:15px;font-style:italic;color:#6a6256}
+.today .folded .tx{margin-top:2px;font-size:16px;line-height:1.4;color:#6a6256;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.today .folded.note{box-shadow:inset 2px 0 0 #e8c446}
+.today .folded.note .tx{font-style:normal}
+.today .open{display:flex;flex-direction:column;gap:10px;padding:14px 18px 12px;border-radius:14px;background:#f6f2ea;box-shadow:0 0 0 1px rgba(32,26,19,.14),0 14px 34px rgba(0,0,0,.10);font-family:'EB Garamond',serif;color:#0b0b0b}
+.today .open .lb{display:flex;font-size:15px;font-style:italic;color:#6a6256}.today .open .lb span{margin-left:auto;font:13px var(--ui);color:#9a9183;font-style:normal}
+.today .quote{position:relative;padding-left:12px;font-size:14px;font-style:italic;line-height:1.4;color:#6a6256}
+.today .quote::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:2px;border-radius:1px;background:rgba(32,26,19,.14)}
+.today .you{align-self:flex-end;max-width:86%;padding:7px 13px;border-radius:16px 16px 4px 16px;background:#dfd5bf;font-size:15px;line-height:1.4}
+.today .ans{font-size:16px;line-height:1.5}.today .ans b{font-weight:600}
+.today .fol{display:flex;gap:12px;align-items:center;margin-top:2px;padding-top:10px;border-top:1px solid rgba(32,26,19,.14);color:#9a9183;font:13px var(--ui)}
+.today .fol i{font-style:normal;width:16px;height:16px;border:1.5px solid #9a9183;border-radius:4px;display:inline-block}
+.today .leads path{fill:none;stroke:rgba(32,26,19,.38);stroke-width:1}.today .leads circle{fill:rgba(32,26,19,.38)}
+/* ---------- proposed ---------- */
+.prop .anchor{background:linear-gradient(transparent 92%,rgba(31,74,92,.55) 92%,rgba(31,74,92,.55) 99%,transparent 99%)}
+.prop .rh{position:absolute;left:0;right:0;top:30px;text-align:center;font:400 12px 'EB Garamond',serif;letter-spacing:.16em;font-variant:small-caps;color:#6a6256}
+.prop .num{position:absolute;left:0;right:0;top:120px;text-align:center;font:500 12.5px 'EB Garamond',serif;letter-spacing:.26em;color:#1f4a5c}
+.prop .nm{position:absolute;left:0;right:0;top:142px;text-align:center;font:italic 400 32px 'EB Garamond',serif;color:#0b0b0b}
+.prop .acts{position:absolute;left:0;right:0;top:194px;text-align:center;font:400 13px 'EB Garamond',serif;letter-spacing:.16em;font-variant:small-caps;color:#6a6256}
+.prop .acts a{color:#1f4a5c;margin:0 .4em}
+.prop .init{float:left;font:500 92px/.78 'EB Garamond',serif;color:#1f4a5c;margin:7px 10px 0 -2px}
+.prop .sc{font-variant:small-caps;letter-spacing:.05em}
+.prop .ref{font:500 12px 'EB Garamond',serif;color:#1f4a5c;vertical-align:super;margin-left:1px;font-variant-numeric:oldstyle-nums}
+.prop .mn{font-family:'EB Garamond',serif;color:#3a342c;padding-left:16px;position:relative}
+.prop .mn .k{position:absolute;left:0;top:1px;font:500 13px 'EB Garamond',serif;color:#1f4a5c;font-variant-numeric:oldstyle-nums}
+.prop .mn .lb{font:400 12px 'EB Garamond',serif;letter-spacing:.14em;font-variant:small-caps;color:#6a6256}
+.prop .mn .tx{font:400 16px/1.42 'EB Garamond',serif;color:#4a443b;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prop .mn.note .tx{font-style:italic;color:#3a342c}
+.prop .mn.open{padding:4px 0 4px 16px;box-shadow:inset 1.5px 0 0 #1f4a5c}
+.prop .mn.open .k{left:-18px}
+.prop .mn.open .q{font:italic 400 16px/1.42 'EB Garamond',serif;color:#6a6256;margin-top:6px}
+.prop .mn.open .a{font:400 16.5px/1.5 'EB Garamond',serif;color:#1a1712;margin-top:6px;hyphens:auto}
+.prop .mn.open .a p{margin:0 0 .5em}
+.prop .mn.open .a .sc{color:#1a1712}
+.prop .mn.open .more{margin-top:8px;font:400 12px 'EB Garamond',serif;letter-spacing:.16em;font-variant:small-caps;color:#6a6256}
+.prop .mn.open .more a{color:#1f4a5c;margin-right:.6em}
+.prop .colhead{font:400 12px 'EB Garamond',serif;letter-spacing:.16em;font-variant:small-caps;color:#6a6256;padding-left:16px}
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;margin:0;padding:0;list-style:none}
+@media (max-width:760px){.why{grid-template-columns:1fr}}
+.why li{border-top:1px solid var(--line);padding-top:10px;font-size:14px;line-height:1.5;color:var(--muted)}
+.why b{display:block;font:500 18px/1.25 var(--serif);color:var(--ink-ui);margin-bottom:2px}
+</style>
+<div class="wrap">
+  <header style="display:grid;gap:12px"><h1>The margin reader, as marginalia</h1>
+  <p class="lead">Today's margin reader, rebuilt from its own stylesheet, next to the same page and the same four cards in the book system we've been building. The idea is the oldest one in scholarly books: notes in the margin, keyed to the text, set smaller and quieter than the text they serve.</p></header>
+  <section><p class="tag">Today · rebuilt from margin.css</p><div class="stage" id="s1"><div class="cv today" id="c1">
+    <div class="page"><div class="head">Chapter 1 — Loomings</div><div class="txt" style="top:96px" id="t1"></div></div>
+    <div class="col" id="col1"></div><svg class="leads" id="l1"></svg></div></div></section>
+  <section><p class="tag new">Proposed</p><div class="stage" id="s2"><div class="cv prop" id="c2">
+    <div class="page"><div class="rh">Moby-Dick</div><div class="num">CHAPTER I</div><div class="nm">Loomings</div><div class="acts"><a>primer</a></div><div class="txt" style="top:244px" id="t2"></div></div>
+    <div class="col" id="col2"></div></div></div></section>
+  <section style="display:grid;gap:14px"><h2>What changes, and why</h2>
+  <ul class="why">
+    <li><b>Notes keyed by number, not lines</b>Each passage gets a small teal reference number, like a sidenote, and the note repeats it. The leader lines and dots go: with numbers, the eye finds the note without anything drawn across the gap.</li>
+    <li><b>No cards on the margin</b>Open answers lose the white box and drop shadow. A single teal rule at the left marks the open note, the way an annotator draws a line beside a passage.</li>
+    <li><b>Labels in small capitals</b>"Explain", "Ask", "Define" and "Your note" become small-caps labels in the running-head grey, matching the headpiece and tailpiece. No italics for labels; italic is kept for the reader's own words.</li>
+    <li><b>Questions are not chat bubbles</b>"You asked" is set as an italic line, the answer in roman below it, like a question and answer in a printed commentary. No bubble shape on a book page.</li>
+    <li><b>No bold</b>The answer's key sentence opens in small capitals instead of bold, as the book traditions do. Margin text is set a little smaller than the body, 16.5 against 21.5 pixels, and ragged-right.</li>
+    <li><b>The page above it follows the system</b>Running head, dropped chapter title, headpiece, teal initial. The highlighting tip leaves the page. The follow-up row becomes "ask more · copy · keep" in small capitals instead of icons.</li>
+  </ul></section>
+</div>
+<script>
+const P=["Call me Ishmael. Some years ago\u2014never mind how long precisely\u2014having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. It is a way I have of driving off the spleen and regulating the circulation. Whenever I find myself growing grim about the mouth; whenever it is a damp, drizzly November in my soul; whenever I find myself involuntarily pausing before coffin warehouses, and bringing up the rear of every funeral I meet; and especially whenever my hypos get such an upper hand of me, that it requires a strong moral principle to prevent me from deliberately stepping into the street, and methodically knocking people\u2019s hats off\u2014then, I account it high time to get to sea as soon as I can. This is my substitute for pistol and ball. With a philosophical flourish Cato throws himself upon his sword; I quietly take to the ship. There is nothing surprising in this. If they but knew it, almost all men in their degree, some time or other, cherish very nearly the same feelings towards the ocean with me.", "There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs\u2014commerce surrounds it with her surf. Right and left, the streets take you waterward. Its extreme downtown is the battery, where that noble mole is washed by waves, and cooled by breezes, which a few hours previous were out of sight of land. Look at the crowds of water-gazers there.", "Circumambulate the city of a dreamy Sabbath afternoon. Go from Corlears Hook to Coenties Slip, and from thence, by Whitehall, northward. What do you see?\u2014Posted like silent sentinels all around the town, stand thousands upon thousands of mortal men fixed in ocean reveries. Some leaning against the spiles; some seated upon the pier-heads; some looking over the bulwarks of ships from China; some high aloft in the rigging, as if striving to get a still better seaward peep. But these are all landsmen; of week days pent up in lath and plaster\u2014tied to counters, nailed to benches, clinched to desks. How then is this? Are the green fields gone? What do they here?", "But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive. Strange! Nothing will content them but the extremest limit of the land; loitering under the shady lee of yonder warehouses will not suffice. No. They must get just as nigh the water as they possibly can without falling in. And there they stand\u2014miles of them\u2014leagues. Inlanders all, they come from lanes and alleys, streets and avenues\u2014north, east, south, and west. Yet here they all unite. Tell me, does the magnetic virtue of the needles of the compasses of all those ships attract them thither?"];
+const CARDS=[
+ {k:1,phrase:'my hypos get such an upper hand of me',kind:'Explain',open:true,ans:'<p><span class="sc">"Hypos" is short for hypochondria,</span> the period\'s word for low spirits. Ishmael is saying his dark moods get so strong he has to stop himself picking fights in the street.</p><p>Going to sea is his cure.</p>',todayAns:'<b>"Hypos" is short for hypochondria, the period\'s word for low spirits.</b> Ishmael is saying his dark moods get so strong he has to stop himself picking fights in the street. Going to sea is his cure.'},
+ {k:2,phrase:'damp, drizzly November in my soul',kind:'Your note',note:true,tx:'Depression as weather. He never names it, he forecasts it.'},
+ {k:3,phrase:'Cato throws himself upon his sword',kind:'Ask',you:'Who is Cato here?',tx:'Cato the Younger, the Roman senator who killed himself rather than live under Caesar.'},
+ {k:4,phrase:'Manhattoes',kind:'Define',tx:'An old name for the people of Manhattan, from the Dutch colony.'},
+];
+function wrap(root,phrase,cls,k,prop){ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ const i=n.data.indexOf(phrase); if(i<0)continue; const r=document.createRange(); r.setStart(n,i); r.setEnd(n,i+phrase.length); const s=document.createElement('span'); s.className=cls; r.surroundContents(s); if(prop){ const sup=document.createElement('span'); sup.className='ref'; sup.textContent=k; s.after(sup);} return s; } }
+function build(id,prop){
+  const t=document.getElementById('t'+id); t.innerHTML='';
+  P.forEach((x,i)=>{ const p=document.createElement('p'); if(i===0){ p.className='f'; if(prop){ const w=x.slice(1).split(' '); p.innerHTML='<span class="init">'+x[0]+'</span><span class="sc">'+w.slice(0,3).join(' ')+'</span> '+w.slice(3).join(' '); } else p.textContent=x; } else p.textContent=x; t.append(p); });
+  const cv=document.getElementById('c'+id), col=document.getElementById('col'+id), cvr=cv.getBoundingClientRect(), s=cvr.width/1440;
+  const page=cv.querySelector('.page'); const lim=page.getBoundingClientRect().bottom-cvr.top;
+  while(t.getBoundingClientRect().bottom-cvr.top>lim/s*s-20*s){ const last=t.lastElementChild; const w=last.innerHTML.split(' '); if(w.length<6){last.remove();continue;} w.pop(); last.innerHTML=w.join(' '); }
+  col.innerHTML='';
+  if(!prop){ const h=document.createElement('div'); h.className='card hint'; h.style.top='60px'; h.textContent='Highlight any passage to have it explained, simplified, or to ask about it.'; col.append(h);
+    const tr=document.createElement('div'); tr.className='card trig'; tr.style.top='116px'; tr.innerHTML='<i>Primer for Chapter 1</i><span>Who Ishmael is, and why he goes to sea.</span>'; col.append(tr); }
+  else { const h=document.createElement('div'); h.className='card colhead'; h.style.top='0px'; h.textContent='notes on this page'; col.append(h); }
+  let bottom=prop?60:190; const leads=[];
+  const found=CARDS.map(c=>{ const a=wrap(t,c.phrase,'anchor',0,false); return a?{c,a,y:a.getClientRects()[0].top}:null; }).filter(Boolean).sort((x,y)=>x.y-y.y);
+  found.forEach((f,i)=>{ f.c.k=i+1; if(prop){ const sup=document.createElement('span'); sup.className='ref'; sup.textContent=i+1; f.a.after(sup);} });
+  for(const {c,a} of found){ const ar=[...a.getClientRects()].pop(); const y=(ar.top-cvr.top)/s-34-6;
+    const el=document.createElement('div'); el.className='card';
+    if(!prop){
+      if(c.open){ el.classList.add('open'); el.innerHTML=`<div class="lb">${c.kind}<span>✕</span></div><div class="quote">${c.phrase}</div><div class="ans">${c.todayAns}</div><div class="fol"><i></i><i></i>Ask a follow-up…</div>`; }
+      else { el.classList.add('folded'); if(c.note)el.classList.add('note'); el.innerHTML=`<div class="lb">${c.kind}</div><div class="tx">${c.you||c.tx}</div>`; }
+    } else {
+      el.classList.add('mn'); if(c.note)el.classList.add('note');
+      if(c.open){ el.classList.add('open'); el.innerHTML=`<span class="k">${c.k}</span><div class="lb">explain</div><div class="a">${c.ans}</div><div class="more"><a>ask more</a><a>copy</a><a>keep</a></div>`; }
+      else el.innerHTML=`<span class="k">${c.k}</span><div class="lb">${c.kind.toLowerCase()}</div>${c.you?`<div class="tx" style="font-style:italic">${c.you}</div>`:`<div class="tx">${c.tx}</div>`}`;
+    }
+    col.append(el); const top=Math.max(y,bottom+16); el.style.top=top+'px'; bottom=top+el.offsetHeight;
+    leads.push({ax:(ar.right-cvr.left)/s, ay:(ar.top+ar.height/2-cvr.top)/s, cy:top+34+12});
+  }
+  if(!prop){ const svg=document.getElementById('l1'); svg.innerHTML=leads.map(l=>`<path d="M978,${l.ay} C990,${l.ay} 986,${l.cy} 1000,${l.cy}"/><circle cx="978" cy="${l.ay}" r="2.6"/>`).join(''); }
+}
+function fit(){ for(const id of [1,2]){ const st=document.getElementById('s'+id); document.getElementById('c'+id).style.transform=`scale(${st.clientWidth/1440})`; } }
+function all(){ fit(); build(1,false); build(2,true); }
+addEventListener('resize',()=>{ clearTimeout(window._t); window._t=setTimeout(all,150); });
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(all);
+</script>
