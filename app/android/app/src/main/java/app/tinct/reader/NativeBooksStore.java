@@ -292,7 +292,7 @@ final class NativeBooksStore {
     }
     private byte[] request(String path, int maximum) throws Exception {
         if (!path.startsWith("/") || path.contains("..") || path.contains("?") || path.contains("#")) throw new IOException("Invalid asset path");
-        HttpURLConnection connection = (HttpURLConnection) new URL(origin + path).openConnection();
+        HttpURLConnection connection = (HttpURLConnection) new URL(origin + urlPath(path)).openConnection();
         connection.setInstanceFollowRedirects(false);
         connection.setConnectTimeout(12000); connection.setReadTimeout(30000);
         connection.setRequestProperty("Accept-Encoding", "gzip");
@@ -317,6 +317,27 @@ final class NativeBooksStore {
         return hex.toString();
     }
     /**
+     * The path as tinct.app expects it: each character outside A-Z a-z 0-9 - . _ ~ / percent-encoded (UTF-8). A request's
+     * path arrives decoded, and tinct.app answers a raw "@" (every "@2x" cover) with a 307 to its "%40" form.
+     */
+    static String urlPath(String path) {
+        StringBuilder out = new StringBuilder(path.length() + 8);
+        for (byte b : path.getBytes(StandardCharsets.UTF_8)) {
+            char c = (char) (b & 0xff);
+            if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '.' || c == '_' || c == '~' || c == '/') out.append(c);
+            else out.append('%').append(Character.toUpperCase(Character.forDigit((b >> 4) & 0xf, 16))).append(Character.toUpperCase(Character.forDigit(b & 0xf, 16)));
+        }
+        return out.toString();
+    }
+    /**
+     * A status WebResourceResponse accepts. It throws on 3xx (and outside 100-599), and that exception, raised on the
+     * WebView's IO thread, is re-thrown on the UI thread and closes the app. Redirects are never followed here, so any
+     * other status becomes 502.
+     */
+    static int servableStatus(int status) {
+        return status >= 100 && status <= 599 && (status < 300 || status > 399) ? status : 502;
+    }
+    /**
      * A public book file that is neither downloaded nor bundled, read from tinct.app (the same files a download
      * fetches), so a book opens at once while it downloads in the background. Null when it is bundled (the app's
      * own assets serve it) or the network fails; never for a path that leaves the public book folders.
@@ -326,7 +347,7 @@ final class NativeBooksStore {
         try (InputStream bundledFile = context.getAssets().open("public" + path)) { return null; } catch (IOException notBundled) { /* read it from tinct.app */ }
         HttpURLConnection connection = null;
         try {
-            connection = (HttpURLConnection) new URL(origin + path).openConnection();
+            connection = (HttpURLConnection) new URL(origin + urlPath(path)).openConnection();
             connection.setInstanceFollowRedirects(false);
             connection.setConnectTimeout(12000); connection.setReadTimeout(30000);
             int status = connection.getResponseCode();
@@ -334,7 +355,7 @@ final class NativeBooksStore {
             headers.put("Cache-Control", "no-cache");
             String mime = path.endsWith(".webp") ? "image/webp" : path.endsWith(".jpg") ? "image/jpeg" : path.endsWith(".png") ? "image/png"
                 : path.endsWith(".txt") ? "text/plain" : "application/json";
-            if (status != 200) { connection.disconnect(); return new WebResourceResponse(mime, null, status, "Not available", headers, new ByteArrayInputStream(new byte[0])); }
+            if (status != 200) { connection.disconnect(); return new WebResourceResponse(mime, null, servableStatus(status), "Not available", headers, new ByteArrayInputStream(new byte[0])); }
             final HttpURLConnection open = connection;
             InputStream body = new FilterInputStream(connection.getInputStream()) {
                 @Override public void close() throws IOException { try { super.close(); } finally { open.disconnect(); } }
