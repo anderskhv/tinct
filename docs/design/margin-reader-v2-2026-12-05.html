@@ -1,0 +1,354 @@
+<meta charset="utf-8">
+<title>Margin Reader v2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: a single column of cards on a dark wall; each card holds one fixed canvas (1440x900, 1280x800, 1920x1080 desktop or 844x390 phone sideways) scaled to fit, with a one-line caption under it. Every canvas is the same margin reader built by one script with different geometry. */
+:root{color-scheme:dark;--wall:#151612;--card:#1e1f1a;--ink-ui:#eee7d0;--muted:#b8b29f;--faint:#8b8676;--gold:#d6bd7d;
+ --paper:#ece7db;--ink:#0b0b0b;--meta:#6a6256;--acc:#1f4a5c;--hair:rgba(32,26,19,.16);--room:#e4ddcd;
+ --ai-num:#9fb0b6;--ai-tx:#a39b8b;--ai-lb:#b0a796;--mine:#a67c12;--mine-rule:#e0b437;--hint:#b3aa98;
+ --serif:'EB Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink-ui);font-family:var(--ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:34px 60px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:26px}
+h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)}
+h2{margin:18px 0 0;font:500 26px/1.15 var(--serif)}
+.lead{margin:0;font:400 18.5px/1.5 var(--serif);color:var(--muted);max-width:74ch}
+.fr{background:var(--card);border-radius:12px;padding:12px;display:grid;gap:10px;min-width:0}
+.cap{margin:0 4px 2px;font:14px/1.45 var(--ui);color:var(--muted)}.cap b{color:var(--ink-ui);font-weight:600}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.row2{display:grid;grid-template-columns:1fr 1.5fr;gap:18px;align-items:start}
+@media (max-width:760px){.row2{grid-template-columns:1fr}}
+.meas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px 26px;font:15px/1.5 var(--ui);color:var(--muted)}
+.meas b{display:block;color:var(--ink-ui);font:500 17px var(--serif)}
+
+/* ===== the reader canvas ===== */
+.stage{width:100%;position:relative;overflow:hidden;border-radius:8px;background:var(--room)}
+.cv{position:absolute;left:0;top:0;transform-origin:0 0;--u:1;overflow:hidden}
+.scroller{position:absolute;left:0;right:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 var(--fadeT),#000 calc(100% - var(--fadeB)),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 var(--fadeT),#000 calc(100% - var(--fadeB)),transparent 100%)}
+.scroller::-webkit-scrollbar{display:none}
+.content{position:relative}
+.page{position:absolute;background:linear-gradient(90deg,rgba(40,30,15,.14),rgba(60,45,25,.04) 24px,transparent 44px) var(--paper);box-shadow:0 0 0 1px rgba(32,26,19,.08)}
+/* the book's cloth border: down the spine side and along the head */
+.page::before{content:"";position:absolute;top:calc(-5px*var(--u));left:calc(-6px*var(--u));right:0;bottom:0;z-index:-1;border-radius:3px 0 0 0;background:linear-gradient(180deg,#24404d,#1a313b)}
+.page .bt{margin:calc(44px*var(--u)) 0 0;text-align:center;font:500 calc(48px*var(--u))/1 var(--serif);letter-spacing:.13em;color:var(--ink);padding-left:.13em}
+.page .rule{width:60%;height:3px;margin:calc(28px*var(--u)) auto 0;background:radial-gradient(50% 50% at 50% 50%,#1a1712 0,#1a1712 55%,rgba(26,23,18,.55) 85%,transparent 100%)}
+.page .ch{margin:calc(34px*var(--u)) 0 0;text-align:center;font:600 calc(30px*var(--u))/1 var(--serif);letter-spacing:.09em;color:var(--ink);padding-left:.09em}
+.page .cn{margin:calc(12px*var(--u)) 0 0;text-align:center;font:italic 400 calc(21px*var(--u)) var(--serif);color:var(--meta)}
+.page .ai{margin:calc(16px*var(--u)) 0 calc(44px*var(--u));text-align:center;font:400 max(12px,calc(14px*var(--u))) var(--serif);letter-spacing:.16em;font-variant:small-caps;color:var(--acc)}
+.dc{float:left;width:calc(79px*var(--u));height:calc(79px*var(--u));margin:calc(8px*var(--u)) calc(12px*var(--u)) 0 0}
+.dc svg{display:block;width:100%;height:100%}
+.txt{font:400 var(--fs)/1.5 var(--serif);color:var(--ink);text-align:justify;hyphens:auto;position:relative}
+.txt p{margin:0;text-indent:1.2em}.txt p:first-child{text-indent:0}
+.anc{background:linear-gradient(transparent 90%,rgba(122,146,154,.45) 90%,rgba(122,146,154,.45) 97%,transparent 97%);cursor:pointer;transition:background .15s}
+.anc.mine{background:linear-gradient(transparent 12%,rgba(255,214,40,.36) 12%,rgba(255,214,40,.36) 94%,transparent 94%)}
+.anc.on,.anc.hot{background:linear-gradient(transparent 6%,rgba(31,74,92,.12) 6%,rgba(31,74,92,.12) 96%,transparent 96%),linear-gradient(transparent 90%,rgba(31,74,92,.75) 90%,rgba(31,74,92,.75) 97%,transparent 97%)}
+.anc.mine.on,.anc.mine.hot{background:linear-gradient(transparent 12%,rgba(255,214,40,.55) 12%,rgba(255,214,40,.55) 94%,transparent 94%)}
+/* a margin note's line: a short gold rule in the page's outer margin */
+.lmark{position:absolute;width:2px;border-radius:1px;background:var(--mine-rule);opacity:.9}
+/* notes column */
+.col{position:absolute;top:0}
+.mn{position:absolute;left:0;right:0;padding-left:16px;font-family:var(--serif);cursor:pointer;transition:top .22s cubic-bezier(.3,.7,.2,1)}
+.mn .k{position:absolute;left:-24px;top:1px;width:16px;text-align:right;font:500 13px var(--serif);color:var(--ai-num);font-variant-numeric:oldstyle-nums}
+.mn .lb{font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--ai-lb)}
+.mn .tx{font:400 15.5px/1.4 var(--serif);color:var(--ai-tx);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn.mine{box-shadow:inset 2px 0 0 var(--mine-rule)}
+.mn.mine .k{color:var(--mine)} .mn.mine .lb{color:#8a6a1f} .mn.mine .tx{color:#2a251e;font-style:italic;font-size:16.5px}
+.mn:hover .tx{color:#6a6256}
+.mn .body{display:none}
+.mn.open{cursor:default;padding:14px 18px 12px;margin-left:-4px;border-radius:12px;background:#f6f2ea;box-shadow:0 0 0 1px rgba(32,26,19,.14),0 14px 32px rgba(0,0,0,.10)}
+.mn.open .k{left:-26px;top:15px;color:var(--acc)} .mn.open.mine .k{color:var(--mine)}
+.mn.open .lb{color:var(--meta);display:flex}.mn.open.mine .lb{color:#8a6a1f}.mn.open .lb .x{margin-left:auto;cursor:pointer;color:#9a9183;letter-spacing:0;font:14px var(--ui)}
+.mn.open .tx{display:none}.mn.open .body{display:block}
+.mn.open.mine{box-shadow:inset 3px 0 0 var(--mine-rule),0 0 0 1px rgba(32,26,19,.14),0 14px 32px rgba(0,0,0,.10)}
+.mn .q{font:italic 400 15.5px/1.42 var(--serif);color:var(--meta);margin:6px 0 2px}
+.mn .a{font:400 16.5px/1.48 var(--serif);color:var(--ink);margin-top:6px}
+.mn .a p{margin:0}
+.mn.mine .a{font-style:italic;color:#2a251e}
+.field{margin-top:12px;display:flex;align-items:baseline;gap:8px;border-bottom:1px solid var(--hair);padding:2px 0 5px}
+.field .ph{font:italic 400 15.5px var(--serif);color:#9a9183;flex:1}
+.field .go{font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--acc)}
+/* the user's new note, being written */
+.mn.draft .ed{margin-top:8px;min-height:70px;padding:8px 10px;border-radius:8px;background:#fffdf7;box-shadow:inset 0 0 0 1px rgba(166,124,18,.35);font:italic 400 16.5px/1.45 var(--serif);color:#2a251e;outline:none;cursor:text}
+.mn.draft .ed:empty::before{content:"Write a note…";color:#a99f8c}
+.mn.draft .caret{display:inline-block;width:1.5px;height:19px;background:#8a6a1f;vertical-align:-4px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.mn.draft .ft{display:flex;justify-content:space-between;align-items:baseline;margin-top:9px;font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps}
+.mn.draft .ft .s{color:var(--mine)} .mn.draft .ft .c{color:#a99f8c}
+/* the quiet "add a note" hint: pale grey, only while hovering a line or its margin spot */
+.hint{position:absolute;left:16px;display:flex;align-items:center;gap:6px;font:italic 400 14.5px/1 var(--serif);color:var(--hint);opacity:0;transition:opacity .18s;cursor:pointer;pointer-events:none;white-space:nowrap}
+.hint svg{width:13px;height:13px;flex:none}
+.hint.on{opacity:1;pointer-events:auto}
+.hint:hover{color:#8f8676}
+.hint .pl{position:absolute;left:-24px;width:16px;text-align:right;font:400 15px var(--ui);font-style:normal;color:var(--hint)}
+.ibeam{position:absolute;width:12px;height:22px;pointer-events:none}
+/* fixed chrome */
+.chrome{position:absolute;inset:0;pointer-events:none;font:14px var(--ui);color:#6a6256}
+.hdr{position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;justify-content:center;color:#3d372e;font-family:var(--serif)}
+.askbar{position:absolute;bottom:0;pointer-events:auto;background:linear-gradient(180deg,rgba(228,221,205,0),var(--room) 26px)}
+.askbar .field{margin:0}
+.prog{position:absolute;left:24px;font:14px/1.3 var(--serif);color:#6a6256}
+/* phone sideways */
+.land .num{position:absolute;width:30px;height:24px;display:flex;align-items:center;justify-content:center;font:500 14px var(--serif);color:#7f959d;font-variant-numeric:oldstyle-nums;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(31,74,92,.14)}
+.land .num.mine{color:var(--mine);box-shadow:inset 0 0 0 1px rgba(166,124,18,.35)}
+.land .num.on{background:rgba(31,74,92,.12);color:var(--acc)}
+.land .foot{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:12.5px var(--serif);color:#857d70}
+.scrim{position:absolute;inset:0;background:rgba(20,16,10,.16)}
+.sheet{position:absolute;bottom:0;background:#f6f2ea;border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.14),0 0 0 1px rgba(32,26,19,.12);padding:8px 22px 14px;font-family:var(--serif)}
+.sheet .grab{width:38px;height:4px;border-radius:2px;background:rgba(32,26,19,.2);margin:0 auto 10px}
+.sheet .lb{display:flex;font:400 12.5px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta)}
+.sheet .lb .x{margin-left:auto;font:16px var(--ui);color:#9a9183;letter-spacing:0}
+.sheet .ph2{font:italic 400 16px/1.4 var(--serif);color:var(--meta);margin-top:6px}
+.sheet .a{font:400 17px/1.48 var(--serif);color:var(--ink);margin-top:6px}.sheet .a p{margin:0}
+</style>
+<div class="wrap">
+  <header style="display:grid;gap:12px"><h1>Margin reader, next version</h1>
+  <p class="lead">The scrolling margin reader with a page about 20% wider, more room above and below the page, a pale “add a note” hint in the margin, and phone-sideways set much larger. Look, notes, card, ask bar, cloth border and header are unchanged.</p></header>
+
+  <h2>Desktop, 1440 × 900</h2>
+  <div class="fr"><div class="stage" id="d-rest"></div><p class="cap"><b>At rest.</b> Page 820 → 984 px wide (+20%): 46 px taken from the room on the left, 118 px from the right. Text size unchanged; lines set at 620 px, about 75 characters, so the page’s own margins grow. Header to page top 10 → 36 px; text and ask bar now stop 44 px above the window edge. Live: hover a line, click the hint.</p></div>
+  <div class="fr"><div class="stage" id="d-hover"></div><p class="cap"><b>Hovering a line.</b> A pale “add a note” appears in the notes column level with the line under the cursor, and goes when the cursor leaves. It never shows where a note already sits.</p></div>
+  <div class="fr"><div class="stage" id="d-write"></div><p class="cap"><b>After clicking.</b> An empty note card in the reader’s gold: “your note”, a text field with the cursor in it, save or esc. A gold rule marks the line in the page margin; the notes below move down.</p></div>
+
+  <h2>Other desktop sizes</h2>
+  <div class="row">
+    <div class="fr"><div class="stage" id="d-1280"></div><p class="cap"><b>1280 × 800.</b> Page 864 px, notes column 300 px; the left room shrinks to 64 px and progress shows the percentage only.</p></div>
+    <div class="fr"><div class="stage" id="d-1920"></div><p class="cap"><b>1920 × 1080.</b> Page stays at 984 px, notes column 340 px; page and notes are centred in the window.</p></div>
+  </div>
+
+  <h2>Phone held sideways, 844 × 390</h2>
+  <div style="display:grid;gap:18px">
+    <div class="fr"><div class="stage" id="l-rest"></div><p class="cap"><b>At rest.</b> Text 18 px (production about 16 px), page 680 of 844 px, left edge just inside the safe area. Notes are numbers only in the right margin; the top bar stays hidden while reading.</p></div>
+    <div class="fr"><div class="stage" id="l-open"></div><p class="cap"><b>A note open.</b> Tapping a number opens the existing phone bottom sheet; the passage stays lit above it.</p></div>
+  </div>
+
+  <section class="meas" id="meas">
+    <div><b>Page</b>1440: 984 px (was 820), left room 104 (was 150), notes column 300 (was 380), right room 22 (was 50).</div>
+    <div><b>Measure</b>21.5 px text over <span id="m-meas">—</span> px, about <span id="m-cpl">—</span> characters per line; page side margins <span id="m-pad">—</span> px.</div>
+    <div><b>Top and bottom</b>Header 56 px, then 36 px of room before the page. The page fades out 44 px above the window edge; the ask bar sits in that band.</div>
+    <div><b>Phone sideways</b>18 px text, 510 px measure (about <span id="m-lcpl">—</span> characters), 44 px safe area each side.</div>
+  </section>
+</div>
+<script>
+(() => {
+const P = ["Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. It is a way I have of driving off the spleen and regulating the circulation. Whenever I find myself growing grim about the mouth; whenever it is a damp, drizzly November in my soul; whenever I find myself involuntarily pausing before coffin warehouses, and bringing up the rear of every funeral I meet; and especially whenever my hypos get such an upper hand of me, that it requires a strong moral principle to prevent me from deliberately stepping into the street, and methodically knocking people’s hats off—then, I account it high time to get to sea as soon as I can. This is my substitute for pistol and ball. With a philosophical flourish Cato throws himself upon his sword; I quietly take to the ship. There is nothing surprising in this. If they but knew it, almost all men in their degree, some time or other, cherish very nearly the same feelings towards the ocean with me.", "There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs—commerce surrounds it with her surf. Right and left, the streets take you waterward. Its extreme downtown is the battery, where that noble mole is washed by waves, and cooled by breezes, which a few hours previous were out of sight of land. Look at the crowds of water-gazers there.", "Circumambulate the city of a dreamy Sabbath afternoon. Go from Corlears Hook to Coenties Slip, and from thence, by Whitehall, northward. What do you see?—Posted like silent sentinels all around the town, stand thousands upon thousands of mortal men fixed in ocean reveries. Some leaning against the spiles; some seated upon the pier-heads; some looking over the bulwarks of ships from China; some high aloft in the rigging, as if striving to get a still better seaward peep. But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks. How then is this? Are the green fields gone? What do they here?", "But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive. Strange! Nothing will content them but the extremest limit of the land; loitering under the shady lee of yonder warehouses will not suffice. No. They must get just as nigh the water as they possibly can without falling in. And there they stand—miles of them—leagues. Inlanders all, they come from lanes and alleys, streets and avenues—north, east, south, and west. Yet here they all unite. Tell me, does the magnetic virtue of the needles of the compasses of all those ships attract them thither?", "Once more. Say you are in the country; in some high land of lakes. Take almost any path you please, and ten to one it carries you down in a dale, and leaves you there by a pool in the stream. There is magic in it. Let the most absent-minded of men be plunged in his deepest reveries—stand that man on his legs, set his feet a-going, and he will infallibly lead you to water, if water there be in all that region. Should you ever be athirst in the great American desert, try this experiment, if your caravan happen to be supplied with a metaphysical professor. Yes, as every one knows, meditation and water are wedded for ever.", "But here is an artist. He desires to paint you the dreamiest, shadiest, quietest, most enchanting bit of romantic landscape in all the valley of the Saco. What is the chief element he employs? There stand his trees, each with a hollow trunk, as if a hermit and a crucifix were within; and here sleeps his meadow, and there sleep his cattle; and up from yonder cottage goes a sleepy smoke. Deep into distant woodlands winds a mazy way, reaching to overlapping spurs of mountains bathed in their hill-side blue. But though the picture lies thus tranced, and though this pine-tree shakes down its sighs like leaves upon this shepherd’s head, yet all were vain, unless the shepherd’s eye were fixed upon the magic stream before him. Go visit the Prairies in June, when for scores on scores of miles you wade knee-deep among Tiger-lilies—what is the one charm wanting?—Water—there is not a drop of water there! Were Niagara but a cataract of sand, would you travel your thousand miles to see it? Why did the poor poet of Tennessee, upon suddenly receiving two handfuls of silver, deliberate whether to buy him a coat, which he sadly needed, or invest his money in a pedestrian trip to Rockaway Beach? Why is almost every robust healthy boy with a robust healthy soul in him, at some time or other crazy to go to sea? Why upon your first voyage as a passenger, did you yourself feel such a mystical vibration, when first told that you and your ship were now out of sight of land? Why did the old Persians hold the sea holy? Why did the Greeks give it a separate deity, and own brother of Jove? Surely all this is not without meaning. And still deeper the meaning of that story of Narcissus, who because he could not grasp the tormenting, mild image he saw in the fountain, plunged into it and was drowned. But that same image, we ourselves see in all rivers and oceans. It is the image of the ungraspable phantom of life; and this is the key to it all.", "Now, when I say that I am in the habit of going to sea whenever I begin to grow hazy about the eyes, and begin to be over conscious of my lungs, I do not mean to have it inferred that I ever go to sea as a passenger. For to go as a passenger you must needs have a purse, and a purse is but a rag unless you have something in it. Besides, passengers get sea-sick—grow quarrelsome—don’t sleep of nights—do not enjoy themselves much, as a general thing;—no, I never go as a passenger; nor, though I am something of a salt, do I ever go to sea as a Commodore, or a Captain, or a Cook. I abandon the glory and distinction of such offices to those who like them. For my part, I abominate all honorable respectable toils, trials, and tribulations of every kind whatsoever. It is quite as much as I can do to take care of myself, without taking care of ships, barques, brigs, schooners, and what not. And as for going as cook,—though I confess there is considerable glory in that, a cook being a sort of officer on ship-board—yet, somehow, I never fancied broiling fowls;—though once broiled, judiciously buttered, and judgmatically salted and peppered, there is no one who will speak more respectfully, not to say reverentially, of a broiled fowl than I will. It is out of the idolatrous dotings of the old Egyptians upon broiled ibis and roasted river horse, that you see the mummies of those creatures in their huge bake-houses the pyramids.", "No, when I go to sea, I go as a simple sailor, right before the mast, plumb down into the forecastle, aloft there to the royal mast-head. True, they rather order me about some, and make me jump from spar to spar, like a grasshopper in a May meadow. And at first, this sort of thing is unpleasant enough. It touches one’s sense of honor, particularly if you come of an old established family in the land, the Van Rensselaers, or Randolphs, or Hardicanutes. And more than all, if just previous to putting your hand into the tar-pot, you have been lording it as a country schoolmaster, making the tallest boys stand in awe of you. The transition is a keen one, I assure you, from a schoolmaster to a sailor, and requires a strong decoction of Seneca and the Stoics to enable you to grin and bear it. But even this wears off in time.", "What of it, if some old hunks of a sea-captain orders me to get a broom and sweep down the decks? What does that indignity amount to, weighed, I mean, in the scales of the New Testament? Do you think the archangel Gabriel thinks anything the less of me, because I promptly and respectfully obey that old hunks in that particular instance? Who ain’t a slave? Tell me that. Well, then, however the old sea-captains may order me about—however they may thump and punch me about, I have the satisfaction of knowing that it is all right; that everybody else is one way or other served in much the same way—either in a physical or metaphysical point of view, that is; and so the universal thump is passed round, and all hands should rub each other’s shoulder-blades, and be content.", "Again, I always go to sea as a sailor, because they make a point of paying me for my trouble, whereas they never pay passengers a single penny that I ever heard of. On the contrary, passengers themselves must pay. And there is all the difference in the world between paying and being paid. The act of paying is perhaps the most uncomfortable infliction that the two orchard thieves entailed upon us. But _being paid_,—what will compare with it? The urbane activity with which a man receives money is really marvellous, considering that we so earnestly believe money to be the root of all earthly ills, and that on no account can a monied man enter heaven. Ah! how cheerfully we consign ourselves to perdition!", "Finally, I always go to sea as a sailor, because of the wholesome exercise and pure air of the fore-castle deck. For as in this world, head winds are far more prevalent than winds from astern (that is, if you never violate the Pythagorean maxim), so for the most part the Commodore on the quarter-deck gets his atmosphere at second hand from the sailors on the forecastle. He thinks he breathes it first; but not so. In much the same way do the commonalty lead their leaders in many other things, at the same time that the leaders little suspect it. But wherefore it was that after having repeatedly smelt the sea as a merchant sailor, I should now take it into my head to go on a whaling voyage; this the invisible police officer of the Fates, who has the constant surveillance of me, and secretly dogs me, and influences me in some unaccountable way—he can better answer than any one else. And, doubtless, my going on this whaling voyage, formed part of the grand programme of Providence that was drawn up a long time ago. It came in as a sort of brief interlude and solo between more extensive performances. I take it that this part of the bill must have run something like this:", "“_Grand Contested Election for the Presidency of the United States._ “WHALING VOYAGE BY ONE ISHMAEL. “BLOODY BATTLE IN AFFGHANISTAN.”", "Though I cannot tell why it was exactly that those stage managers, the Fates, put me down for this shabby part of a whaling voyage, when others were set down for magnificent parts in high tragedies, and short and easy parts in genteel comedies, and jolly parts in farces—though I cannot tell why this was exactly; yet, now that I recall all the circumstances, I think I can see a little into the springs and motives which being cunningly presented to me under various disguises, induced me to set about performing the part I did, besides cajoling me into the delusion that it was a choice resulting from my own unbiased freewill and discriminating judgment.", "Chief among these motives was the overwhelming idea of the great whale himself. Such a portentous and mysterious monster roused all my curiosity. Then the wild and distant seas where he rolled his island bulk; the undeliverable, nameless perils of the whale; these, with all the attending marvels of a thousand Patagonian sights and sounds, helped to sway me to my wish. With other men, perhaps, such things would not have been inducements; but as for me, I am tormented with an everlasting itch for things remote. I love to sail forbidden seas, and land on barbarous coasts. Not ignoring what is good, I am quick to perceive a horror, and could still be social with it—would they let me—since it is but well to be on friendly terms with all the inmates of the place one lodges in.", "By reason of these things, then, the whaling voyage was welcome; the great flood-gates of the wonder-world swung open, and in the wild conceits that swayed me to my purpose, two and two there floated into my inmost soul, endless processions of the whale, and, mid most of them all, one grand hooded phantom, like a snow hill in the air."], TITLE = "Chapter 1 — Loomings";
+const NOTES = [
+  {phrase: 'insular city of the Manhattoes', kind: 'explain', tx: 'Manhattan, given an old, slightly Dutch name, as if it were a foreign island.', a: '<p>Manhattan. Melville gives it the old name “Manhattoes”, after the Lenape people the Dutch named it for, so the familiar city reads like a strange island ringed by reefs.</p>'},
+  {phrase: 'Corlears Hook to Coenties Slip', kind: 'define', tx: 'Two points on lower Manhattan’s East River waterfront.', a: '<p>Two landmarks on lower Manhattan’s East River waterfront: the walk takes you along the old docks, then round by Whitehall at the southern tip.</p>'},
+  {phrase: 'fixed in ocean reveries', kind: 'note', mine: true, tx: 'Everyone ends up at the edge, staring. Still true at any beach.', a: '<p>Everyone ends up at the edge, staring. Still true at any beach.</p>'},
+  {phrase: 'lath and plaster', kind: 'explain', tx: 'The stuff of indoor walls: people shut in all week.', a: '<p>The materials of indoor walls. With “tied to counters, nailed to benches” he means people shut indoors all week at work.</p>'},
+  {phrase: 'magnetic virtue of the needles', kind: 'ask', q: 'Is he serious about the compasses?', tx: 'Half-joking: the ships’ compasses pulling landsmen to the shore.', a: '<p>Half-joking. He imagines the compass needles of all the moored ships pulling the landsmen towards the water, as if the sea had its own magnetism.</p>'},
+  {phrase: 'meditation and water are wedded for ever', kind: 'note', mine: true, tx: 'The line of the chapter.', a: '<p>The line of the chapter.</p>'},
+  {phrase: 'valley of the Saco', kind: 'define', tx: 'A river valley in Maine and New Hampshire, loved by painters.', a: '<p>The Saco river valley in Maine and New Hampshire, a favourite subject of the Hudson River School painters.</p>'},
+  {phrase: 'Narcissus', kind: 'explain', tx: 'The youth who drowned reaching for his own reflection.', a: '<p>In the Greek myth Narcissus fell in love with his reflection in a pool and drowned reaching for it. Ishmael reads the sea the same way: we see ourselves in it.</p>'},
+];
+function dropCap(L) {
+  const paper = '#efe7d2', ink = '#1d1914';
+  const curl = `<path d="M5.5 22 C5.5 11 11 5.5 22 5.5"/><path d="M9 18 c0-5 3-8.5 8-9 c3 0 4.5 2.4 3.2 4.4 c-1.3 1.8-4 1-3.6-1"/><path d="M7.5 27 c2.5-1 4-3 4-6"/><path d="M27 7.5 c-1 2.5-3 4-6 4"/>`
+    + `<ellipse cx="13.5" cy="24" rx="3" ry="1.3" transform="rotate(-60 13.5 24)"/><ellipse cx="24" cy="13.5" rx="3" ry="1.3" transform="rotate(-30 24 13.5)"/><circle cx="9.2" cy="9.2" r="1.3"/>`;
+  const corners = [0, 90, 180, 270].map(r => `<g transform="rotate(${r} 34 34)">${curl}</g>`).join('');
+  const flower = [0, 45, 90, 135].map(r => `<ellipse cx="34" cy="34" rx="15" ry="4.2" transform="rotate(${r} 34 34)"/>`).join('');
+  return `<span class="dc" aria-hidden="true"><svg viewBox="0 0 68 68"><rect width="68" height="68" fill="${ink}"/>`
+    + `<rect x="2.5" y="2.5" width="63" height="63" fill="none" stroke="${paper}" stroke-opacity=".75" stroke-width=".9"/>`
+    + `<rect x="4.6" y="4.6" width="58.8" height="58.8" fill="none" stroke="${paper}" stroke-opacity=".35" stroke-width=".6"/>`
+    + `<g fill="none" stroke="${paper}" stroke-opacity=".72" stroke-width="1.05" stroke-linecap="round">${corners}</g>`
+    + `<g fill="none" stroke="${paper}" stroke-opacity=".32" stroke-width=".8">${flower}</g>`
+    + `<text x="34" y="51" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-size="50" font-weight="500" fill="${paper}" stroke="${ink}" stroke-width="3.4" paint-order="stroke">${L}</text></svg></span>`;
+}
+function textHTML() {
+  let html = P.map(p => `<p>${p}</p>`).join('');
+  NOTES.forEach((n, i) => { html = html.replace(n.phrase, `<span class="anc${n.mine ? ' mine' : ''}" data-i="${i}">${n.phrase}</span>`); });
+  html = html.replace(/^<p>([“"'‘]?)([A-Za-z])/, (m, q, L) => `<p>${dropCap(L)}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${L}</span>`);
+  return html;
+}
+const PENCIL = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.8 2.6l2.6 2.6-7.6 7.6-3.3.7.7-3.3z"/><path d="M9.4 4l2.6 2.6"/></svg>`;
+const HEADER = `<div class="hdr"><span style="position:absolute;left:30px;font:20px var(--ui)">←</span><span style="font:600 17px var(--serif)">Moby Dick</span><span style="margin:0 10px;opacity:.5">·</span><i style="font-size:16px;opacity:.85">Chapter 1 — Loomings</i><span style="margin-left:8px;font-size:12px;opacity:.7">∨</span><span style="position:absolute;right:30px;display:flex;gap:30px;align-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M9 3.5v17M12 8h4M12 11.5h4"/></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg><span style="font:600 17px var(--serif)">Aa</span><span style="font:500 21px var(--serif)">t</span></span></div>`;
+
+// geometry for a desktop window of W x H
+function deskGeo(W, H) {
+  const col = W >= 1700 ? 340 : 300, gap = 30, R = 22, leftMin = W < 1400 ? 64 : 104;
+  const page = Math.min(984, W - leftMin - gap - col - R);
+  const group = page + gap + col;
+  const left = W - group - R <= leftMin + 1 ? leftMin : Math.round((W - group) / 2);
+  const meas = Math.min(620, page - 120);
+  return {W, H, fs: 21.5, u: 1, left, page, pad: (page - meas) / 2, colX: left + page + gap, col, hdr: 56, air: H >= 1000 ? 44 : (H < 850 ? 30 : 36), bot: 44, fadeT: 26, fadeB: 30};
+}
+
+function Reader(stage, cfg) {
+  const land = cfg.kind === 'land';
+  const g = land
+    ? {W: 844, H: 390, fs: 18, u: 18 / 21.5, left: 52, page: 680, pad: 85, hdr: 0, air: 0, bot: 26, fadeT: 14, fadeB: 18}
+    : deskGeo(cfg.W, cfg.H);
+  stage.style.aspectRatio = `${g.W}/${g.H}`;
+  const notes = NOTES.map(n => ({...n}));
+  let OPEN = cfg.open ?? null, draft = null, S = 1;
+  const top0 = g.hdr; // scroller starts under the header
+  stage.innerHTML = `<div class="cv${land ? ' land' : ''}" style="width:${g.W}px;height:${g.H}px;--u:${g.u};--fs:${g.fs}px;--fadeT:${g.fadeT}px;--fadeB:${g.fadeB}px">
+    <div class="scroller" style="top:${top0}px;bottom:${land ? g.bot - 6 : g.bot - g.fadeB}px"><div class="content" style="width:${g.W}px">
+      <div class="page" style="left:${g.left}px;top:${g.air}px;width:${g.page}px;padding:${40 * g.u}px ${g.pad}px ${land ? 60 : 120}px">
+        <div class="bt">MOBY-DICK</div><div class="rule"></div><div class="ch">CHAPTER 1.</div><div class="cn">${TITLE.replace(/^Chapter \d+\s*[—-]\s*/, '')}.</div><div class="ai">primer · catch me up</div>
+        <div class="txt">${textHTML()}</div></div>
+      ${land ? '<div class="nums"></div>' : `<div class="col" style="left:${g.colX}px;width:${g.col}px"><div class="hint"><span class="pl">+</span>${PENCIL}<span>add a note</span></div></div>`}
+    </div></div>
+    <div class="chrome">${land ? `<div class="foot">4 / 20 of chapter · 18%</div>` : HEADER + `
+      <div class="askbar" style="left:${g.colX}px;width:${g.col}px;padding:20px 0 ${g.bot - 6}px 16px"><div class="field"><span class="ph">Ask about this chapter</span><span class="go">ask</span></div></div>
+      <div class="prog" style="bottom:${g.bot - 4}px${g.left < 90 ? ';left:16px' : ''}"></div>`}</div>
+  </div>`;
+  const cv = stage.firstChild, sc = cv.querySelector('.scroller'), content = cv.querySelector('.content'), page = cv.querySelector('.page'), txt = cv.querySelector('.txt');
+  const col = cv.querySelector('.col'), hint = cv.querySelector('.hint'), prog = cv.querySelector('.prog');
+  const fit = () => { S = stage.clientWidth / g.W; cv.style.transform = `scale(${S})`; };
+  addEventListener('resize', () => { fit(); });
+  fit();
+  const Y = [];
+  const rel = r => (r - content.getBoundingClientRect().top) / S;
+  function measure() {
+    cv.querySelectorAll('.anc').forEach(a => { const i = +a.dataset.i; if (Y[i] == null) Y[i] = rel(a.getClientRects()[0].top); });
+    content.style.height = (page.offsetTop + page.offsetHeight + (land ? 30 : 60)) + 'px';
+  }
+  const LH = g.fs * 1.5;
+  const hot = (i, on) => cv.querySelectorAll(`.anc[data-i="${i}"]`).forEach(a => a.classList.toggle('hot', on));
+  function layoutDesk() {
+    col.querySelectorAll('.mn').forEach(e => e.remove());
+    page.querySelectorAll('.lmark').forEach(e => e.remove());
+    const items = notes.map((n, i) => ({i, y: Y[i], n})).filter(o => o.y != null);
+    if (draft) items.push({i: 'd', y: draft.y, n: {mine: true, kind: 'your note'}});
+    items.sort((a, b) => a.y - b.y);
+    let floor = 0;
+    items.forEach((o, idx) => {
+      const n = o.n, isOpen = o.i === 'd' || o.i === OPEN, el = document.createElement('div');
+      el.className = 'mn' + (n.mine ? ' mine' : '') + (isOpen ? ' open' : '') + (o.i === 'd' ? ' draft' : '');
+      if (o.i === 'd') {
+        el.innerHTML = `<span class="k">${idx + 1}</span><div class="lb">your note<span class="x" title="Cancel">×</span></div><div class="body"><div class="ed" contenteditable="true" spellcheck="false"></div><div class="ft"><span class="c">esc to cancel</span><span class="s">save</span></div></div>`;
+      } else {
+        el.innerHTML = `<span class="k">${idx + 1}</span><div class="lb">${n.kind}${isOpen ? '<span class="x" title="Close">×</span>' : ''}</div><div class="tx">${n.tx}</div>
+        <div class="body">${n.q ? `<div class="q">${n.q}</div>` : ''}<div class="a">${n.a}</div><div class="field"><span class="ph">${n.mine ? 'Add to your note' : 'Ask more'}</span><span class="go">ask</span></div></div>`;
+        el.onmouseenter = () => hot(o.i, true); el.onmouseleave = () => hot(o.i, false);
+      }
+      el.onclick = e => {
+        if (e.target.classList.contains('x')) { if (o.i === 'd') draft = null; else OPEN = null; layoutDesk(); return; }
+        if (o.i !== 'd' && OPEN !== o.i) { OPEN = o.i; layoutDesk(); }
+      };
+      col.append(el);
+      const t = Math.max(o.y - (isOpen ? 18 : 4), floor);
+      el.style.top = t + 'px'; floor = t + el.offsetHeight + 16;
+      o.el = el; o.top = t;
+    });
+    cv.querySelectorAll('.anc').forEach(a => a.classList.toggle('on', +a.dataset.i === OPEN));
+    if (draft) {
+      const m = document.createElement('div'); m.className = 'lmark';
+      m.style.cssText = `left:${g.page - g.pad + 18}px;top:${draft.y - page.offsetTop + 5}px;height:${LH - 10}px`;
+      page.append(m);
+      if (cfg.caret) { const ed = col.querySelector('.ed'); ed.innerHTML = ''; }
+    }
+    boxes = items.map(o => [o.top, o.top + o.el.offsetHeight]);
+  }
+  let boxes = [];
+  // the line (in content coordinates) under a y position, if it is inside the text
+  function lineAt(y) {
+    for (const p of txt.children) {
+      const t = rel(p.getBoundingClientRect().top), b = t + p.offsetHeight;
+      if (y >= t && y < b) return t + Math.floor((y - t) / LH) * LH;
+    }
+    return null;
+  }
+  const free = ly => !boxes.some(([a, b]) => ly + LH > a - 6 && ly < b + 6) && !draft;
+  function showHint(ly) {
+    if (ly == null || !free(ly)) { hint.classList.remove('on'); return; }
+    hint.style.top = (ly + (LH - 15) / 2 + 1) + 'px'; hint.classList.add('on'); hint.dataset.y = ly;
+  }
+  if (!land) {
+    if (cfg.live) {
+      content.addEventListener('mousemove', e => {
+        const x = (e.clientX - content.getBoundingClientRect().left) / S;
+        if (x < g.left || x > g.colX + g.col) return showHint(null);
+        if (e.target.closest('.mn')) return showHint(null);
+        if (e.target.closest('.hint')) return;
+        showHint(lineAt(rel(e.clientY)));
+      });
+      content.addEventListener('mouseleave', () => showHint(null));
+      hint.addEventListener('click', () => { draft = {y: +hint.dataset.y}; hint.classList.remove('on'); OPEN = null; layoutDesk(); const ed = col.querySelector('.ed'); ed && ed.focus(); });
+      cv.addEventListener('keydown', e => { if (e.key === 'Escape' && draft) { draft = null; layoutDesk(); } });
+      txt.addEventListener('click', e => { const a = e.target.closest('.anc'); if (a) { OPEN = +a.dataset.i; draft = null; layoutDesk(); } });
+    }
+    sc.addEventListener('scroll', () => {
+      const f = Math.round(sc.scrollTop / Math.max(1, sc.scrollHeight - sc.clientHeight) * 100);
+      prog.innerHTML = g.left < 90 ? `${f}%` : `Loomings<br>${f}%`;
+    });
+  }
+  function layoutLand() {
+    const nums = cv.querySelector('.nums'); nums.innerHTML = '';
+    const ord = notes.map((n, i) => i).filter(i => Y[i] != null).sort((a, b) => Y[a] - Y[b]);
+    let floor = 0;
+    ord.forEach((i, idx) => {
+      const d = document.createElement('div'); d.className = 'num' + (notes[i].mine ? ' mine' : '') + (i === OPEN ? ' on' : '');
+      d.textContent = idx + 1; const t = Math.max(Y[i] + (LH - 24) / 2, floor);
+      d.style.cssText = `left:${g.left + g.page + 10}px;top:${t}px`; nums.append(d); floor = t + 28;
+    });
+    cv.querySelectorAll('.anc').forEach(a => a.classList.toggle('on', +a.dataset.i === OPEN));
+    cv.querySelectorAll('.scrim,.sheet').forEach(e => e.remove());
+    if (OPEN != null) {
+      const n = notes[OPEN];
+      const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.style.top = '0';
+      const sh = document.createElement('div'); sh.className = 'sheet';
+      sh.style.cssText = `left:${44 + 60}px;right:${44 + 60}px`;
+      sh.innerHTML = `<div class="grab"></div><div class="lb">${n.kind}<span class="x">×</span></div><div class="ph2">“${n.phrase}”</div><div class="a">${n.a}</div><div class="field"><span class="ph">Ask more</span><span class="go">ask</span></div>`;
+      cv.append(scrim, sh);
+    }
+  }
+  const api = {
+    g, sc, content, txt, cv, LH, lineAt, rel,
+    ready: document.fonts.ready.then(() => {
+      fit(); measure(); land ? layoutLand() : layoutDesk();
+      if (cfg.scrollPara != null) sc.scrollTop = Math.max(0, rel(txt.children[cfg.scrollPara].getBoundingClientRect().top) - (cfg.scrollOff ?? 40));
+      if (cfg.scrollNote != null) sc.scrollTop = Math.max(0, Y[cfg.scrollNote] - cfg.scrollOff);
+      sc.dispatchEvent(new Event('scroll'));
+      return api;
+    }),
+    // pick a free line near the middle of paragraph k, for the static frames
+    freeLine(k) {
+      const p = txt.children[k], t = rel(p.getBoundingClientRect().top), n = Math.round(p.offsetHeight / LH);
+      const cands = [...Array(n).keys()].sort((a, b) => Math.abs(a - n / 2) - Math.abs(b - n / 2));
+      for (const c of cands) { const ly = t + c * LH; if (free(ly)) return ly; }
+      return null;
+    },
+    hoverAt(ly, xFrac) {
+      showHint(ly);
+      const ib = document.createElement('div'); ib.className = 'ibeam';
+      ib.innerHTML = `<svg viewBox="0 0 12 22" width="12" height="22"><path d="M2 1.5h3c.6 0 1 .4 1 1v17c0 .6.4 1 1 1h3M10 1.5H7c-.6 0-1 .4-1 1M6 19.5c0 .6-.4 1-1 1H2M4 11h4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M2 1.5h3c.6 0 1 .4 1 1v17c0 .6.4 1 1 1h3M10 1.5H7c-.6 0-1 .4-1 1M6 19.5c0 .6-.4 1-1 1H2M4 11h4" fill="none" stroke="#1a1712" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+      ib.style.left = (g.left + g.pad + (g.page - 2 * g.pad) * xFrac) + 'px'; ib.style.top = (ly + (LH - 22) / 2) + 'px';
+      content.append(ib);
+    },
+    write(ly) { draft = {y: ly}; layoutDesk(); const ed = col.querySelector('.ed'); ed.innerHTML = '<span class="caret"></span><span style="color:#a99f8c">Write a note…</span>'; ed.setAttribute('contenteditable', 'false'); ed.classList.add('st'); },
+  };
+  return api;
+}
+
+const R = {};
+R.rest = Reader(document.getElementById('d-rest'), {W: 1440, H: 900, live: true});
+R.hover = Reader(document.getElementById('d-hover'), {W: 1440, H: 900, scrollPara: 3, scrollOff: 60});
+R.write = Reader(document.getElementById('d-write'), {W: 1440, H: 900, scrollPara: 3, scrollOff: 60});
+R.s1280 = Reader(document.getElementById('d-1280'), {W: 1280, H: 800, open: 3, scrollNote: 3, scrollOff: 330});
+R.s1920 = Reader(document.getElementById('d-1920'), {W: 1920, H: 1080, open: 3, scrollNote: 3, scrollOff: 420});
+R.lrest = Reader(document.getElementById('l-rest'), {kind: 'land', scrollPara: 2, scrollOff: 10});
+R.lopen = Reader(document.getElementById('l-open'), {kind: 'land', open: 3, scrollNote: 3, scrollOff: 60});
+
+// characters per line, measured from the rendered text
+function cpl(r) {
+  const p = r.txt.children[6], range = document.createRange(), node = p.firstChild, lines = {};
+  for (let i = 0; i < node.length; i++) { range.setStart(node, i); range.setEnd(node, i + 1); const rc = range.getClientRects()[0]; if (!rc) continue; const k = Math.round(rc.top); lines[k] = (lines[k] || 0) + 1; }
+  const v = Object.values(lines).slice(1, -1); return Math.round(v.reduce((a, b) => a + b, 0) / v.length);
+}
+window.__ready = Promise.all(Object.values(R).map(r => r.ready)).then(() => {
+  const ly = R.hover.freeLine(4); R.hover.hoverAt(ly, .42);
+  R.write.write(R.write.freeLine(4));
+  const g = R.rest.g;
+  document.getElementById('m-meas').textContent = g.page - 2 * g.pad;
+  document.getElementById('m-pad').textContent = g.pad;
+  document.getElementById('m-cpl').textContent = cpl(R.rest);
+  document.getElementById('m-lcpl').textContent = cpl(R.lrest);
+  window.__cpl = {desk: cpl(R.rest), d1280: cpl(R.s1280), land: cpl(R.lrest)};
+});
+})();
+</script>
