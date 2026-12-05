@@ -186,7 +186,7 @@ html[data-eink-paper="night"] .lab :is(.lab-title-sep,.lab-header-chevron,.lab-s
    small; round 8, Anders: 21px still was). */
 html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-answer,.lab-pcard-lead,.lab-pcard-question,.popup-define-list,.popup-character,.popup-define-result,.popup-define-status) { font-size:24px!important;line-height:1.5!important; }
 html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-label,.lab-pcard-status) { font-size:19px!important; }
-html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-you,.lab-pcard-follow-input) { font-size:21px!important; }
+html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-you,.lab-pcard-follow-input) { font-size:21px!important;line-height:28px!important; }
 html[data-eink-panel="true"] .lab .lab-pcard .lab-pcard-headword { font-size:28px!important; }
 html[data-eink-panel="true"] .lab .tc { --tc-answer:24px!important;--tc-question:21px!important; }
 html[data-eink-panel="true"] .lab .tc :is(.tc-input,.tc-field textarea) { font-size:21px!important; }
