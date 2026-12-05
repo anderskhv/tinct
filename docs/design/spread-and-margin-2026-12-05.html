@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
 <style>
-/* Layout: one 1440x900 desk canvas scaled to fit. The same open book is drawn once; "spread" shows two text pages with numbered marks in the outer margins, "margin" zooms the book in so one text page faces a margin leaf holding that page's notes. Controls and notes follow the stage. */
+/* Layout: one 1440x900 desk canvas scaled to fit. The same open book is drawn once; "spread" shows two text pages with numbered marks in the outer margins, "margin" zooms in on one page, which sits on the room with the existing notes column beside it. Controls and notes follow the stage. */
 :root{color-scheme:dark;--wall:#151612;--ink-ui:#eee7d0;--muted:#b8b29f;--faint:#8b8676;--line:rgba(238,231,208,.14);--gold-ui:#d6bd7d;
  --paper:#ede8dc;--ink:#1a1712;--meta:#6a6256;--note:#4a443b;--acc:#1f4a5c;--hair:rgba(32,26,19,.16);
  --ai-num:#9fb0b6;--ai-tx:#a39b8b;--ai-lb:#b0a796;--mine:#a67c12;--mine-rule:#e0b437;
@@ -20,7 +20,7 @@ h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)} h2{margin:0;font:
 #book{position:absolute;left:120px;top:50px;width:1200px;height:780px;transform-origin:0 0}
 .cloth{position:absolute;top:-11px;bottom:-13px;left:-11px;right:-11px;border-radius:6px;background:linear-gradient(180deg,#24404d,#1a313b);box-shadow:0 30px 60px rgba(0,0,0,.55)}
 .block{position:absolute;inset:0;box-shadow:-3px 2px 0 -1px var(--paper),-5px 3px 0 -1px #d9d0bd,3px 2px 0 -1px var(--paper),5px 3px 0 -1px #d9d0bd}
-.pg{position:absolute;top:0;width:600px;height:780px;background:var(--paper);color:var(--ink);overflow:hidden}
+.pg{position:absolute;top:0;width:600px;height:780px;background:var(--paper);color:var(--ink);overflow:hidden;transform-origin:0 0}
 .pg.atL::after,.pg.atR::after{content:"";position:absolute;top:0;bottom:0;width:56px;pointer-events:none}
 .pg.atL::after{right:0;background:linear-gradient(90deg,transparent,rgba(60,45,25,.06) 55%,rgba(40,30,15,.2))}
 .pg.atR::after{left:0;background:linear-gradient(270deg,transparent,rgba(60,45,25,.06) 55%,rgba(40,30,15,.2))}
@@ -48,9 +48,16 @@ h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)} h2{margin:0;font:
 .mzone{position:absolute;top:96px;height:609px;width:84px;pointer-events:auto;cursor:pointer}
 .plus{position:absolute;width:44px;font:400 17px/1 var(--serif);color:var(--acc);opacity:0;pointer-events:none;transition:opacity .12s}
 .pg.atL .plus{text-align:right}.pg.atR .plus{text-align:left}
-/* margin leaf */
-#leaf .colhead{position:absolute;top:50px;left:0;right:0;text-align:center;font:400 13px var(--serif);letter-spacing:.2em;font-variant:small-caps;color:var(--meta)}
-.notes{position:absolute;left:82px;right:64px;top:0;bottom:0}
+/* margin reader: the existing layout (page left, notes column on the room), with the spread's page edges, binding, running head and folio */
+#room{position:absolute;inset:0;background:#e4ddcd;opacity:0}
+#solo{position:absolute;left:150px;top:10px;width:654px;height:850px;opacity:0}
+#solo .board{position:absolute;top:-8px;bottom:-10px;left:-9px;right:-3px;border-radius:3px 5px 5px 3px;background:linear-gradient(180deg,#24404d,#1a313b);box-shadow:0 22px 44px rgba(60,45,25,.22)}
+#solo .edges{position:absolute;inset:0;box-shadow:2px 1px 0 -1px var(--paper),4px 2px 0 -1px #d9d0bd,6px 3px 0 -1px var(--paper),8px 4px 0 -1px #d2c8b4}
+#col{position:absolute;left:870px;top:10px;width:470px;height:850px;opacity:0;visibility:hidden}
+#col .colhead{position:absolute;top:56px;left:18px;font:400 13px var(--serif);letter-spacing:.2em;font-variant:small-caps;color:var(--meta)}
+.notes{position:absolute;left:0;right:30px;top:0;bottom:0}
+#gapz{position:absolute;left:806px;width:60px;top:115px;height:664px;cursor:pointer;visibility:hidden}
+#gapplus{position:absolute;left:846px;font:400 17px/1 var(--serif);color:var(--acc);opacity:0;pointer-events:none;transition:opacity .12s}
 .mn{position:absolute;left:0;right:0;padding-left:16px;font-family:var(--serif);cursor:pointer}
 .mn .k{position:absolute;left:-24px;top:1px;width:16px;text-align:right;font:500 13px var(--serif);color:var(--ai-num);font-variant-numeric:oldstyle-nums}
 .mn .lb{font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--ai-lb)}
@@ -71,11 +78,11 @@ h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)} h2{margin:0;font:
 .field .go{font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--acc)}
 .more{position:absolute;left:0;right:0;padding-left:16px;font:400 12.5px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta)}
 .more a{color:var(--acc);margin-left:.3em;cursor:pointer}
-.lfoot{position:absolute;left:82px;right:64px;bottom:46px;padding-left:16px}
+.lfoot{position:absolute;left:0;right:30px;bottom:52px;padding-left:16px}
 .lfoot .field{margin-top:0}
 .mn.draft{box-shadow:inset 2px 0 0 var(--mine-rule)} .mn.draft .k{color:var(--mine)} .mn.draft .lb{color:#8a6a1f}
 /* desk chrome */
-.chrome{position:absolute;inset:0;pointer-events:none;font:14px var(--ui);color:var(--muted)}
+.chrome{position:absolute;inset:0;z-index:5;pointer-events:none;font:14px var(--ui);color:var(--muted)}
 .chrome .tl{position:absolute;left:24px;top:8px}
 .seg{position:absolute;right:24px;top:4px;display:flex;gap:2px;pointer-events:auto;font:400 14px var(--serif);letter-spacing:.14em;font-variant:small-caps}
 .seg button{all:unset;cursor:pointer;color:var(--faint);padding:4px 10px;border-radius:999px}
@@ -84,6 +91,7 @@ h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)} h2{margin:0;font:
 .bot{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:14px var(--serif);color:#9a937f;pointer-events:auto}
 .bot button{all:unset;cursor:pointer;color:var(--muted);padding:0 12px;font:16px var(--serif)}
 .bot button[disabled]{opacity:.25;cursor:default}
+.chrome.light{color:#6a6256}.chrome.light .seg button{color:#9a9183}.chrome.light .seg button.on{color:#1a1712;box-shadow:inset 0 0 0 1px rgba(32,26,19,.25)}.chrome.light .bot,.chrome.light .bot button{color:#6a6256}
 
 /* controls and notes below */
 .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -100,17 +108,19 @@ td{color:var(--ink-ui)} td:first-child{color:var(--muted);white-space:nowrap}
 </style>
 <div class="wrap">
   <header style="display:grid;gap:12px"><h1>One book, two distances</h1>
-  <p class="lead">The spread and the margin reader become the same open book. In the spread, each note leaves only its number in the outer margin. Open the margin and the book moves closer: the page you are on stays exactly as it was, and the facing page turns into that page's margin. Hover a number, then click it.</p></header>
+  <p class="lead">The spread and the margin reader become the same open book. In the spread, each note leaves only its number in the outer margin. Open the margin reader and you move closer to the page you were on: it keeps its edges, binding, running head and folio, and the notes column sits beside it as it does today. Hover a number, then click it.</p></header>
 
   <div class="stage" id="stage"><div class="cv" id="cv">
+    <div id="room"></div><div id="solo"><div class="board"></div><div class="edges"></div></div>
     <div id="book">
       <div class="cloth"></div><div class="block"></div>
-      <div class="pg atR" id="leaf" style="left:600px;opacity:0;visibility:hidden"><div class="colhead" id="leafhead">notes</div><div class="notes" id="notes"></div>
-        <div class="lfoot"><div class="field"><span class="ph">Ask about this page</span><span class="go">ask</span></div></div></div>
       <div class="pg atL" id="p0" style="left:0"><div class="rh">moby-dick</div><div class="win"><div class="flow"></div></div><div class="marks"></div><div class="fol">40</div></div>
       <div class="pg atR" id="p1" style="left:600px"><div class="rh">loomings</div><div class="win"><div class="flow"></div></div><div class="marks"></div><div class="fol">41</div></div>
     </div>
-    <div class="chrome"><span class="tl">← Library</span>
+    <div id="col"><div class="colhead" id="leafhead">notes on this page</div><div class="notes" id="notes"></div>
+      <div class="lfoot"><div class="field"><span class="ph">Ask about this page</span><span class="go">ask</span></div></div></div>
+    <div id="gapz"></div><div id="gapplus">+</div>
+    <div class="chrome" id="chrome"><span class="tl">← Library</span>
       <div class="seg" role="group" aria-label="View"><button id="vSpread" class="on">spread</button><button id="vMargin">margin</button></div>
       <div class="bot"><button id="prev" aria-label="Previous page">‹</button><span id="where">Loomings · 18% of chapter</span><button id="next" aria-label="Next page">›</button></div>
     </div>
@@ -120,20 +130,20 @@ td{color:var(--ink-ui)} td:first-child{color:var(--muted);white-space:nowrap}
 
   <section class="grid">
     <div><b>Same pages, same numbers</b><p>Both views use the same pages: same line breaks, same page numbers, same note numbers. Switching never moves your place, because nothing reflows; the book only comes closer.</p></div>
-    <div><b>The facing page becomes the margin</b><p>In the margin reader the text page faces a blank leaf that holds its notes, like the interleaved Bibles and almanacs of the 1700s, bound with a blank page after every printed one for the owner's notes. It stays a book, with page edges and binding, not a panel.</p></div>
+    <div><b>The margin reader keeps its layout</b><p>Page on the left, notes column on the right, the same notes design as today. What it borrows from the spread is small: the page shows its edges and a sliver of binding, and carries the running head and folio. It reads as a closer look at the same book, not a separate screen.</p></div>
     <div><b>Paged, not scrolled</b><p>The margin reader turns a page at a time, like the spread. Each page brings its own notes, so the one-open-note and "and 3 more" rules always have a fixed height to work with.</p></div>
     <div><b>Marks, not notes, in the spread</b><p>Each note leaves only its number in the outer margin, level with its line: pale for AI answers, gold for your own notes. Hovering shows what kind it is and lights the passage; clicking opens the margin at that note.</p></div>
     <div><b>Passages look the same in both</b><p>The faint underline of an AI answer and the gold of your own note are identical in both views, so the page never changes when you switch.</p></div>
-    <div><b>Adding a note</b><p>In the spread, hovering empty outer margin shows a small plus level with the line; clicking it opens the margin reader with a new note on that line. Selecting text works exactly as it does today.</p></div>
+    <div><b>Adding a note</b><p>In the spread, hovering empty outer margin shows a small plus level with the line; clicking it opens the margin reader with a new note on that line. In the margin reader the same plus sits in the gap between page and notes. Selecting text works exactly as it does today.</p></div>
   </section>
 
   <section style="display:grid;gap:12px"><h2>What changes, what doesn't</h2>
   <table><thead><tr><th>Area</th><th>Change</th></tr></thead><tbody>
     <tr><td>Spread</td><td>Adds note numbers in the outer margins, plus the hover-to-add plus. Nothing else.</td></tr>
-    <tr><td>Margin reader</td><td>Becomes paged, with page edges and binding; the notes column becomes the facing leaf. The notes keep the agreed design: numbers, one open note, folded lines, "and N more", writing lines.</td></tr>
-    <tr><td>Switching</td><td>A 0.5 s zoom between the two; the page you are on does not reflow.</td></tr>
+    <tr><td>Margin reader</td><td>Same layout as today, now paged: the page gets edges, a binding sliver, running head and folio; the notes column stays beside it. The notes keep the agreed design: numbers, one open note, folded lines, "and N more", writing lines.</td></tr>
+    <tr><td>Switching</td><td>About half a second: the page you are on moves forward and grows a little while the other page and the desk fade; the text does not reflow.</td></tr>
     <tr><td>Unchanged</td><td>The selection pop-up, highlights and their colours, the settings menu, the edition sheet, chat, audio, page-turn behaviour and position saving.</td></tr>
-    <tr><td>Phone</td><td>No spread and no room for a leaf: one page with the numbers in its outer margin, and a note opens as a sheet from the bottom, as agreed.</td></tr>
+    <tr><td>Phone</td><td>No spread and no room beside the page: one page with the numbers in its outer margin, and a note opens as a sheet from the bottom, as agreed.</td></tr>
   </tbody></table></section>
 </div>
 <script>
@@ -160,7 +170,7 @@ let S = 1;
 const fit = () => { S = stage.clientWidth / 1440; cv.style.transform = `scale(${S})`; };
 addEventListener('resize', fit); fit();
 
-const book = document.getElementById('book'), leaf = document.getElementById('leaf'), notesEl = document.getElementById('notes');
+const book = document.getElementById('book'), notesEl = document.getElementById('notes'), col = document.getElementById('col');
 const ON = {};   // note index -> {page, y}
 let order = [];  // note indices in reading order; number = position + 1
 
@@ -215,11 +225,10 @@ function drawMarks() {
 let mode = 'spread', focus = 0, openI = null, draftY = null;
 function drawLeaf() {
   notesEl.innerHTML = '';
-  document.getElementById('leafhead').textContent = `notes · page ${40 + focus}`;
   const list = order.filter(i => ON[i].page === focus).map(i => ({i, y: ON[i].y}));
   if (draftY != null) list.push({i: 'draft', y: draftY});
   list.sort((a, b) => a.y - b.y);
-  let floor = 92; const limit = 640; const hidden = [];
+  let floor = 92; const limit = 760; const hidden = [];
   list.forEach(({i, y}) => {
     const el = document.createElement('div');
     if (i === 'draft') {
@@ -233,7 +242,7 @@ function drawLeaf() {
       el.onclick = () => { if (openI !== i) { openI = i; draftY = null; drawLeaf(); } };
     }
     el.style.visibility = 'hidden'; notesEl.append(el);
-    const h = el.offsetHeight, top = Math.max(y - 4, floor);
+    const h = el.offsetHeight, top = Math.max(y * M - 4, floor);
     if (top + h > limit && i !== openI && i !== 'draft') { el.remove(); hidden.push(i); return; }
     el.style.top = top + 'px'; el.style.visibility = ''; floor = top + h + 14;
   });
@@ -246,46 +255,47 @@ function drawLeaf() {
 }
 
 // views
-const Z = 'translate(-36px,-10px) scale(1.06)', D = 520, EASE = 'cubic-bezier(.3,.7,.2,1)';
-const anim = (el, kf) => { el.getAnimations().forEach(a => { a.commitStyles(); a.cancel(); }); const a = el.animate(kf, {duration: D, easing: EASE, fill: 'forwards'}); a.addEventListener('finish', () => { a.commitStyles(); a.cancel(); }); return a; };
-function setSeg() { document.getElementById('vSpread').classList.toggle('on', mode === 'spread'); document.getElementById('vMargin').classList.toggle('on', mode === 'margin'); paging(); }
+const D = 520, EASE = 'cubic-bezier(.3,.7,.2,1)', M = 1.09, PX = 150, PY = 10;
+const target = k => `translate(${PX - 120 - k * 600}px,${PY - 50}px) scale(${M})`;
+const settle = el => el.getAnimations().forEach(a => { a.commitStyles(); a.cancel(); });
+const anim = (el, kf) => { settle(el); const a = el.animate(kf, {duration: D, easing: EASE, fill: 'forwards'}); a.addEventListener('finish', () => { a.commitStyles(); a.cancel(); }); return a; };
+const fade = (el, to) => { el.style.visibility = 'visible'; return anim(el, [{opacity: getComputedStyle(el).opacity}, {opacity: to}]); };
+const room = document.getElementById('room'), solo = document.getElementById('solo'), cloth = book.querySelector('.cloth'), block = book.querySelector('.block');
+const gapz = document.getElementById('gapz'), gapplus = document.getElementById('gapplus');
+function setSeg() { document.getElementById('vSpread').classList.toggle('on', mode === 'spread'); document.getElementById('vMargin').classList.toggle('on', mode === 'margin'); document.getElementById('chrome').classList.toggle('light', mode === 'margin'); paging(); }
 function place(k, slot) { const pg = pages[k]; pg.classList.toggle('atL', slot === 0); pg.classList.toggle('atR', slot === 1); }
 
 function toMargin(k, i = null, y = null) {
   openI = i; draftY = y;
-  if (openI == null && draftY == null) openI = null;
   const fromSpread = mode === 'spread';
-  focus = k; mode = 'margin'; drawLeaf(); setSeg();
-  const other = pages[1 - k], me = pages[k];
-  pages.forEach(pg => pg.querySelectorAll('.marks').forEach(m => m.style.visibility = 'hidden'));
-  leaf.style.visibility = 'visible';
-  if (!fromSpread) { pages.forEach((pg, j) => { pg.style.visibility = j === k ? 'visible' : 'hidden'; }); return; }
-  anim(book, [{transform: 'none'}, {transform: Z}]);
-  anim(other, [{opacity: 1}, {opacity: 0}]).addEventListener('finish', () => { other.style.visibility = 'hidden'; });
-  anim(leaf, [{opacity: 0}, {opacity: 1}]);
-  if (k === 1) { me.style.zIndex = 2; anim(me, [{transform: 'none'}, {transform: 'translateX(-600px)'}]); place(1, 0); }
+  focus = k; mode = 'margin'; setSeg(); drawLeaf();
+  pages.forEach(pg => pg.querySelector('.marks').style.visibility = 'hidden');
+  gapz.style.visibility = 'visible';
+  if (!fromSpread) return;
+  const me = pages[k], other = pages[1 - k];
+  me.style.zIndex = 2; place(k, 1);   // in the margin reader the page is a right-hand page: spine on the left
+  anim(me, [{transform: 'none'}, {transform: target(k)}]);
+  fade(other, 0).addEventListener('finish', () => { other.style.visibility = 'hidden'; });
+  fade(cloth, 0); fade(block, 0); fade(room, 1); fade(solo, 1); fade(col, 1);
 }
 function toSpread() {
   if (mode === 'spread') return;
-  mode = 'spread'; setSeg();
-  const k = focus, other = pages[1 - k], me = pages[k];
-  other.style.visibility = 'visible'; other.style.transform = '';
-  if (k === 0) { pages[1].style.zIndex = ''; place(1, 1); }
-  anim(book, [{transform: Z}, {transform: 'none'}]);
-  anim(other, [{opacity: 0}, {opacity: 1}]);
-  anim(leaf, [{opacity: 1}, {opacity: 0}]).addEventListener('finish', () => { leaf.style.visibility = 'hidden'; });
-  if (k === 1) { place(1, 1); anim(me, [{transform: 'translateX(-600px)'}, {transform: 'none'}]).addEventListener('finish', () => { me.style.zIndex = ''; }); }
-  setTimeout(() => { drawMarks(); pages.forEach(pg => pg.querySelector('.marks').style.visibility = ''); }, D);
+  mode = 'spread'; setSeg(); gapz.style.visibility = 'hidden'; gapplus.style.opacity = 0;
+  const k = focus, me = pages[k], other = pages[1 - k];
+  settle(other); other.style.transform = ''; other.style.zIndex = ''; place(1 - k, 1 - k);
+  fade(other, 1);
+  anim(me, [{transform: target(k)}, {transform: 'none'}]).addEventListener('finish', () => { me.style.zIndex = ''; place(k, k); drawMarks(); pages.forEach(pg => pg.querySelector('.marks').style.visibility = ''); });
+  fade(cloth, 1); fade(block, 1); fade(room, 0); fade(solo, 0);
+  fade(col, 0).addEventListener('finish', () => { col.style.visibility = 'hidden'; });
   openI = null; draftY = null;
 }
 function turn(d) {
   if (mode !== 'margin') return;
   const k = focus + d; if (k < 0 || k > 1) return;
   const from = pages[focus], to = pages[k];
-  [from, to].forEach(pg => pg.getAnimations().forEach(a => { a.commitStyles(); a.cancel(); }));
-  if (k === 1) { place(1, 0); to.style.transform = 'translateX(-600px)'; to.style.zIndex = 2; }
-  else { place(1, 1); from.style.transform = ''; from.style.zIndex = ''; }
-  from.style.visibility = 'hidden'; to.style.visibility = 'visible'; to.style.opacity = 1;
+  settle(from); settle(to);
+  from.style.visibility = 'hidden'; from.style.zIndex = '';
+  place(k, 1); to.style.transform = target(k); to.style.zIndex = 2; to.style.visibility = 'visible'; to.style.opacity = 1;
   to.animate([{opacity: .2}, {opacity: 1}], {duration: 190, easing: 'ease-out'});
   focus = k; openI = null; draftY = null; drawLeaf(); paging();
 }
@@ -294,6 +304,15 @@ function paging() {
   document.getElementById('next').disabled = mode !== 'margin' || focus === 1;
   document.getElementById('where').textContent = mode === 'margin' ? `Loomings · page ${40 + focus}` : 'Loomings · 18% of chapter';
 }
+// the gap between page and notes: hover shows a plus level with the line, as agreed
+gapz.onmousemove = e => {
+  const y = (e.clientY - stage.getBoundingClientRect().top) / S;
+  const line = Math.max(0, Math.min(20, Math.floor(((y - PY) / M - 96) / 29.25)));
+  const ly = 96 + line * 29.25;
+  gapplus.style.top = (PY + ly * M + 4) + 'px'; gapplus.style.opacity = 1; gapz.dataset.y = ly;
+};
+gapz.onmouseleave = () => { gapplus.style.opacity = 0; };
+gapz.onclick = () => { draftY = +gapz.dataset.y; openI = null; drawLeaf(); };
 document.getElementById('vSpread').onclick = document.getElementById('bSpread').onclick = toSpread;
 document.getElementById('vMargin').onclick = document.getElementById('bMargin').onclick = () => { if (mode === 'spread') toMargin(0); };
 document.getElementById('prev').onclick = () => turn(-1);
