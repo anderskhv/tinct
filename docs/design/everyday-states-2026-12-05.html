@@ -1,0 +1,637 @@
+<meta charset="utf-8">
+<title>Everyday Reader States</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: six numbered sections down a dark wall; each holds captioned frames: 1440x900 desktop canvases (spread on a desk, margin reader on its room colour) and 390x844 phone canvases, all drawn at full size and scaled to fit their card. */
+:root{color-scheme:dark;--wall:#151612;--card:#1e1f1a;--ink-ui:#eee7d0;--muted:#b8b29f;--faint:#8b8676;--gold:#d6bd7d;--line:rgba(238,231,208,.14);
+ --paper:#ece7db;--ink:#1a1712;--meta:#6a6256;--acc:#1f4a5c;--hair:rgba(32,26,19,.16);--ai-num:#9fb0b6;--mine:#a67c12;--mine-rule:#e0b437;
+ --serif:'EB Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink-ui);font-family:var(--ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:34px 70px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:30px}
+h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)}
+h2{margin:0;font:500 clamp(24px,3vw,30px)/1.15 var(--serif)}
+.lead{margin:0;font:400 18.5px/1.5 var(--serif);color:var(--muted);max-width:76ch}
+section{display:grid;gap:16px;padding:26px 22px 28px;background:var(--card);border-radius:14px}
+@media (max-width:600px){section{padding:20px 14px}}
+.k{font:700 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.rule-l{margin:0;font:400 17px/1.5 var(--serif);color:var(--muted);max-width:76ch}
+.rule-l b{color:var(--ink-ui);font-weight:500}
+.g1{display:grid;gap:26px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:26px 22px}
+.gp{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:30px 22px}
+figure{margin:0;display:grid;gap:10px;align-content:start;min-width:0}
+figcaption{font:14px/1.45 var(--ui);color:var(--muted)}
+figcaption b{color:var(--ink-ui);font-weight:600}
+.stage{position:relative;overflow:hidden;width:100%}
+.stage.d{aspect-ratio:1440/900;border-radius:10px}
+.stage.p{aspect-ratio:390/844;border-radius:30px;max-width:330px;box-shadow:0 0 0 7px #0b0c0a,0 0 0 8px #2a2c27;margin:8px auto 4px}
+.cv{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+.d .cv{width:1440px;height:900px}.p .cv{width:390px;height:844px;background:var(--paper);color:var(--ink)}
+.desk{background:radial-gradient(120% 90% at 50% 35%,#25281f,#111310)}
+.room{background:#e4ddcd}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- the opening, sized with --u (1 = margin reader) ---------- */
+.op{text-align:center;color:var(--ink)}
+.op .bt{font:500 calc(48px*var(--u))/1 var(--serif);letter-spacing:.13em;padding-left:.13em;white-space:nowrap}
+.op .rl{width:62%;height:3px;margin:calc(26px*var(--u)) auto 0;background:radial-gradient(50% 50% at 50% 50%,#1a1712 0,#1a1712 55%,rgba(26,23,18,.55) 85%,transparent 100%)}
+.op .ch{margin-top:calc(32px*var(--u));font:600 calc(30px*var(--u))/1 var(--serif);letter-spacing:.09em;padding-left:.09em}
+.op .cn{margin:calc(10px*var(--u)) 0 0;font:italic 400 calc(21px*var(--u))/1.2 var(--serif);color:var(--meta)}
+.op .ai{margin:calc(14px*var(--u)) 0 calc(38px*var(--u))}
+.ai{font:400 max(12px,calc(14px*var(--u,1))) var(--serif);letter-spacing:.16em;font-variant:small-caps;color:var(--acc)}
+.aw.on{box-shadow:inset 0 -1.5px 0 var(--acc)}
+.dc{float:left;margin:var(--dt) calc(var(--dc)*.15) 0 0;width:var(--dc);height:var(--dc)}
+.dc svg{display:block;width:100%;height:100%}
+.tail{text-align:center;padding-top:.9em;break-inside:avoid}
+.tail .ast{color:var(--acc);font-size:1.35em;line-height:1}
+.tail .ai{margin-top:.35em;font-size:max(12px,.72em)}
+.tx p{margin:0;text-indent:1em}.tx p.first{text-indent:0}
+.cur{background:rgba(31,74,92,.10);border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.wash{background:rgba(31,74,92,.09);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lastl{background:linear-gradient(transparent 8%,rgba(31,74,92,.13) 8%,rgba(31,74,92,.13) 94%,transparent 94%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.arule{position:absolute;width:2px;border-radius:1px;background:var(--acc);opacity:.62}
+
+/* ---------- spread ---------- */
+.book{position:absolute;left:120px;top:50px;width:1200px;height:780px}
+.cloth{position:absolute;top:-11px;bottom:-13px;left:-11px;right:-11px;border-radius:6px;background:linear-gradient(180deg,#24404d,#1a313b);box-shadow:0 30px 60px rgba(0,0,0,.55)}
+.block{position:absolute;inset:0;box-shadow:-3px 2px 0 -1px var(--paper),-5px 3px 0 -1px #d9d0bd,3px 2px 0 -1px var(--paper),5px 3px 0 -1px #d9d0bd}
+.pg{position:absolute;top:0;width:600px;height:780px;background:var(--paper);color:var(--ink);overflow:hidden}
+.pg::after{content:"";position:absolute;top:0;bottom:0;width:56px;pointer-events:none}
+.pg.L::after{right:0;background:linear-gradient(90deg,transparent,rgba(60,45,25,.06) 55%,rgba(40,30,15,.2))}
+.pg.R::after{left:0;background:linear-gradient(270deg,transparent,rgba(60,45,25,.06) 55%,rgba(40,30,15,.2))}
+.rh{position:absolute;top:50px;left:0;right:0;text-align:center;font:400 13px var(--serif);letter-spacing:.2em;font-variant:small-caps;color:var(--meta)}
+.fol{position:absolute;left:0;right:0;bottom:46px;text-align:center;font:13px var(--serif);color:var(--meta);font-variant-numeric:oldstyle-nums}
+.win{position:absolute;top:96px;width:442px;height:609px;overflow:hidden}
+.pg.L .win{left:96px}.pg.R .win{left:62px}
+.flow{position:absolute;top:0;left:0;height:609px;width:19060px;column-width:442px;column-gap:200px;column-fill:auto;font:400 19.5px/1.5 var(--serif);text-align:justify;hyphens:auto}
+.ov{position:absolute;inset:0;pointer-events:none}
+.mk{position:absolute;width:44px;font:500 13px/1 var(--serif);color:var(--ai-num);font-variant-numeric:oldstyle-nums}
+.pg.L .mk{left:40px;text-align:right}.pg.R .mk{left:516px}
+/* desktop header (production) */
+.hdr{position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;justify-content:center;font-family:var(--serif)}
+.hdr .bk{font:600 17px var(--serif)}.hdr .dot{margin:0 10px;opacity:.5}.hdr i{font-size:16px;opacity:.85}.hdr .v{margin-left:8px;font-size:12px;opacity:.7}
+.hdr .ed{margin-left:10px;font:400 15px var(--serif);letter-spacing:.12em;font-variant:small-caps}
+.hdr .l{position:absolute;left:30px;font:20px var(--ui)}
+.hdr .r{position:absolute;right:30px;display:flex;gap:30px;align-items:center}
+.hdr.dark{color:#b8b29f}.hdr.dark .ed{color:#9fc1cd}
+.hdr.lite{color:#3d372e}.hdr.lite .ed{color:var(--acc)}
+.bot{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:14px var(--serif);color:#9a937f}
+/* production audio bar */
+.abar{position:absolute;left:50%;transform:translateX(-50%);width:580px;height:48px;border-radius:24px;background:#f4f0e8;box-shadow:0 0 0 1px rgba(32,26,19,.12),0 10px 26px rgba(0,0,0,.18);display:flex;align-items:center;gap:22px;padding:0 18px 0 20px;font:14px var(--ui);color:#3d372e}
+.abar .pp{width:36px;height:32px;border-radius:9px;background:#e4dccb;display:grid;place-items:center}
+.abar .tt{flex:1;display:grid;gap:5px}.abar .tt b{font:600 15px var(--serif);color:#1a1712;display:flex;justify-content:space-between;align-items:baseline}
+.abar .tt b small{font:400 11.5px var(--ui);color:#8b8274}
+.abar .tt .bar{height:2px;background:#d8cfbd;position:relative}.abar .tt .bar i{position:absolute;left:0;top:0;bottom:0;background:#3d372e}
+/* cards */
+.card{position:absolute;width:380px;padding:14px 18px 12px;border-radius:12px;background:#f6f2ea;box-shadow:0 0 0 1px rgba(32,26,19,.14),0 14px 32px rgba(0,0,0,.14);color:var(--ink);font-family:var(--serif);z-index:3}
+.desk .card{box-shadow:0 0 0 1px rgba(32,26,19,.14),0 16px 36px rgba(0,0,0,.22)}
+.card .arrow{position:absolute;left:var(--cx,40px);width:12px;height:12px;background:#f6f2ea;transform:rotate(45deg)}
+.card .arrow.up{top:-7px;box-shadow:-1px -1px 0 0 rgba(32,26,19,.14)}.card .arrow.dn{bottom:-7px;box-shadow:1px 1px 0 0 rgba(32,26,19,.14)}
+.lb{display:flex;align-items:baseline;font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta)}
+.lb .ast{color:var(--acc);letter-spacing:0;margin-right:.55em;font-size:14px}
+.lb .x{margin-left:auto;color:#9a9183;letter-spacing:0;font:14px var(--ui)}
+.cb{font:400 16px/1.46 var(--serif);color:var(--ink);margin-top:6px}
+.cb p{margin:0 0 7px}.cb h4{margin:9px 0 1px;font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--acc)}
+.cb h4:first-child{margin-top:2px}
+.cb .ref{font-style:italic;color:var(--meta);font-size:15px}
+.field{margin-top:10px;display:flex;align-items:baseline;gap:8px;border-bottom:1px solid var(--hair);padding:2px 0 5px}
+.field .ph{font:italic 400 15.5px var(--serif);color:#9a9183;flex:1}
+.field .go{font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--acc)}
+.cast{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;margin:4px 0 2px}
+.cast>div{display:grid;grid-template-columns:14px 1fr;column-gap:6px;align-items:baseline;align-content:start}
+.cast i{font-style:normal;width:8px;height:8px;border-radius:50%;border:1.3px solid #b3aa98;display:inline-block;transform:translateY(-1px)}
+.cast .met i{background:var(--acc);border-color:var(--acc)}
+.cast b{font-weight:500;line-height:1.25}.cast>div span{grid-column:2;font-size:.9em;line-height:1.3;color:var(--meta)}
+.cast>div:not(.met) b{color:#5d564b;font-weight:400}.cast>div:not(.met) span{color:#958d7e}
+.cast .sec{grid-column:1/-1;display:block;font:400 11.5px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta);margin-top:4px}
+.cast .sec:first-child{margin-top:0}
+.qz{display:grid;gap:10px;margin-top:2px}
+.qz .q{font-weight:500;line-height:1.3}
+.qz .o{display:flex;gap:7px;align-items:baseline;font-size:.94em;line-height:1.3;color:#4a443a;margin-top:3px}
+.qz .o i{font-style:normal;flex:none;width:16px;text-align:center;color:#a9a090}
+.qz .o.ok{color:var(--acc)}.qz .o.ok i{color:var(--acc);font-weight:600}
+.qz .o.no{color:#8a4b3c;text-decoration:line-through;text-decoration-thickness:1px}.qz .o.no i{color:#8a4b3c}
+.qz .why{font-style:italic;font-size:.9em;color:var(--meta);margin-top:3px;line-height:1.35}
+.ang{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.ang div{border:1px solid #d6cdbb;border-radius:10px;padding:8px 11px 9px;background:#fbf8f2}
+.ang b{display:block;font-weight:500;font-size:1.02em}.ang span{display:block;font-size:.88em;line-height:1.32;color:var(--meta);margin-top:2px}
+.just{text-align:center;margin-top:10px;font:400 12.5px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--acc)}
+.mynote{box-shadow:inset 2px 0 0 var(--mine-rule);padding:2px 0 2px 12px;font-style:italic;color:#2a251e}
+.caret{display:inline-block;width:1.5px;height:1.05em;background:var(--ink);vertical-align:-2px;margin-left:1px}
+
+/* ---------- margin reader ---------- */
+.mview{position:absolute;inset:0;overflow:hidden}
+.mcontent{position:absolute;left:0;top:0;width:1440px}
+.mpage{position:absolute;left:150px;width:820px;background:linear-gradient(90deg,rgba(40,30,15,.14),rgba(60,45,25,.04) 24px,transparent 44px) var(--paper);box-shadow:0 0 0 1px rgba(32,26,19,.08);padding:40px 66px 120px}
+.mpage::before{content:"";position:absolute;top:-5px;left:-6px;right:0;bottom:0;z-index:-1;border-radius:3px 0 0 0;background:linear-gradient(180deg,#24404d,#1a313b)}
+.mpage .op{margin-top:44px}
+.mtx{font:400 21.5px/1.5 var(--serif);color:var(--ink);text-align:justify;hyphens:auto}
+.mn{position:absolute;padding-left:16px;font-family:var(--serif);width:380px}
+.mn .n{position:absolute;left:-24px;top:1px;width:16px;text-align:right;font:500 13px var(--serif);color:var(--ai-num);font-variant-numeric:oldstyle-nums}
+.mn .lbl{font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:#b0a796}
+.mn .t{font:400 15.5px/1.4 var(--serif);color:#a39b8b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mchrome{position:absolute;inset:0;pointer-events:none}
+.topfade{position:absolute;left:0;right:0;top:0;height:62px;background:linear-gradient(180deg,#e4ddcd 55%,rgba(228,221,205,0))}
+.askbar{position:absolute;left:1010px;width:380px;bottom:0;padding:22px 0 26px 16px;background:linear-gradient(180deg,rgba(228,221,205,0),#e4ddcd 30%)}
+.askbar .field{margin:0}
+.prog{position:absolute;left:24px;bottom:12px;font:14px var(--serif);color:#6a6256}
+.menu{position:absolute;padding:8px;border-radius:12px;background:#f6f2ea;box-shadow:0 0 0 1px rgba(32,26,19,.14),0 14px 30px rgba(0,0,0,.14);font:16px var(--serif);color:var(--ink);display:grid;gap:2px;z-index:5}
+.menu div{display:flex;justify-content:space-between;gap:30px;padding:7px 12px;border-radius:8px}
+.menu div.on{background:#ebe4d6}.menu small{font:13px var(--serif);color:var(--meta);display:block}
+
+/* ---------- phone ---------- */
+.ptop{position:absolute;left:0;right:0;top:0;height:92px;padding:52px 22px 0;display:flex;align-items:center;gap:10px;font:16px var(--serif);color:var(--ink);background:var(--paper);z-index:2}
+.ptop b{font-weight:600}.ptop .pill{font:italic 14px var(--serif);color:var(--meta);background:rgba(32,26,19,.06);border-radius:999px;padding:3px 12px}
+.ptop .ic{margin-left:auto;display:flex;gap:22px;align-items:center}
+.pbody{position:absolute;left:26px;top:112px;width:338px;height:668px;overflow:hidden}
+.pflow{position:absolute;left:0;top:0;height:668px;width:23348px;column-width:338px;column-gap:52px;column-fill:auto;font:400 19px/1.5 var(--serif);text-align:left;hyphens:manual;color:var(--ink)}
+.pfoot{position:absolute;left:0;right:0;bottom:26px;text-align:center;font:13px var(--serif);color:var(--meta)}
+.pfoot .ed{color:var(--acc);letter-spacing:.1em;font-variant:small-caps;font-size:14px}
+.pbar{position:absolute;left:12px;right:12px;bottom:10px;height:62px;border-radius:18px;background:#f8f5ee;box-shadow:0 0 0 1px rgba(32,26,19,.08),0 -6px 18px rgba(0,0,0,.06);display:flex;align-items:center;justify-content:space-between;padding:0 8px;font:15px var(--ui);color:#1a1712;z-index:2}
+.pbar .sp{width:66px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.pbar .pp{width:66px;height:44px;border-radius:12px;background:#e4dccb;display:grid;place-items:center}
+.dim{position:absolute;inset:92px 0 0 0;background:rgba(48,40,26,.34);z-index:4}
+.sheet{position:absolute;left:0;right:0;bottom:0;border-radius:28px 28px 0 0;background:#f4f0e8;padding:12px 22px 20px;z-index:5;font-family:var(--serif);color:var(--ink);box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+.sheet .hd{width:38px;height:5px;border-radius:3px;background:#d6cdbb;margin:0 auto 12px}
+.sheet .lab{font:italic 400 16px var(--serif);color:var(--meta);display:flex;align-items:baseline}
+.sheet .lab .ast{font-style:normal;color:var(--acc);margin-right:7px}
+.sheet .cb{font-size:17.5px;line-height:1.45}
+.sheet .cb h4{font-size:13.5px}
+.sheet .pfield{margin-top:14px;display:flex;align-items:center;gap:18px;border:1px solid #cfc6b4;border-radius:16px;padding:11px 16px;color:#6a6256}
+.sheet .pfield span{flex:1;font:italic 400 17px var(--serif);color:#9a9183}
+/* phone title page */
+.tp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:150px 30px 0}
+.tp .au{font:400 15px var(--serif);letter-spacing:.26em;font-variant:small-caps;color:var(--meta)}
+.eds{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.eds span{white-space:nowrap;font:400 14.5px var(--serif);letter-spacing:.08em;font-variant:small-caps;padding:4px 12px;border-radius:999px;color:var(--meta);border:1px solid #cfc6b4}
+.eds span.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tacts{font:400 15px var(--serif);letter-spacing:.16em;font-variant:small-caps;color:var(--meta);line-height:2}
+.tacts a{color:var(--acc);margin:0 .35em}
+.toc{position:absolute;inset:0;background:var(--paper);padding:34px 20px 0;font:16.5px var(--ui);color:#6a6256;z-index:6}
+.toc .th{display:flex;align-items:center;padding:0 0 18px 0}.toc .th b{font:500 25px var(--serif);color:#8a6a2a;flex:1}
+.toc .row{padding:14px 6px;display:flex;align-items:center;gap:10px}
+.toc .row.fm{color:#1a1712}.toc .row.on{background:#e2d8c4;border-radius:8px;color:#1a1712;font-weight:500}
+.toc .pie{width:16px;height:16px;border-radius:50%;background:conic-gradient(#8a6a2a 0 12%,#cfc4ad 12%)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px 26px}
+.notes div{display:grid;gap:4px;align-content:start}.notes b{font:500 18px/1.25 var(--serif);color:var(--ink-ui)}.notes p{margin:0;font:400 16px/1.45 var(--serif);color:var(--muted)}
+</style>
+<div class="wrap">
+<header style="display:grid;gap:12px"><h1>Everyday reader states</h1>
+<p class="lead">The states a reader meets every day that were still undrawn: the modern edition, the largest text, audio, the end of a chapter, every AI action, and coming back to a book on the phone. Production chrome (header, top bar, audio bar, phone sheet, chapter list) is taken from today’s tinct.app; only the page changes.</p></header>
+
+<section id="s1"><div class="k">1 · Modern English edition</div><h2>Same opening, edition named in the chrome</h2>
+<p class="rule-l"><b>Rule:</b> the page never names the edition; the chrome always does. On desktop the header’s chapter line ends with the edition in small capitals, which is also the switch. On the phone the foot line ends with it. Switching keeps the paragraph you were in at the same height and marks it for two seconds.</p>
+<div class="g1"><figure><div class="stage d desk" data-f="ed-spread"></div><figcaption><b>Spread.</b> Chapter 1 in modern English on its right-hand page: the same opening, “primer” only, the header reads “· modern english”.</figcaption></figure>
+<figure><div class="stage d room" data-f="ed-margin"></div><figcaption><b>Margin reader.</b> The same opening at margin size; only the header says which edition this is.</figcaption></figure></div>
+<div class="g2"><figure><div class="stage d room" data-f="sw-before"></div><figcaption><b>Switch, before.</b> Reading the original in paragraph 5; the edition in the header opens the two-line menu.</figcaption></figure>
+<figure><div class="stage d room" data-f="sw-after"></div><figcaption><b>Switch, after.</b> Paragraph 5 in modern English sits at the same height, washed teal for two seconds.</figcaption></figure></div>
+<div class="gp"><figure><div class="stage p" data-f="ed-phone"></div><figcaption><b>Phone.</b> Modern English opening; the foot line names the edition.</figcaption></figure>
+<figure><div class="stage p" data-f="ed-phone-sw"></div><figcaption><b>Phone, after a switch.</b> The page holding your paragraph opens, the paragraph washed for two seconds.</figcaption></figure></div>
+</section>
+
+<section id="s2"><div class="k">2 · Large text</div><h2>Aa at its largest</h2>
+<p class="rule-l"><b>Rule:</b> the top step of today’s Aa slider (2.2×) scales everything on the page together. The engraved initial stays three lines deep; the book title shrinks to fit one line and never wraps; the chapter name may wrap. In the margin reader the page widens and the notes column folds to numbers only; an open note is a narrower card.</p>
+<div class="g2"><figure><div class="stage d room" data-f="lg-margin"></div><figcaption><b>Margin reader at 2.2×.</b> 47 px text on a wider page; notes fold to numbers, one open as a 270 px card.</figcaption></figure>
+<div class="gp" style="align-content:start"><figure><div class="stage p" data-f="lg-phone"></div><figcaption><b>Phone at 2.2×.</b> 42 px text, left-aligned; the initial is still three lines deep, the title fits one line.</figcaption></figure></div></div>
+</section>
+
+<section id="s3"><div class="k">3 · Audio playing</div><h2>A teal rule beside the paragraph being read</h2>
+<p class="rule-l"><b>Rule:</b> a 2 px teal rule in the margin beside the paragraph being read, and a faint teal wash on the sentence being spoken. Nothing is dimmed. The play control and audio bar are production’s, in their playing state. In the spread the leaf turns by itself when the voice leaves the right-hand page.</p>
+<div class="g2"><figure><div class="stage d desk" data-f="au-spread1"></div><figcaption><b>Spread, playing.</b> The sentence at the foot of the right-hand page; header shows pause, the audio bar sits under the book.</figcaption></figure>
+<figure><div class="stage d desk" data-f="au-spread2"></div><figcaption><b>Spread, after the auto turn.</b> The rule carries on at the top of the next left-hand page.</figcaption></figure></div>
+<div class="g2"><figure><div class="stage d room" data-f="au-margin"></div><figcaption><b>Margin reader, playing.</b> The page scrolls to keep the spoken sentence in the upper third.</figcaption></figure>
+<div class="gp" style="align-content:start"><figure><div class="stage p" data-f="au-phone"></div><figcaption><b>Phone, playing.</b> Pause in the top bar, production’s audio bar at the foot; the bar stays while audio plays.</figcaption></figure></div></div>
+</section>
+
+<section id="s4"><div class="k">4 · Chapter end</div><h2>Tailpiece, blank remainder, next chapter on a right-hand page</h2>
+<p class="rule-l"><b>Rule:</b> after the last line, ⁂ over “recap · quiz · your note”. The rest of the page stays blank. In the spread chapter 2 opens on the next right-hand page, with “primer · catch me up”; if chapter 1 ends on a right-hand page, the next left-hand page is blank.</p>
+<div class="g1" id="end-spreads"><figure><div class="stage d desk" data-f="end-spread"></div><figcaption id="cap-end-spread"></figcaption></figure></div>
+<div class="g2"><figure><div class="stage d room" data-f="end-margin"></div><figcaption><b>Margin reader.</b> The tailpiece closes chapter 1; chapter 2 starts as a new page below, under the cloth edge.</figcaption></figure>
+<div class="gp" style="align-content:start"><figure><div class="stage p" data-f="end-phone"></div><figcaption><b>Phone, last page.</b> Tailpiece after the last line, the rest blank.</figcaption></figure>
+<figure><div class="stage p" data-f="end-phone2"></div><figcaption><b>Phone, next swipe.</b> Chapter 2 opens on a fresh page.</figcaption></figure></div></div>
+</section>
+
+<section id="s5"><div class="k">5 · What each AI action opens</div><h2>One card on desktop, the existing sheet on the phone</h2>
+<p class="rule-l"><b>Rule:</b> every ⁂ action opens the same paper card used for notes. In the margin reader it opens in the notes column, level with the line that called it. In the spread it opens as the explain card, pointing at the line that called it: below it when it fits, above it when it doesn’t. The text never moves. On the phone it opens production’s bottom sheet. The word that was tapped is underlined teal while its card is open.</p>
+<div class="g2">
+<figure><div class="stage d room" data-f="ai-primer"></div><figcaption><b>Primer</b> · margin reader. Where you are, what to watch for, three words.</figcaption></figure>
+<figure><div class="stage d desk" data-f="ai-catch"></div><figcaption><b>Catch me up</b> · spread. Chapter 1 in four lines and the line you stopped at.</figcaption></figure>
+<figure><div class="stage d desk" data-f="ai-intro"></div><figcaption><b>Introduction</b> · spread, from the title page. The book in three short paragraphs, no plot past the setup.</figcaption></figure>
+<figure><div class="stage d desk" data-f="ai-cast"></div><figcaption><b>The cast</b> · spread, opened above its line. Teal dots mark who you have met; here the reader is at chapter 3.</figcaption></figure>
+<figure><div class="stage d desk" data-f="ai-angle"></div><figcaption><b>Read with an angle</b> · spread. Four angles and “just start reading”.</figcaption></figure>
+<figure><div class="stage d room" data-f="ai-recap"></div><figcaption><b>Recap</b> · margin reader, level with the tailpiece. Chapter 1 only.</figcaption></figure>
+<figure><div class="stage d room" data-f="ai-quiz"></div><figcaption><b>Quiz</b> · margin reader. Three questions; two answered, one right, one corrected.</figcaption></figure>
+<figure><div class="stage d desk" data-f="ai-note"></div><figcaption><b>Your note</b> · spread. A gold-ruled note on the chapter, being written.</figcaption></figure>
+</div>
+<div class="gp">
+<figure><div class="stage p" data-f="ph-primer"></div><figcaption><b>Primer</b> · sheet over the chapter 1 opening.</figcaption></figure>
+<figure><div class="stage p" data-f="ph-catch"></div><figcaption><b>Catch me up</b> · sheet over the chapter 2 opening.</figcaption></figure>
+<figure><div class="stage p" data-f="ph-intro"></div><figcaption><b>Introduction</b> · sheet over the title page.</figcaption></figure>
+<figure><div class="stage p" data-f="ph-cast"></div><figcaption><b>The cast</b> · met so far first, the rest below.</figcaption></figure>
+<figure><div class="stage p" data-f="ph-angle"></div><figcaption><b>Read with an angle</b> · four cards, then “just start reading”.</figcaption></figure>
+<figure><div class="stage p" data-f="ph-recap"></div><figcaption><b>Recap</b> · sheet over the last page of chapter 1.</figcaption></figure>
+<figure><div class="stage p" data-f="ph-quiz"></div><figcaption><b>Quiz</b> · answers revealed under each question.</figcaption></figure>
+<figure><div class="stage p" data-f="ph-note"></div><figcaption><b>Your note</b> · writing; it saves to the notebook.</figcaption></figure>
+</div>
+</section>
+
+<section id="s6"><div class="k">6 · Returning reader on the phone</div><h2>Back at your page, not the cover</h2>
+<p class="rule-l"><b>Rule:</b> a returning reader opens on the page they left, with the top bar showing and the last line they read washed teal; both fade after two seconds. The front matter is one swipe back from chapter 1’s first page, or the first rows of the chapter pill.</p>
+<div class="gp">
+<figure><div class="stage p" data-f="rt-open"></div><figcaption><b>Opens at your page.</b> The last line read is washed teal, then fades.</figcaption></figure>
+<figure><div class="stage p" data-f="rt-swipe"></div><figcaption><b>One swipe back</b> from chapter 1’s first page brings the title page.</figcaption></figure>
+<figure><div class="stage p" data-f="rt-toc"></div><figcaption><b>Chapter pill.</b> Production’s list, with the title page above the introduction.</figcaption></figure>
+</div>
+</section>
+
+<section><div class="k">Rules chosen</div>
+<div class="notes">
+<div><b>Edition</b><p>Named in the chrome, never on the page. A switch keeps your paragraph at the same height and washes it for two seconds.</p></div>
+<div><b>Large text</b><p>Everything scales together; the initial stays three lines deep, the title shrinks to one line, notes fold to numbers.</p></div>
+<div><b>Audio</b><p>A 2 px teal rule beside the paragraph, a faint wash on the sentence, nothing dimmed; the spread turns its own leaf.</p></div>
+<div><b>Chapter end</b><p>⁂ over “recap · quiz · your note”, blank remainder, next chapter on a right-hand page.</p></div>
+<div><b>AI actions</b><p>One card everywhere on desktop: notes column in the margin reader, explain card in the spread. The phone sheet is unchanged.</p></div>
+<div><b>Returning</b><p>Open at your page with the last line washed; front matter is one swipe back or the chapter pill.</p></div>
+</div></section>
+</div>
+
+<script>
+(() => {
+const D = {"o1": ["Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. It is a way I have of driving off the spleen and regulating the circulation. Whenever I find myself growing grim about the mouth; whenever it is a damp, drizzly November in my soul; whenever I find myself involuntarily pausing before coffin warehouses, and bringing up the rear of every funeral I meet; and especially whenever my hypos get such an upper hand of me, that it requires a strong moral principle to prevent me from deliberately stepping into the street, and methodically knocking people’s hats off—then, I account it high time to get to sea as soon as I can. This is my substitute for pistol and ball. With a philosophical flourish Cato throws himself upon his sword; I quietly take to the ship. There is nothing surprising in this. If they but knew it, almost all men in their degree, some time or other, cherish very nearly the same feelings towards the ocean with me.", "There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs—commerce surrounds it with her surf. Right and left, the streets take you waterward. Its extreme downtown is the battery, where that noble mole is washed by waves, and cooled by breezes, which a few hours previous were out of sight of land. Look at the crowds of water-gazers there.", "Circumambulate the city of a dreamy Sabbath afternoon. Go from Corlears Hook to Coenties Slip, and from thence, by Whitehall, northward. What do you see?—Posted like silent sentinels all around the town, stand thousands upon thousands of mortal men fixed in ocean reveries. Some leaning against the spiles; some seated upon the pier-heads; some looking over the bulwarks of ships from China; some high aloft in the rigging, as if striving to get a still better seaward peep. But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks. How then is this? Are the green fields gone? What do they here?", "But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive. Strange! Nothing will content them but the extremest limit of the land; loitering under the shady lee of yonder warehouses will not suffice. No. They must get just as nigh the water as they possibly can without falling in. And there they stand—miles of them—leagues. Inlanders all, they come from lanes and alleys, streets and avenues—north, east, south, and west. Yet here they all unite. Tell me, does the magnetic virtue of the needles of the compasses of all those ships attract them thither?", "Once more. Say you are in the country; in some high land of lakes. Take almost any path you please, and ten to one it carries you down in a dale, and leaves you there by a pool in the stream. There is magic in it. Let the most absent-minded of men be plunged in his deepest reveries—stand that man on his legs, set his feet a-going, and he will infallibly lead you to water, if water there be in all that region. Should you ever be athirst in the great American desert, try this experiment, if your caravan happen to be supplied with a metaphysical professor. Yes, as every one knows, meditation and water are wedded for ever.", "But here is an artist. He desires to paint you the dreamiest, shadiest, quietest, most enchanting bit of romantic landscape in all the valley of the Saco. What is the chief element he employs? There stand his trees, each with a hollow trunk, as if a hermit and a crucifix were within; and here sleeps his meadow, and there sleep his cattle; and up from yonder cottage goes a sleepy smoke. Deep into distant woodlands winds a mazy way, reaching to overlapping spurs of mountains bathed in their hill-side blue. But though the picture lies thus tranced, and though this pine-tree shakes down its sighs like leaves upon this shepherd’s head, yet all were vain, unless the shepherd’s eye were fixed upon the magic stream before him. Go visit the Prairies in June, when for scores on scores of miles you wade knee-deep among Tiger-lilies—what is the one charm wanting?—Water—there is not a drop of water there! Were Niagara but a cataract of sand, would you travel your thousand miles to see it? Why did the poor poet of Tennessee, upon suddenly receiving two handfuls of silver, deliberate whether to buy him a coat, which he sadly needed, or invest his money in a pedestrian trip to Rockaway Beach? Why is almost every robust healthy boy with a robust healthy soul in him, at some time or other crazy to go to sea? Why upon your first voyage as a passenger, did you yourself feel such a mystical vibration, when first told that you and your ship were now out of sight of land? Why did the old Persians hold the sea holy? Why did the Greeks give it a separate deity, and own brother of Jove? Surely all this is not without meaning. And still deeper the meaning of that story of Narcissus, who because he could not grasp the tormenting, mild image he saw in the fountain, plunged into it and was drowned. But that same image, we ourselves see in all rivers and oceans. It is the image of the ungraspable phantom of life; and this is the key to it all.", "Now, when I say that I am in the habit of going to sea whenever I begin to grow hazy about the eyes, and begin to be over conscious of my lungs, I do not mean to have it inferred that I ever go to sea as a passenger. For to go as a passenger you must needs have a purse, and a purse is but a rag unless you have something in it. Besides, passengers get sea-sick—grow quarrelsome—don’t sleep of nights—do not enjoy themselves much, as a general thing;—no, I never go as a passenger; nor, though I am something of a salt, do I ever go to sea as a Commodore, or a Captain, or a Cook. I abandon the glory and distinction of such offices to those who like them. For my part, I abominate all honorable respectable toils, trials, and tribulations of every kind whatsoever. It is quite as much as I can do to take care of myself, without taking care of ships, barques, brigs, schooners, and what not. And as for going as cook,—though I confess there is considerable glory in that, a cook being a sort of officer on ship-board—yet, somehow, I never fancied broiling fowls;—though once broiled, judiciously buttered, and judgmatically salted and peppered, there is no one who will speak more respectfully, not to say reverentially, of a broiled fowl than I will. It is out of the idolatrous dotings of the old Egyptians upon broiled ibis and roasted river horse, that you see the mummies of those creatures in their huge bake-houses the pyramids.", "No, when I go to sea, I go as a simple sailor, right before the mast, plumb down into the forecastle, aloft there to the royal mast-head. True, they rather order me about some, and make me jump from spar to spar, like a grasshopper in a May meadow. And at first, this sort of thing is unpleasant enough. It touches one’s sense of honor, particularly if you come of an old established family in the land, the Van Rensselaers, or Randolphs, or Hardicanutes. And more than all, if just previous to putting your hand into the tar-pot, you have been lording it as a country schoolmaster, making the tallest boys stand in awe of you. The transition is a keen one, I assure you, from a schoolmaster to a sailor, and requires a strong decoction of Seneca and the Stoics to enable you to grin and bear it. But even this wears off in time.", "What of it, if some old hunks of a sea-captain orders me to get a broom and sweep down the decks? What does that indignity amount to, weighed, I mean, in the scales of the New Testament? Do you think the archangel Gabriel thinks anything the less of me, because I promptly and respectfully obey that old hunks in that particular instance? Who ain’t a slave? Tell me that. Well, then, however the old sea-captains may order me about—however they may thump and punch me about, I have the satisfaction of knowing that it is all right; that everybody else is one way or other served in much the same way—either in a physical or metaphysical point of view, that is; and so the universal thump is passed round, and all hands should rub each other’s shoulder-blades, and be content.", "Again, I always go to sea as a sailor, because they make a point of paying me for my trouble, whereas they never pay passengers a single penny that I ever heard of. On the contrary, passengers themselves must pay. And there is all the difference in the world between paying and being paid. The act of paying is perhaps the most uncomfortable infliction that the two orchard thieves entailed upon us. But _being paid_,—what will compare with it? The urbane activity with which a man receives money is really marvellous, considering that we so earnestly believe money to be the root of all earthly ills, and that on no account can a monied man enter heaven. Ah! how cheerfully we consign ourselves to perdition!", "Finally, I always go to sea as a sailor, because of the wholesome exercise and pure air of the fore-castle deck. For as in this world, head winds are far more prevalent than winds from astern (that is, if you never violate the Pythagorean maxim), so for the most part the Commodore on the quarter-deck gets his atmosphere at second hand from the sailors on the forecastle. He thinks he breathes it first; but not so. In much the same way do the commonalty lead their leaders in many other things, at the same time that the leaders little suspect it. But wherefore it was that after having repeatedly smelt the sea as a merchant sailor, I should now take it into my head to go on a whaling voyage; this the invisible police officer of the Fates, who has the constant surveillance of me, and secretly dogs me, and influences me in some unaccountable way—he can better answer than any one else. And, doubtless, my going on this whaling voyage, formed part of the grand programme of Providence that was drawn up a long time ago. It came in as a sort of brief interlude and solo between more extensive performances. I take it that this part of the bill must have run something like this:", "“_Grand Contested Election for the Presidency of the United States._ “WHALING VOYAGE BY ONE ISHMAEL. “BLOODY BATTLE IN AFFGHANISTAN.”", "Though I cannot tell why it was exactly that those stage managers, the Fates, put me down for this shabby part of a whaling voyage, when others were set down for magnificent parts in high tragedies, and short and easy parts in genteel comedies, and jolly parts in farces—though I cannot tell why this was exactly; yet, now that I recall all the circumstances, I think I can see a little into the springs and motives which being cunningly presented to me under various disguises, induced me to set about performing the part I did, besides cajoling me into the delusion that it was a choice resulting from my own unbiased freewill and discriminating judgment.", "Chief among these motives was the overwhelming idea of the great whale himself. Such a portentous and mysterious monster roused all my curiosity. Then the wild and distant seas where he rolled his island bulk; the undeliverable, nameless perils of the whale; these, with all the attending marvels of a thousand Patagonian sights and sounds, helped to sway me to my wish. With other men, perhaps, such things would not have been inducements; but as for me, I am tormented with an everlasting itch for things remote. I love to sail forbidden seas, and land on barbarous coasts. Not ignoring what is good, I am quick to perceive a horror, and could still be social with it—would they let me—since it is but well to be on friendly terms with all the inmates of the place one lodges in.", "By reason of these things, then, the whaling voyage was welcome; the great flood-gates of the wonder-world swung open, and in the wild conceits that swayed me to my purpose, two and two there floated into my inmost soul, endless processions of the whale, and, mid most of them all, one grand hooded phantom, like a snow hill in the air."], "m1": ["Call me Ishmael. Some years ago — never mind exactly how long — with little or no money in my purse and nothing in particular to hold my interest on land, I decided I would sail around for a while and see the watery part of the world. It's my way of chasing off the gloom and keeping my circulation in order. Whenever I notice my mouth setting into a grim line; whenever it's a damp, drizzly November in my soul; whenever I catch myself stopping without meaning to in front of coffin warehouses, and tagging along at the back of every funeral I pass; and above all whenever my low spirits get such a grip on me that only a strong moral principle keeps me from walking deliberately into the street and methodically knocking people's hats off — then I know it's high time to get to sea as fast as I can. This is my substitute for pistol and bullet. Cato, with a philosophical flourish, throws himself on his sword; I quietly go to sea. There's nothing surprising in this. If they only realized it, nearly all men, each in his own degree, at one time or another feel almost exactly what I feel toward the ocean.", "There now is your island city of the Manhattoes, belted around by wharves as the Indian isles are by coral reefs — commerce surrounds it with her surf. Right and left, the streets lead you toward the water. Its farthest downtown point is the Battery, where that noble mole, or seawall, is washed by waves and cooled by breezes that a few hours earlier were out of sight of land. Look at the crowds of water-gazers there.", "Walk around the city on a dreamy Sunday afternoon. Go from Corlears Hook to Coenties Slip and then north by way of Whitehall. What do you see? Standing like silent sentinels all around the town are thousands upon thousands of mortal men fixed in ocean reveries. Some lean against the pilings; some sit on the pier heads; some gaze over the sides of ships from China; some perch high in the rigging, as if trying to get an even better view of the sea. But these are all landlocked people — weekdays they're penned up in plaster and wood, chained to counters, nailed to benches, clamped to desks. What's going on? Have all the green fields vanished? What are they doing here?", "But look! Here come more crowds, pacing straight for the water, seemingly bound for a dive. Strange! Nothing will satisfy them but the very outermost edge of the land; loitering in the shady lee of those warehouses over there won't do. No. They must get just as near the water as they possibly can without falling in. And there they stand — miles of them — leagues. Inlanders all, they come from lanes and alleys, streets and avenues — north, east, south, and west. Yet here they all unite. Tell me, does the magnetic power of the compass needles of all those ships draw them here?", "One more example. Say you're in the country, somewhere in high lake land. Take nearly any path you like, and ten to one it will lead you down into a valley and leave you beside a pool in the stream. There's magic in it. Take the most absent-minded man alive, sunk in his deepest daydream — stand him up, get his feet moving, and he will lead you to water without fail, if there is any water in that whole region. If you're ever thirsty in the Great American Desert, try this experiment, provided your caravan happens to include a professor of metaphysics. Yes, as everyone knows, meditation and water are wedded for good.", "But here is an artist. He wants to paint you the dreamiest, shadiest, quietest, most enchanting piece of romantic landscape in the whole valley of the Saco. What is the main element he relies on? There are his trees, each with a hollow trunk, as though a hermit and a crucifix were hidden inside; here his meadow sleeps, and there his cattle sleep; and from that cottage in the distance a sleepy smoke drifts up. A winding path twists deep into far-off woods, reaching toward overlapping spurs of mountains steeped in their hillside blue. Yet though the picture lies there in its trance, and though this pine tree sheds its sighs like leaves onto this shepherd's head, it would all be for nothing unless the shepherd's gaze were fixed on the magic stream in front of him. Visit the Prairies in June, when for scores upon scores of miles you wade knee-deep through tiger lilies — what is the one charm that's missing? Water — there isn't a drop of water there! If Niagara were nothing but a waterfall of sand, would you travel your thousand miles to see it? Why did the poor poet of Tennessee, when he suddenly came into two handfuls of silver, hesitate over whether to buy himself a coat, which he badly needed, or spend the money on a walking trip to Rockaway Beach? Why does almost every strong, healthy boy with a strong, healthy soul in him go crazy at some point to go to sea? Why, on your own first voyage as a passenger, did you feel such a mystical thrill when you were first told that you and your ship were now out of sight of land? Why did the ancient Persians consider the sea holy? Why did the Greeks give it a god of its own, and make him Jove's own brother? Surely none of this is without meaning. And deeper still is the meaning of the story of Narcissus, who, unable to grasp the tormenting, gentle image he saw in the fountain, plunged into it and drowned. But we ourselves see that same image in every river and ocean. It is the image of the ungraspable phantom of life; and this is the key to it all.", "Now, when I say I go to sea whenever my eyes grow hazy and I become too aware of my own breathing, don't imagine I ever go as a passenger. To go as a passenger you need a purse, and a purse is just a rag unless there's something in it. Besides, passengers get seasick, grow quarrelsome, don't sleep at night, and generally don't enjoy themselves much. No, I never go as a passenger; nor, though I know my way around a ship, do I ever go as a Commodore, Captain, or Cook. I leave the glory and distinction of such positions to those who want them. I personally despise all honorable, respectable labor, trials, and tribulations of every kind whatsoever. I have quite enough to do just looking after myself without looking after ships, barques, brigs, schooners, and what not. And as for going as cook — though I confess there's considerable glory in that, a cook being a sort of officer on board — somehow I never much liked the idea of broiling chickens. Though once broiled, properly buttered, judiciously salted and peppered, there's no one who speaks of a broiled chicken with more respect — even reverence — than I do. It's because of the ancient Egyptians' idolatrous doting on broiled ibis and roasted hippopotamus that you find mummies of those creatures in their enormous bake-houses, the pyramids.", "No, when I go to sea, I go as a simple sailor, right before the mast, down into the forecastle, up to the royal masthead. True, they order me around and make me jump from spar to spar like a grasshopper in a May meadow. At first, this kind of thing is unpleasant enough. It stings your pride, especially if you come from an old established family — the Van Rensselaers, or Randolphs, or Hardicanutes. And even more so if, just before dipping your hand into the tar bucket, you'd been lording it as a country schoolteacher, making the tallest boys tremble before you. The transition from schoolmaster to sailor is a sharp one, I assure you, and requires a strong dose of Seneca and the Stoics to help you grin and bear it. But even this wears off in time.", "So what if some crusty old sea captain orders me to get a broom and sweep down the decks? What does that indignity amount to, weighed, I mean, on the scales of the New Testament? Do you think the archangel Gabriel thinks any the less of me because I promptly and respectfully obey that old grouch in that particular instance? Who isn't a slave? Tell me that. Well, then, however the old sea captains may order me about — however they may thump and punch me about — I have the satisfaction of knowing that it is all right; that everybody else is served in much the same way, one way or another — from either a physical or a metaphysical point of view, that is; and so the universal thump is passed around, and all hands should rub each other's shoulder blades and be content.", "Besides, I always go to sea as a sailor, because they make a point of paying me for my trouble, while as far as I've ever heard they never pay passengers a single penny. Quite the reverse — passengers have to pay. And there is all the difference in the world between paying and being paid. Paying is perhaps the most uncomfortable punishment those two orchard thieves, Adam and Eve, left us with. But being paid — what can compare with that? The gracious readiness with which a man accepts money is truly remarkable, considering how earnestly we believe money is the root of all earthly evils, and that a moneyed man can on no account get into heaven. Ah, how cheerfully we sign ourselves over to damnation!", "Finally, I always go to sea as a sailor because of the healthy exercise and pure air of the forecastle deck. For as in this world headwinds are far more common than winds from astern (that is, if you never violate the Pythagorean maxim), so for the most part the Commodore on the quarter-deck gets his air secondhand from the sailors on the forecastle. He thinks he breathes it first; but not so. In much the same way the common people lead their leaders in many other things, while the leaders little suspect it. But why it was that, after repeatedly smelling the sea as a merchant sailor, I should now take it into my head to go on a whaling voyage — that the invisible police officer of the Fates, who keeps me under constant surveillance, secretly dogs my steps, and influences me in some unaccountable way, can answer better than anyone else. And no doubt my going on this whaling voyage formed part of the grand program of Providence that was drawn up a long time ago. It came in as a sort of brief interlude and solo between more extensive performances. I take it that this part of the playbill must have run something like this:", "\"GRAND CONTESTED ELECTION FOR THE PRESIDENCY OF THE UNITED STATES.\" \"WHALING VOYAGE BY ONE ISHMAEL.\" \"BLOODY BATTLE IN AFFGHANISTAN.\"", "Though I can't say exactly why those stage managers, the Fates, cast me in this shabby part of a whaling voyage, when others were given magnificent parts in high tragedies, short and easy parts in genteel comedies, and jolly parts in farces — though I can't say exactly why; still, now that I recall all the circumstances, I think I can see a little into the springs and motives that were cunningly presented to me under various disguises and led me to take on the part I did — besides fooling me into the delusion that it was a choice I made by my own unbiased free will and discriminating judgment.", "The chief of these motives was the overwhelming idea of the great whale himself. A monster so ominous and mysterious stirred all my curiosity. Then there were the wild, far-off seas where he rolled his island-sized bulk; the untold, nameless dangers of the whale; these, together with all the marvels that come with a thousand Patagonian sights and sounds, helped push me toward what I wanted. For other men, perhaps, such things would have been no attraction at all; but as for me, I am tormented by a never-ending itch for faraway things. I love to sail forbidden seas and land on barbarous coasts. I don't overlook what is good, but I'm quick to spot a horror, and I could still be on social terms with it — if they would let me — since it's only sensible to be friendly with all the inmates of the place you're lodging in.", "For all these reasons, the whaling voyage was welcome. The great floodgates of the wonder-world swung open, and in the wild fantasies that drove me toward my purpose, two by two there floated into my deepest soul endless processions of whales — and in the middle of them all, one grand hooded phantom, like a snow hill in the air."], "o2": ["I stuffed a shirt or two into my old carpet-bag, tucked it under my arm, and started for Cape Horn and the Pacific. Quitting the good city of old Manhatto, I duly arrived in New Bedford. It was a Saturday night in December. Much was I disappointed upon learning that the little packet for Nantucket had already sailed, and that no way of reaching that place would offer, till the following Monday.", "As most young candidates for the pains and penalties of whaling stop at this same New Bedford, thence to embark on their voyage, it may as well be related that I, for one, had no idea of so doing. For my mind was made up to sail in no other than a Nantucket craft, because there was a fine, boisterous something about everything connected with that famous old island, which amazingly pleased me. Besides though New Bedford has of late been gradually monopolising the business of whaling, and though in this matter poor old Nantucket is now much behind her, yet Nantucket was her great original—the Tyre of this Carthage;—the place where the first dead American whale was stranded. Where else but from Nantucket did those aboriginal whalemen, the Red-Men, first sally out in canoes to give chase to the Leviathan? And where but from Nantucket, too, did that first adventurous little sloop put forth, partly laden with imported cobblestones—so goes the story—to throw at the whales, in order to discover when they were nigh enough to risk a harpoon from the bowsprit?", "Now having a night, a day, and still another night following before me in New Bedford, ere I could embark for my destined port, it became a matter of concernment where I was to eat and sleep meanwhile. It was a very dubious-looking, nay, a very dark and dismal night, bitingly cold and cheerless. I knew no one in the place. With anxious grapnels I had sounded my pocket, and only brought up a few pieces of silver,—So, wherever you go, Ishmael, said I to myself, as I stood in the middle of a dreary street shouldering my bag, and comparing the gloom towards the north with the darkness towards the south—wherever in your wisdom you may conclude to lodge for the night, my dear Ishmael, be sure to inquire the price, and don’t be too particular.", "With halting steps I paced the streets, and passed the sign of “The Crossed Harpoons”—but it looked too expensive and jolly there. Further on, from the bright red windows of the “Sword-Fish Inn,” there came such fervent rays, that it seemed to have melted the packed snow and ice from before the house, for everywhere else the congealed frost lay ten inches thick in a hard, asphaltic pavement,—rather weary for me, when I struck my foot against the flinty projections, because from hard, remorseless service the soles of my boots were in a most miserable plight. Too expensive and jolly, again thought I, pausing one moment to watch the broad glare in the street, and hear the sounds of the tinkling glasses within. But go on, Ishmael, said I at last; don’t you hear? get away from before the door; your patched boots are stopping the way. So on I went. I now by instinct followed the streets that took me waterward, for there, doubtless, were the cheapest, if not the cheeriest inns.", "Such dreary streets! blocks of blackness, not houses, on either hand, and here and there a candle, like a candle moving about in a tomb. At this hour of the night, of the last day of the week, that quarter of the town proved all but deserted. But presently I came to a smoky light proceeding from a low, wide building, the door of which stood invitingly open. It had a careless look, as if it were meant for the uses of the public; so, entering, the first thing I did was to stumble over an ash-box in the porch. Ha! thought I, ha, as the flying particles almost choked me, are these ashes from that destroyed city, Gomorrah? But “The Crossed Harpoons,” and “The Sword-Fish?”—this, then must needs be the sign of “The Trap.” However, I picked myself up and hearing a loud voice within, pushed on and opened a second, interior door.", "It seemed the great Black Parliament sitting in Tophet. A hundred black faces turned round in their rows to peer; and beyond, a black Angel of Doom was beating a book in a pulpit. It was a negro church; and the preacher’s text was about the blackness of darkness, and the weeping and wailing and teeth-gnashing there. Ha, Ishmael, muttered I, backing out, Wretched entertainment at the sign of ‘The Trap!’", "Moving on, I at last came to a dim sort of light not far from the docks, and heard a forlorn creaking in the air; and looking up, saw a swinging sign over the door with a white painting upon it, faintly representing a tall straight jet of misty spray, and these words underneath—“The Spouter Inn:—Peter Coffin.”", "Coffin?—Spouter?—Rather ominous in that particular connexion, thought I. But it is a common name in Nantucket, they say, and I suppose this Peter here is an emigrant from there. As the light looked so dim, and the place, for the time, looked quiet enough, and the dilapidated little wooden house itself looked as if it might have been carted here from the ruins of some burnt district, and as the swinging sign had a poverty-stricken sort of creak to it, I thought that here was the very spot for cheap lodgings, and the best of pea coffee.", "It was a queer sort of place—a gable-ended old house, one side palsied as it were, and leaning over sadly. It stood on a sharp bleak corner, where that tempestuous wind Euroclydon kept up a worse howling than ever it did about poor Paul’s tossed craft. Euroclydon, nevertheless, is a mighty pleasant zephyr to any one in-doors, with his feet on the hob quietly toasting for bed. “In judging of that tempestuous wind called Euroclydon,” says an old writer—of whose works I possess the only copy extant—“it maketh a marvellous difference, whether thou lookest out at it from a glass window where the frost is all on the outside, or whether thou observest it from that sashless window, where the frost is on both sides, and of which the wight Death is the only glazier.” True enough, thought I, as this passage occurred to my mind—old black-letter, thou reasonest well. Yes, these eyes are windows, and this body of mine is the house. What a pity they didn’t stop up the chinks and the crannies though, and thrust in a little lint here and there. But it’s too late to make any improvements now. The universe is finished; the copestone is on, and the chips were carted off a million years ago. Poor Lazarus there, chattering his teeth against the curbstone for his pillow, and shaking off his tatters with his shiverings, he might plug up both ears with rags, and put a corn-cob into his mouth, and yet that would not keep out the tempestuous Euroclydon. Euroclydon! says old Dives, in his red silken wrapper—(he had a redder one afterwards) pooh, pooh! What a fine frosty night; how Orion glitters; what northern lights! Let them talk of their oriental summer climes of everlasting conservatories; give me the privilege of making my own summer with my own coals.", "But what thinks Lazarus? Can he warm his blue hands by holding them up to the grand northern lights? Would not Lazarus rather be in Sumatra than here? Would he not far rather lay him down lengthwise along the line of the equator; yea, ye gods! go down to the fiery pit itself, in order to keep out this frost?", "Now, that Lazarus should lie stranded there on the curbstone before the door of Dives, this is more wonderful than that an iceberg should be moored to one of the Moluccas. Yet Dives himself, he too lives like a Czar in an ice palace made of frozen sighs, and being a president of a temperance society, he only drinks the tepid tears of orphans.", "But no more of this blubbering now, we are going a-whaling, and there is plenty of that yet to come. Let us scrape the ice from our frosted feet, and see what sort of a place this “Spouter” may be."], "m2": ["I stuffed a shirt or two into my old carpet-bag, tucked it under my arm, and headed for Cape Horn and the Pacific. Leaving the good city of old Manhatto, I duly arrived in New Bedford. It was a Saturday night in December. I was very disappointed to learn that the little packet boat to Nantucket had already sailed, and that there would be no way of getting there until the following Monday.", "Since most young candidates for the pains and penalties of whaling stop at this same New Bedford, to embark on their voyage from there, I may as well say that I, for one, had no intention of doing so. My mind was made up to sail in nothing but a Nantucket craft, because there was a fine, boisterous something about everything connected with that famous old island that pleased me amazingly. Besides, though New Bedford has lately been gradually monopolizing the whaling business, and though poor old Nantucket is now far behind her in this matter, Nantucket was her great original — the Tyre of this Carthage — the place where the first dead American whale was stranded. Where else but from Nantucket did those aboriginal whalemen, the Red-Men, first sally out in canoes to give chase to the Leviathan? And where but from Nantucket, too, did that first adventurous little sloop set out, partly loaded with imported cobblestones — so the story goes — to throw at the whales, in order to find out when they were near enough to risk a harpoon from the bowsprit?", "Now, with a night, a day, and still another night ahead of me in New Bedford before I could embark for my intended port, the question of where I was to eat and sleep in the meantime became a matter of concern. It was a very dubious-looking — no, a very dark and dismal — night, bitingly cold and cheerless. I knew no one in the place. With anxious grappling hooks I had sounded my pocket, and brought up only a few pieces of silver. So, wherever you go, Ishmael, I said to myself, as I stood in the middle of a dreary street shouldering my bag and comparing the gloom to the north with the darkness to the south — wherever in your wisdom you may decide to lodge for the night, my dear Ishmael, be sure to ask the price, and don't be too particular.", "With halting steps I paced the streets, and passed the sign of \"The Crossed Harpoons\" — but it looked too expensive and jolly there. Farther on, from the bright red windows of the \"Sword-Fish Inn\" came such fervent rays that they seemed to have melted the packed snow and ice from in front of the house, for everywhere else the congealed frost lay ten inches thick in a hard, asphalt-like pavement — rather tiring for me when I struck my foot against the flinty ridges, because after hard, remorseless service the soles of my boots were in a most miserable state. Too expensive and jolly, I thought again, pausing a moment to watch the broad glare in the street and hear the tinkling of glasses inside. But go on, Ishmael, I said at last; don't you hear? Get away from the door; your patched boots are blocking the way. So on I went. I now followed by instinct the streets that led me toward the water, for there, no doubt, were the cheapest, if not the cheeriest, inns.", "What dreary streets! Blocks of blackness, not houses, on either side, and here and there a candle, like a candle moving about in a tomb. At this hour of the night, on the last day of the week, that part of town proved all but deserted. But soon I came to a smoky light coming from a low, wide building, whose door stood invitingly open. It had a careless look, as if it were meant for the use of the public; so, going in, the first thing I did was stumble over an ash-box in the porch. Ha! I thought, ha, as the flying particles almost choked me — are these ashes from that destroyed city, Gomorrah? But \"The Crossed Harpoons,\" and \"The Sword-Fish\"? — then this must be the sign of \"The Trap.\" However, I picked myself up, and, hearing a loud voice inside, pushed on and opened a second, inner door.", "It seemed like the great Black Parliament sitting in Tophet, the biblical hell. A hundred black faces turned around in their rows to peer; and beyond, a black Angel of Doom was beating a book in a pulpit. It was a negro church; and the preacher's text was about the blackness of darkness, and the weeping and wailing and teeth-gnashing there. Ha, Ishmael, I muttered, backing out — wretched entertainment at the sign of \"The Trap\"!", "Moving on, I at last came to a dim sort of light not far from the docks and heard a forlorn creaking in the air. Looking up, I saw a swinging sign over the door with a white painting on it, faintly representing a tall, straight jet of misty spray, and these words underneath: \"The Spouter Inn — Peter Coffin.\"", "Coffin? Spouter? Rather ominous in that particular connection, I thought. But it's a common name in Nantucket, they say, and I suppose this Peter here is an emigrant from there. Since the light looked so dim, and the place looked quiet enough for the time being, and the dilapidated little wooden house itself looked as if it might have been carted here from the ruins of some burned district, and since the swinging sign had a poverty-stricken sort of creak to it, I thought this was the very spot for cheap lodgings and the best of pea coffee.", "It was an odd sort of place — a gable-ended old house, one side palsied, as it were, and leaning over sadly. It stood on a sharp, bleak corner, where that tempestuous wind Euroclydon kept up a worse howling than it ever did around poor Paul's storm-tossed ship. Euroclydon, nevertheless, is a mighty pleasant breeze to anyone indoors, with his feet on the hearth, quietly toasting them before bed. \"In judging of that tempestuous wind called Euroclydon,\" says an old writer — of whose works I possess the only surviving copy — \"it makes a marvelous difference whether you look out at it from a glass window where the frost is all on the outside, or whether you observe it from that sashless window, where the frost is on both sides, and of which that fellow Death is the only glazier.\" True enough, I thought, as this passage came to mind — old black-letter book, you reason well. Yes, these eyes are windows, and this body of mine is the house. What a pity they didn't stop up the chinks and crannies, though, and stuff in a little lint here and there. But it's too late to make any improvements now. The universe is finished; the copestone is on, and the chips were carted off a million years ago. Poor Lazarus there, chattering his teeth against the curbstone for his pillow, and shaking off his tatters with his shivering — he might plug up both ears with rags and put a corncob in his mouth, and still that would not keep out the tempestuous Euroclydon. Euroclydon! says old Dives, in his red silk robe (he had a redder one afterward) — pooh, pooh! What a fine frosty night; how Orion glitters; what northern lights! Let them talk of their Eastern summer climates of everlasting conservatories; give me the privilege of making my own summer with my own coals.", "But what does Lazarus think? Can he warm his blue hands by holding them up to the grand northern lights? Wouldn't Lazarus rather be in Sumatra than here? Wouldn't he far rather lay himself down lengthwise along the line of the equator — yes, you gods! — even go down to the fiery pit itself, to keep out this frost?", "Now, that Lazarus should be lying stranded there on the curb outside Dives's door is more astonishing than if an iceberg were moored to one of the Moluccas. And yet Dives himself also lives like a czar in an ice palace built of frozen sighs, and since he is president of a temperance society, the only thing he drinks is the lukewarm tears of orphans.", "But no more of this blubbering now — we're going whaling, and there's plenty of that still to come. Let's scrape the ice from our frosted feet and see what sort of place this \"Spouter\" may be."]};
+const it = s => s.replace(/_([^_]+)_/g, '<i>$1</i>');
+const CH = {
+  o1: {num: 1, name: 'Loomings.', paras: D.o1.map(it)}, m1: {num: 1, name: 'Loomings.', paras: D.m1.map(it)},
+  o2: {num: 2, name: 'The Carpet-Bag.', paras: D.o2.map(it)}, m2: {num: 2, name: 'The Carpet-Bag.', paras: D.m2.map(it)},
+};
+const ICON = {
+  play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>',
+  pause: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  book: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M9 3.5v17M12 8h4M12 11.5h4"/></svg>',
+  back15: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M7 3v4h4"/><text x="12" y="15.2" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui">15</text></svg>',
+  fwd15: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M17 3v4h-4"/><text x="12" y="15.2" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui">15</text></svg>',
+  talk: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="9" width="2.4" height="6" rx="1.2"/><rect x="10.8" y="5" width="2.4" height="14" rx="1.2"/><rect x="17.6" y="8" width="2.4" height="8" rx="1.2"/></svg>',
+  mic: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+  send: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a9a090" stroke-width="1.6"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+};
+
+// engraved initial, as agreed
+function dropCap(L, dc, dt) {
+  const paper = '#efe7d2', ink = '#1d1914';
+  const curl = `<path d="M5.5 22 C5.5 11 11 5.5 22 5.5"/><path d="M9 18 c0-5 3-8.5 8-9 c3 0 4.5 2.4 3.2 4.4 c-1.3 1.8-4 1-3.6-1"/><path d="M7.5 27 c2.5-1 4-3 4-6"/><path d="M27 7.5 c-1 2.5-3 4-6 4"/>`
+    + `<ellipse cx="13.5" cy="24" rx="3" ry="1.3" transform="rotate(-60 13.5 24)"/><ellipse cx="24" cy="13.5" rx="3" ry="1.3" transform="rotate(-30 24 13.5)"/><circle cx="9.2" cy="9.2" r="1.3"/>`;
+  const corners = [0, 90, 180, 270].map(r => `<g transform="rotate(${r} 34 34)">${curl}</g>`).join('');
+  const flower = [0, 45, 90, 135].map(r => `<ellipse cx="34" cy="34" rx="15" ry="4.2" transform="rotate(${r} 34 34)"/>`).join('');
+  return `<span class="dc" aria-hidden="true" style="--dc:${dc}px;--dt:${dt}px"><svg viewBox="0 0 68 68"><rect width="68" height="68" fill="${ink}"/>`
+    + `<rect x="2.5" y="2.5" width="63" height="63" fill="none" stroke="${paper}" stroke-opacity=".75" stroke-width=".9"/>`
+    + `<rect x="4.6" y="4.6" width="58.8" height="58.8" fill="none" stroke="${paper}" stroke-opacity=".35" stroke-width=".6"/>`
+    + `<g fill="none" stroke="${paper}" stroke-opacity=".72" stroke-width="1.05" stroke-linecap="round">${corners}</g>`
+    + `<g fill="none" stroke="${paper}" stroke-opacity=".32" stroke-width=".8">${flower}</g>`
+    + `<text x="34" y="51" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-size="50" font-weight="500" fill="${paper}" stroke="${ink}" stroke-width="3.4" paint-order="stroke">${L}</text></svg></span>`;
+}
+const SPLIT = /(?<=[.!?][”’"]?)\s+(?=[“"‘A-Z])/;
+const aw = (k, t) => `<span class="aw" data-a="${k}">${t}</span>`;
+// a chapter as HTML: opening, paragraphs split into sentences, optional tailpiece
+// o: u (opening scale), fs (text size), lh (line height factor), opening, tail, wrap: [[phrase, cls]], from (first paragraph)
+function chapter(key, o) {
+  const c = CH[key], fs = o.fs, lh = o.lh || 1.5, L = fs * lh;
+  const dc = Math.round(2 * L + 0.65 * fs), dt = Math.round(0.37 * fs);
+  const ai = c.num === 1 ? aw('primer', 'primer') : aw('primer', 'primer') + ' · ' + aw('catch', 'catch me up');
+  let h = '';
+  if (o.opening !== false) h += `<div class="op" style="--u:${o.u}"><div class="bt">MOBY-DICK</div><div class="rl"></div><div class="ch">CHAPTER ${c.num}.</div><div class="cn">${c.name}</div><div class="ai">${ai}</div></div>`;
+  h += `<div class="tx">`;
+  c.paras.forEach((p, i) => {
+    if (i < (o.from || 0)) return;
+    let ss = p.split(SPLIT).map((s, j) => `<span class="s" data-s="${i}.${j}">${s}</span>`).join(' ');
+    if (i === 0 && o.opening !== false) ss = ss.replace(/(<span class="s" data-s="0.0">)([“"‘']?)([A-Za-z])/, (m, a, q, Lt) => a + q + dropCap(Lt, dc, dt) + `<span class="sr">${Lt}</span>`);
+    (o.wrap || []).forEach(([ph, cls]) => { ss = ss.replace(ph, `<span class="${cls}">${ph}</span>`); });
+    h += `<p data-p="${i}" class="${i === 0 && o.opening !== false ? 'first' : ''}">${ss}</p>`;
+  });
+  h += `</div>`;
+  if (o.tail) h += `<div class="tail" style="font-size:${fs}px"><div class="ast">⁂</div><div class="ai">${aw('recap', 'recap')} · ${aw('quiz', 'quiz')} · ${aw('note', 'your note')}</div></div>`;
+  h += `<span class="endmk"></span>`;
+  return h;
+}
+
+// ---------- chrome ----------
+function deskHeader(o = {}) {
+  const ed = o.ed ? `<span class="ed">· ${o.ed}</span><span class="v">∨</span>` : '';
+  return `<div class="hdr ${o.dark ? 'dark' : 'lite'}"><span class="l">←</span><span class="bk">Moby Dick</span><span class="dot">·</span><i>${o.chap || 'Chapter 1 — Loomings'}</i><span class="v">∨</span>${ed}`
+    + `<span class="r">${ICON.book}${o.pause ? ICON.pause : ICON.play}<span style="font:600 17px var(--serif)">Aa</span><span style="font:500 21px var(--serif)">t</span></span></div>`;
+}
+function deskAudio(y, ed = 'Original (1851)') {
+  return `<div class="abar" style="top:${y}px"><span>1×</span>${ICON.back15}<span class="pp">${ICON.pause}</span>${ICON.fwd15}<span class="tt"><b>Moby Dick<small>${ed} · AI narration</small></b><span class="bar"><i style="width:22%"></i></span></span>${ICON.talk}</div>`;
+}
+function phoneTop(o = {}) {
+  return `<div class="ptop"><b>Moby Dick</b><span class="pill">Chapter ${o.ch || 1} — …  ∨</span><span class="ic">${o.pause ? ICON.pause : ICON.play}<span style="font:500 19px var(--serif)">t</span></span></div>`;
+}
+const phoneAudio = () => `<div class="pbar"><span class="sp">1×</span>${ICON.back15}<span class="pp">${ICON.pause}</span>${ICON.fwd15}<span style="width:50px;display:grid;place-items:center">${ICON.talk}</span></div>`;
+
+// ---------- AI content ----------
+const AI = {
+  primer: {lab: 'primer · chapter 1', body: `<h4>Where you are</h4><p>The first chapter. No ship yet: Ishmael, the narrator, explains why he goes to sea whenever he feels low.</p><h4>Watch for</h4><p>Water as a mirror: the crowds staring out to sea, the painter’s stream, Narcissus at the pool.</p><h4>Words</h4><p><i>hypos</i> low spirits · <i>spleen</i> gloom · <i>Manhattoes</i> Manhattan</p>`},
+  catch: {lab: 'catch me up · before chapter 2', body: `<p>Ishmael is broke and low, so he does what he always does: goes to sea. Never as a passenger or an officer, always as a paid common sailor. This time he wants a whaling voyage, drawn by the idea of the great whale.</p><p class="ref">You stopped at “one grand hooded phantom, like a snow hill in the air.”</p>`},
+  intro: {lab: 'introduction · moby-dick', body: `<p>Herman Melville, 1851. A young man who calls himself Ishmael signs on to a Nantucket whaling ship, the Pequod.</p><p>Story chapters alternate with chapters on whales and the whaling trade, a sermon, and scenes set out like a play. Melville had sailed on a whaler himself in 1841.</p><p>It sold poorly in his lifetime and was taken up again in the 1920s.</p>`},
+  cast: {lab: 'the cast · read to chapter 3', body: `<div class="cast"><span class="sec">met so far</span>`
+    + [['Ishmael', 'The narrator. A schoolmaster turned sailor.', 1], ['Peter Coffin', 'Landlord of the Spouter-Inn, New Bedford.', 1], ['Queequeg', 'A harpooneer from a South Sea island.', 1]].map(r => `<div class="met"><i></i><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')
+    + `<span class="sec">still to come</span>`
+    + [['Father Mapple', 'Preacher at the Whaleman’s Chapel.'], ['Peleg and Bildad', 'Retired captains, part-owners of the Pequod.'], ['Ahab', 'Captain of the Pequod.'], ['Starbuck', 'Chief mate. A Nantucket Quaker, steady and careful.'], ['Stubb', 'Second mate. Easy-going, never without his pipe.'], ['Flask', 'Third mate. Short, stout and fearless.']].map(r => `<div><i></i><b>${r[0]}</b><span>${r[1]}</span></div>`).join('') + `</div>`},
+  angle: {lab: 'read with an angle', body: `<div class="ang"><div><b>Obsession</b><span>How one fixed idea can steer a whole ship.</span></div><div><b>Work</b><span>Whaling as a trade: wages, danger, oil.</span></div><div><b>Friendship</b><span>Ishmael and Queequeg, strangers who grow close.</span></div><div><b>Meaning</b><span>What the sea and the whale stand for.</span></div></div><div class="just">just start reading</div>`, nofield: true},
+  recap: {lab: 'recap · chapter 1', body: `<p>Ishmael goes to sea whenever he feels grim: it is his “substitute for pistol and ball”. Everyone, he says, is drawn to water, where we see “the ungraspable phantom of life”.</p><p>He sails only as a paid common sailor, never as a passenger. This time he picks a whaling voyage, pulled by the idea of the great whale.</p>`},
+  quiz: {lab: 'quiz · chapter 1 · 1 of 2 right', body: `<div class="qz">`
+    + `<div><div class="q">1. Why does Ishmael go to sea?</div><div class="o"><i>○</i>To make his fortune</div><div class="o ok"><i>✓</i>To drive off the spleen</div><div class="o"><i>○</i>To escape the law</div></div>`
+    + `<div><div class="q">2. How does he always sail?</div><div class="o no"><i>×</i>As a passenger</div><div class="o ok"><i>✓</i>As a simple sailor</div><div class="why">“They make a point of paying me”; passengers must pay.</div></div>`
+    + `<div><div class="q">3. What image closes the chapter?</div><div class="o"><i>○</i>A coffin warehouse</div><div class="o"><i>○</i>A hooded phantom, like a snow hill</div><div class="o"><i>○</i>Niagara made of sand</div></div></div>`, nofield: true},
+  note: {lab: 'your note · loomings', mine: true, body: `<div class="mynote">He makes running away to sea sound like a cure. Narcissus is the key he hands us: we go to the water to look at ourselves<span class="caret"></span></div><div style="display:flex;justify-content:space-between;margin-top:10px;font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps"><span style="color:var(--meta)">saved to your notebook</span><span style="color:var(--mine)">done</span></div>`, nofield: true},
+};
+Object.entries({primer: 'Primer · Chapter 1', catch: 'Catch me up · before Chapter 2', intro: 'Introduction · Moby-Dick', cast: 'The cast · read to Chapter 3', angle: 'Read with an angle', recap: 'Recap · Chapter 1', quiz: 'Quiz · Chapter 1 · 1 of 2 right', note: 'Your note · Loomings'}).forEach(([k, v]) => { AI[k].pl = v; });
+function cardInner(k, x = true) {
+  const a = AI[k];
+  return `<div class="lb">${a.mine ? '<span class="ast" style="color:var(--mine)">✎</span>' : '<span class="ast">⁂</span>'}${a.lab}${x ? '<span class="x">×</span>' : ''}</div><div class="cb">${a.body}</div>`
+    + (a.nofield ? '' : `<div class="field"><span class="ph">Ask more</span><span class="go">ask</span></div>`);
+}
+
+// ---------- canvases ----------
+const stages = {};
+document.querySelectorAll('.stage').forEach(s => { s.innerHTML = '<div class="cv"></div>'; stages[s.dataset.f] = s; });
+const fit = () => document.querySelectorAll('.stage').forEach(s => { const w = s.classList.contains('p') ? 390 : 1440; s.firstChild.style.transform = `scale(${s.clientWidth / w})`; });
+addEventListener('resize', fit);
+const sc = el => { const cv = el.closest('.cv'); return cv.getBoundingClientRect().width / cv.offsetWidth; };
+// rect of el relative to ref, in unscaled px
+function rel(r, ref) { const R = ref.getBoundingClientRect(), S = sc(ref); return {x: (r.left - R.left) / S, y: (r.top - R.top) / S, w: r.width / S, h: r.height / S, b: (r.bottom - R.top) / S}; }
+// rects of an element that fall inside a window element
+function inWin(el, win) {
+  const W = win.getBoundingClientRect();
+  return [...el.getClientRects()].filter(r => r.width > 0 && r.right > W.left + 2 && r.left < W.right - 2 && r.bottom > W.top + 2 && r.top < W.bottom - 2);
+}
+// teal rule beside the parts of el visible in win, drawn into host at dx left of the window
+function ruleBeside(el, win, host, dx = 16) {
+  const rs = inWin(el, win); if (!rs.length) return;
+  const W = rel(win.getBoundingClientRect(), host);
+  const ys = rs.map(r => rel(r, host)); const top = Math.max(W.y, Math.min(...ys.map(r => r.y)) + 3), bot = Math.min(W.y + W.h, Math.max(...ys.map(r => r.b)) - 3);
+  host.insertAdjacentHTML('beforeend', `<div class="arule" style="left:${W.x - dx}px;top:${top}px;height:${bot - top}px"></div>`);
+}
+
+// ---------- spread ----------
+const COL = 642;
+function pageHTML(side, o) {
+  const left = side === 'L' ? 0 : 600;
+  let h = `<div class="pg ${side}" style="left:${left}px">`;
+  if (o.rh) h += `<div class="rh">${o.rh}</div>`;
+  if (o.flow != null) h += `<div class="win"><div class="flow" style="transform:translateX(${-o.col * COL}px)">${o.flow}</div></div>`;
+  if (o.html) h += o.html;
+  if (o.fol) h += `<div class="fol">${o.fol}</div>`;
+  return h + `<div class="ov"></div></div>`;
+}
+function spread(stage, L, R, o = {}) {
+  const cv = stage.firstChild;
+  cv.innerHTML = `<div class="book"><div class="cloth"></div><div class="block"></div>${pageHTML('L', L)}${pageHTML('R', R)}</div><div class="chrome" style="position:absolute;inset:0;pointer-events:none">${deskHeader({dark: true, ...o.hdr})}${o.audio ? deskAudio(846, o.audioEd) : `<div class="bot">${o.bot || ''}</div>`}</div>`;
+  return cv;
+}
+// how many columns a flow uses: column of the end marker
+function lastCol(flow) { const m = flow.querySelector('.endmk'), F = flow.getBoundingClientRect(); return Math.floor((m.getBoundingClientRect().left - F.left) / sc(flow) / COL + 0.01); }
+function colOf(el, flow) { const F = flow.getBoundingClientRect(); return Math.floor((el.getClientRects()[0].left - F.left) / sc(flow) / COL + 0.01); }
+const titlePageDesk = (ed = 0) => `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:112px 96px 0 62px">
+  <div style="font:400 14px var(--serif);color:var(--meta);letter-spacing:.26em;font-variant:small-caps">HERMAN MELVILLE</div>
+  <div style="font:500 66px/1 var(--serif);margin:34px 0 8px">Moby-Dick</div>
+  <div style="font:italic 400 24px var(--serif);color:var(--meta)">or, The Whale</div>
+  <div style="height:30px"></div>
+  <div class="eds"><span class="${ed ? '' : 'on'}">original · 1851</span><span class="${ed ? 'on' : ''}">modern english</span></div>
+  <div style="margin-top:14px;max-width:23em;font:italic 400 18px/1.5 var(--serif)">“Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse…”</div>
+  <div style="margin:32px 0 4px;color:var(--acc);font-size:27px;line-height:1">⁂</div>
+  <div class="tacts" style="font-size:13.5px">${aw('intro', '<a>introduction</a>')}<span>·</span>${aw('cast', '<a>the cast</a>')}<br>${aw('angle', '<a>read with an angle</a>')}</div>
+  <div style="margin-top:16px;font:400 13.5px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta)">add to shelf</div></div>`;
+// explain-style card pointing at anchor; below if it fits on the page, else above
+function popCard(cv, anchor, k, o = {}) {
+  const pg = anchor.closest('.pg'), P = rel(pg.getBoundingClientRect(), cv);
+  const rs = [...anchor.getClientRects()].filter(r => r.width > 0); const A = rel(rs[0], cv);
+  const c = document.createElement('div'); c.className = 'card'; c.style.width = (o.w || 380) + 'px';
+  c.innerHTML = cardInner(k) + '<span class="arrow"></span>'; cv.append(c);
+  const w = o.w || 380, H = c.offsetHeight;
+  const left = Math.max(P.x + 40, Math.min(A.x + A.w / 2 - 60, P.x + 600 - w - 40));
+  let top = A.b + 12, up = false;
+  if (top + H > P.y + 780 - 24) { top = A.y - 12 - H; up = true; }
+  c.style.left = left + 'px'; c.style.top = top + 'px';
+  const ar = c.querySelector('.arrow'); ar.classList.add(up ? 'dn' : 'up'); ar.style.setProperty('--cx', (A.x + A.w / 2 - left - 6) + 'px');
+  anchor.classList.add('on');
+}
+
+// ---------- margin reader ----------
+// o: chapters [{key, opts}], scrollTo {sel, y} | scroll, hdr opts, prog, large
+function margin(stage, o) {
+  const cv = stage.firstChild, lg = o.large;
+  const pageCss = lg ? 'left:100px;width:1000px' : '';
+  let pages = '';
+  o.pages.forEach((p, i) => { pages += `<div class="mpage" data-i="${i}" style="${pageCss}">${p.pre || ''}<div class="mtx" style="${lg ? `font-size:${lg}px` : ''}">${chapter(p.key, {u: lg ? lg / 21.5 : 1, fs: lg || 21.5, ...p.opts})}</div></div>`; });
+  cv.innerHTML = `<div class="mview"><div class="mcontent">${pages}<div class="col"></div></div></div><div class="mchrome"><div class="topfade"></div>${deskHeader({...o.hdr})}`
+    + (o.audio ? deskAudio(838, o.audioEd) : '') + (lg ? '' : `<div class="askbar"><div class="field"><span class="ph">Ask about this chapter</span><span class="go">ask</span></div></div>`) + `<div class="prog">${o.prog || 'Loomings · 0%'}</div></div>`;
+  const content = cv.querySelector('.mcontent');
+  // stack pages
+  let y = 66; cv.querySelectorAll('.mpage').forEach((p, i) => { p.style.top = y + 'px'; y += p.offsetHeight + 70; });
+  content.style.height = y + 'px';
+  fitTitles(cv);
+  y = 66; cv.querySelectorAll('.mpage').forEach(p => { p.style.top = y + 'px'; y += p.offsetHeight + 70; });
+  let scroll = o.scroll || 0;
+  if (o.scrollTo) { const el = cv.querySelector(o.scrollTo.sel); scroll = rel(el.getClientRects()[0], content).y - o.scrollTo.y; }
+  content.style.transform = `translateY(${-scroll}px)`;
+  return cv;
+}
+// card in the notes column level with anchor
+function marginCard(cv, anchor, k, o = {}) {
+  const content = cv.querySelector('.mcontent'), A = rel(anchor.getClientRects()[0], content);
+  const c = document.createElement('div'); c.className = 'card';
+  c.style.left = (o.x || 1010) + 'px'; c.style.width = (o.w || 380) + 'px'; c.style.top = (A.y - 18) + 'px';
+  c.innerHTML = cardInner(k); content.append(c); anchor.classList.add('on');
+  return c;
+}
+// the book title never wraps: shrink it to the measure
+function fitTitles(root) {
+  root.querySelectorAll('.op .bt').forEach(b => { const box = b.parentElement.clientWidth; let fs = parseFloat(getComputedStyle(b).fontSize); while (b.scrollWidth > box && fs > 10) { fs -= 1; b.style.fontSize = fs + 'px'; } });
+}
+
+// ---------- phone ----------
+function phone(stage, o) {
+  const cv = stage.firstChild;
+  const flow = o.flow != null ? `<div class="pbody"><div class="pflow" style="transform:translateX(${-(o.col || 0) * 390}px);${o.fs ? `font-size:${o.fs}px;line-height:${o.lh || 1.5}` : ''}">${o.flow}</div></div>` : '';
+  cv.innerHTML = (o.top ? phoneTop(o.top) : '') + flow + (o.html || '') + (o.audio ? phoneAudio() : `<div class="pfoot">${o.foot || ''}</div>`) + '<div class="ov" style="position:absolute;inset:0;pointer-events:none;z-index:1"></div>';
+  fitTitles(cv);
+  return cv;
+}
+function phoneCols(cv) { const f = cv.querySelector('.pflow'); const m = f.querySelector('.endmk'), F = f.getBoundingClientRect(); return Math.floor((m.getBoundingClientRect().left - F.left) / sc(f) / 390 + 0.01) + 1; }
+function phoneColOf(cv, el) { const f = cv.querySelector('.pflow'), F = f.getBoundingClientRect(); return Math.floor((el.getClientRects()[0].left - F.left) / sc(f) / 390 + 0.01); }
+function setCol(cv, c) { cv.querySelector('.pflow').style.transform = `translateX(${-c * 390}px)`; }
+function sheet(cv, k) {
+  const a = AI[k];
+  cv.insertAdjacentHTML('beforeend', `<div class="dim"></div><div class="sheet"><div class="hd"></div><div class="lab">${a.mine ? '<span class="ast" style="color:var(--mine)">✎</span>' : '<span class="ast">⁂</span>'}${a.pl || a.lab.replace(/^./, m => m.toUpperCase())}</div><div class="cb">${a.body}</div>`
+    + (a.nofield ? '' : `<div class="pfield"><span>Ask a follow-up</span>${ICON.mic}${ICON.talk}${ICON.send}</div>`) + `</div>`);
+}
+const titlePagePhone = () => `<div class="tp"><div class="au">HERMAN MELVILLE</div><div style="font:500 56px/1 var(--serif);margin:32px 0 8px">Moby-Dick</div><div style="font:italic 400 23px var(--serif);color:var(--meta)">or, The Whale</div><div style="height:30px"></div>
+  <div class="eds"><span class="on">original · 1851</span><span>modern english</span></div>
+  <div style="margin-top:14px;max-width:19em;font:italic 400 18px/1.45 var(--serif)">“It is a way I have of driving off the spleen and regulating the circulation.”</div>
+  <div style="margin:26px 0 2px;color:var(--acc);font-size:30px;line-height:1">⁂</div><div class="tacts">${aw('intro', '<a>introduction</a>')}<span>·</span>${aw('cast', '<a>the cast</a>')}<br>${aw('angle', '<a>read with an angle</a>')}</div>
+  <div style="margin-top:16px;font:400 15px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta)">add to shelf</div></div>`;
+
+// ---------- frames ----------
+const SP = {u: 34 / 48, fs: 19.5}, PH = {u: 30 / 48, fs: 19};
+const F = {};
+const foot = (n, t, pct, ed) => `${n} / ${t} of chapter · ${pct}%${ed ? ` · <span class="ed">${ed}</span>` : ''}`;
+
+// 1 · edition
+F['ed-spread'] = s => spread(s, {}, {flow: chapter('m1', SP), col: 0, fol: 1}, {hdr: {ed: 'modern english'}, bot: '0% of chapter'});
+F['ed-margin'] = s => margin(s, {pages: [{key: 'm1', opts: {}}], hdr: {ed: 'modern english'}, prog: 'Loomings · 0%'});
+F['sw-before'] = s => {
+  const cv = margin(s, {pages: [{key: 'o1', opts: {}}], hdr: {ed: 'original 1851'}, scrollTo: {sel: 'p[data-p="4"]', y: 300}, prog: 'Loomings · 31%'});
+  cv.insertAdjacentHTML('beforeend', `<div class="menu" style="left:905px;top:50px;width:230px"><div class="on">original · 1851<span>✓</span></div><div>modern english<span></span></div></div>`);
+};
+F['sw-after'] = s => {
+  const cv = margin(s, {pages: [{key: 'm1', opts: {}}], hdr: {ed: 'modern english'}, scrollTo: {sel: 'p[data-p="4"]', y: 300}, prog: 'Loomings · 31%'});
+  const p = cv.querySelector('p[data-p="4"]'); p.querySelectorAll('.s').forEach(x => x.classList.add('wash'));
+  ruleBeside(p, cv.querySelector('.mpage .mtx'), cv.querySelector('.mpage'), 22);
+};
+F['ed-phone'] = s => { const cv = phone(s, {flow: chapter('m1', PH), top: {}}); const n = phoneCols(cv); cv.querySelector('.pfoot').innerHTML = foot(1, n, 0, 'modern english'); };
+F['ed-phone-sw'] = s => {
+  const cv = phone(s, {flow: chapter('m1', PH), top: {}}); const n = phoneCols(cv);
+  const p = cv.querySelector('p[data-p="4"]'); const c = phoneColOf(cv, p); setCol(cv, c);
+  p.querySelectorAll('.s').forEach(x => x.classList.add('wash'));
+  ruleBeside(p, cv.querySelector('.pbody'), cv.querySelector('.ov'), 14);
+  cv.querySelector('.pfoot').innerHTML = foot(c + 1, n, Math.round(c / n * 100), 'modern english');
+};
+// 2 · large
+F['lg-margin'] = s => {
+  const cv = margin(s, {pages: [{key: 'o1', opts: {wrap: [['Ishmael.', 'anc'], ['never mind how long precisely', 'anc2']]}}], large: 47, hdr: {}, prog: 'Loomings · 0%'});
+  const content = cv.querySelector('.mcontent');
+  const a1 = cv.querySelector('.anc'), a2 = cv.querySelector('.anc2'), A1 = rel(a1.getClientRects()[0], content);
+  a2.style.background = 'linear-gradient(transparent 12%,rgba(255,214,40,.36) 12%,rgba(255,214,40,.36) 94%,transparent 94%)';
+  a1.style.background = 'linear-gradient(transparent 6%,rgba(31,74,92,.12) 6%,rgba(31,74,92,.12) 96%,transparent 96%),linear-gradient(transparent 90%,rgba(31,74,92,.75) 90%,rgba(31,74,92,.75) 97%,transparent 97%)';
+  AI.ish = {lab: 'explain', body: '<p>A name he chooses to give, not necessarily his own. In Genesis, Ishmael is Abraham’s outcast son, sent into the wilderness.</p>'};
+  const c = marginCard(cv, a1, 'ish', {x: 1140, w: 270}); c.querySelector('.lb').insertAdjacentHTML('afterbegin', '<b style="font:500 13px var(--serif);color:var(--acc);margin-right:.5em;letter-spacing:0">1</b>'); c.querySelector('.lb .ast').remove();
+  c.style.top = (A1.y - 4) + 'px';
+  content.insertAdjacentHTML('beforeend', `<div class="mn" style="left:1140px;top:${A1.y - 4 + c.offsetHeight + 16}px;width:40px"><span class="n" style="left:0;color:var(--mine)">2</span></div>`);
+  content.style.transform = 'translateY(-90px)';
+};
+F['lg-phone'] = s => { const cv = phone(s, {flow: chapter('o1', {u: 30 / 48 * 2.2, fs: 41.8, lh: 1.4}), fs: 41.8, lh: 1.4}); const n = phoneCols(cv); cv.querySelector('.pfoot').innerHTML = foot(1, n, 0); };
+// 3 · audio: find a paragraph that runs from a right-hand page onto the next left-hand page
+let AU = null;
+function audioPlan(flow) {
+  for (let c = 2; c < 14; c += 2) {
+    for (const p of flow.querySelectorAll('p')) {
+      const cols = new Set([...p.getClientRects()].map(r => Math.floor((r.left - flow.getBoundingClientRect().left) / sc(flow) / COL + 0.01)));
+      if (cols.has(c) && cols.has(c + 1)) {
+        const ss = [...p.querySelectorAll('.s')];
+        const onR = ss.filter(x => colOf(x, flow) === c), onL = ss.filter(x => { const rs = [...x.getClientRects()]; return rs.length && Math.floor((rs[rs.length - 1].left - flow.getBoundingClientRect().left) / sc(flow) / COL + 0.01) === c + 1; });
+        if (onR.length && onL.length) return {c, p: p.dataset.p, s1: onR[onR.length - 1].dataset.s, s2: onL.find(x => x.dataset.s !== onR[onR.length - 1].dataset.s)?.dataset.s || onL[0].dataset.s};
+      }
+    }
+  }
+}
+function audioSpread(s, which) {
+  let cv = spread(s, {flow: chapter('o1', SP), col: 1}, {flow: chapter('o1', SP), col: 2}, {hdr: {pause: true}, audio: true});
+  if (!AU) AU = audioPlan(cv.querySelector('.pg.R .flow'));
+  const c = which === 1 ? AU.c - 1 : AU.c + 1;
+  cv = spread(s, {flow: chapter('o1', SP), col: c, rh: 'moby-dick', fol: c + 1}, {flow: chapter('o1', SP), col: c + 1, rh: 'loomings', fol: c + 2}, {hdr: {pause: true}, audio: true});
+  const sid = AU.s1;
+  cv.querySelectorAll(`.s[data-s="${sid}"]`).forEach(x => x.classList.add('cur'));
+  cv.querySelectorAll('.pg').forEach(pg => { const p = pg.querySelector(`p[data-p="${AU.p}"]`); ruleBeside(p, pg.querySelector('.win'), pg.querySelector('.ov'), 18); });
+}
+F['au-spread1'] = s => audioSpread(s, 1);
+F['au-spread2'] = s => audioSpread(s, 2);
+F['au-margin'] = s => {
+  const sid = '2.3';
+  const cv = margin(s, {pages: [{key: 'o1', opts: {}}], hdr: {pause: true}, audio: true, scrollTo: {sel: `.s[data-s="${sid}"]`, y: 250}, prog: 'Loomings · 14%'});
+  cv.querySelector(`.s[data-s="${sid}"]`).classList.add('cur');
+  ruleBeside(cv.querySelector('p[data-p="2"]'), cv.querySelector('.mpage .mtx'), cv.querySelector('.mpage'), 22);
+};
+F['au-phone'] = s => {
+  const cv = phone(s, {flow: chapter('o1', PH), top: {pause: true}, audio: true});
+  const x = cv.querySelector('.s[data-s="2.3"]'); const c = phoneColOf(cv, x); setCol(cv, c); x.classList.add('cur');
+  ruleBeside(cv.querySelector('p[data-p="2"]'), cv.querySelector('.pbody'), cv.querySelector('.ov'), 13);
+};
+// 4 · chapter end
+F['end-spread'] = s => {
+  let cv = spread(s, {}, {flow: chapter('o1', {...SP, tail: true}), col: 0});
+  const k = lastCol(cv.querySelector('.pg.R .flow'));
+  const ch2 = {flow: chapter('o2', SP), col: 0};
+  const cap = document.getElementById('cap-end-spread');
+  if (k % 2 === 1) {
+    spread(s, {flow: chapter('o1', {...SP, tail: true}), col: k, rh: 'moby-dick', fol: k + 1}, {...ch2, fol: k + 2}, {hdr: {}, bot: '100% of chapter'});
+    cap.innerHTML = `<b>Spread, the turn.</b> Chapter 1 ends on page ${k + 1}, a left-hand page: tailpiece, then blank. Chapter 2 opens opposite, on the right, with “primer · catch me up”.`;
+  } else {
+    spread(s, {flow: chapter('o1', {...SP, tail: true}), col: k - 1, rh: 'moby-dick', fol: k}, {flow: chapter('o1', {...SP, tail: true}), col: k, rh: 'loomings', fol: k + 1}, {hdr: {}, bot: '100% of chapter'});
+    cap.innerHTML = `<b>Spread, last page.</b> Chapter 1 ends on page ${k + 1}, a right-hand page: tailpiece, then blank.`;
+    const fig = document.createElement('figure'); fig.innerHTML = `<div class="stage d desk" data-f="end-spread-b"><div class="cv"></div></div><figcaption><b>Spread, after the turn.</b> The left-hand page stays blank; chapter 2 opens on the right with “primer · catch me up”.</figcaption>`;
+    document.getElementById('end-spreads').append(fig); fit();
+    spread(fig.firstChild, {}, {...ch2, fol: k + 3}, {hdr: {chap: 'Chapter 2 — The Carpet-Bag'}, bot: '0% of chapter'});
+  }
+};
+const endMargin = (s, k) => {
+  const cv = margin(s, {pages: [{key: 'o1', opts: {tail: true}}, {key: 'o2', opts: {}}], hdr: {}, scrollTo: {sel: '.mpage[data-i="0"] .tail', y: k ? 230 : 380}, prog: 'Loomings · 100%'});
+  if (k) marginCard(cv, cv.querySelector(`.mpage[data-i="0"] .aw[data-a="${k}"]`), k);
+  return cv;
+};
+F['end-margin'] = s => endMargin(s);
+const lastPhone = (s, top) => { const cv = phone(s, {flow: chapter('o1', {...PH, tail: true}), top: top ? {} : null}); const n = phoneCols(cv); setCol(cv, n - 1); cv.querySelector('.pfoot').innerHTML = foot(n, n, 100); return cv; };
+F['end-phone'] = s => lastPhone(s);
+F['end-phone2'] = s => { const cv = phone(s, {flow: chapter('o2', PH), top: {ch: 2}}); cv.querySelector('.pfoot').innerHTML = foot(1, phoneCols(cv), 0); };
+// 5 · AI actions
+F['ai-primer'] = s => { const cv = margin(s, {pages: [{key: 'o1', opts: {}}], hdr: {}}); marginCard(cv, cv.querySelector('.aw[data-a="primer"]'), 'primer'); };
+F['ai-catch'] = s => { const cv = spread(s, {}, {flow: chapter('o2', SP), col: 0}, {hdr: {chap: 'Chapter 2 — The Carpet-Bag'}, bot: '0% of chapter'}); popCard(cv, cv.querySelector('.pg.R .aw[data-a="catch"]'), 'catch'); };
+const titleSpread = (s, k, w) => { const cv = spread(s, {}, {html: titlePageDesk()}, {hdr: {}, bot: ''}); popCard(cv, cv.querySelector(`.aw[data-a="${k}"]`), k, {w}); };
+F['ai-intro'] = s => titleSpread(s, 'intro');
+F['ai-cast'] = s => titleSpread(s, 'cast', 400);
+F['ai-angle'] = s => titleSpread(s, 'angle', 420);
+F['ai-recap'] = s => endMargin(s, 'recap');
+F['ai-quiz'] = s => endMargin(s, 'quiz');
+F['ai-note'] = s => {
+  let cv = spread(s, {}, {flow: chapter('o1', {...SP, tail: true}), col: 0});
+  const k = lastCol(cv.querySelector('.pg.R .flow'));
+  const side = k % 2 ? 'L' : 'R';
+  const pg = {flow: chapter('o1', {...SP, tail: true}), col: k, rh: side === 'L' ? 'moby-dick' : 'loomings', fol: k + 1};
+  const other = side === 'L' ? {flow: chapter('o2', SP), col: 0, fol: k + 2} : {flow: chapter('o1', {...SP, tail: true}), col: k - 1, rh: 'moby-dick', fol: k};
+  cv = side === 'L' ? spread(s, pg, other, {hdr: {}, bot: '100% of chapter'}) : spread(s, other, pg, {hdr: {}, bot: '100% of chapter'});
+  popCard(cv, cv.querySelector(`.pg.${side} .aw[data-a="note"]`), 'note');
+};
+const PB = {
+  primer: s => phone(s, {flow: chapter('o1', PH), top: {}}),
+  catch: s => phone(s, {flow: chapter('o2', PH), top: {ch: 2}}),
+  title: s => phone(s, {html: titlePagePhone(), top: {}}),
+  end: s => lastPhone(s, true),
+};
+[['primer', 'primer'], ['catch', 'catch'], ['intro', 'title'], ['cast', 'title'], ['angle', 'title'], ['recap', 'end'], ['quiz', 'end'], ['note', 'end']].forEach(([k, bg]) => {
+  F['ph-' + k] = s => { const cv = PB[bg](s); const a = cv.querySelector(`.aw[data-a="${k}"]`); if (a) a.classList.add('on'); sheet(cv, k); };
+});
+// 6 · returning
+F['rt-open'] = s => {
+  const cv = phone(s, {flow: chapter('o1', {...PH, wrap: [['They must get just as nigh the water as they possibly can without falling in.', 'lastl']]}), top: {}});
+  const n = phoneCols(cv), x = cv.querySelector('.lastl'), c = phoneColOf(cv, x); setCol(cv, c);
+  cv.querySelector('.pfoot').innerHTML = foot(c + 1, n, Math.round(c / n * 100));
+  const B = cv.querySelector('.pbody'), r = rel(x.getClientRects()[0], cv);
+  cv.querySelector('.ov').insertAdjacentHTML('beforeend', `<div class="arule" style="left:12px;top:${r.y + 3}px;height:${rel(x.getClientRects()[x.getClientRects().length - 1], cv).b - r.y - 6}px"></div>`);
+};
+F['rt-swipe'] = s => {
+  const cv = s.firstChild;
+  cv.innerHTML = `<div class="lay a" style="position:absolute;inset:0;background:var(--paper);transform:translateX(-46%)"></div><div class="lay b" style="position:absolute;inset:0;background:var(--paper);transform:translateX(54%);box-shadow:-14px 0 24px rgba(40,30,15,.16)"></div>`;
+  const a = cv.querySelector('.a'), b = cv.querySelector('.b');
+  a.innerHTML = titlePagePhone();
+  b.innerHTML = `<div class="pbody"><div class="pflow">${chapter('o1', PH)}</div></div><div class="pfoot">1 / 20 of chapter · 0%</div>`;
+  fitTitles(b);
+  const n = Math.floor((b.querySelector('.endmk').getBoundingClientRect().left - b.querySelector('.pflow').getBoundingClientRect().left) / sc(b) / 390 + 0.01) + 1;
+  b.querySelector('.pfoot').textContent = `1 / ${n} of chapter · 0%`;
+  cv.insertAdjacentHTML('beforeend', `<div style="position:absolute;left:172px;top:420px;width:66px;height:66px;border-radius:50%;background:rgba(26,23,18,.12);box-shadow:0 0 0 1px rgba(26,23,18,.15)"></div><div style="position:absolute;left:150px;top:500px;font:13px var(--ui);color:#6a6256">swipe →</div>`);
+};
+F['rt-toc'] = s => {
+  const cv = phone(s, {flow: chapter('o1', PH)});
+  const rows = ['The Carpet-Bag', 'The Spouter-Inn', 'The Counterpane', 'Breakfast', 'The Street', 'The Chapel', 'The Pulpit', 'The Sermon', 'A Bosom Friend', 'Nightgown', 'Biographical'];
+  cv.insertAdjacentHTML('beforeend', `<div class="toc"><div class="th"><b>Moby Dick</b><span style="display:flex;gap:30px;color:#6a6256;font-size:20px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>✕</span></span></div>`
+    + `<div class="row fm">Title page<span style="margin-left:auto">›</span></div><div class="row fm">Introduction<span style="margin-left:auto">›</span></div>`
+    + `<div class="row on">Chapter 1 — Loomings <span class="pie"></span></div>` + rows.map((r, i) => `<div class="row">Chapter ${i + 2} — ${r}</div>`).join('') + `</div>`);
+};
+
+window.__ready = document.fonts.ready.then(async () => {
+  fit();
+  for (const [k, st] of Object.entries(stages)) { try { F[k] && F[k](st); } catch (e) { console.error(k, e); } }
+  fit();
+});
+})();
+</script>
