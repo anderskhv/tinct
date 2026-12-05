@@ -1,9 +1,9 @@
-<title>Margin Reader Variations</title>
+<title>Margin Reader Book Variations</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
 <style>
-/* Layout: a reference canvas (the current margin reader mockup) then fifteen variations, each a 1440x900 canvas scaled to fit, two per row on wide screens, one on phones. Every canvas draws the same page (Moby-Dick ch. 1, page 40) with the same notes and note 4 open; each variation changes one or two things. */
+/* Layout: a reference canvas (the current margin reader mockup) then fifteen variations, each a 1440x900 canvas scaled to fit, two per row on wide screens, one on phones. Every canvas draws the same page (Moby-Dick ch. 1, page 40) with the same notes and note 4 open; each variation changes only the page and book; the notes column is fixed. */
 :root{color-scheme:dark;--wall:#151612;--ink-ui:#eee7d0;--muted:#b8b29f;--faint:#8b8676;--line:rgba(238,231,208,.14);
  --paper:#ede8dc;--ink:#1a1712;--meta:#6a6256;--acc:#1f4a5c;--hair:rgba(32,26,19,.16);
  --ai-num:#9fb0b6;--ai-tx:#a39b8b;--ai-lb:#b0a796;--mine:#a67c12;--mine-rule:#e0b437;
@@ -61,63 +61,57 @@ h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)}
 .bot{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:14px var(--serif);color:#6a6256}
 .bot b{font-weight:400;padding:0 12px;font-size:16px}
 
-/* ---------- variations ---------- */
-/* card: the open note is the spread's card */
-.v-card .mn.open{box-shadow:none;padding:14px 18px 12px;margin-left:-4px;border-radius:12px;background:#f6f2ea;box-shadow:0 0 0 1px rgba(32,26,19,.14),0 14px 32px rgba(0,0,0,.10)}
-.v-card .mn.open .k{left:-26px;top:15px}
-svg.leads{position:absolute;left:0;top:0;width:1440px;height:900px;pointer-events:none;overflow:visible}
-/* page numbers in the outer margin, as in the spread */
-.pmk{position:absolute;left:770px;width:30px;font:500 13px/1 var(--serif);color:var(--ai-num);font-variant-numeric:oldstyle-nums}
-.pmk.mine{color:var(--mine)}.pmk.on{color:var(--acc)}
-/* slip: the notes sit on a paper slip */
-.v-slip .col{background:#f3eee3;box-shadow:0 0 0 1px rgba(32,26,19,.08),0 14px 30px rgba(60,45,25,.12);border-radius:2px}
-.v-slip .colhead,.v-slip .notes,.v-slip .lfoot{margin-left:30px;margin-right:24px}
-.v-slip .notes{left:30px;right:24px;margin:0}
-.v-slip .lfoot{left:30px;right:24px;margin:0}
-/* dark desk */
-.v-dark .room{background:radial-gradient(120% 90% at 40% 35%,#25281f,#111310)}
-.v-dark .colhead{color:#8b8676}.v-dark .mn .tx{color:#8f897a}.v-dark .mn .lb{color:#7f7a6c}
-.v-dark .mn.mine .tx{color:#e2d9bf}.v-dark .mn.mine .lb{color:#c9a24a}.v-dark .mn.mine .k{color:#d6bd7d}
-.v-dark .mn.open{box-shadow:inset 1.5px 0 0 #8cbccd}.v-dark .mn.open .k{color:#8cbccd}.v-dark .mn.open .lb{color:#b8b29f}.v-dark .mn .a{color:#eee7d0}
-.v-dark .field{border-color:rgba(238,231,208,.2)}.v-dark .field .ph{color:#8b8676}.v-dark .field .go{color:#8cbccd}
-.v-dark .chrome,.v-dark .bot{color:#9a937f}.v-dark .seg span{color:#8b8676}.v-dark .seg span.on{color:#eee7d0;box-shadow:inset 0 0 0 1px rgba(238,231,208,.3)}
-/* tight: page and notes closer, notes wider */
-.v-tight .mp{left:110px}.v-tight .col{left:964px;width:440px}
-/* no board */
-.v-noboard .board{display:none}
-/* two-line previews */
-.v-two .mn .tx{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-/* ribbon */
+/* ---------- variations: the page and the book only; the notes column never changes ---------- */
+/* 1 thicker book */
+.v-thick .sheet{box-shadow:2px 1px 0 -1px var(--paper),4px 2px 0 -1px #d9d0bd,6px 3px 0 -1px var(--paper),8px 4px 0 -1px #d2c8b4,10px 5px 0 -1px var(--paper),12px 6px 0 -1px #d6ccb8,14px 7px 0 -1px var(--paper),16px 8px 0 -1px #cfc4ae,0 20px 44px rgba(60,45,25,.18)}
+/* 2 spine only */
+.v-spine .board{top:-2px;bottom:-2px;left:-9px;right:auto;width:30px;border-radius:4px 0 0 4px}
+/* 3 seen from above: edges along the foot too */
+.v-above .sheet{box-shadow:1px 2px 0 -1px var(--paper),2px 4px 0 -1px #d9d0bd,3px 6px 0 -1px var(--paper),4px 8px 0 -1px #d2c8b4,5px 10px 0 -1px var(--paper),6px 12px 0 -1px #cfc4ae,0 24px 40px rgba(60,45,25,.16)}
+.v-above .board{bottom:-16px}
+/* 4 the facing page peeks */
+.facing{position:absolute;left:-58px;top:0;width:58px;height:846px;background:var(--paper);overflow:hidden}
+.facing::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(236,231,219,0),rgba(60,45,25,.06) 60%,rgba(40,30,15,.24))}
+.facing .ft{position:absolute;right:30px;top:88px;width:688px;font:400 21.5px/1.5 var(--serif);text-align:justify;color:var(--ink);opacity:.9}
+.facing .ft p{margin:0;text-indent:1.2em}
+.v-facing .board{left:-64px}
+
+/* 5 lit from the upper right */
+.v-lit .sheet::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 90% at 85% 0%,rgba(255,252,242,.45),transparent 55%),linear-gradient(180deg,transparent 80%,rgba(60,45,25,.05))}
+/* 6 laid paper */
+.v-laid .sheet{background-color:var(--paper);background-image:repeating-linear-gradient(180deg,rgba(60,45,25,.025) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,transparent 0 118px,rgba(60,45,25,.035) 118px 119px)}
+/* 7 softer corners */
+.v-soft .sheet{border-radius:0 7px 7px 0}.v-soft .board{border-radius:4px 0 0 4px}
+/* 8 lifted */
+.v-lift .sheet{box-shadow:2px 1px 0 -1px var(--paper),4px 2px 0 -1px #d9d0bd,6px 3px 0 -1px var(--paper),8px 4px 0 -1px #d2c8b4,0 34px 70px rgba(60,45,25,.32),0 6px 14px rgba(60,45,25,.12)}
+.v-lift .mp{top:24px}
+/* 9 flat */
+.v-flat .board{display:none}
+.v-flat .sheet{box-shadow:0 0 0 1px rgba(32,26,19,.12)}
+.v-flat .sheet::after{display:none}
+/* 10 folio in the corner */
+.v-corner .rh{text-align:right;right:66px;left:66px}
+.v-corner .rh::after{content:"40";margin-left:22px;letter-spacing:0;font-variant-numeric:oldstyle-nums;color:var(--ink)}
+.v-corner .fol{display:none}
+/* 11 headband */
+.headband{position:absolute;left:-6px;top:-9px;width:26px;height:6px;border-radius:2px;background:repeating-linear-gradient(90deg,#8e2f28 0 3px,#efe5cf 3px 6px)}
+.headband.b{top:auto;bottom:-10px}
+/* 12 classical margins */
+.v-classic .mwin{left:96px;width:628px;top:112px;height:613px}
+.v-classic .mflow{width:628px}
+.v-classic .rh{top:56px}.v-classic .fol{bottom:44px}
+/* 13 gilt edges */
+.v-gilt .sheet{box-shadow:2px 1px 0 -1px #e8d6a4,4px 2px 0 -1px #cdb06a,6px 3px 0 -1px #e3cf96,8px 4px 0 -1px #c2a35a,0 18px 40px rgba(60,45,25,.16)}
+.v-gilt .sheet::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#cdb06a,#e8d6a4,#c2a35a)}
+/* 14 ribbon */
 .ribbon{position:absolute;left:96px;top:-5px;width:13px;height:905px;background:linear-gradient(90deg,#1b3a47,#24505f 50%,#1b3a47);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%);box-shadow:0 2px 3px rgba(0,0,0,.2)}
-/* turns in the page margins */
-.v-side .bot b{display:none}
-.turn{position:absolute;top:0;bottom:0;width:66px;display:flex;align-items:center;justify-content:center;font:300 34px var(--serif);color:rgba(32,26,19,.22)}
-.turn.r{right:0}.turn.l{left:0}.turn.hot{color:var(--acc);background:linear-gradient(270deg,rgba(31,74,92,.06),transparent)}
-/* header with filters */
-.filt{display:flex;gap:14px;margin-top:10px;letter-spacing:.14em}
-.filt span{color:#9a9183}.filt span.on{color:var(--acc);box-shadow:0 1px 0 var(--acc)}
-/* ask at top */
-.v-asktop .lfoot{top:66px;bottom:auto}
-/* quiet AI */
-.v-quiet .mn:not(.mine):not(.open) .tx{display:none}
-.v-quiet .mn:not(.mine):not(.open) .lb{color:#c2b9a7}
-/* gutter: a deeper fold and a slight curve of the page */
-.v-gutter .sheet::after{width:90px;background:linear-gradient(270deg,transparent,rgba(60,45,25,.06) 50%,rgba(40,30,15,.26))}
-.v-gutter .sheet::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(60,45,25,.05),transparent 8%,transparent 92%,rgba(60,45,25,.07))}
-/* one line per note on the text's line */
-.v-line .mn .lb{display:none}
-.v-line .mn .tx{font-size:16px;line-height:32.25px;margin:0}
-.v-line .mn .tx i{font-style:normal;font-size:12px;letter-spacing:.14em;font-variant:small-caps;color:var(--ai-lb);margin-right:.5em}
-.v-line .mn.mine .tx i{color:#8a6a1f}
-.v-line .mn .k{top:9px}
-.v-line .mn.open .lb{display:block;padding-top:8px}
-/* passage colour lives in the note */
-.v-tint .mn:not(.mine):not(.open){box-shadow:inset 1.5px 0 0 rgba(122,146,154,.45)}
-.v-tint .anc:not(.mine):not(.on){background:none;color:#24404d}
+/* 15 deeper fold */
+.v-fold .sheet::after{width:96px;background:linear-gradient(270deg,transparent,rgba(60,45,25,.06) 50%,rgba(40,30,15,.28))}
+.v-fold .sheet::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(60,45,25,.05),transparent 8%,transparent 92%,rgba(60,45,25,.07))}
 </style>
 <div class="wrap">
-  <header style="display:grid;gap:12px"><h1>Margin reader: fifteen small steps</h1>
-  <p class="lead">Each variation starts from the current mockup below and changes one or two things. Same page, same notes, note 4 open in every one. Pick the steps you like; they combine.</p></header>
+  <header style="display:grid;gap:12px"><h1>Margin reader: fifteen ways to draw the book</h1>
+  <p class="lead">Each variation starts from the current mockup below and changes only the page and the book: edges, binding, shadow, paper, margins and small printer’s details. The notes column is identical in all of them. Pick the ones you like; most combine.</p></header>
   <div class="ref opt"><div class="k">Reference</div><h2>Current mockup</h2><p>Today's page and notes column, paged, with page edges, binding, running head and page number.</p><div class="stage" data-v=""></div></div>
   <div class="grid" id="grid"></div>
 </div>
@@ -131,21 +125,21 @@ const NOTES = [
   {phrase: 'lath and plaster', kind: 'explain', tx: 'The stuff of indoor walls: people shut in all week.', a: 'The materials of indoor walls. With “tied to counters, nailed to benches” he means people shut indoors all week at work.'}];
 const OPEN = 3;
 const V = [
-  ['card', 'The open note is the spread’s card', 'The open note becomes the same paper card the spread uses, ask field at its foot. One note design across both views.'],
-  ['leads', 'Hairlines to the passage', 'A faint hairline runs from the end of the passage’s line to its note, so the eye can jump across the gap.'],
-  ['nums', 'Numbers in the page margin', 'The page carries the same small numbers in its outer margin as the spread does, so the notes column reads as their expansion.'],
-  ['slip', 'Notes on a paper slip', 'The notes column sits on a plain paper slip laid beside the book, instead of straight on the room.'],
-  ['dark', 'The spread’s dark desk', 'The margin reader keeps the spread’s dark desk, so switching views changes only the distance, not the room.'],
-  ['tight', 'Closer and wider', 'The page moves left and the notes move in: a smaller gap and a notes column 60 px wider for longer answers.'],
-  ['noboard', 'Edges, no binding', 'Drop the cloth board; the stacked page edges alone say “book”. Quieter on the light room.'],
-  ['two', 'Two-line previews', 'Folded notes show two lines instead of one, so most short explains can be read without opening them.'],
-  ['ribbon', 'A ribbon for your place', 'A teal ribbon hangs from the head of the page you were last on, and turns with you.'],
-  ['side', 'Turn in the page margins', 'The ‹ › move into the page’s own margins, where a hand would turn the page; the bottom bar keeps only where you are.'],
-  ['head', 'A header that counts and filters', 'The column header names the page and its notes, with all · yours · tinct to filter.'],
-  ['asktop', 'Ask at the top', 'The “Ask about this page” field moves to the top of the column, under the header, where it is seen first.'],
-  ['quiet', 'Your notes speak, AI waits', 'Folded AI notes show only their number and kind; your own notes keep their full line. The page’s own notes lead.'],
-  ['gutter', 'A deeper fold', 'A deeper gutter shadow and faint shading at head and foot, so the page reads as lying in an open book.'],
-  ['line', 'One line per note, on the text’s line', 'Folded notes shrink to one line set on the same baseline as their passage: kind and preview inline, like a gloss.'],
+  ['thick', 'A thicker book', 'Twice as many page edges on the fore-edge, so you feel the weight of the book still to come.'],
+  ['spine', 'Binding on the spine only', 'The cloth shows only as a strip down the spine side, no line along the head and foot.'],
+  ['above', 'Seen from a little above', 'The page edges show along the foot as well as the fore-edge, as if the book lies on a table below you.'],
+  ['facing', 'The facing page peeks in', 'A sliver of the previous page shows past the gutter, line endings and all, so you know the book is open, not a loose sheet.'],
+  ['lit', 'Lit from the upper right', 'A soft light falls across the top of the page and fades toward the foot, like a lamp over your shoulder.'],
+  ['laid', 'Laid paper', 'A faint grain of laid lines and chain lines in the paper. Only visible up close.'],
+  ['soft', 'Softer corners', 'The fore-edge corners are rounded a little, like a well-read book.'],
+  ['lift', 'Lifted off the room', 'A deeper, softer shadow so the book floats slightly above the room.'],
+  ['flat', 'Flat', 'No binding, no gutter shading; a hairline round the page and its edges. The quietest version.'],
+  ['corner', 'Page number in the corner', 'The running head moves to the outer corner with the page number beside it, as in many printed books; nothing at the foot.'],
+  ['band', 'Headband', 'A small striped headband at the head and foot of the spine: a printer’s detail you notice late.'],
+  ['classic', 'Wider page margins', 'More paper around the text, in classical proportions: the text block is narrower and sits a little lower.'],
+  ['gilt', 'Gilt edges', 'Gold on the head and fore-edge, as on a Bible or a prize edition. Could be kept for certain books.'],
+  ['ribbon', 'A ribbon for your place', 'A teal ribbon hangs from the head of the page you were last on and turns with you.'],
+  ['fold', 'A deeper fold', 'A deeper shadow in the gutter and faint shading at head and foot, as if the page curves into the binding.'],
 ];
 const grid = document.getElementById('grid');
 V.forEach(([v, t, d], i) => grid.insertAdjacentHTML('beforeend', `<div class="opt"><div class="k">${i + 1}</div><h2>${t}</h2><p>${d}</p><div class="stage" data-v="${v}"></div></div>`));
@@ -156,7 +150,7 @@ NOTES.forEach((n, i) => { html = html.replace(n.phrase, `<span class="anc${n.min
 document.querySelectorAll('.stage').forEach(st => {
   const v = st.dataset.v;
   st.innerHTML = `<div class="cv v-${v || 'ref'}"><div class="room"></div>
-    <div class="mp"><div class="board"></div><div class="sheet"><div class="rh">moby-dick</div><div class="mwin"><div class="mflow">${html}</div></div><div class="fol">40</div></div></div>
+    <div class="mp"><div class="board"></div>${v === 'facing' ? `<div class="facing"><div class="ft">${P.map(q => '<p>' + q + '</p>').join('')}</div></div>` : ''}<div class="sheet"><div class="rh">moby-dick</div><div class="mwin"><div class="mflow">${html}</div></div><div class="fol">40</div></div></div>
     <div class="col"><div class="colhead">notes on this page</div><div class="notes"></div>
       <div class="lfoot"><div class="field"><span class="ph">Ask about this page</span><span class="go">ask</span></div></div></div>
     <div class="chrome"><span class="tl">← Library</span><div class="seg"><span>spread</span><span class="on">margin</span></div>
@@ -172,30 +166,31 @@ function build(st) {
   const A = [];
   cv.querySelectorAll('.anc').forEach(a => { const rs = a.getClientRects(), r = rs[0], e = rs[rs.length - 1]; A[+a.dataset.i] = {y: (r.top - sTop) / S, ex: (e.right - cvR.left) / S, ey: (e.top - cvR.top) / S}; });
   const colTop = (col.getBoundingClientRect().top - cvR.top) / S, pageTop = (sTop - cvR.top) / S;
-  if (v === 'head') cv.querySelector('.colhead').innerHTML = `page 40 · 4 notes<div class="filt"><span class="on">all</span><span>yours</span><span>tinct</span></div>`;
-  let floor = v === 'asktop' ? 130 : v === 'head' ? 96 : 70; const out = [];
+  if (false) cv.querySelector('.colhead').innerHTML = `page 40 · 4 notes<div class="filt"><span class="on">all</span><span>yours</span><span>tinct</span></div>`;
+  let floor = 70; const out = [];
   NOTES.forEach((n, i) => {
     const el = document.createElement('div');
     el.className = 'mn' + (n.mine ? ' mine' : '') + (i === OPEN ? ' open' : '');
     const k = `<span class="k">${i + 1}</span>`;
     if (i === OPEN) el.innerHTML = k + `<div class="lb">${n.kind}</div><div class="a">${n.a}</div><div class="field"><span class="ph">Ask more</span><span class="go">ask</span></div>`;
-    else if (v === 'line') el.innerHTML = k + `<div class="tx"><i>${n.kind}</i>${n.tx}</div>`;
+    else if (false) el.innerHTML = k + `<div class="tx"><i>${n.kind}</i>${n.tx}</div>`;
     else el.innerHTML = k + `<div class="lb">${n.kind}</div><div class="tx">${n.tx}</div>`;
     notesEl.append(el);
-    const want = (v === 'line' && i !== OPEN) ? A[i].y + pageTop - colTop - 2 : A[i].y + pageTop - colTop - 4;
+    const want = (false) ? A[i].y + pageTop - colTop - 2 : A[i].y + pageTop - colTop - 4;
     const top = Math.max(want, floor); el.style.top = top + 'px'; floor = top + el.offsetHeight + 14;
     out[i] = top + colTop;
   });
-  if (v === 'leads') {
+  if (false) {
     const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'leads');
     const colL = (col.getBoundingClientRect().left - cvR.left) / S;
     svg.innerHTML = NOTES.map((n, i) => { const a = A[i], y1 = a.ey + 16, y2 = out[i] + 9; const c = i === OPEN ? 'rgba(31,74,92,.55)' : n.mine ? 'rgba(224,180,55,.6)' : 'rgba(32,26,19,.2)';
       return `<path d="M${a.ex + 4} ${y1} H 918 C 960 ${y1}, 960 ${y2}, ${colL - 30} ${y2}" stroke="${c}" stroke-width="1" fill="none"/>`; }).join('');
     cv.append(svg);
   }
-  if (v === 'nums') NOTES.forEach((n, i) => { const m = document.createElement('div'); m.className = 'pmk' + (n.mine ? ' mine' : '') + (i === OPEN ? ' on' : ''); m.style.top = (A[i].y + 9) + 'px'; m.textContent = i + 1; sheet.append(m); });
+  if (false) NOTES.forEach((n, i) => { const m = document.createElement('div'); m.className = 'pmk' + (n.mine ? ' mine' : '') + (i === OPEN ? ' on' : ''); m.style.top = (A[i].y + 9) + 'px'; m.textContent = i + 1; sheet.append(m); });
   if (v === 'ribbon') { const r = document.createElement('div'); r.className = 'ribbon'; cv.querySelector('.mp').append(r); }
-  if (v === 'side') sheet.insertAdjacentHTML('beforeend', '<div class="turn l">‹</div><div class="turn r hot">›</div>');
+  if (v === 'band') cv.querySelector('.mp').insertAdjacentHTML('beforeend', '<div class="headband"></div><div class="headband b"></div>');
+  if (false) sheet.insertAdjacentHTML('beforeend', '<div class="turn l">‹</div><div class="turn r hot">›</div>');
 }
 window.__ready = document.fonts.ready.then(() => { fit(); document.querySelectorAll('.stage').forEach(build); });
 })();
