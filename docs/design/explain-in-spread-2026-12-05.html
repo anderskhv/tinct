@@ -48,6 +48,9 @@ h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)} h2{margin:0;font:
 /* 1 popover */
 .pop{position:absolute;width:380px;padding:14px 18px 12px;border-radius:12px;background:#f6f2ea;box-shadow:0 0 0 1px rgba(32,26,19,.14),0 16px 36px rgba(0,0,0,.18);display:grid;gap:7px}
 .pop::before{content:"";position:absolute;top:-7px;left:var(--cx,40px);width:12px;height:12px;background:#f6f2ea;transform:rotate(45deg);box-shadow:-1px -1px 0 0 rgba(32,26,19,.14)}
+.cfield{display:flex;align-items:baseline;gap:8px;margin-top:4px;border-bottom:1px solid var(--hair);padding:2px 0 5px}
+.cfield span:first-child{flex:1;font:italic 400 15.5px var(--serif);color:#9a9183}
+.cfield .go{font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--acc)}
 /* 2 footnote */
 .foot{position:absolute;left:96px;width:442px;display:grid;gap:4px}
 .foot hr{all:unset;display:block;width:70px;border-top:1px solid rgba(32,26,19,.35);margin-bottom:6px}
@@ -73,8 +76,8 @@ td{color:var(--ink-ui)} td:first-child{color:var(--muted);white-space:nowrap}
   <header style="display:grid;gap:12px"><h1>An explain, open in the spread</h1>
   <p class="lead">Five ways the same note could open without leaving the two-page spread. The note is an explain on “lath and plaster” (note 4, left page). In each, the passage lights teal and its number turns teal; everything else on the spread stays as it is. “Open in margin” is always there for the full conversation.</p></header>
 
-  <div class="opt"><div class="k">Option 1</div><h2>Card under the line</h2>
-  <p><b>A small paper card drops just below the passage</b>, pointing at it, and covers a few lines until you close it. Closest to how the reader's pop-ups already work, so nothing new to learn. It hides text you may want to read next.</p>
+  <div class="opt"><div class="k">Option 1 · chosen</div><h2>Card under the line</h2>
+  <p><b>A small paper card drops just below the passage</b>, pointing at it, and covers a few lines until you close it, with an ask field at its foot. Closest to how the reader's pop-ups already work, so nothing new to learn. It hides text you may want to read next.</p>
   <div class="stage" data-o="1"></div></div>
 
   <div class="opt"><div class="k">Option 2</div><h2>Footnote at the foot of the page</h2>
@@ -154,7 +157,7 @@ function build(stage) {
     const left = Math.max(120 + 70, Math.min(ax - 40, 120 + 600 - 410));
     c.style.left = left + 'px'; c.style.top = (50 + lineBot + 10) + 'px';
     c.style.setProperty('--cx', (ax + t.w / 2 - left - 6) + 'px');
-    c.innerHTML = head + `<div class="ans">${ANS}</div>` + acts;
+    c.innerHTML = head + `<div class="ans">${ANS}</div>` + `<div class="cfield"><span>Ask more</span><span class="go">ask</span></div><div class="acts" style="justify-self:end;font-size:11px">open in margin</div>`;
     cv.append(c);
   }
   if (o === 2) {
