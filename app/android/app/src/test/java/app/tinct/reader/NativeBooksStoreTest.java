@@ -23,4 +23,24 @@ public class NativeBooksStoreTest {
         assertEquals(502, NativeBooksStore.servableStatus(600));
         for (int kept : new int[] { 200, 204, 404, 410, 500, 503 }) assertEquals(kept, NativeBooksStore.servableStatus(kept));
     }
+
+    /** 1.13: a downloading book's verified files are read from the device before the whole book is activated. */
+    @Test
+    public void aVerifiedFileOfADownloadIsServedBeforeActivationButNeverOverAnInstalledCopy() throws Exception {
+        java.io.File dir = java.nio.file.Files.createTempDirectory("tinct-staged").toFile();
+        java.io.File staged = new java.io.File(dir, "pack-0001.json");
+        java.nio.file.Files.write(staged.toPath(), "{}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        java.io.File installed = new java.io.File(dir, "installed.json");
+        java.util.Map<String, java.io.File> active = new java.util.HashMap<>(), downloading = new java.util.HashMap<>();
+        String path = "/data/editions-chapters/fear-and-trembling-original-en/pack-0001.json";
+        assertEquals(null, NativeBooksStore.servedFile(active, downloading, path));
+        downloading.put(path, staged);
+        assertEquals(staged, NativeBooksStore.servedFile(active, downloading, path));
+        active.put(path, installed);
+        assertEquals(installed, NativeBooksStore.servedFile(active, downloading, path));
+        // A staged file moved away (the pack renamed into place) is not served; tinct.app answers instead.
+        active.clear();
+        staged.delete();
+        assertEquals(null, NativeBooksStore.servedFile(active, downloading, path));
+    }
 }

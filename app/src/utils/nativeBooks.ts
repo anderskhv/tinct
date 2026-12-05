@@ -43,6 +43,7 @@ export function applyNativeBookCatalogue(value: Snapshot): void {
     shelves: house.shelves.map(shelf => ({ ...shelf, books: shelf.bookIds.flatMap(id => byId.get(id) ? [byId.get(id)!] : []) })),
   }))
   snapshot = value
+  announce()
 }
 export function initializeNativeBooks(): Promise<void> {
   if (!isNativeCapacitor()) return Promise.resolve()
@@ -78,9 +79,43 @@ async function nativeBookEntry(bookId: string): Promise<Entry> {
 function startNativeDownload(bookId: string): Promise<void> {
   const running = downloads.get(bookId)
   if (running) return running
-  const job = store.download({ bookId }).then(applyNativeBookCatalogue).finally(() => downloads.delete(bookId))
+  const job = store.download({ bookId }).then(applyNativeBookCatalogue).finally(() => { downloads.delete(bookId); progress.delete(bookId); announce() })
   downloads.set(bookId, job)
+  announce()
   return job
+}
+
+/**
+ * Book settings on Android (round 8, Anders on 1.12c: "Make available offline" showed a label and nothing else). The
+ * app saves books itself (openNativeBook), not through the browser's offline cache, so the row shows that download:
+ * saved, downloading (bytes of total), or not yet (a tap starts it).
+ */
+export type NativeOfflineState = { kind: 'saved' } | { kind: 'saving'; done: number; total: number } | { kind: 'idle' }
+const progress = new Map<string, { done: number; total: number }>()
+const watchers = new Set<() => void>()
+let progressListening = false
+function announce(): void { for (const watcher of watchers) watcher() }
+export function nativeBookOfflineState(bookId: string, editions: string[] = []): NativeOfflineState {
+  if (nativeBookReady(bookId, editions)) return { kind: 'saved' }
+  if (downloads.has(bookId)) return { kind: 'saving', ...(progress.get(bookId) ?? { done: 0, total: 0 }) }
+  return { kind: 'idle' }
+}
+/** Called whenever a book's download starts, moves on or ends; returns the unsubscribe. */
+export function watchNativeBooks(watcher: () => void): () => void {
+  watchers.add(watcher)
+  if (!progressListening && isNativeCapacitor()) {
+    progressListening = true
+    void store.addListener('progress', value => { progress.set(value.bookId, { done: value.bytes, total: value.total }); announce() })
+      .catch(() => { progressListening = false })
+  }
+  void initializeNativeBooks().then(announce, () => {})
+  return () => { watchers.delete(watcher) }
+}
+/** The row's tap: download now (the same download reading starts). */
+export async function downloadNativeBook(bookId: string): Promise<void> {
+  if (!isNativeCapacitor()) return
+  await nativeBookEntry(bookId)
+  await startNativeDownload(bookId)
 }
 
 /** Downloads the book (and the given editions) for offline reading, and waits until it is installed. */

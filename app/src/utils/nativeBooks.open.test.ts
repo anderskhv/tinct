@@ -61,3 +61,26 @@ it('ensureNativeBook still waits for the download (offline downloads, native acc
   await ensureNativeBook('later-book')
   expect(plugin.download).toHaveBeenCalledTimes(1)
 })
+
+it("Book settings' offline row reads the app's own download: idle, downloading with progress, saved", async () => {
+  plugin.snapshot.mockResolvedValue(snapshot([]))
+  let onProgress: (value: { bookId: string; bytes: number; total: number }) => void = () => {}
+  plugin.addListener.mockImplementation(async (_event: string, handler: typeof onProgress) => { onProgress = handler; return { remove: async () => {} } })
+  let finish: (value: unknown) => void = () => {}
+  plugin.download.mockReturnValue(new Promise(resolve => { finish = resolve }))
+  const { nativeBookOfflineState, watchNativeBooks, downloadNativeBook, initializeNativeBooks } = await import('./nativeBooks')
+  await initializeNativeBooks()
+  const seen = vi.fn()
+  const stop = watchNativeBooks(seen)
+  expect(nativeBookOfflineState('later-book', ['original-en'])).toEqual({ kind: 'idle' })
+  const done = downloadNativeBook('later-book')
+  await new Promise(resolve => setTimeout(resolve, 0))
+  expect(nativeBookOfflineState('later-book', ['original-en'])).toEqual({ kind: 'saving', done: 0, total: 0 })
+  onProgress({ bookId: 'later-book', bytes: 50, total: 200 })
+  expect(nativeBookOfflineState('later-book', ['original-en'])).toEqual({ kind: 'saving', done: 50, total: 200 })
+  finish(snapshot(['later-book']))
+  await done
+  expect(nativeBookOfflineState('later-book', ['original-en'])).toEqual({ kind: 'saved' })
+  expect(seen).toHaveBeenCalled()
+  stop()
+})

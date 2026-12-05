@@ -92,32 +92,20 @@ export function textRows(rects: ReadonlyArray<{ top: number; bottom: number; wid
   return rows
 }
 /**
- * Where the panel's bar goes: the free band (between two text lines, or the margin above the first line or below the
- * last) nearest the selection that holds the bar, above the selection first. In a band next to the selection the bar
- * sits 6px from the words and keeps its pointer (adjacent); in a farther band it is centred there without one.
+ * Where the panel's bar goes (round 8, Anders on 1.12c: near the words matters more than never covering a line):
+ * right above the selection's first line, 4px from the words with its pointer, over the unselected line above it;
+ * when there is no room above, right below its last line. The bar is one line tall, so it covers at most the
+ * adjacent line. `edge` is set when it reaches into the margin above the first text line or below the last (the
+ * running head or the page foot steps aside there).
  */
 export function panelBarPlace(sel: Band, lines: ReadonlyArray<Band>, height: number, viewHeight: number): { top: number; below: boolean; adjacent: boolean; edge?: boolean } {
-  const GAP = 6, EDGE = 4
-  const bands: Band[] = []
-  let from = EDGE
-  for (const line of lines) { if (line.top > from) bands.push({ top: from, bottom: line.top }); from = Math.max(from, line.bottom) }
-  bands.push({ top: from, bottom: viewHeight - EDGE })
-  const fits = bands.filter(band => band.bottom - band.top >= height + 2)
-  const above = fits.filter(band => band.bottom <= sel.top + 1).sort((a, b) => b.bottom - a.bottom)[0]
-  const below = fits.filter(band => band.top >= sel.bottom - 1).sort((a, b) => a.top - b.top)[0]
-  const distance = (band: Band | undefined, isAbove: boolean) => !band ? Infinity : isAbove ? sel.top - band.bottom : band.top - sel.bottom
-  const useAbove = distance(above, true) <= distance(below, false)
-  const band = useAbove ? above : below
-  if (!band) return { top: Math.max(EDGE, sel.top - GAP - height), below: false, adjacent: true }
-  const adjacent = useAbove ? sel.top - band.bottom < 8 : band.top - sel.bottom < 8
-  // The margin above the first line or below the last (the running head or page foot steps aside there).
-  const edge = band === bands[0] || band === bands[bands.length - 1]
-  const room = band.bottom - band.top - height
-  if (adjacent) {
-    const gap = Math.min(GAP, Math.max(1, room))
-    return { top: useAbove ? band.bottom - gap - height : band.top + gap, below: !useAbove, adjacent, edge }
-  }
-  return { top: band.top + Math.round(room / 2), below: !useAbove, adjacent, edge }
+  const GAP = 4, EDGE = 4
+  const firstTop = lines.length ? lines[0].top : sel.top
+  const lastBottom = lines.length ? lines[lines.length - 1].bottom : sel.bottom
+  const above = sel.top - GAP - height
+  if (above >= EDGE) return { top: above, below: false, adjacent: true, edge: above < firstTop }
+  const below = Math.min(sel.bottom + GAP, viewHeight - EDGE - height)
+  return { top: below, below: true, adjacent: true, edge: below + height > lastBottom }
 }
 
 const LAST_COLOR_KEY = 'tinct-highlight-color'
@@ -186,8 +174,8 @@ export function LabPhoneBar(props: LabPhoneBarProps) {
       // selection's nearest line (its last line below it, its first line above it), 6px from the words.
       const panel = document.documentElement.getAttribute('data-eink-panel') === 'true'
       if (panel && boxes.length) {
-        // Round 6 (Anders): on a panel the bar never covers a line of text. It goes in the nearest free band
-        // between text lines (above the selection first), else in the margin above or below the text block.
+        // Round 8 (Anders): on a panel the bar sits right above the selection (below it when there is no room),
+        // over at most the adjacent line (panelBarPlace). The page's lines only say whether it reaches a margin.
         // Only text on this page: a paginated chapter keeps its other pages' lines beside the window.
         const onPage = (r: DOMRect) => r.right > 0 && r.left < window.innerWidth && r.bottom > 0 && r.top < window.innerHeight
         const lines = textRows(Array.from(document.querySelectorAll(PANEL_TEXT)).flatMap(node => Array.from(node.getClientRects())).filter(onPage))

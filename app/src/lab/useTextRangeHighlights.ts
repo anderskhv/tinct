@@ -325,10 +325,29 @@ export function drawsCarefulHand(root: Element): boolean {
 
 type PaintRow = { left: number; top: number; width: number; height: number; seam: boolean }
 
+/**
+ * Paints the runs. A flat fill (or seam) already drawn in the same line, place and colour is kept, not removed and
+ * drawn again: every paint used to replace every fill on the page, twice per change (now and on the next frame), and
+ * an e-ink panel redraws each replaced fill (round 8, Anders on a Boox: "highlighting is laggy"). Only what changed
+ * touches the page now.
+ */
 function paintRanges(mounted: Mounted): void {
   const { root } = mounted
-  mounted.layers.splice(0).forEach(layer => layer.remove())
-  if (!root.isConnected || !mounted.runs.length) return
+  const kept = new Map<string, HTMLElement[]>()
+  for (const layer of mounted.layers.splice(0)) {
+    const key = layer.dataset.paint
+    if (key && layer.isConnected) {
+      const list = kept.get(key)
+      if (list) list.push(layer); else kept.set(key, [layer])
+    } else layer.remove()
+  }
+  const reuse = (key: string, line: Element): HTMLElement | undefined => {
+    const list = kept.get(key)
+    const index = list?.findIndex(layer => layer.parentElement === line) ?? -1
+    return index >= 0 ? list!.splice(index, 1)[0] : undefined
+  }
+  const dropUnused = () => { for (const list of kept.values()) list.forEach(layer => layer.remove()); kept.clear() }
+  if (!root.isConnected || !mounted.runs.length) { dropUnused(); return }
   const careful = drawsCarefulHand(root)
   // A saved highlight's line fragments, in reading order, so each knows its index within the highlight and whether
   // it is the highlight's first (the tip lands) or last (the tip lifts).
@@ -344,12 +363,18 @@ function paintRanges(mounted: Mounted): void {
     }
     const paint: PaintRow[] = [...rows, ...highlightSeams(rects, fontSize, 1 / (window.devicePixelRatio || 1)).map(r => ({ ...r, seam: true }))]
     for (const seam of paint) {
-      const layer = document.createElement('span')
-      layer.className = seam.seam ? 'lab-highlight-seam' : 'lab-highlight-fill'
-      layer.setAttribute('aria-hidden', 'true')
+      const className = seam.seam ? 'lab-highlight-seam' : 'lab-highlight-fill'
       const [token, light, dark] = COLORS[color as keyof typeof COLORS]
       const fallback = root.closest('.is-night') ? dark : light
-      Object.assign(layer.style, { left: `${seam.left - box.left}px`, top: `${seam.top - box.top}px`, width: `${seam.width}px`, height: `${seam.height}px`, background: `var(--highlight-${token},${fallback})` })
+      const style = { left: `${seam.left - box.left}px`, top: `${seam.top - box.top}px`, width: `${seam.width}px`, height: `${seam.height}px`, background: `var(--highlight-${token},${fallback})` }
+      const key = [className, style.left, style.top, style.width, style.height, style.background].join('|')
+      const same = reuse(key, line)
+      if (same) { mounted.layers.push(same); continue }
+      const layer = document.createElement('span')
+      layer.className = className
+      layer.setAttribute('aria-hidden', 'true')
+      layer.dataset.paint = key
+      Object.assign(layer.style, style)
       line.append(layer)
       mounted.layers.push(layer)
     }
@@ -373,6 +398,7 @@ function paintRanges(mounted: Mounted): void {
     line.append(layer)
     mounted.layers.push(layer)
   })
+  dropUnused()
 }
 
 function unmount(mounted: Mounted | null, prefix: string): void {

@@ -227,3 +227,38 @@ it('reveals a committed mark color after applying it, while a fresh drag still p
   expect(paint('warm')).toEqual(['Selected words'])
   expect(paint('lavender')).toEqual([])
 })
+
+it('on an e-ink panel a repaint keeps every fill that did not move or change colour (round 8: highlighting was laggy)', () => {
+  vi.stubGlobal('CSS', { highlights: new Map() })
+  vi.stubGlobal('Highlight', class { ranges: Range[]; constructor(...ranges: Range[]) { this.ranges = ranges } })
+  const originalRects = Object.getOwnPropertyDescriptor(Range.prototype, 'getClientRects')
+  Object.defineProperty(Range.prototype, 'getClientRects', { configurable: true, value: () => [{ left: 0, right: 35, top: 0, bottom: 24, height: 24 }] as unknown as DOMRectList })
+  document.documentElement.setAttribute('data-eink-panel', 'true')
+  try {
+    function Marked({ second, layout }: { second: string; layout: string }) {
+      const ref = useRef<HTMLElement>(null)
+      useTextRangeHighlights(ref, layout)
+      return <article ref={ref}>
+        <p className="lab-hearing-line" style={{ fontSize: 20 }}><span data-testid="lab-word" data-paragraph-index="0" data-word-index="0" data-highlight-id="a" className="is-hl-sage">kept</span></p>
+        <p className="lab-hearing-line" style={{ fontSize: 20 }}><span data-testid="lab-word" data-paragraph-index="1" data-word-index="0" data-highlight-id="b" className={second}>changed</span></p>
+      </article>
+    }
+    const view = render(<Marked second="is-hl-sage" layout="font-1" />)
+    const [kept, changed] = [...view.container.querySelectorAll('.lab-highlight-fill')]
+    expect(kept).toBeTruthy()
+    // Same geometry, a new layout key: nothing is redrawn.
+    view.rerender(<Marked second="is-hl-sage" layout="font-2" />)
+    expect([...view.container.querySelectorAll('.lab-highlight-fill')]).toEqual([kept, changed])
+    // One mark changes colour: only its fill is replaced.
+    view.rerender(<Marked second="is-hl-rose" layout="font-2" />)
+    const after = [...view.container.querySelectorAll('.lab-highlight-fill')]
+    expect(after).toHaveLength(2)
+    expect(after[0]).toBe(kept)
+    expect(after[1]).not.toBe(changed)
+    expect((after[1] as HTMLElement).style.background).toContain('--highlight-rose')
+  } finally {
+    document.documentElement.removeAttribute('data-eink-panel')
+    if (originalRects) Object.defineProperty(Range.prototype, 'getClientRects', originalRects)
+    else Reflect.deleteProperty(Range.prototype, 'getClientRects')
+  }
+})

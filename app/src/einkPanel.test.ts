@@ -118,10 +118,10 @@ describe('Android 1.4', () => {
     expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty('@capacitor/status-bar')
   })
 
-  test('version 1.12c-eink, versionCode 15', () => {
+  test('version 1.13-eink, versionCode 16', () => {
     const gradle = read('android/app/build.gradle')
-    expect(gradle).toMatch(/versionCode 15\n/)
-    expect(gradle).toContain('versionName "1.12c-eink"')
+    expect(gradle).toMatch(/versionCode 16\n/)
+    expect(gradle).toContain('versionName "1.13-eink"')
   })
 
   test('1.12 diagnosis: crash reports in the review build only, and the status bar never throws', () => {
@@ -191,8 +191,8 @@ describe('round 2 (2 Dec 2026, simulated Boox panel)', () => {
 
 describe('round 3 (2 Dec 2026, Anders on the round-2 panel sheets)', () => {
   test('Explain and the Ask chat read close to the page size on the panel', () => {
-    expect(ruleFor('html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-answer')).toMatch(/font-size:21px!important/)
-    expect(declsFor('html[data-eink-panel="true"] .lab .tc')).toMatch(/--tc-answer:21px!important;--tc-question:19px!important/)
+    expect(ruleFor('html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-answer')).toMatch(/font-size:24px!important/)
+    expect(declsFor('html[data-eink-panel="true"] .lab .tc')).toMatch(/--tc-answer:24px!important;--tc-question:21px!important/)
   })
 
   test("the chat in its sheet has no square frame (it outranks chat-thread.css's e-ink frame)", () => {
@@ -285,27 +285,57 @@ describe('round 6 (2 Dec 2026)', () => {
     expect(declsFor('html[data-eink-panel="true"] .lab:has(.lab-pbar.is-edge.is-above) .lab-header')).toMatch(/visibility:hidden!important/)
   })
 
-  test('the panel selection bar never covers a line of text', async () => {
+  // Round 8 (Anders on 1.12c): near the words beats never covering a line. Replaces round 6's "never covers a line
+  // of text" test, whose mid-page case sent the bar to the top margin above the chapter heading.
+  test('the panel selection bar sits right above the selection, over at most the adjacent line', async () => {
     const { panelBarPlace, textRows } = await import('./lab/marginPhone/LabPhoneBar')
     // Lines 30px tall with 8px gaps between 100 and 556; the page is 600 tall; the bar is 34px.
     const lines = textRows(Array.from({ length: 12 }, (_, i) => ({ top: 100 + i * 38, bottom: 130 + i * 38, width: 500, height: 30 })))
-    const clear = (top: number) => lines.every(line => top + 34 <= line.top || top >= line.bottom)
-    // A selection mid-page: no gap fits, so the bar goes to the nearer margin (above the first line here).
+    const covered = (top: number) => lines.filter(line => top < line.bottom && top + 34 > line.top)
+    // A selection mid-page (line 5): 4px above its first line, with its pointer, over line 4 only.
     const mid = panelBarPlace({ top: 252, bottom: 282 }, lines, 34, 600)
-    expect(clear(mid.top)).toBe(true)
-    expect(mid.adjacent).toBe(false)
-    // On the first line: right above it, 6px off the words, with its pointer.
-    const first = panelBarPlace({ top: 100, bottom: 130 }, lines, 34, 600)
-    expect(first).toEqual({ top: 60, below: false, adjacent: true, edge: true })
-    // On the last line: right below it.
-    const last = panelBarPlace({ top: 518, bottom: 548 }, lines, 34, 600)
-    expect(last).toEqual({ top: 554, below: true, adjacent: true, edge: true })
-    expect(clear(last.top)).toBe(true)
-    // A paragraph gap that holds the bar is used before a margin: 48px between line 5 and line 6.
-    const rects = Array.from({ length: 12 }, (_, i) => ({ top: 100 + i * 38 + (i >= 5 ? 40 : 0), bottom: 130 + i * 38 + (i >= 5 ? 40 : 0), width: 500, height: 30 }))
-    const spaced = textRows(rects)
-    const gapPlace = panelBarPlace({ top: 330, bottom: 360 }, spaced, 34, 700)
-    expect(spaced.every(line => gapPlace.top + 34 <= line.top || gapPlace.top >= line.bottom)).toBe(true)
-    expect(gapPlace).toEqual({ top: 290, below: false, adjacent: true, edge: false })
+    expect(mid).toEqual({ top: 214, below: false, adjacent: true, edge: false })
+    expect(covered(mid.top)).toEqual([{ top: 214, bottom: 244 }])
+    // A two-line selection: still above its first line, never over the selection itself.
+    const two = panelBarPlace({ top: 290, bottom: 358 }, lines, 34, 600)
+    expect(two.top + 34).toBeLessThanOrEqual(290)
+    // On the first line: in the margin above it (the running head steps aside).
+    expect(panelBarPlace({ top: 100, bottom: 130 }, lines, 34, 600)).toEqual({ top: 62, below: false, adjacent: true, edge: true })
+    // No room above (a selection at the very top of the window): right below its last line.
+    expect(panelBarPlace({ top: 20, bottom: 50 }, lines, 34, 600)).toEqual({ top: 54, below: true, adjacent: true, edge: false })
+    // Below, it never leaves the window.
+    expect(panelBarPlace({ top: 10, bottom: 590 }, lines, 34, 600).top).toBe(562)
+  })
+})
+
+describe('round 8 (5 Dec 2026, Anders on 1.12c)', () => {
+  test('the email code shows its digits on the panel: the input over the boxes stays clear, the boxes keep an edge', () => {
+    // The form rule paints every input white on the panel; the code input lies over the six boxes, so it hid them.
+    expect(ruleFor('html[data-eink-paper="light"] :is(input,textarea,select)')).toMatch(/background:#fff!important/)
+    const input = declsFor('html[data-eink-panel="true"] .auth-code-boxes input,html[data-eink-panel="true"] .auth-code-boxes input:focus-visible')
+    expect(input).toMatch(/background:transparent!important/)
+    expect(input).toMatch(/-webkit-text-fill-color:transparent!important/)
+    expect(input).toMatch(/outline:0!important/)
+    expect(declsFor('html[data-eink-paper="light"] .auth-code-box')).toMatch(/color:#111!important;outline:1px solid #777/)
+    expect(declsFor('html[data-eink-paper="night"] .auth-code-box')).toMatch(/background:#000!important;color:#eee!important/)
+    expect(declsFor('html[data-eink-paper="light"] .auth-code-box.is-next')).toMatch(/outline:2px solid #111/)
+  })
+
+  test('the returning reader sees a compact "Currently reading" plate with the library right under it', () => {
+    expect(declsFor('html[data-eink-paper="light"].returning #library .hero')).toMatch(/height:376px!important/)
+    expect(declsFor('html[data-eink-paper="light"].returning #library #shelves')).toMatch(/margin-top:0!important/)
+    expect(declsFor('html[data-eink-paper="light"].returning .reading-table')).toMatch(/grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)!important/)
+    expect(declsFor('html[data-eink-paper="light"].returning .reading-table::before')).toMatch(/content:'Currently reading'.*font-variant:small-caps/)
+    expect(declsFor('html[data-eink-paper="light"].returning .reading-table .rt-info')).toMatch(/grid-column:2/)
+  })
+
+  test('settings read at a comfortable size, sub-lines in ink, and every switch has an outline and an ink thumb when on', () => {
+    expect(ruleFor('html[data-eink-panel="true"] .lab :is(.lab-v2-row-label,.lab-super-row-label')).toMatch(/font-size:20px!important/)
+    expect(ruleFor('html[data-eink-panel="true"] .lab :is(.lab-v2-edition-current')).toMatch(/font-size:16px!important;opacity:1!important/)
+    expect(ruleFor('html[data-eink-paper="light"] .lab :is(.lab-v2-edition-current')).toMatch(/color:#222!important/)
+    expect(ruleFor('html[data-eink-paper="light"] .lab-ai-layer')).toMatch(/--ai-paper:#fff!important/)
+    expect(ruleFor('html[data-eink-paper="light"] .lab :is(.lab-v2-switch,.lab-v2-toggle)')).toMatch(/outline:1.5px solid #111/)
+    expect(ruleFor('html[data-eink-paper="light"] .lab :is(.lab-v2-row.is-toggle[aria-checked="true"] .lab-v2-switch-knob')).toMatch(/background:#111!important/)
+    expect(ruleFor('html[data-eink-paper="night"] .lab :is(.lab-v2-row.is-toggle[aria-checked="true"] .lab-v2-switch-knob')).toMatch(/background:#eee!important/)
   })
 })

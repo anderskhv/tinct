@@ -182,14 +182,15 @@ html[data-eink-paper="night"] .lab :is(.lab-title-sep,.lab-header-chevron,.lab-s
 
 /* ── Round 3 (2 Dec 2026, Anders on the round-2 panel sheets) ─────────────────────────────────────────── */
 
-/* Explain and the Ask chat read at close to the page's size on the panel (17px answers were too small). */
-html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-answer,.lab-pcard-lead,.lab-pcard-question,.popup-define-list,.popup-character,.popup-define-result,.popup-define-status) { font-size:21px!important;line-height:1.5!important; }
-html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-label,.lab-pcard-status) { font-size:17px!important; }
-html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-you,.lab-pcard-follow-input) { font-size:19px!important; }
-html[data-eink-panel="true"] .lab .lab-pcard .lab-pcard-headword { font-size:25px!important; }
-html[data-eink-panel="true"] .lab .tc { --tc-answer:21px!important;--tc-question:19px!important; }
-html[data-eink-panel="true"] .lab .tc :is(.tc-input,.tc-field textarea) { font-size:19px!important; }
-html[data-eink-panel="true"] .lab .tc :is(.tc-time,.tc-note,.tc-status,.tc-attached,.tc-quote) { font-size:16px!important; }
+/* Explain, Ask and the other answer cards read a step above the page's size on the panel (17px answers were too
+   small; round 8, Anders: 21px still was). */
+html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-answer,.lab-pcard-lead,.lab-pcard-question,.popup-define-list,.popup-character,.popup-define-result,.popup-define-status) { font-size:24px!important;line-height:1.5!important; }
+html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-label,.lab-pcard-status) { font-size:19px!important; }
+html[data-eink-panel="true"] .lab .lab-pcard :is(.lab-pcard-you,.lab-pcard-follow-input) { font-size:21px!important; }
+html[data-eink-panel="true"] .lab .lab-pcard .lab-pcard-headword { font-size:28px!important; }
+html[data-eink-panel="true"] .lab .tc { --tc-answer:24px!important;--tc-question:21px!important; }
+html[data-eink-panel="true"] .lab .tc :is(.tc-input,.tc-field textarea) { font-size:21px!important; }
+html[data-eink-panel="true"] .lab .tc :is(.tc-time,.tc-note,.tc-status,.tc-attached,.tc-quote) { font-size:18px!important; }
 
 /* The chat inside its sheet has no frame of its own: chat-thread.css frames .lab-ask in the e-ink profile (for the
    desktop companion) and the surface rules above colour its 1px border; inside the phone sheet that drew a square. */
@@ -301,3 +302,63 @@ html[data-eink-panel="true"] .lab .lab-pbar .lab-pbar-swatch { flex:0 0 16px!imp
 html[data-eink-panel="true"] .lab .lab-pbar .lab-pbar-swatch[aria-pressed="true"] { outline:1px solid var(--lab-pbar-ink)!important;outline-offset:3px!important; }
 html[data-eink-panel="true"] .lab :is(.lab-pmore,.lab-dmore,.selection-popup.is-lab.is-desk-bar,.selection-popup.is-lab.is-compact.is-dark) { outline:1px solid var(--lab-pbar-ink);outline-offset:-1px;border-radius:6px!important; }
 html[data-eink-panel="true"] .lab .lab-pmore button:active { background:var(--lab-surface)!important; }
+
+/* ── Round 8 (5 Dec 2026, Anders) ─────────────────────────────────────────────────────────────────────── */
+
+/* The email code: the six boxes show the digits; the real input lies over them, transparent (sign-in/index.html).
+   The panel's form rule above painted every input white with a grey edge, so the input covered the boxes and the
+   typed digits could not be seen. The code input stays clear here, and since the panel drops box-shadows, each box
+   takes a 1px ink edge (2px on the next digit) as an outline instead. */
+html[data-eink-panel="true"] .auth-code-boxes input,html[data-eink-panel="true"] .auth-code-boxes input:focus-visible { background:transparent!important;border:0!important;outline:0!important;color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:transparent!important; }
+html[data-eink-paper="light"] .auth-code-box { background:#fff!important;color:#111!important;outline:1px solid #777;outline-offset:-1px; }
+html[data-eink-paper="light"] .auth-code-box.is-next { outline:2px solid #111;outline-offset:-2px; }
+html[data-eink-paper="night"] .auth-code-box { background:#000!important;color:#eee!important;outline:1px solid #888;outline-offset:-1px; }
+html[data-eink-paper="night"] .auth-code-box.is-next { outline:2px solid #eee;outline-offset:-2px; }
+html[data-eink-panel="true"] .auth-code-boxes[data-error=true] .auth-code-box { outline:2px solid currentColor;outline-offset:-2px; }
+
+/* The returning reader's table as a compact "Currently reading" plate (Anders: the shelf "looks too empty", the
+   library should start right under it). The heading is a Bookplate section head; the book (and the spines of the
+   other books in progress, tap one to bring it forward) stands on the left, its title, place, where you left off
+   and Continue on the right; Featured follows on the first screen. reading-table.js sizes the books from the
+   stage it measures, so only the stage's box changes here. Phones and the web keep the table as it is. */
+html[data-eink-paper="light"].returning #library .hero { height:376px!important;min-height:0!important;max-height:none!important; }
+html[data-eink-paper="light"].returning #library #shelves { margin-top:0!important; }
+html[data-eink-paper="light"].returning .reading-table { display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;column-gap:16px!important;padding:96px 24px 8px!important;bottom:0!important; }
+html[data-eink-paper="light"].returning .reading-table::before { content:'Currently reading';grid-column:1/-1;grid-row:1;justify-self:center;position:relative;z-index:1;margin:0 0 12px;padding:0 16px;background:#fff;font:400 19px/1.3 'EB Garamond',Georgia,serif;font-variant:small-caps;letter-spacing:.08em;text-transform:lowercase;color:#111; }
+html[data-eink-paper="light"].returning .reading-table::after { content:'';grid-column:1/-1;grid-row:1;align-self:center;height:1px;margin:0 0 12px;background:#111; }
+html[data-eink-paper="light"].returning .reading-table .rt-stage { grid-column:1;grid-row:2;min-height:0!important;height:auto!important; }
+html[data-eink-paper="light"].returning .reading-table .rt-info { grid-column:2;grid-row:2;align-self:center;padding:0!important;text-align:left!important; }
+html[data-eink-paper="light"].returning .reading-table :is(.rt-book-metadata,.rt-meta) { justify-content:flex-start!important;padding-right:0!important;margin:4px 0 0!important; }
+html[data-eink-paper="light"].returning .reading-table #rt-title { font-size:26px!important;margin:0!important; }
+html[data-eink-paper="light"].returning .reading-table .rt-recap { height:auto!important;margin:8px 0 0!important; }
+html[data-eink-paper="light"].returning .reading-table .rt-recap p { -webkit-line-clamp:2!important;max-height:2.9em!important;font-size:16px!important; }
+html[data-eink-paper="light"].returning .reading-table #rt-more { display:none!important; }
+html[data-eink-paper="light"].returning .reading-table #rt-continue { margin:12px 0 0!important; }
+html[data-eink-paper="light"].returning .reading-table:not(.has-many) .rt-dots { display:none!important; }
+
+/* Settings read at a comfortable size on the panel (Anders: the sheets' text was too small, the grey sub-lines faint):
+   Book settings, Appearance, Audio, the t menu and AI settings. Titles 24px, row labels 20px, sub-lines 16px in
+   near-black (near-white on Night), never faded. */
+html[data-eink-panel="true"] .lab .lab-v2-title,html[data-eink-panel="true"] .lab .lab-v2-head.is-titled .lab-v2-title { font-size:24px!important; }
+html[data-eink-panel="true"] .lab :is(.lab-v2-row-label,.lab-super-row-label,.lab-v2-edition-option) { font-size:20px!important;line-height:1.25!important; }
+html[data-eink-panel="true"] .lab :is(.lab-v2-edition-current,.lab-v2-value,.lab-v2-value.is-plain,.lab-v2-row-note,.lab-v2-layout-description,.lab-super-row-detail,.lab-v2-offline-remove) { font-size:16px!important;opacity:1!important; }
+html[data-eink-paper="light"] .lab :is(.lab-v2-edition-current,.lab-v2-value,.lab-v2-row-note,.lab-v2-layout-description,.lab-super-row-detail,.lab-v2-offline-remove,.lab-v2-offline-tick) { color:#222!important; }
+html[data-eink-paper="night"] .lab :is(.lab-v2-edition-current,.lab-v2-value,.lab-v2-row-note,.lab-v2-layout-description,.lab-super-row-detail,.lab-v2-offline-remove,.lab-v2-offline-tick) { color:#ddd!important; }
+html[data-eink-panel="true"] .lab .lab-v2-group-label { font-size:13px!important;opacity:1!important; }
+/* AI settings: flat paper (its cream and brown tints dithered), the same sizes. */
+html[data-eink-paper="light"] .lab-ai-layer,html[data-eink-paper="light"] .lab-ai-layer.is-dark { --ai-paper:#fff!important;--ai-field:#fff!important;--ai-ink:#111!important;--ai-muted:#222!important;--ai-soft:#222!important;--ai-faint:#333!important;--ai-rule:#777!important;--ai-line:#777!important;--ai-off:#777!important;--ai-link:#111!important;background:#fff!important; }
+html[data-eink-paper="night"] .lab-ai-layer,html[data-eink-paper="night"] .lab-ai-layer.is-dark { --ai-paper:#000!important;--ai-field:#000!important;--ai-ink:#eee!important;--ai-muted:#ddd!important;--ai-soft:#ddd!important;--ai-faint:#ccc!important;--ai-rule:#888!important;--ai-line:#888!important;--ai-off:#888!important;--ai-link:#eee!important;background:#000!important; }
+html[data-eink-panel="true"] .lab-ai-layer .lab-ai-top h1 { font-size:28px!important; }
+html[data-eink-panel="true"] .lab-ai-layer :is(.lab-ai-tab,.lab-ai-heading,.lab-ai-sub) { font-size:19px!important; }
+html[data-eink-panel="true"] .lab-ai-layer :is(.lab-ai-grid,.lab-ai-per-action,.lab-ai-choice) { font-size:18px!important; }
+html[data-eink-panel="true"] .lab-ai-layer :is(.lab-ai-col,.lab-ai-note,.lab-ai-hint,.lab-ai-notice,.lab-ai-link,.lab-ai-pill) { font-size:16px!important;opacity:1!important; }
+html[data-eink-panel="true"] .lab-ai-layer :is(textarea,.lab-ai-field textarea) { font-size:18px!important; }
+
+/* Switches: an outlined track and a thumb with an ink edge, the thumb filled with ink when on (the knob was paper
+   on a dithered grey with only a shadow to show it, and the panel drops shadows). */
+html[data-eink-paper="light"] .lab :is(.lab-v2-switch,.lab-v2-toggle) { background:#fff!important;border:0!important;outline:1.5px solid #111;outline-offset:-1.5px; }
+html[data-eink-paper="light"] .lab :is(.lab-v2-switch-knob,.lab-v2-toggle-knob) { background:#fff!important;outline:1.5px solid #111;outline-offset:-1.5px; }
+html[data-eink-paper="light"] .lab :is(.lab-v2-row.is-toggle[aria-checked="true"] .lab-v2-switch-knob,.lab-v2-toggle.is-on .lab-v2-toggle-knob) { background:#111!important; }
+html[data-eink-paper="night"] .lab :is(.lab-v2-switch,.lab-v2-toggle) { background:#000!important;border:0!important;outline:1.5px solid #eee;outline-offset:-1.5px; }
+html[data-eink-paper="night"] .lab :is(.lab-v2-switch-knob,.lab-v2-toggle-knob) { background:#000!important;outline:1.5px solid #eee;outline-offset:-1.5px; }
+html[data-eink-paper="night"] .lab :is(.lab-v2-row.is-toggle[aria-checked="true"] .lab-v2-switch-knob,.lab-v2-toggle.is-on .lab-v2-toggle-knob) { background:#eee!important; }

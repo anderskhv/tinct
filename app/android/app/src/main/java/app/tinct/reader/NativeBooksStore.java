@@ -25,6 +25,12 @@ final class NativeBooksStore {
     private final File root;
     private final File remoteCache;
     private final Map<String, File> activeFiles = new ConcurrentHashMap<>();
+    /**
+     * A download's files as each one passes its hash, served before the whole book is activated (round 8, Anders on
+     * 1.12c: a new chapter "took a very long time" while the book downloaded, each one read again from tinct.app).
+     * The same verified bytes the pack activates; the reader's text is never mixed with another revision's.
+     */
+    private final Map<String, File> stagedFiles = new ConcurrentHashMap<>();
     private final Map<String, JSONObject> pinned = new ConcurrentHashMap<>();
     private volatile JSONObject index;
     private volatile String origin = "https://tinct.app";
@@ -238,28 +244,35 @@ final class NativeBooksStore {
         long total = 0, done = 0;
         for (int i = 0; i < files.length(); i++) total += files.getJSONObject(i).getLong("bytes");
         progress.update(done, total);
-        for (int i = 0; i < files.length(); i++) {
-            if (cancelled) throw new IOException("Download cancelled");
-            JSONObject item = files.getJSONObject(i);
-            String path = item.getString("path");
-            File target = new File(staging, path.substring(1));
-            long expected = item.getLong("bytes");
-            // A retry can reuse a verified file from an interrupted download.
-            if (!target.isFile() || target.length() != expected || !sha256(fileBytes(target)).equals(item.getString("sha256"))) {
-                byte[] body = preservedPaths.contains(path) ? installedBytes(path) : request(path, (int) expected);
-                if (body.length != expected || !sha256(body).equals(item.getString("sha256"))) throw new IOException("Publication changed; no files were activated");
-                target.getParentFile().mkdirs();
-                try (FileOutputStream stream = new FileOutputStream(target)) { stream.write(body); stream.getFD().sync(); }
+        Set<String> staged = new HashSet<>();
+        try {
+            for (int i = 0; i < files.length(); i++) {
+                if (cancelled) throw new IOException("Download cancelled");
+                JSONObject item = files.getJSONObject(i);
+                String path = item.getString("path");
+                File target = new File(staging, path.substring(1));
+                long expected = item.getLong("bytes");
+                // A retry can reuse a verified file from an interrupted download.
+                if (!target.isFile() || target.length() != expected || !sha256(fileBytes(target)).equals(item.getString("sha256"))) {
+                    byte[] body = preservedPaths.contains(path) ? installedBytes(path) : request(path, (int) expected);
+                    if (body.length != expected || !sha256(body).equals(item.getString("sha256"))) throw new IOException("Publication changed; no files were activated");
+                    target.getParentFile().mkdirs();
+                    try (FileOutputStream stream = new FileOutputStream(target)) { stream.write(body); stream.getFD().sync(); }
+                }
+                // Verified: readable now, unless an installed copy already serves this path.
+                if (!activeFiles.containsKey(path)) { stagedFiles.put(path, target); staged.add(path); }
+                done += expected;
+                progress.update(done, total);
             }
-            done += expected;
-            progress.update(done, total);
+            atomicJson(new File(staging, "manifest.json"), manifest);
+            File pack = new File(dir, revision);
+            if (!pack.exists() && !staging.renameTo(pack)) throw new IOException("Could not finish download");
+            // The single pointer becomes visible only after every hash passed.
+            atomicJson(new File(dir, "active.json"), entry);
+            activate(entry, manifest, pack);
+        } finally {
+            for (String path : staged) stagedFiles.remove(path);
         }
-        atomicJson(new File(staging, "manifest.json"), manifest);
-        File pack = new File(dir, revision);
-        if (!pack.exists() && !staging.renameTo(pack)) throw new IOException("Could not finish download");
-        // The single pointer becomes visible only after every hash passed.
-        atomicJson(new File(dir, "active.json"), entry);
-        activate(entry, manifest, pack);
     }
     private void activate(JSONObject entry, JSONObject manifest, File dir) throws Exception {
         JSONArray files = manifest.getJSONArray("files");
@@ -500,8 +513,15 @@ final class NativeBooksStore {
         }
     }
 
+    /** The installed copy of a path, else a verified file of the download in progress; null when neither exists. */
+    static File servedFile(Map<String, File> active, Map<String, File> staged, String path) {
+        File file = active.get(path);
+        if (file != null) return file;
+        file = staged.get(path);
+        return file != null && file.isFile() ? file : null;
+    }
     WebResourceResponse asset(String path) {
-        File file = activeFiles.get(path);
+        File file = servedFile(activeFiles, stagedFiles, path);
         if (file == null) return null;
         try {
             String mime = path.endsWith(".webp") ? "image/webp" : "application/json";
