@@ -1,0 +1,201 @@
+<title>Explain in the Spread</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+/* Layout: five 1440x900 desk canvases, scaled to fit and stacked. Each draws the same open spread (Moby-Dick ch. 1) with the same "explain" note (lath and plaster, note 4) open in a different way. Option text sits above each canvas. */
+:root{color-scheme:dark;--wall:#151612;--ink-ui:#eee7d0;--muted:#b8b29f;--faint:#8b8676;--line:rgba(238,231,208,.14);
+ --paper:#ede8dc;--ink:#1a1712;--meta:#6a6256;--acc:#1f4a5c;--hair:rgba(32,26,19,.16);
+ --ai-num:#9fb0b6;--mine:#a67c12;
+ --serif:'EB Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink-ui);font-family:var(--ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:34px 60px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:22px}
+h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)} h2{margin:0;font:500 26px/1.15 var(--serif)}
+.lead{margin:0;font:400 18.5px/1.5 var(--serif);color:var(--muted);max-width:72ch}
+.opt{display:grid;gap:12px;margin-top:22px}
+.opt .k{font:700 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.opt p{margin:0;font:400 17.5px/1.5 var(--serif);color:var(--muted);max-width:76ch}
+.opt p b{color:var(--ink-ui);font-weight:500}
+.stage{width:100%;aspect-ratio:1440/900;position:relative;overflow:hidden;border-radius:10px;background:radial-gradient(120% 90% at 50% 35%,#25281f,#111310)}
+.cv{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0}
+/* the book, as in the spread mockup */
+.book{position:absolute;left:120px;top:50px;width:1200px;height:780px;transform-origin:0 0}
+.cloth{position:absolute;top:-11px;bottom:-13px;left:-11px;right:-11px;border-radius:6px;background:linear-gradient(180deg,#24404d,#1a313b);box-shadow:0 30px 60px rgba(0,0,0,.55)}
+.block{position:absolute;inset:0;box-shadow:-3px 2px 0 -1px var(--paper),-5px 3px 0 -1px #d9d0bd,3px 2px 0 -1px var(--paper),5px 3px 0 -1px #d9d0bd}
+.pg{position:absolute;top:0;width:600px;height:780px;background:var(--paper);color:var(--ink);overflow:hidden}
+.pg.L::after,.pg.R::after{content:"";position:absolute;top:0;bottom:0;width:56px;pointer-events:none}
+.pg.L::after{right:0;background:linear-gradient(90deg,transparent,rgba(60,45,25,.06) 55%,rgba(40,30,15,.2))}
+.pg.R::after{left:0;background:linear-gradient(270deg,transparent,rgba(60,45,25,.06) 55%,rgba(40,30,15,.2))}
+.rh{position:absolute;top:50px;left:0;right:0;text-align:center;font:400 13px var(--serif);letter-spacing:.2em;font-variant:small-caps;color:var(--meta)}
+.fol{position:absolute;left:0;right:0;bottom:46px;text-align:center;font:13px var(--serif);color:var(--meta);font-variant-numeric:oldstyle-nums}
+.win{position:absolute;top:96px;width:442px;height:609px;overflow:hidden}
+.pg.L .win{left:96px}.pg.R .win{left:62px}
+.flow{position:absolute;top:0;left:0;height:609px;width:1726px;column-width:442px;column-gap:200px;column-fill:auto;font:400 19.5px/1.5 var(--serif);text-align:justify;hyphens:auto}
+.flow p{margin:0;text-indent:1em}
+.anc{background:linear-gradient(transparent 90%,rgba(122,146,154,.45) 90%,rgba(122,146,154,.45) 97%,transparent 97%)}
+.anc.mine{background:linear-gradient(transparent 12%,rgba(255,214,40,.36) 12%,rgba(255,214,40,.36) 94%,transparent 94%)}
+.anc.on{background:linear-gradient(transparent 6%,rgba(31,74,92,.12) 6%,rgba(31,74,92,.12) 96%,transparent 96%),linear-gradient(transparent 90%,rgba(31,74,92,.75) 90%,rgba(31,74,92,.75) 97%,transparent 97%)}
+.mk{position:absolute;width:44px;font:500 13px/1 var(--serif);color:var(--ai-num);font-variant-numeric:oldstyle-nums;padding:6px 0}
+.pg.L .mk{text-align:right}.pg.R .mk{text-align:left}
+.mk.mine{color:var(--mine)} .mk.on{color:var(--acc)}
+/* shared note pieces */
+.lb{font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta)}
+.lb b{font-weight:500;color:var(--acc);margin-right:.5em;font-variant-numeric:oldstyle-nums;letter-spacing:0}
+.ans{font:400 16.5px/1.48 var(--serif);color:var(--ink)}
+.acts{font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--acc)}
+.acts span{color:var(--meta);margin:0 .4em}
+/* 1 popover */
+.pop{position:absolute;width:380px;padding:14px 18px 12px;border-radius:12px;background:#f6f2ea;box-shadow:0 0 0 1px rgba(32,26,19,.14),0 16px 36px rgba(0,0,0,.18);display:grid;gap:7px}
+.pop::before{content:"";position:absolute;top:-7px;left:var(--cx,40px);width:12px;height:12px;background:#f6f2ea;transform:rotate(45deg);box-shadow:-1px -1px 0 0 rgba(32,26,19,.14)}
+/* 2 footnote */
+.foot{position:absolute;left:96px;width:442px;display:grid;gap:4px}
+.foot hr{all:unset;display:block;width:70px;border-top:1px solid rgba(32,26,19,.35);margin-bottom:6px}
+.foot .ans{font-size:15.5px;line-height:1.42;text-indent:0}
+.foot .ans b{font-weight:500;color:var(--acc);margin-right:.45em;font-variant-numeric:oldstyle-nums}
+/* 3 lines part */
+.gloss{position:absolute;left:96px;width:442px;padding:10px 0 10px 18px;box-shadow:inset 1.5px 0 0 var(--acc);display:grid;gap:5px}
+.gloss .ans{font-size:16px;font-style:italic;color:#2e2a23}
+/* 4 desk slip */
+.slip{position:absolute;width:300px;padding:16px 18px 14px;background:#f3eee3;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 14px 30px rgba(0,0,0,.45);display:grid;gap:7px}
+svg.lead{position:absolute;left:0;top:0;width:1440px;height:900px;pointer-events:none;overflow:visible}
+/* 5 subtitle strip */
+.strip{position:absolute;left:120px;width:1200px;top:832px;height:58px;display:flex;align-items:center;gap:22px;padding:0 6px;color:var(--ink-ui)}
+.strip .lb{color:#9fb0b6;white-space:nowrap}.strip .lb b{color:#cfe0e6}
+.strip .ans{color:#e9e3d2;font-size:17px;flex:1}
+.strip .acts{color:#9fc1cd;white-space:nowrap}.strip .acts span{color:#8b8676}
+table{border-collapse:collapse;width:100%;font:15px/1.45 var(--ui);margin-top:30px}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+td{color:var(--ink-ui)} td:first-child{color:var(--muted);white-space:nowrap}
+</style>
+<div class="wrap">
+  <header style="display:grid;gap:12px"><h1>An explain, open in the spread</h1>
+  <p class="lead">Five ways the same note could open without leaving the two-page spread. The note is an explain on “lath and plaster” (note 4, left page). In each, the passage lights teal and its number turns teal; everything else on the spread stays as it is. “Open in margin” is always there for the full conversation.</p></header>
+
+  <div class="opt"><div class="k">Option 1</div><h2>Card under the line</h2>
+  <p><b>A small paper card drops just below the passage</b>, pointing at it, and covers a few lines until you close it. Closest to how the reader's pop-ups already work, so nothing new to learn. It hides text you may want to read next.</p>
+  <div class="stage" data-o="1"></div></div>
+
+  <div class="opt"><div class="k">Option 2</div><h2>Footnote at the foot of the page</h2>
+  <p><b>The page makes room at the bottom</b>: a short rule, then the note in smaller type with its number, as in a printed edition. The text above never moves or hides. The note sits some way from its line on a long page.</p>
+  <div class="stage" data-o="2"></div></div>
+
+  <div class="opt"><div class="k">Option 3</div><h2>The lines part</h2>
+  <p><b>The page opens under the line</b> and the note is set in italic between the lines, with a teal rule at its edge; the rest of the page slides down and closes again when you are done. Note and passage touch. The page reflows while it is open.</p>
+  <div class="stage" data-o="3"></div></div>
+
+  <div class="opt"><div class="k">Option 4</div><h2>A slip on the desk</h2>
+  <p><b>The book eases aside and a paper slip is laid on the desk</b> beside the outer margin, level with the line, with a hairline to the number. The page stays whole and untouched; it feels like a note tucked next to the book. It needs room, so the spread moves and shrinks a little.</p>
+  <div class="stage" data-o="4"></div></div>
+
+  <div class="opt"><div class="k">Option 5</div><h2>A caption under the book</h2>
+  <p><b>The note appears as one line under the spread</b>, like a caption, light on the dark desk. Nothing on the page is covered or moved. It only suits short notes; anything longer needs “open in margin”.</p>
+  <div class="stage" data-o="5"></div></div>
+
+  <table><tr><th>Option</th><th>Covers text</th><th>Moves text</th><th>Near the line</th><th>Long notes</th></tr>
+  <tr><td>1 Card under the line</td><td>Yes, a few lines</td><td>No</td><td>Yes</td><td>Fair, card grows</td></tr>
+  <tr><td>2 Footnote</td><td>No</td><td>Last lines move to the next page</td><td>No</td><td>Poor, eats the page</td></tr>
+  <tr><td>3 Lines part</td><td>No</td><td>Yes, while open</td><td>Yes</td><td>Fair</td></tr>
+  <tr><td>4 Desk slip</td><td>No</td><td>The whole book shifts</td><td>Level with it</td><td>Good</td></tr>
+  <tr><td>5 Caption</td><td>No</td><td>No</td><td>No</td><td>Poor, one line</td></tr></table>
+</div>
+<script>
+(() => {
+const P = ["There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs—commerce surrounds it with her surf. Right and left, the streets take you waterward. Its extreme downtown is the battery, where that noble mole is washed by waves, and cooled by breezes, which a few hours previous were out of sight of land. Look at the crowds of water-gazers there.", "Circumambulate the city of a dreamy Sabbath afternoon. Go from Corlears Hook to Coenties Slip, and from thence, by Whitehall, northward. What do you see?—Posted like silent sentinels all around the town, stand thousands upon thousands of mortal men fixed in ocean reveries. Some leaning against the spiles; some seated upon the pier-heads; some looking over the bulwarks of ships from China; some high aloft in the rigging, as if striving to get a still better seaward peep. But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks. How then is this? Are the green fields gone? What do they here?", "But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive. Strange! Nothing will content them but the extremest limit of the land; loitering under the shady lee of yonder warehouses will not suffice. No. They must get just as nigh the water as they possibly can without falling in. And there they stand—miles of them—leagues. Inlanders all, they come from lanes and alleys, streets and avenues—north, east, south, and west. Yet here they all unite. Tell me, does the magnetic virtue of the needles of the compasses of all those ships attract them thither?", "Once more. Say you are in the country; in some high land of lakes. Take almost any path you please, and ten to one it carries you down in a dale, and leaves you there by a pool in the stream. There is magic in it. Let the most absent-minded of men be plunged in his deepest reveries—stand that man on his legs, set his feet a-going, and he will infallibly lead you to water, if water there be in all that region. Should you ever be athirst in the great American desert, try this experiment, if your caravan happen to be supplied with a metaphysical professor. Yes, as every one knows, meditation and water are wedded for ever.", "But here is an artist. He desires to paint you the dreamiest, shadiest, quietest, most enchanting bit of romantic landscape in all the valley of the Saco. What is the chief element he employs? There stand his trees, each with a hollow trunk, as if a hermit and a crucifix were within; and here sleeps his meadow, and there sleep his cattle; and up from yonder cottage goes a sleepy smoke. Deep into distant woodlands winds a mazy way, reaching to overlapping spurs of mountains bathed in their hill-side blue. But though the picture lies thus tranced, and though this pine-tree shakes down its sighs like leaves upon this shepherd’s head, yet all were vain, unless the shepherd’s eye were fixed upon the magic stream before him. Go visit the Prairies in June, when for scores on scores of miles you wade knee-deep among Tiger-lilies—what is the one charm wanting?—Water—there is not a drop of water there! Were Niagara but a cataract of sand, would you travel your thousand miles to see it? Why did the poor poet of Tennessee, upon suddenly receiving two handfuls of silver, deliberate whether to buy him a coat, which he sadly needed, or invest his money in a pedestrian trip to Rockaway Beach? Why is almost every robust healthy boy with a robust healthy soul in him, at some time or other crazy to go to sea? Why upon your first voyage as a passenger, did you yourself feel such a mystical vibration, when first told that you and your ship were now out of sight of land? Why did the old Persians hold the sea holy? Why did the Greeks give it a separate deity, and own brother of Jove? Surely all this is not without meaning. And still deeper the meaning of that story of Narcissus, who because he could not grasp the tormenting, mild image he saw in the fountain, plunged into it and was drowned. But that same image, we ourselves see in all rivers and oceans. It is the image of the ungraspable phantom of life; and this is the key to it all."];
+const NOTES = [
+  {phrase: 'insular city of the Manhattoes'}, {phrase: 'Corlears Hook to Coenties Slip'},
+  {phrase: 'fixed in ocean reveries', mine: true}, {phrase: 'lath and plaster'},
+  {phrase: 'magnetic virtue of the needles'}, {phrase: 'meditation and water are wedded for ever', mine: true},
+  {phrase: 'valley of the Saco'}, {phrase: 'Narcissus'}];
+const OPEN = 3;
+const ANS = 'The materials of indoor walls. With “tied to counters, nailed to benches” he means people shut indoors all week at work.';
+let html = P.map(p => `<p>${p}</p>`).join('');
+NOTES.forEach((n, i) => { html = html.replace(n.phrase, `<span class="anc${n.mine ? ' mine' : ''}${i === OPEN ? ' on' : ''}" data-i="${i}">${n.phrase}</span>`); });
+const head = `<div class="lb"><b>4</b>explain</div>`;
+const acts = `<div class="acts">ask more<span>·</span>open in margin</div>`;
+
+document.querySelectorAll('.stage').forEach(stage => {
+  const o = +stage.dataset.o;
+  stage.innerHTML = `<div class="cv"><div class="book"><div class="cloth"></div><div class="block"></div>
+    <div class="pg L" style="left:0"><div class="rh">moby-dick</div><div class="win"><div class="flow">${html}</div></div><div class="marks"></div><div class="fol">40</div></div>
+    <div class="pg R" style="left:600px"><div class="rh">loomings</div><div class="win"><div class="flow" style="transform:translateX(-642px)">${html}</div></div><div class="marks"></div><div class="fol">41</div></div>
+  </div></div>`;
+  stage._o = o;
+});
+const fit = () => document.querySelectorAll('.stage').forEach(st => { st._S = st.clientWidth / 1440; st.firstChild.style.transform = `scale(${st._S})`; });
+addEventListener('resize', fit); fit();
+
+function build(stage) {
+  const o = stage._o, cv = stage.firstChild, book = cv.querySelector('.book'), pages = book.querySelectorAll('.pg');
+  const S = stage._S;
+  // marks: page-local y of every passage, numbered in reading order
+  const seen = {}; let n = 0; const marks = [];
+  pages.forEach((pg, k) => {
+    const win = pg.querySelector('.win').getBoundingClientRect(), top = pg.getBoundingClientRect().top;
+    pg.querySelectorAll('.anc').forEach(a => {
+      const r = a.getClientRects()[0]; if (!r) return;
+      const x = (r.left - win.left) / S, i = +a.dataset.i;
+      if (x >= -2 && x < 442 && !seen[i]) { seen[i] = ++n; marks.push({k, i, y: (r.top - top) / S, x, w: r.width / S}); }
+    });
+  });
+  marks.forEach(m => {
+    const el = document.createElement('div'); el.className = 'mk' + (NOTES[m.i].mine ? ' mine' : '') + (m.i === OPEN ? ' on' : '');
+    el.style.left = (m.k ? 516 : 40) + 'px'; el.style.top = (m.y - 3) + 'px'; el.textContent = seen[m.i];
+    pages[m.k].querySelector('.marks').append(el);
+  });
+  const t = marks.find(m => m.i === OPEN);         // the open note: left page
+  const p0 = pages[0], lineTop = t.y, lineBot = t.y + 29.25;
+  // canvas position of the passage (book at 120,50)
+  const ax = 120 + 96 + t.x, ay = 50 + lineTop;
+
+  if (o === 1) {
+    const c = document.createElement('div'); c.className = 'pop';
+    const left = Math.max(120 + 70, Math.min(ax - 40, 120 + 600 - 410));
+    c.style.left = left + 'px'; c.style.top = (50 + lineBot + 10) + 'px';
+    c.style.setProperty('--cx', (ax + t.w / 2 - left - 6) + 'px');
+    c.innerHTML = head + `<div class="ans">${ANS}</div>` + acts;
+    cv.append(c);
+  }
+  if (o === 2) {
+    const f = document.createElement('div'); f.className = 'foot';
+    f.innerHTML = `<hr><div class="ans"><b>4</b>${ANS}</div><div class="acts" style="margin-top:3px">ask more<span>·</span>open in margin</div>`;
+    p0.append(f);
+    const h = f.offsetHeight, lines = Math.ceil((h + 14) / 29.25);
+    p0.querySelector('.win').style.height = (609 - lines * 29.25) + 'px';
+    f.style.top = (96 + 609 - h + 4) + 'px';
+  }
+  if (o === 3) {
+    const win = p0.querySelector('.win'), cut = lineBot - 96;
+    const g = document.createElement('div'); g.className = 'gloss';
+    g.innerHTML = head + `<div class="ans">${ANS}</div>` + acts;
+    p0.append(g); g.style.top = (lineBot + 6) + 'px';
+    const H = g.offsetHeight + 12;
+    const rest = win.cloneNode(true); rest.style.top = (lineBot + H) + 'px'; rest.style.height = (609 - cut - H) + 'px';
+    rest.querySelector('.flow').style.top = (-cut) + 'px';
+    rest.querySelectorAll('.anc.on').forEach(a => a.classList.add('on'));
+    win.style.height = cut + 'px';
+    win.after(rest);
+  }
+  if (o === 4) {
+    const sc = .8, bx = 380, by = 110;
+    book.style.transform = `translate(${bx - 120}px,${by - 50}px) scale(${sc})`;
+    const my = by + (lineTop + 9) * sc;              // number position, canvas
+    const mx = bx + 40 * sc;
+    const s = document.createElement('div'); s.className = 'slip';
+    s.innerHTML = head + `<div class="ans">${ANS}</div>` + acts;
+    cv.append(s); s.style.left = '40px'; s.style.top = (my - 22) + 'px';
+    const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'lead');
+    svg.innerHTML = `<path d="M340 ${my} H${mx + 4}" stroke="rgba(238,231,208,.45)" stroke-width="1" fill="none"/><circle cx="${mx + 6}" cy="${my}" r="2" fill="#cfe0e6"/>`;
+    cv.append(svg);
+  }
+  if (o === 5) {
+    book.style.transform = 'translateY(-22px)';
+    const s = document.createElement('div'); s.className = 'strip';
+    s.innerHTML = `<div class="lb"><b>4</b>explain · lath and plaster</div><div class="ans">${ANS}</div><div class="acts">ask more<span>·</span>open in margin</div>`;
+    cv.append(s);
+  }
+}
+window.__ready = document.fonts.ready.then(() => { fit(); document.querySelectorAll('.stage').forEach(build); });
+})();
+</script>
