@@ -1,0 +1,125 @@
+<title>Chapter Openings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: a 1440x900 desk canvas (two-page spread, chapter opening on the left page, text running on to the right page via one column flow), then a 390x844 phone canvas beside its notes. Both canvases scale to fit. The opening is the same in every view: title, tapered rule, CHAPTER N., italic name, engraved drop cap three lines deep. */
+:root{color-scheme:dark;--wall:#151612;--ink-ui:#eee7d0;--muted:#b8b29f;--faint:#8b8676;--line:rgba(238,231,208,.14);
+ --paper:#ece7db;--ink:#0b0b0b;--meta:#6a6256;--acc:#1f4a5c;
+ --serif:'EB Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink-ui);font-family:var(--ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:34px 60px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:22px}
+h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)} h2{margin:0;font:500 26px/1.15 var(--serif)}
+.lead{margin:0;font:400 18.5px/1.5 var(--serif);color:var(--muted);max-width:74ch}
+.k{font:700 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+p.d{margin:0;font:400 17px/1.5 var(--serif);color:var(--muted);max-width:70ch}
+.stage{width:100%;aspect-ratio:1440/900;position:relative;overflow:hidden;border-radius:10px;background:radial-gradient(120% 90% at 50% 35%,#25281f,#111310)}
+.cv{position:absolute;left:0;top:0;transform-origin:0 0}
+/* book */
+.book{position:absolute;left:120px;top:50px;width:1200px;height:780px}
+.cloth{position:absolute;top:-11px;bottom:-13px;left:-11px;right:-11px;border-radius:6px;background:linear-gradient(180deg,#24404d,#1a313b);box-shadow:0 30px 60px rgba(0,0,0,.55)}
+.block{position:absolute;inset:0;box-shadow:-3px 2px 0 -1px var(--paper),-5px 3px 0 -1px #d9d0bd,3px 2px 0 -1px var(--paper),5px 3px 0 -1px #d9d0bd}
+.pg{position:absolute;top:0;width:600px;height:780px;background:var(--paper);color:var(--ink);overflow:hidden}
+.pg::after{content:"";position:absolute;top:0;bottom:0;width:56px;pointer-events:none}
+.pg.L::after{right:0;background:linear-gradient(90deg,transparent,rgba(60,45,25,.06) 55%,rgba(40,30,15,.2))}
+.pg.R::after{left:0;background:linear-gradient(270deg,transparent,rgba(60,45,25,.06) 55%,rgba(40,30,15,.2))}
+.rh{position:absolute;top:50px;left:0;right:0;text-align:center;font:400 13px var(--serif);letter-spacing:.2em;font-variant:small-caps;color:var(--meta)}
+.fol{position:absolute;left:0;right:0;bottom:46px;text-align:center;font:13px var(--serif);color:var(--meta);font-variant-numeric:oldstyle-nums}
+.win{position:absolute;top:96px;width:442px;height:609px;overflow:hidden}
+.pg.L .win{left:96px}.pg.R .win{left:62px}
+.flow{position:absolute;top:0;left:0;height:609px;width:1726px;column-width:442px;column-gap:200px;column-fill:auto;font:400 19.5px/1.5 var(--serif);text-align:justify;hyphens:auto}
+.flow p,.ph p{margin:0;text-indent:1em}
+.flow p.first,.ph p.first{text-indent:0}
+/* the chapter opening, sized per view with --u (1 = margin reader) */
+.op{text-align:center;color:var(--ink)}
+.op .bt{font:500 calc(48px*var(--u))/1 var(--serif);letter-spacing:.13em;padding-left:.13em}
+.op .rule{width:62%;height:3px;margin:calc(26px*var(--u)) auto 0;background:radial-gradient(50% 50% at 50% 50%,#1a1712 0,#1a1712 55%,rgba(26,23,18,.55) 85%,transparent 100%)}
+.op .ch{margin-top:calc(32px*var(--u));font:600 calc(30px*var(--u))/1 var(--serif);letter-spacing:.09em;padding-left:.09em}
+.op .cn{margin:calc(10px*var(--u)) 0 calc(40px*var(--u));font:italic 400 calc(21px*var(--u)) var(--serif);color:var(--meta)}
+.dc{float:left;width:var(--dc);height:var(--dc);margin:var(--dt) calc(var(--dc)*.15) 0 0}
+.dc svg{display:block;width:100%;height:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.chrome{position:absolute;inset:0;pointer-events:none;font:14px var(--ui);color:var(--muted)}
+.chrome .tl{position:absolute;left:24px;top:8px}
+.seg{position:absolute;right:24px;top:4px;display:flex;gap:2px;font:400 14px var(--serif);letter-spacing:.14em;font-variant:small-caps}
+.seg span{color:var(--faint);padding:4px 10px;border-radius:999px}.seg span.on{color:var(--ink-ui);box-shadow:inset 0 0 0 1px rgba(238,231,208,.3)}
+.bot{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:14px var(--serif);color:#9a937f}
+/* phone */
+.row{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:34px;align-items:start}
+@media (max-width:760px){.row{grid-template-columns:1fr}}
+.phone{width:100%;max-width:380px;aspect-ratio:390/844;position:relative;overflow:hidden;border-radius:34px;background:var(--paper);box-shadow:0 0 0 9px #0b0c0a,0 0 0 10px #2a2c27}
+.ph{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;color:var(--ink)}
+.ph .top{position:absolute;left:0;right:0;top:0;height:92px;padding:54px 20px 0;display:flex;justify-content:space-between;font:15px var(--ui);color:var(--meta)}
+.ph .body{position:absolute;left:24px;right:24px;top:110px;bottom:70px;overflow:hidden;font:400 19px/1.5 var(--serif);text-align:justify;hyphens:auto}
+.ph .tabs{position:absolute;left:0;right:0;bottom:0;height:64px;border-top:1px solid rgba(32,26,19,.1);display:flex;justify-content:space-around;align-items:center;padding-bottom:10px;font:12.5px var(--ui);color:#9a9183}
+.ph .tabs b{font-weight:600;color:var(--acc)}
+ul.notes{margin:0;padding-left:18px;font:400 17px/1.55 var(--serif);color:var(--muted)}
+ul.notes b{color:var(--ink-ui);font-weight:500}
+</style>
+<div class="wrap">
+  <header style="display:grid;gap:12px"><h1>Chapter openings, everywhere</h1>
+  <p class="lead">The opening agreed for the margin reader, set the same way on the two-page spread and on a phone: the book’s title in spaced capitals over a tapered rule, “CHAPTER 1.” in bold capitals, the chapter’s name in italic, then an engraved initial three lines deep with the text wrapping round it. Only the size changes.</p></header>
+
+  <div style="display:grid;gap:10px"><div class="k">Two-page spread</div>
+  <p class="d">A new chapter always starts at the top of a page. The opening takes the upper part of that page and the text runs on into the facing page as usual; running head and page number are left off the opening page, as in print.</p>
+  <div class="stage" id="spread"><div class="cv" style="width:1440px;height:900px">
+    <div class="book"><div class="cloth"></div><div class="block"></div>
+      <div class="pg L" style="left:0"><div class="win"><div class="flow" id="f0"></div></div><div class="fol">1</div></div>
+      <div class="pg R" style="left:600px"><div class="rh">loomings</div><div class="win"><div class="flow" id="f1" style="transform:translateX(-642px)"></div></div><div class="fol">2</div></div>
+    </div>
+    <div class="chrome"><span class="tl">← Library</span><div class="seg"><span class="on">spread</span><span>margin</span></div><div class="bot">Loomings · 0% of chapter</div></div>
+  </div></div></div>
+
+  <div style="display:grid;gap:10px"><div class="k">Phone</div>
+  <div class="row">
+    <div class="phone" id="phone"><div class="ph" id="ph">
+      <div class="top"><span>‹ Library</span><span>Loomings</span><span>Aa</span></div>
+      <div class="body" id="pb"></div>
+      <div class="tabs"><b>Read</b><span>Compare</span><span>Chat</span><span>Feed</span><span>Cast</span></div>
+    </div></div>
+    <div style="display:grid;gap:12px">
+      <p class="d">The same opening at phone size: the title and chapter number scale down, the initial keeps its three-line drop at the phone’s line height. The reader’s own top bar and tabs are as they are today and are drawn here only for context.</p>
+      <ul class="notes">
+        <li><b>Title</b> 30 px on the phone, 34 px in the spread, 48 px in the margin reader.</li>
+        <li><b>Initial</b> always three lines deep: its top on the first line’s capitals, its foot on the third line’s baseline.</li>
+        <li><b>First paragraph</b> has no indent; every later one does.</li>
+        <li><b>Quotation marks</b> before the first letter stay with the text, outside the initial.</li>
+      </ul>
+    </div>
+  </div></div>
+</div>
+<script>
+(() => {
+const P = ["Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. It is a way I have of driving off the spleen and regulating the circulation. Whenever I find myself growing grim about the mouth; whenever it is a damp, drizzly November in my soul; whenever I find myself involuntarily pausing before coffin warehouses, and bringing up the rear of every funeral I meet; and especially whenever my hypos get such an upper hand of me, that it requires a strong moral principle to prevent me from deliberately stepping into the street, and methodically knocking people’s hats off—then, I account it high time to get to sea as soon as I can. This is my substitute for pistol and ball. With a philosophical flourish Cato throws himself upon his sword; I quietly take to the ship. There is nothing surprising in this. If they but knew it, almost all men in their degree, some time or other, cherish very nearly the same feelings towards the ocean with me.", "There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs—commerce surrounds it with her surf. Right and left, the streets take you waterward. Its extreme downtown is the battery, where that noble mole is washed by waves, and cooled by breezes, which a few hours previous were out of sight of land. Look at the crowds of water-gazers there.", "Circumambulate the city of a dreamy Sabbath afternoon. Go from Corlears Hook to Coenties Slip, and from thence, by Whitehall, northward. What do you see?—Posted like silent sentinels all around the town, stand thousands upon thousands of mortal men fixed in ocean reveries. Some leaning against the spiles; some seated upon the pier-heads; some looking over the bulwarks of ships from China; some high aloft in the rigging, as if striving to get a still better seaward peep. But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks. How then is this? Are the green fields gone? What do they here?", "But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive. Strange! Nothing will content them but the extremest limit of the land; loitering under the shady lee of yonder warehouses will not suffice. No. They must get just as nigh the water as they possibly can without falling in. And there they stand—miles of them—leagues. Inlanders all, they come from lanes and alleys, streets and avenues—north, east, south, and west. Yet here they all unite. Tell me, does the magnetic virtue of the needles of the compasses of all those ships attract them thither?", "Once more. Say you are in the country; in some high land of lakes. Take almost any path you please, and ten to one it carries you down in a dale, and leaves you there by a pool in the stream. There is magic in it. Let the most absent-minded of men be plunged in his deepest reveries—stand that man on his legs, set his feet a-going, and he will infallibly lead you to water, if water there be in all that region. Should you ever be athirst in the great American desert, try this experiment, if your caravan happen to be supplied with a metaphysical professor. Yes, as every one knows, meditation and water are wedded for ever.", "But here is an artist. He desires to paint you the dreamiest, shadiest, quietest, most enchanting bit of romantic landscape in all the valley of the Saco. What is the chief element he employs? There stand his trees, each with a hollow trunk, as if a hermit and a crucifix were within; and here sleeps his meadow, and there sleep his cattle; and up from yonder cottage goes a sleepy smoke. Deep into distant woodlands winds a mazy way, reaching to overlapping spurs of mountains bathed in their hill-side blue. But though the picture lies thus tranced, and though this pine-tree shakes down its sighs like leaves upon this shepherd’s head, yet all were vain, unless the shepherd’s eye were fixed upon the magic stream before him. Go visit the Prairies in June, when for scores on scores of miles you wade knee-deep among Tiger-lilies—what is the one charm wanting?—Water—there is not a drop of water there! Were Niagara but a cataract of sand, would you travel your thousand miles to see it? Why did the poor poet of Tennessee, upon suddenly receiving two handfuls of silver, deliberate whether to buy him a coat, which he sadly needed, or invest his money in a pedestrian trip to Rockaway Beach? Why is almost every robust healthy boy with a robust healthy soul in him, at some time or other crazy to go to sea? Why upon your first voyage as a passenger, did you yourself feel such a mystical vibration, when first told that you and your ship were now out of sight of land? Why did the old Persians hold the sea holy? Why did the Greeks give it a separate deity, and own brother of Jove? Surely all this is not without meaning. And still deeper the meaning of that story of Narcissus, who because he could not grasp the tormenting, mild image he saw in the fountain, plunged into it and was drowned. But that same image, we ourselves see in all rivers and oceans. It is the image of the ungraspable phantom of life; and this is the key to it all.", "Now, when I say that I am in the habit of going to sea whenever I begin to grow hazy about the eyes, and begin to be over conscious of my lungs, I do not mean to have it inferred that I ever go to sea as a passenger. For to go as a passenger you must needs have a purse, and a purse is but a rag unless you have something in it. Besides, passengers get sea-sick—grow quarrelsome—don’t sleep of nights—do not enjoy themselves much, as a general thing;—no, I never go as a passenger; nor, though I am something of a salt, do I ever go to sea as a Commodore, or a Captain, or a Cook. I abandon the glory and distinction of such offices to those who like them. For my part, I abominate all honorable respectable toils, trials, and tribulations of every kind whatsoever. It is quite as much as I can do to take care of myself, without taking care of ships, barques, brigs, schooners, and what not. And as for going as cook,—though I confess there is considerable glory in that, a cook being a sort of officer on ship-board—yet, somehow, I never fancied broiling fowls;—though once broiled, judiciously buttered, and judgmatically salted and peppered, there is no one who will speak more respectfully, not to say reverentially, of a broiled fowl than I will. It is out of the idolatrous dotings of the old Egyptians upon broiled ibis and roasted river horse, that you see the mummies of those creatures in their huge bake-houses the pyramids.", "No, when I go to sea, I go as a simple sailor, right before the mast, plumb down into the forecastle, aloft there to the royal mast-head. True, they rather order me about some, and make me jump from spar to spar, like a grasshopper in a May meadow. And at first, this sort of thing is unpleasant enough. It touches one’s sense of honor, particularly if you come of an old established family in the land, the Van Rensselaers, or Randolphs, or Hardicanutes. And more than all, if just previous to putting your hand into the tar-pot, you have been lording it as a country schoolmaster, making the tallest boys stand in awe of you. The transition is a keen one, I assure you, from a schoolmaster to a sailor, and requires a strong decoction of Seneca and the Stoics to enable you to grin and bear it. But even this wears off in time.", "What of it, if some old hunks of a sea-captain orders me to get a broom and sweep down the decks? What does that indignity amount to, weighed, I mean, in the scales of the New Testament? Do you think the archangel Gabriel thinks anything the less of me, because I promptly and respectfully obey that old hunks in that particular instance? Who ain’t a slave? Tell me that. Well, then, however the old sea-captains may order me about—however they may thump and punch me about, I have the satisfaction of knowing that it is all right; that everybody else is one way or other served in much the same way—either in a physical or metaphysical point of view, that is; and so the universal thump is passed round, and all hands should rub each other’s shoulder-blades, and be content.", "Again, I always go to sea as a sailor, because they make a point of paying me for my trouble, whereas they never pay passengers a single penny that I ever heard of. On the contrary, passengers themselves must pay. And there is all the difference in the world between paying and being paid. The act of paying is perhaps the most uncomfortable infliction that the two orchard thieves entailed upon us. But _being paid_,—what will compare with it? The urbane activity with which a man receives money is really marvellous, considering that we so earnestly believe money to be the root of all earthly ills, and that on no account can a monied man enter heaven. Ah! how cheerfully we consign ourselves to perdition!", "Finally, I always go to sea as a sailor, because of the wholesome exercise and pure air of the fore-castle deck. For as in this world, head winds are far more prevalent than winds from astern (that is, if you never violate the Pythagorean maxim), so for the most part the Commodore on the quarter-deck gets his atmosphere at second hand from the sailors on the forecastle. He thinks he breathes it first; but not so. In much the same way do the commonalty lead their leaders in many other things, at the same time that the leaders little suspect it. But wherefore it was that after having repeatedly smelt the sea as a merchant sailor, I should now take it into my head to go on a whaling voyage; this the invisible police officer of the Fates, who has the constant surveillance of me, and secretly dogs me, and influences me in some unaccountable way—he can better answer than any one else. And, doubtless, my going on this whaling voyage, formed part of the grand programme of Providence that was drawn up a long time ago. It came in as a sort of brief interlude and solo between more extensive performances. I take it that this part of the bill must have run something like this:", "“_Grand Contested Election for the Presidency of the United States._ “WHALING VOYAGE BY ONE ISHMAEL. “BLOODY BATTLE IN AFFGHANISTAN.”", "Though I cannot tell why it was exactly that those stage managers, the Fates, put me down for this shabby part of a whaling voyage, when others were set down for magnificent parts in high tragedies, and short and easy parts in genteel comedies, and jolly parts in farces—though I cannot tell why this was exactly; yet, now that I recall all the circumstances, I think I can see a little into the springs and motives which being cunningly presented to me under various disguises, induced me to set about performing the part I did, besides cajoling me into the delusion that it was a choice resulting from my own unbiased freewill and discriminating judgment.", "Chief among these motives was the overwhelming idea of the great whale himself. Such a portentous and mysterious monster roused all my curiosity. Then the wild and distant seas where he rolled his island bulk; the undeliverable, nameless perils of the whale; these, with all the attending marvels of a thousand Patagonian sights and sounds, helped to sway me to my wish. With other men, perhaps, such things would not have been inducements; but as for me, I am tormented with an everlasting itch for things remote. I love to sail forbidden seas, and land on barbarous coasts. Not ignoring what is good, I am quick to perceive a horror, and could still be social with it—would they let me—since it is but well to be on friendly terms with all the inmates of the place one lodges in.", "By reason of these things, then, the whaling voyage was welcome; the great flood-gates of the wonder-world swung open, and in the wild conceits that swayed me to my purpose, two and two there floated into my inmost soul, endless processions of the whale, and, mid most of them all, one grand hooded phantom, like a snow hill in the air."], TITLE = "Chapter 1 — Loomings";
+const NAME = TITLE.replace(/^Chapter \d+\s*[—-]\s*/, '') + '.';
+function dropCap(L) {
+  const paper = '#efe7d2', ink = '#1d1914';
+  const curl = `<path d="M5.5 22 C5.5 11 11 5.5 22 5.5"/><path d="M9 18 c0-5 3-8.5 8-9 c3 0 4.5 2.4 3.2 4.4 c-1.3 1.8-4 1-3.6-1"/><path d="M7.5 27 c2.5-1 4-3 4-6"/><path d="M27 7.5 c-1 2.5-3 4-6 4"/>`
+    + `<ellipse cx="13.5" cy="24" rx="3" ry="1.3" transform="rotate(-60 13.5 24)"/><ellipse cx="24" cy="13.5" rx="3" ry="1.3" transform="rotate(-30 24 13.5)"/><circle cx="9.2" cy="9.2" r="1.3"/>`;
+  const corners = [0, 90, 180, 270].map(r => `<g transform="rotate(${r} 34 34)">${curl}</g>`).join('');
+  const flower = [0, 45, 90, 135].map(r => `<ellipse cx="34" cy="34" rx="15" ry="4.2" transform="rotate(${r} 34 34)"/>`).join('');
+  return `<span class="dc" aria-hidden="true"><svg viewBox="0 0 68 68"><rect width="68" height="68" fill="${ink}"/>`
+    + `<rect x="2.5" y="2.5" width="63" height="63" fill="none" stroke="${paper}" stroke-opacity=".75" stroke-width=".9"/>`
+    + `<rect x="4.6" y="4.6" width="58.8" height="58.8" fill="none" stroke="${paper}" stroke-opacity=".35" stroke-width=".6"/>`
+    + `<g fill="none" stroke="${paper}" stroke-opacity=".72" stroke-width="1.05" stroke-linecap="round">${corners}</g>`
+    + `<g fill="none" stroke="${paper}" stroke-opacity=".32" stroke-width=".8">${flower}</g>`
+    + `<text x="34" y="51" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-size="50" font-weight="500" fill="${paper}" stroke="${ink}" stroke-width="3.4" paint-order="stroke">${L}</text></svg></span>`;
+}
+// opening + text; the first letter becomes the initial, leading quotes stay in the text
+function opening(u, dc, dt) {
+  const first = P[0].replace(/^([“"‘']?)([A-Za-z])/, (m, q, L) => q + dropCap(L) + `<span class="sr">${L}</span>`);
+  return `<div class="op" style="--u:${u}"><div class="bt">MOBY-DICK</div><div class="rule"></div><div class="ch">CHAPTER 1.</div><div class="cn">${NAME}</div></div>`
+    + `<div style="--dc:${dc}px;--dt:${dt}px"><p class="first">${first}</p>${P.slice(1).map(p => `<p>${p}</p>`).join('')}</div>`;
+}
+// spread: 19.5/29.25 → initial 71 px, top 8; phone: 19/28.5 → 69 px, top 8; title scale 34/48 and 30/48
+document.getElementById('f0').innerHTML = document.getElementById('f1').innerHTML = opening(34 / 48, 71, 8);
+document.getElementById('pb').innerHTML = opening(30 / 48, 69, 8);
+const fit = () => {
+  const st = document.getElementById('spread'); st.firstElementChild.style.transform = `scale(${st.clientWidth / 1440})`;
+  const ph = document.getElementById('phone'); document.getElementById('ph').style.transform = `scale(${ph.clientWidth / 390})`;
+};
+addEventListener('resize', fit); fit();
+window.__ready = document.fonts.ready.then(fit);
+})();
+</script>
