@@ -53,12 +53,18 @@ public class MainActivity extends BridgeActivity {
                 if ("https".equals(request.getUrl().getScheme()) && "localhost".equals(request.getUrl().getHost())
                     && "GET".equals(request.getMethod()) && request.getUrl().getPath() != null
                     && (request.getUrl().getPath().startsWith("/data/") || request.getUrl().getPath().startsWith("/covers/") || request.getUrl().getPath().startsWith("/lab/prefaces/"))) {
-                    NativeBooksStore store = NativeBooksStore.get(getApplicationContext());
-                    WebResourceResponse cached = store.asset(request.getUrl().getPath());
-                    if (cached != null) return cached;
-                    // A book not on this device yet reads from tinct.app while it downloads (nativeBooks.ts).
-                    WebResourceResponse remote = store.remote(request.getUrl().getPath());
-                    if (remote != null) return remote;
+                    // Anything thrown here is re-thrown on the UI thread and closes the app: a file that cannot be
+                    // served falls through to the bundled assets (a missing image) instead.
+                    try {
+                        NativeBooksStore store = NativeBooksStore.get(getApplicationContext());
+                        WebResourceResponse cached = store.asset(request.getUrl().getPath());
+                        if (cached != null) return cached;
+                        // A book not on this device yet reads from tinct.app while it downloads (nativeBooks.ts).
+                        WebResourceResponse remote = store.remote(request.getUrl().getPath());
+                        if (remote != null) return remote;
+                    } catch (Throwable error) {
+                        android.util.Log.e("TinctBooks", "Could not serve " + request.getUrl().getPath(), error);
+                    }
                 }
                 return super.shouldInterceptRequest(view, request);
             }
