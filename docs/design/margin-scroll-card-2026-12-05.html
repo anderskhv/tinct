@@ -17,7 +17,7 @@ h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)}
 .cv{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0}
 .scroller{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(32,26,19,.25) transparent}
 .content{position:relative;width:1440px}
-.page{position:absolute;left:150px;top:34px;width:820px;background:linear-gradient(90deg,rgba(40,30,15,.14),rgba(60,45,25,.04) 24px,transparent 44px) var(--paper);box-shadow:0 0 0 1px rgba(32,26,19,.08);padding:40px 66px 120px}
+.page{position:absolute;left:150px;top:66px;width:820px;background:linear-gradient(90deg,rgba(40,30,15,.14),rgba(60,45,25,.04) 24px,transparent 44px) var(--paper);box-shadow:0 0 0 1px rgba(32,26,19,.08);padding:40px 66px 120px}
 /* the book's cloth border: down the spine side and along the head, as in the paged mockup */
 .page::before{content:"";position:absolute;top:-5px;left:-6px;right:0;bottom:0;z-index:-1;border-radius:3px 0 0 0;background:linear-gradient(180deg,#24404d,#1a313b)}
 /* chapter opening: book title, tapered rule, chapter number, then an engraved drop cap */
@@ -64,7 +64,7 @@ h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)}
 .askbar{position:absolute;left:1010px;width:380px;bottom:0;padding:22px 0 26px 16px;background:linear-gradient(180deg,rgba(228,221,205,0),#e4ddcd 30%);pointer-events:auto}
 .askbar .field{margin:0}
 .prog{position:absolute;left:24px;bottom:12px;font:14px var(--serif);color:#6a6256}
-.topfade{position:absolute;left:990px;right:0;top:0;height:56px;background:linear-gradient(180deg,#e4ddcd 55%,rgba(228,221,205,0))}
+.topfade{position:absolute;left:0;right:0;top:0;height:62px;background:linear-gradient(180deg,#e4ddcd 55%,rgba(228,221,205,0))}
 .notes-k{font:700 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 28px}
 .grid b{display:block;font:500 17px var(--serif);color:var(--ink-ui);margin-bottom:4px}
@@ -78,7 +78,7 @@ h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)}
       <div class="page" id="page"><div class="bt">MOBY-DICK</div><div class="rule"></div><div class="ch" id="chno">CHAPTER 1.</div><div class="cn" id="title"></div><div class="ai">primer · catch me up</div><div class="txt" id="txt"></div></div>
       <div class="col" id="col"></div>
     </div></div>
-    <div class="chrome"><div class="topfade"></div><span class="tl">← Library</span><div class="seg"><span>spread</span><span class="on">margin</span></div>
+    <div class="chrome"><div class="topfade"></div><div class="hdr" style="position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;justify-content:center;color:#3d372e;font-family:var(--serif)"><span style="position:absolute;left:30px;font:20px var(--ui)">←</span><span style="font:600 17px var(--serif)">Moby Dick</span><span style="margin:0 10px;opacity:.5">·</span><i style="font-size:16px;opacity:.85">Chapter 1 — Loomings</i><span style="margin-left:8px;font-size:12px;opacity:.7">∨</span><span style="position:absolute;right:30px;display:flex;gap:30px;align-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M9 3.5v17M12 8h4M12 11.5h4"/></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg><span style="font:600 17px var(--serif)">Aa</span><span style="font:500 21px var(--serif)">t</span></span></div>
       <div class="askbar"><div class="field"><span class="ph">Ask about this chapter</span><span class="go">ask</span></div></div>
       <div class="prog" id="prog">Loomings · 0%</div></div>
   </div></div>
