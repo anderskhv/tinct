@@ -17,7 +17,9 @@ h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)}
 .cv{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0}
 .scroller{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(32,26,19,.25) transparent}
 .content{position:relative;width:1440px}
-.page{position:absolute;left:150px;top:34px;width:820px;background:var(--paper);box-shadow:0 0 0 1px rgba(32,26,19,.08);padding:40px 66px 120px}
+.page{position:absolute;left:150px;top:34px;width:820px;background:linear-gradient(90deg,rgba(40,30,15,.14),rgba(60,45,25,.04) 24px,transparent 44px) var(--paper);box-shadow:0 0 0 1px rgba(32,26,19,.08);padding:40px 66px 120px}
+/* the book's cloth border: down the spine side and along the head, as in the paged mockup */
+.page::before{content:"";position:absolute;top:-5px;left:-6px;right:0;bottom:0;z-index:-1;border-radius:3px 0 0 0;background:linear-gradient(180deg,#24404d,#1a313b)}
 .page .chap{font:400 13px var(--serif);letter-spacing:.2em;font-variant:small-caps;color:var(--meta);text-align:center}
 .page h2{margin:14px 0 44px;text-align:center;font:500 34px var(--serif);color:var(--ink)}
 .txt{font:400 21.5px/1.5 var(--serif);color:var(--ink);text-align:justify;hyphens:auto}
@@ -63,7 +65,7 @@ h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)}
 </style>
 <div class="wrap">
   <header style="display:grid;gap:12px"><h1>Margin reader, scrolling, with the card</h1>
-  <p class="lead">Today’s margin reader: one plain page that scrolls, the notes column beside it. The one change is the open note, which is now the same card the spread uses, with the ask field at its foot. Scroll the page, click a folded note or a lit passage to open it.</p></header>
+  <p class="lead">Today’s margin reader: one page that scrolls, with the book’s border down the side and along the top, and the notes column beside it. The one change is the open note, which is now the same card the spread uses, with the ask field at its foot. Scroll the page, click a folded note or a lit passage to open it.</p></header>
   <div class="stage" id="stage"><div class="cv" id="cv">
     <div class="scroller" id="sc"><div class="content" id="content">
       <div class="page" id="page"><div class="chap">chapter 1</div><h2 id="title"></h2><div class="txt" id="txt"></div></div>
@@ -74,7 +76,7 @@ h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)}
       <div class="prog" id="prog">Loomings · 0%</div></div>
   </div></div>
   <section class="grid">
-    <div><b>Plain page, scrolling</b><p>No page edges, no binding, no page turns: the page is as it is today and scrolls through the chapter.</p></div>
+    <div><b>A book page, scrolling</b><p>The page keeps the book’s cloth border down the spine side and along the head, so it still reads as a book, but there are no stacked page edges and no page turns: it scrolls through the chapter.</p></div>
     <div><b>The card is shared</b><p>An open note looks the same here and in the spread: a paper card with its label, the answer, and an ask field at its foot. One note open at a time.</p></div>
     <div><b>Notes travel with their lines</b><p>Folded notes sit level with their passages and scroll with them; opening one pushes the notes below it down rather than covering them.</p></div>
   </section>
@@ -96,7 +98,7 @@ let OPEN = 3;
 let html = P.map(p => `<p>${p}</p>`).join('');
 NOTES.forEach((n, i) => { html = html.replace(n.phrase, `<span class="anc${n.mine ? ' mine' : ''}" data-i="${i}">${n.phrase}</span>`); });
 document.getElementById('txt').innerHTML = html;
-document.getElementById('title').textContent = TITLE;
+document.getElementById('title').textContent = TITLE.replace(/^Chapter \d+\s*[—-]\s*/, '');
 const cv = document.getElementById('cv'), stage = document.getElementById('stage'), sc = document.getElementById('sc'), content = document.getElementById('content'), page = document.getElementById('page'), col = document.getElementById('col');
 let S = 1;
 const fit = () => { S = stage.clientWidth / 1440; cv.style.transform = `scale(${S})`; };
