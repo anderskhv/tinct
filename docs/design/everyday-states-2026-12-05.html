@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <style>
-/* Layout: six numbered sections down a dark wall; each holds captioned frames: 1440x900 desktop canvases (spread on a desk, margin reader on its room colour) and 390x844 phone canvases, all drawn at full size and scaled to fit their card. */
+/* Layout: six numbered sections down a dark wall; each holds captioned frames: 1440x900 desktop canvases (spread in a plain dark room, no desk texture; margin reader on its room colour) and 390x844 phone canvases, all drawn at full size and scaled to fit their card. */
 :root{color-scheme:dark;--wall:#151612;--card:#1e1f1a;--ink-ui:#eee7d0;--muted:#b8b29f;--faint:#8b8676;--gold:#d6bd7d;--line:rgba(238,231,208,.14);
  --paper:#ece7db;--ink:#1a1712;--meta:#6a6256;--acc:#1f4a5c;--hair:rgba(32,26,19,.16);--ai-num:#9fb0b6;--mine:#a67c12;--mine-rule:#e0b437;
  --serif:'EB Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
@@ -55,21 +55,22 @@ figcaption b{color:var(--ink-ui);font-weight:600}
 .arule{position:absolute;width:2px;border-radius:1px;background:var(--acc);opacity:.62}
 
 /* ---------- spread ---------- */
-.book{position:absolute;left:120px;top:50px;width:1200px;height:780px}
-.cloth{position:absolute;top:-11px;bottom:-13px;left:-11px;right:-11px;border-radius:6px;background:linear-gradient(180deg,#24404d,#1a313b);box-shadow:0 30px 60px rgba(0,0,0,.55)}
+/* agreed geometry: header 56 px, cloth top 30 px below it; pages 656 x 720, outer margin 74, inner 50, measure 532, 20 lines */
+.book{position:absolute;left:64px;top:97px;width:1312px;height:720px}
+.cloth{position:absolute;top:-11px;bottom:-13px;left:-11px;right:-11px;border-radius:6px;background:linear-gradient(90deg,rgba(255,240,210,.09),rgba(255,240,210,0) 35%),linear-gradient(180deg,#24404d,#1a313b);box-shadow:0 30px 60px rgba(0,0,0,.55)}
+.lamp{position:absolute;inset:0;background:radial-gradient(60% 70% at 18% 30%,rgba(255,220,160,.1),rgba(255,220,160,0) 70%);pointer-events:none}
 .block{position:absolute;inset:0;box-shadow:-3px 2px 0 -1px var(--paper),-5px 3px 0 -1px #d9d0bd,3px 2px 0 -1px var(--paper),5px 3px 0 -1px #d9d0bd}
-.pg{position:absolute;top:0;width:600px;height:780px;background:var(--paper);color:var(--ink);overflow:hidden}
-.pg::after{content:"";position:absolute;top:0;bottom:0;width:56px;pointer-events:none}
-.pg.L::after{right:0;background:linear-gradient(90deg,transparent,rgba(60,45,25,.06) 55%,rgba(40,30,15,.2))}
-.pg.R::after{left:0;background:linear-gradient(270deg,transparent,rgba(60,45,25,.06) 55%,rgba(40,30,15,.2))}
-.rh{position:absolute;top:50px;left:0;right:0;text-align:center;font:400 13px var(--serif);letter-spacing:.2em;font-variant:small-caps;color:var(--meta)}
-.fol{position:absolute;left:0;right:0;bottom:46px;text-align:center;font:13px var(--serif);color:var(--meta);font-variant-numeric:oldstyle-nums}
-.win{position:absolute;top:96px;width:442px;height:609px;overflow:hidden}
-.pg.L .win{left:96px}.pg.R .win{left:62px}
-.flow{position:absolute;top:0;left:0;height:609px;width:19060px;column-width:442px;column-gap:200px;column-fill:auto;font:400 19.5px/1.5 var(--serif);text-align:justify;hyphens:auto}
+.pg{position:absolute;top:0;width:656px;height:720px;background:var(--paper);color:var(--ink);overflow:hidden;isolation:isolate}
+/* fold (e), lamp from the left: left page brighter, right page's inner edge in shade; drawn under the text */
+.pg::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+.pg.L::after{background:linear-gradient(270deg,rgba(52,38,18,.13) 0,rgba(52,38,18,0) 16px),linear-gradient(90deg,rgba(255,250,236,.3),rgba(255,250,236,.06) 80%,rgba(255,250,236,0))}
+.pg.R::after{background:linear-gradient(90deg,rgba(38,26,10,.38) 0,rgba(38,26,10,.18) 12px,rgba(38,26,10,.08) 38px,rgba(38,26,10,.03) 90px,rgba(38,26,10,0) 150px),linear-gradient(rgba(38,26,10,.045),rgba(38,26,10,.045))}
+.rh{position:absolute;top:36px;left:0;right:0;text-align:center;font:400 13px var(--serif);letter-spacing:.2em;font-variant:small-caps;color:var(--meta)}
+.fol{position:absolute;left:0;right:0;bottom:28px;text-align:center;font:13px var(--serif);color:var(--meta);font-variant-numeric:oldstyle-nums}
+.win{position:absolute;top:70px;width:532px;height:585px;overflow:hidden}
+.pg.L .win{left:74px}.pg.R .win{left:50px}
+.flow{position:absolute;top:0;left:0;height:585px;width:23224px;column-width:532px;column-gap:200px;column-fill:auto;font:400 19.5px/1.5 var(--serif);text-align:justify;hyphens:auto}
 .ov{position:absolute;inset:0;pointer-events:none}
-.mk{position:absolute;width:44px;font:500 13px/1 var(--serif);color:var(--ai-num);font-variant-numeric:oldstyle-nums}
-.pg.L .mk{left:40px;text-align:right}.pg.R .mk{left:516px}
 /* desktop header (production) */
 .hdr{position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;justify-content:center;font-family:var(--serif)}
 .hdr .bk{font:600 17px var(--serif)}.hdr .dot{margin:0 10px;opacity:.5}.hdr i{font-size:16px;opacity:.85}.hdr .v{margin-left:8px;font-size:12px;opacity:.7}
@@ -78,6 +79,8 @@ figcaption b{color:var(--ink-ui);font-weight:600}
 .hdr .r{position:absolute;right:30px;display:flex;gap:30px;align-items:center}
 .hdr.dark{color:#b8b29f}.hdr.dark .ed{color:#9fc1cd}
 .hdr.lite{color:#3d372e}.hdr.lite .ed{color:var(--acc)}
+.hdr.quiet{color:#6f6a5c}.hdr.quiet i{opacity:1}.hdr.quiet .bk{font-weight:500}
+.hdr.quiet.lite{color:#a59c88}
 .bot{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:14px var(--serif);color:#9a937f}
 /* production audio bar */
 .abar{position:absolute;left:50%;transform:translateX(-50%);width:580px;height:48px;border-radius:24px;background:#f4f0e8;box-shadow:0 0 0 1px rgba(32,26,19,.12),0 10px 26px rgba(0,0,0,.18);display:flex;align-items:center;gap:22px;padding:0 18px 0 20px;font:14px var(--ui);color:#3d372e}
@@ -97,9 +100,10 @@ figcaption b{color:var(--ink-ui);font-weight:600}
 .cb p{margin:0 0 7px}.cb h4{margin:9px 0 1px;font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--acc)}
 .cb h4:first-child{margin-top:2px}
 .cb .ref{font-style:italic;color:var(--meta);font-size:15px}
-.field{margin-top:10px;display:flex;align-items:baseline;gap:8px;border-bottom:1px solid var(--hair);padding:2px 0 5px}
-.field .ph{font:italic 400 15.5px var(--serif);color:#9a9183;flex:1}
-.field .go{font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--acc)}
+/* ask field: production's rounded outline with mic, talk and send at its right end */
+.field{margin-top:12px;display:flex;align-items:center;gap:14px;border:1px solid #cfc6b4;border-radius:15px;padding:8px 14px;background:rgba(255,255,255,.35);color:var(--meta)}
+.field .ph{font:italic 400 15.5px var(--serif);color:#9a9183;flex:1;white-space:nowrap}
+.field svg{flex:none;width:17px;height:17px}
 .cast{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;margin:4px 0 2px}
 .cast>div{display:grid;grid-template-columns:14px 1fr;column-gap:6px;align-items:baseline;align-content:start}
 .cast i{font-style:normal;width:8px;height:8px;border-radius:50%;border:1.3px solid #b3aa98;display:inline-block;transform:translateY(-1px)}
@@ -114,6 +118,9 @@ figcaption b{color:var(--ink-ui);font-weight:600}
 .qz .o i{font-style:normal;flex:none;width:16px;text-align:center;color:#a9a090}
 .qz .o.ok{color:var(--acc)}.qz .o.ok i{color:var(--acc);font-weight:600}
 .qz .o.no{color:#8a4b3c;text-decoration:line-through;text-decoration-thickness:1px}.qz .o.no i{color:#8a4b3c}
+.qz .ans{margin-top:4px;padding-left:10px;box-shadow:inset 2px 0 0 #cfc6b4;font-style:italic;color:#2a251e;line-height:1.35}
+.qz .rep{margin-top:5px;font-size:.94em;line-height:1.38;color:#4a443a}
+.sheet .field{padding:11px 16px;border-radius:16px}.sheet .field .ph{font-size:17px}
 .qz .why{font-style:italic;font-size:.9em;color:var(--meta);margin-top:3px;line-height:1.35}
 .ang{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .ang div{border:1px solid #d6cdbb;border-radius:10px;padding:8px 11px 9px;background:#fbf8f2}
@@ -183,13 +190,14 @@ figcaption b{color:var(--ink-ui);font-weight:600}
 <p class="lead">The states a reader meets every day that were still undrawn: the modern edition, the largest text, audio, the end of a chapter, every AI action, and coming back to a book on the phone. Production chrome (header, top bar, audio bar, phone sheet, chapter list) is taken from today’s tinct.app; only the page changes.</p></header>
 
 <section id="s1"><div class="k">1 · Modern English edition</div><h2>Same opening, edition named in the chrome</h2>
-<p class="rule-l"><b>Rule:</b> the page never names the edition; the chrome always does. On desktop the header’s chapter line ends with the edition in small capitals, which is also the switch. On the phone the foot line ends with it. Switching keeps the paragraph you were in at the same height and marks it for two seconds.</p>
-<div class="g1"><figure><div class="stage d desk" data-f="ed-spread"></div><figcaption><b>Spread.</b> Chapter 1 in modern English on its right-hand page: the same opening, “primer” only, the header reads “· modern english”.</figcaption></figure>
-<figure><div class="stage d room" data-f="ed-margin"></div><figcaption><b>Margin reader.</b> The same opening at margin size; only the header says which edition this is.</figcaption></figure></div>
-<div class="g2"><figure><div class="stage d room" data-f="sw-before"></div><figcaption><b>Switch, before.</b> Reading the original in paragraph 5; the edition in the header opens the two-line menu.</figcaption></figure>
-<figure><div class="stage d room" data-f="sw-after"></div><figcaption><b>Switch, after.</b> Paragraph 5 in modern English sits at the same height, washed teal for two seconds.</figcaption></figure></div>
-<div class="gp"><figure><div class="stage p" data-f="ed-phone"></div><figcaption><b>Phone.</b> Modern English opening; the foot line names the edition.</figcaption></figure>
-<figure><div class="stage p" data-f="ed-phone-sw"></div><figcaption><b>Phone, after a switch.</b> The page holding your paragraph opens, the paragraph washed for two seconds.</figcaption></figure></div>
+<p class="rule-l"><b>Rule:</b> the page never names the edition; the chrome does, while it is showing. On desktop the header’s chapter line ends with the edition in small capitals, which is also the switch. When the chrome dims while reading, the edition goes and only book · chapter stays, greyed. The page shows only the chosen edition: nothing on it is labelled or marked by edition. Switching keeps the paragraph you were in at the same height.</p>
+<div class="g2"><figure><div class="stage d desk" data-f="ed-spread"></div><figcaption><b>Spread, chrome showing.</b> Chapter 1 in modern English on its right-hand page: the same opening, “primer” only, the header reads “· modern english ∨”.</figcaption></figure>
+<figure><div class="stage d desk" data-f="ed-spread-dim"></div><figcaption><b>Spread, reading.</b> The chrome has dimmed: “Moby Dick · Chapter 1 — Loomings” in grey, no edition, no icons.</figcaption></figure></div>
+<div class="g2">
+<figure><div class="stage d room" data-f="ed-margin"></div><figcaption><b>Margin reader, chrome showing.</b> The same opening at margin size; only the header says which edition this is.</figcaption></figure>
+<figure><div class="stage d room" data-f="ed-margin-dim"></div><figcaption><b>Margin reader, reading.</b> Header dimmed to book · chapter; the edition reappears with the chrome.</figcaption></figure></div>
+<div class="g2"><figure><div class="stage d room" data-f="sw-before"></div><figcaption><b>Switching.</b> The edition in the header opens the two-line menu. After the switch the page shows the other edition at the same paragraph, unmarked.</figcaption></figure>
+<div class="gp" style="align-content:start"><figure><div class="stage p" data-f="ed-phone"></div><figcaption><b>Phone.</b> Modern English opening. The foot shows only the page count; the edition is chosen on the title page and in Aa.</figcaption></figure></div></div>
 </section>
 
 <section id="s2"><div class="k">2 · Large text</div><h2>Aa at its largest</h2>
@@ -215,25 +223,19 @@ figcaption b{color:var(--ink-ui);font-weight:600}
 </section>
 
 <section id="s5"><div class="k">5 · What each AI action opens</div><h2>One card on desktop, the existing sheet on the phone</h2>
-<p class="rule-l"><b>Rule:</b> every ⁂ action opens the same paper card used for notes. In the margin reader it opens in the notes column, level with the line that called it. In the spread it opens as the explain card, pointing at the line that called it: below it when it fits, above it when it doesn’t. The text never moves. On the phone it opens production’s bottom sheet. The word that was tapped is underlined teal while its card is open.</p>
+<p class="rule-l"><b>Rule:</b> the introduction, the cast and reading angles are front-matter pages after the title page, not cards; they are drawn on the front-matter board. Every other ⁂ action opens the same paper card used for notes. In the margin reader it opens in the notes column, level with the line that called it. In the spread it opens as the explain card, pointing at the line that called it: below it when it fits, above it when it doesn’t. The text never moves. On the phone it opens production’s bottom sheet. The word that was tapped is underlined teal while its card is open.</p>
 <div class="g2">
 <figure><div class="stage d room" data-f="ai-primer"></div><figcaption><b>Primer</b> · margin reader. Where you are, what to watch for, three words.</figcaption></figure>
 <figure><div class="stage d desk" data-f="ai-catch"></div><figcaption><b>Catch me up</b> · spread. Chapter 1 in four lines and the line you stopped at.</figcaption></figure>
-<figure><div class="stage d desk" data-f="ai-intro"></div><figcaption><b>Introduction</b> · spread, from the title page. The book in three short paragraphs, no plot past the setup.</figcaption></figure>
-<figure><div class="stage d desk" data-f="ai-cast"></div><figcaption><b>The cast</b> · spread, opened above its line. Teal dots mark who you have met; here the reader is at chapter 3.</figcaption></figure>
-<figure><div class="stage d desk" data-f="ai-angle"></div><figcaption><b>Read with an angle</b> · spread. Four angles and “just start reading”.</figcaption></figure>
 <figure><div class="stage d room" data-f="ai-recap"></div><figcaption><b>Recap</b> · margin reader, level with the tailpiece. Chapter 1 only.</figcaption></figure>
-<figure><div class="stage d room" data-f="ai-quiz"></div><figcaption><b>Quiz</b> · margin reader. Three questions; two answered, one right, one corrected.</figcaption></figure>
+<figure><div class="stage d room" data-f="ai-quiz"></div><figcaption><b>Quiz</b> · margin reader. Open questions: the reader writes a short answer, the reply says what they got and quotes the line. The third waits in the answer field.</figcaption></figure>
 <figure><div class="stage d desk" data-f="ai-note"></div><figcaption><b>Your note</b> · spread. A gold-ruled note on the chapter, being written.</figcaption></figure>
 </div>
 <div class="gp">
 <figure><div class="stage p" data-f="ph-primer"></div><figcaption><b>Primer</b> · sheet over the chapter 1 opening.</figcaption></figure>
 <figure><div class="stage p" data-f="ph-catch"></div><figcaption><b>Catch me up</b> · sheet over the chapter 2 opening.</figcaption></figure>
-<figure><div class="stage p" data-f="ph-intro"></div><figcaption><b>Introduction</b> · sheet over the title page.</figcaption></figure>
-<figure><div class="stage p" data-f="ph-cast"></div><figcaption><b>The cast</b> · met so far first, the rest below.</figcaption></figure>
-<figure><div class="stage p" data-f="ph-angle"></div><figcaption><b>Read with an angle</b> · four cards, then “just start reading”.</figcaption></figure>
 <figure><div class="stage p" data-f="ph-recap"></div><figcaption><b>Recap</b> · sheet over the last page of chapter 1.</figcaption></figure>
-<figure><div class="stage p" data-f="ph-quiz"></div><figcaption><b>Quiz</b> · answers revealed under each question.</figcaption></figure>
+<figure><div class="stage p" data-f="ph-quiz"></div><figcaption><b>Quiz</b> · open questions; your answer, then a short reply with the line.</figcaption></figure>
 <figure><div class="stage p" data-f="ph-note"></div><figcaption><b>Your note</b> · writing; it saves to the notebook.</figcaption></figure>
 </div>
 </section>
@@ -249,7 +251,7 @@ figcaption b{color:var(--ink-ui);font-weight:600}
 
 <section><div class="k">Rules chosen</div>
 <div class="notes">
-<div><b>Edition</b><p>Named in the chrome, never on the page. A switch keeps your paragraph at the same height and washes it for two seconds.</p></div>
+<div><b>Edition</b><p>Named in the header while the chrome shows, never on the page or in the phone foot; dimmed, the header keeps only book · chapter. A switch keeps your paragraph at the same height, unmarked.</p></div>
 <div><b>Large text</b><p>Everything scales together; the initial stays three lines deep, the title shrinks to one line, notes fold to numbers.</p></div>
 <div><b>Audio</b><p>A 2 px teal rule beside the paragraph, a faint wash on the sentence, nothing dimmed; the spread turns its own leaf.</p></div>
 <div><b>Chapter end</b><p>⁂ over “recap · quiz · your note”, blank remainder, next chapter on a right-hand page.</p></div>
@@ -274,7 +276,7 @@ const ICON = {
   fwd15: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M17 3v4h-4"/><text x="12" y="15.2" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui">15</text></svg>',
   talk: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="9" width="2.4" height="6" rx="1.2"/><rect x="10.8" y="5" width="2.4" height="14" rx="1.2"/><rect x="17.6" y="8" width="2.4" height="8" rx="1.2"/></svg>',
   mic: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
-  send: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a9a090" stroke-width="1.6"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  send: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
 };
 
 // engraved initial, as agreed
@@ -316,7 +318,10 @@ function chapter(key, o) {
 }
 
 // ---------- chrome ----------
+const askField = ph => `<div class="field"><span class="ph">${ph}</span>${ICON.mic}${ICON.talk}${ICON.send}</div>`;
 function deskHeader(o = {}) {
+  // dimmed while reading: only book and chapter remain, greyed; edition, arrows and icons go
+  if (o.dim) return `<div class="hdr quiet ${o.dark ? '' : 'lite'}"><span class="bk">Moby Dick</span><span class="dot">·</span><i>${o.chap || 'Chapter 1 — Loomings'}</i></div>`;
   const ed = o.ed ? `<span class="ed">· ${o.ed}</span><span class="v">∨</span>` : '';
   return `<div class="hdr ${o.dark ? 'dark' : 'lite'}"><span class="l">←</span><span class="bk">Moby Dick</span><span class="dot">·</span><i>${o.chap || 'Chapter 1 — Loomings'}</i><span class="v">∨</span>${ed}`
     + `<span class="r">${ICON.book}${o.pause ? ICON.pause : ICON.play}<span style="font:600 17px var(--serif)">Aa</span><span style="font:500 21px var(--serif)">t</span></span></div>`;
@@ -340,17 +345,17 @@ const AI = {
     + [['Father Mapple', 'Preacher at the Whaleman’s Chapel.'], ['Peleg and Bildad', 'Retired captains, part-owners of the Pequod.'], ['Ahab', 'Captain of the Pequod.'], ['Starbuck', 'Chief mate. A Nantucket Quaker, steady and careful.'], ['Stubb', 'Second mate. Easy-going, never without his pipe.'], ['Flask', 'Third mate. Short, stout and fearless.']].map(r => `<div><i></i><b>${r[0]}</b><span>${r[1]}</span></div>`).join('') + `</div>`},
   angle: {lab: 'read with an angle', body: `<div class="ang"><div><b>Obsession</b><span>How one fixed idea can steer a whole ship.</span></div><div><b>Work</b><span>Whaling as a trade: wages, danger, oil.</span></div><div><b>Friendship</b><span>Ishmael and Queequeg, strangers who grow close.</span></div><div><b>Meaning</b><span>What the sea and the whale stand for.</span></div></div><div class="just">just start reading</div>`, nofield: true},
   recap: {lab: 'recap · chapter 1', body: `<p>Ishmael goes to sea whenever he feels grim: it is his “substitute for pistol and ball”. Everyone, he says, is drawn to water, where we see “the ungraspable phantom of life”.</p><p>He sails only as a paid common sailor, never as a passenger. This time he picks a whaling voyage, pulled by the idea of the great whale.</p>`},
-  quiz: {lab: 'quiz · chapter 1 · 1 of 2 right', body: `<div class="qz">`
-    + `<div><div class="q">1. Why does Ishmael go to sea?</div><div class="o"><i>○</i>To make his fortune</div><div class="o ok"><i>✓</i>To drive off the spleen</div><div class="o"><i>○</i>To escape the law</div></div>`
-    + `<div><div class="q">2. How does he always sail?</div><div class="o no"><i>×</i>As a passenger</div><div class="o ok"><i>✓</i>As a simple sailor</div><div class="why">“They make a point of paying me”; passengers must pay.</div></div>`
-    + `<div><div class="q">3. What image closes the chapter?</div><div class="o"><i>○</i>A coffin warehouse</div><div class="o"><i>○</i>A hooded phantom, like a snow hill</div><div class="o"><i>○</i>Niagara made of sand</div></div></div>`, nofield: true},
+  quiz: {lab: 'quiz · chapter 1 · 2 of 3', body: `<div class="qz">`
+    + `<div><div class="q">1. Why does Ishmael go to sea?</div><div class="ans">When he feels low, to shake it off.</div><div class="rep">Yes. He calls it “a way I have of driving off the spleen and regulating the circulation.”</div></div>`
+    + `<div><div class="q">2. Why does he never sail as a passenger?</div><div class="ans">Passengers get seasick.</div><div class="rep">Partly. His main reason is money: as a sailor “they make a point of paying me for my trouble, whereas they never pay passengers a single penny.”</div></div>`
+    + `<div><div class="q">3. What image closes the chapter?</div></div></div>` + askField('Your answer'), nofield: true},
   note: {lab: 'your note · loomings', mine: true, body: `<div class="mynote">He makes running away to sea sound like a cure. Narcissus is the key he hands us: we go to the water to look at ourselves<span class="caret"></span></div><div style="display:flex;justify-content:space-between;margin-top:10px;font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps"><span style="color:var(--meta)">saved to your notebook</span><span style="color:var(--mine)">done</span></div>`, nofield: true},
 };
-Object.entries({primer: 'Primer · Chapter 1', catch: 'Catch me up · before Chapter 2', intro: 'Introduction · Moby-Dick', cast: 'The cast · read to Chapter 3', angle: 'Read with an angle', recap: 'Recap · Chapter 1', quiz: 'Quiz · Chapter 1 · 1 of 2 right', note: 'Your note · Loomings'}).forEach(([k, v]) => { AI[k].pl = v; });
+Object.entries({primer: 'Primer · Chapter 1', catch: 'Catch me up · before Chapter 2', intro: 'Introduction · Moby-Dick', cast: 'The cast · read to Chapter 3', angle: 'Read with an angle', recap: 'Recap · Chapter 1', quiz: 'Quiz · Chapter 1 · 2 of 3', note: 'Your note · Loomings'}).forEach(([k, v]) => { AI[k].pl = v; });
 function cardInner(k, x = true) {
   const a = AI[k];
   return `<div class="lb">${a.mine ? '<span class="ast" style="color:var(--mine)">✎</span>' : '<span class="ast">⁂</span>'}${a.lab}${x ? '<span class="x">×</span>' : ''}</div><div class="cb">${a.body}</div>`
-    + (a.nofield ? '' : `<div class="field"><span class="ph">Ask more</span><span class="go">ask</span></div>`);
+    + (a.nofield ? '' : askField('Ask more'));
 }
 
 // ---------- canvases ----------
@@ -375,9 +380,9 @@ function ruleBeside(el, win, host, dx = 16) {
 }
 
 // ---------- spread ----------
-const COL = 642;
+const COL = 732, PW = 656, PH_ = 720;
 function pageHTML(side, o) {
-  const left = side === 'L' ? 0 : 600;
+  const left = side === 'L' ? 0 : PW;
   let h = `<div class="pg ${side}" style="left:${left}px">`;
   if (o.rh) h += `<div class="rh">${o.rh}</div>`;
   if (o.flow != null) h += `<div class="win"><div class="flow" style="transform:translateX(${-o.col * COL}px)">${o.flow}</div></div>`;
@@ -387,13 +392,13 @@ function pageHTML(side, o) {
 }
 function spread(stage, L, R, o = {}) {
   const cv = stage.firstChild;
-  cv.innerHTML = `<div class="book"><div class="cloth"></div><div class="block"></div>${pageHTML('L', L)}${pageHTML('R', R)}</div><div class="chrome" style="position:absolute;inset:0;pointer-events:none">${deskHeader({dark: true, ...o.hdr})}${o.audio ? deskAudio(846, o.audioEd) : `<div class="bot">${o.bot || ''}</div>`}</div>`;
+  cv.innerHTML = `<div class="lamp"></div><div class="book"><div class="cloth"></div><div class="block"></div>${pageHTML('L', L)}${pageHTML('R', R)}</div><div class="chrome" style="position:absolute;inset:0;pointer-events:none">${deskHeader({dark: true, ...o.hdr})}${o.audio ? deskAudio(846, o.audioEd) : `<div class="bot">${o.bot || ''}</div>`}</div>`;
   return cv;
 }
 // how many columns a flow uses: column of the end marker
 function lastCol(flow) { const m = flow.querySelector('.endmk'), F = flow.getBoundingClientRect(); return Math.floor((m.getBoundingClientRect().left - F.left) / sc(flow) / COL + 0.01); }
 function colOf(el, flow) { const F = flow.getBoundingClientRect(); return Math.floor((el.getClientRects()[0].left - F.left) / sc(flow) / COL + 0.01); }
-const titlePageDesk = (ed = 0) => `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:112px 96px 0 62px">
+const titlePageDesk = (ed = 0) => `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:92px 74px 0 50px">
   <div style="font:400 14px var(--serif);color:var(--meta);letter-spacing:.26em;font-variant:small-caps">HERMAN MELVILLE</div>
   <div style="font:500 66px/1 var(--serif);margin:34px 0 8px">Moby-Dick</div>
   <div style="font:italic 400 24px var(--serif);color:var(--meta)">or, The Whale</div>
@@ -410,9 +415,9 @@ function popCard(cv, anchor, k, o = {}) {
   const c = document.createElement('div'); c.className = 'card'; c.style.width = (o.w || 380) + 'px';
   c.innerHTML = cardInner(k) + '<span class="arrow"></span>'; cv.append(c);
   const w = o.w || 380, H = c.offsetHeight;
-  const left = Math.max(P.x + 40, Math.min(A.x + A.w / 2 - 60, P.x + 600 - w - 40));
+  const left = Math.max(P.x + 40, Math.min(A.x + A.w / 2 - 60, P.x + PW - w - 40));
   let top = A.b + 12, up = false;
-  if (top + H > P.y + 780 - 24) { top = A.y - 12 - H; up = true; }
+  if (top + H > P.y + PH_ - 24) { top = A.y - 12 - H; up = true; }
   c.style.left = left + 'px'; c.style.top = top + 'px';
   const ar = c.querySelector('.arrow'); ar.classList.add(up ? 'dn' : 'up'); ar.style.setProperty('--cx', (A.x + A.w / 2 - left - 6) + 'px');
   anchor.classList.add('on');
@@ -426,7 +431,7 @@ function margin(stage, o) {
   let pages = '';
   o.pages.forEach((p, i) => { pages += `<div class="mpage" data-i="${i}" style="${pageCss}">${p.pre || ''}<div class="mtx" style="${lg ? `font-size:${lg}px` : ''}">${chapter(p.key, {u: lg ? lg / 21.5 : 1, fs: lg || 21.5, ...p.opts})}</div></div>`; });
   cv.innerHTML = `<div class="mview"><div class="mcontent">${pages}<div class="col"></div></div></div><div class="mchrome"><div class="topfade"></div>${deskHeader({...o.hdr})}`
-    + (o.audio ? deskAudio(838, o.audioEd) : '') + (lg ? '' : `<div class="askbar"><div class="field"><span class="ph">Ask about this chapter</span><span class="go">ask</span></div></div>`) + `<div class="prog">${o.prog || 'Loomings · 0%'}</div></div>`;
+    + (o.audio ? deskAudio(838, o.audioEd) : '') + (lg ? '' : `<div class="askbar">${askField('Ask about this chapter')}</div>`) + `<div class="prog">${o.prog || 'Loomings · 0%'}</div></div>`;
   const content = cv.querySelector('.mcontent');
   // stack pages
   let y = 66; cv.querySelectorAll('.mpage').forEach((p, i) => { p.style.top = y + 'px'; y += p.offsetHeight + 70; });
@@ -480,24 +485,14 @@ const foot = (n, t, pct, ed) => `${n} / ${t} of chapter · ${pct}%${ed ? ` · <s
 
 // 1 · edition
 F['ed-spread'] = s => spread(s, {}, {flow: chapter('m1', SP), col: 0, fol: 1}, {hdr: {ed: 'modern english'}, bot: '0% of chapter'});
+F['ed-spread-dim'] = s => spread(s, {}, {flow: chapter('m1', SP), col: 0, fol: 1}, {hdr: {dim: true}, bot: '0% of chapter'});
 F['ed-margin'] = s => margin(s, {pages: [{key: 'm1', opts: {}}], hdr: {ed: 'modern english'}, prog: 'Loomings · 0%'});
+F['ed-margin-dim'] = s => margin(s, {pages: [{key: 'm1', opts: {}}], hdr: {dim: true}, prog: 'Loomings · 6%', scroll: 260});
 F['sw-before'] = s => {
   const cv = margin(s, {pages: [{key: 'o1', opts: {}}], hdr: {ed: 'original 1851'}, scrollTo: {sel: 'p[data-p="4"]', y: 300}, prog: 'Loomings · 31%'});
   cv.insertAdjacentHTML('beforeend', `<div class="menu" style="left:905px;top:50px;width:230px"><div class="on">original · 1851<span>✓</span></div><div>modern english<span></span></div></div>`);
 };
-F['sw-after'] = s => {
-  const cv = margin(s, {pages: [{key: 'm1', opts: {}}], hdr: {ed: 'modern english'}, scrollTo: {sel: 'p[data-p="4"]', y: 300}, prog: 'Loomings · 31%'});
-  const p = cv.querySelector('p[data-p="4"]'); p.querySelectorAll('.s').forEach(x => x.classList.add('wash'));
-  ruleBeside(p, cv.querySelector('.mpage .mtx'), cv.querySelector('.mpage'), 22);
-};
-F['ed-phone'] = s => { const cv = phone(s, {flow: chapter('m1', PH), top: {}}); const n = phoneCols(cv); cv.querySelector('.pfoot').innerHTML = foot(1, n, 0, 'modern english'); };
-F['ed-phone-sw'] = s => {
-  const cv = phone(s, {flow: chapter('m1', PH), top: {}}); const n = phoneCols(cv);
-  const p = cv.querySelector('p[data-p="4"]'); const c = phoneColOf(cv, p); setCol(cv, c);
-  p.querySelectorAll('.s').forEach(x => x.classList.add('wash'));
-  ruleBeside(p, cv.querySelector('.pbody'), cv.querySelector('.ov'), 14);
-  cv.querySelector('.pfoot').innerHTML = foot(c + 1, n, Math.round(c / n * 100), 'modern english');
-};
+F['ed-phone'] = s => { const cv = phone(s, {flow: chapter('m1', PH), top: {}}); const n = phoneCols(cv); cv.querySelector('.pfoot').innerHTML = foot(1, n, 0); };
 // 2 · large
 F['lg-margin'] = s => {
   const cv = margin(s, {pages: [{key: 'o1', opts: {wrap: [['Ishmael.', 'anc'], ['never mind how long precisely', 'anc2']]}}], large: 47, hdr: {}, prog: 'Loomings · 0%'});
@@ -577,10 +572,6 @@ F['end-phone2'] = s => { const cv = phone(s, {flow: chapter('o2', PH), top: {ch:
 // 5 · AI actions
 F['ai-primer'] = s => { const cv = margin(s, {pages: [{key: 'o1', opts: {}}], hdr: {}}); marginCard(cv, cv.querySelector('.aw[data-a="primer"]'), 'primer'); };
 F['ai-catch'] = s => { const cv = spread(s, {}, {flow: chapter('o2', SP), col: 0}, {hdr: {chap: 'Chapter 2 — The Carpet-Bag'}, bot: '0% of chapter'}); popCard(cv, cv.querySelector('.pg.R .aw[data-a="catch"]'), 'catch'); };
-const titleSpread = (s, k, w) => { const cv = spread(s, {}, {html: titlePageDesk()}, {hdr: {}, bot: ''}); popCard(cv, cv.querySelector(`.aw[data-a="${k}"]`), k, {w}); };
-F['ai-intro'] = s => titleSpread(s, 'intro');
-F['ai-cast'] = s => titleSpread(s, 'cast', 400);
-F['ai-angle'] = s => titleSpread(s, 'angle', 420);
 F['ai-recap'] = s => endMargin(s, 'recap');
 F['ai-quiz'] = s => endMargin(s, 'quiz');
 F['ai-note'] = s => {
@@ -598,7 +589,7 @@ const PB = {
   title: s => phone(s, {html: titlePagePhone(), top: {}}),
   end: s => lastPhone(s, true),
 };
-[['primer', 'primer'], ['catch', 'catch'], ['intro', 'title'], ['cast', 'title'], ['angle', 'title'], ['recap', 'end'], ['quiz', 'end'], ['note', 'end']].forEach(([k, bg]) => {
+[['primer', 'primer'], ['catch', 'catch'], ['recap', 'end'], ['quiz', 'end'], ['note', 'end']].forEach(([k, bg]) => {
   F['ph-' + k] = s => { const cv = PB[bg](s); const a = cv.querySelector(`.aw[data-a="${k}"]`); if (a) a.classList.add('on'); sheet(cv, k); };
 });
 // 6 · returning
