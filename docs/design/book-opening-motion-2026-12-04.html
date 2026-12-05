@@ -53,9 +53,13 @@ h2{margin:0;font:500 26px/1.15 var(--serif)}
 .sc{font-variant:small-caps;letter-spacing:.08em}.sp{letter-spacing:.26em}
 .acts{font:400 13.5px var(--serif);letter-spacing:.16em;font-variant:small-caps;color:var(--meta)}
 .acts a{color:var(--acc);margin:0 .4em}
-.ed{display:inline-flex;border:1px solid #cfc6b4;border-radius:999px;padding:3px}
-.ed span{font:400 13px var(--serif);letter-spacing:.12em;font-variant:small-caps;padding:5px 14px;border-radius:999px;color:var(--meta)}
-.ed span.on{background:var(--ink);color:var(--paper)}
+.eds{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.eds span{font:400 13.5px var(--serif);letter-spacing:.1em;font-variant:small-caps;padding:5px 14px;border-radius:999px;color:var(--meta);border:1px solid #cfc6b4;cursor:pointer;pointer-events:auto;transition:border-color .15s}
+.eds span:hover,.eds span:focus-visible{border-color:var(--meta);outline:none}
+.eds span.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.diff{height:19px;white-space:nowrap;margin-top:9px;font:400 13.5px/19px var(--serif);color:var(--meta);opacity:0;transition:opacity .15s}
+.diff.show{opacity:1}
+.diff .dots{letter-spacing:.1em;font-size:11.5px;vertical-align:.5px;color:var(--ink);opacity:.7}
 .txt{position:absolute;top:118px;height:585px;overflow:hidden;font:400 19.5px/1.5 var(--serif);text-align:justify;hyphens:auto}
 .txt p{margin:0;text-indent:1em}.txt p.f{text-indent:0}
 .rh{position:absolute;top:58px;left:0;right:0;text-align:center;font:400 13px var(--serif);letter-spacing:.2em;font-variant:small-caps;color:var(--meta)}
@@ -119,9 +123,10 @@ td{color:var(--ink-ui)} td.n{font-variant-numeric:tabular-nums;color:var(--muted
           <div style="font:500 66px/1 var(--serif);margin:34px 0 8px">Moby-Dick</div>
           <div style="font:italic 400 24px var(--serif);color:var(--meta)">or, The Whale</div>
           <div style="height:26px"></div>
-          <div class="ed"><span class="on">original · 1851</span><span>modern english</span></div>
-          <div style="margin-top:18px;max-width:23em;font:italic 400 18px/1.5 var(--serif)">“Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse…”</div>
-          <div style="margin:30px 0 4px;color:var(--acc);font-size:27px;line-height:1">⁂</div><div class="acts"><a>introduction</a><span>·</span><a>the cast</a></div><div class="tp-go" style="margin-top:22px"><a class="shelf">add to shelf</a></div>
+          <div class="eds" role="group" aria-label="Edition"><span class="on" role="button" tabindex="0" data-name="Original 1851" data-level="4" data-note="long sentences, 19th-century and nautical vocabulary" data-sample="Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse…">original · 1851</span><span role="button" tabindex="0" data-name="Modern English" data-level="2" data-note="today’s words, same story" data-sample="Call me Ishmael. Some years ago — never mind exactly how long — with little or no money in my purse…">modern english</span></div>
+          <div class="diff" id="diff" aria-live="polite"></div>
+          <div id="sample" style="margin-top:8px;max-width:23em;font:italic 400 18px/1.5 var(--serif)">“Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse…”</div>
+          <div style="margin:30px 0 4px;color:var(--acc);font-size:27px;line-height:1">⁂</div><div class="acts" style="line-height:2"><a>introduction</a><span>·</span><a>the cast</a><br><a>read with an angle</a></div><div class="tp-go" style="margin-top:16px"><a class="shelf">add to shelf</a></div>
         </div>
         <div class="ret"><div class="rh">loomings</div><div class="txt" id="tR" style="left:62px;right:96px"></div><div class="fol">15</div></div>
       </div>
@@ -281,6 +286,21 @@ td{color:var(--ink-ui)} td.n{font-variant-numeric:tabular-nums;color:var(--muted
       }
     }
     book.classList.remove('returning');
+  })();
+  // edition pills: click picks the edition and swaps the sample; hover or focus shows its difficulty under the pills
+  (function pills() {
+    const diff = $('diff'), sample = $('sample'), pills = [...document.querySelectorAll('.eds span')];
+    if (!diff || !sample) return;
+    const show = s => { const n = +s.dataset.level; diff.innerHTML = s.dataset.name + ' · difficulty <span class="dots">' + '●'.repeat(n) + '○'.repeat(5 - n) + '</span> · ' + s.dataset.note; diff.classList.add('show'); };
+    const hide = () => diff.classList.remove('show');
+    const pickEd = (s, e) => { e.stopPropagation(); pills.forEach(x => x.classList.toggle('on', x === s)); sample.textContent = '\u201c' + s.dataset.sample + '\u201d'; };
+    pills.forEach(s => {
+      s.addEventListener('mouseenter', () => show(s)); s.addEventListener('mouseleave', hide);
+      s.addEventListener('focus', () => show(s)); s.addEventListener('blur', hide);
+      s.addEventListener('click', e => pickEd(s, e));
+      s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickEd(s, e); } });
+    });
+    window.showDiff = i => show(pills[i]);   // for still frames
   })();
   // for still frames: seek(ms, returning)
   window.seek = (ms, returning) => { run(!!returning); anims.forEach(a => { a.pause(); a.currentTime = ms; }); };

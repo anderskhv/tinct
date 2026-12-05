@@ -33,9 +33,11 @@ figcaption span{font-size:13px;line-height:1.45;color:var(--muted)}
 .toc .n{width:22px;color:var(--meta);font-variant-numeric:oldstyle-nums;text-align:right;flex:none}
 .toc .d{flex:1;border-bottom:1px dotted #c3baa8;transform:translateY(-3px)}
 .toc .m{color:var(--meta);font-size:11.5px;font-variant-numeric:oldstyle-nums}
-.ed{display:inline-flex;border:1px solid #cfc6b4;border-radius:999px;padding:2px}
-.ed span{white-space:nowrap;font:400 11.5px var(--serif);letter-spacing:.12em;font-variant:small-caps;padding:4px 10px;border-radius:999px;color:var(--meta)}
-.ed span.on{background:var(--ink);color:var(--paper)}
+.eds{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.eds span{white-space:nowrap;font:400 11.5px var(--serif);letter-spacing:.08em;font-variant:small-caps;padding:4px 10px;border-radius:999px;color:var(--meta);border:1px solid #cfc6b4;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.eds span.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.diff{margin-top:8px;max-width:22em;text-wrap:balance;min-height:2.9em;font:400 11.5px/1.45 var(--serif);color:var(--meta)}
+.diff .dots{letter-spacing:.08em;font-size:10px;color:var(--ink);opacity:.7}
 .init{float:left;font:500 50px/.78 var(--serif);color:var(--acc);margin:4px 6px 0 -1px}
 .txt{text-align:left;font:400 15.5px/1.5 var(--serif);hyphens:auto}
 .notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
@@ -59,9 +61,11 @@ figcaption span{font-size:13px;line-height:1.45;color:var(--muted)}
     <div style="font:500 44px/1 var(--serif);margin:26px 0 6px">Moby-Dick</div>
     <div style="font:italic 400 18px var(--serif);color:var(--meta)">or, The Whale</div>
     <div style="height:22px"></div>
-    <div class="ed"><span class="on">original</span><span>modern</span></div><div style="margin-top:12px;max-width:21em;font:italic 400 14px/1.45 var(--serif);color:var(--ink)">“It is a way I have of driving off the spleen and regulating the circulation.”</div>
-    <div class="orn" style="margin:24px 0 2px;font-size:24px;line-height:1">⁂</div><div class="acts" style="line-height:2"><a>introduction</a><span>·</span><a>the cast</a><br><a>read with an angle</a></div></div><div class="edge"></div></div></div>
-  <figcaption><span class="step">3 · Title page</span><b>The title page holds the choices</b><span>Author, title and subtitle, centred and classical. The edition switch, with a sample sentence in the chosen edition under it, and the book-level actions sit under the asterism, the same mark and small-caps line as the chapter-end tailpiece: ⁂ marks what the AI offers. No “begin reading”: the next page turn starts the book.</span></figcaption></figure>
+    <div class="eds" role="radiogroup" aria-label="Edition"><span class="on" role="radio" aria-checked="true" tabindex="0" data-name="Original 1851" data-level="4" data-note="long sentences, 19th-century and nautical vocabulary" data-sample="It is a way I have of driving off the spleen and regulating the circulation.">original · 1851</span><span role="radio" aria-checked="false" tabindex="0" data-name="Modern English" data-level="2" data-note="today’s words, same story" data-sample="It’s my way of chasing off the gloom and keeping my circulation in order.">modern english</span></div>
+    <div class="diff" aria-live="polite"></div>
+    <div class="smp" style="margin-top:4px;max-width:21em;min-height:2.9em;font:italic 400 14px/1.45 var(--serif);color:var(--ink)">“It is a way I have of driving off the spleen and regulating the circulation.”</div>
+    <div class="orn" style="margin:18px 0 2px;font-size:24px;line-height:1">⁂</div><div class="acts" style="line-height:2"><a>introduction</a><span>·</span><a>the cast</a><br><a>read with an angle</a></div></div><div class="edge"></div></div></div>
+  <figcaption><span class="step">3 · Title page</span><b>The title page holds the choices</b><span>Author, title and subtitle, centred and classical. The editions as separate pills; under them the chosen edition's difficulty, then a sample sentence in it. Tap a pill to switch: both lines update. The book-level actions sit under the asterism, the same mark and small-caps line as the chapter-end tailpiece: ⁂ marks what the AI offers. No “begin reading”: the next page turn starts the book.</span></figcaption></figure>
 
   <figure><div class="ph"><div class="isl"></div><div class="pg"><div class="c" style="justify-content:center;padding-bottom:22%;gap:8px">
     <div style="font:400 12.5px/1.9 var(--serif)" class="sc spaced">IN TOKEN<br>OF MY ADMIRATION FOR HIS GENIUS,<br>THIS BOOK IS INSCRIBED<br>TO</div>
@@ -103,3 +107,21 @@ figcaption span{font-size:13px;line-height:1.45;color:var(--muted)}
     <div><b>Skippable at every page</b><p>A tap on the right edge turns the page; a long press jumps straight to chapter one.</p></div>
   </section>
 </div>
+<script>
+// edition pills: a tap picks the edition; the difficulty line and the sample follow the chosen one (no hover on a phone)
+document.querySelectorAll('.eds').forEach(g => {
+  const pills = [...g.querySelectorAll('span')], page = g.parentElement;
+  const diff = page.querySelector('.diff'), smp = page.querySelector('.smp');
+  const pick = s => {
+    pills.forEach(x => { x.classList.toggle('on', x === s); x.setAttribute('aria-checked', x === s); });
+    const n = +s.dataset.level;
+    diff.innerHTML = s.dataset.name + ' · difficulty <span class="dots">' + '\u25cf'.repeat(n) + '\u25cb'.repeat(5 - n) + '</span> · ' + s.dataset.note;
+    smp.textContent = '\u201c' + s.dataset.sample + '\u201d';
+  };
+  pills.forEach(s => {
+    s.addEventListener('click', () => pick(s));
+    s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(s); } });
+  });
+  pick(g.querySelector('.on'));
+});
+</script>
