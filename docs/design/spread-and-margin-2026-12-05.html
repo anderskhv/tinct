@@ -1,0 +1,306 @@
+<title>Spread and Margin Reader</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+/* Layout: one 1440x900 desk canvas scaled to fit. The same open book is drawn once; "spread" shows two text pages with numbered marks in the outer margins, "margin" zooms the book in so one text page faces a margin leaf holding that page's notes. Controls and notes follow the stage. */
+:root{color-scheme:dark;--wall:#151612;--ink-ui:#eee7d0;--muted:#b8b29f;--faint:#8b8676;--line:rgba(238,231,208,.14);--gold-ui:#d6bd7d;
+ --paper:#ede8dc;--ink:#1a1712;--meta:#6a6256;--note:#4a443b;--acc:#1f4a5c;--hair:rgba(32,26,19,.16);
+ --ai-num:#9fb0b6;--ai-tx:#a39b8b;--ai-lb:#b0a796;--mine:#a67c12;--mine-rule:#e0b437;
+ --serif:'EB Garamond',Georgia,serif;--ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink-ui);font-family:var(--ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:34px 60px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:26px}
+h1{margin:0;font:500 clamp(30px,4.2vw,44px)/1.08 var(--serif)} h2{margin:0;font:500 26px/1.15 var(--serif)}
+.lead{margin:0;font:400 18.5px/1.5 var(--serif);color:var(--muted);max-width:72ch}
+.stage{width:100%;aspect-ratio:1440/900;position:relative;overflow:hidden;border-radius:10px;background:radial-gradient(120% 90% at 50% 35%,#25281f,#111310)}
+.cv{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0}
+
+/* the book */
+#book{position:absolute;left:120px;top:50px;width:1200px;height:780px;transform-origin:0 0}
+.cloth{position:absolute;top:-11px;bottom:-13px;left:-11px;right:-11px;border-radius:6px;background:linear-gradient(180deg,#24404d,#1a313b);box-shadow:0 30px 60px rgba(0,0,0,.55)}
+.block{position:absolute;inset:0;box-shadow:-3px 2px 0 -1px var(--paper),-5px 3px 0 -1px #d9d0bd,3px 2px 0 -1px var(--paper),5px 3px 0 -1px #d9d0bd}
+.pg{position:absolute;top:0;width:600px;height:780px;background:var(--paper);color:var(--ink);overflow:hidden}
+.pg.atL::after,.pg.atR::after{content:"";position:absolute;top:0;bottom:0;width:56px;pointer-events:none}
+.pg.atL::after{right:0;background:linear-gradient(90deg,transparent,rgba(60,45,25,.06) 55%,rgba(40,30,15,.2))}
+.pg.atR::after{left:0;background:linear-gradient(270deg,transparent,rgba(60,45,25,.06) 55%,rgba(40,30,15,.2))}
+.rh{position:absolute;top:50px;left:0;right:0;text-align:center;font:400 13px var(--serif);letter-spacing:.2em;font-variant:small-caps;color:var(--meta)}
+.fol{position:absolute;left:0;right:0;bottom:46px;text-align:center;font:13px var(--serif);color:var(--meta);font-variant-numeric:oldstyle-nums}
+.win{position:absolute;top:96px;width:442px;height:609px;overflow:hidden}
+.pg.atL .win{left:96px}.pg.atR .win{left:62px}
+.flow{position:absolute;top:0;left:0;height:609px;width:1726px;column-width:442px;column-gap:200px;column-fill:auto;font:400 19.5px/1.5 var(--serif);text-align:justify;hyphens:auto}
+.flow p{margin:0;text-indent:1em}
+/* passages: identical in both views */
+.anc{background:linear-gradient(transparent 90%,rgba(122,146,154,.45) 90%,rgba(122,146,154,.45) 97%,transparent 97%);transition:background .15s}
+.anc.mine{background:linear-gradient(transparent 12%,rgba(255,214,40,.36) 12%,rgba(255,214,40,.36) 94%,transparent 94%)}
+.anc.hot{background:linear-gradient(transparent 6%,rgba(31,74,92,.12) 6%,rgba(31,74,92,.12) 96%,transparent 96%),linear-gradient(transparent 90%,rgba(31,74,92,.75) 90%,rgba(31,74,92,.75) 97%,transparent 97%)}
+.anc.mine.hot{background:linear-gradient(transparent 12%,rgba(255,214,40,.55) 12%,rgba(255,214,40,.55) 94%,transparent 94%)}
+/* spread: marks in the outer margin */
+.marks{position:absolute;inset:0;pointer-events:none}
+.mk{position:absolute;width:44px;pointer-events:auto;cursor:pointer;font:500 13px/1 var(--serif);color:var(--ai-num);font-variant-numeric:oldstyle-nums;padding:6px 0}
+.pg.atL .mk{text-align:right}.pg.atR .mk{text-align:left}
+.mk.mine{color:var(--mine)}
+.mk b{font-weight:500}
+.mk i{display:block;margin-top:3px;font:400 10.5px var(--serif);font-style:normal;letter-spacing:.12em;font-variant:small-caps;color:var(--acc);opacity:0;transition:opacity .15s;white-space:nowrap}
+.mk.mine i{color:var(--mine)}
+.mk.hot{color:var(--acc)}.mk.mine.hot{color:var(--mine)}
+.mk.hot i{opacity:1}
+.mzone{position:absolute;top:96px;height:609px;width:84px;pointer-events:auto;cursor:pointer}
+.plus{position:absolute;width:44px;font:400 17px/1 var(--serif);color:var(--acc);opacity:0;pointer-events:none;transition:opacity .12s}
+.pg.atL .plus{text-align:right}.pg.atR .plus{text-align:left}
+/* margin leaf */
+#leaf .colhead{position:absolute;top:50px;left:0;right:0;text-align:center;font:400 13px var(--serif);letter-spacing:.2em;font-variant:small-caps;color:var(--meta)}
+.notes{position:absolute;left:82px;right:64px;top:0;bottom:0}
+.mn{position:absolute;left:0;right:0;padding-left:16px;font-family:var(--serif);cursor:pointer}
+.mn .k{position:absolute;left:-24px;top:1px;width:16px;text-align:right;font:500 13px var(--serif);color:var(--ai-num);font-variant-numeric:oldstyle-nums}
+.mn .lb{font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--ai-lb)}
+.mn .tx{font:400 15.5px/1.4 var(--serif);color:var(--ai-tx);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn.mine{box-shadow:inset 2px 0 0 var(--mine-rule)}
+.mn.mine .k{color:var(--mine)} .mn.mine .lb{color:#8a6a1f} .mn.mine .tx{color:#2a251e;font-style:italic;font-size:16.5px}
+.mn.open{cursor:default;box-shadow:inset 1.5px 0 0 var(--acc)}
+.mn.open.mine{box-shadow:inset 2px 0 0 var(--mine-rule)}
+.mn.open .k{color:var(--acc)} .mn.open.mine .k{color:var(--mine)}
+.mn.open .lb{color:var(--meta)}
+.mn .body{display:none}
+.mn.open .tx{display:none}.mn.open .body{display:block}
+.mn .a{font:400 16px/1.48 var(--serif);color:#1a1712;margin-top:5px}
+.mn.mine .a{font-style:italic;color:#2a251e;font-size:16.5px}
+.mn .q{font:italic 400 15.5px/1.42 var(--serif);color:var(--meta);margin:6px 0 2px}
+.field{margin-top:10px;display:flex;align-items:baseline;gap:8px;border-bottom:1px solid var(--hair);padding:2px 0 5px}
+.field .ph{font:italic 400 15.5px var(--serif);color:#9a9183;flex:1}
+.field .go{font:400 12px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--acc)}
+.more{position:absolute;left:0;right:0;padding-left:16px;font:400 12.5px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta)}
+.more a{color:var(--acc);margin-left:.3em;cursor:pointer}
+.lfoot{position:absolute;left:82px;right:64px;bottom:46px;padding-left:16px}
+.lfoot .field{margin-top:0}
+.mn.draft{box-shadow:inset 2px 0 0 var(--mine-rule)} .mn.draft .k{color:var(--mine)} .mn.draft .lb{color:#8a6a1f}
+/* desk chrome */
+.chrome{position:absolute;inset:0;pointer-events:none;font:14px var(--ui);color:var(--muted)}
+.chrome .tl{position:absolute;left:24px;top:8px}
+.seg{position:absolute;right:24px;top:4px;display:flex;gap:2px;pointer-events:auto;font:400 14px var(--serif);letter-spacing:.14em;font-variant:small-caps}
+.seg button{all:unset;cursor:pointer;color:var(--faint);padding:4px 10px;border-radius:999px}
+.seg button.on{color:var(--ink-ui);box-shadow:inset 0 0 0 1px rgba(238,231,208,.3)}
+.seg button:focus-visible{outline:2px solid #8cbccd}
+.bot{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:14px var(--serif);color:#9a937f;pointer-events:auto}
+.bot button{all:unset;cursor:pointer;color:var(--muted);padding:0 12px;font:16px var(--serif)}
+.bot button[disabled]{opacity:.25;cursor:default}
+
+/* controls and notes below */
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctl button{font:14px var(--ui);color:var(--ink-ui);background:#22241d;border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.ctl button:hover{border-color:var(--muted)}
+.ctl .hint{font-size:13px;color:var(--faint)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.grid div{display:grid;gap:6px;align-content:start;border-top:1px solid var(--line);padding-top:12px}.grid b{font:500 19px/1.25 var(--serif)}.grid p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+td{color:var(--ink-ui)} td:first-child{color:var(--muted);white-space:nowrap}
+</style>
+<div class="wrap">
+  <header style="display:grid;gap:12px"><h1>One book, two distances</h1>
+  <p class="lead">The spread and the margin reader become the same open book. In the spread, each note leaves only its number in the outer margin. Open the margin and the book moves closer: the page you are on stays exactly as it was, and the facing page turns into that page's margin. Hover a number, then click it.</p></header>
+
+  <div class="stage" id="stage"><div class="cv" id="cv">
+    <div id="book">
+      <div class="cloth"></div><div class="block"></div>
+      <div class="pg atR" id="leaf" style="left:600px;opacity:0;visibility:hidden"><div class="colhead" id="leafhead">notes</div><div class="notes" id="notes"></div>
+        <div class="lfoot"><div class="field"><span class="ph">Ask about this page</span><span class="go">ask</span></div></div></div>
+      <div class="pg atL" id="p0" style="left:0"><div class="rh">moby-dick</div><div class="win"><div class="flow"></div></div><div class="marks"></div><div class="fol">40</div></div>
+      <div class="pg atR" id="p1" style="left:600px"><div class="rh">loomings</div><div class="win"><div class="flow"></div></div><div class="marks"></div><div class="fol">41</div></div>
+    </div>
+    <div class="chrome"><span class="tl">← Library</span>
+      <div class="seg" role="group" aria-label="View"><button id="vSpread" class="on">spread</button><button id="vMargin">margin</button></div>
+      <div class="bot"><button id="prev" aria-label="Previous page">‹</button><span id="where">Loomings · 18% of chapter</span><button id="next" aria-label="Next page">›</button></div>
+    </div>
+  </div></div>
+
+  <div class="ctl"><button id="bSpread">Two-page spread</button><button id="bMargin">Margin reader</button><span class="hint">In the spread: hover a number in the outer margin, click it, or click empty margin to add a note. In the margin reader: ‹ › turn pages; click a folded note to open it.</span></div>
+
+  <section class="grid">
+    <div><b>Same pages, same numbers</b><p>Both views use the same pages: same line breaks, same page numbers, same note numbers. Switching never moves your place, because nothing reflows; the book only comes closer.</p></div>
+    <div><b>The facing page becomes the margin</b><p>In the margin reader the text page faces a blank leaf that holds its notes, like the interleaved Bibles and almanacs of the 1700s, bound with a blank page after every printed one for the owner's notes. It stays a book, with page edges and binding, not a panel.</p></div>
+    <div><b>Paged, not scrolled</b><p>The margin reader turns a page at a time, like the spread. Each page brings its own notes, so the one-open-note and "and 3 more" rules always have a fixed height to work with.</p></div>
+    <div><b>Marks, not notes, in the spread</b><p>Each note leaves only its number in the outer margin, level with its line: pale for AI answers, gold for your own notes. Hovering shows what kind it is and lights the passage; clicking opens the margin at that note.</p></div>
+    <div><b>Passages look the same in both</b><p>The faint underline of an AI answer and the gold of your own note are identical in both views, so the page never changes when you switch.</p></div>
+    <div><b>Adding a note</b><p>In the spread, hovering empty outer margin shows a small plus level with the line; clicking it opens the margin reader with a new note on that line. Selecting text works exactly as it does today.</p></div>
+  </section>
+
+  <section style="display:grid;gap:12px"><h2>What changes, what doesn't</h2>
+  <table><thead><tr><th>Area</th><th>Change</th></tr></thead><tbody>
+    <tr><td>Spread</td><td>Adds note numbers in the outer margins, plus the hover-to-add plus. Nothing else.</td></tr>
+    <tr><td>Margin reader</td><td>Becomes paged, with page edges and binding; the notes column becomes the facing leaf. The notes keep the agreed design: numbers, one open note, folded lines, "and N more", writing lines.</td></tr>
+    <tr><td>Switching</td><td>A 0.5 s zoom between the two; the page you are on does not reflow.</td></tr>
+    <tr><td>Unchanged</td><td>The selection pop-up, highlights and their colours, the settings menu, the edition sheet, chat, audio, page-turn behaviour and position saving.</td></tr>
+    <tr><td>Phone</td><td>No spread and no room for a leaf: one page with the numbers in its outer margin, and a note opens as a sheet from the bottom, as agreed.</td></tr>
+  </tbody></table></section>
+</div>
+<script>
+(() => {
+const P = ["There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs—commerce surrounds it with her surf. Right and left, the streets take you waterward. Its extreme downtown is the battery, where that noble mole is washed by waves, and cooled by breezes, which a few hours previous were out of sight of land. Look at the crowds of water-gazers there.", "Circumambulate the city of a dreamy Sabbath afternoon. Go from Corlears Hook to Coenties Slip, and from thence, by Whitehall, northward. What do you see?—Posted like silent sentinels all around the town, stand thousands upon thousands of mortal men fixed in ocean reveries. Some leaning against the spiles; some seated upon the pier-heads; some looking over the bulwarks of ships from China; some high aloft in the rigging, as if striving to get a still better seaward peep. But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks. How then is this? Are the green fields gone? What do they here?", "But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive. Strange! Nothing will content them but the extremest limit of the land; loitering under the shady lee of yonder warehouses will not suffice. No. They must get just as nigh the water as they possibly can without falling in. And there they stand—miles of them—leagues. Inlanders all, they come from lanes and alleys, streets and avenues—north, east, south, and west. Yet here they all unite. Tell me, does the magnetic virtue of the needles of the compasses of all those ships attract them thither?", "Once more. Say you are in the country; in some high land of lakes. Take almost any path you please, and ten to one it carries you down in a dale, and leaves you there by a pool in the stream. There is magic in it. Let the most absent-minded of men be plunged in his deepest reveries—stand that man on his legs, set his feet a-going, and he will infallibly lead you to water, if water there be in all that region. Should you ever be athirst in the great American desert, try this experiment, if your caravan happen to be supplied with a metaphysical professor. Yes, as every one knows, meditation and water are wedded for ever.", "But here is an artist. He desires to paint you the dreamiest, shadiest, quietest, most enchanting bit of romantic landscape in all the valley of the Saco. What is the chief element he employs? There stand his trees, each with a hollow trunk, as if a hermit and a crucifix were within; and here sleeps his meadow, and there sleep his cattle; and up from yonder cottage goes a sleepy smoke. Deep into distant woodlands winds a mazy way, reaching to overlapping spurs of mountains bathed in their hill-side blue. But though the picture lies thus tranced, and though this pine-tree shakes down its sighs like leaves upon this shepherd’s head, yet all were vain, unless the shepherd’s eye were fixed upon the magic stream before him. Go visit the Prairies in June, when for scores on scores of miles you wade knee-deep among Tiger-lilies—what is the one charm wanting?—Water—there is not a drop of water there! Were Niagara but a cataract of sand, would you travel your thousand miles to see it? Why did the poor poet of Tennessee, upon suddenly receiving two handfuls of silver, deliberate whether to buy him a coat, which he sadly needed, or invest his money in a pedestrian trip to Rockaway Beach? Why is almost every robust healthy boy with a robust healthy soul in him, at some time or other crazy to go to sea? Why upon your first voyage as a passenger, did you yourself feel such a mystical vibration, when first told that you and your ship were now out of sight of land? Why did the old Persians hold the sea holy? Why did the Greeks give it a separate deity, and own brother of Jove? Surely all this is not without meaning. And still deeper the meaning of that story of Narcissus, who because he could not grasp the tormenting, mild image he saw in the fountain, plunged into it and was drowned. But that same image, we ourselves see in all rivers and oceans. It is the image of the ungraspable phantom of life; and this is the key to it all."];
+const NOTES = [
+  {phrase: 'insular city of the Manhattoes', kind: 'explain', tx: 'Manhattan, given an old, slightly Dutch name, as if it were a foreign island.', a: '<p>Manhattan. Melville gives it the old name “Manhattoes”, after the Lenape people the Dutch named it for, so the familiar city reads like a strange island ringed by reefs.</p>'},
+  {phrase: 'Corlears Hook to Coenties Slip', kind: 'define', tx: 'Two points on lower Manhattan’s East River waterfront.', a: '<p>Two landmarks on lower Manhattan’s East River waterfront: the walk takes you along the old docks, then round by Whitehall at the southern tip.</p>'},
+  {phrase: 'fixed in ocean reveries', kind: 'note', mine: true, tx: 'Everyone ends up at the edge, staring. Still true at any beach.', a: '<p>Everyone ends up at the edge, staring. Still true at any beach.</p>'},
+  {phrase: 'lath and plaster', kind: 'explain', tx: 'The stuff of indoor walls: people shut in all week.', a: '<p>The materials of indoor walls. With “tied to counters, nailed to benches” he means people shut indoors all week at work.</p>'},
+  {phrase: 'magnetic virtue of the needles', kind: 'ask', q: 'Is he serious about the compasses?', tx: 'Half-joking: the ships’ compasses pulling landsmen to the shore.', a: '<p>Half-joking. He imagines the compass needles of all the moored ships pulling the landsmen towards the water, as if the sea had its own magnetism.</p>'},
+  {phrase: 'meditation and water are wedded for ever', kind: 'note', mine: true, tx: 'The line of the chapter.', a: '<p>The line of the chapter.</p>'},
+  {phrase: 'valley of the Saco', kind: 'define', tx: 'A river valley in Maine and New Hampshire, loved by painters.', a: '<p>The Saco river valley in Maine and New Hampshire, a favourite subject of the Hudson River School painters.</p>'},
+  {phrase: 'Narcissus', kind: 'explain', tx: 'The youth who drowned reaching for his own reflection.', a: '<p>In the Greek myth Narcissus fell in love with his reflection in a pool and drowned reaching for it. Ishmael reads the sea the same way: we see ourselves in it.</p>'},
+];
+// build the flow once per page, with every note phrase wrapped
+let html = P.map(p => `<p>${p}</p>`).join('');
+NOTES.forEach((n, i) => { html = html.replace(n.phrase, `<span class="anc${n.mine ? ' mine' : ''}" data-i="${i}">${n.phrase}</span>`); });
+const pages = [document.getElementById('p0'), document.getElementById('p1')];
+pages.forEach((pg, k) => { const f = pg.querySelector('.flow'); f.innerHTML = html; f.style.transform = `translateX(${-k * 642}px)`; });
+
+const cv = document.getElementById('cv'), stage = document.getElementById('stage');
+let S = 1;
+const fit = () => { S = stage.clientWidth / 1440; cv.style.transform = `scale(${S})`; };
+addEventListener('resize', fit); fit();
+
+const book = document.getElementById('book'), leaf = document.getElementById('leaf'), notesEl = document.getElementById('notes');
+const ON = {};   // note index -> {page, y}
+let order = [];  // note indices in reading order; number = position + 1
+
+function measure() {
+  // in the resting spread, book scale 1: page-local y of each passage, and which page it falls on
+  pages.forEach((pg, k) => {
+    const win = pg.querySelector('.win').getBoundingClientRect(), top = pg.getBoundingClientRect().top;
+    pg.querySelectorAll('.anc').forEach(a => {
+      const r = a.getClientRects()[0]; if (!r) return;
+      const x = (r.left - win.left) / S;
+      if (x >= -2 && x < 442) { const i = +a.dataset.i; if (!ON[i]) ON[i] = {page: k, y: (r.top - top) / S}; }
+    });
+  });
+  order = Object.keys(ON).map(Number).sort((a, b) => ON[a].page - ON[b].page || ON[a].y - ON[b].y);
+}
+const num = i => order.indexOf(i) + 1;
+
+function hot(i, on) { document.querySelectorAll(`.anc[data-i="${i}"]`).forEach(a => a.classList.toggle('hot', on)); document.querySelectorAll(`.mk[data-i="${i}"]`).forEach(m => m.classList.toggle('hot', on)); }
+
+function drawMarks() {
+  pages.forEach((pg, k) => {
+    const box = pg.querySelector('.marks'); box.innerHTML = '';
+    const outerL = pg.classList.contains('atL');
+    const x = outerL ? 40 : 516;
+    order.filter(i => ON[i].page === k).forEach(i => {
+      const n = NOTES[i], m = document.createElement('div');
+      m.className = 'mk' + (n.mine ? ' mine' : ''); m.dataset.i = i;
+      m.style.left = x + 'px'; m.style.top = (ON[i].y - 3) + 'px';
+      m.innerHTML = `<b>${num(i)}</b><i>${n.kind}</i>`;
+      m.onmouseenter = () => hot(i, true); m.onmouseleave = () => hot(i, false);
+      m.onclick = e => { e.stopPropagation(); hot(i, false); toMargin(k, i); };
+      box.append(m);
+    });
+    // empty outer margin: a plus level with the line under the pointer
+    const zone = document.createElement('div'), plus = document.createElement('div');
+    zone.className = 'mzone'; zone.style.left = (outerL ? 8 : 508) + 'px';
+    plus.className = 'plus'; plus.textContent = '+'; plus.style.left = x + 'px';
+    zone.onmousemove = e => {
+      const y = (e.clientY - pg.getBoundingClientRect().top) / S;
+      const line = Math.max(0, Math.min(20, Math.floor((y - 96) / 29.25)));
+      const ly = 96 + line * 29.25;
+      const busy = order.some(i => ON[i].page === k && Math.abs(ON[i].y - ly) < 22);
+      plus.style.top = (ly + 3) + 'px'; plus.style.opacity = busy ? 0 : 1; zone.dataset.y = ly;
+    };
+    zone.onmouseleave = () => { plus.style.opacity = 0; };
+    zone.onclick = () => { plus.style.opacity = 0; toMargin(k, null, +zone.dataset.y); };
+    box.prepend(zone, plus);
+  });
+}
+
+// margin leaf: folded notes level with their passages, one open, overflow gathers at the foot
+let mode = 'spread', focus = 0, openI = null, draftY = null;
+function drawLeaf() {
+  notesEl.innerHTML = '';
+  document.getElementById('leafhead').textContent = `notes · page ${40 + focus}`;
+  const list = order.filter(i => ON[i].page === focus).map(i => ({i, y: ON[i].y}));
+  if (draftY != null) list.push({i: 'draft', y: draftY});
+  list.sort((a, b) => a.y - b.y);
+  let floor = 92; const limit = 640; const hidden = [];
+  list.forEach(({i, y}) => {
+    const el = document.createElement('div');
+    if (i === 'draft') {
+      el.className = 'mn draft open';
+      el.innerHTML = `<span class="k">+</span><div class="lb">new note</div><div class="field" style="margin-top:6px"><span class="ph">Write a note, or ask</span></div><div style="margin-top:8px;font:400 12.5px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta)"><a style="color:var(--acc)">explain</a> · <a style="color:var(--acc)">simplify</a> · <a style="color:var(--acc)">define</a></div>`;
+    } else {
+      const n = NOTES[i];
+      el.className = 'mn' + (n.mine ? ' mine' : '') + (i === openI ? ' open' : '');
+      el.innerHTML = `<span class="k">${num(i)}</span><div class="lb">${n.kind}</div><div class="tx">${n.tx}</div><div class="body">${n.q ? `<div class="q">${n.q}</div>` : ''}<div class="a">${n.a}</div>${n.mine ? '' : '<div class="field"><span class="ph">Ask more</span></div>'}</div>`;
+      el.onmouseenter = () => hot(i, true); el.onmouseleave = () => hot(i, false);
+      el.onclick = () => { if (openI !== i) { openI = i; draftY = null; drawLeaf(); } };
+    }
+    el.style.visibility = 'hidden'; notesEl.append(el);
+    const h = el.offsetHeight, top = Math.max(y - 4, floor);
+    if (top + h > limit && i !== openI && i !== 'draft') { el.remove(); hidden.push(i); return; }
+    el.style.top = top + 'px'; el.style.visibility = ''; floor = top + h + 14;
+  });
+  if (hidden.length) {
+    const m = document.createElement('div'); m.className = 'more'; m.style.top = Math.min(floor, limit + 10) + 'px';
+    m.innerHTML = `and ${hidden.length} more ·` + hidden.map(i => `<a data-i="${i}">${num(i)}</a>`).join('');
+    m.querySelectorAll('a').forEach(a => a.onclick = () => { openI = +a.dataset.i; drawLeaf(); });
+    notesEl.append(m);
+  }
+}
+
+// views
+const Z = 'translate(-36px,-10px) scale(1.06)', D = 520, EASE = 'cubic-bezier(.3,.7,.2,1)';
+const anim = (el, kf) => { el.getAnimations().forEach(a => { a.commitStyles(); a.cancel(); }); const a = el.animate(kf, {duration: D, easing: EASE, fill: 'forwards'}); a.addEventListener('finish', () => { a.commitStyles(); a.cancel(); }); return a; };
+function setSeg() { document.getElementById('vSpread').classList.toggle('on', mode === 'spread'); document.getElementById('vMargin').classList.toggle('on', mode === 'margin'); paging(); }
+function place(k, slot) { const pg = pages[k]; pg.classList.toggle('atL', slot === 0); pg.classList.toggle('atR', slot === 1); }
+
+function toMargin(k, i = null, y = null) {
+  openI = i; draftY = y;
+  if (openI == null && draftY == null) openI = null;
+  const fromSpread = mode === 'spread';
+  focus = k; mode = 'margin'; drawLeaf(); setSeg();
+  const other = pages[1 - k], me = pages[k];
+  pages.forEach(pg => pg.querySelectorAll('.marks').forEach(m => m.style.visibility = 'hidden'));
+  leaf.style.visibility = 'visible';
+  if (!fromSpread) { pages.forEach((pg, j) => { pg.style.visibility = j === k ? 'visible' : 'hidden'; }); return; }
+  anim(book, [{transform: 'none'}, {transform: Z}]);
+  anim(other, [{opacity: 1}, {opacity: 0}]).addEventListener('finish', () => { other.style.visibility = 'hidden'; });
+  anim(leaf, [{opacity: 0}, {opacity: 1}]);
+  if (k === 1) { me.style.zIndex = 2; anim(me, [{transform: 'none'}, {transform: 'translateX(-600px)'}]); place(1, 0); }
+}
+function toSpread() {
+  if (mode === 'spread') return;
+  mode = 'spread'; setSeg();
+  const k = focus, other = pages[1 - k], me = pages[k];
+  other.style.visibility = 'visible'; other.style.transform = '';
+  if (k === 0) { pages[1].style.zIndex = ''; place(1, 1); }
+  anim(book, [{transform: Z}, {transform: 'none'}]);
+  anim(other, [{opacity: 0}, {opacity: 1}]);
+  anim(leaf, [{opacity: 1}, {opacity: 0}]).addEventListener('finish', () => { leaf.style.visibility = 'hidden'; });
+  if (k === 1) { place(1, 1); anim(me, [{transform: 'translateX(-600px)'}, {transform: 'none'}]).addEventListener('finish', () => { me.style.zIndex = ''; }); }
+  setTimeout(() => { drawMarks(); pages.forEach(pg => pg.querySelector('.marks').style.visibility = ''); }, D);
+  openI = null; draftY = null;
+}
+function turn(d) {
+  if (mode !== 'margin') return;
+  const k = focus + d; if (k < 0 || k > 1) return;
+  const from = pages[focus], to = pages[k];
+  [from, to].forEach(pg => pg.getAnimations().forEach(a => { a.commitStyles(); a.cancel(); }));
+  if (k === 1) { place(1, 0); to.style.transform = 'translateX(-600px)'; to.style.zIndex = 2; }
+  else { place(1, 1); from.style.transform = ''; from.style.zIndex = ''; }
+  from.style.visibility = 'hidden'; to.style.visibility = 'visible'; to.style.opacity = 1;
+  to.animate([{opacity: .2}, {opacity: 1}], {duration: 190, easing: 'ease-out'});
+  focus = k; openI = null; draftY = null; drawLeaf(); paging();
+}
+function paging() {
+  document.getElementById('prev').disabled = mode !== 'margin' || focus === 0;
+  document.getElementById('next').disabled = mode !== 'margin' || focus === 1;
+  document.getElementById('where').textContent = mode === 'margin' ? `Loomings · page ${40 + focus}` : 'Loomings · 18% of chapter';
+}
+document.getElementById('vSpread').onclick = document.getElementById('bSpread').onclick = toSpread;
+document.getElementById('vMargin').onclick = document.getElementById('bMargin').onclick = () => { if (mode === 'spread') toMargin(0); };
+document.getElementById('prev').onclick = () => turn(-1);
+document.getElementById('next').onclick = () => turn(1);
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); if (e.key === 'Escape') toSpread(); });
+
+window.__ready = document.fonts.ready.then(() => { fit(); measure(); drawMarks(); paging(); });
+window.demo = {toMargin, toSpread, turn, hot};
+})();
+</script>
