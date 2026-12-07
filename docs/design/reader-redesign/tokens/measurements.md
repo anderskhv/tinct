@@ -290,7 +290,7 @@ Reference frame: F323. Device scale of the pictures: 1x.
 |---|---|
 | Line height of book text | 1.5 x the font size |
 | Paragraphs | justified; no space between paragraphs; first-line indent 1em on spread and phone, 1.2em in the margin reader and phone sideways; none on the first paragraph of a chapter |
-| Hyphenation | none. The frames set `hyphens:auto` but name no language, so no word is hyphenated in any picture. Do not hyphenate. |
+| Hyphenation | as production does it today (`../DESIGN-RULES.md` 2.4). No word is hyphenated in any picture, because the frames set `hyphens:auto` but name no language. Line breaks in book text may therefore differ from the pictures (`inconsistencies.md` § 1, row 15). |
 | Initial (drop cap) | square: 71px on the spread, 79px in the margin reader and phone sideways, 62px on the phone; floats left; margin-top 8px (phone 7px), margin-right 0.15 x its size (10.65px, 11.85px, 9.3px) |
 | Chapter head rule | 62% of the measure wide, 3px high, centred, radial gradient from ink to transparent |
 | Window height other than 900px (spread) | header 56px and the margins stay; the page and the text block grow or shrink in whole lines of 29.25px (designer default) |
@@ -328,11 +328,11 @@ Desktop panels hang from the header: top edge at y 56, no gap, no top radius, th
 | Audio ribbon, spread | spread | F214 | 64 | 829 | 1312 | 34 | 0px | The lower cloth edge grows to hold it: full book width, under the pages. |
 | Audio ribbon, margin reader | margin | F213 | 98 | 842 | 990 | 58 | 0px | Fixed to the window bottom, under the sheet: 6px wider than the sheet on the left. |
 | Audio ribbon, phone (holder) | phone | F215 | 0 | 760 | 390 | 84 | 0px | Fixed to the screen bottom; the controls row is 44px high at y 772. |
-| Speed tray | margin | F228 | 948 | 565.5 | 96 | 332 | 10px 10px 0px 0px | Rises from the speed chip; 96px wide; same on phone. |
+| Speed tray | margin | F228 | 948 | 565.5 | 96 | 332 | 10px 10px 0px 0px | Rises from the speed chip; 96px wide; same on phone. The frame draws eight rows of 31px. Build eleven rows (`../DESIGN-RULES.md` 13.2): the tray is then 425px high and its top is at y 472.5. |
 
 ## 3. Phone bottom sheets
 
-Every sheet is 390px wide and sits on the screen bottom. Height follows the content. Answer sheets: top radius 28px, padding 12px 22px 24px. Tool sheets: top radius 22px, padding 10px 22px 26px. Grab handle 38 x 5px, centred: 12px below the top edge on answer sheets, 10px on tool sheets, 9px on settings sheets. Scrim `--nr-scrim-sheet` behind every sheet.
+Every sheet is 390px wide and sits on the screen bottom. Height follows the content. Answer sheets: top radius 28px, padding 12px 22px 24px. Tool sheets: top radius 22px, padding 10px 22px 26px. Grab handle 38 x 5px, centred: 12px below the top edge on answer sheets, 10px on tool sheets, 9px on settings sheets. Scrim `--nr-scrim-sheet` behind every sheet except Appearance, Advanced and Font, which leave the page at true colour (`../DESIGN-RULES.md` 7.7, 9.3).
 
 | Item | Layout | Frame | x | y | width | height | Radius | Note |
 |---|---|---|---|---|---|---|---|---|
@@ -1517,7 +1517,7 @@ Frames: F330, F331, F333, F335, F336, F337.
 
 ### Focus ring, key hints, keyboard-up sheets
 
-Frames: F304, F036, F308, F309, F310. Focus ring: outline 2px solid #6fa8c4, outline-offset 5px, border-radius 5px (F304).
+Frames: F304, F036, F308, F309, F310. Focus ring: outline 2px solid `--nr-focus-ring` (#1f4a5c) on paper-coloured surfaces, `--nr-focus-ring-on-dark` (#6fa8c4, as F304 draws it on the spread's dark top bar) on the dark room and top bar, border-radius 5px. F304 draws it 5px away from the control; build `outline-offset: 2px` (`../DESIGN-RULES.md` 17.1; `../ERRATA.md`).
 
 | Part | Selector | Where | Width x height | Type | Colour | Fill | Border | Radius | Shadow | Padding | Text in the frame |
 |---|---|---|---|---|---|---|---|---|---|---|---|

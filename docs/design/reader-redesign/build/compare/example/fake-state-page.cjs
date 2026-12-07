@@ -5,7 +5,7 @@
  *
  *   node fake-state-page.cjs 4599 &
  *   node ../compare.cjs --base http://127.0.0.1:4599/reader --only F021,F022 \
- *        --states ./states.json --assertions ./assertions --tokens ./tokens.css --out /tmp/compare-example
+ *        --states ./states.json --assertions ./assertions --out /tmp/compare-example
  *
  * Expected: F021 passes (pixels, a reflowed text region, an ignored region, four assertions, one accepted
  * difference). F022 fails on purpose: wrong copy, a header 3px too low, and a request to another host; with --audit it
@@ -24,11 +24,10 @@ function page(frame, broken) {
   const top = broken ? 23 : 20
   return `<!doctype html><html lang="en" data-new-reader="1"><meta charset="utf-8"><title>fake state page ${frame.id}</title>
 <style>
-  :root { --ink: #1d1914; --header-title-size: 17px; }
   html, body { margin: 0; overflow: hidden; }
   body { width: ${frame.width}px; height: ${frame.height}px; background: url(/design/${frame.id}.png) 0 0 / ${frame.width}px ${frame.height}px no-repeat; }
   /* A real element over the design: transparent ink so the picture underneath is what is compared. */
-  [data-testid="reader-title"] { position: absolute; left: 521px; top: ${top}px; width: 80px; height: 20px; font: 600 var(--header-title-size)/20px Georgia, serif; color: transparent; }
+  [data-testid="nr-header-title"] { position: absolute; left: 521px; top: ${top}px; width: 80px; height: 20px; font: 600 17px/20px Georgia, serif; color: transparent; }
   /* "Reflowed" book text: the same page of text, drawn one line lower and 9px to the side. */
   [data-compare="flow"] { position: absolute; left: 138px; top: 168px; width: 532px; height: 586px; overflow: hidden; background: url(/design/${frame.id}.png) -147px -197px / ${frame.width}px ${frame.height}px no-repeat; }
   /* A region that never has to match (here: the progress line, painted over). */
@@ -47,7 +46,7 @@ function page(frame, broken) {
 </style>
 <body>
 ${broken ? '<div class="shifted"></div>' : ''}
-<div data-testid="reader-title">${title}</div>
+<div data-testid="nr-header-title">${title}</div>
 <div data-testid="nr-header" style="position:absolute;left:0;top:0;width:1440px;height:56px"></div>
 ${broken ? '<div data-testid="nr-notice" style="position:absolute;left:1300px;top:400px;width:60px;height:14px;overflow:hidden;white-space:nowrap;color:transparent;font:12px/14px sans-serif">A long notice that cannot fit here</div><div data-testid="nr-panel" data-panel="t" style="position:absolute;left:1100px;top:500px;width:300px;height:200px"></div><div data-testid="nr-card" data-kind="note" style="position:absolute;left:1350px;top:650px;width:200px;height:100px"></div>' : ''}
 <div data-compare="flow"></div>

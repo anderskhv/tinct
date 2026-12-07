@@ -15,10 +15,10 @@ Related files: [`../DESIGN-RULES.md`](../DESIGN-RULES.md) wins over this file. B
 | Short name | Source |
 |---|---|
 | `opening` | `docs/design/book-opening-motion-2026-12-04.html` (the opening the owner approved) |
-| `audio` | `docs/design/audio-v2-2026-12-07.html` (timings; the trail colour was changed in round 8 to `#6a6256`) |
+| `audio` | `docs/design/audio-v2-2026-12-07.html` (timings only; the trail colour is `#6a6256`, DESIGN-RULES 13.5) |
 | `notes` | `docs/design/notes-on-the-spread-2026-12-07.html` (cards and margin numbers) |
 | `production` | the live reader, cited as `app/src/lab/<file>:<line>` on `origin/main` |
-| `(designer default)` | no source exists; the value is defined here, in the same family as the sourced ones |
+| `(designer default)` | no source exists; the value is defined here, in the same family as the sourced ones, and is binding like every other value. All of them are collected in [`../DESIGNER-DEFAULTS.md`](../DESIGNER-DEFAULTS.md). |
 
 0.2 **"Keep production's X"** means: do not change that animation; leave the code that produces it as it is.
 
@@ -79,7 +79,8 @@ Shadow lists (`x y blur spread rgba(8,4,2,alpha)`; divide by the current scale s
 End state: the title page, full screen (F002): no top bar, no ▶, no t; only the ←.
 Interrupt: any click, key or scroll finishes every part at once (the open title page is simply there).
 Reduced motion: no fly, no swing. The open title page fades in, `opacity 0 → 1`, `200 ms` `linear`. E-ink: `0 ms`.
-Where it starts: production already opens a book with a cover motion inside the library page (`app/public/lab/library_2/motion.js`, `bookFrame`; `app/public/lab/library_2/app.js`, `openingBook`). The library's own look is not part of this build. Only this motion's order and timing replace production's: come forward first, then open.
+Where it starts: production already opens a book with a cover motion inside the library page (`app/public/lab/library_2/motion.js`, `bookFrame`; `app/public/lab/library_2/app.js`, `openingBook`). This motion replaces production's there (DESIGN-RULES 15.1): come forward first, then open, straight onto the title page. You may change those two files for this motion only; the library's look, layout and every other behaviour stay untouched (DESIGN-RULES 1.2a).
+No rest on the way: the motion is continuous from the shelf to the title page. Nothing is held before it: no closed cover at rest, no flap, no endpaper, no blank page, no loading screen (DESIGN-RULES 15.1a). The title page's data is fetched when the motion starts and must be there before it ends (`../states/NEW-BEHAVIOUR.md` N-49).
 
 ### M-02 — First opening on the phone and the one-pane layouts
 
@@ -88,11 +89,10 @@ Applies to: phone upright, tablet upright, narrow desktop window.
 
 | Step | Time (ms) | What moves | From → to | Easing |
 |---|---|---|---|---|
-| Grow | 0 – 520 | The cover | From its rectangle on the shelf → filling the screen (`transform-origin: 0 0`, translate + scale) | `fly` |
-| Hold | 520 – 760 | Nothing | The cover fills the screen (F003) | — |
-| Leave | 760 – 1080 | Cover and title page | M-07, forward: the cover slides off to the left, the title page (F004) slides in from the right | `turn` |
+| Grow | 0 – 520 | The cover | From its rectangle on the shelf → filling the screen (`transform-origin: 0 0`, translate + scale). F003 is the last moment of this step. | `fly` |
+| Leave | 520 – 840 | Cover and title page | M-07, forward, starting in the same frame the grow ends: the cover slides off to the left, the title page (F004) slides in from the right | `turn` |
 
-Total `1080 ms`. Source: `opening` says only "the cover grows from the shelf to fill the screen, then turns away, onto the title page"; the three durations are (designer default). The leave uses the phone's own page change (M-07) so the phone has one page motion.
+Total `840 ms`. The cover never rests: there is no hold between the two steps (DESIGN-RULES 15.1a). Source: `opening` says only "the cover grows from the shelf to fill the screen, then turns away, onto the title page"; the two durations are (designer default). The leave uses the phone's own page change (M-07) so the phone has one page motion.
 Interrupt: a tap, key or swipe finishes it at once. Reduced motion: the title page fades in, `200 ms` `linear`. E-ink: `0 ms`.
 
 ### M-03 — Returning: straight to the place
@@ -194,7 +194,7 @@ One behaviour for the desktop header in both desktop layouts:
 | | Lit | Quiet |
 |---|---|---|
 | ←, the edition part ("· original · 1851 ∨"), ▶ or ■, Aa, t | `opacity 1` | `opacity 0`; still clickable and focusable |
-| "Moby-Dick · Chapter 1 — Loomings" | header ink | dim grey: `#6f6a5c` on the dark room (spread, Book and Dark themes); `#a59c88` on the light rooms |
+| "Moby-Dick · Chapter 1 — Loomings" | header ink | dim grey. Spread: `--nr-chrome-dim` (Book `#6f6a5c`). Margin reader: `--nr-chrome-paper-dim` (Book `#a59c88`). The other themes' values are in `../tokens/tokens.css` |
 | The ∨ after the chapter | `opacity 1` | `opacity 0` |
 
 | Change | Duration | Easing | Source |
@@ -372,7 +372,7 @@ Frames: F063 sel-spread, F064 sel-margin, F065 sel-phone, F074 hl-zoom-d. Demo: 
 Trigger: a text selection exists (while dragging, and after release).
 The selection is drawn as the marker itself at `0.42` of the chosen ink's alpha (M-17 "Construction"), in the reader's current highlight colour (default: soft ochre). There is no flat system-selection box at any moment: set `::selection { background: transparent }` inside the book text and draw the strokes under the text.
 Timing: `0 ms`. The strokes are redrawn on every selection change, in the same frame; nothing fades in. A line already drawn keeps its shape while the selection grows (the stroke is seeded per line, M-17).
-Source: BRIEF round 8 B2 for the two strengths; `0.42` is the value used in frames F063–F076.
+Source: DESIGN-RULES 11.3 for the two strengths; `0.42` is the value used in frames F063–F076.
 Reduced motion and e-ink: the same (there is no animation). E-ink ink: black at alpha `.16`, thin pass `.067`.
 
 ### M-17 — Highlighting: the full stroke, and how it is made
@@ -649,7 +649,7 @@ These all re-lay the text. One rule: **the paragraph the reader was on stays on 
 | Layout (Margin ↔ Two-page ↔ Compare) | The new layout appears at the kept paragraph with M-03's fade: `opacity 0 → 1`, `240 ms`, `ease-out` | (designer default) |
 | Edition (original ↔ modern english · ai) | The old text fades out `opacity 1 → 0`, `120 ms`, `ease-in`; the new text, already at the same paragraph, fades in `opacity 0 → 1`, `240 ms`, `ease-out`. Header, cloth, foot and margin numbers stay. The header's edition label changes at `0 ms`. No page turn, no scroll animation | (designer default); the paragraph rule is `app/src/lab/labEditionSwitch.ts:1-12` |
 | The modern edition still being written (F298 fr-wait-d, F299 fr-wait-p) | The progress bar's width follows the count: `width`, `600 ms`, `sheet` | **keep production** `app/src/lab/lab.css:4402` |
-| "modern english is ready · switch to it" (F300) | M-26 | — |
+| "modern english is ready · switch" (F300) | M-26 | — |
 | A setting's switch | The knob slides in `160 ms` | **keep production** `app/src/lab/lab.css:5949-5954` |
 
 Reduced motion and e-ink: `0 ms` for all.
@@ -725,7 +725,7 @@ Reduced motion and e-ink: every mark is still; states are told by the label alon
 |---|---|
 | 0.4 | reduced-motion cross-fade length `200 ms` `linear` |
 | M-01 | the closed book sized as the title page's right page |
-| M-02 | phone opening: `520 ms` grow, `240 ms` hold, leave by M-07 |
+| M-02 | phone opening: `520 ms` grow, then leave by M-07 at once, total `840 ms` |
 | M-04 | resolve fade `240 ms` `ease-out`; page swapped without a turn when a late place arrives |
 | M-06 | the backward turn (mirror image) |
 | M-07 | plays on release, no finger-follow; a vertical swipe slides horizontally |

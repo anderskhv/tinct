@@ -9,13 +9,21 @@
       }
     },
     {
-      "name": "book title in the header",
-      "selector": "[data-testid=\"reader-title\"]",
-      "text": "Moby-Dick",
+      "name": "the header is as high as the token says",
+      "selector": "[data-testid=\"nr-header\"]",
       "style": {
-        "font-size": "token:header-title-size",
-        "font-weight": "token:header-title-weight"
+        "height": "token:nr-header-h"
       },
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1440
+      }
+    },
+    {
+      "name": "book title in the header",
+      "selector": "[data-testid=\"nr-header-title\"]",
+      "text": "Moby-Dick",
       "box": {
         "x": 521,
         "y": 20,
@@ -24,7 +32,7 @@
     },
     {
       "name": "no notebook button",
-      "selector": "[data-testid=\"reader-notebook\"]",
+      "selector": "[data-testid=\"lab-header-notebook\"]",
       "count": 0
     },
     {

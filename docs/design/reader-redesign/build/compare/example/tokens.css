@@ -1,9 +1,0 @@
-/* Example only. The real tokens are ../../../tokens/tokens.css. */
-:root {
-  --ink: #1d1914;
-  --header-title-size: 17px;
-  --header-title-weight: 600;
-}
-[data-theme="dark"] {
-  --ink: #cfcac0;
-}

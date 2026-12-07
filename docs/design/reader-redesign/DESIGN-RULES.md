@@ -43,7 +43,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 4.4 Phone held sideways: the margin-reader layout (text with a notes column), no progress foot.
 4.5 Tablet upright: one page with the spread's behaviour (cards open from the passage, panels flow from the top bar).
 4.6 Tablet lying flat: the two-page spread, scaled so the book fills the height (pages about 4:5), centred, foot under the book.
-4.7 Compare exists on desktop only. There is no Compare on the phone.
+4.7 Compare is offered on desktop and on a tablet lying flat (wherever production offers it today, except phones). There is no Compare on the phone, upright or sideways.
 4.8 Uploaded books (PDFs) read in the margin-reader layout.
 
 ## 5. Two-page spread
@@ -181,14 +181,14 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 
 ## 16. Compare, Bible, other book types
 
-16.1 Compare: the original on the left page, modern English on the right, each page labelled ("original · 1851" / "modern english · ai"). Paragraph n starts at the same height on both pages; the left page dictates. One folio, centred under the gutter.
+16.1 Compare: the original on the left page, modern English on the right, each page labelled ("original · 1851" / "modern english · ai"). Paragraph n starts at the same height on both pages: whichever page has the shorter paragraph gains the space after it. The left page dictates where pages break. One folio, centred under the gutter.
 16.2 Bible text: verse numbers small in the line; Psalms and other poetry set as poetry; a half-title page between two biblical books; a quiet line when a translation lacks a book.
 16.3 Plays, poems, long chapter arguments and the other edge cases in section `21-edges` follow their frames. A long chapter argument shows two lines then "…" and expands on click; the header uses "Book 17" alone when the chapter name is an argument.
 16.4 Footnotes and figures: the design does not change them. Keep production's behaviour, restyled only through the tokens (text colour, meta grey, fonts).
 
 ## 17. Accessibility
 
-17.1 Visible focus ring: 2px teal, 2px offset, on every interactive element (in Dark, the accent grey).
+17.1 Visible focus ring on every interactive element, on keyboard focus only: 2px solid, 2px offset. Colour: teal `--nr-focus-ring` on paper-coloured surfaces; the lighter `--nr-focus-ring-on-dark` on the dark room and dark top bar of the spread and Compare; the accent grey in Dark; black in e-ink.
 17.2 Every icon-only control has an accessible name (t: "Tinct menu: chat, talk, settings").
 17.3 Reduced motion: the opening, the page turn and card/panel motions become cross-fades.
 17.4 Largest text size: the initial drops to two lines; long words hyphenate. Smallest and largest sizes must not clip any card, panel or the ribbon.

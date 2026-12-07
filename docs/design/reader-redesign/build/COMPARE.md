@@ -12,7 +12,7 @@ The script is finished and tested; you do not write it, you run it and fill in a
 | `compare/assertions/` | One JSON file per frame: `F021.json`. You write these. `_example.json` shows the shape (files starting with `_` are not frame files). `_accept.json`, which you create when you need it, holds accepted differences shared by many frames (§ 5). |
 | `compare/assertions.schema.json` | The JSON Schema of an assertion file. |
 | `compare/old-reader.json` | 18 old-reader states for the "switch off = unchanged" check (§ 8). |
-| `compare/example/` | A stand-in state page plus two assertion files, to try the script's app mode before the real state page exists (§ 2). Delete nothing here; it is the script's own regression test. |
+| `compare/example/` | A stand-in state page, a two-frame `states.json` and two assertion files, to try the script's app mode before the real state page exists (§ 2). Delete nothing here; it is the script's own regression test. |
 | `compare/report/` | Output. Ignored by git (`compare/.gitignore`). |
 
 ## 2. Running it
@@ -35,7 +35,7 @@ Run from anywhere; paths are relative to the script. From the repository root:
 
 Exit code: `0` all compared frames pass; `1` at least one fails; `2` the script could not run (bad argument, missing file, no frames match — `--slice S0` matches nothing, because S0 has no frames).
 
-Other options: `--out <dir>` (report folder), `--concurrency <n>` (default 4), `--timeout <ms>` (default 30000 per frame), `--png` (lossless report pictures), `--states`, `--assertions`, `--tokens`, `--frames`, `--reference` (other locations for the inputs), `--no-require-assertions`, `--strict`, `--design`, `--snapshot` (§ 8), `--audit` (§ 9).
+Other options: `--out <dir>` (report folder), `--concurrency <n>` (default 4), `--timeout <ms>` (default 30000 per frame), `--png` (lossless report pictures), `--states`, `--assertions`, `--tokens`, `--errata`, `--frames`, `--reference` (other locations for the inputs), `--no-require-assertions`, `--strict`, `--design`, `--snapshot` (§ 8), `--audit` (§ 9).
 
 If Chromium is not where Playwright expects it, set `PW_CHROMIUM=/path/to/chrome`.
 
@@ -45,17 +45,17 @@ If Chromium is not where Playwright expects it, set `PW_CHROMIUM=/path/to/chrome
 cd docs/design/reader-redesign/build/compare/example
 node fake-state-page.cjs 4599 &
 node ../compare.cjs --base http://127.0.0.1:4599/reader --only F021,F022 \
-     --states ./states.json --assertions ./assertions --tokens ./tokens.css --out /tmp/compare-example
+     --states ./states.json --assertions ./assertions --out /tmp/compare-example
 ```
 
-Expected: `F021 pass`, `F022 fail`, exit code 1. F022 fails on purpose (wrong copy `"Moby Dick"`, a header 3 px low, an unknown token, a request to another host) so you can see what a failure looks like in the report.
+Expected: `F021 pass`, `F022 fail`, exit code 1. F022 fails on purpose (wrong copy `"Moby Dick"`, a header 3 px low, an unknown token, a request to another host) so you can see what a failure looks like in the report. Token values come from the real `../tokens/tokens.css`; the last line printed says how many were read (`tokens: 215 from tokens/tokens.css`).
 
 ## 3. What happens for each frame
 
-1. The frame's fixture is read from `../states/states.json` (viewport, scale, theme, steps, `compare` kind, slice). Without a fixture the viewport comes from the picture: 780×1688 → 390×844 at 2×; anything else → the picture's size at 1×.
+1. The frame's fixture is read from `../states/states.json` (viewport, scale, theme, steps), with the frame's `compare` kind, its `slice` and its `errata` line. The rows of `../ERRATA.md` that name the frame are read too. The script has a small table of its own for kind and slice; it is used only for a frame list that lacks those fields. Without a fixture the viewport comes from the picture: 780×1688 → 390×844 at 2×; anything else → the picture's size at 1×.
 2. A fresh browser context opens at that viewport: service workers blocked, UTC, `en-US`, light colour scheme, touch on for phone and tablet layouts, reduced motion when the fixture says so. Every request to a host other than the state page's is blocked and reported.
 3. The state page loads. The script waits for `<html data-state-ready="true">` or `data-state-error`.
-4. The fixture's `steps` run with real mouse and keyboard. If the fixture has `state.motion`, that motion is then frozen at the given point (`STATE-PAGE.md` § 3).
+4. The fixture's `steps` run with real mouse and keyboard. If the fixture has `state.talk.muted` or `state.talk.minimised`, the script then clicks `nr-talk-mute` or `nr-talk-minimise`. If the fixture has `state.motion`, that motion is then frozen at the given point (`STATE-PAGE.md` § 3).
 5. The frame's assertions run in the page (§ 6).
 6. A screenshot is taken at device scale with the caret hidden, and with animations fast-forwarded to their end unless a motion was frozen.
 7. Screenshot and design picture are compared (§ 4).
@@ -97,7 +97,7 @@ Constants are at the top of `compare.cjs` (`const T`). Do not loosen them to mak
 | a 32×32 px patch in a wrong colour | fail | fail | 0.08–0.31 | 0.08–0.31 | 16 |
 | a 6×6 px speck | pass | pass | 0.00–0.01 | 0.00–0.02 | 1 |
 
-A full reference-mode run over all 351 frames on the same day: 346 pass, 0 fail, 5 manual, between 3 min 10 s and 4 min 23 s on two runs, report 55 MB.
+A full reference-mode run over all 351 frames on the same day: 341 pass, 2 fail, 8 manual, in 3 min 20 s, report 56 MB. Its last line: `kinds: 339 pixel, 4 structural, 8 manual · 174 frame(s) carry an erratum · tokens: 215 from tokens/tokens.css`. The two failures are F080 and F087 (phone): the reference page draws the gold underline under "fixed in ocean reveries" slightly heavier than the picture, which gives 20 differing blocks in one patch. The picture is right (`../README.md` § 4 puts the frame above the reference page); nothing in the app depends on it. In reference mode expect exactly these two failures and exit code 1.
 
 Two things the table tells you:
 
@@ -115,7 +115,7 @@ Nothing is allowed silently. There are exactly five ways a built screen may diff
 | 1 | **Anti-aliasing and sub-pixel placement** | Up to 1 CSS px, as measured above | Built into the thresholds. Nothing to declare. |
 | 2 | **Book text breaks differently** (reflow, hyphenation, justification, a different last line) | Allowed only inside containers of book text: the page text block, margin-reader text, compare columns, quoted passages inside cards. The region's box must match the design (assert it with `box`) and its mean colour must stay within 6. | The app puts `data-compare="flow"` on the text container (and `data-testid="nr-text"`). The script reads the rectangles from the page. UI copy — headers, labels, buttons, notices, panel rows, running heads, folios — is **never** flow: it is short, fixed and must match to the pixel and to the character. |
 | 3 | **Content the app cannot hold still** | Only: a blinking caret (already hidden), a video or camera surface, a browser-drawn control the design drew by hand (native scrollbar, native `<select>` arrow). Not: times, dates, progress, counts, streamed text — the state page fixes all of those. | `data-compare="ignore"` on the element. Each use is listed in `../PROGRESS.md` with the reason. Expect fewer than 10 in the whole project (designer default). |
-| 4 | **The frame is wrong** | A frame contradicts `../DESIGN-RULES.md` (which wins) or is listed in `../ERRATA.md`, and you built the rule, not the frame. Example: frames drawn with an older cloth colour (`DATA.md` § 2). | An `accept` entry in the frame's assertion file: `{ "rect": [x, y, w, h], "reason": "…" }`, CSS px, reason at least 20 characters naming the rule or erratum. When one erratum touches many frames (the page buttons under every spread), put it once in `assertions/_accept.json`: `[{ "layout": "spread", "rect": […], "reason": "…" }]` or `[{ "frames": ["F233", "F235"], "rect": […], "reason": "…" }]`; it applies to every frame with that fixture layout or id. An accepted region is left out of the picture test and printed in the report. Accepted regions may cover at most 15 % of a frame; above that the frame fails — an erratum that changes a whole frame (the rest of the spread fading while a card is open) makes the frame `structural` instead (below). Every accepted region is also listed in `../PROGRESS.md` → "For the owner". For every accepted region, add an assertion that proves the ruling was built (for the fade: the page's computed opacity; for the header stop button: its `text` or `aria-label`). |
+| 4 | **The frame is wrong** | The frame is listed in `../ERRATA.md` (its entry in `../states/states.json` then has an `errata` line), or it contradicts a numbered rule of `../DESIGN-RULES.md`, and you built the rule, not the frame. Example: F018 draws the margin reader's top bar lit; the build quiets it (rule 6.8). | The script reads `../ERRATA.md` and the `errata` lines itself and prints each frame's erratum in the report ("erratum (build the ruling, not the picture)"). That alone forgives nothing: you still declare where the picture may differ, with an `accept` entry in the frame's assertion file: `{ "rect": [x, y, w, h], "reason": "…" }`, CSS px, reason at least 20 characters. The script refuses an `accept` entry unless the frame has an erratum or the reason names a rule ("rule 5.8", "M-09", "R-060"); a refused entry fails the frame. The 14 frames drawn with another cloth are not declared this way: their fixtures carry `state.cloth` (`DATA.md` § 2), so the build draws the frame's cloth and the whole picture is compared. When one erratum touches many frames (the page buttons under every spread), put it once in `assertions/_accept.json`: `[{ "layout": "spread", "rect": […], "reason": "…" }]` or `[{ "frames": ["F233", "F235"], "rect": […], "reason": "…" }]`; it applies to every frame with that fixture layout or id. An accepted region is left out of the picture test and printed in the report. Accepted regions may cover at most 15 % of a frame; above that the frame fails. The erratum that touches the most frames stays inside that limit: when the spread fades to opacity .78 behind an open card (`../spec/MOTION.md` M-15), the book text is a flow region and its mean colour moves by about 2 of 255 (measured on F055), inside the tolerance of 6; declare only the running heads, the folios and the other margin numbers as accepted regions. Every accepted region is also listed in `../PROGRESS.md` → "For the owner". For every accepted region, add an assertion that proves the ruling was built (for the fade: the page's computed opacity; for the header stop button: its `text` or `aria-label`). |
 | 5 | **The frame is not a screen** | Explanation boards and stills that the app never renders as one screen | `"compare": "manual"` or `"structural"` in `states.json` (below) |
 
 If a difference fits none of the five, the build is wrong. Fix the build.
@@ -125,10 +125,10 @@ If a difference fits none of the five, the build is wrong. Fix the build.
 | `compare` | Picture test | Assertions | Use for |
 |---|---|---|---|
 | `pixel` (default) | Judged | Required | Every frame that is one app screen at rest |
-| `structural` | Shown in the report, not judged | Required, and must include a `box` for every element the frame shows | A frame whose `../ERRATA.md` ruling changes most of the picture, and a still from a motion whose in-between frames the browser draws differently from the design tool (try `pixel` with `state.motion` first; fall back to `structural` only with a `../QUESTIONS.md` entry) |
+| `structural` | Shown in the report, not judged | Required, and must include a `box` for every element the frame shows | A still from a motion whose in-between frame the browser draws differently from the design tool: a page turn caught half-way |
 | `manual` | Shown, not judged | Not required | A frame that is not an app screen. You open it, compare by eye against what you built, and write one line in `../PROGRESS.md`. |
 
-Frames that are `manual` when `states.json` does not say otherwise: F001 (the opening sequence as a strip), F003 (a phone inside a device drawing), F346 (six initials on a board), F350 (six cloths on a board), F351 (how the cloth is taken from the cover). Their content is still built and still tested — through their neighbours (F002, F004, F347–F349) and through `DATA.md`.
+`states.json` marks 339 frames `pixel`, 4 `structural` and 8 `manual`. Structural: F023, F238, F243, F305 (a page turn caught half-way). Manual: F001 and F003 (stills of the opening motion), F074, F075, F076 (close-ups of the highlighter at about three times size), F346 (six initials on a board), F350 (six cloths on a board), F351 (how the cloth is taken from the cover). Their content is still built and still tested — through their neighbours (F002, F004, F069–F073, F347–F349), through `../spec/MOTION.md` and through `DATA.md`.
 
 `states.json` decides the kind per frame. Do not change a frame's kind to make it pass; a change of kind is a `../QUESTIONS.md` entry.
 
@@ -142,16 +142,17 @@ Frames that are `manual` when `states.json` does not say otherwise: F001 (the op
   "checks": [
     { "name": "new reader is on", "selector": "html", "attrs": { "data-new-reader": "1" } },
     { "name": "book title in the header", "selector": "[data-testid=\"nr-header-title\"]", "text": "Moby-Dick",
-      "style": { "font-size": "token:header-title-size", "color": "token:header-ink" },
+      "style": { "color": "token:nr-chrome" },
       "box": { "x": 521, "y": 20, "height": 20 } },
-    { "name": "no notebook button", "selector": "[data-testid=\"nr-header-notebook\"]", "count": 0 },
+    { "name": "the header is as high as the token says", "selector": "[data-testid=\"nr-header\"]", "style": { "height": "token:nr-header-h" } },
+    { "name": "no notebook button", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0 },
     { "name": "left page", "selector": "[data-testid=\"nr-page-left\"]", "box": { "x": 64, "y": 97, "width": 656, "height": 720 } }
   ],
   "accept": []
 }
 ```
 
-(The token names and numbers in this example show the shape only. Real names come from `../tokens/tokens.css`, real numbers from `../tokens/measurements.md` and the frame.)
+(The token names are real names from `../tokens/tokens.css`. The box numbers show the shape only: take real numbers from `../tokens/measurements.md` and the frame.)
 
 ### Keys of a check
 
@@ -179,7 +180,7 @@ An unknown key, a missing `name` or `selector`, or a `frame` that does not match
 | 1 | The switch is on: `html[data-new-reader="1"]`; the theme: `[data-testid="lab-root"]` `attrs.data-theme` | The fixture |
 | 2 | **Every piece of UI copy visible in the frame**, one `text` check each: header parts, labels, button names, notices, panel rows, hints, counts, times | The exact strings in `../states/states.json` for that frame and `../spec/`. Copy by copy-paste, including `·`, `—`, `’` and spaced capitals. |
 | 3 | **Every element the frame introduces or changes** compared with the frame before it in its row: present (`count`), in place (`box`), and its named values (`style` with `token:`): font size, font family, colour, background, border, radius, opacity | `../tokens/tokens.css`, `../tokens/measurements.md` |
-| 4 | **Everything the rules say must be absent** in this state, as `count: 0` — for example the notebook button (`../DESIGN-RULES.md` 9.1), teal in Dark (3.2), anything in § 14 "Removed" | `../DESIGN-RULES.md` |
+| 4 | **Everything the rules say must be absent** in this state, as `count: 0` — for example the notebook button (`../DESIGN-RULES.md` 9.1), teal in Dark (3.2), anything in `../DESIGN-RULES.md` § 14 "Removed" | `../DESIGN-RULES.md` |
 | 5 | The book-text container: one `nr-text` per page or column, with its `box` | `../tokens/measurements.md` |
 | 6 | For interactive elements shown: accessible name and state (`attrs`: `aria-label`, `aria-expanded`, `aria-pressed`, `aria-current`) | `../spec/INTERACTION.md` |
 

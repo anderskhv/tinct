@@ -1733,7 +1733,7 @@
 "w":96,
 "h":332,
 "radius":"10px 10px 0px 0px",
-"note":"Rises from the speed chip; 96px wide; same on phone."
+"note":"Rises from the speed chip; 96px wide; same on phone. The frame draws eight rows of 31px. Build eleven rows (../DESIGN-RULES.md 13.2): the tray is then 425px high and its top is at y 472.5."
 }
 ],
 "phone_sheets":[
@@ -61358,7 +61358,7 @@
 "F309",
 "F310"
 ],
-"note":"Focus ring: outline 2px solid #6fa8c4, outline-offset 5px, border-radius 5px (F304).",
+"note":"Focus ring: outline 2px solid #6fa8c4 (--nr-focus-ring), border-radius 5px. F304 draws it 5px away from the control; build outline-offset 2px (../DESIGN-RULES.md 17.1; ../ERRATA.md).",
 "parts":[
 {
 "part":"Key hint line in full screen",

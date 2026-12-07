@@ -9,7 +9,7 @@ Conventions used below:
 - "prod" = the live reader on `origin/main`; paths are from the repository root, as `app/src/lab/<file>:<line>`.
 - Frame ids (`F001`…`F351`) refer to [`../frames.json`](../frames.json).
 - Timings and easings of every movement are in [`MOTION.md`](MOTION.md) (cited as "M-06"). Exact copy strings for states are in `../states/STATES.md`. Sizes are in `../tokens/measurements.md`.
-- "(designer default)" = neither the owner nor production decides the point; the rule is defined here.
+- "(designer default)" = neither the owner nor production decides the point; the rule is defined here and is binding like every other rule. All of them are collected in [`../DESIGNER-DEFAULTS.md`](../DESIGNER-DEFAULTS.md).
 - If a rule here conflicts with `../DESIGN-RULES.md`, DESIGN-RULES wins.
 
 ---
@@ -34,8 +34,8 @@ Conventions used below:
 | Rule | Statement | Frames | Source |
 |---|---|---|---|
 | R-011 | A short tap in the left `34%` of the page width goes to the previous page; in the right `34%`, to the next page; in the middle `32%` it shows or quiets the top bar. | F024, F025 | prod `app/src/lab/labChrome.ts:1326-1338`, `app/src/lab/LabApp.tsx:8287`, `:8515` |
-| R-012 | A tap on marked text (a highlight, or a passage with a note or AI-note underline) opens that mark's card or bar. It never turns the page, whichever zone it is in. | F072, F080, F081 | DR 7.4; priority over R-011 is (designer default) |
-| R-013 | A tap on a link, a footnote mark, the "⁂ primer · summary" line or a chapter-end link acts on that control and never turns the page. | F024, F061 | (designer default) for the priority; the controls are prod |
+| R-012 | A tap on marked text (a highlight, or a passage with a note or AI-note underline) opens that mark's card or bar. It never turns the page, whichever zone it is in. | F072, F080, F081 | DR 7.4, 7.12 |
+| R-013 | A tap on a link, a footnote mark, the "⁂ primer · summary" line or a chapter-end link acts on that control and never turns the page. | F024, F061 | DR 7.12; the controls are prod |
 | R-014 | A horizontal swipe of at least `44px`, with horizontal travel more than `1.2 ×` the vertical travel, turns the page: finger moving left = next, moving right = previous. | — | prod `app/src/lab/labChrome.ts:1177-1185` |
 | R-015 | On the phone upright, a vertical swipe of more than `40px`, more than `1.5 ×` the horizontal travel, finished within `700 ms`, turns the page: finger moving up = next, moving down = previous. | — | prod `app/src/lab/labChrome.ts:1195-1209`, `app/src/lab/LabApp.tsx:8288` |
 | R-016 | Pressing and holding a word for `160 ms` on a paged page starts a selection at that word. In a scrolling layout under a finger (phone sideways, a touch screen in the margin reader) the hold is `420 ms`. | F065 | prod `app/src/lab/labChrome.ts:1283-1287` |
@@ -66,7 +66,7 @@ Conventions used below:
 | R-031 | `]` goes to the start of the next chapter and `[` to the start of the previous chapter, in every layout. | — | prod `app/src/lab/LabApp.tsx:7068-7069` |
 | R-032 | Single-key commands, all from production, all kept: `c` chat · `t` talk (ends a running Talk) · `p` listen / pause · `r` return to reading · `i` contents · `e` Book settings · `o` original · `m` modern English · `x` Compare · `b` reading now · `l` library · `s` Aa · `v` Audio settings · `a` Profile · `f` full screen. | F036 | prod `app/src/lab/LabApp.tsx:7061-7083` |
 | R-033 | `Ctrl+Z` (`Cmd+Z`) undoes the last highlight or note change. `Ctrl+F` (`Cmd+F`) opens contents with the search field focused. Neither fires while the reader is typing in a field. | F085, F128 | prod `app/src/lab/labChrome.ts:1154-1174` |
-| R-034 | No single-key command fires while a text field, a note editor or any editable element has focus, or while a panel, sheet, card, menu, the speed tray, the selection bar or the account sheet is open. | — | prod `app/src/lab/LabApp.tsx:7052-7059`, `app/src/lab/labChrome.ts:1154-1160` |
+| R-034 | No single-key command fires while a text field, a note editor or any editable element has focus, or while a panel, sheet, card, menu, the speed tray or the selection bar is open. | — | prod `app/src/lab/LabApp.tsx:7052-7059`, `app/src/lab/labChrome.ts:1154-1160` |
 | R-035 | With a selection on screen: `Alt+E` (`⌥E`) Explain, `Alt+A` Ask, `Alt+H` highlight, `N` note. Typing any other character starts an Ask with that character as the question's first letter. | F063, F102 | prod `app/src/components/reader/deskBarShortcuts.ts:1-33` |
 | R-036 | Escape closes exactly one thing per press, the topmost: speed tray → More list → open card → open panel or sheet → selection. With nothing open it does nothing in the reader (the browser may leave full screen). | — | prod `app/src/lab/LabApp.tsx:805-841`, `:6228-6249`; the order is (designer default) |
 | R-037 | `?` opens production's list of all commands. | F036 | prod `app/src/desktopCommands.ts:27`; binding `?` to it is (designer default) |
@@ -82,7 +82,7 @@ Conventions used below:
 | R-042 | Paged layouts never scroll the page. If a page's content is too tall (largest text size), it is re-paginated, never scrolled. | F306 | DR 17.4 |
 | R-043 | A card or sheet that is taller than its space scrolls inside itself. The page behind never scrolls while a phone bottom card or a scrimmed panel is open. | F083, F189 | (designer default) |
 | R-044 | In the margin reader the notes column scrolls with the text; each note stays level with its passage. Opening a note pushes later notes down; it never moves the text. | F017, F082, F089 | DR 6.5; prod `app/src/lab/sharedReader/SourceMarginRail.tsx`, `app/src/lab/sharedReader/desktopCardPlace.ts` |
-| R-045 | Phone sideways scrolls like the margin reader (R-041, R-044); there is no foot. A card there opens beside its passage and never covers it. | F026, F027 | DR 4.4; round 8 A11 |
+| R-045 | Phone sideways scrolls like the margin reader (R-041, R-044); there is no foot. A card there opens beside its passage and never covers it. | F026, F027 | DR 4.4; F026, F027 |
 
 ## 6. The reading place
 
@@ -138,7 +138,7 @@ These rules restate the repository's invariants (`CLAUDE.md`, "Invariants (DO NO
 
 | Rule | Statement | Frames | Source |
 |---|---|---|---|
-| R-079 | On the phone upright these open as bottom cards: chat, Talk, catch me up, reading now, every settings sheet, More, note cards, define, people, ask, explain, simplify, evaluate, counterpoint, primer, summary, share, the account sheet. | F090, F093, F107, F165, F188 | DR 7.5 |
+| R-079 | On the phone upright these open as bottom cards: chat, Talk, catch me up, reading now, every settings sheet, More, note cards, define, people, ask, explain, simplify, evaluate, counterpoint, primer, summary, share. | F090, F093, F107, F165, F188 | DR 7.5 |
 | R-080 | Two things are not bottom cards: contents (with its search and its notes & highlights tab) takes the full page under the top bar; the t menu flows out of the top bar, full width, with the bar lit. | F113, F130, F136, F157 | DR 7.6 |
 | R-081 | A bottom card dims the page and the top bar under one scrim. Appearance, Advanced and Font put no scrim at all. The t menu dims the page but never the bar. | F090, F152, F157 | DR 7.7 |
 | R-082 | A bottom card closes on: a tap on the scrim (or, with no scrim, a tap on the page); its ×; a downward drag past the threshold or a downward flick (M-11); Escape; the system Back. | F090 | prod `app/src/lab/marginPhone/LabPhoneCard.tsx:225-232`, `:357-362`; `app/src/lab/useBackCloses.ts:1-15` |
@@ -189,11 +189,11 @@ Rules that hold for all five rows: a second result for the same passage opens in
 | R-110 | A saved AI result (Explain, Ask, Simplify, Evaluate, Counterpoint) keeps a pale number and a thin pale underline; opened again it shows the same answer without asking again. | F088, F134 | DR 5.5; prod |
 | R-111 | Deleting a note (the card's delete) or removing a highlight ("Remove") takes effect at once and shows "note removed · undo" or "highlight removed · undo" in the foot for `6000 ms` (M-27). | F085, F086, F087 | DR 11.6; prod `app/src/lab/LabApp.tsx:336`, `app/src/lab/labHighlightUndo.ts:50-58` |
 | R-112 | "undo", or `Ctrl+Z` / `Cmd+Z`, restores exactly what was removed or changed (the note, the highlight, the colour, the note's text). | F085 | prod `app/src/lab/labChrome.ts:1154-1160` |
-| R-113 | Several notes on one line share one place in the margin: a click there opens a short list ("3 notes on this line"), and choosing a row opens that note's card. A long note scrolls inside its card. A passage that crosses a page break is marked on both pages and has one number; its card opens on the same spread and covers neither part of the passage. | F082, F083, F084 | round 8 C3 |
+| R-113 | Several notes on one line share one place in the margin: a click there opens a short list ("3 notes on this line"), and choosing a row opens that note's card. A long note scrolls inside its card. A passage that crosses a page break is marked on both pages and has one number; its card opens on the same spread and covers neither part of the passage. | F082, F083, F084 | F082–F084 |
 | R-114 | Notes and highlights survive every state change: layout, theme, font, text size, edition, sign-in, sync, offline, errors. | F296, F139 | DR 11.12 |
 | R-115 | A note or highlight made in the other edition stays on the matching passage and its card says where it was made: "made in the original · 1851". Where the editions do not line up, notes & highlights says "3 highlights and 2 notes were made in the original · 1851 · show them". | F296, F139, F140 | DR 15.9; prod `app/src/lab/sharedReader/crossEditionMarks.ts` |
 | R-116 | A note that could not be saved to the account stays on this device and says so ("Kept on this device only: it could not be saved to your account. · retry saving · copy"). | F255 | DR 12.1 |
-| R-117 | The full marker stroke belongs to highlights. A note with no highlight shows only the underline and the number. | F022, F069, F077 | F022, F077; see `../ERRATA.md` on DR 11.3's wording |
+| R-117 | The full marker stroke belongs to highlights. A note with no highlight shows only the underline and the number. | F022, F069, F077 | DR 11.3, 5.5 |
 
 ## 13. Define and people cards
 
@@ -228,7 +228,7 @@ Rules that hold for all five rows: a second result for the same passage opens in
 | R-134 | ▶ in the header starts narration where production starts it today (the page being read). The ribbon arrives (M-23) and the header ▶ becomes ■. | F219, F221, F223, F213 | DR 13.4, 13.7; prod `app/src/lab/LabApp.tsx:6081-6102`, `:7064` |
 | R-135 | ■ in the header stops narration and closes the ribbon; the grey trail returns to ink (M-22). There is one pause control and it is on the ribbon. | F214 | DR 13.4 |
 | R-136 | The ribbon carries: skip back · play / pause · skip forward · "ai narration · loomings" · elapsed and total time of the chapter · the speed chip · the audio-settings icon. Skips are `30 s` each way on desktop and `15 s` each way on the phone. | F213, F214, F215 | DR 13.1, 13.3 |
-| R-137 | The speed chip opens the tray (M-24) with exactly these steps: 3× · 2.5× · 2× · 1.5× · 1.25× · 1× · 0.75× · 0.5×, the current one ticked. Choosing one applies it at once and closes the tray. The same list is the speed control in Audio settings. | F228–F232, F168, F170 | DR 13.2 |
+| R-137 | The speed chip opens the tray (M-24) with exactly these eleven steps, fastest at the top: 3× · 2.75× · 2.5× · 2.25× · 2× · 1.75× · 1.5× · 1.25× · 1× · 0.75× · 0.5×, the current one ticked. The frames draw eight rows (`../ERRATA.md`); build eleven in the same row style. Choosing one applies it at once and closes the tray. The same list is the speed control in Audio settings and on the phone. | F228–F232, F168, F170 | DR 13.2 |
 | R-138 | The voice is followed word by word; everything before the spoken word is grey (M-21, M-22). The page follows the voice (M-25). Alignment and line breaks do not change while audio plays. | F213–F218 | DR 13.5, 2.4 |
 | R-139 | If the reader turns or scrolls away, the voice keeps playing and the page stops following. After `500 ms` the ribbon offers "back to the voice ↓"; choosing it returns to the spoken word and following resumes. | F233 | prod `app/src/lab/LabApp.tsx:326`, `:5675-5700` |
 | R-140 | Tapping or clicking a word while the voice plays moves the voice to that word. | — | prod `app/src/lab/LabApp.tsx:3121` |
@@ -250,7 +250,7 @@ All of these show in the foot as M-26 says. Production decides when each appears
 | R-149 | When this device holds a place further on than the page shown (another device moved the account back), the foot offers "further on this device · continue from chapter 5" (phone: "continue from chapter 5"; Bible: "continue from Psalms 23"). | F044, F045, F046, F047 | DR 15.8; prod `app/src/lab/LabApp.tsx:8652-8658`, `app/src/lab/labFurtherPlace.ts:50-58` |
 | R-150 | When a late place from the account has moved the page (R-053), the foot says "moved to your latest place · continue from chapter 1" (phone: "moved to your latest place · chapter 1"), offering the place the reader was shown first. | F042, F043 | DR 15.8 |
 | R-151 | Every quiet line withdraws when the reader turns the page, scrolls on, changes chapter, or chooses its link. Ignoring it has no effect. No line has a "not now". | F044 | DR 15.8, 12.2; prod `app/src/lab/labFurtherPlace.ts:1-12` |
-| R-152 | A signed-out reader who returns on a later day sees one line: "welcome back · you’re where you left off on this device · create a free account" (phone: "welcome back · create a free account"). When it shows is production's rule for its save-your-place prompt. | F051, F052, F053 | round 8 (gap review); prod `app/src/lab/LabSavePlaceBox.tsx` |
+| R-152 | A signed-out reader who returns on a later day sees one line: "welcome back · you’re where you left off on this device · create a free account" (phone: "welcome back · create a free account"). When it shows is production's rule for its save-your-place prompt. | F051, F052, F053 | F051–F053; prod `app/src/lab/LabSavePlaceBox.tsx` |
 | R-153 | A link that opens the reader at a passage shows that passage and, if the reader has a place of their own in this book, offers the way back to it with R-147's line. | F054 | prod `app/src/lab/LabApp.tsx:8644-8667` |
 | R-154 | Only one quiet line shows at a time. Priority, highest first: an undo line (R-111) · "moved to your latest place" · "continue from chapter N" · "continue from last position" · "back to reading" · "welcome back". | — | (designer default) |
 
@@ -262,16 +262,16 @@ All of these show in the foot as M-26 says. Production decides when each appears
 | R-156 | Choosing an edition closes the control and shows the same paragraph in the new edition (M-31). Where the two editions are aligned the paragraph is exact; where they are not, the reader lands at the same share of the chapter by words; switching back returns to the exact paragraph left. | F296, F297 | DR 15.9; prod `app/src/lab/labEditionSwitch.ts:1-12` |
 | R-157 | `o` and `m` switch to the original and to modern English with the same result as R-156. | — | prod `app/src/lab/LabApp.tsx:7072-7073` |
 | R-158 | On the phone the edition is changed in t → Book settings → Main version. In free mode the phone keeps its Original · Modern switch at the foot. | F165, F166, F329 | DR 7.11 |
-| R-159 | When modern English is still being written for a chapter, the page says so with its progress and offers "read the original meanwhile"; when it is ready elsewhere in the book the foot offers "modern english is ready · switch to it". | F298, F299, F300 | prod `app/src/lab/LabModernWait.tsx` |
+| R-159 | When modern English is still being written for a chapter, the page says so with its progress and offers "read the original meanwhile"; when it is ready elsewhere in the book the foot offers "modern english is ready · switch" (production's word; `../ERRATA.md`). | F298, F299, F300 | prod `app/src/lab/LabModernWait.tsx` |
 | R-160 | Danish never appears as an edition, a label or a link. | — | DR 1.3 |
 
 ## 18. Compare
 
 | Rule | Statement | Frames | Source |
 |---|---|---|---|
-| R-161 | Compare is chosen only in Aa → Appearance → Layout (and with `x`). Book settings has no "Show compare". | F146, F161 | DR 9.7 |
+| R-161 | Compare is chosen only in Aa → Appearance → Layout (and with `x`). Book settings has no "Show compare". The reading angle is a free-text field in AI settings → This book and nowhere else; the last row of Book settings, "Reading angle — In AI settings ›", opens AI settings at that field with the cursor in it. | F146, F161, F165, F171 | DR 9.7 |
 | R-162 | Compare shows the original on the left page and modern English on the right, each page labelled ("original · 1851" / "modern english · ai"), with one folio centred under the gutter. | F323 | DR 16.1 |
-| R-163 | Paragraph n starts at the same height on both pages. The left page dictates; the right page gains space above a paragraph, never the left. | F323, F325 | DR 16.1 |
+| R-163 | Paragraph n starts at the same height on both pages. The left page dictates the pages: a page break on the left forces the same break on the right. Within a spread, whichever page has the shorter paragraph n−1 gains the space above paragraph n. | F323, F325 | DR 16.1; the frames add the space on either page |
 | R-164 | One page turn moves both pages (M-06). Both pages always show the same paragraphs. | F325 | DR 16.1 |
 | R-165 | Selecting, highlighting, notes and AI cards work on either page, exactly as on the spread; a mark belongs to the edition it was made in (R-115). | F324 | (designer default) |
 | R-166 | When a book has no second version that lines up, the Compare choice is greyed with its reason, and choosing it does nothing. | F326 | prod |
@@ -308,7 +308,7 @@ All of these show in the foot as M-26 says. Production decides when each appears
 | R-182 | Every error, limit and prompt is one short italic line in the book's serif, in meta grey, with a small-caps teal text link. No bold headline, no filled button, no sales copy, no "not now". | F252–F286 | DR 12.2 |
 | R-183 | An error appears where the result would have appeared (in the card, the sheet, the panel, the ribbon or the page) and never as a separate dialog. | F252, F254, F256, F262 | DR 12.1 |
 | R-184 | Every failed AI action offers "try again" in place; trying again keeps the question the reader typed. | F252, F253, F254, F256 | DR 12.1 |
-| R-185 | A guest's eleventh AI action opens the account sheet with the typed question kept in it; after sign-up the question is sent. A guest has 10 free AI actions. | F275–F278 | DR 12.3; prod `app/src/lab/labAccountPrompt.ts:35` |
+| R-185 | A guest has 10 free AI actions. The eleventh is answered where it was asked, in the card or in chat, by one quiet line: "Create a free account to keep using AI. Your question is kept." with the links "create one" and "sign in". The typed question stays in the field, unsent; after sign-up the reader sends it. No account sheet opens by itself. | F275–F278 | DR 12.3, 12.2; the count is prod `app/src/lab/labAccountPrompt.ts:35` |
 | R-186 | A guest may listen `5` minutes a day in the voices Ara and Helios; Orion and Eve need an account. A guest gets one 2-minute Talk a day. | F248–F251, F279, F280 | prod `app/src/lab/labAccountPrompt.ts:1-40`, `app/src/lab/labListenTrial.ts:16` |
 | R-187 | Signed-in readers see the AI allowance only when it is running low or used up, with the $5 and $10 top-ups. Nothing is marked "Premium". | F281–F286, F158 | DR 12.4, 8.7 |
 | R-188 | Offline: the page already loaded stays readable with all its marks; an AI action or narration that needs the network says so in one line where it would have appeared. | F268, F269, F270, F271 | DR 12.1 |
@@ -332,7 +332,8 @@ Each row is something the owner's decisions and the frames do not redefine. Buil
 
 | Area | What stands | Where in production |
 |---|---|---|
-| The library | Everything: shelves, search, the cover's own opening scene, adding books | `app/public/lab/library_2/` (DR 1.2) |
+| The library | Everything except the book-opening motion: shelves, search, adding books, its look and layout. The opening motion is replaced by M-01 and M-02 (DR 15.1); only that part of the library's code may change (DR 1.2a). | `app/public/lab/library_2/` (DR 1.2, 1.2a) |
+| Folios on the spread | Production's estimated book-page numbers, printed on each leaf; the design restyles them and uses the same arithmetic for contents, search and notes (`../states/NEW-BEHAVIOUR.md` N-04) | `app/src/lab/labPrefs.ts:702` `labPageFolio()`, `:780` `labBookPageEstimate()` |
 | Account, profile, follow requests | Pages and flows as they are; the t menu links to them | `app/src/lab/LabSuperMenu.tsx`, `app/src/lab/LabMenuRequest.tsx` (F159, F160) |
 | Pricing, About, landing page, sign-up, billing, top-up checkout | As they are; reader states link to them | DR 1.2 |
 | Onboarding beyond the title page; the Feature Tour | As they are | DR 1.2 |
@@ -377,7 +378,6 @@ Each row is something the owner's decisions and the frames do not redefine. Buil
 
 | Rule | What was decided here |
 |---|---|
-| R-012, R-013 | Marked text and page controls take a tap before the page-turn zones |
 | R-036 | The order in which Escape closes things |
 | R-037 | `?` opens the command list |
 | R-038, R-039 | Tab order; opening a card from the keyboard |

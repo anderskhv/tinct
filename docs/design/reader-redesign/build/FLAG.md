@@ -153,10 +153,10 @@ For a reader with the switch off, after any slice is released:
 
 | Must be identical | Proof |
 |---|---|
-| Pixels of the old reader | `build/COMPARE.md` § 8: a baseline of 18 old-reader states is taken before the slice and compared with zero tolerance after it. |
+| Pixels of the old reader | `COMPARE.md` § 8: a baseline of 18 old-reader states is taken before the slice and compared with zero tolerance after it. |
 | Network requests on first load | New check `app/scripts/check-new-reader-off.mjs` (§ 8): no request for a `newReader` chunk, same count of JS and CSS files as the base commit. |
-| Behaviour | Every existing suite in `build/TESTS.md` § 1–2 stays green without being edited. |
-| Stored data | The position and sync suites in `build/TESTS.md` § 3; plus the new cross-switch tests in `build/TESTS.md` § 6 (S0). |
+| Behaviour | Every existing suite in `TESTS.md` § 1–2 stays green without being edited. |
+| Stored data | The position and sync suites in `TESTS.md` § 3; plus the new cross-switch tests in `TESTS.md` § 6 (S0). |
 | `<html>` and root attributes | `data-new-reader` absent. Asserted in `check-new-reader-off.mjs`. |
 
 ## 7. What the switch does not do
@@ -190,4 +190,4 @@ You never turn the switch on for other readers and never remove the old look on 
 | R4 Remove the old look | Delete every `newReader ? … : <old>` old branch and the components, CSS rules and tests only the old look used; delete `lab.css` rules that no remaining element uses (prove with a coverage run over the state page); delete `build/compare/old-reader.json` fixtures. Follow the "Grep after deletion" rule in `CLAUDE.md`. | One reader. |
 | R5 Remove the switch | Delete `newReaderFlag.ts`, `newReaderActivation.ts`, the emitted file, the boot-script branch, the `data-new-reader` attribute and its selector prefix (a mechanical replace in the `nr` CSS), `check-new-reader-off.mjs`, the `verify-bundle.cjs` gate and `app/release/new-reader-rollout.json`. Leave `'tinct:new-reader'` in `PRESERVED_KEYS` for one more release and add a one-time `localStorage.removeItem('tinct:new-reader')` in the reader boot, then remove both in the following release. | No trace. |
 
-Before R1, list for the owner (in `../PROGRESS.md` → "For the owner") the two things R1 changes for readers that are not visual: the removed features in `../DESIGN-RULES.md` § 14, and that the Danish interface falls back to English in new-reader copy (see `build/TESTS.md` § 5).
+Before R1, list for the owner (in `../PROGRESS.md` → "For the owner") the two things R1 changes for readers that are not visual: the removed features in `../DESIGN-RULES.md` § 14, and that a reader whose interface is Danish sees English for the new reader's new strings (see `TESTS.md` § 5).

@@ -269,7 +269,7 @@
      "steps": [
       {
        "do": "select",
-       "paragraph": 0,
+       "target": "p.lab-hearing-line",
        "from": 0,
        "to": 15
       }

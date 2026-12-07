@@ -63,7 +63,7 @@ To check again, run the compare script of `../build/COMPARE.md` in reference mod
 | 9 | F001 (desktop opening) and F003 (phone cover) are stills of a motion. They are drawn at fractional sizes (1240 x 740.55 and 300.5 x 621.03 CSS px) and shifted by 1px and 0.8px to land on the picture's pixel grid. | They show one moment only. The motion is specified in `../spec/MOTION.md`. Do not measure layout from these two pages. |
 | 10 | F023 (the leaf turns) and the audio pages were captured during a 280ms colour fade of the words. The pages show the settled colours. | Word colours: `--nr-audio-trail` and `--nr-audio-word`. |
 | 11 | The audio pages redraw the reading page from their own board. Small values differ from the kit (rule opacity, book shadow, Dark colours). | For the page itself use a non-audio frame. `../tokens/inconsistencies.md` rows 1, 13, 14. |
-| 12 | Seven frames still show the older teal cloth; some panel frames show the margin reader on an older sheet. | `../tokens/inconsistencies.md` lists each with the value to build. |
+| 12 | Seven frames show a teal cloth for Moby-Dick; some panel frames show the margin reader with another sheet geometry. | `../tokens/inconsistencies.md` lists each with the value to build. |
 | 13 | Cards, sheets, panels, the selection bar, chat and Talk are drawn in the Book theme only. | Their values in other themes are in `../tokens/tokens.css`, marked `(designer default)`. |
 
 ## 5. Scope classes on `<html>`
@@ -73,13 +73,13 @@ To check again, run the compare script of `../build/COMPARE.md` in reference mod
 | `rs-opening` | F001 | the desktop opening still |
 | `rs-round7` | F002, F004–F012, F014–F019, F024, F026–F027, F033, F056, F060, F074–F076, F089, F102–F107, F181–F182 | title page, margin reader, returning, asking |
 | `rs-cover` | F003 | the phone cover still |
-| `rs-round8` | F013, F034, F036–F054, F082–F087, F091–F096, F108–F110, F252–F255, F268, F273–F277, F281–F283, F287–F292, F296–F297, F300–F310, F330–F331, F334–F337 | round-8 states: define, limits, errors, Bible, The End, accessibility |
+| `rs-round8` | F013, F034, F036–F054, F082–F087, F091–F096, F108–F110, F252–F255, F268, F273–F277, F281–F283, F287–F292, F296–F297, F300–F310, F330–F331, F334–F337 | define, limits, errors, Bible, The End, accessibility |
 | `rs-kit` | F020–F022, F025, F032, F035, F055, F058–F059, F061, F077–F078, F088, F090, F316–F322 | the shared kit: reading pages, cards, themes |
 | `rs-audio` | F023, F213–F249, F262–F267, F270 | audio ribbon, word by word, endings (own stylesheet) |
 | `rs-gaps3` | F028–F031, F298–F299, F327, F329 | progress foot, free mode, Modern English waiting |
 | `rs-edges` | F057, F062, F271–F272, F338–F345 | long titles, verse, plays, letters, offline, loading |
 | `rs-gaps1` | F063–F073, F097–F101 | selection, More, highlights, share |
-| `rs-misc` | F079–F081, F323–F325, F328, F332–F333, F346–F351 | Compare, initials, cloth, your own PDF, older note frames |
+| `rs-misc` | F079–F081, F323–F325, F328, F332–F333, F346–F351 | Compare, initials, cloth, your own PDF, note frames |
 | `rs-contents` | F111–F142, F311–F314 | contents, search, notes & highlights |
 | `rs-panels` | F143–F180, F183–F212, F250–F251, F256–F261, F269, F278–F280, F284–F286, F293–F295, F315, F326 | Aa, t menu, settings, chat, Talk, catch me up, reading now, their error and limit states |
 

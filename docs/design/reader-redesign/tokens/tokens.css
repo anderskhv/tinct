@@ -28,6 +28,7 @@
   --nr-chrome-dim: #6f6a5c;
   --nr-chrome-2: #9a937f;
   --nr-chrome-paper: #3d372e;
+  --nr-chrome-paper-dim: #a59c88;  /* (designer default) */
   --nr-chrome-open: #4a443a;
   --nr-tick: #7d8a72;
   --nr-placeholder: #9a9183;
@@ -89,7 +90,8 @@
   --nr-track: #d3cab8;
   --nr-pill-on-fill: #1a1712;
   --nr-end-call: #8e3b2f;
-  --nr-focus-ring: #6fa8c4;
+  --nr-focus-ring: #1f4a5c;
+  --nr-focus-ring-on-dark: #6fa8c4;
   --nr-tooltip-fill: #2a2620;
   --nr-scrim-sheet: rgba(48,40,26,.34);
   --nr-scrim-panel: rgba(40,32,20,.1);
@@ -265,6 +267,7 @@
   --nr-ink: #14110d;
   --nr-meta: #635b50;
   --nr-chrome: #4a443a;
+  --nr-chrome-dim: #a59c88;  /* (designer default) */
   --nr-chrome-2: #5d564b;
   --nr-quiet-link-room: #1f4a5c;  /* (designer default) */
   --nr-quiet-sep-room: #635b50;  /* (designer default) */
@@ -283,6 +286,7 @@
   --nr-ink: #1a1a1a;
   --nr-meta: #5c5c5c;
   --nr-chrome: #454545;
+  --nr-chrome-dim: #a59c88;  /* (designer default) */
   --nr-chrome-2: #5c5c5c;
   --nr-quiet-link-room: #1f4a5c;  /* (designer default) */
   --nr-quiet-sep-room: #5c5c5c;  /* (designer default) */
@@ -311,6 +315,7 @@
   --nr-chrome-dim: #5d5b58;  /* (designer default) */
   --nr-chrome-2: #8f8b84;
   --nr-chrome-paper: #9c9890;
+  --nr-chrome-paper-dim: #5d5b58;  /* (designer default) */
   --nr-chrome-open: #9c9890;
   --nr-tick: #a19d95;
   --nr-placeholder: #8f8b84;  /* (designer default) */
@@ -354,6 +359,8 @@
   --nr-grab: #45474a;  /* (designer default) */
   --nr-track: #45474a;  /* (designer default) */
   --nr-pill-on-fill: #cfcac0;  /* (designer default) */
+  --nr-focus-ring: #b3aea4;
+  --nr-focus-ring-on-dark: #b3aea4;
   --nr-scrim-sheet: rgba(0,0,0,.45);  /* (designer default) */
   --nr-scrim-panel: rgba(0,0,0,.3);  /* (designer default) */
   --nr-scrim-menu: rgba(0,0,0,.3);  /* (designer default) */
@@ -391,6 +398,7 @@
   --nr-chrome-dim: #000000;  /* (designer default) */
   --nr-chrome-2: #000000;
   --nr-chrome-paper: #000000;
+  --nr-chrome-paper-dim: #000000;  /* (designer default) */
   --nr-chrome-open: #000000;
   --nr-tick: #000000;
   --nr-placeholder: #000000;  /* (designer default) */
@@ -427,6 +435,7 @@
   --nr-track: #000000;  /* (designer default) */
   --nr-pill-on-fill: #000000;  /* (designer default) */
   --nr-focus-ring: #000000;  /* (designer default) */
+  --nr-focus-ring-on-dark: #000000;  /* (designer default) */
   --nr-scrim-sheet: rgba(0,0,0,.2);  /* (designer default) */
   --nr-scrim-panel: rgba(0,0,0,.1);  /* (designer default) */
   --nr-scrim-menu: rgba(0,0,0,.1);  /* (designer default) */

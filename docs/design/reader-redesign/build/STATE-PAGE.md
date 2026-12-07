@@ -85,11 +85,11 @@ One fixture per frame. They live in `../states/states.json` under each frame's `
 |---|---|---|---|
 | `id` | string | `F001`–`F351`, `O01`–`O18` | required |
 | `book` | string | A book id from `app/src/data/bookRegistry.ts` (`moby-dick`, `bible`, `pride-and-prejudice`, `odyssey`, `hamlet`, `paradise-lost`, `brothers-karamazov`, …), or `own:<name>` for a canned own book in `canned/own/<name>.json` | required, except `layout: "board"` |
-| `chapter` | integer or string | The app's chapter number (the `chapterNumber` of a saved place), or the exact chapter title as the book's contents lists it (`"John 3"`); the harness resolves a title to its number | `1` |
+| `chapter` | integer or string | The app's chapter number (the `chapterNumber` of a saved place; the Bible's run past 1000), or the exact chapter title as the book's contents lists it (`"John 3"`, `"Psalms 23"`); the harness resolves a title to its number | `1` |
 | `edition` | string | An edition key of that book (`original-en`, `modern-en`, `bsb-en`, `kjv-en`, …) | the book's primary edition |
 | `layout` | string | See the layout table | required |
 | `theme` | string | `book`, `light`, `white`, `dark`, `eink` | `book` |
-| `viewport` | object | `{ "width", "height", "scale" }` in CSS px and device-pixel ratio. Optional `"clip": { "x", "y", "width", "height" }` to screenshot part of the viewport. | From the frame's picture: 780×1688 → 390×844 @2; anything else → the picture's size @1 |
+| `viewport` | object | `{ "width", "height", "scale" }` in CSS px and device-pixel ratio (`scale` is 1, 2 or 3). Optional `"clip": { "x", "y", "width", "height" }` to screenshot part of the viewport. | From the frame's picture: 780×1688 → 390×844 @2; anything else → the picture's size @1 |
 | `state` | object | See the state table | `{}` |
 
 Beside `fixture`, each `states.json` entry carries `slice` (`S0`–`S7`) and `compare` (`pixel`, `structural` or `manual`; meaning in `COMPARE.md` § 5).
@@ -122,23 +122,29 @@ Every key is optional. A key that is absent means "the ordinary case": signed-in
 | `place` | `{ "paragraph": n, "word": n, "page": n }` | Where the book opens | The library hand-off: `sessionStorage['tinct:lab-reader-handoff'] = {kind:'open-reader', bookId, primaryEditionKey, savedPlace:{bookId, chapterNumber, paragraphIndex, wordIndex, page}}` (same as `check-reader-panels.mjs:107`) |
 | `cloudPlace` | `{ "chapter", "paragraph", "device": "phone", "at": ISO time, "delay": ms or "hang" }` | Another device read further; or the answer is slow ("finding your place") | Canned answer for `/api/lab-position`, delayed or never answered |
 | `firstVisit` | boolean, default `false` | First-visit hints show | When `false`: `localStorage['tinct:selection-actions-used'] = '1'` and the seen-once marks in `tinct-lab-prefs` (`app/src/lab/labPrefs.ts:176-188`). When `true`: neither. |
-| `prefs` | object | Any reader preference: `fontSize`, `fontFamily`, `alignment`, `lineSpacing`, `margins`, `paragraphSpacing`, audio speed, new-reader preferences | Merged into `localStorage['tinct-lab-prefs']` (`labPrefs.ts:38`) |
-| `marks` | string (a file in `canned/marks/`) or array of `{ "paragraph", "from", "to", "color", "strength", "note", "edition" }` | Highlights and notes present in the chapter | `localStorage['tinct-lab-highlights']` in the shape of `app/src/lab/labHighlights.ts:22-47`; notes on a chapter into `tinct:chapter-notes` (`app/src/lab/labChapterNotes.ts:15`) |
+| `prefs` | object | Any reader preference, by production's own key in `LabPrefs` (`app/src/lab/labPrefs.ts:38-170`): `fontSize`, `fontFamily`, `alignment`, `lineSpacing`, `margins`, `paragraphSpacing`, `shakespeareLayout` (`"verse"` or `"flowing"`), `narrationVoice` (a voice key from `/api/narration/voices`: `"f"`, `"m"`, `"orion"`, `"eve"`), audio speed, new-reader preferences | Merged into `localStorage['tinct-lab-prefs']` (`labPrefs.ts:38`) |
+| `marks` | string (a file in `canned/marks/`) or array of `{ "paragraph", "from", "to", "color": "gold" \| "rose" \| "sage" \| "sky" \| "lavender", "strength": "full" \| "underline", "note": text, "edition": edition key }` | Highlights and notes present in the chapter | `localStorage['tinct-lab-highlights']` in the shape of `app/src/lab/labHighlights.ts:22-47`; notes on a chapter into `tinct:chapter-notes` (`app/src/lab/labChapterNotes.ts:15`) |
 | `finished` | array of chapter numbers | Chapters marked read (the ✓ in contents) | The `finished` map of the position record (`app/src/lab/labPosition.ts:126-129`) |
-| `compareWith` | edition key | The second edition in `layout: "compare"` | Compare preference in `tinct-lab-prefs` |
-| `ai` | `{ "kind": "ask" \| "explain" \| "simplify" \| "evaluate" \| "counterpoint" \| "define" \| "primer" \| "summary" \| "catch-up", "mode": "waiting" \| "streaming" \| "done" \| "error", "text": "<file in canned/ai/>", "chars": n, "error": "offline" \| "server" \| "allowance" \| "guest-limit" }` | What the AI route answers when a step triggers it | Canned server-sent-events answer for `/api/lab-chat`, `/api/chat`, `/api/lab-chapter-notes`, `/api/lab-catch-up`, `/api/lab-recap`. `waiting`: the answer never starts. `streaming`: sends the first `chars` characters, then holds the stream open. `done`: sends everything and closes. `error`: the matching failure (network error, HTTP 500, HTTP 402/429 as the Worker sends them). |
+| `compareWith` | edition key | The second edition for Compare. With `layout: "compare"` the reader shows Compare. With `layout: "spread"` it only stores the choice: frame F326, where Compare is ticked in Aa but the two editions do not line up, so the page stays a spread. | Compare preference in `tinct-lab-prefs` |
+| `ai` | `{ "kind": "ask" \| "explain" \| "simplify" \| "evaluate" \| "counterpoint" \| "define" \| "primer" \| "summary" \| "catch-up" \| "quiz", "mode": "waiting" \| "streaming" \| "interrupted" \| "done" \| "error", "text": "<file in canned/ai/>", "chars": n, "error": "offline" \| "server" \| "allowance" \| "guest-limit" }` | What the AI route answers when a step triggers it | Canned server-sent-events answer for `/api/lab-chat`, `/api/chat`, `/api/lab-chapter-notes`, `/api/lab-catch-up`, `/api/lab-recap`. `waiting`: the answer never starts. `streaming`: sends the first `chars` characters, then holds the stream open. `interrupted`: sends the first `chars` characters, then fails the stream with the failure named in `error` (frame F254). `done`: sends everything and closes. `error`: the matching failure (network error, HTTP 500, HTTP 402/429 as the Worker sends them). Kind `quiz` answers the quiz route for a reader's own PDF with the state in the `quiz` key. |
+| `quiz` | `{ "status": "loading" }`, or `{ "question": n, "of": n, "verdict": "right" \| "nearly" \| "wrong" }`, or `{ "question": n, "of": n, "right": n, "done": true }`; only with `ai.kind: "quiz"` | Where the quiz stands (frames F335–F337) | `status: "loading"`: the quiz route never answers. Otherwise the canned quiz answer is cut to that question, with that verdict on the reader's last answer, or the final count. |
 | `chat` | string (a file in `canned/chat/`) | Earlier chat in the t menu | Canned `/api/lab-chat-history` |
 | `allowance` | `{ "usedFraction": 0–1, "state": "ok" \| "low" \| "used_up", "hasTopUp": bool, "resetsAt": ISO time }` | The Premium AI allowance | Canned `/api/ai-allowance`; the shape of `app/src/lab/labAiAllowance.ts:28-45` |
 | `readingTime` | array of `{ "day": "YYYY-MM-DD", "bookId", "read": seconds, "listen": seconds }` | The reader's reading-time ledger (The End page, F301–F303) | Canned `GET /api/reading-time`; the `LedgerRow` shape, `app/src/readingTime/model.ts:39-44` |
 | `guestAiActions` | integer | How many free AI actions a guest has used | `localStorage['tinct:lab-ai-actions']` (`app/src/lab/labAccountPrompt.ts:30`) |
-| `audio` | `{ "status": "loading" \| "playing" \| "paused" \| "ended" \| "error" \| "trial-ended", "time": seconds, "duration": seconds, "speed": 0.5–3, "word": index }` | Narration | The media stub of § 4. `time`, `duration` and `word` are fixed; the fake clock does not advance. Guest trial: `localStorage['tinct:lab-listen-trial']` (`app/src/lab/labListenTrial.ts`). |
-| `talk` | `{ "status": "connecting" \| "listening" \| "thinking" \| "speaking" \| "error" \| "mic-denied" \| "trial-ended", "caption": text }` | Talk (voice) | The `WebSocket` and microphone stubs of § 4 |
+| `progressMode` | `"chapter"` or `"book"`; default `"chapter"` | Which figure the foot line shows (frames F028–F031) | `localStorage['tinct:reader-progress-mode'] = { "<bookId>": "<mode>" }` (`app/src/lab/labPrefs.ts:595-650`; it is not part of `tinct-lab-prefs`) |
+| `offlineBooks` | array of book ids | Books saved for offline reading (frames F145, F161, F162, F165) | The offline store that `offlineBookSaved()` reads (`app/src/lab/labOfflineBook.ts`, used by `app/src/lab/LabOfflineRow.tsx:29`), filled for each id with the current build version |
+| `otherBooks` | array of `{ "book", "chapter", "paragraph" }` | Other books the reader has begun, for "Reading now" (frames F144, F145) | One saved position record per entry, in the same store as the open book's (`app/src/lab/labPosition.ts`) |
+| `followRequests` | integer; default `0` | How many follow requests wait (frames F159, F160) | The canned `/api/social/…` answer lists that many requests, none of them seen (`app/src/social/followRequests.ts`) |
+| `modernWait` | `{ "kind": "writing", "done": n, "total": n, "estimate": text, "offerOriginal": boolean }` | Modern English is still being written for this chapter (frames F298, F299); with `done` equal to `total` it has just become ready (F300) | The canned edition-status answer that `app/src/lab/LabModernWait.tsx:26-94` reads |
+| `audio` | `{ "status": "loading" \| "playing" \| "paused" \| "ended" \| "error" \| "trial-ended", "time": seconds, "duration": seconds, "speed": 0.5–3, "word": index, "error": "budget_exhausted" \| "text_mismatch" \| "start_failed" \| "stalled", "unavailable": "chapter" \| "edition" }` | Narration. `error` (only with `status: "error"`) is production's reason code (`app/src/lab/useLabListen.ts`); `unavailable` (only with `status: "error"`) says narration does not exist for this chapter or for this edition. | The media stub of § 4. `time`, `duration` and `word` are fixed; the fake clock does not advance. Guest trial: `localStorage['tinct:lab-listen-trial']` (`app/src/lab/labListenTrial.ts`). `error`: the narration route fails with that code (`stalled`: the clip request hangs after `time`). `unavailable`: `/api/narration/ensure` answers "unavailable" for the chapter, or for every chapter of the edition. |
+| `talk` | `{ "status": "connecting" \| "listening" \| "thinking" \| "speaking" \| "error" \| "mic-denied" \| "trial-ended", "caption": text, "muted": boolean, "minimised": boolean }` | Talk (voice). `muted`: the reader's microphone is off (production shows "Unmute"). `minimised`: Talk is the small bar, not the panel. | The `WebSocket` and microphone stubs of § 4. `muted` and `minimised` are not storage: after the fixture's own steps `compare.cjs` clicks `nr-talk-mute`, then `nr-talk-minimise`, when the key is `true`. |
 | `network` | `"online"` or `"offline"`; default `"online"` | Whole-device connectivity | `navigator.onLine` override and every request failing as a network error |
-| `routes` | `{ "/api/…": "hang" \| "offline" \| 500 \| 401 \| 402 \| 429 }` | One route failing | Per-route override of the canned answer |
+| `routes` | `{ "<path or path prefix>": "hang" \| "offline" \| 500 \| 401 \| 402 \| 429 }` | One route failing | Per-route override. The key is a path, or a path prefix ending in `/`. It may be an `/api/…` route, a static book file under `/data/…` (frames F272–F274: the chapter or edition file fails), or the account write `/rest/v1/rpc/commit_user_data` (frame F255). For a `/data/…` key the request does not pass through to the local server; it hangs or fails as told. |
 | `now` | ISO time; default `"2026-12-07T10:00:00Z"` | The clock | § 4 |
 | `reducedMotion` | boolean | The reader asked the device for reduced motion | Not the harness: `compare.cjs` opens the browser with `reducedMotion: 'reduce'` when this is `true` |
 | `motion` | `{ "id": "M-06", "progress": 0–1 }` — a motion id from `../spec/MOTION.md` | A still from the middle of a motion | Not the harness: after the steps, `compare.cjs` takes every animation running on or inside an element marked `data-motion="<id>"`, pauses it and sets it to `progress` × its length, then screenshots without fast-forwarding. The app must therefore (a) build each motion as CSS transitions, CSS animations or Web Animations (never a hand-written `requestAnimationFrame` loop that sets styles), and (b) put `data-motion="M-nn"` on the moving element or a common ancestor for as long as the motion runs. If no animation is found the frame fails. |
-| `cloth` | `{ "top": "#rrggbb", "bottom": "#rrggbb" }` | Only for the frames listed in `DATA.md` § 2 that were drawn with an older cloth | Sets `--nr-cloth-top` and `--nr-cloth-bottom` on `<html>` after boot |
+| `cloth` | `{ "top": "#rrggbb", "bottom": "#rrggbb" }` | Only for the 14 frames listed in `DATA.md` § 2, whose pictures draw a cloth that is not the table's | Sets `--nr-cloth-top` and `--nr-cloth-bottom` on `<html>` after boot |
 | `steps` | array | What a person does next | Not the harness: run by `compare.cjs`, § 5 |
 
 Rules:
@@ -147,6 +153,8 @@ Rules:
 2. The same fixture must give the same screen on every run. No `Math.random`, no real time, no real network.
 3. If a frame needs a key that is not in this table, add the key here in the same PR, with its storage or route. Do not add ad-hoc keys.
 4. An unknown key is an error: the harness sets `data-state-error="unknown state key <name>"`.
+5. **First opening.** A fixture with no `place` whose first step waits for `nr-title-page` is a first opening of the book. The harness writes the hand-off with no `savedPlace` and with the first-opening mark, so the reader starts on the title page (`../states/NEW-BEHAVIOUR.md` N-48, N-49). Every other fixture opens the book as one already begun: at `place`, or at the head of `chapter` when `place` is absent.
+6. `validate-fixtures.mjs` (in `check/` beside this file) checks every fixture in `../states/states.json` and `compare/old-reader.json` against this section and § 5–6: `node docs/design/reader-redesign/build/check/validate-fixtures.mjs`. It must print `0 problems`. Run it after any change to a fixture or to this file; `fixtures.mjs` (§ 2) applies the same rules.
 
 ### Address overrides
 
@@ -187,11 +195,14 @@ Every route the reader calls needs an entry. This is the list found in the code 
 | `/auth/v1/user`, `/auth/v1/token` | The fake user for `account`, or 401 for `guest` |
 | `/api/profile`, `/api/subscription-info` | Free or Premium per `account` |
 | `/api/lab-position` (read and write) | Read: the place in `place` or `cloudPlace`. Write: 204, and the body is appended to `window.__tinctStates.positionWrites` (tests in `TESTS.md` § 3 read it). |
-| `/api/user-books…`, `/api/public-books…`, `/api/edition-patches`, `/api/social/…` | Empty lists |
+| `/api/user-books…`, `/api/public-books…`, `/api/edition-patches` | Empty lists |
+| `/api/social/…` | Empty lists; with `state.followRequests` that many waiting requests |
+| The edition-status route read by `LabModernWait.tsx` | "ready"; with `state.modernWait` that object |
+| `/rest/v1/rpc/commit_user_data` (the account write) | 200 with the next `rev`; per `state.routes` |
 | `/api/lab-chat`, `/api/chat`, `/api/lab-chapter-notes`, `/api/lab-catch-up`, `/api/lab-recap` | Per `state.ai`; default: `canned/ai/default-<kind>.json`, mode `done` |
 | `/api/lab-chat-history` | Per `state.chat`; default empty |
 | `/api/ai-allowance` | Per `state.allowance`; default `{ "usedFraction": 0.2, "state": "ok", "hasTopUp": false }` |
-| `/api/narration/voices` | `{ enabled: true, voices: [{key:'f',label:'Ara',persona:'female'},{key:'m',label:'Helios',persona:'male'}] }` (as `check-reader-panels.mjs:71`) |
+| `/api/narration/voices` | `{ enabled: true, voices: [{key:'f',label:'Ara',persona:'female'},{key:'m',label:'Helios',persona:'male'},{key:'orion',label:'Orion',persona:'male'},{key:'eve',label:'Eve',persona:'female'}] }` (the four voices of `app/src/worker/routes/narration.ts:190-193`; the shape of `check-reader-panels.mjs:71`) |
 | `/api/narration/ensure`, `/api/narration/listen`, `/api/narration/own/ensure`, `/api/audio-manifest`, `/api/audio-file` | A manifest of clips whose durations add up to `state.audio.duration`, each clip pointing at `canned/audio/silence.wav` |
 | `/api/lab-voice-session`, `/api/voice-session`, `/api/lab-voice-relay`, `/api/dictation` | Per `state.talk` |
 | `/api/reading-time`, `/api/reading-time/status`, `/api/reading-time/beat`, `/api/reading-time/flush` | Read: rows from the fixture (`state.readingTime`, used by The End frames F301–F303; see `DATA.md` § 5). Write: 204. |
@@ -227,7 +238,7 @@ Steps are for things a person does after the page has loaded: open a panel, sele
 | `scroll` | optional `target`, `y` | Sets the scroll position |
 | `wait` | `for` (selector), optional `"gone": true`; or `ms` (at most 5000) | Waits for an element to appear or disappear |
 
-`target` is a CSS selector and must use a `data-testid` (§ 6). After the last step `compare.cjs` waits two animation frames and for fonts. Then, if the fixture has `state.motion`, it freezes that motion and screenshots as is; otherwise it screenshots with every finite animation fast-forwarded to its end.
+`target` and `for` are CSS selectors made only of `[data-testid="…"]` followed by `[data-…="…"]` parts, with the ids and attributes of § 6. The 18 old-reader fixtures (`O01`–`O18`) use production's existing `lab-…` ids instead; the one selection among them (`O08`) targets `p.lab-hearing-line`, the first line of text, because the old reader has no id on a paragraph. After the last step `compare.cjs` waits two animation frames and for fonts. Then, if the fixture has `state.motion`, it freezes that motion and screenshots as is; otherwise it screenshots with every finite animation fast-forwarded to its end.
 
 Example — frame "the selection bar after selecting a sentence":
 
@@ -254,13 +265,19 @@ Fixtures and assertions find things by `data-testid`. The new reader's ids start
 | `nr-text` on every container of book text, plus `data-compare="flow"` | Book text (see `COMPARE.md` § 4) |
 | `nr-paragraph` with `data-paragraph="<index>"` | One paragraph |
 | `nr-chapter-head`, `nr-initial`, `nr-primer-line` | Chapter opening |
-| `nr-selection-bar`, `nr-selection-<action>` (`highlight`, `note`, `ask`, `explain`, `more`, …) | Selection bar |
-| `nr-margin-number` with `data-kind="ai" \| "note" \| "highlight"`, `nr-card` with `data-kind` | Margin numbers and cards |
-| `nr-panel` with `data-panel="contents" \| "reading-now" \| "edition" \| "aa" \| "t" \| "search" \| …` | Any open panel |
+| `nr-chapter-end`, `nr-chapter-end-summary`, `nr-chapter-end-next`, `nr-chapter-end-quiz` | The chapter-end line and its links ("quiz me" only in a reader's own PDF) |
+| `nr-selection-bar`, `nr-selection-<action>` (`ask`, `explain`, `simplify`, `more`, `highlight`, `note`, `remove`, and one per colour dot: `color-gold`, `color-rose`, `color-sage`, `color-sky`, `color-lavender`) | Selection bar and saved-highlight bar |
+| `nr-more`, `nr-more-row` with `data-row="evaluate" \| "counterpoint" \| "copy" \| "share-image" \| "define" \| "show-page"` | The More list and its six rows |
+| `nr-mark` with `data-kind="highlight" \| "note" \| "ai"` | A marked passage in the book text (the highlight or the underline). One per mark, in reading order. |
+| `nr-margin-number` with `data-kind="ai" \| "note" \| "highlight"`, `nr-card` with `data-kind` (`ask`, `explain`, `simplify`, `evaluate`, `counterpoint`, `define`, `primer`, `summary`, `catch-up`, `note`, `quiz`), `nr-card-input` (the ask or follow-up field inside a card) | Margin numbers and cards |
+| `nr-panel` with `data-panel="contents" \| "notes" \| "search" \| "reading-now" \| "edition" \| "aa" \| "advanced" \| "font" \| "t" \| "book-settings" \| "main-version" \| "audio-settings" \| "ai-settings" \| "share"` | Any open panel, sheet or bottom card that is not an AI card. On the phone "Appearance" is the `aa` panel. |
+| `nr-contents-tab` with `data-tab="contents" \| "notes"`, `nr-contents-search` (the search icon), `nr-search-input`, `nr-contents-row` with `data-label="<the row's text>"`, `nr-entry` and `nr-entry-remove` (one per row of the notes list) | Inside the contents panel |
+| `nr-aa-row` with `data-row="advanced" \| "font"` | The two rows of the Aa panel that open a sub-panel |
+| `nr-menu-row` with `data-row="chat" \| "talk" \| "catch-me-up" \| "appearance" \| "book-settings" \| "audio-settings" \| "ai-settings" \| "profile"`, `nr-settings-row` with `data-row="main-version" \| "reading-angle"`, `nr-settings-tab` with `data-tab="this-book" \| "general"` | The rows of the t menu, the rows of Book settings that open another panel, and the two tabs of AI settings |
 | `nr-ribbon`, `nr-ribbon-play`, `nr-ribbon-back`, `nr-ribbon-forward`, `nr-ribbon-time`, `nr-ribbon-speed`, `nr-ribbon-label` | The audio ribbon |
-| `nr-talk`, `nr-chat`, `nr-chat-input` | Talk and chat |
+| `nr-talk`, `nr-talk-mute`, `nr-talk-minimise`, `nr-chat`, `nr-chat-input`, `nr-chat-mic` (the dictation microphone in the chat field) | Talk and chat |
 | `nr-title-page`, `nr-edition-pill`, `nr-difficulty`, `nr-end-page` | Title page and The End |
-| `nr-notice` with `data-notice="<name>"` | Any one-line notice (limits, errors, "finding your place") |
+| `nr-notice` with `data-notice="<name>"` (`late-place`, `finding-place`, `guest-limit`, `offline`, `copied`, `removed`, …) | Any one-line notice (limits, errors, "finding your place") |
 
 ## 7. Existing test seams to reuse (do not rebuild these)
 

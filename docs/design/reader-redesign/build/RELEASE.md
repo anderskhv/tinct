@@ -11,7 +11,7 @@ Facts below were read from `origin/main` at commit `19b8f1e` (3 Dec 2026). `AGEN
 | Fact | Source |
 |---|---|
 | **A merge to `main` is the release.** `.github/workflows/deploy.yml` runs on every push to `main`. There is no separate deploy step. | `AGENTS.md` "Deploy flow"; `deploy.yml:1-63` |
-| **Every release needs the owner's go-ahead**, given per release bucket. The only exception is a clear P0 fix (readers blocked, data or reading position lost, signed-in readers on the landing page). | `AGENTS.md` Hard Rules, "Ask before every release; release in buckets (Anders, 20 Nov 2026)". This replaced the older "deploy after verify, do not ask" rule, which `CLAUDE.md` still mentions in its header; the newer rule in `AGENTS.md` is the one in force. |
+| **Every release needs the owner's go-ahead**, given per release bucket (for this project it is given in advance: § 2). The only exception is a clear P0 fix (readers blocked, data or reading position lost, signed-in readers on the landing page). | `AGENTS.md` Hard Rules, "Ask before every release; release in buckets (Anders, 20 Nov 2026)". This replaced the older "deploy after verify, do not ask" rule, which `CLAUDE.md` still mentions in its header; the newer rule in `AGENTS.md` is the one in force. |
 | Ready work waits in a **release bucket**: pull requests with green CI, listed for the owner with what each changes and its risk. One bucket ships at a time, never while a deploy runs. | Same rule |
 | There is **no preview or staging address**. Cloudflare gives no preview URL to a Worker with Durable Objects, and Tinct's Worker has four. The first place a build can be tried on the real domain is production. | `AGENTS.md` "Deploy flow", step 2 and the note after step 9 |
 | The deploy workflow records the version now live, deploys, runs acceptance groups against production side by side, and **rolls back automatically** if any fails (the run still ends red). | `deploy.yml` groups at `:474-476`: `reader-panels`, `page-layout`, `layout-and-source`, `publication`, `audio-smoke`, `library`, `production`; `rollback` job near `:835` |
@@ -25,11 +25,11 @@ Consequence for this project: the switch (`FLAG.md`) is what makes releasing saf
 
 ## 2. The owner's go-ahead
 
-Releases of this project are "dark": the switch is off for everyone, and `FLAG.md` § 6 proves the old reader is unchanged. To work without check-ins you need a standing go-ahead for exactly that kind of release.
+Releases of this project are "dark": the switch is off for everyone, and `FLAG.md` § 6 proves the old reader is unchanged. The owner gave a standing go-ahead for exactly that kind of release on 7 December 2026.
 
-1. Before your first merge, look in `DECISIONS.md` (repository root) for a row, dated on or after the day you were handed this package, whose Decision text contains **"reader redesign: switch-off releases are approved in advance"**.
-2. **If the row is there:** each slice's release needs no further question. You still follow every step of § 3 and still never release while a deploy is running.
-3. **If the row is not there:** do not merge. Do not stop working either. Open the slice's pull request, get it green, add it to the release bucket for the owner with the summary of § 3 step 6, and start the next slice on a branch cut from this slice's branch. Report once, in the form `AGENTS.md` requires: a `Needs your decision` line — "Approve switch-off releases of the reader redesign in advance? Recommended: yes; each one changes nothing for readers and is proved so." Then continue building; never ask again per slice.
+1. The go-ahead is approval 1 in `../OWNER-APPROVALS.md`. It is also a row in `DECISIONS.md` (repository root), dated 2026-12-07, whose Decision text starts **"Reader redesign: switch-off releases are approved in advance"**.
+2. Before your first merge, check that the row is in `DECISIONS.md` on your branch. If it is not, copy both rows from `../OWNER-APPROVALS.md` into it unchanged, in the pull request of slice S0 (`../README.md` § 9). They are the owner's words, not yours.
+3. Each slice's release then needs no further question. You still follow every step of § 3 and still never release while a deploy is running.
 4. The standing go-ahead never covers: turning the switch on by default, removing the old reader, an Android Play release, a database change, a new dependency, a privacy-notice change, or any pull request in which the old-reader baseline (`COMPARE.md` § 8) is not 18 of 18. Each of those is the owner's decision every time.
 
 ## 3. The loop for one slice
@@ -79,7 +79,7 @@ Rules for anything you run against `https://tinct.app`:
 
 The compare script is **not** run against production: the state page does not exist there.
 
-Project acceptance 4 in `../SLICES.md` (reading a whole chapter on production using explain, chat and audio) needs real AI answers and real narration, which cost money on the production API. The owner approved this spend on 7 December 2026 (`../OWNER-APPROVALS.md`, approval 2; the `DECISIONS.md` row text contains **"reader redesign: final acceptance may use real AI and narration"**). Do the read-through with real calls, within this budget for the whole project: at most 20 AI actions, at most 6 minutes of narration, and at most one Talk session of 2 minutes. Set the internal mark so the cost is logged as check traffic (`app/public/lab/internal-traffic.js:4-5`). Everything else in the project — every compare run, every test, every slice check — uses the stubs of rule 4 and never a paid call. If the budget runs out before the read-through is complete, finish it with stubs and say so in `../PROGRESS.md` → "For the owner".
+Project acceptance 4 in `../SLICES.md` (reading a whole chapter on production using explain, chat and audio) needs real AI answers and real narration, which cost money on the production API. The owner approved this spend on 7 December 2026 (`../OWNER-APPROVALS.md`, approval 2; the `DECISIONS.md` row text starts **"Reader redesign: final acceptance may use real AI and narration"**). Do the read-through with real calls, within this budget for the whole project: at most 20 AI actions, at most 6 minutes of narration, and at most one Talk session of 2 minutes. Set the internal mark so the cost is logged as check traffic (`app/public/lab/internal-traffic.js:4-5`). Everything else in the project — every compare run, every test, every slice check — uses the stubs of rule 4 and never a paid call. If the budget runs out before the read-through is complete, finish it with stubs and say so in `../PROGRESS.md` → "For the owner".
 
 ## 5. If something goes wrong
 
@@ -144,7 +144,7 @@ Log at the moment of the decision, not at the end (`CLAUDE.md`). Day-to-day desi
 
 ### A slice is done when
 
-All eight acceptance items in `../SLICES.md` hold. In release terms, item 7 "Released dark" means: steps 1–12 of § 3 are complete, the deploy run is green with no rollback, checks R1–R9 pass, and `../PROGRESS.md` has the record. If § 2's go-ahead is missing, the slice is "ready, waiting for release": everything except steps 8–11, the pull request green and in the bucket. Carry on with the next slice; do the remaining steps for every waiting slice, one release at a time in slice order, as soon as the go-ahead exists.
+All eight acceptance items in `../SLICES.md` hold. In release terms, item 7 "Released dark" means: steps 1–12 of § 3 are complete, the deploy run is green with no rollback, checks R1–R9 pass, and `../PROGRESS.md` has the record. If a slice cannot be released yet (a deploy is running, `main` is red for a reason that is not yours, or the slice needs one of the decisions listed in § 2 point 4), the slice is "ready, waiting for release": everything except steps 8–11, the pull request green and in the bucket. Carry on with the next slice on a branch cut from this slice's branch; do the remaining steps for every waiting slice, one release at a time in slice order, as soon as the block is gone.
 
 ### The project is done when
 
@@ -153,7 +153,7 @@ All eight acceptance items in `../SLICES.md` hold. In release terms, item 7 "Rel
 3. On production with the switch off: the old-reader checks pass and the bundle-size measure V1 (`TESTS.md` § 5) is within budget against the commit before S0.
 4. On production with the switch on: R5–R8 pass for every slice's features on the final build.
 5. The final Android review build is linked.
-6. `../PROGRESS.md` ends with "For the owner": how to turn the switch on per device (copy the table from `FLAG.md` § 4), how to be sure of seeing the newest build (§ 6), the ten things most worth looking at, every accepted difference, the `../QUESTIONS.md` entries sorted by how much the owner is likely to care, what R1 of the rollout will change for readers beyond looks (`FLAG.md` § 9), and any release still waiting for a go-ahead.
+6. `../PROGRESS.md` ends with "For the owner": how to turn the switch on per device (copy the table from `FLAG.md` § 4), how to be sure of seeing the newest build (§ 6), the ten things most worth looking at, every accepted difference, the `../QUESTIONS.md` entries sorted by how much the owner is likely to care, what R1 of the rollout will change for readers beyond looks (`FLAG.md` § 9), and any release still waiting, with the reason.
 7. `DECISIONS.md` and `SESSION.md` are up to date, and `CLAUDE.md` "Current State" has the redesign's state and a fresh "Last verified" date.
 
 You do not turn the switch on for readers, you do not remove the old reader, and you do not publish the Android app. You report that the work is ready for the owner's test.

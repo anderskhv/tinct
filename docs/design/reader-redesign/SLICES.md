@@ -13,18 +13,20 @@ Each frame's slice is the `slice` field in `states/states.json`. The release loo
 
 ## The slices
 
-| Slice | Contents | Board sections it draws from |
-|---|---|---|
-| **S0 Foundations** | The switch; tokens wired in as CSS custom properties; fonts; the state page with fixtures for every frame id (empty shells are fine for later slices); the compare script running in CI or locally against the state page; the assertion file skeleton. No visible design yet. | — |
-| **S1 Core reading** | Two-page spread, margin reader, phone page, phone sideways, one pane; header in all states; chapter start and end; engraved initials; cloth colours; themes; first-visit hints; progress foot. | `03-reading`, `05-chapter`, `18-themes`, `22-own` |
-| **S2 Panels** | Paper-strip panels; contents (rows, ✓, Bible levels); notes & highlights tab; search takeover; reading now; Aa (Appearance, Advanced, Font); t menu; Book, Audio and AI settings; phone full-page contents, phone t menu, bottom-card sheets. | `08-panels`, `17-empty` |
-| **S3 Marking** | Selection bar; More list; highlighter with two strengths and colours; your notes; margin numbers; cards opening from numbers; define; people; share as image; dense and long notes; remove with undo. | `06-marking` |
-| **S4 AI** | Ask, Explain, Simplify, Evaluate, Counterpoint; primer, summary, catch me up; chat in the t menu; Talk and all its states; waiting, streaming, failures; guest limit, allowance, top-ups. | `07-ask`, `09-asking`, `11-wrong` (AI and Talk frames), `12-limits` |
-| **S5 Audio** | Cloth ribbon; word-by-word trail; speed tray; header stop; chapter-end rest and continuation; loading, pause, errors, guest limits. | `10-audio`, `11-wrong` (narration frames) |
-| **S6 Opening and returning** | Opening motion to the title page; merged title page and introduction; author block; returning straight to the place; "finding your place"; continue-from and back-to-reading lines; The End page. | `01-open`, `02-title`, `04-returning`, `15-end` |
-| **S7 Everything else** | Bible text pages; Compare; changing edition mid-book; free mode; uploaded PDFs including their quiz; tablet upright and flat; accessibility row; remaining edge cases. | `13-bible`, `14-edition`, `16-access`, `19-compare`, `20-free`, `21-edges` |
+| Slice | Frames | Contents | Board sections and frames |
+|---|---|---|---|
+| **S0 Foundations** | 0 | The switch; tokens wired in as CSS custom properties; fonts; the state page with fixtures for every frame id (empty shells are fine for later slices); the compare script running in CI and locally against the state page; the fixture check (`build/check/validate-fixtures.mjs`); the assertion file skeleton. No visible design yet. | — |
+| **S1 Core reading** | 32 | Two-page spread, margin reader, phone page, phone sideways; header in all states; the page turn; progress foot; full screen; chapter head and chapter end; a chapter still loading; themes; engraved initials; cloth colours. | `03-reading` F017–F031, F036 · `05-chapter` F058, F061 · `11-wrong` F272 · `18-themes` F316–F322 · `22-own` F346–F351 |
+| **S2 Panels** | 48 | Paper-strip panels; contents (rows, ✓, Dark); notes & highlights tab; search; reading now; Aa (Appearance, Advanced, Font); t menu; Book settings; phone full-page contents, phone t menu, bottom-card sheets; empty lists. | `08-panels` F111–F116, F128–F131, F134–F167 · `17-empty` F311–F314 |
+| **S3 Marking** | 30 | Selection bar; More list; highlighter with two strengths and colours; your notes; margin numbers; cards opening from numbers; dense and long notes; remove with undo; define; the share-as-image dialog. | `06-marking` F063–F087, F091–F093, F097, F099 |
+| **S4 AI** | 87 | Explain, Evaluate, Counterpoint; ask in every layout; primer and summary cards; catch me up; chat in the t menu; Talk and all its states; dictation; AI settings; waiting, streaming, failures, offline; guest limit, allowance, top-ups. | `05-chapter` F055–F057, F059–F060, F062 · `06-marking` F088–F090, F094–F096 · `07-ask` F102–F110 · `08-panels` F171–F176 · `09-asking` F178–F212 · `11-wrong` F252–F261, F268–F269 · `12-limits` F275–F286 · `17-empty` F315 |
+| **S5 Audio** | 49 | Cloth ribbon; loading and paused; word-by-word trail; speed tray; Audio settings; header stop; back to the voice; chapter-end rest and continuation; guest limits; narration errors; audio offline. | `08-panels` F168–F170 · `10-audio` F213–F251 · `11-wrong` F262–F267, F270 |
+| **S6 Opening and returning** | 41 | Opening motion to the title page; merged title page and introduction; author block; quiet account and offline lines; returning straight to the place; "finding your place"; continue-from and back-to-reading lines; arriving by a shared link and the shared page; The End page. | `01-open` F001–F004 · `02-title` F005–F016 · `04-returning` F037–F054 · `06-marking` F098, F100–F101 · `11-wrong` F271 · `15-end` F301–F303 |
+| **S7 Everything else** | 64 | Tablet upright and flat, narrow window; the Bible (contents levels, search, text pages, translations); plays in Advanced; pages that fail; changing edition mid-book; Modern English being written; accessibility; Compare; free mode; uploaded PDFs including their quiz; long names, parts, verse, plays, letters. | `03-reading` F032–F035 · `08-panels` F117–F127, F132–F133, F177 · `11-wrong` F273–F274 · `13-bible` F287–F294 · `14-edition` F295–F300 · `16-access` F304–F310 · `19-compare` F323–F326 · `20-free` F327–F337 · `21-edges` F338–F345 |
 
-If `states/states.json` assigns a frame to a different slice than this table suggests, `states.json` wins.
+The table is made from the `slice` field of `states/states.json` and adds up to 351 frames. `compare.cjs --slice S1` selects a slice by that field. A board section may be split between slices: the frame ids above say which frames.
+
+If this table and `states/states.json` ever disagree about a frame's slice, `states.json` wins.
 
 ## Acceptance — every slice
 
@@ -44,9 +46,9 @@ A slice is done when all of these are true. Record the evidence in `PROGRESS.md`
 You are done, and only then report to the owner, when:
 
 1. All eight slices meet their acceptance.
-2. A full compare run over all 351 frames passes, and its HTML report is committed or attached.
+2. A full compare run over all 351 frames passes; its `results.json` is committed and its HTML report attached, as `build/COMPARE.md` § 7 says.
 3. A second full run in the Dark theme and at the largest and smallest text sizes shows no clipped or overlapping element on any frame's layout.
-4. You have read one whole chapter of Moby-Dick and one Psalm on production with the switch on, in each of: margin reader, two-page spread, phone upright — using selection, a note, an explain, chat, audio, a layout change, a theme change and an edition change — and the place was never lost. Real AI and real narration are approved for this read-through only, within the budget in `build/RELEASE.md` § 4 (20 AI actions, 6 minutes of narration, one 2-minute Talk in total). Record what you did.
+4. You have read one whole chapter of Moby-Dick and one Psalm on production with the switch on, in each of: margin reader, two-page spread, phone upright — using selection, a note, an explain, chat, audio, a layout change, a theme change and an edition change — and the place was never lost. Real AI and real narration are approved for this read-through only, within the budget in `build/RELEASE.md` § 4 (at most 20 AI actions, 6 minutes of narration and one 2-minute Talk session in total; `OWNER-APPROVALS.md`, approval 2). Record what you did.
 5. `PROGRESS.md` ends with a section "For the owner": how to turn the switch on (per device), the ten things most worth their eyes, every accepted difference, and the contents of `QUESTIONS.md` sorted by how much the owner is likely to care.
 
 The owner's own test is then short: turn the switch on, read a chapter on phone and desktop, review your "For the owner" section. Build so that this finds nothing.

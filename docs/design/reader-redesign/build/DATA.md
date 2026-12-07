@@ -48,7 +48,7 @@ function initialMotif(bookId: string, chapterNumber: number): string {
 // drawing = initials.svg[`${letter}|${initialMotif(bookId, chapterNumber)}`]
 ```
 
-`chapterNumber` is the number printed in the chapter head (Paradise Lost "BOOK 2." → 2; John "CHAPTER 3." → 3; The Odyssey "BOOK 17." → 17), not the app's running chapter count. Checks: Moby-Dick chapters 1, 2, 3 → waves, rope, harpoons (F347–F349); Pride and Prejudice chapter 1 → patchwork (F338); The Odyssey book 17 → rope (F339); Paradise Lost book 2 → rope; John 3 → vines. Frames F343 (Paradise Lost, drawn with rigging) and F287 (John 3, drawn with shells) predate this rule and are listed in `../ERRATA.md`.
+`chapterNumber` is the number printed in the chapter head (Paradise Lost "BOOK 2." → 2; John "CHAPTER 3." → 3; The Odyssey "BOOK 17." → 17), not the app's running chapter count. Checks: Moby-Dick chapters 1, 2, 3 → waves, rope, harpoons (F347–F349); Pride and Prejudice chapter 1 → patchwork (F338); The Odyssey book 17 → rope (F339); Paradise Lost book 2 → rope; John 3 → vines. Seven frames draw a sea motif on a book that is not Moby-Dick (F047, F287, F288, F291, F341, F343, F345). `../ERRATA.md` lists them; the rule above is what gets built.
 
 **The letter:** the first character of the chapter's first paragraph of running prose, upper-cased, after skipping opening quotation marks and brackets (`“ ‘ " ' ( [`). The drawn letter replaces that character in the text; the skipped quotation mark is not shown (as printers do). A screen reader must still get the whole word: keep the full first word in the DOM for assistive technology (visually hidden) and mark the drawing `aria-hidden="true"`, as the frames' markup does.
 
@@ -58,7 +58,7 @@ function initialMotif(bookId: string, chapterNumber: number): string {
 |---|---|
 | The first character is not A–Z after upper-casing (a digit, `É`, `Æ`, a non-Latin letter) | No initial |
 | The chapter opens with verse lines set as lines, a play (frame F344), a letter's address or date line (F345), a list, a heading or a figure | No initial. Use the paragraph kinds the reader already knows (`ParagraphKind` in `app/src/types/index.ts`; `setsNewlineVerse`, `hasVerseLines`). Verse that is set as running lines with a chapter head, like Paradise Lost in F343, does take one. |
-| Bible chapters | Initial on the chapter's first verse (F287), not in Psalms set as poetry (F289) |
+| Bible chapters | Initial on the chapter's first verse (F287). A psalm takes its initial on its title line when it has one ("A Psalm of David.", F289, F292; F047), and on its first verse line when it has none, set beside the lines as in F343 (designer default) |
 | A reader's own book or PDF | Same rules as any book; `bookId` is not `moby-dick`, so the general rule applies |
 | The reader is not at a chapter opening (mid-chapter page) | No initial, of course |
 
@@ -67,7 +67,7 @@ function initialMotif(bookId: string, chapterNumber: number): string {
 1. Copy `initials.json`, `initials.py` and `make.py` to `app/scripts/initials/`, and commit the JSON as `app/src/lab/newReader/initials/initials.json`. Import it only from the lazy new-reader chunk (`FLAG.md` § 5); it must not enter the first-page graph. 890 KB raw is 92 KB gzipped (measured); it counts toward budget V2 (`TESTS.md` § 5) only if it loads before the reader is ready, so load it with a second `import()` when the first chapter opening is about to be drawn, not with the main new-reader chunk.
 2. Render the drawing as **inline** `<svg>`, not `<img>`: the letter is SVG text in `EB Garamond`, and an SVG loaded as an image cannot use the page's fonts.
 3. Every drawing has a `<clipPath id="clN">`. Two drawings on one screen (spread with two chapter openings, Compare) would clash: give each rendered instance a unique id (React `useId()`), replacing both `id="clN"` and `url(#clN)`.
-4. The two colours are literal in the file: ground `#1d1914`, line `#efe7d2`. At build time replace them with `var(--nr-initial-ground)` and `var(--nr-initial-line)`. Values: Book, Light, White themes — ground `#1d1914`, line `#efe7d2`. Dark — ground `#cfcac0` (the Dark text colour), line `#1e1f22` (the Dark page colour), so the square stays the dark-on-light object it is in print, inverted (designer default; no frame shows an initial in Dark). E-ink — ground `#000000`, line `#ffffff` (designer default). If `../tokens/tokens.css` defines these two tokens, its values win.
+4. The two colours are literal in the file: ground `#1d1914`, line `#efe7d2`. At build time replace them with `var(--nr-initial-ground)` and `var(--nr-initial-line)`. The values are in `../tokens/tokens.css`: Book, Light and White themes — ground `#1d1914`, line `#efe7d2`. Dark — ground `#2c2d30`, line `#d6d1c7`. E-ink — ground `#000000`, line `#ffffff`.
 5. Size and wrap: `../tokens/measurements.md`.
 
 **Tests:** `initialMotif` for the seven cases above; the no-initial cases; `make.py --check` in the `app` CI job; every `A–Z × 7 motifs` key exists.
@@ -103,7 +103,7 @@ Checks: the table reproduces the six cloths of frame F350 exactly — Moby-Dick 
 
 **Tests:** every book in the registry that has a `covers/v2` file has a cloth entry; Moby-Dick equals `#2b392a`/`#212c21`; a missing id gets the default; Dark theme ignores the table.
 
-**Frames drawn with an older cloth.** The table wins over these frames (`../DESIGN-RULES.md` wins over frames). So that the rest of each frame can still be compared, set the fixture's `state.cloth` (`STATE-PAGE.md` § 3) to the frame's drawn colour for exactly these frames, and nowhere else:
+**Frames drawn with another cloth.** Fourteen frames draw a cloth that is not the table's. The table wins (`../DESIGN-RULES.md` 2.7; `../ERRATA.md`). So that the rest of each frame can still be compared, the fixtures of exactly these frames carry `state.cloth` (`STATE-PAGE.md` § 3) with the frame's drawn colours; no other fixture may:
 
 | Frames | Book | Drawn top colour | Table top colour |
 |---|---|---|---|
@@ -112,7 +112,7 @@ Checks: the table reproduces the six cloths of frame F350 exactly — Moby-Dick 
 | F342 | The Brothers Karamazov | `#4a1c1a` | `#371d49` |
 | F343 | Paradise Lost | `#1f2230` | `#3c394d` |
 
-For each, measure the frame's bottom stop from the picture at the bottom edge of the board and put both in `state.cloth`. Add one assertion to F021's file that proves the table is what the app uses without a fixture override: `[data-testid="lab-root"]` style `--nr-cloth-top` = `#2b392a`. List these 14 frames in `../PROGRESS.md` → "For the owner".
+Both colours of each are already in the fixtures in `../states/states.json`. Add one assertion to F021's file that proves the table is what the app uses without a fixture override: `[data-testid="lab-root"]` style `--nr-cloth-top` = `#2b392a`. List these 14 frames in `../PROGRESS.md` → "For the owner".
 
 ## 3. Difficulty dots
 
@@ -152,10 +152,10 @@ Accessibility: the dots are one element with `aria-label="difficulty: 2 of 5"` (
 
 **Rule**
 
-1. Text = `format(chapterTime) + ' / ' + format(chapterDuration)`, both from the hook above. Do not compute a second total anywhere else.
+1. Text = `format(chapterTime) + ' / ' + format(chapterDuration)`, both from the hook above (with rule 4's prefix). Do not compute a second total anywhere else.
 2. `format(seconds)`: floor to whole seconds; under one hour `m:ss` (`0:00`, `2:28`, `14:12`); one hour or more `h:mm:ss` (`1:02:07`). No leading zero on the first number.
 3. The total is at playback speed 1×. It does not change when the speed changes (production's numbers are media time). Elapsed is media time too.
-4. While `chapterDurationEstimated` is true the total may change by some seconds as clips load. Show it the same way (no "~", no "about"): the design shows one plain total. Never let the elapsed number exceed the total: display `min(chapterTime, chapterDuration)`.
+4. While `chapterDurationEstimated` is true the total may change by some seconds as clips load. Prefix the total with "~" for as long as that is true: `2:28 / ~14:12` (designer default; `../states/STATES.md` F213). No "about", no other mark. The frames show the plain total because their fixtures have every clip's real length. Never let the elapsed number exceed the total: display `min(chapterTime, chapterDuration)`.
 5. Use tabular figures (`font-variant-numeric: tabular-nums`) so the text does not jitter (`CLAUDE.md` Design Direction).
 6. Before any clip list exists (narration still being prepared) or `chapterDuration` is 0: show no time text at all; the ribbon shows its loading state from `../spec/`.
 7. Keep the slider's existing `aria-valuetext` wording.
@@ -163,7 +163,7 @@ Accessibility: the dots are one element with `aria-label="difficulty: 2 of 5"` (
 
 In fixtures the two numbers come from `state.audio.time` and `state.audio.duration` (`STATE-PAGE.md` § 3); the frames use `2:28 / 14:12` = 148 and 852.
 
-**Tests:** `format` for 0, 59, 60, 148, 852, 3599, 3600, 3727; elapsed never above total; no text when duration is 0.
+**Tests:** `format` for 0, 59, 60, 148, 852, 3599, 3600, 3727; elapsed never above total; "~" before the total while it is an estimate and none after; no text when duration is 0.
 
 ## 5. The End page: dates and counts
 
@@ -306,7 +306,7 @@ Fixtures set `state.finished` (`STATE-PAGE.md` § 3).
 3. The reset date comes from `resetsAt`, formatted like § 5 dates.
 4. Guest counts come from the constants above, never typed as literals: "the eleventh question" (F275) is `LAB_FREE_AI_ACTIONS + 1`.
 5. Prices come from `topUps` in the answer (fallback `TOP_UPS`), never typed as literals in components.
-6. Where the frames' wording differs from production's strings above, the frames and `../spec/` win for the new reader (new-reader copy table, `TESTS.md` § 5); production's strings stay as they are for the old reader.
+6. Where the frames' wording differs from production's strings above, the frames and `../spec/` win for the new reader (new rows in `READER_COPY`, `TESTS.md` § 5); production's rows stay as they are for the old reader.
 7. If `/api/ai-allowance` fails: show no bar and no limit notice; AI actions stay available and the Worker's own answer to the action decides (it returns the limit error itself). Never block an action on a figure you could not load.
 
 Fixtures set `state.allowance` and `state.guestAiActions`.
@@ -317,23 +317,25 @@ Fixtures set `state.allowance` and `state.guestAiActions`.
 
 **Exists today:** `title: 'Moby Dick'` (no hyphen, no subtitle) in `app/src/data/bookRegistry.ts:1561`; the same in `app/public/lab/library_2/intro-data/moby-dick.json`. Author name, years, occupation and biography for the title page's author block are in `intro-data/<bookId>.json` (`author.name`, `author.years`, `author.occupation`, `author.biography`); the title page's STRUCTURE section is in `app/public/lab/library_2/primer-data/<bookId>.en.json`.
 
-**Missing:** a display title that differs from the registry title, and subtitles.
+**Missing:** a display title that differs from the registry title, subtitles, and a short title for the phone top bar.
 
 **Rule (designer default):** do not change registry titles (they are used by the library, URLs' pages, search and sharing; changing them is content work outside this project). Add `app/src/lab/newReader/displayTitles.ts`:
 
 ```ts
-export const DISPLAY_TITLES: Record<string, { title: string; subtitle?: string }> = {
+export const DISPLAY_TITLES: Record<string, { title: string; subtitle?: string; short?: string }> = {
   'moby-dick': { title: 'Moby-Dick', subtitle: 'or, The Whale' },
+  'adventures-of-sherlock-holmes': { title: 'The Adventures of Sherlock Holmes', short: 'Sherlock Holmes' },
 }
 ```
 
 | Place | Text |
 |---|---|
 | Header, running head, share line | `DISPLAY_TITLES[id]?.title ?? book.title` |
+| Phone top bar | `DISPLAY_TITLES[id]?.short`, else the header's title; a title too wide for the bar is cut with "…" (F341) |
 | Title page | The title, and on its own line the subtitle when there is one |
 | The End | `title + '; ' + subtitle` when there is a subtitle, else the title |
 
-Moby-Dick is the only entry. Every other book shows its registry title and no subtitle line. Record in `../QUESTIONS.md` that subtitles for other books are content the owner may want added later.
+These two are the only entries. Every other book shows its registry title, no subtitle line and no short form. Record in `../QUESTIONS.md` that subtitles and short titles for other books are content the owner may want added later.
 
 ## 10. Rules for all of the above
 

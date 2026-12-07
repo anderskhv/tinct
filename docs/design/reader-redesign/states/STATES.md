@@ -6,7 +6,7 @@ The same content, for scripts, is [`states.json`](states.json). The tour of the 
 
 ## What wins
 
-1. [`../DESIGN-RULES.md`](../DESIGN-RULES.md), then [`../spec/INTERACTION.md`](../spec/INTERACTION.md) and [`../spec/MOTION.md`](../spec/MOTION.md), then this file, then the frame's picture.
+1. [`../DESIGN-RULES.md`](../DESIGN-RULES.md), then [`../spec/INTERACTION.md`](../spec/INTERACTION.md) and [`../spec/MOTION.md`](../spec/MOTION.md), then the files in [`../tokens/`](../tokens/) for colours, sizes and positions, then this file, then the frame's picture ([`../README.md`](../README.md) § 4).
 2. A frame listed in [`../ERRATA.md`](../ERRATA.md) carries the line **Erratum** in its block. Build the ruling, not the picture.
 3. All code references are repo-relative paths on `origin/main` at `19b8f1e`. Lines move: if a line no longer matches, search for the quoted name.
 
@@ -20,10 +20,10 @@ The same content, for scripts, is [`states.json`](states.json). The tour of the 
 | Condition in code | `production.condition` | The state or expression in production that makes it appear. |
 | Reach it | `production.reach` | How to get there in the running app. "Needs a fixture" means it cannot be reached by hand reliably. |
 | Change | `changes` | Exactly what to change from production. |
-| Copy | `copy` | Every UI string in the frame, as shown on screen. `production` = the string exists in production (source given). `new` = add it to `app/src/lab/newReader/copy.ts`. |
+| Copy | `copy` | Every UI string in the frame, as shown on screen. `production` = the string exists in production (source given). `new` = add it as a new row of `READER_COPY` in `app/src/i18n/readerCopy.ts` ([`../build/TESTS.md`](../build/TESTS.md) § 5). |
 | Wording rulings | `copy_rulings` | Where the picture and production disagree on words, which one wins. |
 | Data | `data_needs` | Data the frame needs that the app does not have. Details in [`../build/DATA.md`](../build/DATA.md). |
-| Fixture | `fixture` | The state page fixture, in the schema of [`../build/STATE-PAGE.md`](../build/STATE-PAGE.md) § 3. The bullets under it (`fixture_notes`) say what the schema cannot express yet. |
+| Fixture | `fixture` | The state page fixture, in the schema of [`../build/STATE-PAGE.md`](../build/STATE-PAGE.md) § 3. The bullets under it (`fixture_notes`) explain it and say what the canned files must hold. |
 | — | `component_state` | (JSON only.) The same state in production's own names (hook and state variable names). A reading aid; the harness does not read it. |
 | — | `content` | (JSON only.) Sample text in the frame that is not UI copy: book titles, questions, answers, notes. Put it in the canned files. |
 
@@ -59,7 +59,7 @@ The same content, for scripts, is [`states.json`](states.json). The tour of the 
 | Case | A Copy table gives the string as the screen shows it. Where a production string is shown in another case (small caps, capitals), the row says "production spells it …": keep production's string and let CSS set the case. Text checks compare without regard to case (designer default). |
 | Production wording | Where production has a string for the state, production's words are used (rule 12.1). A new string is used only where the row says `new`. |
 | Edition names | One format: style, " · ", year: "original · 1851", "butler · 1900". Modern English is "modern english · ai". Bible translations use a short name in the header ("Berean Standard", "WEB Catholic") and the registry label in lists ("Berean Standard Bible"). |
-| Header | "Moby-Dick · 1 · Loomings ∨ · original · 1851 ∨" on desktop. The phone pill is "1 · Loomings ∨": the name is cut with "…", the number never. |
+| Header | "Moby-Dick · Chapter 1 — Loomings ∨ · original · 1851 ∨" on desktop (rule 9.1). The phone pill is "1 · Loomings ∨": the name is cut with "…", the number never. |
 | Chapter head line | "⁂ primer · summary" under every chapter head. Never "primer for chapter 2". |
 | Chapter end line | "summary · next chapter →". On the spread "next chapter →" is left out when the next chapter starts on the facing page (rule 8.4). |
 | Foot | Desktop: "14% of chapter" (production `foot.chapterPercent`). Phone: "page 3 of 20 · 14% of chapter". Plays and letters use their unit word: "of scene", "of letter". |
@@ -74,8 +74,8 @@ The same content, for scripts, is [`states.json`](states.json). The tour of the 
 1. Every `fixture` follows [`../build/STATE-PAGE.md`](../build/STATE-PAGE.md) § 3. `slice` and `compare` sit beside it.
 2. `place.page` is the index of the screen within the chapter: 0 is the screen with the chapter head. On the spread one screen is two pages.
 3. `from` and `to` in `marks` and in `select` steps are character offsets in the paragraph's text. The Moby-Dick offsets were taken from the original-en text of chapter 1. Add a unit test that the words at each offset are still the anchor words (table below).
-4. Steps use only the test ids of STATE-PAGE.md § 6. Where a frame needs a control with no fixed id, the fixture note says "needs a test id; add a step": add the id in § 6 and the step here in the same PR.
-5. A fixture note that says "add a schema key" is a gap in the schema. Add the key to STATE-PAGE.md § 3 in the same PR (its rule 3).
+4. Steps use only the test ids of STATE-PAGE.md § 6. Every fixture passes `node docs/design/reader-redesign/build/check/validate-fixtures.mjs`; run it after changing one.
+5. A bullet under a fixture (`fixture_notes`) explains the fixture, or names something the canned files must hold. Where a bullet says "steps to write when the frame is built", write those steps with the ids it names, in the same PR as the frame.
 6. `component_state` in `states.json` gives the same state in production's names where production has the state, and in plain new names (`frontMatter`, `firstOpening`, `opening`) where it does not. It is for whoever writes the harness.
 7. A fixture with no `place` whose first step waits for `nr-title-page` is a first opening of the book: the state page opens the book with the first-opening mark in the hand-off, so the reader starts on the title page ([`NEW-BEHAVIOUR.md`](NEW-BEHAVIOUR.md) N-48, N-49). Every other fixture opens at its `place`, as a book already begun.
 
@@ -115,22 +115,23 @@ Chapter 1 has 15 paragraphs (0 to 14). Moby-Dick has 136 chapters; 136 is the Ep
 | `ai/define-reveries.json` | The define answer of F091–F093. |
 | `own/field-notes-2026.json`, `own/survey-1911.json`, `own/symposium.json`, `own/moby-dick-pdf.json` | The four uploaded PDFs of section 22. The state of each is in the fixture note. |
 
-### Schema keys to add
+### Keys the fixtures use beyond place, marks and steps
 
-These states cannot be written in the schema of STATE-PAGE.md § 3 as it stands. The fixture notes name them frame by frame.
+Every key below is defined in STATE-PAGE.md § 3. This table says which frames use it.
 
-| Key to add | For | Frames |
+| Key | For | Frames |
 |---|---|---|
-| `progressMode`: `"chapter"` or `"book"` (localStorage `tinct:reader-progress-mode`) | Foot shows the chapter figure or the book figure | F028–F031 |
-| `offlineBooks`: array of book ids | Books saved for offline reading | F145, F161, F162, F165 |
-| `otherBooks`: array of `{ book, chapter, paragraph }` | Other books in progress, for "Reading now" | F144, F145 |
-| `followRequests`: integer | A follow request is due | F159, F160 |
-| `ai.kind: "quiz"` and `quiz`: `{ question, of, verdict, done, right }` | Quiz for uploaded PDFs | F335–F337 |
-| `ai.mode: "interrupted"` | An answer that stops mid-stream | F254, F256 |
-| `audio.error`: production's reason code; `audio.unavailable`: `"chapter"` or `"edition"` | Narration failures | F262–F267 |
-| `talk.muted`, `talk.minimised`: boolean | Talk muted; Talk as the small bar | F201, F202, F207, F208 |
-| `modernWait`: `{ done, total, estimate }` | Modern English being written | F298–F300 |
+| `progressMode` | Foot shows the chapter figure or the book figure | F028–F031 |
+| `offlineBooks` | Books saved for offline reading | F145, F161, F162, F165 |
+| `otherBooks` | Other books in progress, for "Reading now" | F144, F145 |
+| `followRequests` | A follow request is due | F159, F160 |
+| `ai.kind: "quiz"` with `quiz` | Quiz for uploaded PDFs | F335–F337 |
+| `ai.mode: "interrupted"` | An answer that stops mid-stream | F254 |
+| `audio.error`, `audio.unavailable` | Narration failures | F262–F267 |
+| `talk.muted`, `talk.minimised` | Talk muted; Talk as the small bar | F201, F202, F207, F208 |
+| `modernWait` | Modern English being written, or just ready | F298–F300 |
 | `routes` for paths outside `/api/` | Edition files failing; the account write failing | F255, F272–F274 |
+| `cloth` | A frame drawn with a cloth colour that is not the table's | The 14 frames listed in [`../build/DATA.md`](../build/DATA.md) § 2 |
 
 ## Sections
 
@@ -233,7 +234,7 @@ Caption on the board: "It opens on the title page, full screen"
 **Change.**
 
 1. Build the title page as real pages inside the reader, shown full screen: no header, no play button, no t, no chapter pill.
-2. One page: author in spaced capitals, title, italic subtitle, edition pills, difficulty dots, sample sentence in the chosen edition, hairline, the author block (portrait 44 px wide with name and dates beside it, under a small "the author" label), then the "INTRODUCTION" head and the introduction text running on.
+2. One page: author in spaced capitals, title, italic subtitle, edition pills, difficulty dots, sample sentence in the chosen edition, hairline, the author block (portrait 56 x 70 px, 48 x 60 px on the phone, with name and dates beside it, under a small "the author" label), then the "INTRODUCTION" head and the introduction text running on.
 3. Edition pills: "original · 1851" and "modern english · ai". The chosen pill is filled ink; choosing sets prefs.primaryEdition. New anonymous readers start on Modern English (as production).
 4. Quiet "←" in the top-left page corner goes back to the library. No "begin reading" button and no "add to shelf": the next page turn starts the book.
 5. Never show the Danish edition here.
@@ -815,9 +816,9 @@ Caption on the board: "First visit: one hint above the text"
 
 Caption on the board: "Reading: the top bar fades"
 
-**Erratum.** Top bar fades while reading (rule 6.8). See ../ERRATA.md.
+**Erratum.** The top bar fades while reading and returns on upward scroll (rule 6.8, MOTION M-09). See ../ERRATA.md.
 
-**Shows.** Margin reader mid-chapter while scrolling down: the header has faded to pale grey; three passages are underlined; the notes column shows collapsed note lines level with their passages (1 explain, 2 "your note" in gold with its text in italic, 3 explain), each pale except the reader's own.
+**Shows.** Margin reader mid-chapter while scrolling down: the header is drawn lit (the build quiets it, see the erratum); three passages are underlined; the notes column shows collapsed note lines level with their passages (1 explain, 2 "your note" in gold with its text in italic, 3 explain), each pale except the reader's own.
 
 **Code.** As [F017](#f017), plus:
 
@@ -831,7 +832,7 @@ Caption on the board: "Reading: the top bar fades"
 
 **Change.**
 
-1. Fade the margin reader header (title, chapter line, edition, play, Aa, t) to 32% opacity while the reader scrolls downward; restore on upward scroll, pointer move over the header, or any key that opens a panel.
+1. Quiet the margin reader header while the reader scrolls downward, as on the spread (F022; MOTION M-09): ←, the edition part, ▶, Aa and t go to opacity 0 and stay clickable; "Moby-Dick · Chapter 1 — Loomings" turns dim grey. Restore on upward scroll, pointer move over the header, keyboard focus in the header, or a panel opening.
 2. Collapsed margin notes: number + small-caps label + first line, AI notes pale (#9fb0b6 number), the reader's notes with a gold number (#a67c12) and italic text.
 3. Anchors in the text are thin underlines (AI: pale; yours: gold), not painted highlights, unless the passage is highlighted.
 4. Header: remove the notebook button; show "· original · 1851 ∨" (edition control) after the chapter line; title from the display title ("Moby-Dick"). See F021.
@@ -1004,8 +1005,8 @@ Caption on the board: "Header dims while you read"
 
 **Change.**
 
-1. Keep production's dimming (opacity .32 after a page turn, back to 1 on header hover or pointer down).
-2. While dimmed, hide the edition part entirely and show only "Book · Chapter" greyed; ←, ▶, Aa, t fade to the same level (designer default: opacity .32, as production) and stay clickable.
+1. Keep production's trigger: the header goes quiet after a page turn and returns on header hover or pointer down. The quiet state itself is MOTION M-09, not production's opacity .32.
+2. While quiet, show only "Book · Chapter" in dim grey (`--nr-chrome-dim`, `#6f6a5c`); the edition part, the ∨, ←, ▶, Aa and t go to opacity 0 and stay clickable (MOTION M-09).
 
 **Copy.**
 
@@ -1025,6 +1026,8 @@ Caption on the board: "Header dims while you read"
 [picture](../frames/03-reading/F023-turn-plain.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S1 core reading · compare: structural
 
 Caption on the board: "The leaf turns (audio uses the same turn)"
+
+**Erratum.** Opacity 1 (rule 2.3). Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` (rule 2.3). See ../ERRATA.md.
 
 **Shows.** The ordinary page turn caught mid-way on the spread: the right leaf is lifting across the gutter, its back showing compressed text in shadow; the new right page is already visible beneath. Header dimmed. No audio ribbon.
 
@@ -1201,6 +1204,8 @@ Caption on the board: "Sideways: the card sits beside its passage"
 
 Caption on the board: "Spread foot: % of chapter"
 
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Spread, pages 2-3, header visible; the foot "14% of chapter" under the book is underlined (pointer over it).
 
 **Code.**
@@ -1229,9 +1234,7 @@ Caption on the board: "Spread foot: % of chapter"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F028", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "hover", "target": "[data-testid=\"nr-progress\"]"}]}}`
-
-- Foot shows the chapter figure: set localStorage `tinct:reader-progress-mode` = "chapter" (not part of `tinct-lab-prefs`; add a schema key).
+**Fixture.** `{"id": "F028", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "hover", "target": "[data-testid=\"nr-progress\"]"}], "progressMode": "chapter"}}`
 
 <a id="f029"></a>
 ### F029 — pr-spread-bk
@@ -1239,6 +1242,8 @@ Caption on the board: "Spread foot: % of chapter"
 [picture](../frames/03-reading/F029-pr-spread-bk.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · S1 core reading · compare: pixel
 
 Caption on the board: "Tap: % of book"
+
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Same spread after a click on the foot: it now reads "0% of book", underlined.
 
@@ -1263,9 +1268,7 @@ Caption on the board: "Tap: % of book"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F029", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}}}`
-
-- Foot shows the book figure: set localStorage `tinct:reader-progress-mode` = "book" (not part of `tinct-lab-prefs`; add a schema key).
+**Fixture.** `{"id": "F029", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "progressMode": "book"}}`
 
 <a id="f030"></a>
 ### F030 — pr-phone-ch
@@ -1273,6 +1276,8 @@ Caption on the board: "Tap: % of book"
 [picture](../frames/03-reading/F030-pr-phone-ch.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · S1 core reading · compare: pixel
 
 Caption on the board: "Phone foot: page and chapter"
+
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Phone page 3 of chapter 1; foot reads "page 3 of 20 · 11% of chapter". Top bar visible.
 
@@ -1295,9 +1300,7 @@ Caption on the board: "Phone foot: page and chapter"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F030", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}}}`
-
-- Foot shows the chapter figure: set localStorage `tinct:reader-progress-mode` = "chapter" (not part of `tinct-lab-prefs`; add a schema key).
+**Fixture.** `{"id": "F030", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "progressMode": "chapter"}}`
 
 <a id="f031"></a>
 ### F031 — pr-phone-bk
@@ -1305,6 +1308,8 @@ Caption on the board: "Phone foot: page and chapter"
 [picture](../frames/03-reading/F031-pr-phone-bk.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · S1 core reading · compare: pixel
 
 Caption on the board: "Phone foot: book"
+
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Same phone page after a tap on the foot: "page 3 of 1,314 · 0% of book".
 
@@ -1327,9 +1332,7 @@ Caption on the board: "Phone foot: book"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F031", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}}}`
-
-- Foot shows the book figure: set localStorage `tinct:reader-progress-mode` = "book" (not part of `tinct-lab-prefs`; add a schema key).
+**Fixture.** `{"id": "F031", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "progressMode": "book"}}`
 
 <a id="f032"></a>
 ### F032 — eg-tablet
@@ -1503,7 +1506,7 @@ Caption on the board: "Full screen; the keys shown once"
 **Change.**
 
 1. On entering full screen show this key hint once per session under the book for 4 s, then fade (designer default). Keep production's exit hotspot.
-2. "?" opens a list of all keys (new): one paper-strip panel listing production's commands from LabApp.tsx:7062-7082.
+2. "?" opens production's list of all commands (`openDesktopCommands()`, `app/src/desktopCommands.ts:27`; INTERACTION R-037). No new panel is built.
 
 **Copy.**
 
@@ -1892,6 +1895,8 @@ Caption on the board: "Phone"
 
 Caption on the board: "The Bible"
 
+**Erratum.** The cloth table wins (rule 2.7). Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 (rule 2.8). See ../ERRATA.md.
+
 **Shows.** The Bible on the spread, oxblood cloth: left page opens "PSALMS / PSALM 22." with "⁂ primer · summary", an engraved initial F and verse lines with small verse numbers; right page continues, running head "psalm 22", folios 709-710. Header "The Bible · Psalm 22 · Berean Standard ∨". Under the book: "further on this device · continue from Psalms 23".
 
 **Code.** As [F044](#f044).
@@ -2203,7 +2208,7 @@ Caption on the board: "Mid-book, the shared passage explained"
 
 Caption on the board: "Primer under the chapter head"
 
-**Erratum.** The rest of the spread fades to opacity .78 while a card is open (rule 5.6). See ../ERRATA.md.
+**Erratum.** The rest of the spread fades to opacity .78 while a card is open (rule 5.6, MOTION M-15). See ../ERRATA.md.
 
 **Shows.** Spread, chapter 1 opening on the right page: "primer · summary" is underlined (active) and a primer card hangs under it with a small pointer: "⁂ primer", ×, three sections (Where you are / Watch for / Words) and an "Ask a follow-up" field with mic, talk, send. The left page is blank; "0% of chapter" below.
 
@@ -2547,6 +2552,8 @@ Caption on the board: "Summary"
 
 Caption on the board: "Spread"
 
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Spread pages 2-3: the sentence "Circumambulate the city of a dreamy Sabbath afternoon." is selected with the thin first-pass marker; a paper-coloured bar floats above it: "⁂ Ask", "Explain", "Simplify", "···", a highlighter icon and a note icon. Margin note numbers 1-6 sit in the outer margins.
 
 **Code.**
@@ -2589,6 +2596,8 @@ Caption on the board: "Spread"
 [picture](../frames/06-marking/F064-sel-margin.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · S3 selecting, highlights, notes, cards, share · compare: pixel
 
 Caption on the board: "Margin reader"
+
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Margin reader: the same bar over a selection with the More list open under it: "Evaluate" and "Counterpoint" (each with ⁂ and a hint line), a divider, "Copy", "Share as image", "Define" (dimmed, hint "One word at a time") and "Show page". A folded margin note "1 explain" sits in the notes column.
 
@@ -2646,7 +2655,7 @@ Caption on the board: "Margin reader"
 
 Caption on the board: "Phone: two rows"
 
-**Erratum.** Colour dots: soft ochre first, then production's order (11.4). See ../ERRATA.md.
+**Erratum.** Soft ochre first, then production's colours in production's order (as F067, F072) (rule 11.4). 16.1px, no tracking, as every other frame (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Phone, page 3: a passage is selected (first-pass marker); a paper card in two rows sits over it. Row 1: "⁂ Ask", "Explain", "Simplify", "···". Row 2: five colour dots (lavender, sky, sage, rose, ochre) and a pencil (note) icon. The page behind keeps its full strength while only the selection bar is up.
 
@@ -2686,6 +2695,8 @@ Caption on the board: "Phone: two rows"
 [picture](../frames/06-marking/F066-more-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S3 selecting, highlights, notes, cards, share · compare: pixel
 
 Caption on the board: "One fixed list"
+
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Spread, chapter 1 opening (right page): a selection in the first paragraph with the bar above it and the More list open below the bar (Evaluate, Counterpoint, Copy, Share as image, Define dimmed, Show page).
 
@@ -2740,6 +2751,8 @@ Caption on the board: "One fixed list"
 
 Caption on the board: "A saved highlight: Simplify and Remove"
 
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Spread: a saved soft-ochre highlight is clicked. The bar reads "⁂ Ask", "Explain", "Simplify", "···", then five colour dots (ochre ringed as current, rose, sage, sky, lavender), a note icon and the word "Remove"; the More list is open under it.
 
 **Code.** As [F063](#f063).
@@ -2793,9 +2806,7 @@ Caption on the board: "A saved highlight: Simplify and Remove"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F067", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "marks": [{"paragraph": 1, "from": 0, "to": 48, "color": "gold", "strength": "full"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}]}}`
-
-- The bar is the saved-highlight bar: click the highlighted words (first mark) to open it. A mark needs a test id (`nr-mark`); add the step.
+**Fixture.** `{"id": "F067", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "marks": [{"paragraph": 1, "from": 0, "to": 48, "color": "gold", "strength": "full"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}]}}`
 
 <a id="f068"></a>
 ### F068 — more-phone
@@ -2803,6 +2814,8 @@ Caption on the board: "A saved highlight: Simplify and Remove"
 [picture](../frames/06-marking/F068-more-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · S3 selecting, highlights, notes, cards, share · compare: pixel
 
 Caption on the board: "Phone"
+
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Phone: the page and top bar are dimmed; a bottom card with a grab handle is headed "more" with ×, quotes the selected passage in italics (one line, truncated), then lists Evaluate, Counterpoint, a divider, Copy, Share as image, Define (dimmed, "One word at a time") and Show page, each with its hint line.
 
@@ -2862,6 +2875,8 @@ Caption on the board: "Phone"
 
 Caption on the board: "Soft ochre by default"
 
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Spread pages 2-3 with five saved highlights in the hand-applied marker: rose, soft ochre, sky and lavender on the left page, sage on the right. Margin note numbers 1-6.
 
 **Code.**
@@ -2902,6 +2917,8 @@ Caption on the board: "Soft ochre by default"
 
 Caption on the board: "Five colours"
 
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). See ../ERRATA.md.
+
 **Shows.** The same spread with the bar open on the sage highlight: the colour dots show sage ringed and the tooltip "Sage" over it; note icon and "Remove" at the right.
 
 **Code.** As [F069](#f069).
@@ -2931,10 +2948,7 @@ Caption on the board: "Five colours"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F070", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "marks": [{"paragraph": 1, "from": 0, "to": 48, "color": "rose", "strength": "full"}, {"paragraph": 2, "from": 0, "to": 54, "color": "gold", "strength": "full"}, {"paragraph": 2, "from": 249, "to": 272, "color": "sky", "strength": "full"}, {"paragraph": 2, "from": 527, "to": 543, "color": "lavender", "strength": "full"}, {"paragraph": 3, "from": 105, "to": 166, "color": "sage", "strength": "full"}]}}`
-
-- The bar is the saved-highlight bar: click the highlighted words (first mark) to open it. A mark needs a test id (`nr-mark`); add the step.
-- The pointer rests on "color-sage" in the bar (needs a test id; add a hover step).
+**Fixture.** `{"id": "F070", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "marks": [{"paragraph": 1, "from": 0, "to": 48, "color": "rose", "strength": "full"}, {"paragraph": 2, "from": 0, "to": 54, "color": "gold", "strength": "full"}, {"paragraph": 2, "from": 249, "to": 272, "color": "sky", "strength": "full"}, {"paragraph": 2, "from": 527, "to": 543, "color": "lavender", "strength": "full"}, {"paragraph": 3, "from": 105, "to": 166, "color": "sage", "strength": "full"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"]", "index": 4}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "hover", "target": "[data-testid=\"nr-selection-color-sage\"]"}]}}`
 
 <a id="f071"></a>
 ### F071 — hl-margin
@@ -2942,6 +2956,8 @@ Caption on the board: "Five colours"
 [picture](../frames/06-marking/F071-hl-margin.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · S3 selecting, highlights, notes, cards, share · compare: pixel
 
 Caption on the board: "Margin reader"
+
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Margin reader, top of chapter 1, with a sky and a soft-ochre highlight; the bar is open on the ochre one and the tooltip "Remove highlight" shows over "Remove".
 
@@ -2971,10 +2987,7 @@ Caption on the board: "Margin reader"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F071", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": [{"paragraph": 1, "from": 0, "to": 48, "color": "sky", "strength": "full"}, {"paragraph": 2, "from": 0, "to": 54, "color": "gold", "strength": "full"}]}}`
-
-- The bar is the saved-highlight bar: click the highlighted words (first mark) to open it. A mark needs a test id (`nr-mark`); add the step.
-- The pointer rests on "remove" in the bar (needs a test id; add a hover step).
+**Fixture.** `{"id": "F071", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": [{"paragraph": 1, "from": 0, "to": 48, "color": "sky", "strength": "full"}, {"paragraph": 2, "from": 0, "to": 54, "color": "gold", "strength": "full"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"]", "index": 1}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "hover", "target": "[data-testid=\"nr-selection-remove\"]"}]}}`
 
 <a id="f072"></a>
 ### F072 — hl-phone
@@ -2982,6 +2995,8 @@ Caption on the board: "Margin reader"
 [picture](../frames/06-marking/F072-hl-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · S3 selecting, highlights, notes, cards, share · compare: pixel
 
 Caption on the board: "Phone"
+
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Phone, page 3, with ochre, rose and sage highlights; the two-row card is open on the sage one. Row 1: "⁂ Ask", "Explain", "Simplify", "···". Row 2: ochre, rose, sage (ringed), sky, lavender dots, a pencil icon and "Remove".
 
@@ -3020,9 +3035,7 @@ Caption on the board: "Phone"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F072", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": [{"paragraph": 1, "from": 0, "to": 48, "color": "gold", "strength": "full"}, {"paragraph": 2, "from": 0, "to": 54, "color": "rose", "strength": "full"}, {"paragraph": 2, "from": 249, "to": 272, "color": "sage", "strength": "full"}]}}`
-
-- The bar is the saved-highlight bar: click the highlighted words (first mark) to open it. A mark needs a test id (`nr-mark`); add the step.
+**Fixture.** `{"id": "F072", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": [{"paragraph": 1, "from": 0, "to": 48, "color": "gold", "strength": "full"}, {"paragraph": 2, "from": 0, "to": 54, "color": "rose", "strength": "full"}, {"paragraph": 2, "from": 249, "to": 272, "color": "sage", "strength": "full"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"]", "index": 2}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}]}}`
 
 <a id="f073"></a>
 ### F073 — hl-phone-dark
@@ -3030,6 +3043,8 @@ Caption on the board: "Phone"
 [picture](../frames/06-marking/F073-hl-phone-dark.png) · phone 390x844 · phone · theme Dark · edition original-en · **restyle** · S3 selecting, highlights, notes, cards, share · compare: pixel
 
 Caption on the board: "Phone, Dark"
+
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). See ../ERRATA.md.
 
 **Shows.** The same phone page in the dark theme, no bar: ochre, rose and sage highlights drawn as darker, low-chroma strokes under light text.
 
@@ -3140,7 +3155,7 @@ Caption on the board: "Phone, another passage"
 
 Caption on the board: "Your note open"
 
-**Erratum.** The rest of the spread fades to opacity .78 while a card is open (rule 5.6). See ../ERRATA.md.
+**Erratum.** The rest of the spread fades to opacity .78 while a card is open (rule 5.6, MOTION M-15). See ../ERRATA.md.
 
 **Shows.** Spread: an open note card under its passage on the left page: gold left edge, drag handle, gold "3", label "your note", – and bin at the right, the note in italic serif, a foot row "B I •" and "⁂ ask" at the right. The passage is highlighted in soft ochre; its gold 3 is in the outer margin.
 
@@ -3162,7 +3177,7 @@ Caption on the board: "Your note open"
 **Change.**
 
 1. Note card label is "your note" (production card.note is "Note"), set after the note's gold number. Gold (#a67c12) left edge and gold number; AI notes use the pale number #9fb0b6.
-2. Format row at the foot of the note editor: B (bold), I (italic), • (list). This is production's row (`tn-fmt`, NoteField.tsx:66-72; the note is stored as Markdown and shown by NoteView). Restyle it: three plain glyphs in grey serif, 14 px apart, no button boxes; keep its shortcuts and its "Done" on the phone.
+2. Format row at the foot of the note editor: B (bold), I (italic), • (list). This is production's row (`tn-fmt`, NoteField.tsx:66-72; the note is stored as Markdown and shown by NoteView). Restyle it: three plain glyphs in grey (UI face, 13.5 px), 16 px apart, no button boxes; keep its shortcuts and its "Done" on the phone.
 3. Add "⁂ ask" at the right of the format row: it opens the Ask card on the note's passage with the note text as context.
 4. Card controls: drag handle (⠿), – (minimise) and a bin. Deleting shows the quiet undo line (F085).
 5. Two-page: every note and AI answer gets a small number in the outer margin beside its first line (new: production draws no numbers in Two-page). Clicking a number opens the card under the passage.
@@ -3230,6 +3245,8 @@ Caption on the board: "Writing a note"
 
 Caption on the board: "Margin reader"
 
+**Erratum.** Padding 13px 16px 12px, outline `rgba(32,26,19,.07)`, tools in system UI 700 13.5px (as F077) (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Margin reader: the notes column holds folded AI notes 1 and 3 ("explain" with a one-line preview in pale grey) and, between them, an open "your note" card at gold number 2 (×, italic text, "B I •", "⁂ ask"). The noted passage is highlighted in the text with a gold 2 beside its line.
 
 **Code.** As [F077](#f077).
@@ -3279,7 +3296,7 @@ Caption on the board: "Phone"
 
 **Change.**
 
-1. Phone upright has no margin note numbers. An AI note is a 1 px underline in #9fb0b6 under its anchor words; your note is a 1 px gold (#a67c12) underline. Tapping the underlined words opens the card.
+1. Phone upright has no margin note numbers. An AI note is a thin underline in `--nr-note-ai-underline` under its anchor words; your note is a thin gold underline in `--nr-note-mine-underline`. Both are drawn from 90% to 97% of the line box height (1.75 px on a 25 px line box). Tapping the underlined words opens the card.
 
 **Copy.**
 
@@ -3298,6 +3315,8 @@ Caption on the board: "Phone"
 [picture](../frames/06-marking/F081-ph-gold-open.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · S3 selecting, highlights, notes, cards, share · compare: pixel
 
 Caption on the board: "Phone, note open"
+
+**Erratum.** "your note" (rule 11.6). See ../ERRATA.md.
 
 **Shows.** Phone: the note open as a bottom card with a gold top edge: label "your note · loomings", – and bin, the note in italic, "B I •" and "⁂ ask". The page and top bar are dimmed.
 
@@ -3383,7 +3402,7 @@ Caption on the board: "A long note scrolls"
 **Change.**
 
 1. Note card label is "your note" (production card.note is "Note"), set after the note's gold number. Gold (#a67c12) left edge and gold number; AI notes use the pale number #9fb0b6.
-2. Cap the note card at 320 px high (designer default); the text scrolls inside with a 24 px fade at the bottom; the format row stays fixed.
+2. Cap the note's text at 250 px high (the card in F083 is then 329 px high); the text scrolls inside with a 45 px fade at the bottom; the format row stays fixed.
 
 **Copy.**
 
@@ -3554,7 +3573,7 @@ Caption on the board: "Phone"
 
 Caption on the board: "Under the passage"
 
-**Erratum.** The rest of the spread fades to opacity .78 while a card is open (rule 5.6). See ../ERRATA.md.
+**Erratum.** The rest of the spread fades to opacity .78 while a card is open (rule 5.6, MOTION M-15). See ../ERRATA.md.
 
 **Shows.** Spread: an explain card opens under its passage on the left page: label "explain", ×, a one-sentence answer, the "Ask a follow-up" field with mic, talk and send. The passage's margin number 3 is ringed.
 
@@ -3657,9 +3676,9 @@ Caption on the board: "Phone"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F090", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": "moby-ch1-standard", "ai": {"kind": "explain", "mode": "done"}}}`
+**Fixture.** `{"id": "F090", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": "moby-ch1-standard", "ai": {"kind": "explain", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"]", "index": 2}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}]}}`
 
-- Phone upright has no margin numbers (../DESIGN-RULES.md 7.4): tap the underlined words of the mark to open its card (a mark needs a test id `nr-mark`; add the step).
+- Phone upright has no margin numbers (../DESIGN-RULES.md 7.4): the step taps the marked words (`nr-mark`) to open the card.
 
 <a id="f091"></a>
 ### F091 — define-sp
@@ -3768,9 +3787,9 @@ Caption on the board: "Phone: the card stays below the word"
 
 **Data.** As [F091](#f091).
 
-**Fixture.** `{"id": "F093", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 4}, "marks": "moby-ch1-standard", "ai": {"kind": "define", "mode": "done", "text": "define-reveries"}}}`
+**Fixture.** `{"id": "F093", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 4}, "marks": "moby-ch1-standard", "ai": {"kind": "define", "mode": "done", "text": "define-reveries"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"2\"]", "from": 264, "to": 272, "via": "range"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"define\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"define\"]"}]}}`
 
-- Phone upright has no margin numbers (../DESIGN-RULES.md 7.4): tap the underlined words of the mark to open its card (a mark needs a test id `nr-mark`; add the step).
+- The steps select the single word "reveries" (paragraph 2, characters 264 to 272) and choose Define in More.
 
 <a id="f094"></a>
 ### F094 — ev-look-sp
@@ -3812,9 +3831,7 @@ Caption on the board: "Evaluate looks it up"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F094", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "marks": "moby-ch1-standard", "ai": {"kind": "evaluate", "mode": "waiting"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"2\"]", "from": 527, "to": 543}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}]}}`
-
-- Then choose "Evaluate" in the More list (the row needs a test id; add a step).
+**Fixture.** `{"id": "F094", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "marks": "moby-ch1-standard", "ai": {"kind": "evaluate", "mode": "waiting"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"2\"]", "from": 527, "to": 543}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"evaluate\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}]}}`
 
 <a id="f095"></a>
 ### F095 — ev-sp
@@ -3893,6 +3910,8 @@ Caption on the board: "Counterpoint in the margin"
 
 Caption on the board: "Sharing a passage"
 
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Spread dimmed behind a centred dialog: "SHARE AS IMAGE", ×, the card preview (book and chapter line, greyed surrounding text, the highlighted passage), checkboxes "Surrounding text" (on), "Highlight colour" (on), "Read free at tinct.app" (off), buttons "Copy image" and "Download image".
 
 **Code.**
@@ -3931,7 +3950,7 @@ Caption on the board: "Sharing a passage"
 
 **Fixture.** `{"id": "F097", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}}}`
 
-- Share sheet open: select the words, More, "Share as image" (rows need test ids; add the steps). Options: {"context": true, "highlight": true, "tagline": false}.
+- Share sheet open. Steps to write when the frame is built: select the passage "There now is your insular city of the Manhattoes … surf." in paragraph 1 (from 0 to the end of that sentence; take the end offset from the edition file), click `nr-selection-more`, click `nr-more-row` with `data-row="share-image"`, wait for `nr-panel` with `data-panel="share"`. Options in the sheet: {"context": true, "highlight": true, "tagline": false}.
 
 <a id="f098"></a>
 ### F098 — shared-open-spread
@@ -3939,6 +3958,8 @@ Caption on the board: "Sharing a passage"
 [picture](../frames/06-marking/F098-shared-open-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · S6 title page, opening, returning, continue-from, The End · compare: pixel
 
 Caption on the board: "Where the link lands"
+
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Spread opened from a shared link at pages 2-3: the shared passage "There now is your insular city of the Manhattoes … surf." is drawn in the full soft-ochre stroke; nothing else is open.
 
@@ -3977,6 +3998,8 @@ Caption on the board: "Where the link lands"
 
 Caption on the board: "Phone"
 
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Phone: the share sheet as a bottom card: "SHARE AS IMAGE", ×, card preview, three checkboxes (all three shown ticked), buttons "Share" (ink, filled), "Copy image", "Download".
 
 **Code.** As [F097](#f097).
@@ -4007,7 +4030,7 @@ Caption on the board: "Phone"
 
 **Fixture.** `{"id": "F099", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 1}}}`
 
-- Share sheet open: select the words, More, "Share as image" (rows need test ids; add the steps). Options: {"context": true, "highlight": true, "tagline": true}.
+- Share sheet open. Steps to write when the frame is built: select the passage "There now is your insular city of the Manhattoes … surf." in paragraph 1 (from 0 to the end of that sentence; take the end offset from the edition file), click `nr-selection-more`, click `nr-more-row` with `data-row="share-image"`, wait for `nr-panel` with `data-panel="share"`. Options in the sheet: {"context": true, "highlight": true, "tagline": true}.
 
 <a id="f100"></a>
 ### F100 — shared-q-phone
@@ -4052,6 +4075,8 @@ Caption on the board: "The shared card"
 [picture](../frames/06-marking/F101-shared-open-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · S6 title page, opening, returning, continue-from, The End · compare: pixel
 
 Caption on the board: "Opened from the link"
+
+**Erratum.** 16.1px, no tracking, as every other frame (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Phone opened from the shared link at page 2: the shared passage in the full soft-ochre stroke; foot "page 2 of 20 · 5% of chapter".
 
@@ -4102,7 +4127,7 @@ Caption on the board: "Opened from the link"
 
 Caption on the board: "Typing a question"
 
-**Erratum.** The rest of the spread fades to opacity .78 while a card is open (rule 5.6). See ../ERRATA.md.
+**Erratum.** The rest of the spread fades to opacity .78 while a card is open (rule 5.6, MOTION M-15). See ../ERRATA.md.
 
 **Shows.** Spread: an "ask" card under the selected sentence "There is magic in it." on the right page: ×, the quoted sentence, the field holding the typed question "What magic does he mean?" with mic, talk and send.
 
@@ -4136,9 +4161,7 @@ Caption on the board: "Typing a question"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F102", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}]}}`
-
-- Then type "What magic does he mean?" into the card's ask field without sending (the field needs a test id; add a step).
+**Fixture.** `{"id": "F102", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}]}}`
 
 <a id="f103"></a>
 ### F103 — sp-ask-ans
@@ -4203,9 +4226,7 @@ Caption on the board: "Typing in the margin"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F104", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}]}}`
-
-- Then type "What magic does he mean?" into the card's ask field without sending (the field needs a test id; add a step).
+**Fixture.** `{"id": "F104", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}]}}`
 
 <a id="f105"></a>
 ### F105 — mr-ask-ans
@@ -4269,9 +4290,7 @@ Caption on the board: "Typing"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F106", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 4}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}]}}`
-
-- Then type "What magic does he mean?" into the card's ask field without sending (the field needs a test id; add a step).
+**Fixture.** `{"id": "F106", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 4}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}]}}`
 
 <a id="f107"></a>
 ### F107 — ph-ask-ans
@@ -4302,9 +4321,9 @@ Caption on the board: "The answer"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F107", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 4}, "marks": "moby-ch1-standard", "ai": {"kind": "ask", "mode": "done"}}}`
+**Fixture.** `{"id": "F107", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 4}, "marks": "moby-ch1-standard", "ai": {"kind": "ask", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"]", "index": 5}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}]}}`
 
-- Phone upright has no margin numbers (../DESIGN-RULES.md 7.4): tap the underlined words of the mark to open its card (a mark needs a test id `nr-mark`; add the step).
+- Phone upright has no margin numbers (../DESIGN-RULES.md 7.4): the step taps the marked words (`nr-mark`) to open the card.
 
 <a id="f108"></a>
 ### F108 — ai-pend-sp
@@ -4313,7 +4332,7 @@ Caption on the board: "The answer"
 
 Caption on the board: "Waiting"
 
-**Erratum.** The rest of the spread fades to opacity .78 while a card is open (rule 5.6). See ../ERRATA.md.
+**Erratum.** The rest of the spread fades to opacity .78 while a card is open (rule 5.6, MOTION M-15). See ../ERRATA.md.
 
 **Shows.** Spread: an explain card just opened under its passage: label "explain", ×, three small dots where the answer will be, and the "Ask a follow-up" field already in place.
 
@@ -4377,9 +4396,7 @@ Caption on the board: "The answer arriving"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F109", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": "moby-ch1-standard", "ai": {"kind": "ask", "mode": "streaming", "chars": 180}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}]}}`
-
-- Then type "What magic does he mean?" into the ask field and send it.
+**Fixture.** `{"id": "F109", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": "moby-ch1-standard", "ai": {"kind": "ask", "mode": "streaming", "chars": 180}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}]}}`
 
 <a id="f110"></a>
 ### F110 — ai-pend-p
@@ -4410,9 +4427,7 @@ Caption on the board: "Phone"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F110", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 4}, "marks": "moby-ch1-standard", "ai": {"kind": "ask", "mode": "waiting"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}]}}`
-
-- Then type "What magic does he mean?" into the ask field and send it.
+**Fixture.** `{"id": "F110", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 4}, "marks": "moby-ch1-standard", "ai": {"kind": "ask", "mode": "waiting"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}]}}`
 
 <a id="panels"></a>
 ## Top-bar panels (`panels`)
@@ -4510,11 +4525,11 @@ Caption on the board: "Read chapters ticked"
 
 **Change.**
 
-1. Panel hangs from the chapter line as one paper shape: its top edge is the header's bottom edge, no gap, no rounded top corners; the chapter line shows as open. Width 292 px on desktop (designer default: 292 px, matching the frame).
+1. Panel hangs from the chapter line as one paper shape: its top edge is the header's bottom edge, no gap, no rounded top corners; the chapter line shows as open. Width 540 px on desktop, 560 px for the Bible (`../tokens/measurements.md` § 2).
 2. Top row: two tabs "Contents" and "Notes & highlights" (active tab in ink with a 1 px ink underline), then a search icon and ×. Remove production's header (book title button, search, highlights and close icons) and the "Chapters / Figures" tabs row moves under it unchanged for books with figures.
 3. Front matter rows in italic: "Title page" (new row; opens the title page, F002) and "Introduction" (production row), with roman page numbers at the right joined by a dotted leader.
 4. Chapter row: number in meta grey, title in ink, a small check mark after the title when the chapter is read, a short ochre marker dash when the chapter holds highlights or notes, a hairline leader, the chapter's first page number at the right.
-5. Current chapter: 2 px ink bar at the left edge, title underlined, and the percentage ("34%") in place of the page number. Remove ProgressPie and the per-row highlight-count tags.
+5. Current chapter: a short teal bar at the left edge, a 1.5 px teal line under the row that runs to the chapter's progress over a faint full-width track (`rgba(31,74,92,.13)`), and the percentage ("34%") in place of the page number. Remove ProgressPie and the per-row highlight-count tags.
 
 **Copy.**
 
@@ -4584,7 +4599,7 @@ Caption on the board: "Phone: the whole page"
 
 **Change.** Everything under Change in [F111](#f111), then:
 
-6. Phone: the panel is the full page under the top bar (not a bottom sheet); the chapter pill shows ∧ while open. Row height 27 px (designer default, from the frame).
+6. Phone: the panel is the full page under the top bar (not a bottom sheet); the chapter pill shows ∧ while open. Row height 34 px, hit area 44 px (`../tokens/measurements.md` § 2).
 
 **Copy.**
 
@@ -4604,6 +4619,8 @@ Caption on the board: "Phone: the whole page"
 [picture](../frames/08-panels/F114-moby-dark-mr.png) · desktop 1440x900 · margin reader · theme Dark · edition original-en · **changed** · S2 panels · compare: pixel
 
 Caption on the board: "Margin reader"
+
+**Erratum.** Accent grey `rgba(179,174,164,.13)`; no teal in Dark (rule 3.2). See ../ERRATA.md.
 
 **Shows.** The contents panel in the dark theme over the margin reader: dark panel surface, light ink, the same rows, checks and ochre dashes.
 
@@ -4638,6 +4655,8 @@ Caption on the board: "Margin reader"
 
 Caption on the board: "Spread"
 
+**Erratum.** Accent grey `rgba(179,174,164,.13)`; no teal in Dark (rule 3.2). See ../ERRATA.md.
+
 **Shows.** The dark contents panel over the dark two-page spread.
 
 **Code.** As [F111](#f111).
@@ -4671,6 +4690,8 @@ Caption on the board: "Spread"
 
 Caption on the board: "Phone"
 
+**Erratum.** Accent grey `rgba(179,174,164,.13)`; no teal in Dark (rule 3.2). See ../ERRATA.md.
+
 **Shows.** Phone contents in the dark theme: full page, same rows.
 
 **Code.** As [F111](#f111).
@@ -4701,6 +4722,8 @@ Caption on the board: "Phone"
 
 Caption on the board: "The Bible"
 
+**Erratum.** Accent grey `rgba(179,174,164,.13)`; no teal in Dark (rule 3.2). The translation's short name: "Berean Standard ∨" (rule 9.1). See ../ERRATA.md.
+
 **Shows.** The Bible in the dark theme, margin reader at Psalm 23 (verse lines with small verse numbers). The contents panel shows breadcrumb "Bible › Old Testament › Wisdom & Poetry › Psalms", head "Psalms · 150 psalms · 18 read" with "other books ∨", and rows 18-33 titled by first line; 18-22 are checked, 23 "The LORD is my shepherd" is current with "40%".
 
 **Code.**
@@ -4724,7 +4747,7 @@ Caption on the board: "The Bible"
 3. One level per view (drill-in), not a nested tree: top level (testaments and groups), a group (its books), a book (its chapters). Production nests levels inside one scrolling tree; replace by drill-in views using the same ContentsNode data.
 4. Rows: serif ink label, optional italic grey range ("Genesis – Deuteronomy"), right-hand status in italic grey ("1 of 5 read", "12 chapters", "read") or, for the branch that holds the reader's place, the place in teal ("Psalm 23"), then "›". Ochre dash marks a branch that holds highlights or notes.
 5. Chapter rows inside a book: number, the chapter's first line as its title (cut with "…"), check when read, ochre dash when marked; current row has the left bar, underline and percentage.
-6. Book head inside a book: the book name in serif 15 px, "150 psalms · 18 read" in italic grey, and "other books ∨" at the right (opens the group's book list in place).
+6. Book head inside a book: the book name in serif 22 px (20 px on the phone), "150 psalms · 18 read" in italic grey 15 px (14 px on the phone), and "other books ∨" at the right (opens the group's book list in place).
 7. The header in this frame carries the mock-up's sample edition label "original · 1851". For the Bible the label is the translation name: "Berean Standard ∨".
 
 **Copy.**
@@ -4743,9 +4766,7 @@ Caption on the board: "The Bible"
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
 
-**Fixture.** `{"id": "F117", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then drill in: Old Testament › Wisdom & Poetry › Psalms (rows need test ids; add the steps).
+**Fixture.** `{"id": "F117", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}]}}`
 
 <a id="f118"></a>
 ### F118 — bib-top-d
@@ -4753,6 +4774,8 @@ Caption on the board: "The Bible"
 [picture](../frames/08-panels/F118-bib-top-d.png) · desktop 1440x900 · margin reader · theme Book · edition bible bsb-en (Berean Standard) · **changed** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "Top level"
+
+**Erratum.** The translation's short name: "Berean Standard ∨" (rule 9.1). See ../ERRATA.md.
 
 **Shows.** Bible contents, top level: crumb "Bible" and "your place · Psalm 23 ↩"; "Title page iii", "Introduction iv"; "OLD TESTAMENT · 39 books" with The Pentateuch (Genesis – Deuteronomy, 1 of 5 read), Historical Books (1 of 12 read), Wisdom & Poetry (current: bar, "Psalm 23"), Major Prophets, Minor Prophets; "NEW TESTAMENT · 27 books" with The Gospels (2 of 4 read), History, Pauline Epistles, General Epistles, Prophecy.
 
@@ -4794,6 +4817,8 @@ Caption on the board: "Top level"
 
 Caption on the board: "A group"
 
+**Erratum.** The translation's short name: "Berean Standard ∨" (rule 9.1). See ../ERRATA.md.
+
 **Shows.** Bible contents, a group: crumbs "Bible › Old Testament › Wisdom & Poetry", "your place · Psalm 23 ↩"; rows Job (read), Psalms (current, "Psalm 23"), Proverbs (11 of 31 read), Ecclesiastes (12 chapters), Song of Solomon (8 chapters); under a hairline, the next group "Major Prophets · Isaiah – Daniel ›".
 
 **Code.** As [F117](#f117).
@@ -4824,9 +4849,7 @@ Caption on the board: "A group"
 
 **Data.** As [F117](#f117).
 
-**Fixture.** `{"id": "F119", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then drill in: Old Testament › Wisdom & Poetry (rows need test ids; add the steps).
+**Fixture.** `{"id": "F119", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}]}}`
 
 <a id="f120"></a>
 ### F120 — bib-ps-d
@@ -4834,6 +4857,8 @@ Caption on the board: "A group"
 [picture](../frames/08-panels/F120-bib-ps-d.png) · desktop 1440x900 · margin reader · theme Book · edition bible bsb-en (Berean Standard) · **changed** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "Psalms, at your place"
+
+**Erratum.** The translation's short name: "Berean Standard ∨" (rule 9.1). See ../ERRATA.md.
 
 **Shows.** Bible contents inside Psalms, scrolled to the reader's place: crumbs to "Psalms", head "Psalms · 150 psalms · 18 read · other books ∨", rows 18-33; row 23 current with "40%".
 
@@ -4861,9 +4886,7 @@ Caption on the board: "Psalms, at your place"
 
 **Data.** As [F117](#f117).
 
-**Fixture.** `{"id": "F120", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then drill in: Old Testament › Wisdom & Poetry › Psalms (rows need test ids; add the steps).
+**Fixture.** `{"id": "F120", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}]}}`
 
 <a id="f121"></a>
 ### F121 — bib-pr-d
@@ -4871,6 +4894,8 @@ Caption on the board: "Psalms, at your place"
 [picture](../frames/08-panels/F121-bib-pr-d.png) · desktop 1440x900 · margin reader · theme Book · edition bible bsb-en (Berean Standard) · **changed** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "Proverbs 28"
+
+**Erratum.** The translation's short name: "Berean Standard ∨" (rule 9.1). See ../ERRATA.md.
 
 **Shows.** Bible contents inside Proverbs at Proverbs 28: head "Proverbs · 31 chapters · 27 read", rows 17-31 titled by first line, 17-27 checked, 28 "The wicked flee when no one pursues" current with "40%"; the list ends at 31 with empty space below.
 
@@ -4896,9 +4921,7 @@ Caption on the board: "Proverbs 28"
 
 **Data.** As [F117](#f117).
 
-**Fixture.** `{"id": "F121", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then drill in: Old Testament › Wisdom & Poetry › Proverbs (rows need test ids; add the steps).
+**Fixture.** `{"id": "F121", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Proverbs\"]"}]}}`
 
 <a id="f122"></a>
 ### F122 — bib-ps-sp
@@ -4906,6 +4929,8 @@ Caption on the board: "Proverbs 28"
 [picture](../frames/08-panels/F122-bib-ps-sp.png) · desktop 1440x900 · two-page spread · theme Book (oxblood cloth) · edition bible bsb-en (Berean Standard) · **changed** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "Psalms, spread"
+
+**Erratum.** The translation's short name: "Berean Standard ∨" (rule 9.1). See ../ERRATA.md.
 
 **Shows.** The Psalms contents panel over the Bible two-page spread (oxblood cloth, running heads "the bible" / "psalm 23", folios 631-632, foot "Psalm 23 · 40% of chapter").
 
@@ -4932,9 +4957,7 @@ Caption on the board: "Psalms, spread"
 
 **Data.** As [F117](#f117).
 
-**Fixture.** `{"id": "F122", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then drill in: Old Testament › Wisdom & Poetry › Psalms (rows need test ids; add the steps).
+**Fixture.** `{"id": "F122", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}]}}`
 
 <a id="f123"></a>
 ### F123 — bib-pr-sp
@@ -4942,6 +4965,8 @@ Caption on the board: "Psalms, spread"
 [picture](../frames/08-panels/F123-bib-pr-sp.png) · desktop 1440x900 · two-page spread · theme Book (oxblood cloth) · edition bible bsb-en (Berean Standard) · **changed** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "Proverbs, spread"
+
+**Erratum.** The translation's short name: "Berean Standard ∨" (rule 9.1). See ../ERRATA.md.
 
 **Shows.** The Proverbs contents panel over the Bible spread at Proverbs 28 (foot "Proverbs 28 · 40% of chapter").
 
@@ -4968,9 +4993,7 @@ Caption on the board: "Proverbs, spread"
 
 **Data.** As [F117](#f117).
 
-**Fixture.** `{"id": "F123", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then drill in: Old Testament › Wisdom & Poetry › Proverbs (rows need test ids; add the steps).
+**Fixture.** `{"id": "F123", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Proverbs\"]"}]}}`
 
 <a id="f124"></a>
 ### F124 — bib-top-p
@@ -5042,9 +5065,7 @@ Caption on the board: "A group"
 
 **Data.** As [F117](#f117).
 
-**Fixture.** `{"id": "F125", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then drill in: Old Testament › Wisdom & Poetry (rows need test ids; add the steps).
+**Fixture.** `{"id": "F125", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}]}}`
 
 <a id="f126"></a>
 ### F126 — bib-ps-p
@@ -5076,9 +5097,7 @@ Caption on the board: "Psalms"
 
 **Data.** As [F117](#f117).
 
-**Fixture.** `{"id": "F126", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then drill in: Old Testament › Wisdom & Poetry › Psalms (rows need test ids; add the steps).
+**Fixture.** `{"id": "F126", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}]}}`
 
 <a id="f127"></a>
 ### F127 — bib-pr-p
@@ -5110,9 +5129,7 @@ Caption on the board: "Proverbs 28"
 
 **Data.** As [F117](#f117).
 
-**Fixture.** `{"id": "F127", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then drill in: Old Testament › Wisdom & Poetry › Proverbs (rows need test ids; add the steps).
+**Fixture.** `{"id": "F127", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Proverbs\"]"}]}}`
 
 <a id="f128"></a>
 ### F128 — find-d
@@ -5162,9 +5179,7 @@ Caption on the board: "← left of the field"
 
 - Counts per group (chapter-title matches, passage matches) and the page number of each chapter-title match. Production has the match lists (`results.chapters`, `results.passages`); the page number needs the book-wide page numbers of NEW-BEHAVIOUR.md N-04.
 
-**Fixture.** `{"id": "F128", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then click the search icon in the panel and type "whale" (the icon and the field need test ids; add the steps). The search view is `nr-panel` with `data-panel="search"`.
+**Fixture.** `{"id": "F128", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whale"}]}}`
 
 <a id="f129"></a>
 ### F129 — find-sp
@@ -5204,9 +5219,7 @@ Caption on the board: "Spread"
 
 **Data.** As [F128](#f128).
 
-**Fixture.** `{"id": "F129", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then click the search icon in the panel and type "whale" (the icon and the field need test ids; add the steps). The search view is `nr-panel` with `data-panel="search"`.
+**Fixture.** `{"id": "F129", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whale"}]}}`
 
 <a id="f130"></a>
 ### F130 — find-p
@@ -5243,9 +5256,7 @@ Caption on the board: "Phone"
 
 **Data.** As [F128](#f128).
 
-**Fixture.** `{"id": "F130", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then click the search icon in the panel and type "whale" (the icon and the field need test ids; add the steps). The search view is `nr-panel` with `data-panel="search"`.
+**Fixture.** `{"id": "F130", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whale"}]}}`
 
 <a id="f131"></a>
 ### F131 — r8-find-chats-d
@@ -5281,9 +5292,7 @@ Caption on the board: "Chats"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F131", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"routes": {"/api/lab-chat-history": 500}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then click the search icon in the panel and type "harpooneer" (the icon and the field need test ids; add the steps). The search view is `nr-panel` with `data-panel="search"`.
+**Fixture.** `{"id": "F131", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"routes": {"/api/lab-chat-history": 500}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "harpooneer"}]}}`
 
 <a id="f132"></a>
 ### F132 — bib-find-d
@@ -5291,6 +5300,8 @@ Caption on the board: "Chats"
 [picture](../frames/08-panels/F132-bib-find-d.png) · desktop 1440x900 · margin reader · theme Book · edition bible bsb-en (Berean Standard) · **new** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "The Bible: go to a chapter"
+
+**Erratum.** The translation's short name: "Berean Standard ∨" (rule 9.1). See ../ERRATA.md.
 
 **Shows.** Bible search for "Prov 28": "GO TO" with "28 Proverbs 28 — The wicked flee when no one pursues ↵" (highlighted), "27 Proverbs 27 — Do not boast about tomorrow ✓", "29 Proverbs 29 — A man who remains stiff-necked after much repr…"; "VERSES IN PROVERBS 28 · 28 verses" with verses 1-3; foot "Proverbs · Wisdom & Poetry · Old Testament".
 
@@ -5324,9 +5335,7 @@ Caption on the board: "The Bible: go to a chapter"
 
 - A reference parser: book names and standard abbreviations (Gen, Ex, … Prov, … Rev) plus chapter and optional verse -> chapter number. Book names exist in `book.sections`; the abbreviation table is new data.
 
-**Fixture.** `{"id": "F132", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then click the search icon in the panel and type "Prov 28" (the icon and the field need test ids; add the steps). The search view is `nr-panel` with `data-panel="search"`.
+**Fixture.** `{"id": "F132", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "Prov 28"}]}}`
 
 <a id="f133"></a>
 ### F133 — bib-find-p
@@ -5362,9 +5371,7 @@ Caption on the board: "The Bible, phone"
 
 - As F132.
 
-**Fixture.** `{"id": "F133", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then click the search icon in the panel and type "Prov 28" (the icon and the field need test ids; add the steps). The search view is `nr-panel` with `data-panel="search"`.
+**Fixture.** `{"id": "F133", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "Prov 28"}]}}`
 
 <a id="f134"></a>
 ### F134 — nh-toc-d
@@ -5417,9 +5424,8 @@ Caption on the board: "The tab in contents"
 - Page number of each entry ("p. 2"): needs the book-wide page numbers of NEW-BEHAVIOUR.md N-04.
 - Entries grouped by chapter with a count per chapter: production has a flat list ordered by place (`notebookRows`); group it by `chapterNumber`.
 
-**Fixture.** `{"id": "F134", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
+**Fixture.** `{"id": "F134", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}]}}`
 
-- Then choose the tab "Notes & highlights" (the tab needs a test id; add a step).
 - Seven entries over chapters 1 to 4: canned marks file `moby-7-entries`.
 
 <a id="f135"></a>
@@ -5460,9 +5466,8 @@ Caption on the board: "Spread"
 
 **Data.** As [F134](#f134).
 
-**Fixture.** `{"id": "F135", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
+**Fixture.** `{"id": "F135", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}]}}`
 
-- Then choose the tab "Notes & highlights" (the tab needs a test id; add a step).
 - Seven entries over chapters 1 to 4: canned marks file `moby-7-entries`.
 
 <a id="f136"></a>
@@ -5500,9 +5505,8 @@ Caption on the board: "Phone"
 
 **Data.** As [F134](#f134).
 
-**Fixture.** `{"id": "F136", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
+**Fixture.** `{"id": "F136", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}]}}`
 
-- Then choose the tab "Notes & highlights" (the tab needs a test id; add a step).
 - Seven entries over chapters 1 to 4: canned marks file `moby-7-entries`.
 
 <a id="f137"></a>
@@ -5549,11 +5553,10 @@ Caption on the board: "300 entries, grouped by chapter"
 
 **Data.** As [F134](#f134).
 
-**Fixture.** `{"id": "F137", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": "moby-301-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
+**Fixture.** `{"id": "F137", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": "moby-301-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-entry-remove\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}]}}`
 
-- Then choose the tab "Notes & highlights" (the tab needs a test id; add a step).
 - 301 entries over 10 chapters: canned marks file `moby-301-entries`.
-- Then delete one entry with its bin so the undo line shows (the bin needs a test id; add a step).
+- The last step removes one entry so the undo line shows. The frame shows the line in chapter 3: set that step's `index` to the first entry of chapter 3 once the canned file `moby-301-entries` exists.
 
 <a id="f138"></a>
 ### F138 — r8-nh-many-p
@@ -5594,11 +5597,10 @@ Caption on the board: "Phone"
 
 **Data.** As [F134](#f134).
 
-**Fixture.** `{"id": "F138", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"marks": "moby-301-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
+**Fixture.** `{"id": "F138", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"marks": "moby-301-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-entry-remove\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}]}}`
 
-- Then choose the tab "Notes & highlights" (the tab needs a test id; add a step).
 - 301 entries over 10 chapters: canned marks file `moby-301-entries`.
-- Then delete one entry with its bin so the undo line shows (the bin needs a test id; add a step).
+- The last step removes one entry so the undo line shows. The frame shows the line in chapter 3: set that step's `index` to the first entry of chapter 3 once the canned file `moby-301-entries` exists.
 
 <a id="f139"></a>
 ### F139 — r8-nh-othered-d
@@ -5643,9 +5645,8 @@ Caption on the board: "Made in the other edition"
 
 - Counts of highlights and notes saved under the book's other editions (`highlightsApi.allHighlights` filtered by `bookId` and `editionKey !== prefs.primaryEdition`).
 
-**Fixture.** `{"id": "F139", "book": "moby-dick", "chapter": 4, "edition": "modern-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": "moby-original-only-5", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
+**Fixture.** `{"id": "F139", "book": "moby-dick", "chapter": 4, "edition": "modern-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": "moby-original-only-5", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}]}}`
 
-- Then choose the tab "Notes & highlights" (the tab needs a test id; add a step).
 - Canned marks file `moby-original-only-5`: three highlights and two notes, all with `edition: "original-en"`, none in modern-en.
 
 <a id="f140"></a>
@@ -5687,9 +5688,8 @@ Caption on the board: "Phone"
 
 - As F139.
 
-**Fixture.** `{"id": "F140", "book": "moby-dick", "chapter": 4, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"marks": "moby-original-only-5", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
+**Fixture.** `{"id": "F140", "book": "moby-dick", "chapter": 4, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"marks": "moby-original-only-5", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}]}}`
 
-- Then choose the tab "Notes & highlights" (the tab needs a test id; add a step).
 - Canned marks file `moby-original-only-5`: three highlights and two notes, all with `edition: "original-en"`, none in modern-en.
 
 <a id="f141"></a>
@@ -5828,9 +5828,9 @@ Caption on the board: "Several books"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F144", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}]}}`
+**Fixture.** `{"id": "F144", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}], "otherBooks": [{"book": "odyssey", "chapter": 9, "paragraph": 0}, {"book": "frankenstein", "chapter": "Letter 4", "paragraph": 0}, {"book": "own:field-notes-2026", "chapter": 2, "paragraph": 0}]}}`
 
-- Books in progress: moby-dick, odyssey, frankenstein, pdf:field-notes-2026. The schema has no key for other books' places; add `otherBooks`.
+- Books in progress besides this one (`otherBooks`): The Odyssey at Book 9, Frankenstein at Letter 4, the PDF "Field notes, 2026" at chapter 2. The frame shows Moby-Dick at Chapter 4 — The Counterpane: its place comes from this fixture's own `chapter`.
 
 <a id="f145"></a>
 ### F145 — r8-rnow-off-p
@@ -5869,10 +5869,9 @@ Caption on the board: "Offline"
 - none
 - Per row: whether the book is available offline (the service worker's edition and audio cache `tinct-offline-v3`, app/src/lab/labOfflineBook.ts:19-20).
 
-**Fixture.** `{"id": "F145", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "network": "offline", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}]}}`
+**Fixture.** `{"id": "F145", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "network": "offline", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}], "otherBooks": [{"book": "odyssey", "chapter": 9, "paragraph": 0}, {"book": "frankenstein", "chapter": "Letter 4", "paragraph": 0}, {"book": "own:field-notes-2026", "chapter": 2, "paragraph": 0}], "offlineBooks": ["moby-dick", "frankenstein"]}}`
 
-- Books in progress: moby-dick, odyssey, frankenstein, pdf:field-notes-2026. The schema has no key for other books' places; add `otherBooks`.
-- Saved for offline: moby-dick, frankenstein (schema key needed, as above).
+- Books in progress besides this one (`otherBooks`): The Odyssey at Book 9, Frankenstein at Letter 4, the PDF "Field notes, 2026" at chapter 2. The frame shows Moby-Dick at Chapter 4 — The Counterpane: its place comes from this fixture's own `chapter`.
 
 <a id="f146"></a>
 ### F146 — f-appearance-mr
@@ -5880,6 +5879,8 @@ Caption on the board: "Offline"
 [picture](../frames/08-panels/F146-f-appearance-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · S2 panels · compare: pixel
 
 Caption on the board: "Appearance"
+
+**Erratum.** Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Margin reader, chapter 1 top, undimmed. The Appearance sheet hangs from "Aa": LAYOUT rows Margin (checked), Two-page, Compare with hints; THEME swatches Book (ringed), Light, White, Dark; TEXT SIZE slider; "Advanced settings ›"; "restore defaults".
 
@@ -5938,6 +5939,8 @@ Caption on the board: "Appearance"
 
 Caption on the board: "Spread"
 
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
+
 **Shows.** The same Appearance sheet over the two-page spread with "Two-page" checked; the spread is not dimmed.
 
 **Code.** As [F146](#f146).
@@ -5980,6 +5983,8 @@ Caption on the board: "Spread"
 
 Caption on the board: "Advanced"
 
+**Erratum.** Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Margin reader, undimmed, with "← Advanced settings ×": TEXT rows Font "EB Garamond ›" and Alignment "Justified ›"; sliders LINE SPACING 1.48, PARAGRAPH SPACING 0.28, MARGINS 1; "restore defaults".
 
 **Code.**
@@ -6021,9 +6026,7 @@ Caption on the board: "Advanced"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F148", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-aa\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}]}}`
-
-- Then open "Advanced" inside the Aa panel (the row needs a test id; add a step).
+**Fixture.** `{"id": "F148", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-aa\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}, {"do": "click", "target": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"advanced\"]"}]}}`
 
 <a id="f149"></a>
 ### F149 — f-advanced-sp
@@ -6031,6 +6034,8 @@ Caption on the board: "Advanced"
 [picture](../frames/08-panels/F149-f-advanced-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · S2 panels · compare: pixel
 
 Caption on the board: "Advanced, spread"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** The same Advanced settings sheet over the undimmed two-page spread.
 
@@ -6063,9 +6068,7 @@ Caption on the board: "Advanced, spread"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F149", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-aa\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}]}}`
-
-- Then open "Advanced" inside the Aa panel (the row needs a test id; add a step).
+**Fixture.** `{"id": "F149", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-aa\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}, {"do": "click", "target": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"advanced\"]"}]}}`
 
 <a id="f150"></a>
 ### F150 — f-font-mr
@@ -6073,6 +6076,8 @@ Caption on the board: "Advanced, spread"
 [picture](../frames/08-panels/F150-f-font-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · S2 panels · compare: pixel
 
 Caption on the board: "Font, with ← back"
+
+**Erratum.** Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom (rule 2.3). See ../ERRATA.md.
 
 **Shows.** "← Font ×" over the undimmed margin reader: READING FONT rows Literata, EB Garamond (checked), Libre Baskerville, Source Serif 4, each with the sample "Call me Ishmael."; ACCESSIBILITY: Atkinson Hyperlegible.
 
@@ -6115,9 +6120,7 @@ Caption on the board: "Font, with ← back"
 
 - Sample text per book: first words of chapter 1 (already in `book` data).
 
-**Fixture.** `{"id": "F150", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-aa\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}]}}`
-
-- Then open "Font" inside the Aa panel (the row needs a test id; add a step).
+**Fixture.** `{"id": "F150", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-aa\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}, {"do": "click", "target": "[data-testid=\"nr-aa-row\"][data-row=\"font\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"font\"]"}]}}`
 
 <a id="f151"></a>
 ### F151 — f-font-sp
@@ -6125,6 +6128,8 @@ Caption on the board: "Font, with ← back"
 [picture](../frames/08-panels/F151-f-font-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · S2 panels · compare: pixel
 
 Caption on the board: "Font, spread"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** The same Font sheet over the undimmed spread.
 
@@ -6155,9 +6160,7 @@ Caption on the board: "Font, spread"
 
 **Data.** As [F150](#f150).
 
-**Fixture.** `{"id": "F151", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-aa\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}]}}`
-
-- Then open "Font" inside the Aa panel (the row needs a test id; add a step).
+**Fixture.** `{"id": "F151", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-aa\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}, {"do": "click", "target": "[data-testid=\"nr-aa-row\"][data-row=\"font\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"font\"]"}]}}`
 
 <a id="f152"></a>
 ### F152 — p-appearance
@@ -6200,9 +6203,7 @@ Caption on the board: "Appearance"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F152", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "Appearance" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F152", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"appearance\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}]}}`
 
 <a id="f153"></a>
 ### F153 — p-advanced
@@ -6246,9 +6247,7 @@ Caption on the board: "Advanced"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F153", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "Appearance, then Advanced" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F153", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"appearance\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}, {"do": "click", "target": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"advanced\"]"}]}}`
 
 <a id="f154"></a>
 ### F154 — p-font
@@ -6290,9 +6289,7 @@ Caption on the board: "Font"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F154", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "Appearance, then Font" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F154", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"appearance\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}, {"do": "click", "target": "[data-testid=\"nr-aa-row\"][data-row=\"font\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"font\"]"}]}}`
 
 <a id="f155"></a>
 ### F155 — f-tmenu-mr
@@ -6300,6 +6297,8 @@ Caption on the board: "Font"
 [picture](../frames/08-panels/F155-f-tmenu-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · S2 panels · compare: pixel
 
 Caption on the board: "From the t"
+
+**Erratum.** Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Margin reader, dimmed, with the t menu hanging from "t": "⁂ Chat | Talk", "⁂ Catch me up", "Aa Appearance ›", "Book settings ›", "Audio settings ›", "AI settings ›", "Profile ›", each with a small line icon.
 
@@ -6349,6 +6348,8 @@ Caption on the board: "From the t"
 [picture](../frames/08-panels/F156-f-tmenu-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S2 panels · compare: pixel
 
 Caption on the board: "Spread"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** The same t menu over the dimmed two-page spread.
 
@@ -6429,6 +6430,8 @@ Caption on the board: "Phone: flows from the lit top bar"
 
 Caption on the board: "AI use"
 
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
+
 **Shows.** The t menu with a foot line: "AI use", a thin bar about half filled, "Resets 1 January".
 
 **Code.** As [F155](#f155), plus:
@@ -6443,7 +6446,7 @@ Caption on the board: "AI use"
 
 **Change.** Everything under Change in [F155](#f155), then:
 
-4. Foot row: "AI use" in meta grey, a 2 px bar (ink fill on a hairline track), "Resets {date}" at the right. Production strings; restyle only.
+4. Foot row: "AI use" in meta grey, a bar 4 px high with 2 px radius (track `rgba(106,98,86,.18)`, fill `#8a8070`) that takes the width left in the row, "Resets {date}" at the right. Production strings; restyle only.
 
 **Copy.**
 
@@ -6477,6 +6480,8 @@ Caption on the board: "AI use"
 
 Caption on the board: "A follow request"
 
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Two-page spread, nothing open: the "t" in the header carries a small red dot at its upper right (a follow request is waiting).
 
 **Code.**
@@ -6492,7 +6497,7 @@ Caption on the board: "A follow request"
 
 **Change.**
 
-1. Dot: 5 px, oxblood red (#a4372c, designer default from the frame), at the upper right of the "t". Nothing else changes.
+1. Dot: 7 px, red `--nr-end-call` (`#8e3b2f`), at the upper right of the "t". Nothing else changes.
 
 **Copy.**
 
@@ -6505,9 +6510,7 @@ Caption on the board: "A follow request"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F159", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}}}`
-
-- One follow request is due: canned `/api/social/…` answer with one request (the schema answers empty lists; add `followRequests`).
+**Fixture.** `{"id": "F159", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "followRequests": 1}}`
 
 <a id="f160"></a>
 ### F160 — r8-tmenu-req-d
@@ -6515,6 +6518,8 @@ Caption on the board: "A follow request"
 [picture](../frames/08-panels/F160-r8-tmenu-req-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S2 panels · compare: pixel
 
 Caption on the board: "The request, opened"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** The t menu open with the request: the header "t" keeps its dot; the Profile row reads "Profile · 1 follow request ›" with "1 follow request" in oxblood red.
 
@@ -6555,9 +6560,7 @@ Caption on the board: "The request, opened"
 - none
 - Count of waiting follow requests (production has it for LabMenuRequest).
 
-**Fixture.** `{"id": "F160", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- One follow request is due: canned `/api/social/…` answer with one request (the schema answers empty lists; add `followRequests`).
+**Fixture.** `{"id": "F160", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}], "followRequests": 1}}`
 
 <a id="f161"></a>
 ### F161 — f-book-mr
@@ -6565,6 +6568,8 @@ Caption on the board: "The request, opened"
 [picture](../frames/08-panels/F161-f-book-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · S2 panels · compare: pixel
 
 Caption on the board: "Reading angle last"
+
+**Erratum.** Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Margin reader, dimmed: "← Book settings ×" with Main version "original · 1851 ›", Compare version "modern english · ai ›", Available offline (✓, "Remove"), Reading angle / "In AI settings" ›.
 
@@ -6604,10 +6609,9 @@ Caption on the board: "Reading angle last"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F161", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
+**Fixture.** `{"id": "F161", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"book-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"book-settings\"]"}], "offlineBooks": ["moby-dick"]}}`
 
-- The book is saved for offline reading (production: the offline store behind LabOfflineRow.tsx). The schema has no key for it yet; add one.
-- Then choose "Book settings" in the t menu (the row needs a test id; add a step).
+- The book is saved for offline reading (`offlineBooks`; production: the offline store behind LabOfflineRow.tsx).
 
 <a id="f162"></a>
 ### F162 — f-book-sp
@@ -6615,6 +6619,8 @@ Caption on the board: "Reading angle last"
 [picture](../frames/08-panels/F162-f-book-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · S2 panels · compare: pixel
 
 Caption on the board: "Spread"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** The same Book settings sheet over the dimmed spread.
 
@@ -6645,10 +6651,9 @@ Caption on the board: "Spread"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F162", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
+**Fixture.** `{"id": "F162", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"book-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"book-settings\"]"}], "offlineBooks": ["moby-dick"]}}`
 
-- The book is saved for offline reading (production: the offline store behind LabOfflineRow.tsx). The schema has no key for it yet; add one.
-- Then choose "Book settings" in the t menu (the row needs a test id; add a step).
+- The book is saved for offline reading (`offlineBooks`; production: the offline store behind LabOfflineRow.tsx).
 
 <a id="f163"></a>
 ### F163 — f-mainversion-mr
@@ -6656,6 +6661,8 @@ Caption on the board: "Spread"
 [picture](../frames/08-panels/F163-f-mainversion-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · S2 panels · compare: pixel
 
 Caption on the board: "Main version"
+
+**Erratum.** Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom (rule 2.3). See ../ERRATA.md.
 
 **Shows.** "← Main version ×": "original · 1851" with "difficulty ●●●●○" and a check; "modern english · ai" with "difficulty ●●○○○".
 
@@ -6694,9 +6701,7 @@ Caption on the board: "Main version"
 
 - A difficulty rating for every edition. Production rates only some (editionDifficulty.ts: modern-en is always Easy; Moby-Dick's original has none). The frame shows the original at four dots: add a rating for each original (content data), or hide the line.
 
-**Fixture.** `{"id": "F163", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "Book settings, then Main version" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F163", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"book-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"book-settings\"]"}, {"do": "click", "target": "[data-testid=\"nr-settings-row\"][data-row=\"main-version\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"main-version\"]"}]}}`
 
 <a id="f164"></a>
 ### F164 — f-mainversion-sp
@@ -6704,6 +6709,8 @@ Caption on the board: "Main version"
 [picture](../frames/08-panels/F164-f-mainversion-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S2 panels · compare: pixel
 
 Caption on the board: "Main version, spread"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** The same Main version sheet over the dimmed spread.
 
@@ -6730,9 +6737,7 @@ Caption on the board: "Main version, spread"
 
 **Data.** As [F163](#f163).
 
-**Fixture.** `{"id": "F164", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "Book settings, then Main version" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F164", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"book-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"book-settings\"]"}, {"do": "click", "target": "[data-testid=\"nr-settings-row\"][data-row=\"main-version\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"main-version\"]"}]}}`
 
 <a id="f165"></a>
 ### F165 — p-book
@@ -6773,10 +6778,9 @@ Caption on the board: "Phone"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F165", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
+**Fixture.** `{"id": "F165", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"book-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"book-settings\"]"}], "offlineBooks": ["moby-dick"]}}`
 
-- The book is saved for offline reading (production: the offline store behind LabOfflineRow.tsx). The schema has no key for it yet; add one.
-- Then choose "Book settings" in the t menu (the row needs a test id; add a step).
+- The book is saved for offline reading (`offlineBooks`; production: the offline store behind LabOfflineRow.tsx).
 
 <a id="f166"></a>
 ### F166 — p-mainversion
@@ -6815,9 +6819,7 @@ Caption on the board: "Main version, phone"
 
 **Data.** As [F163](#f163).
 
-**Fixture.** `{"id": "F166", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "Book settings, then Main version" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F166", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"book-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"book-settings\"]"}, {"do": "click", "target": "[data-testid=\"nr-settings-row\"][data-row=\"main-version\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"main-version\"]"}]}}`
 
 <a id="f167"></a>
 ### F167 — r8-mainv-buy-d
@@ -6825,6 +6827,8 @@ Caption on the board: "Main version, phone"
 [picture](../frames/08-panels/F167-r8-mainv-buy-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S2 panels · compare: pixel
 
 Caption on the board: "Modern English, with its price"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Main version for a book whose modern edition is not yet bought: the "modern english · ai" row shows "$2.99" at the right in place of a check.
 
@@ -6856,9 +6860,8 @@ Caption on the board: "Modern English, with its price"
 
 **Data.** As [F163](#f163).
 
-**Fixture.** `{"id": "F167", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
+**Fixture.** `{"id": "F167", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"book-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"book-settings\"]"}, {"do": "click", "target": "[data-testid=\"nr-settings-row\"][data-row=\"main-version\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"main-version\"]"}]}}`
 
-- Then choose "Book settings, then Main version" in the t menu (the row needs a test id; add a step).
 - The book's Modern English is not written yet and is offered for $2.99 (canned catalogue answer).
 
 <a id="f168"></a>
@@ -6868,7 +6871,7 @@ Caption on the board: "Modern English, with its price"
 
 Caption on the board: "Margin reader"
 
-**Erratum.** Eleven speed rows, fastest at the top (13.2). See ../ERRATA.md.
+**Erratum.** Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone (rule 13.2). Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom (rule 2.3). See ../ERRATA.md.
 
 **Shows.** "← Audio settings ×" over the dimmed margin reader: Audiobook version / "Follow main version" ›; VOICE rows Helios male (✓), Ara female, Orion male, Eve female; SPEED tray with 1× checked; "Every voice is AI narration."
 
@@ -6918,10 +6921,9 @@ Caption on the board: "Margin reader"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F168", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"prefs": {"narrationVoice": "male"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
+**Fixture.** `{"id": "F168", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"prefs": {"narrationVoice": "m"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"audio-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"]"}]}}`
 
-- `prefs.narrationVoice` stands for the stored narration voice choice; use production's key for it.
-- Then choose "Audio settings" in the t menu (the row needs a test id; add a step).
+- `prefs.narrationVoice` "m" is Helios, the voice the frame shows ticked.
 
 <a id="f169"></a>
 ### F169 — f-audio-sp
@@ -6929,6 +6931,8 @@ Caption on the board: "Margin reader"
 [picture](../frames/08-panels/F169-f-audio-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S5 audio · compare: pixel
 
 Caption on the board: "Spread"
+
+**Erratum.** Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone (rule 13.2). No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** The same Audio settings sheet over the dimmed spread.
 
@@ -6964,10 +6968,9 @@ Caption on the board: "Spread"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F169", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "prefs": {"narrationVoice": "male"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
+**Fixture.** `{"id": "F169", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "prefs": {"narrationVoice": "m"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"audio-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"]"}]}}`
 
-- `prefs.narrationVoice` stands for the stored narration voice choice; use production's key for it.
-- Then choose "Audio settings" in the t menu (the row needs a test id; add a step).
+- `prefs.narrationVoice` "m" is Helios, the voice the frame shows ticked.
 
 <a id="f170"></a>
 ### F170 — p-audio
@@ -6975,6 +6978,8 @@ Caption on the board: "Spread"
 [picture](../frames/08-panels/F170-p-audio.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · S5 audio · compare: pixel
 
 Caption on the board: "Phone"
+
+**Erratum.** Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone (rule 13.2). See ../ERRATA.md.
 
 **Shows.** Phone bottom card "← Audio settings ×" with the same rows, the speed tray and the foot note.
 
@@ -7015,10 +7020,9 @@ Caption on the board: "Phone"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F170", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "prefs": {"narrationVoice": "male"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
+**Fixture.** `{"id": "F170", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "prefs": {"narrationVoice": "m"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"audio-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"]"}]}}`
 
-- `prefs.narrationVoice` stands for the stored narration voice choice; use production's key for it.
-- Then choose "Audio settings" in the t menu (the row needs a test id; add a step).
+- `prefs.narrationVoice` "m" is Helios, the voice the frame shows ticked.
 
 <a id="f171"></a>
 ### F171 — f-aithisbook-mr
@@ -7026,6 +7030,8 @@ Caption on the board: "Phone"
 [picture](../frames/08-panels/F171-f-aithisbook-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · S4 AI · compare: pixel
 
 Caption on the board: "This book: reading angle"
+
+**Erratum.** Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom (rule 2.3). See ../ERRATA.md.
 
 **Shows.** "← AI settings ×" over the dimmed margin reader, tab "This book" active: "Moby-Dick. Anything set here applies to this book only."; READING ANGLE with its two-line hint and an empty field showing the placeholder and a mic icon.
 
@@ -7042,7 +7048,7 @@ Caption on the board: "This book: reading angle"
 
 **Change.**
 
-1. Desktop: the sheet hangs from its header control (Aa or t) at the right edge as one paper shape joined to the header; head row with ← (back one level) where the sheet has a parent, the title in serif, ×. Width 292 px (wider than the other sheets is not needed).
+1. Desktop: the sheet hangs from its header control (Aa or t) at the right edge as one paper shape joined to the header; head row with ← (back one level) where the sheet has a parent, the title in serif, ×. Width 540 px (`../tokens/measurements.md` § 2).
 2. Tabs "General" and "This book" under the head (active tab in ink, underlined).
 3. This book: the line "{Book title}. Anything set here applies to this book only.", then "READING ANGLE" with production's hint and a field with production's placeholder and a mic icon.
 4. Book title as "Moby-Dick" (design spelling) in this line.
@@ -7063,10 +7069,7 @@ Caption on the board: "This book: reading angle"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F171", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "AI settings" in the t menu (the row needs a test id; add a step).
-- AI settings tab: "This book".
+**Fixture.** `{"id": "F171", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"ai-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"]"}, {"do": "click", "target": "[data-testid=\"nr-settings-tab\"][data-tab=\"this-book\"]"}]}}`
 
 <a id="f172"></a>
 ### F172 — f-aithisbook-sp
@@ -7074,6 +7077,8 @@ Caption on the board: "This book: reading angle"
 [picture](../frames/08-panels/F172-f-aithisbook-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · S4 AI · compare: pixel
 
 Caption on the board: "This book, spread"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** The same AI settings (This book) sheet over the dimmed spread.
 
@@ -7101,10 +7106,7 @@ Caption on the board: "This book, spread"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F172", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "AI settings" in the t menu (the row needs a test id; add a step).
-- AI settings tab: "This book".
+**Fixture.** `{"id": "F172", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"ai-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"]"}, {"do": "click", "target": "[data-testid=\"nr-settings-tab\"][data-tab=\"this-book\"]"}]}}`
 
 <a id="f173"></a>
 ### F173 — f-aigeneral-mr
@@ -7112,6 +7114,8 @@ Caption on the board: "This book, spread"
 [picture](../frames/08-panels/F173-f-aigeneral-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · S4 AI · compare: pixel
 
 Caption on the board: "General"
+
+**Erratum.** Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom (rule 2.3). See ../ERRATA.md.
 
 **Shows.** "← AI settings ×", tab "General": the LENGTH grid (Explain, Ask, Primer, Summary by Brief / Standard / Detailed, all on Standard), "Reset to defaults", YOUR INSTRUCTIONS with "Upload .md", the hint, an empty text area, "▸ Per action (optional): Explain, Ask, Primer, Summary, Counterpoint".
 
@@ -7168,10 +7172,7 @@ Caption on the board: "General"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F173", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "AI settings" in the t menu (the row needs a test id; add a step).
-- AI settings tab: "General".
+**Fixture.** `{"id": "F173", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"ai-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"]"}, {"do": "click", "target": "[data-testid=\"nr-settings-tab\"][data-tab=\"general\"]"}]}}`
 
 <a id="f174"></a>
 ### F174 — f-aigeneral-sp
@@ -7179,6 +7180,8 @@ Caption on the board: "General"
 [picture](../frames/08-panels/F174-f-aigeneral-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S4 AI · compare: pixel
 
 Caption on the board: "General, spread"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** The same AI settings (General) sheet over the dimmed spread.
 
@@ -7219,10 +7222,7 @@ Caption on the board: "General, spread"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F174", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "AI settings" in the t menu (the row needs a test id; add a step).
-- AI settings tab: "General".
+**Fixture.** `{"id": "F174", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"ai-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"]"}, {"do": "click", "target": "[data-testid=\"nr-settings-tab\"][data-tab=\"general\"]"}]}}`
 
 <a id="f175"></a>
 ### F175 — p-ai-thisbook
@@ -7261,10 +7261,7 @@ Caption on the board: "Phone, this book"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F175", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "AI settings" in the t menu (the row needs a test id; add a step).
-- AI settings tab: "This book".
+**Fixture.** `{"id": "F175", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"ai-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"]"}, {"do": "click", "target": "[data-testid=\"nr-settings-tab\"][data-tab=\"this-book\"]"}]}}`
 
 <a id="f176"></a>
 ### F176 — p-ai-general
@@ -7318,10 +7315,7 @@ Caption on the board: "Phone, general"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F176", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "AI settings" in the t menu (the row needs a test id; add a step).
-- AI settings tab: "General".
+**Fixture.** `{"id": "F176", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"ai-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"]"}, {"do": "click", "target": "[data-testid=\"nr-settings-tab\"][data-tab=\"general\"]"}]}}`
 
 <a id="f177"></a>
 ### F177 — r8-adv-play-d
@@ -7329,6 +7323,8 @@ Caption on the board: "Phone, general"
 [picture](../frames/08-panels/F177-r8-adv-play-d.png) · desktop 1440x900 · two-page spread · theme Book · edition hamlet original-en · **changed** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "Advanced: verse lines or flowing text"
+
+**Erratum.** The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294) (the fixture below). No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Hamlet ("Hamlet · Act 1, Scene 1" in the header) with Advanced settings open: TEXT (Font, Alignment), then a group "PLAYS" with "Verse lines" (checked) and "Flowing text", then the three sliders and "restore defaults". The page text in the frame is the Moby-Dick sample.
 
@@ -7369,9 +7365,7 @@ Caption on the board: "Advanced: verse lines or flowing text"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F177", "book": "hamlet", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "prefs": {"shakespeareLayout": "verse"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-aa\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}]}}`
-
-- Then open "Advanced" inside the Aa panel (the row needs a test id; add a step).
+**Fixture.** `{"id": "F177", "book": "hamlet", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "prefs": {"shakespeareLayout": "verse"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-aa\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}, {"do": "click", "target": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"advanced\"]"}]}}`
 
 <a id="asking"></a>
 ## Chat, Talk & catch me up (`asking`)
@@ -7421,6 +7415,8 @@ Caption on the board: "Advanced: verse lines or flowing text"
 
 Caption on the board: "Chat in the margin"
 
+**Erratum.** Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Margin reader, chapter 1: the chat panel hangs at the right under the header and covers the notes column: "⁂ chat – ×", "4 earlier messages", divider "chapter 3 — the spouter-inn" with a question and answer, divider "chapter 9 — the sermon" with a question and answer, the "Ask a follow-up" field at the foot.
 
 **Code.**
@@ -7438,7 +7434,7 @@ Caption on the board: "Chat in the margin"
 **Change.**
 
 1. Chat opens from "⁂ Chat" in the t menu in every layout. No chat pill and no chat button on the page.
-2. Desktop: a paper panel hanging from the right end of the header (one shape with it), 238 px wide, head "⁂ chat" in small caps with – (minimise) and ×. It does not dim the page. Production's companion window is draggable and resizable; keep resize (lab-ask-resizer), drop the free-floating position.
+2. Desktop: a paper panel hanging from the right end of the header (one shape with it), 440 px wide when it opens, head "⁂ chat" in small caps with – (minimise) and ×. It does not dim the page. Production's companion window is draggable and resizable; keep resize (lab-ask-resizer), drop the free-floating position.
 3. Thread: chapter dividers in centred spaced small caps ("chapter 1 — loomings"), the reader's questions in italic on a tinted bubble aligned right, answers in serif on the panel surface, a quoted passage in italic.
 4. Composer at the foot: field with mic (dictate), talk (start Talk) and send icons. Empty conversation placeholder "Ask about Chapter 1 — Loomings…" (production wording, now used on desktop too); with a thread, "Ask a follow-up".
 5. Margin reader: the panel sits over the notes column; margin cards under it are hidden while chat is open.
@@ -7468,6 +7464,8 @@ Caption on the board: "Chat in the margin"
 [picture](../frames/09-asking/F179-d-chat-margin-thread.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · S4 AI · compare: pixel
 
 Caption on the board: "A conversation"
+
+**Erratum.** Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Margin reader: the chat panel with a conversation about chapter 1: divider "chapter 1 — loomings", question "Why does he call going to sea his “substitute for pistol and ball”?", an answer, a quoted line in italic, a second question "Who are the Manhattoes?" and its answer; "Ask a follow-up".
 
@@ -7502,6 +7500,8 @@ Caption on the board: "A conversation"
 
 Caption on the board: "Talk"
 
+**Erratum.** Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Margin reader: the Talk panel at the right under the header: "⁂ talk –", the dotted orb at mid strength, "Listening", discs "Mute", "1× Speed", "End".
 
 **Code.**
@@ -7522,7 +7522,7 @@ Caption on the board: "Talk"
 **Change.**
 
 1. Talk opens from "Talk" in the t menu or the talk icon in any ask field.
-2. Desktop: paper panel hanging from the right end of the header, 194 px wide, head "⁂ talk" with – (minimise). No × in the head: the call ends with the red "End" disc.
+2. Desktop: paper panel hanging from the right end of the header, 360 px wide, head "⁂ talk" with – (minimise). No × in the head: the call ends with the red "End" disc.
 3. Body: the dotted orb (production VoiceOrb), the status word in italic serif, then three discs with a word under each: "Mute" (mic), "Speed" (shows "1×"), "End" (red, ×).
 4. Status words are production's LAB_CALL_COPY: "Connecting to AI…", "Listening", "Thinking", "Speaking", "Microphone off".
 
@@ -7632,6 +7632,8 @@ Caption on the board: "Chapter 4: the story so far"
 
 Caption on the board: "Chat"
 
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Two-page spread: the chat panel just opened, empty: "⁂ chat – ×" and the field "Ask about Chapter 1 — Loomings…" with mic, talk, send. The panel is only as tall as its content.
 
 **Code.** As [F178](#f178).
@@ -7665,6 +7667,8 @@ Caption on the board: "Chat"
 
 Caption on the board: "A conversation"
 
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Two-page spread with the chat panel at full height over the right page's outer part: the chapter-1 conversation (two questions, two answers, a quote) and "Ask a follow-up".
 
 **Code.** As [F178](#f178).
@@ -7697,6 +7701,8 @@ Caption on the board: "A conversation"
 [picture](../frames/09-asking/F185-d-talk-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · S4 AI · compare: pixel
 
 Caption on the board: "Talk"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Two-page spread with the Talk panel at the right under the header: orb, "Listening", Mute / 1× Speed / End.
 
@@ -7734,6 +7740,8 @@ Caption on the board: "Talk"
 
 Caption on the board: "Catch me up"
 
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Two-page spread: catch me up as a panel hanging from the header at the right: "⁂ catch me up – ×", "you are here · Chapter 1 — Loomings, at the start", "Ask a follow-up".
 
 **Code.** As [F181](#f181).
@@ -7759,9 +7767,7 @@ Caption on the board: "Catch me up"
 
 **Data.** As [F181](#f181).
 
-**Fixture.** `{"id": "F186", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "catch-up", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "Catch me up" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F186", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "catch-up", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}]}}`
 
 <a id="f187"></a>
 ### F187 — d-cu-spread-4
@@ -7769,6 +7775,8 @@ Caption on the board: "Catch me up"
 [picture](../frames/09-asking/F187-d-cu-spread-4.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S4 AI · compare: pixel
 
 Caption on the board: "Catch me up, chapter 4"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Two-page spread at chapter 4 (pages 42-43): the catch-me-up panel with chapters 1 and 2 cut to one line with "…", chapter 3 in full, "you are here · Chapter 4 — The Counterpane, 34% in", ask field.
 
@@ -7795,9 +7803,7 @@ Caption on the board: "Catch me up, chapter 4"
 
 **Data.** As [F181](#f181).
 
-**Fixture.** `{"id": "F187", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "ai": {"kind": "catch-up", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "Catch me up" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F187", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "ai": {"kind": "catch-up", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}]}}`
 
 <a id="f188"></a>
 ### F188 — p-chat
@@ -7833,9 +7839,7 @@ Caption on the board: "Chat"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F188", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}]}}`
-
-- Then choose "Chat" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F188", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}]}}`
 
 <a id="f189"></a>
 ### F189 — p-chat-thread
@@ -7867,9 +7871,7 @@ Caption on the board: "A conversation"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F189", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "chat": "moby-ch1-4-turns", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}]}}`
-
-- Then choose "Chat" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F189", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "chat": "moby-ch1-4-turns", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}]}}`
 
 <a id="f190"></a>
 ### F190 — p-talk
@@ -7909,9 +7911,7 @@ Caption on the board: "Talk"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F190", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "listening"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
-
-- Then choose "Talk" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F190", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "listening"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
 
 <a id="f191"></a>
 ### F191 — p-cu-1
@@ -7951,9 +7951,7 @@ Caption on the board: "Catch me up"
 
 - As the kind.
 
-**Fixture.** `{"id": "F191", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "ai": {"kind": "catch-up", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "Catch me up" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F191", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "ai": {"kind": "catch-up", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}]}}`
 
 <a id="f192"></a>
 ### F192 — p-cu-4
@@ -7987,9 +7985,7 @@ Caption on the board: "Catch me up, chapter 4"
 
 - As the kind.
 
-**Fixture.** `{"id": "F192", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "ai": {"kind": "catch-up", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "Catch me up" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F192", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "ai": {"kind": "catch-up", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}]}}`
 
 <a id="f193"></a>
 ### F193 — r8-chat-pend-d
@@ -7997,6 +7993,8 @@ Caption on the board: "Catch me up, chapter 4"
 [picture](../frames/09-asking/F193-r8-chat-pend-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · S4 AI · compare: pixel
 
 Caption on the board: "Waiting"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Chat panel on the spread: the reader's third question "Is Ishmael serious about the pistol and ball?" is sent; under it a teal ⁂ with three dots shows the answer is on its way.
 
@@ -8012,7 +8010,7 @@ Caption on the board: "Waiting"
 
 **Change.**
 
-1. Desktop: a paper panel hanging from the right end of the header (one shape with it), 238 px wide, head "⁂ chat" in small caps with – (minimise) and ×. It does not dim the page. Production's companion window is draggable and resizable; keep resize (lab-ask-resizer), drop the free-floating position.
+1. Desktop: a paper panel hanging from the right end of the header (one shape with it), 440 px wide when it opens, head "⁂ chat" in small caps with – (minimise) and ×. It does not dim the page. Production's companion window is draggable and resizable; keep resize (lab-ask-resizer), drop the free-floating position.
 2. Thread: chapter dividers in centred spaced small caps ("chapter 1 — loomings"), the reader's questions in italic on a tinted bubble aligned right, answers in serif on the panel surface, a quoted passage in italic.
 3. Waiting: a teal ⁂ followed by three pulsing dots at the answer position.
 
@@ -8036,6 +8034,8 @@ Caption on the board: "Waiting"
 [picture](../frames/09-asking/F194-r8-chat-stream-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · S4 AI · compare: pixel
 
 Caption on the board: "Arriving"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** The same chat with the answer arriving: text starting "Half. The joke is real gloom made bearable…" with a caret on the line below.
 
@@ -8073,6 +8073,8 @@ Caption on the board: "Arriving"
 [picture](../frames/09-asking/F195-r8-chat-look-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · S4 AI · compare: pixel
 
 Caption on the board: "Looking it up"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** The same chat while a web lookup runs: under the question, two italic grey lines: "I’ll look that up." and "Still looking, back in a moment."
 
@@ -8144,9 +8146,7 @@ Caption on the board: "Phone"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F196", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "chat": "moby-ch1-5-turns", "ai": {"kind": "ask", "mode": "waiting"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}]}}`
-
-- Then choose "Chat" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F196", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "chat": "moby-ch1-5-turns", "ai": {"kind": "ask", "mode": "waiting"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}]}}`
 
 <a id="f197"></a>
 ### F197 — r8-chat-old-d
@@ -8154,6 +8154,8 @@ Caption on the board: "Phone"
 [picture](../frames/09-asking/F197-r8-chat-old-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S4 AI · compare: pixel
 
 Caption on the board: "An earlier conversation"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Two-page spread at chapter 9 ("Chapter 9 — The Sermon" in the header): the chat panel shows an earlier conversation: "4 earlier messages", a chapter-3 exchange, then a chapter-9 exchange; "Ask a follow-up".
 
@@ -8190,6 +8192,8 @@ Caption on the board: "An earlier conversation"
 [picture](../frames/09-asking/F198-r8-talk-conn-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S4 AI · compare: pixel
 
 Caption on the board: "Connecting, AI voice stated"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Talk panel on the spread while connecting: orb faint, "Connecting to AI…" and under it in small italic "you are talking with an AI voice"; Mute / 1× Speed / End.
 
@@ -8233,6 +8237,8 @@ Caption on the board: "Connecting, AI voice stated"
 
 Caption on the board: "Thinking"
 
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Talk panel: orb at mid strength with a darker band, "Thinking".
 
 **Code.** As [F180](#f180).
@@ -8270,6 +8276,8 @@ Caption on the board: "Thinking"
 
 Caption on the board: "Speaking"
 
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Talk panel: orb at full ink, "Speaking".
 
 **Code.** As [F180](#f180).
@@ -8306,6 +8314,8 @@ Caption on the board: "Speaking"
 
 Caption on the board: "Microphone off"
 
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Talk panel muted: orb very faint, "Microphone off", the first disc filled ink with the word "Unmute".
 
 **Code.** As [F180](#f180).
@@ -8334,9 +8344,9 @@ Caption on the board: "Microphone off"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F201", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "talk": {"status": "listening"}, "steps": [{"do": "key", "key": "t"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
+**Fixture.** `{"id": "F201", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "talk": {"status": "listening", "muted": true}, "steps": [{"do": "key", "key": "t"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
 
-- The microphone is muted (production "Unmute" shows). The schema has no muted status; add a step that clicks Mute, or a `talk.muted` key.
+- The microphone is muted (production "Unmute" shows): `talk.muted`.
 
 <a id="f202"></a>
 ### F202 — r8-talk-min-d
@@ -8344,6 +8354,8 @@ Caption on the board: "Microphone off"
 [picture](../frames/09-asking/F202-r8-talk-min-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S4 AI · compare: pixel
 
 Caption on the board: "Minimised"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Talk minimised: a one-line tab hanging from the header at the right: "⁂ talk · listening ▾ ×". The spread is fully visible.
 
@@ -8369,9 +8381,9 @@ Caption on the board: "Minimised"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F202", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "talk": {"status": "listening"}, "steps": [{"do": "key", "key": "t"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
+**Fixture.** `{"id": "F202", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "talk": {"status": "listening", "minimised": true}, "steps": [{"do": "key", "key": "t"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
 
-- Talk is minimised: after the call starts, click the minimise control (add a test id `nr-talk-minimise`).
+- Talk is the small bar: `talk.minimised`.
 
 <a id="f203"></a>
 ### F203 — r8-talk-move-d
@@ -8379,6 +8391,8 @@ Caption on the board: "Minimised"
 [picture](../frames/09-asking/F203-r8-talk-move-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · S4 AI · compare: pixel
 
 Caption on the board: "Talk moves the book, with undo"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Talk moved the book: the spread now shows the end of chapter 1 (left) and the opening of chapter 2 (right); the Talk panel reads "Speaking", quotes the reader “Go on to the next chapter.”, the reply "On to the next chapter.", and the line "moved to chapter 2 · undo".
 
@@ -8465,9 +8479,7 @@ Caption on the board: "Connecting"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F204", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "connecting"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
-
-- Then choose "Talk" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F204", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "connecting"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
 
 <a id="f205"></a>
 ### F205 — r8-talk-think-p
@@ -8503,9 +8515,7 @@ Caption on the board: "Thinking"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F205", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "thinking"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
-
-- Then choose "Talk" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F205", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "thinking"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
 
 <a id="f206"></a>
 ### F206 — r8-talk-speak-p
@@ -8541,9 +8551,7 @@ Caption on the board: "Speaking"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F206", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "speaking"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
-
-- Then choose "Talk" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F206", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "speaking"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
 
 <a id="f207"></a>
 ### F207 — r8-talk-muted-p
@@ -8579,10 +8587,9 @@ Caption on the board: "Microphone off"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F207", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "listening"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
+**Fixture.** `{"id": "F207", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "listening", "muted": true}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
 
-- The microphone is muted (production "Unmute" shows). The schema has no muted status; add a step that clicks Mute, or a `talk.muted` key.
-- Then choose "Talk" in the t menu (the row needs a test id; add a step).
+- The microphone is muted (production "Unmute" shows): `talk.muted`.
 
 <a id="f208"></a>
 ### F208 — r8-talk-min-p
@@ -8601,7 +8608,7 @@ Caption on the board: "Minimised"
 
 **Change.**
 
-1. Phone minimised Talk: a 28 px strip under the top bar: "⁂ talk · {status}" and the actions "open" and "end".
+1. Phone minimised Talk: a 40 px strip under the top bar: "⁂ talk · {status}" and the actions "open" and "end".
 
 **Copy.**
 
@@ -8617,10 +8624,9 @@ Caption on the board: "Minimised"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F208", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "listening"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
+**Fixture.** `{"id": "F208", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "listening", "minimised": true}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
 
-- Talk is minimised: after the call starts, click the minimise control (add a test id `nr-talk-minimise`).
-- Then choose "Talk" in the t menu (the row needs a test id; add a step).
+- Talk is the small bar: `talk.minimised`.
 
 <a id="f209"></a>
 ### F209 — r8-dict-listen-d
@@ -8628,6 +8634,8 @@ Caption on the board: "Minimised"
 [picture](../frames/09-asking/F209-r8-dict-listen-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S4 AI · compare: pixel
 
 Caption on the board: "Listening"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Chat panel on the spread while dictating: the field reads "Listening — tap stop to finish" in ink; the mic is replaced by a red square stop button; send stays.
 
@@ -8643,7 +8651,7 @@ Caption on the board: "Listening"
 **Change.**
 
 1. Dictation status shows inside the field, in place of the placeholder (production shows it as a status line above the composer).
-2. While recording, the mic icon becomes a red (#8f3a2e, designer default from the frame) rounded square: stop.
+2. While recording, the mic icon becomes a red (`--nr-end-call`, `#8e3b2f`) rounded square, 14 px: stop.
 
 **Copy.**
 
@@ -8657,9 +8665,9 @@ Caption on the board: "Listening"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F209", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}]}}`
+**Fixture.** `{"id": "F209", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "click", "target": "[data-testid=\"nr-chat-mic\"]"}]}}`
 
-- Dictation is "recording": click the microphone in the ask field (needs a test id); the canned `/api/dictation` answer hangs.
+- Dictation is recording: the last step clicks the microphone in the chat field.
 
 <a id="f210"></a>
 ### F210 — r8-dict-write-d
@@ -8667,6 +8675,8 @@ Caption on the board: "Listening"
 [picture](../frames/09-asking/F210-r8-dict-write-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S4 AI · compare: pixel
 
 Caption on the board: "Writing it down"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** The field reads "Writing down what you said…" in italic grey; mic, talk and send are back but dimmed.
 
@@ -8693,9 +8703,9 @@ Caption on the board: "Writing it down"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F210", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}]}}`
+**Fixture.** `{"id": "F210", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "click", "target": "[data-testid=\"nr-chat-mic\"]"}, {"do": "click", "target": "[data-testid=\"nr-chat-mic\"]"}], "routes": {"/api/dictation": "hang"}}}`
 
-- Dictation is "transcribing": click the microphone in the ask field (needs a test id); the canned `/api/dictation` answer hangs.
+- Dictation is transcribing: the second click on the microphone stops the recording, and the `/api/dictation` answer hangs.
 
 <a id="f211"></a>
 ### F211 — r8-dict-none-d
@@ -8703,6 +8713,8 @@ Caption on the board: "Writing it down"
 [picture](../frames/09-asking/F211-r8-dict-none-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · S4 AI · compare: pixel
 
 Caption on the board: "No speech heard"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** After dictation heard nothing: the field shows its placeholder "Ask about Chapter 1 — Loomings…" again and under the field, in small italic grey: "No speech heard. Tap the microphone to try again."
 
@@ -8765,10 +8777,9 @@ Caption on the board: "Phone"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F212", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}]}}`
+**Fixture.** `{"id": "F212", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "click", "target": "[data-testid=\"nr-chat-mic\"]"}]}}`
 
-- Then choose "Chat" in the t menu (the row needs a test id; add a step).
-- Dictation is "recording": click the microphone in the ask field (needs a test id); the canned `/api/dictation` answer hangs.
+- Dictation is recording: the last step clicks the microphone in the chat field.
 
 <a id="audio"></a>
 ## Audio (`audio`)
@@ -8822,6 +8833,8 @@ Caption on the board: "Phone"
 
 Caption on the board: "Margin reader"
 
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Margin reader, chapter 1 top, audio playing: the header ▶ is now ■; the first lines are in the grey trail up to the word "whenever", which has an ochre wash; the ribbon at the foot of the sheet shows back, pause, forward, "AI NARRATION · LOOMINGS", scrubber near the start, "0:28 / 14:12", "1×", settings icon.
 
 **Code.**
@@ -8840,7 +8853,7 @@ Caption on the board: "Margin reader"
 
 **Change.**
 
-1. Replace the desktop dock and the phone bar by the audio ribbon: a dark green strip (#1f2a20, designer default from the frame) joined to the foot of the sheet (margin reader: the sheet's width) or to the foot of the book (two-page: the book's width); on the phone a 74 px bar at the foot of the screen in place of the progress foot.
+1. Replace the desktop dock and the phone bar by the audio ribbon: a strip in the book's cloth (`--nr-cloth-top` to `--nr-cloth-bottom`; `#2b392a` to `#212c21` for Moby-Dick) joined to the foot of the sheet (margin reader: the sheet's width) or to the foot of the book (two-page: the book's width); on the phone an 84 px bar at the foot of the screen (its controls row is 44 px high) in place of the progress foot.
 2. Ribbon, left to right: skip back, play/pause disc (paper fill), skip forward (30 s each way on desktop, 15 s each way on the phone; production skips back 15 s and forward 30 s on desktop), hairline, "AI NARRATION · {CHAPTER TITLE}" in spaced small caps, the scrubber (hairline track, paper fill, diamond knob), the time "0:28 / 14:12", the speed pill "1×", the audio-settings icon.
 3. Time is the chapter's time, as production computes it today: elapsed = `listen.chapterTime`, total = `listen.chapterDuration` (useLabListen.ts:2482-2506: real clip durations where known, else characters / 14 per second). Production draws them only as a slider with an aria text; the ribbon prints them as "m:ss / m:ss". While `listen.chapterDurationEstimated` is true the total is prefixed "~" (designer default).
 4. Label: "AI narration" (production labCopy.ts:70) followed by the chapter title. Drop the book title and the edition name from the ribbon.
@@ -8875,6 +8888,8 @@ Caption on the board: "Margin reader"
 
 Caption on the board: "Spread"
 
+**Erratum.** Opacity 1 (rule 2.3). Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Two-page spread, audio playing: header dimmed (title and chapter only); the left page is in the grey trail up to "desks." (washed); the ribbon is joined to the foot of the book: "AI NARRATION · LOOMINGS", scrubber at about one sixth, "2:24 / 14:12", "1×".
 
 **Code.** As [F213](#f213).
@@ -8905,6 +8920,8 @@ Caption on the board: "Spread"
 [picture](../frames/10-audio/F215-p-A-book-play.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · S5 audio · compare: pixel
 
 Caption on the board: "Phone"
+
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Phone, chapter 1 top, playing: header shows ■ and t; text in the grey trail up to "regulating" (washed); the bar at the foot holds back, pause, forward, then "AI NARRATION · LOOMINGS" over the scrubber with "0:19 / 14:12" under it, "1×" and the settings icon. No progress foot.
 
@@ -8939,6 +8956,8 @@ Caption on the board: "Phone"
 
 Caption on the board: "Margin reader, Dark"
 
+**Erratum.** The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) (rule 3.2). Opacity 1 (rule 2.3). See ../ERRATA.md.
+
 **Shows.** The margin reader playing in the dark theme: dark sheet, spoken words dimmer, current word on a grey wash, ribbon in near-black with light icons.
 
 **Code.** As [F213](#f213).
@@ -8949,7 +8968,7 @@ Caption on the board: "Margin reader, Dark"
 
 **Change.** Everything under Change in [F213](#f213), then:
 
-8. Dark theme: the current word's wash is a neutral grey (#3a3d40, designer default from the frame), the ribbon surface is the dark chrome colour.
+8. Dark theme: the current word's wash is the Dark value of `--nr-audio-word` (`rgba(207,202,192,.14)`), the ribbon surface is the dark chrome colour.
 
 **Copy.**
 
@@ -8973,6 +8992,8 @@ Caption on the board: "Margin reader, Dark"
 [picture](../frames/10-audio/F217-s-A-dark-play.png) · desktop 1440x900 · two-page spread · theme Dark · edition original-en · **changed** · S5 audio · compare: pixel
 
 Caption on the board: "Spread, Dark"
+
+**Erratum.** The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) (rule 3.2). Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** The two-page spread playing in the dark theme, ribbon joined to the dark book.
 
@@ -9005,6 +9026,8 @@ Caption on the board: "Spread, Dark"
 
 Caption on the board: "Phone, Dark"
 
+**Erratum.** The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) (rule 3.2). Opacity 1 (rule 2.3). See ../ERRATA.md.
+
 **Shows.** The phone playing in the dark theme.
 
 **Code.** As [F213](#f213).
@@ -9036,6 +9059,8 @@ Caption on the board: "Phone, Dark"
 [picture](../frames/10-audio/F219-m-A-book-load-0.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · S5 audio · compare: pixel
 
 Caption on the board: "Loading"
+
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Margin reader, audio loading: ribbon with a spinner in the play disc, "cancel", "AI NARRATION · LOOMINGS", scrubber at the start, "0:00 / 14:12"; the text is all in ink; header shows ■.
 
@@ -9076,6 +9101,8 @@ Caption on the board: "Loading"
 
 Caption on the board: "Paused"
 
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Margin reader, paused at 0:26: ribbon with ▶ in the disc; trail up to "drizzly" (washed); "0:26 / 14:12".
 
 **Code.** As [F213](#f213).
@@ -9111,6 +9138,8 @@ Caption on the board: "Paused"
 
 Caption on the board: "Spread, loading"
 
+**Erratum.** Opacity 1 (rule 2.3). Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Two-page spread, loading after a seek: spinner, "cancel", scrubber a little in, "0:58 / 14:12"; pages in full ink; header dimmed.
 
 **Code.** As [F213](#f213).
@@ -9143,6 +9172,8 @@ Caption on the board: "Spread, loading"
 
 Caption on the board: "Spread, paused"
 
+**Erratum.** Opacity 1 (rule 2.3). Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Two-page spread, paused at 2:35: ▶ in the disc; trail over the left page and the first line of the right page up to "water," (washed).
 
 **Code.** As [F213](#f213).
@@ -9173,6 +9204,8 @@ Caption on the board: "Spread, paused"
 [picture](../frames/10-audio/F223-p-A-book-load-0.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · S5 audio · compare: pixel
 
 Caption on the board: "Phone, loading"
+
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Phone, loading: the bar shows back, a spinner disc, forward, "cancel" centred, "1×" and the settings icon; no scrubber or time yet; text in full ink.
 
@@ -9207,6 +9240,8 @@ Caption on the board: "Phone, loading"
 
 Caption on the board: "Phone, paused"
 
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Phone, paused at 0:19: ▶ in the disc; trail up to "regulating" (washed); label, scrubber and "0:19 / 14:12".
 
 **Code.** As [F213](#f213).
@@ -9239,6 +9274,8 @@ Caption on the board: "Phone, paused"
 
 Caption on the board: "0:08"
 
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Phone at 0:03: "all me Ishmael. Some years ago— never mind how long" in the trail, "precisely—" washed, the rest in ink.
 
 **Code.**
@@ -9254,7 +9291,7 @@ Caption on the board: "0:08"
 **Change.**
 
 1. Word by word: the wash moves to each word as it is spoken (production word timing); spoken words fall into the trail colour #6a6256 at once, with the timing of ../spec/MOTION.md M-21 and M-22.
-2. The wash is the first-pass ochre at full word height with 2 px side padding; it never changes the line breaks.
+2. The wash is the first-pass ochre at full word height, spread 2.5 px on every side by a shadow in the same colour (3 px radius); it never changes the line breaks.
 
 **Copy.**
 
@@ -9274,6 +9311,8 @@ Caption on the board: "0:08"
 [picture](../frames/10-audio/F226-p-A-book-play-27.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · S5 audio · compare: pixel
 
 Caption on the board: "0:27"
+
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Phone at 0:12: trail down to "sail about", the word "a" washed.
 
@@ -9305,6 +9344,8 @@ Caption on the board: "0:27"
 
 Caption on the board: "0:55"
 
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Phone at 0:24: trail down to "about the mouth;", "whenever" washed.
 
 **Code.** As [F225](#f225).
@@ -9335,7 +9376,7 @@ Caption on the board: "0:55"
 
 Caption on the board: "Rises from the ribbon"
 
-**Erratum.** Eleven speed rows, 0.5× to 3× in steps of 0.25, fastest at the top (rule 13.2). See ../ERRATA.md.
+**Erratum.** Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone (rule 13.2). Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Margin reader playing with the speed tray open above the speed pill: "speed", 3×, 2.5×, 2×, 1.5×, 1.25× (checked), 1×, 0.75×, 0.5×; the pill reads "1.25×".
 
@@ -9377,7 +9418,7 @@ Caption on the board: "Rises from the ribbon"
 
 Caption on the board: "Spread"
 
-**Erratum.** Eleven speed rows, 0.5× to 3× in steps of 0.25, fastest at the top (rule 13.2). See ../ERRATA.md.
+**Erratum.** Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone (rule 13.2). Opacity 1 (rule 2.3). Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Two-page spread playing with the speed tray open at the right end of the ribbon, 1× checked.
 
@@ -9409,7 +9450,7 @@ Caption on the board: "Spread"
 
 Caption on the board: "Dark, 1.5×"
 
-**Erratum.** Eleven speed rows, 0.5× to 3× in steps of 0.25, fastest at the top (rule 13.2). See ../ERRATA.md.
+**Erratum.** Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone (rule 13.2). The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) (rule 3.2). Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Dark theme, margin reader: the speed tray in the dark chrome colour, 1.5× checked, pill "1.5×".
 
@@ -9444,7 +9485,7 @@ Caption on the board: "Dark, 1.5×"
 
 Caption on the board: "Phone"
 
-**Erratum.** Eleven speed rows, 0.5× to 3× in steps of 0.25, fastest at the top (rule 13.2). See ../ERRATA.md.
+**Erratum.** Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone (rule 13.2). Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Phone playing with the speed tray rising from the "1×" pill over the page's lower right, 1× checked.
 
@@ -9477,7 +9518,7 @@ Caption on the board: "Phone"
 
 Caption on the board: "Phone, Dark"
 
-**Erratum.** Eleven speed rows, 0.5× to 3× in steps of 0.25, fastest at the top (rule 13.2). See ../ERRATA.md.
+**Erratum.** Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone (rule 13.2). The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) (rule 3.2). Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** The phone speed tray in the dark theme.
 
@@ -9510,7 +9551,7 @@ Caption on the board: "Phone, Dark"
 
 Caption on the board: "You read elsewhere; one link back"
 
-**Erratum.** Header shows ■ stop, not ‖ (rule 13.4). See ../ERRATA.md.
+**Erratum.** ■ stop in the header while the ribbon is up; pause is on the ribbon only (rule 13.4). Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Margin reader while audio plays elsewhere: the reader has scrolled away from the voice; the page is in full ink with no wash; in the ribbon the label, scrubber and time are replaced by the link "back to the voice ↓"; transport, "1×" and settings stay; header shows ⏸.
 
@@ -9555,6 +9596,8 @@ Caption on the board: "You read elsewhere; one link back"
 
 Caption on the board: "The text follows the voice"
 
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Margin reader mid-chapter, playing at 2:28: the sheet has scrolled with the voice; the trail covers the upper paragraph down to "gone?" (washed); ribbon "2:28 / 14:12"; header shows ⏸.
 
 **Code.** As [F213](#f213).
@@ -9589,7 +9632,7 @@ Caption on the board: "The text follows the voice"
 
 Caption on the board: "Chapter end: a short rest"
 
-**Erratum.** Header ■ (13.4); "⁂ primer · summary" (8.2); no book title above chapter 2 (6.3). See ../ERRATA.md.
+**Erratum.** ■ stop in the header while the ribbon is up; pause is on the ribbon only (rule 13.4). "⁂ primer · summary" (rule 8.2). Chapter 2's sheet starts with "CHAPTER 2." (rule 6.3). Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Margin reader at the end of chapter 1 while audio rests: last paragraph in the trail, ⁂, "summary · next chapter →"; below, the sheet of chapter 2 begins (book title, "CHAPTER 2.", "The Carpet-Bag."); ribbon scrubber full, "14:12 / 14:12".
 
@@ -9615,7 +9658,7 @@ Caption on the board: "Chapter end: a short rest"
 | String | Status | Source or note |
 |---|---|---|
 | "summary · next chapter →" | new | Made from production's "Summary" (readerCopy.ts:174 card.summary) and "Next chapter" (readerCopy.ts:252 end.next). |
-| "primer · summary" | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The frame draws an older wording; "primer · summary" is the line under every chapter head (../DESIGN-RULES.md 8.2, ../ERRATA.md). The picture draws "⁂primer for chapter 2". |
+| "primer · summary" | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The frame draws another wording; "primer · summary" is the line under every chapter head (../DESIGN-RULES.md 8.2, ../ERRATA.md). The picture draws "⁂primer for chapter 2". |
 | "ai narration" | production | app/src/lab/labCopy.ts:70 aiNarration. production spells it "AI narration" |
 | "original · 1851" | new | As above. |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
@@ -9637,6 +9680,8 @@ Caption on the board: "Chapter end: a short rest"
 [picture](../frames/10-audio/F236-end-m-book-title.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · S5 audio · compare: pixel
 
 Caption on the board: "Next chapter: title read"
+
+**Erratum.** "⁂ primer · summary" (rule 8.2). Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Margin reader at the top of chapter 2: "CHAPTER 2." in the trail, "The" of "The Carpet-Bag." washed; ribbon "AI NARRATION · THE CARPET-BAG", scrubber at the start, "0:01 / 9:04"; header "Chapter 2 — The Carpet-Bag".
 
@@ -9683,6 +9728,8 @@ Caption on the board: "Next chapter: title read"
 [picture](../frames/10-audio/F237-end-m-book-end.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **new** · S5 audio · compare: pixel
 
 Caption on the board: "End of the book"
+
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Margin reader at the end of the Epilogue ("Epilogue — The Drama’s Done" in the header): last paragraph in the trail, ⁂, "summary"; empty sheet below; ribbon: ▶, "THE END · MOBY-DICK", "↺ REPLAY", "BACK TO LIBRARY", "1×", settings.
 
@@ -9735,6 +9782,8 @@ Caption on the board: "End of the book"
 
 Caption on the board: "The leaf turns"
 
+**Erratum.** Opacity 1 (rule 2.3). Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Two-page spread mid-turn while audio plays: the right leaf is lifting over the left page (its back shows mirrored text in shadow); the left page beneath is in the trail; ribbon "4:10 / 14:12".
 
 **Code.**
@@ -9775,6 +9824,8 @@ Caption on the board: "The leaf turns"
 
 Caption on the board: "Next spread"
 
+**Erratum.** Opacity 1 (rule 2.3). Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` (rule 2.3). See ../ERRATA.md.
+
 **Shows.** The next spread (pages 4-5) just after the turn: the first word "the" on the left page is washed; everything else in ink; ribbon "4:10 / 14:12".
 
 **Code.**
@@ -9813,7 +9864,7 @@ Caption on the board: "Next spread"
 
 Caption on the board: "Chapter end"
 
-**Erratum.** "⁂ primer · summary" (8.2). See ../ERRATA.md.
+**Erratum.** "⁂ primer · summary" (rule 8.2). Opacity 1 (rule 2.3). Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Two-page spread where chapter 1 ends on the left page (trail, ⁂, "summary · next chapter →") and chapter 2 opens on the right page in ink; folios 10-11; ribbon scrubber full, "14:12 / 14:12".
 
@@ -9858,6 +9909,8 @@ Caption on the board: "Chapter end"
 
 Caption on the board: "Next chapter"
 
+**Erratum.** "⁂ primer · summary" (rule 8.2). Opacity 1 (rule 2.3). Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` (rule 2.3). See ../ERRATA.md.
+
 **Shows.** The same spread a moment later: on the right page "CHAPTER 2." is in the trail and "The" of "The Carpet-Bag." is washed; ribbon "AI NARRATION · THE CARPET-BAG", "0:01 / 9:04"; header (dimmed) "Chapter 2 — The Carpet-Bag".
 
 **Code.**
@@ -9898,6 +9951,8 @@ Caption on the board: "Next chapter"
 [picture](../frames/10-audio/F242-end-s-book-end.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · S5 audio · compare: pixel
 
 Caption on the board: "End of the book"
+
+**Erratum.** "⁂ primer · summary" (rule 8.2). Opacity 1 (rule 2.3). Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Two-page spread at the end of the Epilogue: left page with the last paragraph in the trail, ⁂, "summary", folio 656; right page blank; ribbon: ▶, "THE END · MOBY-DICK", "↺ REPLAY", "BACK TO LIBRARY".
 
@@ -9946,7 +10001,7 @@ Caption on the board: "End of the book"
 
 Caption on the board: "The page slides"
 
-**Erratum.** Header ■ (13.4); pill "1 · Loomings ∨" (7.1). See ../ERRATA.md.
+**Erratum.** ■ stop in the header while the ribbon is up; pause is on the ribbon only (rule 13.4). "1 · Loomings ∨" (rule 7.1). Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Phone mid-slide while audio plays: the old page (in the trail) is half off to the left and the next page is coming in from the right; bar "1:49 / 14:12".
 
@@ -9987,6 +10042,8 @@ Caption on the board: "The page slides"
 
 Caption on the board: "Next page"
 
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Phone, next page: the first word "Coenties" is washed, the rest in ink; bar "1:49 / 14:12".
 
 **Code.**
@@ -10022,6 +10079,8 @@ Caption on the board: "Next page"
 [picture](../frames/10-audio/F245-end-p-book-rest.png) · phone 390x844 · phone · theme Book · edition original-en · **new** · S5 audio · compare: pixel
 
 Caption on the board: "Chapter end"
+
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Phone, last page of chapter 1 during the rest: the final lines in the trail, ⁂, "summary · next chapter →"; bar scrubber full, "14:12 / 14:12".
 
@@ -10061,6 +10120,8 @@ Caption on the board: "Chapter end"
 [picture](../frames/10-audio/F246-end-p-book-title.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · S5 audio · compare: pixel
 
 Caption on the board: "Next chapter"
+
+**Erratum.** "⁂ primer · summary" (rule 8.2). "ai narration · the carpet-bag": the label names the chapter being read (rule 13.1). Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Phone, first page of chapter 2: "CHAPTER 2." in the trail, "The" of "The Carpet-Bag." washed; bar scrubber at the start, "0:01 / 9:04". (The bar label in the frame still reads "LOOMINGS"; it must read "THE CARPET-BAG".)
 
@@ -10103,6 +10164,8 @@ Caption on the board: "Next chapter"
 [picture](../frames/10-audio/F247-end-p-book-end.png) · phone 390x844 · phone · theme Book · edition original-en · **new** · S5 audio · compare: pixel
 
 Caption on the board: "End of the book"
+
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Phone at the end of the Epilogue: the last page in the trail, ⁂ at its foot; bar: ▶, "THE END · MOBY-DICK" over "↺ REPLAY · BACK TO LIBRARY", "1×", settings.
 
@@ -10149,6 +10212,8 @@ Caption on the board: "End of the book"
 
 Caption on the board: "5 minutes a day"
 
+**Erratum.** Opacity 1 (rule 2.3). Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Two-page spread, signed out, limit reached: left page in the trail, "water," on the right page washed; ribbon: back, ▶, forward, "5 FREE MINUTES USED TODAY · CREATE A FREE ACCOUNT", "1×", settings.
 
 **Code.**
@@ -10193,6 +10258,8 @@ Caption on the board: "5 minutes a day"
 
 Caption on the board: "Phone"
 
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Phone, signed out, limit reached: trail up to "regulating"; bar: back, ▶, forward, "5 FREE MINUTES USED TODAY" over "· CREATE A FREE ACCOUNT", "1×", settings; header shows ■.
 
 **Code.** As [F248](#f248).
@@ -10225,6 +10292,8 @@ Caption on the board: "Phone"
 [picture](../frames/10-audio/F250-r8-audio-guest-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S5 audio · compare: pixel
 
 Caption on the board: "Orion and Eve need an account"
+
+**Erratum.** Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone (rule 13.2). No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Audio settings over the dimmed spread, signed out: VOICE rows Helios male (✓), Ara female, Orion "with an account" (greyed), Eve "with an account" (greyed); SPEED tray with 1× checked; "Every voice is AI narration."
 
@@ -10269,9 +10338,7 @@ Caption on the board: "Orion and Eve need an account"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F250", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "Audio settings" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F250", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"audio-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"]"}]}}`
 
 <a id="f251"></a>
 ### F251 — r8-audio-guest-p
@@ -10279,6 +10346,8 @@ Caption on the board: "Orion and Eve need an account"
 [picture](../frames/10-audio/F251-r8-audio-guest-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · S5 audio · compare: pixel
 
 Caption on the board: "Phone"
+
+**Erratum.** Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone (rule 13.2). See ../ERRATA.md.
 
 **Shows.** Phone bottom card "← Audio settings ×", signed out: the same four voice rows with Orion and Eve greyed "with an account", the speed tray, the foot note.
 
@@ -10321,9 +10390,7 @@ Caption on the board: "Phone"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F251", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "Audio settings" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F251", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"audio-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"]"}]}}`
 
 <a id="wrong"></a>
 ## When things go wrong (`wrong`)
@@ -10377,7 +10444,7 @@ Caption on the board: "Could not be loaded"
 
 **Change.**
 
-1. Keep the card open in its place with its label and × . In place of the answer set the error sentence in italic grey serif (#6a6256), 15 px, and after it the action "try again" in teal small caps (#1f4a5c).
+1. Keep the card open in its place with its label and × . In place of the answer set the error sentence in italic grey serif (#6a6256), 15.5 px, and after it the action "try again" in teal small caps (#1f4a5c).
 2. "try again" re-sends the same request (production retry handler). The quoted passage and any typed question stay.
 3. No toast, no banner, no icon, no separate dialog (../spec/INTERACTION.md R-182, R-183).
 
@@ -10437,10 +10504,9 @@ Caption on the board: "Busy"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F253", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"routes": {"/api/lab-chat": 429}, "ai": {"kind": "ask", "mode": "error", "error": "server"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}]}}`
+**Fixture.** `{"id": "F253", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"routes": {"/api/lab-chat": 429}, "ai": {"kind": "ask", "mode": "error", "error": "server"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}]}}`
 
 - "Busy" is the Worker's 429/503 answer: set `routes` for the AI route to 429.
-- Then type "What magic does he mean?" into the ask field and send it.
 
 <a id="f254"></a>
 ### F254 — ai-fail-p
@@ -10475,10 +10541,9 @@ Caption on the board: "Interrupted, phone"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F254", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "ai": {"kind": "ask", "mode": "streaming", "error": "server", "chars": 180}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}]}}`
+**Fixture.** `{"id": "F254", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "ai": {"kind": "ask", "mode": "interrupted", "error": "server", "chars": 180}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}]}}`
 
-- The answer stops mid-stream: after 180 characters the route must fail (close the stream with an error). The schema's `streaming` mode holds the stream open; add an `interrupted` mode.
-- Then type "What magic does he mean?" into the ask field and send it.
+- The answer stops mid-stream: after 180 characters the route fails (`ai.mode` "interrupted").
 
 <a id="f255"></a>
 ### F255 — ai-save-sp
@@ -10531,7 +10596,7 @@ Caption on the board: "Kept on this device only"
 
 **Fixture.** `{"id": "F255", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "routes": {"/rest/v1/rpc/commit_user_data": 500}, "ai": {"kind": "explain", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}]}}`
 
-- The card answers and is kept on the device, then the account write fails: the Supabase `commit_user_data` call answers 500 (cards are stored with chat history: useLabAsk.ts:438-460, labChatHistory.ts). The schema lists `/api/…` routes; allow this path too.
+- The card answers and is kept on the device, then the account write fails: the Supabase `commit_user_data` call answers 500 (cards are stored with chat history: useLabAsk.ts:438-460, labChatHistory.ts).
 
 <a id="f256"></a>
 ### F256 — r8-chat-fail-d
@@ -10539,6 +10604,8 @@ Caption on the board: "Kept on this device only"
 [picture](../frames/11-wrong/F256-r8-chat-fail-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · S4 AI · compare: pixel
 
 Caption on the board: "Chat could not answer"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Chat panel on the spread: two answered questions, then the third question "Is Ishmael serious about the pistol and ball?" and under it "The answer was interrupted. Please try again. · try again"; the ask field stays below.
 
@@ -10577,9 +10644,7 @@ Caption on the board: "Chat could not answer"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F256", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "chat": "moby-ch1-3-turns", "ai": {"kind": "ask", "mode": "error", "error": "server"}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}]}}`
-
-- Send the typed question (press Enter) so the canned failure shows.
+**Fixture.** `{"id": "F256", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "chat": "moby-ch1-2-turns", "ai": {"kind": "ask", "mode": "error", "error": "server"}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "type", "target": "[data-testid=\"nr-chat-input\"]", "text": "Is Ishmael serious about the pistol and ball?"}, {"do": "key", "key": "Enter"}]}}`
 
 <a id="f257"></a>
 ### F257 — r8-chat-busy-p
@@ -10587,6 +10652,8 @@ Caption on the board: "Chat could not answer"
 [picture](../frames/11-wrong/F257-r8-chat-busy-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · S4 AI · compare: pixel
 
 Caption on the board: "Chat busy, phone"
+
+**Erratum.** After the failure the thread scrolls so the line is in view (designer default; the change is listed in this block). See ../ERRATA.md.
 
 **Shows.** Phone chat card ("⁂ chat ×", "chapter 1 — loomings") with the conversation; the last question shown is "Who are the Manhattoes?" and the busy line sits below the card's fold (scroll to see it).
 
@@ -10623,10 +10690,9 @@ Caption on the board: "Chat busy, phone"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F257", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "chat": "moby-ch1-3-turns", "routes": {"/api/lab-chat": 429}, "ai": {"kind": "ask", "mode": "error", "error": "server"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}]}}`
+**Fixture.** `{"id": "F257", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "chat": "moby-ch1-3-turns", "routes": {"/api/lab-chat": 429}, "ai": {"kind": "ask", "mode": "error", "error": "server"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}]}}`
 
-- Then choose "Chat" in the t menu (the row needs a test id; add a step).
-- Send the typed question (press Enter) so the canned failure shows.
+- The last question in the canned chat is sent again so the busy answer (HTTP 429) shows: write the type and Enter steps on `nr-chat-input` once the canned file `moby-ch1-3-turns` fixes the question text.
 
 <a id="f258"></a>
 ### F258 — r8-talk-lost-d
@@ -10634,6 +10700,8 @@ Caption on the board: "Chat busy, phone"
 [picture](../frames/11-wrong/F258-r8-talk-lost-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S4 AI · compare: pixel
 
 Caption on the board: "Connection lost: reconnect"
+
+**Erratum.** Production's "Disconnected" (rule 12.1). No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Talk panel on the spread after the call dropped: faint orb, the heading "Connection lost", the line "Microphone disconnected. Reconnect to continue.", an ink pill "Reconnect" and the red disc "End".
 
@@ -10692,6 +10760,8 @@ Caption on the board: "Connection lost: reconnect"
 
 Caption on the board: "Microphone blocked"
 
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Talk panel on the spread with no orb: heading "Microphone access is blocked", body "Allow the microphone for this site in your browser settings, then tap Talk again.", red disc "Close".
 
 **Code.** As [F258](#f258).
@@ -10733,6 +10803,8 @@ Caption on the board: "Microphone blocked"
 
 Caption on the board: "Phone"
 
+**Erratum.** Production's "Disconnected" (rule 12.1). See ../ERRATA.md.
+
 **Shows.** Phone bottom card "⁂ talk ×": faint orb, "Connection lost", "Microphone disconnected. Reconnect to continue.", ink pill "Reconnect", red disc "End".
 
 **Code.** As [F258](#f258).
@@ -10765,10 +10837,9 @@ Caption on the board: "Phone"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F260", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "error"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
+**Fixture.** `{"id": "F260", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "error"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
 
 - `talk.status: "error"` here means the call dropped with the reconnect offer (production call status "disconnected").
-- Then choose "Talk" in the t menu (the row needs a test id; add a step).
 
 <a id="f261"></a>
 ### F261 — r8-talk-mic-p
@@ -10807,9 +10878,7 @@ Caption on the board: "Phone, microphone"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F261", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "mic-denied"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
-
-- Then choose "Talk" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F261", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "mic-denied"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
 
 <a id="f262"></a>
 ### F262 — n8-s-limit
@@ -10817,6 +10886,8 @@ Caption on the board: "Phone, microphone"
 [picture](../frames/11-wrong/F262-n8-s-limit.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S5 audio · compare: pixel
 
 Caption on the board: "Daily limit reached"
+
+**Erratum.** Opacity 1 (rule 2.3). Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Two-page spread; the ribbon at the foot of the book reads "DAILY NARRATION LIMIT REACHED · KEEP READING" between the transport and the speed pill.
 
@@ -10853,9 +10924,9 @@ Caption on the board: "Daily limit reached"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F262", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "audio": {"status": "error", "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}`
+**Fixture.** `{"id": "F262", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "audio": {"status": "error", "duration": 852, "speed": 1, "error": "budget_exhausted"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}`
 
-- Narration error "budget_exhausted": the narration route must fail with this code (production codes in useLabListen.ts). The schema has one `error` status; add the code as `audio.error`.
+- Narration error "budget_exhausted" (`audio.error`; production codes in useLabListen.ts).
 
 <a id="f263"></a>
 ### F263 — n8-s-changed
@@ -10863,6 +10934,8 @@ Caption on the board: "Daily limit reached"
 [picture](../frames/11-wrong/F263-n8-s-changed.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S5 audio · compare: pixel
 
 Caption on the board: "Passage changed"
+
+**Erratum.** Opacity 1 (rule 2.3). Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Two-page spread; the ribbon reads "PASSAGE CHANGED · RELOAD TO PLAY".
 
@@ -10890,9 +10963,9 @@ Caption on the board: "Passage changed"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F263", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "audio": {"status": "error", "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}`
+**Fixture.** `{"id": "F263", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "audio": {"status": "error", "duration": 852, "speed": 1, "error": "text_mismatch"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}`
 
-- Narration error "text_mismatch": the narration route must fail with this code (production codes in useLabListen.ts). The schema has one `error` status; add the code as `audio.error`.
+- Narration error "text_mismatch" (`audio.error`; production codes in useLabListen.ts).
 
 <a id="f264"></a>
 ### F264 — n8-s-nostart
@@ -10900,6 +10973,8 @@ Caption on the board: "Passage changed"
 [picture](../frames/11-wrong/F264-n8-s-nostart.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S5 audio · compare: pixel
 
 Caption on the board: "Could not start"
+
+**Erratum.** Production's words: "audio couldn’t start · retry" (rule 13.9). Opacity 1 (rule 2.3). Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Two-page spread; the ribbon reads "AUDIO COULD NOT START · TRY AGAIN".
 
@@ -10927,9 +11002,9 @@ Caption on the board: "Could not start"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F264", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "audio": {"status": "error", "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}`
+**Fixture.** `{"id": "F264", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "audio": {"status": "error", "duration": 852, "speed": 1, "error": "start_failed"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}`
 
-- Narration error "start_failed": the narration route must fail with this code (production codes in useLabListen.ts). The schema has one `error` status; add the code as `audio.error`.
+- Narration error "start_failed" (`audio.error`; production codes in useLabListen.ts).
 
 <a id="f265"></a>
 ### F265 — n8-m-stalled
@@ -10937,6 +11012,8 @@ Caption on the board: "Could not start"
 [picture](../frames/11-wrong/F265-n8-m-stalled.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · S5 audio · compare: pixel
 
 Caption on the board: "Stopped loading"
+
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Margin reader; the ribbon at the foot of the sheet reads "AUDIO STOPPED LOADING · RETRY"; the trail on the text stays.
 
@@ -10967,9 +11044,9 @@ Caption on the board: "Stopped loading"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F265", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "error", "time": 148, "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}`
+**Fixture.** `{"id": "F265", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "error", "time": 148, "duration": 852, "speed": 1, "error": "stalled"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}`
 
-- Narration error "stalled": the narration route must fail with this code (production codes in useLabListen.ts). The schema has one `error` status; add the code as `audio.error`.
+- Narration error "stalled" (`audio.error`; production codes in useLabListen.ts).
 
 <a id="f266"></a>
 ### F266 — n8-p-unch
@@ -10977,6 +11054,8 @@ Caption on the board: "Stopped loading"
 [picture](../frames/11-wrong/F266-n8-p-unch.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · S5 audio · compare: pixel
 
 Caption on the board: "No audio for this chapter"
+
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Phone; the bar at the foot reads "NO AUDIO FOR THIS CHAPTER YET" with a ▶ disc and no other action.
 
@@ -11005,9 +11084,9 @@ Caption on the board: "No audio for this chapter"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F266", "book": "moby-dick", "chapter": 12, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "error", "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}`
+**Fixture.** `{"id": "F266", "book": "moby-dick", "chapter": 12, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "error", "duration": 852, "speed": 1, "unavailable": "chapter"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}`
 
-- No narration for this chapter: `/api/narration/ensure` answers "unavailable" for it. Add `audio.unavailable` to the schema.
+- No narration for this chapter (`audio.unavailable`): `/api/narration/ensure` answers "unavailable" for it.
 
 <a id="f267"></a>
 ### F267 — n8-p-uned
@@ -11015,6 +11094,8 @@ Caption on the board: "No audio for this chapter"
 [picture](../frames/11-wrong/F267-n8-p-uned.png) · phone 390x844 · phone · theme Book · edition modern-en · **changed** · S5 audio · compare: pixel
 
 Caption on the board: "No audio for this edition"
+
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Phone; the bar at the foot reads "NO AUDIO FOR THIS EDITION YET · LISTEN TO THE ORIGINAL".
 
@@ -11047,9 +11128,9 @@ Caption on the board: "No audio for this edition"
 - none
 - Which edition of the book has narration (production narration manifest per edition).
 
-**Fixture.** `{"id": "F267", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "error", "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}`
+**Fixture.** `{"id": "F267", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "error", "duration": 852, "speed": 1, "unavailable": "edition"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}`
 
-- No narration for this edition: `/api/narration/ensure` answers "unavailable" for it. Add `audio.unavailable` to the schema.
+- No narration for this edition (`audio.unavailable`): `/api/narration/ensure` answers "unavailable" for it.
 
 <a id="f268"></a>
 ### F268 — ai-off-sp
@@ -11134,9 +11215,7 @@ Caption on the board: "Chat"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F269", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "network": "offline", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}]}}`
-
-- Then choose "Chat" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F269", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "network": "offline", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}]}}`
 
 <a id="f270"></a>
 ### F270 — n8-p-offline
@@ -11144,6 +11223,8 @@ Caption on the board: "Chat"
 [picture](../frames/11-wrong/F270-n8-p-offline.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · S5 audio · compare: pixel
 
 Caption on the board: "Audio"
+
+**Erratum.** Opacity 1 (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Phone offline after pressing play: the bar at the foot reads "AUDIO NEEDS A CONNECTION · DOWNLOADED CHAPTERS".
 
@@ -11250,7 +11331,7 @@ Caption on the board: "Text on its way"
 
 **Change.**
 
-1. While a chapter's text loads, set its head (number and title come from the contents list, already in memory) and draw the lines as bars: 9 px high, #d9d2c2, full measure, last bar of each paragraph 60% wide, at the text's line spacing. No spinner.
+1. While a chapter's text loads, set its head (number and title come from the contents list, already in memory) and draw the lines as bars: 9 px high, 2 px radius, `rgba(32,26,19,.08)`, full measure, at the text's line spacing. A 71 px square in the same colour stands for the initial, and the first three bars sit beside it. The last bar of each paragraph is 70% wide (designer default; F272 draws 94% and 70%). No spinner.
 2. The bars are replaced by the text with no motion. Folio and foot are shown as soon as the head is.
 
 **Copy.**
@@ -11271,7 +11352,7 @@ Caption on the board: "Text on its way"
 
 **Fixture.** `{"id": "F272", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "routes": {"/data/editions-chapters/moby-dick-original-en/": "hang"}}}`
 
-- The chapter's text never arrives: every request under `/data/editions-chapters/moby-dick-original-en/` hangs (labOfflineBook.ts:61). The schema lists `/api/…` routes; allow this path prefix too.
+- The chapter's text never arrives: every request under `/data/editions-chapters/moby-dick-original-en/` hangs (labOfflineBook.ts:61).
 
 <a id="f273"></a>
 ### F273 — err-ed-sp
@@ -11294,7 +11375,7 @@ Caption on the board: "Edition unavailable"
 
 **Change.**
 
-1. Set the failure on the page itself: ⁂, the sentence in 20 px serif, an italic grey second line, then the two actions in teal small caps separated by " · ".
+1. Set the failure on the page itself: ⁂, the sentence in 19 px serif, an italic grey second line, then the two actions in teal small caps separated by " · ".
 2. "choose another edition" opens the edition switcher (production's `readerLoadAction` button switches straight to one edition; replace it by the switcher). "return to the library" is production's link.
 3. Sentence: "This edition is temporarily unavailable." Second line: "Your place and your notes are kept." Production's second sentence ("Choose another edition from settings or return to the library.") becomes the two actions.
 
@@ -11318,7 +11399,7 @@ Caption on the board: "Edition unavailable"
 
 **Fixture.** `{"id": "F273", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"routes": {"/data/editions/moby-dick-original-en.json": 500}}}`
 
-- The edition file fails to load (same schema note: allow non-/api paths).
+- The edition file fails to load.
 
 <a id="f274"></a>
 ### F274 — err-ch-p
@@ -11424,9 +11505,7 @@ Caption on the board: "The eleventh question"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F275", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "place": {"page": 2}, "guestAiActions": 10, "ai": {"kind": "ask", "mode": "error", "error": "guest-limit"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}]}}`
-
-- Then type "What magic does he mean?" into the ask field and send it; the line appears and the question stays in the field.
+**Fixture.** `{"id": "F275", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "place": {"page": 2}, "guestAiActions": 10, "ai": {"kind": "ask", "mode": "error", "error": "guest-limit"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}]}}`
 
 <a id="f276"></a>
 ### F276 — lim-guest-mr
@@ -11463,9 +11542,7 @@ Caption on the board: "Margin reader"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F276", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "guestAiActions": 10, "ai": {"kind": "ask", "mode": "error", "error": "guest-limit"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}]}}`
-
-- Then type "What magic does he mean?" into the ask field and send it; the line appears and the question stays in the field.
+**Fixture.** `{"id": "F276", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "guestAiActions": 10, "ai": {"kind": "ask", "mode": "error", "error": "guest-limit"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}]}}`
 
 <a id="f277"></a>
 ### F277 — lim-guest-p
@@ -11500,9 +11577,7 @@ Caption on the board: "Phone"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F277", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"page": 3}, "guestAiActions": 10, "ai": {"kind": "ask", "mode": "error", "error": "guest-limit"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}]}}`
-
-- Then type "What magic does he mean?" into the ask field and send it; the line appears and the question stays in the field.
+**Fixture.** `{"id": "F277", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"page": 3}, "guestAiActions": 10, "ai": {"kind": "ask", "mode": "error", "error": "guest-limit"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}]}}`
 
 <a id="f278"></a>
 ### F278 — r8-lim-guest-d
@@ -11510,6 +11585,8 @@ Caption on the board: "Phone"
 [picture](../frames/12-limits/F278-r8-lim-guest-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S4 AI · compare: pixel
 
 Caption on the board: "In chat"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Chat panel on the spread, signed out: two answered questions, the typed "Why Cato?" kept in the field, and under it "Create a free account to keep using AI. Your question is kept. · create one · sign in".
 
@@ -11542,9 +11619,7 @@ Caption on the board: "In chat"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F278", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "place": {"page": 1}, "chat": "moby-ch1-2-turns", "guestAiActions": 10, "ai": {"kind": "ask", "mode": "error", "error": "guest-limit"}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "type", "target": "[data-testid=\"nr-chat-input\"]", "text": "Why Cato?"}]}}`
-
-- Send the typed question (press Enter) so the canned failure shows.
+**Fixture.** `{"id": "F278", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "place": {"page": 1}, "chat": "moby-ch1-2-turns", "guestAiActions": 10, "ai": {"kind": "ask", "mode": "error", "error": "guest-limit"}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "type", "target": "[data-testid=\"nr-chat-input\"]", "text": "Why Cato?"}, {"do": "key", "key": "Enter"}]}}`
 
 <a id="f279"></a>
 ### F279 — r8-talk-guest-d
@@ -11552,6 +11627,8 @@ Caption on the board: "In chat"
 [picture](../frames/12-limits/F279-r8-talk-guest-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S4 AI · compare: pixel
 
 Caption on the board: "Talk: two minutes"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Talk panel on the spread, signed out, after the trial: "That was today’s two minutes of Talk", "create a free account to keep talking · create one · sign in", red disc "Close".
 
@@ -11638,9 +11715,7 @@ Caption on the board: "Talk, phone"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F280", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"page": 0}, "talk": {"status": "trial-ended"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
-
-- Then choose "Talk" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F280", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"page": 0}, "talk": {"status": "trial-ended"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}]}}`
 
 <a id="f281"></a>
 ### F281 — lim-low-sp
@@ -11648,6 +11723,8 @@ Caption on the board: "Talk, phone"
 [picture](../frames/12-limits/F281-lim-low-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S4 AI · compare: pixel
 
 Caption on the board: "Running low"
+
+**Erratum.** Padding 6px 0, as in the t menu (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Two-page spread at chapter 1 with the primer card open ("⁂ primer ×": Where you are, Watch for, Words); above the card's ask field a row "AI use", a nearly full bar and "Running low. Resets 1 January".
 
@@ -11665,7 +11742,7 @@ Caption on the board: "Running low"
 
 **Change.**
 
-1. Running low: in any AI card and in chat, one row above the ask field: "AI use" in small caps, the usage bar (120 px wide, 4 px high, hairline track, ink fill to the used share), then "Running low. Resets 1 January" in italic grey. The field stays usable.
+1. Running low: in any AI card and in chat, one row above the ask field: "AI use" in small caps, the usage bar (4 px high, 2 px radius, track `rgba(106,98,86,.18)`, fill `#8a8070` to the used share; it takes the width left in the row), then "Running low. Resets 1 January" in italic grey. The field stays usable.
 2. The row appears when the allowance is low by production's own test (the state in which AI settings shows AI_USAGE_COPY.low). It is not shown below that level.
 
 **Copy.**
@@ -11698,6 +11775,8 @@ Caption on the board: "Running low"
 [picture](../frames/12-limits/F282-lim-out-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · S4 AI · compare: pixel
 
 Caption on the board: "Used up: top up $5 or $10"
+
+**Erratum.** Padding 6px 0, as in the t menu (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Margin reader at the end of chapter 1 with a "⁂ summary ×" card in the margin: "AI use", full bar, "Resets 1 January", the italic line "AI features are paused until 1 January. Reading and listening carry on.", then "top up" with the pills "$5" and "$10". The page shows "summary · next chapter →" and the head of chapter 2.
 
@@ -11740,6 +11819,8 @@ Caption on the board: "Used up: top up $5 or $10"
 
 Caption on the board: "Phone"
 
+**Erratum.** Padding 6px 0, as in the t menu (rule 2.3). See ../ERRATA.md.
+
 **Shows.** Phone bottom card "⁂ ask ×" with the question "What magic does he mean?" and the used-up block: "AI use", full bar, "Resets 1 January", the paused sentence, "top up", "$5", "$10".
 
 **Code.** As [F281](#f281).
@@ -11767,9 +11848,9 @@ Caption on the board: "Phone"
 
 **Data.** As [F281](#f281).
 
-**Fixture.** `{"id": "F283", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "allowance": {"usedFraction": 1, "state": "used_up", "hasTopUp": false, "resetsAt": "2027-01-01T00:00:00Z"}, "ai": {"kind": "ask", "mode": "error", "error": "allowance"}}}`
+**Fixture.** `{"id": "F283", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "allowance": {"usedFraction": 1, "state": "used_up", "hasTopUp": false, "resetsAt": "2027-01-01T00:00:00Z"}, "ai": {"kind": "ask", "mode": "error", "error": "allowance"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}]}}`
 
-- Phone upright has no margin numbers (../DESIGN-RULES.md 7.4): tap the underlined words of the mark to open its card (a mark needs a test id `nr-mark`; add the step).
+- The steps ask "What magic does he mean?" about "There is magic in it."; the canned answer is the used-up allowance.
 
 <a id="f284"></a>
 ### F284 — r8-lim-low-d
@@ -11777,6 +11858,8 @@ Caption on the board: "Phone"
 [picture](../frames/12-limits/F284-r8-lim-low-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S4 AI · compare: pixel
 
 Caption on the board: "In chat"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Chat panel on the spread with two answered questions; above the ask field the row "AI use", nearly full bar, "Running low. Resets 1 January".
 
@@ -11816,6 +11899,8 @@ Caption on the board: "In chat"
 [picture](../frames/12-limits/F285-r8-lim-out-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S4 AI · compare: pixel
 
 Caption on the board: "Used up, chat"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Chat panel on the spread, allowance used up: the thread, then "AI use", full bar, "Resets 1 January", the paused sentence, "top up", "$5", "$10"; no ask field.
 
@@ -11888,9 +11973,7 @@ Caption on the board: "Phone, chat"
 
 **Data.** As [F281](#f281).
 
-**Fixture.** `{"id": "F286", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "chat": "moby-ch1-1-turns", "allowance": {"usedFraction": 1, "state": "used_up", "hasTopUp": false, "resetsAt": "2027-01-01T00:00:00Z"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}]}}`
-
-- Then choose "Chat" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F286", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "chat": "moby-ch1-1-turns", "allowance": {"usedFraction": 1, "state": "used_up", "hasTopUp": false, "resetsAt": "2027-01-01T00:00:00Z"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}]}}`
 
 <a id="bible"></a>
 ## The Bible (`bible`)
@@ -11912,6 +11995,8 @@ Caption on the board: "Phone, chat"
 [picture](../frames/13-bible/F287-bib-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition bsb-en · **changed** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "John 3"
+
+**Erratum.** The cloth table wins (rule 2.7). Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 (rule 2.8). The left page carries the end of the previous chapter (John 2); only the first chapter of a whole book has a blank left page (rule 5.3). See ../ERRATA.md.
 
 **Shows.** Two-page spread at John 3: header "The Bible · John 3 · Berean Standard ∨"; left page blank; right page "JOHN" over a tapered rule, "CHAPTER 3.", "⁂ primer · summary", an engraved initial N, then verses 1-8 run on in paragraphs with small raised verse numbers; folio "1,401"; foot "0% of chapter".
 
@@ -11968,6 +12053,8 @@ Caption on the board: "John 3"
 
 Caption on the board: "Verses running on"
 
+**Erratum.** The cloth table wins (rule 2.7). Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 (rule 2.8). See ../ERRATA.md.
+
 **Shows.** Two-page spread inside John 3: running heads "the bible" and "john 3"; verses 8-29 run on across both pages with raised verse numbers; folios "1,402" and "1,403"; foot "40% of chapter".
 
 **Code.** As [F287](#f287).
@@ -12006,6 +12093,8 @@ Caption on the board: "Verses running on"
 
 Caption on the board: "Psalm 23 as poetry"
 
+**Erratum.** The cloth table wins (rule 2.7). See ../ERRATA.md.
+
 **Shows.** Two-page spread at Psalm 23: the left page ends Psalm 22 set as poetry (verses 12-18, each verse flush left with its number, following lines indented), folio "712"; the right page has "PSALMS" over the rule, "PSALM 23.", "⁂ primer · summary", an initial A beside "Psalm of David.", then the psalm in lines with raised verse numbers; folio "713"; foot "0% of chapter".
 
 **Code.** As [F287](#f287).
@@ -12016,7 +12105,7 @@ Caption on the board: "Psalm 23 as poetry"
 
 **Change.** Points 1–4 under Change in [F287](#f287), then:
 
-5. Poetry (Psalms and every other passage the edition sets as lines): one line per stored paragraph. A line that begins with a verse number starts flush left with its number raised before it; every following line of that verse is indented 12 px. A line too long for the measure turns over with a further 12 px indent. No space between lines; no justification; no hyphenation.
+5. Poetry (Psalms and every other passage the edition sets as lines): one line per stored paragraph. The first line of a verse is indented 1.4em with its number raised before it; every following line of that verse is indented 2.6em. A line too long for the measure turns over with a further 1.2em indent (designer default: no frame shows a turned-over line). No space between lines; no justification; no hyphenation.
 6. The Berean Standard edition already stores each poetry line as its own paragraph (38,464 paragraphs for 31,086 verses). Rule to tell poetry from prose in a Bible chapter: a paragraph that does not begin with a verse number and follows one that does is a continuation line; a chapter where more than half the paragraphs are continuation lines is set as poetry (designer default).
 7. A psalm's title ("A Psalm of David.") is the first line after the initial, in the text face.
 
@@ -12047,6 +12136,8 @@ Caption on the board: "Psalm 23 as poetry"
 
 Caption on the board: "Malachi ends; Matthew begins"
 
+**Erratum.** The cloth table wins (rule 2.7). See ../ERRATA.md.
+
 **Shows.** Two-page spread where Malachi ends and Matthew begins: the left page (running head "malachi 4") has verses 4-6, ⁂ and "summary", folio "1,286"; the right page is a half-title: "THE NEW TESTAMENT" in spaced capitals, "Matthew" large, a short rule, italic "The Gospel according to Matthew", "28 CHAPTERS", ⁂ and "primer for the book"; header "The Bible · Malachi 4 · Berean Standard ∨"; foot "100% of chapter".
 
 **Code.** As [F287](#f287).
@@ -12057,7 +12148,7 @@ Caption on the board: "Malachi ends; Matthew begins"
 
 **Change.**
 
-1. Between two biblical books add a half-title page for the next book: the testament in spaced capitals (only on the first book of a testament: Genesis and Matthew), the book's name at title size, a 40 px hairline, the book's full title in italic, "{n} chapters" in small caps, ⁂ and the link "primer for the book".
+1. Between two biblical books add a half-title page for the next book: the testament in spaced capitals (only on the first book of a testament: Genesis and Matthew), the book's name at title size, a 60 px hairline, the book's full title in italic, "{n} chapters" in small caps, ⁂ and the link "primer for the book".
 2. The half-title is a right-hand page. The book's chapter 1 starts on the next right-hand page. In the margin reader and on the phone the half-title is the top of the book's first sheet / first page.
 3. The last chapter of a biblical book ends with "summary" alone when the half-title faces it (rule 8.4 of ../DESIGN-RULES.md applied to books).
 4. "primer for the book" opens a primer card for the biblical book (production's book primer request, with the biblical book as the scope).
@@ -12097,6 +12188,8 @@ Caption on the board: "Malachi ends; Matthew begins"
 [picture](../frames/13-bible/F291-bib-mr.png) · desktop 1440x900 · margin reader · theme Book · edition bsb-en · **changed** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "Margin reader"
+
+**Erratum.** Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 (rule 2.8). See ../ERRATA.md.
 
 **Shows.** Margin reader inside John 3: one sheet with the cloth edge at the left, verses 3-20 run on in paragraphs with raised verse numbers; header "The Bible · John 3 · Berean Standard ∨"; empty notes column.
 
@@ -12140,7 +12233,7 @@ Caption on the board: "Psalm 23, phone"
 
 **Change.** Points 1–2 under Change in [F287](#f287), then:
 
-3. Poetry (Psalms and every other passage the edition sets as lines): one line per stored paragraph. A line that begins with a verse number starts flush left with its number raised before it; every following line of that verse is indented 12 px. A line too long for the measure turns over with a further 12 px indent. No space between lines; no justification; no hyphenation.
+3. Poetry (Psalms and every other passage the edition sets as lines): one line per stored paragraph. The first line of a verse is indented 1.4em with its number raised before it; every following line of that verse is indented 2.6em. A line too long for the measure turns over with a further 1.2em indent (designer default: no frame shows a turned-over line). No space between lines; no justification; no hyphenation.
 4. The Berean Standard edition already stores each poetry line as its own paragraph (38,464 paragraphs for 31,086 verses). Rule to tell poetry from prose in a Bible chapter: a paragraph that does not begin with a verse number and follows one that does is a continuation line; a chapter where more than half the paragraphs are continuation lines is set as poetry (designer default).
 5. A psalm's title ("A Psalm of David.") is the first line after the initial, in the text face.
 6. Phone pill for the Bible: the chapter's own name, "Psalm 23 ∨" ("John 3 ∨"), not "23 · Psalms".
@@ -12167,6 +12260,8 @@ Caption on the board: "Psalm 23, phone"
 [picture](../frames/13-bible/F293-r8-bib-missing-d.png) · desktop 1440x900 · two-page spread · theme Book · edition webc-en · **restyle** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "Tobit: only some translations"
+
+**Erratum.** The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294) (the fixture below). Production's edition labels: "World English Bible, Catholic Edition", "King James Version (1611)" (../README.md § 4 (production stands)). No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Two-page spread, dimmed, with the panel "← Main version ×" hanging from the t: "World English Bible, Catholic" checked; "Berean Standard Bible", "King James Version" and "World English Bible" greyed, each with "Doesn’t include this book". Header "The Bible · Tobit 1 · WEB Catholic ∨". The page text behind is stand-in text (Moby-Dick); in the app it is Tobit 1.
 
@@ -12209,9 +12304,7 @@ Caption on the board: "Tobit: only some translations"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F293", "book": "bible", "chapter": 1190, "edition": "webc-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "Book settings, then Main version" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F293", "book": "bible", "chapter": 1190, "edition": "webc-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"book-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"book-settings\"]"}, {"do": "click", "target": "[data-testid=\"nr-settings-row\"][data-row=\"main-version\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"main-version\"]"}]}}`
 
 <a id="f294"></a>
 ### F294 — r8-bib-missing-p
@@ -12219,6 +12312,8 @@ Caption on the board: "Tobit: only some translations"
 [picture](../frames/13-bible/F294-r8-bib-missing-p.png) · phone 390x844 · phone · theme Book · edition webc-en · **restyle** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "Phone"
+
+**Erratum.** The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294) (the fixture below). Production's edition labels: "World English Bible, Catholic Edition", "King James Version (1611)" (../README.md § 4 (production stands)). See ../ERRATA.md.
 
 **Shows.** Phone, dimmed, with the bottom card "← Main version ×": the same four rows, three greyed with "Doesn’t include this book"; pill "Tobit 1 ∨". The book title and page behind are stand-ins (Moby-Dick); in the app they are The Bible and Tobit 1.
 
@@ -12249,9 +12344,7 @@ Caption on the board: "Phone"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F294", "book": "bible", "chapter": 1190, "edition": "webc-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}]}}`
-
-- Then choose "Book settings, then Main version" in the t menu (the row needs a test id; add a step).
+**Fixture.** `{"id": "F294", "book": "bible", "chapter": 1190, "edition": "webc-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"book-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"book-settings\"]"}, {"do": "click", "target": "[data-testid=\"nr-settings-row\"][data-row=\"main-version\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"main-version\"]"}]}}`
 
 <a id="edition"></a>
 ## Changing edition (`edition`)
@@ -12271,6 +12364,8 @@ Caption on the board: "Phone"
 [picture](../frames/14-edition/F295-r8-ed-open-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "The edition control"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Two-page spread, dimmed, with the edition control open under the header's edition part ("· original · 1851 ∧"): rows "original · 1851" (checked, "difficulty ●●●●○") and "modern english · ai" ("difficulty ●●○○○"), and at the foot the italic line "You stay on this paragraph."
 
@@ -12442,7 +12537,7 @@ Caption on the board: "On its way"
 
 **Change.**
 
-1. Restyle the wait page: eyebrow in spaced small caps, book title at title size, chapter in italic, the status line in italic with a 130 px progress hairline under it (ink fill to the written share), the count in the UI face, then the action "read the original meanwhile" in teal small caps and the fine line in italic grey.
+1. Restyle the wait page: eyebrow in spaced small caps, book title at title size, chapter in italic, the status line in italic with a progress bar 240 px wide and 2 px high under it (track `#d8cfbd`, ink fill to the written share), the count in the UI face, then the action "read the original meanwhile" in teal small caps and the fine line in italic grey.
 2. Eyebrow reads "Tinct Modern English · AI" (production: "Tinct Modern English"). Every other string is production's. The status line is production's `"Writing this page. " + estimate + "."`.
 3. On the spread the wait is the right-hand page; the left page is blank.
 
@@ -12467,9 +12562,9 @@ Caption on the board: "On its way"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F298", "book": "great-expectations", "chapter": 1, "edition": "modern-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}}}`
+**Fixture.** `{"id": "F298", "book": "great-expectations", "chapter": 1, "edition": "modern-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "modernWait": {"kind": "writing", "done": 12, "total": 45, "estimate": "About 2 minutes", "offerOriginal": true}}}`
 
-- Modern English is being written for this page: canned edition-status answer {"kind": "writing", "done": 12, "total": 45, "estimate": "About 2 minutes", "offerOriginal": true} (production: LabModernWait.tsx:26-94). Add a schema key `modernWait`.
+- Modern English is being written for this page (`modernWait`; production: LabModernWait.tsx:26-94).
 
 <a id="f299"></a>
 ### F299 — fr-wait-p
@@ -12506,9 +12601,9 @@ Caption on the board: "Phone"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F299", "book": "great-expectations", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}}}`
+**Fixture.** `{"id": "F299", "book": "great-expectations", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "modernWait": {"kind": "writing", "done": 12, "total": 45, "estimate": "About 2 minutes", "offerOriginal": true}}}`
 
-- Modern English is being written for this page: canned edition-status answer {"kind": "writing", "done": 12, "total": 45, "estimate": "About 2 minutes", "offerOriginal": true} (production: LabModernWait.tsx:26-94). Add a schema key `modernWait`.
+- Modern English is being written for this page (`modernWait`; production: LabModernWait.tsx:26-94).
 
 <a id="f300"></a>
 ### F300 — modern-ready-sp
@@ -12516,6 +12611,8 @@ Caption on the board: "Phone"
 [picture](../frames/14-edition/F300-modern-ready-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "Ready"
+
+**Erratum.** "modern english is ready · switch" (production's word) (rule 12.1). See ../ERRATA.md.
 
 **Shows.** Two-page spread in the original (chapter 4, pages 43-44, running head "the counterpane"); under the book, in place of the progress text, the quiet line "modern english is ready · SWITCH TO IT".
 
@@ -12546,9 +12643,9 @@ Caption on the board: "Ready"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F300", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 3}}}`
+**Fixture.** `{"id": "F300", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 3}, "modernWait": {"kind": "writing", "done": 45, "total": 45, "offerOriginal": true}}}`
 
-- Modern English has just become ready while the reader is in the original (schema key `modernWait` with done = total).
+- Modern English has just become ready while the reader is in the original: `modernWait` with `done` equal to `total`.
 
 <a id="end"></a>
 ## The end (`end`)
@@ -12583,7 +12680,7 @@ Caption on the board: "Spread"
 
 **Change.**
 
-1. After the last page of the last chapter add a closing page in the book's own style: "THE END" in spaced capitals (letter-spacing .3em), a 40 px hairline, the book's full title in italic ("Moby-Dick; or, The Whale"), then two meta lines, ⁂, and the links.
+1. After the last page of the last chapter add a closing page in the book's own style: "THE END" in spaced capitals (letter-spacing .3em), a 60 px hairline, the book's full title in italic ("Moby-Dick; or, The Whale"), then two meta lines, ⁂, and the links.
 2. Meta line 1 (italic): "begun 14 November · finished 7 December". Meta line 2 (small caps): "135 chapters · 41 highlights · 12 notes · 9 hours listened". A part whose figure is zero or unknown is left out; if no date is known the first line is left out.
 3. Links in teal small caps: "summary of the book" (production's whole-book Summary), then "share: finished Moby-Dick" (production share sheet with a card that names the book and the finish date) and "back to the library".
 4. Spread: the closing page is the right-hand page facing the last text page; foot reads "100% of book". Margin reader: its own sheet after the last chapter's sheet. Phone: the page after the last text page; no foot.
@@ -12721,6 +12818,8 @@ Caption on the board: "Phone"
 
 Caption on the board: "Focus ring and name on t"
 
+**Erratum.** `outline-offset: 2px`; colour `--nr-focus-ring-on-dark` here (the spread's dark top bar), `--nr-focus-ring` on paper-coloured surfaces (rule 17.1). See ../ERRATA.md.
+
 **Shows.** Two-page spread with the header lit and the t button focused: a 2 px ring round the t and, under it, a small dark tooltip "Tinct menu: chat, talk, settings · t". The page shows margin note numbers and underlined passages.
 
 **Code.**
@@ -12736,7 +12835,7 @@ Caption on the board: "Focus ring and name on t"
 
 **Change.**
 
-1. Focus ring on every interactive element: 2 px teal (#1f4a5c), 2 px offset, on keyboard focus only (Dark: the accent grey #b3aea4).
+1. Focus ring on every interactive element: 2 px, `--nr-focus-ring` (teal `#1f4a5c` on paper-coloured surfaces; `--nr-focus-ring-on-dark` `#6fa8c4` on the spread's dark room and top bar; Dark: the accent grey `#b3aea4`; e-ink: black), 2 px offset, on keyboard focus only (../DESIGN-RULES.md 17.1). The frame draws the ring 5 px away; the rule wins.
 2. The t button's accessible name and tooltip become "Tinct menu: chat, talk, settings" (production: "Menu"). The tooltip adds " · t", the glyph on the button; it appears on keyboard focus and after 600 ms of hover (designer default).
 3. The header stays lit while keyboard focus is inside it.
 4. Margin numbers and marked passages are in the tab order (../spec/INTERACTION.md R-038, R-039).
@@ -12918,9 +13017,9 @@ Caption on the board: "Asking"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F308", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "ai": {"kind": "ask", "mode": "done"}}}`
+**Fixture.** `{"id": "F308", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "ai": {"kind": "ask", "mode": "done"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he me"}]}}`
 
-- Phone upright has no margin numbers (../DESIGN-RULES.md 7.4): tap the underlined words of the mark to open its card (a mark needs a test id `nr-mark`; add the step).
+- The steps open the ask card on "There is magic in it." and type "What magic does he me" without sending.
 - The on-screen keyboard is part of the picture, not of the page: compare only the area above it (set `viewport.clip` to the top 500 px once built).
 
 <a id="f309"></a>
@@ -12929,6 +13028,8 @@ Caption on the board: "Asking"
 [picture](../frames/16-access/F309-kb-chat-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "Chat"
+
+**Erratum.** Small caps 14px with the 1px rule under it; top radius 22px, 14px only while the sheet sits on the keyboard (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Phone with the keyboard up in chat: card "⁂ chat ×" showing the last question "Who are the Manhattoes?" and the first line of its answer "An old name for the people of Manhattan…", then the field with "And Corlears Hook"; the keyboard below.
 
@@ -12953,9 +13054,8 @@ Caption on the board: "Chat"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F309", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "chat": "moby-ch1-1-turns", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "type", "target": "[data-testid=\"nr-chat-input\"]", "text": "And Corlears Hook"}]}}`
+**Fixture.** `{"id": "F309", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "chat": "moby-ch1-1-turns", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "type", "target": "[data-testid=\"nr-chat-input\"]", "text": "And Corlears Hook"}]}}`
 
-- Then choose "Chat" in the t menu (the row needs a test id; add a step).
 - The on-screen keyboard is part of the picture, not of the page: compare only the area above it (set `viewport.clip` to the top 500 px once built).
 
 <a id="f310"></a>
@@ -13051,9 +13151,7 @@ Caption on the board: "Nothing saved yet"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F311", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": [], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then choose the tab "Notes & highlights" (the tab needs a test id; add a step).
+**Fixture.** `{"id": "F311", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": [], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}]}}`
 
 <a id="f312"></a>
 ### F312 — r8-nh-empty-p
@@ -13093,9 +13191,7 @@ Caption on the board: "Phone"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F312", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "marks": [], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then choose the tab "Notes & highlights" (the tab needs a test id; add a step).
+**Fixture.** `{"id": "F312", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "marks": [], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}]}}`
 
 <a id="f313"></a>
 ### F313 — r8-find-none-d
@@ -13139,16 +13235,14 @@ Caption on the board: "No matches"
 
 **Wording rulings.**
 
-- "No matches for “{query}”." extends production's "No matches." (design wins: later round).
+- "No matches for “{query}”." extends production's "No matches." (the design's wording wins).
 - "search for whale" is new copy.
 
 **Data.**
 
 - A spelling suggestion: the closest word in the book's search index to the query (edit distance 1; the most frequent wins). Production's search has no suggestion.
 
-**Fixture.** `{"id": "F313", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then click the search icon in the panel and type "whael" (the icon and the field need test ids; add the steps). The search view is `nr-panel` with `data-panel="search"`.
+**Fixture.** `{"id": "F313", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whael"}]}}`
 
 <a id="f314"></a>
 ### F314 — r8-find-none-p
@@ -13184,9 +13278,7 @@ Caption on the board: "Phone"
 
 **Data.** As [F313](#f313).
 
-**Fixture.** `{"id": "F314", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
-
-- Then click the search icon in the panel and type "whael" (the icon and the field need test ids; add the steps). The search view is `nr-panel` with `data-panel="search"`.
+**Fixture.** `{"id": "F314", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whael"}]}}`
 
 <a id="f315"></a>
 ### F315 — r8-empty-chat-d
@@ -13194,6 +13286,8 @@ Caption on the board: "Phone"
 [picture](../frames/17-empty/F315-r8-empty-chat-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · S4 AI · compare: pixel
 
 Caption on the board: "No conversations yet"
+
+**Erratum.** No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Two-page spread with the chat panel hanging from the t and no conversation yet: head "⁂ chat", – and ×, an empty body, and the ask field with the placeholder "Ask about Chapter 1 — Loomings…" and its three buttons.
 
@@ -13298,7 +13392,7 @@ Caption on the board: "Light"
 
 **Change.**
 
-1. Light: the room is paper-coloured; the cloth shows only as a 2 px dark edge; the fold shading stays.
+1. Light: the room is paper-coloured; the cloth shows only as its edge (5 px at the left and top, 6 px at the foot); the fold shading stays.
 
 **Copy.**
 
@@ -13332,7 +13426,7 @@ Caption on the board: "White"
 
 **Change.**
 
-1. White: white pages, no cloth, room #ecece8 from the tokens; keep the gold and pale numbers.
+1. White: white pages, no cloth, room `--nr-room-spread` (`#e9e9e6`); keep the gold and pale numbers.
 
 **Copy.**
 
@@ -13500,6 +13594,8 @@ Caption on the board: "e-ink"
 
 Caption on the board: "Aligned paragraphs"
 
+**Erratum.** Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) (rule 2.7). See ../ERRATA.md.
+
 **Shows.** Compare on desktop, chapter 1, paragraphs 2-4: left page labelled "ORIGINAL · 1851", right page "MODERN ENGLISH · AI"; each paragraph starts level with its twin, "¶2", "¶3", "¶4" at the gutter on both pages; header "Moby-Dick · Chapter 1 — Loomings · compare ∨"; foot "7% of chapter".
 
 **Code.**
@@ -13554,6 +13650,8 @@ Caption on the board: "Aligned paragraphs"
 
 Caption on the board: "Chapter opening"
 
+**Erratum.** Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) (rule 2.7). See ../ERRATA.md.
+
 **Shows.** Compare at the chapter opening: both pages carry the full chapter head (label, "MOBY-DICK", rule, "CHAPTER 1.", "Loomings.", "⁂ primer · summary") and the engraved initial C; "¶1" at the gutter; foot "0% of chapter".
 
 **Code.** As [F323](#f323).
@@ -13593,6 +13691,8 @@ Caption on the board: "Chapter opening"
 
 Caption on the board: "Next spread"
 
+**Erratum.** Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) (rule 2.7). See ../ERRATA.md.
+
 **Shows.** Compare, next spread: paragraphs 5 and 6 aligned on both pages with "¶5" and "¶6" at the gutter; foot "14% of chapter".
 
 **Code.** As [F323](#f323).
@@ -13629,6 +13729,8 @@ Caption on the board: "Next spread"
 [picture](../frames/19-compare/F326-r8-cmp-na-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "Not available for two versions"
+
+**Erratum.** Appearance does not dim the page (rule 9.3). No padding, no line (rule 2.3). See ../ERRATA.md.
 
 **Shows.** Two-page spread with the Appearance panel open: LAYOUT rows "Margin", "Two-page", "Compare" (checked) with their hints, THEME swatches, TEXT SIZE, "Advanced settings", "restore defaults", and at the foot the italic line "Compare isn’t available for these two versions: their paragraphs don’t line up." The page behind stays a normal two-page spread.
 
@@ -13699,6 +13801,8 @@ Caption on the board: "Not available for two versions"
 
 Caption on the board: "Original · Modern"
 
+**Erratum.** No edition part in free mode; the switch "original · modern · both" names the edition (NEW-BEHAVIOUR.md N-66 (designer default)). See ../ERRATA.md.
+
 **Shows.** Free mode in the margin reader, Modern English: header with ←, "Moby-Dick · Chapter 1 — Loomings", the switch "ORIGINAL · MODERN · BOTH" (MODERN underlined) and t; the sheet has the book title, "CHAPTER 1.", "Loomings.", the source line "Modern English made with AI from Herman Melville’s original", the initial C and the text; in the notes column the grey hint "Highlight any passage to have it explained, simplified, or to ask about it."
 
 **Code.**
@@ -13749,6 +13853,8 @@ Caption on the board: "Original · Modern"
 [picture](../frames/19-compare/F323-cmp-c.png) · desktop 1440x900 · Compare (two editions on one spread) · theme Book · edition original-en · **changed** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "Both: Compare"
+
+**Erratum.** Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) (rule 2.7). The free-mode header: the switch with "both" underlined in place of "· compare ∨"; no ▶, no Aa (NEW-BEHAVIOUR.md N-66). See ../ERRATA.md.
 
 **Shows.** Free mode, Both: the Compare spread of F323 (the frame is the same picture): original on the left page, Modern English on the right, "¶2"-"¶4" at the gutter, foot "7% of chapter".
 
@@ -13852,7 +13958,7 @@ Caption on the board: "Preparing it"
 
 **Change.**
 
-1. Show the conversion as a sheet: title, "your PDF · {n} pages" in italic grey, then production's stage lines as a list with a dot each (filled = done, filled and italic = current, hollow = to come), then a 240 px progress hairline, then the fine line.
+1. Show the conversion as a sheet: title, "your PDF · {n} pages" in italic grey, then production's stage lines as a list with a dot each (filled = done, filled and italic = current, hollow = to come), then a progress bar 440 px wide and 3 px high, then the fine line.
 2. Stage lines are production's strings. Production shows one line at a time with a <progress>; list all that apply to this file ("Preparing illustrations…" only when the PDF has pictures).
 3. Header: the title and "Preparing ∨" in the chapter position; no ▶, Aa or t until the book opens.
 
@@ -13889,6 +13995,8 @@ Caption on the board: "Preparing it"
 [picture](../frames/20-free/F331-pdf-scan-d.png) · desktop 1440x900 · margin reader · theme Book · edition pdf-pages · **changed** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "A scan: its pages only"
+
+**Erratum.** Production's sentence: "This PDF needs recognised text before it can become a Tinct book. You can keep reading its original pages." (rule 12.1). See ../ERRATA.md.
 
 **Shows.** A scanned PDF with no text: header "Your books · Survey 1911 (scan) ∨"; one sheet with "Survey 1911 (scan)", "your PDF · 212 pages", the sentence "This PDF has no recognised text, so it opens as its original pages only." and the links "OPEN ITS PAGES · BACK TO YOUR BOOKS".
 
@@ -14025,7 +14133,7 @@ Caption on the board: "Phone: turn sideways for pages"
 
 **Change.**
 
-1. On a phone held upright the original pages are not drawn. The page shows a 76 x 42 px rounded outline (a phone on its side) and one italic grey line. Turning the phone shows the pages in the margin layout (../DESIGN-RULES.md 4.4, 4.8).
+1. On a phone held upright the original pages are not drawn. The page shows a 96 x 54 px rounded outline (a phone on its side) and one italic grey line. Turning the phone shows the pages in the margin layout (../DESIGN-RULES.md 4.4, 4.8).
 2. Production draws the page upright and shows a once-per-book hint over it ("Turn your phone sideways to read the page larger."); replace both by this state.
 
 **Copy.**
@@ -14052,6 +14160,8 @@ Caption on the board: "Phone: turn sideways for pages"
 [picture](../frames/20-free/F335-pdf-quiz-wait.png) · desktop 1440x900 · margin reader · theme Book · edition tinct-text · **changed** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "Writing questions…"
+
+**Erratum.** Two: microphone and send (rule 11.10). See ../ERRATA.md.
 
 **Shows.** Margin reader at the end of chapter 1 of an uploaded PDF (header "Moby-Dick · Chapter 1 — Loomings · your PDF ∨"): ⁂, "QUIZ ME · SUMMARY" (quiz me underlined), the next sheet starting "CHAPTER 2."; in the margin a card "⁂ quiz me ×" with "Writing questions…" and three waiting dots.
 
@@ -14093,10 +14203,10 @@ Caption on the board: "Writing questions…"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F335", "book": "own:moby-dick-pdf", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {}}`
+**Fixture.** `{"id": "F335", "book": "own:moby-dick-pdf", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "waiting"}, "quiz": {"status": "loading"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}]}}`
 
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
-- Quiz for an uploaded PDF: the schema's `ai.kind` has no "quiz"; add it. State: {"status": "loading"}.
+- Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.
 - Canned own book `canned/own/moby-dick-pdf.json`: {"kind": "pdf", "edition": "text"}.
 
 <a id="f336"></a>
@@ -14105,6 +14215,8 @@ Caption on the board: "Writing questions…"
 [picture](../frames/20-free/F336-pdf-quiz-graded.png) · desktop 1440x900 · margin reader · theme Book · edition tinct-text · **changed** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "Nearly. Show answer · next question"
+
+**Erratum.** Two: microphone and send (rule 11.10). See ../ERRATA.md.
 
 **Shows.** The quiz card after an answer: "2 of 3", the question "Why does Ishmael never go to sea as a passenger?" in bold, the reader's answer "Passengers get seasick." in italic beside a grey rule, the reply "Nearly. His main reason is money: sailors are paid, passengers pay.", the links "SHOW ANSWER · NEXT QUESTION →", and the field "Your answer" with its buttons.
 
@@ -14139,10 +14251,10 @@ Caption on the board: "Nearly. Show answer · next question"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F336", "book": "own:moby-dick-pdf", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {}}`
+**Fixture.** `{"id": "F336", "book": "own:moby-dick-pdf", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 2, "of": 3, "verdict": "nearly"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}]}}`
 
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
-- Quiz for an uploaded PDF: the schema's `ai.kind` has no "quiz"; add it. State: {"question": 2, "of": 3, "verdict": "nearly"}.
+- Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.
 - Canned own book `canned/own/moby-dick-pdf.json`: {"kind": "pdf", "edition": "text"}.
 
 <a id="f337"></a>
@@ -14185,10 +14297,10 @@ Caption on the board: "Score · try another quiz"
 
 **Data.** None.
 
-**Fixture.** `{"id": "F337", "book": "own:moby-dick-pdf", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {}}`
+**Fixture.** `{"id": "F337", "book": "own:moby-dick-pdf", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 3, "of": 3, "right": 2, "done": true}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}]}}`
 
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
-- Quiz for an uploaded PDF: the schema's `ai.kind` has no "quiz"; add it. State: {"question": 3, "of": 3, "right": 2, "done": true}.
+- Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.
 - Canned own book `canned/own/moby-dick-pdf.json`: {"kind": "pdf", "edition": "text"}.
 
 <a id="edges"></a>
@@ -14211,6 +14323,8 @@ Caption on the board: "Score · try another quiz"
 [picture](../frames/21-edges/F338-e-numbered.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "Numbered only"
+
+**Erratum.** One format, style · year: "original · 1813", "butler · 1900", "original · 1674" (rule 9.1, 15.3). See ../ERRATA.md.
 
 **Shows.** Pride and Prejudice, chapter 1, two-page spread: blank left page; right page "PRIDE AND PREJUDICE" over the rule, "CHAPTER 1.", "⁂ primer · summary", an engraved initial I, the text, folio 1; olive cloth; header "Pride and Prejudice · Chapter 1 · original 1813 ∨"; foot "0% of chapter".
 
@@ -14257,6 +14371,8 @@ Caption on the board: "Numbered only"
 
 Caption on the board: "A long name set whole"
 
+**Erratum.** One format, style · year: "original · 1813", "butler · 1900", "original · 1674" (rule 9.1, 15.3). "Book 17" alone (phone pill "Book 17 ∨"); the argument shows two lines, then "…", and opens on a click (rule 16.3). See ../ERRATA.md.
+
 **Shows.** The Odyssey, Book 17, two-page spread: right page "THE ODYSSEY", "BOOK 17.", the argument in four lines of small italic grey ("Telemachus and his mother meet—Ulysses and Eumaeus come down to the town…"), "⁂ primer · summary", an initial W and the text; folio 337; header "The Odyssey · Book 17 — Telemachus and his mother meet… · butler 1900 ∨".
 
 **Code.** As [F338](#f338).
@@ -14298,6 +14414,8 @@ Caption on the board: "A long name set whole"
 
 Caption on the board: "Phone"
 
+**Erratum.** "Book 17" alone (phone pill "Book 17 ∨"); the argument shows two lines, then "…", and opens on a click (rule 16.3). See ../ERRATA.md.
+
 **Shows.** The Odyssey, Book 17, phone: top bar "The Odyssey · Book 17 — … ∨"; "THE ODYSSEY", rule, "BOOK 17.", the argument in five lines of small italic grey, "⁂ primer · summary", initial W, text; foot "page 1 of 34 · 0% of chapter".
 
 **Code.** As [F338](#f338).
@@ -14332,6 +14450,8 @@ Caption on the board: "Phone"
 
 Caption on the board: "A long book title on two lines"
 
+**Erratum.** Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 (rule 2.8). "3 · A Case of… ∨" (rule 7.1). See ../ERRATA.md.
+
 **Shows.** The Adventures of Sherlock Holmes, chapter 3, phone: top bar "Sherlock Holmes · A Case of Id… ∨"; the book title on two lines "THE ADVENTURES OF / SHERLOCK HOLMES", rule, "CHAPTER 3.", "A Case of Identity.", "⁂ primer · summary", initial M, text with the word "outré" in italic; foot "page 1 of 22 · 0% of chapter".
 
 **Code.** As [F338](#f338).
@@ -14343,7 +14463,7 @@ Caption on the board: "A long book title on two lines"
 **Change.**
 
 1. A long book title breaks onto two centred lines at a word boundary, balanced; it is never shrunk or truncated on the page.
-2. Top bar: the book title is shortened by dropping a leading "The Adventures of" / "The" (designer default: the registry's short title when it has one, else truncate with "…").
+2. Top bar: the book title is its short form, "Sherlock Holmes", from the `short` entry of the display-title table (`../build/DATA.md` § 9). A book with no `short` entry shows its title, cut with "…" where the bar is too narrow (designer default).
 3. Pill: number first, then the name, truncating the name only: "3 · A Case of… ∨" (../DESIGN-RULES.md 7.1). The frame's pill has no number; the rule wins.
 
 **Copy.**
@@ -14361,7 +14481,7 @@ Caption on the board: "A long book title on two lines"
 **Data.**
 
 - none
-- A short title per book for the phone top bar (only for titles longer than 20 characters).
+- The short title "Sherlock Holmes" for the phone top bar: the `short` entry in `../build/DATA.md` § 9.
 
 **Fixture.** `{"id": "F341", "book": "adventures-of-sherlock-holmes", "chapter": 3, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}}}`
 
@@ -14371,6 +14491,8 @@ Caption on the board: "A long book title on two lines"
 [picture](../frames/21-edges/F342-e-part.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · compare: pixel
 
 Caption on the board: "A part title faces its chapter"
+
+**Erratum.** The cloth table wins (rule 2.7). See ../ERRATA.md.
 
 **Shows.** The Brothers Karamazov, two-page spread: the left page is a part title: "BOOK I" in spaced capitals, a rule, italic "The History of a Family.", "5 CHAPTERS · ABOUT 1 HOUR"; the right page is the chapter head ("THE BROTHERS KARAMAZOV", "CHAPTER I.", "Fyodor Pavlovitch Karamazov.", "⁂ primer · summary"), initial A, text, folio 3; dark red cloth; header "The Brothers Karamazov · Book I · Chapter I · original ∨".
 
@@ -14382,7 +14504,7 @@ Caption on the board: "A part title faces its chapter"
 
 **Change.**
 
-1. When a chapter is the first of a part (a section in the book's contents tree), the left page of its opening spread is the part title: the part's number in spaced capitals, a 90 px tapered rule, the part's name in italic, and "{n} chapters · about {time}" in small caps.
+1. When a chapter is the first of a part (a section in the book's contents tree), the left page of its opening spread is the part title: the part's number in spaced capitals, a tapered rule 38% of the measure wide (202 px on the spread) and 2.5 px high, the part's name in italic, and "{n} chapters · about {time}" in small caps.
 2. Margin reader and phone: the part title is its own sheet / page before the chapter.
 3. Header chapter line: "Book I · Chapter I". The edition part shows "original" when the edition has no year.
 
@@ -14418,6 +14540,8 @@ Caption on the board: "A part title faces its chapter"
 
 Caption on the board: "Verse keeps its lines"
 
+**Erratum.** The cloth table wins (rule 2.7). Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 (rule 2.8). One format, style · year: "original · 1813", "butler · 1900", "original · 1674" (rule 9.1, 15.3). See ../ERRATA.md.
+
 **Shows.** Paradise Lost, two-page spread: the left page ends Book 1 in verse lines (running head "paradise lost", a small grey line number "780" in the outer margin), ⁂ and "summary", folio 46; the right page has "PARADISE LOST", "BOOK 2.", "⁂ primer · summary", an initial H three lines deep with the verse lines beside it, line number "10" in the margin, folio 47; header "Paradise Lost · Book 2 · original 1674 ∨".
 
 **Code.**
@@ -14432,7 +14556,7 @@ Caption on the board: "Verse keeps its lines"
 
 **Change.**
 
-1. Verse keeps its lines: one line per verse line, ragged right, no justification, no hyphenation; a line too long for the measure turns over with a 24 px indent.
+1. Verse keeps its lines: one line per verse line, ragged right, no justification, no hyphenation; a line too long for the measure turns over with a 1.4em indent (27.3 px at 19.5 px text).
 2. The initial sits beside the first three lines; those lines start after it.
 3. Every tenth line carries its number in small grey figures in the outer margin (designer default: only for books whose edition data has line numbers; Paradise Lost's text carries them).
 4. Left page: the previous book ends with ⁂ and "summary" alone, since Book 2 faces it (rule 8.4).
@@ -14484,7 +14608,7 @@ Caption on the board: "A play: no initial"
 **Change.**
 
 1. A play has no engraved initial. Head: play title, "ACT 1, SCENE 1.", the scene's place in italic, the primer line.
-2. Stage directions: italic, centred, grey. Speeches: speaker in small caps followed by a full stop, the speech on the same line; turned-over lines indent 18 px.
+2. Stage directions: italic, centred, grey. Speeches: speaker in small caps followed by a full stop, the speech on the same line; turned-over lines indent 1.2em (22.8 px at 19 px text).
 3. Foot unit: "scene" in place of "chapter" when the chapter title starts with "Act" or "Scene" ("page 1 of 18 · 0% of scene").
 
 **Copy.**
@@ -14510,6 +14634,8 @@ Caption on the board: "A play: no initial"
 
 Caption on the board: "A letter: address and date first"
 
+**Erratum.** Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 (rule 2.8). "page 1 of 8 · 0% of letter" (rule 7.3). See ../ERRATA.md.
+
 **Shows.** Frankenstein, Letter 1, phone: top bar "Frankenstein · Letter 1 ∨"; "FRANKENSTEIN", rule, "LETTER 1.", "⁂ primer · summary", then "To Mrs. Saville, England." and "St. Petersburgh, Dec. 11th, 17—." in italic flush left, then an initial Y and the letter's text; foot "1 / 8 of letter · 0%".
 
 **Code.** As [F338](#f338).
@@ -14522,7 +14648,7 @@ Caption on the board: "A letter: address and date first"
 
 1. A letter: the address and date lines come first, in italic, flush left, unjustified; the engraved initial opens the first paragraph of the letter's body, not the address.
 2. Rule to find the lines: leading paragraphs shorter than 60 characters that end in a full stop and contain no verb-length sentence are address/date lines (designer default: at most two).
-3. Foot: the one phone format with the unit "letter": "page 1 of 8 · 0% of letter". The frame draws an older form ("1 / 8 of letter · 0%"); the format of ../DESIGN-RULES.md 7.3 wins.
+3. Foot: the one phone format with the unit "letter": "page 1 of 8 · 0% of letter". The frame draws another form ("1 / 8 of letter · 0%"); the format of ../DESIGN-RULES.md 7.3 wins.
 
 **Copy.**
 
@@ -14530,7 +14656,7 @@ Caption on the board: "A letter: address and date first"
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "primer · summary" | new | As above. |
-| "page 1 of 8 · 0% of letter" | new | Foot format with the unit word for letters. The foot format "page {n} of {total} · {percent}% of {unit}" wins over the older format in the frame. The picture draws "1 / 8 of letter · 0%". |
+| "page 1 of 8 · 0% of letter" | new | Foot format with the unit word for letters. The foot format "page {n} of {total} · {percent}% of {unit}" wins over the format in the frame. The picture draws "1 / 8 of letter · 0%". |
 
 **Wording rulings.** As [F338](#f338), plus:
 
@@ -14574,7 +14700,7 @@ Caption on the board: "Six chapters, six initials"
 
 **Change.**
 
-1. Every chapter opens with an engraved initial generated for that chapter: a dark square (56 px on desktop, 52 px on the phone), a paper double rule inside its edge, a line engraving that suits the chapter, and the letter in paper fill. Three text lines deep; the text wraps round it with 8 px clearance.
+1. Every chapter opens with an engraved initial generated for that chapter: a dark square (71 px on the spread, 79 px in the margin reader and on a phone held sideways, 62 px on the phone upright), a paper double rule inside its edge, a line engraving that suits the chapter, and the letter in paper fill. Three text lines deep; the text wraps round it at 0.15 × its size.
 2. The first letter of the chapter's text is drawn by the initial and removed from the first word ("C" + "all me Ishmael").
 3. The drawings come from ../build/data/initials/ (one per chapter, same style); a chapter with no drawing uses the plain engraved letter.
 
@@ -14596,6 +14722,8 @@ Caption on the board: "Six chapters, six initials"
 [picture](../frames/22-own/F347-ini-ch1.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · S1 core reading · compare: pixel
 
 Caption on the board: "Chapter 1"
+
+**Erratum.** Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) (rule 2.7). See ../ERRATA.md.
 
 **Shows.** Moby-Dick chapter 1 opening on the spread: blank left page; right page with the title, "CHAPTER 1.", "Loomings.", "⁂ primer · summary" and the initial C (waves) three lines deep; folio 1; foot "0% of chapter".
 
@@ -14634,6 +14762,8 @@ Caption on the board: "Chapter 1"
 
 Caption on the board: "Chapter 2"
 
+**Erratum.** Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) (rule 2.7). See ../ERRATA.md.
+
 **Shows.** Moby-Dick chapter 2 opening: the left page ends chapter 1 with ⁂ and "summary" (folio 10); the right page has "MOBY-DICK", "CHAPTER 2.", "The Carpet-Bag.", "⁂ primer · summary" and the initial I (rope); folio 11; header "Moby-Dick · Chapter 2 — The Carpet-Bag · original · 1851 ∨".
 
 **Code.** As [F346](#f346).
@@ -14671,6 +14801,8 @@ Caption on the board: "Chapter 2"
 [picture](../frames/22-own/F349-ini-ch3.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · S1 core reading · compare: pixel
 
 Caption on the board: "Chapter 3"
+
+**Erratum.** Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) (rule 2.7). See ../ERRATA.md.
 
 **Shows.** Moby-Dick chapter 3 opening: the left page ends chapter 2 with ⁂ and "summary" (folio 16); the right page has the title, "CHAPTER 3.", "The Spouter-Inn.", "⁂ primer · summary" and the initial E (crossed harpoons); folio 17.
 

@@ -12,6 +12,9 @@
  *   report/results.json   the same numbers for scripts (exit code 1 when any frame fails)
  *   report/img/           built and diff pictures (WebP; --png for lossless)
  *
+ * Per frame it reads `slice`, `compare` (pixel | structural | manual) and the fixture from ../../states/states.json,
+ * token values from ../../tokens/tokens.css, and the frame's errata from ../../ERRATA.md and states.json ("errata").
+ *
  * Needs only Playwright (playwright or @playwright/test). The pixel maths runs inside Chromium on a canvas, so there
  * is no pixelmatch/pngjs dependency. Everything about thresholds and assertions is specified in ../COMPARE.md.
  */
@@ -41,10 +44,12 @@ const T = {
 }
 const STRICT = { ...T, pixelDelta: 0.02, neighbour: 0, strictMaxPct: 0, cellDelta: 1, coarseMaxPct: 0, clusterMaxCells: 0, flowMeanDelta: 0.5 }
 
-// Frames that are explanations or motion stills, not a screen the app renders 1:1 (COMPARE.md § Manual frames).
+// Fallback only, for a frame list whose entries carry no `compare` (states/states.json gives every frame its kind):
+// frames that are explanations or motion stills, not a screen the app renders 1:1 (COMPARE.md § 5).
 const MANUAL_DEFAULT = ['F001', 'F003', 'F346', 'F350', 'F351']
 
-// SLICES.md table, used only while states/states.json has no `slice` for a frame.
+// Fallback only, for a frame list whose entries carry no `slice` (states/states.json gives every frame its slice).
+// It is the usual slice of each board section; states.json moves single frames (F035 is S7, not S1).
 const SLICE_BY_SECTION = {
   reading: 'S1', chapter: 'S1', themes: 'S1', own: 'S1',
   panels: 'S2', empty: 'S2',
@@ -62,7 +67,7 @@ function parseArgs(argv) {
   const a = { only: null, slice: null, section: null, base: null, out: path.join(HERE, 'report'), design: null,
     snapshot: null, frames: path.join(PKG, 'frames.json'), states: path.join(PKG, 'states', 'states.json'),
     assertions: path.join(HERE, 'assertions'), tokens: path.join(PKG, 'tokens', 'tokens.css'),
-    reference: path.join(PKG, 'reference'), concurrency: 4, timeout: 30000, strict: false, selfTest: false,
+    reference: path.join(PKG, 'reference'), errata: path.join(PKG, 'ERRATA.md'), concurrency: 4, timeout: 30000, strict: false, selfTest: false,
     requireAssertions: null, allowNetwork: false, png: false, audit: false, help: false }
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i], next = () => { if (i + 1 >= argv.length) throw new Error(`${k} needs a value`); return argv[++i] }
@@ -78,6 +83,7 @@ function parseArgs(argv) {
     else if (k === '--assertions') a.assertions = path.resolve(next())
     else if (k === '--tokens') a.tokens = path.resolve(next())
     else if (k === '--reference') a.reference = path.resolve(next())
+    else if (k === '--errata') a.errata = path.resolve(next())
     else if (k === '--concurrency') a.concurrency = Math.max(1, Number(next()) || 1)
     else if (k === '--timeout') a.timeout = Number(next()) || 30000
     else if (k === '--strict') a.strict = true
@@ -101,7 +107,7 @@ const HELP = `node compare.cjs [options]
   --base <url>          the state page. The frame id is appended as ?state=Fnnn (or &state= when the url already has
                         a query). A literal {id} in the url is replaced instead. Without --base: reference mode.
   --only F012,F013      only these frames
-  --slice S1            only the frames of one slice (states/states.json "slice", else the SLICES.md table)
+  --slice S1            only the frames of one slice ("slice" in states/states.json)
   --section 03-reading  only one board section (its folder name under frames/, or its id, e.g. reading)
   --out <dir>           report directory (default: ./report beside this script)
   --design <dir>        compare against <dir>/<id>.png instead of the design frames (a baseline taken earlier)
@@ -112,6 +118,7 @@ const HELP = `node compare.cjs [options]
   --timeout <ms>        per frame (default 30000)
   --require-assertions / --no-require-assertions
                         a frame with no assertion file fails (default: on with --base, off in reference mode)
+  --errata <file>       the errata table (default: ../../ERRATA.md)
   --allow-network       do not block requests to other hosts (never use against production with real accounts)
   --audit               no picture comparison: check each state for cut-off text, parts outside the window and
                         overlapping parts (COMPARE.md § 9). Needs --base.
@@ -211,6 +218,31 @@ function loadSharedAccepts(dir) {
   }
   return list
 }
+
+/**
+ * Expected differences: every row of ERRATA.md that names frame ids ("F233, F235", "F228–F232") and every
+ * "errata" line in states/states.json. Returns id -> [text]. Rows for "Any spread frame" / "Every frame" name no id;
+ * they are covered by flow regions (hyphenation) and by a shared accept whose reason names the rule (page buttons).
+ */
+function loadErrata(file, states) {
+  const out = {}
+  const add = (id, text) => { const list = (out[id] ||= []); if (text && !list.includes(text)) list.push(text) }
+  if (file && fs.existsSync(file)) {
+    for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+      if (!line.startsWith('|')) continue
+      const cells = line.split('|').slice(1, -1).map(s => s.trim())
+      if (cells.length < 4 || !/F\d{3}/.test(cells[0])) continue
+      for (const m of cells[0].matchAll(/F(\d{3})(?:\s*[–-]\s*F(\d{3}))?/g)) {
+        const from = Number(m[1]), to = m[2] ? Number(m[2]) : from
+        for (let n = from; n <= to; n++) add(`F${String(n).padStart(3, '0')}`, `${cells[2]} (rule ${cells[3]})`)
+      }
+    }
+  }
+  for (const [id, state] of Object.entries(states || {})) if (state && typeof state.errata === 'string') add(id, state.errata)
+  return out
+}
+/** An accepted difference must rest on an erratum of that frame, or name the rule it follows. */
+const NAMES_A_RULE = /\b(rule|rules|DR|DESIGN-RULES(\.md)?)\s*§?\s*\d+\.\d+[a-z]?|\bM-\d\d\b|\bR-\d{3}\b/i
 
 /** assertions/<id>.json, or assertions/<id>-anything.json. Files starting with "_" are examples. */
 function loadAssertions(dir, id) {
@@ -584,7 +616,7 @@ async function runFrame(ctx, frame) {
   const kind = compareKind(frame, state)
   const result = { id: frame.id, name: frame.name, section: frame.section, sectionNo: frame.section_no, sectionTitle: frame.section_title,
     row: frame.row, caption: frame.caption, slice: sliceFor(frame, state), viewport: `${vp.width}×${vp.height}@${vp.scale}`, kind,
-    source: '', designPng: '', builtPng: '', diffPng: '', verdict: 'fail', reasons: [], assertions: [], accepted: [], metrics: null, ms: 0 }
+    source: '', designPng: '', builtPng: '', diffPng: '', verdict: 'fail', reasons: [], assertions: [], accepted: [], errata: (ctx.errata && ctx.errata[frame.id]) || [], metrics: null, ms: 0 }
   const started = Date.now()
   const designFile = args.design ? path.join(args.design, `${frame.id}.png`) : frame.png ? path.join(PKG, frame.png) : ''
   result.designPng = designFile
@@ -629,6 +661,9 @@ async function runFrame(ctx, frame) {
       await page.waitForFunction(() => document.documentElement.dataset.stateReady === 'true' || document.documentElement.dataset.stateError, null, { timeout: args.timeout })
       const failedState = await page.evaluate(() => document.documentElement.dataset.stateError || null)
       if (!failedState && Array.isArray(fstate.steps) && fstate.steps.length) await runSteps(page, fstate.steps, Math.min(args.timeout, 10000))
+      // state.talk.muted / .minimised (STATE-PAGE.md § 3) are reached with real clicks, after the fixture's own steps.
+      const talkSteps = [fstate.talk && fstate.talk.muted && 'nr-talk-mute', fstate.talk && fstate.talk.minimised && 'nr-talk-minimise'].filter(Boolean)
+      if (!failedState && talkSteps.length) await runSteps(page, talkSteps.map(id => ({ do: 'click', target: `[data-testid="${id}"]` })), Math.min(args.timeout, 10000))
     } else {
       // Reference pages: wait for their own ready promise if they have one, then fonts and images.
       await page.evaluate(async () => {
@@ -684,6 +719,7 @@ async function runFrame(ctx, frame) {
     const sharedAccepts = (ctx.sharedAccepts || []).filter(a => (Array.isArray(a.frames) && a.frames.map(x => String(x).toUpperCase()).includes(frame.id)) || (a.layout && fixture && a.layout === fixture.layout))
     for (const a of [...(assertions ? assertions.accept : []), ...sharedAccepts]) {
       if (!Array.isArray(a.rect) || a.rect.length !== 4 || typeof a.reason !== 'string' || a.reason.trim().length < 20) { result.reasons.push('an "accept" entry needs rect [x,y,w,h] and a reason of 20+ characters'); continue }
+      if (!result.errata.length && !NAMES_A_RULE.test(a.reason)) { result.reasons.push(`accepted difference [${a.rect.join(', ')}] rests on nothing: ${frame.id} has no row in ERRATA.md and the reason names no rule (write "rule 5.8")`); continue }
       accept.push(a); result.accepted.push({ rect: a.rect, reason: a.reason.trim() })
     }
     const masked = [...inspected.ignore.map(px), ...accept.map(a => px(a.rect))]
@@ -755,6 +791,7 @@ function writeReport(args, results, thresholds, mode) {
 <li>text regions <b>${m ? m.flow.length : 0}</b></li><li>assertions <b>${r.assertions.length - failed.length}/${r.assertions.length}</b></li></ul>
 ${r.reasons.length ? `<ul class="why">${r.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
 ${failed.length ? `<ul class="why a">${failed.map(a => `<li><b>${esc(a.name)}</b>: ${esc(a.message)}</li>`).join('')}</ul>` : ''}
+${r.errata.length ? `<ul class="acc">${r.errata.map(x => `<li>erratum (build the ruling, not the picture): ${esc(x)}</li>`).join('')}</ul>` : ''}
 ${r.accepted.length ? `<ul class="acc">${r.accepted.map(a => `<li>accepted [${a.rect.join(', ')}]: ${esc(a.reason)}</li>`).join('')}</ul>` : ''}
 <p class="src">${esc(r.source)}</p></header>
 <div class="tri"><figure><figcaption>design</figcaption><a href="${esc(rel(r.designPng))}"><img loading="lazy" src="${esc(rel(r.designPng))}" alt="design ${r.id}"></a></figure>
@@ -901,7 +938,7 @@ async function main() {
   const { chromium } = loadPlaywright()
   const browser = await chromium.launch({ executablePath: chromiumPath() })
   const diffPage = await (await browser.newContext()).newPage()
-  const ctx = { args, browser, states, tokens, thresholds, diffPage, sharedAccepts: loadSharedAccepts(args.assertions) }
+  const ctx = { args, browser, states, tokens, thresholds, diffPage, sharedAccepts: loadSharedAccepts(args.assertions), errata: loadErrata(args.errata, states) }
   let done = 0
   // The diff page is shared, so diffs queue on it; rendering runs in parallel.
   let chain = Promise.resolve()
@@ -918,7 +955,9 @@ async function main() {
   if (args.snapshot) { console.log(`saved ${results.filter(r => r.verdict === 'saved').length} screenshot(s) to ${args.snapshot}`); return results.some(r => r.verdict !== 'saved') ? 1 : 0 }
   writeReport(args, results, thresholds, mode)
   const n = v => results.filter(r => r.verdict === v).length
+  const kinds = k => results.filter(r => r.kind === k).length
   console.log(`\n${n('pass')} pass, ${n('fail')} fail, ${n('manual')} manual → ${path.join(args.out, 'index.html')}`)
+  console.log(`kinds: ${kinds('pixel')} pixel, ${kinds('structural')} structural, ${kinds('manual')} manual · ${results.filter(r => r.errata.length).length} frame(s) carry an erratum · tokens: ${Object.keys(tokens.base).length} from ${path.relative(PKG, args.tokens) || args.tokens}`)
   return n('fail') ? 1 : 0
 }
 

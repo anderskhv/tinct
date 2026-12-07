@@ -22,14 +22,25 @@ Date: 7 December 2026. Owner: Anders.
 | 2 | `DESIGN-RULES.md` | Every design decision, numbered. The highest authority | 20 min |
 | 3 | `ERRATA.md` | Frames known to contradict the rules, with rulings | 5 min |
 | 4 | `OWNER-APPROVALS.md` | What you may release and spend without asking | 2 min |
-| 5 | `SLICES.md` | Order of work, and what "done" means | 10 min |
-| 6 | `build/FLAG.md`, `build/STATE-PAGE.md`, `build/COMPARE.md`, `build/TESTS.md`, `build/RELEASE.md`, `build/DATA.md` | How it is built, switched, verified and released — written against the live code | 60 min |
-| 7 | `states/PRODUCTION-MAP.md`, `states/NEW-BEHAVIOUR.md` | A tour of the live reader, and every behaviour that does not exist yet | 30 min |
-| 8 | `spec/INTERACTION.md`, `spec/MOTION.md` (+ open `spec/motion-demo.html`) | Numbered behaviour rules; every animation with exact values | 45 min |
-| 9 | `tokens/tokens.css`, `tokens/measurements.md`, `tokens/inconsistencies.md` | Every value. Look things up here; do not read end to end | as needed |
-| 10 | `states/STATES.md` (or `states.json`) + `frames/` + `reference/` | Per frame: what it shows, where it lives in the code, the exact wording, what to change. Read a slice's frames when you start that slice | per slice |
+| 5 | `DESIGNER-DEFAULTS.md` | Every decision the designer made where the owner gave no ruling, in one list. Each is binding | 10 min |
+| 6 | `SLICES.md` | Order of work, and what "done" means | 10 min |
+| 7 | `build/FLAG.md`, `build/STATE-PAGE.md`, `build/COMPARE.md`, `build/TESTS.md`, `build/RELEASE.md`, `build/DATA.md` | How it is built, switched, verified and released — written against the live code | 60 min |
+| 8 | `states/PRODUCTION-MAP.md`, `states/NEW-BEHAVIOUR.md` | A tour of the live reader, and every behaviour that does not exist yet | 30 min |
+| 9 | `spec/INTERACTION.md`, `spec/MOTION.md` (+ open `spec/motion-demo.html`) | Numbered behaviour rules; every animation with exact values | 45 min |
+| 10 | `tokens/tokens.css`, `tokens/measurements.md`, `tokens/inconsistencies.md` | Every value. Look things up here; do not read end to end | as needed |
+| 11 | `states/STATES.md` (or `states/states.json`) + `frames/` + `reference/` | Per frame: what it shows, where it lives in the code, the exact wording, what to change. Read a slice's frames when you start that slice | per slice |
 
-`frames.json` is the index: 351 frames, ids `F001`–`F351`, in board order. Every file refers to frames by these ids.
+`frames.json` is the index: 351 frames, ids `F001`–`F351`, in board order. Every file refers to frames by these ids. Three frames share another frame's picture (F005 uses F002's, F009 uses F004's, F328 uses F323's), so `frames/` holds 348 pictures.
+
+Files you write or run, not read:
+
+| File | What it is |
+|---|---|
+| `QUESTIONS.md` | Your log of every decision the package did not make for you. The format is in the file |
+| `PROGRESS.md` | You create it at the package root: the evidence for each slice, ending with the section "For the owner" (`SLICES.md`) |
+| `build/check/validate-fixtures.mjs` | Checks every fixture in `states/states.json` against `build/STATE-PAGE.md`. Run it after any change to a fixture: `node docs/design/reader-redesign/build/check/validate-fixtures.mjs`. It must print `0 problems` |
+| `build/check/check-refs.py` | Checks every link, file path, frame id, rule number and section number written in the package. Run it after any change to a package file: `python3 docs/design/reader-redesign/build/check/check-refs.py`. It must print `0 problems` |
+| `HANDOVER-PROMPT.md` | The owner's message that started this job. Nothing to do with it |
 
 ## 3. What each kind of file is
 
@@ -40,7 +51,9 @@ Date: 7 December 2026. Owner: Anders.
 | Values | `tokens/` | The named colours, sizes and spacing, and the measured geometry of every layout and component | — |
 | State map | `states/` | For each frame: live component and file, the condition that produces it, exact wording, required changes, fixture | — |
 | Rules | `DESIGN-RULES.md`, `spec/` | Decisions and behaviour, numbered so they can be ticked off | Not suggestions |
-| Build docs | `build/` | The switch, the state page, the compare script, tests, release loop, data | — |
+| Designer defaults | `DESIGNER-DEFAULTS.md` | One list of every rule marked "(designer default)" in any file: a decision the designer made where the owner gave no ruling | Not optional, and not open to a better idea. Build each as written |
+| Index | `frames.json` | The 351 frame ids with section, row, caption and picture | — |
+| Build docs | `build/` | The switch, the state page, the compare script, tests, release loop, data; `build/check/` holds the two package checks | — |
 
 ## 4. Order of authority
 
@@ -48,11 +61,15 @@ When two sources disagree, the higher one wins. Do not average them.
 
 1. `DESIGN-RULES.md` (with `ERRATA.md` and `OWNER-APPROVALS.md`)
 2. `spec/INTERACTION.md`, then `spec/MOTION.md`
-3. `tokens/tokens.css` and `tokens/inconsistencies.md` (values)
+3. `tokens/tokens.css`, `tokens/measurements.md` and `tokens/inconsistencies.md` (colours, sizes, positions)
 4. `states/STATES.md` (wording, per-frame changes)
 5. The frame's picture (`frames/…png`)
 6. The frame's live reference (`reference/…html`)
 7. Production's current behaviour (for anything the design does not touch — see the table "Design silent → production stands" at the end of `spec/INTERACTION.md`)
+
+Files not in this list (`build/`, `states/NEW-BEHAVIOUR.md`, `states/PRODUCTION-MAP.md`, `DESIGNER-DEFAULTS.md`) explain or index what the ranked files decide. A size or colour written in `states/STATES.md` or `states/NEW-BEHAVIOUR.md` that differs from `tokens/` loses to `tokens/`. If one of them disagrees with a ranked file, the ranked file wins; write the disagreement in `QUESTIONS.md`.
+
+A rule marked "(designer default)" has the rank of the file it stands in. The mark says where the decision came from, not how firm it is.
 
 The repository's own rules (`AGENTS.md`, `CLAUDE.md`: release process, privacy, position invariants, no paid API calls in development) rank above all of this for anything that is not a design question.
 

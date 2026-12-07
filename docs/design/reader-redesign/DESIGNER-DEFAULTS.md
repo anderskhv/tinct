@@ -1,0 +1,232 @@
+# Designer defaults — one list of every decision the designer made
+
+What this file is: every rule in this package that is marked "(designer default)", collected in one table per subject. A designer default is a decision the designer made where the owner gave no ruling and production had no answer.
+When to read it: once before you start, and whenever you meet the mark "(designer default)" in another file.
+This file is an index. The rule itself stands in the file named in the column "Where it stands", and that file is where you read its exact values.
+
+## How firm a designer default is
+
+1. **Every row is binding.** Build it exactly as written, like any other rule. The mark says where the decision came from. It does not say the decision is open.
+2. Do not replace a designer default with your own idea, with production's behaviour, or with what a frame seems to show. Do not ask about it and do not list it as a question.
+3. A designer default has the rank of the file it stands in (`README.md` § 4). If a higher file contradicts it, the higher file wins, and you write the case in `QUESTIONS.md`.
+4. The column "Frames" names the frames that show the decision. "—" means no frame shows it: the row is then the only source, and it is still binding.
+5. If you find the mark in a file and no row for it here, the mark still binds. Add the row in the same pull request.
+
+The list has 167 rows.
+
+## 1. Behaviour
+
+Each rule is written in full in `spec/INTERACTION.md` under its number. The line here says what the rule decides.
+
+| Id | Where it stands | What was decided | Frames |
+|---|---|---|---|
+| D-001 | `spec/INTERACTION.md` R-036 | The order in which Escape closes things | — |
+| D-002 | `spec/INTERACTION.md` R-037 | `?` opens the command list | F036 |
+| D-003 | `spec/INTERACTION.md` R-038, R-039 | Tab order; opening a card from the keyboard | F304 |
+| D-004 | `spec/INTERACTION.md` R-040 | Held page keys never queue turns | — |
+| D-005 | `spec/INTERACTION.md` R-043 | Cards scroll inside; the page behind is frozen | F083, F189 |
+| D-006 | `spec/INTERACTION.md` R-061 | Header lit while a panel is open or focus is in it | F111, F304 |
+| D-007 | `spec/INTERACTION.md` R-071 | Where focus lands when a panel opens (other than contents and search) | F111, F128 |
+| D-008 | `spec/INTERACTION.md` R-073 | A click on the live page closes an Aa panel and does nothing else | F146–F151 |
+| D-009 | `spec/INTERACTION.md` R-084 | A phone card opened from another replaces it | F153, F165, F166 |
+| D-010 | `spec/INTERACTION.md` R-097 | The "copied" line and its `2000 ms` | F097, F099 |
+| D-011 | `spec/INTERACTION.md` R-121 | A follow-up from a define card becomes a saved Ask | F091 |
+| D-012 | `spec/INTERACTION.md` R-154 | Priority between quiet lines | — |
+| D-013 | `spec/INTERACTION.md` R-165 | Marks and cards work on both Compare pages | F324 |
+| D-014 | `spec/INTERACTION.md` R-179, R-180, R-181 | Accessible names for marks; live-region politeness; no announcement of the word marker | F085, F213, F304 |
+
+## 2. Motion
+
+Each motion is written in full in `spec/MOTION.md` under its number, with every value. The line here names what was defined.
+
+| Id | Where it stands | What was decided | Frames |
+|---|---|---|---|
+| D-015 | `spec/MOTION.md` § 0.4 | reduced-motion cross-fade length `200 ms` `linear` | — |
+| D-016 | `spec/MOTION.md` M-01 | the closed book sized as the title page's right page | F001, F002 |
+| D-017 | `spec/MOTION.md` M-02 | phone opening: `520 ms` grow, then leave by M-07 at once, total `840 ms` | F003, F004 |
+| D-018 | `spec/MOTION.md` M-04 | resolve fade `240 ms` `ease-out`; page swapped without a turn when a late place arrives | F037–F043 |
+| D-019 | `spec/MOTION.md` M-06 | the backward turn (mirror image) | F023, F238, F305 |
+| D-020 | `spec/MOTION.md` M-07 | plays on release, no finger-follow; a vertical swipe slides horizontally | F024, F025, F243 |
+| D-021 | `spec/MOTION.md` M-08 | jumps are instant | F017–F019, F235 |
+| D-022 | `spec/MOTION.md` M-09 | lit → quiet `240 ms`; `3000 ms` pointer idle; margin reader thresholds `24px` down / `8px` up; lit while a panel is open; lit at a chapter end | F018, F021, F022 |
+| D-023 | `spec/MOTION.md` M-10 | all panel timings: bar `120 ms`, unroll `220 ms`, content `120 ms` after `80 ms`, scrim `220 ms`, close `160 ms`, panel switching, content swaps | F111, F112, F141, F146, F155, F156, F295 |
+| D-024 | `spec/MOTION.md` M-11 | dismiss `160 ms` `card-in`; scrim out `160 ms` | F068, F090, F093, F107, F152, F165, F188, F308 |
+| D-025 | `spec/MOTION.md` M-12 | phone t menu and full-page contents timings | F113, F124, F130, F136, F157 |
+| D-026 | `spec/MOTION.md` M-14 | primer and summary cards growing from their link; closing into the selection origin; two cards swapping; card removed on page turn; no height animation while streaming; margin-reader expand `220 ms` / collapse `180 ms`; margin-reader arrival `180 ms` | F027, F033, F077, F079, F088 |
+| D-027 | `spec/MOTION.md` M-15 | the page fading to `.78` in `200 ms` | — |
+| D-028 | `spec/MOTION.md` M-17 | the seed used while selecting; the left-to-right wipe `140 ms` per line with `60 ms` stagger; colour cross-fade `120 ms`; removal fade `160 ms` | F069, F071–F076 |
+| D-029 | `spec/MOTION.md` M-18 | thin pass fading in `320 ms` `ease-out` | F088, F091, F102 |
+| D-030 | `spec/MOTION.md` M-19 | underline and number drawn at the first save while the card stays open | F077, F078, F080, F081 |
+| D-031 | `spec/MOTION.md` M-20 | More unrolling from the bar in `160 ms` | F063–F068 |
+| D-032 | `spec/MOTION.md` M-21 | e-ink: the wash is `rgba(0,0,0,.16)` | F213–F218 |
+| D-033 | `spec/MOTION.md` M-23 | ribbon in `240 ms` / out `160 ms`; controls fade; label cross-fade `120 ms` | F213–F215, F219, F221, F223, F233 |
+| D-034 | `spec/MOTION.md` M-25 | how "back to the voice ↓" returns; the reduced-motion replacement for the glide | F234–F247 |
+| D-035 | `spec/MOTION.md` M-26 | every value of the quiet line: `240 ms` in after `400 ms`, `160 ms` out, `120 ms` progress swap | F042–F053, F300 |
+| D-036 | `spec/MOTION.md` M-27 | card shrinking to its number's point; number fade `160 ms` | F085–F087 |
+| D-037 | `spec/MOTION.md` M-29 | caret blink `1000 ms` | F109, F194 |
+| D-038 | `spec/MOTION.md` M-30 | theme colours changing over `180 ms` | F146, F152, F316–F320 |
+| D-039 | `spec/MOTION.md` M-31 | layout change fade `240 ms`; edition change `120 ms` out / `240 ms` in | F146–F154, F295–F297, F306, F307 |
+| D-040 | `spec/MOTION.md` M-32 | no linked hover highlight between the two pages | F323–F325 |
+| D-041 | `spec/MOTION.md` M-33 | minimised strip fade `160 ms`; "moved to chapter 2 · undo" stays `6000 ms` | F180, F185, F190, F198–F208, F258, F259 |
+| D-042 | `spec/MOTION.md` § 10 | full-screen hint stays `4000 ms` | — |
+
+## 3. New behaviour
+
+Each item is written in full in `states/NEW-BEHAVIOUR.md` under its number.
+
+| Id | Where it stands | What was decided | Frames |
+|---|---|---|---|
+| D-043 | `states/NEW-BEHAVIOUR.md` N-04 | Page of a mark in chapter c = first page of c + `Math.floor(wordsBeforeMark / wordsPerPage)`; when chapter c's text is not in memory, use the first page of c. `wordsPerPage` is `measuredWordsPerPage` in a paged layout; in the margin reader it is the value stored for the two-page layout on this device, and 300 when none is stored. | F020–F023, F111–F116, F128–F130, F134–F138, F287–F290 |
+| D-044 | `states/NEW-BEHAVIOUR.md` N-11 | When the text request has been pending for more than 400 ms, show the chapter head (number and name come from the contents list, already in memory) and draw the lines as bars: 9 px high, 2 px radius, `rgba(32,26,19,.08)`, full measure, at the text's line spacing; a 71 px square in the same colour stands for the initial with the first three bars beside it; the last bar of each paragraph is 70% wide (F272 draws 94% and 70%). | F272 |
+| D-045 | `states/NEW-BEHAVIOUR.md` N-12 | On entering full screen, one key hint under the book for 4 s, once per session. | F036 |
+| D-046 | `states/NEW-BEHAVIOUR.md` N-15 | Take it from the chapter text that contents already loads for search (`LabContentsV2.tsx:79`, `:309` `onWarmChapter`): warm the chapters of the book whose view is open, and show a row without a title until its text arrives. | F117–F127 |
+| D-047 | `states/NEW-BEHAVIOUR.md` N-16 | The suggestion: compare the query with the distinct words of the chapters in memory, edit distance 1, most frequent wins; no network call. | F128–F131, F313, F314 |
+| D-048 | `states/NEW-BEHAVIOUR.md` N-27 | Define cards saved before the switch stay in the reader's history; do not delete stored data: leave them out of the numbered list and out of the Notes & highlights tab. | F091–F093 |
+| D-049 | `states/NEW-BEHAVIOUR.md` N-34 | Store the kept question in `sessionStorage` under a key that starts with `tinct:` and includes the card's id, send it once after the return from `labSignInHref` (`app/src/lab/signInEntry.ts`), then delete the key. | F275–F278 |
+| D-050 | `states/NEW-BEHAVIOUR.md` N-38 | Connecting adds the line "you are talking with an AI voice" for the first 4 s. | F180, F185, F190, F198–F202, F204–F208, F258–F261, F279, F280 |
+| D-051 | `states/NEW-BEHAVIOUR.md` N-45 | During the rest the state is still playing: do not show the paused transport, and do not count the rest toward a guest's five minutes (`app/src/lab/useLabListenTrial.ts:25-93`). | F235, F236, F240, F241, F245, F246 |
+| D-052 | `states/NEW-BEHAVIOUR.md` N-47 | The line with no action leaves after 6 s or on the next tap on the page. | F248, F249, F262–F267, F270 |
+| D-053 | `states/NEW-BEHAVIOUR.md` N-48 | The top bar returns on the first page turn inside chapter 1. | F002, F004–F012 |
+| D-054 | `states/NEW-BEHAVIOUR.md` N-50 | Order when several apply: whole-book line, then account line; the offline line takes the account line's place. | F013–F016, F271 |
+| D-055 | `states/NEW-BEHAVIOUR.md` N-60 | "about {time}" is the part's word count ÷ 250 words per minute: under 50 minutes "about {n} minutes" with n rounded to the nearest 5, otherwise the nearest half hour ("about 1 hour", "about 1½ hours"). | F342 |
+| D-056 | `states/NEW-BEHAVIOUR.md` N-61 | Verse: one line per verse line, ragged right, no hyphenation, a 1.4em indent on a turned-over line; every tenth line numbered in the outer margin, only for books whose edition data carries line numbers. | F338–F341, F343–F345 |
+| D-057 | `states/NEW-BEHAVIOUR.md` N-61 | The letter rule: leading paragraphs shorter than 60 characters that end in a full stop, at most two. | F338–F341, F343–F345 |
+| D-058 | `states/NEW-BEHAVIOUR.md` N-66 | Desktop: the switch "ORIGINAL · MODERN · BOTH" at the right of the header before the t; no ▶, no Aa, and no edition part, since the switch names the edition. | F327–F329 |
+
+## 4. Rulings on single frames
+
+Each ruling stands in the block of the first frame named, in `states/STATES.md` and `states/states.json`. Several repeat a ruling of sections 1 to 3 for the frame that shows it.
+
+| Id | Where it stands | What was decided | Frames |
+|---|---|---|---|
+| D-059 | `states/STATES.md` F002 | Map Easy=2, Medium=3, Hard=4 dots and add ratings for editions that have none. | F002, F004–F013 |
+| D-060 | `states/STATES.md` F008 | The top bar returns on the first page turn inside chapter 1. | F008 |
+| D-061 | `states/STATES.md` F014 | When this line shows, the whole-book line of F013 sits above it. | F014 |
+| D-062 | `states/STATES.md` F036 | On entering full screen show this key hint once per session under the book for 4 s, then fade. | F036 |
+| D-063 | `states/STATES.md` F108 | Waiting: three dots pulsing in sequence (1.2 s loop) in the answer area. | F108 |
+| D-064 | `states/STATES.md` F120 | The list opens scrolled so the current row is the sixth row from the top. | F120 |
+| D-065 | `states/STATES.md` F150 | The sample text is the opening words of the open book (first three words of chapter 1, ending with a full stop). | F150, F151, F154 |
+| D-066 | `states/STATES.md` F163 | Difficulty as dots replaces production's words: Easy = 2 filled, Medium = 3, Hard = 4. | F163, F164, F166, F167 |
+| D-067 | `states/STATES.md` F198 | Under the connecting line, add the disclosure "you are talking with an AI voice" in small italic grey. It stays for the first 4 s of the call, then leaves. | F198 |
+| D-068 | `states/STATES.md` F213 | While `listen.chapterDurationEstimated` is true the total is prefixed "~". | F213–F218, F220, F222, F224, F234, F238, F239, F243 |
+| D-069 | `states/STATES.md` F257 | After the failure the thread scrolls so the line is in view (the frame shows the card before that scroll). | F257 |
+| D-070 | `states/STATES.md` F266 | The bar leaves after 6 s or on the next tap on the page. | F266 |
+| D-071 | `states/STATES.md` F272 | Chapter text request pending for more than 400 ms while the chapter head is known from the contents data. | F272 |
+| D-072 | `states/STATES.md` F272 | The last bar of each paragraph is 70% wide (F272 draws 94% and 70%). | F272 |
+| D-073 | `states/STATES.md` F275 | After sign-in the kept question is sent (store it in sessionStorage under the card's id). | F275–F278 |
+| D-074 | `states/STATES.md` F287 | The edition control shows the short name of the translation: "Berean Standard", "King James", "World English", "WEB Catholic" (for the three the frames do not show). | F287–F289, F291 |
+| D-075 | `states/STATES.md` F289 | A line too long for the measure turns over with a further 1.2em indent (no frame shows a turned-over line). | F289, F292 |
+| D-076 | `states/STATES.md` F289 | Rule to tell poetry from prose in a Bible chapter: a paragraph that does not begin with a verse number and follows one that does is a continuation line; a chapter where more than half the paragraphs are continuation lines is set as poetry. | F289, F292 |
+| D-077 | `states/STATES.md` F295 | Dots replace production's Easy / Medium / Hard words (Easy 2, Medium 3, Hard 4). | F295 |
+| D-078 | `states/STATES.md` F297 | Production's version pill (the edition's name shown for about one second after a switch on the phone) stays, restyled as a quiet line in the foot position. | F297 |
+| D-079 | `states/STATES.md` F304 | The tooltip adds " · t", the glyph on the button; it appears on keyboard focus and after 600 ms of hover. | F304 |
+| D-080 | `states/STATES.md` F311 | The hint line is new copy; on touch devices it reads "hold a passage to highlight it or write a note". | F311, F312 |
+| D-081 | `states/STATES.md` F327 | The header's edition part is not shown in free mode: the switch names the edition (the frame still draws "· original · 1851 ∨"). | F327 |
+| D-082 | `states/STATES.md` F332 | Under the chapter name, in place of "⁂ primer · summary", the source line "from your pdf · {author}, {title}" in spaced small caps; "⁂ primer · summary" follows on the next line when the book has AI turned on. | F332 |
+| D-083 | `states/STATES.md` F341 | A book with no `short` entry shows its title, cut with "…" where the bar is too narrow. | F341 |
+| D-084 | `states/STATES.md` F342 | Reading time of a part: words in the part / 250 words per minute, under 50 minutes "about {n} minutes" with n rounded to the nearest 5, else the nearest half hour ("about 1 hour", "about 1½ hours"). | F342 |
+| D-085 | `states/STATES.md` F343 | Every tenth line carries its number in small grey figures in the outer margin (only for books whose edition data has line numbers; Paradise Lost's text carries them). | F343 |
+| D-086 | `states/STATES.md` F345 | Rule to find the lines: leading paragraphs shorter than 60 characters that end in a full stop and contain no verb-length sentence are address/date lines (at most two). | F345 |
+
+## 5. Data, tests, the switch, the state page, compare
+
+| Id | Where it stands | What was decided | Frames |
+|---|---|---|---|
+| D-087 | `build/DATA.md` § 1 | A psalm takes its initial on its title line when it has one, and on its first verse line when it has none, set beside the lines as in F343. | F047, F289, F292, F343 |
+| D-088 | `build/DATA.md` § 2 | A book with no entry in the cloth table gets the default cloth `#3b3329` → `#2d271f`. A reader's own book or PDF always uses the default. | — |
+| D-089 | `build/DATA.md` § 3 | Difficulty "Medium" is three filled dots of five (Easy two, Hard four). | F002, F004–F012, F163, F164, F166, F167, F295 |
+| D-090 | `build/DATA.md` § 4 | While the chapter's audio length is still an estimate, the total is prefixed with "~": `2:28 / ~14:12`. | F213 |
+| D-091 | `build/DATA.md` § 5 | The End page of a book read on one day shows "read on 7 December" in place of the begun and finished line. | F301–F303 |
+| D-092 | `build/DATA.md` § 9 | Registry titles are not changed. Display titles, subtitles and short titles come from the table `DISPLAY_TITLES`, which has two entries. | F341 |
+| D-093 | `build/FLAG.md` § 9 | The watch after the switch is turned on for everyone (step R2) lasts at least 14 days. | — |
+| D-094 | `build/STATE-PAGE.md` § 6 | The fixed list of `data-testid` names of the new reader, all starting with `nr-`. | — |
+| D-095 | `build/COMPARE.md` § 5 | Fewer than 10 elements in the whole project may carry `data-compare="ignore"`. | — |
+| D-096 | `build/TESTS.md` § 5 | The performance budgets V1 to V9. | — |
+| D-097 | `build/TESTS.md` § 5, "Interface language" | A string the new reader words differently from production is a new row of `READER_COPY`; new rows have keys that start with `nr.`. | — |
+| D-098 | `states/STATES.md`, "Copy rules that hold in every frame" | Text checks compare copy without regard to case; CSS sets capitals and small caps. | — |
+
+## 6. Token values no frame shows
+
+These tokens have a value in a theme that no frame draws. The value in `tokens/tokens.css` is the value to build. `tokens/tokens.json` lists the same themes per token in `designer_default`.
+
+| Id | Where it stands | What was decided | Frames |
+|---|---|---|---|
+| D-099 | `tokens/tokens.css` `--nr-chrome-paper-dim` | Header text on the margin reader while reading (header quiet; spec/MOTION.md M-09). Book `#a59c88`; Dark `#5d5b58`; E-ink `#000000`. | — |
+| D-100 | `tokens/tokens.css` `--nr-room-margin` | Room behind the margin-reader sheet; also the header background in the margin reader. Light `#d6cfbf`; White `#e9e9e6`; E-ink `#ffffff`. | — |
+| D-101 | `tokens/tokens.css` `--nr-card` | Card background (explain, ask, define, your note, primer, summary, selection bar, More list). Light `#fffdf8`; White `#ffffff`; Dark `#27282c`; E-ink `#ffffff`. | — |
+| D-102 | `tokens/tokens.css` `--nr-sheet` | Phone bottom-sheet background. Light `#fffdf8`; White `#ffffff`; Dark `#27282c`; E-ink `#ffffff`. | — |
+| D-103 | `tokens/tokens.css` `--nr-panel` | Desktop panel background (contents, Aa, t menu, chat, Talk, catch me up) and the header strip above an open panel. Light `#fffdf8`; White `#ffffff`; E-ink `#ffffff`. | — |
+| D-104 | `tokens/tokens.css` `--nr-chrome-dim` | Header text over the spread room while reading (header quiet; spec/MOTION.md M-09). Light `#a59c88`; White `#a59c88`; Dark `#5d5b58`; E-ink `#000000`. | — |
+| D-105 | `tokens/tokens.css` `--nr-quiet-link-room` | Link of a quiet line that sits on the dark spread room (foot line). Light `#1f4a5c`; White `#1f4a5c`; Dark `#b3aea4`; E-ink `#000000`. | — |
+| D-106 | `tokens/tokens.css` `--nr-quiet-sep-room` | Middle dot of a quiet line on the dark spread room. Light `#635b50`; White `#5c5c5c`; Dark `#8f8b84`; E-ink `#000000`. | — |
+| D-107 | `tokens/tokens.css` `--nr-row-line` | Hairline under a settings row. Dark `rgba(255,255,255,.08)`; E-ink `#000000`. | — |
+| D-108 | `tokens/tokens.css` `--nr-head-line` | Hairline under a panel head row and between Chat / Talk. Dark `rgba(255,255,255,.08)`; E-ink `#000000`. | — |
+| D-109 | `tokens/tokens.css` `--nr-label-line` | Hairline under a tool panel label row ("chat", "talk", "catch me up"). Dark `rgba(255,255,255,.08)`; E-ink `#000000`. | — |
+| D-110 | `tokens/tokens.css` `--nr-ink-note` | Text you wrote: your note, your question in a thread, typed text in an ask field. Dark `#cfcac0`; E-ink `#000000`. | — |
+| D-111 | `tokens/tokens.css` `--nr-placeholder` | Placeholder text in ask fields; close x on cards; panel tools. Dark `#8f8b84`; E-ink `#000000`. | — |
+| D-112 | `tokens/tokens.css` `--nr-note-mine-label` | "your note" label in the notes column. Dark `#c2bba9`; E-ink `#000000`. | — |
+| D-113 | `tokens/tokens.css` `--nr-note-entry-rule` | 2px rule left of a note in the notes & highlights list. Dark `#8f8778`; E-ink `#000000`. | — |
+| D-114 | `tokens/tokens.css` `--nr-note-mine-open` | Underline of your note while its card is open; the passage also gets a wash rgba(166,124,18,.10) from 6% to 90%. Dark `rgba(194,187,169,.85)`; E-ink `#000000`. | — |
+| D-115 | `tokens/tokens.css` `--nr-note-ai-open` | Underline of an AI passage while its card is open: box-shadow inset 0 -1.5px 0 in the accent colour. Dark `#b3aea4`; E-ink `#000000`. | — |
+| D-116 | `tokens/tokens.css` `--nr-sheet-spine` | Spine shade down the left 44px of a margin-reader sheet. Dark `none`; E-ink `none`. | — |
+| D-117 | `tokens/tokens.css` `--nr-field-line` | 1px outline of ask fields, text areas and outlined pills. Dark `rgba(255,255,255,.14)`; E-ink `#000000`. | — |
+| D-118 | `tokens/tokens.css` `--nr-field-fill` | Ask field fill. Dark `rgba(255,255,255,.04)`; E-ink `#ffffff`. | — |
+| D-119 | `tokens/tokens.css` `--nr-bubble` | Your message bubble in a chat thread; the chapter pill on the phone uses rgba(32,26,19,.07). Dark `rgba(207,202,192,.08)`; E-ink `#ffffff`. | — |
+| D-120 | `tokens/tokens.css` `--nr-grab` | Grab handle of a phone sheet (38 x 5, radius 3). Dark `#45474a`; E-ink `#000000`. | — |
+| D-121 | `tokens/tokens.css` `--nr-track` | Slider track (2px high); slider knob is 18 x 18, #fffdf8. Dark `#45474a`; E-ink `#000000`. | — |
+| D-122 | `tokens/tokens.css` `--nr-pill-on-fill` | Chosen edition pill: fill = ink, text = paper. Dark `#cfcac0`; E-ink `#000000`. | — |
+| D-123 | `tokens/tokens.css` `--nr-scrim-sheet` | Scrim behind a phone sheet and behind the phone t menu. Dark `rgba(0,0,0,.45)`; E-ink `rgba(0,0,0,.2)`. | — |
+| D-124 | `tokens/tokens.css` `--nr-scrim-panel` | Scrim behind the contents panel on desktop. Dark `rgba(0,0,0,.3)`; E-ink `rgba(0,0,0,.1)`. | — |
+| D-125 | `tokens/tokens.css` `--nr-scrim-menu` | Scrim behind the t menu on desktop. Dark `rgba(0,0,0,.3)`; E-ink `rgba(0,0,0,.1)`. | — |
+| D-126 | `tokens/tokens.css` `--nr-sh-card` | Spread card. Dark `0 0 0 1px rgba(255,255,255,.08), 0 16px 36px rgba(0,0,0,.5)`; E-ink `0 0 0 1px #000000`. | — |
+| D-127 | `tokens/tokens.css` `--nr-sh-card-margin` | Card in the margin-reader notes column. Dark `0 10px 30px rgba(0,0,0,.4), 0 0 0 1px rgba(255,255,255,.08)`; E-ink `0 0 0 1px #000000`. | — |
+| D-128 | `tokens/tokens.css` `--nr-sh-bar` | Selection bar. Dark `0 0 0 1px rgba(255,255,255,.08), 0 10px 26px rgba(0,0,0,.5)`; E-ink `0 0 0 1px #000000`. | — |
+| D-129 | `tokens/tokens.css` `--nr-sh-menu` | More list. Dark `0 0 0 1px rgba(255,255,255,.08), 0 16px 36px rgba(0,0,0,.5)`; E-ink `0 0 0 1px #000000`. | — |
+| D-130 | `tokens/tokens.css` `--nr-sh-sheet` | Phone bottom sheet. Dark `0 -8px 30px rgba(0,0,0,.5)`; E-ink `0 0 0 1px #000000`. | — |
+| D-131 | `tokens/tokens.css` `--nr-sh-phone-menu` | Phone t menu. Dark `0 22px 34px rgba(0,0,0,.5)`; E-ink `0 0 0 1px #000000`. | — |
+| D-132 | `tokens/tokens.css` `--nr-sh-sheet-edge` | Hairline round a margin-reader sheet. Dark `0 0 0 1px rgba(255,255,255,.04)`; E-ink `0 0 0 1px #000000`. | — |
+| D-133 | `tokens/tokens.css` `--nr-sh-tray` | Speed tray. Dark `0 -10px 24px rgba(0,0,0,.4)`; E-ink `0 0 0 1px #000000`. | — |
+| D-134 | `tokens/tokens.css` `--nr-panel-line` | Hairline between panel regions; also the 1px line under the header when a panel is open. E-ink `#000000`. | — |
+| D-135 | `tokens/tokens.css` `--nr-audio-trail` | Words the voice has already read. E-ink `#6b6b6b`. | — |
+| D-136 | `tokens/tokens.css` `--nr-audio-word` | Wash behind the word being read: background plus box-shadow 0 0 0 2.5px of the same colour, radius 3px. E-ink `#dcdcdc`. | — |
+| D-137 | `tokens/tokens.css` `--nr-focus-ring` | Keyboard focus ring: outline 2px solid, outline-offset 2px (../DESIGN-RULES.md 17.1), border-radius 5px. E-ink `#000000`. | — |
+| D-138 | `tokens/tokens.css` `--nr-sh-panel` | Desktop panels. E-ink `0 0 0 1px #000000`. | — |
+| D-139 | `tokens/tokens.css` `--nr-sh-header-open` | Header while a panel is open. E-ink `0 0 0 1px #000000`. | — |
+
+## 7. Values where frames disagree, and measured sizes
+
+| Id | Where it stands | What was decided | Frames |
+|---|---|---|---|
+| D-140 | `tokens/inconsistencies.md` § 1, row 1 | Dark theme: page, secondary text, accent: page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4` | F073, F114–F117, F216–F218, F230, F232, F319, F321 |
+| D-141 | `tokens/inconsistencies.md` § 1, row 4 | The ⁂ sign in the primer line: 16.1px, no tracking | F008, F017, F024, F028–F031, F063–F073, F097–F099, F101 |
+| D-142 | `tokens/inconsistencies.md` § 1, row 5 | Phone tool sheet "chat": label and top corners: label small caps 14px with the rule. Radius: 22px; 14px only while the sheet sits on the keyboard. | F143–F145, F188–F192, F196, F204–F207, F212, F257, F260, F261, F269, F280, F286, F309 |
+| D-143 | `tokens/inconsistencies.md` § 1, row 8 | Margin reader: chapter head below the sheet top: 84px | F017, F064, F071, F146, F148, F150, F155, F161, F163, F168, F171, F173, F178–F180 |
+| D-144 | `tokens/inconsistencies.md` § 1, row 9 | Margin reader: scroll area and its edge fades: ends at y 886; fades 26px top, 30px bottom. While the audio ribbon shows: no bottom fade, the ribbon covers the last 58px. | F017–F019, F064, F071, F146, F148, F150, F155, F161, F163, F168, F171, F173, F178–F180 |
+| D-145 | `tokens/inconsistencies.md` § 1, row 10 | Card in the notes column: padding and outline: padding 13px 16px 12px; outline `rgba(32,26,19,.07)`; note tools system UI 700 13.5px (as F077) | F056, F060, F079, F089, F092, F096, F104, F105, F109, F181, F182, F253, F276, F282, F335–F337 |
+| D-146 | `tokens/inconsistencies.md` § 1, row 11 | AI use row in the t menu and in limit messages: padding: 6px 0 | F158, F281–F286 |
+| D-147 | `tokens/inconsistencies.md` § 1, row 13 | Chapter head rule in the audio frames: opacity 1 | F008, F017, F023, F024, F213–F249, F262–F267, F270 |
+| D-148 | `tokens/inconsistencies.md` § 1, row 14 | Book shadow and cloth sheen in the audio frames: `rgba(0,0,0,.55)` and `rgba(255,240,210,.09)` | F021, F023, F214, F221, F222, F229, F238–F242, F248, F262–F264 |
+| D-149 | `tokens/measurements.md` § 1, "Rules that hold in every layout" | Window height other than 900px (spread): header 56px and the margins stay; the page and the text block grow or shrink in whole lines of 29.25px | — |
+| D-150 | `tokens/measurements.md` § 4 | Header: back arrow: Hit area 44 x 56 (full header height). | F021 |
+| D-151 | `tokens/measurements.md` § 4 | Header: play icon: Hit area 44 x 56, centred on the glyph. | F111 |
+| D-152 | `tokens/measurements.md` § 4 | Header: Aa: Hit area 44 x 56. | F111 |
+| D-153 | `tokens/measurements.md` § 4 | Header: t: Hit area 44 x 56. | F111 |
+| D-154 | `tokens/measurements.md` § 4 | Phone: chapter pill: Hit area 44px high. | F025 |
+| D-155 | `tokens/measurements.md` § 4 | Phone: t: Hit area 44 x 44. | F143 |
+| D-156 | `tokens/measurements.md` § 4 | Selection bar button, phone: Hit area 44px high. | F065 |
+| D-157 | `tokens/measurements.md` § 4 | Swatch, phone: Hit area 44 x 44. | F065 |
+| D-158 | `tokens/measurements.md` § 4 | Card close x: Hit area 32 x 32 on desktop, 44 x 44 on phone. | F088 |
+| D-159 | `tokens/measurements.md` § 4 | Ask buttons (mic, Talk, send): each icon: Phone hit area 44px high. | F088 |
+| D-160 | `tokens/measurements.md` § 4 | Contents row, phone: Hit area 44px high. | F113 |
+| D-161 | `tokens/measurements.md` § 4 | Slider knob: Hit area 44 x 44. | F146 |
+| D-162 | `tokens/measurements.md` § 4 | Edition pill, phone: Hit area 44px high. | F009 |
+| D-163 | `tokens/measurements.md` § 4 | Ribbon: play / pause, phone: Hit area 44 x 44. | F215 |
+| D-164 | `tokens/measurements.md` § 4 | Ribbon: speed chip: Hit area 44px high on phone. | F214 |
+| D-165 | `tokens/measurements.md` § 4 | Margin number: Hit area 44 x 44 centred on the figure. | F021 |
+
+## 8. Errata rulings
+
+| Id | Where it stands | What was decided | Frames |
+|---|---|---|---|
+| D-166 | `ERRATA.md`, row F327 | No edition part in free mode; the switch "original · modern · both" names the edition | F327 |
+| D-167 | `ERRATA.md`, row F257 | After the failure the thread scrolls so the line is in view | F257 |
