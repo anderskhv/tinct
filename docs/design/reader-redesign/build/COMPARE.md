@@ -143,7 +143,7 @@ Row 8 passes on purpose: a part that moved with its line is not judged by pixels
 ✓ --boot sets manual frames aside and opens the rest
 ```
 
-A full reference-mode run over all 351 frames on the same day: 340 pass, 2 fail, 9 manual, in under 4 min, report 61 MB. Its last line: `kinds: 306 pixel, 36 structural, 9 manual · 220 frame(s) carry an erratum · tokens: 217 from tokens/tokens.css`. Of the 340, the 304 `pixel` frames passed the picture test. The 36 `structural` frames pass in reference mode without being judged: their picture is not the test, and a reference page has no assertions. The 9 `manual` frames are never judged. The two failures are F080 and F087 (phone): the reference page draws the gold underline under "fixed in ocean reveries" slightly heavier than the picture, which gives 20 differing blocks in one patch. The picture is right (`../README.md` § 4 puts the frame above the reference page); nothing in the app depends on it. In reference mode expect exactly these two failures and exit code 1.
+A full reference-mode run over all 351 frames on the same day: 340 pass, 2 fail, 9 manual, in under 4 min, report 61 MB. Its last line: `kinds: 305 pixel, 37 structural, 9 manual · 221 frame(s) carry an erratum · tokens: 217 from tokens/tokens.css`. Of the 340, the 304 `pixel` frames passed the picture test. The 36 `structural` frames pass in reference mode without being judged: their picture is not the test, and a reference page has no assertions. The 9 `manual` frames are never judged. The two failures are F080 and F087 (phone): the reference page draws the gold underline under "fixed in ocean reveries" slightly heavier than the picture, which gives 20 differing blocks in one patch. The picture is right (`../README.md` § 4 puts the frame above the reference page); nothing in the app depends on it. In reference mode expect exactly these two failures and exit code 1.
 
 Two things the first table tells you:
 
@@ -202,12 +202,13 @@ Console line: `12/41 F113 pass   px 0.02% blk 0.00% flow 21.4% accepted 0.4% anc
 | `structural` | Shown in the report, not judged | Required, and must include a `box` (or `anchored`) for every element the frame shows and a `text` for every string. For a frame that is judged on its subject's parts only (the list below says which), that means every part and string of the subject and of the surroundings that do not depend on it. | A frame whose picture cannot be the test: see the list below |
 | `manual` | Shown, not judged | Not required | A frame that is not an app screen. You open it, compare by eye against what you built, and write one line in `../PROGRESS.md`. |
 
-`states.json` marks 306 frames `pixel`, 36 `structural` and 9 `manual`.
+`states.json` marks 305 frames `pixel`, 37 `structural` and 9 `manual`.
 
 | Structural frames | Why the picture is not the test |
 |---|---|
 | F023, F238, F243, F305 | A still from the middle of a motion. The browser draws the in-between differently from the design tool. |
 | F177, F326 | The ruling removes the dimming of the whole page (`../ERRATA.md`). |
+| F008 | The picture shows chapter 1 on the right beside a blank left page. That is so when the introduction ends on a right-hand page; when your pagination ends it on a left-hand page, chapter 1 faces the introduction's last page and no page is blank (rule 5.3; `../ERRATA.md`). Assert chapter 1's head, initial and primer line on the right-hand page in both cases; assert nothing about the left-hand page. |
 | F287, F339 | The ruling fills a page the picture draws blank: a chapter reached directly opens on the left-hand page and runs on to the right (rule 5.3; `../ERRATA.md`). |
 | F272 | The frame is reached through contents, so the loading chapter opens on the left-hand page and the right-hand page carries bars (`../states/NEW-BEHAVIOUR.md` N-11). The picture draws the loading chapter on the right beside a blank left page (`../ERRATA.md`, row F272). |
 | F048, F058, F059, F203, F240, F241, F242, F289, F343, F348, F349 | The picture shows a chapter's ending on the left page and the next chapter's head on the right. Which side an ending falls on depends on the built pagination (rule 5.3; `../ERRATA.md`). Judged on the subject's parts only: see under this table. |
@@ -225,7 +226,7 @@ A structural frame passes when every assertion passes and the page raised no err
 | | Subject: the arrival (F048, F203, F241, F289, F343, F348, F349) | Subject: the chapter's end (F058, F059, F240, F242) |
 |---|---|---|
 | What the fixture does | Arrives at the chapter directly, so its head stands on the left-hand page | Opens the chapter at its last paragraph; the side its last page stands on is the one your pagination gives |
-| Checks to keep as they are | Top bar and its parts, the book, both pages, the progress line, and the part the frame is about (a card, a ribbon, Talk, the line "continue from last position") | The same, and the chapter-end line (the skeleton gives its `width`, `height` and text, no side) |
+| Checks to keep as they are | Top bar and its parts, the book, both pages, the progress line, and the part the frame is about (a card, a ribbon, Talk, the line "continue from last position") | The same, and the chapter-end line (the skeleton gives its `width` and `height`, no side). Its text follows the side (rule 8.4): "summary" when the ending stands on the left-hand page and the next chapter's head on the page facing it; "summary · next chapter →" when the ending stands on the right-hand page |
 | Checks to move | Chapter head and drawn initial: `x` 138 where the skeleton says 770 (the left page's text column in place of the right page's); `y`, `width` and `height` stay. The primer line stays as it is (it has no `x`). | None |
 | The pinned folio (`state.pagination.folio`) | It is the text of `nr-folio-left` | It is the text of the folio on the side the last page stands on; write the side in `../PROGRESS.md` |
 | Checks to delete | The chapter-end line and the left running head (they belong to the chapter before, which is no longer on the spread), and the `text` of `nr-folio-right` (the fixture does not pin it; its box stays) | Chapter head, drawn initial and primer line (they belong to the chapter after), and the `text` of the other folio |

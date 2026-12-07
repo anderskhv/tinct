@@ -1054,6 +1054,19 @@ async function runFrame(ctx, frame) {
       if (!frozen) result.reasons.push(`motion ${fstate.motion.id}: no running animation inside [data-motion="${fstate.motion.id}"]`)
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     }
+    // STATE-PAGE.md § 5: every finite animation is brought to its end before the assertions are read, so a part a
+    // step has just opened (a card, a sheet, the ribbon) is measured where it comes to rest. Not when a motion is frozen.
+    if (!frozen) {
+      await page.evaluate(async () => {
+        const twoFrames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        await twoFrames()
+        for (const a of document.getAnimations()) {
+          const end = a.effect ? a.effect.getComputedTiming().endTime : 0
+          if (Number.isFinite(Number(end))) { try { a.finish() } catch { /* an animation that cannot be finished is left running */ } }
+        }
+        await twoFrames()
+      })
+    }
     const inspected = await page.evaluate(pageInspect, { checks, tol: thresholds, over: ctx.overIds || [] })
     if (inspected.stateError) result.reasons.push(`state page error: ${inspected.stateError}`)
     if (inspected.blocked.length) result.reasons.push(`state harness blocked ${inspected.blocked.length} request(s): ${inspected.blocked.slice(0, 3).join(', ')}`)

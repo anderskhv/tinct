@@ -59,8 +59,8 @@ How each frame is compared:
 
 | `compare` | Frames |
 |---|---|
-| `pixel` | 306 |
-| `structural` | 36: F023, F048, F058, F059, F130, F137, F138, F167, F177, F189, F196, F203, F238, F240–F243, F257, F272, F286, F287, F289, F298–F300, F305, F326, F333–F337, F339, F343, F348, F349 |
+| `pixel` | 305 |
+| `structural` | 37: F008, F023, F048, F058, F059, F130, F137, F138, F167, F177, F189, F196, F203, F238, F240–F243, F257, F272, F286, F287, F289, F298–F300, F305, F326, F333–F337, F339, F343, F348, F349 |
 | `manual` | 9: F001, F003, F074–F076, F100, F346, F350, F351 |
 
 The owner's sample (`owner_sample`): twelve frames per slice that the owner looks at on the committed contact sheet ([`../build/COMPARE.md`](../build/COMPARE.md) § 7).
@@ -620,7 +620,7 @@ Caption on the board: The author, then the introduction
 <a id="f008"></a>
 ### F008 — tp-d-ch1
 
-[picture](../frames/02-title/F008-tp-d-ch1.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition original-en · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/02-title/F008-tp-d-ch1.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition original-en · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: The introduction ends; chapter 1 starts on the right
 
@@ -630,7 +630,7 @@ Caption on the board: The introduction ends; chapter 1 starts on the right
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| The left page before chapter 1 carries the running head "INTRODUCTION" and the folio "x" | That page carries no running head and no folio. The ← stays in its corner | rule 5.3 |
+| The left page before chapter 1 carries the running head "INTRODUCTION" and the folio "x" | When the introduction ends on a right-hand page, the page facing chapter 1 is blank: no running head, no folio. When it ends on a left-hand page, chapter 1 faces the introduction's last page and no blank page is added. The ← stays in its corner. Which case the build gives depends on its pagination, so the frame is `structural` | rule 5.3 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -5640,6 +5640,12 @@ Caption on the board: Evaluate looks it up
 
 **Shows.** Spread: an "⁂ evaluate" card waiting under its passage: "I'll look that up." then, greyer, "Still looking, back in a moment."; no ask field yet.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Two wait lines one under the other ("I’ll look that up." and, greyer, "Still looking, back in a moment."), and no dots | Production's form: the three wait dots, and under them one status line; a new line takes the earlier one's place (`../spec/MOTION.md` M-28; `app/src/lab/LabAskPane.tsx:678-681`). The frame is taken when the last line stands: "Still looking, back in a moment." | `../spec/MOTION.md` M-28 |
+
 **Code.**
 - app/src/lab/labCompanion.ts:53-55 (web-search wait lines), :300-309
 - app/src/lab/LabWait.tsx
@@ -5653,7 +5659,7 @@ Caption on the board: Evaluate looks it up
 
 **Change.**
 1. Card: paper surface, hairline border, soft shadow, label in lowercase small caps ("explain"), × at the right, answer in serif, then the ask field "Ask a follow-up" (production card.followPlaceholder) with mic, talk and send icons.
-2. While waiting, the card shows production's wait lines in italic grey, one under the other, and no ask field. The field appears with the answer.
+2. While waiting, the card shows the three wait dots and under them production's one status line in italic grey (a new line takes the earlier one's place), and no ask field. The picture's two stacked lines without dots are an erratum. The field appears with the answer.
 
 **Copy.**
 
@@ -5685,7 +5691,7 @@ Caption on the board: Evaluate looks it up
 **Fixture.**
 
 ```json
-{"id": "F094", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "evaluate", "mode": "waiting", "status": ["I’ll look that up.", "Still looking, back in a moment."]}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 585, "to": 625}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"evaluate\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "evaluate"}}}
+{"id": "F094", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "evaluate", "mode": "waiting", "status": ["I’ll look that up.", "Still looking, back in a moment."]}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 585, "to": 625}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"evaluate\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"]"}, {"do": "wait", "for": "[data-testid=\"nr-wait-line\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "evaluate"}}}
 ```
 - Marks: the first four of the set `moby-ch1-b` only. The picture has no number 5 or 6 on the right page and no note on the passage being evaluated.
 - The two wait lines are status lines of the stream (`ai.status`): the canned answer sends them, then holds.
@@ -12264,6 +12270,7 @@ Caption on the board: Catch me up
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The card's place line disagrees with the foot line: "at the start" over "14% of chapter" (F186); "34% in" over "19% of chapter" (F192) | One figure for one measure: the place line prints the foot line's percentage (the pinned `chapterPercent`): "Chapter 1 — Loomings, 14% in" (F186), "19% in" (F192). "at the start" is the wording at 0% | rule 5.8 |
 
 **Code.**
 - app/src/lab/LabCatchUpSheet.tsx:204-266 (lab-catch-up, -body, -entry, -fold, -here, -chat, -talk, -close)
@@ -12624,7 +12631,7 @@ Caption on the board: Catch me up, chapter 4
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| The card's place line reads "34% in" over the foot line "19% of chapter" | One figure for one measure: the place line prints the foot line's percentage, "19% in" (the pinned `chapterPercent`) | rule 5.8 |
+| The card's place line disagrees with the foot line: "at the start" over "14% of chapter" (F186); "34% in" over "19% of chapter" (F192) | One figure for one measure: the place line prints the foot line's percentage (the pinned `chapterPercent`): "Chapter 1 — Loomings, 14% in" (F186), "19% in" (F192). "at the start" is the wording at 0% | rule 5.8 |
 
 **Code.**
 - app/src/lab/LabCatchUpSheet.tsx:204-266 (lab-catch-up, -body, -entry, -fold, -here, -chat, -talk, -close)
@@ -12834,6 +12841,7 @@ Caption on the board: Looking it up
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| Two wait lines one under the other ("I’ll look that up." and, greyer, "Still looking, back in a moment."), and no dots | Production's form: the three wait dots, and under them one status line; a new line takes the earlier one's place (`../spec/MOTION.md` M-28; `app/src/lab/LabAskPane.tsx:678-681`). The frame is taken when the last line stands: "Still looking, back in a moment." | `../spec/MOTION.md` M-28 |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -12852,7 +12860,7 @@ Caption on the board: Looking it up
 **Change.**
 1. Desktop: a paper panel hanging from the right end of the header (one shape with it), 440 px wide when it opens, head "⁂ chat" in small caps with – (minimise) and ×. It does not dim the page. Production's companion window is draggable and resizable; keep resize (lab-ask-resizer), drop the free-floating position.
 2. Thread: chapter dividers in centred spaced small caps ("chapter 1 — loomings"), the reader's questions in italic on a tinted bubble aligned right, answers in serif on the panel surface, a quoted passage in italic.
-3. Lookup lines in italic meta grey, one per line (production strings).
+3. The three wait dots and under them one lookup line in italic meta grey (production strings; a new line takes the earlier one's place). The picture's two stacked lines without dots are an erratum.
 4. The line under the book stays while the panel is open: "14% of chapter" (../DESIGN-RULES.md 5.8). The frame leaves it out; that is an erratum.
 
 **Copy.**
@@ -12888,7 +12896,7 @@ Caption on the board: Looking it up
 **Fixture.**
 
 ```json
-{"id": "F195", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "chat": "moby-ch1-2-turns", "ai": {"kind": "ask", "mode": "waiting", "status": ["I’ll look that up.", "Still looking, back in a moment."]}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "type", "target": "[data-testid=\"nr-chat-input\"]", "text": "Is Ishmael serious about the pistol and ball?"}, {"do": "key", "key": "Enter"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"chat": true}}}
+{"id": "F195", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "chat": "moby-ch1-2-turns", "ai": {"kind": "ask", "mode": "waiting", "status": ["I’ll look that up.", "Still looking, back in a moment."]}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "type", "target": "[data-testid=\"nr-chat-input\"]", "text": "Is Ishmael serious about the pistol and ball?"}, {"do": "key", "key": "Enter"}, {"do": "wait", "for": "[data-testid=\"nr-wait-line\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"chat": true}}}
 ```
 - The canned chat holds two exchanges; the third question is typed and sent by the steps, so a request is in flight.
 - The two wait lines are status lines of the stream (`ai.status`): the canned answer sends them, then holds.
@@ -21263,7 +21271,7 @@ Caption on the board: Original · Modern
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Free mode header still shows "· original · 1851 ∨" | No edition part in free mode; the switch "original · modern · both" names the edition | `../states/NEW-BEHAVIOUR.md` N-66 (designer default) |
+| Free mode header still shows "· original · 1851 ∨" | No edition part in free mode; the switch "original · modern · both" names the edition. The header string that remains is centred as a whole, like every header string | `../states/NEW-BEHAVIOUR.md` N-66 (designer default) |
 | The first-visit hint in the notes column, on two lines | One line near the top of the sheet, as F017 | rule 6.10 |
 
 **Code.**

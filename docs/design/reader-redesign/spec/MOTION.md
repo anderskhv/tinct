@@ -619,7 +619,7 @@ Reduced motion and e-ink: `0 ms` changes; the `6000 ms` stay the same.
 Frames: F108 ai-pend-sp, F110 ai-pend-p, F193 r8-chat-pend-d, F196 r8-chat-pend-p, F094 ev-look-sp ("looking it up"), F335 pdf-quiz-wait ("Writing questions…").
 Three dots, each `5px`, `5px` apart. **Keep production's** breathing: each dot `opacity 1 → .25 → 1`, `1400 ms`, `ease-in-out`, endless; the second dot starts `200 ms` later, the third `400 ms` later (`app/src/lab/marginPhone/marginPhone.css:170-175`).
 The dots appear in `0 ms` when the question is sent, in the place where the answer's first line will be. They are removed in `0 ms` when the first text arrives.
-A status line ("Looking it up…", "Writing questions…") is plain italic text beside or above the dots; it changes in `0 ms`.
+A status line ("I’ll look that up.", "Still looking, back in a moment.", "Writing questions…") is plain italic text under the dots, where production puts it (`app/src/lab/LabAskPane.tsx:678-681`). There is one line at a time: a new line takes the earlier one's place in `0 ms`. F094 and F195 draw two lines and no dots; that is an erratum (`../ERRATA.md`).
 Reduced motion and e-ink: three still dots, no breathing (**keep production**, `app/src/lab/marginPhone/marginPhone.css:175`).
 
 ### M-29 — An AI answer streaming

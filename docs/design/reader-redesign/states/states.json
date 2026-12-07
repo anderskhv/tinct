@@ -4835,7 +4835,7 @@
    "slice": "S6",
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "tp-d-ch1",
    "caption": "The introduction ends; chapter 1 starts on the right",
    "section": "title",
@@ -4925,7 +4925,7 @@
    "errata": [
     {
      "shows": "The left page before chapter 1 carries the running head \"INTRODUCTION\" and the folio \"x\"",
-     "build": "That page carries no running head and no folio. The ← stays in its corner",
+     "build": "When the introduction ends on a right-hand page, the page facing chapter 1 is blank: no running head, no folio. When it ends on a left-hand page, chapter 1 faces the introduction's last page and no blank page is added. The ← stays in its corner. Which case the build gives depends on its pagination, so the frame is `structural`",
      "rule": "rule 5.3"
     }
    ]
@@ -16273,7 +16273,7 @@
    ],
    "changes": [
     "Card: paper surface, hairline border, soft shadow, label in lowercase small caps (\"explain\"), × at the right, answer in serif, then the ask field \"Ask a follow-up\" (production card.followPlaceholder) with mic, talk and send icons.",
-    "While waiting, the card shows production's wait lines in italic grey, one under the other, and no ask field. The field appears with the answer."
+    "While waiting, the card shows the three wait dots and under them production's one status line in italic grey (a new line takes the earlier one's place), and no ask field. The picture's two stacked lines without dots are an erratum. The field appears with the answer."
    ],
    "data_needs": [
     "none"
@@ -16324,6 +16324,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-wait-line\"]"
       }
      ],
      "marks": [
@@ -16390,6 +16394,13 @@
    "fixture_notes": [
     "Marks: the first four of the set `moby-ch1-b` only. The picture has no number 5 or 6 on the right page and no note on the passage being evaluated.",
     "The two wait lines are status lines of the stream (`ai.status`): the canned answer sends them, then holds."
+   ],
+   "errata": [
+    {
+     "shows": "Two wait lines one under the other (\"I’ll look that up.\" and, greyer, \"Still looking, back in a moment.\"), and no dots",
+     "build": "Production's form: the three wait dots, and under them one status line; a new line takes the earlier one's place (`../spec/MOTION.md` M-28; `app/src/lab/LabAskPane.tsx:678-681`). The frame is taken when the last line stands: \"Still looking, back in a moment.\"",
+     "rule": "`../spec/MOTION.md` M-28"
+    }
    ]
   },
   {
@@ -33038,6 +33049,11 @@
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "The card's place line disagrees with the foot line: \"at the start\" over \"14% of chapter\" (F186); \"34% in\" over \"19% of chapter\" (F192)",
+     "build": "One figure for one measure: the place line prints the foot line's percentage (the pinned `chapterPercent`): \"Chapter 1 — Loomings, 14% in\" (F186), \"19% in\" (F192). \"at the start\" is the wording at 0%",
+     "rule": "rule 5.8"
     }
    ]
   },
@@ -33862,8 +33878,8 @@
    ],
    "errata": [
     {
-     "shows": "The card's place line reads \"34% in\" over the foot line \"19% of chapter\"",
-     "build": "One figure for one measure: the place line prints the foot line's percentage, \"19% in\" (the pinned `chapterPercent`)",
+     "shows": "The card's place line disagrees with the foot line: \"at the start\" over \"14% of chapter\" (F186); \"34% in\" over \"19% of chapter\" (F192)",
+     "build": "One figure for one measure: the place line prints the foot line's percentage (the pinned `chapterPercent`): \"Chapter 1 — Loomings, 14% in\" (F186), \"19% in\" (F192). \"at the start\" is the wording at 0%",
      "rule": "rule 5.8"
     }
    ]
@@ -34280,7 +34296,7 @@
    "changes": [
     "Desktop: a paper panel hanging from the right end of the header (one shape with it), 440 px wide when it opens, head \"⁂ chat\" in small caps with – (minimise) and ×. It does not dim the page. Production's companion window is draggable and resizable; keep resize (lab-ask-resizer), drop the free-floating position.",
     "Thread: chapter dividers in centred spaced small caps (\"chapter 1 — loomings\"), the reader's questions in italic on a tinted bubble aligned right, answers in serif on the panel surface, a quoted passage in italic.",
-    "Lookup lines in italic meta grey, one per line (production strings).",
+    "The three wait dots and under them one lookup line in italic meta grey (production strings; a new line takes the earlier one's place). The picture's two stacked lines without dots are an erratum.",
     "The line under the book stays while the panel is open: \"14% of chapter\" (../DESIGN-RULES.md 5.8). The frame leaves it out; that is an erratum."
    ],
    "data_needs": [
@@ -34328,6 +34344,10 @@
       {
        "do": "key",
        "key": "Enter"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-wait-line\"]"
       }
      ],
      "pagination": {
@@ -34362,6 +34382,11 @@
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "Two wait lines one under the other (\"I’ll look that up.\" and, greyer, \"Still looking, back in a moment.\"), and no dots",
+     "build": "Production's form: the three wait dots, and under them one status line; a new line takes the earlier one's place (`../spec/MOTION.md` M-28; `app/src/lab/LabAskPane.tsx:678-681`). The frame is taken when the last line stands: \"Still looking, back in a moment.\"",
+     "rule": "`../spec/MOTION.md` M-28"
     }
    ]
   },
@@ -53552,7 +53577,7 @@
    "errata": [
     {
      "shows": "Free mode header still shows \"· original · 1851 ∨\"",
-     "build": "No edition part in free mode; the switch \"original · modern · both\" names the edition",
+     "build": "No edition part in free mode; the switch \"original · modern · both\" names the edition. The header string that remains is centred as a whole, like every header string",
      "rule": "`../states/NEW-BEHAVIOUR.md` N-66 (designer default)"
     },
     {
