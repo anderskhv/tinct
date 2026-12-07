@@ -134,7 +134,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 
 12.1 Every AI surface has designed states for: waiting, streaming, looking something up, failed, busy, interrupted, offline, "kept on this device only". Use production's wording where production has a string.
 12.2 Errors, limits and prompts are quiet: one short italic line in the book's serif, meta grey, with a small-caps teal text link. No bold headline, no filled button, no sales copy, no "not now" link.
-12.3 A guest's eleventh AI action opens the account sheet and keeps the question they typed.
+12.3 A guest's eleventh AI action is answered, in the card or chat where it was asked, by one quiet line (rule 12.2) that offers a free account. The question they typed stays in the field, unsent, so it can be sent after sign-up. No separate account sheet opens by itself.
 12.4 There is no per-feature Premium lock. Signed-in readers see the allowance only when it matters: running low, used up, with the $5 and $10 top-ups. Production's enforcement stays as it is.
 12.5 Talk has every production state: connecting (with the AI disclosure), listening, thinking, speaking, muted, reconnect, microphone refused, minimised, and the guest limit.
 

@@ -76,7 +76,8 @@ The same content, for scripts, is [`states.json`](states.json). The tour of the 
 3. `from` and `to` in `marks` and in `select` steps are character offsets in the paragraph's text. The Moby-Dick offsets were taken from the original-en text of chapter 1. Add a unit test that the words at each offset are still the anchor words (table below).
 4. Steps use only the test ids of STATE-PAGE.md § 6. Where a frame needs a control with no fixed id, the fixture note says "needs a test id; add a step": add the id in § 6 and the step here in the same PR.
 5. A fixture note that says "add a schema key" is a gap in the schema. Add the key to STATE-PAGE.md § 3 in the same PR (its rule 3).
-6. `component_state` in `states.json` gives the same state in production's names, for whoever writes the harness.
+6. `component_state` in `states.json` gives the same state in production's names where production has the state, and in plain new names (`frontMatter`, `firstOpening`, `opening`) where it does not. It is for whoever writes the harness.
+7. A fixture with no `place` whose first step waits for `nr-title-page` is a first opening of the book: the state page opens the book with the first-opening mark in the hand-off, so the reader starts on the title page ([`NEW-BEHAVIOUR.md`](NEW-BEHAVIOUR.md) N-48, N-49). Every other fixture opens at its `place`, as a book already begun.
 
 ### Anchors in Moby-Dick, original-en, chapter 1
 
@@ -182,7 +183,7 @@ Caption on the board: "The book comes forward"
 - app/public/lab/library_2/app.js:406 openBook() -> openingBook() (cover opens into the Introduction overlay)
 - app/public/lab/library_2/motion.js (library motion helpers)
 - app/public/lab/library_2/app.js:214 openFeatured() (a book already being read skips the overlay and goes to readerDestination())
-- docs/design/book-opening-motion-2026-12-04.html (locked motion source for the new sequence)
+- ../spec/MOTION.md M-01 and M-02 (the opening motion with its timings); ../spec/motion-demo.html plays it
 
 **Condition in code.** Library: click on a cover calls openBook(book, canvas); production then shows the library Introduction overlay (renderIntro, app.js:450). There is no title page in the reader.
 
@@ -192,7 +193,7 @@ Caption on the board: "The book comes forward"
 
 1. Replace the library Introduction overlay as the landing of the opening motion: the cover comes forward, turns open, and the reader lands on the in-reader title page (F002).
 2. Run the motion full screen on the plain dark room: no header, no play button, no t.
-3. Use the timing and easing of docs/design/book-opening-motion-2026-12-04.html (this still is its t=1000 ms frame).
+3. Use the timing and easing of ../spec/MOTION.md M-01 (this still is its t = 1000 ms frame).
 4. With prefers-reduced-motion or the e-ink display profile, skip the motion and cross-fade to the title page (see F305).
 
 **Copy.** No UI copy in this frame (book text, a motion still or a specimen sheet).
@@ -227,7 +228,7 @@ Caption on the board: "It opens on the title page, full screen"
 
 **Condition in code.** Does not exist in the reader. Production shows this content only in the library overlay before "Begin reading →".
 
-**Reach it.** Needs a fixture: firstOpening=true for the book. After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
+**Reach it.** Needs a fixture with no saved place for the book (a first opening). After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
 
 **Change.**
 
@@ -242,8 +243,8 @@ Caption on the board: "It opens on the title page, full screen"
 
 | String | Status | Source or note |
 |---|---|---|
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
-| "modern english · ai" | new | Replaces production "Modern English" plus the tag "AI-generated" (readerCopy.ts:88). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
+| "modern english · ai" | new | Replaces production "Modern English" plus the tag "AI-generated" (readerCopy.ts:88). Design wins (../DESIGN-RULES.md 15.6). |
 | "difficulty ●●○○○" | new | Replaces production's words Easy / Medium / Hard (editionDifficulty.ts:126; sheet.difficulty "Reading difficulty"). |
 
 **Data.**
@@ -301,7 +302,7 @@ Caption on the board: "Then the title page, full screen"
 
 **Condition in code.** Does not exist in the reader. Production shows this content only in the library overlay before "Begin reading →".
 
-**Reach it.** Needs a fixture: firstOpening=true for the book. After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
+**Reach it.** Needs a fixture with no saved place for the book (a first opening). After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
 
 **Change.** Points 1–5 under Change in [F002](#f002).
 
@@ -349,7 +350,7 @@ Caption on the board: "Modern English chosen"
 
 **Condition in code.** Does not exist in the reader. Production shows this content only in the library overlay before "Begin reading →".
 
-**Reach it.** Needs a fixture: firstOpening=true for the book. After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
+**Reach it.** Needs a fixture with no saved place for the book (a first opening). After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
 
 **Change.** Points 1–5 under Change in [F002](#f002).
 
@@ -358,8 +359,8 @@ Caption on the board: "Modern English chosen"
 
 | String | Status | Source or note |
 |---|---|---|
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
-| "modern english · ai" | new | Replaces production "Modern English" plus the tag "AI-generated" (readerCopy.ts:88). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
+| "modern english · ai" | new | Replaces production "Modern English" plus the tag "AI-generated" (readerCopy.ts:88). Design wins (../DESIGN-RULES.md 15.6). |
 | "difficulty ●●○○○" | new | Replaces production's words Easy / Medium / Hard (editionDifficulty.ts:126; sheet.difficulty "Reading difficulty"). |
 
 **Data.** As [F002](#f002).
@@ -379,7 +380,7 @@ Caption on the board: "Pointing at a version shows its difficulty"
 
 **Condition in code.** Does not exist in the reader. Production shows this content only in the library overlay before "Begin reading →".
 
-**Reach it.** Needs a fixture: firstOpening=true for the book. After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
+**Reach it.** Needs a fixture with no saved place for the book (a first opening). After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
 
 **Change.** Points 1–5 under Change in [F002](#f002), then:
 
@@ -410,7 +411,7 @@ Caption on the board: "The author, then the introduction"
 
 **Condition in code.** Does not exist in the reader. Production shows this content only in the library overlay before "Begin reading →".
 
-**Reach it.** Needs a fixture: firstOpening=true for the book. After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
+**Reach it.** Needs a fixture with no saved place for the book (a first opening). After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
 
 **Change.**
 
@@ -444,7 +445,7 @@ Caption on the board: "The introduction ends; chapter 1 starts on the right"
 
 **Condition in code.** Does not exist in the reader. Production shows this content only in the library overlay before "Begin reading →".
 
-**Reach it.** Needs a fixture: firstOpening=true for the book. After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
+**Reach it.** Needs a fixture with no saved place for the book (a first opening). After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
 
 **Change.**
 
@@ -476,7 +477,7 @@ Caption on the board: "Title page"
 
 **Condition in code.** Does not exist in the reader. Production shows this content only in the library overlay before "Begin reading →".
 
-**Reach it.** Needs a fixture: firstOpening=true for the book. After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
+**Reach it.** Needs a fixture with no saved place for the book (a first opening). After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
 
 **Change.** Points 1–5 under Change in [F002](#f002).
 
@@ -506,7 +507,7 @@ Caption on the board: "Structure"
 
 **Condition in code.** Does not exist in the reader. Production shows this content only in the library overlay before "Begin reading →".
 
-**Reach it.** Needs a fixture: firstOpening=true for the book. After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
+**Reach it.** Needs a fixture with no saved place for the book (a first opening). After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
 
 **Change.**
 
@@ -537,7 +538,7 @@ Caption on the board: "People and ideas"
 
 **Condition in code.** Does not exist in the reader. Production shows this content only in the library overlay before "Begin reading →".
 
-**Reach it.** Needs a fixture: firstOpening=true for the book. After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
+**Reach it.** Needs a fixture with no saved place for the book (a first opening). After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
 
 **Change.**
 
@@ -568,7 +569,7 @@ Caption on the board: "People and ideas, continued"
 
 **Condition in code.** Does not exist in the reader. Production shows this content only in the library overlay before "Begin reading →".
 
-**Reach it.** Needs a fixture: firstOpening=true for the book. After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
+**Reach it.** Needs a fixture with no saved place for the book (a first opening). After the build: open a book for the first time from the library, or choose "Title page & introduction" in contents.
 
 **Change.**
 
@@ -799,7 +800,7 @@ Caption on the board: "First visit: one hint above the text"
 |---|---|---|
 | "Highlight any passage to have it explained, simplified, or to ask about it." | production | app/src/i18n/readerCopy.ts:243 start.firstHintDesktop |
 | "primer · summary" | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 
@@ -1039,7 +1040,7 @@ Caption on the board: "The leaf turns (audio uses the same turn)"
 
 **Change.**
 
-1. Replace the 220 ms slide by a leaf turn: the right leaf rotates about the gutter over the left page (forward) or the reverse (back). Use the turn from docs/design/audio-v2-2026-12-07.html.
+1. Replace the 220 ms slide by a leaf turn: the right leaf rotates about the gutter over the left page (forward) or the reverse (back). The turn is specified in ../spec/MOTION.md M-06.
 2. The same turn is used when narration crosses a page (F238).
 3. Reduced motion / e-ink: cross-fade instead (F305).
 
@@ -1090,7 +1091,7 @@ Caption on the board: "First visit: the hint under the primer"
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "hold any passage to highlight or ask" | new | Replaces production's first-visit hint "Press and hold any passage to have it explained, simplified, or to ask about it." (readerCopy.ts:244 start.firstHint). |
-| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Data.** None.
 
@@ -1125,7 +1126,7 @@ Caption on the board: "A page"
 | String | Status | Source or note |
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| "page 3 of 20 · 11% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 3 of 20 · 11% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Data.** None.
 
@@ -1575,7 +1576,7 @@ Caption on the board: "Finding your place"
 
 | String | Status | Source or note |
 |---|---|---|
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "finding your place…" | new |  |
@@ -1702,7 +1703,7 @@ Caption on the board: "Phone, there"
 | String | Status | Source or note |
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| "page 3 of 17 · 12% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 3 of 17 · 12% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Data.** As [F037](#f037).
 
@@ -2231,7 +2232,7 @@ Caption on the board: "Primer under the chapter head"
 | String | Status | Source or note |
 |---|---|---|
 | "primer · summary" | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "0% of chapter" | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
@@ -2303,7 +2304,7 @@ Caption on the board: "Phone"
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "primer · summary" | new | As above. |
-| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 | "primer" | production | app/src/i18n/readerCopy.ts:173 card.primer. production spells it "Primer" |
 | "Ask a follow-up" | production | app/src/i18n/readerCopy.ts:182 card.followPlaceholder |
 
@@ -2455,7 +2456,7 @@ Caption on the board: "Chapter end"
 | "summary · next chapter →" | new | Made from production's "Summary" (readerCopy.ts:174 card.summary) and "Next chapter" (readerCopy.ts:252 end.next). |
 | "keep your place on every device · create a free account" | new |  |
 | "create a free account" | production | app/src/lab/labCopy.ts:97 savePlaceLink |
-| "page 20 of 20 · 100% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 20 of 20 · 100% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Data.** None.
 
@@ -2570,7 +2571,7 @@ Caption on the board: "Spread"
 
 | String | Status | Source or note |
 |---|---|---|
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "14% of chapter" | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
@@ -2670,7 +2671,7 @@ Caption on the board: "Phone: two rows"
 | String | Status | Source or note |
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| "page 3 of 20 · 11% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 3 of 20 · 11% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 | "Ask" | production | app/src/i18n/readerCopy.ts:127 bar.ask |
 | "Explain" | production | app/src/i18n/readerCopy.ts:128 bar.explain |
 | "Simplify" | production | app/src/i18n/readerCopy.ts:129 bar.simplify |
@@ -2866,7 +2867,7 @@ Caption on the board: "Soft ochre by default"
 **Code.**
 
 - app/src/lab/careHighlight.ts:17 CARE_INKS, :29 CARE_INKS_NIGHT, :66 careStroke(), :104 careStrokeBox() (the hand-applied marker stroke)
-- app/src/hooks/useHighlights.ts (HIGHLIGHT_COLORS, lastHighlightColor)
+- app/src/types/index.ts:296-298 HighlightColor and HIGHLIGHT_COLORS; app/src/lab/marginPhone/LabPhoneBar.tsx lastHighlightColor()
 - app/src/lab/highlightColours.test.ts
 - app/src/components/reader/SelectionDeskBar.tsx:35-37 DESK_SWATCH, :279 lab-dbar-color-{key}
 - app/src/i18n/readerCopy.ts:157-161 color.*
@@ -2990,7 +2991,7 @@ Caption on the board: "Phone"
 - app/src/lab/LabApp.tsx:9019 <LabPhoneBar>
 - app/src/i18n/readerCopy.ts:126-156 bar.* and more.*
 - app/src/lab/careHighlight.ts:17 CARE_INKS, :29 CARE_INKS_NIGHT, :66 careStroke(), :104 careStrokeBox() (the hand-applied marker stroke)
-- app/src/hooks/useHighlights.ts (HIGHLIGHT_COLORS, lastHighlightColor)
+- app/src/types/index.ts:296-298 HighlightColor and HIGHLIGHT_COLORS; app/src/lab/marginPhone/LabPhoneBar.tsx lastHighlightColor()
 - app/src/lab/highlightColours.test.ts
 - app/src/components/reader/SelectionDeskBar.tsx:35-37 DESK_SWATCH, :279 lab-dbar-color-{key}
 - app/src/i18n/readerCopy.ts:157-161 color.*
@@ -3762,7 +3763,7 @@ Caption on the board: "Phone: the card stays below the word"
 | String | Status | Source or note |
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| "page 4 of 20 · 16% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 4 of 20 · 16% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 | "Ask about this word" | new |  |
 
 **Data.** As [F091](#f091).
@@ -3901,7 +3902,7 @@ Caption on the board: "Sharing a passage"
 - app/src/lab/LabShareSheet.test.tsx
 - app/src/worker/routes/share.ts:216 handleShareApi(), :265 handleSharePage() (`/api/share` and the shared passage page `/q/{id}`)
 
-**Condition in code.** `shareSheet` open for a highlight (More -> "Share as image").
+**Condition in code.** `shareTarget` set (LabApp.tsx:2860) for a highlight (More -> "Share as image").
 
 **Reach it.** Click a saved highlight, "···", "Share as image".
 
@@ -3993,7 +3994,7 @@ Caption on the board: "Phone"
 | String | Status | Source or note |
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| "page 2 of 20 · 5% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 2 of 20 · 5% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 | "SHARE AS IMAGE" | production | app/src/i18n/readerCopy.ts:147 more.share. production spells it "Share as image" |
 | "Read free at tinct.app" | production | app/src/lab/LabShareSheet.tsx:85 |
 | "Surrounding text" | production | app/src/lab/LabShareSheet.tsx:350 |
@@ -4127,7 +4128,7 @@ Caption on the board: "Typing a question"
 
 | String | Status | Source or note |
 |---|---|---|
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "14% of chapter" | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
@@ -4263,7 +4264,7 @@ Caption on the board: "Typing"
 | String | Status | Source or note |
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| "page 4 of 20 · 16% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 4 of 20 · 16% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 | "ask" | production | app/src/i18n/readerCopy.ts:127 bar.ask. production spells it "Ask" |
 
 **Data.** None.
@@ -4519,7 +4520,7 @@ Caption on the board: "Read chapters ticked"
 
 | String | Status | Source or note |
 |---|---|---|
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "Contents" | production | app/src/lab/LabContentsV2.tsx:401-427 (tab) |
@@ -4527,7 +4528,7 @@ Caption on the board: "Read chapters ticked"
 
 **Data.**
 
-- First page number of every chapter in the current layout (two-page folios). Production computes pages only for the open chapter (`chapterProgress.totalPages`); the book-wide page map is new: see NEW-BEHAVIOUR.md "Book-wide page numbers".
+- First page number of every chapter in the current layout (two-page folios). Production estimates a book page only for the open page (`labBookPageEstimate()`, app/src/lab/labPrefs.ts:780); a page number for every chapter start is new: see NEW-BEHAVIOUR.md N-04 "Book-wide page numbers".
 - Read state per chapter: production `statuses` (pickerStatuses) with kind "read" (100%).
 
 **Fixture.** `{"id": "F111", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [1, 2, 3], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
@@ -5126,7 +5127,7 @@ Caption on the board: "← left of the field"
 
 - app/src/lab/LabContentsV2.tsx:406 search button -> showOverlay("search"), :429-431 overlay head (input placeholder "Search book or chats…"), :443 scopes All / Book / Chats, :446-451 results, :394 "Show more · {n} remaining", :398 history status
 - app/src/lab/LabApp.tsx:947 contentsSearch (Ctrl+F / Cmd+F opens contents straight into search), :8953
-- app/src/lab/labSearch*.ts (book text index)
+- app/src/lab/labContents.ts:63 searchContents() (chapter titles, passages and chats; called at LabContentsV2.tsx:149)
 - app/src/lab/LabContentsV2.test.tsx
 
 **Condition in code.** `view === "search"` in LabContentsV2 with a non-empty `query`.
@@ -5159,7 +5160,7 @@ Caption on the board: "← left of the field"
 
 **Data.**
 
-- Counts per group (chapter-title matches, passage matches) and the page number of each chapter-title match. Production has the match lists (`results.chapters`, `results.passages`); the page number needs the book-wide page map (NEW-BEHAVIOUR.md).
+- Counts per group (chapter-title matches, passage matches) and the page number of each chapter-title match. Production has the match lists (`results.chapters`, `results.passages`); the page number needs the book-wide page numbers of NEW-BEHAVIOUR.md N-04.
 
 **Fixture.** `{"id": "F128", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
 
@@ -5413,7 +5414,7 @@ Caption on the board: "The tab in contents"
 
 **Data.**
 
-- Page number of each entry ("p. 2"): needs the book-wide page map (NEW-BEHAVIOUR.md).
+- Page number of each entry ("p. 2"): needs the book-wide page numbers of NEW-BEHAVIOUR.md N-04.
 - Entries grouped by chapter with a count per chapter: production has a flat list ordered by place (`notebookRows`); group it by `chapterNumber`.
 
 **Fixture.** `{"id": "F134", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}]}}`
@@ -5787,7 +5788,7 @@ Caption on the board: "Phone"
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "primer · summary" | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
-| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 | "library" | production | app/src/i18n/readerCopy.ts:43 menu.library. production spells it "Library" |
 
 **Data.** None.
@@ -5866,7 +5867,7 @@ Caption on the board: "Offline"
 **Data.**
 
 - none
-- Per row: whether the book is available offline (production DownloadManager / service-worker cache state).
+- Per row: whether the book is available offline (the service worker's edition and audio cache `tinct-offline-v3`, app/src/lab/labOfflineBook.ts:19-20).
 
 **Fixture.** `{"id": "F145", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "network": "offline", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}]}}`
 
@@ -6319,7 +6320,7 @@ Caption on the board: "From the t"
 
 1. The t menu hangs from the "t" at the right end of the header as one paper shape; the page behind dims lightly (scrim).
 2. Rows, in this order: "⁂ Chat" and "Talk" side by side on the first line (hairline between), "⁂ Catch me up", hairline, "Appearance ›", "Book settings ›", "Audio settings ›", "AI settings ›", hairline, "Profile ›". Labels are production's menu.* strings.
-3. Chat lives here in every layout (no chat pill, no chat button elsewhere). Remove "Notebook" (menu.notebook) and "Summarize" rows from the menu.
+3. Chat lives here in every layout (no chat pill, no chat button elsewhere). Remove the "Notebook" row (menu.notebook; production has it in the phone menu only, labSuperMenu.ts:108). The book reader's menu has no "Summarize" row in production either: keep it so.
 
 **Copy.**
 
@@ -6595,7 +6596,7 @@ Caption on the board: "Reading angle last"
 | "Book settings" | production | app/src/i18n/readerCopy.ts:38 menu.bookSettings |
 | "Main version" | production | app/src/i18n/readerCopy.ts:52 sheet.mainVersion |
 | "Compare version" | production | app/src/i18n/readerCopy.ts:53 sheet.compareVersion |
-| "modern english · ai" | new | Replaces production "Modern English" plus the tag "AI-generated" (readerCopy.ts:88). Design wins (round 8). |
+| "modern english · ai" | new | Replaces production "Modern English" plus the tag "AI-generated" (readerCopy.ts:88). Design wins (../DESIGN-RULES.md 15.6). |
 | "Available offline" | production | app/src/lab/LabOfflineRow.tsx:70 |
 | "Remove" | new | Production removes a highlight with a bare bin icon (aria label "Remove highlight"); the design uses the word (../DESIGN-RULES.md 11.5). |
 | "Reading angle" | production | app/src/lab/LabAiSettings.tsx:38 |
@@ -7426,7 +7427,7 @@ Caption on the board: "Chat in the margin"
 
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
 - app/src/lab/LabApp.tsx:7174-7175 composerPlaceholder "Ask about {chapter}…", desktopCompanion "chat" | "talk"
-- app/src/lab/useLabAsk.ts, labAsk.ts, chatThread.ts
+- app/src/lab/useLabAsk.ts, labAsk.ts, readingChatTurns.ts
 - app/src/lab/labCopy.ts:41-45
 - app/src/lab/LabAskPane.test.tsx, LabAskPane.thread.test.tsx, LabAskPane.desktopBehavior.test.tsx, LabApp.noChatPill.test.tsx, LabApp.chatReturnPlace.test.tsx
 
@@ -7448,7 +7449,7 @@ Caption on the board: "Chat in the margin"
 | String | Status | Source or note |
 |---|---|---|
 | "primer · summary" | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "chat" | production | app/src/i18n/readerCopy.ts:30 menu.chat. production spells it "Chat" |
@@ -7505,7 +7506,7 @@ Caption on the board: "Talk"
 
 **Code.**
 
-- app/src/lab/LabVoiceDesktop.tsx:106-141 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :191-233 LabVoicePill (minimised)
+- app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
 - app/src/lab/LabVoiceCall.tsx:114-140 phone call (lab-call, lab-call-status, lab-call-notice)
 - app/src/lab/labVoiceCall.ts:19-51 LabCallStatus and LAB_CALL_COPY
 - app/src/lab/VoiceOrb.tsx
@@ -7826,7 +7827,7 @@ Caption on the board: "Chat"
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "primer · summary" | new | As above. |
-| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 | "chat" | production | app/src/i18n/readerCopy.ts:30 menu.chat. production spells it "Chat" |
 | "Ask about Chapter 1 — Loomings…" | production | app/src/lab/LabApp.tsx:7174 composerPlaceholder "Ask about {chapter}…" |
 
@@ -7977,7 +7978,7 @@ Caption on the board: "Catch me up, chapter 4"
 | String | Status | Source or note |
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| "page 4 of 17 · 19% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 4 of 17 · 19% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 | "catch me up" | production | app/src/i18n/readerCopy.ts:35 menu.catchUp. production spells it "Catch me up" |
 | "you are here" | production | app/src/i18n/readerCopy.ts:189 card.youAreHere. production spells it "You are here" |
 | "Ask a follow-up" | production | app/src/i18n/readerCopy.ts:182 card.followPlaceholder |
@@ -8386,7 +8387,7 @@ Caption on the board: "Talk moves the book, with undo"
 - app/src/voice/tinctTools.ts:93-180 TINCT_VOICE_TOOLS (get_reading_history, open_tinct_view, set_tinct_theme, set_reader_font_size, set_audiobook_speed, get_tinct_info, undo_last_tinct_action)
 - app/src/lab/labVoiceControls.ts (tool adapter and undo stack)
 - app/src/lab/LabVoiceActionPanel.tsx
-- app/src/lab/LabVoiceDesktop.tsx:106-141 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :191-233 LabVoicePill (minimised)
+- app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
 
 **Condition in code.** Not in production: Talk has no tool that changes chapter or page, and no visible undo line (undo is by voice: `undo_last_tinct_action`).
 
@@ -8396,7 +8397,7 @@ Caption on the board: "Talk moves the book, with undo"
 
 1. Add a Talk tool that moves the reader (next / previous chapter, a named chapter). Record it on the same undo stack as the other voice actions.
 2. Show the last two transcript lines in the panel (the reader's words in quotation marks, italic; the reply in roman) and the quiet line "moved to chapter 2 · undo". "undo" returns to the place before the move.
-3. The move counts as user navigation for the position rules (call markUserNav so a backward move is not blocked).
+3. The move goes through production's `goToChapter()` (LabApp.tsx:5035), the path the contents list uses, so the position rules treat it as the reader's own move.
 
 **Copy.**
 
@@ -8853,7 +8854,7 @@ Caption on the board: "Margin reader"
 |---|---|---|
 | "primer · summary" | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
 | "ai narration" | production | app/src/lab/labCopy.ts:70 aiNarration. production spells it "AI narration" |
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 
@@ -9622,7 +9623,7 @@ Caption on the board: "Chapter end: a short rest"
 
 **Wording rulings.**
 
-- The next chapter's head line is "⁂ primer · summary" (round 8). The frame's "⁂ primer for chapter 2" is the earlier wording and loses.
+- The next chapter's head line is "⁂ primer · summary" (../DESIGN-RULES.md 8.2). The frame's "⁂ primer for chapter 2" is the earlier wording and loses.
 
 **Data.** As [F213](#f213).
 
@@ -9668,7 +9669,7 @@ Caption on the board: "Next chapter: title read"
 
 **Wording rulings.**
 
-- The next chapter's head line is "⁂ primer · summary" (round 8). The frame's "⁂ primer for chapter 2" is the earlier wording and loses.
+- The next chapter's head line is "⁂ primer · summary" (../DESIGN-RULES.md 8.2). The frame's "⁂ primer for chapter 2" is the earlier wording and loses.
 
 **Data.** As [F213](#f213).
 
@@ -9829,7 +9830,7 @@ Caption on the board: "Chapter end"
 
 **Change.** Points 1–2 under Change in [F235](#f235), then:
 
-3. On the spread the next chapter faces the end, so the end line is just "summary" (round 8 D7); the frame's "summary · next chapter →" is the earlier wording.
+3. On the spread the next chapter faces the end, so the end line is just "summary" (../DESIGN-RULES.md 8.4); the frame's "summary · next chapter →" is the earlier wording.
 
 **Copy.**
 
@@ -9841,7 +9842,7 @@ Caption on the board: "Chapter end"
 
 **Wording rulings.**
 
-- The next chapter's head line is "⁂ primer · summary" (round 8). The frame's "⁂ primer for chapter 2" is the earlier wording and loses.
+- The next chapter's head line is "⁂ primer · summary" (../DESIGN-RULES.md 8.2). The frame's "⁂ primer for chapter 2" is the earlier wording and loses.
 - "summary" alone wins over "summary · next chapter →" when the next chapter faces the end on the spread.
 
 **Data.** As [F213](#f213).
@@ -9883,7 +9884,7 @@ Caption on the board: "Next chapter"
 
 **Wording rulings.**
 
-- The next chapter's head line is "⁂ primer · summary" (round 8). The frame's "⁂ primer for chapter 2" is the earlier wording and loses.
+- The next chapter's head line is "⁂ primer · summary" (../DESIGN-RULES.md 8.2). The frame's "⁂ primer for chapter 2" is the earlier wording and loses.
 
 **Data.** As [F213](#f213).
 
@@ -10087,7 +10088,7 @@ Caption on the board: "Next chapter"
 
 **Wording rulings.**
 
-- The next chapter's head line is "⁂ primer · summary" (round 8). The frame's "⁂ primer for chapter 2" is the earlier wording and loses.
+- The next chapter's head line is "⁂ primer · summary" (../DESIGN-RULES.md 8.2). The frame's "⁂ primer for chapter 2" is the earlier wording and loses.
 - Bar label "ai narration · the carpet-bag" wins over the frame's stale "ai narration · loomings".
 
 **Data.** As [F213](#f213).
@@ -10300,7 +10301,7 @@ Caption on the board: "Phone"
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "primer · summary" | new | As above. |
-| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 | "Audio settings" | production | app/src/i18n/readerCopy.ts:39 menu.audioSettings |
 | "Audiobook version" | production | app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion |
 | "Follow main version" | production | app/src/i18n/readerCopy.ts:83 sheet.followMain |
@@ -10364,7 +10365,7 @@ Caption on the board: "Could not be loaded"
 
 **Code.**
 
-- app/src/lab/labCompanion.ts:296-311 companionErrorMessage() ("The answer service is busy. Please try again shortly." :306, "The answer was interrupted. Please try again." :309)
+- app/src/lab/labCompanion.ts:297-311 class LabChatError ("The answer service is busy. Please try again shortly." :306, "The answer was interrupted. Please try again." :309)
 - app/src/i18n/readerCopy.ts:186-188 card.tryAgain "Try again", card.retry "Retry", card.loadFailed "The answer could not be loaded. Please try again."
 - app/src/lab/marginPhone/LabPhoneCards.tsx:126-160 PhoneStreamAnswer (status "error" :146, retry button `lab-phone-card-retry`)
 - app/src/lab/sharedReader/LabDesktopCard.tsx:67-74 (desktop card body states)
@@ -10384,7 +10385,7 @@ Caption on the board: "Could not be loaded"
 
 | String | Status | Source or note |
 |---|---|---|
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "14% of chapter" | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
@@ -10464,7 +10465,7 @@ Caption on the board: "Interrupted, phone"
 | String | Status | Source or note |
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| "page 4 of 20 · 16% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 4 of 20 · 16% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 | "ask" | production | app/src/i18n/readerCopy.ts:127 bar.ask. production spells it "Ask" |
 | "The answer was interrupted. Please try again." | production | app/src/lab/labCompanion.ts:309 |
 | "try again" | production | app/src/i18n/readerCopy.ts:186 card.tryAgain. production spells it "Try again" |
@@ -10545,7 +10546,7 @@ Caption on the board: "Chat could not answer"
 
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
 - app/src/lab/LabApp.tsx:7174-7175 composerPlaceholder "Ask about {chapter}…", desktopCompanion "chat" | "talk"
-- app/src/lab/useLabAsk.ts, labAsk.ts, chatThread.ts
+- app/src/lab/useLabAsk.ts, labAsk.ts, readingChatTurns.ts
 - app/src/lab/labCopy.ts:41-45
 - app/src/lab/LabAskPane.test.tsx, LabAskPane.thread.test.tsx, LabAskPane.desktopBehavior.test.tsx, LabApp.noChatPill.test.tsx, LabApp.chatReturnPlace.test.tsx
 - app/src/lab/LabAskPane.tsx:467 `lab-ask-notice` with the "Try again" button
@@ -10593,7 +10594,7 @@ Caption on the board: "Chat busy, phone"
 
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
 - app/src/lab/LabApp.tsx:7174-7175 composerPlaceholder "Ask about {chapter}…", desktopCompanion "chat" | "talk"
-- app/src/lab/useLabAsk.ts, labAsk.ts, chatThread.ts
+- app/src/lab/useLabAsk.ts, labAsk.ts, readingChatTurns.ts
 - app/src/lab/labCopy.ts:41-45
 - app/src/lab/LabAskPane.test.tsx, LabAskPane.thread.test.tsx, LabAskPane.desktopBehavior.test.tsx, LabApp.noChatPill.test.tsx, LabApp.chatReturnPlace.test.tsx
 - app/src/lab/LabAskPane.tsx:467 `lab-ask-notice`
@@ -10614,7 +10615,7 @@ Caption on the board: "Chat busy, phone"
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "primer · summary" | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
-| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 | "chat" | production | app/src/i18n/readerCopy.ts:30 menu.chat. production spells it "Chat" |
 | "Ask a follow-up" | production | app/src/i18n/readerCopy.ts:182 card.followPlaceholder |
 
@@ -10638,7 +10639,7 @@ Caption on the board: "Connection lost: reconnect"
 
 **Code.**
 
-- app/src/lab/LabVoiceDesktop.tsx:106-141 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :191-233 LabVoicePill (minimised)
+- app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
 - app/src/lab/LabVoiceCall.tsx:114-140 phone call (lab-call, lab-call-status, lab-call-notice)
 - app/src/lab/labVoiceCall.ts:19-51 LabCallStatus and LAB_CALL_COPY
 - app/src/lab/VoiceOrb.tsx
@@ -11175,7 +11176,7 @@ Caption on the board: "Audio"
 
 **Data.**
 
-- Per chapter: whether its audio is in the offline cache (production DownloadManager / service worker cache).
+- Per chapter: whether its audio is in the offline cache (the service worker's edition and audio cache `tinct-offline-v3`, app/src/lab/labOfflineBook.ts:19-20).
 
 **Fixture.** `{"id": "F270", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "network": "offline", "audio": {"status": "error", "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}`
 
@@ -11208,7 +11209,7 @@ Caption on the board: "Offline"
 | String | Status | Source or note |
 |---|---|---|
 | "original · 1851" | new | As above. |
-| "modern english · ai" | new | Replaces production "Modern English" plus the tag "AI-generated" (readerCopy.ts:88). Design wins (round 8). |
+| "modern english · ai" | new | Replaces production "Modern English" plus the tag "AI-generated" (readerCopy.ts:88). Design wins (../DESIGN-RULES.md 15.6). |
 | "difficulty ●●○○○" | new | Replaces production's words Easy / Medium / Hard (editionDifficulty.ts:126; sheet.difficulty "Reading difficulty"). |
 | "offline · this book opens when you’re connected · your downloaded books" | new |  |
 | "your downloaded books" | new |  |
@@ -11389,7 +11390,7 @@ Caption on the board: "The eleventh question"
 **Code.**
 
 - app/src/lab/labAccountPrompt.ts:28-35 LAB_AI_ACTIONS_KEY "tinct:lab-ai-actions", LAB_FREE_AI_ACTIONS = 10; gateLabAiAction()
-- app/src/lab/LabAccountPrompt.tsx:24-90 LabAccountSheet (`lab-account-sheet`, `lab-account-dismiss`)
+- app/src/lab/LabAccountPrompt.tsx:24-73 LabAccountSheet (`lab-account-sheet`, `lab-account-dismiss`)
 - app/src/lab/LabApp.tsx:1260 accountPrompt state, :8915 <LabAccountSheet>
 - app/src/lab/labCopy.ts:77-86 accountTitle "Create a free account to keep using AI", accountTitleTalk "Create a free account to keep talking", accountBody, accountCreate "Create free account", accountSignIn "Sign in", accountDismiss "Not now"
 - app/src/lab/signInEntry.ts (rememberSignInBook, labSignInHref)
@@ -11408,7 +11409,7 @@ Caption on the board: "The eleventh question"
 
 | String | Status | Source or note |
 |---|---|---|
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "14% of chapter" | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
@@ -11489,7 +11490,7 @@ Caption on the board: "Phone"
 | String | Status | Source or note |
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| "page 4 of 20 · 16% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 4 of 20 · 16% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 | "ask" | production | app/src/i18n/readerCopy.ts:127 bar.ask. production spells it "Ask" |
 | "Create a free account to keep using AI. Your question is kept." | new |  |
 | "create one" | new |  |
@@ -11558,7 +11559,7 @@ Caption on the board: "Talk: two minutes"
 
 - app/src/lab/labAccountPrompt.ts:139-151 LAB_TALK_TRIAL_KEY "tinct:lab-talk-trial", talkTrialUsedToday(), markTalkTrialUsed() (one guest call a day, two minutes at most; the Worker enforces it)
 - app/src/lab/useLabAsk.ts:807-822 (trial used: account sheet, action "voice")
-- app/src/lab/LabVoiceDesktop.tsx:106-141 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :191-233 LabVoicePill (minimised)
+- app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
 - app/src/lab/LabVoiceCall.tsx:114-140 phone call (lab-call, lab-call-status, lab-call-notice)
 
 **Condition in code.** Signed out and `talkTrialUsedToday()` is true (or the Worker closed the trial call at two minutes).
@@ -11605,7 +11606,7 @@ Caption on the board: "Talk, phone"
 
 - app/src/lab/labAccountPrompt.ts:139-151 LAB_TALK_TRIAL_KEY "tinct:lab-talk-trial", talkTrialUsedToday(), markTalkTrialUsed() (one guest call a day, two minutes at most; the Worker enforces it)
 - app/src/lab/useLabAsk.ts:807-822 (trial used: account sheet, action "voice")
-- app/src/lab/LabVoiceDesktop.tsx:106-141 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :191-233 LabVoicePill (minimised)
+- app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
 - app/src/lab/LabVoiceCall.tsx:114-140 phone call (lab-call, lab-call-status, lab-call-notice)
 
 **Condition in code.** As F279, phone.
@@ -11622,7 +11623,7 @@ Caption on the board: "Talk, phone"
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "primer · summary" | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
-| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 | "talk" | production | app/src/i18n/readerCopy.ts:31 menu.talk. production spells it "Talk" |
 | "That was today’s two minutes of Talk" | new |  |
 | "create a free account to keep talking · create one · sign in" | new |  |
@@ -11948,12 +11949,12 @@ Caption on the board: "John 3"
 
 **Wording rulings.**
 
-- "⁂ primer · summary" is the chapter-head line everywhere (round 8).
+- "⁂ primer · summary" is the chapter-head line everywhere (../DESIGN-RULES.md 8.2).
 - Edition names in menus are production's registry labels; the header uses the short name.
 
 **Data.**
 
-- Book-wide page numbers: see NEW-BEHAVIOUR.md, "Book-wide page numbers".
+- Book-wide page numbers: see NEW-BEHAVIOUR.md N-04 "Book-wide page numbers".
 - Short name per Bible edition for the header (four strings; the registry has only the long `label`).
 
 **Fixture.** `{"id": "F287", "book": "bible", "chapter": 1000, "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "cloth": {"top": "#4c1a19", "bottom": "#3f1516"}}}`
@@ -12083,7 +12084,7 @@ Caption on the board: "Malachi ends; Matthew begins"
 - Full title of each biblical book ("The Gospel according to Matthew"): 73 strings, not in the edition data (the `sections` tree has "Matthew").
 - Chapter count per biblical book: length of the book's `chapters` list in `sections`.
 - Testament of each book: the top-level `sections` title.
-- Book-wide page numbers: see NEW-BEHAVIOUR.md, "Book-wide page numbers".
+- Book-wide page numbers: see NEW-BEHAVIOUR.md N-04 "Book-wide page numbers".
 
 **Fixture.** `{"id": "F290", "book": "bible", "chapter": 929, "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"cloth": {"top": "#4c1a19", "bottom": "#3f1516"}}}`
 
@@ -12150,7 +12151,7 @@ Caption on the board: "Psalm 23, phone"
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "primer · summary" | new | As above. |
-| "page 1 of 2 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 1 of 2 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Wording rulings.** As [F287](#f287), plus:
 
@@ -12236,7 +12237,7 @@ Caption on the board: "Phone"
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "primer · summary" | new | As above. |
-| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 | "Main version" | production | app/src/i18n/readerCopy.ts:52 sheet.mainVersion |
 | "World English Bible, Catholic Edition" | production | app/src/data/bookRegistry.ts:132-183 (edition label). As above. The picture draws "World English Bible, Catholic". |
 | "Berean Standard Bible" | production | app/src/data/bookRegistry.ts:132-183 (edition label) |
@@ -12300,11 +12301,11 @@ Caption on the board: "The edition control"
 
 | String | Status | Source or note |
 |---|---|---|
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "difficulty ●●●●○" | new | Replaces production's words Easy / Medium / Hard (editionDifficulty.ts:126; sheet.difficulty "Reading difficulty"). |
-| "modern english · ai" | new | Replaces production "Modern English" plus the tag "AI-generated" (readerCopy.ts:88). Design wins (round 8). |
+| "modern english · ai" | new | Replaces production "Modern English" plus the tag "AI-generated" (readerCopy.ts:88). Design wins (../DESIGN-RULES.md 15.6). |
 | "difficulty ●●○○○" | new | Replaces production's words Easy / Medium / Hard (editionDifficulty.ts:126; sheet.difficulty "Reading difficulty"). |
 | "You stay on this paragraph." | new |  |
 
@@ -12409,7 +12410,7 @@ Caption on the board: "Phone"
 | String | Status | Source or note |
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| "page 4 of 20 · 16% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 4 of 20 · 16% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Wording rulings.**
 
@@ -12499,7 +12500,7 @@ Caption on the board: "Phone"
 | "12 of 45 paragraphs in this chapter written" | production | app/src/lab/LabModernWait.tsx:31 MODERN_WAIT_COPY.progress |
 | "read the original meanwhile" | production | app/src/lab/LabModernWait.tsx:32 MODERN_WAIT_COPY.readOriginal. production spells it "Read the original meanwhile" |
 | "You’ll see a note when Modern English is ready here." | production | app/src/lab/LabModernWait.tsx:34 MODERN_WAIT_COPY.originalFine |
-| "page 1 of 24 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 1 of 24 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Wording rulings.** As [F298](#f298).
 
@@ -12520,7 +12521,7 @@ Caption on the board: "Ready"
 
 **Code.** As [F298](#f298).
 
-**Condition in code.** `modernReady` notice: the reader chose "Read the original meanwhile" and Modern English has since been written for the paragraph on screen.
+**Condition in code.** `modern.originalNote === "ready"` and not dismissed for this chapter (LabApp.tsx:8249): the reader chose "Read the original meanwhile" and Modern English has since been written for the paragraph on screen.
 
 **Reach it.** Fixture: from F298 choose "read the original meanwhile", then mark the chapter written.
 
@@ -12598,7 +12599,7 @@ Caption on the board: "Spread"
 | "summary of the book" | new |  |
 | "share: finished Moby-Dick" | new |  |
 | "back to the library" | new |  |
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "100% of book" | production | app/src/i18n/readerCopy.ts:258 foot.bookPercent |
@@ -12744,7 +12745,7 @@ Caption on the board: "Focus ring and name on t"
 
 | String | Status | Source or note |
 |---|---|---|
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "14% of chapter" | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
@@ -12832,11 +12833,11 @@ Caption on the board: "Largest text: long words break"
 | String | Status | Source or note |
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| "page 9 of 52 · 15% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 9 of 52 · 15% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Wording rulings.**
 
-- Foot format "page 9 of 52 · 15% of chapter" (round 8).
+- Foot format "page 9 of 52 · 15% of chapter" (../DESIGN-RULES.md 7.3).
 
 **Data.** None.
 
@@ -12871,7 +12872,7 @@ Caption on the board: "Smallest text"
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "primer · summary" | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
-| "page 1 of 14 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 1 of 14 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Wording rulings.**
 
@@ -13030,7 +13031,7 @@ Caption on the board: "Nothing saved yet"
 
 | String | Status | Source or note |
 |---|---|---|
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "Contents" | production | app/src/lab/LabContentsV2.tsx:401-427 (tab) |
@@ -13109,7 +13110,7 @@ Caption on the board: "No matches"
 
 - app/src/lab/LabContentsV2.tsx:406 search button -> showOverlay("search"), :429-431 overlay head (input placeholder "Search book or chats…"), :443 scopes All / Book / Chats, :446-451 results, :394 "Show more · {n} remaining", :398 history status
 - app/src/lab/LabApp.tsx:947 contentsSearch (Ctrl+F / Cmd+F opens contents straight into search), :8953
-- app/src/lab/labSearch*.ts (book text index)
+- app/src/lab/labContents.ts:63 searchContents() (chapter titles, passages and chats; called at LabContentsV2.tsx:149)
 - app/src/lab/LabContentsV2.test.tsx
 - app/src/lab/LabContentsV2.tsx:450 "No matches."
 
@@ -13267,7 +13268,7 @@ Caption on the board: "Book"
 
 | String | Status | Source or note |
 |---|---|---|
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "14% of chapter" | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
@@ -13441,7 +13442,7 @@ Caption on the board: "Dark"
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "primer · summary" | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
-| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 1 of 20 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Wording rulings.** As [F316](#f316).
 
@@ -13508,7 +13509,7 @@ Caption on the board: "Aligned paragraphs"
 - app/src/lab/labDesktopLayout.ts (layout "compare")
 - app/src/lab/lab.css:7660-7668 (.lab-compare-divider)
 - app/src/i18n/readerCopy.ts:61 sheet.layoutCompare, :64 sheet.layoutCompareHint, :79-82 sheet.compareNo*
-- app/src/lab/LabApp.compareWidth.test.tsx and the compare acceptance scripts in app/scripts (check-reader-panels.mjs uses `?view=compare`)
+- app/src/lab/LabApp.compareDefault.test.tsx, LabV2Compare.test.tsx, labCompare.test.ts and the compare acceptance scripts in app/scripts (check-reader-panels.mjs uses `?view=compare`)
 
 **Condition in code.** `desktopCompareActive` (layout "compare") and `desktopCompareEnabled`.
 
@@ -13526,8 +13527,8 @@ Caption on the board: "Aligned paragraphs"
 
 | String | Status | Source or note |
 |---|---|---|
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
-| "modern english · ai" | new | Replaces production "Modern English" plus the tag "AI-generated" (readerCopy.ts:88). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
+| "modern english · ai" | new | Replaces production "Modern English" plus the tag "AI-generated" (readerCopy.ts:88). Design wins (../DESIGN-RULES.md 15.6). |
 | "compare" | production | app/src/i18n/readerCopy.ts:61 sheet.layoutCompare. production spells it "Compare" |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -13769,8 +13770,8 @@ Caption on the board: "Both: Compare"
 
 | String | Status | Source or note |
 |---|---|---|
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
-| "modern english · ai" | new | Replaces production "Modern English" plus the tag "AI-generated" (readerCopy.ts:88). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
+| "modern english · ai" | new | Replaces production "Modern English" plus the tag "AI-generated" (readerCopy.ts:88). Design wins (../DESIGN-RULES.md 15.6). |
 | "compare" | production | app/src/i18n/readerCopy.ts:61 sheet.layoutCompare. production spells it "Compare" |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -14235,7 +14236,7 @@ Caption on the board: "Numbered only"
 | String | Status | Source or note |
 |---|---|---|
 | "primer · summary" | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
-| "original · 1813" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). One format for edition names: "style · year". The picture draws "· original 1813 ∨". |
+| "original · 1813" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). One format for edition names: "style · year". The picture draws "· original 1813 ∨". |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "0% of chapter" | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
@@ -14276,7 +14277,7 @@ Caption on the board: "A long name set whole"
 | String | Status | Source or note |
 |---|---|---|
 | "primer · summary" | new | As above. |
-| "butler · 1900" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). One format for edition names: "style · year". The picture draws "· butler 1900 ∨". |
+| "butler · 1900" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). One format for edition names: "style · year". The picture draws "· butler 1900 ∨". |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "0% of chapter" | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
@@ -14314,7 +14315,7 @@ Caption on the board: "Phone"
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "primer · summary" | new | As above. |
-| "page 1 of 34 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 1 of 34 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Wording rulings.** As [F338](#f338), plus:
 
@@ -14351,7 +14352,7 @@ Caption on the board: "A long book title on two lines"
 |---|---|---|
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "primer · summary" | new | As above. |
-| "page 1 of 22 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (round 8). |
+| "page 1 of 22 · 0% of chapter" | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Wording rulings.** As [F338](#f338), plus:
 
@@ -14404,7 +14405,7 @@ Caption on the board: "A part title faces its chapter"
 
 - none
 - Part of each chapter: the book's `sections` tree (in the edition file; production contentsTree() reads it).
-- Reading time of a part: words in the part / 250 words per minute, rounded to "about {n} minutes" under 50 minutes, else to the nearest half hour ("about 1 hour") (designer default).
+- Reading time of a part: words in the part / 250 words per minute, under 50 minutes "about {n} minutes" with n rounded to the nearest 5, else the nearest half hour ("about 1 hour", "about 1½ hours") (designer default).
 
 **Fixture.** `{"id": "F342", "book": "brothers-karamazov", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "cloth": {"top": "#4a1c1a", "bottom": "#3b1615"}}}`
 
@@ -14442,7 +14443,7 @@ Caption on the board: "Verse keeps its lines"
 |---|---|---|
 | "summary" | production | app/src/i18n/readerCopy.ts:174 card.summary. production spells it "Summary" |
 | "primer · summary" | new | As above. |
-| "original · 1674" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). One format for edition names: "style · year". The picture draws "· original 1674 ∨". |
+| "original · 1674" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). One format for edition names: "style · year". The picture draws "· original 1674 ∨". |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "0% of chapter" | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
@@ -14521,7 +14522,7 @@ Caption on the board: "A letter: address and date first"
 
 1. A letter: the address and date lines come first, in italic, flush left, unjustified; the engraved initial opens the first paragraph of the letter's body, not the address.
 2. Rule to find the lines: leading paragraphs shorter than 60 characters that end in a full stop and contain no verb-length sentence are address/date lines (designer default: at most two).
-3. Foot: the one phone format with the unit "letter": "page 1 of 8 · 0% of letter". The frame draws an older form ("1 / 8 of letter · 0%"); the round-8 format wins.
+3. Foot: the one phone format with the unit "letter": "page 1 of 8 · 0% of letter". The frame draws an older form ("1 / 8 of letter · 0%"); the format of ../DESIGN-RULES.md 7.3 wins.
 
 **Copy.**
 
@@ -14533,7 +14534,7 @@ Caption on the board: "A letter: address and date first"
 
 **Wording rulings.** As [F338](#f338), plus:
 
-- Foot "page 1 of 8 · 0% of letter" (round 8 format) wins over the frame's "1 / 8 of letter · 0%".
+- Foot "page 1 of 8 · 0% of letter" (../DESIGN-RULES.md 7.3) wins over the frame's "1 / 8 of letter · 0%".
 
 **Data.** None.
 
@@ -14613,7 +14614,7 @@ Caption on the board: "Chapter 1"
 | String | Status | Source or note |
 |---|---|---|
 | "primer · summary" | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
-| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (round 8). |
+| "original · 1851" | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | "Aa" | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | "t" | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | "0% of chapter" | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
