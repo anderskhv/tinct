@@ -28,7 +28,8 @@ button:focus-visible{outline:2px solid #4a90b0;outline-offset:2px}
 #sp{height:300px}
 #sp .book{position:absolute;left:24px;right:24px;top:22px;bottom:34px;background:var(--cloth);border-radius:4px;padding:5px}
 #sp .pages{position:relative;width:100%;height:100%}
-#sp .pg{position:absolute;top:0;bottom:0;width:50%;background:var(--paper);padding:16px 18px 22px;overflow:hidden}
+#sp .pg{position:absolute;top:0;bottom:0;width:50%;background:var(--paper);padding:14px 14px 22px;overflow:hidden}
+#sp .pg .txt{font-size:11px;line-height:1.45;text-align:left;max-height:188px;overflow:hidden}
 #sp .pg.L{left:0;background:linear-gradient(270deg,rgba(52,38,18,.10) 0,rgba(52,38,18,0) 12px),#f2ede0}
 #sp .pg.R{left:50%;background:linear-gradient(90deg,rgba(38,26,10,.28) 0,rgba(38,26,10,.10) 10px,rgba(38,26,10,0) 70px),#e4dfd3}
 #sp .fol{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:var(--meta)}
@@ -106,11 +107,10 @@ button:focus-visible{outline:2px solid #4a90b0;outline-offset:2px}
 
 /* 9 header dim */
 #hd{height:120px}
-#hd .hdr{position:absolute;left:0;right:0;top:0;height:40px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 13px var(--serif);color:#b8b29f}
-#hd .hdr .ctl{position:absolute;top:0;height:40px;display:flex;align-items:center;gap:14px;font:13px var(--ui)}
-#hd .hdr .l{left:14px}#hd .hdr .r{right:14px}
-#hd .hdr .ch{font:italic 400 13px var(--serif)}
-#hd .hdr .ed{font:400 11px var(--serif);letter-spacing:.12em;font-variant:small-caps}
+#hd .hdr{position:absolute;left:0;right:0;top:0;height:40px;display:flex;align-items:center;justify-content:center;gap:6px;font:600 12px var(--serif);color:#b8b29f;white-space:nowrap}
+#hd .hdr .ctl{position:absolute;top:0;height:40px;display:flex;align-items:center;gap:10px;font:12px var(--ui)}
+#hd .hdr .l{left:10px}#hd .hdr .r{right:10px}
+#hd .hdr .ch{font:italic 400 12px var(--serif)}
 #hd .pagebg{position:absolute;left:30px;right:30px;top:54px;bottom:0;background:var(--paper)}
 </style>
 
@@ -160,7 +160,7 @@ button:focus-visible{outline:2px solid #4a90b0;outline-offset:2px}
   <div class="btns"><button id="mkSel">select</button><button id="mkHl">highlight</button><button id="mkAsk">ask, then close the card</button><button id="mkRe">reset</button></div>
   <p class="val">Selecting: thin pass (ink alpha × <code>0.42</code>) drawn at once, <code>0 ms</code>. Highlight: the full stroke wipes in left to right, <code>140 ms</code> per line, <code>60 ms</code> stagger, ease-out. A card closing: thin pass fades <code>320 ms</code> ease-out.</p></div>
 
-<div class="cardx"><span class="id">M-20–M-25 · audio: word by word, grey trail, ribbon, speed tray, 2 s rest</span>
+<div class="cardx"><span class="id">M-21–M-25 · audio: word by word, grey trail, ribbon, speed tray, 2 s rest</span>
   <div class="stage" id="au"><div class="pg1"><p class="txt" id="auT"></p></div>
     <div class="rib"><button class="pp" aria-label="Pause">❚❚</button><span class="st">ai narration · loomings</span><span class="chipw"><span class="tray"></span><button class="chip" aria-expanded="false">1×</button></span></div></div>
   <div class="btns"><button id="auPlay">▶ start / ■ stop</button></div>
@@ -173,9 +173,9 @@ button:focus-visible{outline:2px solid #4a90b0;outline-offset:2px}
   <p class="val">In: progress line out <code>120 ms</code>, then the line fades in <code>240 ms</code> ease-out with <code>translateY(4px→0)</code>, <code>400 ms</code> after the page settles. Out: <code>160 ms</code> ease-in, progress line back <code>120 ms</code>.</p></div>
 
 <div class="cardx"><span class="id">M-09 · header dims while reading</span>
-  <div class="stage" id="hd"><div class="hdr"><span class="ctl l"><span class="c">←</span></span><span class="bk">Moby-Dick</span> · <span class="ch">Chapter 1 — Loomings</span><span class="ed c">· original · 1851 ∨</span><span class="ctl r c"><span>▶</span><span>Aa</span><span>t</span></span></div><div class="pagebg"></div></div>
+  <div class="stage" id="hd"><div class="hdr"><span class="ctl l"><span class="c">←</span></span><span class="bk">Moby-Dick</span> · <span class="ch">Chapter 1 — Loomings ∨</span><span class="ctl r c"><span>▶</span><span>Aa</span><span>t</span></span></div><div class="pagebg"></div></div>
   <div class="btns"><button id="hdDim">turn a page (dims)</button><button id="hdLit">pointer to the top (returns)</button></div>
-  <p class="val">Dim: controls and edition to opacity <code>0</code>, title line to the dim grey, <code>240 ms</code> ease. Return: <code>140 ms</code> ease.</p></div>
+  <p class="val">Dim: the controls (←, edition, ▶, Aa, t) to opacity <code>0</code>, still clickable; the title line to the dim grey (<code>#6f6a5c</code> in the Book theme); <code>240 ms</code> ease. Return: <code>140 ms</code> ease.</p></div>
 
 </div>
 
@@ -219,7 +219,7 @@ const TEXT = ['Call me Ishmael. Some years ago—never mind how long precisely�
 (() => {
   const pages = $('#sp .pages'), L = $('#sp .pg.L'), R = $('#sp .pg.R');
   let s = 0, running = [];
-  const fill = (el, i) => { el.innerHTML = `<p class="txt">${TEXT[i % TEXT.length]}</p><p class="txt">${TEXT[(i + 3) % TEXT.length]}</p><div class="fol">${i + 2}</div>`; };
+  const fill = (el, i) => { el.innerHTML = `<p class="txt">${TEXT[i % TEXT.length]}</p><div class="fol">${i + 2}</div>`; };
   const show = () => { fill(L, 2 * s); fill(R, 2 * s + 1); };
   const leaf = (pg, left, origin, grad) => { const d = document.createElement('div'); d.className = 'leaf'; d.style.left = left; d.style.transformOrigin = origin; const c = pg.cloneNode(true); d.append(c); const sh = document.createElement('div'); sh.className = 'lsh'; sh.style.background = grad; d.append(sh); return d; };
   function turn(dir) {
@@ -357,7 +357,7 @@ const TEXT = ['Call me Ishmael. Some years ago—never mind how long precisely�
   sheet.addEventListener('pointerup', end); sheet.addEventListener('pointercancel', end);
 })();
 
-/* ---------- M-16–M-18 the marker, two strengths (stroke() as in production's app/src/lab/careHighlight.ts) ---------- */
+/* ---------- M-16–M-18 the marker, two strengths (production's careStroke() from app/src/lab/careHighlight.ts with the design's inks, streak mask and edge scale) ---------- */
 (() => {
   const INK = { rgb: '206,156,58', a: 0.40 };   // soft ochre, the default
   const rnd = seed => { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 10000) / 10000; }; };
@@ -371,11 +371,12 @@ const TEXT = ['Call me Ishmael. Some years ago—never mind how long precisely�
     const x0 = first ? -1.5 + j(1) : -3, x1 = w + (last ? 1.5 + j(1.5) : 3);
     const yT = t => top + drift * t + Math.sin(t * Math.PI * (1 + r())) * .25, yB = t => bot + drift * t + Math.sin(t * Math.PI * (1 + r())) * .25;
     const d = `M${x0 + hsL},${yT(0)} C${w * .3},${yT(.3)} ${w * .7},${yT(.7)} ${x1 + hsR},${yT(1)} Q${x1 + bowR},${(yT(1) + yB(1)) / 2} ${x1 - hsR},${yB(1)} C${w * .7},${yB(.7)} ${w * .3},${yB(.3)} ${x0 - hsL},${yB(0)} Q${x0 - bowL},${(yT(0) + yB(0)) / 2} ${x0 + hsL},${yT(0)} Z`;
-    const a = ink.a, c = `rgb(${ink.rgb})`;
+    const a = ink.a, c = `rgb(${ink.rgb})`, capL = Math.min(14, w * .25), capR = Math.min(9, w * .2);
     return `<svg width="${w + 16}" height="${h + 4}" viewBox="-8 -2 ${w + 16} ${h + 4}" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="${a * 1.32}"/><stop offset=".16" stop-color="${c}" stop-opacity="${a}"/><stop offset=".84" stop-color="${c}" stop-opacity="${a * .96}"/><stop offset="1" stop-color="${c}" stop-opacity="${a * 1.26}"/></linearGradient>
+<linearGradient id="${id}h" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x1}" y2="0"><stop offset="0" stop-color="${c}" stop-opacity="${first ? a * .55 : 0}"/><stop offset="${capL / w}" stop-color="${c}" stop-opacity="0"/><stop offset="${1 - capR / w}" stop-color="${c}" stop-opacity="0"/><stop offset="1" stop-color="${c}" stop-opacity="${last ? a * .4 : 0}"/></linearGradient>
 <filter id="${id}" x="-2%" y="-20%" width="104%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="${(.006 + r() * .004).toFixed(4)} 0.55" numOctaves="2" seed="${seed % 997}" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.46 0 0 0 0.64" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="s"/><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="${(seed >> 3) % 997}" result="e"/><feDisplacementMap in="s" in2="e" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="0.3"/></filter>
-</defs><g filter="url(#${id})" style="mix-blend-mode:multiply"><path d="${d}" fill="url(#${id}v)"/></g></svg>`;
+</defs><g filter="url(#${id})" style="mix-blend-mode:multiply"><path d="${d}" fill="url(#${id}v)"/><path d="${d}" fill="url(#${id}h)"/></g></svg>`;
   }
   const box = $('#mk .box'), el = $('#mkA');
   let thin = [], full = [], anims = [];
@@ -405,7 +406,7 @@ const TEXT = ['Call me Ishmael. Some years ago—never mind how long precisely�
   };
 })();
 
-/* ---------- M-20–M-25 audio ---------- */
+/* ---------- M-21–M-25 audio ---------- */
 (() => {
   const st = $('#au'), T = $('#auT'), rib = $('#au .rib'), pp = $('#au .pp'), stat = $('#au .st'), chip = $('#au .chip'), tray = $('#au .tray');
   const BODY = 'tied to counters, nailed to benches, clinched to desks. How then is this? Are the green fields gone? What do they here?';

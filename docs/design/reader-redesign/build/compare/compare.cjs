@@ -1,0 +1,793 @@
+#!/usr/bin/env node
+/*
+ * compare.cjs — design frame vs. built screen, for the Tinct reader redesign.
+ *
+ *   node compare.cjs --base <url> [--only F012,F013] [--slice S1] [--section 03-reading]
+ *   node compare.cjs                      reference mode: no app needed (see COMPARE.md)
+ *   node compare.cjs --self-test          proves the thresholds catch known faults
+ *
+ * For every frame in ../../frames.json it opens the state page for that frame id at the frame's own viewport and
+ * scale, takes a screenshot, and writes:
+ *   report/index.html     design | built | diff, grouped by section, worst first, pass/fail per frame
+ *   report/results.json   the same numbers for scripts (exit code 1 when any frame fails)
+ *   report/img/           built and diff pictures (WebP; --png for lossless)
+ *
+ * Needs only Playwright (playwright or @playwright/test). The pixel maths runs inside Chromium on a canvas, so there
+ * is no pixelmatch/pngjs dependency. Everything about thresholds and assertions is specified in ../COMPARE.md.
+ */
+'use strict'
+const fs = require('fs')
+const path = require('path')
+const { pathToFileURL } = require('url')
+
+const HERE = __dirname
+const PKG = path.resolve(HERE, '..', '..')
+
+// ---------------------------------------------------------------------------------------------------------------
+// Thresholds (COMPARE.md § Thresholds). Change them there first, then here.
+// ---------------------------------------------------------------------------------------------------------------
+const T = {
+  pixelDelta: 0.1,          // per-pixel colour tolerance (YIQ, pixelmatch scale 0..1)
+  neighbour: 1,             // a pixel also passes if the other image has a matching pixel within this many CSS px
+  strictMaxPct: 0.25,       // max % of differing pixels outside flow and accepted regions
+  cellCssPx: 8,             // coarse grid cell, in CSS px
+  cellDelta: 6,             // max difference of a cell's mean colour, per channel, 0..255
+  coarseMaxPct: 0.5,        // max % of differing coarse cells outside flow and accepted regions
+  clusterMaxCells: 6,       // largest allowed patch of touching differing cells (6 cells = 384 CSS px², about 24×16)
+  flowMeanDelta: 6,         // max difference of a whole flow region's mean colour, per channel, 0..255
+  boxTolerancePx: 2,        // default tolerance for "box" assertions, CSS px
+  stylePxTolerance: 0.5,    // tolerance for computed lengths, CSS px
+  acceptMaxAreaPct: 15,     // accepted-difference rectangles may cover at most this share of a frame
+}
+const STRICT = { ...T, pixelDelta: 0.02, neighbour: 0, strictMaxPct: 0, cellDelta: 1, coarseMaxPct: 0, clusterMaxCells: 0, flowMeanDelta: 0.5 }
+
+// Frames that are explanations or motion stills, not a screen the app renders 1:1 (COMPARE.md § Manual frames).
+const MANUAL_DEFAULT = ['F001', 'F003', 'F346', 'F350', 'F351']
+
+// SLICES.md table, used only while states/states.json has no `slice` for a frame.
+const SLICE_BY_SECTION = {
+  reading: 'S1', chapter: 'S1', themes: 'S1', own: 'S1',
+  panels: 'S2', empty: 'S2',
+  marking: 'S3',
+  ask: 'S4', asking: 'S4', wrong: 'S4', limits: 'S4',
+  audio: 'S5',
+  open: 'S6', title: 'S6', returning: 'S6', end: 'S6',
+  bible: 'S7', edition: 'S7', access: 'S7', compare: 'S7', free: 'S7', edges: 'S7',
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Arguments
+// ---------------------------------------------------------------------------------------------------------------
+function parseArgs(argv) {
+  const a = { only: null, slice: null, section: null, base: null, out: path.join(HERE, 'report'), design: null,
+    snapshot: null, frames: path.join(PKG, 'frames.json'), states: path.join(PKG, 'states', 'states.json'),
+    assertions: path.join(HERE, 'assertions'), tokens: path.join(PKG, 'tokens', 'tokens.css'),
+    reference: path.join(PKG, 'reference'), concurrency: 4, timeout: 30000, strict: false, selfTest: false,
+    requireAssertions: null, allowNetwork: false, png: false, help: false }
+  for (let i = 0; i < argv.length; i++) {
+    const k = argv[i], next = () => { if (i + 1 >= argv.length) throw new Error(`${k} needs a value`); return argv[++i] }
+    if (k === '--base') a.base = next()
+    else if (k === '--only') a.only = next().split(',').map(s => s.trim().toUpperCase()).filter(Boolean)
+    else if (k === '--slice') a.slice = next().toUpperCase()
+    else if (k === '--section') a.section = next()
+    else if (k === '--out') a.out = path.resolve(next())
+    else if (k === '--design') a.design = path.resolve(next())
+    else if (k === '--snapshot') a.snapshot = path.resolve(next())
+    else if (k === '--frames') a.frames = path.resolve(next())
+    else if (k === '--states') a.states = path.resolve(next())
+    else if (k === '--assertions') a.assertions = path.resolve(next())
+    else if (k === '--tokens') a.tokens = path.resolve(next())
+    else if (k === '--reference') a.reference = path.resolve(next())
+    else if (k === '--concurrency') a.concurrency = Math.max(1, Number(next()) || 1)
+    else if (k === '--timeout') a.timeout = Number(next()) || 30000
+    else if (k === '--strict') a.strict = true
+    else if (k === '--self-test') a.selfTest = true
+    else if (k === '--require-assertions') a.requireAssertions = true
+    else if (k === '--no-require-assertions') a.requireAssertions = false
+    else if (k === '--allow-network') a.allowNetwork = true
+    else if (k === '--png') a.png = true
+    else if (k === '-h' || k === '--help') a.help = true
+    else throw new Error(`unknown argument ${k}`)
+  }
+  // Against the app every frame must carry assertions; in reference mode there is no app DOM to assert on.
+  if (a.requireAssertions === null) a.requireAssertions = Boolean(a.base)
+  return a
+}
+
+const HELP = `node compare.cjs [options]
+
+  --base <url>          the state page. The frame id is appended as ?state=Fnnn (or &state= when the url already has
+                        a query). A literal {id} in the url is replaced instead. Without --base: reference mode.
+  --only F012,F013      only these frames
+  --slice S1            only the frames of one slice (states/states.json "slice", else the SLICES.md table)
+  --section 03-reading  only one board section (its folder name under frames/, or its id, e.g. reading)
+  --out <dir>           report directory (default: ./report beside this script)
+  --design <dir>        compare against <dir>/<id>.png instead of the design frames (a baseline taken earlier)
+  --snapshot <dir>      only save the built screenshots as <dir>/<id>.png; no comparison (taking a baseline)
+  --strict              zero tolerance (use with --design for "switch off = unchanged")
+  --frames <json>       another frame list with the frames.json shape (e.g. the old-reader baseline set)
+  --concurrency <n>     pages in parallel (default 4)
+  --timeout <ms>        per frame (default 30000)
+  --require-assertions / --no-require-assertions
+                        a frame with no assertion file fails (default: on with --base, off in reference mode)
+  --allow-network       do not block requests to other hosts (never use against production with real accounts)
+  --png                 keep the report's built and diff pictures as lossless PNG (default: WebP)
+  --self-test           run the built-in fault-injection test and print the numbers
+`
+
+// ---------------------------------------------------------------------------------------------------------------
+// Playwright
+// ---------------------------------------------------------------------------------------------------------------
+function loadPlaywright() {
+  const tries = ['playwright', '@playwright/test', 'playwright-core']
+  const roots = [undefined]
+  // Run from anywhere in the Tinct repository: app/node_modules holds @playwright/test.
+  let dir = HERE
+  for (let i = 0; i < 8; i++) {
+    const candidate = path.join(dir, 'app', 'node_modules')
+    if (fs.existsSync(candidate)) roots.push(candidate)
+    dir = path.dirname(dir)
+  }
+  for (const root of roots) for (const name of tries) {
+    try { return require(root ? require.resolve(name, { paths: [root] }) : name) } catch { /* next */ }
+  }
+  throw new Error('Playwright not found. Run from app/ after `npm ci`, or `npm i -D @playwright/test`.')
+}
+function chromiumPath() {
+  if (process.env.PW_CHROMIUM) return process.env.PW_CHROMIUM
+  const local = '/opt/pw-browsers/chromium'
+  return fs.existsSync(local) ? local : undefined
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Inputs: frames, states, assertions, tokens
+// ---------------------------------------------------------------------------------------------------------------
+function readJson(file) { return JSON.parse(fs.readFileSync(file, 'utf8')) }
+
+function loadFrames(file) {
+  const raw = readJson(file)
+  const frames = Array.isArray(raw) ? raw : raw.frames
+  if (!Array.isArray(frames)) throw new Error(`${file}: no frames array`)
+  return frames.map(f => ({ ...f, id: String(f.id).toUpperCase() }))
+}
+
+/** states.json in any of: [..], {frames:[..]}, {states:[..]}, {F001:{..}}. Returns id -> entry. */
+function loadStates(file) {
+  if (!fs.existsSync(file)) return {}
+  const raw = readJson(file)
+  const list = Array.isArray(raw) ? raw : Array.isArray(raw.frames) ? raw.frames : Array.isArray(raw.states) ? raw.states
+    : Object.entries(raw).filter(([k, v]) => /^F\d+$/i.test(k) && v && typeof v === 'object').map(([k, v]) => ({ id: k, ...v }))
+  const out = {}
+  for (const entry of list) {
+    const id = String(entry.id || entry.frame || (entry.fixture && entry.fixture.id) || '').toUpperCase()
+    if (id) out[id] = entry
+  }
+  return out
+}
+
+function viewportFor(frame, state) {
+  const fixture = state && (state.fixture || state)
+  const v = fixture && fixture.viewport
+  if (v && typeof v === 'object' && v.width && v.height) return { width: v.width, height: v.height, scale: v.scale || 1, clip: v.clip || null }
+  if (typeof v === 'string') { // "390x844@2"
+    const m = /^(\d+)x(\d+)(?:@(\d+(?:\.\d+)?))?$/.exec(v.trim())
+    if (m) return { width: +m[1], height: +m[2], scale: m[3] ? +m[3] : 1, clip: null }
+  }
+  const { width: w, height: h } = frame
+  if (w === 780 && h === 1688) return { width: 390, height: 844, scale: 2, clip: null }
+  if (w === 2480 && h === 1484) return { width: 1240, height: 742, scale: 2, clip: null }
+  return { width: w, height: h, scale: 1, clip: null }
+}
+
+function compareKind(frame, state) {
+  const fixture = state && (state.fixture || state)
+  const kind = (state && state.compare) || (fixture && fixture.compare)
+  if (kind === 'pixel' || kind === 'structural' || kind === 'manual') return kind
+  return MANUAL_DEFAULT.includes(frame.id) ? 'manual' : 'pixel'
+}
+
+function sliceFor(frame, state) {
+  const fixture = state && (state.fixture || state)
+  return String((state && state.slice) || (fixture && fixture.slice) || SLICE_BY_SECTION[frame.section] || '').toUpperCase()
+}
+
+/** assertions/<id>.json, or assertions/<id>-anything.json. Files starting with "_" are examples. */
+function loadAssertions(dir, id) {
+  if (!fs.existsSync(dir)) return null
+  const file = fs.readdirSync(dir).find(n => !n.startsWith('_') && n.endsWith('.json') && (n === `${id}.json` || n.startsWith(`${id}-`)))
+  if (!file) return null
+  const data = readJson(path.join(dir, file))
+  if (String(data.frame || '').toUpperCase() !== id) throw new Error(`${file}: "frame" must be "${id}"`)
+  // The same keys as assertions.schema.json, so a misspelt key cannot silently check nothing.
+  const known = ['name', 'selector', 'count', 'index', 'visible', 'text', 'domText', 'contains', 'attrs', 'pseudo', 'style', 'box']
+  for (const [i, check] of (Array.isArray(data.checks) ? data.checks : []).entries()) {
+    if (!check || typeof check.selector !== 'string' || typeof check.name !== 'string') throw new Error(`${file}: check ${i + 1} needs "name" and "selector"`)
+    const bad = Object.keys(check).filter(k => !known.includes(k))
+    if (bad.length) throw new Error(`${file}: check "${check.name}" has unknown key(s) ${bad.join(', ')}`)
+    const badBox = Object.keys(check.box || {}).filter(k => !['x', 'y', 'width', 'height', 'tolerance'].includes(k))
+    if (badBox.length) throw new Error(`${file}: check "${check.name}" box has unknown key(s) ${badBox.join(', ')}`)
+  }
+  return { file, checks: Array.isArray(data.checks) ? data.checks : [], accept: Array.isArray(data.accept) ? data.accept : [] }
+}
+
+/**
+ * tokens.css -> { base: {name: value}, themes: { dark: {name: value}, ... } }.
+ * A block whose selector mentions a theme ([data-theme="dark"], .t-dark, [data-theme=dark]) belongs to that theme.
+ */
+function loadTokens(file) {
+  const out = { base: {}, themes: {} }
+  if (!fs.existsSync(file)) return out
+  const css = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selector = m[1].trim()
+    const theme = (/data-theme=["']?([a-z0-9-]+)/i.exec(selector) || /\.t-([a-z0-9-]+)/i.exec(selector) || [])[1]
+    const target = theme ? (out.themes[theme.toLowerCase()] ||= {}) : out.base
+    for (const d of m[2].matchAll(/--([a-zA-Z0-9_-]+)\s*:\s*([^;]+);?/g)) target[d[1]] = d[2].trim()
+  }
+  return out
+}
+function resolveToken(tokens, name, theme) {
+  const key = name.replace(/^--/, '')
+  const themed = theme && tokens.themes[String(theme).toLowerCase()]
+  let value = themed && key in themed ? themed[key] : tokens.base[key]
+  for (let i = 0; value && i < 6; i++) { // var(--other) chains
+    const ref = /^var\(\s*--([a-zA-Z0-9_-]+)\s*(?:,[^)]*)?\)$/.exec(value)
+    if (!ref) break
+    value = themed && ref[1] in themed ? themed[ref[1]] : tokens.base[ref[1]]
+  }
+  return value
+}
+/** Replaces "token:name" values in a frame's checks; unknown tokens stay, and fail in the page with a clear message. */
+function resolveChecks(checks, tokens, theme) {
+  const fix = v => {
+    if (typeof v !== 'string' || !v.startsWith('token:')) return v
+    const value = resolveToken(tokens, v.slice(6), theme)
+    return value === undefined ? `!!unknown token ${v.slice(6)}` : value
+  }
+  return checks.map(c => ({ ...c, style: c.style ? Object.fromEntries(Object.entries(c.style).map(([k, v]) => [k, fix(v)])) : undefined }))
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Where a frame is rendered
+// ---------------------------------------------------------------------------------------------------------------
+function referenceFile(dir, id) {
+  if (!fs.existsSync(dir)) return null
+  const name = fs.readdirSync(dir).find(n => n.endsWith('.html') && (n === `${id}.html` || n.startsWith(`${id}-`)))
+  return name ? path.join(dir, name) : null
+}
+/** A page that shows the design PNG itself at its CSS size: the end-to-end plumbing test when nothing else exists. */
+function stubHtml(pngFile, vp, extraStyle = '', extraHtml = '') {
+  const src = `data:image/png;base64,${fs.readFileSync(pngFile).toString('base64')}`
+  // The same picture sits behind the <img> so a self-test shift does not uncover a bare strip at the edge.
+  return `<!doctype html><meta charset="utf-8"><title>stub</title><style>html,body{margin:0;overflow:hidden}`
+    + `body{width:${vp.width}px;height:${vp.height}px;background:url(${src}) 0 0/${vp.width}px ${vp.height}px no-repeat}`
+    + `img{display:block;width:${vp.width}px;height:${vp.height}px;${extraStyle}}</style><img src="${src}">${extraHtml}`
+}
+function frameUrl(base, id) {
+  if (base.includes('{id}')) return base.replace(/\{id\}/g, id)
+  return base + (base.includes('?') ? '&' : '?') + 'state=' + id
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// In-page code: assertions and the pixel diff
+// ---------------------------------------------------------------------------------------------------------------
+/** Runs in the built page. Returns [{name, ok, message}] plus the compare rectangles the page declares. */
+function pageInspect({ checks, tol }) {
+  const norm = s => String(s ?? '').replace(/\s+/g, ' ').trim()
+  const probe = document.createElement('span')
+  probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none'
+  document.documentElement.appendChild(probe)
+  const canon = (prop, value, el) => {
+    // The browser canonicalises a value by computing it on a probe placed beside the element.
+    probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none'
+    const cs = el ? getComputedStyle(el) : null
+    if (cs) { probe.style.fontSize = cs.fontSize; probe.style.fontFamily = cs.fontFamily }
+    try { probe.style.setProperty(prop, value) } catch { return null }
+    if (!probe.style.getPropertyValue(prop)) return null
+    return getComputedStyle(probe).getPropertyValue(prop)
+  }
+  const num = v => { const m = /^(-?\d+(?:\.\d+)?)px$/.exec(String(v).trim()); return m ? Number(m[1]) : null }
+  const visible = el => {
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el)
+    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0
+  }
+  const results = []
+  for (const check of checks) {
+    const name = check.name || check.selector
+    const fail = message => results.push({ name, ok: false, message })
+    let nodes
+    try { nodes = [...document.querySelectorAll(check.selector)] } catch { fail(`bad selector ${check.selector}`); continue }
+    const want = check.count === undefined ? null : check.count
+    if (want !== null && nodes.length !== want) { fail(`found ${nodes.length} element(s), expected ${want}`); continue }
+    if (want === 0) { results.push({ name, ok: true, message: 'absent, as required' }); continue }
+    if (!nodes.length) { fail('element not found'); continue }
+    const el = nodes[check.index || 0]
+    if (!el) { fail(`no element at index ${check.index}`); continue }
+    const problems = []
+    if (check.visible !== false && !visible(el)) problems.push('not visible')
+    if (check.visible === false && visible(el)) problems.push('visible, expected hidden')
+    if (check.text !== undefined) {
+      const got = norm(el.innerText ?? el.textContent)
+      if (got !== norm(check.text)) problems.push(`text "${got.slice(0, 120)}" ≠ "${norm(check.text).slice(0, 120)}"`)
+    }
+    if (check.domText !== undefined && norm(el.textContent) !== norm(check.domText)) problems.push(`DOM text "${norm(el.textContent).slice(0, 120)}" ≠ "${norm(check.domText).slice(0, 120)}"`)
+    if (check.contains !== undefined && !norm(el.innerText ?? el.textContent).includes(norm(check.contains))) problems.push(`text does not contain "${norm(check.contains).slice(0, 120)}"`)
+    for (const [attr, value] of Object.entries(check.attrs || {})) {
+      const got = el.getAttribute(attr)
+      if (value === null ? got !== null : got !== String(value)) problems.push(`[${attr}] "${got}" ≠ "${value}"`)
+    }
+    const cs = getComputedStyle(el, check.pseudo || null)
+    for (const [rawProp, expected] of Object.entries(check.style || {})) {
+      const includes = rawProp.endsWith('~')
+      const prop = includes ? rawProp.slice(0, -1) : rawProp
+      const got = cs.getPropertyValue(prop).trim()
+      if (String(expected).startsWith('!!')) { problems.push(`${prop}: ${String(expected).slice(2)}`); continue }
+      if (includes) { if (!got.toLowerCase().includes(String(expected).toLowerCase())) problems.push(`${prop}: "${got}" does not include "${expected}"`); continue }
+      const wantValue = canon(prop, String(expected), el)
+      if (wantValue === null) { problems.push(`${prop}: cannot parse expected "${expected}"`); continue }
+      const a = num(got), b = num(wantValue.trim())
+      if (a !== null && b !== null) { if (Math.abs(a - b) > tol.stylePxTolerance) problems.push(`${prop}: ${got} ≠ ${wantValue.trim()} (${expected})`) }
+      else if (got !== wantValue.trim()) problems.push(`${prop}: ${got} ≠ ${wantValue.trim()} (${expected})`)
+    }
+    if (check.box) {
+      const r = el.getBoundingClientRect(), t = check.box.tolerance ?? tol.boxTolerancePx
+      for (const [key, got] of [['x', r.left], ['y', r.top], ['width', r.width], ['height', r.height]]) {
+        const wantBox = check.box[key]
+        if (wantBox === undefined || wantBox === null) continue
+        if (Math.abs(got - wantBox) > t) problems.push(`box.${key}: ${Math.round(got * 10) / 10} ≠ ${wantBox} (±${t})`)
+      }
+    }
+    results.push({ name, ok: problems.length === 0, message: problems.join('; ') || 'ok' })
+  }
+  probe.remove()
+  const rects = kind => [...document.querySelectorAll(`[data-compare="${kind}"]`)].map(el => {
+    const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]
+  }).filter(r => r[2] > 0 && r[3] > 0)
+  const html = document.documentElement
+  return { results, flow: rects('flow'), ignore: rects('ignore'), stateError: html.dataset.stateError || null, blocked: (window.__tinctStates && window.__tinctStates.blocked) || [] }
+}
+
+/** Runs in a blank page. Two PNG data URLs in, numbers and a diff PNG out. Rectangles are in device pixels. */
+async function pageDiff({ design, built, flow, masked, T, scale, lossless }) {
+  const load = src => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = () => reject(new Error('image failed to decode')); i.src = src })
+  const [a, b] = await Promise.all([load(design), load(built)])
+  const W = a.naturalWidth, H = a.naturalHeight
+  const sizeMismatch = b.naturalWidth !== W || b.naturalHeight !== H
+  const data = img => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, W, H); return x.getImageData(0, 0, W, H).data }
+  const A = data(a), B = data(b)
+  // 0 = strict area, 1 = flow (book text may reflow), 2 = masked out (ignored or accepted)
+  const zone = new Uint8Array(W * H)
+  const paint = (rects, value) => { for (const [x, y, w, h] of rects) { const x0 = Math.max(0, Math.floor(x)), y0 = Math.max(0, Math.floor(y)), x1 = Math.min(W, Math.ceil(x + w)), y1 = Math.min(H, Math.ceil(y + h)); for (let yy = y0; yy < y1; yy++) zone.fill(value, yy * W + x0, yy * W + x1) } }
+  paint(flow, 1); paint(masked, 2)
+  const maxDelta = 35215 * T.pixelDelta * T.pixelDelta
+  const delta = (i, j) => {
+    const r1 = A[i], g1 = A[i + 1], b1 = A[i + 2], r2 = B[j], g2 = B[j + 1], b2 = B[j + 2]
+    const y = (r1 - r2) * 0.29889531 + (g1 - g2) * 0.58662247 + (b1 - b2) * 0.11448223
+    const ii = (r1 - r2) * 0.59597799 - (g1 - g2) * 0.2741761 - (b1 - b2) * 0.32180189
+    const q = (r1 - r2) * 0.21147017 - (g1 - g2) * 0.52261711 + (b1 - b2) * 0.31114694
+    return 0.5053 * y * y + 0.299 * ii * ii + 0.1957 * q * q
+  }
+  const N = Math.round(T.neighbour * scale) // CSS px → device px
+  const differs = (x, y) => {
+    const i = (y * W + x) * 4
+    if (delta(i, i) <= maxDelta) return false
+    if (!N) return true
+    // Anti-aliasing and sub-pixel placement: forgiven when either image holds the other's colour next door.
+    let fwd = false, back = false
+    for (let dy = -N; dy <= N && !(fwd && back); dy++) for (let dx = -N; dx <= N; dx++) {
+      const xx = x + dx, yy = y + dy
+      if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue
+      const j = (yy * W + xx) * 4
+      if (!fwd && delta(i, j) <= maxDelta) fwd = true
+      if (!back && delta(j, i) <= maxDelta) back = true
+    }
+    return !(fwd && back)
+  }
+  const out = document.createElement('canvas'); out.width = W; out.height = H
+  const ctx = out.getContext('2d')
+  const img = ctx.createImageData(W, H), D = img.data
+  let strictTotal = 0, strictDiff = 0
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const p = y * W + x, i = p * 4, z = zone[p]
+    // Backdrop: the built screen, washed out, so the marks read.
+    const grey = (B[i] * 0.3 + B[i + 1] * 0.59 + B[i + 2] * 0.11)
+    D[i] = D[i + 1] = D[i + 2] = 255 - (255 - grey) * 0.28; D[i + 3] = 255
+    if (z === 2) { D[i] *= 0.82; D[i + 1] *= 0.82; D[i + 2] *= 0.82; continue }
+    const bad = differs(x, y)
+    if (z === 0) { strictTotal++; if (bad) { strictDiff++; D[i] = 214; D[i + 1] = 28; D[i + 2] = 132 } }
+    else if (bad) { D[i] = 120; D[i + 1] = 150; D[i + 2] = 235 } // reflowed text: shown, not counted
+  }
+  // Coarse cells over the strict area. Like the pixel test it forgives a shift of T.neighbour px: a design cell
+  // passes when the built image matches its mean colour at any offset within that distance.
+  const cell = Math.max(2, Math.round(T.cellCssPx * scale))
+  const cols = Math.ceil(W / cell), rowsN = Math.ceil(H / cell)
+  const grid = new Uint8Array(cols * rowsN) // 0 not judged, 1 ok, 2 differs
+  const meanAt = (S, x0, y0, x1, y1, dx, dy) => {
+    let n = 0, r = 0, g = 0, bl = 0
+    for (let y = y0; y < y1; y++) { const yy = Math.min(H - 1, Math.max(0, y + dy)); for (let x = x0; x < x1; x++) { const xx = Math.min(W - 1, Math.max(0, x + dx)); const i = (yy * W + xx) * 4; n++; r += S[i]; g += S[i + 1]; bl += S[i + 2] } }
+    return [r / n, g / n, bl / n]
+  }
+  let cells = 0, cellsBad = 0
+  const badCells = []
+  for (let gy = 0; gy < rowsN; gy++) for (let gx = 0; gx < cols; gx++) {
+    const cx = gx * cell, cy = gy * cell, x1 = Math.min(W, cx + cell), y1 = Math.min(H, cy + cell)
+    let skip = false
+    for (let y = cy; y < y1 && !skip; y++) for (let x = cx; x < x1; x++) if (zone[y * W + x] !== 0) { skip = true; break }
+    if (skip) continue
+    cells++
+    const ma = meanAt(A, cx, cy, x1, y1, 0, 0)
+    let best = Infinity
+    for (let dy = -N; dy <= N && best > T.cellDelta; dy++) for (let dx = -N; dx <= N; dx++) {
+      const mb = meanAt(B, cx, cy, x1, y1, dx, dy)
+      best = Math.min(best, Math.max(Math.abs(ma[0] - mb[0]), Math.abs(ma[1] - mb[1]), Math.abs(ma[2] - mb[2])))
+      if (best <= T.cellDelta) break
+    }
+    if (best > T.cellDelta) { grid[gy * cols + gx] = 2; cellsBad++; if (badCells.length < 4000) badCells.push([cx, cy, x1 - cx, y1 - cy]) } else grid[gy * cols + gx] = 1
+  }
+  // The largest patch of touching differing cells: one wrong element is caught even when the page-wide share is tiny.
+  let largestCluster = 0
+  const seen = new Uint8Array(cols * rowsN)
+  for (let start = 0; start < grid.length; start++) {
+    if (grid[start] !== 2 || seen[start]) continue
+    let size = 0; const stack = [start]; seen[start] = 1
+    while (stack.length) {
+      const at = stack.pop(); size++
+      const gx = at % cols, gy = (at - gx) / cols
+      for (const [nx, ny] of [[gx - 1, gy], [gx + 1, gy], [gx, gy - 1], [gx, gy + 1]]) {
+        if (nx < 0 || ny < 0 || nx >= cols || ny >= rowsN) continue
+        const to = ny * cols + nx
+        if (grid[to] === 2 && !seen[to]) { seen[to] = 1; stack.push(to) }
+      }
+    }
+    if (size > largestCluster) largestCluster = size
+  }
+  // Flow regions: the whole region's mean colour (paper + ink density), never the glyph positions.
+  const flowResults = flow.map(([x, y, w, h]) => {
+    const x0 = Math.max(0, Math.floor(x)), y0 = Math.max(0, Math.floor(y)), x1 = Math.min(W, Math.ceil(x + w)), y1 = Math.min(H, Math.ceil(y + h))
+    let n = 0, sa = [0, 0, 0], sb = [0, 0, 0]
+    for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) {
+      const p = yy * W + xx; if (zone[p] !== 1) continue
+      const i = p * 4; n++
+      sa[0] += A[i]; sa[1] += A[i + 1]; sa[2] += A[i + 2]; sb[0] += B[i]; sb[1] += B[i + 1]; sb[2] += B[i + 2]
+    }
+    const d = n ? Math.max(Math.abs(sa[0] - sb[0]), Math.abs(sa[1] - sb[1]), Math.abs(sa[2] - sb[2])) / n : 0
+    return { rect: [x0, y0, x1 - x0, y1 - y0], meanDelta: Math.round(d * 100) / 100, ok: d <= T.flowMeanDelta }
+  })
+  ctx.putImageData(img, 0, 0)
+  ctx.lineWidth = Math.max(1, scale)
+  ctx.strokeStyle = 'rgba(232,130,12,.9)'; for (const [x, y, w, h] of badCells) ctx.strokeRect(x + .5, y + .5, w - 1, h - 1)
+  ctx.setLineDash([6 * scale, 4 * scale])
+  flowResults.forEach(f => { ctx.strokeStyle = f.ok ? 'rgba(40,90,220,.9)' : 'rgba(214,28,60,1)'; ctx.strokeRect(f.rect[0] + 1, f.rect[1] + 1, f.rect[2] - 2, f.rect[3] - 2) })
+  ctx.strokeStyle = 'rgba(90,90,90,.9)'; for (const [x, y, w, h] of masked) ctx.strokeRect(x + 1, y + 1, w - 2, h - 2)
+  let maskedPx = 0; for (let p = 0; p < zone.length; p++) if (zone[p] === 2) maskedPx++
+  return {
+    width: W, height: H, sizeMismatch, builtSize: [b.naturalWidth, b.naturalHeight],
+    strictPct: strictTotal ? (strictDiff / strictTotal) * 100 : 0, strictDiff, strictTotal,
+    coarsePct: cells ? (cellsBad / cells) * 100 : 0, cellsBad, cells, largestCluster,
+    flow: flowResults, maskedPct: (maskedPx / (W * H)) * 100,
+    diffImg: out.toDataURL(lossless ? 'image/png' : 'image/webp', 0.85).split(',')[1],
+    builtImg: lossless ? null : (() => { const c = document.createElement('canvas'); c.width = b.naturalWidth; c.height = b.naturalHeight; c.getContext('2d').drawImage(b, 0, 0); return c.toDataURL('image/webp', 0.92).split(',')[1] })(),
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// One frame
+// ---------------------------------------------------------------------------------------------------------------
+async function runFrame(ctx, frame) {
+  const { args, browser, states, tokens, thresholds, diffPage } = ctx
+  const state = states[frame.id]
+  const fixture = state && (state.fixture || state)
+  const vp = viewportFor(frame, state)
+  const kind = compareKind(frame, state)
+  const result = { id: frame.id, name: frame.name, section: frame.section, sectionNo: frame.section_no, sectionTitle: frame.section_title,
+    row: frame.row, caption: frame.caption, slice: sliceFor(frame, state), viewport: `${vp.width}×${vp.height}@${vp.scale}`, kind,
+    source: '', designPng: '', builtPng: '', diffPng: '', verdict: 'fail', reasons: [], assertions: [], accepted: [], metrics: null, ms: 0 }
+  const started = Date.now()
+  const designFile = args.design ? path.join(args.design, `${frame.id}.png`) : frame.png ? path.join(PKG, frame.png) : ''
+  result.designPng = designFile
+  if (!args.snapshot && !(designFile && fs.existsSync(designFile))) { result.reasons.push(`design image missing: ${designFile || 'this frame list has no pictures; pass --design <baseline dir>'}`); return result }
+  if (!args.base && !designFile) { result.reasons.push('this frame list needs --base: there is no picture or reference page to open'); return result }
+
+  // Where to render
+  let url, html = null
+  if (args.base) { url = frameUrl(args.base, frame.id); result.source = url }
+  else {
+    const ref = referenceFile(args.reference, frame.id)
+    if (ref) { url = pathToFileURL(ref).href; result.source = `reference/${path.basename(ref)}` }
+    else { html = stubHtml(designFile, vp, ctx.stubStyle || '', ctx.stubHtml || ''); result.source = 'stub (the design image itself)' }
+  }
+
+  let assertions = null
+  try { assertions = loadAssertions(args.assertions, frame.id) } catch (error) { result.reasons.push(error.message) }
+  const theme = fixture && fixture.theme
+  const checks = assertions ? resolveChecks(assertions.checks, tokens, theme) : []
+
+  const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.scale,
+    serviceWorkers: 'block', hasTouch: /phone/.test(String((fixture && fixture.layout) || frame.device_guess || '')), locale: 'en-US', timezoneId: 'UTC', colorScheme: 'light' })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', e => errors.push(String(e.message || e).slice(0, 300)))
+  try {
+    if (args.base && !args.allowNetwork) {
+      // Second fence (the state harness is the first): nothing leaves for another host. No AI, audio or account call.
+      const host = new URL(args.base.replace(/\{id\}/g, 'x')).host
+      await page.route('**/*', route => {
+        const u = new URL(route.request().url())
+        if (u.protocol === 'data:' || u.protocol === 'blob:' || u.host === host) return route.continue()
+        errors.push(`blocked request to ${u.host}${u.pathname}`.slice(0, 200))
+        return route.abort()
+      })
+    }
+    if (html !== null) await page.setContent(html, { waitUntil: 'load' })
+    else await page.goto(url, { waitUntil: 'load', timeout: args.timeout })
+    if (args.base) {
+      await page.waitForFunction(() => document.documentElement.dataset.stateReady === 'true' || document.documentElement.dataset.stateError, null, { timeout: args.timeout })
+    } else {
+      // Reference pages: wait for their own ready promise if they have one, then fonts and images.
+      await page.evaluate(async () => {
+        const ready = window.__ready || window.__r7Ready || window.__kitReady
+        if (ready && typeof ready.then === 'function') await ready
+        if (document.fonts && document.fonts.ready) await document.fonts.ready
+        await Promise.all([...document.images].map(i => i.decode ? i.decode().catch(() => {}) : null))
+      })
+      await page.waitForTimeout(150)
+    }
+    const inspected = await page.evaluate(pageInspect, { checks, tol: thresholds })
+    if (inspected.stateError) result.reasons.push(`state page error: ${inspected.stateError}`)
+    if (inspected.blocked.length) result.reasons.push(`state harness blocked ${inspected.blocked.length} request(s): ${inspected.blocked.slice(0, 3).join(', ')}`)
+    result.assertions = inspected.results
+    const shot = await page.screenshot({ type: 'png', animations: 'disabled', caret: 'hide', scale: 'device',
+      clip: vp.clip ? { x: vp.clip.x, y: vp.clip.y, width: vp.clip.width, height: vp.clip.height } : undefined })
+    if (args.snapshot) {
+      fs.mkdirSync(args.snapshot, { recursive: true })
+      fs.writeFileSync(path.join(args.snapshot, `${frame.id}.png`), shot)
+      result.verdict = 'saved'; result.builtPng = path.join(args.snapshot, `${frame.id}.png`)
+      return result
+    }
+    const imgDir = path.join(args.out, 'img'); fs.mkdirSync(imgDir, { recursive: true })
+
+    // Rectangles to device pixels. Accepted differences come from the assertion file, each with a reason.
+    const s = vp.scale, off = vp.clip ? [vp.clip.x, vp.clip.y] : [0, 0]
+    const px = r => [(r[0] - off[0]) * s, (r[1] - off[1]) * s, r[2] * s, r[3] * s]
+    const accept = []
+    for (const a of (assertions ? assertions.accept : [])) {
+      if (!Array.isArray(a.rect) || a.rect.length !== 4 || typeof a.reason !== 'string' || a.reason.trim().length < 20) { result.reasons.push('an "accept" entry needs rect [x,y,w,h] and a reason of 20+ characters'); continue }
+      accept.push(a); result.accepted.push({ rect: a.rect, reason: a.reason.trim() })
+    }
+    const masked = [...inspected.ignore.map(px), ...accept.map(a => px(a.rect))]
+    const metrics = await diffPage.evaluate(pageDiff, { design: `data:image/png;base64,${fs.readFileSync(designFile).toString('base64')}`,
+      built: `data:image/png;base64,${shot.toString('base64')}`, flow: inspected.flow.map(px), masked, T: thresholds, scale: s, lossless: args.png })
+    // Report pictures are WebP (a full run is about 70 MB instead of 220 MB); --png keeps them lossless.
+    // The comparison itself always runs on the lossless screenshot.
+    const ext = args.png ? 'png' : 'webp'
+    result.builtPng = path.join(imgDir, `${frame.id}-built.${ext}`)
+    fs.writeFileSync(result.builtPng, args.png ? shot : Buffer.from(metrics.builtImg, 'base64'))
+    result.diffPng = path.join(imgDir, `${frame.id}-diff.${ext}`)
+    fs.writeFileSync(result.diffPng, Buffer.from(metrics.diffImg, 'base64'))
+    delete metrics.diffImg; delete metrics.builtImg
+    result.metrics = metrics
+
+    // Verdict
+    const acceptArea = accept.reduce((sum, a) => sum + a.rect[2] * a.rect[3], 0) / (vp.width * vp.height) * 100
+    if (acceptArea > thresholds.acceptMaxAreaPct) result.reasons.push(`accepted differences cover ${acceptArea.toFixed(1)}% of the frame (max ${thresholds.acceptMaxAreaPct}%)`)
+    if (kind === 'pixel') {
+      if (metrics.sizeMismatch) result.reasons.push(`screenshot is ${metrics.builtSize.join('×')}, design is ${metrics.width}×${metrics.height}: set the fixture viewport`)
+      if (metrics.strictPct > thresholds.strictMaxPct) result.reasons.push(`pixels ${metrics.strictPct.toFixed(2)}% > ${thresholds.strictMaxPct}%`)
+      if (metrics.coarsePct > thresholds.coarseMaxPct) result.reasons.push(`blocks ${metrics.coarsePct.toFixed(2)}% > ${thresholds.coarseMaxPct}%`)
+      if (metrics.largestCluster > thresholds.clusterMaxCells) result.reasons.push(`one differing patch of ${metrics.largestCluster} blocks > ${thresholds.clusterMaxCells}`)
+      metrics.flow.forEach((f, i) => { if (!f.ok) result.reasons.push(`text region ${i + 1} mean colour off by ${f.meanDelta} > ${thresholds.flowMeanDelta}`) })
+    }
+    const failed = result.assertions.filter(a => !a.ok)
+    if (failed.length) result.reasons.push(`${failed.length} assertion(s) failed`)
+    if (args.requireAssertions && kind !== 'manual' && !checks.length) result.reasons.push(`no assertions (add ${path.relative(PKG, args.assertions)}/${frame.id}.json)`)
+    if (errors.length) result.reasons.push(`page errors: ${errors.slice(0, 2).join(' | ')}`)
+    result.verdict = kind === 'manual' ? 'manual' : result.reasons.length ? 'fail' : 'pass'
+  } catch (error) {
+    result.reasons.push(String(error.message || error).split('\n')[0].slice(0, 300))
+    if (errors.length) result.reasons.push(`page errors: ${errors.slice(0, 2).join(' | ')}`)
+    try { const imgDir = path.join(args.out, 'img'); fs.mkdirSync(imgDir, { recursive: true }); result.builtPng = path.join(imgDir, `${frame.id}-built.png`); fs.writeFileSync(result.builtPng, await page.screenshot({ type: 'png' })) } catch { result.builtPng = '' }
+  } finally {
+    result.ms = Date.now() - started
+    await context.close().catch(() => {})
+  }
+  return result
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Report
+// ---------------------------------------------------------------------------------------------------------------
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+function badness(r) {
+  const rank = { fail: 3, pass: 1, manual: 0, saved: 0 }[r.verdict] ?? 2
+  const m = r.metrics
+  return rank * 1000 + (m ? m.strictPct + m.coarsePct + Math.min(100, m.largestCluster) : 500) + r.assertions.filter(a => !a.ok).length * 5
+}
+function writeReport(args, results, thresholds, mode) {
+  const rel = file => file ? path.relative(args.out, file).split(path.sep).join('/') : ''
+  const sections = []
+  for (const r of results) {
+    let s = sections.find(x => x.id === r.section)
+    if (!s) sections.push(s = { id: r.section, no: r.sectionNo, title: r.sectionTitle || r.section, rows: [] })
+    s.rows.push(r)
+  }
+  sections.sort((a, b) => (a.no || 0) - (b.no || 0))
+  const count = v => results.filter(r => r.verdict === v).length
+  const fmt = n => (n === undefined || n === null) ? '–' : n.toFixed(2)
+  const row = r => {
+    const m = r.metrics
+    const failed = r.assertions.filter(a => !a.ok)
+    return `<article class="f v-${r.verdict}" id="${r.id}">
+<header><h3><a href="#${r.id}">${r.id}</a> <span>${esc(r.name)}</span></h3><p>${esc(r.row)} · ${esc(r.caption)}</p>
+<ul class="m"><li class="badge">${r.verdict}</li><li>${esc(r.viewport)}</li><li>${esc(r.slice || '–')}</li>
+<li>pixels <b>${m ? fmt(m.strictPct) : '–'}%</b></li><li>blocks <b>${m ? fmt(m.coarsePct) : '–'}%</b></li><li>largest patch <b>${m ? m.largestCluster : '–'}</b></li>
+<li>text regions <b>${m ? m.flow.length : 0}</b></li><li>assertions <b>${r.assertions.length - failed.length}/${r.assertions.length}</b></li></ul>
+${r.reasons.length ? `<ul class="why">${r.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+${failed.length ? `<ul class="why a">${failed.map(a => `<li><b>${esc(a.name)}</b>: ${esc(a.message)}</li>`).join('')}</ul>` : ''}
+${r.accepted.length ? `<ul class="acc">${r.accepted.map(a => `<li>accepted [${a.rect.join(', ')}]: ${esc(a.reason)}</li>`).join('')}</ul>` : ''}
+<p class="src">${esc(r.source)}</p></header>
+<div class="tri"><figure><figcaption>design</figcaption><a href="${esc(rel(r.designPng))}"><img loading="lazy" src="${esc(rel(r.designPng))}" alt="design ${r.id}"></a></figure>
+<figure><figcaption>built</figcaption>${r.builtPng ? `<a href="${esc(rel(r.builtPng))}"><img loading="lazy" src="${esc(rel(r.builtPng))}" alt="built ${r.id}"></a>` : '<p class="none">no screenshot</p>'}</figure>
+<figure><figcaption>diff</figcaption>${r.diffPng ? `<a href="${esc(rel(r.diffPng))}"><img loading="lazy" src="${esc(rel(r.diffPng))}" alt="diff ${r.id}"></a>` : '<p class="none">no diff</p>'}</figure></div>
+</article>`
+  }
+  const html = `<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare report</title>
+<style>
+/* One column of frames, grouped by board section; each frame is a header plus design | built | diff. */
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1a1712;--meta:#6a6256;--line:#ddd8cc;--pass:#2c6e49;--fail:#b3261e;--manual:#7a6a2a;--chip:#eeeae0}
+@media (prefers-color-scheme:dark){:root{--bg:#151618;--card:#1e1f22;--ink:#e6e2d8;--meta:#a09a8e;--line:#34363a;--pass:#6fbf8f;--fail:#ef8a80;--manual:#d6bd7d;--chip:#2a2c30}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1680px;margin:0 auto;padding:24px 16px 80px}
+h1{font:600 22px/1.2 system-ui;margin:0 0 6px}h2{font:600 17px/1.2 system-ui;margin:36px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+h2 small{font-weight:400;color:var(--meta);margin-left:8px}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:0;list-style:none}
+.sum li,.m li{background:var(--chip);border-radius:6px;padding:3px 9px;font-variant-numeric:tabular-nums}
+.sum .pass b{color:var(--pass)}.sum .fail b{color:var(--fail)}.sum .manual b{color:var(--manual)}
+.note{color:var(--meta);max-width:100ch;margin:6px 0}
+.filter{margin:14px 0}.filter button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 12px;margin-right:6px;cursor:pointer}
+.filter button[aria-pressed=true]{border-color:var(--ink)}
+.f{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:8px;margin:12px 0;padding:14px}
+.f.v-pass{border-left-color:var(--pass)}.f.v-fail{border-left-color:var(--fail)}.f.v-manual{border-left-color:var(--manual)}
+.f h3{margin:0;font:600 15px/1.3 system-ui}.f h3 a{color:inherit}.f h3 span{font-weight:400;color:var(--meta)}
+.f header p{margin:2px 0;color:var(--meta)}.m{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:8px 0}
+.badge{text-transform:uppercase;font-size:12px;letter-spacing:.06em;font-weight:600}
+.v-pass .badge{color:var(--pass)}.v-fail .badge{color:var(--fail)}.v-manual .badge{color:var(--manual)}
+.why{margin:6px 0;padding-left:18px;color:var(--fail)}.why.a{color:var(--ink)}.acc{margin:6px 0;padding-left:18px;color:var(--manual)}
+.src{font-size:12px;word-break:break-all}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.tri figure{margin:0;min-width:0}.tri figcaption{font-size:12px;color:var(--meta);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.tri img{display:block;max-width:100%;max-height:78vh;height:auto;border:1px solid var(--line);background:#000}
+.none{color:var(--meta)}
+body.only-fail .f:not(.v-fail){display:none}
+@media (max-width:720px){.tri{grid-template-columns:1fr}}
+</style>
+<main>
+<h1>Compare report</h1>
+<p class="note">${esc(mode)} · ${results.length} frame(s) · ${new Date().toISOString().replace('T', ' ').slice(0, 16)} UTC</p>
+<ul class="sum"><li class="pass">pass <b>${count('pass')}</b></li><li class="fail">fail <b>${count('fail')}</b></li><li class="manual">manual <b>${count('manual')}</b></li>
+<li>pixels ≤ ${thresholds.strictMaxPct}%</li><li>blocks ≤ ${thresholds.coarseMaxPct}%</li><li>largest patch ≤ ${thresholds.clusterMaxCells} blocks</li><li>text-region mean ≤ ${thresholds.flowMeanDelta}</li><li>pixel tolerance ${thresholds.pixelDelta}, ±${thresholds.neighbour}px</li></ul>
+<p class="note">Diff image: magenta = differing pixel that counts; orange box = differing ${thresholds.cellCssPx}px block; blue dashes = a text region (book text may reflow, only its mean colour is held); pale blue = reflowed text, shown but not counted; grey dashes = ignored or accepted area. Rules: build/COMPARE.md.</p>
+<div class="filter"><button type="button" id="all" aria-pressed="true">All</button><button type="button" id="fails" aria-pressed="false">Failures only</button></div>
+${sections.map(s => `<section><h2>${esc(String(s.no || '').padStart(2, '0'))} ${esc(s.title)}<small>${s.rows.filter(r => r.verdict === 'fail').length} failing of ${s.rows.length}</small></h2>
+${s.rows.sort((a, b) => badness(b) - badness(a) || a.id.localeCompare(b.id)).map(row).join('\n')}</section>`).join('\n')}
+</main>
+<script>
+const all=document.getElementById('all'),fails=document.getElementById('fails')
+function set(only){document.body.classList.toggle('only-fail',only);all.setAttribute('aria-pressed',String(!only));fails.setAttribute('aria-pressed',String(only))}
+all.onclick=()=>set(false);fails.onclick=()=>set(true)
+</script>`
+  fs.mkdirSync(args.out, { recursive: true })
+  fs.writeFileSync(path.join(args.out, 'index.html'), html)
+  const slim = results.map(r => ({ ...r, designPng: rel(r.designPng), builtPng: rel(r.builtPng), diffPng: rel(r.diffPng) }))
+  fs.writeFileSync(path.join(args.out, 'results.json'), JSON.stringify({ mode, thresholds, generated: new Date().toISOString(),
+    totals: { frames: results.length, pass: count('pass'), fail: count('fail'), manual: count('manual') }, results: slim }, null, 1))
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Runs
+// ---------------------------------------------------------------------------------------------------------------
+async function pool(items, size, worker) {
+  const out = new Array(items.length); let next = 0
+  await Promise.all(Array.from({ length: Math.min(size, items.length) }, async () => {
+    for (;;) { const i = next++; if (i >= items.length) return; out[i] = await worker(items[i], i) }
+  }))
+  return out
+}
+
+function selectFrames(args, frames, states) {
+  let list = frames
+  if (args.only) { const missing = args.only.filter(id => !frames.some(f => f.id === id)); if (missing.length) throw new Error(`unknown frame id(s): ${missing.join(', ')}`); list = list.filter(f => args.only.includes(f.id)) }
+  if (args.slice) list = list.filter(f => sliceFor(f, states[f.id]) === args.slice)
+  if (args.section) list = list.filter(f => f.section === args.section || path.basename(path.dirname(f.png || '')) === args.section)
+  return list
+}
+
+async function selfTest(args) {
+  // The design image of a few frames is shown as a page with one known fault injected; the thresholds must catch
+  // every real fault and let the harmless ones through. Prints the numbers used for the table in COMPARE.md.
+  const { chromium } = loadPlaywright()
+  const frames = loadFrames(args.frames)
+  const pick = (args.only || ['F020', 'F018', 'F024', 'F113', 'F214']).map(id => frames.find(f => f.id === id)).filter(Boolean)
+  const patch = (w, h, colour) => `<div style="position:fixed;left:40px;top:200px;width:${w}px;height:${h}px;background:${colour}"></div>`
+  const cases = [
+    ['identical', '', '', true],
+    ['sub-pixel blur (0.3px)', 'filter:blur(.3px);', '', true],
+    ['shifted 1px down', 'transform:translateY(1px);', '', true],
+    ['shifted 1px right and down', 'transform:translate(1px,1px);', '', true],
+    ['shifted 2px down', 'transform:translateY(2px);', '', false],
+    ['shifted 3px down', 'transform:translateY(3px);', '', false],
+    ['shifted 4px right', 'transform:translateX(4px);', '', false],
+    ['scaled 101%', 'transform:scale(1.01);transform-origin:50% 50%;', '', false],
+    ['1.5% darker', 'filter:brightness(.985);', '', true],
+    ['5% darker', 'filter:brightness(.95);', '', false],
+    ['whole screen washed 6% teal', '', `<div style="position:fixed;inset:0;background:rgba(31,74,92,.06)"></div>`, false],
+    ['whole screen washed 2% teal', '', `<div style="position:fixed;inset:0;background:rgba(31,74,92,.02)"></div>`, true],
+    ['a 120×40px patch in the wrong colour', '', patch(120, 40, '#1f4a5c'), false],
+    ['a 32×32px patch in the wrong colour', '', patch(32, 32, '#a67c12'), false],
+    ['a 6×6px speck', '', patch(6, 6, '#a67c12'), true],
+  ]
+  const browser = await chromium.launch({ executablePath: chromiumPath() })
+  const diffPage = await (await browser.newContext()).newPage()
+  const out = path.join(args.out, 'self-test'); fs.rmSync(out, { recursive: true, force: true })
+  const rows = []; let ok = true
+  for (const [label, style, extraHtml, expectPass] of cases) {
+    const ctx = { args: { ...args, base: null, out: path.join(out, label.replace(/[^a-z0-9]+/gi, '-')), reference: path.join(out, '__none__'), assertions: path.join(out, '__none__'), requireAssertions: false, design: null, snapshot: null },
+      browser, states: {}, tokens: { base: {}, themes: {} }, thresholds: T, diffPage, stubStyle: style, stubHtml: extraHtml }
+    const results = await pool(pick, 3, f => runFrame(ctx, { ...f, id: f.id }))
+    const judged = results.filter(r => r.kind !== 'manual')
+    const passed = judged.every(r => r.verdict === 'pass'), failedAll = judged.every(r => r.verdict === 'fail')
+    const good = expectPass ? passed : failedAll
+    if (!good) ok = false
+    const max = k => Math.max(...judged.map(r => r.metrics ? r.metrics[k] : 0)), min = k => Math.min(...judged.map(r => r.metrics ? r.metrics[k] : 0))
+    rows.push({ label, expect: expectPass ? 'pass' : 'fail', got: passed ? 'pass' : failedAll ? 'fail' : 'mixed', good,
+      pixels: `${min('strictPct').toFixed(2)}–${max('strictPct').toFixed(2)}`, blocks: `${min('coarsePct').toFixed(2)}–${max('coarsePct').toFixed(2)}`, patch: `${min('largestCluster')}–${max('largestCluster')}` })
+  }
+  await browser.close()
+  console.log(`self-test on ${pick.map(f => f.id).join(', ')} (pixels ≤ ${T.strictMaxPct}%, blocks ≤ ${T.coarseMaxPct}%, largest patch ≤ ${T.clusterMaxCells})`)
+  console.log('  ' + 'fault'.padEnd(40) + 'expect  got    pixels %        blocks %        largest patch')
+  for (const r of rows) console.log(`${r.good ? '✓' : '✗'} ${r.label.padEnd(40)}${r.expect.padEnd(8)}${r.got.padEnd(7)}${r.pixels.padEnd(16)}${r.blocks.padEnd(16)}${r.patch}`)
+  fs.writeFileSync(path.join(out, 'self-test.json'), JSON.stringify(rows, null, 1))
+  console.log(ok ? 'self-test passed' : 'self-test FAILED')
+  return ok ? 0 : 1
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2))
+  if (args.help) { console.log(HELP); return 0 }
+  if (args.selfTest) return selfTest(args)
+  const frames = loadFrames(args.frames)
+  const states = loadStates(args.states)
+  const tokens = loadTokens(args.tokens)
+  const list = selectFrames(args, frames, states)
+  if (!list.length) throw new Error('no frames match')
+  const thresholds = args.strict ? STRICT : T
+  const mode = args.snapshot ? `snapshot of ${args.base || 'reference pages'}`
+    : args.base ? `app: ${args.base}${args.design ? ` vs baseline ${args.design}` : ''}${args.strict ? ' (strict)' : ''}`
+      : 'reference mode (reference/*.html where present, else the design image itself)'
+  const { chromium } = loadPlaywright()
+  const browser = await chromium.launch({ executablePath: chromiumPath() })
+  const diffPage = await (await browser.newContext()).newPage()
+  const ctx = { args, browser, states, tokens, thresholds, diffPage }
+  let done = 0
+  // The diff page is shared, so diffs queue on it; rendering runs in parallel.
+  let chain = Promise.resolve()
+  const serialDiff = { evaluate: (fn, arg) => (chain = chain.then(() => diffPage.evaluate(fn, arg), () => diffPage.evaluate(fn, arg))) }
+  ctx.diffPage = serialDiff
+  const results = await pool(list, args.concurrency, async frame => {
+    const r = await runFrame(ctx, frame)
+    done++
+    const m = r.metrics
+    console.log(`${String(done).padStart(3)}/${list.length} ${r.id} ${r.verdict.padEnd(6)} ${m ? `px ${m.strictPct.toFixed(2)}% blk ${m.coarsePct.toFixed(2)}%` : ''} ${r.reasons[0] ? '— ' + r.reasons[0] : ''}`)
+    return r
+  })
+  await browser.close()
+  if (args.snapshot) { console.log(`saved ${results.filter(r => r.verdict === 'saved').length} screenshot(s) to ${args.snapshot}`); return results.some(r => r.verdict !== 'saved') ? 1 : 0 }
+  writeReport(args, results, thresholds, mode)
+  const n = v => results.filter(r => r.verdict === v).length
+  console.log(`\n${n('pass')} pass, ${n('fail')} fail, ${n('manual')} manual → ${path.join(args.out, 'index.html')}`)
+  return n('fail') ? 1 : 0
+}
+
+main().then(code => process.exit(code), error => { console.error(`compare: ${error.message}`); process.exit(2) })

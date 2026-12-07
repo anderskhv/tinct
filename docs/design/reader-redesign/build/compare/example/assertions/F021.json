@@ -1,0 +1,14 @@
+{
+  "frame": "F021",
+  "checks": [
+    { "name": "new reader is on", "selector": "html", "attrs": { "data-new-reader": "1" } },
+    { "name": "book title in the header", "selector": "[data-testid=\"reader-title\"]", "text": "Moby-Dick",
+      "style": { "font-size": "token:header-title-size", "font-weight": "token:header-title-weight" },
+      "box": { "x": 521, "y": 20, "height": 20 } },
+    { "name": "no notebook button", "selector": "[data-testid=\"reader-notebook\"]", "count": 0 },
+    { "name": "one text region on the left page", "selector": "[data-compare=\"flow\"]", "count": 1, "box": { "x": 138, "width": 532 } }
+  ],
+  "accept": [
+    { "rect": [1292, 52, 32, 32], "reason": "Example only: a dot the fake page adds on purpose to show an accepted difference." }
+  ]
+}

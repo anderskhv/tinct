@@ -29,7 +29,8 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 
 ## 3. Themes
 
-3.1 Themes: Book (default), Light, White, Dark, and e-ink mode. All five exist in production; keep the names.
+3.1 Themes: Book (default), Light, White, Dark, and e-ink mode. All exist in production; keep production's names, options and the way a theme is chosen (including any follow-the-system behaviour production has).
+3.1a The default reading font for a new reader is EB Garamond. A reader who already chose a font keeps it.
 3.2 Dark is a neutral charcoal, never brown, never blue: room `#151618`, cloth `#26282b`, page `#1e1f22`, text `#cfcac0`, accent `#b3aea4`. In Dark there is no teal or bright colour anywhere; accents are the muted grey above.
 3.3 The reader has no desk or table texture. Behind the book is a plain room colour.
 
@@ -53,7 +54,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 5.5 Notes are small printed numbers in the outer margin: yours gold `#a67c12`, AI pale `#9fb0b6`. The passage a note belongs to carries a thin underline in the same colour.
 5.6 A card (your note, explain, ask, define, people) opens out of its number, under the selected line, and closes back into its number. The text never moves. While a card is open the rest of the spread dims slightly.
 5.7 The page turn is one motion, the same with or without audio.
-5.8 Under the book: "% of chapter"; a click switches to "% of book" (production behaviour).
+5.8 Under the book: "% of chapter"; a click switches to "% of book" (production behaviour). Production's previous-page and next-page buttons for the mouse stay where production has them, restyled with the tokens only (meta grey, no fill); the frames do not draw them.
 
 ## 6. Margin reader
 
@@ -81,6 +82,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 7.9 The chat card is shorter than production's: it leaves the passage visible above it.
 7.10 The selection bar never runs off the screen: two rows (actions above, colours below).
 7.11 Free mode keeps its Original · Modern switch at the foot.
+7.12 Tap zones for turning the page stay as production has them. A tap on marked text or on a control always wins over a page-turn zone.
 
 ## 8. Chapter start and end
 
@@ -100,7 +102,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 9.4 One panel is open at a time. Escape, a click outside, or the trigger closes it and returns focus to the trigger.
 9.5 Sub-panels have a back arrow (←) at top-left. They never use a button labelled with the parent's name.
 9.6 Appearance keeps every production option (layout, theme, text size, font list with every production font, alignment, line spacing, paragraph spacing, margins, restore defaults).
-9.7 Book settings: the reading angle is a free-text field and is the last item. "Show compare" is not in Book settings (Compare is chosen in Aa → Layout only).
+9.7 The reading angle is a free-text field in AI settings. Book settings' last item is the row "Reading angle — In AI settings ›", which opens AI settings at that field. "Show compare" is not in Book settings (Compare is chosen in Aa → Layout only).
 9.8 AI settings says "Summary" (not "Summary and Recap").
 
 ## 10. Contents, notes & highlights, search, chat
@@ -116,7 +118,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 
 11.1 Selection bar: **Ask · Explain · Simplify · More**, then the highlighter with its colours, then note.
 11.2 More is one fixed list, identical in every layout and for new and saved passages: Evaluate, Counterpoint, Copy, Share as image, Define, Show page. An item that does not apply is greyed, never removed. Define applies to a single word only. "People so far" and "Quiz me" are not in the list.
-11.3 The highlight looks like a real highlighter applied with care: slightly uneven edges, text ink showing through. It has two strengths: a thin first pass (about 40% of the full ink) while selecting and while a passage is only being asked about, explained or defined; the full stroke once the reader highlights it or writes a note. The thin pass fades when the card closes.
+11.3 The highlight looks like a real highlighter applied with care: slightly uneven edges, text ink showing through. It has two strengths: a thin first pass (about 40% of the full ink) while selecting and while a passage is only being asked about, explained or defined; the full stroke once the reader highlights it. The thin pass fades when the card closes. A passage that only has a note (no highlight) is not marked with the highlighter at all: it carries the thin gold underline and its number (rule 5.5).
 11.4 Colours: the default is the soft ochre; then production's five. The loud yellow is never first or default. The bar shows five dots.
 11.5 A saved highlight shows the same bar plus its colours; the way to delete it is the word "Remove", never a bare ×.
 11.6 Your note card is labelled "your note" and keeps production's tools (bold, italic, list, Ask, minimise, delete, drag). Removing a note shows "note removed · undo".
@@ -138,7 +140,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 ## 13. Audio
 
 13.1 The player is the cloth ribbon. It carries the "AI narration" label, the chapter's elapsed and total time as production shows them today, skip back and forward by equal amounts (30 seconds on desktop, 15 seconds on the phone), and the speed control.
-13.2 One speed control everywhere — ribbon, Audio settings, phone: the tray list from F170's design, range 0.5× to 3×.
+13.2 One speed control everywhere — ribbon, Audio settings, phone: the tray list drawn in the speed-tray frames (`10-audio`, "speed" frames), fastest at the top. Range 0.5× to 3× in production's eleven steps of 0.25 (0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3). The frames draw eight rows; build eleven in the same row style.
 13.3 The ribbon's audio-settings icon is not the talk glyph.
 13.4 While the ribbon is up, the header ▶ becomes a stop that closes the ribbon. There is one pause control, on the ribbon.
 13.5 The voice is followed word by word. Everything before the current word turns grey `#6a6256`; the grey trails word by word.
@@ -164,7 +166,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 
 ## 15. Title page, opening, returning, the end
 
-15.1 First opening of a book: the book comes forward from the library and opens on the title page.
+15.1 First opening of a book: production's existing opening scene in the library plays unchanged, and it lands on the title page. Do not rebuild or retime the library's opening scene; the library is out of scope (1.2). F001 and F003 illustrate the moment, not a new motion.
 15.2 The title page is full screen: no top bar, no ▶, no t, no chapter pill. A quiet ← sits in the page's corner and returns to the library. The way forward is the page turn.
 15.3 Title page and introduction are one continuous page sequence: author in spaced caps, title, subtitle, edition pills ("original · 1851" / "modern english · ai"), difficulty as dots only ("difficulty ●●○○○"), the opening line in the chosen edition, then the author block, then the introduction.
 15.4 Author block: a small portrait with the name and years beside it under a small "the author" label, with the short author note. It must be visibly separate from the introduction.
