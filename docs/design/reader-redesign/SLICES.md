@@ -46,7 +46,7 @@ You are done, and only then report to the owner, when:
 1. All eight slices meet their acceptance.
 2. A full compare run over all 351 frames passes, and its HTML report is committed or attached.
 3. A second full run in the Dark theme and at the largest and smallest text sizes shows no clipped or overlapping element on any frame's layout.
-4. You have read one whole chapter of Moby-Dick and one Psalm on production with the switch on, in each of: margin reader, two-page spread, phone upright — using selection, a note, an explain, chat, audio for at least two minutes, a layout change, a theme change and an edition change — and the place was never lost. Record what you did.
+4. You have read one whole chapter of Moby-Dick and one Psalm on production with the switch on, in each of: margin reader, two-page spread, phone upright — using selection, a note, an explain, chat, audio, a layout change, a theme change and an edition change — and the place was never lost. Real AI and real narration are approved for this read-through only, within the budget in `build/RELEASE.md` § 4 (20 AI actions, 6 minutes of narration, one 2-minute Talk in total). Record what you did.
 5. `PROGRESS.md` ends with a section "For the owner": how to turn the switch on (per device), the ten things most worth their eyes, every accepted difference, and the contents of `QUESTIONS.md` sorted by how much the owner is likely to care.
 
 The owner's own test is then short: turn the switch on, read a chapter on phone and desktop, review your "For the owner" section. Build so that this finds nothing.

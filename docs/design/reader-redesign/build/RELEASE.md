@@ -79,7 +79,7 @@ Rules for anything you run against `https://tinct.app`:
 
 The compare script is **not** run against production: the state page does not exist there.
 
-Project acceptance 4 in `../SLICES.md` (reading a whole chapter on production using explain, chat and audio) needs real AI answers and real narration, which cost money on the production API. Do it with real calls only if `DECISIONS.md` has a row approving that spend for the redesign's final acceptance; then keep to at most 10 AI actions and 3 minutes of narration in total, with the internal mark set so the cost is logged as check traffic (`app/public/lab/internal-traffic.js:4-5`). Without that row, do the read-through with the stubs of rule 4, say so in `../PROGRESS.md` → "For the owner", and leave the real-AI pass to the owner's own test.
+Project acceptance 4 in `../SLICES.md` (reading a whole chapter on production using explain, chat and audio) needs real AI answers and real narration, which cost money on the production API. The owner approved this spend on 7 December 2026 (`../OWNER-APPROVALS.md`, approval 2; the `DECISIONS.md` row text contains **"reader redesign: final acceptance may use real AI and narration"**). Do the read-through with real calls, within this budget for the whole project: at most 20 AI actions, at most 6 minutes of narration, and at most one Talk session of 2 minutes. Set the internal mark so the cost is logged as check traffic (`app/public/lab/internal-traffic.js:4-5`). Everything else in the project — every compare run, every test, every slice check — uses the stubs of rule 4 and never a paid call. If the budget runs out before the read-through is complete, finish it with stubs and say so in `../PROGRESS.md` → "For the owner".
 
 ## 5. If something goes wrong
 
