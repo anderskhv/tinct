@@ -16,5 +16,4 @@ The compare script must not fail a frame for a difference listed here; `build/CO
 | F065 | Colour dots in reverse order | Soft ochre first, then production's colours in production's order (as F067, F072) | 11.4 |
 | F055, F077, F088, F102, F108 and every other spread frame with a card open | The page at full strength behind an open card | The rest of the spread fades to opacity .78 while a card is open | 5.6, MOTION M-15 |
 | F228–F232, F168 | Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | 13.2 |
-| F001, F003 | A book coming forward in a motion that differs from production's library scene | Production's opening scene stays as it is | 15.1 |
 | Any spread frame | No previous/next page buttons under the book | Production's buttons stay, restyled | 5.8 |

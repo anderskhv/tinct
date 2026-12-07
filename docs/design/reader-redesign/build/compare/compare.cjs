@@ -557,7 +557,7 @@ async function runFrame(ctx, frame) {
     const masked = [...inspected.ignore.map(px), ...accept.map(a => px(a.rect))]
     const metrics = await diffPage.evaluate(pageDiff, { design: `data:image/png;base64,${fs.readFileSync(designFile).toString('base64')}`,
       built: `data:image/png;base64,${shot.toString('base64')}`, flow: inspected.flow.map(px), masked, T: thresholds, scale: s, lossless: args.png })
-    // Report pictures are WebP (a full run is about 70 MB instead of 220 MB); --png keeps them lossless.
+    // Report pictures are WebP (a full run is about 55 MB instead of 220 MB); --png keeps them lossless.
     // The comparison itself always runs on the lossless screenshot.
     const ext = args.png ? 'png' : 'webp'
     result.builtPng = path.join(imgDir, `${frame.id}-built.${ext}`)

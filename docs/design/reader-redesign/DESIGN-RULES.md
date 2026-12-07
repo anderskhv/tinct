@@ -12,6 +12,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 
 1.1 This build changes the **reader** only: the live reader in `app/src/lab`, served at `/reader`, and the reader for uploaded books (PDFs).
 1.2 Not in this build, leave exactly as production: the library, the account and profile pages, pricing and About, the landing page, sign-up and billing flows, the Feature Tour. Where a reader state links to one of them, link to production's existing page.
+1.2a One exception to 1.2: the book-opening motion starts in the library page's code (`app/public/lab/library_2/motion.js`, `app.js`). You may change that code for the opening motion of rule 15.1 only. The library's look, layout and every other behaviour stay untouched.
 1.3 Danish ("Moderne Dansk") never appears anywhere in the reader: not as an edition, not as a label, not as a link.
 1.4 Children's editions do not exist.
 1.5 The reader keeps every production feature unless section 14 ("Removed") names it.
@@ -166,7 +167,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 
 ## 15. Title page, opening, returning, the end
 
-15.1 First opening of a book: production's existing opening scene in the library plays unchanged, and it lands on the title page. Do not rebuild or retime the library's opening scene; the library is out of scope (1.2). F001 and F003 illustrate the moment, not a new motion.
+15.1 First opening of a book: the **new opening** replaces production's. The closed book comes forward from its place in the library, then opens straight onto the title page. Exact motion: `spec/MOTION.md` M-01 (spread layouts) and M-02 (phone and one pane). Production's current order (the cover turns first, then the book zooms) and any other intermediate step are removed.
 15.2 The title page is full screen: no top bar, no ▶, no t, no chapter pill. A quiet ← sits in the page's corner and returns to the library. The way forward is the page turn.
 15.3 Title page and introduction are one continuous page sequence: author in spaced caps, title, subtitle, edition pills ("original · 1851" / "modern english · ai"), difficulty as dots only ("difficulty ●●○○○"), the opening line in the chosen edition, then the author block, then the introduction.
 15.4 Author block: a small portrait with the name and years beside it under a small "the author" label, with the short author note. It must be visibly separate from the introduction.
