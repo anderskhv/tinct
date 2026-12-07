@@ -12,7 +12,7 @@ This file is an index. The rule itself stands in the file named in the column "W
 4. The column "Frames" names the frames that show the decision. "—" means no frame shows it: the row is then the only source, and it is still binding.
 5. If you find the mark in a file and no row for it here, the mark still binds. Add the row in the same pull request.
 
-The list has 228 rows.
+The list has 235 rows.
 
 ## 1. Behaviour
 
@@ -151,7 +151,7 @@ Each ruling stands in the block of the first frame named, in `states/STATES.md` 
 | D-093 | `build/FLAG.md` § 9 | The watch after the switch is turned on for everyone (step R2) lasts at least 14 days. | — |
 | D-094 | `build/STATE-PAGE.md` § 6 | The fixed list of `data-testid` names of the new reader, all starting with `nr-`. | — |
 | D-095 | `build/COMPARE.md` § 5 | Fewer than 10 elements in the whole project may carry `data-compare="ignore"`. | — |
-| D-096 | `build/TESTS.md` § 5 | The performance budgets V1 to V9. V1: with the switch off, no new file is requested and the total is at most 15 KB gzip above the commit before S0. | — |
+| D-096 | `build/TESTS.md` § 5 | The performance budgets V1 to V9. V1: with the switch off, the new chunk is not requested and the total is at most 15 KB gzip above the commit before S0. | — |
 | D-097 | `build/TESTS.md` § 5, "Interface language" | A string the new reader words differently from production is a new row of `READER_COPY`; new rows have keys that start with `nr.`. | — |
 | D-098 | `states/STATES.md`, "Copy rules that hold in every frame" | Text checks compare the element's own text exactly. A Copy table gives each string as the screen shows it; where CSS draws capitals or small caps over a string production stores in another case, the row gives the stored spelling after "production spells it". A `text` check uses the first, a `domText` check the second; `build/COMPARE.md` § 6, "Capitals and small caps", says how. | — |
 | D-192 | `build/STATE-PAGE.md` § 2, "The display pin (the one exception)" | The harness may hand the display layer the figures of a fixture's `pagination` key through `window.__nrDisplayPin`, read in one file only; it changes no text, no page turn and nothing stored | — |
@@ -175,6 +175,13 @@ Each ruling stands in the block of the first frame named, in `states/STATES.md` 
 | D-220 | `build/STATE-PAGE.md` § 4, `/api/dictation` | The canned dictation answer is `{ "text": "" }` (nothing heard) unless the fixture makes the route hang. | F210, F211 |
 | D-221 | `build/STATE-PAGE.md` § 3, `cloudPlace` | This device's own place is written one day before the account's place, so the account's place is the newer one. | F037–F047 |
 | D-231 | `build/STATE-PAGE.md` § 3, "A book whose Modern English is sold" | A fixture with `modernOffer` or `modernWait` opens its book as an added copy, `pd-nr-<book>`, served by the harness with the library book's text; the record, the status and the edition file it answers with are given there. | F167, F298, F299, F300 |
+| D-233 | `build/COMPARE.md` § 5, "Book text under a part that lies over the page", rules 4 and 6 | A text region inside a part that lies over the page (a passage quoted in a card) belongs to that part and is not cut by it. A dimming layer over the whole page is not such a part: the text under it stays a text region, held by its mean colour | — |
+| D-234 | `build/COMPARE.md` § 5, difference 2; `build/STATE-PAGE.md` § 6, row `nr-text` | `nr-text` goes on the containers of the book's running text only. A passage quoted inside a card carries `data-compare="flow"` and no `nr-text` | — |
+| D-235 | `build/COMPARE.md` § 5, "The eleven frames with a chapter's ending beside the next head" | Which skeleton checks of these structural frames are kept, moved and deleted; the skeleton of F054 is the model of a spread whose left page opens a chapter | F048, F058, F059, F203, F240–F242, F289, F343, F348, F349 |
+| D-236 | `build/COMPARE.md` § 8 | A run against the old-reader baseline (`--design`) exempts nothing: no text region, no ignored or accepted region, no anchored part | — |
+| D-237 | `build/COMPARE.md` § 10 | In CI the step "Old reader unchanged" runs only on pull requests whose branch name starts `reader-redesign/` | — |
+| D-238 | `build/TESTS.md` § 5, item 6 | The unit test that every `nr.` string is in the copy list sets capitals aside (lower-case on both sides). The text checks of `compare.cjs` do not | — |
+| D-239 | `build/FLAG.md` § 6, "Network requests on first load" | The number of JS and CSS files on first load is not compared with the base commit. The proof is: no request for the new chunk, and the first-page graph test | — |
 
 ## 6. Token values no frame shows
 
