@@ -34,20 +34,21 @@ Paths starting `app/` are in the Tinct repository (line numbers for `origin/main
 | `data/initials/initials.py` | The generator (`engraved(letter, motif, seed)`). Python standard library only. |
 | `data/initials/make.py` | `python3 make.py initials.json` regenerates the file; `python3 make.py --check initials.json` fails if it differs. Each motif has one fixed seed (`waves` 8, `rope` 15, `harpoons` 22, `patchwork` 29, `rigging` 64, `shells` 85, `vines` 7), so output never changes. |
 
-**Which drawing a chapter gets** — exactly the rule the frames were drawn with:
+**Which drawing a chapter gets** — sea motifs belong to Moby-Dick only; every other book uses the three neutral ones:
 
 ```ts
-const MOTIFS = ['waves', 'rope', 'harpoons', 'patchwork', 'rigging', 'shells']       // 'vines' is never chosen by the rule
+const SEA = ['waves', 'rope', 'harpoons', 'patchwork', 'rigging', 'shells']   // Moby-Dick only
+const NEUTRAL = ['vines', 'patchwork', 'rope']                                 // every other book
 const MOBY_DICK: Record<number, string> = { 1: 'waves', 2: 'rope', 3: 'harpoons', 4: 'patchwork', 9: 'rigging', 12: 'shells' }
 
 function initialMotif(bookId: string, chapterNumber: number): string {
-  if (bookId === 'moby-dick' && MOBY_DICK[chapterNumber]) return MOBY_DICK[chapterNumber]
-  return MOTIFS[(chapterNumber + 2) % 6]
+  if (bookId === 'moby-dick') return MOBY_DICK[chapterNumber] ?? SEA[(chapterNumber + 2) % 6]
+  return NEUTRAL[chapterNumber % 3]
 }
 // drawing = initials.svg[`${letter}|${initialMotif(bookId, chapterNumber)}`]
 ```
 
-`chapterNumber` is the number printed in the chapter head (Paradise Lost "BOOK 2." → 2; John "CHAPTER 3." → 3; The Odyssey "BOOK 17." → 17), not the app's running chapter count. Checks against the frames: Moby-Dick chapters 1, 2, 3 → waves, rope, harpoons (F347–F349); Pride and Prejudice chapter 1 → patchwork (F338); The Odyssey book 17 → rope (F339); Paradise Lost book 2 → rigging (F343); John 3 → shells (F287).
+`chapterNumber` is the number printed in the chapter head (Paradise Lost "BOOK 2." → 2; John "CHAPTER 3." → 3; The Odyssey "BOOK 17." → 17), not the app's running chapter count. Checks: Moby-Dick chapters 1, 2, 3 → waves, rope, harpoons (F347–F349); Pride and Prejudice chapter 1 → patchwork (F338); The Odyssey book 17 → rope (F339); Paradise Lost book 2 → rope; John 3 → vines. Frames F343 (Paradise Lost, drawn with rigging) and F287 (John 3, drawn with shells) predate this rule and are listed in `../ERRATA.md`.
 
 **The letter:** the first character of the chapter's first paragraph of running prose, upper-cased, after skipping opening quotation marks and brackets (`“ ‘ " ' ( [`). The drawn letter replaces that character in the text; the skipped quotation mark is not shown (as printers do). A screen reader must still get the whole word: keep the full first word in the DOM for assistive technology (visually hidden) and mark the drawing `aria-hidden="true"`, as the frames' markup does.
 
@@ -69,7 +70,7 @@ function initialMotif(bookId: string, chapterNumber: number): string {
 4. The two colours are literal in the file: ground `#1d1914`, line `#efe7d2`. At build time replace them with `var(--nr-initial-ground)` and `var(--nr-initial-line)`. Values: Book, Light, White themes — ground `#1d1914`, line `#efe7d2`. Dark — ground `#cfcac0` (the Dark text colour), line `#1e1f22` (the Dark page colour), so the square stays the dark-on-light object it is in print, inverted (designer default; no frame shows an initial in Dark). E-ink — ground `#000000`, line `#ffffff` (designer default). If `../tokens/tokens.css` defines these two tokens, its values win.
 5. Size and wrap: `../tokens/measurements.md`.
 
-**Tests:** `initialMotif` for the seven frame cases above; the no-initial cases; `make.py --check` in the `app` CI job; every `A–Z × 6 motifs` key exists.
+**Tests:** `initialMotif` for the seven cases above; the no-initial cases; `make.py --check` in the `app` CI job; every `A–Z × 7 motifs` key exists.
 
 ## 2. Cloth colour per book
 

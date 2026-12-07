@@ -23,5 +23,6 @@ The compare script must not fail a frame for a difference listed here; `build/CO
 | F114–F117 | Teal current-chapter bar in Dark | Accent grey `rgba(179,174,164,.13)`; no teal in Dark | 3.2 |
 | F081 | Label "your note · loomings" | "your note" | 11.6 |
 | Every frame | No word of book text is hyphenated | Hyphenate as production does; line breaks may differ from the picture | 2.4 |
+| F343, F287 | A sea motif (rigging, shells) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `build/DATA.md` § 1 | 2.8 |
 
 The full list of measured disagreements between frames, each with its ruling, is `tokens/inconsistencies.md`. It and this file agree; if they ever do not, this file wins.
