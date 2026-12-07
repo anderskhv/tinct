@@ -85,7 +85,7 @@ These settle points where some frames, or a first reading of the code, suggest s
 | N-40 | Dictation status inside the field | S4 | F209–F212 |
 | N-41 | The audio ribbon with printed chapter time | S5 | F213–F227 |
 | N-42 | The speed tray | S5 | F168–F170, F228–F232 |
-| N-43 | The header ▶ becomes ■ | S5 | F213–F218, F233–F236, F243–F246 (none draws ■) |
+| N-43 | The header ▶ becomes ■ | S5 | F213–F220, F223–F228, F230–F236, F243–F246 |
 | N-44 | "back to the voice" in the ribbon; no play button beside paragraphs | S5 | F233, F234 |
 | N-45 | The two-second rest at a chapter's end | S5 | F235, F236, F240, F241, F245, F246 |
 | N-46 | The ribbon at the end of the book | S5 | F237, F242, F247 |
@@ -420,9 +420,9 @@ Section 11 lists, for each of the 38 `new` frames, the item that covers it. Sect
 
 ### N-43 The header ▶ becomes ■
 
-- **Frames:** No frame draws ■. Every frame with the ribbon up draws ▶ or ‖ in the header; [`../ERRATA.md`](../ERRATA.md) lists the frames that draw ‖ there (F233–F236, F243–F246 among them).
+- **Frames:** F213, F215, F216, F218, F219, F220, F223–F228 and F230–F232 draw ■. F233–F236 and F243–F246 draw ‖ there, which is an erratum ([`../ERRATA.md`](../ERRATA.md)). The spread's audio frames draw the header quiet, so none shows ■ on the spread; the same square is built there.
 - **Today:** The header play button starts narration, and while it loads the same handler cancels (`LabApp.tsx:5602` `handleHeaderListen`). The dock has its own pause and a dismiss.
-- **Needed:** While the ribbon is up the header ▶ is ■: a filled square as tall as the ▶ glyph, in the same colour and place (rule 13.4; size in [`../tokens/measurements.md`](../tokens/measurements.md), row "Header: stop ■"). It stops narration and closes the ribbon. There is one pause, on the ribbon. ▶ starts narration where production starts it today (rule 13.7). At the end of the book the header shows ▶ while the ribbon is still up (N-46).
+- **Needed:** While the ribbon is up the header ▶ is ■: a filled square as wide as the ▶ glyph, in the same colour and place (rule 13.4; sizes in [`../tokens/measurements.md`](../tokens/measurements.md), row "Header: stop ■"). It stops narration and closes the ribbon. There is one pause, on the ribbon. ▶ starts narration where production starts it today (rule 13.7). At the end of the book the header shows ▶ while the ribbon is still up (N-46).
 - **How:** ■ calls the handler behind the dock's dismiss. The ribbon also leaves when the reader turns the page while narration is paused, as production's paused transport does (`LabApp.tsx:5240-5246`).
 
 ### N-44 "back to the voice" in the ribbon; no play button beside paragraphs
@@ -455,7 +455,7 @@ Section 11 lists, for each of the 38 `new` frames, the item that covers it. Sect
 | Case (production reason) | Line | Link |
 |---|---|---|
 | Guest's five minutes used | "5 free minutes used today · create a free account" | "create a free account" |
-| Daily limit (`budget_exhausted`) | Production's sentence "The narration budget for today is used up. You can keep reading." On the phone ribbon: "narration used up for today". The frames' "daily narration limit reached · keep reading" is an erratum | none |
+| Daily limit (`budget_exhausted`) | "daily narration limit reached" (production's visible words, `LabApp.tsx:8637`), the same on the phone. The line's accessible name is production's full sentence (`app/src/lab/labNarration.ts:312`). The frame's " · keep reading" is an erratum | none |
 | Text changed (`text_mismatch`) | "passage changed · reload to play" | "reload to play" |
 | Could not start (any other reason) | "audio couldn’t start · retry" | "retry" |
 | Stalled (`stalled`) | "audio stopped loading · retry" | "retry" |

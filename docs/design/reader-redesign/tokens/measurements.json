@@ -2225,25 +2225,25 @@
 },
 {
 "item":"Header: stop ■",
-"frame":"F021",
-"layout":"SP",
-"x":1310.4,
-"y":23,
-"w":10,
-"h":10,
-"radius":"0px",
-"note":"Shown in place of ▶ while the ribbon is up (DESIGN-RULES.md 13.4). A filled square centred in the ▶ icon's 16 x 16 box, in the colour of ▶. No frame draws it."
+"frame":"F219",
+"layout":"MR",
+"x":1311.71,
+"y":24.33,
+"w":7.33,
+"h":7.33,
+"radius":"1px",
+"note":"Shown in place of ▶ while the ribbon is up (DESIGN-RULES.md 13.4). A filled square, 11/24 of the icon's 16 x 16 box, corner radius 1px, centred in the box, in the colour of ▶. F213, F216, F219, F220, F228, F230 and F265 draw it. No frame shows it on the spread: build the same square in the same box there."
 },
 {
 "item":"Header: stop ■, phone",
-"frame":"F025",
+"frame":"F223",
 "layout":"PH",
-"x":324.5,
-"y":66.3,
-"w":9.4,
-"h":9.4,
-"radius":"0px",
-"note":"A filled square centred in the ▶ icon's 15 x 15 box, in --nr-ink. Hit area 44 x 44 (designer default)."
+"x":328.02,
+"y":67.56,
+"w":6.88,
+"h":6.88,
+"radius":"0.94px",
+"note":"A filled square, 11/24 of the icon's 15 x 15 box, corner radius 0.94px, centred in the box, in --nr-ink. F215, F218, F223–F227, F231, F232, F249, F266, F267 and F270 draw it. Hit area 44 x 44 (designer default)."
 }
 ],
 "components":{

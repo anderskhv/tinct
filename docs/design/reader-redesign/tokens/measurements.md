@@ -512,8 +512,8 @@ Width and height are the drawn box. Where the drawn box is smaller than 44 x 44 
 | Speed tray row | margin | F228 | 948 | 721.5 | 96 | 31 | 0px |  |
 | Talk: end call | spread | F185 | 1317 | 329 | 54 | 54 | 50% |  |
 | Margin number | spread | F021 | 98 | 290 | 30 | 13.5 | 0px | Hit area 44px wide and one text line high, centred on the figure (designer default). Two numbers on neighbouring lines never share a hit area. |
-| Header: stop ■ | spread | F021 (drawn there as ▶) | 1310.4 | 23 | 10 | 10 | 0px | Shown in place of ▶ while the ribbon is up (`../DESIGN-RULES.md` 13.4). A filled square, 10 x 10px, centred in the ▶ icon's 16 x 16px box, in the colour of ▶ (`--nr-chrome` on the spread, `--nr-chrome-paper` in the margin reader). The ▶ glyph is 8 x 10px. No frame draws ■. Hit area as "Header: play icon". |
-| Header: stop ■, phone | phone | F025 (drawn there as ▶) | 324.5 | 66.3 | 9.4 | 9.4 | 0px | A filled square, 9.4 x 9.4px, centred in the ▶ icon's 15 x 15px box, in `--nr-ink`. The ▶ glyph is 7.5 x 9.4px. Hit area 44 x 44 (designer default). |
+| Header: stop ■ | margin | F219 | 1311.7 | 24.3 | 7.3 | 7.3 | 1px | Shown in place of ▶ while the ribbon is up (`../DESIGN-RULES.md` 13.4). A filled square, 7.33 x 7.33px (11/24 of the icon's 16 x 16px box), corner radius 1px, centred in the box, in the colour of ▶ (`--nr-chrome-paper` in the margin reader, `--nr-chrome` on the spread). F213, F216, F219, F220, F228, F230 and F265 draw it. The spread's audio frames draw the header quiet, so no frame shows ■ on the spread: build the same square in the same box there. The square is as wide as the ▶ glyph of the same icon (7.33 x 9.33px, F237). Hit area as "Header: play icon". |
+| Header: stop ■, phone | phone | F223 | 328 | 67.6 | 6.9 | 6.9 | 0.9px | A filled square, 6.88 x 6.88px (11/24 of the icon's 15 x 15px box), corner radius 0.94px, centred in the box, in `--nr-ink`. F215, F218, F223–F227, F231, F232, F249, F266, F267 and F270 draw it. The ▶ glyph of the same icon is 6.88 x 8.75px (F247). Hit area 44 x 44 (designer default). |
 
 ## 5. Components
 

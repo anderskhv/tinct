@@ -191,7 +191,7 @@ const STATE = {
     }
     markList(id, 'state.marks', v, fx)
   },
-  finished: (id, v) => (Array.isArray(v) && v.every(isInt)) || bad(id, 'state.finished must be an array of chapter numbers'),
+  finished: (id, v) => (Array.isArray(v) && v.every(e => isInt(e) || (Array.isArray(e) && e.length === 2 && e.every(isInt) && e[0] >= 1 && e[1] >= e[0]))) || bad(id, 'state.finished must be an array of chapter numbers or [first, last] pairs'),
   compareWith: (id, v, fx) => { if (!edition(v)) bad(id, 'state.compareWith must be an edition key'); if (!['compare', 'spread'].includes(fx.layout)) bad(id, 'state.compareWith needs layout "compare" or "spread"') },
   ai: (id, v, fx) => {
     if (!keys(id, 'state.ai', v, ['kind', 'mode', 'text', 'chars', 'error'], ['kind', 'mode'])) return

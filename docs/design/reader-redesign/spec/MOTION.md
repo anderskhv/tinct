@@ -534,7 +534,7 @@ Frames: F219 m-A-book-load-0, F221 s-A-book-load-0, F223 p-A-book-load-0 (loadin
 
 | Detail | Motion | Source |
 |---|---|---|
-| The header ▶ | becomes ■ in `0 ms` when the ribbon starts to arrive; back to ▶ when it has left. ■ is a filled square as tall as the ▶ glyph, in the same colour and place (size: `../tokens/measurements.md`, row "Header: stop ■"). At the end of the book the header shows ▶ while the ribbon is still up (M-25) | DESIGN-RULES 13.4, 13.4a |
+| The header ▶ | becomes ■ in `0 ms` when the ribbon starts to arrive; back to ▶ when it has left. ■ is a filled square as wide as the ▶ glyph, as F219 draws it, in the same colour and place (size: `../tokens/measurements.md`, row "Header: stop ■"). At the end of the book the header shows ▶ while the ribbon is still up (M-25) | DESIGN-RULES 13.4, 13.4a |
 | Loading | A spinner on the ribbon's play disc: one turn per `900 ms`, `linear`, endless. Still under reduced motion | **keep production** `app/src/lab/lab.css:7` |
 | A message on the ribbon (errors, limits, "back to the voice ↓", "cancel" while loading) | The label text cross-fades: out `120 ms`, in `120 ms`, `ease` | (designer default) |
 | When the ribbon leaves | On stop (the header ■). Also when a page is turned while narration is paused (**keep production**, `app/src/lab/LabApp.tsx:5240-5246`); while narration plays it stays up wherever the reader goes. The end-of-book ribbon leaves as M-25 says | `production` |

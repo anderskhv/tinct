@@ -1118,7 +1118,8 @@ async function pageSheet({ op, layout, item }) {
   const { c, g, layout: L } = window.__sheet
   if (op === 'end') return c.toDataURL('image/jpeg', 0.82).split(',')[1]
   const load = async src => { if (!src) return null; const im = new Image(); im.src = src; try { await im.decode(); return im } catch { return null } }
-  const x = L.pad + (item.index % L.cols) * L.cellW, y = L.top + Math.floor(item.index / L.cols) * L.cellH
+  const x = item.x, y = item.y
+  L.tw = item.tw; L.th = item.th; L.cellW = item.cellW
   g.fillStyle = item.verdict === 'fail' ? '#b3261e' : item.verdict === 'pass' ? '#2c6e49' : '#7a6a2a'
   g.font = '600 13px system-ui, sans-serif'; g.fillText(`${item.id} ${item.verdict}${item.sample ? ' · owner sample' : ''}`, x, y + 14)
   g.fillStyle = '#6a6256'; g.font = '12px system-ui, sans-serif'
@@ -1137,21 +1138,27 @@ async function pageSheet({ op, layout, item }) {
 
 async function writeContactSheet(diffPage, args, results, mode) {
   const width = 2336, pad = 16, gap = 6, top = 68
-  let cols = 4, tw, th, cellW, cellH, rows
-  for (;; cols++) {
-    cellW = Math.floor((width - 2 * pad) / cols); tw = Math.floor((cellW - gap - 16) / 2); th = Math.round(tw * 0.66); cellH = th + 40
-    rows = Math.ceil(results.length / cols)
-    if (top + rows * cellH + pad <= 16000 || cols >= 12) break
+  // The owner's sample comes first, then every other frame, each group in frame order. A sample pair is drawn
+  // larger: its group has half as many columns as the other group.
+  const sample = results.filter(r => r.ownerSample).sort((a, b) => a.id.localeCompare(b.id))
+  const others = results.filter(r => !r.ownerSample).sort((a, b) => a.id.localeCompare(b.id))
+  const grid = (cols, count) => {
+    const cellW = Math.floor((width - 2 * pad) / cols), tw = Math.floor((cellW - gap - 16) / 2), th = Math.round(tw * 0.66), cellH = th + 40
+    return { cols, cellW, tw, th, cellH, height: Math.ceil(count / cols) * cellH }
   }
-  const layout = { width, height: top + rows * cellH + pad, pad, gap, top, cols, tw, th, cellW, cellH,
-    title: `Contact sheet · ${results.length} frame(s) · ${mode}`, legend: 'Each pair: the design on the left, the built screen on the right. The frames the owner looks at come first, with a dark frame round each.' }
+  let cols = 4, big, small
+  for (;; cols++) {
+    big = grid(Math.max(2, Math.ceil(cols / 2)), sample.length); small = grid(cols, others.length)
+    if (top + big.height + small.height + pad <= 16000 || cols >= 12) break
+  }
+  const layout = { width, height: top + big.height + small.height + pad, gap,
+    title: `Contact sheet · ${results.length} frame(s) · ${mode}`, legend: 'Each pair: the design on the left, the built screen on the right. The frames the owner looks at come first and larger, with a dark frame round each.' }
   await diffPage.evaluate(pageSheet, { op: 'start', layout })
   const dataUrl = file => { if (!file || !fs.existsSync(file)) return ''; const ext = path.extname(file).slice(1).toLowerCase(); return `data:image/${ext === 'jpg' ? 'jpeg' : ext};base64,${fs.readFileSync(file).toString('base64')}` }
-  // The owner's sample comes first, then every other frame, each group in frame order.
-  const ordered = [...results].sort((a, b) => (Number(b.ownerSample) - Number(a.ownerSample)) || a.id.localeCompare(b.id))
-  for (let index = 0; index < ordered.length; index++) {
-    const r = ordered[index]
-    await diffPage.evaluate(pageSheet, { op: 'draw', item: { index, id: r.id, name: r.name || '', verdict: r.verdict, sample: r.ownerSample, design: dataUrl(r.designPng), built: dataUrl(r.builtPng) } })
+  const place = (g, index, y0) => ({ x: pad + (index % g.cols) * g.cellW, y: y0 + Math.floor(index / g.cols) * g.cellH, tw: g.tw, th: g.th, cellW: g.cellW })
+  const ordered = [...sample.map((r, i) => [r, place(big, i, top)]), ...others.map((r, i) => [r, place(small, i, top + big.height)])]
+  for (const [r, at] of ordered) {
+    await diffPage.evaluate(pageSheet, { op: 'draw', item: { ...at, id: r.id, name: r.name || '', verdict: r.verdict, sample: r.ownerSample, design: dataUrl(r.designPng), built: dataUrl(r.builtPng) } })
   }
   const file = path.join(args.out, 'contact-sheet.jpg')
   fs.mkdirSync(args.out, { recursive: true })

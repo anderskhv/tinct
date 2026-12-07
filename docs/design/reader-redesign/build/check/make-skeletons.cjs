@@ -14,6 +14,9 @@
  *            picture's mistakes: where a ruling changes a box or a string, the ruling wins
  * How a skeleton becomes the frame's assertion file is in ../COMPARE.md § 6. compare.cjs never reads this folder.
  * --check writes nothing and exits 1 when a skeleton on disk differs from what the reference page gives.
+ * A box number that differs by 0.5px or less is not a difference: the browser measures the width of a run of text
+ * a quarter pixel apart from one run to the next. For the same reason a run that would change a file by such
+ * numbers only leaves the file as it is.
  * It needs Playwright (the same one compare.cjs uses). It reads the package only.
  */
 'use strict'
@@ -80,7 +83,8 @@ const MAP = [
 function inPage({ MAP }) {
   const W = window.innerWidth, H = window.innerHeight
   const frame = document.querySelector('.frame') || document.body
-  const round = v => Math.round(v * 4) / 4
+  // To the quarter pixel. The small addition keeps a width that sits on a rounding boundary (84.625) on the same side in every run.
+  const round = v => Math.round(v * 4 + 0.01) / 4
   const norm = s => String(s || '').replace(/\s+/g, ' ').trim()
   const opacity = el => { let op = 1; for (let p = el; p && p.nodeType === 1; p = p.parentElement) { const cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; op *= Number(cs.opacity) } return op }
   // The part of el that is inside the window and inside every ancestor that clips.
@@ -207,6 +211,15 @@ function print(skeleton) {
   ].join(',\n') + '\n}\n'
 }
 
+/** Deep equality in which two numbers 0.5 or less apart are equal. */
+function same(a, b) {
+  if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= 0.5
+  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return a === b
+  if (Array.isArray(a) !== Array.isArray(b)) return false
+  const ka = Object.keys(a), kb = Object.keys(b)
+  return ka.length === kb.length && ka.every(k => k in b && same(a[k], b[k]))
+}
+
 async function main() {
   const argv = process.argv.slice(2)
   const only = argv.includes('--only') ? argv[argv.indexOf('--only') + 1].split(',').map(s => s.trim().toUpperCase()) : null
@@ -234,8 +247,10 @@ async function main() {
       const text = print(build(frame, states[frame.id] || {}, await page.evaluate(inPage, { MAP })))
       await context.close()
       const file = path.join(OUT, `${frame.id}.json`)
-      if (check) { if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== text) { differ++; console.log(`${frame.id}: the skeleton on disk differs`) } }
-      else { fs.writeFileSync(file, text); written++ }
+      const onDisk = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null
+      const equal = onDisk !== null && (onDisk === text || same(JSON.parse(onDisk), JSON.parse(text)))
+      if (check) { if (!equal) { differ++; console.log(`${frame.id}: the skeleton on disk differs`) } }
+      else { if (!equal) fs.writeFileSync(file, text); written++ }
     }
   }))
   await browser.close()

@@ -9,7 +9,7 @@ The compare script must not fail a frame for a difference listed here. `build/CO
 | Frames | What the frame shows | Ruling (build this) | Rule |
 |---|---|---|---|
 | F018 | The margin reader's top bar fully lit while reading | The top bar fades while reading and returns on upward scroll | 6.8, MOTION M-09 |
-| F233–F236, F243–F246 | ‖ (pause) in the header during audio | ■ in the header while the ribbon is up: a filled square as tall as the ▶ glyph, in the same colour and place (`tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | 13.4 |
+| F233–F236, F243–F246 | ‖ (pause) in the header during audio | ■ in the header while the ribbon is up, as F219 draws it (phone: F223): a filled square in the colour and place of ▶ (`tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | 13.4 |
 | F243–F247 | Phone pill "Chapter 1 — …" (F246 "Chapter 2 — …", F247 "Epilogue — …") | F243–F245: "1 · Loomings ∨". F246: "2 · The Carpet-Bag ∨". F247: "Epilogue ∨" | 7.1, 7.1a |
 | F235, F236, F240–F242, F246 | "⁂ primer for chapter 2" (F242: "⁂ primer for the epilogue") | "⁂ primer · summary" | 8.2 |
 | F235, F236 | Book title above chapter 2 in the margin reader | Chapter 2's sheet starts with "CHAPTER 2." | 6.3 |
@@ -17,7 +17,7 @@ The compare script must not fail a frame for a difference listed here. `build/CO
 | F240, F241 | "summary · next chapter →" at the end of chapter 1 while chapter 2 opens on the facing page | "summary" alone | 8.4 |
 | F290 | Half-title line "⁂ primer for the book" | "⁂ primer · summary", the ordinary line. It opens the primer and the summary of chapter 1 of the biblical book; production has no primer and no summary for a single biblical book | 8.2 |
 | F246 | Ribbon label "LOOMINGS" on the first page of chapter 2 | "ai narration · the carpet-bag": the label names the chapter being read | 13.1 |
-| F262 | Ribbon "daily narration limit reached · keep reading" | Production's sentence in the ribbon's label style, with no link: "The narration budget for today is used up. You can keep reading." (`app/src/lab/labNarration.ts:312`). On the phone: "narration used up for today" | 13.9 |
+| F262 | Ribbon "daily narration limit reached · keep reading" | "daily narration limit reached", with no link: production's visible words (`app/src/lab/LabApp.tsx:8637`) in the ribbon's label style, the same on the phone. The line's accessible name is production's full sentence, "The narration budget for today is used up. You can keep reading." (`app/src/lab/labNarration.ts:312`) | 13.9 |
 | F065 | Colour dots in reverse order | Soft ochre first, then production's colours in production's order (as F067, F072) | 11.4 |
 | F055, F077, F088, F102, F108 and every other spread frame with a card open | The page at full strength behind an open card | The rest of the spread fades to opacity .78 while a card is open | 5.6, MOTION M-15 |
 | F168–F170, F228–F232, F250, F251 | Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | 13.2 |

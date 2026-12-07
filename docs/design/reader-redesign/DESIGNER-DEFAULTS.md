@@ -12,7 +12,7 @@ This file is an index. The rule itself stands in the file named in the column "W
 4. The column "Frames" names the frames that show the decision. "—" means no frame shows it: the row is then the only source, and it is still binding.
 5. If you find the mark in a file and no row for it here, the mark still binds. Add the row in the same pull request.
 
-The list has 183 rows.
+The list has 202 rows.
 
 ## 1. Behaviour
 
@@ -146,6 +146,19 @@ Each ruling stands in the block of the first frame named, in `states/STATES.md` 
 | D-096 | `build/TESTS.md` § 5 | The performance budgets V1 to V9. V1: with the switch off, no new file is requested and the total is at most 15 KB gzip above the commit before S0. | — |
 | D-097 | `build/TESTS.md` § 5, "Interface language" | A string the new reader words differently from production is a new row of `READER_COPY`; new rows have keys that start with `nr.`. | — |
 | D-098 | `states/STATES.md`, "Copy rules that hold in every frame" | Text checks compare copy without regard to case; CSS sets capitals and small caps. | — |
+| D-192 | `build/STATE-PAGE.md` § 2, "The display pin (the one exception)" | The harness may hand the display layer the figures of a fixture's `pagination` key through `window.__nrDisplayPin`, read in one file only; it changes no text, no page turn and nothing stored | — |
+| D-193 | `build/STATE-PAGE.md` § 3, key `hyphenation` | The state page turns hyphenation off unless the fixture says otherwise; real readers keep production's hyphenation | — |
+| D-194 | `build/STATE-PAGE.md` § 4, "Word timings" | When a fixture names `audio.at`, the harness makes word timings of equal length, shifted so that word starts at `audio.time` | F213–F247 |
+| D-195 | `build/STATE-PAGE.md` § 5 | The order in which a frame is set up before its picture is taken; the header state is set by moving the pointer, never by a class | — |
+| D-196 | `build/COMPARE.md` § 5, "Area caps" | How much of a `pixel` frame may be declared flowing text (33–66% by layout), accepted difference (15%) and anchored (30%) | — |
+| D-197 | `build/COMPARE.md` § 5 and § 6, `anchored` | Tolerance 2px; a card that opens below its passage is held from the passage's last line; a phone sheet is not anchored | F021, F077–F110 |
+| D-198 | `build/COMPARE.md` § 6, `pattern` | A pattern in place of an exact pagination string is refused when the fixture has a `pagination` pin | — |
+| D-199 | `build/COMPARE.md` § 7, "The fixtures are locked" | A fixture that differs from `states/states.lock.json` needs an entry in `states/fixture-changes.json`, or compare exits with status 2 | — |
+| D-200 | `build/COMPARE.md` § 7, the owner's sample | Twelve frames per slice, spaced evenly through the slice's `pixel` frames; S1 adds F023; S3 adds F137 and F138 | — |
+| D-201 | `build/COMPARE.md` § 2, `--boot` | The S0 check is a flag of the compare script | — |
+| D-202 | `states/STATES.md` F233, fixture | The picture is taken after a wheel scroll that moves the spoken paragraph 129px above the window, once the "return" control is shown | F233 |
+| D-203 | `states/STATES.md` F078, changes | A new note takes the next number at once: production creates the mark when the note card opens, so the number shows while the card is still empty (rule 5.5a) | F078 |
+| D-204 | `build/check/make-skeletons.cjs` | Box numbers 0.5px or less apart count as equal when a skeleton is checked | — |
 
 ## 6. Token values no frame shows
 
@@ -235,8 +248,14 @@ These tokens have a value in a theme that no frame draws. The value in `tokens/t
 | D-163 | `tokens/measurements.md` § 4 | Ribbon: play / pause, phone: Hit area 44 x 44. | F215 |
 | D-164 | `tokens/measurements.md` § 4 | Ribbon: speed chip: Hit area 44px high on phone. | F214 |
 | D-165 | `tokens/measurements.md` § 4 | Margin number: hit area 44px wide and one text line high, centred on the figure, so the areas of numbers on neighbouring lines never overlap. | F021 |
-| D-182 | `tokens/measurements.md` § 4 | Header: stop ■, phone: Hit area 44 x 44. | F025 |
+| D-182 | `tokens/measurements.md` § 4 | Header: stop ■, phone: Hit area 44 x 44. | F223 |
 | D-183 | `tokens/measurements.md` § 1, "Geometry as formulas of the window" | On a device with a bottom safe-area inset, the foot line, the ribbon and the bottom sheets add `env(safe-area-inset-bottom, 0px)` under themselves. The frames draw no bottom inset. | — |
+| D-186 | `tokens/measurements.md` § 1, "Text size: production scale value → px" | Book text size = frame size × setting ÷ production's default setting for the window the reader has now, so a reader who never moved the slider reads at the frame size at every window width. Phone sideways and tablets count as the desktop surface | F146 |
+| D-187 | `tokens/measurements.md` § 1, "Geometry as formulas of the window" | The formulas for windows other than the frames' (spread, one pane, both tablets, phone sideways) and the production constants each replaces | F021, F026, F032, F034, F035 |
+| D-188 | `tokens/measurements.md` § 1, "Geometry as formulas of the window", row "Notes column" | Below 1440px the margin reader's notes column narrows first and never goes under 240px; below 1380px the sheet narrows and the measure stays 620px | F017, F018 |
+| D-189 | `tokens/measurements.md`, "Rules that hold in every layout", row "Two-line initial" | The two-line initial's side = the three-line side minus one line of text; margins unchanged | — |
+| D-190 | `tokens/measurements.md` § 5, row "Stack mark" | Numbers that start on one line are drawn in one box, each in its own colour, in order, the last on top; no other glyph | F082 |
+| D-191 | `tokens/tokens.css`, `--nr-safe-top` | The phone's top inset is read through one token, `env(safe-area-inset-top, 0px)` | F025 |
 
 ## 8. Errata rulings
 

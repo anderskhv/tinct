@@ -157,12 +157,12 @@ Every key is defined in STATE-PAGE.md § 3. This table says which frames use it.
 | `cloudPlace` | 11: F037–F047 |
 | `compareWith` | 5: F323–F326, F328 |
 | `eink` | 2: F320, F322 |
-| `finished` | 9: F111–F116, F301–F303 |
+| `finished` | 22: F111–F127, F132, F133, F301–F303 |
 | `firstVisit` | 22: F001–F017, F020, F024, F054, F271, F327 |
 | `followRequests` | 2: F159, F160 |
 | `guestAiActions` | 4: F275–F278 |
 | `header` | 17: F018, F022, F023, F214, F217, F221, F222, F229, F238–F242, F248, F262–F264 |
-| `marks` | 77: F018, F021, F022, F025–F031, F034, F036, F050, F063, F064, F067, F069–F090, F094, F095, F097–F099, F101–F105, F108, F109, F134–F140, F252, F253, F255, F268, F275, F276, F296, F297, F301–F305, F316–F320, F332, F333 |
+| `marks` | 90: F018, F021, F022, F025–F031, F034, F036, F050, F063, F064, F067, F069–F090, F094, F095, F097–F099, F101–F105, F108, F109, F117–F127, F132–F140, F252, F253, F255, F268, F275, F276, F296, F297, F301–F305, F316–F320, F332, F333 |
 | `modernWait` | 3: F298–F300 |
 | `motion` | 6: F001, F003, F023, F238, F243, F305 |
 | `network` | 6: F016, F145, F268–F271 |
@@ -7078,11 +7078,12 @@ Caption on the board: The Bible
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F117", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
+{"id": "F117", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
 ```
 
 <a id="f118"></a>
@@ -7196,11 +7197,12 @@ Caption on the board: Top level
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F118", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "open": {"panel": "contents"}}}
+{"id": "F118", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "open": {"panel": "contents"}}}
 ```
 - The panel shows the top level (testaments and groups): click the first breadcrumb.
 
@@ -7298,11 +7300,12 @@ Caption on the board: A group
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F119", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}], "open": {"panel": "contents"}}}
+{"id": "F119", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}], "open": {"panel": "contents"}}}
 ```
 
 <a id="f120"></a>
@@ -7407,11 +7410,12 @@ Caption on the board: Psalms, at your place
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F120", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
+{"id": "F120", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
 ```
 
 <a id="f121"></a>
@@ -7515,11 +7519,12 @@ Caption on the board: Proverbs 28
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 1–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F121", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Proverbs\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
+{"id": "F121", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [629, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Proverbs\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
 ```
 
 <a id="f122"></a>
@@ -7624,11 +7629,12 @@ Caption on the board: Psalms, spread
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F122", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "pagination": {"chapterPercent": 40, "folio": 631}, "open": {"panel": "contents"}}}
+{"id": "F122", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "pagination": {"chapterPercent": 40, "folio": 631}, "open": {"panel": "contents"}}}
 ```
 
 <a id="f123"></a>
@@ -7743,11 +7749,12 @@ Caption on the board: Proverbs, spread
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 1–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F123", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Proverbs\"]"}], "pagination": {"chapterPercent": 40, "folio": 631}, "open": {"panel": "contents"}}}
+{"id": "F123", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [629, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Proverbs\"]"}], "pagination": {"chapterPercent": 40, "folio": 631}, "open": {"panel": "contents"}}}
 ```
 
 <a id="f124"></a>
@@ -7840,11 +7847,12 @@ Caption on the board: Top level
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F124", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "open": {"panel": "contents"}}}
+{"id": "F124", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "open": {"panel": "contents"}}}
 ```
 - The panel shows the top level (testaments and groups): click the first breadcrumb.
 
@@ -7930,11 +7938,12 @@ Caption on the board: A group
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F125", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}], "open": {"panel": "contents"}}}
+{"id": "F125", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}], "open": {"panel": "contents"}}}
 ```
 
 <a id="f126"></a>
@@ -8028,11 +8037,12 @@ Caption on the board: Psalms
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F126", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
+{"id": "F126", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
 ```
 
 <a id="f127"></a>
@@ -8119,11 +8129,12 @@ Caption on the board: Proverbs 28
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 1–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F127", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Proverbs\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
+{"id": "F127", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [629, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Proverbs\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
 ```
 
 <a id="f128"></a>
@@ -8478,11 +8489,12 @@ Caption on the board: The Bible: go to a chapter
 
 **Data.**
 - A reference parser: book names and standard abbreviations (Gen, Ex, … Prov, … Rev) plus chapter and optional verse -> chapter number. Book names exist in `book.sections`; the abbreviation table is new data.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F132", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "Prov 28"}], "open": {"panel": "search"}}}
+{"id": "F132", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "Prov 28"}], "open": {"panel": "search"}}}
 ```
 
 <a id="f133"></a>
@@ -8559,11 +8571,12 @@ Caption on the board: The Bible, phone
 
 **Data.**
 - As F132.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F133", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "Prov 28"}], "open": {"panel": "search"}}}
+{"id": "F133", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "Prov 28"}], "open": {"panel": "search"}}}
 ```
 
 <a id="f134"></a>
@@ -15001,7 +15014,7 @@ Caption on the board: You read elsewhere; one link back
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| ‖ (pause) in the header during audio | ■ in the header while the ribbon is up: a filled square as tall as the ▶ glyph, in the same colour and place (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
+| ‖ (pause) in the header during audio | ■ in the header while the ribbon is up, as F219 draws it (phone: F223): a filled square in the colour and place of ▶ (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
 **Code.**
@@ -15060,7 +15073,7 @@ Caption on the board: The text follows the voice
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| ‖ (pause) in the header during audio | ■ in the header while the ribbon is up: a filled square as tall as the ▶ glyph, in the same colour and place (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
+| ‖ (pause) in the header during audio | ■ in the header while the ribbon is up, as F219 draws it (phone: F223): a filled square in the colour and place of ▶ (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
 **Code.**
@@ -15125,7 +15138,7 @@ Caption on the board: Chapter end: a short rest
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| ‖ (pause) in the header during audio | ■ in the header while the ribbon is up: a filled square as tall as the ▶ glyph, in the same colour and place (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
+| ‖ (pause) in the header during audio | ■ in the header while the ribbon is up, as F219 draws it (phone: F223): a filled square in the colour and place of ▶ (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
 | "⁂ primer for chapter 2" (F242: "⁂ primer for the epilogue") | "⁂ primer · summary" | rule 8.2 |
 | Book title above chapter 2 in the margin reader | Chapter 2's sheet starts with "CHAPTER 2." | rule 6.3 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
@@ -15193,7 +15206,7 @@ Caption on the board: Next chapter: title read
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| ‖ (pause) in the header during audio | ■ in the header while the ribbon is up: a filled square as tall as the ▶ glyph, in the same colour and place (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
+| ‖ (pause) in the header during audio | ■ in the header while the ribbon is up, as F219 draws it (phone: F223): a filled square in the colour and place of ▶ (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
 | "⁂ primer for chapter 2" (F242: "⁂ primer for the epilogue") | "⁂ primer · summary" | rule 8.2 |
 | Book title above chapter 2 in the margin reader | Chapter 2's sheet starts with "CHAPTER 2." | rule 6.3 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
@@ -15638,7 +15651,7 @@ Caption on the board: The page slides
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| ‖ (pause) in the header during audio | ■ in the header while the ribbon is up: a filled square as tall as the ▶ glyph, in the same colour and place (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
+| ‖ (pause) in the header during audio | ■ in the header while the ribbon is up, as F219 draws it (phone: F223): a filled square in the colour and place of ▶ (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
 | Phone pill "Chapter 1 — …" (F246 "Chapter 2 — …", F247 "Epilogue — …") | F243–F245: "1 · Loomings ∨". F246: "2 · The Carpet-Bag ∨". F247: "Epilogue ∨" | rule 7.1, 7.1a |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
@@ -15696,7 +15709,7 @@ Caption on the board: Next page
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| ‖ (pause) in the header during audio | ■ in the header while the ribbon is up: a filled square as tall as the ▶ glyph, in the same colour and place (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
+| ‖ (pause) in the header during audio | ■ in the header while the ribbon is up, as F219 draws it (phone: F223): a filled square in the colour and place of ▶ (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
 | Phone pill "Chapter 1 — …" (F246 "Chapter 2 — …", F247 "Epilogue — …") | F243–F245: "1 · Loomings ∨". F246: "2 · The Carpet-Bag ∨". F247: "Epilogue ∨" | rule 7.1, 7.1a |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
@@ -15751,7 +15764,7 @@ Caption on the board: Chapter end
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| ‖ (pause) in the header during audio | ■ in the header while the ribbon is up: a filled square as tall as the ▶ glyph, in the same colour and place (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
+| ‖ (pause) in the header during audio | ■ in the header while the ribbon is up, as F219 draws it (phone: F223): a filled square in the colour and place of ▶ (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
 | Phone pill "Chapter 1 — …" (F246 "Chapter 2 — …", F247 "Epilogue — …") | F243–F245: "1 · Loomings ∨". F246: "2 · The Carpet-Bag ∨". F247: "Epilogue ∨" | rule 7.1, 7.1a |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
@@ -15810,7 +15823,7 @@ Caption on the board: Next chapter
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| ‖ (pause) in the header during audio | ■ in the header while the ribbon is up: a filled square as tall as the ▶ glyph, in the same colour and place (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
+| ‖ (pause) in the header during audio | ■ in the header while the ribbon is up, as F219 draws it (phone: F223): a filled square in the colour and place of ▶ (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
 | Phone pill "Chapter 1 — …" (F246 "Chapter 2 — …", F247 "Epilogue — …") | F243–F245: "1 · Loomings ∨". F246: "2 · The Carpet-Bag ∨". F247: "Epilogue ∨" | rule 7.1, 7.1a |
 | "⁂ primer for chapter 2" (F242: "⁂ primer for the epilogue") | "⁂ primer · summary" | rule 8.2 |
 | Ribbon label "LOOMINGS" on the first page of chapter 2 | "ai narration · the carpet-bag": the label names the chapter being read | rule 13.1 |
@@ -16863,13 +16876,13 @@ Caption on the board: Phone, microphone
 
 Caption on the board: Daily limit reached
 
-**Shows.** Two-page spread; the ribbon at the foot of the book reads "DAILY NARRATION LIMIT REACHED · KEEP READING" between the transport and the speed pill. Both the words and the link are an erratum.
+**Shows.** Two-page spread; the ribbon at the foot of the book reads "DAILY NARRATION LIMIT REACHED · KEEP READING" between the transport and the speed pill. The " · KEEP READING" link is an erratum.
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Ribbon "daily narration limit reached · keep reading" | Production's sentence in the ribbon's label style, with no link: "The narration budget for today is used up. You can keep reading." (`app/src/lab/labNarration.ts:312`). On the phone: "narration used up for today" | rule 13.9 |
+| Ribbon "daily narration limit reached · keep reading" | "daily narration limit reached", with no link: production's visible words (`app/src/lab/LabApp.tsx:8637`) in the ribbon's label style, the same on the phone. The line's accessible name is production's full sentence, "The narration budget for today is used up. You can keep reading." (`app/src/lab/labNarration.ts:312`) | rule 13.9 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 | Book shadow `rgba(0,0,0,.5)` and cloth sheen from `rgba(255,240,210,.06)` in the audio frames | Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` | rule 2.3 |
 
@@ -16888,19 +16901,18 @@ Caption on the board: Daily limit reached
 **Change.**
 1. Narration errors are one line in the audio ribbon, not a row over the page. The ribbon stays; the label, scrubber and time are replaced by the message in the ribbon's label style (spaced small caps, paper colour at 70%). A message that has an action is followed by " · " and the action as underlined small caps. The disc shows ▶.
 2. The trail and the wash on the text stay where the voice stopped. The speed pill and the settings icon stay. Remove the inline row `lab-narration-error` and its ×.
-3. Message: production's sentence "The narration budget for today is used up. You can keep reading." (`app/src/lab/labNarration.ts:312`), set in the ribbon's label style. No link (../DESIGN-RULES.md 13.9). On the phone ribbon the message is "narration used up for today". The ribbon closes with the header ■.
+3. Message: "daily narration limit reached" (production's visible words, `app/src/lab/LabApp.tsx:8637`), set in the ribbon's label style, the same on the phone. No link (../DESIGN-RULES.md 13.9). The line's accessible name is production's full sentence (`app/src/lab/labNarration.ts:312`). The ribbon closes with the header ■.
 
 **Copy.**
 
 | String | Status | Source or note |
 |---|---|---|
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| daily narration limit reached | production | app/src/lab/LabApp.tsx:8637 ("Daily narration limit reached.", drawn in the ribbon's label style) |
 | The narration budget for today is used up. You can keep reading. | production | app/src/lab/labNarration.ts:312 |
-| narration used up for today | new | The phone ribbon's short form (../DESIGN-RULES.md 13.9). Not drawn in this frame. |
 
 **Wording rulings.**
-- Production shows the short text "Daily narration limit reached." on screen (`app/src/lab/LabApp.tsx:8637`) and keeps the sentence of `app/src/lab/labNarration.ts:312` as its title. The ribbon uses the sentence.
-- "narration used up for today" (phone) is new copy.
+- The ribbon shows production's visible words, "Daily narration limit reached." (`app/src/lab/LabApp.tsx:8637`), in the ribbon's label style and without the full stop, the same on the phone. Production's full sentence (`app/src/lab/labNarration.ts:312`) is the line's accessible name, as it is today.
 - There is no "keep reading" link.
 
 **Sample text.**

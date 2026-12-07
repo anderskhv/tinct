@@ -152,7 +152,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 13.1 The player is the cloth ribbon. It carries the "AI narration" label, the chapter's elapsed and total time as production shows them today, skip back and forward by equal amounts (30 seconds on desktop, 15 seconds on the phone), and the speed control.
 13.2 One speed control everywhere — ribbon, Audio settings, phone: the tray list drawn in the speed-tray frames (`10-audio`, "speed" frames), fastest at the top. Range 0.5× to 3× in production's eleven steps of 0.25 (0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3). The frames draw eight rows; build eleven in the same row style.
 13.3 The ribbon's audio-settings icon is not the talk glyph.
-13.4 While the ribbon is up, the header ▶ becomes a stop that closes the ribbon: ■, a filled square as tall as the ▶ glyph, in the same colour and place (drawn in F219). There is one pause control, on the ribbon.
+13.4 While the ribbon is up, the header ▶ becomes a stop that closes the ribbon: ■, a filled square as wide as the ▶ glyph, in the same colour and place (drawn in F219 and, on the phone, F223; sizes in `tokens/measurements.md`). No frame shows it on the spread, where the same square is built. There is one pause control, on the ribbon.
 13.4a When the last word of the book has been read, the ribbon shows "the end · {title}", "replay" and "back to the library" (F237), and the header control is ▶ again; pressing it does what "replay" does. This ribbon leaves when the reader turns back a page, opens another chapter or leaves the book.
 13.5 The voice is followed word by word. Everything before the current word turns grey `#6a6256`; the grey trails word by word.
 13.6 No per-paragraph play buttons.
