@@ -210,4 +210,4 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 
 ## 18. Reading position — the rule above all
 
-18.1 No change of layout, theme, font, text size, edition, panel, card, audio state, sign-in or sync may lose the reader's place. Follow the invariants in the repository's `CLAUDE.md` ("Invariants") and the live position code (`app/src/lab/labPosition*`). If a design rule here cannot be met without risking the place, the place wins: keep the place, log it in `QUESTIONS.md`.
+18.1 No change of layout, theme, font, text size, edition, panel, card, audio state, sign-in or sync may lose the reader's place. Follow the invariants in the repository's `AGENTS.md` ("Reader And Position Invariants"; `CLAUDE.md` "Reading-position invariants" points to them) and the live position code (`app/src/lab/labPosition*`). If a design rule here cannot be met without risking the place, the place wins: keep the place, log it in `QUESTIONS.md`.
