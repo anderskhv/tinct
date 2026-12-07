@@ -1,0 +1,478 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tinct Motion Demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Layout: a dark wall of cards; each card holds one small stage that plays one motion from spec/MOTION.md with its exact values. */
+:root{--paper:#ede8dc;--ink:#1a1712;--meta:#6a6256;--acc:#1f4a5c;--cloth:#2b392a;--room:#141612;--card:#f6f2ea;--mine:#a67c12;--ai:#9fb0b6;
+  --serif:"EB Garamond",Georgia,"Times New Roman",serif;--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#151612;color:#eee7d0;font:14px/1.45 var(--ui);padding:20px 16px 60px}
+h1{font:500 30px var(--serif);margin:0 0 4px}
+h2{font:500 21px var(--serif);margin:0}
+p.lead{color:#b8b29f;max-width:70ch;margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin:0 0 20px;color:#b8b29f}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.cardx{background:#1e1f1a;border-radius:14px;padding:16px;display:grid;gap:10px;min-width:0;align-content:start}
+.cardx .id{font:600 11px var(--ui);letter-spacing:.08em;color:#d6bd7d;text-transform:uppercase}
+.cardx .val{color:#b8b29f;font-size:12.5px;margin:0}
+.cardx .val code{color:#eee7d0;font:12px var(--ui)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:13px var(--ui);color:#eee7d0;background:#2c2d27;border:1px solid #45463d;border-radius:8px;padding:6px 11px;cursor:pointer}
+button:focus-visible{outline:2px solid #4a90b0;outline-offset:2px}
+.stage{position:relative;overflow:hidden;background:var(--room);border-radius:8px;font-family:var(--serif);color:var(--ink);user-select:none;-webkit-user-select:none}
+.txt{font:400 13.5px/1.5 var(--serif);text-align:justify;hyphens:auto;margin:0}
+.txt+.txt{text-indent:1em}
+
+/* 1 spread */
+#sp{height:300px}
+#sp .book{position:absolute;left:24px;right:24px;top:22px;bottom:34px;background:var(--cloth);border-radius:4px;padding:5px}
+#sp .pages{position:relative;width:100%;height:100%}
+#sp .pg{position:absolute;top:0;bottom:0;width:50%;background:var(--paper);padding:16px 18px 22px;overflow:hidden}
+#sp .pg.L{left:0;background:linear-gradient(270deg,rgba(52,38,18,.10) 0,rgba(52,38,18,0) 12px),#f2ede0}
+#sp .pg.R{left:50%;background:linear-gradient(90deg,rgba(38,26,10,.28) 0,rgba(38,26,10,.10) 10px,rgba(38,26,10,0) 70px),#e4dfd3}
+#sp .fol{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:var(--meta)}
+#sp .leaf{position:absolute;top:0;bottom:0;width:50%;z-index:3}
+#sp .leaf .pg{left:0;width:100%}
+#sp .leaf .lsh{position:absolute;inset:0;pointer-events:none}
+#sp .foot{position:absolute;left:0;right:0;bottom:9px;text-align:center;font:italic 12px var(--serif);color:#8d876f}
+
+/* 2 phone slide, 5 bottom card */
+.phone{width:230px;height:400px;margin:0 auto;background:var(--paper)}
+.phone .top{position:absolute;left:0;right:0;top:0;height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;font:600 13px var(--serif);z-index:2;background:var(--paper)}
+.phone .top .pill{font:italic 400 12px var(--serif);background:rgba(26,23,18,.07);border-radius:999px;padding:2px 9px}
+.phone .win{position:absolute;left:0;right:0;top:38px;bottom:26px;padding:6px 14px;background:var(--paper)}
+.phone .pfoot{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:11px var(--serif);color:var(--meta)}
+.scrim{position:absolute;inset:0;background:rgba(48,40,26,.34);opacity:0;pointer-events:none;z-index:4}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#f4f0e8;border-radius:18px 18px 0 0;padding:8px 16px 16px;box-shadow:0 -8px 30px rgba(0,0,0,.18);transform:translateY(100%);touch-action:none}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:#d6cdbb;margin:0 auto 10px;cursor:grab}
+.sheet .lab{font:italic 13px var(--serif);color:var(--meta);display:flex}
+.sheet .lab b{margin-left:auto;font:15px var(--ui);font-weight:400;cursor:pointer;color:#9a9183}
+.sheet p{font:14px/1.45 var(--serif);margin:6px 0 10px}
+.askf{border:1px solid #cfc6b4;border-radius:14px;padding:7px 12px;font:italic 13px var(--serif);color:#9a9183}
+
+/* 3 card from number */
+#cn{height:300px;background:var(--paper)}
+#cn .page{position:absolute;inset:0;padding:22px 44px 20px 26px}
+#cn .rest{transition:none}
+#cn .anc{background:linear-gradient(transparent 90%,rgba(196,150,30,.62) 90%,rgba(196,150,30,.62) 97%,transparent 97%)}
+#cn .mk{position:absolute;right:16px;width:18px;text-align:center;font:500 12px/1 var(--serif);color:var(--mine);cursor:pointer;padding:6px 0;border:0;background:none;border-radius:4px}
+.xcard{position:absolute;z-index:6;width:230px;padding:11px 14px;border-radius:12px;background:var(--card);box-shadow:inset 3px 0 0 #e0b437,0 0 0 1px rgba(32,26,19,.14),0 16px 36px rgba(0,0,0,.22);font-family:var(--serif);visibility:hidden;will-change:transform,opacity}
+.xcard .lb{display:flex;font:11px var(--serif);letter-spacing:.14em;font-variant:small-caps;color:var(--meta)}
+.xcard .lb b{color:var(--mine);font-weight:500;margin-right:.6em}
+.xcard .lb i{margin-left:auto;font:13px var(--ui);cursor:pointer;color:#9a9183;font-style:normal}
+.xcard p{font:italic 13.5px/1.4 var(--serif);margin:6px 0 0}
+
+/* 4 panel from bar */
+#pb{height:300px}
+#pb .hdr{position:absolute;left:0;right:0;top:0;height:40px;display:flex;align-items:center;justify-content:center;gap:8px;color:#b8b29f;font:600 13px var(--serif);z-index:8;background:transparent}
+#pb .hdr .trig{font:italic 400 13px var(--serif);cursor:pointer;border:0;background:none;color:inherit;padding:8px 4px}
+#pb .pagebg{position:absolute;left:30px;right:30px;top:54px;bottom:14px;background:var(--paper);padding:16px 20px}
+#pb .scrim{background:rgba(10,10,8,.18);z-index:6}
+#pb .panel{position:absolute;left:50%;top:40px;width:230px;margin-left:-115px;z-index:7;background:var(--paper);border-radius:0 0 12px 12px;box-shadow:0 22px 44px rgba(0,0,0,.4);padding:10px 16px 14px;font:13.5px/1.9 var(--serif);clip-path:inset(0 0 100% 0);visibility:hidden}
+#pb .panel .in{opacity:0}
+#pb .panel .cur{color:var(--acc)}
+
+/* 6 marker */
+#mk{background:var(--paper);padding:22px 26px;min-height:190px}
+#mk .box{position:relative;isolation:isolate}
+#mk .kmark{position:absolute;z-index:-1;pointer-events:none;line-height:0}
+
+/* 7 audio */
+#au{background:var(--paper);height:270px}
+#au .pg1{position:absolute;inset:0 0 46px 0;padding:18px 24px;overflow:hidden}
+#au .w{border-radius:3px;transition:color .28s ease,background-color .16s ease,box-shadow .16s ease}
+#au .w.r{color:#6a6256}
+#au .w.c{background-color:rgba(204,160,80,.27);box-shadow:0 0 0 2.5px rgba(204,160,80,.27)}
+#au.nox .w{transition:none!important}
+#au .rib{position:absolute;left:0;right:0;bottom:0;height:46px;background:var(--cloth);color:#d9d3c2;display:flex;align-items:center;gap:12px;padding:0 14px;font:11px var(--serif);letter-spacing:.16em;font-variant:small-caps;transform:translateY(100%)}
+#au .rib .pp{width:26px;height:26px;border-radius:50%;background:#d9d3c2;color:var(--cloth);display:grid;place-items:center;font:11px var(--ui);cursor:pointer;border:0;padding:0}
+#au .rib .st{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#au .chipw{position:relative}
+#au .chip{font:13px var(--serif);padding:2px 8px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(217,211,194,.3);cursor:pointer;background:none;border:0;color:inherit;position:relative;z-index:2;letter-spacing:0;font-variant:normal}
+#au .tray{position:absolute;left:50%;bottom:-10px;width:72px;margin-left:-36px;padding:8px 0 40px;background:#212c21;border-radius:10px 10px 0 0;box-shadow:0 -10px 24px rgba(0,0,0,.18);display:none;z-index:1;letter-spacing:0;font-variant:normal}
+#au .tray span{display:block;padding:2px 0 2px 24px;font:13px var(--serif);color:rgba(217,211,194,.55);cursor:pointer}
+#au .tray span.on{color:#d9d3c2}
+#au .tray span.on::before{content:"✓";margin-left:-14px;margin-right:4px;font-size:10px}
+
+/* 8 quiet chip */
+#qc{height:150px}
+#qc .pagebg{position:absolute;left:30px;right:30px;top:14px;bottom:34px;background:var(--paper);padding:14px 20px}
+#qc .foot{position:absolute;left:0;right:0;bottom:9px;height:18px;text-align:center}
+#qc .foot span{position:absolute;left:0;right:0;top:0}
+#qc .prog{font:12px var(--serif);color:#8d876f}
+#qc .chipq{font:italic 12.5px var(--serif);color:#b8b29f;opacity:0}
+#qc .chipq a{font-style:normal;font-variant:small-caps;letter-spacing:.12em;color:#d8cfb8;cursor:pointer}
+
+/* 9 header dim */
+#hd{height:120px}
+#hd .hdr{position:absolute;left:0;right:0;top:0;height:40px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 13px var(--serif);color:#b8b29f}
+#hd .hdr .ctl{position:absolute;top:0;height:40px;display:flex;align-items:center;gap:14px;font:13px var(--ui)}
+#hd .hdr .l{left:14px}#hd .hdr .r{right:14px}
+#hd .hdr .ch{font:italic 400 13px var(--serif)}
+#hd .hdr .ed{font:400 11px var(--serif);letter-spacing:.12em;font-variant:small-caps}
+#hd .pagebg{position:absolute;left:30px;right:30px;top:54px;bottom:0;background:var(--paper)}
+</style>
+
+<h1>Tinct motion demo</h1>
+<p class="lead">Each card plays one motion from <code>spec/MOTION.md</code> with the exact values written there (the constant <code>M</code> in this page's script). Copy the values, not the markup. "Slow ×4" stretches every duration. "Reduced motion" plays the replacement each motion has.</p>
+<div class="bar">
+  <label><input type="checkbox" id="slow"> slow ×4</label>
+  <label><input type="checkbox" id="rm"> reduced motion</label>
+</div>
+
+<div class="grid">
+
+<div class="cardx"><span class="id">M-06 · page turn on the spread</span>
+  <div class="stage" id="sp"><div class="book"><div class="pages"><div class="pg L"></div><div class="pg R"></div></div></div><div class="foot">the same turn with or without audio</div></div>
+  <div class="btns"><button id="spPrev">← previous</button><button id="spNext">next →</button></div>
+  <p class="val"><code>600 ms</code> = two halves of <code>300 ms</code>, each <code>cubic-bezier(.45,0,.55,1)</code>. The old right page folds to the spine (<code>scaleX 1→0</code>), then the new left page unfolds from it (<code>scaleX 0→1</code>). Reduced motion: <code>200 ms</code> linear cross-fade.</p></div>
+
+<div class="cardx"><span class="id">M-07 · phone page change</span>
+  <div class="stage phone" id="ps"><div class="top">Moby-Dick · <span class="pill">1 · Loomings ∨</span></div><div class="win"></div><div class="pfoot"></div></div>
+  <div class="btns"><button id="psPrev">← previous</button><button id="psNext">next →</button></div>
+  <p class="val"><code>320 ms</code> <code>cubic-bezier(.45,0,.55,1)</code>: old page <code>translateX(0→−100%)</code>, new page <code>translateX(100%→0)</code>. Reduced motion: <code>200 ms</code> linear cross-fade.</p></div>
+
+<div class="cardx"><span class="id">M-14 · card from its number · M-15 page fade</span>
+  <div class="stage" id="cn"><div class="page"><p class="txt"><span class="rest">Circumambulate the city of a dreamy Sabbath afternoon. Go from Corlears Hook to Coenties Slip, and from thence, by Whitehall, northward. What do you see?—Posted like silent sentinels all around the town, stand thousands upon thousands of mortal men </span><span class="anc">fixed in ocean reveries</span><span class="rest">. Some leaning against the spiles; some seated upon the pier-heads; some looking over the bulwarks of ships from China; some high aloft in the rigging, as if striving to get a still better seaward peep.</span></p></div>
+    <button class="mk" aria-label="Your note 3" aria-expanded="false">3</button>
+    <div class="xcard"><div class="lb"><b>3</b>your note<i role="button" aria-label="Close">×</i></div><p>Everyone ends up at the edge, staring. Still true at any beach.</p></div></div>
+  <div class="btns"><button id="cnT">open / close</button></div>
+  <p class="val">Open <code>340 ms</code> <code>cubic-bezier(.25,.7,.3,1)</code>, <code>scale .04→1</code> from the number's centre, opaque by 40%; number to <code>.4</code> in <code>200 ms</code>. Close <code>320 ms</code> <code>cubic-bezier(.5,0,.75,.35)</code>; number settles <code>1→1.18→1</code> in <code>260 ms</code> after <code>290 ms</code>. Other text to <code>.78</code> in <code>200 ms</code>.</p></div>
+
+<div class="cardx"><span class="id">M-10 · panel from the top bar (paper strip)</span>
+  <div class="stage" id="pb"><div class="pagebg"><p class="txt">Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world.</p></div>
+    <div class="scrim"></div>
+    <div class="hdr">Moby-Dick · <button class="trig" aria-expanded="false">Chapter 1 — Loomings ∨</button></div>
+    <div class="panel"><div class="in">1 &nbsp; Loomings ✓<br>2 &nbsp; The Carpet-Bag ✓<br><span class="cur">3 &nbsp; The Spouter-Inn · 34%</span><br>4 &nbsp; The Counterpane<br>5 &nbsp; Breakfast</div></div></div>
+  <div class="btns"><button id="pbT">open / close</button></div>
+  <p class="val">Bar to paper <code>120 ms</code> ease; panel <code>clip-path inset(0 0 100% 0)→inset(0)</code> <code>220 ms</code> <code>cubic-bezier(.25,.7,.3,1)</code>; content fades in <code>120 ms</code> after <code>80 ms</code>; scrim <code>220 ms</code> ease-out. Close <code>160 ms</code> <code>cubic-bezier(.5,0,.75,.35)</code>.</p></div>
+
+<div class="cardx"><span class="id">M-11 · phone bottom card: open, drag, dismiss</span>
+  <div class="stage phone" id="bc"><div class="top">Moby-Dick · <span class="pill">1 · Loomings ∨</span></div><div class="win"><p class="txt">But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks. How then is this? Are the green fields gone? What do they here?</p></div>
+    <div class="scrim"></div>
+    <div class="sheet"><div class="grab"></div><div class="lab">explain<b role="button" aria-label="Close">×</b></div><p>Indoor walls: people shut in at work all week.</p><div class="askf">Ask a follow-up</div></div></div>
+  <div class="btns"><button id="bcT">open / close</button></div>
+  <p class="val">Up <code>220 ms</code> <code>cubic-bezier(.2,.8,.2,1)</code>; scrim over page <em>and</em> top bar <code>220 ms</code> ease-out. Drag the card down: it follows 1:1; release past <code>min(120, max(60, 20% of height))</code> px or a flick (<code>&gt;0.6 px/ms</code>, ≥<code>20 px</code>) closes; else springs back <code>180 ms</code>. Dismiss <code>160 ms</code> <code>cubic-bezier(.5,0,.75,.35)</code>.</p></div>
+
+<div class="cardx"><span class="id">M-16–M-18 · marker: thin first pass → full stroke</span>
+  <div class="stage" id="mk"><div class="box"><p class="txt">Posted like silent sentinels all around the town, stand <span id="mkA">thousands upon thousands of mortal men fixed in ocean reveries. Some leaning against the spiles;</span> some seated upon the pier-heads; some looking over the bulwarks of ships from China.</p></div></div>
+  <div class="btns"><button id="mkSel">select</button><button id="mkHl">highlight</button><button id="mkAsk">ask, then close the card</button><button id="mkRe">reset</button></div>
+  <p class="val">Selecting: thin pass (ink alpha × <code>0.42</code>) drawn at once, <code>0 ms</code>. Highlight: the full stroke wipes in left to right, <code>140 ms</code> per line, <code>60 ms</code> stagger, ease-out. A card closing: thin pass fades <code>320 ms</code> ease-out.</p></div>
+
+<div class="cardx"><span class="id">M-20–M-25 · audio: word by word, grey trail, ribbon, speed tray, 2 s rest</span>
+  <div class="stage" id="au"><div class="pg1"><p class="txt" id="auT"></p></div>
+    <div class="rib"><button class="pp" aria-label="Pause">❚❚</button><span class="st">ai narration · loomings</span><span class="chipw"><span class="tray"></span><button class="chip" aria-expanded="false">1×</button></span></div></div>
+  <div class="btns"><button id="auPlay">▶ start / ■ stop</button></div>
+  <p class="val">Read word: colour to <code>#6a6256</code> in <code>280 ms</code> ease. Current word: wash in <code>160 ms</code> ease. Pause holds both. Chapter end: wash off, <code>2000 ms</code> rest, then the next title. Ribbon in <code>240 ms</code> <code>cubic-bezier(.2,.8,.2,1)</code>, out <code>160 ms</code>. Speed tray <code>170 ms</code> <code>cubic-bezier(.22,.8,.3,1)</code>.</p></div>
+
+<div class="cardx"><span class="id">M-26 · quiet line: appears, withdraws</span>
+  <div class="stage" id="qc"><div class="pagebg"><p class="txt">Upon waking next morning about daylight, I found Queequeg's arm thrown over me in the most loving and affectionate manner.</p></div>
+    <div class="foot"><span class="prog">34% of chapter</span><span class="chipq">further on this device · <a>continue from chapter 5</a></span></div></div>
+  <div class="btns"><button id="qcShow">place arrives</button><button id="qcGo">turn the page</button></div>
+  <p class="val">In: progress line out <code>120 ms</code>, then the line fades in <code>240 ms</code> ease-out with <code>translateY(4px→0)</code>, <code>400 ms</code> after the page settles. Out: <code>160 ms</code> ease-in, progress line back <code>120 ms</code>.</p></div>
+
+<div class="cardx"><span class="id">M-09 · header dims while reading</span>
+  <div class="stage" id="hd"><div class="hdr"><span class="ctl l"><span class="c">←</span></span><span class="bk">Moby-Dick</span> · <span class="ch">Chapter 1 — Loomings</span><span class="ed c">· original · 1851 ∨</span><span class="ctl r c"><span>▶</span><span>Aa</span><span>t</span></span></div><div class="pagebg"></div></div>
+  <div class="btns"><button id="hdDim">turn a page (dims)</button><button id="hdLit">pointer to the top (returns)</button></div>
+  <p class="val">Dim: controls and edition to opacity <code>0</code>, title line to the dim grey, <code>240 ms</code> ease. Return: <code>140 ms</code> ease.</p></div>
+
+</div>
+
+<script>
+'use strict';
+/* The exact values of spec/MOTION.md. One object, so a coder can copy it. Durations in ms. */
+const M = {
+  ease: { turn: 'cubic-bezier(.45,0,.55,1)', out: 'cubic-bezier(.25,.7,.3,1)', in: 'cubic-bezier(.5,0,.75,.35)', sheet: 'cubic-bezier(.2,.8,.2,1)', tray: 'cubic-bezier(.22,.8,.3,1)' },
+  turnHalf: 300, turnReduced: 200, slide: 320,
+  cardOpen: 340, cardClose: 320, numDim: 200, numSettle: 260, numSettleDelay: 290, pageFade: 200, pageFadeTo: 0.78,
+  barPaper: 120, panelOpen: 220, panelContent: 120, panelContentDelay: 80, panelClose: 160, scrim: 220,
+  sheetUp: 220, sheetSpring: 180, sheetExit: 160,
+  thin: 0.42, wipeLine: 140, wipeStagger: 60, thinFade: 320,
+  wordRead: 280, wordWash: 160, rest: 2000, ribbonIn: 240, ribbonOut: 160, tray: 170,
+  chipIn: 240, chipDelay: 400, chipOut: 160, progSwap: 120,
+  dim: 240, lit: 140,
+};
+const $ = s => document.querySelector(s);
+const slow = $('#slow'), rmBox = $('#rm');
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) rmBox.checked = true;
+const k = () => slow.checked ? 4 : 1;
+const reduced = () => rmBox.checked;
+/** One WAAPI animation; under reduced motion it jumps to its end unless `keep` says the motion is its own replacement. */
+function A(el, kf, o, keep) {
+  const opt = Object.assign({ fill: 'both', easing: 'linear' }, o);
+  opt.duration = (opt.duration || 0) * k(); opt.delay = (opt.delay || 0) * k();
+  const a = el.animate(kf, opt);
+  if (reduced() && !keep) a.finish();
+  return a;
+}
+const TEXT = ['Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world.',
+  'It is a way I have of driving off the spleen and regulating the circulation. Whenever I find myself growing grim about the mouth; whenever it is a damp, drizzly November in my soul, I account it high time to get to sea as soon as I can.',
+  'There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs—commerce surrounds it with her surf. Right and left, the streets take you waterward.',
+  'Circumambulate the city of a dreamy Sabbath afternoon. Go from Corlears Hook to Coenties Slip, and from thence, by Whitehall, northward. What do you see?',
+  'But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive. Strange! Nothing will content them but the extremest limit of the land.',
+  'Once more. Say you are in the country; in some high land of lakes. Take almost any path you please, and ten to one it carries you down in a dale, and leaves you there by a pool in the stream.',
+  'But here is an artist. He desires to paint you the dreamiest, shadiest, quietest, most enchanting bit of romantic landscape in all the valley of the Saco.',
+  'Now, when I say that I am in the habit of going to sea whenever I begin to grow hazy about the eyes, I do not mean to have it inferred that I ever go to sea as a passenger.'];
+
+/* ---------- M-06 the leaf turn ---------- */
+(() => {
+  const pages = $('#sp .pages'), L = $('#sp .pg.L'), R = $('#sp .pg.R');
+  let s = 0, running = [];
+  const fill = (el, i) => { el.innerHTML = `<p class="txt">${TEXT[i % TEXT.length]}</p><p class="txt">${TEXT[(i + 3) % TEXT.length]}</p><div class="fol">${i + 2}</div>`; };
+  const show = () => { fill(L, 2 * s); fill(R, 2 * s + 1); };
+  const leaf = (pg, left, origin, grad) => { const d = document.createElement('div'); d.className = 'leaf'; d.style.left = left; d.style.transformOrigin = origin; const c = pg.cloneNode(true); d.append(c); const sh = document.createElement('div'); sh.className = 'lsh'; sh.style.background = grad; d.append(sh); return d; };
+  function turn(dir) {
+    running.forEach(a => a.finish());                       // a second turn finishes the first at once
+    if (s + dir < 0) return;
+    if (reduced()) {                                        // replacement: the old spread cross-fades out over the new one
+      const old = pages.cloneNode(true); old.style.cssText = 'position:absolute;inset:5px;z-index:4;width:auto;height:auto';
+      pages.parentNode.append(old); s += dir; show();
+      const a = A(old, [{ opacity: 1 }, { opacity: 0 }], { duration: M.turnReduced }, true); running = [a]; a.finished.then(() => old.remove(), () => old.remove()); return;
+    }
+    // forward: hold the old left page; leaf A = old right page folding to the spine; leaf B = new left page unfolding from the spine.
+    // backward: the mirror image (old left folds, new right unfolds).
+    const fwd = dir > 0;
+    const hold = leaf(fwd ? L : R, fwd ? '0' : '50%', '0 0', 'none');
+    const a1 = leaf(fwd ? R : L, fwd ? '50%' : '0', fwd ? '0 50%' : '100% 50%', fwd ? 'linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.12))' : 'linear-gradient(270deg,rgba(0,0,0,.35),rgba(0,0,0,.12))');
+    s += dir; show();
+    const b1 = leaf(fwd ? L : R, fwd ? '0' : '50%', fwd ? '100% 50%' : '0 50%', fwd ? 'linear-gradient(270deg,rgba(0,0,0,.35),rgba(0,0,0,.10))' : 'linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.10))');
+    hold.style.zIndex = 2; pages.append(hold, a1, b1);
+    const e = M.ease.turn, h = M.turnHalf;
+    running = [
+      A(a1, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: h, easing: e }),
+      A(a1.lastChild, [{ opacity: 0 }, { opacity: 1 }], { duration: h, easing: e }),
+      A(b1, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: h, delay: h, easing: e }),
+      A(b1.lastChild, [{ opacity: 1 }, { opacity: 0 }], { duration: h, delay: h, easing: e }),
+    ];
+    const done = () => { hold.remove(); a1.remove(); b1.remove(); };
+    Promise.all(running.map(a => a.finished)).then(done, done);
+  }
+  $('#spNext').onclick = () => turn(1); $('#spPrev').onclick = () => turn(-1); show();
+})();
+
+/* ---------- M-07 the phone slide ---------- */
+(() => {
+  const win = $('#ps .win'), foot = $('#ps .pfoot'); let p = 0, running = [];
+  const fill = el => { el.innerHTML = `<p class="txt">${TEXT[p % TEXT.length]}</p><p class="txt">${TEXT[(p + 1) % TEXT.length]}</p>`; foot.textContent = `page ${p + 1} of 20 · ${Math.round(p / 20 * 100)}% of chapter`; };
+  function go(dir) {
+    running.forEach(a => a.finish());
+    if (p + dir < 0 || p + dir > 19) return;
+    const old = win.cloneNode(true); old.style.zIndex = 1; win.after(old); p += dir; fill(win);
+    const o = { duration: M.slide, easing: M.ease.turn };
+    running = reduced()
+      ? [A(old, [{ opacity: 1 }, { opacity: 0 }], { duration: M.turnReduced }, true)]
+      : [A(old, [{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * 100}%)` }], o), A(win, [{ transform: `translateX(${dir * 100}%)` }, { transform: 'translateX(0)' }], o)];
+    const done = () => old.remove();
+    Promise.all(running.map(a => a.finished)).then(done, done);
+  }
+  $('#psNext').onclick = () => go(1); $('#psPrev').onclick = () => go(-1); fill(win);
+})();
+
+/* ---------- M-14 the card and its number, M-15 the page fade ---------- */
+(() => {
+  const st = $('#cn'), mk = $('#cn .mk'), card = $('#cn .xcard'), anc = $('#cn .anc'), rest = [...st.querySelectorAll('.rest')];
+  let open = false, anims = [];
+  function place() {
+    const sr = st.getBoundingClientRect(), ar = anc.getClientRects()[0], last = [...anc.getClientRects()].pop();
+    mk.style.top = (ar.top - sr.top - 5) + 'px';
+    card.style.left = Math.max(10, Math.min(sr.width - 240, ar.left - sr.left - 40)) + 'px';
+    card.style.top = (last.bottom - sr.top + 10) + 'px';
+    const mr = mk.getBoundingClientRect(), cr = card.getBoundingClientRect();
+    card.style.transformOrigin = `${mr.left + mr.width / 2 - cr.left}px ${mr.top + mr.height / 2 - cr.top}px`;   // the number's centre
+  }
+  function toggle() {
+    anims.forEach(a => a.cancel()); anims = []; open = !open; mk.setAttribute('aria-expanded', open); place();
+    if (open) {
+      card.style.visibility = 'visible';
+      anims.push(A(card, [{ transform: 'scale(.04)', opacity: 0 }, { opacity: 1, offset: .4 }, { transform: 'scale(1)', opacity: 1 }], { duration: M.cardOpen, easing: M.ease.out }));
+      anims.push(A(mk, [{ opacity: 1 }, { opacity: .4 }], { duration: M.numDim, easing: 'ease-out' }));
+      rest.forEach(r => anims.push(A(r, [{ opacity: 1 }, { opacity: M.pageFadeTo }], { duration: M.pageFade, easing: 'ease-out' })));
+    } else {
+      const c = A(card, [{ transform: 'scale(1)', opacity: 1 }, { opacity: 1, offset: .6 }, { transform: 'scale(.04)', opacity: 0 }], { duration: M.cardClose, easing: M.ease.in });
+      anims.push(c); c.finished.then(() => { if (!open) card.style.visibility = 'hidden'; }, () => {});
+      anims.push(A(mk, [{ opacity: .4, transform: 'scale(1)' }, { opacity: 1, transform: 'scale(1.18)', offset: .35 }, { opacity: 1, transform: 'scale(1)' }], { duration: M.numSettle, delay: M.numSettleDelay, easing: 'ease-out' }));
+      rest.forEach(r => anims.push(A(r, [{ opacity: M.pageFadeTo }, { opacity: 1 }], { duration: M.pageFade, easing: 'ease-out' })));
+    }
+  }
+  mk.onclick = toggle; $('#cnT').onclick = toggle; card.querySelector('i').onclick = toggle;
+  addEventListener('resize', place); place();
+})();
+
+/* ---------- M-10 the paper strip ---------- */
+(() => {
+  const hdr = $('#pb .hdr'), trig = $('#pb .trig'), panel = $('#pb .panel'), inner = $('#pb .panel .in'), scrim = $('#pb .scrim');
+  let open = false, anims = [];
+  function toggle() {
+    anims.forEach(a => a.cancel()); anims = []; open = !open; trig.setAttribute('aria-expanded', open);
+    trig.textContent = 'Chapter 1 — Loomings ' + (open ? '∧' : '∨');
+    scrim.style.pointerEvents = open ? 'auto' : 'none';
+    if (open) {
+      panel.style.visibility = 'visible';
+      anims.push(A(hdr, [{ backgroundColor: 'rgba(237,232,220,0)', color: '#b8b29f' }, { backgroundColor: '#ede8dc', color: '#1a1712' }], { duration: M.barPaper, easing: 'ease' }));
+      anims.push(A(panel, [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 -60px 0)' }], { duration: M.panelOpen, easing: M.ease.out }));
+      anims.push(A(inner, [{ opacity: 0 }, { opacity: 1 }], { duration: M.panelContent, delay: M.panelContentDelay, easing: 'ease-out' }));
+      anims.push(A(scrim, [{ opacity: 0 }, { opacity: 1 }], { duration: M.scrim, easing: 'ease-out' }));
+    } else {
+      const c = A(panel, [{ clipPath: 'inset(0 0 -60px 0)' }, { clipPath: 'inset(0 0 100% 0)' }], { duration: M.panelClose, easing: M.ease.in });
+      anims.push(c); c.finished.then(() => { if (!open) panel.style.visibility = 'hidden'; }, () => {});
+      anims.push(A(inner, [{ opacity: 1 }, { opacity: 0 }], { duration: M.panelClose, easing: 'ease-in' }));
+      anims.push(A(scrim, [{ opacity: 1 }, { opacity: 0 }], { duration: M.panelClose, easing: 'ease-in' }));
+      anims.push(A(hdr, [{ backgroundColor: '#ede8dc', color: '#1a1712' }, { backgroundColor: 'rgba(237,232,220,0)', color: '#b8b29f' }], { duration: M.barPaper, delay: M.panelClose - 40, easing: 'ease' }));
+    }
+  }
+  trig.onclick = toggle; $('#pbT').onclick = toggle; scrim.onclick = () => { if (open) toggle(); };
+  $('#pb').addEventListener('keydown', e => { if (e.key === 'Escape' && open) { toggle(); trig.focus(); } });
+})();
+
+/* ---------- M-11 the phone bottom card ---------- */
+(() => {
+  const sheet = $('#bc .sheet'), scrim = $('#bc .scrim');
+  let open = false, anims = [], drag = null;
+  const clear = () => { anims.forEach(a => a.cancel()); anims = []; };
+  function show() {
+    clear(); open = true; scrim.style.pointerEvents = 'auto'; sheet.style.transform = 'none';
+    anims.push(A(sheet, [{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: M.sheetUp, easing: M.ease.sheet, fill: 'backwards' }));
+    anims.push(A(scrim, [{ opacity: 0 }, { opacity: 1 }], { duration: M.scrim, easing: 'ease-out' }));
+  }
+  function hide(from) {
+    clear(); open = false; scrim.style.pointerEvents = 'none'; sheet.style.transform = 'translateY(100%)';
+    anims.push(A(sheet, [{ transform: `translateY(${from || 0}px)` }, { transform: 'translateY(100%)' }], { duration: M.sheetExit, easing: M.ease.in, fill: 'backwards' }));
+    anims.push(A(scrim, [{ opacity: 1 }, { opacity: 0 }], { duration: M.sheetExit, easing: 'ease-in' }));
+  }
+  $('#bcT').onclick = () => open ? hide() : show();
+  scrim.onclick = () => hide(); sheet.querySelector('.lab b').onclick = () => hide();
+  // drag: the card follows the finger down 1:1; production's close rule (LabPhoneCard.tsx phoneCardSwipeCloses)
+  sheet.addEventListener('pointerdown', e => { if (!open || e.target.closest('.lab b')) return; clear(); scrim.style.opacity = 1; drag = { y: e.clientY, pts: [{ y: e.clientY, t: performance.now() }] }; sheet.setPointerCapture(e.pointerId); });
+  sheet.addEventListener('pointermove', e => { if (!drag) return; const t = performance.now(); drag.pts.push({ y: e.clientY, t }); while (drag.pts.length > 2 && t - drag.pts[0].t > 100) drag.pts.shift(); sheet.style.transform = `translateY(${Math.max(0, e.clientY - drag.y)}px)`; });
+  const end = e => {
+    if (!drag) return; const d = drag; drag = null; const dy = e.clientY - d.y, a = d.pts[0], b = d.pts[d.pts.length - 1];
+    const v = b.t > a.t ? (b.y - a.y) / (b.t - a.t) : 0, dist = Math.min(120, Math.max(60, sheet.offsetHeight * .2));
+    scrim.style.opacity = '';
+    if (dy > 0 && (dy > dist || (v > .6 && dy >= 20))) { hide(dy); return; }
+    sheet.style.transform = 'none'; scrim.style.pointerEvents = 'auto';
+    anims.push(A(scrim, [{ opacity: 1 }, { opacity: 1 }], { duration: 1 }));
+    if (dy > 0) anims.push(A(sheet, [{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: M.sheetSpring, easing: M.ease.sheet, fill: 'backwards' }));
+  };
+  sheet.addEventListener('pointerup', end); sheet.addEventListener('pointercancel', end);
+})();
+
+/* ---------- M-16–M-18 the marker, two strengths (stroke() as in production's app/src/lab/careHighlight.ts) ---------- */
+(() => {
+  const INK = { rgb: '206,156,58', a: 0.40 };   // soft ochre, the default
+  const rnd = seed => { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 10000) / 10000; }; };
+  const hash = str => { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  let sid = 0;
+  function stroke(w, h, ink, seed, first, last) {
+    const r = rnd(seed), j = n => (r() - .5) * n, id = 'mh' + (sid++), ra = rnd(seed ^ 0x5bd1e995);
+    const lean = () => { const v = h * (-.12 + ra() * .32), cap = Math.min(8, w * .15); return Math.max(-cap, Math.min(cap, v)) / 2; };
+    const hsL = lean(), hsR = lean(), bowL = h * (.04 + ra() * .1), bowR = h * (.04 + ra() * .1);
+    const top = 1.2 + j(.5), bot = h - 1.2 + j(.5), drift = j(1.2);
+    const x0 = first ? -1.5 + j(1) : -3, x1 = w + (last ? 1.5 + j(1.5) : 3);
+    const yT = t => top + drift * t + Math.sin(t * Math.PI * (1 + r())) * .25, yB = t => bot + drift * t + Math.sin(t * Math.PI * (1 + r())) * .25;
+    const d = `M${x0 + hsL},${yT(0)} C${w * .3},${yT(.3)} ${w * .7},${yT(.7)} ${x1 + hsR},${yT(1)} Q${x1 + bowR},${(yT(1) + yB(1)) / 2} ${x1 - hsR},${yB(1)} C${w * .7},${yB(.7)} ${w * .3},${yB(.3)} ${x0 - hsL},${yB(0)} Q${x0 - bowL},${(yT(0) + yB(0)) / 2} ${x0 + hsL},${yT(0)} Z`;
+    const a = ink.a, c = `rgb(${ink.rgb})`;
+    return `<svg width="${w + 16}" height="${h + 4}" viewBox="-8 -2 ${w + 16} ${h + 4}" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="${a * 1.32}"/><stop offset=".16" stop-color="${c}" stop-opacity="${a}"/><stop offset=".84" stop-color="${c}" stop-opacity="${a * .96}"/><stop offset="1" stop-color="${c}" stop-opacity="${a * 1.26}"/></linearGradient>
+<filter id="${id}" x="-2%" y="-20%" width="104%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="${(.006 + r() * .004).toFixed(4)} 0.55" numOctaves="2" seed="${seed % 997}" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.46 0 0 0 0.64" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="s"/><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="${(seed >> 3) % 997}" result="e"/><feDisplacementMap in="s" in2="e" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="0.3"/></filter>
+</defs><g filter="url(#${id})" style="mix-blend-mode:multiply"><path d="${d}" fill="url(#${id}v)"/></g></svg>`;
+  }
+  const box = $('#mk .box'), el = $('#mkA');
+  let thin = [], full = [], anims = [];
+  function lines() {
+    const br = box.getBoundingClientRect(), out = [];
+    for (const r of el.getClientRects()) { const L = out.find(l => Math.abs(l.top - r.top) < 3); if (L) { L.left = Math.min(L.left, r.left); L.right = Math.max(L.right, r.right); } else out.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom }); }
+    return out.map(l => ({ x: l.left - br.left, w: l.right - l.left, mid: (l.top + l.bottom) / 2 - br.top }));
+  }
+  function draw(strength) {
+    const fs = parseFloat(getComputedStyle(el).fontSize), h = fs * 1.18, ls = lines();
+    return ls.map((l, i) => { const s = document.createElement('div'); s.className = 'kmark'; s.style.left = (l.x - 8) + 'px'; s.style.top = (l.mid - h / 2 - 2 + fs * .04) + 'px';
+      s.innerHTML = stroke(l.w, h, { rgb: INK.rgb, a: INK.a * strength }, hash('demo' + i), i === 0, i === ls.length - 1); box.append(s); return s; });   // the same seed for both strengths: the same shape, deeper
+  }
+  function reset() { anims.forEach(a => a.cancel()); anims = []; [...thin, ...full].forEach(s => s.remove()); thin = []; full = []; }
+  $('#mkRe').onclick = reset;
+  $('#mkSel').onclick = () => { reset(); thin = draw(M.thin); };                                  // at once: no flat box first, no fade
+  $('#mkHl').onclick = () => {
+    if (!thin.length) thin = draw(M.thin);
+    full.forEach(s => s.remove()); full = draw(1);
+    full.forEach((s, i) => anims.push(A(s, [{ clipPath: 'inset(-4px 100% -4px -8px)' }, { clipPath: 'inset(-4px -8px -4px -8px)' }], { duration: M.wipeLine, delay: Math.min(i, 4) * M.wipeStagger, easing: 'ease-out' })));
+    const lastEnd = (Math.min(full.length - 1, 4) * M.wipeStagger + M.wipeLine) * k();
+    setTimeout(() => { thin.forEach(s => s.remove()); thin = []; }, reduced() ? 0 : lastEnd);
+  };
+  $('#mkAsk').onclick = () => {                                                                    // Ask / Explain / Define: the thin pass stays while the card is open, then fades with it
+    reset(); thin = draw(M.thin); const mine = thin;
+    setTimeout(() => { if (thin !== mine) return; mine.forEach(s => { const a = A(s, [{ opacity: 1 }, { opacity: 0 }], { duration: M.thinFade, easing: 'ease-out' }); anims.push(a); a.finished.then(() => s.remove(), () => {}); }); }, 900);
+  };
+})();
+
+/* ---------- M-20–M-25 audio ---------- */
+(() => {
+  const st = $('#au'), T = $('#auT'), rib = $('#au .rib'), pp = $('#au .pp'), stat = $('#au .st'), chip = $('#au .chip'), tray = $('#au .tray');
+  const BODY = 'tied to counters, nailed to benches, clinched to desks. How then is this? Are the green fields gone? What do they here?';
+  const NEXT = 'Chapter 2. The Carpet-Bag. I stuffed a shirt or two into my old carpet-bag, tucked it under my arm, and started for Cape Horn.';
+  const words = (BODY + ' ¶ ' + NEXT).split(' ');
+  const endOfChapter = BODY.split(' ').length - 1;
+  T.innerHTML = words.map((w, i) => w === '¶' ? '<br><br>' : `<span class="w" data-i="${i}">${w}</span>`).join(' ');
+  const spans = {}; T.querySelectorAll('.w').forEach(s => spans[s.dataset.i] = s);
+  let i = -1, up = false, playing = false, timer = null, speed = 1, anim = null, trayAnim = null;
+  const set = (j, wash) => { Object.entries(spans).forEach(([n, s]) => { const c = +n < j ? 'w r' : +n === j ? (wash ? 'w c' : 'w r') : 'w'; if (s.className !== c) s.className = c; }); i = j; };
+  const dur = w => (180 + 38 * w.length + (/[.?!]$/.test(w) ? 350 : /[,;]$/.test(w) ? 160 : 0)) / speed * k();
+  function tick() {
+    if (!playing) return;
+    if (i === endOfChapter) { set(i, false); stat.textContent = 'chapter end · rest 2 s'; timer = setTimeout(() => { stat.textContent = 'ai narration · the carpet-bag'; step(i + 2); }, M.rest * k()); return; }   // wash off, grey kept, 2 s
+    if (i >= words.length - 1) { timer = setTimeout(() => { st.classList.add('nox'); set(-1, false); void st.offsetWidth; st.classList.remove('nox'); stat.textContent = 'ai narration · loomings'; step(0); }, 1200 * k()); return; }
+    step(i + 1);
+  }
+  function step(j) { set(j, true); timer = setTimeout(tick, dur(words[j])); }
+  function ribbon(on) {
+    up = on; if (anim) anim.cancel();
+    rib.style.transform = on ? 'none' : 'translateY(100%)';
+    anim = on ? A(rib, [{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: M.ribbonIn, easing: M.ease.sheet, fill: 'backwards' })
+              : A(rib, [{ transform: 'translateY(0)' }, { transform: 'translateY(100%)' }], { duration: M.ribbonOut, easing: M.ease.in, fill: 'backwards' });
+  }
+  function pause(p) { playing = !p; pp.textContent = p ? '▶' : '❚❚'; pp.setAttribute('aria-label', p ? 'Play' : 'Pause'); clearTimeout(timer); if (playing) timer = setTimeout(tick, 200); }   // pause: the trail and the wash stay exactly as they are
+  $('#auPlay').onclick = () => {
+    if (up) { clearTimeout(timer); playing = false; ribbon(false); closeTray(); st.classList.remove('nox'); set(-1, false); return; }   // stop: ribbon away, the text back to ink (280 ms, the same colour transition)
+    ribbon(true); stat.textContent = 'ai narration · loomings'; playing = true; pp.textContent = '❚❚'; step(0);
+  };
+  pp.onclick = () => pause(playing);
+  tray.innerHTML = [3, 2.5, 2, 1.5, 1.25, 1, .75, .5].map(v => `<span data-v="${v}"${v === 1 ? ' class="on"' : ''}>${v}×</span>`).join('');
+  function closeTray() { tray.style.display = 'none'; chip.setAttribute('aria-expanded', 'false'); }
+  chip.onclick = () => {
+    if (tray.style.display === 'block') { closeTray(); return; }
+    tray.style.display = 'block'; chip.setAttribute('aria-expanded', 'true');
+    trayAnim = A(tray, [{ opacity: 0, transform: 'translateY(.35rem) scale(.985)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }], { duration: M.tray, easing: M.ease.tray });
+  };
+  tray.onclick = e => { const v = e.target.dataset.v; if (!v) return; speed = +v; chip.textContent = v + '×'; tray.querySelectorAll('span').forEach(s => s.classList.toggle('on', s === e.target)); closeTray(); };
+})();
+
+/* ---------- M-26 the quiet line ---------- */
+(() => {
+  const prog = $('#qc .prog'), chip = $('#qc .chipq'); let shown = false, anims = [];
+  const clear = () => { anims.forEach(a => a.cancel()); anims = []; };
+  function show() {
+    if (shown) return; clear(); shown = true;
+    anims.push(A(prog, [{ opacity: 1 }, { opacity: 0 }], { duration: M.progSwap, delay: M.chipDelay - M.progSwap, easing: 'ease-in' }));
+    anims.push(A(chip, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: M.chipIn, delay: M.chipDelay, easing: 'ease-out' }));
+  }
+  function withdraw() {
+    if (!shown) return; clear(); shown = false;
+    anims.push(A(chip, [{ opacity: 1 }, { opacity: 0 }], { duration: M.chipOut, easing: 'ease-in' }));
+    anims.push(A(prog, [{ opacity: 0 }, { opacity: 1 }], { duration: M.progSwap, delay: M.chipOut, easing: 'ease-out' }));
+  }
+  $('#qcShow').onclick = show; $('#qcGo').onclick = withdraw; chip.querySelector('a').onclick = withdraw;
+})();
+
+/* ---------- M-09 the header dim ---------- */
+(() => {
+  const hdr = $('#hd .hdr'), ctl = [...hdr.querySelectorAll('.c')]; let dim = false, anims = [];
+  function set(d) {
+    if (d === dim) return; anims.forEach(a => a.cancel()); anims = []; dim = d;
+    const o = { duration: d ? M.dim : M.lit, easing: 'ease' };
+    anims.push(A(hdr, d ? [{ color: '#b8b29f' }, { color: '#6f6a5c' }] : [{ color: '#6f6a5c' }, { color: '#b8b29f' }], o));
+    ctl.forEach(c => anims.push(A(c, d ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }], o)));
+  }
+  $('#hdDim').onclick = () => set(true); $('#hdLit').onclick = () => set(false);
+  hdr.addEventListener('pointerenter', () => set(false));
+})();
+</script>
