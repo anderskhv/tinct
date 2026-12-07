@@ -79,7 +79,7 @@ Rules for these two functions:
 | `app/src/lab/LabApp.tsx:7799-7814` (the root element) | Add `data-new-reader={newReader ? '1' : undefined}` beside `data-shared-reader`. |
 | `app/src/lab/userBook/UserBookReader.tsx` | Accept `newReader` and pass it to the `LabApp` it renders, exactly as it passes `sharedReader`. |
 | `app/vite.config.ts:136-147` (the `shared-reader-activation` plugin) | Add a second plugin entry beside it that emits `lab/new-reader-activation.js` from `buildNewReaderActivation(env.VITE_NEW_READER_DEFAULT === '1')`. |
-| `app/public/lab/library_2/add-to-tinct.js:15,36` | Only in slice S6 (the opening motion starts in the library): import `/lab/new-reader-activation.js` beside the shared-reader import, call `applyNewReaderFromUrl()`, and branch the opening motion on `newReaderEnabled()`. Before S6 the library does not read the switch. |
+| `app/public/lab/library_2/add-to-tinct.js:15,36` | Only in slice S6 (the opening motion starts in the library): import `/lab/new-reader-activation.js` beside the shared-reader import, call `applyNewReaderFromUrl()`, and branch the opening motion on `newReaderEnabled()`. Before S6 the library does not read the switch. This plumbing and the opening motion (`motion.js`, `app.js`) are the only two changes allowed in the library's code (`../DESIGN-RULES.md` 1.2a). The library's look, layout and every other behaviour stay untouched. |
 | `app/scripts/verify-bundle.cjs` | Add the release gate of § 8. |
 
 Do not change `.github/workflows/deploy.yml`, `app/scripts/release-tools.cjs` or `app/scripts/check-release-activation.mjs` for the switch. They govern the shared reader's rollout and are release-critical.
@@ -87,6 +87,8 @@ Do not change `.github/workflows/deploy.yml`, `app/scripts/release-tools.cjs` or
 ## 4. How the owner turns it on
 
 The owner does each of these once per device and browser. The switch then stays on across visits, sign-in and sign-out.
+
+"The owner's devices" means every browser or app where the switch has been turned on this way. Your own test browser and the state page (`STATE-PAGE.md`) count: you turn the switch on there yourself, with the same link, to build and to check. You never turn it on for anyone else (§ 9).
 
 | Where | Turn on | Turn off |
 |---|---|---|
@@ -123,7 +125,8 @@ One rule decides everything: **with the switch off, the page must load the same 
 | New drawing code lives in one folder | `app/src/lab/newReader/`. Components, hooks that only the new look needs, and its CSS. |
 | It is loaded on demand | `LabApp.tsx` reaches it only through `React.lazy(() => import('./newReader/…'))` or `await import(…)`, and only when `newReader` is true. With the switch off the browser never requests the new chunk. |
 | The first page stays small | `app/src/readerInitialGraph.test.ts` walks the static imports from `src/main.tsx`. Add `src/lab/newReader/` (every file except `newReaderFlag.ts`) to the list it asserts is reached only through `import()`. |
-| Branch points are explicit | In existing files, every difference is `newReader ? <new> : <old>` or `if (newReader) { … }`. The old branch keeps its code byte for byte. No "small tidy-ups" to old code in a redesign PR. |
+| Branch points are explicit | Existing files change only at branch points: `newReader ? <new> : <old>` or `if (newReader) { … }`. The old branch keeps its code byte for byte. No "small tidy-ups" to old code in a redesign PR. When `../states/NEW-BEHAVIOUR.md` cites a line in an existing file, that line is where the branch goes; it never means "rewrite the old code". |
+| New components get the engines from `LabApp` | Every engine, hook and handler stays where it is, inside the `LabApp` component (`app/src/lab/LabApp.tsx`). At a branch point `LabApp` renders the new component and hands it what it needs as props, or through one React context that `LabApp` provides (`NewReaderContext`, defined in `app/src/lab/newReader/`; its type is imported into `LabApp.tsx` with `import type`, so it adds nothing to the first page). No engine, hook or handler moves out of `LabApp`, and none is copied into `newReader/`. |
 | Shared engines stay shared | Position, highlights, notes, preferences, audio, AI chat, allowance and sync are the existing hooks and stores, used by both looks. The new reader is a new face on the same engines. Never fork a store. |
 | No mid-session switching | The prop is read once in `main.tsx`. Nothing listens for storage events on the key. |
 
@@ -134,8 +137,9 @@ One rule decides everything: **with the switch off, the page must load the same 
 | New CSS is in new files | `app/src/lab/newReader/*.css`, imported only by modules inside that folder, so the styles arrive with the lazy chunk. |
 | Every selector is scoped | Each rule starts with `[data-new-reader="1"]` (on `<html>`), e.g. `[data-new-reader="1"] .nr-page { … }`. |
 | New class names have their own prefix | `nr-`. Never reuse or restyle an existing `lab-` class from new CSS; if the new reader needs an old element to look different, give it an additional `nr-` class in the `newReader` branch. |
-| Tokens are scoped the same way | `[data-new-reader="1"] { --nr-…: … }` and `[data-new-reader="1"][data-theme="dark"] { … }` from `../tokens/tokens.css`. The custom properties are prefixed `--nr-` so they cannot collide with `app/public/lab/tinct-ui.css` or `lab.css`. |
-| `app/src/lab/lab.css` is not edited | Not one existing rule changes while the switch exists. The only allowed edits to `lab.css` are none. |
+| An old rule is overridden, never changed | Where an element keeps an old `lab-` class and the new look differs, the new rule `[data-new-reader="1"] .nr-…` wins by specificity or resets the old property (`animation: none`, `opacity: 1`). A new animation is a new `@keyframes nr-…` in the new CSS. When `../states/NEW-BEHAVIOUR.md` cites a `lab.css` line, it names the old rule the new CSS overrides. |
+| Tokens are scoped the same way | `[data-new-reader="1"] { --nr-…: … }` and `[data-new-reader="1"][data-theme="dark"] { … }` from `../tokens/tokens.css`. E-ink is not a theme: production marks it with `data-eink="true"` on `<html>` (`app/src/main.tsx:53`), over whichever theme is chosen, so the e-ink tokens are scoped `[data-new-reader="1"][data-eink="true"]`. There is no `data-theme="eink"`. The custom properties are prefixed `--nr-` so they cannot collide with `app/public/lab/tinct-ui.css` or `lab.css`. |
+| `app/src/lab/lab.css` is not edited | Not one existing rule changes and no rule is added while the switch exists. The same holds for every other existing stylesheet (`selectionDeskBar.css`, `marginPhone.css`, `app/public/lab/tinct-ui.css`). |
 | The few rules that must exist before the chunk loads | Page background and text colour for the first paint. Put them in the boot path: `readerBootEntry.ts` sets `root.style.backgroundColor` already (`:69`); with the switch on it sets the new theme's page colour instead. |
 
 ### Data
@@ -162,7 +166,7 @@ For a reader with the switch off, after any slice is released:
 ## 7. What the switch does not do
 
 1. It does not change which account, book, edition or place opens.
-2. It does not send anything to the server. The Worker cannot tell which look a reader has. (Do not add it to analytics events; that would be new data and a privacy-notice change.)
+2. It does not send anything to the server. The Worker cannot tell which look a reader has. (Do not add it to analytics events; that would be new data and a privacy-notice change.) Nothing in this build records anything about a reader that production does not record today.
 3. It does not appear in any menu, settings page or tour.
 4. It is not offered to readers. `newReader=1` is not secret, but nothing links to it. `/reader` is already excluded from search engines (`app/public/robots.txt`: `Disallow: /reader`).
 
@@ -187,7 +191,7 @@ You never turn the switch on for other readers and never remove the old look on 
 | R1 Default on | In `newReaderFlag.ts` change the default to `import.meta.env.VITE_NEW_READER_DEFAULT !== '0'`; set `app/release/new-reader-rollout.json` to `{"phase":"released"}`; update the two unit tests that assert the default. | Everyone gets the new reader. `…/reader?newReader=0` still returns one device to the old reader. Roll back by reverting this one PR. |
 | R2 Watch | No code. At least 14 days with R1 live (designer default), zero open P0 or position bugs against the new reader. The owner ends the watch. | — |
 | R3 Android | A Play Store release from `main` through `.github/workflows/android-release.yml` (owner dispatches). Remove the two env lines from `android-apk.yml`. | The app carries the new reader. |
-| R4 Remove the old look | Delete every `newReader ? … : <old>` old branch and the components, CSS rules and tests only the old look used; delete `lab.css` rules that no remaining element uses (prove with a coverage run over the state page); delete `build/compare/old-reader.json` fixtures. Follow the "Grep after deletion" rule in `CLAUDE.md`. | One reader. |
+| R4 Remove the old look | Delete every `newReader ? … : <old>` old branch and the components, CSS rules and tests only the old look used; delete `lab.css` rules that no remaining element uses (prove with a coverage run over the state page); delete `build/compare/old-reader.json` fixtures. After each deletion, search `app/src/` for every reference to a removed symbol before building (`CLAUDE.md` "Working rules"). | One reader. |
 | R5 Remove the switch | Delete `newReaderFlag.ts`, `newReaderActivation.ts`, the emitted file, the boot-script branch, the `data-new-reader` attribute and its selector prefix (a mechanical replace in the `nr` CSS), `check-new-reader-off.mjs`, the `verify-bundle.cjs` gate and `app/release/new-reader-rollout.json`. Leave `'tinct:new-reader'` in `PRESERVED_KEYS` for one more release and add a one-time `localStorage.removeItem('tinct:new-reader')` in the reader boot, then remove both in the following release. | No trace. |
 
 Before R1, list for the owner (in `../PROGRESS.md` → "For the owner") the two things R1 changes for readers that are not visual: the removed features in `../DESIGN-RULES.md` § 14, and that a reader whose interface is Danish sees English for the new reader's new strings (see `TESTS.md` § 5).

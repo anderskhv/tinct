@@ -7,9 +7,10 @@
  *   node ../compare.cjs --base http://127.0.0.1:4599/reader --only F021,F022 \
  *        --states ./states.json --assertions ./assertions --out /tmp/compare-example
  *
- * Expected: F021 passes (pixels, a reflowed text region, an ignored region, four assertions, one accepted
- * difference). F022 fails on purpose: wrong copy, a header 3px too low, and a request to another host; with --audit it
- * also shows a cut-off notice, a card outside the window and a card lying on a panel.
+ * Expected: F021 passes (pixels, a reflowed text region, an ignored region, a margin number that moved with its
+ * text line, seven assertions, one accepted difference). F022 fails on purpose: wrong copy, a header 3px too low,
+ * and a request to another host; with --audit it also shows a cut-off notice, a card cut by the window and two rows
+ * of a panel lying on each other.
  */
 const fs = require('fs')
 const http = require('http')
@@ -32,6 +33,10 @@ function page(frame, broken) {
   [data-compare="flow"] { position: absolute; left: 138px; top: 168px; width: 532px; height: 586px; overflow: hidden; background: url(/design/${frame.id}.png) -147px -197px / ${frame.width}px ${frame.height}px no-repeat; }
   /* A region that never has to match (here: the progress line, painted over). */
   [data-compare="ignore"] { position: absolute; left: 640px; top: 850px; width: 160px; height: 24px; background: #7a1f1f; }
+  [data-testid="nr-progress"] { position: absolute; left: 640px; top: 850px; width: 160px; height: 24px; font: 12px/24px sans-serif; color: transparent; white-space: nowrap; }
+  /* A part anchored to a text line: the marked words stand one line lower than in the design, and the number went with them. */
+  [data-testid="nr-mark"] { position: absolute; left: 100px; top: 120px; width: 80px; height: 20px; }
+  [data-testid="nr-margin-number"] { position: absolute; left: 104px; top: 292px; width: 12px; height: 14px; background: #9fb0b6; }
   /* A small real difference, accepted in assertions/F021.json with a reason. */
   .extra-dot { position: absolute; left: 1300px; top: 60px; width: 16px; height: 16px; border-radius: 50%; background: #1f4a5c; }
   /* Three things only real input removes (the steps in ./states.json): a click, a hover, typed text. */
@@ -48,9 +53,11 @@ function page(frame, broken) {
 ${broken ? '<div class="shifted"></div>' : ''}
 <div data-testid="nr-header-title">${title}</div>
 <div data-testid="nr-header" style="position:absolute;left:0;top:0;width:1440px;height:56px"></div>
-${broken ? '<div data-testid="nr-notice" style="position:absolute;left:1300px;top:400px;width:60px;height:14px;overflow:hidden;white-space:nowrap;color:transparent;font:12px/14px sans-serif">A long notice that cannot fit here</div><div data-testid="nr-panel" data-panel="t" style="position:absolute;left:1100px;top:500px;width:300px;height:200px"></div><div data-testid="nr-card" data-kind="note" style="position:absolute;left:1350px;top:650px;width:200px;height:100px"></div>' : ''}
-<div data-compare="flow"></div>
+${broken ? '<div data-testid="nr-notice" style="position:absolute;left:1300px;top:400px;width:60px;height:14px;overflow:hidden;white-space:nowrap;color:transparent;font:12px/14px sans-serif">A long notice that cannot fit here</div><div data-testid="nr-panel" data-panel="t" style="position:absolute;left:1100px;top:500px;width:300px;height:200px;color:transparent;font:14px/20px sans-serif"><span data-testid="nr-menu-row" data-row="contents" style="position:absolute;left:10px;top:10px">Contents</span><span data-testid="nr-menu-row" data-row="search" style="position:absolute;left:14px;top:18px">Search</span></div><div data-testid="nr-card" data-kind="note" style="position:absolute;left:1350px;top:650px;width:200px;height:100px"></div>' : ''}
+<div data-compare="flow"><span data-testid="nr-mark" data-anchor-id="m1"></span></div>
+<div data-testid="nr-margin-number" data-number="1" data-compare="anchored" data-anchor="m1"></div>
 <div data-compare="ignore"></div>
+<div data-testid="nr-progress">page 3 of 17 · 12% of chapter</div>
 <div class="extra-dot"></div>
 <div data-motion="M-06"><div class="moving"></div></div>
 <button class="needs-click" data-testid="needs-click" onclick="this.remove()"></button>

@@ -13,10 +13,17 @@
 #   6. ids          every R-nnn, M-nn, N-nn and D-nnn is defined in its file; every --nr-… token is in tokens/tokens.css
 #   7. mirrors      states/STATES.md names every frame of states.json once; frames.json has the same frames
 #   8. leftovers    no path of the designer's own machine is written anywhere
+#   9. generated    states/STATES.md is exactly what make-states-md.py writes from states/states.json; every row of
+#                   ERRATA.md stands in the `errata` list of each frame it names, and no frame carries another; the two
+#                   tables between the markers in SLICES.md are what make-states-md.py --slices prints; twelve frames
+#                   judged in each slice carry `owner_sample`
+#  10. lock         every fixture and every named mark or text set has the checksum states/states.lock.json holds,
+#                   or is listed in states/fixture-changes.json with a reason
 # It does not check the line numbers of code references ("LabApp.tsx:6617"): lines move, names stay.
 # It reads files only. It needs Python 3; git is used when present.
 
 import fnmatch
+import importlib.util
 import json
 import os
 import re
@@ -45,6 +52,8 @@ WRITTEN_LATER = {
     'new-reader-rollout.json': 'a new file of the switch (build/FLAG.md § 3)',
     'app.html': 'made by the application build (app/dist/app.html)',
     '-lines.json': 'not a file: the ending of a play\'s line file',
+    'Fnnn.json': 'stands for one file per frame id (build/compare/assertions/, build/compare/skeletons/)',
+    'nrDisplayPin*.ts': 'new files of the new reader: the display pin of the state page and its test (build/STATE-PAGE.md § 2)',
 }
 WRITTEN_LATER_PATHS = (
     # canned files of the state page (states/STATES.md "Canned files the fixtures name", build/STATE-PAGE.md § 2)
@@ -339,9 +348,80 @@ for name in ('states/states.json', 'frames.json', 'tokens/tokens.json', 'tokens/
     if re.search(r'/tmp/claude|scratchpad|/root/|/home/user/', read(os.path.join(PKG, name))):
         problem(name, 0, 'leftover', 'a path of the designer\'s machine')
 
+# 9. generated files agree with their source
+sys.path.insert(0, HERE)
+import pkglib  # noqa: E402
+
+spec = importlib.util.spec_from_file_location('make_states_md', os.path.join(HERE, 'make-states-md.py'))
+gen = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gen)
+
+note('generated')
+if gen.render(states) != st:
+    want, got = gen.render(states).split('\n'), st.split('\n')
+    at = next((i for i, (a, b) in enumerate(zip(want, got)) if a != b), min(len(want), len(got)))
+    problem('states/STATES.md', at + 1, 'generated', 'differs from what make-states-md.py writes from states/states.json; '
+            'change states.json and run the generator, never edit STATES.md')
+
+by_frame = pkglib.errata_by_frame()
+for f in states['frames']:
+    note('generated')
+    if f.get('errata', []) != by_frame.get(f['id'], []):
+        problem('states/states.json', 0, 'generated', '%s: `errata` is not the rows of ERRATA.md that name it '
+                '(run make-states-md.py --sync-errata)' % f['id'])
+for fid in by_frame:
+    if fid not in frame_set:
+        problem('ERRATA.md', 0, 'frame', '%s is not a frame' % fid)
+
+slices_text = text_of.get('SLICES.md', '')
+block = re.search(r'<!-- slice-table:start -->\n(.*?)\n<!-- slice-table:end -->', slices_text, re.S)
+note('generated')
+if not block:
+    problem('SLICES.md', 0, 'generated', 'the marker lines <!-- slice-table:start --> and <!-- slice-table:end --> are missing')
+elif block.group(1).strip() != (gen.slice_table(states) + '\n\n' + gen.sample_table(states)).strip():
+    problem('SLICES.md', slices_text[:block.start()].count('\n') + 2, 'generated',
+            'the tables between the markers are not what make-states-md.py --slices prints')
+for s_id in sorted({f['judged_in'] for f in states['frames']}):
+    note('generated')
+    n = sum(1 for f in states['frames'] if f['judged_in'] == s_id and f.get('owner_sample'))
+    if n != 12:
+        problem('states/states.json', 0, 'generated', '%d frames judged in %s carry owner_sample; there must be 12' % (n, s_id))
+
+# 10. the fixtures are the ones handed over
+lock_path = os.path.join(PKG, 'states', 'states.lock.json')
+changes_path = os.path.join(PKG, 'states', 'fixture-changes.json')
+if not os.path.exists(lock_path):
+    problem('states/states.lock.json', 0, 'lock', 'the file is missing')
+else:
+    lock = json.loads(read(lock_path))
+    listed = json.loads(read(changes_path)) if os.path.exists(changes_path) else []
+    reasons = {}
+    for entry in listed if isinstance(listed, list) else []:
+        if not isinstance(entry, dict) or not isinstance(entry.get('frame'), str) or len(str(entry.get('reason', '')).strip()) < 20:
+            problem('states/fixture-changes.json', 0, 'lock', 'each entry needs "frame" and a "reason" of 20 or more characters')
+        else:
+            reasons[entry['frame']] = entry['reason']
+    if not isinstance(listed, list):
+        problem('states/fixture-changes.json', 0, 'lock', 'must be a list')
+    now = pkglib.fixture_checksums(states)
+    differs = []
+    for key in ('frames', 'canned_marks', 'canned_text'):
+        a, b = now.get(key, {}), lock.get(key, {})
+        for name in sorted(set(a) | set(b)):
+            note('lock')
+            if a.get(name) != b.get(name):
+                differs.append(name)
+    for name in differs:
+        if name not in reasons:
+            problem('states/states.json', 0, 'lock', 'the fixture of %s is not the one handed over (states/states.lock.json) and '
+                    'states/fixture-changes.json has no entry for it' % name)
+    for name in reasons:
+        if name not in differs:
+            problem('states/fixture-changes.json', 0, 'lock', '%s is listed, but its fixture is unchanged: remove the entry' % name)
+
 for p in problems:
     print(p)
-order = ('links', 'paths', 'sections', 'frames', 'rules', 'ids', 'mirrors')
+order = ('links', 'paths', 'sections', 'frames', 'rules', 'ids', 'mirrors', 'generated', 'lock')
 print('%d files read; code files looked up in the %s' % (len(md_files), code_checked))
 print('checked %s; %d problems' % (', '.join('%d %s' % (counts.get(k, 0), k) for k in order), len(problems)))
 sys.exit(1 if problems else 0)

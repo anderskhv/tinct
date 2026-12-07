@@ -260,7 +260,7 @@ The reader's place is the most guarded part of the code. Restyling must not chan
 | `app/src/lab/labReadingTime.ts`, `app/src/readingTime/model.ts:39-44` | Reading-time ledger (`LedgerRow { day, bookId, read, listen }`) |
 | `app/src/services/storage.ts`, `app/src/services/supabaseStorage.versioning.ts` | Versioned account writes |
 
-Rules that hold for every change (from `AGENTS.md` "Reader And Position Invariants", `AGENTS.md:300-322`, and the project's `CLAUDE.md` invariants 1–9):
+Rules that hold for every change (from `AGENTS.md` on `origin/main`, "Reader And Position Invariants", `AGENTS.md:303-326`; `CLAUDE.md` on `origin/main`, "Reading-position invariants", says they apply to `src/lab/labPosition*`):
 
 1. A saved place is a tuple: `bookId`, chapter, page and paragraph always belong together. Never write one from render state while another is stale.
 2. `labPositionStore.ts` through `useLabPositionSync.ts` is the only writer of saved places. Render state in `LabApp.tsx` is never the saved tuple.

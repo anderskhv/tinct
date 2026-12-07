@@ -12,7 +12,7 @@ This file is an index. The rule itself stands in the file named in the column "W
 4. The column "Frames" names the frames that show the decision. "—" means no frame shows it: the row is then the only source, and it is still binding.
 5. If you find the mark in a file and no row for it here, the mark still binds. Add the row in the same pull request.
 
-The list has 167 rows.
+The list has 183 rows.
 
 ## 1. Behaviour
 
@@ -27,7 +27,6 @@ Each rule is written in full in `spec/INTERACTION.md` under its number. The line
 | D-005 | `spec/INTERACTION.md` R-043 | Cards scroll inside; the page behind is frozen | F083, F189 |
 | D-006 | `spec/INTERACTION.md` R-061 | Header lit while a panel is open or focus is in it | F111, F304 |
 | D-007 | `spec/INTERACTION.md` R-071 | Where focus lands when a panel opens (other than contents and search) | F111, F128 |
-| D-008 | `spec/INTERACTION.md` R-073 | A click on the live page closes an Aa panel and does nothing else | F146–F151 |
 | D-009 | `spec/INTERACTION.md` R-084 | A phone card opened from another replaces it | F153, F165, F166 |
 | D-010 | `spec/INTERACTION.md` R-097 | The "copied" line and its `2000 ms` | F097, F099 |
 | D-011 | `spec/INTERACTION.md` R-121 | A follow-up from a define card becomes a saved Ask | F091 |
@@ -91,7 +90,10 @@ Each item is written in full in `states/NEW-BEHAVIOUR.md` under its number.
 | D-055 | `states/NEW-BEHAVIOUR.md` N-60 | "about {time}" is the part's word count ÷ 250 words per minute: under 50 minutes "about {n} minutes" with n rounded to the nearest 5, otherwise the nearest half hour ("about 1 hour", "about 1½ hours"). | F342 |
 | D-056 | `states/NEW-BEHAVIOUR.md` N-61 | Verse: one line per verse line, ragged right, no hyphenation, a 1.4em indent on a turned-over line; every tenth line numbered in the outer margin, only for books whose edition data carries line numbers. | F338–F341, F343–F345 |
 | D-057 | `states/NEW-BEHAVIOUR.md` N-61 | The letter rule: leading paragraphs shorter than 60 characters that end in a full stop, at most two. | F338–F341, F343–F345 |
-| D-058 | `states/NEW-BEHAVIOUR.md` N-66 | Desktop: the switch "ORIGINAL · MODERN · BOTH" at the right of the header before the t; no ▶, no Aa, and no edition part, since the switch names the edition. | F327–F329 |
+| D-168 | `states/NEW-BEHAVIOUR.md` N-48 | Chapter 1 after the introduction: when the introduction's text ends on a left-hand page and the reader turns the page from it, chapter 1 opens on the right-hand page facing it, and no second empty page is inserted. In every other case chapter 1's left page is blank (rule 5.3). | F008 |
+| D-169 | `states/NEW-BEHAVIOUR.md` N-10 | The test for the phone foot's unit word: "scene" when the chapter title contains "Scene"; "act" when it starts with "Act" and has no "Scene"; "letter" when it starts with "Letter"; otherwise "chapter". | F344, F345 |
+| D-170 | `states/NEW-BEHAVIOUR.md` N-48; `build/DATA.md` § 11 | What the title page and introduction show when a part is absent: no cover art → plain paper; no subtitle, rating, author or portrait → that line or part omitted; no primer-data file → no introduction, and the page turn from the title page opens chapter 1. | F002, F004–F012 |
+| D-171 | `states/NEW-BEHAVIOUR.md` N-58 | On a biblical book's half-title, "primer" and "summary" open the primer and the summary of that book's chapter 1 (production has neither for a single biblical book). | F290 |
 
 ## 4. Rulings on single frames
 
@@ -99,7 +101,7 @@ Each ruling stands in the block of the first frame named, in `states/STATES.md` 
 
 | Id | Where it stands | What was decided | Frames |
 |---|---|---|---|
-| D-059 | `states/STATES.md` F002 | Map Easy=2, Medium=3, Hard=4 dots and add ratings for editions that have none. | F002, F004–F013 |
+| D-059 | `states/STATES.md` F002 | Difficulty dots: Easy 2, Medium 3, Hard 4, of 5, from production's `editionDifficulty()`. An edition with no rating has no difficulty line. Nobody writes new ratings. | F002, F004–F013 |
 | D-060 | `states/STATES.md` F008 | The top bar returns on the first page turn inside chapter 1. | F008 |
 | D-061 | `states/STATES.md` F014 | When this line shows, the whole-book line of F013 sits above it. | F014 |
 | D-062 | `states/STATES.md` F036 | On entering full screen show this key hint once per session under the book for 4 s, then fade. | F036 |
@@ -141,7 +143,7 @@ Each ruling stands in the block of the first frame named, in `states/STATES.md` 
 | D-093 | `build/FLAG.md` § 9 | The watch after the switch is turned on for everyone (step R2) lasts at least 14 days. | — |
 | D-094 | `build/STATE-PAGE.md` § 6 | The fixed list of `data-testid` names of the new reader, all starting with `nr-`. | — |
 | D-095 | `build/COMPARE.md` § 5 | Fewer than 10 elements in the whole project may carry `data-compare="ignore"`. | — |
-| D-096 | `build/TESTS.md` § 5 | The performance budgets V1 to V9. | — |
+| D-096 | `build/TESTS.md` § 5 | The performance budgets V1 to V9. V1: with the switch off, no new file is requested and the total is at most 15 KB gzip above the commit before S0. | — |
 | D-097 | `build/TESTS.md` § 5, "Interface language" | A string the new reader words differently from production is a new row of `READER_COPY`; new rows have keys that start with `nr.`. | — |
 | D-098 | `states/STATES.md`, "Copy rules that hold in every frame" | Text checks compare copy without regard to case; CSS sets capitals and small caps. | — |
 
@@ -192,6 +194,16 @@ These tokens have a value in a theme that no frame draws. The value in `tokens/t
 | D-137 | `tokens/tokens.css` `--nr-focus-ring` | Keyboard focus ring: outline 2px solid, outline-offset 2px (../DESIGN-RULES.md 17.1), border-radius 5px. E-ink `#000000`. | — |
 | D-138 | `tokens/tokens.css` `--nr-sh-panel` | Desktop panels. E-ink `0 0 0 1px #000000`. | — |
 | D-139 | `tokens/tokens.css` `--nr-sh-header-open` | Header while a panel is open. E-ink `0 0 0 1px #000000`. | — |
+| D-172 | `tokens/tokens.css` `--nr-hint` | The first-visit hint line of the margin reader and of the two-page spread. Dark `#8f8b84`; E-ink `#000000`. | — |
+| D-173 | `tokens/tokens.css` `--nr-cloth-top` | Cloth gradient, top stop. In e-ink the cloth is black for every book and over every theme. E-ink `#000000`. | — |
+| D-174 | `tokens/tokens.css` `--nr-cloth-bottom` | Cloth gradient, bottom stop. E-ink `#000000`. | — |
+| D-175 | `tokens/tokens.css` `--nr-cloth-sheen` | Light on the cloth from the left. E-ink `none`. | — |
+| D-176 | `tokens/tokens.css` `--nr-cloth-flat` | Flat cloth colour: play-button glyph on the ribbon, speed tray background. E-ink `#000000`. | — |
+| D-177 | `tokens/tokens.css` `--nr-on-cloth` | Text and icons on the cloth (audio ribbon). E-ink `#ffffff`. | — |
+| D-178 | `tokens/tokens.css` `--nr-on-cloth-2` | Secondary text on the cloth: "ai narration", time, tray label. E-ink `#ffffff`. | — |
+| D-179 | `tokens/tokens.css` `--nr-on-cloth-3` | Lines on the cloth: separator, chip outline, open chip fill. E-ink `#ffffff`. | — |
+| D-180 | `tokens/tokens.css` `--nr-page-edge` | Edge of the paper block under the pages. E-ink `#000000`. | — |
+| D-181 | `tokens/tokens.css` `--nr-focus-ring-on-dark` | Keyboard focus ring on the dark room and the dark top bar of the two-page spread and Compare. E-ink `#000000`. | — |
 
 ## 7. Values where frames disagree, and measured sizes
 
@@ -222,7 +234,9 @@ These tokens have a value in a theme that no frame draws. The value in `tokens/t
 | D-162 | `tokens/measurements.md` § 4 | Edition pill, phone: Hit area 44px high. | F009 |
 | D-163 | `tokens/measurements.md` § 4 | Ribbon: play / pause, phone: Hit area 44 x 44. | F215 |
 | D-164 | `tokens/measurements.md` § 4 | Ribbon: speed chip: Hit area 44px high on phone. | F214 |
-| D-165 | `tokens/measurements.md` § 4 | Margin number: Hit area 44 x 44 centred on the figure. | F021 |
+| D-165 | `tokens/measurements.md` § 4 | Margin number: hit area 44px wide and one text line high, centred on the figure, so the areas of numbers on neighbouring lines never overlap. | F021 |
+| D-182 | `tokens/measurements.md` § 4 | Header: stop ■, phone: Hit area 44 x 44. | F025 |
+| D-183 | `tokens/measurements.md` § 1, "Geometry as formulas of the window" | On a device with a bottom safe-area inset, the foot line, the ribbon and the bottom sheets add `env(safe-area-inset-bottom, 0px)` under themselves. The frames draw no bottom inset. | — |
 
 ## 8. Errata rulings
 
@@ -230,3 +244,5 @@ These tokens have a value in a theme that no frame draws. The value in `tokens/t
 |---|---|---|---|
 | D-166 | `ERRATA.md`, row F327 | No edition part in free mode; the switch "original · modern · both" names the edition | F327 |
 | D-167 | `ERRATA.md`, row F257 | After the failure the thread scrolls so the line is in view | F257 |
+| D-184 | `ERRATA.md`, row F137, F138 | After one entry is removed the summary line reads "300 entries · 10 chapters"; the list quotes the edition's own text in reading order, so its rows are not the picture's rows | F137, F138 |
+| D-185 | `ERRATA.md`, row F082; `spec/INTERACTION.md` R-113 | The chooser lists only the notes whose passages start on the clicked line, and its title counts them: "2 notes on this line" in F082's state. A note that starts one line lower keeps its own number there | F082 |

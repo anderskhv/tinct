@@ -1,46 +1,139 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Tinct reader redesign — assertions for one frame",
-  "description": "One file per frame: build/compare/assertions/<Fnnn>.json. Read by build/compare/compare.cjs. Rules: build/COMPARE.md § 6.",
+  "description": "One file per frame: build/compare/assertions/<Fnnn>.json, completed from build/compare/skeletons/<Fnnn>.json. Read by build/compare/compare.cjs. Rules: build/COMPARE.md § 6.",
   "type": "object",
-  "required": ["frame", "checks"],
+  "required": [
+    "frame",
+    "checks"
+  ],
   "additionalProperties": false,
   "properties": {
-    "frame": { "type": "string", "pattern": "^F[0-9]{3}$", "description": "The frame id. Must equal the file name." },
+    "frame": {
+      "type": "string",
+      "pattern": "^F[0-9]{3}$",
+      "description": "The frame id. Must equal the file name."
+    },
     "checks": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["name", "selector"],
+        "required": [
+          "name",
+          "selector"
+        ],
         "additionalProperties": false,
         "properties": {
-          "name": { "type": "string", "description": "What a person would call the thing, e.g. \"book title in the header\". Shown in the report." },
-          "selector": { "type": "string", "description": "A CSS selector. Use data-testid attributes; never class names that exist only for styling." },
-          "count": { "type": "integer", "minimum": 0, "description": "Exact number of elements that must match. 0 = the element must be absent; no other key is read then." },
-          "index": { "type": "integer", "minimum": 0, "default": 0, "description": "Which match to inspect when several match." },
-          "visible": { "type": "boolean", "default": true, "description": "true: has a box, not display:none, not visibility:hidden, opacity above 0. false: must be hidden." },
-          "text": { "type": "string", "description": "Exact visible text (innerText), after collapsing runs of white space. Copy it from spec/COPY or the frame; never retype from memory." },
-          "domText": { "type": "string", "description": "Exact textContent, for text that CSS transforms (small caps written lower-case in the DOM)." },
-          "contains": { "type": "string", "description": "Visible text must contain this. Only for book text, which may reflow." },
+          "name": {
+            "type": "string",
+            "description": "What a person would call the thing, e.g. \"book title in the header\". Shown in the report."
+          },
+          "selector": {
+            "type": "string",
+            "description": "A CSS selector. Use data-testid attributes; never class names that exist only for styling."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Exact number of elements that must match. 0 = the element must be absent; no other key is read then."
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Which match to inspect when several match."
+          },
+          "visible": {
+            "type": "boolean",
+            "default": true,
+            "description": "true: has a box, not display:none, not visibility:hidden, opacity above 0. false: must be hidden."
+          },
+          "text": {
+            "type": "string",
+            "description": "Exact visible text (innerText), after collapsing runs of white space. Copy it from spec/COPY or the frame; never retype from memory."
+          },
+          "domText": {
+            "type": "string",
+            "description": "Exact textContent, for text that CSS transforms (small caps written lower-case in the DOM)."
+          },
+          "contains": {
+            "type": "string",
+            "description": "Visible text must contain this. Only for book text, which may reflow."
+          },
+          "pattern": {
+            "type": "string",
+            "description": "A regular expression the whole visible text must match. Only for a string made of page numbers or percentages, in a frame whose fixture has no state.pagination (COMPARE.md § 6)."
+          },
           "attrs": {
             "type": "object",
             "description": "Attribute name → exact value. null = the attribute must be absent.",
-            "additionalProperties": { "type": ["string", "null"] }
+            "additionalProperties": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           },
-          "pseudo": { "type": "string", "enum": ["::before", "::after", "::marker", "::placeholder"], "description": "Read the style of this pseudo-element instead." },
+          "pseudo": {
+            "type": "string",
+            "enum": [
+              "::before",
+              "::after",
+              "::marker",
+              "::placeholder"
+            ],
+            "description": "Read the style of this pseudo-element instead."
+          },
           "style": {
             "type": "object",
             "description": "Computed CSS property → expected value. A value \"token:<name>\" is looked up in tokens/tokens.css (custom property --<name>, for the fixture's theme). Lengths compare within 0.5px; colours compare exactly after the browser normalises both. A property name ending in \"~\" (e.g. \"font-family~\") only requires the computed value to include the text.",
-            "additionalProperties": { "type": "string" }
+            "additionalProperties": {
+              "type": "string"
+            }
           },
           "box": {
             "type": "object",
             "description": "Position and size in CSS px from the top-left of the viewport. Give only the sides the design fixes.",
             "additionalProperties": false,
             "properties": {
-              "x": { "type": "number" }, "y": { "type": "number" }, "width": { "type": "number" }, "height": { "type": "number" },
-              "tolerance": { "type": "number", "minimum": 0, "default": 2 }
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "width": {
+                "type": "number"
+              },
+              "height": {
+                "type": "number"
+              },
+              "tolerance": {
+                "type": "number",
+                "minimum": 0,
+                "default": 2
+              }
+            }
+          },
+          "anchored": {
+            "type": "object",
+            "description": "For a part marked data-compare=\"anchored\": its distance from the first line box of the passage it belongs to (COMPARE.md § 5 and § 6). A side with an offset is not also held by box. {} asserts only that the anchor exists.",
+            "additionalProperties": false,
+            "properties": {
+              "dx": {
+                "type": "number",
+                "description": "CSS px from the left of the anchor line to the left of the part."
+              },
+              "dy": {
+                "type": "number",
+                "description": "CSS px from the top of the anchor line to the top of the part."
+              },
+              "tolerance": {
+                "type": "number",
+                "minimum": 0,
+                "default": 2
+              }
             }
           }
         }
@@ -51,11 +144,26 @@
       "description": "Regions where a visible difference from the design frame is accepted. Each one is also listed in PROGRESS.md.",
       "items": {
         "type": "object",
-        "required": ["rect", "reason"],
+        "required": [
+          "rect",
+          "reason"
+        ],
         "additionalProperties": false,
         "properties": {
-          "rect": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "number" }, "description": "[x, y, width, height] in CSS px." },
-          "reason": { "type": "string", "minLength": 20, "description": "Why, naming the rule or ERRATA entry that allows it." }
+          "rect": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number"
+            },
+            "description": "[x, y, width, height] in CSS px."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 20,
+            "description": "Why, naming the rule or ERRATA entry that allows it."
+          }
         }
       }
     }

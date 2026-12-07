@@ -6,7 +6,11 @@
  *
  * Reads ../../states/states.json (351 frames) and ../compare/old-reader.json (18 old-reader states).
  * The test ids and their data attributes are read from the table in STATE-PAGE.md § 6, the motion ids from
- * ../../spec/MOTION.md, the canned file names from ../../states/STATES.md, so this script cannot drift from them.
+ * ../../spec/MOTION.md, the mark sets, text sets and canned file names from the top of states.json
+ * (canned_marks, canned_text, canned_files), so this script cannot drift from them.
+ * It also proves that every mark and every "select" step points at text that exists: the characters from..to of the
+ * paragraph are read from the edition files of the application (app/public/data/editions-chapters/) or from the
+ * fixture's text set, and a mark's "anchor" must be exactly those characters.
  * Prints one line per problem and "N problems". Exit code 0 when N is 0, else 1. No dependencies.
  */
 import fs from 'node:fs'
@@ -36,19 +40,63 @@ for (const m of idTable.matchAll(/`(data-[a-z-]+)=((?:"[^"`]*"(?: \\\| )?)+)[^`]
 }
 for (const m of idTable.matchAll(/`nr-card` with `data-kind` \(([^)]*)\)/g)) for (const v of m[1].matchAll(/`([a-z-]+)`/g)) (dataValues['data-kind'] ||= new Set()).add(v[1])
 for (const m of idTable.matchAll(/`data-notice="<name>"` \(([^)]*)\)/g)) for (const v of m[1].matchAll(/`([a-z-]+)`/g)) (dataValues['data-notice'] ||= new Set()).add(v[1])
-const FREE = new Set(['data-paragraph', 'data-label', 'data-notice']) // any value allowed
+// any value allowed: the three named here, and every attribute whose documented value is a description in <…>
+const FREE = new Set(['data-paragraph', 'data-label', 'data-notice'])
+for (const [attr, set] of Object.entries(dataValues)) if ([...set].some(v => v.startsWith('<'))) FREE.add(attr)
 const motionIds = new Set([...read('spec/MOTION.md').matchAll(/^### (M-\d\d) /gm)].map(m => m[1]))
-const statesMd = read('states/STATES.md')
-const canned = { marks: new Set(), chat: new Set(), ai: new Set(), own: new Set() }
-for (const m of statesMd.matchAll(/`(marks|chat|ai|own)\/([a-z0-9-]+|moby-ch1-N-turns)\.json`/g)) {
-  if (m[2] === 'moby-ch1-N-turns') for (let n = 1; n <= 6; n++) canned.chat.add(`moby-ch1-${n}-turns`)
+const statesFile = JSON.parse(read('states/states.json'))
+const cannedMarks = statesFile.canned_marks || {}, cannedText = statesFile.canned_text || {}, cannedFiles = statesFile.canned_files || {}
+const canned = { chat: new Set(), ai: new Set(), own: new Set() }
+for (const name of Object.keys(cannedFiles)) {
+  const m = /^(chat|ai|own)\/([a-z0-9-]+)\.json$/.exec(name)
+  if (!m) bad('canned_files', `"${name}" must be chat/<name>.json, ai/<name>.json or own/<name>.json`)
   else canned[m[1]].add(m[2])
+}
+const usedFiles = new Set(), usedSets = new Set()
+
+// ---- the text a mark or a selection points into --------------------------------------------------------------------
+const DATA = path.resolve(PKG, '..', '..', '..', 'app', 'public', 'data', 'editions-chapters')
+const chapterCache = new Map()
+let textChecked = 0, textUnknown = 0
+function paragraphs(fx, chapter, edition) {
+  const set = fx.state && fx.state.text ? cannedText[fx.state.text] : null
+  if (set) return Number(set.chapter) === Number(chapter ?? fx.chapter ?? 1) ? set.paragraphs : null
+  const n = chapter ?? fx.chapter ?? 1
+  if (!Number.isInteger(n) || !fx.book || !(edition || fx.edition)) return null
+  const file = path.join(DATA, `${fx.book}-${edition || fx.edition}`, `ch${String(n).padStart(4, '0')}.json`)
+  if (!chapterCache.has(file)) chapterCache.set(file, fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).paragraphs : null)
+  return chapterCache.get(file)
+}
+function markList(id, where, list, fx) {
+  if (!Array.isArray(list)) return bad(id, `${where} must be an array`)
+  const ids = new Set()
+  list.forEach((m, i) => {
+    const at = `${where}[${i}]`
+    if (!keys(id, at, m, ['id', 'kind', 'paragraph', 'from', 'to', 'anchor', 'chapter', 'edition', 'color', 'note', 'ai', 'answer', 'number'], ['id', 'kind', 'paragraph', 'from', 'to', 'anchor'])) return
+    if (typeof m.id !== 'string' || !m.id) bad(id, `${at}.id must be text`); else if (ids.has(m.id)) bad(id, `${at}.id "${m.id}" is used twice`); else ids.add(m.id)
+    oneOf(id, `${at}.kind`, m.kind, ['highlight', 'note', 'ai'])
+    if (!(isInt(m.paragraph) && isInt(m.from) && isInt(m.to) && m.paragraph >= 0 && m.from >= 0 && m.to > m.from)) return bad(id, `${at}: paragraph/from/to must be integers with to > from ≥ 0`)
+    if ('chapter' in m && !(isInt(m.chapter) && m.chapter >= 1)) bad(id, `${at}.chapter must be an integer ≥ 1`)
+    if ('color' in m) oneOf(id, `${at}.color`, m.color, ['gold', 'rose', 'sage', 'sky', 'lavender'])
+    if ('edition' in m && !edition(m.edition)) bad(id, `${at}.edition is not an edition key`)
+    if ('note' in m && (m.kind !== 'note' || typeof m.note !== 'string')) bad(id, `${at}.note is text and goes with kind "note"`)
+    if (m.kind === 'ai') oneOf(id, `${at}.ai`, m.ai, ['ask', 'explain', 'simplify', 'evaluate', 'counterpoint', 'define'])
+    else if ('ai' in m || 'answer' in m) bad(id, `${at}: "ai" and "answer" go with kind "ai"`)
+    if ('answer' in m && typeof m.answer !== 'string') bad(id, `${at}.answer must be text`)
+    if ('number' in m && !(isInt(m.number) && m.number >= 1)) bad(id, `${at}.number must be an integer ≥ 1`)
+    if (typeof m.anchor !== 'string' || m.anchor.length !== m.to - m.from) return bad(id, `${at}.anchor must be the ${m.to - m.from} characters from..to`)
+    const text = paragraphs(fx, m.chapter, m.edition)
+    if (!text) { textUnknown++; return }
+    textChecked++
+    if (typeof text[m.paragraph] !== 'string') bad(id, `${at}: the chapter has no paragraph ${m.paragraph}`)
+    else if (text[m.paragraph].slice(m.from, m.to) !== m.anchor) bad(id, `${at}: anchor not found: paragraph ${m.paragraph}, characters ${m.from}–${m.to} read "${text[m.paragraph].slice(m.from, m.to).slice(0, 60)}", not "${m.anchor.slice(0, 60)}"`)
+  })
 }
 const oldCannedMarks = new Set(['two-highlights']) // compare/old-reader.json, named in COMPARE.md § 8
 
 // ---- the schema of STATE-PAGE.md § 3 and § 5 ----------------------------------------------------------------------
 const LAYOUTS = ['spread', 'margin', 'compare', 'one-pane', 'tablet-upright', 'tablet-flat', 'phone', 'phone-sideways', 'library', 'board']
-const THEMES = ['book', 'light', 'white', 'dark', 'eink']
+const THEMES = ['book', 'light', 'white', 'dark']
 const isInt = v => Number.isInteger(v)
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v)
 const keys = (id, where, obj, allowed, required = []) => {
@@ -79,9 +127,9 @@ function selector(id, where, sel) {
 const STEP = {
   click: { need: ['target'], may: ['index'] }, hover: { need: ['target'], may: ['index'] }, focus: { need: ['target'], may: [] },
   key: { need: ['key'], may: [] }, type: { need: ['target', 'text'], may: [] },
-  select: { need: ['target', 'from', 'to'], may: ['via'] }, scroll: { need: ['y'], may: ['target'] }, wait: { need: [], may: ['for', 'gone', 'ms'] },
+  select: { need: ['target', 'from', 'to'], may: ['via'] }, scroll: { need: ['paragraph', 'top'], may: ['chapter'] }, wait: { need: [], may: ['for', 'gone', 'ms'] },
 }
-function steps(id, list) {
+function steps(id, list, fx) {
   if (!Array.isArray(list)) return bad(id, 'state.steps must be an array')
   list.forEach((step, i) => {
     const where = `state.steps[${i}]`
@@ -94,14 +142,26 @@ function steps(id, list) {
     if (step.do === 'select') {
       if (!(isInt(step.from) && isInt(step.to) && step.from >= 0 && step.to > step.from)) bad(id, `${where}: from/to must be integers with to > from ≥ 0`)
       if ('via' in step && step.via !== 'range') bad(id, `${where}.via must be "range"`)
+      // The characters must exist: the target names a paragraph of the fixture's chapter.
+      const para = /^\[data-testid="nr-paragraph"\]\[data-paragraph="(\d+)"\]$/.exec(String(step.target))
+      const text = para ? paragraphs(fx, undefined, undefined) : null
+      if (para && text) { textChecked++; if (typeof text[Number(para[1])] !== 'string' || step.to > text[Number(para[1])].length) bad(id, `${where}: paragraph ${para[1]} has no characters ${step.from}–${step.to}`) }
+      else if (para) textUnknown++
     }
     if (step.do === 'wait') {
       if (('for' in step) === ('ms' in step)) bad(id, `${where}: give "for" or "ms", not both and not neither`)
       if ('for' in step) selector(id, `${where}.for`, step.for)
       if ('ms' in step && !(isInt(step.ms) && step.ms >= 0 && step.ms <= 5000)) bad(id, `${where}.ms must be 0–5000`)
     }
-    if (step.do === 'scroll' && typeof step.y !== 'number') bad(id, `${where}.y must be a number`)
+    if (step.do === 'scroll') scrollTo(id, where, step, ['do'])
   })
+}
+
+function scrollTo(id, where, v, extra = []) {
+  if (!keys(id, where, v, ['paragraph', 'top', 'chapter', ...extra], ['paragraph', 'top'])) return
+  if (!(isInt(v.paragraph) && v.paragraph >= 0)) bad(id, `${where}.paragraph must be an integer ≥ 0`)
+  if (typeof v.top !== 'number') bad(id, `${where}.top must be a number of px`)
+  if ('chapter' in v && !(isInt(v.chapter) && v.chapter >= 1)) bad(id, `${where}.chapter must be an integer ≥ 1`)
 }
 
 const STATE = {
@@ -123,15 +183,13 @@ const STATE = {
     if ('fontSize' in v && typeof v.fontSize !== 'number') bad(id, 'state.prefs.fontSize must be a number')
   },
   marks: (id, v, fx) => {
-    if (typeof v === 'string') { if (!canned.marks.has(v) && !(fx.id.startsWith('O') && oldCannedMarks.has(v))) bad(id, `state.marks: no canned file "marks/${v}.json" is listed in states/STATES.md`); return }
-    if (!Array.isArray(v)) return bad(id, 'state.marks must be a file name or an array')
-    v.forEach((m, i) => {
-      if (!keys(id, `state.marks[${i}]`, m, ['paragraph', 'from', 'to', 'color', 'strength', 'note', 'edition'], ['paragraph', 'from', 'to'])) return
-      if (!(isInt(m.paragraph) && isInt(m.from) && isInt(m.to) && m.to > m.from)) bad(id, `state.marks[${i}]: paragraph/from/to must be integers with to > from`)
-      if ('color' in m) oneOf(id, `state.marks[${i}].color`, m.color, ['gold', 'rose', 'sage', 'sky', 'lavender'])
-      if ('strength' in m) oneOf(id, `state.marks[${i}].strength`, m.strength, ['full', 'underline'])
-      if ('edition' in m && !edition(m.edition)) bad(id, `state.marks[${i}].edition is not an edition key`)
-    })
+    if (typeof v === 'string') {
+      if (fx.id.startsWith('O') && oldCannedMarks.has(v)) return
+      if (!cannedMarks[v]) return bad(id, `state.marks: no set "${v}" in canned_marks of states/states.json`)
+      usedSets.add(v)
+      return
+    }
+    markList(id, 'state.marks', v, fx)
   },
   finished: (id, v) => (Array.isArray(v) && v.every(isInt)) || bad(id, 'state.finished must be an array of chapter numbers'),
   compareWith: (id, v, fx) => { if (!edition(v)) bad(id, 'state.compareWith must be an edition key'); if (!['compare', 'spread'].includes(fx.layout)) bad(id, 'state.compareWith needs layout "compare" or "spread"') },
@@ -143,7 +201,7 @@ const STATE = {
     if ((v.mode === 'error' || v.mode === 'interrupted') && !('error' in v)) bad(id, `state.ai: mode "${v.mode}" needs "error"`)
     if (v.mode === 'interrupted' && !isInt(v.chars)) bad(id, 'state.ai: mode "interrupted" needs "chars"')
     if ('chars' in v && !(isInt(v.chars) && v.chars >= 0)) bad(id, 'state.ai.chars must be an integer ≥ 0')
-    if ('text' in v && !canned.ai.has(v.text)) bad(id, `state.ai.text: no canned file "ai/${v.text}.json" is listed in states/STATES.md`)
+    if ('text' in v) { if (!canned.ai.has(v.text)) bad(id, `state.ai.text: no canned file "ai/${v.text}.json" in canned_files of states/states.json`); usedFiles.add(`ai/${v.text}.json`) }
     if ((v.kind === 'quiz') !== ('quiz' in fx.state)) bad(id, 'state.ai.kind "quiz" and state.quiz go together')
   },
   quiz: (id, v) => {
@@ -153,7 +211,7 @@ const STATE = {
     if ('verdict' in v) oneOf(id, 'state.quiz.verdict', v.verdict, ['right', 'nearly', 'wrong'])
     if ('done' in v && !(v.done === true && isInt(v.right) && v.right <= v.of)) bad(id, 'state.quiz: "done" must be true and come with "right"')
   },
-  chat: (id, v) => canned.chat.has(v) || bad(id, `state.chat: no canned file "chat/${v}.json" is listed in states/STATES.md`),
+  chat: (id, v) => { if (!canned.chat.has(v)) bad(id, `state.chat: no canned file "chat/${v}.json" in canned_files of states/states.json`); usedFiles.add(`chat/${v}.json`) },
   allowance: (id, v) => {
     if (!keys(id, 'state.allowance', v, ['usedFraction', 'state', 'hasTopUp', 'resetsAt'], ['usedFraction', 'state'])) return
     if (!(typeof v.usedFraction === 'number' && v.usedFraction >= 0 && v.usedFraction <= 1)) bad(id, 'state.allowance.usedFraction must be 0–1')
@@ -181,7 +239,13 @@ const STATE = {
     if ('offerOriginal' in v && typeof v.offerOriginal !== 'boolean') bad(id, 'state.modernWait.offerOriginal must be a boolean')
   },
   audio: (id, v) => {
-    if (!keys(id, 'state.audio', v, ['status', 'time', 'duration', 'speed', 'word', 'error', 'unavailable'], ['status'])) return
+    if (!keys(id, 'state.audio', v, ['status', 'time', 'duration', 'speed', 'at', 'error', 'unavailable'], ['status'])) return
+    if ('at' in v && keys(id, 'state.audio.at', v.at, ['paragraph', 'title', 'word', 'chapter'], ['word'])) {
+      if (('paragraph' in v.at) === ('title' in v.at)) bad(id, 'state.audio.at: give "paragraph" or "title": true, not both and not neither')
+      if ('title' in v.at && v.at.title !== true) bad(id, 'state.audio.at.title must be true')
+      for (const k of ['paragraph', 'word']) if (k in v.at && !(isInt(v.at[k]) && v.at[k] >= 0)) bad(id, `state.audio.at.${k} must be an integer ≥ 0`)
+      if ('chapter' in v.at && !(isInt(v.at.chapter) && v.at.chapter >= 1)) bad(id, 'state.audio.at.chapter must be an integer ≥ 1')
+    }
     oneOf(id, 'state.audio.status', v.status, ['loading', 'playing', 'paused', 'ended', 'error', 'trial-ended'])
     for (const k of ['time', 'duration']) if (k in v && !(typeof v[k] === 'number' && v[k] >= 0)) bad(id, `state.audio.${k} must be seconds ≥ 0`)
     if ('time' in v && 'duration' in v && v.time > v.duration) bad(id, 'state.audio.time is past duration')
@@ -210,17 +274,48 @@ const STATE = {
     if (!(typeof v.progress === 'number' && v.progress >= 0 && v.progress <= 1)) bad(id, 'state.motion.progress must be 0–1')
   },
   cloth: (id, v) => { if (keys(id, 'state.cloth', v, ['top', 'bottom'], ['top', 'bottom']) && !(hex(v.top) && hex(v.bottom))) bad(id, 'state.cloth: top and bottom must be #rrggbb') },
-  steps: (id, v) => steps(id, v),
+  steps: (id, v, fx) => steps(id, v, fx),
+  header: (id, v, fx) => { oneOf(id, 'state.header', v, ['lit', 'quiet']); if (['phone', 'phone-sideways', 'library', 'board'].includes(fx.layout)) bad(id, `state.header is not read in layout "${fx.layout}"`) },
+  scroll: (id, v, fx) => { scrollTo(id, 'state.scroll', v); if (!['margin', 'phone-sideways'].includes(fx.layout)) bad(id, 'state.scroll needs layout "margin" or "phone-sideways"') },
+  pagination: (id, v) => {
+    if (!keys(id, 'state.pagination', v, ['pages', 'page', 'folio', 'chapterPercent', 'bookPercent'])) return
+    for (const [k, n] of Object.entries(v)) if (!(isInt(n) && n >= 0)) bad(id, `state.pagination.${k} must be an integer ≥ 0`)
+    if ('page' in v && 'pages' in v && !(v.page >= 1 && v.page <= v.pages)) bad(id, 'state.pagination: 1 ≤ page ≤ pages')
+    for (const k of ['chapterPercent', 'bookPercent']) if (k in v && v[k] > 100) bad(id, `state.pagination.${k} is over 100`)
+  },
+  open: (id, v) => {
+    if (!keys(id, 'state.open', v, ['panel', 'card', 'talk', 'chat'])) return
+    if (Object.keys(v).length !== 1) return bad(id, 'state.open names exactly one thing')
+    if ('panel' in v && !(dataValues['data-panel'] || new Set()).has(v.panel)) bad(id, `state.open.panel "${v.panel}" is not a data-panel of STATE-PAGE.md § 6`)
+    if ('card' in v && !(dataValues['data-kind'] || new Set()).has(v.card)) bad(id, `state.open.card "${v.card}" is not a card kind of STATE-PAGE.md § 6`)
+    for (const k of ['talk', 'chat']) if (k in v && v[k] !== true) bad(id, `state.open.${k} must be true`)
+  },
+  eink: (id, v) => typeof v === 'boolean' || bad(id, 'state.eink must be a boolean'),
+  text: (id, v, fx) => {
+    const set = cannedText[v]
+    if (!set) return bad(id, `state.text: no set "${v}" in canned_text of states/states.json`)
+    usedSets.add(v)
+    if (set.book !== fx.book) bad(id, `state.text: the set "${v}" is the text of ${set.book}, not of ${fx.book}`)
+  },
+  hyphenation: (id, v) => typeof v === 'boolean' || bad(id, 'state.hyphenation must be a boolean'),
+  safeAreaTop: (id, v) => (isInt(v) && v >= 0) || bad(id, 'state.safeAreaTop must be an integer ≥ 0'),
 }
 function book(id, where, v) {
   if (typeof v !== 'string' || !/^(own:)?[a-z0-9]+(-[a-z0-9]+)*$/.test(v)) return bad(id, `${where}: "${v}" is not a book id`)
-  if (v.startsWith('own:') && !canned.own.has(v.slice(4))) bad(id, `${where}: no canned file "own/${v.slice(4)}.json" is listed in states/STATES.md`)
+  if (v.startsWith('own:')) { if (!canned.own.has(v.slice(4))) bad(id, `${where}: no canned file "own/${v.slice(4)}.json" in canned_files of states/states.json`); usedFiles.add(`own/${v.slice(4)}.json`) }
 }
 
 function fixture(entry, { old }) {
   const id = String(entry.id), fx = entry.fixture
   if (!(old ? /^O\d\d$/ : /^F\d{3}$/).test(id)) bad(id, 'bad id')
-  if (!old) { oneOf(id, 'slice', entry.slice, ['S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7']) }
+  if (!old) {
+    const SLICES = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7']
+    oneOf(id, 'slice', entry.slice, SLICES); oneOf(id, 'judged_in', entry.judged_in, SLICES)
+    if (SLICES.indexOf(entry.judged_in) < SLICES.indexOf(entry.slice)) bad(id, `judged_in ${entry.judged_in} is earlier than slice ${entry.slice}`)
+    if (entry.judged_in !== entry.slice && !(typeof entry.judged_in_why === 'string' && entry.judged_in_why.trim())) bad(id, 'judged_in differs from slice, so judged_in_why must say why')
+    if ('owner_sample' in entry && entry.owner_sample !== true) bad(id, 'owner_sample is true or absent')
+    if ('errata' in entry && !(Array.isArray(entry.errata) && entry.errata.every(e => isObj(e) && ['shows', 'build', 'rule'].every(k => typeof e[k] === 'string' && e[k])))) bad(id, 'errata must be a list of { shows, build, rule }')
+  }
   oneOf(id, 'compare', entry.compare, ['pixel', 'structural', 'manual'])
   if (!keys(id, 'fixture', fx, ['id', 'book', 'chapter', 'edition', 'layout', 'theme', 'viewport', 'state'], ['id', 'layout'])) return
   if (fx.id !== id) bad(id, `fixture.id is "${fx.id}"`)
@@ -250,12 +345,24 @@ function fixture(entry, { old }) {
 }
 
 // ---- every key the schema names must be in STATE-PAGE.md § 3, and the other way round -------------------------------
-const keyTable = statePage.slice(statePage.indexOf('### `state` keys'), statePage.indexOf('### Address overrides'))
+const keyTable = statePage.slice(statePage.indexOf('### `state` keys'), statePage.indexOf('### Marks'))
 const documented = new Set([...keyTable.matchAll(/^\| `([A-Za-z]+)` \|/gm)].map(m => m[1]))
 for (const k of Object.keys(STATE)) if (!documented.has(k)) bad('schema', `state key "${k}" is checked here but has no row in STATE-PAGE.md § 3`)
 for (const k of documented) if (!STATE[k]) bad('schema', `state key "${k}" has a row in STATE-PAGE.md § 3 but no check here`)
 
-const states = JSON.parse(read('states/states.json')).frames
+// ---- the named sets themselves ----------------------------------------------------------------------------------------
+for (const [name, set] of Object.entries(cannedMarks)) {
+  if (!isObj(set) || typeof set.what !== 'string') { bad(`canned_marks.${name}`, 'a set is { "what": text, "marks": [ … ] }'); continue }
+  markList(`canned_marks.${name}`, 'marks', set.marks, { book: 'moby-dick', edition: 'original-en', chapter: 1, state: {} })
+}
+for (const [name, set] of Object.entries(cannedText)) {
+  if (!isObj(set) || typeof set.book !== 'string' || !isInt(set.chapter) || !Array.isArray(set.paragraphs) || !set.paragraphs.every(p => typeof p === 'string' && p)) bad(`canned_text.${name}`, 'a set is { "what", "book", "chapter", "title", "paragraphs": [text, …] }')
+}
+for (const [name, file] of Object.entries(cannedFiles)) {
+  if (!isObj(file) || typeof file.what !== 'string' || !Array.isArray(file.frames) || !file.frames.length) bad(`canned_files.${name}`, 'an entry is { "what": text, "frames": [ids] }')
+}
+
+const states = statesFile.frames
 const olds = JSON.parse(read('build/compare/old-reader.json')).frames
 const frameIds = JSON.parse(read('frames.json'))
 const listed = (Array.isArray(frameIds) ? frameIds : frameIds.frames).map(f => String(f.id))
@@ -266,8 +373,17 @@ if (new Set(states.map(f => f.id)).size !== states.length) bad('states.json', 'd
 for (const entry of states) fixture(entry, { old: false })
 for (const entry of olds) fixture(entry, { old: true })
 
+for (const name of Object.keys(cannedMarks)) if (!usedSets.has(name)) bad(`canned_marks.${name}`, 'no fixture names this set')
+for (const name of Object.keys(cannedText)) if (!usedSets.has(name)) bad(`canned_text.${name}`, 'no fixture names this set')
+for (const [name, file] of Object.entries(cannedFiles)) {
+  if (!usedFiles.has(name)) bad(`canned_files.${name}`, 'no fixture names this file')
+  const kind = name.split('/')[0], short = name.split('/')[1].replace(/\.json$/, '')
+  const users = states.filter(f => { const fx = f.fixture || {}, st = fx.state || {}; return kind === 'chat' ? st.chat === short : kind === 'ai' ? (st.ai && st.ai.text === short) : (fx.book === `own:${short}` || (st.otherBooks || []).some(b => b.book === `own:${short}`)) }).map(f => f.id)
+  if (isObj(file) && Array.isArray(file.frames) && file.frames.join() !== users.join()) bad(`canned_files.${name}`, `"frames" lists ${file.frames.join(', ')}; the fixtures that name it are ${users.join(', ')}`)
+}
+
 const used = new Set()
 for (const f of [...states, ...olds]) for (const k of Object.keys((f.fixture && f.fixture.state) || {})) used.add(k)
 for (const line of problems) console.log(line)
-console.log(`${states.length} frame fixtures and ${olds.length} old-reader fixtures checked; ${used.size} of ${Object.keys(STATE).length} state keys in use; ${testIds.size} test ids known; ${problems.length} problems`)
+console.log(`${states.length} frame fixtures and ${olds.length} old-reader fixtures checked; ${used.size} of ${Object.keys(STATE).length} state keys in use; ${testIds.size} test ids known; ${textChecked} marks and selections checked against the text${textUnknown ? `, ${textUnknown} not checked (their chapter file is not in app/public/data/editions-chapters/)` : ''}; ${problems.length} problems`)
 process.exit(problems.length ? 1 : 0)

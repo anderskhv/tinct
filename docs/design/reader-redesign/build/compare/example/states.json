@@ -1,9 +1,11 @@
 {
- "what": "Example only: two fixtures in the shape of ../../../states/states.json (STATE-PAGE.md \u00a7 3).",
+ "what": "Example only: two fixtures in the shape of ../../../states/states.json (STATE-PAGE.md § 3).",
  "frames": [
   {
    "id": "F021",
    "slice": "S1",
+   "judged_in": "S1",
+   "owner_sample": true,
    "compare": "pixel",
    "fixture": {
     "id": "F021",
@@ -46,6 +48,8 @@
   {
    "id": "F022",
    "slice": "S1",
+   "judged_in": "S1",
+   "owner_sample": false,
    "compare": "pixel",
    "fixture": {
     "id": "F022",

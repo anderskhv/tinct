@@ -2,18 +2,24 @@
 /*
  * compare.cjs — design frame vs. built screen, for the Tinct reader redesign.
  *
- *   node compare.cjs --base <url> [--only F012,F013] [--slice S1] [--section 03-reading]
- *   node compare.cjs                      reference mode: no app needed (see COMPARE.md)
- *   node compare.cjs --self-test          proves the thresholds catch known faults
+ *   node compare.cjs --base <url> --slice S1          the acceptance run of a slice (frames judged in S1)
+ *   node compare.cjs --base <url> [--only F012,F013] [--home S1] [--sample] [--section 03-reading]
+ *   node compare.cjs --base <url> --boot              every fixture boots to ready, steps skipped (slice S0)
+ *   node compare.cjs --base <url> --audit-all         Dark, largest and smallest text: nothing clipped, no text on text
+ *   node compare.cjs                                  reference mode: no app needed (see COMPARE.md)
+ *   node compare.cjs --self-test                      proves the thresholds catch known faults
  *
  * For every frame in ../../frames.json it opens the state page for that frame id at the frame's own viewport and
  * scale, takes a screenshot, and writes:
  *   report/index.html     design | built | diff, grouped by section, worst first, pass/fail per frame
  *   report/results.json   the same numbers for scripts (exit code 1 when any frame fails)
  *   report/img/           built and diff pictures (WebP; --png for lossless)
+ *   report/contact-sheet.jpg   design and built side by side for every frame of the run, small
  *
- * Per frame it reads `slice`, `compare` (pixel | structural | manual) and the fixture from ../../states/states.json,
- * token values from ../../tokens/tokens.css, and the frame's errata from ../../ERRATA.md and states.json ("errata").
+ * Per frame it reads `slice`, `judged_in`, `owner_sample`, `compare` (pixel | structural | manual), `errata` and the
+ * fixture from ../../states/states.json, and token values from ../../tokens/tokens.css. Before anything runs it checks
+ * every fixture against ../../states/states.lock.json: a changed fixture must be listed in
+ * ../../states/fixture-changes.json with its reason (COMPARE.md § 7).
  *
  * Needs only Playwright (playwright or @playwright/test). The pixel maths runs inside Chromium on a canvas, so there
  * is no pixelmatch/pngjs dependency. Everything about thresholds and assertions is specified in ../COMPARE.md.
@@ -22,6 +28,7 @@
 const fs = require('fs')
 const path = require('path')
 const { pathToFileURL } = require('url')
+const crypto = require('crypto')
 
 const HERE = __dirname
 const PKG = path.resolve(HERE, '..', '..')
@@ -40,7 +47,13 @@ const T = {
   flowMeanDelta: 6,         // max difference of a whole flow region's mean colour, per channel, 0..255
   boxTolerancePx: 2,        // default tolerance for "box" assertions, CSS px
   stylePxTolerance: 0.5,    // tolerance for computed lengths, CSS px
-  acceptMaxAreaPct: 15,     // accepted-difference rectangles may cover at most this share of a frame
+  acceptMaxAreaPct: 15,     // accepted and ignored regions together may cover at most this share of a frame
+  anchoredMaxAreaPct: 30,   // regions of line-anchored parts that moved with their line: at most this share of a frame
+  anchorTolerancePx: 2,     // an anchored part "moved" when its box is further than this from the design's box
+  // Book-text regions (data-compare="flow") may cover at most this share of a frame, by fixture layout. The figures
+  // are the text blocks of the design at the frames' windows (tokens/measurements.md) plus 2 points.
+  flowMaxAreaPct: { spread: 50, compare: 50, margin: 42, 'one-pane': 33, 'tablet-upright': 42, 'tablet-flat': 55, phone: 66, 'phone-sideways': 63 },
+  flowMaxAreaPctOther: 66,
 }
 const STRICT = { ...T, pixelDelta: 0.02, neighbour: 0, strictMaxPct: 0, cellDelta: 1, coarseMaxPct: 0, clusterMaxCells: 0, flowMeanDelta: 0.5 }
 
@@ -68,12 +81,16 @@ function parseArgs(argv) {
     snapshot: null, frames: path.join(PKG, 'frames.json'), states: path.join(PKG, 'states', 'states.json'),
     assertions: path.join(HERE, 'assertions'), tokens: path.join(PKG, 'tokens', 'tokens.css'),
     reference: path.join(PKG, 'reference'), errata: path.join(PKG, 'ERRATA.md'), concurrency: 4, timeout: 30000, strict: false, selfTest: false,
-    requireAssertions: null, allowNetwork: false, png: false, audit: false, help: false }
+    requireAssertions: null, allowNetwork: false, png: false, audit: false, auditAll: false, boot: false, home: null, sample: false, help: false }
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i], next = () => { if (i + 1 >= argv.length) throw new Error(`${k} needs a value`); return argv[++i] }
     if (k === '--base') a.base = next()
     else if (k === '--only') a.only = next().split(',').map(s => s.trim().toUpperCase()).filter(Boolean)
     else if (k === '--slice') a.slice = next().toUpperCase()
+    else if (k === '--home') a.home = next().toUpperCase()
+    else if (k === '--sample') a.sample = true
+    else if (k === '--audit-all') a.auditAll = true
+    else if (k === '--boot') a.boot = true
     else if (k === '--section') a.section = next()
     else if (k === '--out') a.out = path.resolve(next())
     else if (k === '--design') a.design = path.resolve(next())
@@ -98,7 +115,9 @@ function parseArgs(argv) {
   }
   // Against the app every frame must carry assertions; in reference mode there is no app DOM to assert on.
   if (a.requireAssertions === null) a.requireAssertions = Boolean(a.base)
-  if (a.audit && !a.base) throw new Error('--audit needs --base')
+  if ((a.audit || a.auditAll || a.boot) && !a.base) throw new Error('--audit, --audit-all and --boot need --base')
+  if (a.slice && a.home) throw new Error('give --slice (frames judged in the slice) or --home (frames built in it), not both')
+  if (a.audit || a.auditAll || a.boot) a.requireAssertions = false
   return a
 }
 
@@ -107,21 +126,34 @@ const HELP = `node compare.cjs [options]
   --base <url>          the state page. The frame id is appended as ?state=Fnnn (or &state= when the url already has
                         a query). A literal {id} in the url is replaced instead. Without --base: reference mode.
   --only F012,F013      only these frames
-  --slice S1            only the frames of one slice ("slice" in states/states.json)
+  --slice S1            the acceptance run of a slice: the frames whose "judged_in" in states/states.json is S1
+  --home S1             the frames whose "slice" is S1 (built in S1, some judged later). Work in progress only: it
+                        is never an acceptance run
+  --sample              of the frames chosen, only those with "owner_sample": true (twelve per slice)
   --section 03-reading  only one board section (its folder name under frames/, or its id, e.g. reading)
   --out <dir>           report directory (default: ./report beside this script)
   --design <dir>        compare against <dir>/<id>.png instead of the design frames (a baseline taken earlier)
   --snapshot <dir>      only save the built screenshots as <dir>/<id>.png; no comparison (taking a baseline)
   --strict              zero tolerance (use with --design for "switch off = unchanged")
   --frames <json>       another frame list with the frames.json shape (e.g. the old-reader baseline set)
+  --states <json>       the fixtures (default: ../../states/states.json). The lock file states.lock.json and the list
+                        fixture-changes.json are read from the same folder
+  --assertions <dir>    the assertion files (default: ./assertions beside this script)
+  --tokens <css>        the token file (default: ../../tokens/tokens.css)
+  --reference <dir>     the reference pages for reference mode (default: ../../reference)
   --concurrency <n>     pages in parallel (default 4)
   --timeout <ms>        per frame (default 30000)
   --require-assertions / --no-require-assertions
                         a frame with no assertion file fails (default: on with --base, off in reference mode)
   --errata <file>       the errata table (default: ../../ERRATA.md)
   --allow-network       do not block requests to other hosts (never use against production with real accounts)
-  --audit               no picture comparison: check each state for cut-off text, parts outside the window and
-                        overlapping parts (COMPARE.md § 9). Needs --base.
+  --audit               no picture comparison: check each state for parts clipped by their container or by the
+                        window and for text lying on text (COMPARE.md § 9). Needs --base.
+  --audit-all           the three audit runs of COMPARE.md § 9 in one command: Dark theme, largest text, smallest
+                        text. Reports go to <out>/audit-dark, <out>/audit-largest, <out>/audit-smallest. The last
+                        line printed is "audit: <n> problem(s) in 3 runs"; exit code 0 only when n is 0. Needs --base.
+  --boot                slice S0's check: open every state, wait for the ready signal, run no steps, compare nothing.
+                        A frame fails on a state-page error, a blocked request or a page error. Needs --base.
   --png                 keep the report's built and diff pictures as lossless PNG (default: WebP)
   --self-test           run the built-in fault-injection test and print the numbers
 `
@@ -197,6 +229,53 @@ function compareKind(frame, state) {
   return MANUAL_DEFAULT.includes(frame.id) ? 'manual' : 'pixel'
 }
 
+function judgedIn(frame, state) {
+  return String((state && state.judged_in) || sliceFor(frame, state)).toUpperCase()
+}
+
+/** The text a fixture checksum is taken over: JSON with sorted keys and no spaces (the same as check/pkglib.py). */
+function canonical(v) {
+  if (v === null || typeof v !== 'object') return JSON.stringify(v)
+  if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']'
+  return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}'
+}
+const sha256 = v => crypto.createHash('sha256').update(canonical(v), 'utf8').digest('hex')
+
+/**
+ * The fixtures as handed over are locked: states.lock.json (beside states.json) holds one checksum per fixture and per
+ * named mark or text set. A fixture that no longer matches must be listed in fixture-changes.json (same folder):
+ * [{ "frame": "F021", "reason": "…" }]. Returns { changed: [{frame, reason}], problems: [text] }.
+ */
+function checkLock(statesFile, isDefault) {
+  const dir = path.dirname(statesFile)
+  const lockFile = path.join(dir, 'states.lock.json'), changesFile = path.join(dir, 'fixture-changes.json')
+  if (!fs.existsSync(lockFile)) return { changed: [], problems: isDefault ? [`${lockFile} is missing: restore it from the package as handed over`] : [] }
+  const lock = readJson(lockFile), raw = readJson(statesFile)
+  const listed = fs.existsSync(changesFile) ? readJson(changesFile) : []
+  if (!Array.isArray(listed)) return { changed: [], problems: ['fixture-changes.json must be an array of { "frame", "reason" }'] }
+  const reasons = {}
+  const problems = []
+  for (const entry of listed) {
+    if (!entry || typeof entry.frame !== 'string' || typeof entry.reason !== 'string' || entry.reason.trim().length < 20) { problems.push('fixture-changes.json: each entry needs "frame" (a frame id or the name of a set) and a "reason" of 20+ characters'); continue }
+    reasons[entry.frame] = entry.reason.trim()
+  }
+  const differs = []
+  const frames = Array.isArray(raw.frames) ? raw.frames : []
+  for (const f of frames) if ((lock.frames || {})[f.id] !== sha256(f.fixture)) differs.push(f.id)
+  for (const id of Object.keys(lock.frames || {})) if (!frames.some(f => f.id === id)) differs.push(id)
+  for (const key of ['canned_marks', 'canned_text']) {
+    const now = raw[key] || {}, then = lock[key] || {}
+    for (const name of new Set([...Object.keys(now), ...Object.keys(then)])) if (!(name in now) || then[name] !== sha256(now[name])) differs.push(name)
+  }
+  const changed = []
+  for (const id of differs) {
+    if (reasons[id]) changed.push({ frame: id, reason: reasons[id] })
+    else problems.push(`the fixture of ${id} is not the one handed over (states.lock.json) and fixture-changes.json has no entry for it`)
+  }
+  for (const id of Object.keys(reasons)) if (!differs.includes(id)) problems.push(`fixture-changes.json lists ${id}, but its fixture is unchanged: remove the entry`)
+  return { changed, problems }
+}
+
 function sliceFor(frame, state) {
   const fixture = state && (state.fixture || state)
   return String((state && state.slice) || (fixture && fixture.slice) || SLICE_BY_SECTION[frame.section] || '').toUpperCase()
@@ -238,7 +317,12 @@ function loadErrata(file, states) {
       }
     }
   }
-  for (const [id, state] of Object.entries(states || {})) if (state && typeof state.errata === 'string') add(id, state.errata)
+  // states.json carries the same rows per frame as a list of { shows, build, rule } (check-refs.py proves the two agree).
+  for (const [id, state] of Object.entries(states || {})) {
+    if (!state) continue
+    if (typeof state.errata === 'string') add(id, state.errata)
+    else if (Array.isArray(state.errata)) { out[id] = []; for (const e of state.errata) add(id, `${e.build} (${/^\d/.test(String(e.rule)) ? 'rule ' : ''}${e.rule})`) }
+  }
   return out
 }
 /** An accepted difference must rest on an erratum of that frame, or name the rule it follows. */
@@ -252,20 +336,24 @@ function loadAssertions(dir, id) {
   const data = readJson(path.join(dir, file))
   if (String(data.frame || '').toUpperCase() !== id) throw new Error(`${file}: "frame" must be "${id}"`)
   // The same keys as assertions.schema.json, so a misspelt key cannot silently check nothing.
-  const known = ['name', 'selector', 'count', 'index', 'visible', 'text', 'domText', 'contains', 'attrs', 'pseudo', 'style', 'box']
+  const known = ['name', 'selector', 'count', 'index', 'visible', 'text', 'domText', 'contains', 'pattern', 'attrs', 'pseudo', 'style', 'box', 'anchored']
   for (const [i, check] of (Array.isArray(data.checks) ? data.checks : []).entries()) {
     if (!check || typeof check.selector !== 'string' || typeof check.name !== 'string') throw new Error(`${file}: check ${i + 1} needs "name" and "selector"`)
     const bad = Object.keys(check).filter(k => !known.includes(k))
     if (bad.length) throw new Error(`${file}: check "${check.name}" has unknown key(s) ${bad.join(', ')}`)
     const badBox = Object.keys(check.box || {}).filter(k => !['x', 'y', 'width', 'height', 'tolerance'].includes(k))
     if (badBox.length) throw new Error(`${file}: check "${check.name}" box has unknown key(s) ${badBox.join(', ')}`)
+    const badAnchor = Object.keys(check.anchored || {}).filter(k => !['dx', 'dy', 'tolerance'].includes(k))
+    if (badAnchor.length) throw new Error(`${file}: check "${check.name}" anchored has unknown key(s) ${badAnchor.join(', ')}`)
+    if (check.pattern !== undefined) { try { new RegExp(check.pattern, 'u') } catch { throw new Error(`${file}: check "${check.name}" pattern is not a regular expression`) } }
   }
-  return { file, checks: Array.isArray(data.checks) ? data.checks : [], accept: Array.isArray(data.accept) ? data.accept : [] }
+  return { file, skeleton: data.skeleton === true, checks: Array.isArray(data.checks) ? data.checks : [], accept: Array.isArray(data.accept) ? data.accept : [] }
 }
 
 /**
  * tokens.css -> { base: {name: value}, themes: { dark: {name: value}, ... } }.
  * A block whose selector mentions a theme ([data-theme="dark"], .t-dark, [data-theme=dark]) belongs to that theme.
+ * The block whose selector has [data-eink="true"] is kept as "eink": it lies over whichever theme is chosen.
  */
 function loadTokens(file) {
   const out = { base: {}, themes: {} }
@@ -273,28 +361,29 @@ function loadTokens(file) {
   const css = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const selector = m[1].trim()
-    const theme = (/data-theme=["']?([a-z0-9-]+)/i.exec(selector) || /\.t-([a-z0-9-]+)/i.exec(selector) || [])[1]
+    const theme = /data-eink/i.test(selector) ? 'eink' : (/data-theme=["']?([a-z0-9-]+)/i.exec(selector) || /\.t-([a-z0-9-]+)/i.exec(selector) || [])[1]
     const target = theme ? (out.themes[theme.toLowerCase()] ||= {}) : out.base
     for (const d of m[2].matchAll(/--([a-zA-Z0-9_-]+)\s*:\s*([^;]+);?/g)) target[d[1]] = d[2].trim()
   }
   return out
 }
-function resolveToken(tokens, name, theme) {
-  const key = name.replace(/^--/, '')
-  const themed = theme && tokens.themes[String(theme).toLowerCase()]
-  let value = themed && key in themed ? themed[key] : tokens.base[key]
+function resolveToken(tokens, name, theme, eink) {
+  const themed = (theme && tokens.themes[String(theme).toLowerCase()]) || {}
+  const over = (eink && tokens.themes.eink) || {}
+  const look = key => key in over ? over[key] : key in themed ? themed[key] : tokens.base[key]
+  let value = look(name.replace(/^--/, ''))
   for (let i = 0; value && i < 6; i++) { // var(--other) chains
     const ref = /^var\(\s*--([a-zA-Z0-9_-]+)\s*(?:,[^)]*)?\)$/.exec(value)
     if (!ref) break
-    value = themed && ref[1] in themed ? themed[ref[1]] : tokens.base[ref[1]]
+    value = look(ref[1])
   }
   return value
 }
 /** Replaces "token:name" values in a frame's checks; unknown tokens stay, and fail in the page with a clear message. */
-function resolveChecks(checks, tokens, theme) {
+function resolveChecks(checks, tokens, theme, eink) {
   const fix = v => {
     if (typeof v !== 'string' || !v.startsWith('token:')) return v
-    const value = resolveToken(tokens, v.slice(6), theme)
+    const value = resolveToken(tokens, v.slice(6), theme, eink)
     return value === undefined ? `!!unknown token ${v.slice(6)}` : value
   }
   return checks.map(c => ({ ...c, style: c.style ? Object.fromEntries(Object.entries(c.style).map(([k, v]) => [k, fix(v)])) : undefined }))
@@ -344,6 +433,24 @@ function pageInspect({ checks, tol }) {
     const r = el.getBoundingClientRect(), cs = getComputedStyle(el)
     return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0
   }
+  // The first (or, with data-anchor-line="last", the last) line box of the thing an anchored element belongs to.
+  const anchorLine = el => {
+    const id = el.getAttribute('data-anchor')
+    if (!id) return null
+    let rects
+    if (id === 'selection') { const sel = getSelection(); rects = sel && sel.rangeCount ? [...sel.getRangeAt(0).getClientRects()] : [] }
+    else {
+      const target = document.querySelector(`[data-anchor-id="${CSS.escape(id)}"]`)
+      if (!target) return null
+      const range = document.createRange(); range.selectNodeContents(target)
+      rects = [...range.getClientRects()]
+      if (!rects.length) rects = [...target.getClientRects()]
+    }
+    rects = rects.filter(r => r.width > 0 && r.height > 0)
+    if (!rects.length) return null
+    return el.getAttribute('data-anchor-line') === 'last' ? rects[rects.length - 1] : rects[0]
+  }
+  const anchoredMoved = [], anchoredChecked = new Set()
   const results = []
   for (const check of checks) {
     const name = check.name || check.selector
@@ -365,6 +472,10 @@ function pageInspect({ checks, tol }) {
     }
     if (check.domText !== undefined && norm(el.textContent) !== norm(check.domText)) problems.push(`DOM text "${norm(el.textContent).slice(0, 120)}" ≠ "${norm(check.domText).slice(0, 120)}"`)
     if (check.contains !== undefined && !norm(el.innerText ?? el.textContent).includes(norm(check.contains))) problems.push(`text does not contain "${norm(check.contains).slice(0, 120)}"`)
+    if (check.pattern !== undefined) {
+      const got = norm(el.innerText ?? el.textContent)
+      if (!new RegExp(`^(?:${check.pattern})$`, 'u').test(got)) problems.push(`text "${got.slice(0, 120)}" does not match /${check.pattern}/`)
+    }
     for (const [attr, value] of Object.entries(check.attrs || {})) {
       const got = el.getAttribute(attr)
       if (value === null ? got !== null : got !== String(value)) problems.push(`[${attr}] "${got}" ≠ "${value}"`)
@@ -382,11 +493,31 @@ function pageInspect({ checks, tol }) {
       if (a !== null && b !== null) { if (Math.abs(a - b) > tol.stylePxTolerance) problems.push(`${prop}: ${got} ≠ ${wantValue.trim()} (${expected})`) }
       else if (got !== wantValue.trim()) problems.push(`${prop}: ${got} ≠ ${wantValue.trim()} (${expected})`)
     }
+    // A part anchored to a text line (COMPARE.md § 5, difference 3): it is held by its offset from the first line box
+    // of its anchor, not by its place in the window. A side that has an offset (dx, dy) is not also held by the box.
+    if (check.anchored) {
+      anchoredChecked.add(el)
+      const r = el.getBoundingClientRect(), t = check.anchored.tolerance ?? tol.anchorTolerancePx
+      const line = anchorLine(el)
+      if (el.getAttribute('data-compare') !== 'anchored') problems.push('anchored: the element lacks data-compare="anchored"')
+      else if (!line) problems.push(`anchored: no anchor for data-anchor="${el.getAttribute('data-anchor')}"`)
+      else for (const [key, got] of [['dx', r.left - line.left], ['dy', r.top - line.top]]) {
+        const wantOffset = check.anchored[key]
+        if (wantOffset === undefined || wantOffset === null) continue
+        if (Math.abs(got - wantOffset) > t) problems.push(`anchored.${key}: ${Math.round(got * 10) / 10} ≠ ${wantOffset} (±${t}) from the anchor line`)
+      }
+      const b = check.box
+      if (b && [b.x, b.y, b.width, b.height].every(v => typeof v === 'number')) {
+        const moved = Math.abs(r.left - b.x) > t || Math.abs(r.top - b.y) > t
+        if (moved) anchoredMoved.push({ name, built: [r.left, r.top, r.width, r.height], design: [b.x, b.y, b.width, b.height] })
+      }
+    }
     if (check.box) {
       const r = el.getBoundingClientRect(), t = check.box.tolerance ?? tol.boxTolerancePx
       for (const [key, got] of [['x', r.left], ['y', r.top], ['width', r.width], ['height', r.height]]) {
         const wantBox = check.box[key]
         if (wantBox === undefined || wantBox === null) continue
+        if (check.anchored && ((key === 'x' && typeof check.anchored.dx === 'number') || (key === 'y' && typeof check.anchored.dy === 'number'))) continue
         if (Math.abs(got - wantBox) > t) problems.push(`box.${key}: ${Math.round(got * 10) / 10} ≠ ${wantBox} (±${t})`)
       }
     }
@@ -397,60 +528,82 @@ function pageInspect({ checks, tol }) {
     const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]
   }).filter(r => r[2] > 0 && r[3] > 0)
   const html = document.documentElement
-  return { results, flow: rects('flow'), ignore: rects('ignore'), stateError: html.dataset.stateError || null, blocked: (window.__tinctStates && window.__tinctStates.blocked) || [] }
+  return { results, flow: rects('flow'), ignore: rects('ignore'), anchoredMoved, anchoredUnchecked: [...document.querySelectorAll('[data-compare="anchored"]')].filter(el => !anchoredChecked.has(el)).map(el => `${el.getAttribute('data-testid') || el.tagName.toLowerCase()}[data-anchor="${el.getAttribute('data-anchor')}"]`),
+    stateError: html.dataset.stateError || null, blocked: (window.__tinctStates && window.__tinctStates.blocked) || [] }
 }
 
 /**
- * Runs in the built page (--audit). Finds what no design frame can show: text cut off, chrome hanging outside the
- * window, floating parts lying on each other. Works on the new reader's own names (data-testid="nr-…").
+ * Runs in the built page (--audit). The pass test of COMPARE.md § 9. A problem is one of:
+ *   - an element with a test id (data-testid="nr-…") is clipped by its container or by the window;
+ *   - two text boxes in the same container intersect.
+ * A card or a panel lying over the page is not a problem. Book text (data-compare="flow") is not examined.
  */
 function pageAudit() {
   const problems = []
   const W = window.innerWidth, H = window.innerHeight
   const visible = el => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0 }
-  const label = el => `${el.getAttribute('data-testid')}${el.dataset.panel ? `[${el.dataset.panel}]` : ''}${el.dataset.kind ? `[${el.dataset.kind}]` : ''}`
+  const label = el => `${el.getAttribute('data-testid')}${el.dataset.panel ? `[${el.dataset.panel}]` : ''}${el.dataset.kind ? `[${el.dataset.kind}]` : ''}${el.dataset.row ? `[${el.dataset.row}]` : ''}`
   const named = [...document.querySelectorAll('[data-testid^="nr-"]')].filter(visible)
-  // 1. Cut-off text: an element that hides overflow and holds text of its own, with more content than box.
+  const inFlow = el => Boolean(el.closest('[data-compare="flow"]'))
+  const hides = v => v === 'hidden' || v === 'clip'
+  const scrolls = v => v === 'auto' || v === 'scroll'
+  const hasOwnText = el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
+  const pageScrolls = document.documentElement.scrollHeight > H + 1
+  const isFixed = el => { for (let p = el; p && p !== document.documentElement; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') return true; return false }
   for (const el of named) {
-    if (el.closest('[data-audit="clip-ok"]') || el.matches('[data-compare="flow"]')) continue
-    const cs = getComputedStyle(el)
-    const hides = v => v === 'hidden' || v === 'clip'
-    const ownText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
-    if (!ownText) continue
-    if (hides(cs.overflowX) && el.scrollWidth - el.clientWidth > 1) problems.push(`${label(el)}: text cut off sideways (${el.scrollWidth}px in ${el.clientWidth}px)`)
-    if (hides(cs.overflowY) && el.scrollHeight - el.clientHeight > 1) problems.push(`${label(el)}: text cut off below (${el.scrollHeight}px in ${el.clientHeight}px)`)
+    if (inFlow(el) || el.closest('[data-audit="clip-ok"]')) continue
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el)
+    // 1. Clipped by itself: its own text does not fit its box.
+    if (hasOwnText(el)) {
+      if (hides(cs.overflowX) && el.scrollWidth - el.clientWidth > 1) problems.push(`${label(el)}: text clipped sideways (${el.scrollWidth}px in ${el.clientWidth}px)`)
+      if (hides(cs.overflowY) && el.scrollHeight - el.clientHeight > 1) problems.push(`${label(el)}: text clipped below (${el.scrollHeight}px in ${el.clientHeight}px)`)
+    }
+    // 2. Clipped by a container that hides overflow. A container that scrolls does not clip: the rest is reached by scrolling.
+    let held = pageScrolls && !isFixed(el), cut = false
+    for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      const ps = getComputedStyle(p)
+      if (scrolls(ps.overflowX) || scrolls(ps.overflowY)) { held = true; break }
+      if (!hides(ps.overflowX) && !hides(ps.overflowY)) continue
+      const pr = p.getBoundingClientRect()
+      const cutX = hides(ps.overflowX) && (r.left < pr.left - 1 || r.right > pr.right + 1)
+      const cutY = hides(ps.overflowY) && (r.top < pr.top - 1 || r.bottom > pr.bottom + 1)
+      if (cutX || cutY) { problems.push(`${label(el)}: clipped by its container ${p.getAttribute('data-testid') || p.tagName.toLowerCase()}`); cut = true; break }
+    }
+    // 3. Clipped by the window.
+    if (!cut && !held && (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1)) problems.push(`${label(el)}: clipped by the window (${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}×${Math.round(r.height)} in ${W}×${H})`)
   }
-  // 2. Floating parts must be whole inside the window.
-  const floating = named.filter(el => /^nr-(header|panel|card|ribbon|selection-bar|notice|talk|chat)$/.test(el.getAttribute('data-testid')))
-  for (const el of floating) {
-    const r = el.getBoundingClientRect()
-    if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) problems.push(`${label(el)}: outside the window (${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}×${Math.round(r.height)} in ${W}×${H})`)
+  // 4. Two text boxes in the same container intersect. The container is the nearest ancestor with a test id.
+  const groups = new Map()
+  for (const el of named) {
+    if (inFlow(el) || !hasOwnText(el) || el.dataset.audit === 'over-ok') continue
+    const box = el.parentElement && el.parentElement.closest('[data-testid^="nr-"]')
+    if (!groups.has(box)) groups.set(box, [])
+    groups.get(box).push(el)
   }
-  // 3. Floating parts must not lie on each other, unless one is inside the other or it is declared.
-  for (let i = 0; i < floating.length; i++) for (let j = i + 1; j < floating.length; j++) {
-    const a = floating[i], b = floating[j]
-    if (a.contains(b) || b.contains(a) || a.dataset.audit === 'over-ok' || b.dataset.audit === 'over-ok') continue
+  for (const list of groups.values()) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const a = list[i], b = list[j]
+    if (a.contains(b) || b.contains(a)) continue
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect()
     const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top)
-    if (w > 1 && h > 1) problems.push(`${label(a)} and ${label(b)} overlap by ${Math.round(w)}×${Math.round(h)}px`)
+    if (w > 1 && h > 1) problems.push(`${label(a)} and ${label(b)}: text boxes intersect by ${Math.round(w)}×${Math.round(h)}px`)
   }
-  // 4. The page itself must not scroll sideways.
+  // 5. The page itself must not scroll sideways.
   if (document.documentElement.scrollWidth > W + 1) problems.push(`the page is ${document.documentElement.scrollWidth}px wide in a ${W}px window`)
   return { problems, named: named.length }
 }
 
 /** Runs in a blank page. Two PNG data URLs in, numbers and a diff PNG out. Rectangles are in device pixels. */
-async function pageDiff({ design, built, flow, masked, T, scale, lossless }) {
+async function pageDiff({ design, built, flow, masked, anchored, T, scale, lossless }) {
   const load = src => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = () => reject(new Error('image failed to decode')); i.src = src })
   const [a, b] = await Promise.all([load(design), load(built)])
   const W = a.naturalWidth, H = a.naturalHeight
   const sizeMismatch = b.naturalWidth !== W || b.naturalHeight !== H
   const data = img => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, W, H); return x.getImageData(0, 0, W, H).data }
   const A = data(a), B = data(b)
-  // 0 = strict area, 1 = flow (book text may reflow), 2 = masked out (ignored or accepted)
+  // 0 = strict area, 1 = flow (book text may reflow), 2 = masked out (ignored or accepted), 3 = a line-anchored part that moved
   const zone = new Uint8Array(W * H)
   const paint = (rects, value) => { for (const [x, y, w, h] of rects) { const x0 = Math.max(0, Math.floor(x)), y0 = Math.max(0, Math.floor(y)), x1 = Math.min(W, Math.ceil(x + w)), y1 = Math.min(H, Math.ceil(y + h)); for (let yy = y0; yy < y1; yy++) zone.fill(value, yy * W + x0, yy * W + x1) } }
-  paint(flow, 1); paint(masked, 2)
+  paint(flow, 1); paint(anchored || [], 3); paint(masked, 2)
   const maxDelta = 35215 * T.pixelDelta * T.pixelDelta
   const delta = (i, j) => {
     const r1 = A[i], g1 = A[i + 1], b1 = A[i + 2], r2 = B[j], g2 = B[j + 1], b2 = B[j + 2]
@@ -484,7 +637,7 @@ async function pageDiff({ design, built, flow, masked, T, scale, lossless }) {
     // Backdrop: the built screen, washed out, so the marks read.
     const grey = (B[i] * 0.3 + B[i + 1] * 0.59 + B[i + 2] * 0.11)
     D[i] = D[i + 1] = D[i + 2] = 255 - (255 - grey) * 0.28; D[i + 3] = 255
-    if (z === 2) { D[i] *= 0.82; D[i + 1] *= 0.82; D[i + 2] *= 0.82; continue }
+    if (z >= 2) { D[i] *= 0.82; D[i + 1] *= 0.82; D[i + 2] *= 0.82; continue }
     const bad = differs(x, y)
     if (z === 0) { strictTotal++; if (bad) { strictDiff++; D[i] = 214; D[i + 1] = 28; D[i + 2] = 132 } }
     else if (bad) { D[i] = 120; D[i + 1] = 150; D[i + 2] = 235 } // reflowed text: shown, not counted
@@ -551,12 +704,13 @@ async function pageDiff({ design, built, flow, masked, T, scale, lossless }) {
   ctx.setLineDash([6 * scale, 4 * scale])
   flowResults.forEach(f => { ctx.strokeStyle = f.ok ? 'rgba(40,90,220,.9)' : 'rgba(214,28,60,1)'; ctx.strokeRect(f.rect[0] + 1, f.rect[1] + 1, f.rect[2] - 2, f.rect[3] - 2) })
   ctx.strokeStyle = 'rgba(90,90,90,.9)'; for (const [x, y, w, h] of masked) ctx.strokeRect(x + 1, y + 1, w - 2, h - 2)
-  let maskedPx = 0; for (let p = 0; p < zone.length; p++) if (zone[p] === 2) maskedPx++
+  let maskedPx = 0, flowPx = 0, anchoredPx = 0; for (let p = 0; p < zone.length; p++) { if (zone[p] === 2) maskedPx++; else if (zone[p] === 1) flowPx++; else if (zone[p] === 3) anchoredPx++ }
+  ctx.strokeStyle = 'rgba(20,130,110,.95)'; for (const [x, y, w, h] of (anchored || [])) ctx.strokeRect(x + 1, y + 1, w - 2, h - 2)
   return {
     width: W, height: H, sizeMismatch, builtSize: [b.naturalWidth, b.naturalHeight],
     strictPct: strictTotal ? (strictDiff / strictTotal) * 100 : 0, strictDiff, strictTotal,
     coarsePct: cells ? (cellsBad / cells) * 100 : 0, cellsBad, cells, largestCluster,
-    flow: flowResults, maskedPct: (maskedPx / (W * H)) * 100,
+    flow: flowResults, maskedPct: (maskedPx / (W * H)) * 100, flowPct: (flowPx / (W * H)) * 100, anchoredPct: (anchoredPx / (W * H)) * 100,
     diffImg: out.toDataURL(lossless ? 'image/png' : 'image/webp', 0.85).split(',')[1],
     builtImg: lossless ? null : (() => { const c = document.createElement('canvas'); c.width = b.naturalWidth; c.height = b.naturalHeight; c.getContext('2d').drawImage(b, 0, 0); return c.toDataURL('image/webp', 0.92).split(',')[1] })(),
   }
@@ -565,7 +719,7 @@ async function pageDiff({ design, built, flow, masked, T, scale, lossless }) {
 // ---------------------------------------------------------------------------------------------------------------
 // Steps: what a person does after the state page is ready (STATE-PAGE.md § 5). Real input, so hover and focus count.
 // ---------------------------------------------------------------------------------------------------------------
-async function runSteps(page, steps, timeout) {
+async function runSteps(page, steps, timeout, vp) {
   for (const [i, step] of steps.entries()) {
     const where = `step ${i + 1} (${step.do}${step.target ? ' ' + step.target : ''})`
     const target = step.target ? page.locator(step.target).nth(step.index || 0) : null
@@ -576,7 +730,7 @@ async function runSteps(page, steps, timeout) {
       else if (step.do === 'focus') await need().focus({ timeout })
       else if (step.do === 'type') await need().pressSequentially(String(step.text ?? ''), { timeout })
       else if (step.do === 'key') await page.keyboard.press(String(step.key))
-      else if (step.do === 'scroll') { if (target) await target.evaluate((el, y) => { el.scrollTop = y }, step.y || 0); else await page.evaluate(y => window.scrollTo(0, y), step.y || 0) }
+      else if (step.do === 'scroll') await scrollTo(page, step, vp)
       else if (step.do === 'wait') { if (step.for) await page.waitForSelector(step.for, { state: step.gone ? 'hidden' : 'visible', timeout }); else await page.waitForTimeout(Math.min(5000, step.ms || 0)) }
       else if (step.do === 'select') {
         // Characters [from, to) of the target's text. Dragged with the mouse; "via":"range" sets the selection directly
@@ -605,6 +759,61 @@ async function runSteps(page, steps, timeout) {
   await page.evaluate(() => (document.fonts && document.fonts.ready) || null)
 }
 
+/**
+ * state.scroll (STATE-PAGE.md § 3) and the step "scroll" (§ 5): turns the mouse wheel over the book text until the
+ * top of paragraph n stands `top` px below the top of the window. Real input, so the reader's own scroll handling runs.
+ */
+async function scrollTo(page, scroll, vp) {
+  const selector = `[data-testid="nr-paragraph"][data-paragraph="${Number(scroll.paragraph) || 0}"]` + (scroll.chapter ? `[data-chapter="${scroll.chapter}"]` : '')
+  const want = Number(scroll.top) || 0
+  const text = page.locator('[data-testid="nr-text"]').first()
+  const box = await text.boundingBox().catch(() => null)
+  await page.mouse.move(box ? Math.min(vp.width - 4, Math.max(4, box.x + box.width / 2)) : vp.width / 2, vp.height / 2)
+  let last = null
+  for (let i = 0; i < 60; i++) {
+    const top = await page.evaluate(sel => { const el = document.querySelector(sel); return el ? el.getBoundingClientRect().top : null }, selector)
+    if (top === null) throw new Error(`scroll: no ${selector}`)
+    if (Math.abs(top - want) <= 0.5) return
+    if (last !== null && Math.abs(top - last) < 0.01 && i > 3) throw new Error(`scroll: the page stops with paragraph ${scroll.paragraph} at ${Math.round(top)}px, wanted ${want}px`)
+    last = top
+    await page.mouse.wheel(0, top - want)
+    await page.waitForTimeout(120)
+  }
+  throw new Error(`scroll: paragraph ${scroll.paragraph} did not settle at ${want}px`)
+}
+
+/**
+ * state.header (STATE-PAGE.md § 3; spec/MOTION.md M-09). "quiet": the pointer rests in the middle of the window until
+ * the header reports data-quiet="true". "lit" (the default): if the header is quiet, the pointer goes to the top-left
+ * corner of the window, which brings it back. Not done after a hover step: the pointer must stay where the step put it.
+ */
+async function settleHeader(page, fstate, vp, timeout) {
+  const header = page.locator('[data-testid="nr-header"]').first()
+  if (!(await header.count())) return null
+  const quiet = () => header.evaluate(el => el.getAttribute('data-quiet') === 'true').catch(() => false)
+  const steps = Array.isArray(fstate.steps) ? fstate.steps : []
+  const hovering = steps.length && steps[steps.length - 1].do === 'hover'
+  if (fstate.header === 'quiet') {
+    if (!hovering && !(await quiet())) await page.mouse.move(vp.width / 2, vp.height / 2)
+    try { await page.waitForSelector('[data-testid="nr-header"][data-quiet="true"]', { state: 'attached', timeout }) } catch { return 'the fixture says the header is quiet; it stayed lit' }
+    return null
+  }
+  if (!(await quiet()) || hovering) return null
+  await page.mouse.move(2, 2)
+  try { await page.waitForFunction(() => { const el = document.querySelector('[data-testid="nr-header"]'); return el && el.getAttribute('data-quiet') !== 'true' }, null, { timeout }) } catch { return 'the fixture says the header is lit; it stayed quiet with the pointer at the top of the window' }
+  return null
+}
+
+/** state.open (STATE-PAGE.md § 3): what must be open when the picture is taken. */
+function openSelector(open) {
+  if (!open || typeof open !== 'object') return null
+  if (open.panel) return `[data-testid="nr-panel"][data-panel="${open.panel}"]`
+  if (open.card) return `[data-testid="nr-card"][data-kind="${open.card}"]`
+  if (open.talk) return '[data-testid="nr-talk"]'
+  if (open.chat) return '[data-testid="nr-chat"]'
+  return null
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // One frame
 // ---------------------------------------------------------------------------------------------------------------
@@ -615,17 +824,19 @@ async function runFrame(ctx, frame) {
   const vp = viewportFor(frame, state)
   const kind = compareKind(frame, state)
   const result = { id: frame.id, name: frame.name, section: frame.section, sectionNo: frame.section_no, sectionTitle: frame.section_title,
-    row: frame.row, caption: frame.caption, slice: sliceFor(frame, state), viewport: `${vp.width}×${vp.height}@${vp.scale}`, kind,
+    row: frame.row, caption: frame.caption, slice: sliceFor(frame, state), judgedIn: judgedIn(frame, state), ownerSample: Boolean(state && state.owner_sample),
+    fixtureChanged: (ctx.changed && ctx.changed[frame.id]) || null, flowAreaPct: null, acceptedAreaPct: null, anchoredAreaPct: null, anchored: 0,
+    viewport: `${vp.width}×${vp.height}@${vp.scale}`, kind,
     source: '', designPng: '', builtPng: '', diffPng: '', verdict: 'fail', reasons: [], assertions: [], accepted: [], errata: (ctx.errata && ctx.errata[frame.id]) || [], metrics: null, ms: 0 }
   const started = Date.now()
   const designFile = args.design ? path.join(args.design, `${frame.id}.png`) : frame.png ? path.join(PKG, frame.png) : ''
   result.designPng = designFile
-  if (!args.snapshot && !args.audit && !(designFile && fs.existsSync(designFile))) { result.reasons.push(`design image missing: ${designFile || 'this frame list has no pictures; pass --design <baseline dir>'}`); return result }
+  if (!args.snapshot && !args.audit && !args.boot && !(designFile && fs.existsSync(designFile))) { result.reasons.push(`design image missing: ${designFile || 'this frame list has no pictures; pass --design <baseline dir>'}`); return result }
   if (!args.base && !designFile) { result.reasons.push('this frame list needs --base: there is no picture or reference page to open'); return result }
 
   // Where to render
   let url, html = null
-  if (args.base) { url = frameUrl(args.base, frame.id); result.source = url }
+  if (args.base) { url = frameUrl(args.base, frame.id); if (ctx.query) url += (url.includes('?') ? '&' : '?') + ctx.query; result.source = url }
   else {
     const ref = referenceFile(args.reference, frame.id)
     if (ref) { url = pathToFileURL(ref).href; result.source = `reference/${path.basename(ref)}` }
@@ -636,7 +847,9 @@ async function runFrame(ctx, frame) {
   try { assertions = loadAssertions(args.assertions, frame.id) } catch (error) { result.reasons.push(error.message) }
   const theme = fixture && fixture.theme
   const fstate = (fixture && fixture.state) || {}
-  const checks = assertions ? resolveChecks(assertions.checks, tokens, theme) : []
+  const checks = assertions ? resolveChecks(assertions.checks, tokens, theme, Boolean(fstate.eink)) : []
+  if (assertions && assertions.skeleton) result.reasons.push(`${assertions.file} is still a skeleton: complete it and delete "skeleton" (COMPARE.md § 6)`)
+  if (fstate.pagination && checks.some(c => c.pattern !== undefined)) result.reasons.push('a "pattern" check is not allowed here: the fixture pins the printed numbers (state.pagination), so assert the exact text')
 
   const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.scale,
     serviceWorkers: 'block', hasTouch: /phone|tablet/.test(String((fixture && fixture.layout) || frame.device_guess || '')), locale: 'en-US', timezoneId: 'UTC',
@@ -660,10 +873,27 @@ async function runFrame(ctx, frame) {
     if (args.base) {
       await page.waitForFunction(() => document.documentElement.dataset.stateReady === 'true' || document.documentElement.dataset.stateError, null, { timeout: args.timeout })
       const failedState = await page.evaluate(() => document.documentElement.dataset.stateError || null)
-      if (!failedState && Array.isArray(fstate.steps) && fstate.steps.length) await runSteps(page, fstate.steps, Math.min(args.timeout, 10000))
+      const act = !failedState && !args.boot, stepTimeout = Math.min(args.timeout, 10000)
+      // Order (STATE-PAGE.md § 5): state.scroll, the steps, the Talk buttons, the header, then what must be open.
+      if (act && fstate.scroll) await scrollTo(page, fstate.scroll, vp)
+      if (act && Array.isArray(fstate.steps) && fstate.steps.length) await runSteps(page, fstate.steps, stepTimeout, vp)
       // state.talk.muted / .minimised (STATE-PAGE.md § 3) are reached with real clicks, after the fixture's own steps.
       const talkSteps = [fstate.talk && fstate.talk.muted && 'nr-talk-mute', fstate.talk && fstate.talk.minimised && 'nr-talk-minimise'].filter(Boolean)
-      if (!failedState && talkSteps.length) await runSteps(page, talkSteps.map(id => ({ do: 'click', target: `[data-testid="${id}"]` })), Math.min(args.timeout, 10000))
+      if (act && talkSteps.length) await runSteps(page, talkSteps.map(id => ({ do: 'click', target: `[data-testid="${id}"]` })), stepTimeout, vp)
+      if (act && !/^(phone|phone-sideways|library|board)$/.test(String(fixture && fixture.layout))) {
+        const headerProblem = await settleHeader(page, fstate, vp, 6000)
+        if (headerProblem) result.reasons.push(headerProblem)
+      }
+      const mustBeOpen = act ? openSelector(fstate.open) : null
+      if (mustBeOpen && !(await page.locator(mustBeOpen).first().isVisible().catch(() => false))) result.reasons.push(`the fixture says ${JSON.stringify(fstate.open)} is open; ${mustBeOpen} is not visible`)
+      if (args.boot) {
+        const booted = await page.evaluate(() => ({ error: document.documentElement.dataset.stateError || null, blocked: (window.__tinctStates && window.__tinctStates.blocked) || [] }))
+        if (booted.error) result.reasons.push(`state page error: ${booted.error}`)
+        if (booted.blocked.length) result.reasons.push(`state harness blocked ${booted.blocked.length} request(s): ${booted.blocked.slice(0, 3).join(', ')}`)
+        if (errors.length) result.reasons.push(`page errors: ${errors.slice(0, 2).join(' | ')}`)
+        result.verdict = result.reasons.length ? 'fail' : 'pass'
+        return result
+      }
     } else {
       // Reference pages: wait for their own ready promise if they have one, then fonts and images.
       await page.evaluate(async () => {
@@ -677,7 +907,7 @@ async function runFrame(ctx, frame) {
     // A still from the middle of a motion (STATE-PAGE.md § 3 "motion"): every animation running on or inside an
     // element marked data-motion="<id>" is paused at that share of its length.
     let frozen = null
-    if (args.base && fstate.motion && fstate.motion.id) {
+    if (args.base && !args.boot && fstate.motion && fstate.motion.id) {
       frozen = await page.evaluate(({ id, progress }) => {
         const list = document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest(`[data-motion="${id}"]`))
         for (const a of list) { const end = a.effect.getComputedTiming().endTime; a.pause(); a.currentTime = Math.max(0, Math.min(1, progress)) * (Number.isFinite(end) ? end : 0) }
@@ -723,8 +953,12 @@ async function runFrame(ctx, frame) {
       accept.push(a); result.accepted.push({ rect: a.rect, reason: a.reason.trim() })
     }
     const masked = [...inspected.ignore.map(px), ...accept.map(a => px(a.rect))]
+    // A line-anchored part that moved with its line: neither its place in the picture nor its place on the screen is judged.
+    const anchoredRects = (inspected.anchoredMoved || []).flatMap(a => [px(a.built), px(a.design)])
+    result.anchored = (inspected.anchoredMoved || []).length
+    if (args.base && checks.length && (inspected.anchoredUnchecked || []).length) result.reasons.push(`${inspected.anchoredUnchecked.length} part(s) marked data-compare="anchored" have no "anchored" check: ${inspected.anchoredUnchecked.slice(0, 3).join(', ')}`)
     const metrics = await diffPage.evaluate(pageDiff, { design: `data:image/png;base64,${fs.readFileSync(designFile).toString('base64')}`,
-      built: `data:image/png;base64,${shot.toString('base64')}`, flow: inspected.flow.map(px), masked, T: thresholds, scale: s, lossless: args.png })
+      built: `data:image/png;base64,${shot.toString('base64')}`, flow: inspected.flow.map(px), masked, anchored: anchoredRects, T: thresholds, scale: s, lossless: args.png })
     // Report pictures are WebP (a full run is about 55 MB instead of 220 MB); --png keeps them lossless.
     // The comparison itself always runs on the lossless screenshot.
     const ext = args.png ? 'png' : 'webp'
@@ -736,9 +970,16 @@ async function runFrame(ctx, frame) {
     result.metrics = metrics
 
     // Verdict
-    const acceptArea = accept.reduce((sum, a) => sum + a.rect[2] * a.rect[3], 0) / (vp.width * vp.height) * 100
-    if (acceptArea > thresholds.acceptMaxAreaPct) result.reasons.push(`accepted differences cover ${acceptArea.toFixed(1)}% of the frame (max ${thresholds.acceptMaxAreaPct}%)`)
+    // Areas that are not held to the pixel, each with its cap (COMPARE.md § 5). They are printed for every frame.
+    const layout = String((fixture && fixture.layout) || '')
+    const flowCap = (thresholds.flowMaxAreaPct && thresholds.flowMaxAreaPct[layout]) ?? thresholds.flowMaxAreaPctOther ?? 100
+    result.flowAreaPct = Math.round(metrics.flowPct * 10) / 10
+    result.acceptedAreaPct = Math.round(metrics.maskedPct * 10) / 10
+    result.anchoredAreaPct = Math.round(metrics.anchoredPct * 10) / 10
     if (kind === 'pixel') {
+      if (metrics.flowPct > flowCap) result.reasons.push(`book-text regions cover ${metrics.flowPct.toFixed(1)}% of the frame (max ${flowCap}% for layout "${layout || 'unknown'}")`)
+      if (metrics.maskedPct > thresholds.acceptMaxAreaPct) result.reasons.push(`accepted and ignored regions cover ${metrics.maskedPct.toFixed(1)}% of the frame (max ${thresholds.acceptMaxAreaPct}%)`)
+      if (metrics.anchoredPct > thresholds.anchoredMaxAreaPct) result.reasons.push(`line-anchored parts that moved cover ${metrics.anchoredPct.toFixed(1)}% of the frame (max ${thresholds.anchoredMaxAreaPct}%)`)
       if (metrics.sizeMismatch) result.reasons.push(`screenshot is ${metrics.builtSize.join('×')}, design is ${metrics.width}×${metrics.height}: set the fixture viewport`)
       if (metrics.strictPct > thresholds.strictMaxPct) result.reasons.push(`pixels ${metrics.strictPct.toFixed(2)}% > ${thresholds.strictMaxPct}%`)
       if (metrics.coarsePct > thresholds.coarseMaxPct) result.reasons.push(`blocks ${metrics.coarsePct.toFixed(2)}% > ${thresholds.coarseMaxPct}%`)
@@ -770,7 +1011,7 @@ function badness(r) {
   const m = r.metrics
   return rank * 1000 + (m ? m.strictPct + m.coarsePct + Math.min(100, m.largestCluster) : 500) + r.assertions.filter(a => !a.ok).length * 5
 }
-function writeReport(args, results, thresholds, mode) {
+function writeReport(args, results, thresholds, mode, extra = {}) {
   const rel = file => file ? path.relative(args.out, file).split(path.sep).join('/') : ''
   const sections = []
   for (const r of results) {
@@ -781,14 +1022,17 @@ function writeReport(args, results, thresholds, mode) {
   sections.sort((a, b) => (a.no || 0) - (b.no || 0))
   const count = v => results.filter(r => r.verdict === v).length
   const fmt = n => (n === undefined || n === null) ? '–' : n.toFixed(2)
+  const pct = n => (n === undefined || n === null) ? '–' : `<b>${n.toFixed(1)}%</b>`
+  const changed = extra.changed || []
   const row = r => {
     const m = r.metrics
     const failed = r.assertions.filter(a => !a.ok)
     return `<article class="f v-${r.verdict}" id="${r.id}">
 <header><h3><a href="#${r.id}">${r.id}</a> <span>${esc(r.name)}</span></h3><p>${esc(r.row)} · ${esc(r.caption)}</p>
-<ul class="m"><li class="badge">${r.verdict}</li><li>${esc(r.viewport)}</li><li>${esc(r.slice || '–')}</li>
+<ul class="m"><li class="badge">${r.verdict}</li><li>${esc(r.kind)}</li><li>${esc(r.viewport)}</li><li>built in ${esc(r.slice || '–')}, judged in ${esc(r.judgedIn || '–')}</li>${r.ownerSample ? '<li>owner sample</li>' : ''}
 <li>pixels <b>${m ? fmt(m.strictPct) : '–'}%</b></li><li>blocks <b>${m ? fmt(m.coarsePct) : '–'}%</b></li><li>largest patch <b>${m ? m.largestCluster : '–'}</b></li>
-<li>text regions <b>${m ? m.flow.length : 0}</b></li><li>assertions <b>${r.assertions.length - failed.length}/${r.assertions.length}</b></li></ul>
+<li>text regions <b>${m ? m.flow.length : 0}</b>, ${pct(r.flowAreaPct)} of the frame</li><li>accepted or ignored ${pct(r.acceptedAreaPct)}</li><li>anchored parts moved <b>${r.anchored || 0}</b>, ${pct(r.anchoredAreaPct)}</li><li>assertions <b>${r.assertions.length - failed.length}/${r.assertions.length}</b></li></ul>
+${r.fixtureChanged ? `<ul class="why"><li>fixture changed since the handover: ${esc(r.fixtureChanged)}</li></ul>` : ''}
 ${r.reasons.length ? `<ul class="why">${r.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
 ${failed.length ? `<ul class="why a">${failed.map(a => `<li><b>${esc(a.name)}</b>: ${esc(a.message)}</li>`).join('')}</ul>` : ''}
 ${r.errata.length ? `<ul class="acc">${r.errata.map(x => `<li>erratum (build the ruling, not the picture): ${esc(x)}</li>`).join('')}</ul>` : ''}
@@ -829,6 +1073,7 @@ h2 small{font-weight:400;color:var(--meta);margin-left:8px}
 .tri figure{margin:0;min-width:0}.tri figcaption{font-size:12px;color:var(--meta);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
 .tri img{display:block;max-width:100%;max-height:78vh;height:auto;border:1px solid var(--line);background:#000}
 .none{color:var(--meta)}
+.chg{border:2px solid var(--fail);border-radius:8px;padding:4px 14px 8px;margin:14px 0}.chg h2{border:0;margin:8px 0 4px;padding:0}.chg ul{margin:4px 0;padding-left:18px}
 body.only-fail .f:not(.v-fail){display:none}
 @media (max-width:720px){.tri{grid-template-columns:1fr}}
 </style>
@@ -837,7 +1082,9 @@ body.only-fail .f:not(.v-fail){display:none}
 <p class="note">${esc(mode)} · ${results.length} frame(s) · ${new Date().toISOString().replace('T', ' ').slice(0, 16)} UTC</p>
 <ul class="sum"><li class="pass">pass <b>${count('pass')}</b></li><li class="fail">fail <b>${count('fail')}</b></li><li class="manual">manual <b>${count('manual')}</b></li>
 <li>pixels ≤ ${thresholds.strictMaxPct}%</li><li>blocks ≤ ${thresholds.coarseMaxPct}%</li><li>largest patch ≤ ${thresholds.clusterMaxCells} blocks</li><li>text-region mean ≤ ${thresholds.flowMeanDelta}</li><li>pixel tolerance ${thresholds.pixelDelta}, ±${thresholds.neighbour}px</li></ul>
-<p class="note">Diff image: magenta = differing pixel that counts; orange box = differing ${thresholds.cellCssPx}px block; blue dashes = a text region (book text may reflow, only its mean colour is held); pale blue = reflowed text, shown but not counted; grey dashes = ignored or accepted area. Rules: build/COMPARE.md.</p>
+${changed.length ? `<div class="chg"><h2>Fixtures changed since the handover (${changed.length})</h2><ul>${changed.map(c => `<li><b>${esc(c.frame)}</b>: ${esc(c.reason)}</li>`).join('')}</ul></div>` : '<p class="note">Every fixture is the one handed over (states/states.lock.json).</p>'}
+${extra.contactSheet ? `<p class="note"><a href="${esc(rel(extra.contactSheet))}">contact-sheet.jpg</a>: design and built side by side for all ${results.length} frame(s) of this run; the owner's sample comes first, with a dark frame round each pair.</p>` : ''}
+<p class="note">Diff image: magenta = differing pixel that counts; orange box = differing ${thresholds.cellCssPx}px block; blue dashes = a text region (book text may reflow, only its mean colour is held); pale blue = reflowed text, shown but not counted; grey dashes = ignored or accepted area; teal box = a part anchored to a text line that moved with its line. Rules: build/COMPARE.md.</p>
 <div class="filter"><button type="button" id="all" aria-pressed="true">All</button><button type="button" id="fails" aria-pressed="false">Failures only</button></div>
 ${sections.map(s => `<section><h2>${esc(String(s.no || '').padStart(2, '0'))} ${esc(s.title)}<small>${s.rows.filter(r => r.verdict === 'fail').length} failing of ${s.rows.length}</small></h2>
 ${s.rows.sort((a, b) => badness(b) - badness(a) || a.id.localeCompare(b.id)).map(row).join('\n')}</section>`).join('\n')}
@@ -851,7 +1098,65 @@ all.onclick=()=>set(false);fails.onclick=()=>set(true)
   fs.writeFileSync(path.join(args.out, 'index.html'), html)
   const slim = results.map(r => ({ ...r, designPng: rel(r.designPng), builtPng: rel(r.builtPng), diffPng: rel(r.diffPng) }))
   fs.writeFileSync(path.join(args.out, 'results.json'), JSON.stringify({ mode, thresholds, generated: new Date().toISOString(),
-    totals: { frames: results.length, pass: count('pass'), fail: count('fail'), manual: count('manual') }, results: slim }, null, 1))
+    totals: { frames: results.length, pass: count('pass'), fail: count('fail'), manual: count('manual') }, fixtureChanges: changed,
+    contactSheet: extra.contactSheet ? rel(extra.contactSheet) : null, results: slim }, null, 1))
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Contact sheet (COMPARE.md § 7): every frame of the run, design beside built, small, on one picture
+// ---------------------------------------------------------------------------------------------------------------
+/** Runs in the blank page. op "start" makes the canvas, "draw" paints one frame, "end" returns the JPEG as base64. */
+async function pageSheet({ op, layout, item }) {
+  if (op === 'start') {
+    const c = document.createElement('canvas'); c.width = layout.width; c.height = layout.height
+    const g = c.getContext('2d'); g.fillStyle = '#f6f4ee'; g.fillRect(0, 0, c.width, c.height)
+    g.fillStyle = '#1a1712'; g.font = '600 20px system-ui, sans-serif'; g.fillText(layout.title, 16, 30)
+    g.font = '13px system-ui, sans-serif'; g.fillStyle = '#6a6256'; g.fillText(layout.legend, 16, 52)
+    window.__sheet = { c, g, layout }
+    return null
+  }
+  const { c, g, layout: L } = window.__sheet
+  if (op === 'end') return c.toDataURL('image/jpeg', 0.82).split(',')[1]
+  const load = async src => { if (!src) return null; const im = new Image(); im.src = src; try { await im.decode(); return im } catch { return null } }
+  const x = L.pad + (item.index % L.cols) * L.cellW, y = L.top + Math.floor(item.index / L.cols) * L.cellH
+  g.fillStyle = item.verdict === 'fail' ? '#b3261e' : item.verdict === 'pass' ? '#2c6e49' : '#7a6a2a'
+  g.font = '600 13px system-ui, sans-serif'; g.fillText(`${item.id} ${item.verdict}${item.sample ? ' · owner sample' : ''}`, x, y + 14)
+  g.fillStyle = '#6a6256'; g.font = '12px system-ui, sans-serif'
+  let name = item.name; while (name.length > 4 && g.measureText(name).width > L.cellW - 190) name = name.slice(0, -2)
+  g.fillText(name === item.name ? name : name + '…', x + 176, y + 14)
+  const slot = async (src, sx, word) => {
+    g.fillStyle = '#e4dfd3'; g.fillRect(sx, y + 22, L.tw, L.th)
+    const im = await load(src)
+    if (im) { const k = Math.min(L.tw / im.naturalWidth, L.th / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; g.imageSmoothingQuality = 'high'; g.drawImage(im, sx + (L.tw - w) / 2, y + 22 + (L.th - h) / 2, w, h) }
+    else { g.fillStyle = '#6a6256'; g.fillText(`no ${word} picture`, sx + 8, y + 44) }
+  }
+  await slot(item.design, x, 'design'); await slot(item.built, x + L.tw + L.gap, 'built')
+  if (item.sample) { g.strokeStyle = '#1a1712'; g.lineWidth = 3; g.strokeRect(x - 4, y + 18, 2 * L.tw + L.gap + 8, L.th + 8) }
+  return null
+}
+
+async function writeContactSheet(diffPage, args, results, mode) {
+  const width = 2336, pad = 16, gap = 6, top = 68
+  let cols = 4, tw, th, cellW, cellH, rows
+  for (;; cols++) {
+    cellW = Math.floor((width - 2 * pad) / cols); tw = Math.floor((cellW - gap - 16) / 2); th = Math.round(tw * 0.66); cellH = th + 40
+    rows = Math.ceil(results.length / cols)
+    if (top + rows * cellH + pad <= 16000 || cols >= 12) break
+  }
+  const layout = { width, height: top + rows * cellH + pad, pad, gap, top, cols, tw, th, cellW, cellH,
+    title: `Contact sheet · ${results.length} frame(s) · ${mode}`, legend: 'Each pair: the design on the left, the built screen on the right. The frames the owner looks at come first, with a dark frame round each.' }
+  await diffPage.evaluate(pageSheet, { op: 'start', layout })
+  const dataUrl = file => { if (!file || !fs.existsSync(file)) return ''; const ext = path.extname(file).slice(1).toLowerCase(); return `data:image/${ext === 'jpg' ? 'jpeg' : ext};base64,${fs.readFileSync(file).toString('base64')}` }
+  // The owner's sample comes first, then every other frame, each group in frame order.
+  const ordered = [...results].sort((a, b) => (Number(b.ownerSample) - Number(a.ownerSample)) || a.id.localeCompare(b.id))
+  for (let index = 0; index < ordered.length; index++) {
+    const r = ordered[index]
+    await diffPage.evaluate(pageSheet, { op: 'draw', item: { index, id: r.id, name: r.name || '', verdict: r.verdict, sample: r.ownerSample, design: dataUrl(r.designPng), built: dataUrl(r.builtPng) } })
+  }
+  const file = path.join(args.out, 'contact-sheet.jpg')
+  fs.mkdirSync(args.out, { recursive: true })
+  fs.writeFileSync(file, Buffer.from(await diffPage.evaluate(pageSheet, { op: 'end' }), 'base64'))
+  return file
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -868,7 +1173,9 @@ async function pool(items, size, worker) {
 function selectFrames(args, frames, states) {
   let list = frames
   if (args.only) { const missing = args.only.filter(id => !frames.some(f => f.id === id)); if (missing.length) throw new Error(`unknown frame id(s): ${missing.join(', ')}`); list = list.filter(f => args.only.includes(f.id)) }
-  if (args.slice) list = list.filter(f => sliceFor(f, states[f.id]) === args.slice)
+  if (args.slice) list = list.filter(f => judgedIn(f, states[f.id]) === args.slice)
+  if (args.home) list = list.filter(f => sliceFor(f, states[f.id]) === args.home)
+  if (args.sample) list = list.filter(f => states[f.id] && states[f.id].owner_sample === true)
   if (args.section) list = list.filter(f => f.section === args.section || path.basename(path.dirname(f.png || '')) === args.section)
   return list
 }
@@ -922,6 +1229,25 @@ async function selfTest(args) {
   return ok ? 0 : 1
 }
 
+async function runList(args, shared, list, mode, query) {
+  const { browser, diffPage, thresholds } = shared
+  const ctx = { ...shared, args, query }
+  let done = 0
+  const results = await pool(list, args.concurrency, async frame => {
+    const r = await runFrame(ctx, frame)
+    done++
+    const m = r.metrics
+    const areas = m ? ` flow ${r.flowAreaPct.toFixed(1)}% accepted ${r.acceptedAreaPct.toFixed(1)}%${r.anchored ? ` anchored ${r.anchoredAreaPct.toFixed(1)}%` : ''}` : ''
+    console.log(`${String(done).padStart(3)}/${list.length} ${r.id} ${r.verdict.padEnd(6)} ${m ? `px ${m.strictPct.toFixed(2)}% blk ${m.coarsePct.toFixed(2)}%${areas}` : ''} ${r.reasons[0] ? '— ' + r.reasons[0] : ''}`)
+    return r
+  })
+  if (args.snapshot) return results
+  const extra = { changed: shared.lock.changed }
+  if (!args.audit && !args.boot) extra.contactSheet = await writeContactSheet(diffPage, args, results, mode)
+  writeReport(args, results, thresholds, mode, extra)
+  return results
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2))
   if (args.help) { console.log(HELP); return 0 }
@@ -931,34 +1257,51 @@ async function main() {
   const tokens = loadTokens(args.tokens)
   const list = selectFrames(args, frames, states)
   if (!list.length) throw new Error('no frames match')
+  // The fixtures are locked (COMPARE.md § 7). An unlisted change stops the run before any frame is opened.
+  const lock = fs.existsSync(args.states) ? checkLock(args.states, args.states === path.join(PKG, 'states', 'states.json')) : { changed: [], problems: [] }
+  if (lock.problems.length) { for (const p of lock.problems) console.error(`compare: ${p}`); console.error('compare: no frame was run'); return 2 }
+  if (lock.changed.length) { console.log(`${lock.changed.length} fixture(s) changed since the handover:`); for (const c of lock.changed) console.log(`  ${c.frame}: ${c.reason}`); console.log('') }
   const thresholds = args.strict ? STRICT : T
-  const mode = args.audit ? `layout audit: ${args.base}` : args.snapshot ? `snapshot of ${args.base || 'reference pages'}`
-    : args.base ? `app: ${args.base}${args.design ? ` vs baseline ${args.design}` : ''}${args.strict ? ' (strict)' : ''}`
-      : 'reference mode (reference/*.html where present, else the design image itself)'
   const { chromium } = loadPlaywright()
   const browser = await chromium.launch({ executablePath: chromiumPath() })
-  const diffPage = await (await browser.newContext()).newPage()
-  const ctx = { args, browser, states, tokens, thresholds, diffPage, sharedAccepts: loadSharedAccepts(args.assertions), errata: loadErrata(args.errata, states) }
-  let done = 0
+  const rawDiffPage = await (await browser.newContext()).newPage()
   // The diff page is shared, so diffs queue on it; rendering runs in parallel.
   let chain = Promise.resolve()
-  const serialDiff = { evaluate: (fn, arg) => (chain = chain.then(() => diffPage.evaluate(fn, arg), () => diffPage.evaluate(fn, arg))) }
-  ctx.diffPage = serialDiff
-  const results = await pool(list, args.concurrency, async frame => {
-    const r = await runFrame(ctx, frame)
-    done++
-    const m = r.metrics
-    console.log(`${String(done).padStart(3)}/${list.length} ${r.id} ${r.verdict.padEnd(6)} ${m ? `px ${m.strictPct.toFixed(2)}% blk ${m.coarsePct.toFixed(2)}%` : ''} ${r.reasons[0] ? '— ' + r.reasons[0] : ''}`)
-    return r
-  })
+  const diffPage = { evaluate: (fn, arg) => (chain = chain.then(() => rawDiffPage.evaluate(fn, arg), () => rawDiffPage.evaluate(fn, arg))) }
+  const changed = Object.fromEntries(lock.changed.map(c => [c.frame, c.reason]))
+  const shared = { browser, states, tokens, thresholds, diffPage, lock, changed, sharedAccepts: loadSharedAccepts(args.assertions), errata: loadErrata(args.errata, states) }
+  const n = (results, v) => results.filter(r => r.verdict === v).length
+
+  if (args.auditAll) {
+    // The three audit runs of COMPARE.md § 9. The address overrides are those of STATE-PAGE.md § 4.
+    const runs = [['dark', 'theme=dark', 'Dark theme'], ['largest', 'textSize=largest', 'largest text'], ['smallest', 'textSize=smallest', 'smallest text']]
+    let problems = 0
+    for (const [name, query, label] of runs) {
+      const out = path.join(args.out, `audit-${name}`)
+      console.log(`\naudit run: ${label} (${query}) → ${path.join(out, 'index.html')}`)
+      const results = await runList({ ...args, audit: true, out }, shared, list, `layout audit, ${label}: ${args.base}`, query)
+      const count = results.reduce((sum, r) => sum + (r.verdict === 'fail' ? Math.max(1, r.assertions.filter(a => !a.ok).length) : 0), 0)
+      console.log(`${label}: ${n(results, 'pass')} pass, ${n(results, 'fail')} fail, ${n(results, 'manual')} manual, ${count} problem(s)`)
+      problems += count
+    }
+    await browser.close()
+    console.log(`\naudit: ${problems} problem(s) in 3 runs`)
+    return problems ? 1 : 0
+  }
+
+  const mode = args.boot ? `boot check, steps skipped: ${args.base}` : args.audit ? `layout audit: ${args.base}` : args.snapshot ? `snapshot of ${args.base || 'reference pages'}`
+    : args.base ? `app: ${args.base}${args.design ? ` vs baseline ${args.design}` : ''}${args.strict ? ' (strict)' : ''}`
+      : 'reference mode (reference/*.html where present, else the design image itself)'
+  const results = await runList(args, shared, list, mode, '')
   await browser.close()
   if (args.snapshot) { console.log(`saved ${results.filter(r => r.verdict === 'saved').length} screenshot(s) to ${args.snapshot}`); return results.some(r => r.verdict !== 'saved') ? 1 : 0 }
-  writeReport(args, results, thresholds, mode)
-  const n = v => results.filter(r => r.verdict === v).length
   const kinds = k => results.filter(r => r.kind === k).length
-  console.log(`\n${n('pass')} pass, ${n('fail')} fail, ${n('manual')} manual → ${path.join(args.out, 'index.html')}`)
-  console.log(`kinds: ${kinds('pixel')} pixel, ${kinds('structural')} structural, ${kinds('manual')} manual · ${results.filter(r => r.errata.length).length} frame(s) carry an erratum · tokens: ${Object.keys(tokens.base).length} from ${path.relative(PKG, args.tokens) || args.tokens}`)
-  return n('fail') ? 1 : 0
+  console.log(`\n${n(results, 'pass')} pass, ${n(results, 'fail')} fail, ${n(results, 'manual')} manual → ${path.join(args.out, 'index.html')}`)
+  if (args.boot) { console.log(`boot: ${n(results, 'fail')} of ${results.length} fixture(s) failed the boot check`); return n(results, 'fail') ? 1 : 0 }
+  if (!args.audit) console.log(`contact sheet → ${path.join(args.out, 'contact-sheet.jpg')}`)
+  const judged = args.slice ? ` · acceptance run of ${args.slice}` : args.home ? ` · work in progress (--home ${args.home}): not an acceptance run` : ''
+  console.log(`kinds: ${kinds('pixel')} pixel, ${kinds('structural')} structural, ${kinds('manual')} manual · ${results.filter(r => r.errata.length).length} frame(s) carry an erratum · tokens: ${Object.keys(tokens.base).length} from ${path.relative(PKG, args.tokens) || args.tokens}${judged}`)
+  return n(results, 'fail') ? 1 : 0
 }
 
 main().then(code => process.exit(code), error => { console.error(`compare: ${error.message}`); process.exit(2) })

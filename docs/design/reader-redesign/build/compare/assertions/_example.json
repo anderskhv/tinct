@@ -8,7 +8,10 @@
     { "name": "chapter line in the header", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Chapter 1 — Loomings" },
     { "name": "no notebook button", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0 },
     { "name": "left page", "selector": "[data-testid=\"nr-page-left\"]", "box": { "x": 64, "y": 97, "width": 656, "height": 720 } },
-    { "name": "left folio", "selector": "[data-testid=\"nr-folio-left\"]", "text": "2" }
+    { "name": "left folio", "selector": "[data-testid=\"nr-folio-left\"]", "text": "2" },
+    { "name": "margin number 1", "selector": "[data-testid=\"nr-margin-number\"][data-number=\"1\"]", "attrs": { "data-compare": "anchored" },
+      "anchored": { "dy": 5 }, "box": { "x": 98, "y": 290, "width": 30, "height": 13.5 } },
+    { "name": "progress line", "selector": "[data-testid=\"nr-progress\"]", "text": "14% of chapter" }
   ],
   "accept": []
 }

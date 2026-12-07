@@ -108,7 +108,7 @@ Reference frame: F025. Device scale of the pictures: 2x.
 
 | Measure | Value | Measured from |
 |---|---|---|
-| Top bar | 92px high: 50px status area + 42px bar; padding 50px 22px 0 | box and padding of .ptop |
+| Top bar | 92px high: 50px top safe-area inset + 42px bar; padding 50px 22px 0. The 50px is `env(safe-area-inset-top, 0px)`, 0 on a device with no inset ("Geometry as formulas of the window", Phone upright) | box and padding of .ptop |
 | Text block | x 26px, y 112px, 338 x 627px (22 lines of 28.5px) | box of .pbody |
 | Side margins | 26px / 26px |  |
 | Top bar to text | 20px |  |
@@ -284,16 +284,141 @@ Reference frame: F323. Device scale of the pictures: 1x.
 | Folio (one, centred on the fold) | `.pg.L > .fol` | F323 | 392 | 772 | 656 | 17 |
 | Foot line | `.foot` | F323 | 0 | 852 | 1440 | 18 |
 
+### Text size: production scale value → px
+
+The text-size control is production's: a setting from 0.8 to 2.2 in steps of 0.1 (`app/src/lab/labPrefs.ts:40-41`, `app/src/lab/LabV2Sheet.tsx:417-426`). Do not add a setting and do not store px (`../DESIGN-RULES.md` 2.9).
+
+1. **The default setting `d`** is the setting of a reader who has never moved the slider. Production computes it (`labReadingFontSize()`, `labPrefs.ts:895`). On the phone surface `d` = 1.0 (`labPrefs.ts:47`). On the desktop surface `d` = `round(window width × 0.00077 × 10) ÷ 10`, held between 1.0 and 1.4 (`labDesktopDefaultFontSize()`, `labPrefs.ts:883-888`). A phone held sideways and a tablet are on the desktop surface when they show the margin reader, the spread or the tall page, so they use the desktop formula.
+2. **The size of book text** = frame size × setting ÷ `d`, where the frame size is the layout's size in the table and `d` is the default for the window the reader has now. A reader who has never moved the slider therefore reads at the frame size at every window width.
+3. **Everything set in em follows the text size**: line height (1.5 × the size), the first-line indent, the initial (row "Two-line initial" below), margin numbers and card text scale by the same factor, setting ÷ `d`.
+4. **Measures and page margins do not follow the text size.** They follow the window ("Geometry as formulas of the window").
+
+The table gives the px for every setting at the window of the layout's frame. Column `d` is the default setting at that window; its px is the frame size.
+
+| Layout | Surface | Frame window | Frame | `d` | 0.8 | 0.9 | 1.0 | 1.1 | 1.2 | 1.3 | 1.4 | 1.5 | 1.6 | 1.7 | 1.8 | 1.9 | 2.0 | 2.1 | 2.2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Two-page spread | desktop | 1440 x 900 | F021 | 1.1 | 14.18 | 15.95 | 17.73 | **19.5** | 21.27 | 23.05 | 24.82 | 26.59 | 28.36 | 30.14 | 31.91 | 33.68 | 35.45 | 37.23 | 39 |
+| Compare | desktop | 1440 x 900 | F323 | 1.1 | 14.18 | 15.95 | 17.73 | **19.5** | 21.27 | 23.05 | 24.82 | 26.59 | 28.36 | 30.14 | 31.91 | 33.68 | 35.45 | 37.23 | 39 |
+| Margin reader | desktop | 1440 x 900 | F017 | 1.1 | 15.64 | 17.59 | 19.55 | **21.5** | 23.45 | 25.41 | 27.36 | 29.32 | 31.27 | 33.23 | 35.18 | 37.14 | 39.09 | 41.05 | 43 |
+| Narrow window, one pane | desktop | 1100 x 760 | F035 | 1.0 | 15.6 | 17.55 | **19.5** | 21.45 | 23.4 | 25.35 | 27.3 | 29.25 | 31.2 | 33.15 | 35.1 | 37.05 | 39 | 40.95 | 42.9 |
+| Tablet flat (the spread) | desktop | 1366 x 1024 | F034 | 1.1 | 14.18 | 15.95 | 17.73 | **19.5** | 21.27 | 23.05 | 24.82 | 26.59 | 28.36 | 30.14 | 31.91 | 33.68 | 35.45 | 37.23 | 39 |
+| Tablet upright (one tall page) | desktop | 1024 x 1366 | F032 | 1.0 | 15.6 | 17.55 | **19.5** | 21.45 | 23.4 | 25.35 | 27.3 | 29.25 | 31.2 | 33.15 | 35.1 | 37.05 | 39 | 40.95 | 42.9 |
+| Phone sideways | desktop | 844 x 390 | F026 | 1.0 | 14 | 15.75 | **17.5** | 19.25 | 21 | 22.75 | 24.5 | 26.25 | 28 | 29.75 | 31.5 | 33.25 | 35 | 36.75 | 38.5 |
+| Phone upright | phone | 390 x 844 | F025 | 1.0 | 15.2 | 17.1 | **19** | 20.9 | 22.8 | 24.7 | 26.6 | 28.5 | 30.4 | 32.3 | 34.2 | 36.1 | 38 | 39.9 | 41.8 |
+
+Default setting at other desktop window widths: 1.0 up to 1363px; 1.1 from 1364px to 1493px; 1.2 from 1494px to 1623px; 1.3 from 1624px to 1753px; 1.4 from 1754px.
+
+### Geometry as formulas of the window
+
+`W` and `H` are the window's width and height in CSS px. Nothing is fixed to a frame's window (`../DESIGN-RULES.md` 4.9). Each formula gives the frame's number at the frame's window; the last column shows it. Which layout a window gets is production's decision and does not change (`app/src/lab/labChrome.ts:141-157`, `app/src/lab/labDesktopLayout.ts:65-99`), except for the one pane (`../states/NEW-BEHAVIOUR.md` N-05).
+
+**Two-page spread and Compare, desktop, `W` from 1101px**
+
+| Measure | Formula | At 1440 x 900 (F021) |
+|---|---|---|
+| Header | 56px high, full width | 56 |
+| Book width | `W − 128`, at most 1312px; the book is centred | 1312 |
+| Room left and right of the book | `(W − book width) ÷ 2` | 64 |
+| Book top | 97px | 97 |
+| Book height | `H − 180` | 720 |
+| Page width | book width ÷ 2 | 656 |
+| Page margins | outer 74px, inner 50px, top 70px, bottom 65px | 74, 50, 70, 65 |
+| Text block | `page width − 124` wide, `H − 315` high. It holds as many whole lines as fit | 532 x 585 (20 lines of 29.25px) |
+| Foot line | box top = book bottom + 35px | 852 |
+
+Production's spread has no room and no board: the two leaves fill the window. Under the switch these production values are replaced (`app/src/lab/lab.css:7119-7122`): `--desktop-pad-x` `clamp(28px, 3vw, 64px)` becomes the outer margin 74px; `--desktop-gutter` 56px becomes 100px (two inner margins); `--desktop-pad-top` 12px becomes 70px; `--desktop-pad-bottom` 30px becomes 65px. The room round the book (64px, 41px above, 83px below) is new. Production's narrower values for windows up to 1100px (`lab.css:7358-7362`) are not used: such a window shows the one pane.
+
+**Narrow window, one pane, desktop, `W` up to 1100px**
+
+| Measure | Formula | At 1100 x 760 (F035) |
+|---|---|---|
+| Header | 56px high, full width | 56 |
+| Page width | 656px, or `W − 48` when that is less; the page is centred | 656 (room 222 each side) |
+| Book top | 95px | 95 |
+| Book height | `H − 164` | 596 |
+| Page margins | left `74 × page width ÷ 656`, right `50 × page width ÷ 656`, top 50px, bottom 60px | 74, 50, 50, 60 |
+| Text block | `page width × 532 ÷ 656` wide, `H − 274` high | 532 x 486 |
+| Foot line | box top = book bottom + 21px | 712 |
+
+**Tablet flat (the spread), tablet in landscape**
+
+| Measure | Formula | At 1366 x 1024 (F034) |
+|---|---|---|
+| Header | 56px high, full width | 56 |
+| Book width | `W − 86`; the book is centred | 1280 (room 43 each side) |
+| Book top | 92px | 92 |
+| Book height | `H − 184` | 840 |
+| Page margins | outer 66px, inner 42px, top 76px, bottom 59px | 66, 42, 76, 59 |
+| Text block | `page width − 108` wide, `H − 319` high | 532 x 705 |
+| Foot line | box top = book bottom + 38px | 970 |
+
+**Tablet upright (one tall page), tablet in portrait**
+
+| Measure | Formula | At 1024 x 1366 (F032) |
+|---|---|---|
+| Header | 56px high, full width | 56 |
+| Page width | 788px, or `W − 48` when that is less; the page is centred | 788 (room 118 each side) |
+| Book top | 97px | 97 |
+| Book height | `H − 176` | 1190 |
+| Text block | 532px wide, or `page width − 96` when that is less, centred in the page; `H − 306` high; top margin 70px, bottom margin 60px | 532 x 1060 |
+| Foot line | box top = book bottom + 31px | 1318 |
+
+**Margin reader, desktop, `W` from 1101px**
+
+| Measure | Formula | At 1440 x 900 (F017, F018) |
+|---|---|---|
+| Header | 56px high, full width | 56 |
+| Scroll area | from y 56px to `H − 14` | 56 to 886 |
+| Room left of the sheet | `W × 104 ÷ 1440`, held between 64px and 112px | 104 |
+| Room right of the notes column | 22px, and all the width the other parts do not use | 22 |
+| Gap between the sheet and the notes column | 30px | 30 |
+| Notes column | 300px when `W` is 1440px or more. Below 1440px it is the first part to narrow: `300 − (1440 − W)`, never less than 240px. It reaches 240px at `W` = 1380px | 300 |
+| Sheet width | `W − room left − 30 − notes column − 22`, at most 984px | 984 |
+| Text measure | 620px, centred in the sheet | 620 |
+| Sheet padding left and right | `(sheet width − 620) ÷ 2` | 182 |
+| Sheet padding top and bottom | 84px and 56px (64px when the sheet ends with the chapter-end line) | 84, 56 |
+| Open card | starts 4px left of the notes column and is 4px wider than it | x 1114, 304 wide |
+
+At `W` = 1101px the formulas give: room left 79.5px, notes column 240px, sheet 729.5px, sheet padding 54.75px, measure 620px. The notes column narrows first (from 1440px down to 1380px); below 1380px the sheet narrows and the measure stays 620px. A window up to 1100px shows the one pane, not the margin reader.
+
+Under the switch these production values are replaced (`app/src/lab/sharedReader/continuousReader.css:35-40`): the measure `clamp(40rem, 50vw, 52rem)` becomes 620px; `--continuous-paper-pad` `clamp(28px, 3.4vw, 54px)` becomes the sheet padding above; the left margin `clamp(4rem, 7vw, 7rem)` becomes the room left of the sheet above; the card rail `clamp(20rem, 28vw, 26rem)` becomes the gap, the notes column and the 22px.
+
+**Phone sideways (margin reader on a phone), `W` from 740px**
+
+| Measure | Formula | At 844 x 390 (F026) |
+|---|---|---|
+| Header | none; the sheet fills the height | none |
+| Sheet | x 30px, `W − 234` wide | x 30, 610 wide |
+| Text measure | `sheet width − 90` (padding 50px left, 40px right) | 520 |
+| Margin numbers | 20px right of the sheet, boxes 22 x 22px | x 660 |
+| Card | 300px wide; its right edge is 160px from the right edge of the window | x 384 to 684 |
+
+**Phone upright**
+
+`T` is the top safe-area inset. The new reader reads it through the token `--nr-safe-top`, whose value is `env(safe-area-inset-top, 0px)`, as production's phone top bar reads the inset (`app/src/lab/lab.css:2169`). The frames draw `T` = 50px: the empty band at the top of every phone frame is this inset and nothing else (`../DESIGN-RULES.md` 4.10). On a device with no inset `T` is 0 and everything below moves up by 50px. The state page sets `T` to 50px for phone fixtures (`../build/STATE-PAGE.md` § 3, key `safeAreaTop`).
+
+| Measure | Formula | At 390 x 844, `T` = 50 (F025) |
+|---|---|---|
+| Top bar | `T + 42` high; its padding is `T` 22px 0 | 92 |
+| Text block | x 26px, y `T + 62`, `W − 52` wide | x 26, y 112, 338 wide |
+| Text block height | the largest whole number of lines that fits in `H − T − 167` | 627 (22 lines of 28.5px) |
+| Foot line | box top = `H − 43`, 17px high | 801 |
+| Bottom sheets and the audio ribbon | joined to the foot of the window | § 3 |
+
+The frames draw no bottom inset. On a device with a bottom safe-area inset the foot line, the ribbon and the bottom sheets keep clear of it by adding `env(safe-area-inset-bottom, 0px)` under themselves, as production's phone footer does (`lab.css:6302`, `:6363`) (designer default).
+
 ### Rules that hold in every layout
 
 | Rule | Value |
 |---|---|
 | Line height of book text | 1.5 x the font size |
 | Paragraphs | justified; no space between paragraphs; first-line indent 1em on spread and phone, 1.2em in the margin reader and phone sideways; none on the first paragraph of a chapter |
-| Hyphenation | as production does it today (`../DESIGN-RULES.md` 2.4). No word is hyphenated in any picture, because the frames set `hyphens:auto` but name no language. Line breaks in book text may therefore differ from the pictures (`inconsistencies.md` § 1, row 15). |
+| Hyphenation | as production does it today (`../DESIGN-RULES.md` 2.4). No word is hyphenated in any picture, because the frames set `hyphens:auto` but name no language. The state page therefore turns hyphenation off unless a fixture sets `hyphenation: true`, so that the compared screenshot breaks lines as the picture does (`../build/STATE-PAGE.md` § 3, key `hyphenation`; `inconsistencies.md` § 1, row 15). |
 | Initial (drop cap) | square: 71px on the spread, 79px in the margin reader and phone sideways, 62px on the phone; floats left; margin-top 8px (phone 7px), margin-right 0.15 x its size (10.65px, 11.85px, 9.3px) |
 | Chapter head rule | 62% of the measure wide, 3px high, centred, radial gradient from ink to transparent |
-| Window height other than 900px (spread) | header 56px and the margins stay; the page and the text block grow or shrink in whole lines of 29.25px (designer default) |
+| Window sizes other than the frames' | "Geometry as formulas of the window" above |
+| Text sizes other than the frames' | "Text size: production scale value → px" above |
+| Two-line initial | The initial is three lines deep. It is two lines deep when the three-line initial would be wider than a third of the text block: `three-line side × setting ÷ d > text block width ÷ 3` (`../DESIGN-RULES.md` 17.4). Two-line side = three-line side − one line of text, at the same text size: 41.75px on the spread (71 − 29.25), 46.75px in the margin reader (79 − 32.25), 33.5px on the phone upright (62 − 28.5), 52.75px on the phone sideways (79 − 26.25), each × setting ÷ `d`. Its margins stay: top 8px (phone 7px), right 0.15 × its side. At the frames' windows the test gives: phone upright, two lines from setting 1.9 (text 36.1px); phone sideways, two lines at setting 2.2 (text 38.5px); spread, Compare, margin reader, one pane and both tablet layouts, never within the range. In a narrower window apply the same test to that window's text block (designer default for the two-line side). |
 
 ## 2. Panels, cards and the audio ribbon
 
@@ -386,7 +511,9 @@ Width and height are the drawn box. Where the drawn box is smaller than 44 x 44 
 | Ribbon: speed chip | spread | F214 | 1279.8 | 833.5 | 34.2 | 25 | 999px | Hit area 44px high on phone (designer default). |
 | Speed tray row | margin | F228 | 948 | 721.5 | 96 | 31 | 0px |  |
 | Talk: end call | spread | F185 | 1317 | 329 | 54 | 54 | 50% |  |
-| Margin number | spread | F021 | 98 | 290 | 30 | 13.5 | 0px | Hit area 44 x 44 centred on the figure (designer default). |
+| Margin number | spread | F021 | 98 | 290 | 30 | 13.5 | 0px | Hit area 44px wide and one text line high, centred on the figure (designer default). Two numbers on neighbouring lines never share a hit area. |
+| Header: stop ■ | spread | F021 (drawn there as ▶) | 1310.4 | 23 | 10 | 10 | 0px | Shown in place of ▶ while the ribbon is up (`../DESIGN-RULES.md` 13.4). A filled square, 10 x 10px, centred in the ▶ icon's 16 x 16px box, in the colour of ▶ (`--nr-chrome` on the spread, `--nr-chrome-paper` in the margin reader). The ▶ glyph is 8 x 10px. No frame draws ■. Hit area as "Header: play icon". |
+| Header: stop ■, phone | phone | F025 (drawn there as ▶) | 324.5 | 66.3 | 9.4 | 9.4 | 0px | A filled square, 9.4 x 9.4px, centred in the ▶ icon's 15 x 15px box, in `--nr-ink`. The ▶ glyph is 7.5 x 9.4px. Hit area 44 x 44 (designer default). |
 
 ## 5. Components
 
@@ -553,7 +680,7 @@ Frames: F063, F064, F065, F067, F070. F067 = on a saved highlight ("Remove"). F0
 
 | Part | Selector | Where | Width x height | Type | Colour | Fill | Border | Radius | Shadow | Padding | Text in the frame |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Selection bar | `.cv > div.sbar` | spread: F063, F067, F070 | 331.6 x 42 | ui 500 14px/14px | #1a1712 | #f6f2ea | none | 12px | rgba(32,26,19,0.15) 0px 0px 0px 1px, rgba(0,0,0,0.24) 0px 10px 26px 0px | 0px 5px 0px 4px |  |
+| Selection bar | `.cv > div.sbar` | spread: F063, F066 (331.6 wide: ⁂, Ask, Explain, Simplify, ···); F067, F070, F071 (510.8 wide: the same and the five swatches, with "Remove" on a saved highlight). The width follows the content | 331.6 x 42 or 510.8 x 42 | ui 500 14px/14px | #1a1712 | #f6f2ea | none | 12px | rgba(32,26,19,0.15) 0px 0px 0px 1px, rgba(0,0,0,0.24) 0px 10px 26px 0px | 0px 5px 0px 4px |  |
 | The ⁂ sign | `.sbar > span.ast` | spread: F063, F067, F070; margin: F064 | 10.9 x 19 | book 400 15px/normal | #1f4a5c | none | none | 0px | none | 0px | ⁂ |
 | One button of the selection bar | `.sbar > span.b` | spread: F063, F067, F070; margin: F064 | 45.2 x 32 | ui 500 14px/14px | #1a1712 | none | none | 8px | none | 0px 10px | Ask |
 | The three dots of More | `.b.more > span.dots` | spread: F063, F070 | 17 x 14 | ui 700 14px/14px, tracking 1px | #4a443a | none | none | 0px | none | 0px | ··· |
@@ -724,6 +851,7 @@ Frames: F021, F018, F026, F082, F034, F319. AI number #9fb0b6, your number #a67c
 | The note's number | `.mn.mine > span.k` | margin: F018 | 16 x 17 | book 500 13px/normal, tracking 1.04px, uppercase | #a67c12 | none | none | 0px | none | 0px | 2 |
 | The note's label ("explain", "your note") | `.mn.mine > div.mlb` | margin: F018 | 284 x 16 | book 400 12px/normal, tracking 1.68px, small caps | #8a6a1f | none | none | 0px | none | 0px | your note |
 | The note's text | `.mn.mine > div.tx` | margin: F018 | 284 x 46.2 | book 400 16.5px/23.1px italic | #2a251e | none | none | 0px | none | 0px | Everyone ends up at the edge, staring. S |
+| Stack mark | `.pg.L > div.mk` and `.pg.L > div.mk.mine` in one place | spread: F082 | 30 x 13.5 | book 500 13.5px/13.5px | #9fb0b6 and #a67c12 | none | none | 0px | none | 0px | 1 and 2, one on the other. When two or more notes start on the same line, their numbers are drawn in the same box (x 98, y 494.75 in F082), each in its own colour, in order, the last on top. No other glyph marks the stack. A click on the box opens the chooser card of F082. A note that starts on the next line has its own box one line lower (number 3, y 524) |
 | One sideways margin number (mine) | `.snums > div.snum.mine` | phone sideways: F026 | 22 x 22 | book 500 13px/13px | #a67c12 | none | none | 50% | none | 0px | 2 |
 | One sideways margin number | `.snums > div.snum` | phone sideways: F026 | 22 x 22 | book 500 13px/13px | #9fb0b6 | none | none | 50% | none | 0px | 3 |
 | Margin number on the spread and phone | `.pg.L > div.mk` | spread dark: F319 | 30 x 13.5 | book 500 13.5px/13.5px | #8f8b84 | none | none | 0px | none | 0px | 1 |

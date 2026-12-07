@@ -10,13 +10,13 @@ Related files: [`../DESIGN-RULES.md`](../DESIGN-RULES.md) wins over this file. B
 
 ## 0. Ground rules
 
-0.1 **Sources.** Every value below names its source:
+0.1 **Sources.** Every value below names its source. The three design sources are in [`sources/`](sources/). They record where a value came from. Do not take a value from them: this file holds every value, and where a source differs from this file, this file is right.
 
 | Short name | Source |
 |---|---|
-| `opening` | `docs/design/book-opening-motion-2026-12-04.html` (the opening the owner approved) |
-| `audio` | `docs/design/audio-v2-2026-12-07.html` (timings only; the trail colour is `#6a6256`, DESIGN-RULES 13.5) |
-| `notes` | `docs/design/notes-on-the-spread-2026-12-07.html` (cards and margin numbers) |
+| `opening` | [`sources/book-opening-motion-2026-12-04.html`](sources/book-opening-motion-2026-12-04.html) (the opening the owner approved) |
+| `audio` | [`sources/audio-v2-2026-12-07.html`](sources/audio-v2-2026-12-07.html) (timings only; the trail colour is `#6a6256`, DESIGN-RULES 13.5) |
+| `notes` | [`sources/notes-on-the-spread-2026-12-07.html`](sources/notes-on-the-spread-2026-12-07.html) (cards and margin numbers) |
 | `production` | the live reader, cited as `app/src/lab/<file>:<line>` on `origin/main` |
 | `(designer default)` | no source exists; the value is defined here, in the same family as the sourced ones, and is binding like every other value. All of them are collected in [`../DESIGNER-DEFAULTS.md`](../DESIGNER-DEFAULTS.md). |
 
@@ -43,7 +43,7 @@ Related files: [`../DESIGN-RULES.md`](../DESIGN-RULES.md) wins over this file. B
 
 0.6 **Interruption, in general.** A motion never blocks input. A second trigger of the same motion finishes the first at once (jump to its end state) and starts the new one. Escape, a click, a key press or a scroll during the opening finishes it at once (`opening`: `anims.forEach(a => a.finish())`).
 
-0.7 **The reading place.** No motion may write, move or lose the reading place. Position writes follow `app/src/lab/labPosition.ts` and the invariants in the repository's `CLAUDE.md`. A motion that changes what is on screen (M-06, M-07, M-31) runs after the place is settled, never before.
+0.7 **The reading place.** No motion may write, move or lose the reading place. Position writes follow `app/src/lab/labPosition.ts` and the invariants in `AGENTS.md` on `origin/main`, "Reader And Position Invariants", which apply to `src/lab/labPosition*`. A motion that changes what is on screen (M-06, M-07, M-31) runs after the place is settled, never before.
 
 0.8 **Text never moves** when a card, panel, sheet, ribbon or chip appears on the spread or the phone page (DESIGN-RULES 5.6). The only layouts where text moves are the margin reader (it scrolls) and a real change of page.
 
@@ -189,7 +189,7 @@ Reduced motion: key scrolling is instant (`app/src/lab/sharedReader/readerScroll
 
 Frames: F021 rd-show (lit), F022 rd-dim (dimmed), F018 mr-read (see `../ERRATA.md`: the frame is drawn lit; the rule is that it fades). Demo: "M-09".
 
-One behaviour for the desktop header in both desktop layouts:
+One behaviour for the desktop header in both desktop layouts. The header is lit when the reader opens (`production` `app/src/lab/LabApp.tsx:985`). It stays lit until a row of "What makes it quiet" applies. A fixture sets the state with its `header` key (`"lit"` or `"quiet"`, `../build/STATE-PAGE.md`); the reader exposes the quiet state as `data-quiet` on `nr-header`.
 
 | | Lit | Quiet |
 |---|---|---|
@@ -222,7 +222,7 @@ What brings it back:
 | Margin reader | an upward scroll of `8px` or more | (designer default; rule: DESIGN-RULES 6.8) |
 | Both | the reader reaches a chapter end line or the top of the book | (designer default) |
 
-Audio does not change this: the header goes quiet during narration like at any other time (F214, F222); the ■ stop returns with the header.
+Audio does not change this: the header goes quiet during narration like at any other time (F214, F222). While the ribbon is up the lit header shows ■ where ▶ stands (DESIGN-RULES 13.4); ■ fades and returns with the other controls.
 Phone: **keep production**. The top bar's quiet state is `opacity var(--lab-quiet-chrome-opacity, .58)`, `160 ms` `ease` (`app/src/lab/lab.css:3269-3273`); a page turn quiets it (`app/src/lab/LabApp.tsx:8509`); a tap in the centre of the page toggles it (`app/src/lab/LabApp.tsx:8287`, `:8515`).
 Reduced motion and e-ink: the same states, changed in `0 ms`.
 
@@ -231,14 +231,18 @@ Reduced motion and e-ink: the same states, changed in `0 ms`.
 Frames: F111 s-a-mr, F112 s-a-sp (contents), F141 rnow-d, F146 f-appearance-mr, F155 f-tmenu-mr, F156 f-tmenu-sp, F295 r8-ed-open-d. Demo: "M-10".
 Applies to: every desktop header control (chapter line, book title, edition, Aa, t) in the margin reader, spread, Compare, tablet upright, tablet flat and narrow window. All values (designer default); the easings are the card easings from `notes`, so panels and cards move alike.
 
+The bar (DESIGN-RULES 9.2a). While any panel is open, the whole bar, from the window's left edge to its right edge, has the panel's paper colour `--nr-panel`, and every word and control in it is ink (`../tokens/measurements.md`, row "Desktop header bar (56 px)"). On the spread, in Compare, tablet upright, tablet flat and the narrow window the bar changes from dark to paper (F112, F156, F295). In the margin reader the bar changes from the light room colour `--nr-room-margin` to the panel's paper (F111, F146, F155). The bar returns to its own colour when the last panel closes.
+
+The scrim (DESIGN-RULES 9.3). These panels put no scrim over the page: Appearance, Advanced, Font, the desktop chat panel, the Talk panel, catch me up. Every other panel does. INTERACTION R-072 and R-073 list them.
+
 Opening, total `220 ms`:
 
 | Time (ms) | What moves | From → to | Easing |
 |---|---|---|---|
-| 0 – 120 | The stretch of header above the panel (same left and right edges as the panel) | transparent → paper; its text → ink | `ease` |
+| 0 – 120 | The whole bar, edge to edge | its own colour → `--nr-panel`; its text and controls → ink | `ease` |
 | 0 – 220 | The panel, hanging from the header's bottom edge | `clip-path: inset(0 0 100% 0)` → `inset(0)` (it unrolls downward; it does not slide or scale) | `card-out` |
 | 80 – 200 | The panel's content | `opacity 0 → 1` | `ease-out` |
-| 0 – 220 | The scrim over the page (not for Appearance, Advanced, Font) | `opacity 0 → 1` | `ease-out` |
+| 0 – 220 | The scrim over the page (only for a panel that has one) | `opacity 0 → 1` | `ease-out` |
 | 0 | The trigger's ∨ | becomes ∧ | — |
 
 Closing, total `160 ms` (+ the bar):
@@ -247,14 +251,14 @@ Closing, total `160 ms` (+ the bar):
 |---|---|---|---|
 | 0 – 160 | The panel | `clip-path: inset(0)` → `inset(0 0 100% 0)` | `card-in` |
 | 0 – 160 | The content and the scrim | `opacity 1 → 0` | `ease-in` |
-| 120 – 240 | The header stretch | paper → transparent; text → header ink | `ease` |
+| 120 – 240 | The whole bar | `--nr-panel` → its own colour; its text and controls → header ink | `ease` |
 
 The panel's shadow is clipped with it; let the clip extend `60px` below the panel at the end state so the shadow shows.
 
 | Case | Motion |
 |---|---|
-| Opening another header panel while one is open | The old panel is removed in `0 ms`. The paper stretch moves to the new trigger in `0 ms`. The new panel opens with the table above. The scrim stays (no flicker). |
-| From a scrimmed panel to an Aa panel, or back | The scrim fades out or in over `160 ms` `ease-out` |
+| Opening another header panel while one is open | The old panel is removed in `0 ms`. The bar stays paper. The new panel opens with the table above. The scrim stays when both panels have one (no flicker). |
+| From a panel with a scrim to a panel without one, or back | The scrim fades out or in over `160 ms` `ease-out` |
 | Into a sub-panel (t menu → Book settings; Appearance → Advanced → Font) and back with ← | The panel's height changes over `150 ms` `ease` (the value production uses for its popup's height, `app/src/lab/lab.css:717`); the old content goes in `0 ms`; the new content fades in `120 ms` `ease-out` |
 | Contents ↔ notes & highlights tab; the search field replacing the top row | The content cross-fades: out `0 ms`, in `120 ms` `ease-out`. The panel's height changes over `150 ms` `ease` |
 | A setting changed in Aa | The page updates at once (see M-30, M-31). The panel does not move |
@@ -530,10 +534,10 @@ Frames: F219 m-A-book-load-0, F221 s-A-book-load-0, F223 p-A-book-load-0 (loadin
 
 | Detail | Motion | Source |
 |---|---|---|
-| The header ▶ | becomes ■ in `0 ms` when the ribbon starts to arrive; back to ▶ when it has left | DESIGN-RULES 13.4 |
+| The header ▶ | becomes ■ in `0 ms` when the ribbon starts to arrive; back to ▶ when it has left. ■ is a filled square as tall as the ▶ glyph, in the same colour and place (size: `../tokens/measurements.md`, row "Header: stop ■"). At the end of the book the header shows ▶ while the ribbon is still up (M-25) | DESIGN-RULES 13.4, 13.4a |
 | Loading | A spinner on the ribbon's play disc: one turn per `900 ms`, `linear`, endless. Still under reduced motion | **keep production** `app/src/lab/lab.css:7` |
-| A message on the ribbon (errors, limits, "back to the voice ↓") | The label text cross-fades: out `120 ms`, in `120 ms`, `ease` | (designer default) |
-| When the ribbon leaves | On stop (the header ■). Also when a page is turned while narration is paused (**keep production**, `app/src/lab/LabApp.tsx:5240-5246`); while narration plays it stays up wherever the reader goes | `production` |
+| A message on the ribbon (errors, limits, "back to the voice ↓", "cancel" while loading) | The label text cross-fades: out `120 ms`, in `120 ms`, `ease` | (designer default) |
+| When the ribbon leaves | On stop (the header ■). Also when a page is turned while narration is paused (**keep production**, `app/src/lab/LabApp.tsx:5240-5246`); while narration plays it stays up wherever the reader goes. The end-of-book ribbon leaves as M-25 says | `production` |
 | "back to the voice ↓" | Shown after the spoken word has been off screen for `500 ms`; withdrawn in `0 ms` when the word is on screen again | **keep production** `LISTEN_PILLS_SETTLE_MS`, `app/src/lab/LabApp.tsx:326` |
 
 Text never reflows when the ribbon arrives. In the margin reader and on the phone the ribbon covers the bottom of the view; the follow line (M-25) keeps the spoken word clear of it.
@@ -568,7 +572,7 @@ Frames: F234 end-m-book-follow, F235 end-m-book-rest, F236 end-m-book-title, F23
 | The reader scrolls or turns away from the voice | Following stops at once. After `500 ms` the ribbon offers "back to the voice ↓" (M-23). Choosing it (designer default): margin reader — glide to the spoken word with the same `0.45 s` time constant; spread and phone — go to the spoken page in `0 ms` (no turn) |
 | The last word of a chapter | The wash leaves that word (`160 ms`); the trail stays grey. The voice rests `2000 ms`. Nothing moves during the rest |
 | After the rest | Margin reader: the glide carries on to the next sheet's chapter head; the voice reads the chapter number and name, then the text. Spread: M-06 if the next chapter starts over the page (F238–F241). Phone: M-07 |
-| The last word of the book | The wash leaves that word (`160 ms`); the trail stays grey. The ribbon's ‖ becomes ▶ and its label becomes "the end · moby-dick · ↺ replay · back to library" (F237, F242, F247) with the label cross-fade (M-23). The ribbon stays until the reader acts |
+| The last word of the book | The wash leaves that word (`160 ms`); the trail stays grey. The ribbon's ‖ becomes ▶ and its label becomes "the end · moby-dick", with the two links "↺ replay" and "back to the library" (F237, F242, F247; the frames' "back to library" is an erratum), with the label cross-fade (M-23). The header ■ becomes ▶ in `0 ms`; pressing it does what "replay" does. The ribbon leaves (M-23 "Out") when the reader turns back a page, opens another chapter or leaves the book (DESIGN-RULES 13.4a) |
 
 Reduced motion (designer default): the margin reader moves to the next line's place in `0 ms` each time the spoken line changes, in place of the glide; turns follow M-06 / M-07's replacement. E-ink: the same as reduced motion.
 
@@ -657,7 +661,7 @@ Reduced motion and e-ink: `0 ms` for all.
 ### M-32 — Compare: paragraphs lining up
 
 Frames: F323 cmp-c, F324 cmp-c-open, F325 cmp-c-next.
-Paragraph n starts at the same height on both pages; the left page dictates (DESIGN-RULES 16.1). The alignment is part of layout: it is computed before the spread is shown and nothing animates into place.
+Paragraph n starts at the same height on both pages: the page with the shorter paragraph gains the space after it. The left page dictates where pages break. When the right page's last paragraph is longer than the room the left page gives it, the rest continues at the top of the next right-hand page, and both pages are level again from the next paragraph (DESIGN-RULES 16.1; INTERACTION R-163). The alignment is part of layout: it is computed before the spread is shown and nothing animates into place.
 
 | Event | Motion |
 |---|---|
@@ -676,7 +680,7 @@ Reduced motion and e-ink: as M-06.
 ### M-33 — Talk states
 
 Frames: F198 r8-talk-conn-d, F199 r8-talk-think-d, F200 r8-talk-speak-d, F201 r8-talk-muted-d, F202 r8-talk-min-d, F203 r8-talk-move-d, F204–F208 (phone), F258 r8-talk-lost-d, F259 r8-talk-mic-d, F180 d-talk-margin, F185 d-talk-spread, F190 p-talk.
-The Talk panel opens like any t-menu item: M-10 on desktop, M-11 on the phone.
+The Talk panel opens like any t-menu item: M-10 on desktop, M-11 on the phone. On desktop it puts no scrim over the page (DESIGN-RULES 9.3; F198).
 **Keep production's** Talk mark and all of its motion: the dotted sphere drawn by `app/src/lab/VoiceOrb.tsx`, driven by the state map in `app/src/lab/labVoiceCall.ts:102-112`. Do not re-time it and do not replace it with CSS animations.
 
 | State (label) | What the mark does (production) |
@@ -715,7 +719,7 @@ Reduced motion and e-ink: every mark is still; states are told by the label alon
 | The explain wait shimmer and spinners | as production | `app/src/lab/lab.css:1199-1208`, `:7` |
 | Full-screen hint "j · k turn the page · f leaves full screen · ? all keys" (F036 full-sp) | M-26's "In", stays `4000 ms`, M-26's "Out" | (designer default) |
 | Chapter-end and chapter-start links, the account line | no motion; hover changes colour in `0 ms` | — |
-| The first-visit hint line (F017, F024) | present from the first paint; removed in `0 ms` after the first Ask, Explain or Simplify | `app/src/lab/labSelectionActions.ts:6-32` |
+| The first-visit hint line (margin reader F017; spread, chapter 1's opening F020; spread, any other page F054; phone F024) | present from the first paint; removed in `0 ms` after the first Ask, Explain or Simplify | `app/src/lab/labSelectionActions.ts:6-32` |
 
 ---
 

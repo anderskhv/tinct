@@ -19,6 +19,7 @@ Paths starting `app/` are in the Tinct repository (line numbers for `origin/main
 | 7 | Read and finished chapter marks | ✓ in contents | Yes | Runtime: existing position record |
 | 8 | AI allowance figures | The usage bar and limit notices; F275–F286 | Yes, as a fraction | Runtime: existing route; no amounts exist or are shown |
 | 9 | Display title and subtitle | Header, title page, The End | Partly | A small table in the app |
+| 11 | Title page and introduction | F002, F004–F012 | Yes, in the library's files | Runtime: read from production's files; nothing is written |
 
 ## 1. Engraved initials
 
@@ -129,7 +130,7 @@ Both colours of each are already in the fixtures in `../states/states.json`. Add
 | `'Hard'` | `●●●●○` | 4 |
 | `undefined` | The whole "difficulty" line is not rendered for that edition. No empty dots, no placeholder. | — |
 
-One and five filled dots are never shown: the review has three levels. Do not add levels or re-rate books; that is content work.
+One and five filled dots are never shown: the review has three levels. Nobody writes new ratings: do not add levels, do not re-rate books, and do not rate an edition that has no rating. An edition with no rating has no difficulty line.
 
 Accessibility: the dots are one element with `aria-label="difficulty: 2 of 5"` (the number filled); the dot characters are `aria-hidden`.
 
@@ -156,7 +157,7 @@ Accessibility: the dots are one element with `aria-label="difficulty: 2 of 5"` (
 2. `format(seconds)`: floor to whole seconds; under one hour `m:ss` (`0:00`, `2:28`, `14:12`); one hour or more `h:mm:ss` (`1:02:07`). No leading zero on the first number.
 3. The total is at playback speed 1×. It does not change when the speed changes (production's numbers are media time). Elapsed is media time too.
 4. While `chapterDurationEstimated` is true the total may change by some seconds as clips load. Prefix the total with "~" for as long as that is true: `2:28 / ~14:12` (designer default; `../states/STATES.md` F213). No "about", no other mark. The frames show the plain total because their fixtures have every clip's real length. Never let the elapsed number exceed the total: display `min(chapterTime, chapterDuration)`.
-5. Use tabular figures (`font-variant-numeric: tabular-nums`) so the text does not jitter (`CLAUDE.md` Design Direction).
+5. Use tabular figures (`font-variant-numeric: tabular-nums`) so the text does not jitter (`CLAUDE.md` "Design preferences": never mono; figures use tabular-nums).
 6. Before any clip list exists (narration still being prepared) or `chapterDuration` is 0: show no time text at all; the ribbon shows its loading state from `../spec/`.
 7. Keep the slider's existing `aria-valuetext` wording.
 8. Skip amounts are fixed: 30 seconds on desktop, 15 seconds on the phone (`../DESIGN-RULES.md` 13.1); production's forward control is `data-testid="lab-hearing-forward"`, 30 s.
@@ -173,7 +174,7 @@ In fixtures the two numbers come from `state.audio.time` and `state.audio.durati
 THE END
 Moby-Dick; or, The Whale
 begun 14 November · finished 7 December
-135 chapters · 41 highlights · 12 notes · 9 hours listened
+{n} chapters · 41 highlights · 12 notes · 9 hours listened
 ⁂
 summary of the book
 share: finished Moby-Dick · back to the library
@@ -184,11 +185,11 @@ share: finished Moby-Dick · back to the library
 | Value | Source (existing) | Rule |
 |---|---|---|
 | `begun <date>` | The reading-time ledger: one row per reader, per reader-local day, per book, with seconds read and listened (`app/src/readingTime/model.ts:39-44` `LedgerRow`; `GET /api/reading-time` returns the signed-in reader's own rows, `app/src/worker/routes/readingTime.ts:4-8`; time counted signed out or offline is kept on the device in `tinct:reading-time-pending:<owner\|guest>`, `app/src/lab/labReadingTime.ts`) | The earliest `day` among the rows for this `bookId` with `read + listen > 0`, including pending device rows |
-| `finished <date>` | The same ledger | The latest `day` among those rows. On the day the reader first reaches The End this is today. |
-| `<n> chapters` | The book's own chapter list | The number of chapters in the edition being read (the same count the contents panel shows). For the Bible: the chapters of the biblical book just finished. |
+| `finished <date>` | The same ledger | The latest `day` among those rows. On the day the reader first reaches The End this is today. This is the only rule for the date: no "finished on" date is stored with the finished mark or anywhere else. |
+| `<n> chapters` | The book's own chapter list | The number of chapter rows the contents list shows for the edition being read (`../DESIGN-RULES.md` 15.10). The front-matter rows "Title page" and "Introduction" are not counted. A book whose contents list has 136 chapter rows shows `136 chapters`: the frames' `135 chapters` is example data (`../ERRATA.md`). For the Bible: the chapters of the biblical book just finished. |
 | `<n> highlights` | `tinct-lab-highlights` (`app/src/lab/labHighlights.ts:22-47,91`), synced for signed-in readers | Marks for this `bookId`, in every edition, that have no note text and are not chapter notes |
 | `<n> notes` | The same store plus chapter notes (`tinct:chapter-notes`, `app/src/lab/labChapterNotes.ts:15`) | Marks for this `bookId` with non-empty `note`, plus chapter notes for this book |
-| `<n> hours listened` | The ledger's `listen` seconds for this `bookId`, summed | `floor(seconds ÷ 3600)` hours |
+| `<n> hours listened` | The ledger's `listen` seconds for this `bookId`, summed | `floor(seconds ÷ 3600)` hours. Shown only when the ledger holds listening time for the book and the figure is at least 1 (`../DESIGN-RULES.md` 15.10) |
 | Title line | § 9 | — |
 
 **Date format:** day number and full month name, `14 November`, in the reader's own time zone (ledger days are already reader-local). Add the year only when begun and finished are in different years: `begun 14 November 2026 · finished 7 January 2027`.
@@ -201,7 +202,7 @@ share: finished Moby-Dick · back to the library
 | Only one day of reading | `read on 7 December` in place of the begun/finished line (designer default) |
 | The earliest ledger day is `2026-09-30` (`TALLY_STARTED_DAY`, `model.ts:34`: counting started that day, so the book may have been begun earlier), or the reader has time in the `_earlier` bucket (`EARLIER_BOOK_ID`) | Omit `begun …`; show `finished 7 December` alone |
 | A reader's own book | The ledger records all own books under one id, `private` (`PRIVATE_BOOK_ID`, `model.ts:32`), so per-book dates and hours do not exist: omit the dates line and the hours part |
-| 0 highlights, 0 notes, or less than 1 hour listened | Omit that part. `135 chapters` always shows. |
+| 0 highlights, 0 notes, or less than 1 hour listened | Omit that part. The chapters part always shows. |
 | 1 of something | Singular: `1 chapter`, `1 highlight`, `1 note`, `1 hour listened` |
 | Parts are joined with ` · ` | A line with no parts left is not rendered |
 
@@ -223,7 +224,7 @@ share: finished Moby-Dick · back to the library
 
 So this page needs no change to `app/public/privacy.html`. If you find yourself adding a field to a table, a key to storage or a property to an event for this page, stop: that is the case in `RELEASE.md` § 7 that needs the owner.
 
-**Tests:** each row of the "unknown" table; singular forms; the year rule; a fixture with ledger rows 14 November–7 December, 41 highlights, 12 notes, 32 400–35 999 listen seconds reproduces the frame text exactly.
+**Tests:** each row of the "unknown" table; singular forms; the year rule; a fixture with ledger rows 14 November–7 December, 41 highlights, 12 notes, 32 400–35 999 listen seconds reproduces the frame text, with the chapter count of the fixture's contents list.
 
 ## 6. "made in the original · 1851"
 
@@ -315,7 +316,7 @@ Fixtures set `state.allowance` and `state.guestAiActions`.
 
 **Design:** the header, running heads, title page and The End show `Moby-Dick`, the title page adds `or, The Whale`, The End shows `Moby-Dick; or, The Whale`.
 
-**Exists today:** `title: 'Moby Dick'` (no hyphen, no subtitle) in `app/src/data/bookRegistry.ts:1561`; the same in `app/public/lab/library_2/intro-data/moby-dick.json`. Author name, years, occupation and biography for the title page's author block are in `intro-data/<bookId>.json` (`author.name`, `author.years`, `author.occupation`, `author.biography`); the title page's STRUCTURE section is in `app/public/lab/library_2/primer-data/<bookId>.en.json`.
+**Exists today:** `title: 'Moby Dick'` (no hyphen, no subtitle) in `app/src/data/bookRegistry.ts:1561`; the same in `app/public/lab/library_2/intro-data/moby-dick.json`. The rest of the title page and the introduction: § 11.
 
 **Missing:** a display title that differs from the registry title, subtitles, and a short title for the phone top bar.
 
@@ -344,3 +345,22 @@ These two are the only entries. Every other book shows its registry title, no su
 3. Runtime values are derived when shown and never stored (§ 5).
 4. Every "when absent" rule above is a test.
 5. If a frame shows a value this file does not cover, it is either fixed copy (then it is in `../states/states.json` and `../spec/`) or fixture content (then it comes from the state page's canned files). If it is neither, write a `../QUESTIONS.md` entry and choose the "omit when unknown" behaviour.
+
+## 11. Title page and introduction
+
+**Design:** F002, F004–F012; `../DESIGN-RULES.md` 15.2–15.5; `../states/NEW-BEHAVIOUR.md` N-48.
+
+**Exists today:** all of it, in the files the library's introduction reads. Nothing is written for these pages: no text, no rating, no subtitle list beyond § 9. The column "When absent" is a designer default.
+
+| Part | Source | When absent |
+|---|---|---|
+| Left page art (desktop) | Production's cover image for the book: `coverArtSrc(bookId)` in `app/public/lab/book-cover.js`, the file `/covers/v2/<bookId>.webp` the library shows | The left page is plain paper |
+| Author in spaced capitals | `author.name` in `app/public/lab/library_2/intro-data/<bookId>.json` | Line omitted |
+| Title, subtitle | § 9 | No subtitle → no subtitle line |
+| Edition pills | The book's editions from the registry, named by `../DESIGN-RULES.md` 15.6 and 15.6a | One edition → one pill |
+| Difficulty dots | § 3 | No rating → no difficulty line |
+| Opening line | The first words of chapter 1 in the chosen edition, cut at the last whole word within 100 characters, followed by "…", in quotation marks (`../DESIGN-RULES.md` 15.3). It is not the first sentence and it is not cut at a sentence end | No line until chapter 1's text is loaded |
+| Author block | `author.name`, `author.years`, `author.biography` in the same intro-data file; the portrait from `app/public/lab/library_2/author-images.json` | No portrait → the block without one; no `author` → no block |
+| Introduction | From `app/public/lab/library_2/primer-data/<bookId>.en.json`: `opening`, then `structure` under the head "STRUCTURE", then `people` under the head "PEOPLE & IDEAS" (`../DESIGN-RULES.md` 15.5). The same three parts the library's introduction shows today (`app/public/lab/library_2/app.js:423-430`). The file's `context` and `notice` fields, and intro-data's `preface`, `hook` and `orientation`, are not shown | No primer-data file → no introduction; the page turn from the title page opens chapter 1 |
+
+**Tests:** the cut of the opening line at 100 characters on a whole word; a book with no subtitle, no rating, no portrait and no primer-data file renders with those parts omitted and no empty gap.

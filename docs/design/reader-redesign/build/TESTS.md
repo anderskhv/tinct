@@ -6,7 +6,7 @@ Everything here was read from the repository at `origin/main` commit `19b8f1e` (
 
 ## 0. Four rules
 
-1. **The existing suites test the old reader and stay as they are.** With the switch off they must pass unedited. Never change an existing test, check script or expected value to make a redesign pull request green. `CLAUDE.md`: "If tempted to 'fix the test to match the new behavior' — stop, the test is what's protecting you."
+1. **The existing suites test the old reader and stay as they are.** With the switch off they must pass unedited. Never change an existing test, check script or expected value to make a redesign pull request green. One exception: an entry in `../states/NEW-BEHAVIOUR.md` that names the test and the change. There are two: N-39 (the tool-count assertions in the voice tests gain the one new tool `go_to_chapter`) and N-45 (`app/scripts/check-narration-gaps.mjs` learns the one allowed two-second gap at a chapter's end). Make exactly the named change and nothing else in that file. (`CLAUDE.md` "Reading-position invariants": "never change a test to match new behaviour".)
 2. **The new reader gets its own tests,** in new files named `…newReader…` or `check-new-reader-….mjs`. Where an old check proves a behaviour the new reader must also have (the place is kept, a card does not move the page, audio keeps the place), copy the check, turn the switch on, and re-target it at the new reader's `data-testid`s (`STATE-PAGE.md` § 6).
 3. **No test may spend money or make noise.** No Anthropic, xAI or narration call; no real account; headless, muted, no microphone (`AGENTS.md` Hard Rules). Unit tests already cannot reach the network (`app/src/test/noNetwork.ts`, set up in `app/vitest.config.ts`). Browser checks stub every `/api/` route, as `app/scripts/check-reader-panels.mjs:69-90` does.
 4. **A slice is not done while anything in § 1, § 2 or § 3 is red,** even if the failure looks unrelated. If a suite was already red on `main` before your branch, prove it (link the failing run on `main`), note it in `../PROGRESS.md`, and carry on.
@@ -57,7 +57,7 @@ After a release, `.github/workflows/deploy.yml` runs its acceptance groups again
 
 ## 3. The place is never lost — the tests that prove it
 
-Losing a reader's place is this product's worst failure (`CLAUDE.md` Operating Rules; `AGENTS.md` "Reader And Position Invariants", lines 303–326). The new reader shares the old reader's position code and must not fork it.
+Losing a reader's place is this product's worst failure (`AGENTS.md` "Reader And Position Invariants", lines 303–326; `CLAUDE.md` "Working rules" and "Reading-position invariants"). The new reader shares the old reader's position code and must not fork it.
 
 **High-risk files** (`AGENTS.md:305`): `app/src/lab/LabApp.tsx`, `labPosition.ts`, `labPositionStore.ts`, `useLabPositionSync.ts`, `labReaderHandoff.ts`, `useLabReadingYear.ts`, `labReadingYear.ts`, `useLabHighlights.ts`, `useLabListen.ts`, `app/src/services/storage.ts`, `app/src/services/supabaseStorage.versioning.ts`, and the `/api/lab-position` route in `app/src/worker.ts`. Before editing any of them: trace the data flow, run the tests below, edit, run them again. The redesign should need **no** edit to the position store, the sync hook or the Worker route; if you find yourself editing one, stop and write a `../QUESTIONS.md` entry first.
 
@@ -98,7 +98,7 @@ P2–P5 are the "layout, theme, font, edition, panel and card changes at a known
 
 What exists: no accessibility library is in the repository (no axe, pa11y or jest-axe in `app/package.json`). Accessibility is checked by hand-written assertions inside browser checks, for example the keyboard-focus check in `check-reader-panels.mjs:44-51`; the reader's CSS has about 20 `prefers-reduced-motion` rules.
 
-What you do: write `app/scripts/check-new-reader-a11y.mjs` with plain Playwright assertions. **Do not add a dependency** (adding one needs the owner: `CLAUDE.md` Autonomy Framework, "New external dependencies").
+What you do: write `app/scripts/check-new-reader-a11y.mjs` with plain Playwright assertions. **Do not add a dependency** (adding one needs the owner: `AGENTS.md` "Product And UX Notes", last line).
 
 | # | Check | How | Pass |
 |---|---|---|---|
@@ -108,7 +108,7 @@ What you do: write `app/scripts/check-new-reader-a11y.mjs` with plain Playwright
 | A4 | Focus is visible | After `Tab`, the focused element matches `:focus-visible` and has the focus ring from `../tokens/tokens.css` (frame F304) | Computed outline or box-shadow equals the token |
 | A5 | Text contrast | A 20-line WCAG contrast function in the script, on the computed colour and background of every text element with a `data-testid` | Body and UI text ≥ 4.5:1; text of 24 px and larger ≥ 3:1. **Exception by owner decision:** the resting AI layer (AI margin numbers, collapsed AI notes, the first-visit hint) is deliberately pale (`../DESIGN-RULES.md` 2.5). Skip elements marked `data-kind="ai"` in their resting state, assert the exception by name, and do not raise their contrast. |
 | A6 | Reduced motion | Open the context with `reducedMotion: 'reduce'`; run the opening, a page turn and a panel opening | No transform animation longer than 1 ms; pages cross-fade (frame F305); nothing is unreachable |
-| A7 | Text sizes | The `--audit` run of `COMPARE.md` § 9 at `textSize=smallest` and `largest` | No cut-off, outside-window or overlapping element (frames F306, F307) |
+| A7 | Text sizes | The `largest` and `smallest` runs of `compare.cjs --audit-all` (`COMPARE.md` § 9) | The command prints `audit: 0 problem(s) in 3 runs`. A problem is an element with a test id clipped by its container or by the window, or two text boxes in the same container that intersect. A card or panel lying over the page is not an overlap. The table in `COMPARE.md` § 9 says exactly when each is counted (frames F306, F307) |
 | A8 | Touch targets on phone layouts | Bounding box of every control | At least 44×44 CSS px, or the size `../tokens/measurements.md` gives when it is smaller by design (then assert that size exactly and list the control in `../PROGRESS.md`) |
 | A9 | Landmarks and headings | One `main`; the header is `banner` or a labelled `navigation`; panels are `dialog` or `region` with a name; book text is not inside a control | Exactly as stated |
 | A10 | Screen-reader order of book text | DOM order of paragraphs equals reading order in spread, margin and phone layouts; margin numbers do not interrupt a sentence for a screen reader (they are `aria-hidden` or come after the paragraph) | DOM text of a page equals the book's text for that page |
@@ -128,7 +128,7 @@ What you add: `app/scripts/check-new-reader-speed.mjs`, run in CI in the new job
 
 | # | Measure | Budget (designer default) |
 |---|---|---|
-| V1 | Switch **off**: JavaScript and CSS bytes requested before `data-reader-ready` | Equal to the base commit ± 1 KB. The new reader must cost old-reader users nothing. |
+| V1 | Switch **off**: JavaScript and CSS requested before `data-reader-ready` | The same number of JavaScript and CSS files as the commit before S0 (no new chunk is requested), and at most 15 KB gzip more in total than that commit, at every slice. The 15 KB is for the part that cannot be lazy: `newReaderFlag.ts`, the branch points in existing files, and the `nr.` rows of `READER_COPY`. Record the measured figure in `../PROGRESS.md` at every slice. |
 | V2 | Switch **on**: extra gzip bytes before `data-reader-ready` (new chunk + new CSS) | ≤ 120 KB |
 | V3 | Navigation start → `data-reader-ready="true"` | New ≤ old × 1.10 |
 | V4 | Page turn: key press → next page painted (time to the first frame of the turn) | First frame within 100 ms; main thread never held longer than 50 ms during the turn animation |
@@ -155,18 +155,18 @@ Rule:
 
 ## 6. What each slice adds
 
-"Compare" means `compare.cjs --slice Sn` green with an assertion file for every frame of the slice (`COMPARE.md`). "Place cases" are rows of § 3. Every slice also re-runs all earlier slices' compare and the old-reader baseline (`COMPARE.md` § 8).
+"Compare" means `compare.cjs --slice Sn` green: that command runs the frames whose `judged_in` field in `../states/states.json` is Sn, with an assertion file for every one of them (`COMPARE.md`). A frame whose `slice` is Sn and whose `judged_in` is a later slice is built in Sn as far as Sn's features go and is not part of Sn's Compare; `compare.cjs --home Sn` runs those frames for your own use and proves nothing. "Place cases" are rows of § 3. Every slice also re-runs all earlier slices' Compare and the old-reader baseline (`COMPARE.md` § 8). The baseline is taken twice before the slice starts; a state that differs between the two takes has something unfrozen in it (a clock, an animation): freeze it in the baseline fixture and take the baseline again until two takes agree.
 
 | Slice | Unit tests (Vitest, beside the code in `app/src/lab/newReader/`) | Browser checks (`app/scripts/`) |
 |---|---|---|
-| **S0** | `newReaderFlag.test.ts`; `storage.newReader.test.ts`; `readerInitialGraph.test.ts` extended; `readerCopy.newReader.test.ts`; token test: every custom property in `../tokens/tokens.css` exists in the app's token CSS with the same value, per theme | `check-new-reader-off.mjs` (`FLAG.md` § 8); `reader-states/fixtures.test.mjs` (`STATE-PAGE.md` § 8); `verify-bundle.cjs` guards (switch default; no `__tinctFixture` in `dist`); compare runs for all 351 ids without a state-page error; old-reader baseline green; P13, P14 |
+| **S0** | `newReaderFlag.test.ts`; `storage.newReader.test.ts`; `readerInitialGraph.test.ts` extended; `readerCopy.newReader.test.ts`; token test: every custom property in `../tokens/tokens.css` exists in the app's token CSS with the same value, per theme | `check-new-reader-off.mjs` (`FLAG.md` § 8); `reader-states/fixtures.test.mjs` (`STATE-PAGE.md` § 8); `verify-bundle.cjs` guards (switch default; no `__tinctFixture` in `dist`); every one of the 351 fixtures validates (`validate-fixtures.mjs`) and passes the boot check, `compare.cjs --boot`, which prints `boot: 0 of 351 fixture(s) failed the boot check` (`STATE-PAGE.md` § 8; a canned file is due in the slice that first judges a frame using it, not in S0); old-reader baseline green; P13, P14 |
 | **S1** | Initial motif rule and fallback (`DATA.md` § 1); cloth table covers every registry book and Moby-Dick equals the rule (`DATA.md` § 2); header text builder (title · chapter · edition) for long names; progress foot text | Compare S1; `check-new-reader-place.mjs` P1, P2, P3, P9, P11, P12 in all three layouts; `check-new-reader-typeset.mjs`: copies of `check-shakespeare-layout`, `check-hyphenation-hardening`, `check-page-break-lines` cases against the new page (verse keeps lines, a play has no initial — frame F344, pages end on a filled line); A1–A4, A6, A9, A10 for S1 surfaces; V1–V4, V9 |
 | **S2** | Contents model (rows, ✓ from `finished`, Bible levels); search result ordering; preference writes are additive (old reader reads a `tinct-lab-prefs` written by the new one, and the reverse) | Compare S2; place case P5 for every panel; `check-new-reader-panels.mjs`: each panel opens as the paper strip from its control and closes on `Escape`, outside click and its own control, focus returns; A1–A5, A7, A8 for panels; V5 |
 | **S3** | Highlight strength and colour stored as additive fields, old reader still shows the highlight; margin-number ordering; undo window; share-image text | Compare S3; P5 for the selection bar and every card; `check-new-reader-marking.mjs`: select → highlight → note → remove → undo, in three layouts, highlights survive reload and edition switch between aligned editions (`check-opening-highlights.cjs`, `cross-chapter-highlights.yml` cases re-targeted); V6 |
 | **S4** | Allowance and guest-limit text from fractions (`DATA.md` § 8); streaming reducer (waiting → streaming → done → error); chat is book-scoped (`AGENTS.md:322`) | Compare S4; P5, P6 for cards, chat and Talk; `check-new-reader-ai.mjs` with canned answers only: each action renders, a failed answer shows its notice and a retry, the eleventh guest action gets the quiet line where it was asked, the typed question stays in the field and no account sheet opens (frame F275; `../DESIGN-RULES.md` 12.3), `used_up` pauses AI and reading carries on; assert **zero** requests left the page for an AI host (`window.__tinctStates.blocked` empty and Playwright saw no external request) |
 | **S5** | Time text `m:ss / m:ss` from the timeline (`DATA.md` § 4); skip amounts 30 s desktop, 15 s phone; the eleven speeds 0.5× to 3× in steps of 0.25 (`../ERRATA.md`) | Compare S5; P10 and P5 for the ribbon; `check-new-reader-audio.mjs`: copies of `check-listen-keeps-place`, `check-listen-from-here`, `check-inline-audio-loading`, `check-audio-spread` cases with the switch on, silent media stub; chapter-end rest and continuation; guest trial end |
 | **S6** | The End figures and their omission rules (`DATA.md` § 5); "continue from" and "back to reading" line builders; title-page data (difficulty dots, `DATA.md` § 3) | Compare S6; P12 and P8 with a slow and a hanging `/api/lab-position` ("finding your place"); `check-new-reader-opening.mjs`: library → opening motion → title page → first page, with and without reduced motion (copy of `check-book-transition.mjs` cases); V8 |
-| **S7** | Edition-switch note (`DATA.md` § 6); Bible reference parsing reuse; own-book and PDF adapters render through the same new components | Compare S7; P4 and P7; copies of `check-compare-pair-kept`, `check-shared-reader-pdf-original`, `check-free-mode-t-menu` cases with the switch on; tablet layouts in P2; the three whole-set audit runs of `COMPARE.md` § 9; the full A1–A10 and V1–V9 over every surface |
+| **S7** | Edition-switch note (`DATA.md` § 6); Bible reference parsing reuse; own-book and PDF adapters render through the same new components | Compare S7; P4 and P7; copies of `check-compare-pair-kept`, `check-shared-reader-pdf-original`, `check-free-mode-t-menu` cases with the switch on; tablet layouts in P2; `compare.cjs --audit-all` (`COMPARE.md` § 9) printing `audit: 0 problem(s) in 3 runs`; the full A1–A10 and V1–V9 over every surface |
 
 ## 7. Wiring the new checks into CI (slice S0)
 
@@ -181,10 +181,10 @@ Changing `.github/` runs every suite (`ci-suites.mjs:22`); that is expected.
 | Check | Command or place | Must be |
 |---|---|---|
 | Unit tests | `cd app && npm test` | 0 failures |
-| Build and bundle | `npm run build && npm run verify-bundle` | Pass; read the output for stack traces even when the exit code is 0 (`CLAUDE.md` Pre-Deploy Checklist 2) |
-| Build from committed files only | `git stash -u && npm run build && git stash pop` | Pass (`CLAUDE.md` Pre-Deploy Checklist 3) |
-| Compare, this slice and all earlier ones | `COMPARE.md` § 2 | 0 fail |
-| Old reader unchanged | `COMPARE.md` § 8 | 18 of 18 pass, strict |
+| Build and bundle | `npm run build && npm run verify-bundle` | Pass; read the output for stack traces even when the exit code is 0 |
+| Build from committed files only | `git stash -u && npm run build && git stash pop` | Pass (an untracked file that `src/` imports breaks the release build) |
+| Compare, this slice and all earlier ones | `compare.cjs --slice Sn` for this slice and each earlier one (`COMPARE.md` § 2) | 0 fail; the contact sheet committed as `docs/design/reader-redesign/progress/contact-S<n>.jpg` |
+| Old reader unchanged | `COMPARE.md` § 8 | 18 of 18 pass, strict, against a baseline that two takes agreed on |
 | New checks of the slice (§ 6) | `node scripts/check-new-reader-*.mjs` | Pass |
 | Position group | § 3 command, plus `check-new-reader-place.mjs` | Pass |
 | `ci-summary` and the § 2 workflows on the pull request | GitHub | Green |

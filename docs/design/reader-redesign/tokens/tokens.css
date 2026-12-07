@@ -1,8 +1,9 @@
 /* tokens.css
    What this file is: every colour, type size, spacing, radius, shadow and layer value of the new reader, as CSS custom properties.
    When to read it: before writing any style. It is the single source: do not write a value that is not here or in measurements.md.
-   How it is scoped: Book theme on [data-new-reader="1"]; the other themes override on [data-new-reader="1"][data-theme="light|white|dark|eink"].
-   A token that a theme does not override keeps its Book value. A line marked (designer default) has a value that no frame shows; the designer chose it. tokens.json holds the same values with a usage note and reference frames. */
+   How it is scoped: Book theme on [data-new-reader="1"]; Light, White and Dark override on [data-new-reader="1"][data-theme="light|white|dark"].
+   E-ink is not a theme. Production sets data-eink="true" on <html> over whichever theme is chosen (app/src/main.tsx:53), and data-new-reader="1" is on <html> too (build/FLAG.md § 1). The e-ink block is [data-new-reader="1"][data-eink="true"]. It stands last in this file, so it wins over every theme block.
+   A token that a block does not override keeps its Book value. A line marked (designer default) has a value that no frame shows; the designer chose it. tokens.json holds the same values with a usage note and reference frames. */
 
 [data-new-reader="1"] {
 
@@ -23,6 +24,7 @@
   --nr-ink: #1a1712;
   --nr-ink-note: #2a251e;
   --nr-meta: #6a6256;
+  --nr-hint: #8a8273;
   --nr-accent: #1f4a5c;
   --nr-chrome: #b8b29f;
   --nr-chrome-dim: #6f6a5c;
@@ -50,7 +52,6 @@
 
   /* Colour: highlight marker (r,g,b + alpha; drawn by app/src/lab/careHighlight.ts) */
   --nr-hl-ochre: rgba(206,156,58,.40);
-  --nr-hl-yellow: rgba(245,222,40,.46);
   --nr-hl-rose: rgba(232,104,150,.32);
   --nr-hl-sage: rgba(112,186,86,.34);
   --nr-hl-sky: rgba(86,156,222,.30);
@@ -64,10 +65,10 @@
   --nr-swatch-lavender: #ad90dc;
 
   /* Colour: book object */
-  --nr-cloth-top: #2b392a;
-  --nr-cloth-bottom: #212c21;
+  --nr-cloth-top: #3b3329;
+  --nr-cloth-bottom: #2d271f;
   --nr-cloth-sheen: linear-gradient(90deg, rgba(255,240,210,.09), rgba(255,240,210,0) 35%);
-  --nr-cloth-flat: #263225;
+  --nr-cloth-flat: #342d24;
   --nr-on-cloth: #ebe3cf;
   --nr-on-cloth-2: rgba(235,227,207,.6);
   --nr-on-cloth-3: rgba(235,227,207,.22);
@@ -176,6 +177,7 @@
 
   /* Layout: two-page spread (1440 x 900) */
   --nr-header-h: 56px;
+  --nr-safe-top: env(safe-area-inset-top, 0px);  /* the top safe-area inset; 50px in every phone frame (DESIGN-RULES.md 4.10) */
   --nr-desk: 64px;
   --nr-book-top: 97px;
   --nr-page-w: 656px;
@@ -310,6 +312,7 @@
   --nr-ink: #cfcac0;
   --nr-ink-note: #cfcac0;  /* (designer default) */
   --nr-meta: #9c9890;
+  --nr-hint: #8f8b84;  /* (designer default) */
   --nr-accent: #b3aea4;
   --nr-chrome: #9c9890;
   --nr-chrome-dim: #5d5b58;  /* (designer default) */
@@ -333,7 +336,6 @@
   --nr-note-mine-open: rgba(194,187,169,.85);  /* (designer default) */
   --nr-note-ai-open: #b3aea4;  /* (designer default) */
   --nr-hl-ochre: rgba(214,170,90,.24);
-  --nr-hl-yellow: rgba(245,222,40,.18);
   --nr-hl-rose: rgba(232,104,150,.30);
   --nr-hl-sage: rgba(112,186,86,.22);
   --nr-hl-sky: rgba(86,156,222,.28);
@@ -378,7 +380,7 @@
 }
 
 /* e-ink */
-[data-new-reader="1"][data-theme="eink"] {
+[data-new-reader="1"][data-eink="true"] {
   --nr-paper: #ffffff;
   --nr-room-spread: #ffffff;
   --nr-lamp: none;
@@ -393,6 +395,7 @@
   --nr-ink: #000000;
   --nr-ink-note: #000000;  /* (designer default) */
   --nr-meta: #000000;
+  --nr-hint: #000000;  /* (designer default) */
   --nr-accent: #000000;
   --nr-chrome: #000000;
   --nr-chrome-dim: #000000;  /* (designer default) */
@@ -416,7 +419,6 @@
   --nr-note-mine-open: #000000;  /* (designer default) */
   --nr-note-ai-open: #000000;  /* (designer default) */
   --nr-hl-ochre: rgba(0,0,0,.16);
-  --nr-hl-yellow: rgba(0,0,0,.16);
   --nr-hl-rose: rgba(0,0,0,.16);
   --nr-hl-sage: rgba(0,0,0,.16);
   --nr-hl-sky: rgba(0,0,0,.16);
@@ -450,4 +452,13 @@
   --nr-sh-phone-menu: 0 0 0 1px #000000;  /* (designer default) */
   --nr-sh-sheet-edge: 0 0 0 1px #000000;  /* (designer default) */
   --nr-sh-tray: 0 0 0 1px #000000;  /* (designer default) */
+  /* The cloth in e-ink: black with white text, for every book and over every theme. */
+  --nr-cloth-top: #000000;  /* (designer default) */
+  --nr-cloth-bottom: #000000;  /* (designer default) */
+  --nr-cloth-sheen: none;  /* (designer default) */
+  --nr-cloth-flat: #000000;  /* (designer default) */
+  --nr-on-cloth: #ffffff;  /* (designer default) */
+  --nr-on-cloth-2: #ffffff;  /* (designer default) */
+  --nr-on-cloth-3: #ffffff;  /* (designer default) */
+  --nr-page-edge: #000000;  /* (designer default) */
 }

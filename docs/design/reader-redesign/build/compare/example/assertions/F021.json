@@ -43,6 +43,24 @@
         "x": 138,
         "width": 532
       }
+    },
+    {
+      "name": "margin number 1 stands beside the first line of its passage",
+      "selector": "[data-testid=\"nr-margin-number\"][data-number=\"1\"]",
+      "anchored": {
+        "dy": 4
+      },
+      "box": {
+        "x": 104,
+        "y": 263,
+        "width": 12,
+        "height": 14
+      }
+    },
+    {
+      "name": "progress line (no pagination pin in this fixture, so the numbers are free)",
+      "selector": "[data-testid=\"nr-progress\"]",
+      "pattern": "page \\d+ of \\d+ · \\d+% of chapter"
     }
   ],
   "accept": []
