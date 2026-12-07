@@ -1,6 +1,6 @@
 # CMO memory: Tinct marketing state
 
-**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 3 Dec 2026.
+**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 7 Dec 2026.
 
 ## How Anders likes to work
 - **Plain language, short answers,** a clear recommendation rather than a survey of options. "Explain like I'm 13" when he asks.
@@ -9,12 +9,28 @@
 - **Spending, pricing and new external services are his decisions.** Code changes go to the coder as paste-ready prompts.
 
 ## The goal
-**100 fans** (people who read in at least 2 different weeks, or finish a book). Visitors are not the goal. Fans today: **2–5** (as of 18 Nov).
+**100 fans** (people who read in at least 2 different weeks, or finish a book). Visitors are not the goal. Fans today: **6 outside the family** (regulars, 7 Dec), about 5 dormant. Readers outside the family: ~98 h since Sept, ~31 h since the launch, two thirds of it from one reader.
+
+## What the data says (7 Dec 2026, customer-success stream)
+- **The bottleneck is visits from people looking for a specific book.** About 1 in 3 people who read for 3+ minutes come back, but organic visits are 6–15 a day. Blended, ~1.5% of visitors become regulars.
+- **Intent channels make readers, feeds don't.** X launch (25 Nov): 52 visitors, 14 sign-ups (offer-driven), **0 second-day readers**. Loyal readers came from Bing, a Google ad for that title, and ChatGPT (`utm_source=chatgpt.com` is added by ChatGPT itself).
+- **Paid ads paused (Anders, ~26 Nov).** Hamlet ads drew bot-like bursts; Moby-Dick produced one regular.
+- **The library is not the bottleneck:** library entrants read as often as direct reader entrants (6% read 3+ min). Phone library weighs ~4 MB; a diet brief was given 7 Dec.
+- **Return window is 3 days:** 16 of 19 returners came back within 1–3 days.
+- **Email consent box restored 2 Dec (#958);** before that only 1 of 54 November accounts could be emailed.
+
+## Acceleration plan (7 Dec 2026)
+1. **Founder outreach, daily:** 2–3 replies to "I'm stuck on X" threads (r/classicliterature, r/books, r/EnglishLearning, r/Stoicism, r/Kierkegaard), with disclosure and `utm_source=reddit`.
+2. **Get listed where people look for free classics:** "alternatives to SparkNotes / No Fear Shakespeare" lists, free-ebook and open-education resource lists, AlternativeTo. Each listing is also a backlink.
+3. **Teachers and course leaders:** 20 personal emails a week to people who set Plato, Shakespeare, Dostoevsky or Homer; `utm_source=teacher`.
+4. **Intent-only paid test, brought forward if Anders agrees:** Bing/Microsoft Ads and Google "read X online" keywords only, landing in Chapter 1, small daily cap.
+5. **Weekly check:** ask ChatGPT/Perplexity "read X in modern English free" for 10 books; note where Tinct appears.
+6. **Measure one number weekly:** visits from search and AI, and how many read on a second day.
 
 ## Live experiments and dates
 | What | Status | Next check |
 |---|---|---|
-| Google Ads "hamlet angles" + "Moby Dick" | Landing on scene/book pages, `utm_term={keyword}` in the campaign suffix, pdf/download negatives, Moby ads without the word "Dick" (appeal rejected). 16–19 Nov: ~DKK 460, 25 real visitors, 3 read ≥ 1 min, 0 accounts. Only "read X online / full text" searches produced readers. | **24 Nov:** screenshot + customer-success numbers. **30 Nov:** decide. Continue only if ≤ DKK 50 per engaged reader; stop at DKK 500 spent with no reader. Recommended: only "read it" keywords, DKK 50/day total. Card payment was declined 18 Nov: Anders to fix. |
+| Google Ads "hamlet angles" + "Moby Dick" (**paused ~26 Nov**) | Landing on scene/book pages, `utm_term={keyword}` in the campaign suffix, pdf/download negatives, Moby ads without the word "Dick" (appeal rejected). 16–19 Nov: ~DKK 460, 25 real visitors, 3 read ≥ 1 min, 0 accounts. Only "read X online / full text" searches produced readers. | **24 Nov:** screenshot + customer-success numbers. **30 Nov:** decide. Continue only if ≤ DKK 50 per engaged reader; stop at DKK 500 spent with no reader. Recommended: only "read it" keywords, DKK 50/day total. Card payment was declined 18 Nov: Anders to fix. |
 | SEO chapter/scene pages | Live (#838, #839): all books, wave 1 (15 novels) indexed, hubs `/read/shelf/*`. Hamlet 3.1 confirmed indexed 16 Nov. Requested indexing for the top 12 URLs. | **Mid-Dec:** Search Console → which wave 1 pages get impressions; then decide wave 2 (Odyssey first). |
 | Bing | Ranks Tinct position 6–8 on 517 queries (19 Nov), 2% click-through. | With the Google check. |
 | AI search (3 Dec 2026, PR waiting for release) | `llms-full.txt` now lists every live book (122: author, URL, structure, source, editions, Danish page, audio), generated at each build from the sitemap's book list; IndexNow pings Bing (which ChatGPT Search and others read) after every green deploy, once the `INDEXNOW_KEY` Actions secret is set (same value as the Worker secret). Save-place boxes now offer "try the AI companion and audio free for a month". | After release: confirm the deploy's `indexnow` job ran (or add the secret); watch `save_place_prompt_clicked` and sign-ups from the boxes for 2 weeks. |
