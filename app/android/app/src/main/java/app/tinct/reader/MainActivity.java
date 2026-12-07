@@ -21,6 +21,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(NativeBooksPlugin.class);
         registerPlugin(NativeMediaSessionPlugin.class);
         super.onCreate(savedInstanceState);
+        // Remote WebView debugging only in the review build: emulator acceptance drives it over DevTools.
+        // Capacitor already follows the debuggable flag; this keeps it off in the Play build regardless.
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
 
         // Suppress the Android system selection action mode (Copy / Share /
         // Select all / Web search) on text long-press, so our custom Tinct

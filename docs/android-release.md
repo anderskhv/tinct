@@ -25,6 +25,22 @@ Before the first permanent release, confirm whether an existing distributed app/
 
 Follow [Android sign-in return](android-auth-return-2026-09-29.md). The public redirect-configuration probe cancels before Google sign-in and checks the returned destination without accessing an account. It is not a real-provider sign-in test.
 
+## Google Play hardening
+
+The production package `app.tinct.reader` (7 Dec 2026, guarded by `app/src/androidStoreReadiness.test.ts`):
+
+- HTTPS only. `res/xml/network_security_config.xml` disallows cleartext and the manifest sets `usesCleartextTraffic="false"`. The WebView does not allow mixed content (`android.allowMixedContent` was removed from `capacitor.config.ts`): audio comes through `https://tinct.app/api/audio-file`, never straight from R2.
+- WebView remote debugging is on only when `BuildConfig.DEBUG` (`MainActivity`), on top of Capacitor's own debuggable-flag default.
+- No backup or device transfer of app data (`allowBackup="false"`, `data_extraction_rules.xml`); sign-in state is in `getNoBackupFilesDir()`.
+
+The review build `app.tinct.reader.review` replaces the network config from `src/debug` to allow cleartext only to `127.0.0.1`, which emulator acceptance uses over `adb reverse`, and keeps DevTools for Playwright.
+
+### Before the Play listing
+
+- **App Links (not added yet).** Verified `https://tinct.app` links need an `autoVerify` intent filter and `https://tinct.app/.well-known/assetlinks.json` listing `app.tinct.reader` with the SHA-256 fingerprint of the **Play app signing key** (Play Console, Test and release, App integrity), plus the upload key's fingerprint if sideloaded APKs signed with it must verify too. Add both together once Play App Signing is set up; a wrong fingerprint silently fails verification. Sign-in returns keep using the custom scheme until then.
+- **Play Console declarations.** Foreground service type `mediaPlayback` (narration) needs the foreground service declaration with a short video; `RECORD_AUDIO` (voice input in chat) needs a Data safety entry for audio; the Data safety form must match `app/public/privacy.html`.
+- Play requires an Android App Bundle (`bundleRelease`) for new apps; the signed workflow currently publishes an APK.
+
 ## Acceptance limits
 
 The emulator uses synthetic narration and isolated account services. It does not generate paid narration, modify a real account or prove physical e-ink refresh, battery usage, Bluetooth behavior or long-duration Android background survival. Record those results separately; do not label an emulator screenshot as a physical reader test.
