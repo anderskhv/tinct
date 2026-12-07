@@ -1,0 +1,81 @@
+{
+ "what": "Example only: two fixtures in the shape of ../../../states/states.json (STATE-PAGE.md \u00a7 3).",
+ "frames": [
+  {
+   "id": "F021",
+   "slice": "S1",
+   "compare": "pixel",
+   "fixture": {
+    "id": "F021",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "spread",
+    "theme": "book",
+    "viewport": {
+     "width": 1440,
+     "height": 900,
+     "scale": 1
+    },
+    "state": {
+     "place": {
+      "paragraph": 4
+     },
+     "steps": [
+      {
+       "do": "click",
+       "target": "[data-testid=\"needs-click\"]"
+      },
+      {
+       "do": "type",
+       "target": "[data-testid=\"typed\"]",
+       "text": "ok"
+      },
+      {
+       "do": "hover",
+       "target": "[data-testid=\"needs-hover\"]"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "F022",
+   "slice": "S1",
+   "compare": "pixel",
+   "fixture": {
+    "id": "F022",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "spread",
+    "theme": "book",
+    "viewport": {
+     "width": 1440,
+     "height": 900,
+     "scale": 1
+    },
+    "state": {
+     "place": {
+      "paragraph": 4
+     },
+     "steps": [
+      {
+       "do": "click",
+       "target": "[data-testid=\"needs-click\"]"
+      },
+      {
+       "do": "type",
+       "target": "[data-testid=\"typed\"]",
+       "text": "ok"
+      },
+      {
+       "do": "hover",
+       "target": "[data-testid=\"needs-hover\"]"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
