@@ -5,10 +5,11 @@
  *
  *   node fake-state-page.cjs 4599 &
  *   node ../compare.cjs --base http://127.0.0.1:4599/reader --only F021,F022 \
- *        --assertions ./assertions --tokens ./tokens.css --out /tmp/compare-example
+ *        --states ./states.json --assertions ./assertions --tokens ./tokens.css --out /tmp/compare-example
  *
  * Expected: F021 passes (pixels, a reflowed text region, an ignored region, four assertions, one accepted
- * difference). F022 fails on purpose: wrong copy, a header 3px too low, and a request to another host.
+ * difference). F022 fails on purpose: wrong copy, a header 3px too low, and a request to another host; with --audit it
+ * also shows a cut-off notice, a card outside the window and a card lying on a panel.
  */
 const fs = require('fs')
 const http = require('http')
@@ -34,14 +35,25 @@ function page(frame, broken) {
   [data-compare="ignore"] { position: absolute; left: 640px; top: 850px; width: 160px; height: 24px; background: #7a1f1f; }
   /* A small real difference, accepted in assertions/F021.json with a reason. */
   .extra-dot { position: absolute; left: 1300px; top: 60px; width: 16px; height: 16px; border-radius: 50%; background: #1f4a5c; }
+  /* Three things only real input removes (the steps in ./states.json): a click, a hover, typed text. */
+  .needs-click, .needs-hover, .needs-text { position: absolute; top: 120px; width: 24px; height: 24px; background: #b3261e; border: 0; padding: 0; }
+  .needs-click { left: 20px; } .needs-hover { left: 20px; top: 160px; } .needs-text { left: 20px; top: 200px; }
+  .needs-hover:hover { opacity: 0; }
+  .typed { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; }
   ${broken ? '.shifted { position: absolute; left: 0; top: 0; width: 1440px; height: 56px; background: url(/design/' + frame.id + '.png) 0 3px / 1440px 900px no-repeat; }' : ''}
 </style>
 <body>
 ${broken ? '<div class="shifted"></div>' : ''}
 <div data-testid="reader-title">${title}</div>
+<div data-testid="nr-header" style="position:absolute;left:0;top:0;width:1440px;height:56px"></div>
+${broken ? '<div data-testid="nr-notice" style="position:absolute;left:1300px;top:400px;width:60px;height:14px;overflow:hidden;white-space:nowrap;color:transparent;font:12px/14px sans-serif">A long notice that cannot fit here</div><div data-testid="nr-panel" data-panel="t" style="position:absolute;left:1100px;top:500px;width:300px;height:200px"></div><div data-testid="nr-card" data-kind="note" style="position:absolute;left:1350px;top:650px;width:200px;height:100px"></div>' : ''}
 <div data-compare="flow"></div>
 <div data-compare="ignore"></div>
 <div class="extra-dot"></div>
+<button class="needs-click" data-testid="needs-click" onclick="this.remove()"></button>
+<div class="needs-hover" data-testid="needs-hover"></div>
+<div class="needs-text" data-testid="needs-text"></div>
+<input class="typed" data-testid="typed" oninput="if (this.value === 'ok') document.querySelector('.needs-text').remove()">
 <script>
   window.__tinctStates = { blocked: [] }
   ${broken ? "fetch('https://api.example.invalid/v1/messages', { method: 'POST' }).catch(() => {})" : ''}

@@ -383,15 +383,15 @@
    "section_no": 0,
    "section_title": "Old reader (switch off)",
    "row": "Baseline",
-   "caption": "The Bible, John 3",
+   "caption": "The Bible, Genesis 1, King James Version",
    "width": 1440,
    "height": 900,
    "compare": "pixel",
    "fixture": {
     "id": "O12",
     "book": "bible",
-    "chapter": "John 3",
-    "edition": "default",
+    "chapter": 1,
+    "edition": "kjv-en",
     "layout": "spread",
     "theme": "book",
     "viewport": {

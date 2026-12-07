@@ -168,7 +168,8 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 ## 15. Title page, opening, returning, the end
 
 15.1 First opening of a book: the **new opening** replaces production's. The closed book comes forward from its place in the library, then opens straight onto the title page. Exact motion: `spec/MOTION.md` M-01 (spread layouts) and M-02 (phone and one pane). Production's current order (the cover turns first, then the book zooms) and any other intermediate step are removed.
-15.2 The title page is full screen: no top bar, no ▶, no t, no chapter pill. A quiet ← sits in the page's corner and returns to the library. The way forward is the page turn.
+15.1a The opening is one continuous motion that ends on the title page. It never rests on anything before it: no held cover, no flap, no endpaper, no blank page, no loading screen. The first thing the reader can read or act on is the title page.
+15.2 The title page is full screen: no top bar, no ▶, no t, no chapter pill. A quiet ← sits in the page's corner and returns to the library. The way forward is the page turn, as in a printed book: title page → introduction → chapter 1, each by an ordinary page turn (or swipe, or arrow key). There is no "start reading", "skip introduction" or "chapter 1 →" control anywhere on these pages.
 15.3 Title page and introduction are one continuous page sequence: author in spaced caps, title, subtitle, edition pills ("original · 1851" / "modern english · ai"), difficulty as dots only ("difficulty ●●○○○"), the opening line in the chosen edition, then the author block, then the introduction.
 15.4 Author block: a small portrait with the name and years beside it under a small "the author" label, with the short author note. It must be visibly separate from the introduction.
 15.5 The introduction follows production's content only: opening, Structure, People & ideas. Section heads are spaced capitals at the drawn size.

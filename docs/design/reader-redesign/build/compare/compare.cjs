@@ -63,7 +63,7 @@ function parseArgs(argv) {
     snapshot: null, frames: path.join(PKG, 'frames.json'), states: path.join(PKG, 'states', 'states.json'),
     assertions: path.join(HERE, 'assertions'), tokens: path.join(PKG, 'tokens', 'tokens.css'),
     reference: path.join(PKG, 'reference'), concurrency: 4, timeout: 30000, strict: false, selfTest: false,
-    requireAssertions: null, allowNetwork: false, png: false, help: false }
+    requireAssertions: null, allowNetwork: false, png: false, audit: false, help: false }
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i], next = () => { if (i + 1 >= argv.length) throw new Error(`${k} needs a value`); return argv[++i] }
     if (k === '--base') a.base = next()
@@ -86,11 +86,13 @@ function parseArgs(argv) {
     else if (k === '--no-require-assertions') a.requireAssertions = false
     else if (k === '--allow-network') a.allowNetwork = true
     else if (k === '--png') a.png = true
+    else if (k === '--audit') a.audit = true
     else if (k === '-h' || k === '--help') a.help = true
     else throw new Error(`unknown argument ${k}`)
   }
   // Against the app every frame must carry assertions; in reference mode there is no app DOM to assert on.
   if (a.requireAssertions === null) a.requireAssertions = Boolean(a.base)
+  if (a.audit && !a.base) throw new Error('--audit needs --base')
   return a
 }
 
@@ -111,6 +113,8 @@ const HELP = `node compare.cjs [options]
   --require-assertions / --no-require-assertions
                         a frame with no assertion file fails (default: on with --base, off in reference mode)
   --allow-network       do not block requests to other hosts (never use against production with real accounts)
+  --audit               no picture comparison: check each state for cut-off text, parts outside the window and
+                        overlapping parts (COMPARE.md § 9). Needs --base.
   --png                 keep the report's built and diff pictures as lossless PNG (default: WebP)
   --self-test           run the built-in fault-injection test and print the numbers
 `
@@ -347,6 +351,45 @@ function pageInspect({ checks, tol }) {
   return { results, flow: rects('flow'), ignore: rects('ignore'), stateError: html.dataset.stateError || null, blocked: (window.__tinctStates && window.__tinctStates.blocked) || [] }
 }
 
+/**
+ * Runs in the built page (--audit). Finds what no design frame can show: text cut off, chrome hanging outside the
+ * window, floating parts lying on each other. Works on the new reader's own names (data-testid="nr-…").
+ */
+function pageAudit() {
+  const problems = []
+  const W = window.innerWidth, H = window.innerHeight
+  const visible = el => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0 }
+  const label = el => `${el.getAttribute('data-testid')}${el.dataset.panel ? `[${el.dataset.panel}]` : ''}${el.dataset.kind ? `[${el.dataset.kind}]` : ''}`
+  const named = [...document.querySelectorAll('[data-testid^="nr-"]')].filter(visible)
+  // 1. Cut-off text: an element that hides overflow and holds text of its own, with more content than box.
+  for (const el of named) {
+    if (el.closest('[data-audit="clip-ok"]') || el.matches('[data-compare="flow"]')) continue
+    const cs = getComputedStyle(el)
+    const hides = v => v === 'hidden' || v === 'clip'
+    const ownText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
+    if (!ownText) continue
+    if (hides(cs.overflowX) && el.scrollWidth - el.clientWidth > 1) problems.push(`${label(el)}: text cut off sideways (${el.scrollWidth}px in ${el.clientWidth}px)`)
+    if (hides(cs.overflowY) && el.scrollHeight - el.clientHeight > 1) problems.push(`${label(el)}: text cut off below (${el.scrollHeight}px in ${el.clientHeight}px)`)
+  }
+  // 2. Floating parts must be whole inside the window.
+  const floating = named.filter(el => /^nr-(header|panel|card|ribbon|selection-bar|notice|talk|chat)$/.test(el.getAttribute('data-testid')))
+  for (const el of floating) {
+    const r = el.getBoundingClientRect()
+    if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) problems.push(`${label(el)}: outside the window (${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}×${Math.round(r.height)} in ${W}×${H})`)
+  }
+  // 3. Floating parts must not lie on each other, unless one is inside the other or it is declared.
+  for (let i = 0; i < floating.length; i++) for (let j = i + 1; j < floating.length; j++) {
+    const a = floating[i], b = floating[j]
+    if (a.contains(b) || b.contains(a) || a.dataset.audit === 'over-ok' || b.dataset.audit === 'over-ok') continue
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect()
+    const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top)
+    if (w > 1 && h > 1) problems.push(`${label(a)} and ${label(b)} overlap by ${Math.round(w)}×${Math.round(h)}px`)
+  }
+  // 4. The page itself must not scroll sideways.
+  if (document.documentElement.scrollWidth > W + 1) problems.push(`the page is ${document.documentElement.scrollWidth}px wide in a ${W}px window`)
+  return { problems, named: named.length }
+}
+
 /** Runs in a blank page. Two PNG data URLs in, numbers and a diff PNG out. Rectangles are in device pixels. */
 async function pageDiff({ design, built, flow, masked, T, scale, lossless }) {
   const load = src => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = () => reject(new Error('image failed to decode')); i.src = src })
@@ -471,6 +514,49 @@ async function pageDiff({ design, built, flow, masked, T, scale, lossless }) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// Steps: what a person does after the state page is ready (STATE-PAGE.md § 5). Real input, so hover and focus count.
+// ---------------------------------------------------------------------------------------------------------------
+async function runSteps(page, steps, timeout) {
+  for (const [i, step] of steps.entries()) {
+    const where = `step ${i + 1} (${step.do}${step.target ? ' ' + step.target : ''})`
+    const target = step.target ? page.locator(step.target).nth(step.index || 0) : null
+    const need = () => { if (!target) throw new Error(`${where}: needs "target"`); return target }
+    try {
+      if (step.do === 'click') await need().click({ timeout })
+      else if (step.do === 'hover') await need().hover({ timeout })
+      else if (step.do === 'focus') await need().focus({ timeout })
+      else if (step.do === 'type') await need().pressSequentially(String(step.text ?? ''), { timeout })
+      else if (step.do === 'key') await page.keyboard.press(String(step.key))
+      else if (step.do === 'scroll') { if (target) await target.evaluate((el, y) => { el.scrollTop = y }, step.y || 0); else await page.evaluate(y => window.scrollTo(0, y), step.y || 0) }
+      else if (step.do === 'wait') { if (step.for) await page.waitForSelector(step.for, { state: step.gone ? 'hidden' : 'visible', timeout }); else await page.waitForTimeout(Math.min(5000, step.ms || 0)) }
+      else if (step.do === 'select') {
+        // Characters [from, to) of the target's text. Dragged with the mouse; "via":"range" sets the selection directly
+        // (for touch layouts, where a drag scrolls).
+        const ends = await need().evaluate((el, { from, to, direct }) => {
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+          const at = offset => { let left = offset, node; walker.currentNode = el; while ((node = walker.nextNode())) { if (left <= node.length) return [node, left]; left -= node.length } return null }
+          const a = at(from), b = at(to)
+          if (!a || !b) return null
+          const range = document.createRange(); range.setStart(a[0], a[1]); range.setEnd(b[0], b[1])
+          if (direct) { const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range); document.dispatchEvent(new Event('selectionchange')); el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); return 'done' }
+          const rects = [...range.getClientRects()].filter(r => r.width > 0)
+          if (!rects.length) return null
+          const first = rects[0], last = rects[rects.length - 1]
+          return [first.left + 1, first.top + first.height / 2, last.right - 1, last.top + last.height / 2]
+        }, { from: step.from || 0, to: step.to || 0, direct: step.via === 'range' })
+        if (!ends) throw new Error(`${where}: no text at ${step.from}–${step.to}`)
+        if (ends !== 'done') { await page.mouse.move(ends[0], ends[1]); await page.mouse.down(); await page.mouse.move((ends[0] + ends[2]) / 2, ends[3], { steps: 4 }); await page.mouse.move(ends[2], ends[3], { steps: 4 }); await page.mouse.up() }
+      } else throw new Error(`${where}: unknown step`)
+    } catch (error) {
+      throw new Error(String(error.message || error).startsWith('step ') ? error.message : `${where}: ${String(error.message || error).split('\n')[0]}`)
+    }
+  }
+  // Let the result settle: two frames, then fonts.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  await page.evaluate(() => (document.fonts && document.fonts.ready) || null)
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // One frame
 // ---------------------------------------------------------------------------------------------------------------
 async function runFrame(ctx, frame) {
@@ -485,7 +571,7 @@ async function runFrame(ctx, frame) {
   const started = Date.now()
   const designFile = args.design ? path.join(args.design, `${frame.id}.png`) : frame.png ? path.join(PKG, frame.png) : ''
   result.designPng = designFile
-  if (!args.snapshot && !(designFile && fs.existsSync(designFile))) { result.reasons.push(`design image missing: ${designFile || 'this frame list has no pictures; pass --design <baseline dir>'}`); return result }
+  if (!args.snapshot && !args.audit && !(designFile && fs.existsSync(designFile))) { result.reasons.push(`design image missing: ${designFile || 'this frame list has no pictures; pass --design <baseline dir>'}`); return result }
   if (!args.base && !designFile) { result.reasons.push('this frame list needs --base: there is no picture or reference page to open'); return result }
 
   // Where to render
@@ -500,10 +586,12 @@ async function runFrame(ctx, frame) {
   let assertions = null
   try { assertions = loadAssertions(args.assertions, frame.id) } catch (error) { result.reasons.push(error.message) }
   const theme = fixture && fixture.theme
+  const fstate = (fixture && fixture.state) || {}
   const checks = assertions ? resolveChecks(assertions.checks, tokens, theme) : []
 
   const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.scale,
-    serviceWorkers: 'block', hasTouch: /phone/.test(String((fixture && fixture.layout) || frame.device_guess || '')), locale: 'en-US', timezoneId: 'UTC', colorScheme: 'light' })
+    serviceWorkers: 'block', hasTouch: /phone|tablet/.test(String((fixture && fixture.layout) || frame.device_guess || '')), locale: 'en-US', timezoneId: 'UTC',
+    colorScheme: fstate.colorScheme === 'dark' ? 'dark' : 'light', reducedMotion: fstate.reducedMotion ? 'reduce' : 'no-preference' })
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', e => errors.push(String(e.message || e).slice(0, 300)))
@@ -522,6 +610,8 @@ async function runFrame(ctx, frame) {
     else await page.goto(url, { waitUntil: 'load', timeout: args.timeout })
     if (args.base) {
       await page.waitForFunction(() => document.documentElement.dataset.stateReady === 'true' || document.documentElement.dataset.stateError, null, { timeout: args.timeout })
+      const failedState = await page.evaluate(() => document.documentElement.dataset.stateError || null)
+      if (!failedState && Array.isArray(fstate.steps) && fstate.steps.length) await runSteps(page, fstate.steps, Math.min(args.timeout, 10000))
     } else {
       // Reference pages: wait for their own ready promise if they have one, then fonts and images.
       await page.evaluate(async () => {
@@ -538,6 +628,18 @@ async function runFrame(ctx, frame) {
     result.assertions = inspected.results
     const shot = await page.screenshot({ type: 'png', animations: 'disabled', caret: 'hide', scale: 'device',
       clip: vp.clip ? { x: vp.clip.x, y: vp.clip.y, width: vp.clip.width, height: vp.clip.height } : undefined })
+    if (args.audit) {
+      const audit = await page.evaluate(pageAudit)
+      const imgDir = path.join(args.out, 'img'); fs.mkdirSync(imgDir, { recursive: true })
+      result.builtPng = path.join(imgDir, `${frame.id}-built.jpg`)
+      fs.writeFileSync(result.builtPng, await page.screenshot({ type: 'jpeg', quality: 80, animations: 'disabled', caret: 'hide' }))
+      result.assertions = audit.problems.map(message => ({ name: 'audit', ok: false, message }))
+      if (!audit.named && kind !== 'manual') result.reasons.push('no element with a data-testid starting "nr-": is the switch on?')
+      if (audit.problems.length) result.reasons.push(`${audit.problems.length} layout problem(s)`)
+      if (errors.length) result.reasons.push(`page errors: ${errors.slice(0, 2).join(' | ')}`)
+      result.verdict = kind === 'manual' ? 'manual' : result.reasons.length ? 'fail' : 'pass'
+      return result
+    }
     if (args.snapshot) {
       fs.mkdirSync(args.snapshot, { recursive: true })
       fs.writeFileSync(path.join(args.snapshot, `${frame.id}.png`), shot)
@@ -763,7 +865,7 @@ async function main() {
   const list = selectFrames(args, frames, states)
   if (!list.length) throw new Error('no frames match')
   const thresholds = args.strict ? STRICT : T
-  const mode = args.snapshot ? `snapshot of ${args.base || 'reference pages'}`
+  const mode = args.audit ? `layout audit: ${args.base}` : args.snapshot ? `snapshot of ${args.base || 'reference pages'}`
     : args.base ? `app: ${args.base}${args.design ? ` vs baseline ${args.design}` : ''}${args.strict ? ' (strict)' : ''}`
       : 'reference mode (reference/*.html where present, else the design image itself)'
   const { chromium } = loadPlaywright()
