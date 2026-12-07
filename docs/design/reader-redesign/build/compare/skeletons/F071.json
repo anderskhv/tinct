@@ -16,8 +16,8 @@
   {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":286,"width":620}},
   {"name":"chapter head","selector":"[data-testid=\"nr-chapter-head\"]","box":{"x":286,"y":132,"width":620,"height":208}},
   {"name":"drawn initial","selector":"[data-testid=\"nr-initial\"]","box":{"x":286,"y":392,"width":79,"height":79}},
-  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂primer · summary","box":{"width":620,"height":18}},
-  {"name":"selection bar","selector":"[data-testid=\"nr-selection-bar\"]","attrs":{"data-compare":"anchored","data-anchor":"selection"},"anchored":{},"box":{"width":510.75,"height":42}}
+  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂ primer · summary","box":{"width":620,"height":18}},
+  {"name":"selection bar","selector":"[data-testid=\"nr-selection-bar\"]","attrs":{"data-compare":"anchored","data-anchor":"selection"},"anchored":{},"box":{"x":344.5,"y":461,"width":510.75,"height":42}}
  ],
  "copy": [
   {"text":"MOBY-DICK","box":[436.5,125,325.25,62]},

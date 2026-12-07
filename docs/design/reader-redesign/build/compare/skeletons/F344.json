@@ -10,7 +10,7 @@
   {"name":"progress line","selector":"[data-testid=\"nr-progress\"]","text":"page 1 of 18 · 0% of scene","box":{"x":0,"y":801,"width":390,"height":17}},
   {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":26,"y":112,"width":338,"height":627}},
   {"name":"chapter head","selector":"[data-testid=\"nr-chapter-head\"]","box":{"x":26,"y":112,"width":338,"height":140.25}},
-  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂primer · summary","box":{"width":338,"height":21}}
+  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂ primer · summary","box":{"width":338,"height":21}}
  ],
  "copy": [
   {"text":"Hamlet","box":[22,60,51.75,22]},

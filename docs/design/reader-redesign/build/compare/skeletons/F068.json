@@ -11,7 +11,7 @@
   {"name":"chapter in the top bar","selector":"[data-testid=\"nr-header-chapter\"]","text":"1 · Loomings ∨","box":{"x":119.75,"y":57.5,"width":125.5,"height":27}},
   {"name":"progress line","selector":"[data-testid=\"nr-progress\"]","text":"page 3 of 20 · 11% of chapter","box":{"x":0,"y":801,"width":390,"height":17}},
   {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":26,"y":112,"width":338,"height":627}},
-  {"name":"card","selector":"[data-testid=\"nr-card\"]","box":{"x":0,"y":346.25,"width":390,"height":497.75}}
+  {"name":"the More list","selector":"[data-testid=\"nr-more\"]","box":{"x":0,"y":346.25,"width":390,"height":497.75}}
  ],
  "copy": [
   {"text":"Moby-Dick","box":[22,60,78.75,22]},

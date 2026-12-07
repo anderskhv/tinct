@@ -10,6 +10,7 @@
   {"name":"chapter in the top bar","selector":"[data-testid=\"nr-header-chapter\"]","text":"Chapter 4 — The Counterpane","box":{"x":600.75,"y":17.5,"width":184,"height":21}},
   {"name":"edition in the top bar","selector":"[data-testid=\"nr-header-edition\"]","text":"· original · 1851 ∨","box":{"x":794.75,"y":18.5,"width":146.5,"height":19}},
   {"name":"the sheet","selector":"[data-testid=\"nr-sheet\"]","box":{"x":104,"width":984}},
+  {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":286,"width":620}},
   {"name":"card","selector":"[data-testid=\"nr-card\"]","box":{"x":1114,"y":407,"width":304,"height":454.5}}
  ],
  "copy": [

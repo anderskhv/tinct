@@ -11,7 +11,6 @@
   {"name":"top bar","selector":"[data-testid=\"nr-header\"]","box":{"x":0,"y":0,"width":390,"height":92}},
   {"name":"book title in the top bar","selector":"[data-testid=\"nr-header-title\"]","text":"Moby-Dick","box":{"x":22,"y":60,"width":78.75,"height":22}},
   {"name":"chapter in the top bar","selector":"[data-testid=\"nr-header-chapter\"]","text":"Epilogue — … ∨","box":{"x":119.75,"y":57.5,"width":132.25,"height":27}},
-  {"name":"chapter-end line","selector":"[data-testid=\"nr-chapter-end\"]","text":"⁂ summary","box":{"width":716,"height":627}},
   {"name":"audio ribbon","selector":"[data-testid=\"nr-ribbon\"]","box":{"x":0,"y":772,"width":390,"height":44}}
  ],
  "copy": [

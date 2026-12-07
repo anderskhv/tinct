@@ -11,7 +11,7 @@
   {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":26,"y":112,"width":338,"height":627}},
   {"name":"chapter head","selector":"[data-testid=\"nr-chapter-head\"]","box":{"x":26,"y":112,"width":338,"height":140.25}},
   {"name":"drawn initial","selector":"[data-testid=\"nr-initial\"]","box":{"x":26,"y":282.75,"width":62,"height":62}},
-  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂primer · summary","box":{"width":338,"height":21}},
+  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂ primer · summary","box":{"width":338,"height":21}},
   {"name":"panel","selector":"[data-testid=\"nr-panel\"]","box":{"x":0,"y":578.75,"width":390,"height":265.25}}
  ],
  "copy": [
@@ -19,7 +19,7 @@
   {"text":"·","box":[108.75,60.5,3.25,21]},
   {"text":"1 · Loomings","box":[133.75,61.5,70.75,19]},
   {"text":"∨","box":[222.5,61.5,8.75,16]},
-  {"text":"t","box":[361.5,58.5,6.5,25]},
+  {"text":"t","box":[361.75,58.5,6.5,25]},
   {"text":"MOBY-DICK","box":[96.25,107,201.5,39]},
   {"text":"CHAPTER 1.","box":[133.75,176.75,124.25,25]},
   {"text":"Loomings.","box":[170,205.5,50,17]},

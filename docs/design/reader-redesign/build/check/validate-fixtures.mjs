@@ -72,10 +72,13 @@ function markList(id, where, list, fx) {
   const ids = new Set()
   list.forEach((m, i) => {
     const at = `${where}[${i}]`
-    if (!keys(id, at, m, ['id', 'kind', 'paragraph', 'from', 'to', 'anchor', 'chapter', 'edition', 'color', 'note', 'ai', 'answer', 'number'], ['id', 'kind', 'paragraph', 'from', 'to', 'anchor'])) return
+    if (!keys(id, at, m, ['id', 'kind', 'paragraph', 'from', 'to', 'toParagraph', 'anchor', 'chapter', 'edition', 'color', 'note', 'ai', 'answer', 'number'], ['id', 'kind', 'paragraph', 'from', 'to', 'anchor'])) return
     if (typeof m.id !== 'string' || !m.id) bad(id, `${at}.id must be text`); else if (ids.has(m.id)) bad(id, `${at}.id "${m.id}" is used twice`); else ids.add(m.id)
     oneOf(id, `${at}.kind`, m.kind, ['highlight', 'note', 'ai'])
-    if (!(isInt(m.paragraph) && isInt(m.from) && isInt(m.to) && m.paragraph >= 0 && m.from >= 0 && m.to > m.from)) return bad(id, `${at}: paragraph/from/to must be integers with to > from ≥ 0`)
+    // A mark that runs on into a later paragraph (`toParagraph`, production's endParagraphIndex): `to` is counted in that paragraph.
+    const runsOn = 'toParagraph' in m
+    if (runsOn && !(isInt(m.toParagraph) && isInt(m.paragraph) && m.toParagraph > m.paragraph)) return bad(id, `${at}.toParagraph must be an integer greater than "paragraph"`)
+    if (!(isInt(m.paragraph) && isInt(m.from) && isInt(m.to) && m.paragraph >= 0 && m.from >= 0 && (runsOn ? m.to >= 1 : m.to > m.from))) return bad(id, `${at}: paragraph/from/to must be integers with to > from ≥ 0`)
     if ('chapter' in m && !(isInt(m.chapter) && m.chapter >= 1)) bad(id, `${at}.chapter must be an integer ≥ 1`)
     if ('color' in m) oneOf(id, `${at}.color`, m.color, ['gold', 'rose', 'sage', 'sky', 'lavender'])
     if ('edition' in m && !edition(m.edition)) bad(id, `${at}.edition is not an edition key`)
@@ -84,15 +87,22 @@ function markList(id, where, list, fx) {
     else if ('ai' in m || 'answer' in m) bad(id, `${at}: "ai" and "answer" go with kind "ai"`)
     if ('answer' in m && typeof m.answer !== 'string') bad(id, `${at}.answer must be text`)
     if ('number' in m && !(isInt(m.number) && m.number >= 1)) bad(id, `${at}.number must be an integer ≥ 1`)
-    if (typeof m.anchor !== 'string' || m.anchor.length !== m.to - m.from) return bad(id, `${at}.anchor must be the ${m.to - m.from} characters from..to`)
+    if (typeof m.anchor !== 'string' || (!runsOn && m.anchor.length !== m.to - m.from)) return bad(id, `${at}.anchor must be the ${m.to - m.from} characters from..to`)
     const text = paragraphs(fx, m.chapter, m.edition)
     if (!text) { textUnknown++; return }
     textChecked++
+    if (runsOn) {
+      if (typeof text[m.paragraph] !== 'string' || typeof text[m.toParagraph] !== 'string') return bad(id, `${at}: the chapter has no paragraph ${m.paragraph} or ${m.toParagraph}`)
+      const parts = [text[m.paragraph].slice(m.from)]
+      for (let p = m.paragraph + 1; p < m.toParagraph; p++) parts.push(text[p])
+      parts.push(text[m.toParagraph].slice(0, m.to))
+      if (parts.join(' ') !== m.anchor) bad(id, `${at}: anchor not found: paragraph ${m.paragraph} from character ${m.from} to paragraph ${m.toParagraph} character ${m.to} reads "${parts.join(' ').slice(0, 60)}…", not "${m.anchor.slice(0, 60)}…"`)
+      return
+    }
     if (typeof text[m.paragraph] !== 'string') bad(id, `${at}: the chapter has no paragraph ${m.paragraph}`)
     else if (text[m.paragraph].slice(m.from, m.to) !== m.anchor) bad(id, `${at}: anchor not found: paragraph ${m.paragraph}, characters ${m.from}–${m.to} read "${text[m.paragraph].slice(m.from, m.to).slice(0, 60)}", not "${m.anchor.slice(0, 60)}"`)
   })
 }
-const oldCannedMarks = new Set(['two-highlights']) // compare/old-reader.json, named in COMPARE.md § 8
 
 // ---- the schema of STATE-PAGE.md § 3 and § 5 ----------------------------------------------------------------------
 const LAYOUTS = ['spread', 'margin', 'compare', 'one-pane', 'tablet-upright', 'tablet-flat', 'phone', 'phone-sideways', 'library', 'board']
@@ -106,6 +116,9 @@ const keys = (id, where, obj, allowed, required = []) => {
   return true
 }
 const oneOf = (id, where, v, list) => { if (!list.includes(v)) bad(id, `${where}: ${JSON.stringify(v)} is not one of ${list.join(', ')}`) }
+// STATE-PAGE § 3, "A book whose Modern English is sold": the books that have an added copy
+const ADDED_COPIES = ['moby-dick', 'great-expectations']
+function addedCopy(id, key, fx) { if (!ADDED_COPIES.includes(fx.book)) bad(id, `state.${key}: STATE-PAGE § 3 gives an added copy for ${ADDED_COPIES.join(' and ')} only`) }
 const edition = v => typeof v === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(v)
 const iso = v => typeof v === 'string' && !Number.isNaN(Date.parse(v))
 const hex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)
@@ -167,7 +180,44 @@ function scrollTo(id, where, v, extra = []) {
 const STATE = {
   newReader: (id, v) => typeof v === 'boolean' || bad(id, 'state.newReader must be a boolean'),
   account: (id, v) => oneOf(id, 'state.account', v, ['guest', 'free', 'premium']),
-  place: (id, v) => { if (keys(id, 'state.place', v, ['paragraph', 'word', 'page'])) for (const [k, n] of Object.entries(v)) if (!(isInt(n) && n >= 0)) bad(id, `state.place.${k} must be an integer ≥ 0`) },
+  place: (id, v, fx) => {
+    if (!keys(id, 'state.place', v, ['paragraph', 'word', 'page', 'front'])) return
+    if ('front' in v) { if (v.front !== 'last' || Object.keys(v).length !== 1) bad(id, 'state.place: {"front":"last"} stands alone'); return }
+    for (const [k, n] of Object.entries(v)) if (!(isInt(n) && n >= 0)) bad(id, `state.place.${k} must be an integer ≥ 0`)
+    if ('link' in fx.state) bad(id, 'state.place does not go with state.link: the link is the place')
+  },
+  freeMode: (id, v, fx) => { if (typeof v !== 'boolean') bad(id, 'state.freeMode must be a boolean'); if (v && fx.state.account !== 'guest') bad(id, 'state.freeMode needs account "guest"') },
+  link: (id, v, fx) => {
+    if (!keys(id, 'state.link', v, ['scene', 'sel', 'share'])) return
+    if ('share' in v) {
+      if (Object.keys(v).length !== 1 || !isObj(v.share)) return bad(id, 'state.link: {"share": { paragraph, from, to, anchor }} stands alone')
+      if (!keys(id, 'state.link.share', v.share, ['paragraph', 'from', 'to', 'anchor'], ['paragraph', 'from', 'to', 'anchor'])) return
+      // The passage is checked against the text like a mark.
+      markList(id, 'state.link.share', [{ id: 'share', kind: 'highlight', ...v.share }], fx)
+      return
+    }
+    oneOf(id, 'state.link.scene', v.scene, ['explain', 'ask', 'simplify'])
+    const m = /^(\d+)\.(\d+)-(\d+)\.(\d+)$/.exec(String(v.sel))
+    if (!m) return bad(id, 'state.link.sel must be "<paragraph>.<word>-<paragraph>.<word>"')
+    const [p1, w1, p2, w2] = m.slice(1).map(Number)
+    if (p2 < p1 || (p2 === p1 && w2 <= w1)) bad(id, 'state.link.sel: the end must come after the start')
+    const text = paragraphs(fx, undefined, undefined)
+    if (!text) { textUnknown++; return }
+    textChecked++
+    if (typeof text[p1] !== 'string' || typeof text[p2] !== 'string' || w1 >= text[p1].split(/\s+/).length || w2 > text[p2].split(/\s+/).length) bad(id, `state.link.sel: the chapter has no words ${v.sel}`)
+  },
+  lastReadAt: (id, v, fx) => {
+    if (!iso(v)) return bad(id, 'state.lastReadAt must be an ISO time')
+    if (v.slice(0, 10) >= String(fx.state.now || '2026-12-07T10:00:00Z').slice(0, 10)) bad(id, 'state.lastReadAt must be on an earlier day than "now"')
+    if (fx.state.account !== 'guest') bad(id, 'state.lastReadAt needs account "guest"')
+  },
+  modernOffer: (id, v, fx) => {
+    if (!isObj(v) || !keys(id, 'state.modernOffer', v, ['cents'], ['cents']) || !(isInt(v.cents) && v.cents > 0)) bad(id, 'state.modernOffer is { "cents": a whole number above 0 }')
+    addedCopy(id, 'modernOffer', fx)
+    if (fx.state.account === 'guest') bad(id, 'state.modernOffer: production offers the edition to a signed-in reader only')
+    if (fx.edition === 'modern-en') bad(id, 'state.modernOffer: the added copy has no Modern English to open in')
+    if ('modernWait' in fx.state) bad(id, 'state.modernOffer and state.modernWait cannot stand together')
+  },
   cloudPlace: (id, v) => {
     if (!keys(id, 'state.cloudPlace', v, ['chapter', 'paragraph', 'device', 'at', 'delay'])) return
     if ('chapter' in v && !(isInt(v.chapter) || typeof v.chapter === 'string')) bad(id, 'state.cloudPlace.chapter must be an integer or a title')
@@ -184,7 +234,6 @@ const STATE = {
   },
   marks: (id, v, fx) => {
     if (typeof v === 'string') {
-      if (fx.id.startsWith('O') && oldCannedMarks.has(v)) return
       if (!cannedMarks[v]) return bad(id, `state.marks: no set "${v}" in canned_marks of states/states.json`)
       usedSets.add(v)
       return
@@ -194,10 +243,11 @@ const STATE = {
   finished: (id, v) => (Array.isArray(v) && v.every(e => isInt(e) || (Array.isArray(e) && e.length === 2 && e.every(isInt) && e[0] >= 1 && e[1] >= e[0]))) || bad(id, 'state.finished must be an array of chapter numbers or [first, last] pairs'),
   compareWith: (id, v, fx) => { if (!edition(v)) bad(id, 'state.compareWith must be an edition key'); if (!['compare', 'spread'].includes(fx.layout)) bad(id, 'state.compareWith needs layout "compare" or "spread"') },
   ai: (id, v, fx) => {
-    if (!keys(id, 'state.ai', v, ['kind', 'mode', 'text', 'chars', 'error'], ['kind', 'mode'])) return
+    if (!keys(id, 'state.ai', v, ['kind', 'mode', 'text', 'chars', 'status', 'error'], ['kind', 'mode'])) return
     oneOf(id, 'state.ai.kind', v.kind, ['ask', 'explain', 'simplify', 'evaluate', 'counterpoint', 'define', 'primer', 'summary', 'catch-up', 'quiz'])
     oneOf(id, 'state.ai.mode', v.mode, ['waiting', 'streaming', 'interrupted', 'done', 'error'])
-    if ('error' in v) oneOf(id, 'state.ai.error', v.error, ['offline', 'server', 'allowance', 'guest-limit'])
+    if ('error' in v) oneOf(id, 'state.ai.error', v.error, ['offline', 'server', 'busy', 'overloaded', 'allowance', 'guest-limit'])
+    if ('status' in v && !(Array.isArray(v.status) && v.status.length && v.status.every(s => typeof s === 'string' && s.trim()))) bad(id, 'state.ai.status must be a list of lines')
     if ((v.mode === 'error' || v.mode === 'interrupted') && !('error' in v)) bad(id, `state.ai: mode "${v.mode}" needs "error"`)
     if (v.mode === 'interrupted' && !isInt(v.chars)) bad(id, 'state.ai: mode "interrupted" needs "chars"')
     if ('chars' in v && !(isInt(v.chars) && v.chars >= 0)) bad(id, 'state.ai.chars must be an integer ≥ 0')
@@ -231,12 +281,20 @@ const STATE = {
     v.forEach((b, i) => { if (keys(id, `state.otherBooks[${i}]`, b, ['book', 'chapter', 'paragraph'], ['book', 'chapter', 'paragraph'])) book(id, `state.otherBooks[${i}].book`, b.book) })
   },
   followRequests: (id, v) => (isInt(v) && v >= 0) || bad(id, 'state.followRequests must be an integer ≥ 0'),
-  modernWait: (id, v) => {
+  modernWait: (id, v, fx) => {
     if (!keys(id, 'state.modernWait', v, ['kind', 'done', 'total', 'estimate', 'offerOriginal'], ['kind', 'done', 'total'])) return
     oneOf(id, 'state.modernWait.kind', v.kind, ['writing'])
     if (!(isInt(v.done) && isInt(v.total) && v.done >= 0 && v.done <= v.total)) bad(id, 'state.modernWait: done/total must be integers with 0 ≤ done ≤ total')
     if ('estimate' in v && typeof v.estimate !== 'string') bad(id, 'state.modernWait.estimate must be text')
     if ('offerOriginal' in v && typeof v.offerOriginal !== 'boolean') bad(id, 'state.modernWait.offerOriginal must be a boolean')
+    addedCopy(id, 'modernWait', fx)
+    if (fx.edition !== 'modern-en') bad(id, 'state.modernWait: the fixture opens in "modern-en" (the wait page covers a page of Modern English)')
+    if ('estimate' in v && !/^(Under a minute|About a minute|About [2-9]\d* minutes)$/.test(v.estimate)) bad(id, 'state.modernWait.estimate is one of production\'s wordings: "Under a minute", "About a minute", "About n minutes"')
+    // production offers the original after 30 seconds, and timers are real on the state page
+    const steps = Array.isArray(fx.state.steps) ? fx.state.steps : []
+    const offered = steps.findIndex(s => s && /nr-modern-original/.test(s.for || s.target || ''))
+    const waited = (offered < 0 ? steps : steps.slice(0, offered)).reduce((n, s) => n + (s && s.do === 'wait' && isInt(s.ms) ? Math.min(5000, s.ms) : 0), 0)
+    if (v.offerOriginal === true && (offered < 0 || waited < 30000)) bad(id, 'state.modernWait.offerOriginal: the steps must wait 30 seconds (six waits of 5000 ms) and then wait for nr-modern-original')
   },
   audio: (id, v) => {
     if (!keys(id, 'state.audio', v, ['status', 'time', 'duration', 'speed', 'at', 'error', 'unavailable'], ['status'])) return
@@ -254,7 +312,9 @@ const STATE = {
     if ('unavailable' in v) { oneOf(id, 'state.audio.unavailable', v.unavailable, ['chapter', 'edition']); if (v.status !== 'error') bad(id, 'state.audio.unavailable needs status "error"') }
   },
   talk: (id, v) => {
-    if (!keys(id, 'state.talk', v, ['status', 'caption', 'muted', 'minimised'], ['status'])) return
+    if (!keys(id, 'state.talk', v, ['status', 'heard', 'caption', 'tool', 'muted', 'minimised'], ['status'])) return
+    for (const k of ['heard', 'caption']) if (k in v && !(typeof v[k] === 'string' && v[k].trim())) bad(id, `state.talk.${k} must be text`)
+    if ('tool' in v) { oneOf(id, 'state.talk.tool', v.tool, ['next_chapter', 'previous_chapter', 'restart_chapter', 'next_paragraph', 'previous_paragraph']); if (!('heard' in v)) bad(id, 'state.talk.tool needs "heard": the tool is called after the reader speaks') }
     oneOf(id, 'state.talk.status', v.status, ['connecting', 'listening', 'thinking', 'speaking', 'error', 'mic-denied', 'trial-ended'])
     for (const k of ['muted', 'minimised']) if (k in v && typeof v[k] !== 'boolean') bad(id, `state.talk.${k} must be a boolean`)
   },
@@ -277,9 +337,23 @@ const STATE = {
   steps: (id, v, fx) => steps(id, v, fx),
   header: (id, v, fx) => { oneOf(id, 'state.header', v, ['lit', 'quiet']); if (['phone', 'phone-sideways', 'library', 'board'].includes(fx.layout)) bad(id, `state.header is not read in layout "${fx.layout}"`) },
   scroll: (id, v, fx) => { scrollTo(id, 'state.scroll', v); if (!['margin', 'phone-sideways'].includes(fx.layout)) bad(id, 'state.scroll needs layout "margin" or "phone-sideways"') },
-  pagination: (id, v) => {
-    if (!keys(id, 'state.pagination', v, ['pages', 'page', 'folio', 'chapterPercent', 'bookPercent'])) return
-    for (const [k, n] of Object.entries(v)) if (!(isInt(n) && n >= 0)) bad(id, `state.pagination.${k} must be an integer ≥ 0`)
+  pagination: (id, v, fx) => {
+    if (!keys(id, 'state.pagination', v, ['pages', 'page', 'folio', 'chapterPercent', 'bookPercent', 'chapterPages', 'frontPages', 'markPages'])) return
+    const MAPS = { chapterPages: /^[1-9]\d*$/, frontPages: /^(title|introduction)$/, markPages: /^.+$/ }
+    for (const [k, n] of Object.entries(v)) {
+      if (!MAPS[k]) { if (!(isInt(n) && n >= 0)) bad(id, `state.pagination.${k} must be an integer ≥ 0`); continue }
+      if (!isObj(n) || !Object.keys(n).length) { bad(id, `state.pagination.${k} must be an object with at least one entry`); continue }
+      for (const [name, page] of Object.entries(n)) {
+        if (!MAPS[k].test(name)) bad(id, `state.pagination.${k}: "${name}" is not ${k === 'chapterPages' ? 'a chapter number' : k === 'frontPages' ? '"title" or "introduction"' : 'a mark id'}`)
+        if (!(isInt(page) && page >= 1)) bad(id, `state.pagination.${k}["${name}"] must be a page number ≥ 1`)
+      }
+    }
+    // markPages names marks the fixture has
+    if (isObj(v.markPages)) {
+      const marks = typeof fx.state.marks === 'string' ? ((cannedMarks[fx.state.marks] || {}).marks || []) : (Array.isArray(fx.state.marks) ? fx.state.marks : [])
+      const ids = new Set(marks.map(m => m && m.id))
+      for (const name of Object.keys(v.markPages)) if (!ids.has(name)) bad(id, `state.pagination.markPages: the fixture has no mark "${name}"`)
+    }
     if ('page' in v && 'pages' in v && !(v.page >= 1 && v.page <= v.pages)) bad(id, 'state.pagination: 1 ≤ page ≤ pages')
     for (const k of ['chapterPercent', 'bookPercent']) if (k in v && v[k] > 100) bad(id, `state.pagination.${k} is over 100`)
   },
@@ -303,6 +377,122 @@ const STATE = {
 function book(id, where, v) {
   if (typeof v !== 'string' || !/^(own:)?[a-z0-9]+(-[a-z0-9]+)*$/.test(v)) return bad(id, `${where}: "${v}" is not a book id`)
   if (v.startsWith('own:')) { if (!canned.own.has(v.slice(4))) bad(id, `${where}: no canned file "own/${v.slice(4)}.json" in canned_files of states/states.json`); usedFiles.add(`own/${v.slice(4)}.json`) }
+}
+
+// ---- the route of a fixture (STATE-PAGE.md § 3, rule 6) -----------------------------------------------------------------
+// Follows the steps of a frame fixture and fails when a step uses something no earlier step and not the opening state
+// put on the screen, when a step uses a mark the fixture does not have, when state.ai is there although no step sends
+// a request of that kind, and when state.open names something no step opens.
+function route(fx) {
+  const problems = [], st = fx.state || {}, steps = st.steps || []
+  const marks = typeof st.marks === 'string' ? ((cannedMarks[st.marks] || {}).marks || []) : (st.marks || [])
+  const parse = sel => { const p = [...String(sel).matchAll(/\[([a-z-]+)="([^"]*)"\]/g)]; const a = {}; for (const [, k, v] of p.slice(1)) a[k.replace(/^data-/, '')] = v; return { id: p[0] ? p[0][2] : '', a } }
+  const open = new Set(['reader'])                       // what is on the screen
+  const firstOpening = !('place' in st) && steps[0] && /nr-title-page/.test(steps[0].for || '')
+  if (firstOpening) open.add('front')
+  if (st.link && st.link.scene) { open.add('card'); open.add('card:' + st.link.scene); open.add('sent:' + st.link.scene) }
+  let cardsMade = 0                                      // cards and notes the steps made: each may add a margin number
+  const need = (i, what, ok) => { if (!ok) problems.push(`step ${i + 1}: ${what}`) }
+  const PANEL_OPENER = { notes: 'tab:notes', search: 'search-icon', advanced: 'aa-row:advanced', font: 'aa-row:font', 'main-version': 'settings-row:main-version', share: 'more-row:share-image' }
+  steps.forEach((step, i) => {
+    const sel = step.target || step.for
+    const t = sel ? parse(sel) : null
+    if (t && !(step.do === 'wait' && step.gone)) {
+      const { id, a } = t
+      // ---- what the target needs
+      if (id === 'nr-mark') { const m = marks.find(x => x.id === a['anchor-id']); need(i, `${sel}: the fixture has no mark "${a['anchor-id']}"`, !!m) }
+      else if (id === 'nr-margin-number' || id === 'nr-margin-note') {
+        const numbered = marks.filter(m => m.kind !== 'highlight')
+        need(i, `${sel}: the fixture has no note or saved card to carry a margin number`, numbered.length + cardsMade > 0)
+        if ('number' in a) need(i, `${sel}: no mark of the fixture prints number ${a.number}`, marks.some(m => String(m.number) === a.number) || cardsMade > 0)
+        if ('kind' in a) need(i, `${sel}: the fixture has no mark of kind "${a.kind}"`, marks.some(m => m.kind === a.kind) || cardsMade > 0)
+      }
+      else if (/^nr-selection-/.test(id)) need(i, `${sel}: nothing is selected and no saved highlight was clicked before it`, open.has('bar'))
+      else if (id === 'nr-more' || id === 'nr-more-row') need(i, `${sel}: the More list was not opened (nr-selection-more) before it`, open.has('more'))
+      else if (id === 'nr-card') need(i, `${sel}: no earlier step opens a card${a.kind ? ' of kind ' + a.kind : ''}`, a.kind ? open.has('card:' + a.kind) : open.has('card'))
+      else if (id === 'nr-card-input' || id === 'nr-card-remove') need(i, `${sel}: no card is open`, open.has('card'))
+      else if (id === 'nr-panel') need(i, `${sel}: no earlier step opens the panel "${a.panel}"`, open.has('panel:' + a.panel))
+      else if (['nr-contents-tab', 'nr-contents-search', 'nr-contents-row', 'nr-contents-crumb'].includes(id)) need(i, `${sel}: contents is not open`, open.has('panel:contents') || open.has('panel:notes') || open.has('panel:search'))
+      else if (id === 'nr-search-input' || id === 'nr-search-scope') need(i, `${sel}: search is not open`, open.has('panel:search'))
+      else if (['nr-notes-filter', 'nr-notes-chapter', 'nr-entry', 'nr-entry-remove'].includes(id)) { need(i, `${sel}: notes & highlights is not open`, open.has('panel:notes')); if (id === 'nr-entry' || id === 'nr-entry-remove') need(i, `${sel}: the fixture has no marks, so the list has no entry`, marks.length > 0) }
+      else if (id === 'nr-menu-row') need(i, `${sel}: the t menu is not open`, open.has('panel:t'))
+      else if (id === 'nr-settings-row') need(i, `${sel}: Book settings is not open`, open.has('panel:book-settings'))
+      else if (id === 'nr-settings-tab') need(i, `${sel}: AI settings is not open`, open.has('panel:ai-settings'))
+      else if (id === 'nr-aa-row') need(i, `${sel}: the Aa panel is not open`, open.has('panel:aa'))
+      else if (id === 'nr-share-option') need(i, `${sel}: the share panel is not open`, open.has('panel:share'))
+      else if (/^nr-ribbon/.test(id) || id === 'nr-audio-word') need(i, `${sel}: narration was not started (nr-header-play or the key p) before it`, open.has('ribbon'))
+      else if (/^nr-talk/.test(id)) need(i, `${sel}: Talk was not opened before it`, open.has('talk'))
+      else if (/^nr-chat/.test(id)) need(i, `${sel}: chat was not opened before it`, open.has('chat'))
+      else if (['nr-title-page', 'nr-edition-pill', 'nr-difficulty'].includes(id)) need(i, `${sel}: the fixture is not a first opening`, open.has('front'))
+      else if (id === 'nr-modern-wait' || id === 'nr-modern-original') need(i, `${sel}: the fixture has no modernWait, or the original was already chosen`, isObj(st.modernWait) && !open.has('modern-original'))
+      else if (id === 'nr-modern-ready' || id === 'nr-modern-switch') need(i, `${sel}: no earlier step chooses "read the original meanwhile" (nr-modern-original), or the status does not count the chapter written (done = total)`, open.has('modern-original') && isObj(st.modernWait) && st.modernWait.done === st.modernWait.total)
+      // every other id is part of the page as it opens, or a notice the state brings
+      // ---- what the step produces
+      const acts = step.do === 'click' || step.do === 'hover' || step.do === 'focus'
+      if (acts || step.do === 'wait' || step.do === 'type') {
+        if (id === 'nr-mark' && step.do === 'click') { const m = marks.find(x => x.id === a['anchor-id']); if (m) { if (m.kind === 'highlight') open.add('bar'); else { open.add('card'); open.add('card:' + (m.kind === 'note' ? 'note' : m.ai)) } } }
+        if ((id === 'nr-margin-number' || id === 'nr-margin-note') && acts) {
+          open.add('card')
+          const hit = marks.filter(m => m.kind !== 'highlight' && (!('number' in a) || String(m.number) === a.number) && (!('kind' in a) || m.kind === a.kind))
+          for (const m of hit) open.add('card:' + (m.kind === 'note' ? 'note' : m.ai))
+          if (!hit.length) for (const k of ['note', 'ask', 'explain', 'simplify', 'evaluate', 'counterpoint', 'define']) open.add('card:' + k)
+        }
+        if (step.do === 'click') {
+          const m = /^nr-selection-(ask|explain|simplify)$/.exec(id)
+          if (m) { open.add('card'); open.add('card:' + m[1]); if (m[1] !== 'ask') { open.add('sent:' + m[1]); cardsMade++ } else open.add('asking') }
+          if (id === 'nr-selection-note') { open.add('card'); open.add('card:note'); cardsMade++ }
+          if (id === 'nr-selection-more') open.add('more')
+          if (id === 'nr-more-row') { if (['evaluate', 'counterpoint', 'define'].includes(a.row)) { open.add('card'); open.add('card:' + a.row); open.add('sent:' + a.row); cardsMade++ } else if (a.row === 'share-image') open.add('opener:more-row:share-image') }
+          if (id === 'nr-header-chapter') open.add('panel:contents')
+          if (id === 'nr-header-title') open.add('panel:reading-now')
+          if (id === 'nr-header-edition') open.add('panel:edition')
+          if (id === 'nr-header-aa') open.add('panel:aa')
+          if (id === 'nr-header-t') open.add('panel:t')
+          if (id === 'nr-header-play') open.add('ribbon')
+          if (id === 'nr-modern-original') open.add('modern-original')
+          if (id === 'nr-contents-tab') open.add(a.tab === 'notes' ? 'panel:notes' : 'panel:contents')
+          if (id === 'nr-contents-search') open.add('panel:search')
+          if (id === 'nr-aa-row') open.add('panel:' + a.row)
+          if (id === 'nr-settings-row') open.add('panel:' + a.row)
+          if (id === 'nr-more-row' && a.row === 'share-image') open.add('panel:share')
+          if (id === 'nr-menu-row') {
+            if (a.row === 'chat') open.add('chat'); else if (a.row === 'talk') open.add('talk')
+            else if (a.row === 'catch-me-up') { open.add('card'); open.add('card:catch-up'); open.add('sent:catch-up') }
+            else if (a.row === 'appearance') open.add('panel:aa')
+            else open.add('panel:' + a.row)
+          }
+          if (id === 'nr-primer-line-primer') { open.add('card'); open.add('card:primer'); open.add('sent:primer') }
+          if (id === 'nr-primer-line-summary' || id === 'nr-chapter-end-summary') { open.add('card'); open.add('card:summary'); open.add('sent:summary') }
+          if (id === 'nr-chapter-end-quiz') { open.add('card'); open.add('card:quiz'); open.add('sent:quiz') }
+        }
+        if (step.do === 'type' && id === 'nr-card-input') open.add('typed:card')
+        if (step.do === 'type' && id === 'nr-chat-input') open.add('typed:chat')
+      }
+    }
+    if (step.do === 'select') open.add('bar')
+    if (step.do === 'key') {
+      const k = String(step.key)
+      if (k === 'Enter') { if (open.has('typed:card') || open.has('typed:chat')) { open.add('sent:ask'); if (open.has('typed:card') && open.has('asking')) cardsMade++ } }
+      if (k === 'c') open.add('chat'); if (k === 't') open.add('talk'); if (k === 'p') open.add('ribbon')
+      if (k === 'i') open.add('panel:contents'); if (k === 'b') open.add('panel:reading-now'); if (k === 's') open.add('panel:aa')
+      if (k === 'e') open.add('panel:book-settings'); if (k === 'v') open.add('panel:audio-settings')
+    }
+  })
+  // ---- state.ai only where a request is sent
+  if (st.ai) {
+    const kind = st.ai.kind
+    const sent = kind === 'quiz' ? (open.has('sent:quiz') || 'quiz' in st) : open.has('sent:' + kind)
+    if (!sent) problems.push(`state.ai (kind "${kind}"): no step sends that request`)
+  }
+  // ---- state.open must be opened by the steps
+  if (st.open) {
+    const o = st.open
+    if (o.panel && !open.has('panel:' + o.panel)) problems.push(`state.open: no step opens the panel "${o.panel}"`)
+    if (o.card && !open.has('card:' + o.card)) problems.push(`state.open: no step opens a card of kind "${o.card}"`)
+    if (o.talk && !open.has('talk')) problems.push('state.open: no step opens Talk')
+    if (o.chat && !open.has('chat')) problems.push('state.open: no step opens chat')
+  }
+  return problems
 }
 
 function fixture(entry, { old }) {
@@ -342,6 +532,8 @@ function fixture(entry, { old }) {
   // § 3 rule 5: a first opening has no place and waits for the title page first
   const first = (state.steps || [])[0]
   if (first && first.do === 'wait' && /nr-title-page/.test(first.for || '') && 'place' in state) bad(id, 'a first-opening fixture (first step waits for nr-title-page) must not have "place"')
+  if (!old) for (const p of route({ ...fx, state })) bad(id, `route: ${p}`)
+  if (isObj(state.place) && 'front' in state.place && !(first && first.do === 'wait' && /nr-chapter-head/.test(first.for || ''))) bad(id, 'a fixture with place.front waits for nr-chapter-head first')
 }
 
 // ---- every key the schema names must be in STATE-PAGE.md § 3, and the other way round -------------------------------

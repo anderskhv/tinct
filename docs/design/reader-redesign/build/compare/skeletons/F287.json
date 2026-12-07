@@ -5,7 +5,7 @@
  "errata": [
   "The cloth table wins (rule 2.7)",
   "Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 (rule 2.8)",
-  "The fixture opens the chapter directly, so the chapter opens on the left-hand page of the spread and runs on to the right-hand page. No page is blank. The frame is compared `structural` (rule 5.3)"
+  "A chapter after the first opens on a right-hand page only when the reader reads on through a chapter that ends on the left-hand page facing it. The fixture opens the chapter directly, so it opens on the left-hand page of the spread and runs on to the right-hand page. No page is blank. The frame is compared `structural` (rule 5.3)"
  ],
  "checks": [
   {"name":"top bar","selector":"[data-testid=\"nr-header\"]","box":{"x":0,"y":0,"width":1440,"height":56}},
@@ -22,7 +22,7 @@
   {"name":"text region 2","selector":"[data-testid=\"nr-text\"]","index":1,"box":{"x":770,"y":167,"width":532,"height":585}},
   {"name":"chapter head","selector":"[data-testid=\"nr-chapter-head\"]","box":{"x":770,"y":167,"width":532,"height":130.25}},
   {"name":"drawn initial","selector":"[data-testid=\"nr-initial\"]","box":{"x":770,"y":332.25,"width":71,"height":71}},
-  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂primer · summary","box":{"width":532,"height":21}}
+  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂ primer · summary","box":{"width":532,"height":21}}
  ],
  "copy": [
   {"text":"JOHN","box":[983.25,162,110,44]},

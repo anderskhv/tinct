@@ -20,7 +20,7 @@
   {"name":"text region 2","selector":"[data-testid=\"nr-text\"]","index":1,"box":{"x":770,"y":167,"width":532,"height":585}},
   {"name":"chapter head","selector":"[data-testid=\"nr-chapter-head\"]","box":{"x":770,"y":167,"width":532,"height":124.5}},
   {"name":"drawn initial","selector":"[data-testid=\"nr-initial\"]","box":{"x":770,"y":326.5,"width":71,"height":71}},
-  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂primer · summary","box":{"width":532,"height":21}}
+  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂ primer · summary","box":{"width":532,"height":21}}
  ],
  "copy": [
   {"text":"PRIDE AND PREJUDICE","box":[864.25,162,347,35]},

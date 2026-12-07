@@ -14,8 +14,8 @@
   {"name":"edition in the top bar","selector":"[data-testid=\"nr-header-edition\"]","text":"· original · 1851 ∨","box":{"x":772,"y":18.5,"width":146.5,"height":19}},
   {"name":"the sheet","selector":"[data-testid=\"nr-sheet\"]","box":{"x":104,"width":984}},
   {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":286,"width":620}},
-  {"name":"selection bar","selector":"[data-testid=\"nr-selection-bar\"]","attrs":{"data-compare":"anchored","data-anchor":"selection"},"anchored":{},"box":{"width":331.5,"height":42}},
-  {"name":"the More list","selector":"[data-testid=\"nr-more\"]","box":{"width":300,"height":317.25}}
+  {"name":"selection bar","selector":"[data-testid=\"nr-selection-bar\"]","attrs":{"data-compare":"anchored","data-anchor":"selection"},"anchored":{},"box":{"x":474,"y":167.25,"width":331.5,"height":42}},
+  {"name":"the More list","selector":"[data-testid=\"nr-more\"]","attrs":{"data-compare":"anchored","data-anchor":"selection"},"anchored":{},"box":{"x":678.5,"y":217.25,"width":300,"height":317.25}}
  ],
  "copy": [
   {"text":"1","box":[1102.5,190.75,7.5,17]},

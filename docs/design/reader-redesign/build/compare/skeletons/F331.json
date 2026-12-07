@@ -10,12 +10,12 @@
   {"name":"top bar","selector":"[data-testid=\"nr-header\"]","box":{"x":0,"y":0,"width":1440,"height":56}},
   {"name":"book title in the top bar","selector":"[data-testid=\"nr-header-title\"]","text":"Your books","box":{"x":606,"y":17,"width":75.75,"height":22}},
   {"name":"chapter in the top bar","selector":"[data-testid=\"nr-header-chapter\"]","text":"Survey 1911 (scan)","box":{"x":705,"y":17.5,"width":112.25,"height":21}},
-  {"name":"the sheet","selector":"[data-testid=\"nr-sheet\"]","box":{"x":104,"y":92,"width":984,"height":404}},
-  {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":376,"y":216,"width":440,"height":184}}
+  {"name":"the sheet","selector":"[data-testid=\"nr-sheet\"]","box":{"x":104,"y":92,"width":984,"height":404}}
  ],
  "copy": [
   {"text":"Survey 1911 (scan)","box":[481.5,216,229,42]},
   {"text":"your PDF · 212 pages","box":[533,262,126.25,21]},
+  {"text":"This PDF has no recognised text, so it opens as its original pages only.","box":[376,314,440,47.5]},
   {"text":"open its pages","box":[463.5,382,103.25,18]},
   {"text":"·","box":[573,382,4.75,18]},
   {"text":"back to your books","box":[584,382,144.5,18]},

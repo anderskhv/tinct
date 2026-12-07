@@ -7,7 +7,7 @@
   {"name":"top bar","selector":"[data-testid=\"nr-header\"]","box":{"x":0,"y":0,"width":390,"height":92}},
   {"name":"book title in the top bar","selector":"[data-testid=\"nr-header-title\"]","text":"Moby-Dick","box":{"x":22,"y":60,"width":78.75,"height":22}},
   {"name":"chapter in the top bar","selector":"[data-testid=\"nr-header-chapter\"]","text":"4 · The Counterpane ∨","box":{"x":119.75,"y":57.5,"width":168,"height":27}},
-  {"name":"progress line","selector":"[data-testid=\"nr-progress\"]","pattern":"moved to your latest place·chapter \\d+","box":{"x":0,"y":797.75,"width":390,"height":20.25}},
+  {"name":"progress line","selector":"[data-testid=\"nr-progress\"]","pattern":"moved to your latest place · chapter \\d+","box":{"x":0,"y":797.75,"width":390,"height":20.25}},
   {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":26,"y":112,"width":338,"height":627}}
  ],
  "copy": [

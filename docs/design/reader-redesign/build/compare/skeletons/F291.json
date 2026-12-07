@@ -11,7 +11,8 @@
   {"name":"book title in the top bar","selector":"[data-testid=\"nr-header-title\"]","text":"The Bible","box":{"x":569,"y":17,"width":67,"height":22}},
   {"name":"chapter in the top bar","selector":"[data-testid=\"nr-header-chapter\"]","text":"John 3","box":{"x":659.25,"y":17.5,"width":37.5,"height":21}},
   {"name":"edition in the top bar","selector":"[data-testid=\"nr-header-edition\"]","text":"· Berean Standard ∨","box":{"x":707,"y":18.5,"width":164,"height":19}},
-  {"name":"the sheet","selector":"[data-testid=\"nr-sheet\"]","box":{"x":104,"width":984}}
+  {"name":"the sheet","selector":"[data-testid=\"nr-sheet\"]","box":{"x":104,"width":984}},
+  {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":286,"width":620}}
  ],
  "copy": [
   {"text":"←","box":[30,16,19,24]},

@@ -10,7 +10,7 @@
   {"name":"book title in the top bar","selector":"[data-testid=\"nr-header-title\"]","text":"Moby-Dick","box":{"x":22,"y":60,"width":78.75,"height":22}},
   {"name":"chapter in the top bar","selector":"[data-testid=\"nr-header-chapter\"]","text":"1 · Loomings ∨","box":{"x":119.75,"y":57.5,"width":125.5,"height":27}},
   {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":26,"y":112,"width":338,"height":627}},
-  {"name":"card","selector":"[data-testid=\"nr-card\"]","box":{"x":0,"y":415,"width":390,"height":167}}
+  {"name":"chat","selector":"[data-testid=\"nr-chat\"]","box":{"x":0,"y":415,"width":390,"height":167}}
  ],
  "copy": [
   {"text":"Moby-Dick","box":[22,60,78.75,22]},

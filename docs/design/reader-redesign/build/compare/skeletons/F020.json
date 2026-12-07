@@ -20,7 +20,7 @@
   {"name":"text region 2","selector":"[data-testid=\"nr-text\"]","index":1,"box":{"x":770,"y":167,"width":532,"height":585}},
   {"name":"chapter head","selector":"[data-testid=\"nr-chapter-head\"]","box":{"x":770,"y":167,"width":532,"height":156.25}},
   {"name":"drawn initial","selector":"[data-testid=\"nr-initial\"]","box":{"x":770,"y":358.25,"width":71,"height":71}},
-  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂primer · summary","box":{"width":532,"height":21}}
+  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂ primer · summary","box":{"width":532,"height":21}}
  ],
  "copy": [
   {"text":"Highlight any passage to have it explained, simplified, or to ask about it.","box":[837.5,121,397.25,19]},

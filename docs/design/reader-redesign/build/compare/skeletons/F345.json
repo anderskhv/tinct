@@ -10,11 +10,11 @@
   {"name":"top bar","selector":"[data-testid=\"nr-header\"]","box":{"x":0,"y":0,"width":390,"height":92}},
   {"name":"book title in the top bar","selector":"[data-testid=\"nr-header-title\"]","text":"Frankenstein","box":{"x":22,"y":60,"width":90.25,"height":22}},
   {"name":"chapter in the top bar","selector":"[data-testid=\"nr-header-chapter\"]","text":"Letter 1 ∨","box":{"x":131.5,"y":57.5,"width":98.5,"height":27}},
-  {"name":"progress line","selector":"[data-testid=\"nr-progress\"]","pattern":"\\d+ / \\d+ of letter · \\d+%","box":{"x":0,"y":801,"width":390,"height":17}},
+  {"name":"progress line","selector":"[data-testid=\"nr-progress\"]","text":"1 / 8 of letter · 0%","box":{"x":0,"y":801,"width":390,"height":17}},
   {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":26,"y":112,"width":338,"height":627}},
   {"name":"chapter head","selector":"[data-testid=\"nr-chapter-head\"]","box":{"x":26,"y":112,"width":338,"height":118.25}},
   {"name":"drawn initial","selector":"[data-testid=\"nr-initial\"]","box":{"x":26,"y":317.75,"width":62,"height":62}},
-  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂primer · summary","box":{"width":338,"height":21}}
+  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂ primer · summary","box":{"width":338,"height":21}}
  ],
  "copy": [
   {"text":"Frankenstein","box":[22,60,90.25,22]},

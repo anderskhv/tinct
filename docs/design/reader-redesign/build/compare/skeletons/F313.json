@@ -9,6 +9,7 @@
   {"name":"book title in the top bar","selector":"[data-testid=\"nr-header-title\"]","text":"Moby-Dick","box":{"x":499,"y":17,"width":78.75,"height":22}},
   {"name":"edition in the top bar","selector":"[data-testid=\"nr-header-edition\"]","text":"· original · 1851 ∨","box":{"x":794.75,"y":18.5,"width":146.5,"height":19}},
   {"name":"the sheet","selector":"[data-testid=\"nr-sheet\"]","box":{"x":104,"width":984}},
+  {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":286,"width":620}},
   {"name":"drawn initial","selector":"[data-testid=\"nr-initial\"]","box":{"x":286,"width":79}},
   {"name":"panel","selector":"[data-testid=\"nr-panel\"]","box":{"x":500.25,"y":56,"width":540,"height":744}}
  ],

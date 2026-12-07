@@ -11,7 +11,7 @@
   {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":26,"y":112,"width":338,"height":627}},
   {"name":"chapter head","selector":"[data-testid=\"nr-chapter-head\"]","box":{"x":26,"y":112,"width":338,"height":140.25}},
   {"name":"drawn initial","selector":"[data-testid=\"nr-initial\"]","box":{"x":26,"y":282.75,"width":62,"height":62}},
-  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂primer · summary","box":{"width":338,"height":21}},
+  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂ primer · summary","box":{"width":338,"height":21}},
   {"name":"panel","selector":"[data-testid=\"nr-panel\"]","box":{"x":0,"y":334.75,"width":390,"height":509.25}}
  ],
  "copy": [

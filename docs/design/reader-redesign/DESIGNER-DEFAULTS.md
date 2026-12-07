@@ -12,7 +12,7 @@ This file is an index. The rule itself stands in the file named in the column "W
 4. The column "Frames" names the frames that show the decision. "—" means no frame shows it: the row is then the only source, and it is still binding.
 5. If you find the mark in a file and no row for it here, the mark still binds. Add the row in the same pull request.
 
-The list has 202 rows.
+The list has 228 rows.
 
 ## 1. Behaviour
 
@@ -33,6 +33,12 @@ Each rule is written in full in `spec/INTERACTION.md` under its number. The line
 | D-012 | `spec/INTERACTION.md` R-154 | Priority between quiet lines | — |
 | D-013 | `spec/INTERACTION.md` R-165 | Marks and cards work on both Compare pages | F324 |
 | D-014 | `spec/INTERACTION.md` R-179, R-180, R-181 | Accessible names for marks; live-region politeness; no announcement of the word marker | F085, F213, F304 |
+| D-205 | `spec/INTERACTION.md` R-203 | Where the contents list stands when it opens: the current chapter's row is the sixth row from the top on desktop and tablets and the eighth on the phone, or the list stands at its end, with 50px (phone: 134px) of paper under the last row. | F111, F113, F120, F121, F126, F127 |
+| D-206 | `spec/INTERACTION.md` R-204 | Short names for every crumb but the last in the phone's Bible breadcrumb ("Old Test.", "Wisdom", …); the last crumb is cut with "…" when the line still does not fit | F125–F127 |
+| D-207 | `spec/INTERACTION.md` R-127 | In the Bible's contents "Bible" and the testament's crumb both open the top view; a view reached by a crumb or a row opens at the top of its list | F118, F119, F124, F125 |
+| D-209 | `spec/INTERACTION.md` R-153 | A link's hand-over (`#scene=…&sel=…`) is taken in the edition the link names, when the book has that edition; production takes it only in Modern English. | F054 |
+| D-210 | `spec/INTERACTION.md` R-100 | A card that a link opened on arrival does not end the first visit: the first-visit hint stays while that card shows its answer. | F054 |
+| D-223 | `spec/INTERACTION.md` R-147 | Where the passage stands after a jump from notes & highlights is production's, unchanged; the frame shows one possible position. | F050 |
 
 ## 2. Motion
 
@@ -94,6 +100,9 @@ Each item is written in full in `states/NEW-BEHAVIOUR.md` under its number.
 | D-169 | `states/NEW-BEHAVIOUR.md` N-10 | The test for the phone foot's unit word: "scene" when the chapter title contains "Scene"; "act" when it starts with "Act" and has no "Scene"; "letter" when it starts with "Letter"; otherwise "chapter". | F344, F345 |
 | D-170 | `states/NEW-BEHAVIOUR.md` N-48; `build/DATA.md` § 11 | What the title page and introduction show when a part is absent: no cover art → plain paper; no subtitle, rating, author or portrait → that line or part omitted; no primer-data file → no introduction, and the page turn from the title page opens chapter 1. | F002, F004–F012 |
 | D-171 | `states/NEW-BEHAVIOUR.md` N-58 | On a biblical book's half-title, "primer" and "summary" open the primer and the summary of that book's chapter 1 (production has neither for a single biblical book). | F290 |
+| D-211 | `states/NEW-BEHAVIOUR.md` N-16 | Search shows the first four title rows and the first three passages; "show more" adds thirty passages at a time. A passage's excerpt starts with the first word that begins at most 69 characters before the match and ends with the last word that ends at most 55 characters after it. | F128–F130 |
+| D-222 | `states/NEW-BEHAVIOUR.md` N-18 | In a long notes list an open chapter shows its first two entries, then "{n} more in this chapter", where n counts the entries of the chapter that are not shown. A "removed · undo" line stands where the removed entry stood and is not counted. | F137, F138 |
+| D-229 | `states/NEW-BEHAVIOUR.md` N-11 | While a chapter reached directly is loading on the spread, its head and bars stand on the left-hand page and the right-hand page carries bars over its whole text block. | F272 |
 
 ## 4. Rulings on single frames
 
@@ -106,7 +115,6 @@ Each ruling stands in the block of the first frame named, in `states/STATES.md` 
 | D-061 | `states/STATES.md` F014 | When this line shows, the whole-book line of F013 sits above it. | F014 |
 | D-062 | `states/STATES.md` F036 | On entering full screen show this key hint once per session under the book for 4 s, then fade. | F036 |
 | D-063 | `states/STATES.md` F108 | Waiting: three dots pulsing in sequence (1.2 s loop) in the answer area. | F108 |
-| D-064 | `states/STATES.md` F120 | The list opens scrolled so the current row is the sixth row from the top. | F120 |
 | D-065 | `states/STATES.md` F150 | The sample text is the opening words of the open book (first three words of chapter 1, ending with a full stop). | F150, F151, F154 |
 | D-066 | `states/STATES.md` F163 | Difficulty as dots replaces production's words: Easy = 2 filled, Medium = 3, Hard = 4. | F163, F164, F166, F167 |
 | D-067 | `states/STATES.md` F198 | Under the connecting line, add the disclosure "you are talking with an AI voice" in small italic grey. It stays for the first 4 s of the call, then leaves. | F198 |
@@ -145,7 +153,7 @@ Each ruling stands in the block of the first frame named, in `states/STATES.md` 
 | D-095 | `build/COMPARE.md` § 5 | Fewer than 10 elements in the whole project may carry `data-compare="ignore"`. | — |
 | D-096 | `build/TESTS.md` § 5 | The performance budgets V1 to V9. V1: with the switch off, no new file is requested and the total is at most 15 KB gzip above the commit before S0. | — |
 | D-097 | `build/TESTS.md` § 5, "Interface language" | A string the new reader words differently from production is a new row of `READER_COPY`; new rows have keys that start with `nr.`. | — |
-| D-098 | `states/STATES.md`, "Copy rules that hold in every frame" | Text checks compare copy without regard to case; CSS sets capitals and small caps. | — |
+| D-098 | `states/STATES.md`, "Copy rules that hold in every frame" | Text checks compare the element's own text exactly. A Copy table gives each string as the screen shows it; where CSS draws capitals or small caps over a string production stores in another case, the row gives the stored spelling after "production spells it". A `text` check uses the first, a `domText` check the second; `build/COMPARE.md` § 6, "Capitals and small caps", says how. | — |
 | D-192 | `build/STATE-PAGE.md` § 2, "The display pin (the one exception)" | The harness may hand the display layer the figures of a fixture's `pagination` key through `window.__nrDisplayPin`, read in one file only; it changes no text, no page turn and nothing stored | — |
 | D-193 | `build/STATE-PAGE.md` § 3, key `hyphenation` | The state page turns hyphenation off unless the fixture says otherwise; real readers keep production's hyphenation | — |
 | D-194 | `build/STATE-PAGE.md` § 4, "Word timings" | When a fixture names `audio.at`, the harness makes word timings of equal length, shifted so that word starts at `audio.time` | F213–F247 |
@@ -159,6 +167,14 @@ Each ruling stands in the block of the first frame named, in `states/STATES.md` 
 | D-202 | `states/STATES.md` F233, fixture | The picture is taken after a wheel scroll that moves the spoken paragraph 129px above the window, once the "return" control is shown | F233 |
 | D-203 | `states/STATES.md` F078, changes | A new note takes the next number at once: production creates the mark when the note card opens, so the number shows while the card is still empty (rule 5.5a) | F078 |
 | D-204 | `build/check/make-skeletons.cjs` | Box numbers 0.5px or less apart count as equal when a skeleton is checked | — |
+| D-208 | build/COMPARE.md § 5 difference 3 and § 6 key `anchored`; build/STATE-PAGE.md § 6 | The More list that drops from the selection bar is an anchored part (`data-anchor="selection"`), and a part checked with `"anchored": {}` (selection bar, More list) is not held to the picture's x and y: its `box` x and y only tell the script where the picture drew it, so that both places are left out of the pixel test when production's placement rule (R-088) puts it elsewhere. | F063–F067, F070–F072 |
+| D-216 | `build/STATE-PAGE.md` § 3, `place`; § 5 row 1 | `place.front: "last"`: a first opening taken on the last spread of the title-and-introduction pages. `compare.cjs` reaches it by pressing ArrowRight until the head of chapter 1 is in view, at most 60 times. | F008 |
+| D-217 | `build/STATE-PAGE.md` § 3, `place` | For the `pages` edition of a reader's own PDF, `place.page` is the PDF's own page number, counted from 1. | F333 |
+| D-218 | `build/STATE-PAGE.md` § 3, `link` | A shared-passage link is given like a mark (paragraph, characters, anchor); the harness turns it into production's share record and uses the share id `share22`. | F098, F101 |
+| D-219 | `build/STATE-PAGE.md` § 3, Marks, `toParagraph` | A mark may run on into a later paragraph; its `anchor` is the parts joined by one space. | F084 |
+| D-220 | `build/STATE-PAGE.md` § 4, `/api/dictation` | The canned dictation answer is `{ "text": "" }` (nothing heard) unless the fixture makes the route hang. | F210, F211 |
+| D-221 | `build/STATE-PAGE.md` § 3, `cloudPlace` | This device's own place is written one day before the account's place, so the account's place is the newer one. | F037–F047 |
+| D-231 | `build/STATE-PAGE.md` § 3, "A book whose Modern English is sold" | A fixture with `modernOffer` or `modernWait` opens its book as an added copy, `pd-nr-<book>`, served by the harness with the library book's text; the record, the status and the edition file it answers with are given there. | F167, F298, F299, F300 |
 
 ## 6. Token values no frame shows
 
@@ -262,6 +278,16 @@ These tokens have a value in a theme that no frame draws. The value in `tokens/t
 | Id | Where it stands | What was decided | Frames |
 |---|---|---|---|
 | D-166 | `ERRATA.md`, row F327 | No edition part in free mode; the switch "original · modern · both" names the edition | F327 |
-| D-167 | `ERRATA.md`, row F257 | After the failure the thread scrolls so the line is in view | F257 |
 | D-184 | `ERRATA.md`, row F137, F138 | After one entry is removed the summary line reads "300 entries · 10 chapters"; the list quotes the edition's own text in reading order, so its rows are not the picture's rows | F137, F138 |
 | D-185 | `ERRATA.md`, row F082; `spec/INTERACTION.md` R-113 | The chooser lists only the notes whose passages start on the clicked line, and its title counts them: "2 notes on this line" in F082's state. A note that starts one line lower keeps its own number there | F082 |
+| D-212 | `ERRATA.md`, row F128, F129, F130 | The search rows are the ones production's search finds in the edition's text: fourth title row chapter 57 (page 461 pinned), "779 passages", one row per paragraph, "show more · 776 remaining". F130 is compared `structural`. | F128–F130 |
+| D-213 | `ERRATA.md`, row F108, F252, F268 | The waiting or failed card is a fresh card with nothing saved: no margin number, no underline; the marks beside it are 1 to 3 and 4, 5. | F108, F252, F268 |
+| D-214 | `ERRATA.md`, row F189, F196, F257, F286 | The phone chat thread stands at its newest line (production's pinning); the four frames are compared `structural`. | F189, F196, F257, F286 |
+| D-215 | `ERRATA.md`, row F189, F196, F257, F286 (was the row F257) | After a failure the thread scrolls so the line is in view, as after any new line. | F257 |
+| D-224 | `ERRATA.md`, row F048 … F349 | Frames that draw a chapter's end facing the next head are judged on their subject's parts only; which fixtures open at the end and which arrive directly. | F048, F058, F059, F203, F240–F242, F289, F343, F348, F349 |
+| D-225 | `ERRATA.md`, row F033, F054, F091, F095, F103 | An answered card carries its margin number at once, because production saves the answer when it arrives; the numbers each frame prints. | F033, F054, F091, F095, F103 |
+| D-226 | `ERRATA.md`, row F078 | A note being written is drawn as a saved note (gold number, full stroke), not as a lit AI card. | F078 |
+| D-227 | `ERRATA.md`, rows F139; F144, F145; F192; F225; F301, F302 | Five small rulings: the header names the fixture's edition; the open book's row prints its own place; the card's place line prints the foot line's percentage; the wash covers the whole word; the header prints the edition's title for the Epilogue. | F139, F144, F145, F192, F225, F301, F302 |
+| D-228 | `ERRATA.md`, row F266, F267, F270 | Narration that never began leaves no trail and no wash; F267 shows the fixture's edition. | F266, F267, F270 |
+| D-230 | `ERRATA.md`, row F197 | The page behind the chat shows the chapter the header names, chapter 9, not the chapter 1 the picture draws. | F197 |
+| D-232 | `ERRATA.md`, row F167, F298, F299, F300 | The four frames that draw a library book with a Modern English that is sold are judged as `structural`, on an added copy with the default cloth and no difficulty line for its original. | F167, F298, F299, F300 |

@@ -17,7 +17,9 @@
  *   report/contact-sheet.jpg   design and built side by side for every frame of the run, small
  *
  * Per frame it reads `slice`, `judged_in`, `owner_sample`, `compare` (pixel | structural | manual), `errata` and the
- * fixture from ../../states/states.json, and token values from ../../tokens/tokens.css. Before anything runs it checks
+ * fixture from ../../states/states.json, token values from ../../tokens/tokens.css, and from ../STATE-PAGE.md § 6
+ * the test ids of the parts that lie over the page (between its two "over-page" marker comments): where such a part
+ * covers book text, that part of the text region is judged to the pixel (COMPARE.md § 5). Before anything runs it checks
  * every fixture against ../../states/states.lock.json: a changed fixture must be listed in
  * ../../states/fixture-changes.json with its reason (COMPARE.md § 7).
  *
@@ -80,7 +82,7 @@ function parseArgs(argv) {
   const a = { only: null, slice: null, section: null, base: null, out: path.join(HERE, 'report'), design: null,
     snapshot: null, frames: path.join(PKG, 'frames.json'), states: path.join(PKG, 'states', 'states.json'),
     assertions: path.join(HERE, 'assertions'), tokens: path.join(PKG, 'tokens', 'tokens.css'),
-    reference: path.join(PKG, 'reference'), errata: path.join(PKG, 'ERRATA.md'), concurrency: 4, timeout: 30000, strict: false, selfTest: false,
+    reference: path.join(PKG, 'reference'), errata: path.join(PKG, 'ERRATA.md'), statePage: path.join(HERE, '..', 'STATE-PAGE.md'), concurrency: 4, timeout: 30000, strict: false, selfTest: false,
     requireAssertions: null, allowNetwork: false, png: false, audit: false, auditAll: false, boot: false, home: null, sample: false, help: false }
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i], next = () => { if (i + 1 >= argv.length) throw new Error(`${k} needs a value`); return argv[++i] }
@@ -101,6 +103,7 @@ function parseArgs(argv) {
     else if (k === '--tokens') a.tokens = path.resolve(next())
     else if (k === '--reference') a.reference = path.resolve(next())
     else if (k === '--errata') a.errata = path.resolve(next())
+    else if (k === '--state-page') a.statePage = path.resolve(next())
     else if (k === '--concurrency') a.concurrency = Math.max(1, Number(next()) || 1)
     else if (k === '--timeout') a.timeout = Number(next()) || 30000
     else if (k === '--strict') a.strict = true
@@ -132,7 +135,8 @@ const HELP = `node compare.cjs [options]
   --sample              of the frames chosen, only those with "owner_sample": true (twelve per slice)
   --section 03-reading  only one board section (its folder name under frames/, or its id, e.g. reading)
   --out <dir>           report directory (default: ./report beside this script)
-  --design <dir>        compare against <dir>/<id>.png instead of the design frames (a baseline taken earlier)
+  --design <dir>        compare against <dir>/<id>.png instead of the design frames (a baseline taken earlier).
+                        Against a baseline nothing is exempt: no text region, no ignored, accepted or anchored part
   --snapshot <dir>      only save the built screenshots as <dir>/<id>.png; no comparison (taking a baseline)
   --strict              zero tolerance (use with --design for "switch off = unchanged")
   --frames <json>       another frame list with the frames.json shape (e.g. the old-reader baseline set)
@@ -146,6 +150,7 @@ const HELP = `node compare.cjs [options]
   --require-assertions / --no-require-assertions
                         a frame with no assertion file fails (default: on with --base, off in reference mode)
   --errata <file>       the errata table (default: ../../ERRATA.md)
+  --state-page <file>   the file whose § 6 lists the parts that lie over the page (default: ../STATE-PAGE.md)
   --allow-network       do not block requests to other hosts (never use against production with real accounts)
   --audit               no picture comparison: check each state for parts clipped by their container or by the
                         window and for text lying on text (COMPARE.md § 9). Needs --base.
@@ -153,7 +158,9 @@ const HELP = `node compare.cjs [options]
                         text. Reports go to <out>/audit-dark, <out>/audit-largest, <out>/audit-smallest. The last
                         line printed is "audit: <n> problem(s) in 3 runs"; exit code 0 only when n is 0. Needs --base.
   --boot                slice S0's check: open every state, wait for the ready signal, run no steps, compare nothing.
-                        A frame fails on a state-page error, a blocked request or a page error. Needs --base.
+                        A frame fails on a state-page error, a blocked request or a page error. Frames whose compare
+                        kind is "manual" are not opened: they are counted and named on the line before the last.
+                        Needs --base.
   --png                 keep the report's built and diff pictures as lossless PNG (default: WebP)
   --self-test           run the built-in fault-injection test and print the numbers
 `
@@ -328,6 +335,26 @@ function loadErrata(file, states) {
 /** An accepted difference must rest on an erratum of that frame, or name the rule it follows. */
 const NAMES_A_RULE = /\b(rule|rules|DR|DESIGN-RULES(\.md)?)\s*§?\s*\d+\.\d+[a-z]?|\bM-\d\d\b|\bR-\d{3}\b/i
 
+/**
+ * The parts that lie over the page (COMPARE.md § 5, difference 2): the test ids between the two marker comments
+ * <!-- over-page:start --> and <!-- over-page:end --> in STATE-PAGE.md § 6. Where a visible element with one of
+ * these ids lies over a book-text region, that part of the region is judged to the pixel. The list lives in
+ * STATE-PAGE.md, beside the ids themselves, so a new id and its entry in the list are written in the same place.
+ */
+function loadOverIds(file) {
+  if (!fs.existsSync(file)) throw new Error(`${file} is missing: it lists the parts that lie over the page (--state-page <file>)`)
+  const m = /<!--\s*over-page:start\s*-->([\s\S]*?)<!--\s*over-page:end\s*-->/.exec(fs.readFileSync(file, 'utf8'))
+  const ids = m ? [...m[1].matchAll(/`([a-z][a-z0-9-]*)`/g)].map(x => x[1]) : []
+  if (!ids.length) throw new Error(`${path.basename(file)} § 6 has no over-page list (test ids between <!-- over-page:start --> and <!-- over-page:end -->)`)
+  return [...new Set(ids)]
+}
+
+/** --boot opens only frames that are app screens: a frame whose compare kind is "manual" is counted, not opened. */
+function bootSplit(list, states) {
+  const skipped = list.filter(f => compareKind(f, states[f.id]) === 'manual')
+  return { open: list.filter(f => !skipped.includes(f)), skipped }
+}
+
 /** assertions/<id>.json, or assertions/<id>-anything.json. Files starting with "_" are examples. */
 function loadAssertions(dir, id) {
   if (!fs.existsSync(dir)) return null
@@ -403,7 +430,7 @@ function stubHtml(pngFile, vp, extraStyle = '', extraHtml = '') {
   // The same picture sits behind the <img> so a self-test shift does not uncover a bare strip at the edge.
   return `<!doctype html><meta charset="utf-8"><title>stub</title><style>html,body{margin:0;overflow:hidden}`
     + `body{width:${vp.width}px;height:${vp.height}px;background:url(${src}) 0 0/${vp.width}px ${vp.height}px no-repeat}`
-    + `img{display:block;width:${vp.width}px;height:${vp.height}px;${extraStyle}}</style><img src="${src}">${extraHtml}`
+    + `img{display:block;width:${vp.width}px;height:${vp.height}px;${extraStyle}}</style><img src="${src}">${extraHtml.replace(/\{SRC\}/g, src)}`
 }
 function frameUrl(base, id) {
   if (base.includes('{id}')) return base.replace(/\{id\}/g, id)
@@ -413,8 +440,11 @@ function frameUrl(base, id) {
 // ---------------------------------------------------------------------------------------------------------------
 // In-page code: assertions and the pixel diff
 // ---------------------------------------------------------------------------------------------------------------
-/** Runs in the built page. Returns [{name, ok, message}] plus the compare rectangles the page declares. */
-function pageInspect({ checks, tol }) {
+/**
+ * Runs in the built page. Returns [{name, ok, message}] plus the compare rectangles the page declares.
+ * `over`: the test ids of the parts that lie over the page (loadOverIds).
+ */
+function pageInspect({ checks, tol, over }) {
   const norm = s => String(s ?? '').replace(/\s+/g, ' ').trim()
   const probe = document.createElement('span')
   probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none'
@@ -518,6 +548,9 @@ function pageInspect({ checks, tol }) {
         const wantBox = check.box[key]
         if (wantBox === undefined || wantBox === null) continue
         if (check.anchored && ((key === 'x' && typeof check.anchored.dx === 'number') || (key === 'y' && typeof check.anchored.dy === 'number'))) continue
+        // "anchored": {} (no offset given): the part hangs on its anchor by production's own placement rule, so the
+        // picture's x and y are not asserted. They only say where the picture drew the part.
+        if (check.anchored && (key === 'x' || key === 'y') && typeof check.anchored.dx !== 'number' && typeof check.anchored.dy !== 'number') continue
         if (Math.abs(got - wantBox) > t) problems.push(`box.${key}: ${Math.round(got * 10) / 10} ≠ ${wantBox} (±${t})`)
       }
     }
@@ -527,8 +560,49 @@ function pageInspect({ checks, tol }) {
   const rects = kind => [...document.querySelectorAll(`[data-compare="${kind}"]`)].map(el => {
     const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]
   }).filter(r => r[2] > 0 && r[3] > 0)
+  // The part of an element that can be seen: inside the window and inside every ancestor that clips it (a scrolling
+  // or overflow-hidden container). An ancestor clips only what it contains: an absolutely placed element is not
+  // clipped by a static ancestor between it and its containing block, a fixed one only by a transformed ancestor.
+  const seenRect = el => {
+    const r = el.getBoundingClientRect()
+    let x0 = Math.max(r.left, 0), y0 = Math.max(r.top, 0), x1 = Math.min(r.right, window.innerWidth), y1 = Math.min(r.bottom, window.innerHeight)
+    let pos = getComputedStyle(el).position
+    for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+      const cs = getComputedStyle(p)
+      const holds = cs.transform !== 'none' || cs.filter !== 'none' || cs.perspective !== 'none' || /paint|layout|strict|content/.test(cs.contain)
+      if (pos === 'fixed' && !holds) continue
+      if (pos === 'absolute' && cs.position === 'static' && !holds) continue
+      pos = cs.position
+      if (p === document.body) continue // the body's overflow belongs to the window, which already clips
+      const pr = p.getBoundingClientRect()
+      if (cs.overflowX !== 'visible') { x0 = Math.max(x0, pr.left + p.clientLeft); x1 = Math.min(x1, pr.left + p.clientLeft + p.clientWidth) }
+      if (cs.overflowY !== 'visible') { y0 = Math.max(y0, pr.top + p.clientTop); y1 = Math.min(y1, pr.top + p.clientTop + p.clientHeight) }
+    }
+    return x1 - x0 > 0 && y1 - y0 > 0 ? [x0, y0, x1 - x0, y1 - y0] : null
+  }
+  // Visible, and no ancestor makes it invisible either.
+  const shown = el => { if (!visible(el)) return false; for (let p = el.parentElement; p; p = p.parentElement) if (Number(getComputedStyle(p).opacity) === 0) return false; return true }
+  // Book-text regions (COMPARE.md § 5, difference 2). Each is the seen part of its container, less every part that
+  // lies over the page there: a panel, a card, a sheet, the ribbon, the selection bar… (`over`, from STATE-PAGE.md
+  // § 6). What lies over book text is judged to the pixel. A region inside such a part (a passage quoted in a card)
+  // is that part's own text and stays a region; any other part over it is cut out of it too.
+  const overParts = (over && over.length ? [...document.querySelectorAll(over.map(id => `[data-testid="${id}"]`).join(','))] : []).filter(shown)
+  const flow = []
+  for (const el of document.querySelectorAll('[data-compare="flow"]')) {
+    const rect = seenRect(el)
+    if (!rect) continue
+    const cuts = []
+    for (const part of overParts) {
+      if (part === el || part.contains(el)) continue
+      const pr = seenRect(part)
+      if (!pr) continue
+      const x0 = Math.max(rect[0], pr[0]), y0 = Math.max(rect[1], pr[1]), x1 = Math.min(rect[0] + rect[2], pr[0] + pr[2]), y1 = Math.min(rect[1] + rect[3], pr[1] + pr[3])
+      if (x1 - x0 > 0 && y1 - y0 > 0) cuts.push({ rect: [x0, y0, x1 - x0, y1 - y0], id: part.getAttribute('data-testid') })
+    }
+    flow.push({ rect, cuts })
+  }
   const html = document.documentElement
-  return { results, flow: rects('flow'), ignore: rects('ignore'), anchoredMoved, anchoredUnchecked: [...document.querySelectorAll('[data-compare="anchored"]')].filter(el => !anchoredChecked.has(el)).map(el => `${el.getAttribute('data-testid') || el.tagName.toLowerCase()}[data-anchor="${el.getAttribute('data-anchor')}"]`),
+  return { results, flow, ignore: rects('ignore'), anchoredMoved, anchoredUnchecked: [...document.querySelectorAll('[data-compare="anchored"]')].filter(el => !anchoredChecked.has(el)).map(el => `${el.getAttribute('data-testid') || el.tagName.toLowerCase()}[data-anchor="${el.getAttribute('data-anchor')}"]`),
     stateError: html.dataset.stateError || null, blocked: (window.__tinctStates && window.__tinctStates.blocked) || [] }
 }
 
@@ -603,7 +677,17 @@ async function pageDiff({ design, built, flow, masked, anchored, T, scale, lossl
   // 0 = strict area, 1 = flow (book text may reflow), 2 = masked out (ignored or accepted), 3 = a line-anchored part that moved
   const zone = new Uint8Array(W * H)
   const paint = (rects, value) => { for (const [x, y, w, h] of rects) { const x0 = Math.max(0, Math.floor(x)), y0 = Math.max(0, Math.floor(y)), x1 = Math.min(W, Math.ceil(x + w)), y1 = Math.min(H, Math.ceil(y + h)); for (let yy = y0; yy < y1; yy++) zone.fill(value, yy * W + x0, yy * W + x1) } }
-  paint(flow, 1); paint(anchored || [], 3); paint(masked, 2)
+  // A book-text region is zone 1 except where a part lies over it (its cuts): those pixels are judged like the rest
+  // of the screen. A region inside such a part (a passage quoted in a card) is painted by its own entry.
+  const inside = (cuts, x, y) => { for (const [cx, cy, cw, ch] of cuts) if (x >= cx && x < cx + cw && y >= cy && y < cy + ch) return true; return false }
+  for (const f of flow) {
+    const [x, y, w, h] = f.rect
+    const x0 = Math.max(0, Math.floor(x)), y0 = Math.max(0, Math.floor(y)), x1 = Math.min(W, Math.ceil(x + w)), y1 = Math.min(H, Math.ceil(y + h))
+    // A cut is rounded outwards, so a pixel half under a part is judged.
+    const cuts = (f.cuts || []).map(([cx, cy, cw, ch]) => [Math.floor(cx), Math.floor(cy), Math.ceil(cx + cw) - Math.floor(cx), Math.ceil(cy + ch) - Math.floor(cy)])
+    for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) if (!cuts.length || !inside(cuts, xx, yy)) zone[yy * W + xx] = 1
+  }
+  paint(anchored || [], 3); paint(masked, 2)
   const maxDelta = 35215 * T.pixelDelta * T.pixelDelta
   const delta = (i, j) => {
     const r1 = A[i], g1 = A[i + 1], b1 = A[i + 2], r2 = B[j], g2 = B[j + 1], b2 = B[j + 2]
@@ -687,7 +771,7 @@ async function pageDiff({ design, built, flow, masked, anchored, T, scale, lossl
     if (size > largestCluster) largestCluster = size
   }
   // Flow regions: the whole region's mean colour (paper + ink density), never the glyph positions.
-  const flowResults = flow.map(([x, y, w, h]) => {
+  const flowResults = flow.map(({ rect: [x, y, w, h] }) => {
     const x0 = Math.max(0, Math.floor(x)), y0 = Math.max(0, Math.floor(y)), x1 = Math.min(W, Math.ceil(x + w)), y1 = Math.min(H, Math.ceil(y + h))
     let n = 0, sa = [0, 0, 0], sb = [0, 0, 0]
     for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) {
@@ -704,6 +788,11 @@ async function pageDiff({ design, built, flow, masked, anchored, T, scale, lossl
   ctx.setLineDash([6 * scale, 4 * scale])
   flowResults.forEach(f => { ctx.strokeStyle = f.ok ? 'rgba(40,90,220,.9)' : 'rgba(214,28,60,1)'; ctx.strokeRect(f.rect[0] + 1, f.rect[1] + 1, f.rect[2] - 2, f.rect[3] - 2) })
   ctx.strokeStyle = 'rgba(90,90,90,.9)'; for (const [x, y, w, h] of masked) ctx.strokeRect(x + 1, y + 1, w - 2, h - 2)
+  // A part that lies over book text: judged to the pixel. Drawn with short purple dashes.
+  ctx.setLineDash([2 * scale, 3 * scale]); ctx.strokeStyle = 'rgba(128,40,160,.95)'
+  let overPx = 0
+  for (const f of flow) for (const [x, y, w, h] of (f.cuts || [])) { ctx.strokeRect(x + 1, y + 1, w - 2, h - 2); overPx += Math.max(0, w) * Math.max(0, h) }
+  ctx.setLineDash([6 * scale, 4 * scale])
   let maskedPx = 0, flowPx = 0, anchoredPx = 0; for (let p = 0; p < zone.length; p++) { if (zone[p] === 2) maskedPx++; else if (zone[p] === 1) flowPx++; else if (zone[p] === 3) anchoredPx++ }
   ctx.strokeStyle = 'rgba(20,130,110,.95)'; for (const [x, y, w, h] of (anchored || [])) ctx.strokeRect(x + 1, y + 1, w - 2, h - 2)
   return {
@@ -711,6 +800,7 @@ async function pageDiff({ design, built, flow, masked, anchored, T, scale, lossl
     strictPct: strictTotal ? (strictDiff / strictTotal) * 100 : 0, strictDiff, strictTotal,
     coarsePct: cells ? (cellsBad / cells) * 100 : 0, cellsBad, cells, largestCluster,
     flow: flowResults, maskedPct: (maskedPx / (W * H)) * 100, flowPct: (flowPx / (W * H)) * 100, anchoredPct: (anchoredPx / (W * H)) * 100,
+    overTextPct: Math.min(100, (overPx / (W * H)) * 100),
     diffImg: out.toDataURL(lossless ? 'image/png' : 'image/webp', 0.85).split(',')[1],
     builtImg: lossless ? null : (() => { const c = document.createElement('canvas'); c.width = b.naturalWidth; c.height = b.naturalHeight; c.getContext('2d').drawImage(b, 0, 0); return c.toDataURL('image/webp', 0.92).split(',')[1] })(),
   }
@@ -757,6 +847,49 @@ async function runSteps(page, steps, timeout, vp) {
   // Let the result settle: two frames, then fonts.
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   await page.evaluate(() => (document.fonts && document.fonts.ready) || null)
+}
+
+/**
+ * state.place.front: "last" (STATE-PAGE.md § 3 and § 5, row 1): the last spread of the title-and-introduction pages,
+ * the one that has the head of chapter 1 on it. How many pages come before it depends on the build, so no count of
+ * key presses names it. ArrowRight is pressed until a chapter head is visible in the window. Each turn is let finish
+ * before the next press: two animation frames, then every finite animation is fast-forwarded. Real key presses, so
+ * the reader's own page turn runs. Returns the number of presses.
+ */
+const FRONT_MAX_PRESSES = 60
+async function turnToChapterHead(page) {
+  const seen = () => page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-chapter-head"]')].some(el => {
+    // Visible in the window: it has a box, nothing hides it, and what its containers and the window leave of it is not empty.
+    const own = getComputedStyle(el)
+    if (own.display === 'none' || own.visibility === 'hidden') return false
+    const r = el.getBoundingClientRect()
+    let left = Math.max(r.left, 0), top = Math.max(r.top, 0), right = Math.min(r.right, innerWidth), bottom = Math.min(r.bottom, innerHeight)
+    for (let p = el; p && p.nodeType === 1; p = p.parentElement) {
+      const cs = getComputedStyle(p)
+      if (cs.display === 'none' || Number(cs.opacity) === 0) return false
+      if (p !== el && (cs.overflowX !== 'visible' || cs.overflowY !== 'visible')) {
+        const c = p.getBoundingClientRect()
+        if (cs.overflowX !== 'visible') { left = Math.max(left, c.left); right = Math.min(right, c.right) }
+        if (cs.overflowY !== 'visible') { top = Math.max(top, c.top); bottom = Math.min(bottom, c.bottom) }
+      }
+    }
+    return right - left >= 1 && bottom - top >= 1
+  }))
+  const finishTurn = () => page.evaluate(async () => {
+    const twoFrames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    await twoFrames()
+    for (const a of document.getAnimations()) {
+      const end = a.effect ? a.effect.getComputedTiming().endTime : 0
+      if (Number.isFinite(Number(end))) { try { a.finish() } catch { /* an animation that cannot be finished is left running */ } }
+    }
+    await twoFrames()
+  })
+  for (let presses = 0; ; presses++) {
+    if (await seen()) return presses
+    if (presses >= FRONT_MAX_PRESSES) throw new Error('place.front: the head of chapter 1 never came')
+    await page.keyboard.press('ArrowRight')
+    await finishTurn()
+  }
 }
 
 /**
@@ -826,6 +959,7 @@ async function runFrame(ctx, frame) {
   const result = { id: frame.id, name: frame.name, section: frame.section, sectionNo: frame.section_no, sectionTitle: frame.section_title,
     row: frame.row, caption: frame.caption, slice: sliceFor(frame, state), judgedIn: judgedIn(frame, state), ownerSample: Boolean(state && state.owner_sample),
     fixtureChanged: (ctx.changed && ctx.changed[frame.id]) || null, flowAreaPct: null, acceptedAreaPct: null, anchoredAreaPct: null, anchored: 0,
+    overText: [], overTextAreaPct: null,
     viewport: `${vp.width}×${vp.height}@${vp.scale}`, kind,
     source: '', designPng: '', builtPng: '', diffPng: '', verdict: 'fail', reasons: [], assertions: [], accepted: [], errata: (ctx.errata && ctx.errata[frame.id]) || [], metrics: null, ms: 0 }
   const started = Date.now()
@@ -874,7 +1008,11 @@ async function runFrame(ctx, frame) {
       await page.waitForFunction(() => document.documentElement.dataset.stateReady === 'true' || document.documentElement.dataset.stateError, null, { timeout: args.timeout })
       const failedState = await page.evaluate(() => document.documentElement.dataset.stateError || null)
       const act = !failedState && !args.boot, stepTimeout = Math.min(args.timeout, 10000)
-      // Order (STATE-PAGE.md § 5): state.scroll, the steps, the Talk buttons, the header, then what must be open.
+      // Order (STATE-PAGE.md § 5): state.place.front, state.scroll, the steps, the Talk buttons, the header, then what must be open.
+      if (act && fstate.place && fstate.place.front !== undefined) {
+        if (fstate.place.front !== 'last') throw new Error(`place.front: "${fstate.place.front}" is not known; the only value is "last"`)
+        result.frontPresses = await turnToChapterHead(page)
+      }
       if (act && fstate.scroll) await scrollTo(page, fstate.scroll, vp)
       if (act && Array.isArray(fstate.steps) && fstate.steps.length) await runSteps(page, fstate.steps, stepTimeout, vp)
       // state.talk.muted / .minimised (STATE-PAGE.md § 3) are reached with real clicks, after the fixture's own steps.
@@ -916,7 +1054,7 @@ async function runFrame(ctx, frame) {
       if (!frozen) result.reasons.push(`motion ${fstate.motion.id}: no running animation inside [data-motion="${fstate.motion.id}"]`)
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     }
-    const inspected = await page.evaluate(pageInspect, { checks, tol: thresholds })
+    const inspected = await page.evaluate(pageInspect, { checks, tol: thresholds, over: ctx.overIds || [] })
     if (inspected.stateError) result.reasons.push(`state page error: ${inspected.stateError}`)
     if (inspected.blocked.length) result.reasons.push(`state harness blocked ${inspected.blocked.length} request(s): ${inspected.blocked.slice(0, 3).join(', ')}`)
     result.assertions = inspected.results
@@ -946,19 +1084,25 @@ async function runFrame(ctx, frame) {
     const s = vp.scale, off = vp.clip ? [vp.clip.x, vp.clip.y] : [0, 0]
     const px = r => [(r[0] - off[0]) * s, (r[1] - off[1]) * s, r[2] * s, r[3] * s]
     const accept = []
-    const sharedAccepts = (ctx.sharedAccepts || []).filter(a => (Array.isArray(a.frames) && a.frames.map(x => String(x).toUpperCase()).includes(frame.id)) || (a.layout && fixture && a.layout === fixture.layout))
-    for (const a of [...(assertions ? assertions.accept : []), ...sharedAccepts]) {
+    // An accepted difference is a difference from the design frame. A run against a baseline taken earlier (--design,
+    // the old reader of COMPARE.md § 8) accepts nothing: there every pixel is held.
+    const sharedAccepts = args.design ? [] : (ctx.sharedAccepts || []).filter(a => (Array.isArray(a.frames) && a.frames.map(x => String(x).toUpperCase()).includes(frame.id)) || (a.layout && fixture && a.layout === fixture.layout))
+    for (const a of [...(assertions && !args.design ? assertions.accept : []), ...sharedAccepts]) {
       if (!Array.isArray(a.rect) || a.rect.length !== 4 || typeof a.reason !== 'string' || a.reason.trim().length < 20) { result.reasons.push('an "accept" entry needs rect [x,y,w,h] and a reason of 20+ characters'); continue }
       if (!result.errata.length && !NAMES_A_RULE.test(a.reason)) { result.reasons.push(`accepted difference [${a.rect.join(', ')}] rests on nothing: ${frame.id} has no row in ERRATA.md and the reason names no rule (write "rule 5.8")`); continue }
       accept.push(a); result.accepted.push({ rect: a.rect, reason: a.reason.trim() })
     }
-    const masked = [...inspected.ignore.map(px), ...accept.map(a => px(a.rect))]
+    // The same holds for book text, ignored regions and anchored parts: against a baseline nothing is exempt.
+    const baseline = Boolean(args.design)
+    const masked = baseline ? [] : [...inspected.ignore.map(px), ...accept.map(a => px(a.rect))]
     // A line-anchored part that moved with its line: neither its place in the picture nor its place on the screen is judged.
-    const anchoredRects = (inspected.anchoredMoved || []).flatMap(a => [px(a.built), px(a.design)])
+    const anchoredRects = baseline ? [] : (inspected.anchoredMoved || []).flatMap(a => [px(a.built), px(a.design)])
     result.anchored = (inspected.anchoredMoved || []).length
     if (args.base && checks.length && (inspected.anchoredUnchecked || []).length) result.reasons.push(`${inspected.anchoredUnchecked.length} part(s) marked data-compare="anchored" have no "anchored" check: ${inspected.anchoredUnchecked.slice(0, 3).join(', ')}`)
     const metrics = await diffPage.evaluate(pageDiff, { design: `data:image/png;base64,${fs.readFileSync(designFile).toString('base64')}`,
-      built: `data:image/png;base64,${shot.toString('base64')}`, flow: inspected.flow.map(px), masked, anchored: anchoredRects, T: thresholds, scale: s, lossless: args.png })
+      built: `data:image/png;base64,${shot.toString('base64')}`, flow: baseline ? [] : inspected.flow.map(f => ({ rect: px(f.rect), cuts: f.cuts.map(c => px(c.rect)) })), masked, anchored: anchoredRects, T: thresholds, scale: s, lossless: args.png })
+    // Parts that lie over book text (COMPARE.md § 5, difference 2): named in the report, judged to the pixel.
+    result.overText = baseline ? [] : [...new Set(inspected.flow.flatMap(f => f.cuts.map(c => c.id)))]
     // Report pictures are WebP (a full run is about 55 MB instead of 220 MB); --png keeps them lossless.
     // The comparison itself always runs on the lossless screenshot.
     const ext = args.png ? 'png' : 'webp'
@@ -976,6 +1120,7 @@ async function runFrame(ctx, frame) {
     result.flowAreaPct = Math.round(metrics.flowPct * 10) / 10
     result.acceptedAreaPct = Math.round(metrics.maskedPct * 10) / 10
     result.anchoredAreaPct = Math.round(metrics.anchoredPct * 10) / 10
+    result.overTextAreaPct = Math.round(metrics.overTextPct * 10) / 10
     if (kind === 'pixel') {
       if (metrics.flowPct > flowCap) result.reasons.push(`book-text regions cover ${metrics.flowPct.toFixed(1)}% of the frame (max ${flowCap}% for layout "${layout || 'unknown'}")`)
       if (metrics.maskedPct > thresholds.acceptMaxAreaPct) result.reasons.push(`accepted and ignored regions cover ${metrics.maskedPct.toFixed(1)}% of the frame (max ${thresholds.acceptMaxAreaPct}%)`)
@@ -1031,7 +1176,7 @@ function writeReport(args, results, thresholds, mode, extra = {}) {
 <header><h3><a href="#${r.id}">${r.id}</a> <span>${esc(r.name)}</span></h3><p>${esc(r.row)} · ${esc(r.caption)}</p>
 <ul class="m"><li class="badge">${r.verdict}</li><li>${esc(r.kind)}</li><li>${esc(r.viewport)}</li><li>built in ${esc(r.slice || '–')}, judged in ${esc(r.judgedIn || '–')}</li>${r.ownerSample ? '<li>owner sample</li>' : ''}
 <li>pixels <b>${m ? fmt(m.strictPct) : '–'}%</b></li><li>blocks <b>${m ? fmt(m.coarsePct) : '–'}%</b></li><li>largest patch <b>${m ? m.largestCluster : '–'}</b></li>
-<li>text regions <b>${m ? m.flow.length : 0}</b>, ${pct(r.flowAreaPct)} of the frame</li><li>accepted or ignored ${pct(r.acceptedAreaPct)}</li><li>anchored parts moved <b>${r.anchored || 0}</b>, ${pct(r.anchoredAreaPct)}</li><li>assertions <b>${r.assertions.length - failed.length}/${r.assertions.length}</b></li></ul>
+<li>text regions <b>${m ? m.flow.length : 0}</b>, ${pct(r.flowAreaPct)} of the frame</li>${r.overText && r.overText.length ? `<li>over book text, judged to the pixel: ${esc(r.overText.join(', '))}, ${pct(r.overTextAreaPct)}</li>` : ''}<li>accepted or ignored ${pct(r.acceptedAreaPct)}</li><li>anchored parts moved <b>${r.anchored || 0}</b>, ${pct(r.anchoredAreaPct)}</li><li>assertions <b>${r.assertions.length - failed.length}/${r.assertions.length}</b></li></ul>
 ${r.fixtureChanged ? `<ul class="why"><li>fixture changed since the handover: ${esc(r.fixtureChanged)}</li></ul>` : ''}
 ${r.reasons.length ? `<ul class="why">${r.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
 ${failed.length ? `<ul class="why a">${failed.map(a => `<li><b>${esc(a.name)}</b>: ${esc(a.message)}</li>`).join('')}</ul>` : ''}
@@ -1084,7 +1229,7 @@ body.only-fail .f:not(.v-fail){display:none}
 <li>pixels ≤ ${thresholds.strictMaxPct}%</li><li>blocks ≤ ${thresholds.coarseMaxPct}%</li><li>largest patch ≤ ${thresholds.clusterMaxCells} blocks</li><li>text-region mean ≤ ${thresholds.flowMeanDelta}</li><li>pixel tolerance ${thresholds.pixelDelta}, ±${thresholds.neighbour}px</li></ul>
 ${changed.length ? `<div class="chg"><h2>Fixtures changed since the handover (${changed.length})</h2><ul>${changed.map(c => `<li><b>${esc(c.frame)}</b>: ${esc(c.reason)}</li>`).join('')}</ul></div>` : '<p class="note">Every fixture is the one handed over (states/states.lock.json).</p>'}
 ${extra.contactSheet ? `<p class="note"><a href="${esc(rel(extra.contactSheet))}">contact-sheet.jpg</a>: design and built side by side for all ${results.length} frame(s) of this run; the owner's sample comes first, with a dark frame round each pair.</p>` : ''}
-<p class="note">Diff image: magenta = differing pixel that counts; orange box = differing ${thresholds.cellCssPx}px block; blue dashes = a text region (book text may reflow, only its mean colour is held); pale blue = reflowed text, shown but not counted; grey dashes = ignored or accepted area; teal box = a part anchored to a text line that moved with its line. Rules: build/COMPARE.md.</p>
+<p class="note">Diff image: magenta = differing pixel that counts; orange box = differing ${thresholds.cellCssPx}px block; blue dashes = a text region (book text may reflow, only its mean colour is held); pale blue = reflowed text, shown but not counted; grey dashes = ignored or accepted area; teal box = a part anchored to a text line that moved with its line; short purple dashes = a part that lies over book text (a panel, a card, a sheet, the ribbon): judged to the pixel, not as book text. Rules: build/COMPARE.md.</p>
 <div class="filter"><button type="button" id="all" aria-pressed="true">All</button><button type="button" id="fails" aria-pressed="false">Failures only</button></div>
 ${sections.map(s => `<section><h2>${esc(String(s.no || '').padStart(2, '0'))} ${esc(s.title)}<small>${s.rows.filter(r => r.verdict === 'fail').length} failing of ${s.rows.length}</small></h2>
 ${s.rows.sort((a, b) => badness(b) - badness(a) || a.id.localeCompare(b.id)).map(row).join('\n')}</section>`).join('\n')}
@@ -1214,10 +1359,11 @@ async function selfTest(args) {
   const browser = await chromium.launch({ executablePath: chromiumPath() })
   const diffPage = await (await browser.newContext()).newPage()
   const out = path.join(args.out, 'self-test'); fs.rmSync(out, { recursive: true, force: true })
+  const overIds = loadOverIds(args.statePage)
   const rows = []; let ok = true
   for (const [label, style, extraHtml, expectPass] of cases) {
     const ctx = { args: { ...args, base: null, out: path.join(out, label.replace(/[^a-z0-9]+/gi, '-')), reference: path.join(out, '__none__'), assertions: path.join(out, '__none__'), requireAssertions: false, design: null, snapshot: null },
-      browser, states: {}, tokens: { base: {}, themes: {} }, thresholds: T, diffPage, stubStyle: style, stubHtml: extraHtml }
+      browser, states: {}, tokens: { base: {}, themes: {} }, thresholds: T, diffPage, stubStyle: style, stubHtml: extraHtml, overIds }
     const results = await pool(pick, 3, f => runFrame(ctx, { ...f, id: f.id }))
     const judged = results.filter(r => r.kind !== 'manual')
     const passed = judged.every(r => r.verdict === 'pass'), failedAll = judged.every(r => r.verdict === 'fail')
@@ -1227,10 +1373,107 @@ async function selfTest(args) {
     rows.push({ label, expect: expectPass ? 'pass' : 'fail', got: passed ? 'pass' : failedAll ? 'fail' : 'mixed', good,
       pixels: `${min('strictPct').toFixed(2)}–${max('strictPct').toFixed(2)}`, blocks: `${min('coarsePct').toFixed(2)}–${max('coarsePct').toFixed(2)}`, patch: `${min('largestCluster')}–${max('largestCluster')}` })
   }
+
+  // ---- Regions (COMPARE.md § 5): book text, the parts that lie over it, anchored parts, accepted differences.
+  // Each case lays real elements over the design picture of two frames (a spread at 1× and a phone at 2×). The boxes
+  // are shares of the window, so one case serves both. A "reflow" is the picture's own text drawn 9px right and one
+  // line (29px) down inside a region; a "fault" is a 32×32px patch in a wrong colour.
+  const regionFrames = ['F020', 'F024'].map(id => frames.find(f => f.id === id)).filter(Boolean)
+  const regionCases = vp => {
+    const W = vp.width, H = vp.height, r = n => Math.round(n)
+    const text = [r(W * .1), r(H * .2), r(W * .5), r(H * .6)]            // a container of book text
+    const part = [r(W * .3), r(H * .4), r(W * .5), r(H * .3)]            // a part lying over its right half
+    const at = ([x, y, w, h]) => `position:fixed;left:${x}px;top:${y}px;width:${w}px;height:${h}px`
+    const shifted = ([x, y, w, h]) => `<div style="${at([x, y, w, h])};background:url({SRC}) ${-(x + 9)}px ${-(y + 29)}px / ${W}px ${H}px no-repeat"></div>`
+    const fault = (x, y) => `<div style="position:fixed;left:${x}px;top:${y}px;width:32px;height:32px;background:#a67c12"></div>`
+    const flow = `<div data-compare="flow" data-testid="nr-text" style="${at(text)}"></div>`
+    const beside = [text[0], text[1], part[0] - text[0], text[3]]        // the part of the text the panel does not cover
+    const onPart = [part[0] + 16, part[1] + 16]                          // a point on the panel and over the text
+    const panel = `<div data-testid="nr-panel" data-panel="contents" style="${at(part)}"></div>`
+    const quote = [part[0] + 8, part[1] + 60, r(part[2] * .5), 100]      // a quoted passage inside a card
+    const card = extra => `<div data-testid="nr-card" data-kind="explain" ${extra} style="${at(part)}"><div data-compare="flow" style="${at(quote)}"></div></div>`
+    const clipTop = text[1] + r(text[3] / 2)                             // a scrolling window that shows the lower half of the text
+    const moved = [part[0], part[1] - 60, part[2], part[3]]              // where "the picture" drew an anchored part
+    const anchor = `<span data-anchor-id="m1" style="position:fixed;left:${text[0]}px;top:${part[1] - 20}px;width:60px;height:20px"></span>`
+    const accepted = [onPart[0], onPart[1], 32, 32]
+    return [
+      { label: 'book text reflowed, nothing over it', html: flow + shifted(text), expect: true },
+      { label: 'book text reflowed beside a panel', html: flow + panel + shifted(beside), expect: true },
+      { label: 'a fault on a panel that lies over book text', html: flow + panel + fault(...onPart), expect: false },
+      { label: 'book text reflowed under a panel', html: flow + panel + shifted([part[0], part[1], text[0] + text[2] - part[0], part[3]]), expect: false },
+      { label: 'a passage quoted in a card, reflowed', html: flow + card('') + shifted(quote), expect: true },
+      { label: 'a fault on a card beside its quoted passage', html: flow + card('') + fault(quote[0] + quote[2] + 8, quote[1]), expect: false },
+      { label: 'a fault on book text scrolled out of its window', html: `<div style="${at([text[0], clipTop, text[2], text[3] - (clipTop - text[1])])};overflow:hidden"><div data-compare="flow" style="${at(text)};position:absolute;left:0;top:${text[1] - clipTop}px"></div></div>` + fault(text[0] + 16, text[1] + 16), expect: false },
+      { label: 'a card that moved with its line, a fault on it', html: flow + anchor + card('data-compare="anchored" data-anchor="m1"') + fault(...onPart),
+        checks: [{ name: 'card', selector: '[data-testid="nr-card"]', anchored: { dy: 20 }, box: { x: moved[0], y: moved[1], width: moved[2], height: moved[3] } }], expect: true },
+      { label: 'a card that stands where the picture has it, a fault on it', html: flow + anchor + card('data-compare="anchored" data-anchor="m1"') + fault(...onPart),
+        checks: [{ name: 'card', selector: '[data-testid="nr-card"]', anchored: { dy: 20 }, box: { x: part[0], y: part[1], width: part[2], height: part[3] } }], expect: false },
+      { label: 'a bar hung on its anchor ("anchored": {}), elsewhere than drawn', html: flow + anchor + `<div data-testid="nr-selection-bar" data-compare="anchored" data-anchor="m1" style="${at([part[0], part[1], 160, 64])}"></div>` + fault(...onPart),
+        checks: [{ name: 'bar', selector: '[data-testid="nr-selection-bar"]', anchored: {}, box: { x: part[0] + 40, y: part[1] - 80, width: 160, height: 64 } }], expect: true },
+      { label: 'a fault inside an accepted region', html: fault(...onPart), accepts: [{ layout: 'self-test', rect: accepted, reason: 'self-test: accepted by rule 5.8 for this row only' }], expect: true },
+      { label: 'the same, compared with a baseline (--design)', html: fault(...onPart), accepts: [{ layout: 'self-test', rect: accepted, reason: 'self-test: accepted by rule 5.8 for this row only' }], baseline: true, expect: false },
+      { label: 'book text reflowed, compared with a baseline (--design)', html: flow + shifted(text), baseline: true, expect: false },
+      { label: 'an ignored region with a fault, compared with a baseline', html: `<div data-compare="ignore" style="${at(accepted)}"></div>` + fault(...onPart), baseline: true, expect: false },
+    ]
+  }
+  const labels = regionCases(viewportFor(regionFrames[0], null)).map(c => c.label)
+  for (const [index, label] of labels.entries()) {
+    const results = []
+    for (const frame of regionFrames) {
+      const c = regionCases(viewportFor(frame, null))[index]
+      const dir = path.join(out, 'regions', `${index + 1}-${frame.id}`)
+      fs.mkdirSync(dir, { recursive: true })
+      if (c.checks) fs.writeFileSync(path.join(dir, `${frame.id}.json`), JSON.stringify({ frame: frame.id, checks: c.checks, accept: [] }))
+      // A baseline run compares with a picture taken earlier: here, a copy of the design picture.
+      if (c.baseline) fs.copyFileSync(path.join(PKG, frame.png), path.join(dir, `${frame.id}.png`))
+      const ctx = { args: { ...args, base: null, out: dir, reference: path.join(out, '__none__'), assertions: dir, requireAssertions: false, design: c.baseline ? dir : null, snapshot: null },
+        browser, states: { [frame.id]: { compare: 'pixel', fixture: { id: frame.id, layout: 'self-test' } } }, tokens: { base: {}, themes: {} }, thresholds: T, diffPage,
+        stubStyle: '', stubHtml: c.html, overIds, sharedAccepts: c.accepts || [] }
+      results.push({ ...(await runFrame(ctx, { ...frame })), expect: c.expect })
+    }
+    const passed = results.every(r => r.verdict === 'pass'), failedAll = results.every(r => r.verdict === 'fail')
+    const good = results[0].expect ? passed : failedAll
+    if (!good) { ok = false; for (const r of results) console.log(`  ${r.id} ${r.verdict}: ${r.reasons.join('; ') || 'no reason'}${r.assertions.filter(a => !a.ok).map(a => ` [${a.name}: ${a.message}]`).join('')}`) }
+    const max = k => Math.max(...results.map(r => r.metrics ? r.metrics[k] : 0)), min = k => Math.min(...results.map(r => r.metrics ? r.metrics[k] : 0))
+    rows.push({ group: 'regions', label, expect: results[0].expect ? 'pass' : 'fail', got: passed ? 'pass' : failedAll ? 'fail' : 'mixed', good,
+      pixels: `${min('strictPct').toFixed(2)}–${max('strictPct').toFixed(2)}`, blocks: `${min('coarsePct').toFixed(2)}–${max('coarsePct').toFixed(2)}`, patch: `${min('largestCluster')}–${max('largestCluster')}` })
+  }
+  // ---- state.place.front: ArrowRight until the head of chapter 1 is in the window. A stand-in reader of five spreads
+  // that turns with a 400 ms transition; the head is on the fourth (three presses), or on none.
+  const frontPage = html => `<!doctype html><style>body{margin:0;overflow:hidden}#win{width:800px;height:400px;overflow:hidden}
+#strip{display:flex;width:4000px;transition:transform .4s linear}.spread{flex:0 0 800px;height:400px}</style>
+<div id="win"><div id="strip">${[0, 1, 2, 3, 4].map(i => `<div class="spread">${html(i)}</div>`).join('')}</div></div>
+<script>let at=0;addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&at<4){at++;document.getElementById('strip').style.transform='translateX('+(-800*at)+'px)'}})</script>`
+  const frontRows = []
+  for (const [label, html, want] of [
+    ['place.front: the head of chapter 1 on the fourth spread', i => i === 3 ? '<h2 data-testid="nr-chapter-head">CHAPTER 1.</h2>' : '', 3],
+    ['place.front: the head already in the window', i => i === 0 ? '<h2 data-testid="nr-chapter-head">CHAPTER 1.</h2>' : '', 0],
+    ['place.front: no head of chapter 1 on any spread', () => '', 'place.front: the head of chapter 1 never came'],
+  ]) {
+    const context = await browser.newContext({ viewport: { width: 800, height: 400 } }), page = await context.newPage()
+    await page.setContent(frontPage(html), { waitUntil: 'load' })
+    let got
+    try { got = await turnToChapterHead(page) } catch (error) { got = String(error.message || error) }
+    await context.close()
+    frontRows.push({ label, want, got, good: got === want })
+    if (got !== want) ok = false
+  }
+
   await browser.close()
+
+  // ---- The boot check opens app screens only: manual frames are set aside (no browser needed).
+  const split = bootSplit([{ id: 'F001' }, { id: 'F002' }, { id: 'F346' }], { F001: { compare: 'manual' }, F002: { compare: 'pixel' }, F346: { compare: 'manual' } })
+  const bootOk = split.open.map(f => f.id).join() === 'F002' && split.skipped.map(f => f.id).join() === 'F001,F346'
+  if (!bootOk) ok = false
+
   console.log(`self-test on ${pick.map(f => f.id).join(', ')} (pixels ≤ ${T.strictMaxPct}%, blocks ≤ ${T.coarseMaxPct}%, largest patch ≤ ${T.clusterMaxCells})`)
-  console.log('  ' + 'fault'.padEnd(40) + 'expect  got    pixels %        blocks %        largest patch')
-  for (const r of rows) console.log(`${r.good ? '✓' : '✗'} ${r.label.padEnd(40)}${r.expect.padEnd(8)}${r.got.padEnd(7)}${r.pixels.padEnd(16)}${r.blocks.padEnd(16)}${r.patch}`)
+  console.log('  ' + 'fault'.padEnd(64) + 'expect  got    pixels %        blocks %        largest patch')
+  const line = r => console.log(`${r.good ? '✓' : '✗'} ${r.label.padEnd(64)}${r.expect.padEnd(8)}${r.got.padEnd(7)}${r.pixels.padEnd(16)}${r.blocks.padEnd(16)}${r.patch}`)
+  for (const r of rows.filter(r => !r.group)) line(r)
+  console.log(`regions on ${regionFrames.map(f => f.id).join(', ')} (book text, the parts over it, anchored parts, accepted differences, a baseline)`)
+  for (const r of rows.filter(r => r.group)) line(r)
+  for (const r of frontRows) console.log(`${r.good ? '✓' : '✗'} ${r.label}: ${typeof r.want === 'number' ? `${r.got} press(es), expected ${r.want}` : `"${r.got}"`}`)
+  console.log(`${bootOk ? '✓' : '✗'} --boot sets manual frames aside and opens the rest`)
   fs.writeFileSync(path.join(out, 'self-test.json'), JSON.stringify(rows, null, 1))
   console.log(ok ? 'self-test passed' : 'self-test FAILED')
   return ok ? 0 : 1
@@ -1244,7 +1487,7 @@ async function runList(args, shared, list, mode, query) {
     const r = await runFrame(ctx, frame)
     done++
     const m = r.metrics
-    const areas = m ? ` flow ${r.flowAreaPct.toFixed(1)}% accepted ${r.acceptedAreaPct.toFixed(1)}%${r.anchored ? ` anchored ${r.anchoredAreaPct.toFixed(1)}%` : ''}` : ''
+    const areas = m ? ` flow ${r.flowAreaPct.toFixed(1)}% accepted ${r.acceptedAreaPct.toFixed(1)}%${r.anchored ? ` anchored ${r.anchoredAreaPct.toFixed(1)}%` : ''}${r.overText.length ? ` over-text ${r.overTextAreaPct.toFixed(1)}%` : ''}` : ''
     console.log(`${String(done).padStart(3)}/${list.length} ${r.id} ${r.verdict.padEnd(6)} ${m ? `px ${m.strictPct.toFixed(2)}% blk ${m.coarsePct.toFixed(2)}%${areas}` : ''} ${r.reasons[0] ? '— ' + r.reasons[0] : ''}`)
     return r
   })
@@ -1262,13 +1505,18 @@ async function main() {
   const frames = loadFrames(args.frames)
   const states = loadStates(args.states)
   const tokens = loadTokens(args.tokens)
-  const list = selectFrames(args, frames, states)
-  if (!list.length) throw new Error('no frames match')
+  const chosen = selectFrames(args, frames, states)
+  if (!chosen.length) throw new Error('no frames match')
+  // The boot check opens app screens only (STATE-PAGE.md § 8): manual frames are counted and named, not opened.
+  const boot = args.boot ? bootSplit(chosen, states) : { open: chosen, skipped: [] }
+  const list = boot.open
+  if (!list.length) throw new Error('no frames match: every frame chosen is a manual frame, and the boot check skips those')
   // The fixtures are locked (COMPARE.md § 7). An unlisted change stops the run before any frame is opened.
   const lock = fs.existsSync(args.states) ? checkLock(args.states, args.states === path.join(PKG, 'states', 'states.json')) : { changed: [], problems: [] }
   if (lock.problems.length) { for (const p of lock.problems) console.error(`compare: ${p}`); console.error('compare: no frame was run'); return 2 }
   if (lock.changed.length) { console.log(`${lock.changed.length} fixture(s) changed since the handover:`); for (const c of lock.changed) console.log(`  ${c.frame}: ${c.reason}`); console.log('') }
   const thresholds = args.strict ? STRICT : T
+  const overIds = loadOverIds(args.statePage)
   const { chromium } = loadPlaywright()
   const browser = await chromium.launch({ executablePath: chromiumPath() })
   const rawDiffPage = await (await browser.newContext()).newPage()
@@ -1276,7 +1524,7 @@ async function main() {
   let chain = Promise.resolve()
   const diffPage = { evaluate: (fn, arg) => (chain = chain.then(() => rawDiffPage.evaluate(fn, arg), () => rawDiffPage.evaluate(fn, arg))) }
   const changed = Object.fromEntries(lock.changed.map(c => [c.frame, c.reason]))
-  const shared = { browser, states, tokens, thresholds, diffPage, lock, changed, sharedAccepts: loadSharedAccepts(args.assertions), errata: loadErrata(args.errata, states) }
+  const shared = { browser, states, tokens, thresholds, diffPage, lock, changed, sharedAccepts: loadSharedAccepts(args.assertions), errata: loadErrata(args.errata, states), overIds }
   const n = (results, v) => results.filter(r => r.verdict === v).length
 
   if (args.auditAll) {
@@ -1304,7 +1552,11 @@ async function main() {
   if (args.snapshot) { console.log(`saved ${results.filter(r => r.verdict === 'saved').length} screenshot(s) to ${args.snapshot}`); return results.some(r => r.verdict !== 'saved') ? 1 : 0 }
   const kinds = k => results.filter(r => r.kind === k).length
   console.log(`\n${n(results, 'pass')} pass, ${n(results, 'fail')} fail, ${n(results, 'manual')} manual → ${path.join(args.out, 'index.html')}`)
-  if (args.boot) { console.log(`boot: ${n(results, 'fail')} of ${results.length} fixture(s) failed the boot check`); return n(results, 'fail') ? 1 : 0 }
+  if (args.boot) {
+    console.log(`boot: skipped ${boot.skipped.length} manual frame(s), which are not app screens${boot.skipped.length ? ': ' + boot.skipped.map(f => f.id).join(', ') : ''}`)
+    console.log(`boot: ${n(results, 'fail')} of ${results.length} fixture(s) failed the boot check`)
+    return n(results, 'fail') ? 1 : 0
+  }
   if (!args.audit) console.log(`contact sheet → ${path.join(args.out, 'contact-sheet.jpg')}`)
   const judged = args.slice ? ` · acceptance run of ${args.slice}` : args.home ? ` · work in progress (--home ${args.home}): not an acceptance run` : ''
   console.log(`kinds: ${kinds('pixel')} pixel, ${kinds('structural')} structural, ${kinds('manual')} manual · ${results.filter(r => r.errata.length).length} frame(s) carry an erratum · tokens: ${Object.keys(tokens.base).length} from ${path.relative(PKG, args.tokens) || args.tokens}${judged}`)

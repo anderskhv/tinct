@@ -59,9 +59,9 @@ How each frame is compared:
 
 | `compare` | Frames |
 |---|---|
-| `pixel` | 327 |
-| `structural` | 16: F023, F137, F138, F177, F238, F243, F272, F287, F305, F326, F333–F337, F339 |
-| `manual` | 8: F001, F003, F074–F076, F346, F350, F351 |
+| `pixel` | 306 |
+| `structural` | 36: F023, F048, F058, F059, F130, F137, F138, F167, F177, F189, F196, F203, F238, F240–F243, F257, F272, F286, F287, F289, F298–F300, F305, F326, F333–F337, F339, F343, F348, F349 |
+| `manual` | 9: F001, F003, F074–F076, F100, F346, F350, F351 |
 
 The owner's sample (`owner_sample`): twelve frames per slice that the owner looks at on the committed contact sheet ([`../build/COMPARE.md`](../build/COMPARE.md) § 7).
 
@@ -79,7 +79,7 @@ The owner's sample (`owner_sample`): twelve frames per slice that the owner look
 
 | Subject | Rule |
 |---|---|
-| Case | A Copy table gives the string as the screen shows it. Where a production string is shown in another case (small caps, capitals), the row says "production spells it …": keep production's string and let CSS set the case. Text checks compare without regard to case (designer default). |
+| Case | A Copy table gives the string as the screen shows it. Where a production string is shown in another case (small caps, capitals), the row says "production spells it …": keep production's string and let CSS set the case. Text checks are exact: a `text` check compares the string as the reader sees it, which is the string of the Copy table; a `domText` check compares the string as stored, which is the spelling the row gives after "production spells it" ([`../build/COMPARE.md`](../build/COMPARE.md) § 6, "Capitals and small caps"). |
 | Production wording | Where production has a string for the state, production's words are used (rule 12.1). A new string is used only where the row says `new`. |
 | Edition names | One format: style, " · ", year: "original · 1851", "butler · 1900". When the registry label has no year the style stands alone: "original" (rule 15.6a). Modern English is "modern english · ai". Bible translations use a short name in the header ("Berean Standard", "WEB Catholic") and the registry label in lists ("Berean Standard Bible"). An uploaded book has no edition part. |
 | Header | "Moby-Dick · Chapter 1 — Loomings · original · 1851 ∨" on desktop: one ∨, at the end of the string (rule 9.1). The dimmed header shows "Moby-Dick · Chapter 1 — Loomings" and no ∨ (rule 5.4). The phone pill is "1 · Loomings ∨": the name is cut with "…", the number never. |
@@ -96,12 +96,12 @@ The owner's sample (`owner_sample`): twelve frames per slice that the owner look
 ## Fixtures
 
 1. Every `fixture` follows [`../build/STATE-PAGE.md`](../build/STATE-PAGE.md) § 3. `slice`, `judged_in` and `compare` sit beside it.
-2. `place.page` is the index of the screen within the chapter: 0 is the screen with the chapter head. On the spread one screen is two pages.
+2. `place.page` is production's page index within the chapter: single pages counted from 0, where 0 is the page with the chapter head. On the spread it is the index of the left-hand page; chapter 1's blank left page is not counted, so in chapter 1 the spread of folios 2 and 3 is page 1. For the `pages` edition of a reader's own PDF it is the PDF's own page number, counted from 1.
 3. `from` and `to` in `marks` and in `select` steps are character offsets in the paragraph's text; `anchor` is the text between them. `../build/check/validate-fixtures.mjs` checks every anchor against the edition's text or the text set.
 4. Steps use only the test ids of STATE-PAGE.md § 6. Every fixture passes `node docs/design/reader-redesign/build/check/validate-fixtures.mjs`.
 5. The fixtures are fixed. Their checksums are in [`states.lock.json`](states.lock.json). A fixture is changed only as [`../build/COMPARE.md`](../build/COMPARE.md) § 7 says.
 6. `component_state` in `states.json` gives the same state in production's names where production has the state, and in plain new names (`frontMatter`, `firstOpening`, `opening`) where it does not. It is for whoever writes the harness.
-7. A fixture with no `place` whose first step waits for `nr-title-page` is a first opening of the book: the state page opens the book with the first-opening mark in the hand-off, so the reader starts on the title page ([`NEW-BEHAVIOUR.md`](NEW-BEHAVIOUR.md) N-48, N-49). Every other fixture opens at its `place`, as a book already begun.
+7. A fixture with no `place` whose first step waits for `nr-title-page` is a first opening of the book: the state page opens the book with the first-opening mark in the hand-off, so the reader starts on the title page ([`NEW-BEHAVIOUR.md`](NEW-BEHAVIOUR.md) N-48, N-49). A fixture with `place.front: "last"` is also a first opening, taken on the last spread of the title-and-introduction pages (F008). Every other fixture opens at its `place`, as a book already begun.
 
 ### Named mark sets (`canned_marks` in `states.json`)
 
@@ -110,13 +110,14 @@ The harness reads these sets from `states.json`; nobody writes them by hand. Eve
 | Set | Marks | What it is | Frames |
 |---|---|---|---|
 | `moby-ch1-a` | 5 | moby-dick, original-en, chapter 1: 3 saved AI cards, 2 notes, in reading order. Generated from the reference pages of F018, F026, F027. | F018, F026, F027 |
-| `moby-ch1-b` | 7 | moby-dick, original-en, chapter 1: 5 saved AI cards, 2 notes, in reading order. Generated from the reference pages of F021, F022, F025, F028, F029, F030, F031, F034, F036, F080, F085, F087, F094, F095, F102, F103, F108, F275, F304, F305, F316, F317, F318, F319, F320. | F021, F022, F025, F028–F031, F034, F036, F080, F085, F087, F094, F095, F102, F103, F108, F275, F304, F305, F316–F320 |
-| `moby-ch1-c` | 4 | moby-dick, original-en, chapter 1: 3 saved AI cards, 1 highlight, in reading order. Generated from the reference pages of F067, F097, F098. | F067, F097, F098 |
+| `moby-ch1-b` | 7 | moby-dick, original-en, chapter 1: 5 saved AI cards, 2 notes, in reading order. Generated from the reference pages of F021, F022, F025, F028, F029, F030, F031, F034, F036, F080, F085, F087, F102, F103, F275, F304, F305, F316, F317, F318, F319, F320. | F021, F022, F025, F028–F031, F034, F036, F080, F102, F275, F304, F305, F316–F320 |
+| `moby-ch1-c` | 4 | moby-dick, original-en, chapter 1: 3 saved AI cards, 1 highlight, in reading order. Generated from the reference pages of F067, F097, F098. | F067, F097 |
 | `moby-ch1-d` | 4 | moby-dick, original-en, chapter 1: 3 saved AI cards, 1 note, in reading order. Generated from the reference pages of F104, F105, F109, F253, F276. | F104, F105, F109, F253, F276 |
-| `moby-7-entries` | 7 | Moby-Dick, original-en: the seven entries the notes list of F134–F136 shows, in chapters 1 to 3: four highlights, two notes, one saved explain card. Generated by a script from the edition's text; no entry is hand-written. | F134–F136 |
+| `moby-7-entries` | 7 | Moby-Dick, original-en: the seven entries the notes list of F134–F136 shows, in chapters 1 to 3 (they also put the ochre dash on chapters 1 to 3 in the contents of F111–F116): four highlights, two notes, one saved explain card. Generated by a script from the edition's text; no entry is hand-written. | F111–F116, F134–F136 |
 | `moby-301-entries` | 301 | Moby-Dick, original-en: 301 entries in ten chapters (1: 14, 2: 6, 3: 22, 4: 9, 9: 38, 16: 27, 28: 31, 36: 44, 41: 52, 42: 58) for the long notes list of F137 and F138. Chapter 3 holds the note “He gives in within a page.” and the highlight “Better sleep with a sober cannibal than a drunken Christian.”; every other entry is a highlight on a whole sentence, generated in reading order. Generated by a script from the edition's text; no entry is hand-written. | F137, F138 |
 | `moby-original-only-5` | 5 | Moby-Dick: three highlights and two notes, all made in original-en, for the notes list opened in modern-en (F139, F140). Generated by a script from the edition's text; no entry is hand-written. | F139, F140 |
 | `moby-whole-book` | 53 | Moby-Dick, original-en: 41 highlights and 12 notes spread over the whole book, for the counts on The End page (F301–F303). Generated by a script from the edition's text; no entry is hand-written. | F301–F303 |
+| `two-highlights` | 2 | moby-dick, original-en, chapter 1: two plain highlights in paragraphs 6 and 7, for the old-reader baseline state O02 (build/compare/old-reader.json). | none |
 
 ### Named text sets (`canned_text` in `states.json`)
 
@@ -130,17 +131,25 @@ These files hold chat turns, AI answers and uploaded books. Their text is the sa
 
 | File (under `app/scripts/reader-states/canned/`) | Content | Frames | Due in |
 |---|---|---|---|
-| `chat/moby-ch1-1-turns.json` | 1 turn of chat about chapter 1 (one turn is a question and its answer). The questions and answers are the sample text of the frames that use it. | F286, F309 | S4 |
-| `chat/moby-ch1-2-turns.json` | 2 turns of chat about chapter 1 (one turn is a question and its answer). The questions and answers are the sample text of the frames that use it. | F256, F278, F284, F285 | S4 |
-| `chat/moby-ch1-3-turns.json` | 3 turns of chat about chapter 1 (one turn is a question and its answer). The questions and answers are the sample text of the frames that use it. | F257 | S4 |
-| `chat/moby-ch1-4-turns.json` | 4 turns of chat about chapter 1 (one turn is a question and its answer). The questions and answers are the sample text of the frames that use it. | F179, F184, F189 | S4 |
-| `chat/moby-ch1-5-turns.json` | 5 turns of chat about chapter 1 (one turn is a question and its answer). The questions and answers are the sample text of the frames that use it. | F193, F195, F196 | S4 |
-| `chat/moby-ch1-6-turns.json` | 6 turns of chat about chapter 1 (one turn is a question and its answer). The questions and answers are the sample text of the frames that use it. | F194 | S4 |
-| `chat/moby-earlier-9-turns.json` | Nine turns of earlier chat in chapters 3 and 9, so that "4 earlier messages" shows. The questions and answers are the sample text of the frames that use it. | F178, F197 | S4 |
+| `chat/moby-ch1-2-turns.json` | Two exchanges of chat about chapter 1 (an exchange is a question and its answer; every chat file is named for its number of exchanges). 1: "Why does he call going to sea his “substitute for pistol and ball”?" with the answer and its quoted passage; 2: "Who are the Manhattoes?" with the answer. The words are the sample text of the frames that use it. A frame that shows a third question types it and sends it by steps. | F179, F184, F189, F193–F196, F256, F257, F278, F284–F286, F309 | S4 |
 | `ai/define-reveries.json` | The define answer for "reveries". | F091–F093 | S4 |
-| `own/field-notes-2026.json` | An uploaded PDF being prepared: {"kind": "pdf", "title": "Field notes, 2026", "stage": "scanning", "pages": 84}. | F144, F145, F330 | S2 |
+| `own/field-notes-2026.json` | An uploaded PDF being prepared: {"kind": "pdf", "title": "Field notes, 2026", "stage": "scanning", "pages": 84}. | F330 | S7 |
 | `own/survey-1911.json` | A scanned PDF with no recognised text: {"kind": "pdf", "title": "Survey 1911 (scan)", "scan": true, "pages": 212, "textError": "pages_only"}. | F331, F334 | S7 |
 | `own/symposium.json` | A converted PDF: {"kind": "pdf", "title": "Symposium", "author": "Plato", "sections": ["The Gathering"], "text": "own-symposium"}. Its Tinct text is the text set `own-symposium`; its original pages are drawn from a PDF file the coder makes from the same text. | F332, F333, F335–F337 | S7 |
+| `ai/explain-purse.json` | The explain answer of F033, on "having little or no money in my purse": "Ishmael is broke: no money and nothing ashore to hold him, so the sea costs him nothing to try." | F033 | S7 |
+| `ai/explain-counterpane.json` | The explain answer of F054, on the counterpane: "A quilt sewn from many small pieces of cloth, here odd shapes and colours." | F054 | S6 |
+| `ai/evaluate-water.json` | The evaluate answer of F095, on "meditation and water are wedded for ever": "Partly. Studies of “blue space” find people near water report better mood and lower stress, and a large English survey tied two hours a week in nature to better health. A lifelong pull to the sea, for everyone, is Ishmael’s flourish, not a finding." with two sources: "White and others, Scientific Reports, 2019: 120 minutes a week in nature" and "Wallace J. Nichols, Blue Mind, 2014". | F095 | S4 |
+| `ai/counterpoint-water.json` | The counterpoint answer of F096: "Water may not mean much at all. Ishmael is a restless young man explaining his own restlessness, and he turns a habit into a law of nature: “all men” and “every one” carry the argument, not evidence." | F096 | S4 |
+| `ai/ask-magic.json` | The answer to "What magic does he mean?", asked on "There is magic in it." (F103, F105, F107; F109 stops the stream after its first 103 characters): "The pull water has on anyone left to wander. Set a daydreamer walking, he says, and “he will infallibly lead you to water”. It is the chapter’s claim that “meditation and water are wedded for ever”." | F103, F105, F107, F109 | S4 |
+| `ai/explain-lath.json` | The explain answer of F255, on "lath and plaster": "Indoor walls: people shut in at work all week." | F255 | S4 |
+| `ai/primer-ch1.json` | The primer of chapter 1 (F055–F057, F281). Where you are: "The first chapter. No ship yet: Ishmael, the narrator, explains why he goes to sea whenever he feels low." Watch for: "Water as a mirror: the crowds staring out to sea, the painter’s stream, Narcissus at the pool." Words: "hypos low spirits · spleen gloom · Manhattoes Manhattan". | F055–F057, F281 | S4 |
+| `ai/summary-ch1.json` | The summary of chapter 1 (F059, F060, F062): "Ishmael goes to sea whenever he feels grim: it is his “substitute for pistol and ball”. Everyone, he says, is drawn to water, where we see “the ungraspable phantom of life”. He sails only as a paid common sailor, never as a passenger. This time he picks a whaling voyage, pulled by the idea of the great whale." | F059, F060, F062 | S4 |
+| `ai/catch-up-none.json` | The catch-me-up answer at the start of chapter 1 (F181, F186, F191): no chapter lines; the card shows only "you are here" and the place. | F181, F186, F191 | S4 |
+| `ai/catch-up-ch4-short.json` | The catch-me-up answer of F182, three chapter lines. chapter 1 · loomings: "Ishmael goes to sea whenever he feels grim; this time he signs on for a whaling voyage." chapter 2 · the carpet-bag: "He reaches New Bedford on a December Saturday, too late for the Nantucket packet, and looks for a cheap bed." chapter 3 · the spouter-inn: "At the Spouter-Inn he must share a bed with a harpooneer: Queequeg, tattooed, back late from selling an embalmed head. “Better sleep with a sober cannibal than a drunken Christian.”" | F182 | S4 |
+| `ai/catch-up-ch4.json` | The catch-me-up answer of F187 and F192, three chapter lines. chapter 1 · loomings: "Ishmael goes to sea whenever he feels grim; this time he signs on for a whaling voyage." chapter 2 · the carpet-bag: "He reaches New Bedford on a December Saturday, too late for the Nantucket packet, and looks for a cheap bed." chapter 3 · the spouter-inn: "At the Spouter-Inn the landlord, Peter Coffin, gives him half of a harpooneer’s bed. The harpooneer comes in late: Queequeg, tattooed, with a tomahawk pipe, back from selling an embalmed head. Ishmael settles it: “Better sleep with a sober cannibal than a drunken Christian.”" | F187, F192 | S4 |
+| `chat/moby-earlier-2-turns.json` | Two exchanges of earlier chat, one in chapter 3 ("Why does the landlord keep joking about the harpooneer?") and one in chapter 9 ("What is the whole book about, in one line?"), each with its answer. The words are the sample text of F178 and F197. | F178, F197 | S4 |
+| `ai/ask-pistol.json` | The answer to "Is Ishmael serious about the pistol and ball?" in the chat of F194. It begins with these 130 characters, after which the fixture holds the stream: "Half. The joke is real gloom made bearable: he names suicide only to step past it, and “I quietly take to the ship” is the cure he". Word the rest as you like; no frame shows it. | F194 | S4 |
+| `own/field-notes.json` | A converted PDF, finished: {"kind": "pdf", "title": "Field notes, 2026", "sections": ["Chapter 1", "Chapter 2"]}. Only its row in "Reading now" is shown, so it needs no text. (`own/field-notes-2026.json` is another upload of the same name that is still being prepared, F330.) | F144, F145 | S2 |
 
 ### Fixture keys in use
 
@@ -149,7 +158,7 @@ Every key is defined in STATE-PAGE.md § 3. This table says which frames use it.
 | Key | Frames |
 |---|---|
 | `account` | 21: F014, F015, F019, F051–F053, F058, F061, F248–F251, F275–F280, F327–F329 |
-| `ai` | 51: F027, F033, F054–F057, F059, F060, F062, F088, F090–F096, F103, F105, F107–F110, F181, F182, F186, F187, F191–F196, F252–F257, F268, F275–F278, F281–F283, F308, F335–F337 |
+| `ai` | 47: F033, F054–F057, F059, F060, F062, F091–F096, F103, F105, F107–F110, F181, F182, F186, F187, F191–F196, F252–F257, F268, F275–F278, F281–F283, F335–F337 |
 | `allowance` | 7: F158, F281–F286 |
 | `audio` | 44: F213–F249, F262–F267, F270 |
 | `chat` | 16: F178, F179, F184, F189, F193–F197, F256, F257, F278, F284–F286, F309 |
@@ -158,28 +167,32 @@ Every key is defined in STATE-PAGE.md § 3. This table says which frames use it.
 | `compareWith` | 5: F323–F326, F328 |
 | `eink` | 2: F320, F322 |
 | `finished` | 22: F111–F127, F132, F133, F301–F303 |
-| `firstVisit` | 22: F001–F017, F020, F024, F054, F271, F327 |
+| `firstVisit` | 21: F001–F012, F014–F017, F020, F024, F054, F271, F327 |
 | `followRequests` | 2: F159, F160 |
+| `freeMode` | 3: F327–F329 |
 | `guestAiActions` | 4: F275–F278 |
 | `header` | 17: F018, F022, F023, F214, F217, F221, F222, F229, F238–F242, F248, F262–F264 |
-| `marks` | 90: F018, F021, F022, F025–F031, F034, F036, F050, F063, F064, F067, F069–F090, F094, F095, F097–F099, F101–F105, F108, F109, F117–F127, F132–F140, F252, F253, F255, F268, F275, F276, F296, F297, F301–F305, F316–F320, F332, F333 |
+| `lastReadAt` | 3: F051–F053 |
+| `link` | 3: F054, F098, F101 |
+| `marks` | 95: F018, F021, F022, F025–F031, F034, F036, F050, F063, F064, F067, F069–F090, F094, F095, F097–F099, F102–F105, F108, F109, F111–F127, F132–F140, F252, F253, F255, F268, F275, F276, F296, F297, F301–F305, F316–F320, F332, F333 |
+| `modernOffer` | 1: F167 |
 | `modernWait` | 3: F298–F300 |
 | `motion` | 6: F001, F003, F023, F238, F243, F305 |
 | `network` | 6: F016, F145, F268–F271 |
 | `now` | 3: F301–F303 |
 | `offlineBooks` | 4: F145, F161, F162, F165 |
-| `open` | 176: F027, F033, F054–F057, F059, F060, F062, F077–F079, F081, F083, F084, F088–F096, F102–F158, F160–F212, F250–F261, F268, F269, F275–F286, F293–F296, F308–F315, F326, F335–F337 |
+| `open` | 178: F027, F033, F054–F057, F059, F060, F062, F077–F079, F081, F083, F084, F088–F097, F099, F102–F158, F160–F212, F250–F261, F268, F269, F275–F286, F293–F296, F308–F315, F326, F335–F337 |
 | `otherBooks` | 2: F144, F145 |
-| `pagination` | 216: F008, F020–F025, F028, F029, F032–F038, F041, F042, F044, F047, F048, F051, F054, F055, F057–F059, F061–F063, F065–F070, F072, F073, F077, F078, F080–F085, F088, F090, F091, F093–F095, F097–F099, F101–F103, F106–F108, F110–F117, F120–F123, F126, F127, F129, F135, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F183–F212, F214, F217, F221, F222, F229, F238–F242, F248, F250–F252, F254–F264, F268, F269, F272, F275, F277–F281, F283–F290, F292–F301, F304–F307, F315–F326, F328, F329, F338–F344, F347–F351 |
-| `place` | 247: F019–F025, F028–F038, F040–F044, F046, F048, F049, F051, F053–F055, F057–F063, F065–F070, F072–F078, F080–F085, F087, F088, F090, F091, F093–F095, F097–F099, F101–F103, F106–F108, F110, F112, F115, F129, F135, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F183–F212, F214, F215, F217, F218, F221–F227, F229, F231, F232, F235, F238–F252, F254–F264, F266–F270, F272, F274, F275, F277–F289, F292–F310, F312, F314–F326, F328, F329, F333–F345, F347–F349 |
+| `pagination` | 228: F008, F020–F025, F028–F038, F041, F042, F044, F047, F048, F051, F054, F055, F057–F059, F061–F063, F065–F070, F072, F073, F077, F078, F080–F085, F088, F090, F091, F093–F095, F097–F099, F101–F103, F106–F108, F110–F118, F120–F124, F126–F130, F134–F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F182–F212, F214, F217, F221, F222, F229, F238–F242, F248, F250–F252, F254–F264, F268, F269, F272, F275, F277–F281, F283–F290, F292–F301, F304–F307, F315–F326, F328, F329, F338–F345, F347–F351 |
+| `place` | 247: F008, F019–F025, F028–F038, F040–F044, F046, F048–F051, F053, F055, F057–F063, F065–F070, F072–F078, F080–F085, F087, F088, F090, F091, F093–F095, F097, F099, F102, F103, F106–F108, F110, F112, F115, F129, F135, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F183–F212, F214, F215, F217, F218, F221–F227, F229, F231, F232, F235, F238–F252, F254–F264, F266–F270, F272, F274, F275, F277–F290, F292–F310, F312, F314–F326, F328, F329, F333–F345, F347–F349 |
 | `prefs` | 6: F168–F170, F177, F306, F307 |
-| `progressMode` | 4: F028–F031 |
+| `progressMode` | 5: F028–F031, F301 |
 | `quiz` | 3: F335–F337 |
 | `readingTime` | 3: F301–F303 |
 | `reducedMotion` | 1: F305 |
-| `routes` | 8: F131, F210, F253, F255, F257, F272–F274 |
-| `scroll` | 37: F018, F019, F026, F027, F039, F045, F050, F052, F060, F079, F086, F089, F092, F096, F104, F105, F109, F111, F114, F128, F131, F134, F137, F139, F141, F182, F234–F237, F253, F276, F282, F291, F302, F311, F313 |
-| `steps` | 254: F002, F004–F016, F023, F027, F028, F033, F036, F042, F043, F054–F057, F059, F060, F062–F068, F070–F072, F077–F079, F081–F084, F088–F096, F102–F158, F160–F271, F275–F286, F293–F296, F301, F303–F305, F308–F315, F326, F335–F337 |
+| `routes` | 6: F131, F210, F255, F272–F274 |
+| `scroll` | 43: F018, F019, F026, F027, F039, F045, F052, F060, F064, F079, F086, F089, F092, F096, F104, F105, F109, F111, F114, F117–F121, F128, F131, F132, F134, F137, F139, F141, F182, F234–F237, F253, F276, F282, F291, F302, F311, F313 |
+| `steps` | 267: F002, F004–F016, F023, F027, F028, F033, F036, F042, F043, F048–F050, F054–F057, F059, F060, F062–F068, F070–F072, F077–F079, F081–F097, F099, F102–F158, F160–F272, F274–F286, F293–F296, F298–F301, F303–F305, F308–F315, F326, F335–F337 |
 | `talk` | 20: F180, F185, F190, F198–F208, F258–F261, F279, F280 |
 | `text` | 5: F332, F333, F335–F337 |
 
@@ -599,9 +612,10 @@ Caption on the board: The author, then the introduction
 **Fixture.**
 
 ```json
-{"id": "F007", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
+{"id": "F007", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}]}}
 ```
-- Then turn forward to the introduction (spread 1): the book opens at the title page on a first visit.
+- A first opening: the book starts on the title page, and one page turn forward brings the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.
+- Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it.
 
 <a id="f008"></a>
 ### F008 — tp-d-ch1
@@ -637,7 +651,7 @@ Caption on the board: The introduction ends; chapter 1 starts on the right
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 
 **Sample text.**
 - introduction
@@ -656,9 +670,10 @@ Caption on the board: The introduction ends; chapter 1 starts on the right
 **Fixture.**
 
 ```json
-{"id": "F008", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}], "pagination": {"folio": 0}}}
+{"id": "F008", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}], "pagination": {"folio": 0}, "place": {"front": "last"}}}
 ```
-- Then turn forward to the introduction (its last spread): the book opens at the title page on a first visit.
+- A first opening that starts on the last spread of the title-and-introduction pages (`place.front: "last"`, `../build/STATE-PAGE.md` § 3): the spread whose right-hand page opens chapter 1. The number of introduction pages depends on the built pagination, so no count of page turns can name this spread.
+- The picture holds only when the introduction ends on a right-hand page, so that chapter 1 has a blank left page before it (`../states/NEW-BEHAVIOUR.md` N-48). When the built introduction ends on a left-hand page, chapter 1 faces its last lines and the frame shows that.
 
 <a id="f009"></a>
 ### F009 — tp-p0
@@ -769,9 +784,10 @@ Caption on the board: Structure
 **Fixture.**
 
 ```json
-{"id": "F010", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
+{"id": "F010", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}]}}
 ```
-- Then turn forward to the introduction (page 1): the book opens at the title page on a first visit.
+- A first opening: the book starts on the title page, and one page turn forward brings the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.
+- Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it.
 
 <a id="f011"></a>
 ### F011 — tp-p2
@@ -819,9 +835,10 @@ Caption on the board: People and ideas
 **Fixture.**
 
 ```json
-{"id": "F011", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
+{"id": "F011", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}]}}
 ```
-- Then turn forward to the introduction (page 2): the book opens at the title page on a first visit.
+- A first opening: the book starts on the title page, and two page turns forward bring the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.
+- Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it.
 
 <a id="f012"></a>
 ### F012 — tp-p3
@@ -865,9 +882,10 @@ Caption on the board: People and ideas, continued
 **Fixture.**
 
 ```json
-{"id": "F012", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
+{"id": "F012", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}]}}
 ```
-- Then turn forward to the introduction (page 3): the book opens at the title page on a first visit.
+- A first opening: the book starts on the title page, and three page turns forward bring the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.
+- Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it.
 
 <a id="f013"></a>
 ### F013 — tp-book-d
@@ -911,7 +929,7 @@ Caption on the board: Primer and summary for the whole book
 - Moby-Dick
 - or, The Whale
 - “Call me Ishmael. Some years ago — never mind exactly how long — with little or no money in my purse…”
-- ⁂the whole book · primer · summary
+- ⁂ the whole book · primer · summary
 - the author
 - Herman Melville 1819–1891
 - American novelist, poet and former sailor
@@ -931,7 +949,7 @@ Caption on the board: Primer and summary for the whole book
 **Fixture.**
 
 ```json
-{"id": "F013", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
+{"id": "F013", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
 ```
 
 <a id="f014"></a>
@@ -983,7 +1001,7 @@ Caption on the board: Not signed in
 **Fixture.**
 
 ```json
-{"id": "F014", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
+{"id": "F014", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
 ```
 
 <a id="f015"></a>
@@ -1034,7 +1052,7 @@ Caption on the board: Not signed in, phone
 **Fixture.**
 
 ```json
-{"id": "F015", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
+{"id": "F015", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
 ```
 
 <a id="f016"></a>
@@ -1090,7 +1108,7 @@ Caption on the board: Offline, phone
 **Fixture.**
 
 ```json
-{"id": "F016", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"network": "offline", "firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
+{"id": "F016", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"network": "offline", "firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
 ```
 - The book's text is not stored on the device and the device is offline: the edition file request fails.
 
@@ -1131,7 +1149,7 @@ Caption on the board: First visit: one hint above the text
 | String | Status | Source or note |
 |---|---|---|
 | Highlight any passage to have it explained, simplified, or to ask about it. | production | app/src/i18n/readerCopy.ts:243 start.firstHintDesktop |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -1261,7 +1279,7 @@ Caption on the board: Each chapter on its own sheet
 | next chapter | production | app/src/i18n/readerCopy.ts:252 end.next |
 | keep your place on every device · create a free account | new |  |
 | create a free account | production | app/src/lab/labCopy.ts:97 savePlaceLink |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -1322,7 +1340,7 @@ Caption on the board: First visit: chapter 1 on the right page
 | String | Status | Source or note |
 |---|---|---|
 | Highlight any passage to have it explained, simplified, or to ask about it. | production | app/src/i18n/readerCopy.ts:243 start.firstHintDesktop |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -1562,7 +1580,7 @@ Caption on the board: First visit: the hint under the primer
 - MOBY-DICK
 - CHAPTER 1.
 - Loomings.
-- ⁂primer · summary hold any passage to highlight or ask
+- ⁂ primer · summary hold any passage to highlight or ask
 
 **Data.**
 - none
@@ -1708,7 +1726,7 @@ Caption on the board: Sideways: the card sits beside its passage
 **Fixture.**
 
 ```json
-{"id": "F027", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone-sideways", "theme": "book", "viewport": {"width": 844, "height": 390, "scale": 1}, "state": {"ai": {"kind": "explain", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": "moby-ch1-a", "scroll": {"paragraph": 2, "top": -45}, "open": {"card": "explain"}}}
+{"id": "F027", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone-sideways", "theme": "book", "viewport": {"width": 844, "height": 390, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": "moby-ch1-a", "scroll": {"paragraph": 2, "top": -45}, "open": {"card": "explain"}}}
 ```
 
 <a id="f028"></a>
@@ -1883,7 +1901,7 @@ Caption on the board: Phone foot: page and chapter
 **Fixture.**
 
 ```json
-{"id": "F030", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "progressMode": "chapter", "marks": "moby-ch1-b"}}
+{"id": "F030", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "progressMode": "chapter", "marks": "moby-ch1-b", "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}}}
 ```
 
 <a id="f031"></a>
@@ -1936,7 +1954,7 @@ Caption on the board: Phone foot: book
 **Fixture.**
 
 ```json
-{"id": "F031", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "progressMode": "book", "marks": "moby-ch1-b"}}
+{"id": "F031", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "progressMode": "book", "marks": "moby-ch1-b", "pagination": {"page": 3, "pages": 1314, "bookPercent": 0}}}
 ```
 
 <a id="f032"></a>
@@ -1965,7 +1983,7 @@ Caption on the board: Tablet upright: one tall page
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -1985,7 +2003,7 @@ Caption on the board: Tablet upright: one tall page
 **Fixture.**
 
 ```json
-{"id": "F032", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "tablet-upright", "theme": "book", "viewport": {"width": 1024, "height": 1366, "scale": 1}, "state": {"place": {"page": 0}, "pagination": {"chapterPercent": 0}}}
+{"id": "F032", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "tablet-upright", "theme": "book", "viewport": {"width": 1024, "height": 1366, "scale": 1}, "state": {"place": {"page": 0}, "pagination": {"chapterPercent": 0, "folio": 1}}}
 ```
 
 <a id="f033"></a>
@@ -1996,6 +2014,12 @@ Caption on the board: Tablet upright: one tall page
 Caption on the board: Tablet upright: a card
 
 **Shows.** Tablet upright with an explain card: the phrase "having little or no money in my purse" carries the thin first-pass marker; a card (label "explain", ×, two-line answer, "Ask a follow-up" field with mic / talk / send) sits directly under the line, over the following text.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
 
 **Code.**
 - app/src/lab/labDesktopLayout.ts:55-80
@@ -2012,7 +2036,7 @@ Caption on the board: Tablet upright: a card
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -2036,8 +2060,9 @@ Caption on the board: Tablet upright: a card
 **Fixture.**
 
 ```json
-{"id": "F033", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "tablet-upright", "theme": "book", "viewport": {"width": 1024, "height": 1366, "scale": 1}, "state": {"place": {"page": 0}, "ai": {"kind": "explain", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "pagination": {"chapterPercent": 0}, "open": {"card": "explain"}}}
+{"id": "F033", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "tablet-upright", "theme": "book", "viewport": {"width": 1024, "height": 1366, "scale": 1}, "state": {"place": {"page": 0}, "ai": {"kind": "explain", "mode": "done", "text": "explain-purse"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"0\"]", "from": 62, "to": 99}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-explain\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"explain\"]"}], "pagination": {"chapterPercent": 0, "folio": 1}, "open": {"card": "explain"}}}
 ```
+- The card is a fresh one: the steps select "having little or no money in my purse" (paragraph 0, characters 62 to 99) and choose Explain; the answer is the canned file `ai/explain-purse.json`.
 
 <a id="f034"></a>
 ### F034 — tab-flat
@@ -2117,7 +2142,7 @@ Caption on the board: Narrow window: one page
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -2137,7 +2162,7 @@ Caption on the board: Narrow window: one page
 **Fixture.**
 
 ```json
-{"id": "F035", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "one-pane", "theme": "book", "viewport": {"width": 1100, "height": 760, "scale": 1}, "state": {"place": {"page": 0}, "pagination": {"chapterPercent": 0}}}
+{"id": "F035", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "one-pane", "theme": "book", "viewport": {"width": 1100, "height": 760, "scale": 1}, "state": {"place": {"page": 0}, "pagination": {"chapterPercent": 0, "folio": 1}}}
 ```
 
 <a id="f036"></a>
@@ -2299,7 +2324,7 @@ Caption on the board: There
 **Fixture.**
 
 ```json
-{"id": "F038", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "cloudPlace": {"chapter": 4, "paragraph": 6, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": 0}, "pagination": {"chapterPercent": 34, "folio": 43}}}
+{"id": "F038", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "cloudPlace": {"chapter": 4, "paragraph": 3, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": 0}, "pagination": {"chapterPercent": 34, "folio": 43}}}
 ```
 
 <a id="f039"></a>
@@ -2446,7 +2471,7 @@ Caption on the board: Phone, there
 **Fixture.**
 
 ```json
-{"id": "F041", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "cloudPlace": {"chapter": 4, "paragraph": 6, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": 0}, "pagination": {"page": 3, "pages": 17, "chapterPercent": 12}}}
+{"id": "F041", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "cloudPlace": {"chapter": 4, "paragraph": 2, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": 0}, "pagination": {"page": 3, "pages": 17, "chapterPercent": 12}}}
 ```
 
 <a id="f042"></a>
@@ -2495,7 +2520,7 @@ Caption on the board: The page moves; the way back is offered
 **Fixture.**
 
 ```json
-{"id": "F042", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "cloudPlace": {"chapter": 4, "paragraph": 6, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": 3000}, "steps": [{"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"late-place\"]"}], "pagination": {"folio": 43}}}
+{"id": "F042", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "cloudPlace": {"chapter": 4, "paragraph": 3, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": 3000}, "steps": [{"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"late-place\"]"}], "pagination": {"folio": 43}}}
 ```
 - The book opens at chapter 1 (this device's place); the cloud answer arrives 3000 ms later and names chapter 4.
 
@@ -2541,7 +2566,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F043", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "cloudPlace": {"chapter": 4, "paragraph": 6, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": 3000}, "steps": [{"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"late-place\"]"}]}}
+{"id": "F043", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "cloudPlace": {"chapter": 4, "paragraph": 2, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": 3000}, "steps": [{"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"late-place\"]"}]}}
 ```
 - The book opens at chapter 1 (this device's place); the cloud answer arrives 3000 ms later and names chapter 4.
 
@@ -2591,8 +2616,9 @@ Caption on the board: Further on another device
 **Fixture.**
 
 ```json
-{"id": "F044", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "cloudPlace": {"chapter": 5, "paragraph": 0, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": 0}, "pagination": {"folio": 43}}}
+{"id": "F044", "book": "moby-dick", "chapter": 5, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 0}, "cloudPlace": {"chapter": 4, "paragraph": 3, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": 0}, "pagination": {"folio": 43}}}
 ```
+- This device read to chapter 5 (the fixture's `chapter`); the account answers with a newer place in chapter 4, saved by another device. The reader moves to chapter 4 and offers this device's own place (production `furtherPlaceHere`, app/src/lab/labFurtherPlace.ts:30).
 
 <a id="f045"></a>
 ### F045 — cont-mr
@@ -2638,8 +2664,9 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F045", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"cloudPlace": {"chapter": 5, "paragraph": 0, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": 0}, "scroll": {"paragraph": 1, "top": -133}}}
+{"id": "F045", "book": "moby-dick", "chapter": 5, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"cloudPlace": {"chapter": 4, "paragraph": 2, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": 0}, "scroll": {"chapter": 4, "paragraph": 1, "top": -133}}}
 ```
+- This device read to chapter 5 (the fixture's `chapter`); the account answers with a newer place in chapter 4, saved by another device. The reader moves to chapter 4 and offers this device's own place (production `furtherPlaceHere`, app/src/lab/labFurtherPlace.ts:30).
 
 <a id="f046"></a>
 ### F046 — cont-p
@@ -2682,8 +2709,9 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F046", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "cloudPlace": {"chapter": 5, "paragraph": 0, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": 0}}}
+{"id": "F046", "book": "moby-dick", "chapter": 5, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 0}, "cloudPlace": {"chapter": 4, "paragraph": 2, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": 0}}}
 ```
+- This device read to chapter 5 (the fixture's `chapter`); the account answers with a newer place in chapter 4, saved by another device. The reader moves to chapter 4 and offers this device's own place (production `furtherPlaceHere`, app/src/lab/labFurtherPlace.ts:30).
 
 <a id="f047"></a>
 ### F047 — bib-cont-sp
@@ -2721,7 +2749,7 @@ Caption on the board: The Bible
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | Berean Standard | new | Short translation name for the header (the registry has the long label). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -2772,18 +2800,25 @@ Caption on the board: The Bible
 **Fixture.**
 
 ```json
-{"id": "F047", "book": "bible", "chapter": "Psalms 22", "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"cloudPlace": {"chapter": "Psalms 23", "paragraph": 0, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": 0}, "cloth": {"top": "#4c1a19", "bottom": "#3f1516"}, "pagination": {"folio": 709}}}
+{"id": "F047", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"cloudPlace": {"chapter": "Psalms 22", "paragraph": 0, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": 0}, "cloth": {"top": "#4c1a19", "bottom": "#3f1516"}, "pagination": {"folio": 709}}}
 ```
 - `cloth` is the colour the frame was drawn with; the table in ../build/data/cloth/cloth.json is what the app uses (../build/DATA.md § 2).
+- This device read to Psalms 23 (the fixture's `chapter`); the account answers with a newer place in Psalms 22, saved by another device. The reader moves to Psalms 22 and offers this device's own place (production `furtherPlaceHere`, app/src/lab/labFurtherPlace.ts:30).
 
 <a id="f048"></a>
 ### F048 — back-toc-sp
 
-[picture](../frames/04-returning/F048-back-toc-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/04-returning/F048-back-toc-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: From contents
 
 **Shows.** Spread after opening chapter 7 from contents: left page ends chapter 6 with ⁂ and "summary"; right page opens "CHAPTER 7. The Chapel." with engraved initial I; under the book "continue from last position".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:973 recentChapterReturn, :8659-8667 button `lab-continue-chapter` "Continue from last position"
@@ -2805,7 +2840,7 @@ Caption on the board: From contents
 | String | Status | Source or note |
 |---|---|---|
 | summary | production | app/src/i18n/readerCopy.ts:174 card.summary |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -2826,9 +2861,10 @@ Caption on the board: From contents
 **Fixture.**
 
 ```json
-{"id": "F048", "book": "moby-dick", "chapter": 7, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "pagination": {"folio": 56}}}
+{"id": "F048", "book": "moby-dick", "chapter": 7, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 6}, "pagination": {"folio": 57}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"The Chapel\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]", "gone": true}]}}
 ```
-- The reader jumped here from chapter 7 by the contents: open chapter 7 first (place it there), then choose chapter 1 in contents; the "continue from" line shows.
+- The reader's place is inside chapter 7 (paragraph 6). The steps open contents and choose the row "The Chapel": the chapter opens at its head, and because the reader has a place further on in it the line "continue from last position" shows (production `recentChapterReturn`, `app/src/lab/LabApp.tsx:973`).
+- Arriving from contents is a direct arrival: chapter 7 opens on the left-hand page (rule 5.3). The picture draws it on the right, facing the end of chapter 6; see the erratum. The frame is compared `structural`.
 
 <a id="f049"></a>
 ### F049 — back-toc-p
@@ -2858,7 +2894,7 @@ Caption on the board: Phone
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | continue from last position | production | app/src/lab/LabApp.tsx:8329 |
 
 **Sample text.**
@@ -2874,9 +2910,9 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F049", "book": "moby-dick", "chapter": 7, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}}}
+{"id": "F049", "book": "moby-dick", "chapter": 7, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 6}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"The Chapel\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]", "gone": true}]}}
 ```
-- The reader jumped here from chapter 7 by the contents: open chapter 7 first (place it there), then choose chapter 1 in contents; the "continue from" line shows.
+- The reader's place is inside chapter 7 (paragraph 6). The steps open contents and choose the row "The Chapel": the chapter opens at its head, and because the reader has a place further on in it the line "continue from last position" shows (production `recentChapterReturn`, `app/src/lab/LabApp.tsx:973`).
 
 <a id="f050"></a>
 ### F050 — back-nh-mr
@@ -2927,9 +2963,10 @@ Caption on the board: From notes & highlights
 **Fixture.**
 
 ```json
-{"id": "F050", "book": "moby-dick", "chapter": 3, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": [{"paragraph": 69, "from": 462, "to": 521, "kind": "note", "anchor": "Better sleep with a sober cannibal than a drunken Christian", "color": "gold", "note": "The chapter’s turn: fear gives way to good sense.", "id": "m1", "number": 1}], "scroll": {"paragraph": 66, "top": 116}}}
+{"id": "F050", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": [{"paragraph": 69, "from": 462, "to": 521, "kind": "note", "anchor": "Better sleep with a sober cannibal than a drunken Christian", "color": "gold", "note": "The chapter’s turn: fear gives way to good sense.", "id": "m1", "number": 1, "chapter": 3}], "place": {"paragraph": 4}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-entry\"]"}, {"do": "wait", "for": "[data-testid=\"nr-mark\"][data-anchor-id=\"m1\"]"}]}}
 ```
-- The reader came here from an entry in Notes & highlights: open the panel, click an entry of chapter 1; "back to reading" shows.
+- The reader is in chapter 1 (paragraph 4) and has one note, in chapter 3. The steps open notes & highlights and choose the entry: the reader jumps to the note's passage, and the foot offers "back to reading" (`../spec/INTERACTION.md` R-147).
+- There is no `scroll`: a jump puts the passage where production's own jump puts it (`../spec/INTERACTION.md` R-147), so the lines may stand higher or lower than in the picture; the sheet's text is a flow region.
 
 <a id="f051"></a>
 ### F051 — wb-sp
@@ -2979,9 +3016,10 @@ Caption on the board: Not signed in, a later day
 **Fixture.**
 
 ```json
-{"id": "F051", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "place": {"page": 2}, "pagination": {"folio": 43}}}
+{"id": "F051", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "place": {"page": 2}, "pagination": {"folio": 43}, "lastReadAt": "2026-12-05T20:00:00Z"}}
 ```
 - Guest returning to a book: no sheet opens; the book opens at the place (../DESIGN-RULES.md 15.x).
+- `lastReadAt`: this device last read two days before the fixture's clock, which is what makes the welcome-back line due (production `welcomeBackDue`, app/src/lab/labSavePlace.ts:126).
 
 <a id="f052"></a>
 ### F052 — wb-mr
@@ -3029,9 +3067,10 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F052", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "scroll": {"paragraph": 1, "top": -133}}}
+{"id": "F052", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "scroll": {"paragraph": 1, "top": -133}, "lastReadAt": "2026-12-05T20:00:00Z"}}
 ```
 - Guest returning to a book: no sheet opens; the book opens at the place (../DESIGN-RULES.md 15.x).
+- `lastReadAt`: this device last read two days before the fixture's clock, which is what makes the welcome-back line due (production `welcomeBackDue`, app/src/lab/labSavePlace.ts:126).
 
 <a id="f053"></a>
 ### F053 — wb-p
@@ -3077,9 +3116,10 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F053", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"page": 2}}}
+{"id": "F053", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"page": 2}, "lastReadAt": "2026-12-05T20:00:00Z"}}
 ```
 - Guest returning to a book: no sheet opens; the book opens at the place (../DESIGN-RULES.md 15.x).
+- `lastReadAt`: this device last read two days before the fixture's clock, which is what makes the welcome-back line due (production `welcomeBackDue`, app/src/lab/labSavePlace.ts:126).
 
 <a id="f054"></a>
 ### F054 — link-sp
@@ -3089,6 +3129,12 @@ Caption on the board: Phone
 Caption on the board: Mid-book, the shared passage explained
 
 **Shows.** First visit by link, spread: chapter 4 opens on the left page (book title, "CHAPTER 4.", "The Counterpane.", "⁂ primer · summary", engraved initial U); the words "counterpane was of patchwork" carry the first-pass marker and an explain card (label, ×, two-line answer, "Ask a follow-up" field) sits under the line; right page continues the chapter; the first-visit hint shows as a grey italic line under the book.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
 
 **Code.**
 - app/src/lab/labSceneHandoff.ts:1-12 (/read/{book}/{scene} -> /reader?book=…&chapter=…#scene=explain&sel=…)
@@ -3109,7 +3155,7 @@ Caption on the board: Mid-book, the shared passage explained
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -3134,9 +3180,10 @@ Caption on the board: Mid-book, the shared passage explained
 **Fixture.**
 
 ```json
-{"id": "F054", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"firstVisit": true, "place": {"page": 0}, "ai": {"kind": "explain", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "pagination": {"folio": 41}, "open": {"card": "explain"}}}
+{"id": "F054", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"firstVisit": true, "ai": {"kind": "explain", "mode": "done", "text": "explain-counterpane"}, "steps": [{"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"explain\"]"}], "pagination": {"folio": 41}, "open": {"card": "explain"}, "link": {"scene": "explain", "sel": "0.30-0.33"}}}
 ```
-- First visit from the library's demo hand-off: sessionStorage `tinct:lab-reader-handoff` carries the scene "explain" and the selected words.
+- The reader arrives by a link that opens a card: production's scene hand-over (`app/src/lab/labSceneHandoff.ts`), the state key `link`. The harness opens `/reader?book=moby-dick&chapter=4&edition=original-en#scene=explain&sel=0.30-0.33`; the reader opens chapter 4 and runs Explain on words 30 to 33 of paragraph 0 ("counterpane was of patchwork,"). No step selects anything, and there is no `place`: the link is the place.
+- Two things the frame needs from the build (`../spec/INTERACTION.md` R-153, R-100; designer defaults): the hand-over is taken in the edition the link names (production takes it only in Modern English), and a card opened by a link does not end the first visit, so the hint stays under the book while the card shows its answer.
 
 <a id="chapter"></a>
 ## Chapter start & end (`chapter`)
@@ -3178,7 +3225,7 @@ Caption on the board: Primer under the chapter head
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -3210,7 +3257,7 @@ Caption on the board: Primer under the chapter head
 **Fixture.**
 
 ```json
-{"id": "F055", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "ai": {"kind": "primer", "mode": "done"}, "pagination": {"chapterPercent": 0, "folio": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-primer-line-primer\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"primer\"]"}], "open": {"card": "primer"}}}
+{"id": "F055", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "ai": {"kind": "primer", "mode": "done", "text": "primer-ch1"}, "pagination": {"chapterPercent": 0, "folio": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-primer-line-primer\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"primer\"]"}], "open": {"card": "primer"}}}
 ```
 
 <a id="f056"></a>
@@ -3244,7 +3291,7 @@ Caption on the board: Margin reader: primer in the margin
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | primer | production | app/src/i18n/readerCopy.ts:173 card.primer |
 | Ask a follow-up | production | app/src/i18n/readerCopy.ts:182 card.followPlaceholder |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
@@ -3275,7 +3322,7 @@ Caption on the board: Margin reader: primer in the margin
 **Fixture.**
 
 ```json
-{"id": "F056", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "primer", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-primer-line-primer\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"primer\"]"}], "open": {"card": "primer"}}}
+{"id": "F056", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "primer", "mode": "done", "text": "primer-ch1"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-primer-line-primer\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"primer\"]"}], "open": {"card": "primer"}}}
 ```
 
 <a id="f057"></a>
@@ -3310,7 +3357,7 @@ Caption on the board: Phone
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | primer | production | app/src/i18n/readerCopy.ts:173 card.primer |
 | Ask a follow-up | production | app/src/i18n/readerCopy.ts:182 card.followPlaceholder |
 
@@ -3337,17 +3384,23 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F057", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "ai": {"kind": "primer", "mode": "done"}, "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-primer-line-primer\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"primer\"]"}], "open": {"card": "primer"}}}
+{"id": "F057", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "ai": {"kind": "primer", "mode": "done", "text": "primer-ch1"}, "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-primer-line-primer\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"primer\"]"}], "open": {"card": "primer"}}}
 ```
 
 <a id="f058"></a>
 ### F058 — end-spread
 
-[picture](../frames/05-chapter/F058-end-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: pixel · owner's sample
+[picture](../frames/05-chapter/F058-end-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: structural · owner's sample
 
 Caption on the board: Next chapter faces: no link needed
 
 **Shows.** Spread where chapter 1 ends on the left page (last paragraph, ⁂, "summary", hairline, the quiet account line) and chapter 2 opens on the right page (book title, "CHAPTER 2.", "The Carpet-Bag.", "⁂ primer · summary", engraved initial I); folios 10-11; "100% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
 
 **Code.**
 - app/src/lab/LabChapterEnd.tsx:30-50 (Summary, Quiz me, Next chapter →, finished card, save-place box)
@@ -3373,7 +3426,7 @@ Caption on the board: Next chapter faces: no link needed
 | summary | production | app/src/i18n/readerCopy.ts:174 card.summary |
 | keep your place on every device · create a free account | new |  |
 | create a free account | production | app/src/lab/labCopy.ts:97 savePlaceLink |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -3396,15 +3449,22 @@ Caption on the board: Next chapter faces: no link needed
 ```json
 {"id": "F058", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "place": {"paragraph": 14}, "pagination": {"chapterPercent": 100, "folio": 10}}}
 ```
+- The fixture opens the chapter at its last paragraph. Which side its last page stands on depends on the built pagination; the picture draws it on the left with the next head facing it. See the erratum. The frame is compared `structural`.
 
 <a id="f059"></a>
 ### F059 — end-recap
 
-[picture](../frames/05-chapter/F059-end-recap.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/05-chapter/F059-end-recap.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Summary
 
 **Shows.** The same end spread with the summary open: a card ("⁂ summary", ×, two short paragraphs, "Ask a follow-up" field) stands above the underlined "summary" link with its pointer down to it, covering the last lines of the chapter.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
 
 **Code.**
 - app/src/lab/LabChapterEnd.tsx:30-50 (Summary, Quiz me, Next chapter →, finished card, save-place box)
@@ -3431,7 +3491,7 @@ Caption on the board: Summary
 | String | Status | Source or note |
 |---|---|---|
 | summary | production | app/src/i18n/readerCopy.ts:174 card.summary |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -3455,8 +3515,9 @@ Caption on the board: Summary
 **Fixture.**
 
 ```json
-{"id": "F059", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 14}, "ai": {"kind": "summary", "mode": "done"}, "pagination": {"chapterPercent": 100, "folio": 10}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-summary\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"summary\"]"}], "open": {"card": "summary"}}}
+{"id": "F059", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 14}, "ai": {"kind": "summary", "mode": "done", "text": "summary-ch1"}, "pagination": {"chapterPercent": 100, "folio": 10}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-summary\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"summary\"]"}], "open": {"card": "summary"}}}
 ```
+- The fixture opens the chapter at its last paragraph. Which side its last page stands on depends on the built pagination; the picture draws it on the left with the next head facing it. See the erratum. The frame is compared `structural`.
 
 <a id="f060"></a>
 ### F060 — mr-summary
@@ -3511,7 +3572,7 @@ Caption on the board: Summary in the margin
 **Fixture.**
 
 ```json
-{"id": "F060", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 14}, "ai": {"kind": "summary", "mode": "done"}, "scroll": {"paragraph": 13, "top": 42}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-summary\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"summary\"]"}], "open": {"card": "summary"}}}
+{"id": "F060", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 14}, "ai": {"kind": "summary", "mode": "done", "text": "summary-ch1"}, "scroll": {"paragraph": 13, "top": 42}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-summary\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"summary\"]"}], "open": {"card": "summary"}}}
 ```
 
 <a id="f061"></a>
@@ -3621,7 +3682,7 @@ Caption on the board: Summary
 **Fixture.**
 
 ```json
-{"id": "F062", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 14}, "ai": {"kind": "summary", "mode": "done"}, "pagination": {"page": 20, "pages": 20, "chapterPercent": 100}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-summary\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"summary\"]"}], "open": {"card": "summary"}}}
+{"id": "F062", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 14}, "ai": {"kind": "summary", "mode": "done", "text": "summary-ch1"}, "pagination": {"page": 20, "pages": 20, "chapterPercent": 100}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-summary\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"summary\"]"}], "open": {"card": "summary"}}}
 ```
 
 <a id="marking"></a>
@@ -3773,7 +3834,7 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F064", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"0\"]", "from": 302, "to": 405}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}], "marks": [{"paragraph": 0, "from": 555, "to": 560, "kind": "ai", "anchor": "hypos", "ai": "explain", "id": "m1", "number": 1}]}}
+{"id": "F064", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"0\"]", "from": 302, "to": 405}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}], "marks": [{"paragraph": 0, "from": 555, "to": 560, "kind": "ai", "anchor": "hypos", "ai": "explain", "id": "m1", "number": 1, "answer": "hypos: an old word for low spirits"}], "scroll": {"paragraph": 0, "top": -36}}}
 ```
 
 <a id="f065"></a>
@@ -3870,7 +3931,7 @@ Caption on the board: One fixed list
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -4251,7 +4312,7 @@ Caption on the board: Margin reader
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -4603,6 +4664,12 @@ Caption on the board: Writing a note
 
 **Shows.** Spread: a new note being written: card "5 your note" with a text caret after the typed words, "B I •" and "⁂ ask" below; the passage shows the full ochre stroke.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The note being written is drawn as a lit AI card: its number 5 in teal `#1f4a5c`, the passage on a grey wash with a teal underline | A note is saved as it is typed: number 5 in gold and the passage in the full soft-ochre stroke, as F077 draws a note that is open | rule 5.5, 5.5a, 11.3 |
+
 **Code.**
 - app/src/lab/LabApp.tsx:7214-7229 note / chapter-note card body (PhoneNoteBody), :6614-6663 note save and close, :6678 desktopCardId
 - app/src/lab/sharedReader/SourceMarginRail.tsx:277-309 margin item (grip `source-margin-grip`, label, minimise/expand, delete)
@@ -4659,9 +4726,10 @@ Caption on the board: Writing a note
 **Fixture.**
 
 ```json
-{"id": "F078", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "note", "anchor": "magnetic virtue of the needles", "id": "m5", "number": 5, "color": "gold", "note": "Needles point north; we point at water"}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"chapterPercent": 14, "folio": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-number=\"5\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}], "open": {"card": "note"}}}
+{"id": "F078", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"chapterPercent": 14, "folio": 2}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"3\"]", "from": 504, "to": 534}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-note\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "Needles point north; we point at water"}], "open": {"card": "note"}}}
 ```
-- Open the note card: select the words, click the note icon in the bar and type the note.
+- A note being written: the steps select "magnetic virtue of the needles", choose the note icon in the bar and type the note into the card's field. Production saves a note as it is typed, so the passage carries its number, 5, in gold, and the two marks after it print 6 and 7 (rule 5.5a).
+- The other marks are the set `moby-ch1-b` without its card on the same passage.
 
 <a id="f079"></a>
 ### F079 — mn-gold-open
@@ -4914,7 +4982,7 @@ Caption on the board: Three notes on one line
 **Fixture.**
 
 ```json
-{"id": "F082", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"]", "index": 0}], "marks": [{"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m1", "number": 1}, {"paragraph": 2, "from": 115, "to": 124, "kind": "note", "anchor": "Whitehall", "color": "gold", "note": "A note on this passage.", "id": "m2", "number": 2}, {"paragraph": 2, "from": 166, "to": 182, "kind": "ai", "anchor": "silent sentinels", "ai": "explain", "id": "m3", "number": 3}], "pagination": {"chapterPercent": 14, "folio": 2}}}
+{"id": "F082", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"]", "index": 0}], "marks": [{"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m1", "number": 1, "answer": "Two ends of lower Manhattan’s waterfront, east and south."}, {"paragraph": 2, "from": 115, "to": 124, "kind": "note", "anchor": "Whitehall", "color": "gold", "note": "Whitehall: the ferries. Still there.", "id": "m2", "number": 2}, {"paragraph": 2, "from": 166, "to": 182, "kind": "ai", "anchor": "silent sentinels", "ai": "explain", "id": "m3", "number": 3}], "pagination": {"chapterPercent": 14, "folio": 2}}}
 ```
 - Three marks must fall on one line: place the three marks inside the same line once pagination is built.
 
@@ -5037,9 +5105,9 @@ Caption on the board: A highlight across the page turn
 **Fixture.**
 
 ```json
-{"id": "F084", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-kind=\"note\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}], "marks": [{"paragraph": 2, "from": 600, "to": 663, "kind": "note", "anchor": "How then is this? Are the green fields gone? What do they here?", "color": "gold", "note": "The question and its answer, either side of the turn.", "id": "m1", "number": 1}, {"paragraph": 3, "from": 0, "to": 95, "kind": "note", "anchor": "But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive.", "color": "gold", "note": "The question and its answer, either side of the turn.", "id": "m2", "number": 2}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "note"}}}
+{"id": "F084", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-kind=\"note\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}], "marks": [{"id": "m1", "kind": "note", "paragraph": 2, "from": 600, "toParagraph": 3, "to": 95, "anchor": "How then is this? Are the green fields gone? What do they here? But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive.", "color": "gold", "note": "The question and its answer, either side of the turn.", "number": 1}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "note"}}}
 ```
-- The mark must cross the page turn: move its `from`/`to` to the sentence that straddles pages 2 and 3 once pagination is built.
+- One note on a passage that runs from the end of paragraph 2 to the first sentence of paragraph 3 (`toParagraph`, production's `endParagraphIndex`). The picture shows it with the page turn inside it: its number 1 stands beside both parts. That holds only where the built pagination turns the page between the two paragraphs; elsewhere the note has one number, and the frame shows it.
 
 <a id="f085"></a>
 ### F085 — nt-undo-sp
@@ -5093,9 +5161,10 @@ Caption on the board: Note removed · undo
 **Fixture.**
 
 ```json
-{"id": "F085", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "marks": "moby-ch1-b", "pagination": {"folio": 2}}}
+{"id": "F085", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}, {"id": "m9", "kind": "note", "paragraph": 3, "from": 105, "to": 166, "anchor": "Nothing will content them but the extremest limit of the land", "color": "gold", "note": "Everyone heads for the edge of the land."}], "pagination": {"folio": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m9\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}, {"do": "click", "target": "[data-testid=\"nr-card-remove\"]"}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}]}}
 ```
-- A note was just removed: open it and click its bin; the undo line stays for 6000 ms (../spec/INTERACTION.md R-111).
+- The marks are the set `moby-ch1-b` and one more note, `m9`, on "Nothing will content them but the extremest limit of the land". The steps open that note and remove it with the bin in its card; the line "note removed · undo" shows.
+- `m9` has no `number`: the frame is taken after the removal, when the seven marks that are left print 1 to 7. Before the removal `m9` prints 5 and the three marks after it print one more.
 
 <a id="f086"></a>
 ### F086 — nt-undo-mr
@@ -5149,9 +5218,9 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F086", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m2", "number": 2}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m3", "number": 3}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m4", "number": 4}], "scroll": {"paragraph": 0, "top": -395}}}
+{"id": "F086", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m2", "number": 2}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m3", "number": 3}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m4", "number": 4}, {"id": "m9", "kind": "highlight", "paragraph": 2, "from": 63, "to": 93, "anchor": "Corlears Hook to Coenties Slip", "color": "gold"}], "scroll": {"paragraph": 0, "top": -395}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m9\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-remove\"]"}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}]}}
 ```
-- A highlight was just removed: open it and click its bin; the undo line stays for 6000 ms (../spec/INTERACTION.md R-111).
+- The marks are the four the picture shows and one plain highlight, `m9`, on "Corlears Hook to Coenties Slip". The steps click that highlight and remove it with the bin of its bar; the line "highlight removed · undo" shows.
 
 <a id="f087"></a>
 ### F087 — nt-undo-p
@@ -5198,9 +5267,10 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F087", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": "moby-ch1-b"}}
+{"id": "F087", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}, {"id": "m9", "kind": "note", "paragraph": 3, "from": 105, "to": 166, "anchor": "Nothing will content them but the extremest limit of the land", "color": "gold", "note": "Everyone heads for the edge of the land."}], "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m9\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}, {"do": "click", "target": "[data-testid=\"nr-card-remove\"]"}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}]}}
 ```
-- A note was just removed: open it and click its bin; the undo line stays for 6000 ms (../spec/INTERACTION.md R-111).
+- The marks are the set `moby-ch1-b` and one more note, `m9`, on "Nothing will content them but the extremest limit of the land". The steps open that note and remove it with the bin in its card; the line "note removed · undo" shows.
+- `m9` has no `number`: the frame is taken after the removal, when the seven marks that are left print 1 to 7. Before the removal `m9` prints 5 and the three marks after it print one more.
 
 <a id="f088"></a>
 ### F088 — ex-spread
@@ -5266,7 +5336,7 @@ Caption on the board: Under the passage
 **Fixture.**
 
 ```json
-{"id": "F088", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "explain", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-number=\"4\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "Indoor walls: people shut in at work all week.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "explain"}}}
+{"id": "F088", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-number=\"4\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "Indoor walls: people shut in at work all week.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "explain"}}}
 ```
 
 <a id="f089"></a>
@@ -5379,7 +5449,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F090", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "ai": {"kind": "explain", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m4\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "Indoor walls: people shut in at work all week.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}, "open": {"card": "explain"}}}
+{"id": "F090", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m4\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "Indoor walls: people shut in at work all week.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}, "open": {"card": "explain"}}}
 ```
 - Phone upright has no margin numbers (../DESIGN-RULES.md 7.4): the step taps the marked words (`nr-mark`) to open the card.
 
@@ -5391,6 +5461,12 @@ Caption on the board: Phone
 Caption on the board: The sense that fits first
 
 **Shows.** Spread: a define card under the word "reveries" on the right page: ×, "reveries", "here daydreams: being lost in thought, as if asleep with open eyes.", "2 a fanciful idea or notion.", "3 in music, a dreamy instrumental piece.", field "Ask about this word".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
 
 **Code.**
 - app/src/components/reader/useDefine.ts, DefinitionFallback.tsx, contextualLookup.ts
@@ -5441,8 +5517,9 @@ Caption on the board: The sense that fits first
 **Fixture.**
 
 ```json
-{"id": "F091", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "define", "mode": "done", "text": "define-reveries"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "define"}}}
+{"id": "F091", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "define", "mode": "done", "text": "define-reveries"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 274, "to": 282}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"define\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"define\"]"}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "define"}}}
 ```
+- The steps select the single word "reveries" (paragraph 4, characters 274 to 282) and choose Define in More.
 
 <a id="f092"></a>
 ### F092 — define-mr
@@ -5496,8 +5573,9 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F092", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "define", "mode": "done", "text": "define-reveries"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "scroll": {"paragraph": 2, "top": -46}, "open": {"card": "define"}}}
+{"id": "F092", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "define", "mode": "done", "text": "define-reveries"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 274, "to": 282}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"define\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"define\"]"}], "scroll": {"paragraph": 2, "top": -46}, "open": {"card": "define"}}}
 ```
+- The steps select the single word "reveries" (paragraph 4, characters 274 to 282) and choose Define in More.
 
 <a id="f093"></a>
 ### F093 — define-p
@@ -5549,9 +5627,9 @@ Caption on the board: Phone: the card stays below the word
 **Fixture.**
 
 ```json
-{"id": "F093", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 4}, "ai": {"kind": "define", "mode": "done", "text": "define-reveries"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 274, "to": 282, "via": "range"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"define\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"define\"]"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "define"}}}
+{"id": "F093", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "ai": {"kind": "define", "mode": "done", "text": "define-reveries"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 274, "to": 282, "via": "range"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"define\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"define\"]"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "define"}}}
 ```
-- The steps select the single word "reveries" (paragraph 2, characters 264 to 272) and choose Define in More.
+- The steps select the single word "reveries" (paragraph 4, characters 274 to 282) and choose Define in More.
 
 <a id="f094"></a>
 ### F094 — ev-look-sp
@@ -5607,8 +5685,10 @@ Caption on the board: Evaluate looks it up
 **Fixture.**
 
 ```json
-{"id": "F094", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "evaluate", "mode": "waiting"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 585, "to": 625}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"evaluate\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": "moby-ch1-b", "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "evaluate"}}}
+{"id": "F094", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "evaluate", "mode": "waiting", "status": ["I’ll look that up.", "Still looking, back in a moment."]}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 585, "to": 625}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"evaluate\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "evaluate"}}}
 ```
+- Marks: the first four of the set `moby-ch1-b` only. The picture has no number 5 or 6 on the right page and no note on the passage being evaluated.
+- The two wait lines are status lines of the stream (`ai.status`): the canned answer sends them, then holds.
 
 <a id="f095"></a>
 ### F095 — ev-sp
@@ -5618,6 +5698,12 @@ Caption on the board: Evaluate looks it up
 Caption on the board: The answer, with sources
 
 **Shows.** Spread: the evaluate answer: "⁂ evaluate", ×, an answer starting "Partly.", two lines beginning "source ·" in grey small type, then the ask field.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7195 ResponseCard (LabDesktopCard on desktop, LabPhoneCard on phone), :7456 margin card content, :8985 <LabPhoneCard>, :9043
@@ -5676,8 +5762,9 @@ Caption on the board: The answer, with sources
 **Fixture.**
 
 ```json
-{"id": "F095", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "evaluate", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": "moby-ch1-b", "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "evaluate"}}}
+{"id": "F095", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "evaluate", "mode": "done", "text": "evaluate-water"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 585, "to": 625}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"evaluate\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "evaluate"}}}
 ```
+- Marks: the first four of the set `moby-ch1-b` only. The picture has no number 5 or 6 on the right page and no note on the passage being evaluated.
 
 <a id="f096"></a>
 ### F096 — cp-mr
@@ -5728,7 +5815,7 @@ Caption on the board: Counterpoint in the margin
 **Fixture.**
 
 ```json
-{"id": "F096", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"scroll": {"paragraph": 5, "top": -112}, "ai": {"kind": "counterpoint", "mode": "done"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"5\"]", "from": 1674, "to": 1683}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"counterpoint\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"counterpoint\"]"}], "open": {"card": "counterpoint"}}}
+{"id": "F096", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"scroll": {"paragraph": 5, "top": -112}, "ai": {"kind": "counterpoint", "mode": "done", "text": "counterpoint-water"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"5\"]", "from": 1674, "to": 1683}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"counterpoint\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"counterpoint\"]"}], "open": {"card": "counterpoint"}}}
 ```
 
 <a id="f097"></a>
@@ -5797,9 +5884,9 @@ Caption on the board: Sharing a passage
 **Fixture.**
 
 ```json
-{"id": "F097", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "marks": "moby-ch1-c", "pagination": {"chapterPercent": 14, "folio": 2}}}
+{"id": "F097", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "marks": "moby-ch1-c", "pagination": {"chapterPercent": 14, "folio": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m1\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "wait", "for": "[data-testid=\"nr-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"share-image\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"share\"]"}], "open": {"panel": "share"}}}
 ```
-- Share sheet open. Steps to write when the frame is built: select the passage "There now is your insular city of the Manhattoes … surf." in paragraph 1 (from 0 to the end of that sentence; take the end offset from the edition file), click `nr-selection-more`, click `nr-more-row` with `data-row="share-image"`, wait for `nr-panel` with `data-panel="share"`. Options in the sheet: {"context": true, "highlight": true, "tagline": false}.
+- The steps click the saved highlight `m1` ("There now is your insular city of the Manhattoes … surf."), open More and choose "Share as image". The three options keep production's defaults: Surrounding text on, Highlight colour on, Read free at tinct.app off (`app/src/lab/LabShareSheet.tsx:85`).
 
 <a id="f098"></a>
 ### F098 — shared-open-spread
@@ -5852,9 +5939,10 @@ Caption on the board: Where the link lands
 **Fixture.**
 
 ```json
-{"id": "F098", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "marks": "moby-ch1-c", "pagination": {"chapterPercent": 14, "folio": 2}}}
+{"id": "F098", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": [{"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 1}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m3", "number": 2}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m4", "number": 3}], "pagination": {"chapterPercent": 14, "folio": 2}, "link": {"share": {"paragraph": 1, "from": 0, "to": 141, "anchor": "There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs—commerce surrounds it with her surf."}}}}
 ```
-- Not a reader state: the shared page (`/q/{id}`) or its image. Render with a canned `/api/share` record.
+- The reader arrives by the link of a shared passage: production's `/reader?book=…&chapter=…&paragraph=…&share=<id>` (`app/src/lab/labReaderHandoff.ts:264`), the state key `link.share`. The harness answers `/api/share/<id>` with the passage, and the reader paints it in gold for this visit without saving it (`app/src/lab/LabApp.tsx:2842-2859`). There is no `place` and no highlight in `marks`: the link is the place.
+- The marks are the three saved cards of the set `moby-ch1-c`; its highlight on the shared passage is left out, because the stroke comes from the link.
 
 <a id="f099"></a>
 ### F099 — share-phone
@@ -5912,14 +6000,14 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F099", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 1}, "marks": [{"paragraph": 1, "from": 0, "to": 141, "kind": "highlight", "anchor": "There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs—commerce surrounds it with her surf.", "color": "gold", "id": "m1"}], "pagination": {"page": 2, "pages": 20, "chapterPercent": 5}}}
+{"id": "F099", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 1}, "marks": [{"paragraph": 1, "from": 0, "to": 141, "kind": "highlight", "anchor": "There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs—commerce surrounds it with her surf.", "color": "gold", "id": "m1"}], "pagination": {"page": 2, "pages": 20, "chapterPercent": 5}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m1\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "wait", "for": "[data-testid=\"nr-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"share-image\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"share\"]"}, {"do": "click", "target": "[data-testid=\"nr-share-option\"][data-option=\"tagline\"]"}], "open": {"panel": "share"}}}
 ```
-- Share sheet open. Steps to write when the frame is built: select the passage "There now is your insular city of the Manhattoes … surf." in paragraph 1 (from 0 to the end of that sentence; take the end offset from the edition file), click `nr-selection-more`, click `nr-more-row` with `data-row="share-image"`, wait for `nr-panel` with `data-panel="share"`. Options in the sheet: {"context": true, "highlight": true, "tagline": true}.
+- The steps click the saved highlight `m1`, open More and choose "Share as image", then tick "Read free at tinct.app" (off by default, `app/src/lab/LabShareSheet.tsx:85`), so all three options are ticked as the picture shows.
 
 <a id="f100"></a>
 ### F100 — shared-q-phone
 
-[picture](../frames/06-marking/F100-shared-q-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/06-marking/F100-shared-q-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: manual
 
 Caption on the board: The shared card
 
@@ -5960,8 +6048,8 @@ Caption on the board: The shared card
 ```json
 {"id": "F100", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {}}
 ```
-- Not a reader state: the shared page (`/q/{id}`) or its image. Render with a canned `/api/share` record.
-- Address: /q/{id}.
+- Not a reader state and not an app screen: the public page of a shared passage, `/q/{id}`, is HTML the Worker serves (`app/src/worker/routes/share.ts:181`, `:265`). The state page cannot open it, so the frame is `manual`.
+- Check by eye, with a Worker running (`wrangler dev`) and a share made in the reader: the page is on the paper colour; the card image shows the head "MOBY-DICK · CHAPTER 1", the greyed context, the passage in the soft-ochre stroke and "Read free at tinct.app"; under it the book title links into the reader at the passage (F101) and the line reads "Herman Melville · Chapter 1 — Loomings · original · 1851".
 
 <a id="f101"></a>
 ### F101 — shared-open-phone
@@ -6005,9 +6093,9 @@ Caption on the board: Opened from the link
 **Fixture.**
 
 ```json
-{"id": "F101", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 1}, "marks": [{"paragraph": 1, "from": 0, "to": 141, "kind": "highlight", "anchor": "There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs—commerce surrounds it with her surf.", "color": "gold", "id": "m1"}], "pagination": {"page": 2, "pages": 20, "chapterPercent": 5}}}
+{"id": "F101", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"pagination": {"page": 2, "pages": 20, "chapterPercent": 5}, "link": {"share": {"paragraph": 1, "from": 0, "to": 141, "anchor": "There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs—commerce surrounds it with her surf."}}}}
 ```
-- Not a reader state: the shared page (`/q/{id}`) or its image. Render with a canned `/api/share` record.
+- The reader arrives by the link of a shared passage: production's `/reader?book=…&chapter=…&paragraph=…&share=<id>` (`app/src/lab/labReaderHandoff.ts:264`), the state key `link.share`. The harness answers `/api/share/<id>` with the passage, and the reader paints it in gold for this visit without saving it (`app/src/lab/LabApp.tsx:2842-2859`). There is no `place` and no highlight in `marks`: the link is the place.
 
 <a id="ask"></a>
 ## Ask about a passage (`ask`)
@@ -6087,6 +6175,12 @@ Caption on the board: The answer
 
 **Shows.** The same spread after sending: card "⁂ ask", ×, the question in italic grey, a three-sentence answer, the "Ask a follow-up" field. A pale number 6 is added in the right margin beside the line.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
+
 **Code.**
 - app/src/components/reader/SelectionDeskBar.tsx:222 onComposeAsk, :351-360 in-place ask field (lab-dbar-ask-send)
 - app/src/lab/LabAskPane.tsx
@@ -6136,8 +6230,10 @@ Caption on the board: The answer
 **Fixture.**
 
 ```json
-{"id": "F103", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "ask", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"]", "index": 5}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": "moby-ch1-b", "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "ask"}}}
+{"id": "F103", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "ask", "mode": "done", "text": "ask-magic"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 7}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 8}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "ask"}}}
 ```
+- The card is a fresh one: the steps select "There is magic in it." (paragraph 4, characters 192 to 213), choose Ask, type the question and send it. A fresh card has no margin number while it is open (`../spec/INTERACTION.md` R-108).
+- The marks are the set `moby-ch1-b` with the last two numbered 7 and 8: the answered ask card is saved when its answer arrives and takes number 6 (rule 5.5a, `../spec/INTERACTION.md` R-110). The picture draws no number on it; see the erratum.
 
 <a id="f104"></a>
 ### F104 — mr-ask-type
@@ -6255,8 +6351,9 @@ Caption on the board: The answer beside the passage
 **Fixture.**
 
 ```json
-{"id": "F105", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "ask", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": "moby-ch1-d", "scroll": {"paragraph": 2, "top": -46}, "open": {"card": "ask"}}}
+{"id": "F105", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "ask", "mode": "done", "text": "ask-magic"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "marks": "moby-ch1-d", "scroll": {"paragraph": 2, "top": -46}, "open": {"card": "ask"}}}
 ```
+- The card is a fresh one: the steps select "There is magic in it." (paragraph 4, characters 192 to 213), choose Ask, type the question and send it. A fresh card has no margin number while it is open (`../spec/INTERACTION.md` R-108).
 
 <a id="f106"></a>
 ### F106 — ph-ask-type
@@ -6304,7 +6401,7 @@ Caption on the board: Typing
 **Fixture.**
 
 ```json
-{"id": "F106", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 4}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
+{"id": "F106", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
 ```
 
 <a id="f107"></a>
@@ -6353,9 +6450,9 @@ Caption on the board: The answer
 **Fixture.**
 
 ```json
-{"id": "F107", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 4}, "ai": {"kind": "ask", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"]", "index": 5}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
+{"id": "F107", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "ai": {"kind": "ask", "mode": "done", "text": "ask-magic"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
 ```
-- Phone upright has no margin numbers (../DESIGN-RULES.md 7.4): the step taps the marked words (`nr-mark`) to open the card.
+- The card is a fresh one: the steps select "There is magic in it." (paragraph 4, characters 192 to 213), choose Ask, type the question and send it. A fresh card has no margin number while it is open (`../spec/INTERACTION.md` R-108).
 
 <a id="f108"></a>
 ### F108 — ai-pend-sp
@@ -6371,6 +6468,7 @@ Caption on the board: Waiting
 | The frame shows | Build | Rule |
 |---|---|---|
 | The page at full strength behind an open card | The rest of the spread fades to opacity .78 while a card is open | rule 5.6, MOTION M-15 |
+| The card that is waiting (F108) or failed (F252, F268) is drawn as saved card 4: number 4 lit in the left margin, "lath and plaster" underlined, numbers 5 and 6 on the right page | The card is a fresh one: the steps select "lath and plaster" and choose Explain. Nothing is saved until an answer arrives, so its passage carries the thin first pass and no underline and has no margin number. The left margin shows 1, 2, 3; the right page shows 4 and 5 | rule 5.5a, 11.3, `spec/INTERACTION.md` R-110 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneCards.tsx:126-146 PhoneStreamAnswer status "loading" -> <PhoneWait/>, "streaming" -> partial answer
@@ -6414,8 +6512,9 @@ Caption on the board: Waiting
 **Fixture.**
 
 ```json
-{"id": "F108", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "explain", "mode": "waiting"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"2\"]", "from": 527, "to": 543}, {"do": "click", "target": "[data-testid=\"nr-selection-explain\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": "moby-ch1-b", "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "explain"}}}
+{"id": "F108", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "explain", "mode": "waiting"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"2\"]", "from": 527, "to": 543}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-explain\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"explain\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 4}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 5}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 6}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "explain"}}}
 ```
+- The card is a fresh one: the steps select "lath and plaster" (paragraph 2, characters 527 to 543) and choose Explain. The passage has no saved mark, so the marks are 1 to 3 on the left page and 4 and 5 on the right (see the erratum).
 
 <a id="f109"></a>
 ### F109 — ai-stream-mr
@@ -6469,8 +6568,9 @@ Caption on the board: The answer arriving
 **Fixture.**
 
 ```json
-{"id": "F109", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "ask", "mode": "streaming", "chars": 180}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "marks": "moby-ch1-d", "scroll": {"paragraph": 2, "top": -46}, "open": {"card": "ask"}}}
+{"id": "F109", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "ask", "mode": "streaming", "text": "ask-magic", "chars": 103}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "marks": "moby-ch1-d", "scroll": {"paragraph": 2, "top": -46}, "open": {"card": "ask"}}}
 ```
+- The stream stops after the first 103 characters of `ai/ask-magic.json`: the card ends with “he will infallibly, as the picture does.
 
 <a id="f110"></a>
 ### F110 — ai-pend-p
@@ -6512,7 +6612,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F110", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 4}, "ai": {"kind": "ask", "mode": "waiting"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
+{"id": "F110", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "ai": {"kind": "ask", "mode": "waiting"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
 ```
 
 <a id="panels"></a>
@@ -6588,8 +6688,9 @@ Caption on the board: Read chapters ticked
 **Fixture.**
 
 ```json
-{"id": "F111", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [1, 2, 3], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "scroll": {"paragraph": 0, "top": -12}, "pagination": {"chapterPercent": 34}, "open": {"panel": "contents"}}}
+{"id": "F111", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "scroll": {"paragraph": 0, "top": -12}, "pagination": {"chapterPercent": 34, "chapterPages": {"1": 1, "2": 11, "3": 17, "5": 49, "6": 53, "7": 57, "8": 61, "9": 65, "10": 81, "11": 89, "12": 93, "13": 97, "14": 105, "15": 109, "16": 115, "17": 137, "18": 147, "19": 153, "20": 159, "21": 163, "22": 169, "23": 177, "24": 179}, "frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
 ```
+- The ochre dash on chapters 1 to 3 comes from the mark set `moby-7-entries`, which has entries in those chapters and none in chapter 4, so the page behind the panel shows no mark. The page numbers of the rows are pinned (`pagination.chapterPages`, `pagination.frontPages`).
 
 <a id="f112"></a>
 ### F112 — s-a-sp
@@ -6665,8 +6766,9 @@ Caption on the board: Spread
 **Fixture.**
 
 ```json
-{"id": "F112", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "finished": [1, 2, 3], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 34, "folio": 42}, "open": {"panel": "contents"}}}
+{"id": "F112", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 34, "folio": 42, "chapterPages": {"1": 1, "2": 11, "3": 17, "5": 49, "6": 53, "7": 57, "8": 61, "9": 65, "10": 81, "11": 89, "12": 93, "13": 97, "14": 105, "15": 109, "16": 115, "17": 137, "18": 147, "19": 153, "20": 159, "21": 163, "22": 169, "23": 177, "24": 179}, "frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
 ```
+- The ochre dash on chapters 1 to 3 comes from the mark set `moby-7-entries`, which has entries in those chapters and none in chapter 4, so the page behind the panel shows no mark. The page numbers of the rows are pinned (`pagination.chapterPages`, `pagination.frontPages`).
 
 <a id="f113"></a>
 ### F113 — moby-p
@@ -6733,8 +6835,9 @@ Caption on the board: Phone: the whole page
 **Fixture.**
 
 ```json
-{"id": "F113", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [1, 2, 3], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 34}, "open": {"panel": "contents"}}}
+{"id": "F113", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 34, "chapterPages": {"1": 1, "2": 21, "3": 34, "5": 102, "6": 109, "7": 117, "8": 126, "9": 135, "10": 168, "11": 183, "12": 190, "13": 198, "14": 214, "15": 222, "16": 233}, "frontPages": {"title": 1, "introduction": 2}}, "open": {"panel": "contents"}}}
 ```
+- The ochre dash on chapters 1 to 3 comes from the mark set `moby-7-entries`, which has entries in those chapters and none in chapter 4, so the page behind the panel shows no mark. The page numbers of the rows are pinned (`pagination.chapterPages`, `pagination.frontPages`).
 
 <a id="f114"></a>
 ### F114 — moby-dark-mr
@@ -6814,8 +6917,9 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F114", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [1, 2, 3], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "scroll": {"paragraph": 0, "top": -12}, "pagination": {"chapterPercent": 34}, "open": {"panel": "contents"}}}
+{"id": "F114", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "scroll": {"paragraph": 0, "top": -12}, "pagination": {"chapterPercent": 34, "chapterPages": {"1": 1, "2": 11, "3": 17, "5": 49, "6": 53, "7": 57, "8": 61, "9": 65, "10": 81, "11": 89, "12": 93, "13": 97, "14": 105, "15": 109, "16": 115, "17": 137, "18": 147, "19": 153, "20": 159, "21": 163, "22": 169, "23": 177, "24": 179}, "frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
 ```
+- The ochre dash on chapters 1 to 3 comes from the mark set `moby-7-entries`, which has entries in those chapters and none in chapter 4, so the page behind the panel shows no mark. The page numbers of the rows are pinned (`pagination.chapterPages`, `pagination.frontPages`).
 
 <a id="f115"></a>
 ### F115 — moby-dark-sp
@@ -6898,8 +7002,9 @@ Caption on the board: Spread
 **Fixture.**
 
 ```json
-{"id": "F115", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "finished": [1, 2, 3], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 34, "folio": 42}, "open": {"panel": "contents"}}}
+{"id": "F115", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 34, "folio": 42, "chapterPages": {"1": 1, "2": 11, "3": 17, "5": 49, "6": 53, "7": 57, "8": 61, "9": 65, "10": 81, "11": 89, "12": 93, "13": 97, "14": 105, "15": 109, "16": 115, "17": 137, "18": 147, "19": 153, "20": 159, "21": 163, "22": 169, "23": 177, "24": 179}, "frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
 ```
+- The ochre dash on chapters 1 to 3 comes from the mark set `moby-7-entries`, which has entries in those chapters and none in chapter 4, so the page behind the panel shows no mark. The page numbers of the rows are pinned (`pagination.chapterPages`, `pagination.frontPages`).
 
 <a id="f116"></a>
 ### F116 — moby-dark-p
@@ -6972,8 +7077,9 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F116", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "dark", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [1, 2, 3], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 34}, "open": {"panel": "contents"}}}
+{"id": "F116", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "dark", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 34, "chapterPages": {"1": 1, "2": 21, "3": 34, "5": 102, "6": 109, "7": 117, "8": 126, "9": 135, "10": 168, "11": 183, "12": 190, "13": 198, "14": 214, "15": 222, "16": 233}, "frontPages": {"title": 1, "introduction": 2}}, "open": {"panel": "contents"}}}
 ```
+- The ochre dash on chapters 1 to 3 comes from the mark set `moby-7-entries`, which has entries in those chapters and none in chapter 4, so the page behind the panel shows no mark. The page numbers of the rows are pinned (`pagination.chapterPages`, `pagination.frontPages`).
 
 <a id="f117"></a>
 ### F117 — bib-ps-dark
@@ -6991,6 +7097,7 @@ Caption on the board: The Bible
 | Dark theme in slightly different greys (`#202124`, `#8e8b85`, `#a19d95`) | The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) | rule 3.2 |
 | Teal current-chapter bar in Dark | Accent grey `rgba(179,174,164,.13)`; no teal in Dark | rule 3.2 |
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
+| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7078,13 +7185,15 @@ Caption on the board: The Bible
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
-- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 1–8 and 13–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F117", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
+{"id": "F117", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
 ```
+- `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
+- No drill-in steps: contents opens in the biblical book the reader is in, at their chapter's row (rule 10.5; `../spec/INTERACTION.md` R-127, R-203).
 
 <a id="f118"></a>
 ### F118 — bib-top-d
@@ -7100,6 +7209,7 @@ Caption on the board: Top level
 | The frame shows | Build | Rule |
 |---|---|---|
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
+| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7197,14 +7307,15 @@ Caption on the board: Top level
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
-- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 1–8 and 13–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F118", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "open": {"panel": "contents"}}}
+{"id": "F118", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Bible\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}], "pagination": {"frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
 ```
-- The panel shows the top level (testaments and groups): click the first breadcrumb.
+- Contents opens in the Psalms (rule 10.5). The steps then click the first breadcrumb, "Bible", which opens the top view; the last step waits for a row of that view.
+- `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
 
 <a id="f119"></a>
 ### F119 — bib-grp-d
@@ -7220,6 +7331,7 @@ Caption on the board: A group
 | The frame shows | Build | Rule |
 |---|---|---|
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
+| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7300,13 +7412,15 @@ Caption on the board: A group
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
-- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 1–8 and 13–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F119", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}], "open": {"panel": "contents"}}}
+{"id": "F119", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "open": {"panel": "contents"}}}
 ```
+- Contents opens in the Psalms (rule 10.5). The steps then click the breadcrumb "Wisdom & Poetry", which opens that group's view; the last step waits for a row of that view. On the phone the crumb prints "Wisdom"; its `data-label` is the full name.
+- `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
 
 <a id="f120"></a>
 ### F120 — bib-ps-d
@@ -7322,6 +7436,7 @@ Caption on the board: Psalms, at your place
 | The frame shows | Build | Rule |
 |---|---|---|
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
+| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7343,7 +7458,7 @@ Caption on the board: Psalms, at your place
 4. Rows: serif ink label, optional italic grey range ("Genesis – Deuteronomy"), right-hand status in italic grey ("1 of 5 read", "12 chapters", "read") or, for the branch that holds the reader's place, the place in teal ("Psalm 23"), then "›". Ochre dash marks a branch that holds highlights or notes.
 5. Chapter rows inside a book: number, the chapter's first line as its title (cut with "…"), check when read, ochre dash when marked; current row has the left bar, underline and percentage.
 6. Book head inside a book: the book name in serif 22 px (20 px on the phone), "150 psalms · 18 read" in italic grey 15 px (14 px on the phone), and "other books ∨" at the right (opens the group's book list in place).
-7. The list opens scrolled so the current row is the sixth row from the top (designer default).
+7. The list opens scrolled so the current row is the sixth row from the top; on the phone (F126) the eighth (`../spec/INTERACTION.md` R-203).
 8. The header in this frame carries the mock-up's sample edition label "original · 1851". For the Bible the label is the translation name: "Berean Standard ∨".
 
 **Copy.**
@@ -7410,13 +7525,15 @@ Caption on the board: Psalms, at your place
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
-- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 1–8 and 13–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F120", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
+{"id": "F120", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
 ```
+- `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
+- No drill-in steps: contents opens in the biblical book the reader is in, at their chapter's row (rule 10.5; `../spec/INTERACTION.md` R-127, R-203).
 
 <a id="f121"></a>
 ### F121 — bib-pr-d
@@ -7432,6 +7549,7 @@ Caption on the board: Proverbs 28
 | The frame shows | Build | Rule |
 |---|---|---|
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
+| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7519,13 +7637,15 @@ Caption on the board: Proverbs 28
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
-- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 1–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 1–8 and 13–22 and Proverbs 1–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F121", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [629, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Proverbs\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
+{"id": "F121", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [629, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
 ```
+- `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
+- No drill-in steps: contents opens in the biblical book the reader is in, at their chapter's row (rule 10.5; `../spec/INTERACTION.md` R-127, R-203).
 
 <a id="f122"></a>
 ### F122 — bib-ps-sp
@@ -7541,6 +7661,7 @@ Caption on the board: Psalms, spread
 | The frame shows | Build | Rule |
 |---|---|---|
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
+| The left page begins with verse 1 ("¹ …"): no chapter head and no initial, although the chapter opens there | The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: the biblical book's name over the tapered rule ("PSALMS"; F123 "PROVERBS"), "PSALM 23." (F123 "CHAPTER 28."), "⁂ primer · summary", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region | rule 5.3, 5.3a, 2.8 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7629,13 +7750,14 @@ Caption on the board: Psalms, spread
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
-- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 1–8 and 13–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F122", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "pagination": {"chapterPercent": 40, "folio": 631}, "open": {"panel": "contents"}}}
+{"id": "F122", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 40, "folio": 631}, "open": {"panel": "contents"}}}
 ```
+- No drill-in steps: contents opens in the biblical book the reader is in, at their chapter's row (rule 10.5; `../spec/INTERACTION.md` R-127, R-203).
 
 <a id="f123"></a>
 ### F123 — bib-pr-sp
@@ -7651,6 +7773,7 @@ Caption on the board: Proverbs, spread
 | The frame shows | Build | Rule |
 |---|---|---|
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
+| The left page begins with verse 1 ("¹ …"): no chapter head and no initial, although the chapter opens there | The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: the biblical book's name over the tapered rule ("PSALMS"; F123 "PROVERBS"), "PSALM 23." (F123 "CHAPTER 28."), "⁂ primer · summary", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region | rule 5.3, 5.3a, 2.8 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7749,13 +7872,14 @@ Caption on the board: Proverbs, spread
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
-- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 1–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 1–8 and 13–22 and Proverbs 1–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F123", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [629, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Proverbs\"]"}], "pagination": {"chapterPercent": 40, "folio": 631}, "open": {"panel": "contents"}}}
+{"id": "F123", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [629, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 40, "folio": 631}, "open": {"panel": "contents"}}}
 ```
+- No drill-in steps: contents opens in the biblical book the reader is in, at their chapter's row (rule 10.5; `../spec/INTERACTION.md` R-127, R-203).
 
 <a id="f124"></a>
 ### F124 — bib-top-p
@@ -7847,14 +7971,14 @@ Caption on the board: Top level
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
-- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 1–8 and 13–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F124", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "open": {"panel": "contents"}}}
+{"id": "F124", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Bible\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}], "pagination": {"frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
 ```
-- The panel shows the top level (testaments and groups): click the first breadcrumb.
+- Contents opens in the Psalms (rule 10.5). The steps then click the first breadcrumb, "Bible", which opens the top view; the last step waits for a row of that view.
 
 <a id="f125"></a>
 ### F125 — bib-grp-p
@@ -7938,13 +8062,14 @@ Caption on the board: A group
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
-- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 1–8 and 13–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F125", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}], "open": {"panel": "contents"}}}
+{"id": "F125", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "open": {"panel": "contents"}}}
 ```
+- Contents opens in the Psalms (rule 10.5). The steps then click the breadcrumb "Wisdom & Poetry", which opens that group's view; the last step waits for a row of that view. On the phone the crumb prints "Wisdom"; its `data-label` is the full name.
 
 <a id="f126"></a>
 ### F126 — bib-ps-p
@@ -7954,6 +8079,12 @@ Caption on the board: A group
 Caption on the board: Psalms
 
 **Shows.** Phone, inside Psalms: crumbs "Bible › Old Test. › Wisdom › Psalms"; head "Psalms · 150 psalms · 18 read · other books ∨"; rows 16-33, 23 current with "40%".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A read chapter whose title is cut with "…" has no ✓ (F126 row 20; F127 rows 18, 21, 22, 25) | Every read chapter shows its ✓, and a marked chapter its ochre dash. The title is cut earlier to leave room for them | rule 10.1 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -8037,13 +8168,14 @@ Caption on the board: Psalms
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
-- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 1–8 and 13–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F126", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
+{"id": "F126", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
 ```
+- No drill-in steps: contents opens in the biblical book the reader is in, at their chapter's row (rule 10.5; `../spec/INTERACTION.md` R-127, R-203).
 
 <a id="f127"></a>
 ### F127 — bib-pr-p
@@ -8053,6 +8185,12 @@ Caption on the board: Psalms
 Caption on the board: Proverbs 28
 
 **Shows.** Phone, inside Proverbs at Proverbs 28: head "Proverbs · 31 chapters · 27 read · other books ∨"; rows 18-31, 28 current with "40%".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A read chapter whose title is cut with "…" has no ✓ (F126 row 20; F127 rows 18, 21, 22, 25) | Every read chapter shows its ✓, and a marked chapter its ochre dash. The title is cut earlier to leave room for them | rule 10.1 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -8129,13 +8267,14 @@ Caption on the board: Proverbs 28
 **Data.**
 - Chapter title = the first line of the chapter's first verse (Psalms: after the superscription), cut to fit. Production shows "Psalm 23" as the row label; the first-line title is new and comes from the chapter text already loaded for search (`onWarmChapter`).
 - Read counts per book and group ("1 of 5 read", "11 of 31 read"): derive from production `statuses`.
-- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 1–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 1–8 and 13–22 and Proverbs 1–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F127", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [629, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Old Testament\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Proverbs\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
+{"id": "F127", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [629, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
 ```
+- No drill-in steps: contents opens in the biblical book the reader is in, at their chapter's row (rule 10.5; `../spec/INTERACTION.md` R-127, R-203).
 
 <a id="f128"></a>
 ### F128 — find-d
@@ -8145,6 +8284,12 @@ Caption on the board: Proverbs 28
 Caption on the board: ← left of the field
 
 **Shows.** Margin reader: the panel in search mode. Top row "← [search glyph] whale ×"; scopes All (active) / Book / Chats; "CHAPTER TITLES 14" with four rows (42 The Whiteness of the Whale 313 … 61 Stubb Kills a Whale 479) and "10 more chapters"; "IN THE TEXT 776 passages" with three excerpts from Chapter 1 · Loomings; "show more · 773 remaining".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Search for "whale": the fourth title row "61 Stubb Kills a Whale 479"; "776 passages"; a second row from the same paragraph ("…he rolled his island bulk; …"); "show more · 773 remaining" | The rows production's `searchContents()` finds in the edition's text (`../states/NEW-BEHAVIOUR.md` N-16). Title rows: 42, 55, 56, then 57 "Of Whales in Paint; in Teeth; in Wood; in Sheet-Iron; in" (cut with "…" where it meets the leader; page 461, pinned), then "10 more chapters". "779 passages", one row for each paragraph that holds the word: row 1 as drawn; row 2 is the picture's third row ("…two there floated into my inmost soul, …"); row 3 is "Chapter 2 · The Carpet-Bag" with "…Tyre of this Carthage;—the place where the first dead American whale was stranded. Where else but from Nantucket did those…". Then "show more · 776 remaining". F128 and F129 stay `pixel`: declare as accepted regions the fourth title row, the two counts and passage rows 2 and 3 (about 8% of the frame). F130 is compared `structural` | `../states/NEW-BEHAVIOUR.md` N-16 (designer default) |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:406 search button -> showOverlay("search"), :429-431 overlay head (input placeholder "Search book or chats…"), :443 scopes All / Book / Chats, :446-451 results, :394 "Show more · {n} remaining", :398 history status
@@ -8176,8 +8321,8 @@ Caption on the board: ← left of the field
 | 10 more chapters | new |  |
 | in the text | new | Group head in search results. |
 | {n} passages | new |  |
-| 776 passages | new |  |
-| show more · 773 remaining | new |  |
+| 779 passages | new | The count of paragraphs that hold the query in the edition's text (erratum). |
+| show more · 776 remaining | new | The count less the three rows shown (erratum). |
 
 **Sample text.**
 - Moby-Dick
@@ -8187,7 +8332,7 @@ Caption on the board: ← left of the field
 - Whale
 - Of the Monstrous Pictures of Whales
 - Of the Less Erroneous Pictures of Whales, and the True
-- Stubb Kills a Whale
+- Of Whales in Paint; in Teeth; in Wood; in Sheet-Iron; in
 - Chapter 1 · Loomings
 - Chief among these motives was the overwhelming idea of the great whale himself. Such a portentous and mysterious monster…
 - …he rolled his island bulk; the undeliverable, nameless perils of the whale; these, with all the attending marvels of a thousand…
@@ -8205,8 +8350,9 @@ Caption on the board: ← left of the field
 **Fixture.**
 
 ```json
-{"id": "F128", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whale"}], "scroll": {"paragraph": 0, "top": -12}, "open": {"panel": "search"}}}
+{"id": "F128", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whale"}], "scroll": {"paragraph": 0, "top": -12}, "pagination": {"chapterPages": {"42": 313, "55": 445, "56": 453, "57": 461}}, "open": {"panel": "search"}}}
 ```
+- The rows are the ones production's search finds in the edition's text, not all the rows of the picture (see the erratum). The page numbers of the four title rows are pinned by chapter number (`pagination.chapterPages`).
 
 <a id="f129"></a>
 ### F129 — find-sp
@@ -8216,6 +8362,12 @@ Caption on the board: ← left of the field
 Caption on the board: Spread
 
 **Shows.** The same search panel over the two-page spread.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Search for "whale": the fourth title row "61 Stubb Kills a Whale 479"; "776 passages"; a second row from the same paragraph ("…he rolled his island bulk; …"); "show more · 773 remaining" | The rows production's `searchContents()` finds in the edition's text (`../states/NEW-BEHAVIOUR.md` N-16). Title rows: 42, 55, 56, then 57 "Of Whales in Paint; in Teeth; in Wood; in Sheet-Iron; in" (cut with "…" where it meets the leader; page 461, pinned), then "10 more chapters". "779 passages", one row for each paragraph that holds the word: row 1 as drawn; row 2 is the picture's third row ("…two there floated into my inmost soul, …"); row 3 is "Chapter 2 · The Carpet-Bag" with "…Tyre of this Carthage;—the place where the first dead American whale was stranded. Where else but from Nantucket did those…". Then "show more · 776 remaining". F128 and F129 stay `pixel`: declare as accepted regions the fourth title row, the two counts and passage rows 2 and 3 (about 8% of the frame). F130 is compared `structural` | `../states/NEW-BEHAVIOUR.md` N-16 (designer default) |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:406 search button -> showOverlay("search"), :429-431 overlay head (input placeholder "Search book or chats…"), :443 scopes All / Book / Chats, :446-451 results, :394 "Show more · {n} remaining", :398 history status
@@ -8248,8 +8400,8 @@ Caption on the board: Spread
 | 10 more chapters | new |  |
 | in the text | new | Group head in search results. |
 | {n} passages | new |  |
-| 776 passages | new |  |
-| show more · 773 remaining | new |  |
+| 779 passages | new | The count of paragraphs that hold the query in the edition's text (erratum). |
+| show more · 776 remaining | new | The count less the three rows shown (erratum). |
 | The Counterpane · 34% of chapter | new |  |
 
 **Sample text.**
@@ -8263,7 +8415,7 @@ Caption on the board: Spread
 - Whale
 - Of the Monstrous Pictures of Whales
 - Of the Less Erroneous Pictures of Whales, and the True
-- Stubb Kills a Whale
+- Of Whales in Paint; in Teeth; in Wood; in Sheet-Iron; in
 - Chapter 1 · Loomings
 - Chief among these motives was the overwhelming idea of the great whale himself. Such a portentous and mysterious monster…
 - …he rolled his island bulk; the undeliverable, nameless perils of the whale; these, with all the attending marvels of a thousand…
@@ -8281,17 +8433,24 @@ Caption on the board: Spread
 **Fixture.**
 
 ```json
-{"id": "F129", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whale"}], "pagination": {"chapterPercent": 34, "folio": 42}, "open": {"panel": "search"}}}
+{"id": "F129", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whale"}], "pagination": {"chapterPercent": 34, "folio": 42, "chapterPages": {"42": 313, "55": 445, "56": 453, "57": 461}}, "open": {"panel": "search"}}}
 ```
+- The rows are the ones production's search finds in the edition's text, not all the rows of the picture (see the erratum). The page numbers of the four title rows are pinned by chapter number (`pagination.chapterPages`).
 
 <a id="f130"></a>
 ### F130 — find-p
 
-[picture](../frames/08-panels/F130-find-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F130-find-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Phone
 
 **Shows.** Phone: search as the full page under the top bar: "← [glyph] whale ×", scopes, the two groups with larger type, "show more · 773 remaining".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Search for "whale": the fourth title row "61 Stubb Kills a Whale 479"; "776 passages"; a second row from the same paragraph ("…he rolled his island bulk; …"); "show more · 773 remaining" | The rows production's `searchContents()` finds in the edition's text (`../states/NEW-BEHAVIOUR.md` N-16). Title rows: 42, 55, 56, then 57 "Of Whales in Paint; in Teeth; in Wood; in Sheet-Iron; in" (cut with "…" where it meets the leader; page 461, pinned), then "10 more chapters". "779 passages", one row for each paragraph that holds the word: row 1 as drawn; row 2 is the picture's third row ("…two there floated into my inmost soul, …"); row 3 is "Chapter 2 · The Carpet-Bag" with "…Tyre of this Carthage;—the place where the first dead American whale was stranded. Where else but from Nantucket did those…". Then "show more · 776 remaining". F128 and F129 stay `pixel`: declare as accepted regions the fourth title row, the two counts and passage rows 2 and 3 (about 8% of the frame). F130 is compared `structural` | `../states/NEW-BEHAVIOUR.md` N-16 (designer default) |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:406 search button -> showOverlay("search"), :429-431 overlay head (input placeholder "Search book or chats…"), :443 scopes All / Book / Chats, :446-451 results, :394 "Show more · {n} remaining", :398 history status
@@ -8321,8 +8480,8 @@ Caption on the board: Phone
 | 10 more chapters | new |  |
 | in the text | new | Group head in search results. |
 | {n} passages | new |  |
-| 776 passages | new |  |
-| show more · 773 remaining | new |  |
+| 779 passages | new | The count of paragraphs that hold the query in the edition's text (erratum). |
+| show more · 776 remaining | new | The count less the three rows shown (erratum). |
 
 **Sample text.**
 - Moby-Dick
@@ -8332,7 +8491,7 @@ Caption on the board: Phone
 - Whale
 - Of the Monstrous Pictures of Whales
 - Of the Less Erroneous Pictures of Whales, and the True
-- Stubb Kills a Whale
+- Of Whales in Paint; in Teeth; in Wood; in Sheet-Iron; in
 - Chapter 1 · Loomings
 - Chief among these motives was the overwhelming idea of the great whale himself. Such a portentous and mysterious monster…
 - …he rolled his island bulk; the undeliverable, nameless perils of the whale; these, with all the attending marvels of a thousand…
@@ -8349,8 +8508,9 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F130", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whale"}], "open": {"panel": "search"}}}
+{"id": "F130", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whale"}], "pagination": {"chapterPages": {"42": 313, "55": 445, "56": 453, "57": 461}}, "open": {"panel": "search"}}}
 ```
+- The rows are the ones production's search finds in the edition's text, not all the rows of the picture (see the erratum). The page numbers of the four title rows are pinned by chapter number (`pagination.chapterPages`).
 
 <a id="f131"></a>
 ### F131 — r8-find-chats-d
@@ -8401,8 +8561,9 @@ Caption on the board: Chats
 **Fixture.**
 
 ```json
-{"id": "F131", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"routes": {"/api/lab-chat-history": 500}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "harpooneer"}], "scroll": {"paragraph": 0, "top": -12}, "open": {"panel": "search"}}}
+{"id": "F131", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"routes": {"/api/lab-chat-history": 500}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "harpooneer"}, {"do": "click", "target": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]"}], "scroll": {"paragraph": 0, "top": -12}, "open": {"panel": "search"}}}
 ```
+- The last step chooses the scope "Chats". The canned `/api/lab-chat-history` fails (`routes`), so only conversations saved on this device are searched, and none matches.
 
 <a id="f132"></a>
 ### F132 — bib-find-d
@@ -8418,6 +8579,7 @@ Caption on the board: The Bible: go to a chapter
 | The frame shows | Build | Rule |
 |---|---|---|
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
+| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:406 search button -> showOverlay("search"), :429-431 overlay head (input placeholder "Search book or chats…"), :443 scopes All / Book / Chats, :446-451 results, :394 "Show more · {n} remaining", :398 history status
@@ -8489,13 +8651,14 @@ Caption on the board: The Bible: go to a chapter
 
 **Data.**
 - A reference parser: book names and standard abbreviations (Gen, Ex, … Prov, … Rev) plus chapter and optional verse -> chapter number. Book names exist in `book.sections`; the abbreviation table is new data.
-- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 1–8 and 13–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F132", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "Prov 28"}], "open": {"panel": "search"}}}
+{"id": "F132", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "Prov 28"}], "open": {"panel": "search"}}}
 ```
+- `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
 
 <a id="f133"></a>
 ### F133 — bib-find-p
@@ -8571,12 +8734,12 @@ Caption on the board: The Bible, phone
 
 **Data.**
 - As F132.
-- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 5–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
+- Fixture: the chapters read are Genesis, Ruth, Job, Mark and John in full, Psalms 1–8 and 13–22 and Proverbs 17–27; one ochre highlight each in Genesis 1, Job 1, Psalm 19, Psalm 22, Psalm 23 ("of death", which lies under the panel wherever the page shows), Proverbs 27 and John 3. The ticks, the "read" counts and the ochre dashes all come from these.
 
 **Fixture.**
 
 ```json
-{"id": "F133", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [483, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "Prov 28"}], "open": {"panel": "search"}}}
+{"id": "F133", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "Prov 28"}], "open": {"panel": "search"}}}
 ```
 
 <a id="f134"></a>
@@ -8631,7 +8794,7 @@ Caption on the board: The tab in contents
 - “fixed in ocean reveries”
 - He makes running away to sea sound like a cure. Narcissus is the key: we go to the water to look at ourselves.
 - “lath and plaster”
-- ⁂Explain · The stuff of indoor walls: people shut in all week at work.
+- ⁂ Explain · The stuff of indoor walls: people shut in all week at work.
 - meditation and water are wedded for ever
 - The Carpet-Bag
 - I stuffed a shirt or two into my old carpet-bag, tucked it under my arm, and started for Cape Horn and the Pacific
@@ -8654,9 +8817,10 @@ Caption on the board: The tab in contents
 **Fixture.**
 
 ```json
-{"id": "F134", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "marks": "moby-7-entries", "scroll": {"paragraph": 0, "top": -12}, "open": {"panel": "notes"}}}
+{"id": "F134", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "marks": "moby-7-entries", "scroll": {"paragraph": 0, "top": -12}, "pagination": {"markPages": {"m1": 2, "m2": 2, "m3": 2, "m4": 3, "m5": 11, "m6": 11, "m7": 17}}, "open": {"panel": "notes"}}}
 ```
 - Seven entries over chapters 1 to 4: canned marks file `moby-7-entries`.
+- The page number of each entry ("p. 2") is pinned by mark id (`pagination.markPages`).
 
 <a id="f135"></a>
 ### F135 — nh-toc-sp
@@ -8715,7 +8879,7 @@ Caption on the board: Spread
 - “fixed in ocean reveries”
 - He makes running away to sea sound like a cure. Narcissus is the key: we go to the water to look at ourselves.
 - “lath and plaster”
-- ⁂Explain · The stuff of indoor walls: people shut in all week at work.
+- ⁂ Explain · The stuff of indoor walls: people shut in all week at work.
 - meditation and water are wedded for ever
 - The Carpet-Bag
 - I stuffed a shirt or two into my old carpet-bag, tucked it under my arm, and started for Cape Horn and the Pacific
@@ -8738,9 +8902,10 @@ Caption on the board: Spread
 **Fixture.**
 
 ```json
-{"id": "F135", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "marks": "moby-7-entries", "pagination": {"chapterPercent": 34, "folio": 42}, "open": {"panel": "notes"}}}
+{"id": "F135", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "marks": "moby-7-entries", "pagination": {"chapterPercent": 34, "folio": 42, "markPages": {"m1": 2, "m2": 2, "m3": 2, "m4": 3, "m5": 11, "m6": 11, "m7": 17}}, "open": {"panel": "notes"}}}
 ```
 - Seven entries over chapters 1 to 4: canned marks file `moby-7-entries`.
+- The page number of each entry ("p. 2") is pinned by mark id (`pagination.markPages`).
 
 <a id="f136"></a>
 ### F136 — nh-p
@@ -8792,7 +8957,7 @@ Caption on the board: Phone
 - “fixed in ocean reveries”
 - He makes running away to sea sound like a cure. Narcissus is the key: we go to the water to look at ourselves.
 - “lath and plaster”
-- ⁂Explain · The stuff of indoor walls: people shut in all week at work.
+- ⁂ Explain · The stuff of indoor walls: people shut in all week at work.
 - meditation and water are wedded for ever
 - The Carpet-Bag
 - I stuffed a shirt or two into my old carpet-bag, tucked it under my arm, and started for Cape Horn and the Pacific
@@ -8814,9 +8979,10 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F136", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "marks": "moby-7-entries", "open": {"panel": "notes"}}}
+{"id": "F136", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "marks": "moby-7-entries", "pagination": {"markPages": {"m1": 2, "m2": 2, "m3": 2, "m4": 3, "m5": 11, "m6": 11, "m7": 17}}, "open": {"panel": "notes"}}}
 ```
 - Seven entries over chapters 1 to 4: canned marks file `moby-7-entries`.
+- The page number of each entry ("p. 2") is pinned by mark id (`pagination.markPages`).
 
 <a id="f137"></a>
 ### F137 — r8-nh-many-d
@@ -8831,7 +8997,7 @@ Caption on the board: 300 entries, grouped by chapter
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| The summary line "301 entries · 10 chapters" after one entry was removed; rows of chapter 3 that quote “Landlord, I’ll not sleep with him.”, which is not in the edition's text | The count after the removal: "300 entries · 10 chapters". The list is in reading order and quotes the edition's text (the set `moby-301-entries` in `../states/states.json`), so its rows are not the picture's rows. The frame is compared `structural` | `../states/STATES.md` F137 (designer default) |
+| The summary line "301 entries · 10 chapters" after one entry was removed; "18 more in this chapter" under two entries of a chapter that holds 21; rows of chapter 3 that quote “Landlord, I’ll not sleep with him.”, which is not in the edition's text | The count after the removal: "300 entries · 10 chapters". The open chapter shows its first two entries, with the line "removed · undo" where the removed one stood, then "19 more in this chapter": the entries of the chapter that are not shown (`../states/NEW-BEHAVIOUR.md` N-18). The list is in reading order and quotes the edition's text (the set `moby-301-entries` in `../states/states.json`), so its rows are not the picture's rows. The frame is compared `structural` | `../states/STATES.md` F137 (designer default) |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:31 NOTEBOOK_FILTERS (AI, Highlights, Notes, All), :34 NOTEBOOK_EMPTY, :432 "Copy all" / "Download", :440-442 filter buttons (contents-notebook-{value}), :452-454 notebook rows, delete and "Undo"
@@ -8871,7 +9037,7 @@ Caption on the board: 300 entries, grouped by chapter
 | p. {page} | new | Book-wide page number of the entry. |
 | removed · undo | new |  |
 | undo | new |  |
-| 18 more in this chapter | new |  |
+| 19 more in this chapter | new | The line counts the entries of the chapter that are not shown: 21 after the removal, less the two shown. The picture counts 18. |
 
 **Sample text.**
 - Moby-Dick
@@ -8902,10 +9068,10 @@ Caption on the board: 300 entries, grouped by chapter
 **Fixture.**
 
 ```json
-{"id": "F137", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-entry-remove\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}], "marks": "moby-301-entries", "scroll": {"paragraph": 0, "top": -12}, "open": {"panel": "notes"}}}
+{"id": "F137", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-notes-chapter\"][data-chapter=\"3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-entry\"]"}, {"do": "click", "target": "[data-testid=\"nr-entry-remove\"]", "index": 1}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}], "marks": "moby-301-entries", "scroll": {"paragraph": 0, "top": -12}, "open": {"panel": "notes"}, "pagination": {"markPages": {"m21": 21, "m23": 23}}}}
 ```
-- 301 entries over 10 chapters: canned marks file `moby-301-entries`.
-- The set `moby-301-entries` holds 301 entries. The last step removes one entry of chapter 3, so 300 remain. The list is in reading order and quotes the edition's text, so its rows are not the picture's rows; the frame is compared `structural`.
+- 301 entries over 10 chapters: canned marks file `moby-301-entries`. With more than 30 entries the chapters start folded, so the steps open chapter 3 (22 entries) and remove its second entry.
+- After the removal 300 entries remain, 21 of them in chapter 3. The open chapter shows its first entry, the line "removed · undo" where the second was, the next entry, and "19 more in this chapter". The list is in reading order and quotes the edition's text, so its rows are not the picture's rows; the frame is compared `structural`.
 
 <a id="f138"></a>
 ### F138 — r8-nh-many-p
@@ -8920,7 +9086,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| The summary line "301 entries · 10 chapters" after one entry was removed; rows of chapter 3 that quote “Landlord, I’ll not sleep with him.”, which is not in the edition's text | The count after the removal: "300 entries · 10 chapters". The list is in reading order and quotes the edition's text (the set `moby-301-entries` in `../states/states.json`), so its rows are not the picture's rows. The frame is compared `structural` | `../states/STATES.md` F137 (designer default) |
+| The summary line "301 entries · 10 chapters" after one entry was removed; "18 more in this chapter" under two entries of a chapter that holds 21; rows of chapter 3 that quote “Landlord, I’ll not sleep with him.”, which is not in the edition's text | The count after the removal: "300 entries · 10 chapters". The open chapter shows its first two entries, with the line "removed · undo" where the removed one stood, then "19 more in this chapter": the entries of the chapter that are not shown (`../states/NEW-BEHAVIOUR.md` N-18). The list is in reading order and quotes the edition's text (the set `moby-301-entries` in `../states/states.json`), so its rows are not the picture's rows. The frame is compared `structural` | `../states/STATES.md` F137 (designer default) |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:31 NOTEBOOK_FILTERS (AI, Highlights, Notes, All), :34 NOTEBOOK_EMPTY, :432 "Copy all" / "Download", :440-442 filter buttons (contents-notebook-{value}), :452-454 notebook rows, delete and "Undo"
@@ -8958,7 +9124,7 @@ Caption on the board: Phone
 | p. {page} | new | Book-wide page number of the entry. |
 | removed · undo | new |  |
 | undo | new |  |
-| 18 more in this chapter | new |  |
+| 19 more in this chapter | new | The line counts the entries of the chapter that are not shown: 21 after the removal, less the two shown. The picture counts 18. |
 
 **Sample text.**
 - Moby-Dick
@@ -8988,10 +9154,10 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F138", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-entry-remove\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}], "marks": "moby-301-entries", "open": {"panel": "notes"}}}
+{"id": "F138", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-notes-chapter\"][data-chapter=\"3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-entry\"]"}, {"do": "click", "target": "[data-testid=\"nr-entry-remove\"]", "index": 1}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}], "marks": "moby-301-entries", "open": {"panel": "notes"}, "pagination": {"markPages": {"m21": 21, "m23": 23}}}}
 ```
-- 301 entries over 10 chapters: canned marks file `moby-301-entries`.
-- The set `moby-301-entries` holds 301 entries. The last step removes one entry of chapter 3, so 300 remain. The list is in reading order and quotes the edition's text, so its rows are not the picture's rows; the frame is compared `structural`.
+- 301 entries over 10 chapters: canned marks file `moby-301-entries`. With more than 30 entries the chapters start folded, so the steps open chapter 3 (22 entries) and remove its second entry.
+- After the removal 300 entries remain, 21 of them in chapter 3. The open chapter shows its first entry, the line "removed · undo" where the second was, the next entry, and "19 more in this chapter". The list is in reading order and quotes the edition's text, so its rows are not the picture's rows; the frame is compared `structural`.
 
 <a id="f139"></a>
 ### F139 — r8-nh-othered-d
@@ -9001,6 +9167,12 @@ Caption on the board: Phone
 Caption on the board: Made in the other edition
 
 **Shows.** Notes & highlights on the "Highlights" filter in the modern edition: "No highlights saved for this edition." then "3 highlights and 2 notes were made in the original · 1851 · show them".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Header "· original · 1851 ∨" while the reader is in Modern English | "· modern english · ai ∨", the fixture's edition | rule 9.1, 15.6 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:31 NOTEBOOK_FILTERS (AI, Highlights, Notes, All), :34 NOTEBOOK_EMPTY, :432 "Copy all" / "Download", :440-442 filter buttons (contents-notebook-{value}), :452-454 notebook rows, delete and "Undo"
@@ -9055,9 +9227,10 @@ Caption on the board: Made in the other edition
 **Fixture.**
 
 ```json
-{"id": "F139", "book": "moby-dick", "chapter": 4, "edition": "modern-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "marks": "moby-original-only-5", "scroll": {"paragraph": 0, "top": -12}, "open": {"panel": "notes"}}}
+{"id": "F139", "book": "moby-dick", "chapter": 4, "edition": "modern-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-notes-filter\"][data-filter=\"highlights\"]"}], "marks": "moby-original-only-5", "scroll": {"paragraph": 0, "top": -12}, "open": {"panel": "notes"}}}
 ```
 - Canned marks file `moby-original-only-5`: three highlights and two notes, all with `edition: "original-en"`, none in modern-en.
+- The last step chooses the filter "Highlights".
 
 <a id="f140"></a>
 ### F140 — r8-nh-othered-p
@@ -9118,9 +9291,10 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F140", "book": "moby-dick", "chapter": 4, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "marks": "moby-original-only-5", "open": {"panel": "notes"}}}
+{"id": "F140", "book": "moby-dick", "chapter": 4, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-notes-filter\"][data-filter=\"highlights\"]"}], "marks": "moby-original-only-5", "open": {"panel": "notes"}}}
 ```
 - Canned marks file `moby-original-only-5`: three highlights and two notes, all with `edition: "original-en"`, none in modern-en.
+- The last step chooses the filter "Highlights".
 
 <a id="f141"></a>
 ### F141 — rnow-d
@@ -9249,7 +9423,7 @@ Caption on the board: Phone
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | library | production | app/src/i18n/readerCopy.ts:43 menu.library |
 
 **Sample text.**
@@ -9279,6 +9453,12 @@ Caption on the board: Several books
 
 **Shows.** Phone bottom card with four books: Moby-Dick (Chapter 4 — The Counterpane, check), The Odyssey (Book 9), Frankenstein (Letter 4), and a PDF row with a grey "PDF" tile, "Field notes, 2026 (your PDF)", "Chapter 2"; "LIBRARY →".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The open book's row reads "Chapter 4 — The Counterpane" while the page behind is chapter 1 | The row prints the open book's place: "Chapter 1 — Loomings" | `../spec/INTERACTION.md` R-063 |
+
 **Code.**
 - app/src/lab/LabBookSwitcher.tsx:60-104 (head "Reading now", rows with cover, short title, chapter label, ✓, "Library →"), :68-98
 - app/src/lab/LabApp.tsx:814 bookSwitcherOpen, :7951 book title button, :8033 <LabBookSwitcher>
@@ -9298,7 +9478,7 @@ Caption on the board: Several books
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | PDF | new | Badge on a reader's own PDF in "Reading now". |
 | (your PDF) | new |  |
 | library | production | app/src/i18n/readerCopy.ts:43 menu.library |
@@ -9310,7 +9490,7 @@ Caption on the board: Several books
 - CHAPTER 1.
 - Loomings.
 - reading now ×
-- Chapter 4 — The Counterpane
+- Chapter 1 — Loomings
 - The Odyssey
 - Book 9
 - Frankenstein
@@ -9324,9 +9504,9 @@ Caption on the board: Several books
 **Fixture.**
 
 ```json
-{"id": "F144", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}], "otherBooks": [{"book": "odyssey", "chapter": 9, "paragraph": 0}, {"book": "frankenstein", "chapter": "Letter 4", "paragraph": 0}, {"book": "own:field-notes-2026", "chapter": 2, "paragraph": 0}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "reading-now"}}}
+{"id": "F144", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}], "otherBooks": [{"book": "odyssey", "chapter": 9, "paragraph": 0}, {"book": "frankenstein", "chapter": "Letter 4", "paragraph": 0}, {"book": "own:field-notes", "chapter": 2, "paragraph": 0}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "reading-now"}}}
 ```
-- Books in progress besides this one (`otherBooks`): The Odyssey at Book 9, Frankenstein at Letter 4, the PDF "Field notes, 2026" at chapter 2. The frame shows Moby-Dick at Chapter 4 — The Counterpane: its place comes from this fixture's own `chapter`.
+- Books in progress besides this one (`otherBooks`): The Odyssey at Book 9, Frankenstein at Letter 4, and the reader's own PDF "Field notes, 2026" at chapter 2 (`own:field-notes`, a finished conversion). The row of the open book prints the fixture's chapter, "Chapter 1 — Loomings"; the picture prints "Chapter 4 — The Counterpane" there (erratum).
 
 <a id="f145"></a>
 ### F145 — r8-rnow-off-p
@@ -9336,6 +9516,12 @@ Caption on the board: Several books
 Caption on the board: Offline
 
 **Shows.** Phone bottom card while offline: Moby-Dick and Frankenstein in ink; The Odyssey and the PDF greyed out (not saved on this device); under the list in italic "Showing books saved on this device."; "LIBRARY →".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The open book's row reads "Chapter 4 — The Counterpane" while the page behind is chapter 1 | The row prints the open book's place: "Chapter 1 — Loomings" | `../spec/INTERACTION.md` R-063 |
 
 **Code.**
 - app/src/lab/LabBookSwitcher.tsx:60-104 (head "Reading now", rows with cover, short title, chapter label, ✓, "Library →"), :68-98
@@ -9356,7 +9542,7 @@ Caption on the board: Offline
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | PDF | new | Badge on a reader's own PDF in "Reading now". |
 | (your PDF) | new |  |
 | Showing books saved on this device. | production | app/src/lab/marginPreview/MarginPreviewNav.tsx:170 |
@@ -9369,7 +9555,7 @@ Caption on the board: Offline
 - CHAPTER 1.
 - Loomings.
 - reading now ×
-- Chapter 4 — The Counterpane
+- Chapter 1 — Loomings
 - The Odyssey
 - Book 9
 - Frankenstein
@@ -9384,9 +9570,9 @@ Caption on the board: Offline
 **Fixture.**
 
 ```json
-{"id": "F145", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "network": "offline", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}], "otherBooks": [{"book": "odyssey", "chapter": 9, "paragraph": 0}, {"book": "frankenstein", "chapter": "Letter 4", "paragraph": 0}, {"book": "own:field-notes-2026", "chapter": 2, "paragraph": 0}], "offlineBooks": ["moby-dick", "frankenstein"], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "reading-now"}}}
+{"id": "F145", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "network": "offline", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}], "otherBooks": [{"book": "odyssey", "chapter": 9, "paragraph": 0}, {"book": "frankenstein", "chapter": "Letter 4", "paragraph": 0}, {"book": "own:field-notes", "chapter": 2, "paragraph": 0}], "offlineBooks": ["moby-dick", "frankenstein"], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "reading-now"}}}
 ```
-- Books in progress besides this one (`otherBooks`): The Odyssey at Book 9, Frankenstein at Letter 4, the PDF "Field notes, 2026" at chapter 2. The frame shows Moby-Dick at Chapter 4 — The Counterpane: its place comes from this fixture's own `chapter`.
+- Books in progress besides this one (`otherBooks`): The Odyssey at Book 9, Frankenstein at Letter 4, and the reader's own PDF "Field notes, 2026" at chapter 2 (`own:field-notes`, a finished conversion). The row of the open book prints the fixture's chapter, "Chapter 1 — Loomings"; the picture prints "Chapter 4 — The Counterpane" there (erratum).
 
 <a id="f146"></a>
 ### F146 — f-appearance-mr
@@ -9428,7 +9614,7 @@ Caption on the board: Appearance
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -9580,7 +9766,7 @@ Caption on the board: Advanced
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -9715,7 +9901,7 @@ Caption on the board: Font, with ← back
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -9846,7 +10032,7 @@ Caption on the board: Appearance
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | Appearance | production | app/src/i18n/readerCopy.ts:37 menu.appearance |
 | Book | production | app/src/lab/labV2Sheet.ts:43 LAB_V2_THEMES |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
@@ -9903,7 +10089,7 @@ Caption on the board: Advanced
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | Advanced settings | production | app/src/i18n/readerCopy.ts:55 sheet.advanced |
 | TEXT | production | app/src/i18n/readerCopy.ts:89 sheet.text |
 | Font | production | app/src/i18n/readerCopy.ts:56 sheet.font |
@@ -9960,7 +10146,7 @@ Caption on the board: Font
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | Font | production | app/src/i18n/readerCopy.ts:56 sheet.font |
 | READING FONT | production | app/src/i18n/readerCopy.ts:98 sheet.readingFont |
 | Literata | production | app/src/lab/labPrefs.ts:71-77 LAB_FONT_LABELS |
@@ -10023,7 +10209,7 @@ Caption on the board: From the t
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -10415,7 +10601,7 @@ Caption on the board: Reading angle last
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -10547,7 +10733,7 @@ Caption on the board: Main version
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -10665,7 +10851,7 @@ Caption on the board: Phone
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | Book settings | production | app/src/i18n/readerCopy.ts:38 menu.bookSettings |
 | Main version | production | app/src/i18n/readerCopy.ts:52 sheet.mainVersion |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
@@ -10721,7 +10907,7 @@ Caption on the board: Main version, phone
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | Main version | production | app/src/i18n/readerCopy.ts:52 sheet.mainVersion |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | difficulty ●●●●○ | new | Replaces production's words Easy / Medium / Hard (editionDifficulty.ts:126; sheet.difficulty "Reading difficulty"). |
@@ -10747,7 +10933,7 @@ Caption on the board: Main version, phone
 <a id="f167"></a>
 ### F167 — r8-mainv-buy-d
 
-[picture](../frames/08-panels/F167-r8-mainv-buy-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F167-r8-mainv-buy-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Modern English, with its price
 
@@ -10759,6 +10945,7 @@ Caption on the board: Modern English, with its price
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| A library book (Moby-Dick, Great Expectations) whose Modern English is sold or still being written, lying on that book's own cloth; in F167 the row "original · 1851" has a difficulty line | Production sells Modern English only for a book a reader added, so the fixture opens the book as an added copy (`../build/STATE-PAGE.md` § 3). An added copy lies on the default cloth and its original has no difficulty line. The frame is `structural`: it is judged on its subject's parts only (the price on the row; the wait page; the line "modern english is ready · switch") | rule 2.7, 15.3, 15.6b |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)
@@ -10807,9 +10994,11 @@ Caption on the board: Modern English, with its price
 **Fixture.**
 
 ```json
-{"id": "F167", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"book-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"book-settings\"]"}, {"do": "click", "target": "[data-testid=\"nr-settings-row\"][data-row=\"main-version\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"main-version\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"panel": "main-version"}}}
+{"id": "F167", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"book-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"book-settings\"]"}, {"do": "click", "target": "[data-testid=\"nr-settings-row\"][data-row=\"main-version\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"main-version\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"panel": "main-version"}, "modernOffer": {"cents": 299}}}
 ```
-- The book's Modern English is not written yet and is offered for $2.99 (canned catalogue answer).
+- The book's Modern English is not written and is offered for $2.99: `modernOffer` makes the canned `/api/public-books/pd-nr-moby-dick/modern-en` answer carry `offer: { tier: 1, cents: 299 }` (`app/src/lab/labModernEditionApi.ts:22-39`).
+- Production sells Modern English only for a public-domain book a reader added (`app/src/lab/LabApp.tsx:1274`). So the state page opens Moby-Dick as an added copy, `pd-nr-moby-dick` (`../build/STATE-PAGE.md` § 3, "A book whose Modern English is sold"). The added copy has the original alone, so production shows the offer (`LabApp.tsx:8108`).
+- The frame is `structural`: the picture draws the library book, with its own cloth; an added copy has the default cloth. Judge the parts of the frame's subject (`../ERRATA.md`). Here: the panel, its two rows, the price "$2.99" on the "modern english · ai" row. An added book's original has no difficulty rating, so the row "original · 1851" has no difficulty line (`../build/DATA.md` § 3).
 
 <a id="f168"></a>
 ### F168 — f-audio-mr
@@ -10849,7 +11038,7 @@ Caption on the board: Margin reader
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -11073,7 +11262,7 @@ Caption on the board: This book: reading angle
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -11206,7 +11395,7 @@ Caption on the board: General
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -11364,7 +11553,7 @@ Caption on the board: Phone, this book
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | AI settings | production | app/src/i18n/readerCopy.ts:40 menu.aiSettings |
 | General | production | app/src/lab/LabAiSettings.tsx:24 AI_SETTINGS_COPY.general |
 | This book | production | app/src/lab/LabAiSettings.tsx:25 AI_SETTINGS_COPY.book |
@@ -11554,6 +11743,7 @@ Caption on the board: Chat in the margin
 | The frame shows | Build | Rule |
 |---|---|---|
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
+| The line "4 earlier messages" above two exchanges | No line. Production folds earlier messages only beyond 40 (`LAB_ASK_WINDOW`, `app/src/lab/LabAskPane.tsx:70`), and that stands; the canned chat holds the two exchanges the picture shows (`chat/moby-earlier-2-turns.json`). The thread starts with the divider "chapter 3 — the spouter-inn", 28px higher than drawn. Declare the thread, x 1020 to 1420, y 116 to 472, as an accepted region | `../spec/INTERACTION.md` § 22, "Chat: one thread per book" (production kept) |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -11578,12 +11768,11 @@ Caption on the board: Chat in the margin
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | chat | production | app/src/i18n/readerCopy.ts:30 menu.chat |
-| {n} earlier messages | production | app/src/lab/LabAskPane.tsx:633 |
 | Ask a follow-up | production | app/src/i18n/readerCopy.ts:182 card.followPlaceholder |
 
 **Sample text.**
@@ -11607,9 +11796,9 @@ Caption on the board: Chat in the margin
 **Fixture.**
 
 ```json
-{"id": "F178", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"chat": "moby-earlier-9-turns", "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "open": {"chat": true}}}
+{"id": "F178", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"chat": "moby-earlier-2-turns", "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "open": {"chat": true}}}
 ```
-- Nine turns in the canned chat so that "4 earlier messages" shows above the visible ones.
+- The canned chat holds the two exchanges the picture shows. Production folds earlier messages only beyond 40 (`LAB_ASK_WINDOW`), so no "4 earlier messages" line shows (see the erratum).
 
 <a id="f179"></a>
 ### F179 — d-chat-margin-thread
@@ -11647,7 +11836,7 @@ Caption on the board: A conversation
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -11674,7 +11863,7 @@ Caption on the board: A conversation
 **Fixture.**
 
 ```json
-{"id": "F179", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"chat": "moby-ch1-4-turns", "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "open": {"chat": true}}}
+{"id": "F179", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"chat": "moby-ch1-2-turns", "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "open": {"chat": true}}}
 ```
 
 <a id="f180"></a>
@@ -11716,7 +11905,7 @@ Caption on the board: Talk
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -11775,7 +11964,7 @@ Caption on the board: Chapter 1: you are here
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | catch me up | production | app/src/i18n/readerCopy.ts:35 menu.catchUp |
 | you are here | production | app/src/i18n/readerCopy.ts:189 card.youAreHere |
 | Ask a follow-up | production | app/src/i18n/readerCopy.ts:182 card.followPlaceholder |
@@ -11798,7 +11987,7 @@ Caption on the board: Chapter 1: you are here
 **Fixture.**
 
 ```json
-{"id": "F181", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "catch-up", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "open": {"card": "catch-up"}}}
+{"id": "F181", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "catch-up", "mode": "done", "text": "catch-up-none"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "open": {"card": "catch-up"}}}
 ```
 
 <a id="f182"></a>
@@ -11859,7 +12048,7 @@ Caption on the board: Chapter 4: the story so far
 **Fixture.**
 
 ```json
-{"id": "F182", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "catch-up", "mode": "done"}, "scroll": {"paragraph": 0, "top": -212}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "open": {"card": "catch-up"}}}
+{"id": "F182", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "catch-up", "mode": "done", "text": "catch-up-ch4-short"}, "scroll": {"paragraph": 0, "top": -212}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "open": {"card": "catch-up"}, "pagination": {"chapterPercent": 34}}}
 ```
 
 <a id="f183"></a>
@@ -11989,7 +12178,7 @@ Caption on the board: A conversation
 **Fixture.**
 
 ```json
-{"id": "F184", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "chat": "moby-ch1-4-turns", "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"chat": true}}}
+{"id": "F184", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "chat": "moby-ch1-2-turns", "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"chat": true}}}
 ```
 
 <a id="f185"></a>
@@ -12121,7 +12310,7 @@ Caption on the board: Catch me up
 **Fixture.**
 
 ```json
-{"id": "F186", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "catch-up", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"card": "catch-up"}}}
+{"id": "F186", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "catch-up", "mode": "done", "text": "catch-up-none"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"card": "catch-up"}}}
 ```
 
 <a id="f187"></a>
@@ -12193,7 +12382,7 @@ Caption on the board: Catch me up, chapter 4
 **Fixture.**
 
 ```json
-{"id": "F187", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "ai": {"kind": "catch-up", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "pagination": {"folio": 42, "chapterPercent": 34}, "open": {"card": "catch-up"}}}
+{"id": "F187", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "ai": {"kind": "catch-up", "mode": "done", "text": "catch-up-ch4"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "pagination": {"folio": 42, "chapterPercent": 34}, "open": {"card": "catch-up"}}}
 ```
 
 <a id="f188"></a>
@@ -12227,7 +12416,7 @@ Caption on the board: Chat
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | chat | production | app/src/i18n/readerCopy.ts:30 menu.chat |
 | Ask about Chapter 1 — Loomings… | production | app/src/lab/LabApp.tsx:7174 composerPlaceholder "Ask about {chapter}…" |
 
@@ -12250,11 +12439,17 @@ Caption on the board: Chat
 <a id="f189"></a>
 ### F189 — p-chat-thread
 
-[picture](../frames/09-asking/F189-p-chat-thread.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F189-p-chat-thread.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: A conversation
 
 **Shows.** Phone: the chat card at about two thirds height with the chapter-1 conversation; the last answer fades out above the "Ask a follow-up" field.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -12278,7 +12473,7 @@ Caption on the board: A conversation
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | chat | production | app/src/i18n/readerCopy.ts:30 menu.chat |
 | Ask a follow-up | production | app/src/i18n/readerCopy.ts:182 card.followPlaceholder |
 
@@ -12301,7 +12496,7 @@ Caption on the board: A conversation
 **Fixture.**
 
 ```json
-{"id": "F189", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "chat": "moby-ch1-4-turns", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"chat": true}}}
+{"id": "F189", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "chat": "moby-ch1-2-turns", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"chat": true}}}
 ```
 
 <a id="f190"></a>
@@ -12338,7 +12533,7 @@ Caption on the board: Talk
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | talk | production | app/src/i18n/readerCopy.ts:31 menu.talk |
 | Listening | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
 | Mute | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
@@ -12394,7 +12589,7 @@ Caption on the board: Catch me up
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | catch me up | production | app/src/i18n/readerCopy.ts:35 menu.catchUp |
 | you are here | production | app/src/i18n/readerCopy.ts:189 card.youAreHere |
 | Ask a follow-up | production | app/src/i18n/readerCopy.ts:182 card.followPlaceholder |
@@ -12413,7 +12608,7 @@ Caption on the board: Catch me up
 **Fixture.**
 
 ```json
-{"id": "F191", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "ai": {"kind": "catch-up", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"card": "catch-up"}}}
+{"id": "F191", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "ai": {"kind": "catch-up", "mode": "done", "text": "catch-up-none"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"card": "catch-up"}}}
 ```
 
 <a id="f192"></a>
@@ -12424,6 +12619,12 @@ Caption on the board: Catch me up
 Caption on the board: Catch me up, chapter 4
 
 **Shows.** Phone in chapter 4: the catch-me-up card with chapters 1 and 2 on one line each ("…"), chapter 3 in full, "you are here · Chapter 4 — The Counterpane, 34% in", ask field.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The card's place line reads "34% in" over the foot line "19% of chapter" | One figure for one measure: the place line prints the foot line's percentage, "19% in" (the pinned `chapterPercent`) | rule 5.8 |
 
 **Code.**
 - app/src/lab/LabCatchUpSheet.tsx:204-266 (lab-catch-up, -body, -entry, -fold, -here, -chat, -talk, -close)
@@ -12462,7 +12663,7 @@ Caption on the board: Catch me up, chapter 4
 - He reaches New Bedford on a December Saturday, too late for the Nantucket packet, and looks for a cheap bed.
 - chapter 3
 - the spouter-inn
-- Chapter 4 — The Counterpane, 34% in
+- Chapter 4 — The Counterpane, 19% in
 - At the Spouter-Inn the landlord, Peter Coffin, gives him half of a harpooneer’s bed. The harpooneer comes in late: Queequeg, tattooed, with a tomahawk pipe, back from selling an embalmed head. Ishmael settles it: “Better sleep with a sober cannibal than a drunken Christian.”
 
 **Data.**
@@ -12471,8 +12672,9 @@ Caption on the board: Catch me up, chapter 4
 **Fixture.**
 
 ```json
-{"id": "F192", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "ai": {"kind": "catch-up", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "pagination": {"page": 4, "pages": 17, "chapterPercent": 19}, "open": {"card": "catch-up"}}}
+{"id": "F192", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "ai": {"kind": "catch-up", "mode": "done", "text": "catch-up-ch4"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "pagination": {"page": 4, "pages": 17, "chapterPercent": 19}, "open": {"card": "catch-up"}}}
 ```
+- The picture's card reads "34% in" over a foot line "19% of chapter". Both print the pinned `chapterPercent`, 19; see the erratum.
 
 <a id="f193"></a>
 ### F193 — r8-chat-pend-d
@@ -12541,8 +12743,9 @@ Caption on the board: Waiting
 **Fixture.**
 
 ```json
-{"id": "F193", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "chat": "moby-ch1-5-turns", "ai": {"kind": "ask", "mode": "waiting"}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"chat": true}}}
+{"id": "F193", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "chat": "moby-ch1-2-turns", "ai": {"kind": "ask", "mode": "waiting"}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "type", "target": "[data-testid=\"nr-chat-input\"]", "text": "Is Ishmael serious about the pistol and ball?"}, {"do": "key", "key": "Enter"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"chat": true}}}
 ```
+- The canned chat holds two exchanges; the third question is typed and sent by the steps, so a request is in flight.
 
 <a id="f194"></a>
 ### F194 — r8-chat-stream-d
@@ -12612,8 +12815,9 @@ Caption on the board: Arriving
 **Fixture.**
 
 ```json
-{"id": "F194", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "chat": "moby-ch1-6-turns", "ai": {"kind": "ask", "mode": "streaming", "chars": 180}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"chat": true}}}
+{"id": "F194", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "chat": "moby-ch1-2-turns", "ai": {"kind": "ask", "mode": "streaming", "text": "ask-pistol", "chars": 130}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "type", "target": "[data-testid=\"nr-chat-input\"]", "text": "Is Ishmael serious about the pistol and ball?"}, {"do": "key", "key": "Enter"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"chat": true}}}
 ```
+- The canned chat holds two exchanges; the third question is typed and sent by the steps, so a request is in flight.
 
 <a id="f195"></a>
 ### F195 — r8-chat-look-d
@@ -12684,18 +12888,25 @@ Caption on the board: Looking it up
 **Fixture.**
 
 ```json
-{"id": "F195", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "chat": "moby-ch1-5-turns", "ai": {"kind": "ask", "mode": "waiting"}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"chat": true}}}
+{"id": "F195", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "chat": "moby-ch1-2-turns", "ai": {"kind": "ask", "mode": "waiting", "status": ["I’ll look that up.", "Still looking, back in a moment."]}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "type", "target": "[data-testid=\"nr-chat-input\"]", "text": "Is Ishmael serious about the pistol and ball?"}, {"do": "key", "key": "Enter"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"chat": true}}}
 ```
-- While waiting, the stream sends the two status lines ["I’ll look that up.", "Still looking, back in a moment."] before any answer text.
+- The canned chat holds two exchanges; the third question is typed and sent by the steps, so a request is in flight.
+- The two wait lines are status lines of the stream (`ai.status`): the canned answer sends them, then holds.
 
 <a id="f196"></a>
 ### F196 — r8-chat-pend-p
 
-[picture](../frames/09-asking/F196-r8-chat-pend-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F196-r8-chat-pend-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Phone
 
 **Shows.** Phone chat card with the chapter-1 conversation; the newest question is out of view below the fade and the "Ask a follow-up" field shows. (The waiting mark sits below the visible part of the thread.)
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -12720,7 +12931,7 @@ Caption on the board: Phone
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | chat | production | app/src/i18n/readerCopy.ts:30 menu.chat |
 | Ask a follow-up | production | app/src/i18n/readerCopy.ts:182 card.followPlaceholder |
 
@@ -12743,8 +12954,9 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F196", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "chat": "moby-ch1-5-turns", "ai": {"kind": "ask", "mode": "waiting"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"chat": true}}}
+{"id": "F196", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "chat": "moby-ch1-2-turns", "ai": {"kind": "ask", "mode": "waiting"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "type", "target": "[data-testid=\"nr-chat-input\"]", "text": "Is Ishmael serious about the pistol and ball?"}, {"do": "key", "key": "Enter"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"chat": true}}}
 ```
+- The canned chat holds two exchanges; the third question is typed and sent by the steps, so a request is in flight.
 
 <a id="f197"></a>
 ### F197 — r8-chat-old-d
@@ -12761,6 +12973,8 @@ Caption on the board: An earlier conversation
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The line "4 earlier messages" above two exchanges | No line. Production folds earlier messages only beyond 40 (`LAB_ASK_WINDOW`, `app/src/lab/LabAskPane.tsx:70`), and that stands; the canned chat holds the two exchanges the picture shows (`chat/moby-earlier-2-turns.json`). The thread starts with the divider "chapter 3 — the spouter-inn", 28px higher than drawn. Declare the thread, x 1020 to 1420, y 116 to 472, as an accepted region | `../spec/INTERACTION.md` § 22, "Chat: one thread per book" (production kept) |
+| The page behind the chat is chapter 1 (its text and the running head "loomings") although the header and the chat place the reader in chapter 9 | The page shows the fixture's chapter, chapter 9: the right-hand running head reads "the sermon". The text is a book-text region; declare the running head as an accepted region | rule 5.1, 9.1 |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -12789,7 +13003,6 @@ Caption on the board: An earlier conversation
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | chat | production | app/src/i18n/readerCopy.ts:30 menu.chat |
-| {n} earlier messages | production | app/src/lab/LabAskPane.tsx:633 |
 | Ask a follow-up | production | app/src/i18n/readerCopy.ts:182 card.followPlaceholder |
 | 14% of chapter | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
 
@@ -12813,9 +13026,10 @@ Caption on the board: An earlier conversation
 **Fixture.**
 
 ```json
-{"id": "F197", "book": "moby-dick", "chapter": 9, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "chat": "moby-earlier-9-turns", "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"chat": true}}}
+{"id": "F197", "book": "moby-dick", "chapter": 9, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "chat": "moby-earlier-2-turns", "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"chat": true}}}
 ```
-- Nine turns in the canned chat so that "4 earlier messages" shows above the visible ones.
+- The canned chat holds the two exchanges the picture shows. Production folds earlier messages only beyond 40 (`LAB_ASK_WINDOW`), so no "4 earlier messages" line shows (see the erratum).
+- The picture draws chapter 1 behind the chat (its text and the running head "loomings") under the header "Chapter 9 — The Sermon". The fixture is in chapter 9, as the header and the chat say; see the erratum. `pagination` keeps the picture's folios and the foot line of the common erratum.
 
 <a id="f198"></a>
 ### F198 — r8-talk-conn-d
@@ -13162,7 +13376,7 @@ Caption on the board: Minimised
 <a id="f203"></a>
 ### F203 — r8-talk-move-d
 
-[picture](../frames/09-asking/F203-r8-talk-move-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F203-r8-talk-move-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Talk moves the book, with undo
 
@@ -13174,6 +13388,7 @@ Caption on the board: Talk moves the book, with undo
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
 
 **Code.**
 - app/src/voice/tinctTools.ts:93-180 TINCT_VOICE_TOOLS (get_reading_history, open_tinct_view, set_tinct_theme, set_reader_font_size, set_audiobook_speed, get_tinct_info, undo_last_tinct_action)
@@ -13196,7 +13411,7 @@ Caption on the board: Talk moves the book, with undo
 | String | Status | Source or note |
 |---|---|---|
 | summary | production | app/src/i18n/readerCopy.ts:174 card.summary |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -13228,9 +13443,10 @@ Caption on the board: Talk moves the book, with undo
 **Fixture.**
 
 ```json
-{"id": "F203", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "talk": {"status": "speaking"}, "steps": [{"do": "key", "key": "t"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}], "pagination": {"folio": 10, "chapterPercent": 0}, "open": {"talk": true}}}
+{"id": "F203", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "talk": {"status": "speaking", "heard": "Go on to the next chapter.", "caption": "On to the next chapter.", "tool": "next_chapter"}, "steps": [{"do": "key", "key": "t"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-paragraph\"][data-chapter=\"2\"]"}], "pagination": {"folio": 11, "chapterPercent": 0}, "open": {"talk": true}}}
 ```
-- The canned Talk session must call the tool that moves the book to chapter 2 (production tool definitions in labAsk.ts:285).
+- The reader is in chapter 1 and opens Talk. The canned Talk session hears "Go on to the next chapter.", calls production's tool `next_chapter` (`app/src/lab/labAsk.ts:281-324`) and speaks "On to the next chapter." (`talk.heard`, `talk.tool`, `talk.caption`). The book moves to chapter 2; the last step waits for a paragraph of chapter 2.
+- A move by Talk is a direct arrival: chapter 2 opens on the left-hand page (rule 5.3). The picture draws it on the right, facing the end of chapter 1; see the erratum. The frame is compared `structural`.
 
 <a id="f204"></a>
 ### F204 — r8-talk-conn-p
@@ -13266,7 +13482,7 @@ Caption on the board: Connecting
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | talk | production | app/src/i18n/readerCopy.ts:31 menu.talk |
 | Connecting to AI… | production | app/src/lab/labVoiceCall.ts:34-35 LAB_CALL_COPY |
 | you are talking with an AI voice | new |  |
@@ -13324,7 +13540,7 @@ Caption on the board: Thinking
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | talk | production | app/src/i18n/readerCopy.ts:31 menu.talk |
 | Thinking | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
 | Mute | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
@@ -13381,7 +13597,7 @@ Caption on the board: Speaking
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | talk | production | app/src/i18n/readerCopy.ts:31 menu.talk |
 | Speaking | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
 | Mute | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
@@ -13438,7 +13654,7 @@ Caption on the board: Microphone off
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | talk | production | app/src/i18n/readerCopy.ts:31 menu.talk |
 | Microphone off | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
 | Unmute | production | app/src/lab/labVoiceCall.ts:47 LAB_CALL_COPY.unmute |
@@ -13494,7 +13710,7 @@ Caption on the board: Minimised
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | page 1 of 20 · 0% of chapter | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 | talk | production | app/src/i18n/readerCopy.ts:31 menu.talk |
 | listening | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
@@ -13685,9 +13901,9 @@ Caption on the board: No speech heard
 **Fixture.**
 
 ```json
-{"id": "F211", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"chat": true}}}
+{"id": "F211", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "key", "key": "c"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "click", "target": "[data-testid=\"nr-chat-mic\"]"}, {"do": "click", "target": "[data-testid=\"nr-chat-mic\"]"}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"no-speech\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"chat": true}}}
 ```
-- Dictation ends with no speech heard: the canned `/api/dictation` answer is empty.
+- Dictation heard nothing: the first click on the microphone starts the recording, the second stops it, and the canned `/api/dictation` answers `{ "text": "" }` (its default answer, `../build/STATE-PAGE.md` § 4). Production then shows "No speech heard. Tap the microphone to try again." (`app/src/lab/useLabDictation.ts`).
 
 <a id="f212"></a>
 ### F212 — r8-dict-listen-p
@@ -13715,7 +13931,7 @@ Caption on the board: Phone
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | chat | production | app/src/i18n/readerCopy.ts:30 menu.chat |
 | Listening — tap stop to finish | production | app/src/lab/LabAskPane.tsx:473 |
 
@@ -13780,7 +13996,7 @@ Caption on the board: Margin reader
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | ai narration | production | app/src/lab/labCopy.ts:70 aiNarration |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
@@ -13806,7 +14022,7 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F213", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 28, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 77}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F213", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 28, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 75}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
 
 <a id="f214"></a>
@@ -13873,7 +14089,7 @@ Caption on the board: Spread
 **Fixture.**
 
 ```json
-{"id": "F214", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "audio": {"status": "playing", "time": 144, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 101}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 2}}}
+{"id": "F214", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "audio": {"status": "playing", "time": 144, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 99}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 2}}}
 ```
 
 <a id="f215"></a>
@@ -13919,7 +14135,7 @@ Caption on the board: Phone
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | ai narration · loomings | production | app/src/lab/labCopy.ts:70 aiNarration |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
 
@@ -13940,7 +14156,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F215", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "time": 19, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 55}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F215", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "time": 19, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 53}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
 
 <a id="f216"></a>
@@ -13986,7 +14202,7 @@ Caption on the board: Margin reader, Dark
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | ai narration | production | app/src/lab/labCopy.ts:70 aiNarration |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
@@ -14012,7 +14228,7 @@ Caption on the board: Margin reader, Dark
 **Fixture.**
 
 ```json
-{"id": "F216", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 28, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 77}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F216", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 28, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 75}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
 
 <a id="f217"></a>
@@ -14079,7 +14295,7 @@ Caption on the board: Spread, Dark
 **Fixture.**
 
 ```json
-{"id": "F217", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "audio": {"status": "playing", "time": 144, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 101}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 2}}}
+{"id": "F217", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "audio": {"status": "playing", "time": 144, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 99}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 2}}}
 ```
 
 <a id="f218"></a>
@@ -14125,7 +14341,7 @@ Caption on the board: Phone, Dark
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | ai narration · loomings | production | app/src/lab/labCopy.ts:70 aiNarration |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
 
@@ -14146,7 +14362,7 @@ Caption on the board: Phone, Dark
 **Fixture.**
 
 ```json
-{"id": "F218", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "dark", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "time": 19, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 55}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F218", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "dark", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "time": 19, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 53}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
 
 <a id="f219"></a>
@@ -14187,7 +14403,7 @@ Caption on the board: Loading
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | cancel | new |  |
 | ai narration | production | app/src/lab/labCopy.ts:70 aiNarration |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
@@ -14257,7 +14473,7 @@ Caption on the board: Paused
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | ai narration | production | app/src/lab/labCopy.ts:70 aiNarration |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
@@ -14283,7 +14499,7 @@ Caption on the board: Paused
 **Fixture.**
 
 ```json
-{"id": "F220", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "paused", "time": 26, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 72}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F220", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "paused", "time": 26, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 70}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
 
 <a id="f221"></a>
@@ -14456,7 +14672,7 @@ Caption on the board: Phone, loading
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | cancel | new |  |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
 
@@ -14519,7 +14735,7 @@ Caption on the board: Phone, paused
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | ai narration · loomings | production | app/src/lab/labCopy.ts:70 aiNarration |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
 
@@ -14540,7 +14756,7 @@ Caption on the board: Phone, paused
 **Fixture.**
 
 ```json
-{"id": "F224", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "paused", "time": 19, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 55}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F224", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "paused", "time": 19, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 53}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
 
 <a id="f225"></a>
@@ -14557,6 +14773,7 @@ Caption on the board: 0:08
 | The frame shows | Build | Rule |
 |---|---|---|
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
+| The wash covers "precisely—", part of a word | The whole word is washed: "precisely—having" (a word is what stands between two white spaces) | rule 13.5 |
 
 **Code.**
 - app/src/lab/lab.css:371-416 (.lab-hearing-line, .lab-hearing-word, .lab-passage.is-hearing .lab-hearing-word.is-spoken)
@@ -14576,7 +14793,7 @@ Caption on the board: 0:08
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | ai narration · loomings | production | app/src/lab/labCopy.ts:70 aiNarration |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
 
@@ -14594,7 +14811,7 @@ Caption on the board: 0:08
 **Fixture.**
 
 ```json
-{"id": "F225", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "time": 3, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 10}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F225", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "time": 3, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 9}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
 
 <a id="f226"></a>
@@ -14630,7 +14847,7 @@ Caption on the board: 0:27
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | ai narration · loomings | production | app/src/lab/labCopy.ts:70 aiNarration |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
 
@@ -14648,7 +14865,7 @@ Caption on the board: 0:27
 **Fixture.**
 
 ```json
-{"id": "F226", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "time": 12, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 33}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F226", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "time": 12, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 31}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
 
 <a id="f227"></a>
@@ -14684,7 +14901,7 @@ Caption on the board: 0:55
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | ai narration · loomings | production | app/src/lab/labCopy.ts:70 aiNarration |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
 
@@ -14702,7 +14919,7 @@ Caption on the board: 0:55
 **Fixture.**
 
 ```json
-{"id": "F227", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "time": 24, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 67}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F227", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "time": 24, "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 65}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
 
 <a id="f228"></a>
@@ -14739,7 +14956,7 @@ Caption on the board: Rises from the ribbon
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | ai narration | production | app/src/lab/labCopy.ts:70 aiNarration |
 | speed | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
@@ -14763,7 +14980,7 @@ Caption on the board: Rises from the ribbon
 **Fixture.**
 
 ```json
-{"id": "F228", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 28, "duration": 852, "speed": 1.25, "at": {"paragraph": 0, "word": 77}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "click", "target": "[data-testid=\"nr-ribbon-speed\"]"}]}}
+{"id": "F228", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 28, "duration": 852, "speed": 1.25, "at": {"paragraph": 0, "word": 75}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "click", "target": "[data-testid=\"nr-ribbon-speed\"]"}]}}
 ```
 
 <a id="f229"></a>
@@ -14821,7 +15038,7 @@ Caption on the board: Spread
 **Fixture.**
 
 ```json
-{"id": "F229", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "audio": {"status": "playing", "time": 144, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 101}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "click", "target": "[data-testid=\"nr-ribbon-speed\"]"}], "header": "quiet", "pagination": {"folio": 2}}}
+{"id": "F229", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "audio": {"status": "playing", "time": 144, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 99}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "click", "target": "[data-testid=\"nr-ribbon-speed\"]"}], "header": "quiet", "pagination": {"folio": 2}}}
 ```
 
 <a id="f230"></a>
@@ -14859,7 +15076,7 @@ Caption on the board: Dark, 1.5×
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | ai narration | production | app/src/lab/labCopy.ts:70 aiNarration |
 | speed | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
@@ -14883,7 +15100,7 @@ Caption on the board: Dark, 1.5×
 **Fixture.**
 
 ```json
-{"id": "F230", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "duration": 852, "speed": 1.5, "at": {"paragraph": 0, "word": 77}, "time": 28}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "click", "target": "[data-testid=\"nr-ribbon-speed\"]"}]}}
+{"id": "F230", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "duration": 852, "speed": 1.5, "at": {"paragraph": 0, "word": 75}, "time": 28}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "click", "target": "[data-testid=\"nr-ribbon-speed\"]"}]}}
 ```
 
 <a id="f231"></a>
@@ -14921,7 +15138,7 @@ Caption on the board: Phone
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | ai narration · loomings | production | app/src/lab/labCopy.ts:70 aiNarration |
 | speed | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
@@ -14940,7 +15157,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F231", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 55}, "time": 19}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "click", "target": "[data-testid=\"nr-ribbon-speed\"]"}]}}
+{"id": "F231", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 53}, "time": 19}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "click", "target": "[data-testid=\"nr-ribbon-speed\"]"}]}}
 ```
 
 <a id="f232"></a>
@@ -14979,7 +15196,7 @@ Caption on the board: Phone, Dark
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | ai narration · loomings | production | app/src/lab/labCopy.ts:70 aiNarration |
 | speed | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
@@ -14998,7 +15215,7 @@ Caption on the board: Phone, Dark
 **Fixture.**
 
 ```json
-{"id": "F232", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "dark", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 55}, "time": 19}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "click", "target": "[data-testid=\"nr-ribbon-speed\"]"}]}}
+{"id": "F232", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "dark", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 53}, "time": 19}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "click", "target": "[data-testid=\"nr-ribbon-speed\"]"}]}}
 ```
 
 <a id="f233"></a>
@@ -15055,7 +15272,7 @@ Caption on the board: You read elsewhere; one link back
 **Fixture.**
 
 ```json
-{"id": "F233", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 110}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "scroll", "paragraph": 0, "top": -129}, {"do": "wait", "for": "[data-testid=\"nr-ribbon-return\"]"}]}}
+{"id": "F233", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 108}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "scroll", "paragraph": 0, "top": -129}, {"do": "wait", "for": "[data-testid=\"nr-ribbon-return\"]"}]}}
 ```
 - The reader has scrolled away from the voice, towards the start of the chapter. The link "back to the voice ↓" shows 500 ms after the scroll ends (`../spec/INTERACTION.md` R-139).
 - The voice stands at the word "gone?" of paragraph 2 (`audio.at`); the step `scroll` moves the view away from it after the voice has started, and the last step waits for the link "back to the voice ↓".
@@ -15122,7 +15339,7 @@ Caption on the board: The text follows the voice
 **Fixture.**
 
 ```json
-{"id": "F234", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 148, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 110}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 1, "top": -83}}}
+{"id": "F234", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 148, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 108}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 1, "top": -83}}}
 ```
 
 <a id="f235"></a>
@@ -15163,7 +15380,7 @@ Caption on the board: Chapter end: a short rest
 | String | Status | Source or note |
 |---|---|---|
 | summary · next chapter → | new | Made from production's "Summary" (readerCopy.ts:174 card.summary) and "Next chapter" (readerCopy.ts:252 end.next). |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The frame draws another wording; "primer · summary" is the line under every chapter head (../DESIGN-RULES.md 8.2, ../ERRATA.md). |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. The frame draws another wording; "primer · summary" is the line under every chapter head (../DESIGN-RULES.md 8.2, ../ERRATA.md). |
 | ai narration | production | app/src/lab/labCopy.ts:70 aiNarration |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
@@ -15229,7 +15446,7 @@ Caption on the board: Next chapter: title read
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The frame draws another wording; "primer · summary" is the line under every chapter head (../DESIGN-RULES.md 8.2, ../ERRATA.md). |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. The frame draws another wording; "primer · summary" is the line under every chapter head (../DESIGN-RULES.md 8.2, ../ERRATA.md). |
 | ai narration | production | app/src/lab/labCopy.ts:70 aiNarration |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
@@ -15254,7 +15471,7 @@ Caption on the board: Next chapter: title read
 **Fixture.**
 
 ```json
-{"id": "F236", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 1, "duration": 544, "speed": 1, "at": {"title": true, "word": 0}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 0, "top": 470}}}
+{"id": "F236", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 1, "duration": 544, "speed": 1, "at": {"title": true, "word": 3}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 0, "top": 470}}}
 ```
 - The voice is reading the chapter title of the next chapter (first clip).
 
@@ -15437,13 +15654,13 @@ Caption on the board: Next spread
 **Fixture.**
 
 ```json
-{"id": "F239", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "audio": {"status": "playing", "time": 250, "duration": 852, "speed": 1, "at": {"paragraph": 5, "word": 25}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 4}}}
+{"id": "F239", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 3}, "audio": {"status": "playing", "time": 250, "duration": 852, "speed": 1, "at": {"paragraph": 5, "word": 25}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 4}}}
 ```
 
 <a id="f240"></a>
 ### F240 — end-s-book-rest
 
-[picture](../frames/10-audio/F240-end-s-book-rest.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F240-end-s-book-rest.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Chapter end
 
@@ -15457,6 +15674,7 @@ Caption on the board: Chapter end
 | "summary · next chapter →" at the end of chapter 1 while chapter 2 opens on the facing page | "summary" alone | rule 8.4 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 | Book shadow `rgba(0,0,0,.5)` and cloth sheen from `rgba(255,240,210,.06)` in the audio frames | Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` | rule 2.3 |
+| The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
 
 **Code.**
 - app/src/lab/useLabListen.ts:176, :227 nextChapterAudio, :977 and :1251 (the chapter boundary is "a clip boundary like any other": no pause), :216 titleClip, :1681-1687 includeTitleAtChapterStart
@@ -15477,7 +15695,7 @@ Caption on the board: Chapter end
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The frame draws another wording; "primer · summary" is the line under every chapter head (../DESIGN-RULES.md 8.2, ../ERRATA.md). |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. The frame draws another wording; "primer · summary" is the line under every chapter head (../DESIGN-RULES.md 8.2, ../ERRATA.md). |
 | ai narration | production | app/src/lab/labCopy.ts:70 aiNarration |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
 | summary | production | app/src/i18n/readerCopy.ts:174 card.summary |
@@ -15505,11 +15723,12 @@ Caption on the board: Chapter end
 {"id": "F240", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 14}, "audio": {"status": "playing", "time": 852, "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 10}}}
 ```
 - The voice has reached the chapter's end and is in its 2000 ms rest (../DESIGN-RULES.md 13.8): `time` equals `duration`.
+- The fixture opens the chapter at its last paragraph. Which side its last page stands on depends on the built pagination; the picture draws it on the left with the next head facing it. See the erratum. The frame is compared `structural`.
 
 <a id="f241"></a>
 ### F241 — end-s-book-title
 
-[picture](../frames/10-audio/F241-end-s-book-title.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F241-end-s-book-title.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Next chapter
 
@@ -15523,6 +15742,7 @@ Caption on the board: Next chapter
 | "summary · next chapter →" at the end of chapter 1 while chapter 2 opens on the facing page | "summary" alone | rule 8.4 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 | Book shadow `rgba(0,0,0,.5)` and cloth sheen from `rgba(255,240,210,.06)` in the audio frames | Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` | rule 2.3 |
+| The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
 
 **Code.**
 - app/src/lab/useLabListen.ts:176, :227 nextChapterAudio, :977 and :1251 (the chapter boundary is "a clip boundary like any other": no pause), :216 titleClip, :1681-1687 includeTitleAtChapterStart
@@ -15543,7 +15763,7 @@ Caption on the board: Next chapter
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The frame draws another wording; "primer · summary" is the line under every chapter head (../DESIGN-RULES.md 8.2, ../ERRATA.md). |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. The frame draws another wording; "primer · summary" is the line under every chapter head (../DESIGN-RULES.md 8.2, ../ERRATA.md). |
 | ai narration | production | app/src/lab/labCopy.ts:70 aiNarration |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
 | summary | production | app/src/i18n/readerCopy.ts:174 card.summary |
@@ -15566,14 +15786,15 @@ Caption on the board: Next chapter
 **Fixture.**
 
 ```json
-{"id": "F241", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "time": 1, "duration": 544, "speed": 1, "at": {"title": true, "word": 0}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 10}}}
+{"id": "F241", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "time": 1, "duration": 544, "speed": 1, "at": {"title": true, "word": 3}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 11}}}
 ```
 - The voice is reading the chapter title of the next chapter (first clip).
+- The fixture opens the chapter directly, so it opens on the left-hand page (rule 5.3); `pagination.folio` is the folio of that page. The picture draws the head on the right, facing the end of the chapter before; see the erratum. The frame is compared `structural`.
 
 <a id="f242"></a>
 ### F242 — end-s-book-end
 
-[picture](../frames/10-audio/F242-end-s-book-end.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S5 audio · judged in S5 · compare: pixel · owner's sample
+[picture](../frames/10-audio/F242-end-s-book-end.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S5 audio · judged in S5 · compare: structural · owner's sample
 
 Caption on the board: End of the book
 
@@ -15587,6 +15808,7 @@ Caption on the board: End of the book
 | Ribbon link "back to library" | "back to the library" | rule 13.4a |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 | Book shadow `rgba(0,0,0,.5)` and cloth sheen from `rgba(255,240,210,.06)` in the audio frames | Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` | rule 2.3 |
+| The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
 
 **Code.**
 - app/src/lab/useLabListen.ts:176, :227 nextChapterAudio, :977 and :1251 (the chapter boundary is "a clip boundary like any other": no pause), :216 titleClip, :1681-1687 includeTitleAtChapterStart
@@ -15609,7 +15831,7 @@ Caption on the board: End of the book
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The frame draws another wording; "primer · summary" is the line under every chapter head (../DESIGN-RULES.md 8.2, ../ERRATA.md). |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. The frame draws another wording; "primer · summary" is the line under every chapter head (../DESIGN-RULES.md 8.2, ../ERRATA.md). |
 | summary | production | app/src/i18n/readerCopy.ts:174 card.summary |
 | the end · moby-dick | new |  |
 | replay | new |  |
@@ -15633,10 +15855,12 @@ Caption on the board: End of the book
 **Fixture.**
 
 ```json
-{"id": "F242", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 2}, "audio": {"status": "ended", "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 656}}}
+{"id": "F242", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 2, "word": 230}, "audio": {"status": "ended", "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 656}}}
 ```
 - Chapter 136 is the Epilogue, the last chapter of Moby-Dick (135 numbered chapters plus the Epilogue). Check the number against the edition file.
 - The last chapter has ended: the ribbon shows the end-of-book line (../spec/INTERACTION.md R-141).
+- `place.word` 230 of 240 in the last paragraph: the book opens on the Epilogue's last page, wherever the built pagination breaks that paragraph.
+- The fixture opens the chapter at its last paragraph. Which side its last page stands on depends on the built pagination; the picture draws it on the left with the next head facing it. See the erratum. The frame is compared `structural`.
 
 <a id="f243"></a>
 ### F243 — end-p-book-turn
@@ -15693,7 +15917,7 @@ Caption on the board: The page slides
 **Fixture.**
 
 ```json
-{"id": "F243", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "motion": {"id": "M-06", "progress": 0.5}, "audio": {"status": "playing", "time": 109, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 12}}, "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F243", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.5}, "audio": {"status": "playing", "time": 109, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 12}}, "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
 
 <a id="f244"></a>
@@ -15748,7 +15972,7 @@ Caption on the board: Next page
 **Fixture.**
 
 ```json
-{"id": "F244", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "audio": {"status": "playing", "time": 109, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 13}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F244", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "audio": {"status": "playing", "time": 109, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 13}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
 
 <a id="f245"></a>
@@ -15848,7 +16072,7 @@ Caption on the board: Next chapter
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The frame draws another wording; "primer · summary" is the line under every chapter head (../DESIGN-RULES.md 8.2, ../ERRATA.md). |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. The frame draws another wording; "primer · summary" is the line under every chapter head (../DESIGN-RULES.md 8.2, ../ERRATA.md). |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
 | 2 · The Carpet-Bag | new | The pill reads number then name (../DESIGN-RULES.md 7.1). |
 | ai narration · the carpet-bag | new | The ribbon label names the chapter being read (../DESIGN-RULES.md 13.1). |
@@ -15871,7 +16095,7 @@ Caption on the board: Next chapter
 **Fixture.**
 
 ```json
-{"id": "F246", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "time": 1, "duration": 544, "speed": 1, "at": {"title": true, "word": 0}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F246", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "playing", "time": 1, "duration": 544, "speed": 1, "at": {"title": true, "word": 3}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
 - The voice is reading the chapter title of the next chapter (first clip).
 
@@ -15932,10 +16156,11 @@ Caption on the board: End of the book
 **Fixture.**
 
 ```json
-{"id": "F247", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 2}, "audio": {"status": "ended", "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F247", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 2, "word": 230}, "audio": {"status": "ended", "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
 - Chapter 136 is the Epilogue, the last chapter of Moby-Dick (135 numbered chapters plus the Epilogue). Check the number against the edition file.
 - The last chapter has ended: the ribbon shows the end-of-book line (../spec/INTERACTION.md R-141).
+- `place.word` 230 of 240 in the last paragraph: the book opens on the Epilogue's last page, wherever the built pagination breaks that paragraph.
 
 <a id="f248"></a>
 ### F248 — n8-s-guest
@@ -16036,7 +16261,7 @@ Caption on the board: Phone
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | 5 free minutes used today | new |  |
 | create a free account | production | app/src/lab/labCopy.ts:97 savePlaceLink |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
@@ -16057,7 +16282,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F249", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"page": 0}, "audio": {"status": "trial-ended", "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 55}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F249", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"page": 0}, "audio": {"status": "trial-ended", "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 53}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
 
 <a id="f250"></a>
@@ -16212,6 +16437,12 @@ Caption on the board: Could not be loaded
 
 **Shows.** Two-page spread with an explain card hanging from the header over the right page: label "explain", ×, the italic grey line "The answer could not be loaded. Please try again." and the teal action "try again"; the ask field stays at the card's foot.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The card that is waiting (F108) or failed (F252, F268) is drawn as saved card 4: number 4 lit in the left margin, "lath and plaster" underlined, numbers 5 and 6 on the right page | The card is a fresh one: the steps select "lath and plaster" and choose Explain. Nothing is saved until an answer arrives, so its passage carries the thin first pass and no underline and has no margin number. The left margin shows 1, 2, 3; the right page shows 4 and 5 | rule 5.5a, 11.3, `spec/INTERACTION.md` R-110 |
+
 **Code.**
 - app/src/lab/labCompanion.ts:297-311 class LabChatError ("The answer service is busy. Please try again shortly." :306, "The answer was interrupted. Please try again." :309)
 - app/src/i18n/readerCopy.ts:186-188 card.tryAgain "Try again", card.retry "Retry", card.loadFailed "The answer could not be loaded. Please try again."
@@ -16263,8 +16494,9 @@ Caption on the board: Could not be loaded
 **Fixture.**
 
 ```json
-{"id": "F252", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "ai": {"kind": "explain", "mode": "error", "error": "server"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"2\"]", "from": 527, "to": 543}, {"do": "click", "target": "[data-testid=\"nr-selection-explain\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The answer could not be loaded. Please try again.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "explain"}}}
+{"id": "F252", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "explain", "mode": "error", "error": "server"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"2\"]", "from": 527, "to": 543}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-explain\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"explain\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 4}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 5}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 6}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "explain"}}}
 ```
+- The card is a fresh one: the steps select "lath and plaster" (paragraph 2, characters 527 to 543) and choose Explain. The passage has no saved mark, so the marks are 1 to 3 on the left page and 4 and 5 on the right (see the erratum).
 
 <a id="f253"></a>
 ### F253 — ai-busy-mr
@@ -16327,9 +16559,9 @@ Caption on the board: Busy
 **Fixture.**
 
 ```json
-{"id": "F253", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"routes": {"/api/lab-chat": 429}, "ai": {"kind": "ask", "mode": "error", "error": "server"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "marks": "moby-ch1-d", "scroll": {"paragraph": 2, "top": -46}, "open": {"card": "ask"}}}
+{"id": "F253", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "ask", "mode": "error", "error": "overloaded"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "marks": "moby-ch1-d", "scroll": {"paragraph": 2, "top": -46}, "open": {"card": "ask"}}}
 ```
-- "Busy" is the Worker's 429/503 answer: set `routes` for the AI route to 429.
+- "The answer service is busy. Please try again shortly." is production's line for the failure type `overloaded_error`: `ai.error` is `overloaded`.
 
 <a id="f254"></a>
 ### F254 — ai-fail-p
@@ -16447,9 +16679,10 @@ Caption on the board: Kept on this device only
 **Fixture.**
 
 ```json
-{"id": "F255", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "routes": {"/rest/v1/rpc/commit_user_data": 500}, "ai": {"kind": "explain", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-number=\"4\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "Kept on this device only: it could not be saved to your account.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "explain"}}}
+{"id": "F255", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "routes": {"/rest/v1/rpc/commit_user_data": 500}, "ai": {"kind": "explain", "mode": "done", "text": "explain-lath"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"2\"]", "from": 527, "to": 543}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-explain\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"explain\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "explain"}}}
 ```
 - The card answers and is kept on the device, then the account write fails: the Supabase `commit_user_data` call answers 500 (cards are stored with chat history: useLabAsk.ts:438-460, labChatHistory.ts).
+- The card is a fresh one: the steps select "lath and plaster" (paragraph 2, characters 527 to 543) and choose Explain. The passage has no saved mark, so the marks are 1 to 3 on the left page and 4 and 5 on the right (see the erratum).
 
 <a id="f256"></a>
 ### F256 — r8-chat-fail-d
@@ -16527,7 +16760,7 @@ Caption on the board: Chat could not answer
 <a id="f257"></a>
 ### F257 — r8-chat-busy-p
 
-[picture](../frames/11-wrong/F257-r8-chat-busy-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F257-r8-chat-busy-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Chat busy, phone
 
@@ -16537,7 +16770,7 @@ Caption on the board: Chat busy, phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| The busy line below the fold of the chat card | After the failure the thread scrolls so the line is in view | `../states/STATES.md` F257 (designer default) |
+| The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -16561,7 +16794,7 @@ Caption on the board: Chat busy, phone
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | chat | production | app/src/i18n/readerCopy.ts:30 menu.chat |
 | Ask a follow-up | production | app/src/i18n/readerCopy.ts:182 card.followPlaceholder |
 
@@ -16587,9 +16820,10 @@ Caption on the board: Chat busy, phone
 **Fixture.**
 
 ```json
-{"id": "F257", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "chat": "moby-ch1-3-turns", "routes": {"/api/lab-chat": 429}, "ai": {"kind": "ask", "mode": "error", "error": "server"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"chat": true}}}
+{"id": "F257", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "chat": "moby-ch1-2-turns", "ai": {"kind": "ask", "mode": "error", "error": "busy"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "type", "target": "[data-testid=\"nr-chat-input\"]", "text": "Is Ishmael serious about the pistol and ball?"}, {"do": "key", "key": "Enter"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"chat": true}}}
 ```
-- The last question in the canned chat is sent again so the busy answer (HTTP 429) shows: write the type and Enter steps on `nr-chat-input` once the canned file `moby-ch1-3-turns` fixes the question text.
+- The canned chat holds two exchanges; the third question is typed and sent by the steps, so a request is in flight.
+- "Chat is busy. Please try again in a minute." is production's line for the failure type `rate_limit_error`: `ai.error` is `busy`.
 
 <a id="f258"></a>
 ### F258 — r8-talk-lost-d
@@ -16780,7 +17014,7 @@ Caption on the board: Phone
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | talk | production | app/src/i18n/readerCopy.ts:31 menu.talk |
 | Disconnected | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY.disconnected |
 | Microphone disconnected. Reconnect to continue. | production | app/src/voice/GrokVoiceSessionController.ts:385 |
@@ -16803,7 +17037,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F260", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "error"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"talk": true}}}
+{"id": "F260", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "error", "caption": "Microphone disconnected. Reconnect to continue."}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"talk": true}}}
 ```
 - `talk.status: "error"` here means the call dropped with the reconnect offer (production call status "disconnected").
 
@@ -16843,7 +17077,7 @@ Caption on the board: Phone, microphone
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | talk | production | app/src/i18n/readerCopy.ts:31 menu.talk |
 | Microphone access is blocked | production | app/src/voice/microphoneRequest.ts:24 (first sentence, as the heading) |
 | Allow the microphone for this site in your browser settings, then tap Talk again. | production | app/src/voice/microphoneRequest.ts:24 (second sentence) |
@@ -17097,7 +17331,7 @@ Caption on the board: Stopped loading
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | audio stopped loading | production | app/src/lab/useLabListen.ts:2054 |
 | retry | production | app/src/lab/LabApp.tsx:8641 ("Retry") |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
@@ -17122,7 +17356,7 @@ Caption on the board: Stopped loading
 **Fixture.**
 
 ```json
-{"id": "F265", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "error", "time": 148, "duration": 852, "speed": 1, "error": "stalled", "at": {"paragraph": 0, "word": 72}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F265", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "error", "time": 148, "duration": 852, "speed": 1, "error": "stalled", "at": {"paragraph": 0, "word": 70}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
 - Narration error "stalled" (`audio.error`; production codes in useLabListen.ts).
 
@@ -17140,6 +17374,7 @@ Caption on the board: No audio for this chapter
 | The frame shows | Build | Rule |
 |---|---|---|
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
+| The grey trail to "regulating" and the wash on it although narration never began; F267 also draws the original's text while the reader is in Modern English | No word was spoken, so the text has no trail and no wash; F267 shows the Modern English text. The page text is a book-text region: with and without the trail its mean colour differs by 1 to 2 of 255, inside the tolerance, so nothing is declared | rule 13.5 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:8634-8642 inline row `lab-narration-error` (message, `lab-narration-retry` "Retry", dismiss ×)
@@ -17164,7 +17399,7 @@ Caption on the board: No audio for this chapter
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | no audio for this chapter yet | new |  |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
 
@@ -17184,9 +17419,9 @@ Caption on the board: No audio for this chapter
 **Fixture.**
 
 ```json
-{"id": "F266", "book": "moby-dick", "chapter": 12, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "error", "duration": 852, "speed": 1, "unavailable": "chapter", "at": {"paragraph": 0, "word": 55, "chapter": 1}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F266", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "error", "duration": 852, "speed": 1, "unavailable": "chapter"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
-- No narration for this chapter (`audio.unavailable`): `/api/narration/ensure` answers "unavailable" for it.
+- No narration for this chapter (`audio.unavailable`): `/api/narration/ensure` answers "unavailable" for it. No word was spoken, so the fixture names no word (`audio.at`).
 
 <a id="f267"></a>
 ### F267 — n8-p-uned
@@ -17202,6 +17437,7 @@ Caption on the board: No audio for this edition
 | The frame shows | Build | Rule |
 |---|---|---|
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
+| The grey trail to "regulating" and the wash on it although narration never began; F267 also draws the original's text while the reader is in Modern English | No word was spoken, so the text has no trail and no wash; F267 shows the Modern English text. The page text is a book-text region: with and without the trail its mean colour differs by 1 to 2 of 255, inside the tolerance, so nothing is declared | rule 13.5 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:8634-8642 inline row `lab-narration-error` (message, `lab-narration-retry` "Retry", dismiss ×)
@@ -17226,7 +17462,7 @@ Caption on the board: No audio for this edition
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | no audio for this edition yet | new |  |
 | listen to the original | new |  |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
@@ -17248,9 +17484,9 @@ Caption on the board: No audio for this edition
 **Fixture.**
 
 ```json
-{"id": "F267", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "error", "duration": 852, "speed": 1, "unavailable": "edition", "at": {"paragraph": 0, "word": 55}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F267", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "audio": {"status": "error", "duration": 852, "speed": 1, "unavailable": "edition"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
-- No narration for this edition (`audio.unavailable`): `/api/narration/ensure` answers "unavailable" for it.
+- No narration for this edition (`audio.unavailable`): `/api/narration/ensure` answers "unavailable" for it. No word was spoken, so the fixture names no word (`audio.at`).
 
 <a id="f268"></a>
 ### F268 — ai-off-sp
@@ -17260,6 +17496,12 @@ Caption on the board: No audio for this edition
 Caption on the board: Explain needs a connection
 
 **Shows.** Two-page spread offline: a small card "explain ×" with one italic grey line "Explain needs a connection. You can keep reading." and no ask field.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The card that is waiting (F108) or failed (F252, F268) is drawn as saved card 4: number 4 lit in the left margin, "lath and plaster" underlined, numbers 5 and 6 on the right page | The card is a fresh one: the steps select "lath and plaster" and choose Explain. Nothing is saved until an answer arrives, so its passage carries the thin first pass and no underline and has no margin number. The left margin shows 1, 2, 3; the right page shows 4 and 5 | rule 5.5a, 11.3, `spec/INTERACTION.md` R-110 |
 
 **Code.**
 - app/src/lab/labCopy.ts:71 askUnavailable, :74 offlineCast "You can read this introduction now. Chat needs a connection."
@@ -17308,8 +17550,9 @@ Caption on the board: Explain needs a connection
 **Fixture.**
 
 ```json
-{"id": "F268", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "network": "offline", "ai": {"kind": "explain", "mode": "error", "error": "offline"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"2\"]", "from": 527, "to": 543}, {"do": "click", "target": "[data-testid=\"nr-selection-explain\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "Explain needs a connection. You can keep reading.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "explain"}}}
+{"id": "F268", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "network": "offline", "ai": {"kind": "explain", "mode": "error", "error": "offline"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"2\"]", "from": 527, "to": 543}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-explain\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"explain\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 4}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 5}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 6}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "explain"}}}
 ```
+- The card is a fresh one: the steps select "lath and plaster" (paragraph 2, characters 527 to 543) and choose Explain. The passage has no saved mark, so the marks are 1 to 3 on the left page and 4 and 5 on the right (see the erratum).
 
 <a id="f269"></a>
 ### F269 — r8-off-chat-p
@@ -17340,7 +17583,7 @@ Caption on the board: Chat
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | chat | production | app/src/i18n/readerCopy.ts:30 menu.chat |
 | Ask about Chapter 1 — Loomings… | production | app/src/lab/LabApp.tsx:7174 composerPlaceholder "Ask about {chapter}…" |
 | Chat needs a connection. You can keep reading. | new |  |
@@ -17378,6 +17621,7 @@ Caption on the board: Audio
 | The frame shows | Build | Rule |
 |---|---|---|
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
+| The grey trail to "regulating" and the wash on it although narration never began; F267 also draws the original's text while the reader is in Modern English | No word was spoken, so the text has no trail and no wash; F267 shows the Modern English text. The page text is a book-text region: with and without the trail its mean colour differs by 1 to 2 of 255, inside the tolerance, so nothing is declared | rule 13.5 |
 
 **Code.**
 - app/src/lab/labCopy.ts:71 askUnavailable, :74 offlineCast "You can read this introduction now. Chat needs a connection."
@@ -17400,7 +17644,7 @@ Caption on the board: Audio
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | audio needs a connection | new |  |
 | downloaded chapters | new |  |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
@@ -17421,13 +17665,14 @@ Caption on the board: Audio
 **Fixture.**
 
 ```json
-{"id": "F270", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "network": "offline", "audio": {"status": "error", "duration": 852, "speed": 1, "at": {"paragraph": 0, "word": 55}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F270", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "network": "offline", "audio": {"status": "error", "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
+- The device is offline before ▶ is pressed, so no word was spoken and the fixture names no word (`audio.at`).
 
 <a id="f271"></a>
 ### F271 — e-offline
 
-[picture](../frames/11-wrong/F271-e-offline.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition original-en · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel · owner's sample
+[picture](../frames/11-wrong/F271-e-offline.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel · owner's sample
 
 Caption on the board: Offline
 
@@ -17481,7 +17726,7 @@ Caption on the board: Offline
 **Fixture.**
 
 ```json
-{"id": "F271", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"network": "offline", "firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
+{"id": "F271", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"network": "offline", "firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
 ```
 - The book's text is not stored on the device and the device is offline: the edition file request fails.
 
@@ -17492,13 +17737,13 @@ Caption on the board: Offline
 
 Caption on the board: Text on its way
 
-**Shows.** Two-page spread while the next chapter's text is still on its way. The frame draws the left page blank (an erratum: it carries the end of chapter 1, as F240). The right page shows "CHAPTER 2.", "The Carpet-Bag." and grey bars in place of the lines; folio 11; foot "0% of chapter".
+**Shows.** Two-page spread while the next chapter's text is still on its way. The frame draws the left page blank and the loading chapter on the right (an erratum: reached from contents, the loading chapter opens on the left-hand page and the right-hand page carries bars). The right page shows "CHAPTER 2.", "The Carpet-Bag." and grey bars in place of the lines; folio 11; foot "0% of chapter".
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| The left page blank while chapter 2 loads | The left page carries the end of chapter 1, as F240 draws it: the fixture reaches chapter 2 by a page turn from chapter 1's last left-hand page. The frame is compared `structural` | rule 5.3 |
+| The left page blank while chapter 2 loads on the right page | The fixture goes to chapter 2 from contents, and its text never arrives. Arriving directly, the loading chapter opens on the left-hand page: its head, the square for the initial and the bars. The right-hand page carries bars over its whole text block (`../states/NEW-BEHAVIOUR.md` N-11). No page is blank. The frame is compared `structural` | rule 5.3 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:2480-2510 (chapter load and its failure path)
@@ -17517,7 +17762,7 @@ Caption on the board: Text on its way
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -17540,10 +17785,10 @@ Caption on the board: Text on its way
 **Fixture.**
 
 ```json
-{"id": "F272", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 14}, "routes": {"/data/editions-chapters/moby-dick-original-en/ch0002.json": "hang"}, "pagination": {"folio": 10, "chapterPercent": 0}}}
+{"id": "F272", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "routes": {"/data/editions-chapters/moby-dick-original-en/ch0002.json": "hang"}, "pagination": {"folio": 11, "chapterPercent": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"The Carpet-Bag\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]", "gone": true}, {"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}]}}
 ```
-- The chapter's text never arrives: every request under `/data/editions-chapters/moby-dick-original-en/` hangs (labOfflineBook.ts:61).
-- The fixture opens chapter 1 at its last paragraph, which stands on chapter 1's last left-hand page. The file of chapter 2 never arrives (`routes`), so the facing page shows chapter 2 loading. A reader reaches the same spread by a page turn inside chapter 1.
+- The reader is in chapter 1 and chooses chapter 2 in contents. The file of chapter 2 never arrives (`routes`: the request hangs), so the reader shows chapter 2 loading: its head, and bars in place of the lines.
+- Arriving from contents is a direct arrival: the loading chapter opens on the left-hand page (rule 5.3), and the right-hand page carries bars (`../states/NEW-BEHAVIOUR.md` N-11). The picture draws the left page blank and the head on the right; see the erratum. `pagination.folio` is the folio of the left-hand page, 11.
 
 <a id="f273"></a>
 ### F273 — err-ed-sp
@@ -17594,7 +17839,7 @@ Caption on the board: Edition unavailable
 **Fixture.**
 
 ```json
-{"id": "F273", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"routes": {"/data/editions/moby-dick-original-en.json": 500}}}
+{"id": "F273", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"routes": {"/data/editions/moby-dick-original-en.json": 500}}}
 ```
 - The edition file fails to load.
 
@@ -17643,9 +17888,9 @@ Caption on the board: Chapter unavailable, phone
 **Fixture.**
 
 ```json
-{"id": "F274", "book": "moby-dick", "chapter": 12, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "routes": {"/data/editions-chapters/moby-dick-original-en/": 500}}}
+{"id": "F274", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 0}, "routes": {"/data/editions-chapters/moby-dick-original-en/ch0012.json": 500}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"Biographical\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]", "gone": true}]}}
 ```
-- The chapter file fails to load while the saved place is in chapter 4.
+- The reader is in chapter 4. Only the file of chapter 12 fails to load; the steps open contents and choose chapter 12, so the jump fails and the place in chapter 4 is the one to go back to.
 
 <a id="limits"></a>
 ## Limits & accounts (`limits`)
@@ -17713,7 +17958,7 @@ Caption on the board: The eleventh question
 **Fixture.**
 
 ```json
-{"id": "F275", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "place": {"page": 2}, "guestAiActions": 10, "ai": {"kind": "ask", "mode": "error", "error": "guest-limit"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "marks": "moby-ch1-b", "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "ask"}}}
+{"id": "F275", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "place": {"page": 1}, "guestAiActions": 10, "ai": {"kind": "ask", "mode": "error", "error": "guest-limit"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "marks": "moby-ch1-b", "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "ask"}}}
 ```
 
 <a id="f276"></a>
@@ -18012,7 +18257,7 @@ Caption on the board: Talk, phone
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | talk | production | app/src/i18n/readerCopy.ts:31 menu.talk |
 | That was today’s two minutes of Talk | new |  |
 | create a free account to keep talking · create one · sign in | new |  |
@@ -18074,7 +18319,7 @@ Caption on the board: Running low
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -18111,7 +18356,7 @@ Caption on the board: Running low
 **Fixture.**
 
 ```json
-{"id": "F281", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "allowance": {"usedFraction": 0.9, "state": "low", "hasTopUp": false, "resetsAt": "2027-01-01T00:00:00Z"}, "ai": {"kind": "primer", "mode": "done"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "pagination": {"chapterPercent": 0, "folio": 0}, "open": {"card": "primer"}}}
+{"id": "F281", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "allowance": {"usedFraction": 0.9, "state": "low", "hasTopUp": false, "resetsAt": "2027-01-01T00:00:00Z"}, "ai": {"kind": "primer", "mode": "done", "text": "primer-ch1"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-primer-line-primer\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"primer\"]"}], "pagination": {"chapterPercent": 0, "folio": 0}, "open": {"card": "primer"}}}
 ```
 
 <a id="f282"></a>
@@ -18176,7 +18421,7 @@ Caption on the board: Used up: top up $5 or $10
 **Fixture.**
 
 ```json
-{"id": "F282", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 14}, "allowance": {"usedFraction": 1, "state": "used_up", "hasTopUp": false, "resetsAt": "2027-01-01T00:00:00Z"}, "ai": {"kind": "summary", "mode": "error", "error": "allowance"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "scroll": {"paragraph": 13, "top": 42}, "open": {"card": "summary"}}}
+{"id": "F282", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 14}, "allowance": {"usedFraction": 1, "state": "used_up", "hasTopUp": false, "resetsAt": "2027-01-01T00:00:00Z"}, "ai": {"kind": "summary", "mode": "error", "error": "allowance"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-summary\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"summary\"]"}], "scroll": {"paragraph": 13, "top": 42}, "open": {"card": "summary"}}}
 ```
 
 <a id="f283"></a>
@@ -18389,11 +18634,17 @@ Caption on the board: Used up, chat
 <a id="f286"></a>
 ### F286 — r8-lim-out-p
 
-[picture](../frames/12-limits/F286-r8-lim-out-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F286-r8-lim-out-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Phone, chat
 
 **Shows.** Phone chat card, allowance used up: one earlier question, then the used-up block with "top up", "$5", "$10".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
 
 **Code.**
 - app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY (label "AI use", resets "Resets {date}", low "Running low.", usedUpUntil "AI features are paused until {date}. Reading and listening carry on.", topUp "$5", topUpMore "$10", topUpAction "Buy a $5 top-up", topUpMoreAction "Buy a $10 top-up", topUpFailed "Could not open checkout. Try again.")
@@ -18418,7 +18669,7 @@ Caption on the board: Phone, chat
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | chat | production | app/src/i18n/readerCopy.ts:30 menu.chat |
 | AI use | production | app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY.label |
 | Resets 1 January | production | app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY.resets |
@@ -18444,7 +18695,7 @@ Caption on the board: Phone, chat
 **Fixture.**
 
 ```json
-{"id": "F286", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "chat": "moby-ch1-1-turns", "allowance": {"usedFraction": 1, "state": "used_up", "hasTopUp": false, "resetsAt": "2027-01-01T00:00:00Z"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"chat": true}}}
+{"id": "F286", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "chat": "moby-ch1-2-turns", "allowance": {"usedFraction": 1, "state": "used_up", "hasTopUp": false, "resetsAt": "2027-01-01T00:00:00Z"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"chat": true}}}
 ```
 
 <a id="bible"></a>
@@ -18465,7 +18716,7 @@ Caption on the board: John 3
 |---|---|---|
 | Other books drawn with older cloth colours | The cloth table wins | rule 2.7 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
-| The left page blank; the chapter opens on the right page | The fixture opens the chapter directly, so the chapter opens on the left-hand page of the spread and runs on to the right-hand page. No page is blank. The frame is compared `structural` | rule 5.3 |
+| The left page blank; the chapter opens on the right page | A chapter after the first opens on a right-hand page only when the reader reads on through a chapter that ends on the left-hand page facing it. The fixture opens the chapter directly, so it opens on the left-hand page of the spread and runs on to the right-hand page. No page is blank. The frame is compared `structural` | rule 5.3 |
 
 **Code.**
 - app/src/data/bookRegistry.ts:132-183 BIBLE (editions bsb-en "Berean Standard Bible", kjv-en "King James Version (1611)", web-en "World English Bible", webc-en "World English Bible, Catholic Edition")
@@ -18491,7 +18742,7 @@ Caption on the board: John 3
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | Berean Standard | new | Short translation name for the header (the registry has the long label). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -18551,7 +18802,7 @@ Caption on the board: Verses running on
 **Reach it.** As F287, then turn one page.
 
 **Change.**
-1. Verse numbers: small raised figures in the line, in meta grey, before the verse's first word (production `.lab-verse-mark`, restyled). Verse 1 has no number after the initial. Verses run on inside a paragraph.
+1. Verse numbers: small raised figures in the line, in teal (`--nr-accent`, `#1f4a5c`, UI face weight 600; `../tokens/measurements.md`, "Verse number"), before the verse's first word (production `.lab-verse-mark`, restyled). Verse 1 has no number after the initial. Verses run on inside a paragraph.
 2. Header: "The Bible · John 3 · Berean Standard ∨". The edition control shows the short name of the translation: "Berean Standard", "King James", "World English", "WEB Catholic" (designer default for the three the frames do not show).
 3. Running heads on the spread: "the bible" on the left page, the book and chapter ("john 3") on the right. Folios are book-wide page numbers with a thousands comma ("1,401").
 
@@ -18591,7 +18842,7 @@ Caption on the board: Verses running on
 <a id="f289"></a>
 ### F289 — bib-ps-sp
 
-[picture](../frames/13-bible/F289-bib-ps-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition bsb-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/13-bible/F289-bib-ps-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition bsb-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Psalm 23 as poetry
 
@@ -18602,6 +18853,7 @@ Caption on the board: Psalm 23 as poetry
 | The frame shows | Build | Rule |
 |---|---|---|
 | Other books drawn with older cloth colours | The cloth table wins | rule 2.7 |
+| The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
 
 **Code.**
 - app/src/data/bookRegistry.ts:132-183 BIBLE (editions bsb-en "Berean Standard Bible", kjv-en "King James Version (1611)", web-en "World English Bible", webc-en "World English Bible, Catholic Edition")
@@ -18618,7 +18870,7 @@ Caption on the board: Psalm 23 as poetry
 
 **Change.**
 1. Chapter head for the Bible: the biblical book's name in spaced capitals over the tapered rule ("JOHN", "PSALMS"), then "CHAPTER 3." ("PSALM 23." in Psalms), then "⁂ primer · summary". Production prints one heading, the chapter title "John 3". Split the title at its last space: the name is the book, the number is the chapter.
-2. Verse numbers: small raised figures in the line, in meta grey, before the verse's first word (production `.lab-verse-mark`, restyled). Verse 1 has no number after the initial. Verses run on inside a paragraph.
+2. Verse numbers: small raised figures in the line, in teal (`--nr-accent`, `#1f4a5c`, UI face weight 600; `../tokens/measurements.md`, "Verse number"), before the verse's first word (production `.lab-verse-mark`, restyled). Verse 1 has no number after the initial. Verses run on inside a paragraph.
 3. Header: "The Bible · John 3 · Berean Standard ∨". The edition control shows the short name of the translation: "Berean Standard", "King James", "World English", "WEB Catholic" (designer default for the three the frames do not show).
 4. Running heads on the spread: "the bible" on the left page, the book and chapter ("john 3") on the right. Folios are book-wide page numbers with a thousands comma ("1,401").
 5. Poetry (Psalms and every other passage the edition sets as lines): one line per stored paragraph. The first line of a verse is indented 1.4em with its number raised before it; every following line of that verse is indented 2.6em. A line too long for the measure turns over with a further 1.2em indent (designer default: no frame shows a turned-over line). No space between lines; no justification; no hyphenation.
@@ -18629,7 +18881,7 @@ Caption on the board: Psalm 23 as poetry
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | Berean Standard | new | Short translation name for the header (the registry has the long label). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -18686,9 +18938,10 @@ Caption on the board: Psalm 23 as poetry
 **Fixture.**
 
 ```json
-{"id": "F289", "book": "bible", "chapter": 501, "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "cloth": {"top": "#4c1a19", "bottom": "#3f1516"}, "pagination": {"chapterPercent": 0, "folio": 712}}}
+{"id": "F289", "book": "bible", "chapter": 501, "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "cloth": {"top": "#4c1a19", "bottom": "#3f1516"}, "pagination": {"chapterPercent": 0, "folio": 713}}}
 ```
 - `cloth` is the colour the frame was drawn with; the table in ../build/data/cloth/cloth.json is what the app uses (../build/DATA.md § 2).
+- The fixture opens the chapter directly, so it opens on the left-hand page (rule 5.3); `pagination.folio` is the folio of that page. The picture draws the head on the right, facing the end of the chapter before; see the erratum. The frame is compared `structural`.
 
 <a id="f290"></a>
 ### F290 — bib-between-sp
@@ -18735,7 +18988,7 @@ Caption on the board: Malachi ends; Matthew begins
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | 100% of chapter | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 
 **Wording rulings.**
 - "⁂ primer · summary" is the chapter-head line everywhere (../DESIGN-RULES.md 8.2).
@@ -18763,10 +19016,10 @@ Caption on the board: Malachi ends; Matthew begins
 **Fixture.**
 
 ```json
-{"id": "F290", "book": "bible", "chapter": 929, "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"cloth": {"top": "#4c1a19", "bottom": "#3f1516"}, "pagination": {"chapterPercent": 100, "folio": 1286}}}
+{"id": "F290", "book": "bible", "chapter": 929, "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"cloth": {"top": "#4c1a19", "bottom": "#3f1516"}, "pagination": {"chapterPercent": 100, "folio": 1286}, "place": {"paragraph": 3}}}
 ```
-- The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
 - `cloth` is the colour the frame was drawn with; the table in ../build/data/cloth/cloth.json is what the app uses (../build/DATA.md § 2).
+- The place is the last paragraph of the chapter (Revelation 22 has four paragraphs in this edition).
 
 <a id="f291"></a>
 ### F291 — bib-mr
@@ -18797,7 +19050,7 @@ Caption on the board: Margin reader
 **Reach it.** As F287 in the Margin layout, scrolled 300 px.
 
 **Change.**
-1. Verse numbers: small raised figures in the line, in meta grey, before the verse's first word (production `.lab-verse-mark`, restyled). Verse 1 has no number after the initial. Verses run on inside a paragraph.
+1. Verse numbers: small raised figures in the line, in teal (`--nr-accent`, `#1f4a5c`, UI face weight 600; `../tokens/measurements.md`, "Verse number"), before the verse's first word (production `.lab-verse-mark`, restyled). Verse 1 has no number after the initial. Verses run on inside a paragraph.
 2. Header: "The Bible · John 3 · Berean Standard ∨". The edition control shows the short name of the translation: "Berean Standard", "King James", "World English", "WEB Catholic" (designer default for the three the frames do not show).
 
 **Copy.**
@@ -18854,7 +19107,7 @@ Caption on the board: Psalm 23, phone
 
 **Change.**
 1. Chapter head for the Bible: the biblical book's name in spaced capitals over the tapered rule ("JOHN", "PSALMS"), then "CHAPTER 3." ("PSALM 23." in Psalms), then "⁂ primer · summary". Production prints one heading, the chapter title "John 3". Split the title at its last space: the name is the book, the number is the chapter.
-2. Verse numbers: small raised figures in the line, in meta grey, before the verse's first word (production `.lab-verse-mark`, restyled). Verse 1 has no number after the initial. Verses run on inside a paragraph.
+2. Verse numbers: small raised figures in the line, in teal (`--nr-accent`, `#1f4a5c`, UI face weight 600; `../tokens/measurements.md`, "Verse number"), before the verse's first word (production `.lab-verse-mark`, restyled). Verse 1 has no number after the initial. Verses run on inside a paragraph.
 3. Poetry (Psalms and every other passage the edition sets as lines): one line per stored paragraph. The first line of a verse is indented 1.4em with its number raised before it; every following line of that verse is indented 2.6em. A line too long for the measure turns over with a further 1.2em indent (designer default: no frame shows a turned-over line). No space between lines; no justification; no hyphenation.
 4. The Berean Standard edition already stores each poetry line as its own paragraph (38,464 paragraphs for 31,086 verses). Rule to tell poetry from prose in a Bible chapter: a paragraph that does not begin with a verse number and follows one that does is a continuation line; a chapter where more than half the paragraphs are continuation lines is set as poetry (designer default).
 5. A psalm's title ("A Psalm of David.") is the first line after the initial, in the text face.
@@ -18865,7 +19118,7 @@ Caption on the board: Psalm 23, phone
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | page 1 of 2 · 0% of chapter | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Wording rulings.**
@@ -18966,7 +19219,7 @@ Caption on the board: Tobit: only some translations
 **Fixture.**
 
 ```json
-{"id": "F293", "book": "bible", "chapter": 1190, "edition": "webc-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"book-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"book-settings\"]"}, {"do": "click", "target": "[data-testid=\"nr-settings-row\"][data-row=\"main-version\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"main-version\"]"}], "pagination": {"folio": 2}, "open": {"panel": "main-version"}}}
+{"id": "F293", "book": "bible", "chapter": 1190, "edition": "webc-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"book-settings\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"book-settings\"]"}, {"do": "click", "target": "[data-testid=\"nr-settings-row\"][data-row=\"main-version\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"main-version\"]"}], "pagination": {"folio": 2, "chapterPercent": 0}, "open": {"panel": "main-version"}}}
 ```
 
 <a id="f294"></a>
@@ -19006,7 +19259,7 @@ Caption on the board: Phone
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | Main version | production | app/src/i18n/readerCopy.ts:52 sheet.mainVersion |
 | World English Bible, Catholic Edition | production | app/src/data/bookRegistry.ts:132-183 (edition label) |
 | Berean Standard Bible | production | app/src/data/bookRegistry.ts:132-183 (edition label) |
@@ -19171,9 +19424,10 @@ Caption on the board: Same paragraph; the note says where it was made
 **Fixture.**
 
 ```json
-{"id": "F296", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-number=\"1\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}], "marks": [{"paragraph": 3, "from": 101, "to": 166, "kind": "note", "anchor": "Nothing will satisfy them but the very outermost edge of the land", "color": "gold", "note": "Everyone heads for the edge of the land.", "id": "m1", "number": 1}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "note"}}}
+{"id": "F296", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-number=\"1\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}], "marks": [{"paragraph": 3, "from": 105, "to": 166, "kind": "note", "anchor": "Nothing will content them but the extremest limit of the land", "color": "gold", "note": "Everyone heads for the edge of the land.", "id": "m1", "number": 1, "edition": "original-en"}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "note"}}}
 ```
 - Open the note by its margin number.
+- The note was made in the original (`edition` on the mark); its anchor is the original's wording. The reader shows it on the matching sentence of Modern English.
 
 <a id="f297"></a>
 ### F297 — ed-after-p
@@ -19223,13 +19477,14 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F297", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "marks": [{"paragraph": 3, "from": 101, "to": 166, "kind": "note", "anchor": "Nothing will satisfy them but the very outermost edge of the land", "color": "gold", "note": "A note on this passage.", "id": "m1", "number": 1}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}}}
+{"id": "F297", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "marks": [{"paragraph": 3, "from": 105, "to": 166, "kind": "note", "anchor": "Nothing will content them but the extremest limit of the land", "color": "gold", "note": "A note on this passage.", "id": "m1", "number": 1, "edition": "original-en"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}}}
 ```
+- The note was made in the original (`edition` on the mark); its anchor is the original's wording. The reader shows it on the matching sentence of Modern English.
 
 <a id="f298"></a>
 ### F298 — fr-wait-d
 
-[picture](../frames/14-edition/F298-fr-wait-d.png) · desktop 1440x900 · two-page spread · theme Book · edition modern-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/14-edition/F298-fr-wait-d.png) · desktop 1440x900 · two-page spread · theme Book · edition modern-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: On its way
 
@@ -19240,6 +19495,7 @@ Caption on the board: On its way
 | The frame shows | Build | Rule |
 |---|---|---|
 | Edition label "Tinct Modern English · AI" | "modern english · ai" | rule 15.6 |
+| A library book (Moby-Dick, Great Expectations) whose Modern English is sold or still being written, lying on that book's own cloth; in F167 the row "original · 1851" has a difficulty line | Production sells Modern English only for a book a reader added, so the fixture opens the book as an added copy (`../build/STATE-PAGE.md` § 3). An added copy lies on the default cloth and its original has no difficulty line. The frame is `structural`: it is judged on its subject's parts only (the price on the row; the wait page; the line "modern english is ready · switch") | rule 2.7, 15.3, 15.6b |
 
 **Code.**
 - app/src/lab/LabModernWait.tsx:26-39 MODERN_WAIT_COPY (eyebrow "Tinct Modern English", writing "Writing this page.", progress "{done} of {total} paragraphs in this chapter written", readOriginal "Read the original meanwhile", originalFine "You’ll see a note when Modern English is ready here.", ready "Modern English is ready", switch "Switch", dismiss "Dismiss")
@@ -19285,14 +19541,17 @@ Caption on the board: On its way
 **Fixture.**
 
 ```json
-{"id": "F298", "book": "great-expectations", "chapter": 1, "edition": "modern-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "modernWait": {"kind": "writing", "done": 12, "total": 45, "estimate": "About 2 minutes", "offerOriginal": true}, "pagination": {"chapterPercent": 0, "folio": 0}}}
+{"id": "F298", "book": "great-expectations", "chapter": 1, "edition": "modern-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "modernWait": {"kind": "writing", "done": 12, "total": 45, "estimate": "About 2 minutes", "offerOriginal": true}, "pagination": {"chapterPercent": 0, "folio": 0}, "steps": [{"do": "wait", "ms": 5000}, {"do": "wait", "ms": 5000}, {"do": "wait", "ms": 5000}, {"do": "wait", "ms": 5000}, {"do": "wait", "ms": 5000}, {"do": "wait", "ms": 5000}, {"do": "wait", "for": "[data-testid=\"nr-modern-original\"]"}]}}
 ```
-- Modern English is being written for this page (`modernWait`; production: LabModernWait.tsx:26-94).
+- Modern English is bought and being written: 12 of the 45 paragraphs of chapter 1 are written (`modernWait`; production: `app/src/lab/LabModernWait.tsx:26-94`). The written paragraphs are the last 12, so the first page is not written and the wait page covers it.
+- Production sells Modern English only for a public-domain book a reader added (`app/src/lab/LabApp.tsx:1274`). So the state page opens Great Expectations as an added copy, `pd-nr-great-expectations` (`../build/STATE-PAGE.md` § 3, "A book whose Modern English is sold").
+- The six waits of 5 seconds are production's 30 seconds before the wait page offers the original (`OFFER_ORIGINAL_AFTER_MS`, `app/src/lab/labModernEdition.ts:114`). Timers are real on the state page.
+- The frame is `structural`: the picture draws the library book, with its own cloth; an added copy has the default cloth. Judge the parts of the frame's subject (`../ERRATA.md`). Here: the wait page and every line on it.
 
 <a id="f299"></a>
 ### F299 — fr-wait-p
 
-[picture](../frames/14-edition/F299-fr-wait-p.png) · phone 390x844 · phone · theme Book · edition modern-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/14-edition/F299-fr-wait-p.png) · phone 390x844 · phone · theme Book · edition modern-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Phone
 
@@ -19303,6 +19562,7 @@ Caption on the board: Phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | Edition label "Tinct Modern English · AI" | "modern english · ai" | rule 15.6 |
+| A library book (Moby-Dick, Great Expectations) whose Modern English is sold or still being written, lying on that book's own cloth; in F167 the row "original · 1851" has a difficulty line | Production sells Modern English only for a book a reader added, so the fixture opens the book as an added copy (`../build/STATE-PAGE.md` § 3). An added copy lies on the default cloth and its original has no difficulty line. The frame is `structural`: it is judged on its subject's parts only (the price on the row; the wait page; the line "modern english is ready · switch") | rule 2.7, 15.3, 15.6b |
 
 **Code.**
 - app/src/lab/LabModernWait.tsx:26-39 MODERN_WAIT_COPY (eyebrow "Tinct Modern English", writing "Writing this page.", progress "{done} of {total} paragraphs in this chapter written", readOriginal "Read the original meanwhile", originalFine "You’ll see a note when Modern English is ready here.", ready "Modern English is ready", switch "Switch", dismiss "Dismiss")
@@ -19348,14 +19608,17 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F299", "book": "great-expectations", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "modernWait": {"kind": "writing", "done": 12, "total": 45, "estimate": "About 2 minutes", "offerOriginal": true}, "pagination": {"page": 1, "pages": 24, "chapterPercent": 0}}}
+{"id": "F299", "book": "great-expectations", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "modernWait": {"kind": "writing", "done": 12, "total": 45, "estimate": "About 2 minutes", "offerOriginal": true}, "pagination": {"page": 1, "pages": 24, "chapterPercent": 0}, "steps": [{"do": "wait", "ms": 5000}, {"do": "wait", "ms": 5000}, {"do": "wait", "ms": 5000}, {"do": "wait", "ms": 5000}, {"do": "wait", "ms": 5000}, {"do": "wait", "ms": 5000}, {"do": "wait", "for": "[data-testid=\"nr-modern-original\"]"}]}}
 ```
-- Modern English is being written for this page (`modernWait`; production: LabModernWait.tsx:26-94).
+- Modern English is bought and being written: 12 of the 45 paragraphs of chapter 1 are written (`modernWait`; production: `app/src/lab/LabModernWait.tsx:26-94`). The written paragraphs are the last 12, so the first page is not written and the wait page covers it.
+- Production sells Modern English only for a public-domain book a reader added (`app/src/lab/LabApp.tsx:1274`). So the state page opens Great Expectations as an added copy, `pd-nr-great-expectations` (`../build/STATE-PAGE.md` § 3, "A book whose Modern English is sold").
+- The six waits of 5 seconds are production's 30 seconds before the wait page offers the original (`OFFER_ORIGINAL_AFTER_MS`, `app/src/lab/labModernEdition.ts:114`). Timers are real on the state page.
+- The frame is `structural`: the picture draws the library book, with its own cloth; an added copy has the default cloth. Judge the parts of the frame's subject (`../ERRATA.md`). Here: the wait page and every line on it.
 
 <a id="f300"></a>
 ### F300 — modern-ready-sp
 
-[picture](../frames/14-edition/F300-modern-ready-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel · owner's sample
+[picture](../frames/14-edition/F300-modern-ready-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural · owner's sample
 
 Caption on the board: Ready
 
@@ -19366,6 +19629,7 @@ Caption on the board: Ready
 | The frame shows | Build | Rule |
 |---|---|---|
 | Foot line "modern english is ready · switch to it" | "modern english is ready · switch" (production's word) | rule 12.1 |
+| A library book (Moby-Dick, Great Expectations) whose Modern English is sold or still being written, lying on that book's own cloth; in F167 the row "original · 1851" has a difficulty line | Production sells Modern English only for a book a reader added, so the fixture opens the book as an added copy (`../build/STATE-PAGE.md` § 3). An added copy lies on the default cloth and its original has no difficulty line. The frame is `structural`: it is judged on its subject's parts only (the price on the row; the wait page; the line "modern english is ready · switch") | rule 2.7, 15.3, 15.6b |
 
 **Code.**
 - app/src/lab/LabModernWait.tsx:26-39 MODERN_WAIT_COPY (eyebrow "Tinct Modern English", writing "Writing this page.", progress "{done} of {total} paragraphs in this chapter written", readOriginal "Read the original meanwhile", originalFine "You’ll see a note when Modern English is ready here.", ready "Modern English is ready", switch "Switch", dismiss "Dismiss")
@@ -19409,9 +19673,13 @@ Caption on the board: Ready
 **Fixture.**
 
 ```json
-{"id": "F300", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 3}, "modernWait": {"kind": "writing", "done": 45, "total": 45, "offerOriginal": true}, "pagination": {"folio": 43}}}
+{"id": "F300", "book": "moby-dick", "chapter": 4, "edition": "modern-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "modernWait": {"kind": "writing", "done": 7, "total": 7, "offerOriginal": true}, "pagination": {"folio": 43}, "steps": [{"do": "wait", "ms": 5000}, {"do": "wait", "ms": 5000}, {"do": "wait", "ms": 5000}, {"do": "wait", "ms": 5000}, {"do": "wait", "ms": 5000}, {"do": "wait", "ms": 5000}, {"do": "wait", "for": "[data-testid=\"nr-modern-original\"]"}, {"do": "click", "target": "[data-testid=\"nr-modern-original\"]"}, {"do": "wait", "for": "[data-testid=\"nr-modern-ready\"]"}]}}
 ```
-- Modern English has just become ready while the reader is in the original: `modernWait` with `done` equal to `total`.
+- The book opens in Modern English at a page of chapter 4 that the reader's copy holds unwritten, so the wait page shows. The steps wait for its offer and choose "read the original meanwhile". The canned status counts all 7 paragraphs of the chapter written (`modernWait` with `done` equal to `total`), so the reader, now in the original, shows the line "modern english is ready · switch" (`app/src/lab/labModernEdition.ts:293-298`).
+- `edition` is the edition the book opens in. The picture is taken in the original, after the step.
+- Production sells Modern English only for a public-domain book a reader added (`app/src/lab/LabApp.tsx:1274`). So the state page opens Moby-Dick as an added copy, `pd-nr-moby-dick` (`../build/STATE-PAGE.md` § 3, "A book whose Modern English is sold").
+- The six waits of 5 seconds are production's 30 seconds before the wait page offers the original (`OFFER_ORIGINAL_AFTER_MS`, `app/src/lab/labModernEdition.ts:114`). Timers are real on the state page.
+- The frame is `structural`: the picture draws the library book, with its own cloth; an added copy has the default cloth. Judge the parts of the frame's subject (`../ERRATA.md`). Here: the line under the book and its action.
 
 <a id="end"></a>
 ## The end (`end`)
@@ -19430,6 +19698,7 @@ Caption on the board: Spread
 | The frame shows | Build | Rule |
 |---|---|---|
 | "135 chapters · 41 highlights · 12 notes · 9 hours listened" | The chapter count is the number of entries in the edition's contents (the fixture's Moby-Dick: "136 chapters"). "9 hours listened" stands only when production records listening time for the book and the figure is above zero | rule 15.10 |
+| Header chapter "Epilogue" | The edition's title for the unit, as F237 and F242 draw it: "Epilogue — The Drama’s Done" | rule 9.1, `spec/INTERACTION.md` R-057 |
 
 **Code.**
 - app/src/lab/LabChapterEnd.tsx:30-50 (chapter end: production's last chapter ends with Summary only)
@@ -19483,11 +19752,12 @@ Caption on the board: Spread
 **Fixture.**
 
 ```json
-{"id": "F301", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 2}, "readingTime": [{"day": "2026-11-14", "bookId": "moby-dick", "read": 7200, "listen": 16200}, {"day": "2026-12-07", "bookId": "moby-dick", "read": 7200, "listen": 16200}], "finished": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136], "now": "2026-12-07T10:00:00Z", "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "wait", "for": "[data-testid=\"nr-end-page\"]"}], "marks": "moby-whole-book", "pagination": {"bookPercent": 100, "folio": 624}}}
+{"id": "F301", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 2, "word": 230}, "readingTime": [{"day": "2026-11-14", "bookId": "moby-dick", "read": 7200, "listen": 16200}, {"day": "2026-12-07", "bookId": "moby-dick", "read": 7200, "listen": 16200}], "finished": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136], "now": "2026-12-07T10:00:00Z", "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "wait", "for": "[data-testid=\"nr-end-page\"]"}], "marks": "moby-whole-book", "pagination": {"bookPercent": 100, "folio": 624}, "progressMode": "book"}}
 ```
 - Chapter 136 is the Epilogue, the last chapter of Moby-Dick (135 numbered chapters plus the Epilogue). Check the number against the edition file.
 - After loading, turn one page forward to reach The End page (step below).
 - The set `moby-whole-book` holds 41 highlights and 12 notes; the listen seconds in `readingTime` add up to 9 hours.
+- `place.word` 230 of 240 in the last paragraph: the book opens on the Epilogue's last page, wherever the built pagination breaks that paragraph.
 
 <a id="f302"></a>
 ### F302 — end-mr
@@ -19503,6 +19773,7 @@ Caption on the board: Margin reader
 | The frame shows | Build | Rule |
 |---|---|---|
 | "135 chapters · 41 highlights · 12 notes · 9 hours listened" | The chapter count is the number of entries in the edition's contents (the fixture's Moby-Dick: "136 chapters"). "9 hours listened" stands only when production records listening time for the book and the figure is above zero | rule 15.10 |
+| Header chapter "Epilogue" | The edition's title for the unit, as F237 and F242 draw it: "Epilogue — The Drama’s Done" | rule 9.1, `spec/INTERACTION.md` R-057 |
 
 **Code.**
 - app/src/lab/LabChapterEnd.tsx:30-50 (chapter end: production's last chapter ends with Summary only)
@@ -19621,11 +19892,12 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F303", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 2}, "readingTime": [{"day": "2026-11-14", "bookId": "moby-dick", "read": 7200, "listen": 16200}, {"day": "2026-12-07", "bookId": "moby-dick", "read": 7200, "listen": 16200}], "finished": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136], "now": "2026-12-07T10:00:00Z", "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "wait", "for": "[data-testid=\"nr-end-page\"]"}], "marks": "moby-whole-book"}}
+{"id": "F303", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 2, "word": 230}, "readingTime": [{"day": "2026-11-14", "bookId": "moby-dick", "read": 7200, "listen": 16200}, {"day": "2026-12-07", "bookId": "moby-dick", "read": 7200, "listen": 16200}], "finished": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136], "now": "2026-12-07T10:00:00Z", "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "wait", "for": "[data-testid=\"nr-end-page\"]"}], "marks": "moby-whole-book"}}
 ```
 - Chapter 136 is the Epilogue, the last chapter of Moby-Dick (135 numbered chapters plus the Epilogue). Check the number against the edition file.
 - After loading, turn one page forward to reach The End page (step below).
 - The set `moby-whole-book` holds 41 highlights and 12 notes; the listen seconds in `readingTime` add up to 9 hours.
+- `place.word` 230 of 240 in the last paragraph: the book opens on the Epilogue's last page, wherever the built pagination breaks that paragraph.
 
 <a id="access"></a>
 ## Accessibility (`access`)
@@ -19827,7 +20099,7 @@ Caption on the board: Smallest text
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | page 1 of 14 · 0% of chapter | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Wording rulings.**
@@ -19894,7 +20166,7 @@ Caption on the board: Asking
 **Fixture.**
 
 ```json
-{"id": "F308", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "ai": {"kind": "ask", "mode": "done"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he me"}], "open": {"card": "ask"}}}
+{"id": "F308", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he me"}], "open": {"card": "ask"}}}
 ```
 - The steps open the ask card on "There is magic in it." and type "What magic does he me" without sending.
 - The on-screen keyboard is part of the picture, not of the page: compare only the area above it (set `viewport.clip` to the top 500 px once built).
@@ -19951,7 +20223,7 @@ Caption on the board: Chat
 **Fixture.**
 
 ```json
-{"id": "F309", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "chat": "moby-ch1-1-turns", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "type", "target": "[data-testid=\"nr-chat-input\"]", "text": "And Corlears Hook"}], "open": {"chat": true}}}
+{"id": "F309", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "chat": "moby-ch1-2-turns", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"]"}, {"do": "wait", "for": "[data-testid=\"nr-chat\"]"}, {"do": "type", "target": "[data-testid=\"nr-chat-input\"]", "text": "And Corlears Hook"}], "open": {"chat": true}}}
 ```
 - The on-screen keyboard is part of the picture, not of the page: compare only the area above it (set `viewport.clip` to the top 500 px once built).
 
@@ -20624,7 +20896,7 @@ Caption on the board: Dark
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | page 1 of 20 · 0% of chapter | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Wording rulings.**
@@ -20674,7 +20946,7 @@ Caption on the board: e-ink
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | page 1 of 20 · 0% of chapter | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Wording rulings.**
@@ -20803,7 +21075,7 @@ Caption on the board: Chapter opening
 | String | Status | Source or note |
 |---|---|---|
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | modern english · ai | new | Replaces production "Modern English" plus the tag "AI-generated" (readerCopy.ts:88). Design wins (../DESIGN-RULES.md 15.6). |
 | compare | production | app/src/i18n/readerCopy.ts:61 sheet.layoutCompare |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
@@ -21041,9 +21313,9 @@ Caption on the board: Original · Modern
 **Fixture.**
 
 ```json
-{"id": "F327", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "firstVisit": true}}
+{"id": "F327", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "firstVisit": true, "freeMode": true}}
 ```
-- Address: /reader?book=moby-dick&mode=free.
+- Free mode (`freeMode`): the harness adds `mode=free` to the address, as a visitor from a free-mode page arrives.
 
 <a id="f328"></a>
 ### F328 — cmp-c
@@ -21107,10 +21379,10 @@ Caption on the board: Both: Compare
 **Fixture.**
 
 ```json
-{"id": "F328", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "compare", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "place": {"page": 1}, "compareWith": "modern-en", "cloth": {"top": "#24404d", "bottom": "#1a313b"}, "pagination": {"chapterPercent": 7, "folio": 2}}}
+{"id": "F328", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "compare", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "place": {"page": 1}, "compareWith": "modern-en", "cloth": {"top": "#24404d", "bottom": "#1a313b"}, "pagination": {"chapterPercent": 7, "folio": 2}, "freeMode": true}}
 ```
-- Address: /reader?book=moby-dick&mode=free.
 - `cloth` is the colour the frame was drawn with; the table in ../build/data/cloth/cloth.json is what the app uses (../build/DATA.md § 2).
+- Free mode (`freeMode`): the harness adds `mode=free` to the address, as a visitor from a free-mode page arrives.
 
 <a id="f329"></a>
 ### F329 — fr-phone
@@ -21172,9 +21444,9 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F329", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"page": 0}, "pagination": {"page": 1, "pages": 15, "chapterPercent": 0}}}
+{"id": "F329", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"page": 0}, "pagination": {"page": 1, "pages": 15, "chapterPercent": 0}, "freeMode": true}}
 ```
-- Address: /reader?book=moby-dick&mode=free.
+- Free mode (`freeMode`): the harness adds `mode=free` to the address, as a visitor from a free-mode page arrives.
 
 <a id="f330"></a>
 ### F330 — pdf-prep-d
@@ -21728,7 +22000,7 @@ Caption on the board: Numbered only
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1813 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). One format for edition names: "style · year". |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -21773,7 +22045,7 @@ Caption on the board: A long name set whole
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| The left page blank; the chapter opens on the right page | The fixture opens the chapter directly, so the chapter opens on the left-hand page of the spread and runs on to the right-hand page. No page is blank. The frame is compared `structural` | rule 5.3 |
+| The left page blank; the chapter opens on the right page | A chapter after the first opens on a right-hand page only when the reader reads on through a chapter that ends on the left-hand page facing it. The fixture opens the chapter directly, so it opens on the left-hand page of the spread and runs on to the right-hand page. No page is blank. The frame is compared `structural` | rule 5.3 |
 | Edition part without the middle dot: "original 1813", "butler 1900", "original 1674" | One format, style · year: "original · 1813", "butler · 1900", "original · 1674" | rule 9.1, 15.6a |
 | Header and pill "Book 17 — Telemachus and his mother meet…"; F340 sets the argument in five lines | "Book 17" alone (phone pill "Book 17 ∨"); the argument shows two lines, then "…", and opens on a click | rule 16.3 |
 
@@ -21798,7 +22070,7 @@ Caption on the board: A long name set whole
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | butler · 1900 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). One format for edition names: "style · year". |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -21861,7 +22133,7 @@ Caption on the board: Phone
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | page 1 of 34 · 0% of chapter | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Wording rulings.**
@@ -21921,7 +22193,7 @@ Caption on the board: A long book title on two lines
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | page 1 of 22 · 0% of chapter | new | Replaces production foot.chapterPages "{page} / {total} of chapter · {percent}%" (readerCopy.ts:255). Design wins (../DESIGN-RULES.md 7.3). |
 
 **Wording rulings.**
@@ -21982,7 +22254,7 @@ Caption on the board: A part title faces its chapter
 | String | Status | Source or note |
 |---|---|---|
 | 5 chapters · about 1 hour | new |  |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | 0% of chapter | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
@@ -22016,7 +22288,7 @@ Caption on the board: A part title faces its chapter
 <a id="f343"></a>
 ### F343 — e-verse
 
-[picture](../frames/21-edges/F343-e-verse.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/21-edges/F343-e-verse.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Verse keeps its lines
 
@@ -22029,6 +22301,7 @@ Caption on the board: Verse keeps its lines
 | Other books drawn with older cloth colours | The cloth table wins | rule 2.7 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
 | Edition part without the middle dot: "original 1813", "butler 1900", "original 1674" | One format, style · year: "original · 1813", "butler · 1900", "original · 1674" | rule 9.1, 15.6a |
+| The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
 
 **Code.**
 - app/src/lab/LabChapterHeading.tsx:55-152 (heading, book opening, dividers)
@@ -22050,7 +22323,7 @@ Caption on the board: Verse keeps its lines
 | String | Status | Source or note |
 |---|---|---|
 | summary | production | app/src/i18n/readerCopy.ts:174 card.summary |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1674 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). One format for edition names: "style · year". |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -22099,9 +22372,10 @@ Caption on the board: Verse keeps its lines
 **Fixture.**
 
 ```json
-{"id": "F343", "book": "paradise-lost", "chapter": 2, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "cloth": {"top": "#1f2230", "bottom": "#181a25"}, "pagination": {"chapterPercent": 0, "folio": 46}}}
+{"id": "F343", "book": "paradise-lost", "chapter": 2, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "cloth": {"top": "#1f2230", "bottom": "#181a25"}, "pagination": {"chapterPercent": 0, "folio": 47}}}
 ```
 - `cloth` is the colour the frame was drawn with; the table in ../build/data/cloth/cloth.json is what the app uses (../build/DATA.md § 2).
+- The fixture opens the chapter directly, so it opens on the left-hand page (rule 5.3); `pagination.folio` is the folio of that page. The picture draws the head on the right, facing the end of the chapter before; see the erratum. The frame is compared `structural`.
 
 <a id="f344"></a>
 ### F344 — e-play-p
@@ -22133,7 +22407,7 @@ Caption on the board: A play: no initial
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | page 1 of 18 · 0% of scene | new | The phone foot with the unit word for plays and letters. |
 
 **Wording rulings.**
@@ -22202,7 +22476,7 @@ Caption on the board: A letter: address and date first
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | page 1 of 8 · 0% of letter | new | Foot format with the unit word for letters. The foot format "page {n} of {total} · {percent}% of {unit}" wins over the format in the frame. |
 
 **Wording rulings.**
@@ -22223,7 +22497,7 @@ Caption on the board: A letter: address and date first
 **Fixture.**
 
 ```json
-{"id": "F345", "book": "frankenstein", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}}}
+{"id": "F345", "book": "frankenstein", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "pagination": {"page": 1, "pages": 8, "chapterPercent": 0}}}
 ```
 
 <a id="own"></a>
@@ -22324,7 +22598,7 @@ Caption on the board: Chapter 1
 
 | String | Status | Source or note |
 |---|---|---|
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -22354,7 +22628,7 @@ Caption on the board: Chapter 1
 <a id="f348"></a>
 ### F348 — ini-ch2
 
-[picture](../frames/22-own/F348-ini-ch2.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S1 core reading · judged in S1 · compare: pixel · owner's sample
+[picture](../frames/22-own/F348-ini-ch2.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S1 core reading · judged in S1 · compare: structural · owner's sample
 
 Caption on the board: Chapter 2
 
@@ -22365,6 +22639,7 @@ Caption on the board: Chapter 2
 | The frame shows | Build | Rule |
 |---|---|---|
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
+| The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
 
 **Code.**
 - app/src/lab/LabChapterHeading.tsx:55-152 (chapter head; production has no initial)
@@ -22386,7 +22661,7 @@ Caption on the board: Chapter 2
 | String | Status | Source or note |
 |---|---|---|
 | summary | production | app/src/i18n/readerCopy.ts:174 card.summary |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -22410,14 +22685,15 @@ Caption on the board: Chapter 2
 **Fixture.**
 
 ```json
-{"id": "F348", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "cloth": {"top": "#24404d", "bottom": "#1a313b"}, "pagination": {"chapterPercent": 0, "folio": 10}}}
+{"id": "F348", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "cloth": {"top": "#24404d", "bottom": "#1a313b"}, "pagination": {"chapterPercent": 0, "folio": 11}}}
 ```
 - `cloth` is the colour the frame was drawn with; the table in ../build/data/cloth/cloth.json is what the app uses (../build/DATA.md § 2).
+- The fixture opens the chapter directly, so it opens on the left-hand page (rule 5.3); `pagination.folio` is the folio of that page. The picture draws the head on the right, facing the end of the chapter before; see the erratum. The frame is compared `structural`.
 
 <a id="f349"></a>
 ### F349 — ini-ch3
 
-[picture](../frames/22-own/F349-ini-ch3.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S1 core reading · judged in S1 · compare: pixel · owner's sample
+[picture](../frames/22-own/F349-ini-ch3.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S1 core reading · judged in S1 · compare: structural · owner's sample
 
 Caption on the board: Chapter 3
 
@@ -22428,6 +22704,7 @@ Caption on the board: Chapter 3
 | The frame shows | Build | Rule |
 |---|---|---|
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
+| The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
 
 **Code.**
 - app/src/lab/LabChapterHeading.tsx:55-152 (chapter head; production has no initial)
@@ -22448,7 +22725,7 @@ Caption on the board: Chapter 3
 | String | Status | Source or note |
 |---|---|---|
 | summary | production | app/src/i18n/readerCopy.ts:174 card.summary |
-| primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. |
+| ⁂ primer · summary | new | Made from production's "Primer" (readerCopy.ts:173 card.primer) and "Summary" (readerCopy.ts:174 card.summary). Each word is its own link. The line begins with ⁂ and one space; a `text` check on `nr-primer-line` uses this whole string. |
 | original · 1851 | new | Edition name in the one format "style · year". From the registry label (bookRegistry.ts) through readerEditionLabel() (editionDifficulty.ts:132). Design wins (../DESIGN-RULES.md 9.1, 15.3). |
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
@@ -22472,9 +22749,10 @@ Caption on the board: Chapter 3
 **Fixture.**
 
 ```json
-{"id": "F349", "book": "moby-dick", "chapter": 3, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "cloth": {"top": "#24404d", "bottom": "#1a313b"}, "pagination": {"chapterPercent": 0, "folio": 16}}}
+{"id": "F349", "book": "moby-dick", "chapter": 3, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 0}, "cloth": {"top": "#24404d", "bottom": "#1a313b"}, "pagination": {"chapterPercent": 0, "folio": 17}}}
 ```
 - `cloth` is the colour the frame was drawn with; the table in ../build/data/cloth/cloth.json is what the app uses (../build/DATA.md § 2).
+- The fixture opens the chapter directly, so it opens on the left-hand page (rule 5.3); `pagination.folio` is the folio of that page. The picture draws the head on the right, facing the end of the chapter before; see the erratum. The frame is compared `structural`.
 
 <a id="f350"></a>
 ### F350 — cloth-six

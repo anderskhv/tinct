@@ -310,7 +310,17 @@
       "time": 10,
       "duration": 852,
       "speed": 1
-     }
+     },
+     "steps": [
+      {
+       "do": "click",
+       "target": "[data-testid=\"lab-v2-play\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"lab-desktop-audio-dock\"]"
+      }
+     ]
     }
    }
   },

@@ -24,8 +24,8 @@
   {"name":"margin number 1","selector":"[data-testid=\"nr-margin-number\"][data-number=\"1\"]","attrs":{"data-compare":"anchored"},"anchored":{"dy":5},"box":{"x":98,"y":494.75,"width":30,"height":13.5}},
   {"name":"margin number 2","selector":"[data-testid=\"nr-margin-number\"][data-number=\"2\"]","attrs":{"data-compare":"anchored"},"anchored":{"dy":5},"box":{"x":98,"y":670.25,"width":30,"height":13.5}},
   {"name":"margin number 3","selector":"[data-testid=\"nr-margin-number\"][data-number=\"3\"]","attrs":{"data-compare":"anchored"},"anchored":{"dy":5},"box":{"x":1318,"y":377.75,"width":30,"height":13.5}},
-  {"name":"selection bar","selector":"[data-testid=\"nr-selection-bar\"]","attrs":{"data-compare":"anchored","data-anchor":"selection"},"anchored":{},"box":{"width":510.75,"height":42}},
-  {"name":"the More list","selector":"[data-testid=\"nr-more\"]","box":{"width":300,"height":317.25}}
+  {"name":"selection bar","selector":"[data-testid=\"nr-selection-bar\"]","attrs":{"data-compare":"anchored","data-anchor":"selection"},"anchored":{},"box":{"x":114,"y":381.5,"width":510.75,"height":42}},
+  {"name":"the More list","selector":"[data-testid=\"nr-more\"]","attrs":{"data-compare":"anchored","data-anchor":"selection"},"anchored":{},"box":{"x":244.5,"y":431.5,"width":300,"height":317.25}}
  ],
  "copy": [
   {"text":"moby-dick","box":[354.75,133,74.5,17]},

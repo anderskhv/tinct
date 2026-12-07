@@ -8,7 +8,6 @@
   {"name":"book title in the top bar","selector":"[data-testid=\"nr-header-title\"]","text":"Moby-Dick","box":{"x":22,"y":60,"width":78.75,"height":22}},
   {"name":"chapter in the top bar","selector":"[data-testid=\"nr-header-chapter\"]","text":"4 · The Counterpane ∧","box":{"x":119.75,"y":57.5,"width":168,"height":27}},
   {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":26,"y":112,"width":338,"height":627}},
-  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂Explain · The stuff of indoor walls: people shut in all week at work.","box":{"width":274,"height":42}},
   {"name":"panel","selector":"[data-testid=\"nr-panel\"]","box":{"x":0,"y":92,"width":390,"height":752}}
  ],
  "copy": [

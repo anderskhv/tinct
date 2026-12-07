@@ -9,8 +9,7 @@
   {"name":"top bar","selector":"[data-testid=\"nr-header\"]","box":{"x":0,"y":0,"width":1440,"height":56}},
   {"name":"book title in the top bar","selector":"[data-testid=\"nr-header-title\"]","text":"Field notes, 2026","box":{"x":612.5,"y":17,"width":114.25,"height":22}},
   {"name":"chapter in the top bar","selector":"[data-testid=\"nr-header-chapter\"]","text":"Preparing","box":{"x":750,"y":17.5,"width":60.75,"height":21}},
-  {"name":"the sheet","selector":"[data-testid=\"nr-sheet\"]","box":{"x":104,"y":92,"width":984,"height":469}},
-  {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":376,"y":216,"width":440,"height":249}}
+  {"name":"the sheet","selector":"[data-testid=\"nr-sheet\"]","box":{"x":104,"y":92,"width":984,"height":469}}
  ],
  "copy": [
   {"text":"Field notes, 2026","box":[492,216,207.75,42]},

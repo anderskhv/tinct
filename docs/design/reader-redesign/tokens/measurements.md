@@ -1030,6 +1030,26 @@ Frames: F118, F119, F120, F121, F124, F126.
 | Progress bar under the current row | `.crow.cur > span.bar` | phone: F126 | 312 x 1.5 | book 400 16.5px/34px | #1a1712 | rgba(31,74,92,0.13) | none | 0px | none | 0px |  |
 | Italic / icon | `.bar > i` | phone: F126 | 124.8 x 1.5 | book 400 16.5px/34px italic | #1a1712 | #1f4a5c | none | 0px | none | 0px |  |
 
+Where the list stands when contents opens (`../spec/INTERACTION.md` R-203). Measured on the reference pages; the offset is how far the list is scrolled.
+
+| Value | Desktop and tablets | Phone |
+|---|---|---|
+| Padding above the first row | 12px | 12px |
+| Height of a chapter row in a biblical book | 36px | 34px |
+| The current row is | the sixth row from the top | the eighth row from the top |
+| Offset for current row n (the first row is n = 1) | (n − 6) × 36px, never under 0 | (n − 8) × 34px, never under 0 |
+| Paper under the last row when the list stands at its end | 50px | 134px |
+| Largest offset | 12px + rows × 36px + 50px − the list's height | 12px + rows × 34px + 134px − the list's height |
+| The list's height at the frames' window | 602px (y 198 to 800) | 622px (y 222 to 844) |
+
+| Frame | Rows, current row | Offset by the rule | Offset in the reference page |
+|---|---|---|---|
+| F120, F122 | 150, row 23 | 17 × 36 = 612px | 612px |
+| F121, F123 | 31, row 28 | 22 × 36 = 792px, but the end comes first: 12 + 31 × 36 + 50 − 602 = 576px | 576px |
+| F126 | 150, row 23 | 15 × 34 = 510px | 510px |
+| F127 | 31, row 28 | 20 × 34 = 680px, but the end comes first: 12 + 31 × 34 + 134 − 622 = 578px | 578px |
+| F111–F116 (Moby-Dick, chapter 4) | Title page, Introduction and chapters 1–3 stand above the current row: it is the sixth row | 0px | 0px |
+
 ### Contents panel: search
 
 Frames: F128, F129, F130, F131, F132, F313, F314. F313/F314 = no matches.

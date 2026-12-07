@@ -42,7 +42,7 @@
             "type": "integer",
             "minimum": 0,
             "default": 0,
-            "description": "Which match to inspect when several match."
+            "description": "Which match to inspect when several match: counted from 0 in document order, hidden elements included."
           },
           "visible": {
             "type": "boolean",
@@ -51,7 +51,7 @@
           },
           "text": {
             "type": "string",
-            "description": "Exact visible text (innerText), after collapsing runs of white space. Copy it from spec/COPY or the frame; never retype from memory."
+            "description": "Exact visible text (innerText), after collapsing runs of white space. Copy it from the frame's copy list in states/states.json or from spec/; never retype from memory."
           },
           "domText": {
             "type": "string",
@@ -118,7 +118,7 @@
           },
           "anchored": {
             "type": "object",
-            "description": "For a part marked data-compare=\"anchored\": its distance from the first line box of the passage it belongs to (COMPARE.md § 5 and § 6). A side with an offset is not also held by box. {} asserts only that the anchor exists.",
+            "description": "For a part marked data-compare=\"anchored\": its distance from the first line box of the passage it belongs to (COMPARE.md § 5 and § 6). A side with an offset is not also held by box. {} (no offset): the part hangs on its anchor by production's own placement rule; the check then proves that the anchor exists, and box x and y are not asserted, they only say where the picture drew the part.",
             "additionalProperties": false,
             "properties": {
               "dx": {

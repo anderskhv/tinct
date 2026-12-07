@@ -10,6 +10,7 @@
   {"name":"chapter in the top bar","selector":"[data-testid=\"nr-header-chapter\"]","text":"Chapter 1 — Loomings","box":{"x":623.5,"y":17.5,"width":138.5,"height":21}},
   {"name":"edition in the top bar","selector":"[data-testid=\"nr-header-edition\"]","text":"· original · 1851 ∨","box":{"x":772,"y":18.5,"width":146.5,"height":19}},
   {"name":"the sheet","selector":"[data-testid=\"nr-sheet\"]","box":{"x":104,"width":984}},
+  {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":286,"width":620}},
   {"name":"margin note 2","selector":"[data-testid=\"nr-margin-note\"][data-number=\"2\"]","attrs":{"data-compare":"anchored"},"anchored":{"dy":-2},"box":{"x":1118,"y":51.25,"width":300,"height":63.25}},
   {"name":"margin note 3","selector":"[data-testid=\"nr-margin-note\"][data-number=\"3\"]","attrs":{"data-compare":"anchored"},"anchored":{"dy":-2},"box":{"x":1118,"y":180.25,"width":300,"height":38.75}},
   {"name":"margin note 4","selector":"[data-testid=\"nr-margin-note\"][data-number=\"4\"]","attrs":{"data-compare":"anchored"},"anchored":{"dy":-2},"box":{"x":1118,"y":502.75,"width":300,"height":38.75}},

@@ -12,10 +12,10 @@
   {"name":"chapter in the top bar","selector":"[data-testid=\"nr-header-chapter\"]","text":"Chapter 1 — Loomings","box":{"x":623.5,"y":17.5,"width":138.5,"height":21}},
   {"name":"edition in the top bar","selector":"[data-testid=\"nr-header-edition\"]","text":"· original · 1851 ∨","box":{"x":772,"y":18.5,"width":146.5,"height":19}},
   {"name":"the sheet","selector":"[data-testid=\"nr-sheet\"]","box":{"x":104,"width":984}},
-  {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":104,"width":984}},
+  {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":286,"width":620}},
   {"name":"chapter head","selector":"[data-testid=\"nr-chapter-head\"]","box":{"x":286,"y":132,"width":620,"height":211}},
   {"name":"drawn initial","selector":"[data-testid=\"nr-initial\"]","box":{"x":286,"y":389,"width":79,"height":79}},
-  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂primer · summary","box":{"width":620,"height":21}},
+  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂ primer · summary","box":{"width":620,"height":21}},
   {"name":"panel","selector":"[data-testid=\"nr-panel\"]","box":{"x":1020,"y":56,"width":420,"height":201.25}}
  ],
  "copy": [

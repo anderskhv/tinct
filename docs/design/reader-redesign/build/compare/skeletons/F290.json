@@ -20,7 +20,7 @@
   {"name":"progress line","selector":"[data-testid=\"nr-progress\"]","text":"100% of chapter","box":{"x":0,"y":852,"width":1440,"height":18}},
   {"name":"text region 1","selector":"[data-testid=\"nr-text\"]","box":{"x":138,"y":167,"width":532,"height":585}},
   {"name":"text region 2","selector":"[data-testid=\"nr-text\"]","index":1,"box":{"x":770,"y":167,"width":532,"height":585}},
-  {"name":"chapter-end line","selector":"[data-testid=\"nr-chapter-end\"]","text":"⁂ summary","box":{"width":532,"height":71.5}}
+  {"name":"chapter-end line","selector":"[data-testid=\"nr-chapter-end\"]","text":"summary","box":{"width":532,"height":18}}
  ],
  "copy": [
   {"text":"malachi 4","box":[354.75,133,74.5,17]},

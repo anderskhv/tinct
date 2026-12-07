@@ -13,7 +13,7 @@
   {"name":"chapter in the top bar","selector":"[data-testid=\"nr-header-chapter\"]","text":"Chapter 1 — Loomings","box":{"x":623.5,"y":17.5,"width":138.5,"height":21}},
   {"name":"edition in the top bar","selector":"[data-testid=\"nr-header-edition\"]","text":"· original · 1851 ∨","box":{"x":772,"y":18.5,"width":146.5,"height":19}},
   {"name":"the sheet","selector":"[data-testid=\"nr-sheet\"]","box":{"x":104,"width":984}},
-  {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":286,"y":176,"width":620,"height":209}},
+  {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":286,"width":620}},
   {"name":"chapter head","selector":"[data-testid=\"nr-chapter-head\"]","box":{"x":286,"y":176,"width":620,"height":209}},
   {"name":"drawn initial","selector":"[data-testid=\"nr-initial\"]","box":{"x":286,"y":431,"width":79,"height":79}}
  ],

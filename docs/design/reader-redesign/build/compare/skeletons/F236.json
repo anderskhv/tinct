@@ -13,10 +13,10 @@
   {"name":"back arrow","selector":"[data-testid=\"nr-header-back\"]","text":"←","box":{"x":30,"y":16,"width":19,"height":24}},
   {"name":"edition in the top bar","selector":"[data-testid=\"nr-header-edition\"]","text":"· original · 1851 ∨","box":{"x":790.5,"y":18.5,"width":146.5,"height":19}},
   {"name":"the sheet","selector":"[data-testid=\"nr-sheet\"]","box":{"x":104,"width":984}},
-  {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":286,"y":221.5,"width":620,"height":211}},
+  {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":286,"width":620}},
   {"name":"chapter head","selector":"[data-testid=\"nr-chapter-head\"]","box":{"x":286,"y":221.5,"width":620,"height":211}},
   {"name":"drawn initial","selector":"[data-testid=\"nr-initial\"]","box":{"x":286,"y":478.5,"width":79,"height":79}},
-  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂primer for chapter 2","box":{"width":620,"height":21}},
+  {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂ primer for chapter 2","box":{"width":620,"height":21}},
   {"name":"audio ribbon","selector":"[data-testid=\"nr-ribbon\"]","box":{"x":98,"y":842,"width":990,"height":58}}
  ],
  "copy": [
