@@ -12,7 +12,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 
 1.1 This build changes the **reader** only: the live reader in `app/src/lab`, served at `/reader`, and the reader for uploaded books (PDFs).
 1.2 Not in this build, leave exactly as production: the library, the account and profile pages, pricing and About, the landing page, sign-up and billing flows, the Feature Tour. Where a reader state links to one of them, link to production's existing page.
-1.2a One exception to 1.2: the book-opening motion starts in the library page's code (`app/public/lab/library_2/motion.js`, `app.js`). You may change that code for the opening motion of rule 15.1 only. The library's look, layout and every other behaviour stay untouched.
+1.2a Two exceptions to 1.2. First: the book-opening motion starts in the library page's code (`app/public/lab/library_2/motion.js`, `app.js`). You may change that code for the opening motion of rule 15.1 only. Second: the plumbing `build/FLAG.md` names so that a book opened from the library carries the switch into the reader. The library's look, layout and every other behaviour stay untouched.
 1.3 Danish ("Moderne Dansk") never appears anywhere in the reader: not as an edition, not as a label, not as a link.
 1.4 Children's editions do not exist.
 1.5 The reader keeps every production feature unless section 14 ("Removed") names it.
@@ -26,12 +26,13 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 2.5 The AI layer is deliberately pale when not in use (AI margin numbers, collapsed AI notes, the first-visit hint). It becomes full strength when active (hovered, focused, opened). Do not raise its contrast. This is an owner decision made against an accessibility recommendation; do not "fix" it.
 2.6 Small-caps labels and links keep the sizes drawn in the frames.
 2.7 Each book has its own cloth colour, derived from its cover. Moby-Dick's is sea-green `linear-gradient(180deg,#2b392a,#212c21)`. There are no per-book manual overrides. See `build/DATA.md`.
+2.9 Text size. The frames show each layout at production's default text-size setting for that layout and window: 19.5px on the spread and 21.5px in the margin reader at 1440×900, 19px on the phone upright, 17.5px on the phone sideways. The text-size control keeps production's range, its steps and its window-dependent default. Every other setting scales the frame's size in proportion to production's scale value (size = frame size × setting ÷ default setting for that layout and window). Line height, initial, margins in ems and card text scale with it as production scales them.
 2.8 Each chapter opens with an engraved initial generated for that chapter (dark square, paper double rule, the letter in paper fill), three lines deep, text wrapping round it. One style, a different drawing per chapter. See `build/DATA.md`.
 
 ## 3. Themes
 
 3.1 Themes: Book (default), Light, White, Dark, and e-ink mode. All exist in production; keep production's names, options and the way a theme is chosen (including any follow-the-system behaviour production has).
-3.1a The default reading font for a new reader is EB Garamond. A reader who already chose a font keeps it.
+3.1a In the new reader the reading font of a reader who has never chosen one is EB Garamond. A reader who chose a font keeps it. With the switch off, production's default stays as it is.
 3.2 Dark is a neutral charcoal, never brown, never blue: room `#151618`, cloth `#26282b`, page `#1e1f22`, text `#cfcac0`, accent `#b3aea4`. In Dark there is no teal or bright colour anywhere; accents are the muted grey above.
 3.3 The reader has no desk or table texture. Behind the book is a plain room colour.
 
@@ -45,6 +46,8 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 4.6 Tablet lying flat: the two-page spread, scaled so the book fills the height (pages about 4:5), centred, foot under the book.
 4.7 Compare is offered on desktop and on a tablet lying flat (wherever production offers it today, except phones). There is no Compare on the phone, upright or sideways.
 4.8 Uploaded books (PDFs) read in the margin-reader layout.
+4.9 Other window sizes. The frames fix each layout at one window size. At every other size production's existing sizing logic decides how the layout fits the window, and it must give the frames' geometry at the frames' sizes. Nothing is hard-coded to 1440×900, 390×844 or any other frame size. `tokens/measurements.md` gives the geometry as formulas of the window.
+4.10 Phone frames carry an empty band 50px high at the very top. It stands for the device's status area. Build it as the top safe-area inset (zero where the device has none), never as fixed space.
 
 ## 5. Two-page spread
 
@@ -53,7 +56,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 5.3 A chapter opens on a right-hand page. For chapter 1 the left page is blank: no running head, no folio. For later chapters the left page carries the end of the previous chapter.
 5.4 The header dims while reading; while dimmed it shows only "Book · Chapter" in grey. It returns on pointer movement to the top or on any header focus.
 5.5 Notes are small printed numbers in the outer margin: yours gold `#a67c12`, AI pale `#9fb0b6`. The passage a note belongs to carries a thin underline in the same colour.
-5.6 A card (your note, explain, ask, define, people) opens out of its number, under the selected line, and closes back into its number. The text never moves. While a card is open the rest of the spread dims slightly.
+5.6 A card (your note, explain, ask, define, people — rule 11.8a) opens out of its number, under the selected line (above the line when it would otherwise pass the page's foot), and closes back into its number. The text never moves. While a card is open the rest of the spread dims slightly.
 5.7 The page turn is one motion, the same with or without audio.
 5.8 Under the book: "% of chapter"; a click switches to "% of book" (production behaviour). Production's previous-page and next-page buttons for the mouse stay where production has them, restyled with the tokens only (meta grey, no fill); the frames do not draw them.
 
@@ -99,6 +102,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 
 9.1 Desktop header: ← back · "Moby-Dick · Chapter 1 — Loomings · original · 1851 ∨" · ▶ · Aa · t. The edition is always shown in the lit header. There is **no notebook button**.
 9.2 Every desktop header control opens the same way, the "paper strip": the header turns to paper under the opened control and the panel continues it downward as one object, its edges meeting the bar cleanly. This applies to the chapter line (contents), the book title (reading now), the edition control, Aa (Appearance, Advanced, Font) and t (the t menu and everything in it).
+9.2a On the spread and in Compare the top bar is dark. While any panel is open there, the whole bar turns to paper, edge to edge, and returns to dark when the panel closes. In the margin reader the bar is already paper-coloured.
 9.3 Appearance, Advanced and Font do **not** dim the page: the page stays live at true colour and updates as the reader changes a setting. Every other panel puts the scrim over the page.
 9.4 One panel is open at a time. Escape, a click outside, or the trigger closes it and returns focus to the trigger.
 9.5 Sub-panels have a back arrow (←) at top-left. They never use a button labelled with the parent's name.
@@ -117,7 +121,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 
 ## 11. Selecting, highlights, notes, cards
 
-11.1 Selection bar: **Ask · Explain · Simplify · More**, then the highlighter with its colours, then note.
+11.1 Selection bar: **Ask · Explain · Simplify · More**, then the highlighter with its colours, then note. Where the bar sits relative to the selection (above or below, and its horizontal position) is decided by production's existing placement logic; the design changes the bar's look and contents, not its placement. The frames show one possible placement.
 11.2 More is one fixed list, identical in every layout and for new and saved passages: Evaluate, Counterpoint, Copy, Share as image, Define, Show page. An item that does not apply is greyed, never removed. Define applies to a single word only. "People so far" and "Quiz me" are not in the list.
 11.3 The highlight looks like a real highlighter applied with care: slightly uneven edges, text ink showing through. It has two strengths: a thin first pass (about 40% of the full ink) while selecting and while a passage is only being asked about, explained or defined; the full stroke once the reader highlights it. The thin pass fades when the card closes. A passage that only has a note (no highlight) is not marked with the highlighter at all: it carries the thin gold underline and its number (rule 5.5).
 11.4 Colours: the default is the soft ochre; then production's five. The loud yellow is never first or default. The bar shows five dots.
@@ -125,6 +129,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 11.6 Your note card is labelled "your note" and keeps production's tools (bold, italic, list, Ask, minimise, delete, drag). Removing a note shows "note removed · undo".
 11.7 The explain card is labelled "explain": no icon, no extra heading.
 11.8 People cards and define cards have no heading; they start with the name or the word. Both close with × only and are never saved to notes & highlights.
+11.8a A people card is production's character card for one person: it opens exactly as production opens it today (the reader selects a character's name). It stays. What is removed is the gallery of everyone ("People so far"), the link to it inside the card, and the More entry (section 14).
 11.9 Define looks the same on every device: the sense that fits the passage first, other senses below, then the ask field.
 11.10 Every AI ask field has production's three buttons at its right end: microphone, talk (three short bars), send (arrow up). The quiz answer field (PDFs) has microphone and send only.
 11.11 Share as image: checkboxes are ink (a black check in a box). No blue anywhere in the share sheet.
@@ -153,7 +158,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 ## 14. Removed (authorised by the owner — remove without asking)
 
 - The header notebook button (10.2 replaces it).
-- The Cast / "People so far" in More, and any cast page or card.
+- The Cast: the "People so far" gallery, its entry in More, the "People so far →" link inside a people card, and any cast page. (The single-person people card stays: rule 11.8a.)
 - Quiz me in books (8.5).
 - The "Ask about this chapter" bar.
 - The left minimap bars.
@@ -170,14 +175,14 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 15.1 First opening of a book: the **new opening** replaces production's. The closed book comes forward from its place in the library, then opens straight onto the title page. Exact motion: `spec/MOTION.md` M-01 (spread layouts) and M-02 (phone and one pane). Production's current order (the cover turns first, then the book zooms) and any other intermediate step are removed.
 15.1a The opening is one continuous motion that ends on the title page. It never rests on anything before it: no held cover, no flap, no endpaper, no blank page, no loading screen. The first thing the reader can read or act on is the title page.
 15.2 The title page is full screen: no top bar, no ▶, no t, no chapter pill. A quiet ← sits in the page's corner and returns to the library. The way forward is the page turn, as in a printed book: title page → introduction → chapter 1, each by an ordinary page turn (or swipe, or arrow key). There is no "start reading", "skip introduction" or "chapter 1 →" control anywhere on these pages.
-15.3 Title page and introduction are one continuous page sequence: author in spaced caps, title, subtitle, edition pills ("original · 1851" / "modern english · ai"), difficulty as dots only ("difficulty ●●○○○"), the opening line in the chosen edition, then the author block, then the introduction.
+15.3 Title page and introduction are one continuous page sequence: author in spaced caps, title, subtitle, edition pills ("original · 1851" / "modern english · ai"), difficulty as dots only ("difficulty ●●○○○"; the line is omitted when production has no rating for the edition), the opening line in the chosen edition (the first words of chapter 1 in that edition, cut at the last whole word within 100 characters, followed by "…", in quotation marks), then the author block, then the introduction.
 15.4 Author block: a small portrait with the name and years beside it under a small "the author" label, with the short author note. It must be visibly separate from the introduction.
 15.5 The introduction follows production's content only: opening, Structure, People & ideas. Section heads are spaced capitals at the drawn size.
 15.6 The modern edition is always named "modern english · ai".
 15.7 Returning to a book already begun opens **directly at the reader's place**: no title page, no introduction, no opening motion to the title page. A brief "finding your place…" state shows while the place resolves.
 15.8 When another device's place arrives late and moves the reader, or the reader jumps from contents or from notes & highlights, one quiet line offers the way back: "continue from chapter 5" / "continue from last position" / "back to reading" (Bible: "continue from Psalms 23"). It withdraws when the reader turns the page or scrolls on. Production's logic decides when it shows.
 15.9 Changing edition mid-book keeps the reader on the same paragraph. A note made in the other edition stays, marked "made in the original · 1851".
-15.10 The last page of a book is a closing page in the book's own style: "THE END", the dates begun and finished, the counts of notes and highlights, "summary of the book", share, back to the library. No quiz.
+15.10 The last page of a book is a closing page in the book's own style: "THE END", the dates begun and finished, the number of chapters in the edition as the contents lists them, the counts of notes and highlights, "summary of the book", share, back to the library. No quiz.
 
 ## 16. Compare, Bible, other book types
 
