@@ -195,6 +195,23 @@ function sliceFor(frame, state) {
   return String((state && state.slice) || (fixture && fixture.slice) || SLICE_BY_SECTION[frame.section] || '').toUpperCase()
 }
 
+/**
+ * assertions/_accept.json: accepted differences shared by many frames (an ERRATA.md row that touches every spread).
+ * [{ "layout": "spread", "rect": [x,y,w,h], "reason": "…" }, { "frames": ["F233","F235"], "rect": […], "reason": "…" }]
+ */
+function loadSharedAccepts(dir) {
+  const file = path.join(dir, '_accept.json')
+  if (!fs.existsSync(file)) return []
+  const list = readJson(file)
+  if (!Array.isArray(list)) throw new Error('_accept.json must be an array')
+  for (const entry of list) {
+    if (!entry || (!entry.layout && !Array.isArray(entry.frames))) throw new Error('_accept.json: each entry needs "layout" or "frames"')
+    const bad = Object.keys(entry).filter(k => !['layout', 'frames', 'rect', 'reason'].includes(k))
+    if (bad.length) throw new Error(`_accept.json: unknown key(s) ${bad.join(', ')}`)
+  }
+  return list
+}
+
 /** assertions/<id>.json, or assertions/<id>-anything.json. Files starting with "_" are examples. */
 function loadAssertions(dir, id) {
   if (!fs.existsSync(dir)) return null
@@ -622,11 +639,23 @@ async function runFrame(ctx, frame) {
       })
       await page.waitForTimeout(150)
     }
+    // A still from the middle of a motion (STATE-PAGE.md § 3 "motion"): every animation running on or inside an
+    // element marked data-motion="<id>" is paused at that share of its length.
+    let frozen = null
+    if (args.base && fstate.motion && fstate.motion.id) {
+      frozen = await page.evaluate(({ id, progress }) => {
+        const list = document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest(`[data-motion="${id}"]`))
+        for (const a of list) { const end = a.effect.getComputedTiming().endTime; a.pause(); a.currentTime = Math.max(0, Math.min(1, progress)) * (Number.isFinite(end) ? end : 0) }
+        return list.length
+      }, { id: String(fstate.motion.id), progress: Number(fstate.motion.progress) || 0 })
+      if (!frozen) result.reasons.push(`motion ${fstate.motion.id}: no running animation inside [data-motion="${fstate.motion.id}"]`)
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    }
     const inspected = await page.evaluate(pageInspect, { checks, tol: thresholds })
     if (inspected.stateError) result.reasons.push(`state page error: ${inspected.stateError}`)
     if (inspected.blocked.length) result.reasons.push(`state harness blocked ${inspected.blocked.length} request(s): ${inspected.blocked.slice(0, 3).join(', ')}`)
     result.assertions = inspected.results
-    const shot = await page.screenshot({ type: 'png', animations: 'disabled', caret: 'hide', scale: 'device',
+    const shot = await page.screenshot({ type: 'png', animations: frozen ? 'allow' : 'disabled', caret: 'hide', scale: 'device',
       clip: vp.clip ? { x: vp.clip.x, y: vp.clip.y, width: vp.clip.width, height: vp.clip.height } : undefined })
     if (args.audit) {
       const audit = await page.evaluate(pageAudit)
@@ -652,7 +681,8 @@ async function runFrame(ctx, frame) {
     const s = vp.scale, off = vp.clip ? [vp.clip.x, vp.clip.y] : [0, 0]
     const px = r => [(r[0] - off[0]) * s, (r[1] - off[1]) * s, r[2] * s, r[3] * s]
     const accept = []
-    for (const a of (assertions ? assertions.accept : [])) {
+    const sharedAccepts = (ctx.sharedAccepts || []).filter(a => (Array.isArray(a.frames) && a.frames.map(x => String(x).toUpperCase()).includes(frame.id)) || (a.layout && fixture && a.layout === fixture.layout))
+    for (const a of [...(assertions ? assertions.accept : []), ...sharedAccepts]) {
       if (!Array.isArray(a.rect) || a.rect.length !== 4 || typeof a.reason !== 'string' || a.reason.trim().length < 20) { result.reasons.push('an "accept" entry needs rect [x,y,w,h] and a reason of 20+ characters'); continue }
       accept.push(a); result.accepted.push({ rect: a.rect, reason: a.reason.trim() })
     }
@@ -871,7 +901,7 @@ async function main() {
   const { chromium } = loadPlaywright()
   const browser = await chromium.launch({ executablePath: chromiumPath() })
   const diffPage = await (await browser.newContext()).newPage()
-  const ctx = { args, browser, states, tokens, thresholds, diffPage }
+  const ctx = { args, browser, states, tokens, thresholds, diffPage, sharedAccepts: loadSharedAccepts(args.assertions) }
   let done = 0
   // The diff page is shared, so diffs queue on it; rendering runs in parallel.
   let chain = Promise.resolve()

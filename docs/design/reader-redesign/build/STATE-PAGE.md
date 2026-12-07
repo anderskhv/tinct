@@ -22,7 +22,7 @@ It is built in two parts with a clean line between them:
 | Part | Runs | Does |
 |---|---|---|
 | **Harness** | In the page, in `<head>`, before the reader's boot script | Reads the fixture, fills storage, replaces `fetch`, `WebSocket`, media, clock; lets the app boot; marks the page ready. |
-| **Steps** | In Playwright, from `compare/compare.cjs` (already implemented there) | After the page is ready, performs the fixture's `steps` with real input: click, hover, type, key, select, scroll, wait. Real input matters: `:hover`, `:focus-visible` and text selection cannot be faked from inside a page. |
+| **Steps and stills** | In Playwright, from `compare/compare.cjs` (already implemented there) | After the page is ready, performs the fixture's `steps` with real input: click, hover, type, key, select, scroll, wait; then freezes `state.motion` if the frame is a still from a motion. Real input matters: `:hover`, `:focus-visible` and text selection cannot be faked from inside a page. |
 
 ## 2. Files and how it is served
 
@@ -137,7 +137,7 @@ Every key is optional. A key that is absent means "the ordinary case": signed-in
 | `routes` | `{ "/api/…": "hang" \| "offline" \| 500 \| 401 \| 402 \| 429 }` | One route failing | Per-route override of the canned answer |
 | `now` | ISO time; default `"2026-12-07T10:00:00Z"` | The clock | § 4 |
 | `reducedMotion` | boolean | The reader asked the device for reduced motion | Not the harness: `compare.cjs` opens the browser with `reducedMotion: 'reduce'` when this is `true` |
-| `motion` | `{ "name": "<animation name from ../spec/MOTION.md>", "progress": 0–1 }` | A still from the middle of a motion | After steps: finds the running animations with that name through `document.getAnimations()`, pauses them and sets `currentTime = progress × duration`. The app's animations must therefore be CSS or Web Animations with the names `spec/MOTION.md` gives them. |
+| `motion` | `{ "id": "M-06", "progress": 0–1 }` — a motion id from `../spec/MOTION.md` | A still from the middle of a motion | Not the harness: after the steps, `compare.cjs` takes every animation running on or inside an element marked `data-motion="<id>"`, pauses it and sets it to `progress` × its length, then screenshots without fast-forwarding. The app must therefore (a) build each motion as CSS transitions, CSS animations or Web Animations (never a hand-written `requestAnimationFrame` loop that sets styles), and (b) put `data-motion="M-nn"` on the moving element or a common ancestor for as long as the motion runs. If no animation is found the frame fails. |
 | `cloth` | `{ "top": "#rrggbb", "bottom": "#rrggbb" }` | Only for the frames listed in `DATA.md` § 2 that were drawn with an older cloth | Sets `--nr-cloth-top` and `--nr-cloth-bottom` on `<html>` after boot |
 | `steps` | array | What a person does next | Not the harness: run by `compare.cjs`, § 5 |
 
@@ -147,6 +147,17 @@ Rules:
 2. The same fixture must give the same screen on every run. No `Math.random`, no real time, no real network.
 3. If a frame needs a key that is not in this table, add the key here in the same PR, with its storage or route. Do not add ad-hoc keys.
 4. An unknown key is an error: the harness sets `data-state-error="unknown state key <name>"`.
+
+### Address overrides
+
+Two optional address parameters change a fixture for whole-set runs (`COMPARE.md` § 9). They are read by the harness only.
+
+| Parameter | Effect |
+|---|---|
+| `theme=book\|light\|white\|dark\|eink` | Replaces the fixture's `theme` |
+| `textSize=smallest\|largest` | Replaces `state.prefs.fontSize` with the smallest or largest size the Aa panel offers, and marks it as chosen by the reader (`fontSizeExplicit`, `app/src/lab/labPrefs.ts:106-125`) |
+
+Example: `/reader?theme=dark&state=F113`.
 
 ## 4. What the harness replaces
 
@@ -216,7 +227,7 @@ Steps are for things a person does after the page has loaded: open a panel, sele
 | `scroll` | optional `target`, `y` | Sets the scroll position |
 | `wait` | `for` (selector), optional `"gone": true`; or `ms` (at most 5000) | Waits for an element to appear or disappear |
 
-`target` is a CSS selector and must use a `data-testid` (§ 6). After the last step `compare.cjs` waits two animation frames and for fonts, then `state.motion` is applied if present, then it screenshots with CSS animations fast-forwarded to their end.
+`target` is a CSS selector and must use a `data-testid` (§ 6). After the last step `compare.cjs` waits two animation frames and for fonts. Then, if the fixture has `state.motion`, it freezes that motion and screenshots as is; otherwise it screenshots with every finite animation fast-forwarded to its end.
 
 Example — frame "the selection bar after selecting a sentence":
 

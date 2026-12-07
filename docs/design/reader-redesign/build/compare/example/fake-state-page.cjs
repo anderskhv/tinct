@@ -40,6 +40,9 @@ function page(frame, broken) {
   .needs-click { left: 20px; } .needs-hover { left: 20px; top: 160px; } .needs-text { left: 20px; top: 200px; }
   .needs-hover:hover { opacity: 0; }
   .typed { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; }
+  /* A motion that is only invisible exactly half-way: the fixture freezes it there ("motion": {"id":"M-06","progress":0.5}). */
+  @keyframes blink-mid { 0%, 49% { opacity: 1 } 49.5%, 50.5% { opacity: 0 } 51%, 100% { opacity: 1 } }
+  .moving { position: absolute; left: 20px; top: 240px; width: 24px; height: 24px; background: #b3261e; animation: blink-mid 8s linear both; }
   ${broken ? '.shifted { position: absolute; left: 0; top: 0; width: 1440px; height: 56px; background: url(/design/' + frame.id + '.png) 0 3px / 1440px 900px no-repeat; }' : ''}
 </style>
 <body>
@@ -50,6 +53,7 @@ ${broken ? '<div data-testid="nr-notice" style="position:absolute;left:1300px;to
 <div data-compare="flow"></div>
 <div data-compare="ignore"></div>
 <div class="extra-dot"></div>
+<div data-motion="M-06"><div class="moving"></div></div>
 <button class="needs-click" data-testid="needs-click" onclick="this.remove()"></button>
 <div class="needs-hover" data-testid="needs-hover"></div>
 <div class="needs-text" data-testid="needs-text"></div>

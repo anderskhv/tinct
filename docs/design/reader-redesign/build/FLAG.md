@@ -97,7 +97,7 @@ The owner does each of these once per device and browser. The switch then stays 
 
 The link works on `/library` too (`https://tinct.app/library?newReader=1`) from slice S6 on.
 
-How the owner can tell which reader they are in: the new reader has no notebook button in the header (`DESIGN-RULES.md` rule 9.1). No badge or label marks the switch (same decision as the internal-traffic flag, `app/public/lab/internal-traffic.js:5-6`).
+How the owner can tell which reader they are in: the new reader has no notebook button in the header (`../DESIGN-RULES.md` rule 9.1). No badge or label marks the switch (same decision as the internal-traffic flag, `app/public/lab/internal-traffic.js:5-6`).
 
 A private or incognito window starts with the switch off, because it has empty storage. Use `…/reader?newReader=1` as the address in that window.
 
@@ -108,7 +108,7 @@ The Android app is a Capacitor shell that carries its own copy of the web files 
 1. The debug build installs beside the Play Store app under its own id (`app/android/app/build.gradle`: debug `applicationIdSuffix '.review'`).
 2. `.github/workflows/android-apk.yml` builds it on `workflow_dispatch` (`npm run build:android`, line 43) and uploads it as the artifact `tinct-android-review` (line 75).
 3. Add one line to that workflow's build step `env:` in slice S0: `VITE_NEW_READER_DEFAULT: '1'` and `VITE_SHARED_READER_DEFAULT: '1'`. That workflow builds review APKs only; the signed Play build is `.github/workflows/android-release.yml` and must not get these lines.
-4. At the end of every slice, dispatch `android-apk.yml` on the slice's merge commit and put the artifact link in `PROGRESS.md`. The owner installs it when they want to test in the app.
+4. At the end of every slice, dispatch `android-apk.yml` on the slice's merge commit and put the artifact link in `../PROGRESS.md`. The owner installs it when they want to test in the app.
 
 No Play Store release is part of this project until the rollout (§ 9).
 
@@ -190,4 +190,4 @@ You never turn the switch on for other readers and never remove the old look on 
 | R4 Remove the old look | Delete every `newReader ? … : <old>` old branch and the components, CSS rules and tests only the old look used; delete `lab.css` rules that no remaining element uses (prove with a coverage run over the state page); delete `build/compare/old-reader.json` fixtures. Follow the "Grep after deletion" rule in `CLAUDE.md`. | One reader. |
 | R5 Remove the switch | Delete `newReaderFlag.ts`, `newReaderActivation.ts`, the emitted file, the boot-script branch, the `data-new-reader` attribute and its selector prefix (a mechanical replace in the `nr` CSS), `check-new-reader-off.mjs`, the `verify-bundle.cjs` gate and `app/release/new-reader-rollout.json`. Leave `'tinct:new-reader'` in `PRESERVED_KEYS` for one more release and add a one-time `localStorage.removeItem('tinct:new-reader')` in the reader boot, then remove both in the following release. | No trace. |
 
-Before R1, list for the owner (in `PROGRESS.md` → "For the owner") the two things R1 changes for readers that are not visual: the removed features in `DESIGN-RULES.md` § 14, and that the Danish interface falls back to English in new-reader copy (see `build/TESTS.md` § 5).
+Before R1, list for the owner (in `../PROGRESS.md` → "For the owner") the two things R1 changes for readers that are not visual: the removed features in `../DESIGN-RULES.md` § 14, and that the Danish interface falls back to English in new-reader copy (see `build/TESTS.md` § 5).
