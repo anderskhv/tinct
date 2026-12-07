@@ -33,7 +33,7 @@ section{display:grid;gap:18px;padding-top:26px;border-top:1px solid var(--line);
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
 @media (max-width:900px){.tri{grid-template-columns:minmax(0,1fr)}.tri .phonewrap{max-width:260px;margin:0 auto;width:100%}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.ba{grid-template-columns:minmax(0,1fr)}.ba.bap{grid-template-columns:minmax(0,280px)}.g3,.g4{grid-template-columns:minmax(0,1fr)}.ba.bap .col,.g3 .col.p,.g4 .col.p{max-width:280px;margin:0 auto;width:100%}}
-#pairs,#designs,#states,#clock{grid-template-columns:minmax(0,1fr)}
+#pairs,#designs,#states,#clock,#speed,#endings{grid-template-columns:minmax(0,1fr)}
 .rules{margin:0;padding-left:20px;display:grid;gap:8px;font:400 17px/1.5 var(--serif);color:var(--muted);max-width:80ch}
 .rules b{color:var(--ink-ui);font-weight:500}
 .btn{appearance:none;border:0;background:#2b2c25;color:var(--ink-ui);font:600 13px var(--ui);border-radius:999px;padding:7px 14px;cursor:pointer}
@@ -51,7 +51,7 @@ section{display:grid;gap:18px;padding-top:26px;border-top:1px solid var(--line);
 /* ---------- themes ---------- */
 .t-book{--paper:#ede8dc;--ink:#1a1712;--meta:#6a6256;--read:#968d7e;--wash:rgba(204,160,80,.27);--acc:#1f4a5c;
  --roomM:#e4ddcd;--roomS:radial-gradient(120% 90% at 50% 35%,#25281f,#111310);--lamp:rgba(255,220,160,.1);
- --cloth:linear-gradient(180deg,#24404d,#1a313b);--clothF:#1e3741;--onc:#ebe3cf;--onc2:rgba(235,227,207,.6);--onc3:rgba(235,227,207,.22);
+ --cloth:linear-gradient(180deg,#2b392a,#212c21);--clothF:#263225;--onc:#ebe3cf;--onc2:rgba(235,227,207,.6);--onc3:rgba(235,227,207,.22);
  --chM:#3d372e;--chS:#b8b29f;--dimS:#6f6a5c;--hair:rgba(26,23,18,.16);--edge:#d9d0bd;--pill:rgba(32,26,19,.07);
  --shL:linear-gradient(270deg,rgba(52,38,18,.13) 0,rgba(52,38,18,0) 16px),linear-gradient(90deg,rgba(255,250,236,.3),rgba(255,250,236,.06) 80%,rgba(255,250,236,0));
  --shR:linear-gradient(90deg,rgba(38,26,10,.38) 0,rgba(38,26,10,.18) 12px,rgba(38,26,10,.08) 38px,rgba(38,26,10,.03) 90px,rgba(38,26,10,0) 150px),linear-gradient(rgba(38,26,10,.045),rgba(38,26,10,.045));
@@ -59,7 +59,7 @@ section{display:grid;gap:18px;padding-top:26px;border-top:1px solid var(--line);
  --dcbg:#1d1914;--dcfg:#efe7d2}
 .t-dark{--paper:#202124;--ink:#cfcac0;--meta:#8e8b85;--read:#6c6a66;--wash:rgba(207,202,192,.14);--acc:#a19d95;
  --roomM:#17181a;--roomS:#17181a;--lamp:rgba(255,255,255,.012);
- --cloth:#2b2c2f;--clothF:#2b2c2f;--onc:#c9c4ba;--onc2:rgba(201,196,186,.55);--onc3:rgba(201,196,186,.18);
+ --cloth:#26282b;--clothF:#26282b;--onc:#c9c4ba;--onc2:rgba(201,196,186,.55);--onc3:rgba(201,196,186,.18);
  --chM:#8e8b85;--chS:#8e8b85;--dimS:#5d5b58;--hair:rgba(207,202,192,.14);--edge:#2e2f32;--pill:rgba(207,202,192,.08);
  --shL:linear-gradient(270deg,rgba(0,0,0,.28) 0,rgba(0,0,0,0) 16px),linear-gradient(90deg,rgba(255,255,255,.025),rgba(255,255,255,.006) 80%,rgba(255,255,255,0));
  --shR:linear-gradient(90deg,rgba(0,0,0,.45) 0,rgba(0,0,0,.24) 12px,rgba(0,0,0,.1) 38px,rgba(0,0,0,.04) 90px,rgba(0,0,0,0) 150px),linear-gradient(rgba(0,0,0,.06),rgba(0,0,0,.06));
@@ -202,6 +202,61 @@ section{display:grid;gap:18px;padding-top:26px;border-top:1px solid var(--line);
 .ph .pfP .pf.a{top:14px;height:20px}
 .ph .pfP .pf.b{top:44px;height:36px;justify-content:center;gap:18px}
 
+/* ---------- round 5b: speed chip + trays, ribbon messages, endings ---------- */
+.rib .chip{font:400 15px var(--serif);padding:3px 9px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--onc3);white-space:nowrap;color:var(--onc);position:relative;z-index:2;font-variant-numeric:lining-nums}
+.chipw{position:relative;display:inline-flex}
+.chipw.open .chip{box-shadow:none;background:var(--onc3)}
+/* V1: a tray of cloth rising out of the ribbon, one shape with it (square foot inside the ribbon, rounded head) */
+.tray1{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);width:96px;padding:12px 0 52px;background:var(--clothF);border-radius:10px 10px 0 0;display:grid;z-index:1;box-shadow:0 -10px 24px rgba(0,0,0,.18)}
+.tray1 .tl{font:400 12px var(--serif);letter-spacing:.2em;font-variant:small-caps;color:var(--onc2);text-align:center;padding-bottom:4px}
+.tray1>span:not(.tl){display:flex;align-items:baseline;gap:6px;padding:5px 0 5px 22px;font:400 16px var(--serif);color:var(--onc2);font-variant-numeric:lining-nums}
+.tray1>span.on{color:var(--onc)}
+.tray1 em{font-style:normal;width:12px;margin-left:-16px;font-size:13px}
+/* V2: a paper slip on the ribbon's edge, the steps in a row */
+.tray2{position:absolute;right:-10px;bottom:calc(100% + 11px);display:flex;gap:2px;padding:16px 10px 8px;background:var(--paper);color:var(--meta);border-radius:10px 10px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.16);z-index:1;white-space:nowrap}
+.tray2 span{font:400 16px var(--serif);padding:3px 8px;font-variant-numeric:lining-nums;position:relative}
+.tray2 span.on{color:var(--ink)}
+.tray2 em{position:absolute;left:50%;top:-10px;transform:translateX(-50%);font-style:normal;font-size:11px}
+/* ribbon messages: back to the voice / the end */
+.rmsg{display:flex;align-items:center;gap:10px;font:400 14px var(--serif);letter-spacing:.16em;font-variant:small-caps;white-space:nowrap;color:var(--onc);flex:1}
+.rmsg a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--onc3);cursor:pointer}
+.rmsg i{font-style:normal;color:var(--onc2)}
+.rmsg .te{color:var(--onc)}
+.rib.has-msg .ttl,.rib.has-msg>.trk,.rib.has-msg>.tm{display:none}
+.ribP .rib.has-msg .mid>.trk,.ribP .rib.has-msg .mid>.tm{display:none}
+.ribP .rmsg{justify-content:center;font-size:13.5px;letter-spacing:.12em;gap:7px;flex-wrap:wrap;row-gap:2px}
+[data-msgslot]{display:contents}
+.ribP .rib.endst>.ic:nth-child(1),.ribP .rib.endst>.ic:nth-child(3),.ribP .rib.endst>.chip{display:none}
+.ribP .rib.endst{gap:14px;padding-left:22px}
+.ribP .rmsg.end .te{flex-basis:100%;text-align:center}
+.ribP .rmsg.end>i:first-of-type{display:none}
+/* chapter tailpiece */
+.tail{text-align:center;margin-top:30px;text-indent:0}
+.tail .ast{color:var(--acc);font-size:26px;line-height:1}
+.tail .acts{margin-top:8px;font:400 14px var(--serif);letter-spacing:.16em;font-variant:small-caps;color:var(--acc)}
+.tail .acts i{font-style:normal;color:var(--meta);margin:0 .45em}
+.epi-q{text-align:center;font-style:italic;text-indent:0!important;margin:0 8% 1em!important}
+.chbreak{break-before:column}
+.op .w{display:inline}
+/* scenes */
+.leaf{position:absolute;top:0;width:656px;height:720px;overflow:hidden;z-index:5;background:var(--paper)}
+.leaf .lsh{position:absolute;inset:0;z-index:4;pointer-events:none}
+.pslide{position:absolute;left:0;top:0;width:390px;height:844px;overflow:hidden;z-index:4;background:var(--paper)}
+.scn-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.scn-bar .now{font:12px var(--ui);color:var(--gold);margin-right:6px;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;background:#2b2c25;border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{appearance:none;border:0;background:none;color:var(--muted);font:600 12.5px var(--ui);border-radius:999px;padding:5px 11px;cursor:pointer}
+.seg button.on{background:var(--gold);color:#151612}
+table.tt{border-collapse:collapse;width:100%;font:13.5px/1.45 var(--ui)}
+.tt th,.tt td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tt th{font-weight:600;color:var(--faint);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.tt td{color:var(--muted)}.tt td:first-child{color:var(--ink-ui)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.g2s{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:start}
+@media (max-width:900px){.g5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.g2s,.g5{grid-template-columns:minmax(0,1fr)}.g5 .col.p{max-width:280px;margin:0 auto;width:100%}}
+
 /* capture mode: one canvas at 1:1 */
 body.cap-mode{padding:0;background:#000}
 body.cap-mode .wrap{display:none}
@@ -210,7 +265,7 @@ body.cap-mode .wrap{display:none}
 <div class="wrap">
 <header style="display:grid;gap:12px">
   <h1>Audio, round 5: a player that belongs to the book</h1>
-  <p class="lead">The per-paragraph play discs are gone. While the voice reads, every word already spoken turns grey, one word at a time, and the word being spoken sits on a soft wash. Three bars are shown live on the margin reader, the two-page spread and the phone, in Book and Dark. Recommended: <b style="color:var(--ink-ui);font-weight:500">A, the cloth ribbon</b>. Moby-Dick, chapter 1, original 1851; the clock runs at 2.6 words a second with rests at commas and full stops.</p>
+  <p class="lead">The per-paragraph play discs are gone. While the voice reads, every word already spoken turns grey, one word at a time, and the word being spoken sits on a soft wash. Three bars are shown live on the margin reader, the two-page spread and the phone, in Book and Dark. Chosen: <b style="color:var(--ink-ui);font-weight:500">A, the cloth ribbon</b>; this version adds its speed tray and what happens at page turns, chapter ends and the end of the book. Moby-Dick, chapter 1, original 1851; the clock runs at 2.6 words a second with rests at commas and full stops.</p>
 </header>
 
 <section>
@@ -220,14 +275,26 @@ body.cap-mode .wrap{display:none}
 </section>
 
 <section>
+  <h2>Speed on the desktop: a chip that opens a tray</h2>
+  <p class="cap">The always-visible row of five speeds is gone from the desktop ribbon. A single "1×" chip sits where it was, as on the phone; it opens a small tray anchored to it, with a tick on the current step, and closes on a pick. Two ways to draw the tray.</p>
+  <div id="speed" style="display:grid;gap:18px"></div>
+</section>
+
+<section>
+  <h2>Endings: page turns, chapter ends, the end of the book</h2>
+  <p class="cap">One voice running through every kind of ending, in all three layouts. Each live demo starts a few words before the moment; the buttons jump to each moment. Production (lab reader audio code) continues straight into the next chapter and marks the chapter finished; there is no "stop at end of chapter" setting, and at the end of the book it stops. Those rules are kept; the rest, the glide, the turns and the ribbon's end state, is new.</p>
+  <div id="endings" style="display:grid;gap:18px"></div>
+</section>
+
+<section>
   <h2>Three bars</h2>
-  <p class="cap">Each bar carries the same controls: back 15 s, play or pause, forward 30 s (15 s on the phone), the chapter time, speed as a row of five steps, and production's Talk button. Considered and dropped: the gramophone dial. A round dial has to float over the page and a dial is a slow way to pick a speed.</p>
+  <p class="cap">Each bar carries the same controls: back 15 s, play or pause, forward 30 s (15 s on the phone), the chapter time, speed, and production's Talk button. (B and C still show the earlier speed row; A shows the chosen chip.) Considered and dropped: the gramophone dial. A round dial has to float over the page and a dial is a slow way to pick a speed.</p>
   <div id="designs" style="display:grid;gap:18px"></div>
 </section>
 
 <section>
   <h2>States of the ribbon</h2>
-  <p class="cap">Loading keeps the spinner: it replaces the pause disc and a quiet "cancel" sits beside it. Speed is a row of five steps on the desktop; on the phone, tapping "1×" swaps the time line for the row. Talk is production's button and opens the voice chat as today.</p>
+  <p class="cap">Loading keeps the spinner: it replaces the pause disc and a quiet "cancel" sits beside it. On the desktop the "1×" chip opens a cloth tray; on the phone, tapping "1×" swaps the time line for the row. Talk is production's button and opens the voice chat as today.</p>
   <div id="states" style="display:grid;gap:18px"></div>
 </section>
 
@@ -242,9 +309,9 @@ body.cap-mode .wrap{display:none}
   <ol class="rules">
     <li><b>No play discs in the text.</b> Audio starts from the header ▶ at the reader's place: the first line on screen.</li>
     <li><b>Grey trails the voice.</b> Every word before the spoken one is in the read grey; the spoken word keeps ink colour on a soft wash; everything after is ink. Colour, background and box-shadow only: never weight, size or letter-spacing.</li>
-    <li><b>The ribbon is the book's cloth.</b> Same colour as the cloth border of the book in hand (Moby-Dick blue, the Bible's oxblood); in Dark it is the neutral charcoal cloth. Lettering on it is paper-coloured, set like a spine stamp.</li>
+    <li><b>The ribbon is the book's cloth.</b> Same colour as the cloth border of the book in hand (each book's cloth comes from its cover: Moby-Dick's sea-green); in Dark it is the neutral charcoal cloth. Lettering on it is paper-coloured, set like a spine stamp.</li>
     <li><b>Nothing floats over the text.</b> On the spread the cloth below the pages widens to hold the ribbon; in the margin reader it is the lower edge of the page column; on the phone it replaces the foot while audio is on, as production's bar does today.</li>
-    <li><b>Skips:</b> desktop back 15 / forward 30, phone 15 / 15. <b>Speed:</b> 0.8 · 1 · 1.2 · 1.5 · 2, the chosen step underlined and marked ×.</li>
+    <li><b>Skips:</b> desktop back 15 / forward 30, phone 15 / 15. <b>Speed:</b> a "1×" chip; on the desktop it opens a cloth tray rising from the ribbon (2 · 1.5 · 1.2 · 1 · 0.8, tick on the current, closes on a pick); on the phone it swaps the time line for the row.</li>
     <li><b>Loading:</b> the spinner in place of the pause disc (and in the header ▶), with "cancel" beside it.</li>
   </ol>
 </section>
@@ -321,7 +388,7 @@ function text(limit, opening) {
 function dHeader(o) {
   const {L, d, st} = o;
   const dim = L === 's' && d !== 'B';
-  const trig = `<span class="bk">Moby Dick</span><span class="dot">·</span><i class="where">Chapter 1 — Loomings</i>` + (dim ? '' : (L === 's' ? `<span class="ed">· original 1851 ∨</span>` : `<span class="v">∨</span>`));
+  const trig = `<span class="bk">Moby Dick</span><span class="dot">·</span><i class="where" data-where>Chapter 1 — Loomings</i>` + (dim ? '' : (L === 's' ? `<span class="ed">· original 1851 ∨</span>` : `<span class="v">∨</span>`));
   if (dim) return `<div class="hdr dim">${trig}</div>`;
   if (d === 'B') {
     const back = 15, fwd = 30;
@@ -333,14 +400,26 @@ function dHeader(o) {
   }
   return `<div class="hdr"><span class="back">←</span>${trig}<span class="hic">${I.note}<span class="ic">${ppIcon(st, 16)}</span>${AA}${TT}</span></div>`;
 }
+function speedTray(o) {
+  const steps = [2, 1.5, 1.2, 1, 0.8];
+  if (o.tray === 'v2') return `<span class="tray2">${[0.8, 1, 1.2, 1.5, 2].map(v => `<span class="${v === o.speed ? 'on' : ''}">${v === o.speed ? '<em>✓</em>' : ''}${v}×</span>`).join('')}</span>`;
+  return `<span class="tray1"><span class="tl">speed</span>${steps.map(v => `<span class="${v === o.speed ? 'on' : ''}"><em>${v === o.speed ? '✓' : ''}</em>${v}×</span>`).join('')}</span>`;
+}
+const RMSG = {
+  browse: '<span class="rmsg"><a>back to the voice ↓</a><i>·</i><a>listen from here</a></span>',
+  end: '<span class="rmsg end"><span class="te">the end · moby-dick</span><i>·</i><a>↺ replay</a><i>·</i><a>back to library</a></span>',
+};
 function ribbon(o, phone) {
-  const {st} = o;
-  const pp = `<span class="pp${st === 'load' ? ' ld' : ''}">${ppIcon(st, phone ? 16 : 14)}</span>`;
+  const st = o.msg === 'end' ? 'pause' : o.st;
+  const pp = `<span class="pp${st === 'load' ? ' ld' : ''}" data-pp>${ppIcon(st, phone ? 16 : 14)}</span>`;
+  const msg = `<span data-msgslot>${o.msg ? RMSG[o.msg] : ''}</span>`;
+  const cls = 'rib' + (o.msg ? ' has-msg' : '');
   if (phone) {
     const mid = o.speedOpen ? speedRow(o.speed) : (st === 'load' ? `<span class="cancel" style="text-align:center">cancel</span>` : `${track()}<span class="tm" data-time></span>`);
-    return `<div class="ribP"><div class="rib">${I.back(26, 15)}${pp}${I.fwd(26, 15)}<span class="mid">${mid}</span>${o.speedOpen ? '' : `<span class="chip">${o.speed}×</span>`}${I.talk(22)}</div></div>`;
+    return `<div class="ribP"><div class="${cls}">${I.back(26, 15)}${pp}${I.fwd(26, 15)}<span class="mid">${mid}${msg}</span>${o.speedOpen ? '' : `<span class="chip">${o.speed}×</span>`}${I.talk(22)}</div></div>`;
   }
-  return `<div class="rib">${I.back(24, 15)}${pp}${I.fwd(24, 30)}${st === 'load' ? '<span class="cancel">cancel</span>' : ''}<span class="sep"></span><span class="ttl">loomings</span>${track()}<span class="tm" data-time></span><span class="sep"></span>${speedRow(o.speed)}<span class="sep"></span>${I.talk(20)}</div>`;
+  const chip = `<span class="chipw${o.tray ? ' open' : ''}">${o.tray ? speedTray(o) : ''}<span class="chip">${o.speed}×</span></span>`;
+  return `<div class="${cls}">${I.back(24, 15)}${pp}${I.fwd(24, 30)}${st === 'load' ? '<span class="cancel">cancel</span>' : ''}<span class="sep"></span><span class="ttl" data-ttl>${o.ttl || 'loomings'}</span>${track()}<span class="tm" data-time></span>${msg}<span class="sep"></span>${chip}${I.talk(20)}</div>`;
 }
 function pageFoot(o, part) {
   const {st} = o;
@@ -449,7 +528,7 @@ const O = x => Object.assign({}, base, x);
 
 // 1. pairs
 const PAIRS = [
-  ['Margin reader, playing, speed', 'speed', false, O({L: 'm', d: 'A', speed: 1.2}), 'Today the voice runs with a yellow box on the sentence and a speed popover (− 1× +) over the text, with ▶ discs beside every paragraph. New: no discs; grey trails the voice word by word; speed is always visible as five steps on the cloth ribbon at the page\'s lower edge.'],
+  ['Margin reader, playing, speed', 'speed', false, O({L: 'm', d: 'A', speed: 1.2, tray: 'v1'}), 'Today the voice runs with a yellow box on the sentence and a speed popover (− 1× +) over the text, with ▶ discs beside every paragraph. New: no discs; grey trails the voice word by word; the 1× chip on the ribbon opens a cloth tray of five steps.'],
   ['Margin reader, loading', 'load', false, O({L: 'm', d: 'A', st: 'load', at: 0}), 'Today a spinner turns in the floating bar and in the header. New: the same spinner turns in the ribbon\'s disc and the header ▶, with a quiet "cancel".'],
   ['Margin reader, paused', 'pause', false, O({L: 'm', d: 'A', st: 'pause', at: .42}), 'Today the bar floats over the last lines with an ×. New: the ribbon stays on the page edge; the grey shows how far the voice got and the last word keeps its wash.'],
   ['Two-page spread, playing', 'spread', false, O({L: 's', d: 'A'}), 'Production has no audio capture in two-page; its floating bar is the same one. New: the cloth below the pages widens into the ribbon; the header dims as it does while reading.'],
@@ -501,7 +580,7 @@ SC.innerHTML = '<h3>A. The cloth ribbon: loading, paused, speed</h3>';
   const g = document.createElement('div'); g.className = 'g3';
   g.appendChild(col('', lab(`Loading · ${tn}`, 'spread'), stage(O({L: 's', d: 'A', st: 'load', at: 0, theme: th}))));
   g.appendChild(col('', lab(`Paused · ${tn}`, 'spread'), stage(O({L: 's', d: 'A', st: 'pause', at: .5, theme: th}))));
-  g.appendChild(col('', lab(`Speed 1.5 · ${tn}`, 'margin reader, playing'), stage(O({L: 'm', d: 'A', speed: 1.5, theme: th}))));
+  g.appendChild(col('', lab(`Speed tray open · ${tn}`, 'margin reader, playing'), stage(O({L: 'm', d: 'A', speed: 1.5, tray: 'v1', theme: th}))));
   SC.appendChild(g);
 });
 const g4 = document.createElement('div'); g4.className = 'g4';
@@ -525,13 +604,465 @@ const clock = document.getElementById('clock');
   c.appendChild(g); clock.appendChild(c);
 });
 
+// ---------------------------------------------------------------- endings: one voice running through chapter ends, page turns and the book's end
+const CH2 = ["I stuffed a shirt or two into my old carpet-bag, tucked it under my arm, and started for Cape Horn and the Pacific. Quitting the good city of old Manhatto, I duly arrived in New Bedford. It was a Saturday night in December. Much was I disappointed upon learning that the little packet for Nantucket had already sailed, and that no way of reaching that place would offer, till the following Monday.", "As most young candidates for the pains and penalties of whaling stop at this same New Bedford, thence to embark on their voyage, it may as well be related that I, for one, had no idea of so doing. For my mind was made up to sail in no other than a Nantucket craft, because there was a fine, boisterous something about everything connected with that famous old island, which amazingly pleased me. Besides though New Bedford has of late been gradually monopolising the business of whaling, and though in this matter poor old Nantucket is now much behind her, yet Nantucket was her great original—the Tyre of this Carthage;—the place where the first dead American whale was stranded. Where else but from Nantucket did those aboriginal whalemen, the Red-Men, first sally out in canoes to give chase to the Leviathan? And where but from Nantucket, too, did that first adventurous little sloop put forth, partly laden with imported cobblestones—so goes the story—to throw at the whales, in order to discover when they were nigh enough to risk a harpoon from the bowsprit?", "Now having a night, a day, and still another night following before me in New Bedford, ere I could embark for my destined port, it became a matter of concernment where I was to eat and sleep meanwhile. It was a very dubious-looking, nay, a very dark and dismal night, bitingly cold and cheerless. I knew no one in the place. With anxious grapnels I had sounded my pocket, and only brought up a few pieces of silver,—So, wherever you go, Ishmael, said I to myself, as I stood in the middle of a dreary street shouldering my bag, and comparing the gloom towards the north with the darkness towards the south—wherever in your wisdom you may conclude to lodge for the night, my dear Ishmael, be sure to inquire the price, and don’t be too particular.", "With halting steps I paced the streets, and passed the sign of “The Crossed Harpoons”—but it looked too expensive and jolly there. Further on, from the bright red windows of the “Sword-Fish Inn,” there came such fervent rays, that it seemed to have melted the packed snow and ice from before the house, for everywhere else the congealed frost lay ten inches thick in a hard, asphaltic pavement,—rather weary for me, when I struck my foot against the flinty projections, because from hard, remorseless service the soles of my boots were in a most miserable plight. Too expensive and jolly, again thought I, pausing one moment to watch the broad glare in the street, and hear the sounds of the tinkling glasses within. But go on, Ishmael, said I at last; don’t you hear? get away from before the door; your patched boots are stopping the way. So on I went. I now by instinct followed the streets that took me waterward, for there, doubtless, were the cheapest, if not the cheeriest inns.", "Such dreary streets! blocks of blackness, not houses, on either hand, and here and there a candle, like a candle moving about in a tomb. At this hour of the night, of the last day of the week, that quarter of the town proved all but deserted. But presently I came to a smoky light proceeding from a low, wide building, the door of which stood invitingly open. It had a careless look, as if it were meant for the uses of the public; so, entering, the first thing I did was to stumble over an ash-box in the porch. Ha! thought I, ha, as the flying particles almost choked me, are these ashes from that destroyed city, Gomorrah? But “The Crossed Harpoons,” and “The Sword-Fish?”—this, then must needs be the sign of “The Trap.” However, I picked myself up and hearing a loud voice within, pushed on and opened a second, interior door.", "It seemed the great Black Parliament sitting in Tophet. A hundred black faces turned round in their rows to peer; and beyond, a black Angel of Doom was beating a book in a pulpit. It was a negro church; and the preacher’s text was about the blackness of darkness, and the weeping and wailing and teeth-gnashing there. Ha, Ishmael, muttered I, backing out, Wretched entertainment at the sign of ‘The Trap!’", "Moving on, I at last came to a dim sort of light not far from the docks, and heard a forlorn creaking in the air; and looking up, saw a swinging sign over the door with a white painting upon it, faintly representing a tall straight jet of misty spray, and these words underneath—“The Spouter Inn:—Peter Coffin.”", "Coffin?—Spouter?—Rather ominous in that particular connexion, thought I. But it is a common name in Nantucket, they say, and I suppose this Peter here is an emigrant from there. As the light looked so dim, and the place, for the time, looked quiet enough, and the dilapidated little wooden house itself looked as if it might have been carted here from the ruins of some burnt district, and as the swinging sign had a poverty-stricken sort of creak to it, I thought that here was the very spot for cheap lodgings, and the best of pea coffee.", "It was a queer sort of place—a gable-ended old house, one side palsied as it were, and leaning over sadly. It stood on a sharp bleak corner, where that tempestuous wind Euroclydon kept up a worse howling than ever it did about poor Paul’s tossed craft. Euroclydon, nevertheless, is a mighty pleasant zephyr to any one in-doors, with his feet on the hob quietly toasting for bed. “In judging of that tempestuous wind called Euroclydon,” says an old writer—of whose works I possess the only copy extant—“it maketh a marvellous difference, whether thou lookest out at it from a glass window where the frost is all on the outside, or whether thou observest it from that sashless window, where the frost is on both sides, and of which the wight Death is the only glazier.” True enough, thought I, as this passage occurred to my mind—old black-letter, thou reasonest well. Yes, these eyes are windows, and this body of mine is the house. What a pity they didn’t stop up the chinks and the crannies though, and thrust in a little lint here and there. But it’s too late to make any improvements now. The universe is finished; the copestone is on, and the chips were carted off a million years ago. Poor Lazarus there, chattering his teeth against the curbstone for his pillow, and shaking off his tatters with his shiverings, he might plug up both ears with rags, and put a corn-cob into his mouth, and yet that would not keep out the tempestuous Euroclydon. Euroclydon! says old Dives, in his red silken wrapper—(he had a redder one afterwards) pooh, pooh! What a fine frosty night; how Orion glitters; what northern lights! Let them talk of their oriental summer climes of everlasting conservatories; give me the privilege of making my own summer with my own coals.", "But what thinks Lazarus? Can he warm his blue hands by holding them up to the grand northern lights? Would not Lazarus rather be in Sumatra than here? Would he not far rather lay him down lengthwise along the line of the equator; yea, ye gods! go down to the fiery pit itself, in order to keep out this frost?", "Now, that Lazarus should lie stranded there on the curbstone before the door of Dives, this is more wonderful than that an iceberg should be moored to one of the Moluccas. Yet Dives himself, he too lives like a Czar in an ice palace made of frozen sighs, and being a president of a temperance society, he only drinks the tepid tears of orphans.", "But no more of this blubbering now, we are going a-whaling, and there is plenty of that yet to come. Let us scrape the ice from our frosted feet, and see what sort of a place this “Spouter” may be."], EPI = ["“AND I ONLY AM ESCAPED ALONE TO TELL THEE” Job.", "The drama’s done. Why then here does any one step forth?—Because one did survive the wreck.", "It so chanced, that after the Parsee’s disappearance, I was he whom the Fates ordained to take the place of Ahab’s bowsman, when that bowsman assumed the vacant post; the same, who, when on the last day the three men were tossed from out of the rocking boat, was dropped astern. So, floating on the margin of the ensuing scene, and in full sight of it, when the halfspent suction of the sunk ship reached me, I was then, but slowly, drawn towards the closing vortex. When I reached it, it had subsided to a creamy pool. Round and round, then, and ever contracting towards the button-like black bubble at the axis of that slowly wheeling circle, like another Ixion I did revolve. Till, gaining that vital centre, the black bubble upward burst; and now, liberated by reason of its cunning spring, and, owing to its great buoyancy, rising with great force, the coffin life-buoy shot lengthwise from the sea, fell over, and floated by my side. Buoyed up by that coffin, for almost one whole day and night, I floated on a soft and dirgelike main. The unharming sharks, they glided by as if with padlocks on their mouths; the savage sea-hawks sailed with sheathed beaks. On the second day, a sail drew near, nearer, and picked me up at last. It was the devious-cruising Rachel, that in her retracing search after her missing children, only found another orphan."], DCS = {"C": "<span class=\"dc\" aria-hidden=\"true\"><svg viewBox=\"0 0 68 68\"><rect class=\"b\" width=\"68\" height=\"68\"/><rect class=\"f\" x=\"2.5\" y=\"2.5\" width=\"63\" height=\"63\" fill=\"none\" stroke-opacity=\".75\" stroke-width=\".9\"/><rect class=\"f\" x=\"4.6\" y=\"4.6\" width=\"58.8\" height=\"58.8\" fill=\"none\" stroke-opacity=\".35\" stroke-width=\".6\"/><g class=\"f\" fill=\"none\" stroke-opacity=\".72\" stroke-width=\"1.05\" stroke-linecap=\"round\"><g transform=\"rotate(0 34 34)\"><path d=\"M5.5 22 C5.5 11 11 5.5 22 5.5\"/><path d=\"M9 18 c0-5 3-8.5 8-9 c3 0 4.5 2.4 3.2 4.4 c-1.3 1.8-4 1-3.6-1\"/><path d=\"M7.5 27 c2.5-1 4-3 4-6\"/><path d=\"M27 7.5 c-1 2.5-3 4-6 4\"/><ellipse cx=\"13.5\" cy=\"24\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-60 13.5 24)\"/><ellipse cx=\"24\" cy=\"13.5\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-30 24 13.5)\"/><circle cx=\"9.2\" cy=\"9.2\" r=\"1.3\"/></g><g transform=\"rotate(90 34 34)\"><path d=\"M5.5 22 C5.5 11 11 5.5 22 5.5\"/><path d=\"M9 18 c0-5 3-8.5 8-9 c3 0 4.5 2.4 3.2 4.4 c-1.3 1.8-4 1-3.6-1\"/><path d=\"M7.5 27 c2.5-1 4-3 4-6\"/><path d=\"M27 7.5 c-1 2.5-3 4-6 4\"/><ellipse cx=\"13.5\" cy=\"24\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-60 13.5 24)\"/><ellipse cx=\"24\" cy=\"13.5\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-30 24 13.5)\"/><circle cx=\"9.2\" cy=\"9.2\" r=\"1.3\"/></g><g transform=\"rotate(180 34 34)\"><path d=\"M5.5 22 C5.5 11 11 5.5 22 5.5\"/><path d=\"M9 18 c0-5 3-8.5 8-9 c3 0 4.5 2.4 3.2 4.4 c-1.3 1.8-4 1-3.6-1\"/><path d=\"M7.5 27 c2.5-1 4-3 4-6\"/><path d=\"M27 7.5 c-1 2.5-3 4-6 4\"/><ellipse cx=\"13.5\" cy=\"24\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-60 13.5 24)\"/><ellipse cx=\"24\" cy=\"13.5\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-30 24 13.5)\"/><circle cx=\"9.2\" cy=\"9.2\" r=\"1.3\"/></g><g transform=\"rotate(270 34 34)\"><path d=\"M5.5 22 C5.5 11 11 5.5 22 5.5\"/><path d=\"M9 18 c0-5 3-8.5 8-9 c3 0 4.5 2.4 3.2 4.4 c-1.3 1.8-4 1-3.6-1\"/><path d=\"M7.5 27 c2.5-1 4-3 4-6\"/><path d=\"M27 7.5 c-1 2.5-3 4-6 4\"/><ellipse cx=\"13.5\" cy=\"24\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-60 13.5 24)\"/><ellipse cx=\"24\" cy=\"13.5\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-30 24 13.5)\"/><circle cx=\"9.2\" cy=\"9.2\" r=\"1.3\"/></g></g><g class=\"f\" fill=\"none\" stroke-opacity=\".32\" stroke-width=\".8\"><ellipse cx=\"34\" cy=\"34\" rx=\"15\" ry=\"4.2\" transform=\"rotate(0 34 34)\"/><ellipse cx=\"34\" cy=\"34\" rx=\"15\" ry=\"4.2\" transform=\"rotate(45 34 34)\"/><ellipse cx=\"34\" cy=\"34\" rx=\"15\" ry=\"4.2\" transform=\"rotate(90 34 34)\"/><ellipse cx=\"34\" cy=\"34\" rx=\"15\" ry=\"4.2\" transform=\"rotate(135 34 34)\"/></g><text x=\"34\" y=\"51\" text-anchor=\"middle\" font-family=\"EB Garamond, Georgia, serif\" font-size=\"50\" font-weight=\"500\" stroke-width=\"3.4\" paint-order=\"stroke\">C</text></svg></span>", "I": "<span class=\"dc\" aria-hidden=\"true\"><svg viewBox=\"0 0 68 68\"><rect class=\"b\" width=\"68\" height=\"68\"/><rect class=\"f\" x=\"2.5\" y=\"2.5\" width=\"63\" height=\"63\" fill=\"none\" stroke-opacity=\".75\" stroke-width=\".9\"/><rect class=\"f\" x=\"4.6\" y=\"4.6\" width=\"58.8\" height=\"58.8\" fill=\"none\" stroke-opacity=\".35\" stroke-width=\".6\"/><g class=\"f\" fill=\"none\" stroke-opacity=\".72\" stroke-width=\"1.05\" stroke-linecap=\"round\"><g transform=\"rotate(0 34 34)\"><path d=\"M5.5 22 C5.5 11 11 5.5 22 5.5\"/><path d=\"M9 18 c0-5 3-8.5 8-9 c3 0 4.5 2.4 3.2 4.4 c-1.3 1.8-4 1-3.6-1\"/><path d=\"M7.5 27 c2.5-1 4-3 4-6\"/><path d=\"M27 7.5 c-1 2.5-3 4-6 4\"/><ellipse cx=\"13.5\" cy=\"24\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-60 13.5 24)\"/><ellipse cx=\"24\" cy=\"13.5\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-30 24 13.5)\"/><circle cx=\"9.2\" cy=\"9.2\" r=\"1.3\"/></g><g transform=\"rotate(90 34 34)\"><path d=\"M5.5 22 C5.5 11 11 5.5 22 5.5\"/><path d=\"M9 18 c0-5 3-8.5 8-9 c3 0 4.5 2.4 3.2 4.4 c-1.3 1.8-4 1-3.6-1\"/><path d=\"M7.5 27 c2.5-1 4-3 4-6\"/><path d=\"M27 7.5 c-1 2.5-3 4-6 4\"/><ellipse cx=\"13.5\" cy=\"24\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-60 13.5 24)\"/><ellipse cx=\"24\" cy=\"13.5\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-30 24 13.5)\"/><circle cx=\"9.2\" cy=\"9.2\" r=\"1.3\"/></g><g transform=\"rotate(180 34 34)\"><path d=\"M5.5 22 C5.5 11 11 5.5 22 5.5\"/><path d=\"M9 18 c0-5 3-8.5 8-9 c3 0 4.5 2.4 3.2 4.4 c-1.3 1.8-4 1-3.6-1\"/><path d=\"M7.5 27 c2.5-1 4-3 4-6\"/><path d=\"M27 7.5 c-1 2.5-3 4-6 4\"/><ellipse cx=\"13.5\" cy=\"24\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-60 13.5 24)\"/><ellipse cx=\"24\" cy=\"13.5\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-30 24 13.5)\"/><circle cx=\"9.2\" cy=\"9.2\" r=\"1.3\"/></g><g transform=\"rotate(270 34 34)\"><path d=\"M5.5 22 C5.5 11 11 5.5 22 5.5\"/><path d=\"M9 18 c0-5 3-8.5 8-9 c3 0 4.5 2.4 3.2 4.4 c-1.3 1.8-4 1-3.6-1\"/><path d=\"M7.5 27 c2.5-1 4-3 4-6\"/><path d=\"M27 7.5 c-1 2.5-3 4-6 4\"/><ellipse cx=\"13.5\" cy=\"24\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-60 13.5 24)\"/><ellipse cx=\"24\" cy=\"13.5\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-30 24 13.5)\"/><circle cx=\"9.2\" cy=\"9.2\" r=\"1.3\"/></g></g><g class=\"f\" fill=\"none\" stroke-opacity=\".32\" stroke-width=\".8\"><ellipse cx=\"34\" cy=\"34\" rx=\"15\" ry=\"4.2\" transform=\"rotate(0 34 34)\"/><ellipse cx=\"34\" cy=\"34\" rx=\"15\" ry=\"4.2\" transform=\"rotate(45 34 34)\"/><ellipse cx=\"34\" cy=\"34\" rx=\"15\" ry=\"4.2\" transform=\"rotate(90 34 34)\"/><ellipse cx=\"34\" cy=\"34\" rx=\"15\" ry=\"4.2\" transform=\"rotate(135 34 34)\"/></g><text x=\"34\" y=\"51\" text-anchor=\"middle\" font-family=\"EB Garamond, Georgia, serif\" font-size=\"50\" font-weight=\"500\" stroke-width=\"3.4\" paint-order=\"stroke\">I</text></svg></span>", "T": "<span class=\"dc\" aria-hidden=\"true\"><svg viewBox=\"0 0 68 68\"><rect class=\"b\" width=\"68\" height=\"68\"/><rect class=\"f\" x=\"2.5\" y=\"2.5\" width=\"63\" height=\"63\" fill=\"none\" stroke-opacity=\".75\" stroke-width=\".9\"/><rect class=\"f\" x=\"4.6\" y=\"4.6\" width=\"58.8\" height=\"58.8\" fill=\"none\" stroke-opacity=\".35\" stroke-width=\".6\"/><g class=\"f\" fill=\"none\" stroke-opacity=\".72\" stroke-width=\"1.05\" stroke-linecap=\"round\"><g transform=\"rotate(0 34 34)\"><path d=\"M5.5 22 C5.5 11 11 5.5 22 5.5\"/><path d=\"M9 18 c0-5 3-8.5 8-9 c3 0 4.5 2.4 3.2 4.4 c-1.3 1.8-4 1-3.6-1\"/><path d=\"M7.5 27 c2.5-1 4-3 4-6\"/><path d=\"M27 7.5 c-1 2.5-3 4-6 4\"/><ellipse cx=\"13.5\" cy=\"24\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-60 13.5 24)\"/><ellipse cx=\"24\" cy=\"13.5\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-30 24 13.5)\"/><circle cx=\"9.2\" cy=\"9.2\" r=\"1.3\"/></g><g transform=\"rotate(90 34 34)\"><path d=\"M5.5 22 C5.5 11 11 5.5 22 5.5\"/><path d=\"M9 18 c0-5 3-8.5 8-9 c3 0 4.5 2.4 3.2 4.4 c-1.3 1.8-4 1-3.6-1\"/><path d=\"M7.5 27 c2.5-1 4-3 4-6\"/><path d=\"M27 7.5 c-1 2.5-3 4-6 4\"/><ellipse cx=\"13.5\" cy=\"24\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-60 13.5 24)\"/><ellipse cx=\"24\" cy=\"13.5\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-30 24 13.5)\"/><circle cx=\"9.2\" cy=\"9.2\" r=\"1.3\"/></g><g transform=\"rotate(180 34 34)\"><path d=\"M5.5 22 C5.5 11 11 5.5 22 5.5\"/><path d=\"M9 18 c0-5 3-8.5 8-9 c3 0 4.5 2.4 3.2 4.4 c-1.3 1.8-4 1-3.6-1\"/><path d=\"M7.5 27 c2.5-1 4-3 4-6\"/><path d=\"M27 7.5 c-1 2.5-3 4-6 4\"/><ellipse cx=\"13.5\" cy=\"24\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-60 13.5 24)\"/><ellipse cx=\"24\" cy=\"13.5\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-30 24 13.5)\"/><circle cx=\"9.2\" cy=\"9.2\" r=\"1.3\"/></g><g transform=\"rotate(270 34 34)\"><path d=\"M5.5 22 C5.5 11 11 5.5 22 5.5\"/><path d=\"M9 18 c0-5 3-8.5 8-9 c3 0 4.5 2.4 3.2 4.4 c-1.3 1.8-4 1-3.6-1\"/><path d=\"M7.5 27 c2.5-1 4-3 4-6\"/><path d=\"M27 7.5 c-1 2.5-3 4-6 4\"/><ellipse cx=\"13.5\" cy=\"24\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-60 13.5 24)\"/><ellipse cx=\"24\" cy=\"13.5\" rx=\"3\" ry=\"1.3\" transform=\"rotate(-30 24 13.5)\"/><circle cx=\"9.2\" cy=\"9.2\" r=\"1.3\"/></g></g><g class=\"f\" fill=\"none\" stroke-opacity=\".32\" stroke-width=\".8\"><ellipse cx=\"34\" cy=\"34\" rx=\"15\" ry=\"4.2\" transform=\"rotate(0 34 34)\"/><ellipse cx=\"34\" cy=\"34\" rx=\"15\" ry=\"4.2\" transform=\"rotate(45 34 34)\"/><ellipse cx=\"34\" cy=\"34\" rx=\"15\" ry=\"4.2\" transform=\"rotate(90 34 34)\"/><ellipse cx=\"34\" cy=\"34\" rx=\"15\" ry=\"4.2\" transform=\"rotate(135 34 34)\"/></g><text x=\"34\" y=\"51\" text-anchor=\"middle\" font-family=\"EB Garamond, Georgia, serif\" font-size=\"50\" font-weight=\"500\" stroke-width=\"3.4\" paint-order=\"stroke\">T</text></svg></span>"};
+const CH2_TOTAL = 1416 / 2.6;
+function tokenize(paras, chap, out) {
+  paras.forEach((para, pi) => {
+    let ital = false;
+    para.split(/\s+/).filter(Boolean).flatMap(t => t.split(/(?<=—)(?=[^—\s])/).map((x, k) => [x, k > 0])).forEach(([t, nb]) => {
+      if (/^[^\w]*_/.test(t)) ital = true;
+      const clean = t.replace(/_/g, '');
+      out.push({t: clean, h: ital ? `<i>${esc(clean)}</i>` : esc(clean), p: chap * 1000 + pi, nb, ch: chap});
+      if (/_[^\w]*$/.test(t)) ital = false;
+    });
+  });
+}
+function durs(ws) {
+  const d = ws.map((w, i) => {
+    let x = 0.13 + 0.032 * w.t.replace(/[^\w]/g, '').length;
+    if (/[,;:]$/.test(w.t)) x += 0.16;
+    if (/—$/.test(w.t)) x += 0.12;
+    if (/[.!?][’”"')]*$/.test(w.t)) x += 0.42;
+    if (i + 1 < ws.length && ws[i + 1].p !== w.p) x += 0.5;
+    return x * kk;
+  });
+  return d;
+}
+// stream A: chapter 1, the title of chapter 2, the start of chapter 2.  stream E: the Epilogue.
+function makeStream(parts) {
+  const ws = [], marks = {};
+  parts.forEach(([kind, chap, paras]) => {
+    marks[kind + chap] = ws.length;
+    if (kind === 'title') paras.forEach(t => ws.push({t, h: esc(t), p: chap * 1000 - 1, nb: false, ch: chap, title: true}));
+    else tokenize(paras, chap, ws);
+    marks[kind + chap + 'end'] = ws.length - 1;
+  });
+  const d = durs(ws);
+  return {ws, d, marks};
+}
+const SA = makeStream([['text', 1, P], ['title', 2, ['CHAPTER', '2.', 'The', 'Carpet-Bag.']], ['text', 2, CH2.slice(0, 4)]]);
+const SE = makeStream([['title', 136, ['EPILOGUE.']], ['text', 136, EPI]]);
+SA.chap = {1: {name: 'loomings', a: SA.marks.text1, total: TOTAL, where: 'Chapter 1 — Loomings', pw: 'Chapter 1 — …'}, 2: {name: 'the carpet-bag', a: SA.marks.title2, total: CH2_TOTAL, where: 'Chapter 2 — The Carpet-Bag', pw: 'Chapter 2 — …'}};
+SE.chap = {136: {name: 'epilogue', a: 0, total: SE.d.reduce((a, b) => a + b, 0), where: 'Epilogue — The Drama’s Done', pw: 'Epilogue — …'}};
+SA.lastOf = {1: SA.marks.text1end}; SE.lastOf = {136: SE.ws.length - 1};
+
+function spanW(S, i) { return `<span class="w" data-i="${i}">${S.ws[i].h}</span>`; }
+function chapterHTML(S, chap, o) {
+  // o: {num, name, head, from (first text word), to, tail, dc}
+  const ws = S.ws;
+  let h = '';
+  if (o.open) {
+    const ti = o.titleAt;
+    const ch = o.titleWords ? o.titleWords.ch.map(k => spanW(S, ti + k)).join(' ') : o.num;
+    const cn = o.titleWords ? o.titleWords.cn.map(k => spanW(S, ti + k)).join(' ') : o.name;
+    h += `<div class="op"><div class="bt">MOBY-DICK</div><div class="rule"></div><div class="ch">${ch}</div><div class="cn">${cn}</div><div class="ai">${o.head}</div></div>`;
+  }
+  let lp = -1, first = true;
+  for (let i = o.from; i <= o.to; i++) {
+    const w = ws[i];
+    if (w.p !== lp) {
+      if (lp >= 0) h += '</p>';
+      const quote = o.quoteP != null && w.p === o.quoteP;
+      if (quote) h += '<p class="epi-q">';
+      else if (first && o.dc) { h += `<p class="first">${DCS[o.dc]}`; first = false; lp = w.p; h += `<span class="w" data-i="${i}"><span class="sr">${o.dc}</span>${esc(w.t.slice(1))}</span>`; continue; }
+      else h += '<p>';
+      lp = w.p;
+    } else h += w.nb ? '' : ' ';
+    h += spanW(S, i);
+  }
+  h += '</p>';
+  if (o.tail) h += `<div class="tail" data-tail><div class="ast">⁂</div><div class="acts">summary<i>·</i>quiz me${o.next ? '<i>·</i>next chapter →' : ''}</div></div>`;
+  return h;
+}
+const H1o = '<span class="ast">⁂</span>primer for chapter 1';
+function docA(paged) {
+  const c1 = chapterHTML(SA, 1, {open: true, num: 'CHAPTER 1.', name: 'Loomings.', head: H1o, from: SA.marks.text1, to: SA.marks.text1end, tail: true, next: true, dc: 'C'});
+  const c2 = chapterHTML(SA, 2, {open: true, titleAt: SA.marks.title2, titleWords: {ch: [0, 1], cn: [2, 3]}, head: '<span class="ast">⁂</span>primer for chapter 2', from: SA.marks.text2, to: SA.marks.text2end, dc: 'I'});
+  return paged ? [c1, c2] : [c1, c2];
+}
+function docE() {
+  return [chapterHTML(SE, 136, {open: true, titleAt: 0, titleWords: {ch: [0], cn: []}, head: '<span class="ast">⁂</span>primer for the epilogue', from: 1, to: SE.ws.length - 1, tail: true, next: false, dc: 'T', quoteP: 136000})
+    .replace('<div class="cn"></div>', '<div class="cn">The Drama’s Done.</div>')];
+}
+
+function sceneCanvas(L, theme, which, o = {}) {
+  const th = 't-' + theme;
+  const d = which === 'A' ? docA(L !== 'm') : docE();
+  const ro = Object.assign({st: 'play', speed: 1, ttl: which === 'A' ? 'loomings' : 'epilogue'}, o);
+  if (L === 'm') {
+    const pages = d.map((h, k) => `<div class="mpage txt" style="--u:1;--dc:79px;--dt:8px;min-height:0;padding-bottom:${k === d.length - 1 ? 260 : 56}px">${h}</div>`).join('');
+    return `<div class="cv mr ${th}" style="width:1440px;height:900px"><div class="mrs clip" style="bottom:58px"><div class="mrc" data-scroll>${pages}</div></div>
+      <div class="ribM">${ribbon(ro)}</div>${dHeader({L: 'm', d: 'A', st: 'play'})}</div>`;
+  }
+  const flowHTML = d[0] + (d[1] ? `<div class="chbreak">${d[1]}</div>` : '');
+  if (L === 's') {
+    const pg = (side, rh) => `<div class="pg ${side}" data-side="${side}"><div class="rh" data-rh>${rh}</div><div class="win clip"><div class="flow txt" style="width:${532 * 16 + 120 * 15}px;left:0;--u:.7083;--dc:71px;--dt:8px">${flowHTML}</div></div><div class="fol" data-fol></div><div class="sh"></div></div>`;
+    return `<div class="cv sp ${th}" style="width:1440px;height:900px"><div class="lamp"></div>
+      <div class="book rb"><div class="cloth"></div><div class="block"></div>${pg('L', 'moby-dick')}${pg('R', which === 'A' ? 'loomings' : 'epilogue')}${ribbon(ro)}</div>${dHeader({L: 's', d: 'A', st: 'play'})}</div>`;
+  }
+  const ptop = `<div class="ptop"><b>Moby Dick</b><span class="dot">·</span><span class="pill"><span data-pwhere>${which === 'A' ? 'Chapter 1' : 'Epilogue'} — …</span><small>∨</small></span><span class="pic"><span class="ic">${I.pause(15)}</span>${TT}</span></div>`;
+  return `<div class="cv ph ${th}" style="width:390px;height:844px">${ptop}
+    <div class="pwin clip" style="top:116px;height:${22 * 28.5}px"><div class="pflow txt" style="width:${338 * 40 + 40 * 39}px;height:${22 * 28.5}px;left:0;--u:.62;--dc:62px;--dt:7px">${flowHTML}</div></div>${ribbon(ro, true)}</div>`;
+}
+
+const SCENES = [];
+const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+class Scene {
+  constructor(stage, L, theme, opts = {}) {
+    Object.assign(this, {stage, L, theme, opts});
+    this.segs = L === 'm' ? ['follow', 'chapter', 'book'] : ['page', 'chapter', 'book'];
+    this.k = 0; this.vis = true;
+    SCENES.push(this);
+  }
+  get cv() { return this.stage.firstElementChild; }
+  scale() { return this.stage._sc || 1; }
+  load(which) {
+    this.which = which; this.S = which === 'A' ? SA : SE;
+    this.stage.innerHTML = sceneCanvas(this.L, this.theme, which);
+    this.stage._c = {w: this.L === 'p' ? 390 : 1440, h: this.L === 'p' ? 844 : 900};
+    fitAny(this.stage);
+    const cv = this.cv;
+    this.spans = [];
+    cv.querySelectorAll('.w').forEach(s => (this.spans[+s.dataset.i] ||= []).push(s));
+    this.ui = {time: cv.querySelectorAll('[data-time]'), prog: cv.querySelectorAll('[data-prog]'), head: cv.querySelectorAll('[data-head]'), ttl: cv.querySelector('[data-ttl]'),
+      msg: cv.querySelector('[data-msgslot]'), rib: cv.querySelector('.rib'), pp: cv.querySelector('[data-pp]')};
+    if (this.L === 'm') { this.scroller = cv.querySelector('[data-scroll]'); this.scroll = 0; this.viewH = 900 - 56 - 58; }
+    else this.measurePages();
+    this.i = -1; this.mode = 'idle'; this.browse = false;
+  }
+  // which column (page) each word sits in, from its own layout
+  measurePages() {
+    const flow = this.cv.querySelector(this.L === 's' ? '.pg.L .flow' : '.pflow');
+    const fr = flow.getBoundingClientRect(), sc = this.scale(), step = this.L === 's' ? 652 : 378;
+    this.col = [];
+    this.spans.forEach((arr, i) => { const r = arr && arr[0].getClientRects()[0]; if (r) this.col[i] = Math.floor(((r.left - fr.left) / sc + 2) / step); });
+    // the first column of every chapter (its opening, always on a right-hand page)
+    this.chStart = {};
+    Object.entries(this.S.chap).forEach(([c, v]) => { this.chStart[c] = this.col[v.a]; });
+  }
+  spreadOf(i) {
+    const c = this.col[i], ch = this.S.ws[i].ch, s0 = this.chStart[ch];
+    return (c - s0) % 2 === 0 ? [c - 1, c] : [c, c + 1];
+  }
+  showSpread(pair) {
+    const [l, r] = pair, cv = this.cv;
+    cv.querySelector('.pg.L .flow').style.left = (-l * 652) + 'px';
+    cv.querySelector('.pg.R .flow').style.left = (-r * 652) + 'px';
+    cv.querySelector('.pg.L .win').style.visibility = l < 0 ? 'hidden' : '';
+    const base = this.which === 'A' ? 1 : 655;
+    cv.querySelector('.pg.L [data-fol]').textContent = l >= 0 ? base + l : '';
+    cv.querySelector('.pg.R [data-fol]').textContent = base + r;
+    const maxc = Math.max(...this.col.filter(x => x != null));
+    const chOf = c => { let best = null; Object.entries(this.chStart).forEach(([ch, s]) => { if (c >= s) best = ch; }); return best; };
+    const rhs = {1: 'loomings', 2: 'the carpet-bag', 136: 'epilogue'};
+    cv.querySelector('.pg.L [data-rh]').textContent = l >= 0 ? 'moby-dick' : '';
+    const rc = chOf(r), lc = chOf(l);
+    cv.querySelector('.pg.R [data-rh]').textContent = (r === this.chStart[rc] || r > maxc) ? '' : rhs[rc];
+    if (r > maxc) cv.querySelector('.pg.R [data-fol]').textContent = '';
+    cv.querySelector('.pg.L [data-rh]').textContent = l >= 0 && l !== this.chStart[lc] ? 'moby-dick' : '';
+    this.pair = pair;
+  }
+  showPage(c) { this.cv.querySelector('.pflow').style.left = (-c * 378) + 'px'; this.page = c; }
+  setIdx(i, opts = {}) {
+    const prev = this.i, lit = !opts.noWash;
+    if (prev >= 0 && i === prev + 1 && !opts.full) {
+      (this.spans[prev] || []).forEach(s => s.className = 'w r');
+      (this.spans[i] || []).forEach(s => s.className = lit ? 'w c' : 'w r');
+    } else this.spans.forEach((arr, j) => { if (!arr) return; const c = j < i ? 'w r' : j === i ? (lit ? 'w c' : 'w r') : 'w'; arr.forEach(s => { if (s.className !== c) s.className = c; }); });
+    this.i = i;
+    const w = this.S.ws[i], ch = this.S.chap[w.ch];
+    const t = this.S.d.slice(ch.a, i + (opts.noWash ? 1 : 0)).reduce((a, b) => a + b, 0) + (this.which === 'E' ? ch.total * 0 : 0);
+    const total = ch.total;
+    const tt = Math.min(t, total);
+    this.ui.time.forEach(e => e.textContent = `${fmt(tt)} / ${fmt(total)}`);
+    const f = (tt / total * 100).toFixed(2) + '%';
+    this.ui.prog.forEach(e => e.style.width = f); this.ui.head.forEach(e => e.style.left = f);
+    if (this.ui.ttl) this.ui.ttl.textContent = ch.name;
+    this.cv.querySelectorAll('[data-where]').forEach(e => e.textContent = ch.where);
+    this.cv.querySelectorAll('[data-pwhere]').forEach(e => e.textContent = ch.pw);
+  }
+  message(kind) {
+    this.ui.msg.innerHTML = kind ? RMSG[kind] : '';
+    this.ui.rib.classList.toggle('has-msg', !!kind);
+    this.ui.rib.classList.toggle('endst', kind === 'end');
+    const hi = this.cv.querySelector('.hdr .hic .ic, .ptop .pic .ic'); if (hi) hi.innerHTML = kind === 'end' ? I.play(this.L === 'p' ? 15 : 16) : I.pause(this.L === 'p' ? 15 : 16);
+    if (this.ui.pp) this.ui.pp.innerHTML = ppIcon(kind === 'end' ? 'pause' : 'play', this.L === 'p' ? 16 : 14);
+    if (kind === 'browse') this.ui.msg.querySelectorAll('a').forEach((a, k) => a.onclick = () => this.backToVoice(k === 1));
+    if (kind === 'end') { const a = this.ui.msg.querySelectorAll('a'); a[0].onclick = () => this.startSeg(this.k); }
+  }
+  // ---- segments: a few words before each moment
+  startSeg(k) {
+    this.k = k; const seg = this.segs[k];
+    this.load(seg === 'book' ? 'E' : 'A');
+    const S = this.S;
+    let start, until;
+    if (seg === 'follow') { start = 330; until = 420; }
+    else if (seg === 'page') {
+      // the first page boundary after the opening where the voice leaves a right-hand page (spread) or any page (phone)
+      let b = -1;
+      for (let i = 200; i < S.lastOf[1]; i++) {
+        if (this.col[i] !== this.col[i - 1] && (this.L === 'p' || this.spreadOf(i)[0] !== this.spreadOf(i - 1)[0])) { b = i; break; }
+      }
+      start = b - 11; until = b + 26;
+    } else if (seg === 'chapter') { start = S.lastOf[1] - 13; until = S.marks.text2 + 24; }
+    else { start = S.ws.length - 15; until = S.ws.length - 1; }
+    this.until = until;
+    if (this.L === 's') this.showSpread(this.spreadOf(start));
+    if (this.L === 'p') this.showPage(this.col[start]);
+    this.cv.classList.add('nox'); this.setIdx(start, {full: true}); void this.cv.offsetWidth; this.cv.classList.remove('nox');
+    this.mode = 'word'; this.acc = 0;
+    if (this.L === 'm') { this.scroll = this.target(); this.applyScroll(); }
+    this.message(null);
+    if (this.onSeg) this.onSeg(seg);
+  }
+  next() { this.startSeg((this.k + 1) % this.segs.length); }
+  // ---- margin reader: keep the spoken line about 40% down the view, smoothly
+  target() {
+    const sc = this.scale(), mr = this.scroller.getBoundingClientRect();
+    let el = this.mode === 'rest' || this.mode === 'end' ? this.cv.querySelector('[data-tail]') : (this.spans[this.i] || [])[0];
+    if (!el) return this.scroll;
+    const top = (el.getBoundingClientRect().top - mr.top) / sc;
+    return Math.max(0, top - this.viewH * .4);
+  }
+  applyScroll() { this.scroller.style.transform = `translateY(${-this.scroll.toFixed(1)}px)`; }
+  backToVoice(here) {
+    if (here) {
+      // listen from here: the first word near the top of the view
+      const sc = this.scale(), mr = this.scroller.getBoundingClientRect();
+      const want = this.scroll + this.viewH * .25;
+      let j = this.i;
+      for (let i = 0; i < this.spans.length; i++) { const s = this.spans[i] && this.spans[i][0]; if (!s) continue; if ((s.getBoundingClientRect().top - mr.top) / sc >= want) { j = i; break; } }
+      this.setIdx(j, {full: true}); this.mode = 'word'; this.acc = 0; this.until = j + 60;
+    }
+    this.browse = false; this.message(null);
+  }
+  browseBy(dy) {
+    if (this.L !== 'm') return;
+    this.browse = true; this.scroll = Math.max(0, this.scroll + dy); this.applyScroll();
+    clearTimeout(this.bt); this.bt = setTimeout(() => { if (this.browse) this.message('browse'); }, 500);
+  }
+  // ---- the clock
+  step(dt) {
+    if (!this.vis) return;
+    const S = this.S;
+    if (this.mode === 'word') {
+      this.acc += dt;
+      if (this.acc >= S.d[this.i]) { this.acc = 0; this.advance(); }
+    } else if (this.mode === 'rest') {
+      this.rest -= dt; if (this.rest <= 0) this.afterRest();
+    } else if (this.mode === 'turn') {
+      this.tp = Math.min(1, this.tp + dt / this.tdur); this.drawTurn(this.tp); if (this.tp >= 1) this.endTurn();
+    } else if (this.mode === 'end') {
+      this.hold -= dt; if (this.hold <= 0) this.next();
+    }
+    if (this.L === 'm' && !this.browse) {
+      const tg = this.target();
+      this.scroll += (tg - this.scroll) * (1 - Math.exp(-dt / .45));
+      this.applyScroll();
+    }
+  }
+  advance() {
+    const S = this.S, i = this.i;
+    const w = S.ws[i];
+    if (i >= this.until && this.mode === 'word' && this.segs[this.k] !== 'book') { this.next(); return; }
+    if (S.lastOf[w.ch] === i) {
+      this.setIdx(i, {noWash: true});
+      if (i === S.ws.length - 1 || !S.ws[i + 1]) { this.mode = 'end'; this.hold = 4.5; this.message('end'); return; }
+      this.mode = 'rest'; this.rest = 2; return;
+    }
+    this.goTo(i + 1);
+  }
+  afterRest() { this.goTo(this.i + 1, true); }
+  goTo(j, full) {
+    if (this.L === 's') {
+      const pair = this.spreadOf(j);
+      if (pair[0] !== this.pair[0]) { this.beginTurn(j, pair); return; }
+    }
+    if (this.L === 'p' && this.col[j] !== this.page) { this.beginTurn(j, this.col[j]); return; }
+    this.setIdx(j, {full}); this.mode = 'word';
+  }
+  // ---- page turns: the leaf (spread, 0.6 s) or the slide (phone, 0.32 s)
+  beginTurn(j, to) {
+    this.mode = 'turn'; this.tp = 0; this.tj = j; this.tto = to;
+    this.tdur = this.L === 's' ? .6 : .32;
+    const cv = this.cv;
+    if (this.L === 's') {
+      const book = cv.querySelector('.book');
+      const mk = (pg, left, origin) => { const d = document.createElement('div'); d.className = 'leaf'; d.style.left = left; d.style.transformOrigin = origin; const c = pg.cloneNode(true); c.style.left = '0'; d.appendChild(c); d.insertAdjacentHTML('beforeend', '<div class="lsh"></div>'); return d; };
+      this.holdL = mk(cv.querySelector('.book > .pg.L'), '0', '0 0');          // the old left page, until the leaf lands on it
+      this.leafA = mk(cv.querySelector('.book > .pg.R'), '656px', '0 50%');    // the old right page folds towards the spine
+      this.showSpread(to);                                                      // underneath: the new spread
+      this.leafB = mk(cv.querySelector('.book > .pg.L'), '0', '100% 50%');      // its back is the new left page
+      book.append(this.holdL, this.leafA, this.leafB);
+      this.drawTurn(0);
+    } else {
+      this.realWin = cv.querySelector('.pwin');
+      const old = this.realWin.cloneNode(true);
+      old.style.zIndex = 4; old.style.background = 'var(--paper)';
+      this.realWin.after(old); this.slide = old;
+      this.showPage(to);
+      this.drawTurn(0);
+    }
+  }
+  drawTurn(p) {
+    if (this.L === 's') {
+      if (p < .5) {
+        const x = ease(p * 2);
+        this.leafA.style.transform = `scaleX(${(1 - x).toFixed(3)})`;
+        this.leafA.querySelector('.lsh').style.background = `linear-gradient(90deg,rgba(0,0,0,${(x * .35).toFixed(3)}),rgba(0,0,0,${(x * .12).toFixed(3)}))`;
+        this.leafB.style.visibility = 'hidden';
+      } else {
+        const x = ease((p - .5) * 2);
+        this.leafA.style.visibility = 'hidden';
+        this.leafB.style.visibility = '';
+        this.leafB.style.transform = `scaleX(${x.toFixed(3)})`;
+        this.leafB.querySelector('.lsh').style.background = `linear-gradient(270deg,rgba(0,0,0,${((1 - x) * .35).toFixed(3)}),rgba(0,0,0,${((1 - x) * .1).toFixed(3)}))`;
+      }
+    } else {
+      const x = ease(p);
+      this.slide.style.transform = `translateX(${(-x * 390).toFixed(1)}px)`;
+      this.realWin.style.transform = `translateX(${((1 - x) * 390).toFixed(1)}px)`;
+    }
+  }
+  endTurn() {
+    if (this.L === 's') { this.holdL.remove(); this.leafA.remove(); this.leafB.remove(); }
+    else { this.slide.remove(); this.realWin.style.transform = ''; }
+    this.setIdx(this.tj, {full: true}); this.mode = 'word'; this.acc = 0;
+  }
+  // ---- stills
+  freeze(state) {
+    const S0 = () => this.S;
+    if (state === 'follow') { this.startSeg(0); this.setIdx(380, {full: true}); this.mode = 'word'; this.scroll = this.target(); this.applyScroll(); }
+    else if (state === 'browse') { this.startSeg(0); this.setIdx(380, {full: true}); this.scroll = this.target(); this.browse = true; this.scroll = Math.max(0, this.scroll - 470); this.applyScroll(); this.message('browse'); }
+    else if (state === 'rest') { this.startSeg(this.segs.indexOf('chapter')); const l = S0().lastOf[1]; this.goToStill(l); this.setIdx(l, {noWash: true, full: true}); this.mode = 'rest'; if (this.L === 'm') { this.scroll = this.target(); this.applyScroll(); } }
+    else if (state === 'title') { this.startSeg(this.segs.indexOf('chapter')); const j = S0().marks.title2 + 2; this.goToStill(j); this.setIdx(j, {full: true}); if (this.L === 'm') { this.scroll = this.target(); this.applyScroll(); } }
+    else if (state === 'end') { this.startSeg(this.segs.indexOf('book')); const l = S0().ws.length - 1; this.goToStill(l); this.setIdx(l, {noWash: true, full: true}); this.mode = 'end'; this.message('end'); if (this.L === 'm') { this.scroll = this.target(); this.applyScroll(); } }
+    else if (state === 'turn' || state === 'after') {
+      this.startSeg(0);
+      let j = this.i; while (j < this.until && this.mode === 'word') { const before = this.mode; this.acc = 1e9; this.step(0); j = this.i; if (this.mode === 'turn') break; }
+      if (state === 'turn') { this.tp = this.L === 's' ? .66 : .45; this.drawTurn(this.tp); }
+      else { this.tp = 1; this.drawTurn(1); this.endTurn(); }
+    }
+    this.mode = 'frozen';
+  }
+  goToStill(j) {
+    if (this.L === 's') this.showSpread(this.spreadOf(j));
+    if (this.L === 'p') this.showPage(this.col[j]);
+  }
+}
+function fitAny(el) { const cv = el.firstElementChild; if (!cv || !el._c) return; const s = el.clientWidth / el._c.w || 1; el._sc = s; cv.style.transform = `scale(${s})`; }
+let lastT = null;
+function sceneTick(now) {
+  const dt = lastT == null ? 0 : Math.min(.1, (now - lastT) / 1000); lastT = now;
+  SCENES.forEach(s => { if (s.mode !== 'frozen' && s.mode !== 'idle') s.step(dt); });
+  requestAnimationFrame(sceneTick);
+}
+
+// ---- speed picker
+const speedEl = document.getElementById('speed');
+[['v1', 'V1. A cloth tray rising from the ribbon', true, 'The "1×" chip opens a narrow tray of the same cloth, rising straight out of the ribbon: one shape with its trigger, square where it meets the ribbon, rounded at the head. Five steps, fastest at the top, a tick on the current one. Picking a step closes it.',
+  'Recommended: it is the ribbon itself growing upward, the same rule as the panels that hang from the header, and it reads like a bookmark pulled up from the edge of the book.'],
+ ['v2', 'V2. A paper slip on the ribbon\'s edge', false, 'The chip opens a slip of page paper resting on the ribbon\'s edge, the five steps in a row with a small tick over the current one. Picking a step closes it.',
+  'Lighter, and the row matches the phone. But paper on cloth is a second material at the bottom of the book, and its row runs wide over the page foot.']].forEach(([v, name, rec, text_, why]) => {
+  const card = document.createElement('div'); card.className = 'card' + (rec ? ' rec' : '');
+  card.innerHTML = `<h3>${name}${rec ? '<span class="tag">Recommended</span>' : ''}</h3><p class="cap">${text_}</p>`;
+  const g = document.createElement('div'); g.className = 'g2s';
+  g.appendChild(col('', lab('Margin reader', 'Book, open at 1.2×'), stage(O({L: 'm', d: 'A', tray: v, speed: 1.2}))));
+  g.appendChild(col('', lab('Two-page spread', 'Book, open at 1×'), stage(O({L: 's', d: 'A', tray: v, speed: 1}))));
+  if (rec) {
+    g.appendChild(col('', lab('Margin reader', 'Dark, open at 1.5×'), stage(O({L: 'm', d: 'A', tray: v, speed: 1.5, theme: 'dark'}))));
+    g.appendChild(col('', lab('Two-page spread', 'Dark, closed at 1.5×'), stage(O({L: 's', d: 'A', speed: 1.5, theme: 'dark'}))));
+  }
+  card.appendChild(g);
+  card.insertAdjacentHTML('beforeend', rec ? `<p class="why">${why}</p>` : `<p class="cap" style="color:var(--faint)">${why}</p>`);
+  speedEl.appendChild(card);
+});
+
+// ---- endings
+const endEl = document.getElementById('endings');
+const SEGNAME = {follow: 'following the voice', page: 'page turn', chapter: 'chapter end', book: 'end of the book'};
+const live = [];
+[['m', 'Margin reader', 'The page follows the voice, the spoken line about 40% down, in one continuous glide. Scroll the page yourself (mouse wheel over it) and following pauses; after half a second the ribbon offers "back to the voice ↓ · listen from here". At the chapter\'s end: the tailpiece, a 2 s rest, then chapter 2\'s opening glides up and the voice reads its title.'],
+ ['s', 'Two-page spread', 'At the last word of the right-hand page the leaf turns (0.6 s) and the next spread arrives with its first word lit. At the chapter\'s end: a 2 s rest, then the leaf turns so the ending stays on the left and chapter 2 opens on the right-hand page; the voice reads its title. If a chapter ends on a left-hand page, the next opening is already on the right and the voice simply moves across.'],
+ ['p', 'Phone', 'At the last word of the page the next page slides in (0.32 s). At the chapter\'s end: the tailpiece, a 2 s rest, then chapter 2\'s opening slides in and the voice reads its title. The phone ribbon is unchanged.']].forEach(([L, name, text_]) => {
+  const card = document.createElement('div'); card.className = 'card rec';
+  card.innerHTML = `<h3>${name}, live</h3><p class="cap">${text_}</p>`;
+  const bar = document.createElement('div'); bar.className = 'scn-bar';
+  const now = document.createElement('span'); now.className = 'now';
+  const seg = document.createElement('span'); seg.className = 'seg';
+  bar.append(now, seg); card.appendChild(bar);
+  const st = document.createElement('div'); st.className = 'stage ' + (L === 'p' ? 'p' : 'd');
+  const holder = document.createElement('div');
+  if (L === 'p') { holder.style.maxWidth = '320px'; holder.style.margin = '0 auto'; holder.style.width = '100%'; }
+  holder.appendChild(st); card.appendChild(holder);
+  const sc = new Scene(st, L, 'book');
+  sc.segs.forEach((s, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = SEGNAME[s]; b.onclick = () => sc.startSeg(k); seg.appendChild(b); });
+  sc.onSeg = s => { now.textContent = 'now: ' + SEGNAME[s]; [...seg.children].forEach((b, k) => b.classList.toggle('on', sc.segs[k] === s)); };
+  if (L === 'm') st.addEventListener('wheel', e => { if (sc.mode === 'frozen') return; e.preventDefault(); sc.browseBy(e.deltaY / (st._sc || 1) * .6); }, {passive: false});
+  live.push(sc);
+  endEl.appendChild(card);
+});
+// stills
+const STILLS = {
+  m: [['follow', 'Following: the spoken line held near 40%'], ['browse', 'Scrolled away: following pauses'], ['rest', 'Chapter end: tailpiece, 2 s rest'], ['title', 'Next chapter: the title read'], ['end', 'End of the book']],
+  s: [['turn', 'The leaf turning (0.6 s)'], ['after', 'Next spread, first word lit'], ['rest', 'Chapter end: 2 s rest'], ['title', 'Ending left, next chapter opens right'], ['end', 'End of the book']],
+  p: [['turn', 'The page sliding (0.32 s)'], ['after', 'Next page, first word lit'], ['rest', 'Chapter end: 2 s rest'], ['title', 'Next chapter: the title read'], ['end', 'End of the book']],
+};
+const stillScenes = [];
+const sc2 = document.createElement('div'); sc2.className = 'card';
+sc2.innerHTML = '<h3>Stills</h3>';
+[['m', 'Margin reader'], ['s', 'Two-page spread'], ['p', 'Phone']].forEach(([L, name]) => {
+  sc2.insertAdjacentHTML('beforeend', lab(name, 'Book'));
+  const g = document.createElement('div'); g.className = L === 'p' ? 'g5' : 'g3';
+  STILLS[L].forEach(([state, label]) => {
+    const st = document.createElement('div'); st.className = 'stage ' + (L === 'p' ? 'p' : 'd');
+    const s = new Scene(st, L, 'book'); s.still = state; st.dataset.fid = `end-${L}-book-${state}`;
+    stillScenes.push(s);
+    g.appendChild(col(L === 'p' ? 'p' : '', lab(label, ''), st));
+  });
+  sc2.appendChild(g);
+});
+sc2.insertAdjacentHTML('beforeend', lab('Dark', 'spread, next chapter opening'));
+{
+  const g = document.createElement('div'); g.className = 'g3';
+  const st = document.createElement('div'); st.className = 'stage d';
+  const s = new Scene(st, 's', 'dark'); s.still = 'title'; st.dataset.fid = 'end-s-dark-title'; stillScenes.push(s);
+  g.appendChild(col('', lab('Ending left, next chapter opens right', 'Dark'), st));
+  const st2 = document.createElement('div'); st2.className = 'stage d';
+  const s2 = new Scene(st2, 'm', 'dark'); s2.still = 'end'; st2.dataset.fid = 'end-m-dark-end'; stillScenes.push(s2);
+  g.appendChild(col('', lab('End of the book', 'Dark, margin reader'), st2));
+  sc2.appendChild(g);
+}
+endEl.appendChild(sc2);
+// rules and timings
+const TT_ROWS = [
+  ['While the voice reads', 'The page follows: spoken line held about 40% down, continuous glide (eases over ~0.45 s, never jumps).', 'The voice stays on the spread until the last word of the right-hand page.', 'Same, per page.', 'Production\'s margin reader jumps the text to 24% when the word leaves the 20–70% band; new: a continuous glide.'],
+  ['Last word of a page', '—', 'The leaf turns, 0.6 s; the next spread arrives with its first word lit.', 'The next page slides in, 0.32 s.', 'Production turns pages while hearing too; the turn is new.'],
+  ['Reader moves away', 'Following pauses. After 0.5 s off the voice the ribbon shows "back to the voice ↓ · listen from here".', 'Same, after a turn away from the voice.', 'Same, in the phone ribbon.', 'Production: the same two actions as pills, after 500 ms off the voice; they go when the word is back on screen.'],
+  ['End of a chapter', 'Tailpiece (summary · quiz me · next chapter →), 2 s rest, next opening glides up, the title is read, then the text.', '2 s rest; ending carried to the left page, next chapter opens on the right (turn 0.6 s if needed); title, then text.', '2 s rest; the opening slides in; title, then text.', 'Production: the chapter is marked finished and narration continues straight into the next chapter, its title first. It has no "stop at end of chapter" setting. The 2 s rest is new.'],
+  ['Ribbon at a new chapter', 'Chapter name and time change to the new chapter (0:00 / its length).', 'Same.', 'Same (time line restarts).', ''],
+  ['End of the book', 'The voice stops after the last word. Ribbon: "the end · moby-dick · ↺ replay · back to library". No auto-play into anything else.', 'Same.', 'Same.', 'Production: the last chapter is marked finished and narration stops.'],
+];
+endEl.insertAdjacentHTML('beforeend', `<div class="card"><h3>Timing and rules</h3><div class="tw"><table class="tt"><thead><tr><th>Moment</th><th>Margin reader</th><th>Two-page spread</th><th>Phone</th><th>Production today</th></tr></thead><tbody>${TT_ROWS.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`);
+
 // ---------------------------------------------------------------- frames for stills (ids) and capture mode
 const FRAMES = {};
-STAGES.forEach((el, k) => { const o = el._o; el.dataset.fid = `${o.L}-${o.d}-${o.theme}-${o.st}${o.speedOpen ? '-spd' : ''}${o.speed !== 1 ? '-x' + o.speed : ''}${o.at != null ? '-' + Math.round(o.at * 100) : ''}`; FRAMES[el.dataset.fid] = o; });
+STAGES.forEach((el, k) => { const o = el._o; el.dataset.fid = `${o.L}-${o.d}-${o.theme}-${o.st}${o.speedOpen ? '-spd' : ''}${o.speed !== 1 ? '-x' + o.speed : ''}${o.tray ? '-' + o.tray : ''}${o.at != null ? '-' + Math.round(o.at * 100) : ''}`; FRAMES[el.dataset.fid] = o; });
 window.__FRAMES = FRAMES;
 
 const capId = decodeURIComponent((location.hash.match(/^#cap=(.+)$/) || [])[1] || '');
 document.fonts.ready.then(() => {
+  if (capId && capId.startsWith('end-')) {
+    document.body.classList.add('cap-mode');
+    const [, L, theme, state] = capId.split('-');
+    const el = document.createElement('div'); el.id = 'capbox';
+    document.body.appendChild(el);
+    el.style.width = (L === 'p' ? 390 : 1440) + 'px';
+    const s = new Scene(el, L, theme); s.freeze(state);
+    document.body.dataset.ready = '1';
+    return;
+  }
   if (capId && FRAMES[capId]) {
     document.body.classList.add('cap-mode');
     const o = Object.assign({}, FRAMES[capId]);
@@ -549,6 +1080,15 @@ document.fonts.ready.then(() => {
   const io = new IntersectionObserver(es => es.forEach(e => { e.target._vis = e.isIntersecting; }), {rootMargin: '100px'});
   STAGES.forEach(el => { ro.observe(el); io.observe(el); });
   requestAnimationFrame(tick);
+  live.forEach(s => s.startSeg(0));
+  stillScenes.forEach(s => s.freeze(s.still));
+  const allScn = [...live, ...stillScenes];
+  const ro2 = new ResizeObserver(es => es.forEach(e => fitAny(e.target)));
+  const io2 = new IntersectionObserver(es => es.forEach(e => { const s = allScn.find(x => x.stage === e.target); if (s) s.vis = e.isIntersecting; }), {rootMargin: '100px'});
+  allScn.forEach(s => { ro2.observe(s.stage); io2.observe(s.stage); });
+  requestAnimationFrame(sceneTick);
+  window.__SCN = live;
+  window.__END = stillScenes.map(s => s.stage.dataset.fid);
   document.body.dataset.ready = '1';
 });
 })();
