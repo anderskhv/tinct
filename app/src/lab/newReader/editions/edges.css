@@ -1,0 +1,168 @@
+/* The new reader, slice S7 (part S7b): tablet upright and flat, the narrow window, accessibility, free mode, pages that
+   fail, and the edge cases (long names, parts, verse, plays, letters).
+   Every rule starts with [data-new-reader="1"] and uses nr- class names and --nr- tokens (build/FLAG.md § 5).
+   Values: tokens/tokens.css and tokens/measurements.md. */
+
+/* ── Book text: its size stands on the text block itself (rules 2.1, 2.9; measurements.md "Text size") ──────────── */
+
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap[data-nr-surface] [data-testid="nr-text"] {
+  font-size: calc(var(--nr-text-spread-size) * var(--nr-scale));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] [data-testid="nr-text"] {
+  font-size: calc(var(--nr-text-phone-size) * var(--nr-scale));
+}
+
+/* ── One page: the narrow window and the tablet upright (N-05, N-62; "Geometry as formulas of the window") ──────── */
+
+/* Narrow window, one pane, W up to 1100 px: page 656 px or W − 48, centred; top 95; height H − 164; margins left
+   74 × page ÷ 656, right 50 × page ÷ 656, top 50, bottom 60; folio 16 px above the page foot; foot 21 px under. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="one"][data-nr-layout="spread"] {
+  --nr-book-w: min(656px, calc(100vw - 48px));
+  --nr-book-h: calc(100vh - 164px);
+  --nr-book-y: 95px;
+  --nr-pane-left: calc(var(--nr-book-w) * 74 / 656);
+  --nr-pane-right: calc(var(--nr-book-w) * 50 / 656);
+  --nr-pane-top: 50px;
+  --nr-pane-bottom: 60px;
+  --nr-pane-folio: 16px;
+  --nr-pane-foot: 21px;
+}
+/* Tablet upright, one tall page: page 788 px or W − 48, centred; top 97; height H − 176; text block 532 px or
+   page − 96, centred in the page; top 70, bottom 60; folio 28 px above the page foot; foot 31 px under. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="tall"][data-nr-layout="spread"] {
+  --nr-book-w: min(788px, calc(100vw - 48px));
+  --nr-book-h: calc(100vh - 176px);
+  --nr-book-y: 97px;
+  --nr-pane-left: calc((var(--nr-book-w) - min(532px, calc(var(--nr-book-w) - 96px))) / 2);
+  --nr-pane-right: var(--nr-pane-left);
+  --nr-pane-top: 70px;
+  --nr-pane-bottom: 60px;
+  --nr-pane-folio: 28px;
+  --nr-pane-foot: 31px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-pane="one"], [data-nr-pane="tall"])[data-nr-layout="spread"] .lab-page-wrap[data-nr-surface] {
+  --desktop-pad-x: var(--nr-pane-left);
+  --desktop-pad-top: var(--nr-pane-top);
+  --desktop-pad-bottom: var(--nr-pane-bottom);
+  --desktop-gutter: 0px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-pane="one"], [data-nr-pane="tall"])[data-nr-layout="spread"] .lab-page-wrap[data-nr-surface] > .lab-passage {
+  padding: var(--nr-pane-top) var(--nr-pane-right) var(--nr-pane-bottom) var(--nr-pane-left);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-pane="one"], [data-nr-pane="tall"])[data-nr-layout="spread"] .lab-page-wrap[data-nr-surface] .lab-book-columns {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* The measuring copy has the painted page's own box. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-pane="one"], [data-nr-pane="tall"])[data-nr-layout="spread"] .lab-desktop-measure {
+  inset: var(--nr-pane-top) var(--nr-pane-right) var(--nr-pane-bottom) var(--nr-pane-left);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-pane="one"], [data-nr-pane="tall"])[data-nr-layout="spread"] .lab-desktop-measure .lab-desktop-measure-page {
+  width: 100%;
+}
+[data-new-reader="1"] .nr-book.is-pane .nr-page.is-right { left: 0; width: 100%; }
+[data-new-reader="1"] .nr-book.is-pane .nr-page.is-left { width: 0; }
+[data-new-reader="1"] .nr-book.is-pane .nr-page.is-right .nr-page-shade { background: var(--nr-page-shade-right); }
+[data-new-reader="1"] .nr-book.is-pane .nr-running-head { padding: 0 var(--nr-pane-right) 0 var(--nr-pane-left); }
+[data-new-reader="1"] .nr-book.is-pane .nr-folio { bottom: var(--nr-pane-folio); }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-pane="one"], [data-nr-pane="tall"])[data-nr-layout="spread"] .nr-foot.is-desktop {
+  top: calc(var(--nr-book-y) + var(--nr-book-h) + var(--nr-pane-foot));
+}
+
+/* ── Tablet flat: the spread scaled to the height (rule 4.6; measurements.md "Tablet flat") ────────────────────────
+   Book W − 86 wide, centred; top 92; height H − 184; margins outer 66, inner 42, top 76, bottom 59; foot 38 under. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="flat"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) {
+  --nr-book-w: calc(100vw - 86px);
+  --nr-book-h: calc(100vh - 184px);
+  --nr-book-y: 92px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="flat"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap[data-nr-surface] {
+  --desktop-pad-x: calc(66px * var(--lab-reader-margin-scale, 1));
+  --desktop-pad-top: 76px;
+  --desktop-pad-bottom: 59px;
+  --desktop-gutter: calc(2 * 42px * var(--lab-reader-margin-scale, 1));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="flat"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-foot.is-desktop {
+  top: calc(var(--nr-book-y) + var(--nr-book-h) + 38px);
+}
+
+/* ── A page that failed to load (rule 12.2; N-64; measurements.md "Error and offline lines", F273, F274) ──────────── */
+
+/* The page stays as a page: its text, running heads, folios and the foot line give way to the failure. The text block
+   itself stays (it is the page's text region, empty), whatever production does with a passage that never came. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-failed] .lab-page-wrap[data-nr-surface] > .lab-passage,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-failed] .lab-page-wrap[data-nr-surface] > .lab-passage > .lab-book-columns,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-failed] .lab-page-wrap[data-nr-surface] [data-testid="nr-text"] { visibility: visible; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-failed] .lab-page-wrap[data-nr-surface] > .lab-passage > :not(.lab-book-columns),
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-failed] .lab-page-wrap[data-nr-surface] [data-testid="nr-text"] > *,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-failed] .nr-book :is(.nr-running-head, .nr-folio),
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-failed] .nr-foot .nr-progress { visibility: hidden; }
+[data-new-reader="1"] .nr-load-error {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 40px;
+  box-sizing: border-box;
+  font: italic 400 17px/1.5 var(--nr-font-book);
+  color: var(--nr-meta);
+  pointer-events: auto;
+}
+/* The spread: the right-hand page's text block. One page: its own text block. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-load-error {
+  top: var(--desktop-pad-top);
+  bottom: var(--desktop-pad-bottom);
+  left: calc(50% + var(--desktop-gutter) / 2);
+  right: var(--desktop-pad-x);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-pane="one"], [data-nr-pane="tall"])[data-nr-layout="spread"] .nr-load-error {
+  left: var(--nr-pane-left);
+  right: var(--nr-pane-right);
+}
+/* The phone: the page's text block, x 26, y T + 62, W − 52 wide, H − T − 167 high (measurements.md "Phone upright"). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-load-error {
+  position: fixed;
+  left: 26px;
+  right: 26px;
+  top: calc(var(--nr-safe-top) + 62px);
+  height: calc(100vh - var(--nr-safe-top) - 167px);
+}
+/* The margin reader: the sheet's measure under the bar (design silent; the one-page pattern, README § 5 step 4). */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-load-error {
+  position: fixed;
+  top: var(--nr-header-h);
+  bottom: 0;
+  left: 50%;
+  width: 620px;
+  max-width: calc(100vw - 48px);
+  transform: translateX(-50%);
+}
+[data-new-reader="1"] .nr-load-error p { margin: 0; text-indent: 0; text-align: center; }
+[data-new-reader="1"] .nr-load-error-sign { color: var(--nr-accent); font: normal 400 24px/36px var(--nr-font-book); margin-bottom: 10px; }
+[data-new-reader="1"] .nr-load-error p.nr-load-error-title { font: normal 400 19px/28.5px var(--nr-font-book); color: var(--nr-ink); margin-bottom: 4px; }
+[data-new-reader="1"] .nr-load-error p.nr-load-error-line { font: italic 400 17px/25.5px var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-load-error-actions {
+  margin-top: 14px;
+  font: normal 400 14px var(--nr-font-book);
+  letter-spacing: .14em;
+  font-variant: small-caps;
+  color: var(--nr-accent);
+}
+[data-new-reader="1"] .nr-load-error .nr-load-error-action {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  font-variant: inherit;
+  text-transform: lowercase;
+  color: var(--nr-accent);
+  text-decoration: none;
+  cursor: pointer;
+}
+[data-new-reader="1"] .nr-load-error .nr-load-error-action:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; border-radius: 3px; }
+[data-new-reader="1"] .nr-load-error-sep { color: var(--nr-meta); margin: 0 .45em; }

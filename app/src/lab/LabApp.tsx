@@ -648,6 +648,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   })
   const [handheldMargin, setHandheldMargin] = useState(initialHandheldMargin)
   const [marginRoom, setMarginRoom] = useState(() => typeof window === 'undefined' ? undefined : marginReaderRoom(desktopLayoutDevice(), initialHandheldMargin))
+  // The new reader (S7b, newReader/editions/edges/pane.ts): a narrow window or a tablet upright reads one page, a tablet
+  // lying flat the spread scaled to its height. Always null with the switch off; nothing is stored.
+  const [nrPaneNow, setNrPaneNow] = useState(() => nr && typeof window !== 'undefined' ? nr.nrPaneFor() : null)
   const surfaceOverride = (handheld: boolean): ReturnType<typeof labLayoutOverride> => handheld ? 'desktop' : layoutOverride
   const [isPhone, setIsPhone] = useState(() => readPhoneSurface(surfaceOverride(initialHandheldMargin)))
   const [showPhoneChrome, setShowPhoneChrome] = useState(() => {
@@ -1203,7 +1206,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     : prefs.compareEdition
   const primaryEditionLabel = editionLabelFor(prefs.primaryEdition, allBookEditions)
   const compareEditionLabel = editionLabelFor(prefs.compareEdition, allBookEditions)
-  const continuousReader = sharedReader && !showPhoneChrome && !desktopCompareActive && !privateDesktopClassic
+  // The new reader's pane (S7b): only off the phone surface; Compare keeps its two pages.
+  const nrPane = nr && !showPhoneChrome ? nrPaneNow : null
+  const nrSingle = !!nr && !!nrPane && nr.nrSinglePane(nrPane) && !desktopCompareActive
+  const continuousReader = sharedReader && !showPhoneChrome && !desktopCompareActive && !privateDesktopClassic && !nrSingle
   // Free reading mode names what the Modern English was made from under each chapter heading, but not in Both, where
   // the column labels say it (freeMode.ts freeModeSourceLine).
   const freeModeSourceBook = FREE_MODE ? getBook(book.bookId || 'bible') : undefined
@@ -1231,7 +1237,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   /** The next chapter handoff is the reader's own act (a pill, a selection, a card), not the reading line moving. */
   const explicitAdoption = useRef(false)
   const desktopPaging = !continuousReader && !showPhoneChrome && browserHasNativePaging()
-  const desktopSpread = desktopPaging && !desktopCompareActive
+  const desktopSpread = desktopPaging && !desktopCompareActive && !nrSingle
   const measuredPaging = !continuousReader && (showPhoneChrome || desktopPaging) && browserHasNativePaging()
   const [desktopMeasuredKey, setDesktopMeasuredKey] = useState('')
   const [returnTo, setReturnTo] = useState<LabReturnTo>('reading')
@@ -2051,6 +2057,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     pageAnchorRef.current = anchor
     restorePlaceRef.current = restoreTargetIn(anchor, labRestoreChapterKey(book.bookId, book.chapterNumber))
   }
+  // The new reader (S7b): a window crossing into or out of one page is a view change. The place is carried as a layout
+  // switch carries it (switchDesktopLayoutAtPlace), and the stored layout is not touched (NEW-BEHAVIOUR.md N-05, N-62).
+  const nrPaneSyncRef = useRef((_pane: ReturnType<NonNullable<typeof nr>['nrPaneFor']>, _phoneChrome: boolean) => {})
+  nrPaneSyncRef.current = (pane, phoneChrome) => {
+    if (!nr || phoneChrome || showPhoneChrome) return
+    const single = nr.nrSinglePane(pane) && !desktopCompareActive
+    if (single === nrSingle) return
+    const anchor = { ...placeRef.current }
+    chapterNavigationRef.current += 1
+    if (!single && desktopLayoutNow === 'margin' && sharedReader) setContinuousAnchor(anchor)
+    else {
+      pageAnchorRef.current = anchor
+      restorePlaceRef.current = restoreTargetIn(anchor, labRestoreChapterKey(book.bookId, book.chapterNumber))
+    }
+  }
   const deviceLayoutRef = useRef(deviceLayoutFor)
   deviceLayoutRef.current = deviceLayoutFor
   const phoneCompareRef = useRef(mobileCompareActive)
@@ -2657,6 +2678,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       if (!nextPhoneChrome) applyDeviceLayoutRef.current(deviceLayout, phoneChrome === false, phoneChrome === true)
       else if (phoneChrome === false) phoneFromMarginRef.current()
       phoneChrome = nextPhoneChrome
+      if (newReader) {
+        const pane = newReaderCore()?.nrPaneFor(device) ?? null
+        nrPaneSyncRef.current(pane, nextPhoneChrome)
+        setNrPaneNow(pane)
+      }
       setHandheldMargin(handheld)
       setMarginRoom(marginReaderRoom(device, handheld))
       setIsPhone(phone)
@@ -3886,7 +3912,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // anchored on the reader's word, as the first visit's line does.
     languageNotice ? `notice-${languageNotice.lang}` : '',
   ].join(':')
-  const desktopLayoutKey = `${layoutKeyFor(readerEditionKey)}:${desktopCompareActive}:${book.bookId}`
+  // The new reader's one page and flat tablet (S7b) are their own layouts: words per page are measured per pane.
+  const desktopLayoutKey = `${layoutKeyFor(readerEditionKey)}:${desktopCompareActive}:${book.bookId}${nrPane ? `:nr-${nrPane}` : ''}`
   const [desktopEndInFooter, setDesktopEndInFooter] = useState(false)
   const applyDesktopPages = useCallback((pages: ChapterHearingPage[], content: string[], key: string, capacity: LabLeafCapacity | null, endInFooter = false) => {
     if (content !== nativeContentRef.current) return
@@ -3907,6 +3934,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     prefs.paragraphSpacing,
     // Book scroll and the page tails measure the heading too: the one-time language line is part of it.
     ...(languageNotice ? [`notice-${languageNotice.lang}`] : []),
+    ...(nrPane ? [`nr-${nrPane}`] : []),
   ].join('|')
   // The held words-per-page belongs to one type setting; the leaf height it was
   // measured at is carried with it so a resized leaf re-measures on its own.
@@ -4985,6 +5013,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     handleDesktopCompare()
   }, [compareViewBookId, desktopCompareActive, desktopCompareEnabled, handleDesktopCompare, privateDesktopClassic, rememberCompareView, sharedReader])
 
+  // The new reader's "try again" on a chapter that failed to load (S7b, N-64): the chapter asked for, and where.
+  const nrFailedChapterRef = useRef<{ number: number; landing: 'start' | 'end' } | null>(null)
   const browseToChapter = useCallback(async (number: number, landing: 'start' | 'end', continuation?: { paragraphIndex: number; wordIndex: number }) => {
     setRecentChapterReturn(null)
     setNotebookReturn(null)
@@ -5030,6 +5060,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     } catch {
       if (navigation === chapterNavigationRef.current) {
         setContentsTarget(null)
+        nrFailedChapterRef.current = { number, landing }
         setReaderLoadError('That chapter is temporarily unavailable. Your current reading place has been preserved.')
       }
       return
@@ -5126,6 +5157,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         if (preserveAudioSession) listen.stop()
         setAudioChapterTransitioning(false)
         setContentsTarget(null)
+        nrFailedChapterRef.current = { number, landing }
         setReaderLoadError('That chapter is temporarily unavailable. Your current reading place has been preserved.')
       }
       return
@@ -7864,6 +7896,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   openChapterNotesRef.current = openChapterNotes
   const nrSeam = useMemo<NrSeam | null>(() => nr ? {
     layout: nrLayout,
+    pane: nrPane,
     bookId: book.bookId || 'bible',
     bookTitle: nrBookTitle,
     chapters: book.chapters,
@@ -7878,7 +7911,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     onSummary: chapterNumber => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, chapterNumber, 'pill', 'summary'),
     // S7: the Bible's head, "JOHN" over the rule and "CHAPTER 3." (NEW-BEHAVIOUR.md N-57).
     headLines: !privateBook && (book.bookId || 'bible') === 'bible' ? title => nr.bibleHeadLines(title, ui) : undefined,
-  } : null, [nr, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
+  } : null, [nr, nrLayout, nrPane, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
     readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts, uiLang, privateBook])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
@@ -7918,6 +7951,25 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ? ((book.bookId || 'bible') === 'bible' ? nr.BIBLE_SHORT_NAMES[readerEditionKey] : undefined)
       || nr.nrEditionName(bookEditions.find(edition => edition.key === readerEditionKey) ?? null, ui) || null
     : null
+  // A page that failed to load (S7b, N-64): production's two messages tell the edition's failure from a chapter's.
+  const nrFailKind: 'edition' | 'chapter' | null = nr && readerLoadError
+    ? (readerLoadError.startsWith('That chapter') ? 'chapter' : 'edition') : null
+  const nrFailedChapter = nrFailKind === 'chapter' ? nrFailedChapterRef.current : null
+  // The edition failed before its text came: the bar still names the chapter, from the edition's chapter list.
+  const [nrFailedTitle, setNrFailedTitle] = useState<{ key: string; title: string } | null>(null)
+  const nrFailedTitleKey = `${book.bookId || 'bible'}:${prefs.primaryEdition}:${book.chapterNumber}`
+  useEffect(() => {
+    if (!nr || nrFailKind !== 'edition' || !book.chaptersProvisional) return
+    let live = true
+    const key = nrFailedTitleKey
+    void nr.nrChapterTitle(book.bookId || 'bible', prefs.primaryEdition, book.chapterNumber)
+      .then(title => { if (live && title) setNrFailedTitle({ key, title }) })
+    return () => { live = false }
+  }, [nr, nrFailKind, book.chaptersProvisional, nrFailedTitleKey, book.bookId, prefs.primaryEdition, book.chapterNumber])
+  const nrHeaderChapterTitle = nrLoadingChapter?.title
+    || (nrFailedChapter ? book.chapters.find(chapter => chapter.number === nrFailedChapter.number)?.title : undefined)
+    || (nrFailKind === 'edition' && book.chaptersProvisional && nrFailedTitle?.key === nrFailedTitleKey ? nrFailedTitle.title : undefined)
+    || paintedChapterLabel
 
   if (temporaryHold && !holdRecovery) return (
     <EditionHoldPanel
@@ -7944,6 +7996,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-shared-reader={sharedReader ? 'true' : undefined}
       data-new-reader={newReader ? '1' : undefined}
       data-nr-layout={nr ? nrLayout : undefined}
+      data-nr-pane={nrPane ?? undefined}
+      data-nr-failed={nrFailKind ?? undefined}
       // The tokens' theme blocks match this root too (it carries data-new-reader and data-theme), so e-ink is named here
       // as on <html> (main.tsx), or the root's theme block would win over the e-ink block.
       data-eink={nr && typeof document !== 'undefined' && document.documentElement.dataset.eink === 'true' ? 'true' : undefined}
@@ -8022,7 +8076,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {!frontispieceVisible && nr && !(fullscreen && !showPhoneChrome) && <nr.NrHeader
         layout={nrLayout}
         title={nrBookTitle}
-        chapter={nr.headerChapterLabel(nrBibleLabel(nrLoadingChapter?.title || paintedChapterLabel))}
+        chapter={nr.headerChapterLabel(nrBibleLabel(nrHeaderChapterTitle))}
         edition={nrEdition}
         controlsLit={readerControlsVisible}
         panelOpen={tocOpen || bookSwitcherOpen || superSheet != null}
@@ -8382,7 +8436,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         <button type="button" onClick={() => setRecoveredHold(null)}>Review availability notice</button>{' '}
         <a href="/library">Return to the library</a>
       </div>}
-      {readerLoadError && (
+      {readerLoadError && !nr && (
         <div className="lab-reader-load-error" role="alert" data-testid="lab-reader-load-error">
           <p>{readerLoadError}</p>
           {readerLoadAction && (
@@ -8409,7 +8463,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           aria-busy={initialResolving || undefined}
           {...(nr ? { role: 'main', 'data-nr-surface': nrLayout, 'data-nr-opening': nrChapterOneOnRight ? 'right' : undefined, 'data-nr-loading': nrLoadingChapter ? 'true' : undefined } : {})}
         >
-          {nrSpreadLeaves && nr && <nr.NrSpreadBook left={nrSpreadLeaves.left} right={nrSpreadLeaves.right} />}
+          {nrSpreadLeaves && nr && (nrSingle
+            // One page (S7b): the page the reader is on, with the right-hand page's running head (the chapter's name).
+            ? <nr.NrPaneBook leaf={{ runningHead: nrSpreadLeaves.left.runningHead == null ? null : nrChapterName(nrLoadingChapter?.title || book.chapterTitle), folio: nrSpreadLeaves.left.folio }} />
+            : <nr.NrSpreadBook left={nrSpreadLeaves.left} right={nrSpreadLeaves.right} />)}
           {nrSpreadLeaves && nr && nrLoadingChapter && <div className="nr-loading-layer">
             <nr.NrLoadingLeaf title={nrLoadingChapter.title} withHead lines={24} />
             <nr.NrLoadingLeaf title={nrLoadingChapter.title} withHead={false} lines={24} />
@@ -8769,6 +8826,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             </div>
           )}
           {nrSpreadLeaves && nr && <nr.NrLeafTurn turn={pageTurn} />}
+          {nr && nrFailKind && <nr.NrLoadError kind={nrFailKind} backChapter={book.chapterNumber} ownBook={privateBook}
+            libraryHref={privateBook ? USER_BOOKS_SHELF_URL : '/library'}
+            onChooseEdition={privateBook ? undefined : () => { setSuperMenuOpen(false); setSuperSheet('mainEdition') }}
+            onRetry={() => { const failed = nrFailedChapterRef.current; setReaderLoadError(''); if (failed) void goToChapter(failed.number, failed.landing) }}
+            onBack={() => { nrFailedChapterRef.current = null; setReaderLoadError('') }} />}
         </div>
         )}
         {desktopVoiceOpen && !callMinimized && (

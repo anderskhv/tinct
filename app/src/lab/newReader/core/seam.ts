@@ -37,6 +37,9 @@ export interface NrSeam {
   /** Production's handlers: the chapter's primer and summary (LabApp `openChapterNotes`). */
   onPrimer: (chapterNumber: number) => void
   onSummary: (chapterNumber: number) => void
+  /** S7b: one page instead of the spread (a narrow window, a tablet upright), or the flat tablet's spread
+   * (editions/edges/pane.ts). */
+  pane?: 'one' | 'tall' | 'flat' | null
   /** Later slices: anything drawn under a chapter head (S6's quiet lines, for example). */
   headExtra?: (chapterNumber: number) => ReactNode
   /** S7: a book that sets its head's lines its own way (the Bible: "JOHN" over the rule, then "CHAPTER 3."). `book`
