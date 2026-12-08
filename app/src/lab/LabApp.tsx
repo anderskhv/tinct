@@ -1065,6 +1065,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     direction: 'next' | 'previous'
     nonce: number
   } | null>(null)
+  // The new reader: a chapter whose text is still on its way after 400 ms (N-11; NrLoadingLeaf). Null with the switch off.
+  const [nrLoadingChapter, setNrLoadingChapter] = useState<{ number: number; title: string } | null>(null)
+  const nrLoadingTimerRef = useRef<number | null>(null)
   useEffect(() => {
     if (!pageTurn) return
     const nonce = pageTurn.nonce
@@ -5089,6 +5092,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       paragraphIndex: 0,
       wordIndex: 0,
     })
+    if (newReader) {
+      // N-11: after 400 ms of waiting the chapter's head and bars stand in for its text.
+      if (nrLoadingTimerRef.current !== null) window.clearTimeout(nrLoadingTimerRef.current)
+      const title = book.chapters.find(chapter => chapter.number === number)?.title ?? ''
+      nrLoadingTimerRef.current = window.setTimeout(() => {
+        nrLoadingTimerRef.current = null
+        if (navigation === chapterNavigationRef.current) setNrLoadingChapter({ number, title })
+      }, 400)
+    }
+    const endNrLoading = () => {
+      if (!newReader || navigation !== chapterNavigationRef.current) return
+      if (nrLoadingTimerRef.current !== null) window.clearTimeout(nrLoadingTimerRef.current)
+      nrLoadingTimerRef.current = null
+      setNrLoadingChapter(null)
+    }
     let loaded: LabSource
     try {
       loaded = await loadLabBookSource({
@@ -5099,7 +5117,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         compareEditionKey: prefs.compareOpen && prefs.compareEdition !== prefs.primaryEdition ? prefs.compareEdition : undefined,
         audioEditionKey: bookEditions.some(edition => edition.key === audioEditionKey && edition.hasAudio) ? audioEditionKey : undefined,
       })
+      endNrLoading()
     } catch {
+      endNrLoading()
       if (navigation === chapterNavigationRef.current) {
         if (preserveAudioSession) listen.stop()
         setAudioChapterTransitioning(false)
@@ -7850,7 +7870,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrLeftHasHead = !nrChapterOneOnRight && !(openingOnRight && carriedEndingCurrent) && isChapterFirstReadingPage(readingPage)
   const nrChapterName = (title: string) => nr ? nr.chapterParts(title).name ?? nr.chapterParts(title).unit : title
   const nrRightRunningHead = nextChapterOpening ? null : nrChapterName(book.chapterTitle)
-  const nrSpreadLeaves = nr && (nrLayout === 'spread' || nrLayout === 'compare') && !initialResolving ? {
+  const nrSpreadLeaves = nr && (nrLayout === 'spread' || nrLayout === 'compare') && !initialResolving && nrLoadingChapter ? {
+    // A chapter on its way opens on the left-hand page (rule 5.3; ERRATA F272): its head there, bars on both pages.
+    left: { runningHead: null, folio: labPageFolio(nrLeftFolio) },
+    right: { runningHead: nrChapterName(nrLoadingChapter.title), folio: labPageFolio(nrLeftFolio + 1) },
+  } : nr && (nrLayout === 'spread' || nrLayout === 'compare') && !initialResolving ? {
     left: { blank: nrChapterOneOnRight, runningHead: nrLeftHasHead ? null : nrBookTitle, folio: labPageFolio(nrLeftFolio) },
     right: { runningHead: nrRightHasHead ? null : nrRightRunningHead,
       folio: openingOnRight || (desktopSpread && readingPages[readingPageIndex + 1]) || nextChapterOpening ? labPageFolio(nrLeftFolio + 1) : null },
@@ -7971,7 +7995,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {!frontispieceVisible && nr && <nr.NrHeader
         layout={nrLayout}
         title={nrBookTitle}
-        chapter={paintedChapterLabel}
+        chapter={nrLoadingChapter?.title || paintedChapterLabel}
         edition={nrEdition}
         controlsLit={readerControlsVisible}
         panelOpen={tocOpen || bookSwitcherOpen || superSheet != null}
@@ -8355,9 +8379,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           ref={pageWrapRef}
           data-testid="lab-page-wrap"
           aria-busy={initialResolving || undefined}
-          {...(nr ? { 'data-nr-surface': nrLayout, 'data-nr-opening': nrChapterOneOnRight ? 'right' : undefined } : {})}
+          {...(nr ? { 'data-nr-surface': nrLayout, 'data-nr-opening': nrChapterOneOnRight ? 'right' : undefined, 'data-nr-loading': nrLoadingChapter ? 'true' : undefined } : {})}
         >
           {nrSpreadLeaves && nr && <nr.NrSpreadBook left={nrSpreadLeaves.left} right={nrSpreadLeaves.right} />}
+          {nrSpreadLeaves && nr && nrLoadingChapter && <div className="nr-loading-layer">
+            <nr.NrLoadingLeaf title={nrLoadingChapter.title} withHead lines={24} />
+            <nr.NrLoadingLeaf title={nrLoadingChapter.title} withHead={false} lines={24} />
+          </div>}
           {desktopCompareActive && !nr && <div className="lab-compare-divider" aria-hidden="true"><span>Compare</span></div>}
           {modern.wait && !readerLoadError && !chapterCoverTitle && (
             <LabModernWait

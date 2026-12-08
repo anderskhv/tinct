@@ -626,6 +626,8 @@
   padding: var(--desktop-pad-top, 70px) var(--desktop-pad-x, 74px) var(--desktop-pad-bottom, 65px);
 }
 [data-new-reader="1"] .nr-loading-leaf { position: relative; overflow: hidden; }
+/* The outgoing chapter is not shown under the bars; the text replaces them with no motion when it arrives. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-loading="true"] > .lab-passage { visibility: hidden; }
 [data-new-reader="1"] .nr-loading-bars { display: flex; flex-direction: column; }
 [data-new-reader="1"] .nr-loading-bar {
   display: block;

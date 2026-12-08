@@ -22,6 +22,36 @@
       }
     } catch (e) { /* no hand-off */ }
   }
+  // A route that names one chapter file (QUESTIONS.md Q-005). The build serves chapter-sharded editions in packs, so
+  // the reader never asks for `chNNNN.json` and the route would match nothing. The edition's manifest is answered with
+  // that chapter's entry pointing at its own file again, so the reader asks for it there and the route applies to it.
+  var routes = state.routes || {}
+  var routed = {}
+  Object.keys(routes).forEach(function (key) {
+    var match = /^\/data\/editions-chapters\/([^/]+)\/ch(\d{4})\.json$/.exec(key)
+    if (match) (routed[match[1]] = routed[match[1]] || []).push(Number(match[2]))
+  })
+  if (Object.keys(routed).length) {
+    var routerFetch = window.fetch
+    window.fetch = function (input, init) {
+      var text = typeof input === 'string' ? input : input && input.url ? input.url : String(input)
+      var url
+      try { url = new URL(text, location.href) } catch (e) { return routerFetch(input, init) }
+      var manifest = /^\/data\/editions-chapters\/([^/]+)\/manifest\.json$/.exec(url.pathname)
+      if (!manifest || !routed[manifest[1]]) return routerFetch(input, init)
+      return routerFetch(input, init).then(function (response) {
+        if (!response.ok) return response
+        return response.clone().json().then(function (data) {
+          ;(data.chapters || []).forEach(function (entry) {
+            if (routed[manifest[1]].indexOf(entry.number) < 0 || !entry.pack) return
+            delete entry.pack
+            entry.path = 'ch' + String(entry.number).padStart(4, '0') + '.json'
+          })
+          return new Response(JSON.stringify(data), { status: 200, headers: { 'content-type': 'application/json' } })
+        }, function () { return response })
+      })
+    }
+  }
   // A frame drawn with another book's cloth (DATA.md § 2, `state.cloth`). The book object reads the fixture's cloth
   // before the book's own (newReader/core/styles.css, "The cloth"); the reader root sets its own --nr-cloth-* from
   // the book, so the harness's value on <html> would be shadowed there.

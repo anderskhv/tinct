@@ -107,7 +107,7 @@
   {
    "name": "right folio",
    "selector": "[data-testid=\"nr-folio-right\"]",
-   "text": "11",
+   "text": "12",
    "box": {
     "x": 720,
     "y": 772,
@@ -127,8 +127,8 @@
    }
   },
   {
-   "name": "text region 1",
-   "selector": "[data-testid=\"nr-text\"]",
+   "name": "the left page: head and bars where the text will stand (N-11)",
+   "selector": "[data-testid=\"nr-loading\"]",
    "box": {
     "x": 138,
     "y": 167,
@@ -137,8 +137,8 @@
    }
   },
   {
-   "name": "text region 2",
-   "selector": "[data-testid=\"nr-text\"]",
+   "name": "the right page: bars over its whole text block (N-11)",
+   "selector": "[data-testid=\"nr-loading\"]",
    "index": 1,
    "box": {
     "x": 770,
@@ -151,10 +151,9 @@
    "name": "chapter head",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
-    "x": 770,
+    "x": 138,
     "y": 167,
-    "width": 532,
-    "height": 156.25
+    "width": 532
    }
   },
   {
@@ -214,6 +213,35 @@
     "width": 7,
     "height": 27
    }
+  },
+  {
+   "name": "left folio",
+   "selector": "[data-testid=\"nr-folio-left\"]",
+   "text": "11",
+   "box": {
+    "x": 64,
+    "y": 772,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "no running head over the chapter head (rule 5.3)",
+   "selector": "[data-testid=\"nr-running-head-left\"]",
+   "count": 0
+  },
+  {
+   "name": "a square stands for the initial",
+   "selector": "[data-testid=\"nr-loading\"] .nr-initial.is-placeholder",
+   "box": {
+    "width": 71,
+    "height": 71
+   }
+  },
+  {
+   "name": "no spinner (N-11)",
+   "selector": "[data-testid=\"lab-wait\"]",
+   "count": 0
   }
  ],
  "accept": []

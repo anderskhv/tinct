@@ -17,7 +17,7 @@ import { LabFigureThumb } from './LabFigure'
 import { PhoneIcon } from './marginPhone/LabPhoneCard'
 import { ChatIcon, HighlightIcon } from './LabReaderIcons'
 import { LabWait } from './LabWait'
-import { useNewReaderSeam } from './newReaderSeam'
+import { newReaderCore, useNewReaderSeam } from './newReaderSeam'
 import { sharedNotebookFilename, sharedNotebookMarkdown } from './sharedReader/sharedReaderNotebook'
 
 import { contentsTree, flattenContents, contentsPercent, type ContentsNode } from './labContentsTree'
@@ -312,7 +312,7 @@ export function LabContentsV2(props: Props) {
             data-testid={node.chapter == null ? undefined : 'lab-tree-chapter-' + node.chapter}
             onPointerEnter={() => { if (node.chapter != null) props.onWarmChapter(node.chapter) }}
             onClick={() => { if (branch) toggle(node.id); else if (node.chapter != null) props.onSelectChapter(node.chapter) }}>
-            <span className="text" {...(newReader ? { 'data-testid': 'nr-contents-row', 'data-label': node.label, 'data-chapter': node.chapter ?? undefined } : {})}>{node.label}</span>
+            <span className="text" {...(newReader ? { 'data-testid': 'nr-contents-row', 'data-label': newReaderCore()?.chapterParts(node.label).name ?? node.label, 'data-chapter': node.chapter ?? undefined } : {})}>{node.label}</span>
             {!branch && node.chapter != null && props.modernStates?.[node.chapter] && <span className="modern-state" data-testid={'lab-tree-modern-' + node.chapter}>{MODERN_STATE_LABEL[props.modernStates[node.chapter]]}</span>}
             {branch ? <Icon name="next" /> : percent != null && percent > 0 ? <ProgressPie percent={percent} /> : null}
           </button>
