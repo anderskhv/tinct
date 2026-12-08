@@ -22,7 +22,7 @@ export const NR_COPY_S7 = {
   'nr.part.length': { en: '{n} chapters', da: '{n} kapitler' },
   // The edition panel (DESIGN-RULES.md 15.9; NEW-BEHAVIOUR.md N-55, N-56; F295–F297).
   'nr.edition.stay': { en: 'You stay on this paragraph.', da: 'Du bliver på dette afsnit.' },
-  'nr.edition.difficulty': { en: 'Difficulty: {level}', da: 'Sværhedsgrad: {level}' },
+  'nr.edition.difficulty': { en: 'difficulty {dots}', da: 'sværhed {dots}' },
   'nr.edition.madeIn': { en: 'made in the {edition}', da: 'lavet i {edition}' },
   // A page that failed (DESIGN-RULES.md 12.2; NEW-BEHAVIOUR.md N-64; F273, F274).
   'nr.error.edition': { en: 'This edition is temporarily unavailable.', da: 'Udgaven er midlertidigt utilgængelig.' },

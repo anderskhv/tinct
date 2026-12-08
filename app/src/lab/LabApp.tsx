@@ -223,7 +223,7 @@ import { LabVoiceDesktopPanel, LabVoicePill } from './LabVoiceDesktop.tsx'
 import { labCallRestore, labCallView, type LabCallAnchor } from './labVoiceCall'
 import { LabPageMeasurePaint, LabPassage } from './LabPassage'
 import { LabInTheBook } from './LabInTheBook'
-import { readerEditionLabel } from './editionDifficulty'
+import { editionDifficulty, readerEditionLabel } from './editionDifficulty'
 import { bibleEditionHasChapter, bibleVerseNumbersCorrespond } from '../data/bibleEditionChapters'
 import { withTextRetries } from './labTextRetry'
 import { bibleBookOpeningTitle, bibleFallbackSource, loadLabBookSource, nextLabChapter, prevLabChapter, prefetchLabChapterTexts, type LabMark, type LabSource } from './labSource'
@@ -1071,6 +1071,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   } | null>(null)
   // The new reader: a chapter whose text is still on its way after 400 ms (N-11; NrLoadingLeaf). Null with the switch off.
   const [nrLoadingChapter, setNrLoadingChapter] = useState<{ number: number; title: string } | null>(null)
+  // The new reader's edition panel under the bar's edition part (S7, rule 15.9; F295). Null with the switch off.
+  const [nrEditionOpen, setNrEditionOpen] = useState(false)
   const nrLoadingTimerRef = useRef<number | null>(null)
   useEffect(() => {
     if (!pageTurn) return
@@ -8042,7 +8044,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         chapter={nr.headerChapterLabel(nrBibleLabel(nrLoadingChapter?.title || paintedChapterLabel))}
         edition={nrEdition}
         controlsLit={readerControlsVisible}
-        panelOpen={tocOpen || bookSwitcherOpen || superSheet != null}
+        panelOpen={tocOpen || bookSwitcherOpen || superSheet != null || nrEditionOpen}
         phoneLit={phoneReaderControlsVisible}
         onBack={TRY_DEMO ? undefined : () => {
           if (FREE_MODE) { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
@@ -8051,8 +8053,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onTitle={TRY_DEMO ? undefined : openBookSwitcher}
         titleExpanded={bookSwitcherOpen}
         onChapter={() => { setReaderControlsVisible(true); setTocOpen(true) }}
-        onEdition={() => { setSuperMenuOpen(false); setSuperSheet('mainEdition') }}
-        open={{ chapter: tocOpen, edition: superSheet === 'mainEdition', aa: superSheet === 'reading' }}
+        onEdition={() => { setSuperMenuOpen(false); setSuperSheet(null); setNrEditionOpen(open => !open) }}
+        open={{ chapter: tocOpen, edition: nrEditionOpen, aa: superSheet === 'reading' }}
         play={FREE_MODE || (privateBook && !ownNarration) ? null : {
           label: narrationInfo?.loading ? ui('top.loadingAudio') : listen.pending ? ui('top.cancelAudio') : listen.playing ? ui('top.pause') : ui('top.play'),
           disabled: narrationInfo?.loading === true,
@@ -8062,6 +8064,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         }}
         onAa={FREE_MODE ? null : () => { setSuperMenuOpen(false); setCompareFromLayout(false); setSuperSheet('reading') }}
         t={{ open: superMenuOpen, spin: superFirstView, onSpinEnd: handleFirstViewEnd, onToggle: handleSuperToggle, dot: profileDot && !superMenuOpen }}
+      />}
+      {nr && nrEditionOpen && !showPhoneChrome && !frontispieceVisible && <nr.NrEditionPanel
+        bookId={book.bookId || 'bible'}
+        editions={bookEditions}
+        current={prefs.primaryEdition}
+        difficulty={edition => editionDifficulty(book.bookId || 'bible', edition as Parameters<typeof editionDifficulty>[1])}
+        onChoose={key => sheetPrefs(labPrefsForMainEdition(prefs, key, book.bookId || 'bible', bookEditions, getBook(book.bookId || 'bible')?.year))}
+        onClose={() => setNrEditionOpen(false)}
       />}
       {!frontispieceVisible && !nr && <header
         className="lab-header"

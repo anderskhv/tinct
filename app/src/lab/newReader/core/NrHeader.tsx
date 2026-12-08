@@ -184,7 +184,7 @@ export function NrHeader(props: NrHeaderProps) {
       )}
       {editionPart && <button type="button" className="nr-header-edition" data-testid="nr-header-edition"
         aria-label={`${t('top.edition')}: ${editionPart}`} aria-haspopup="dialog" aria-expanded={props.open?.edition ?? false} onClick={props.onEdition}>
-        <span className="nr-header-edition-dot">· </span>{editionPart}<span className="nr-header-chevron"> ∨</span>
+        <span className="nr-header-edition-dot">· </span>{editionPart}<span className="nr-header-chevron">{props.open?.edition ? ' ∧' : ' ∨'}</span>
       </button>}
     </div>
     <div className="nr-header-icons">

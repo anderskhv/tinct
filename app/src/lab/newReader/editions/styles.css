@@ -147,3 +147,49 @@
 [data-new-reader="1"] :is(.nr-modern-original, .nr-modern-switch):focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }
 /* The ready line is a little taller than the progress figures it replaces: 21.75px, centred where they stand (F300). */
 [data-new-reader="1"] .nr-foot.is-desktop:has(.nr-modern-ready) { height: 21.75px; margin-top: -3.75px; align-items: center; }
+
+/* ── The edition panel (STATES.md F295; the reference's .hang.edp8 rows) ─────────────────────────────────────────── */
+[data-new-reader="1"] .nr-scrim.is-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--nr-header-h);
+  bottom: 0;
+  z-index: 39;
+  background: var(--nr-scrim-panel);
+}
+[data-new-reader="1"] .nr-edition-panel { padding: 8px 0 10px; font: 400 15px / 1.4 var(--nr-font-ui); }
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-edition-row {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 62px;
+  margin: 0;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(106,98,86,.12);
+  border-radius: 0;
+  background: none;
+  color: var(--nr-ink);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+[data-new-reader="1"] .nr-edition-text { display: grid; gap: 1px; }
+[data-new-reader="1"] .nr-edition-label { font: 400 17px var(--nr-font-book); letter-spacing: .1em; font-variant: small-caps; text-transform: lowercase; color: var(--nr-ink); }
+[data-new-reader="1"] .nr-difficulty { font: 400 13px var(--nr-font-book); letter-spacing: .12em; font-variant: small-caps; text-transform: lowercase; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-edition-tick { margin-left: auto; width: 18px; flex: none; text-align: right; color: var(--nr-accent); font-size: 16px; }
+[data-new-reader="1"] .nr-edition-note { margin: 6px 18px 0; font: italic 400 13px / 1.45 var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-edition-row:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: -2px; }
+/* While a desktop panel is open the bar is the panel's paper: its controls read #4a443a at .55, the open one in ink
+   (measurements.md "Desktop header", F112/F111). Written here for the edition panel; S2's panels share it. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-dot, .nr-header-chapter, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t) {
+  color: var(--nr-chrome-open);
+  opacity: .55;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-play) { opacity: 1; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop [aria-expanded="true"] { color: var(--nr-ink); opacity: 1; }
+/* Open, the edition part stands against the chapter: the frame draws no room between them (F295). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-edition[aria-expanded="true"] { margin-left: 0; }
