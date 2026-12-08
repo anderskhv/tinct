@@ -12,6 +12,8 @@
 /* Desktop: from the bar's bottom edge down, never over the bar (R-072). */
 [data-new-reader="1"] :is(.nr-scrim, .nr-catcher).is-desktop { top: var(--nr-header-h); z-index: 39; }
 [data-new-reader="1"] .nr-scrim.is-panel { background: var(--nr-scrim-panel); }
+/* Dark margin reader: the scrim measurements.md gives for F114, the same as Book (prep-s2 Q4). */
+[data-new-reader="1"][data-theme="dark"] .nr-scrim.is-panel { background: rgba(40,32,20,.1); }
 [data-new-reader="1"] .nr-scrim.is-menu { background: var(--nr-scrim-menu); }
 /* The spread's room is dark: its scrims are the ones measurements.md gives for the spread (F112, F156; prep-s2 Q4). */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-scrim.is-panel { background: rgba(0,0,0,.28); }
@@ -48,11 +50,17 @@
 [data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop { color: var(--nr-chrome-open); }
 [data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > *) { color: var(--nr-chrome-open); }
 /* A panel from the title line (contents, search, notes, reading now, the edition panel): the rest steps back to .55. */
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel-layer[data-nr-from="line"] .nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > *) { opacity: .55; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel-layer[data-nr-from="line"] .nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > *):not([aria-expanded="true"]) { opacity: .55; }
 /* A panel from the icons (Aa, t, and every panel under them): the line keeps .85, the icons step back to .55. */
+/* The line as a whole steps back to .55 (the reference draws .trig at .55: F146, F147), its parts keep their own. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel-layer[data-nr-from="icons"] .nr-panel.is-desktop) .nr-header.is-desktop .nr-header-line { opacity: .55; }
 [data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel-layer[data-nr-from="icons"] .nr-panel.is-desktop) .nr-header.is-desktop .nr-header-title { opacity: 1; }
 [data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel-layer[data-nr-from="icons"] .nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-chapter, .nr-header-edition) { opacity: .85; }
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel-layer[data-nr-from="icons"] .nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-back, .nr-header-icons > *) { opacity: .55; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel-layer[data-nr-from="icons"] .nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-back, .nr-header-icons > *):not([aria-expanded="true"]) { opacity: .55; }
+/* The open bar's own shadow falls on the page beside the panel (measurements.md "Desktop header": --nr-sh-header-open);
+   the panel lies above the bar, so the shadow never shows between bar and panel (rule 9.2c). */
+[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop { box-shadow: var(--nr-sh-header-open); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-panel.is-desktop { z-index: 61; }
 /* The control whose panel is open: ink. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop [aria-expanded="true"] { color: var(--nr-ink); opacity: 1; }
 /* The phone: the open pill and the open t are ringed (F113, F157); the bar stays the page's paper. */
