@@ -17,7 +17,7 @@ Taken from S7: `NrChapterArgument` (F339, F340), as S7 left it; it already sets 
 
 ## Compare (state page, this branch's production build, Playwright 1.58.2's full Chromium)
 
-`compare.cjs --only <the 24 S7b frames>`, run `c7` (21:45 UTC, 8 Dec): **7 pass, 17 fail**.
+`compare.cjs --only <the 24 S7b frames> --concurrency 2`, final run on the last commit (22:10 UTC, 8 Dec): **7 pass, 17 fail**; contact sheet `progress/contact-S7b.jpg`. I looked at every frame side by side in the report.
 
 | Frame | Result | Why it fails |
 |---|---|---|
@@ -38,7 +38,7 @@ S1's acceptance run on the same build: `--slice S1`: **13 pass, 0 fail, 3 manual
 - `check-new-reader-place-s7b.mjs` (new; P2 for the panes): 4 of 4 — the spread narrowed to one page and widened again, a tablet turned flat → upright → flat: the reader's paragraph is on the page each time.
 - Error actions exercised on the state page (F274): "try again" asks for chapter 12 again (still failing, the failure stays); "back to chapter 4" clears it and shows paragraph 4:0, the place.
 - Vitest: `src/lab/newReader` and `src/i18n` 9 files, 74 tests (the copy test with `nr.part.lengthHour`; `edges.newReader.test.ts`, new); `src/lab/freeMode`, `readerInitialGraph`, `labDesktopLayout`, `main` 9 files, 64 tests.
-- On the same build: `check-new-reader-place.mjs` 66 of 66; `check-new-reader-place-s7.mjs` 15 of 15; `check-new-reader-typeset.mjs` 14 of 14; `check-new-reader-panel-shell.mjs` 24 of 24; `fixtures.test.mjs` pass; `check-new-reader-s1.mjs` 27 of 29 — V4 (first frame of the turn 265 ms, long tasks 269/53/130 ms) failed with the machine at load 33–40 (17 builds running beside it); every other speed check passed. The head's title measure is now cached so a render (a turn) measures nothing (`heads.ts`); V4 is to be run again on a quiet machine (CI).
+- On the same build: `check-new-reader-place.mjs` 66 of 66; `check-new-reader-place-s7.mjs` 15 of 15; `check-new-reader-typeset.mjs` 14 of 14; `check-new-reader-panel-shell.mjs` 24 of 24; `fixtures.test.mjs` pass; `check-new-reader-s1.mjs` 27 of 29 — V4 (first frame of the turn 265 ms, long tasks 269/53/130 ms) failed with the machine at load 33–40 (17 builds running beside it); every other speed check passed. The head's title measure is now cached so a render (a turn) measures nothing (`heads.ts`); Run again after that change at load 52: the first frame of the turn passes; "no long task over 50 ms" still fails (81, 101, 137 ms) — to be judged in CI on a quiet runner.
 - Package checks: `validate-fixtures.mjs` 0 problems. `check-refs.py` and `make-states-md.py --check` report one problem, from `s7-editions`: `states.json` changed for F291 (its fixture change) without `STATES.md` regenerated. Not S7b's file; reported to the S7 integrator.
 - Not run here: the old-reader baseline (COMPARE.md § 8, a second build of the base commit); CI's `new-reader` job runs it on the S7 pull request. Every S7b change is behind `nr` (the switch) or `newReader`: with the switch off LabApp takes production's paths (the edges module is only in the new reader's chunk; `check-new-reader-off` 20 of 20).
 
