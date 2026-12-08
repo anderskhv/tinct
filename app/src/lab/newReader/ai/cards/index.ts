@@ -1,7 +1,6 @@
 /** Part a of slice S4: the cards (Explain, Evaluate, Counterpoint, Define, Ask, Primer, Summary) and their pieces. */
 export { NrAiCard, type NrAiCardProps, type NrCardAnchor } from './NrAiCard'
 export { NrAskField, NrMicIcon, NrTalkIcon, NrSendIcon } from './NrAskField'
-export { NrWait } from './NrWait'
 export { NrChapterNotesCard, NrChapterNotesBody, useNrChapterNotes, type NrChapterNotesCardProps, type NrChapterNotesState } from './NrChapterNotesCard'
 export { nrPagePlace, NR_CARD_GAP, type NrRect, type NrPagePlace } from './placement'
 export { NrPassageCard, NrAnswer, NrInline, NrDefineBody, nrAnswerParts, nrDefineSenses, nrPassageCardWidth, useNrStream, type NrPassageKind, type NrPassageCardProps, type NrStreamState } from './NrPassageCard'

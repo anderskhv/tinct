@@ -223,17 +223,6 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] button.nr-ask-button[aria-pressed="true"] { color: var(--nr-accent); }
 [data-new-reader="1"] .nr-ask-button svg { display: block; width: 18px; height: 18px; }
 
-/* ── Waiting (M-28) ────────────────────────────────────────────────────────────────────────────────────────── */
-[data-new-reader="1"] .nr-wait { margin-top: 6px; }
-[data-new-reader="1"] .nr-wait-dots { display: flex; gap: 7px; align-items: center; padding: 2px 0; font: 22px var(--nr-font-book); line-height: normal; }
-[data-new-reader="1"] .nr-wait-dots i { font-style: normal; color: var(--nr-meta); animation: nr-wait-breathe 1.4s ease-in-out infinite; }
-[data-new-reader="1"] .nr-wait-dots i:nth-child(2) { opacity: .6; animation-delay: .2s; }
-[data-new-reader="1"] .nr-wait-dots i:nth-child(3) { opacity: .3; animation-delay: .4s; }
-@keyframes nr-wait-breathe { 50% { opacity: .25; } }
-@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .nr-wait-dots i { animation: none; } }
-[data-new-reader="1"][data-eink="true"] .nr-wait-dots i { animation: none; }
-[data-new-reader="1"] .nr-wait-line { margin: 0; font: italic 400 var(--nr-type-card-body-size) / var(--nr-type-card-body-line) var(--nr-font-book); color: var(--nr-meta); }
-
 /* A card's own quiet line where its answer would be (a failure without part c's line). */
 [data-new-reader="1"] .nr-card-quiet { margin: 6px 0 0; font: italic 400 15px/21.75px var(--nr-font-book); color: var(--nr-meta); }
 
@@ -254,12 +243,6 @@
 [data-new-reader="1"][data-theme="dark"] .nr-card-quote { border-left-color: rgba(255,255,255,.16); color: var(--nr-meta); }
 [data-new-reader="1"] .nr-card-question + .nr-card-answer { margin-top: 6px; }
 [data-new-reader="1"] .nr-card-thread { margin-top: 4px; }
-
-/* The caret after an answer that is arriving (M-29). */
-[data-new-reader="1"] .nr-caret { display: inline-block; width: 1.5px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--nr-ink); animation: nr-caret-blink 1000ms steps(1) infinite; }
-@keyframes nr-caret-blink { 50% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .nr-caret { animation: none; } }
-[data-new-reader="1"][data-eink="true"] .nr-caret { animation: none; }
 
 /* Evaluate's sources (F095). */
 [data-new-reader="1"] .nr-card-sources {

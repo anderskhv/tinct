@@ -21,7 +21,7 @@ import { keepChapterNotes } from '../../../labChapterNotes'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardPlacement } from '../seam'
 import { NrAiCard, type NrCardAnchor } from './NrAiCard'
-import { NrWait } from './NrWait'
+import { NrWait } from '../states/NrWait'
 
 /** One item of a list beat, "hypos: low spirits": the term in italic, then its gloss. */
 function NrListItem({ item }: { item: string }) {

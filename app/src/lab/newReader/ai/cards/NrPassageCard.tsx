@@ -20,7 +20,7 @@ import { useReaderText } from '../../../../i18n/useReaderCopy'
 import { parseContextualLookup } from '../../../../components/reader/contextualLookup'
 import type { NrCardPlacement } from '../seam'
 import { NrAiCard, type NrCardAnchor } from './NrAiCard'
-import { NrWait } from './NrWait'
+import { NrStreamCaret, NrWait } from '../states/NrWait'
 
 export type NrPassageKind = 'explain' | 'simplify' | 'evaluate' | 'counterpoint' | 'define' | 'ask'
 
@@ -50,7 +50,7 @@ export function NrAnswer({ text, streaming = false }: { text: string; streaming?
   const t = useReaderText()
   const { paragraphs, sources } = nrAnswerParts(text)
   return <div className="nr-card-answer" data-testid="nr-card-answer">
-    {paragraphs.map((paragraph, i) => <p key={i}><NrInline text={paragraph} />{streaming && i === paragraphs.length - 1 && !sources.length && <span className="nr-caret" aria-hidden="true" />}</p>)}
+    {paragraphs.map((paragraph, i) => <p key={i}><NrInline text={paragraph} />{streaming && i === paragraphs.length - 1 && !sources.length && <NrStreamCaret />}</p>)}
     {sources.length > 0 && <div className="nr-card-sources">
       {sources.map((source, i) => {
         const line = t('nr.ai.sourceLine', { title: '\u0000' })
