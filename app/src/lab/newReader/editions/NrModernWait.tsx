@@ -5,7 +5,7 @@
  * decides when each shows and what each button does; only the look and the words' case are new.
  */
 import { useReaderText } from '../../../i18n/useReaderCopy'
-import type { LabModernWaitView } from '../../LabModernWait'
+import { MODERN_WAIT_COPY, type LabModernWaitView } from '../../LabModernWait'
 
 export function NrModernWait({ wait, bookTitle, chapterTitle, phone, onReadOriginal }: {
   wait: LabModernWaitView
@@ -17,9 +17,13 @@ export function NrModernWait({ wait, bookTitle, chapterTitle, phone, onReadOrigi
   const t = useReaderText()
   const total = wait.total && wait.total > 0 ? wait.total : null
   const share = total ? Math.min(1, wait.done / total) : 0
-  const line = wait.kind === 'purchase' ? t('nr.modern.confirming')
-    : wait.kind === 'unavailable' ? t('nr.modern.unavailable')
-    : wait.estimate ? `${t('nr.modern.writing')} ${wait.estimate}.` : t('nr.modern.writing')
+  // Production's words; "Writing this page. About 2 minutes." in the reader's language where the estimate is in
+  // minutes (the frames' case). The two lines no frame shows stay production's (QUESTIONS.md Q-S7-12).
+  const minutes = /^About (\d+) minutes?$/.exec(wait.estimate ?? '')?.[1]
+  const line = wait.kind === 'purchase' ? MODERN_WAIT_COPY.purchase
+    : wait.kind === 'unavailable' ? MODERN_WAIT_COPY.unavailable
+    : minutes ? t('nr.modern.writing', { n: Number(minutes) })
+    : wait.estimate ? `${MODERN_WAIT_COPY.writing} ${wait.estimate}.` : MODERN_WAIT_COPY.writing
   return <div className={`nr-modern-wait is-${phone ? 'phone' : 'page'}`} data-testid="nr-modern-wait" data-kind={wait.kind}>
     <div className="nr-modern-wait-inner">
       <p className="nr-modern-wait-label" data-testid="nr-modern-wait-label">{t('nr.editionModern')}</p>
@@ -27,7 +31,7 @@ export function NrModernWait({ wait, bookTitle, chapterTitle, phone, onReadOrigi
       {chapterTitle && wait.kind !== 'purchase' && <p className="nr-modern-wait-chapter">{chapterTitle}</p>}
       <p className="nr-modern-wait-title" data-testid="nr-modern-wait-title" role="status" aria-live="polite">{line}</p>
       {wait.kind === 'writing' && <>
-        <div className="nr-modern-wait-bar" role="progressbar" aria-label={t('nr.modern.written')}
+        <div className="nr-modern-wait-bar" role="progressbar" aria-label={t('nr.modern.progress', { done: wait.done, total: total ?? wait.done })}
           aria-valuemin={0} aria-valuemax={total ?? undefined} aria-valuenow={total ? wait.done : undefined}>
           <span style={{ width: `${Math.round(share * 1000) / 10}%` }} />
         </div>

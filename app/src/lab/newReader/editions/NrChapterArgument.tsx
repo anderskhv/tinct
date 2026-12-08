@@ -4,7 +4,6 @@
  * and the running heads use the unit alone ("Book 17"; core/text.ts headerChapterLabel).
  */
 import { useState } from 'react'
-import { useReaderText } from '../../../i18n/useReaderCopy'
 import { ARGUMENT_CHARS } from '../core/text'
 
 /** A chapter name longer than this is an argument, not a title (the same threshold as the bar's, Q-S1-10). */
@@ -13,14 +12,12 @@ export function isArgument(name: string | null | undefined): boolean {
 }
 
 export function NrChapterArgument({ text, measuring }: { text: string; measuring: boolean }) {
-  const t = useReaderText()
   const [open, setOpen] = useState(false)
   // The argument ends without the head's full stop: it is a sentence of its own.
   const shown = text.replace(/\.$/, '')
   return <button type="button" className={`nr-chapter-argument${open ? ' is-open' : ''}`}
     data-testid={measuring ? undefined : 'nr-chapter-argument'}
     aria-expanded={open}
-    aria-label={open ? t('nr.argument.less') : t('nr.argument.more')}
     tabIndex={measuring ? -1 : 0}
     onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
     onClick={event => { event.stopPropagation(); if (!measuring) setOpen(value => !value) }}>
