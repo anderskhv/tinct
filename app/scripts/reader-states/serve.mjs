@@ -14,7 +14,7 @@ import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { loadNarrationCore, pageFixture } from './fixtures.mjs'
+import { harnessSource, pageFixture, prepareStatePage } from './fixtures.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const args = process.argv.slice(2)
@@ -24,7 +24,6 @@ const option = (name, fallback) => {
 }
 const DIST = path.resolve(option('--dist', path.join(HERE, '..', '..', 'dist')))
 const PORT = Number(option('--port', '3210'))
-const HARNESS = path.join(HERE, 'harness.js')
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -51,7 +50,7 @@ function supabaseOrigin() {
   return ''
 }
 const SUPABASE = supabaseOrigin()
-await loadNarrationCore()
+await prepareStatePage()
 
 /** A value as a script, safe inside <script>: no "</script>", no raw line or paragraph separator. */
 const scriptJson = value => JSON.stringify(value)
@@ -64,8 +63,8 @@ function fixtureScript(fixture) {
 }
 
 function withHarness(html, fixture) {
-  // Read every time, so a change to the harness needs no restart.
-  const harness = fs.readFileSync(HARNESS, 'utf8')
+  // Read every time, so a change to the harness needs no restart (harness.js, then harness.d/*.js).
+  const harness = harnessSource()
   const head = `${fixtureScript(fixture)}<script>${harness}</script>`
   return html.replace(/<head([^>]*)>/i, match => `${match}\n${head}`)
 }

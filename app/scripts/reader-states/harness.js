@@ -410,8 +410,21 @@
     return json(200, { paragraphs: paragraphs.map(function (p) { return paragraphClip(p.index, p.textHash) }) })
   }
 
+  // ---- Slice add-ons (harness.d/<slice>.js, put in the page after this file) -----------------------------------
+  // Each slice adds its own canned routes and after-boot steps in its own file, so slices built side by side never
+  // edit the same lines here. A route handler gets { url, method, body, headers } and returns an answer
+  // (json(...), empty(...), H.NEVER, H.REFUSED, 'pass') or undefined to leave the request to the routes below.
+  var H = window.__tinctStateHarness = {
+    fixture: F, state: state, resolved: R, states: S, routes: [], json: json, empty: empty, NEVER: NEVER, REFUSED: REFUSED,
+    route: function (handler) { H.routes.push(handler) },
+  }
+
   /** The canned answer for a request, or undefined when there is none (the request is then refused). */
   function answer(url, method, body, headers) {
+    for (var a = 0; a < H.routes.length; a++) {
+      var added = H.routes[a]({ url: url, method: method, body: body, headers: headers })
+      if (added !== undefined) return added
+    }
     var p = url.pathname
     var sameOrigin = url.origin === location.origin
     if (!sameOrigin) {

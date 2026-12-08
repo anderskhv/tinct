@@ -10,7 +10,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const APP = path.resolve(HERE, '..', '..')
@@ -255,6 +255,8 @@ export function pageFixture(id) {
     resolved.ai = cannedFile(`ai/${state.ai.text || `default-${kind}`}.json`) ?? null
   }
   if (state.chat) resolved.chat = cannedFile(`chat/${state.chat}.json`) ?? null
+  const helpers = { chapterParagraphs, editionChapters, resolveChapter, cannedFile, loadStates }
+  for (const addon of fixtureAddons) if (typeof addon.resolve === 'function') addon.resolve(fx, resolved, helpers)
   return { ...fx, resolved, problems }
 }
 
@@ -292,6 +294,30 @@ export function addedCopy(book, state) {
     public: { workId: id, source: 'gutenberg', sourceName: 'Project Gutenberg', sourceUrl: null, licence: 'Public domain', addedAt: '2026-12-01T00:00:00Z' },
   }
   return { id, record, entry }
+}
+
+// ---- Slice add-ons: harness.d/*.js and fixtures.d/*.mjs, one file per slice, in name order ------------------------
+let fixtureAddons = []
+/** Load fixtures.d/*.mjs once (serve.mjs, the dev server and the tests await this with loadNarrationCore). */
+export async function loadFixtureAddons() {
+  const dir = path.join(HERE, 'fixtures.d')
+  const names = fs.existsSync(dir) ? fs.readdirSync(dir).filter(name => name.endsWith('.mjs')).sort() : []
+  fixtureAddons = []
+  for (const name of names) fixtureAddons.push(await import(pathToFileURL(path.join(dir, name)).href))
+  return fixtureAddons.length
+}
+
+/** Everything the state page needs before pageFixture(): the narration chunking and the slice add-ons. */
+export async function prepareStatePage() {
+  await loadNarrationCore()
+  await loadFixtureAddons()
+}
+
+/** The harness as the page gets it: harness.js, then every harness.d/*.js in name order. */
+export function harnessSource() {
+  const dir = path.join(HERE, 'harness.d')
+  const addons = fs.existsSync(dir) ? fs.readdirSync(dir).filter(name => name.endsWith('.js')).sort() : []
+  return [fs.readFileSync(path.join(HERE, 'harness.js'), 'utf8'), ...addons.map(name => `\n;/* harness.d/${name} */\n` + fs.readFileSync(path.join(dir, name), 'utf8'))].join('\n')
 }
 
 /** Every frame id and old-reader id the state page serves. */

@@ -41,12 +41,28 @@ Branch `reader-redesign/s0-foundations`, cut from `origin/main` at `b351fa5` (ma
 
 The t mark spins once 400 ms after the first page lays out, and opening the t menu morphs it by script; two takes of the same build differed there in a few pixels on random states. Every fixture O01–O18 now starts with `{ "do": "wait", "ms": 3000 }`; O07 and O15 (t menu open) and O09 (narration starting) also end with it. After that two takes agree on 18 of 18 (QUESTIONS Q-007). The first CI run of the pull request (run 48017249822) still caught the spin on O12, the Bible, after a 1.5 s wait on the slower runner (`17 pass, 1 fail`, 0.01% of pixels, all on the t mark); the wait is now 3 s.
 
+### Release (`build/RELEASE.md` § 3 and `build/RELEASE.md` § 4)
+
+| Step | Record |
+|---|---|
+| Pull request | #978, `Reader redesign S0: foundations (switch off)`; CI on its last commit `24bfbd4`: `verify` success (every job, `new-reader` included: package checks, fixtures, switch, P13, self-test, `boot: 0 of 342`, old reader 18 of 18 in CI). The first CI run (`47ad354`) failed only "Old reader unchanged" on O12 (the t mark's spin, see above); fixed before merge. Path workflows: Shakespeare, Chapter Preview, Direct reader audio cache: success. Reader spread flow: the Ubuntu job success, the macOS job cancelled at start, as on every `main` run of that workflow since at least 3 Dec 2026 (pre-existing). Android APK acceptance on the pull request: builds, e-ink check and APK compile passed with both switches on; the emulator stage is the known stall (`nativeFailureState unavailable`), the run was cancelled |
+| Merge | Squash merge `8b8814c13ad82142071aeb022fd64159dc53fcbd` on 8 Dec 2026, base `b351fa5` (no deploy was running; branch up to date) |
+| Deploy | Run 48022582005 (https://github.com/anderskhv/tinct/actions/runs/48022582005): **success**. Every `checks` group green (library, publication, page-layout, layout-and-source, audio-smoke, reader-panels, production); `rollback` skipped |
+| R1, R2 | The deploy's own acceptance and smoke test: green inside the run |
+| R3 | `https://tinct.app/reader` serves `assets/index-QVLYKSpL.js`, the bundle the deploy built; `https://tinct.app/lab/new-reader-activation.js` is served |
+| R4 | `TINCT_ORIGIN=https://tinct.app node scripts/check-new-reader-off.mjs`: `20 of 20 checks passed against https://tinct.app` (no attribute and no new chunk with the switch off, desktop and phone; on and off as expected) |
+| R5, R7–R9 | `TINCT_ORIGIN=https://tinct.app node scripts/check-new-reader-production.mjs --shots …/progress/s0`: `22 of 22 production checks passed`. R5: ready with the switch on, parameter gone, no page error, desktop and phone (`data-build` `mxegi4ub`). R7: test account `qa-new-reader-s0-…@test.tinct.app`, Moby-Dick chapter 1 paragraph 9 on, after a reload, and with the switch off: paragraph 9 each time, desktop and phone. R8: signed out through t › Profile › Settings › Sign out: `tinct:new-reader` still `'1'`, session, highlights and chat gone. R9: the test account deleted (HTTP 200) |
+| R6 | S0 builds no reader feature. Screenshots of the switched-on (today's) reader and of the place kept with the switch off: `progress/s0/r5-desktop-switch-on.png`, `r5-phone-switch-on.png`, `r7-desktop-switch-off.png`, `r7-phone-switch-off.png` |
+| Android | `android-apk.yml` dispatched on `main` at `8b8814c` (run 48025245997, https://github.com/anderskhv/tinct/actions/runs/48025245997); the artifact `tinct-android-review` is uploaded by that run whatever the emulator stage does |
+
+Found on production, outside this project (same with the switch off): after a sign-out from inside the reader, the device's `tinct-lab-position` record still holds the signed-out reader's Moby-Dick place (highlights, chat and the session are gone). The production check prints it as a note. Not changed here (S0 must not change the old reader); reported for a separate fix.
+
 ### Not done in S0, and where it is done
 
 - A reader's own PDFs on the state page: the fixtures boot, but the Add-a-book stores are filled in S7 (Q-006).
 - Routes that fail one chapter file: chapters ship in packs; S7 (Q-005).
 - The new theme's first-paint colour in the head script: S1 (Q-008).
-- `SESSION.md` gets a short reader-redesign note; it is not overwritten (other work is recorded there).
+- `SESSION.md` got a short reader-redesign note in #978; it is not overwritten (other work is recorded there).
 
 ## For the owner
 
@@ -61,6 +77,10 @@ The t mark spins once 400 ms after the first page lays out, and opening the t me
 
 A private window starts with the switch off: use `…/reader?newReader=1` as its address. After S0 the switched-on reader still looks like today's: S0 builds no visible design. Which build is running: the reader root carries `data-build` with the switch on.
 
+### The release of S0
+
+Live on 8 Dec 2026: merge `8b8814c`, deploy run 48022582005 green, rollback skipped. Expected `data-build` on the reader root with the switch on: `mxegi4ub`. A tab open before the release: close it and open `https://tinct.app/reader` again. If something still looks old: a private window with `https://tinct.app/reader?newReader=1`; in Chrome with DevTools open, right-click reload, "Empty Cache and Hard Reload"; in Safari, Develop, Empty Caches.
+
 ### Danish strings added (owner ruling, Q-001)
 
 None in S0.
@@ -72,6 +92,7 @@ None in S0 (`states/fixture-changes.json` has no entry).
 ### Questions, by how much they are likely to matter to you
 
 1. Q-001 — the new reader keeps the Danish interface (your ruling of 8 Dec 2026).
+1. Q-010 — after S1, slices S2, S5, S6 and S7 are built in parallel (your ruling of 8 Dec 2026), each slice in its own files.
 2. Q-006 — your own PDFs on the state page come in S7.
 3. Q-002 — production test accounts are deleted with the Supabase admin API; the premium test account is made premium on its own test profile only.
 4. Q-009 — sign-out keeping the switch is proved by the unit test and on production (R8).

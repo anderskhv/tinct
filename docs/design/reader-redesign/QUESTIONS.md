@@ -86,3 +86,11 @@ Format — one entry per question, newest last:
 - What I chose: P14 is proved by the unit test of the sign-out path itself (`clearLocalUserData`, `app/src/services/storage.newReader.test.ts`) and in the browser on production with a real test account (`build/RELEASE.md` § 4 R8). `app/scripts/check-new-reader-place.mjs` runs P13 in the browser (desktop and phone, both directions).
 - Why: README § 5 step 4 (the same proof RELEASE § 4 R8 uses).
 - Cost to change later: small
+
+## Q-010 — Owner ruling: slices after S1 are built in parallel
+- Slice / frames: S1 onward
+- What was unclear: `SLICES.md` ground rule 1 orders the slices S0 to S7, each finished before the next starts.
+- What the package says: `SLICES.md` "Ground rules", rule 1.
+- What I chose: **Owner ruling, 8 Dec 2026** (Anders: "ok go"; logged in `DECISIONS.md`). After S1, slices S2, S5, S6 and S7 are built in parallel on separate branches; S3 after S2; S4 after S3. Releases stay one at a time, each with full slice acceptance, every earlier slice re-passing, the old-reader baseline at 18 of 18 and an independent review. So that parallel branches add their own files instead of editing the same lines, S0's follow-up gives every slice its own place: `app/src/lab/newReader/<area>/` (core S1, panels S2, marking S3, ai S4, audio S5, opening S6, editions S7) with its own `styles.css`, imported once by `newReaderStyles.ts`; `app/src/i18n/newReaderCopy/s1.ts` … `s7.ts` for the `nr.` rows, joined into `READER_COPY` (a test fails on a key two slices share); `app/scripts/reader-states/harness.d/s<n>-<area>.js` for canned routes (registered through `window.__tinctStateHarness.route`) and `fixtures.d/s<n>-<area>.mjs` for what a slice's fixtures need resolved. Shared files a slice may still have to touch (`LabApp.tsx` branch points, `harness.js` core, `STATE-PAGE.md` § 6 ids) are merged in release order.
+- Why: an owner ruling outranks the package (`README.md` § 4).
+- Cost to change later: small

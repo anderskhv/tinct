@@ -1,0 +1,3 @@
+/* The new reader, slice S1: the spread, margin reader, phone pages, header, page turn, foot, chapter head and end, themes, initials, cloth.
+   Every rule starts with [data-new-reader="1"] and uses nr- class names and --nr- tokens (build/FLAG.md § 5).
+   Only slice S1 edits this file; it arrives with the new reader's lazy chunk (../newReaderStyles.ts). */
