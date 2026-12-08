@@ -1,0 +1,206 @@
+{
+ "frame": "F267",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the fixture theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "1 · Loomings ∨",
+   "box": {
+    "x": 119.75,
+    "y": 57.5,
+    "width": 125.5,
+    "height": 27
+   }
+  },
+  {
+   "name": "chapter head",
+   "selector": "[data-testid=\"nr-chapter-head\"]",
+   "box": {
+    "x": 26,
+    "y": 116,
+    "width": 338,
+    "height": 140.25
+   }
+  },
+  {
+   "name": "drawn initial",
+   "selector": "[data-testid=\"nr-initial\"]",
+   "box": {
+    "x": 26,
+    "y": 286.75,
+    "width": 62,
+    "height": 62
+   }
+  },
+  {
+   "name": "primer line",
+   "selector": "[data-testid=\"nr-primer-line\"]",
+   "text": "⁂ primer · summary",
+   "box": {
+    "width": 338,
+    "height": 21
+   }
+  },
+  {
+   "name": "audio ribbon",
+   "selector": "[data-testid=\"nr-ribbon\"]",
+   "box": {
+    "x": 0,
+    "y": 772,
+    "width": 390,
+    "height": 44
+   }
+  },
+  {
+   "name": "t in the top bar, with its name (rule 17.2)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "no Aa on the phone (rule 7.2)",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "count": 0
+  },
+  {
+   "name": "the top bar play control draws ■ while the ribbon is up (rule 13.4)",
+   "selector": "[data-testid=\"nr-header-play\"]",
+   "attrs": {
+    "data-state": "stop"
+   }
+  },
+  {
+   "name": "the ribbon carries skip back",
+   "selector": "[data-testid=\"nr-ribbon-back\"]",
+   "count": 1
+  },
+  {
+   "name": "the ribbon carries skip forward",
+   "selector": "[data-testid=\"nr-ribbon-forward\"]",
+   "count": 1
+  },
+  {
+   "name": "the play / pause disc",
+   "selector": "[data-testid=\"nr-ribbon-play\"]",
+   "style": {
+    "width": "32px",
+    "height": "32px",
+    "background-color": "token:nr-on-cloth",
+    "border-radius": "50%"
+   }
+  },
+  {
+   "name": "the speed chip",
+   "selector": "[data-testid=\"nr-ribbon-speed\"]",
+   "text": "1×",
+   "attrs": {
+    "aria-expanded": "false"
+   },
+   "style": {
+    "font-size": "15px",
+    "color": "token:nr-on-cloth",
+    "border-radius": "token:nr-r-pill",
+    "font-family~": "EB Garamond"
+   }
+  },
+  {
+   "name": "the audio-settings icon, named (rule 13.3, 17.2)",
+   "selector": "[data-testid=\"nr-ribbon-settings\"]",
+   "attrs": {
+    "aria-label": "Audio settings"
+   }
+  },
+  {
+   "name": "no Talk icon on the ribbon (N-41)",
+   "selector": "[data-testid=\"lab-audio-talk\"]",
+   "count": 0
+  },
+  {
+   "name": "no paragraph play buttons (rule 13.6)",
+   "selector": "[data-testid=\"lab-paragraph-listen\"]",
+   "count": 0
+  },
+  {
+   "name": "the progress line gives way to the ribbon (rule 5.8, 7.3: no foot while the ribbon is up)",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "count": 0
+  },
+  {
+   "name": "the message takes the place of label, scrubber and time (R-144)",
+   "selector": "[data-testid=\"nr-ribbon-label\"]",
+   "count": 0
+  },
+  {
+   "name": "no time while the message shows",
+   "selector": "[data-testid=\"nr-ribbon-time\"]",
+   "count": 0
+  },
+  {
+   "name": "the message line (N-47)",
+   "selector": "[data-testid=\"nr-ribbon-message\"]",
+   "text": "no audio for this edition yet",
+   "domText": "No audio for this edition yet",
+   "style": {
+    "color": "token:nr-on-cloth",
+    "font-family~": "EB Garamond"
+   }
+  },
+  {
+   "name": "its one link (rule 13.9)",
+   "selector": "[data-testid=\"nr-ribbon-action\"]",
+   "count": 1
+  },
+  {
+   "name": "the link \"listen to the original\"",
+   "selector": "[data-testid=\"nr-ribbon-action\"][data-action=\"original\"]",
+   "text": "listen to the original",
+   "domText": "Listen to the original",
+   "style": {
+    "color": "token:nr-on-cloth"
+   }
+  },
+  {
+   "name": "no word was spoken: no wash (ERRATA F266, F267, F270)",
+   "selector": "[data-testid=\"nr-audio-word\"]",
+   "count": 0
+  }
+ ],
+ "accept": []
+}

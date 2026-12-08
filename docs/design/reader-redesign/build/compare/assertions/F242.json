@@ -1,0 +1,245 @@
+{
+ "frame": "F242",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the fixture theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "the book",
+   "selector": "[data-testid=\"nr-book\"]",
+   "box": {
+    "x": 64,
+    "y": 97,
+    "width": 1312,
+    "height": 720
+   }
+  },
+  {
+   "name": "left page",
+   "selector": "[data-testid=\"nr-page-left\"]",
+   "box": {
+    "x": 64,
+    "y": 97,
+    "width": 656,
+    "height": 720
+   }
+  },
+  {
+   "name": "right page",
+   "selector": "[data-testid=\"nr-page-right\"]",
+   "box": {
+    "x": 720,
+    "y": 97,
+    "width": 656,
+    "height": 720
+   }
+  },
+  {
+   "name": "left running head",
+   "selector": "[data-testid=\"nr-running-head-left\"]",
+   "text": "moby-dick",
+   "box": {
+    "x": 64,
+    "y": 133,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "left folio",
+   "selector": "[data-testid=\"nr-folio-left\"]",
+   "text": "656",
+   "box": {
+    "x": 64,
+    "y": 772,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region 1",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 138,
+    "y": 167,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "chapter-end line",
+   "selector": "[data-testid=\"nr-chapter-end\"]",
+   "text": "summary",
+   "box": {
+    "width": 532,
+    "height": 18
+   }
+  },
+  {
+   "name": "audio ribbon",
+   "selector": "[data-testid=\"nr-ribbon\"]",
+   "box": {
+    "x": 64,
+    "y": 829,
+    "width": 1312,
+    "height": 34
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "the bar is quiet",
+   "selector": "[data-testid=\"nr-header\"]",
+   "attrs": {
+    "data-quiet": "true"
+   }
+  },
+  {
+   "name": "the quiet bar shows the book title",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 577,
+    "y": 17,
+    "height": 22
+   }
+  },
+  {
+   "name": "the quiet bar shows the chapter and nothing else: no edition, no ∨ (rule 5.4)",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Epilogue — The Drama’s Done",
+   "box": {
+    "x": 677.5,
+    "y": 17.5,
+    "height": 21
+   }
+  },
+  {
+   "name": "the stop square is built on the spread too, in the play control (rule 13.4)",
+   "selector": "[data-testid=\"nr-header-play\"]",
+   "visible": false,
+   "attrs": {
+    "data-state": "play"
+   }
+  },
+  {
+   "name": "the ribbon carries skip back",
+   "selector": "[data-testid=\"nr-ribbon-back\"]",
+   "count": 1
+  },
+  {
+   "name": "the ribbon carries skip forward",
+   "selector": "[data-testid=\"nr-ribbon-forward\"]",
+   "count": 1
+  },
+  {
+   "name": "the play / pause disc",
+   "selector": "[data-testid=\"nr-ribbon-play\"]",
+   "style": {
+    "width": "32px",
+    "height": "32px",
+    "background-color": "token:nr-on-cloth",
+    "border-radius": "50%"
+   }
+  },
+  {
+   "name": "the speed chip",
+   "selector": "[data-testid=\"nr-ribbon-speed\"]",
+   "text": "1×",
+   "attrs": {
+    "aria-expanded": "false"
+   },
+   "style": {
+    "font-size": "15px",
+    "color": "token:nr-on-cloth",
+    "border-radius": "token:nr-r-pill",
+    "font-family~": "EB Garamond"
+   }
+  },
+  {
+   "name": "the audio-settings icon, named (rule 13.3, 17.2)",
+   "selector": "[data-testid=\"nr-ribbon-settings\"]",
+   "attrs": {
+    "aria-label": "Audio settings"
+   }
+  },
+  {
+   "name": "no Talk icon on the ribbon (N-41)",
+   "selector": "[data-testid=\"lab-audio-talk\"]",
+   "count": 0
+  },
+  {
+   "name": "no paragraph play buttons (rule 13.6)",
+   "selector": "[data-testid=\"lab-paragraph-listen\"]",
+   "count": 0
+  },
+  {
+   "name": "the progress line gives way to the ribbon (rule 5.8, 7.3: no foot while the ribbon is up)",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "count": 0
+  },
+  {
+   "name": "the label gives way to the end line (N-46)",
+   "selector": "[data-testid=\"nr-ribbon-label\"]",
+   "count": 0
+  },
+  {
+   "name": "no time at the end of the book",
+   "selector": "[data-testid=\"nr-ribbon-time\"]",
+   "count": 0
+  },
+  {
+   "name": "\"the end · {title}\" on the ribbon (rule 13.4a)",
+   "selector": "[data-testid=\"nr-ribbon-message\"]",
+   "text": "the end · moby-dick",
+   "domText": "The end · Moby-Dick",
+   "style": {
+    "color": "token:nr-on-cloth"
+   }
+  },
+  {
+   "name": "\"replay\" (the ↺ is an icon)",
+   "selector": "[data-testid=\"nr-ribbon-action\"][data-action=\"replay\"]",
+   "text": "replay",
+   "domText": "Replay"
+  },
+  {
+   "name": "\"back to the library\" (erratum: not \"back to library\")",
+   "selector": "[data-testid=\"nr-ribbon-action\"][data-action=\"library\"]",
+   "text": "back to the library",
+   "domText": "Back to the library"
+  },
+  {
+   "name": "the disc shows play",
+   "selector": "[data-testid=\"nr-ribbon-play\"]",
+   "attrs": {
+    "aria-pressed": "false"
+   }
+  }
+ ],
+ "accept": []
+}
