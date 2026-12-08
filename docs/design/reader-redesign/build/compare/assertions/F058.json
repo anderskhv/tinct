@@ -255,6 +255,26 @@
     "width": 7,
     "height": 27
    }
+  },
+  {
+   "name": "chapter 2 opens: its first paragraph on the facing page has no indent and no letter of its own",
+   "selector": "[data-testid=\"nr-paragraph\"][data-chapter=\"2\"][data-paragraph=\"0\"]",
+   "style": {
+    "text-indent": "0px"
+   }
+  },
+  {
+   "name": "chapter 2 opens: the word \"I\" is the initial, not repeated in the text",
+   "selector": "[data-testid=\"nr-paragraph\"][data-chapter=\"2\"][data-paragraph=\"0\"] [data-word-index=\"0\"]",
+   "visible": false
+  },
+  {
+   "name": "chapter 2 opens: \"stuffed\" starts the first line beside the initial",
+   "selector": "[data-testid=\"nr-paragraph\"][data-chapter=\"2\"][data-paragraph=\"0\"] [data-word-index=\"1\"]",
+   "text": "stuffed",
+   "box": {
+    "x": 851.64
+   }
   }
  ],
  "accept": []

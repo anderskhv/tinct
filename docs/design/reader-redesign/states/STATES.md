@@ -1535,7 +1535,7 @@ Caption on the board: The leaf turns (audio uses the same turn)
 **Fixture.**
 
 ```json
-{"id": "F023", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.5}, "steps": [{"do": "key", "key": "ArrowRight"}], "header": "quiet", "pagination": {"folio": 4}}}
+{"id": "F023", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.66}, "steps": [{"do": "key", "key": "ArrowRight"}], "header": "quiet", "pagination": {"folio": 4}}}
 ```
 
 <a id="f024"></a>
