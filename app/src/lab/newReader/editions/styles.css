@@ -334,3 +334,35 @@
 /* The bar over the sheet: the title and the state, quiet (the reference's dim chrome: #6f6a5c, the title at 500). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-pdf-bar { color: #6f6a5c; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-pdf-bar .nr-header-title { font-weight: 500; }
+
+/* ── A poem's line numbers (STATES.md F343): every tenth line, small grey figures beside the fold, out of the flow ── */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-verse-line[data-line] { position: relative; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-line-number {
+  position: absolute;
+  top: .45em;
+  width: 32px;
+  font: 400 12px / 1 var(--nr-font-book);
+  font-variant-numeric: oldstyle-nums;
+  letter-spacing: 0;
+  text-indent: 0;
+  font-style: normal;
+  color: var(--nr-meta);
+  opacity: .75;
+  pointer-events: none;
+  user-select: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-book-col:first-child .nr-line-number { left: calc(100% + 22px); text-align: left; }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-book-col-next, [data-nr-opening="right"] .lab-book-col:first-child) .nr-line-number { left: auto; right: calc(100% + 28px); text-align: right; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"], [data-nr-layout="phone"]) .nr-line-number { left: auto; right: calc(100% + 14px); text-align: right; }
+/* The page clips its text to the leaf; beside a poem it lets the line numbers stand in the margin and still clips above
+   and below (the column is a grid item, so it keeps its own formatting context). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .lab-book-col:has(.nr-line-number) {
+  overflow: visible;
+  clip-path: inset(0 -64px);
+}
+/* A poem's first lines beside the drawn initial: no hanging indent, so the words clear the initial (F343). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child > .lab-verse-line:nth-child(-n+3),
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child > .lab-verse-line:nth-child(-n+3),
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line > .lab-verse-line:nth-child(-n+3) {
+  text-indent: 0;
+}

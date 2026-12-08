@@ -152,6 +152,29 @@ export function NrHeader(props: NrHeaderProps) {
     line.style.setProperty('--nr-quiet-shift', `${shift}px`)
   }, [phone, editionPart, props.chapter, props.title])
   const pill = phone ? phonePillLabel(props.chapter) : null
+  // A long name in the pill is cut at a word, with "…", in the text itself, never the number (rule 7.1; F341): the
+  // name loses a word at a time until it fits the pill's room. A new name or a new window starts again from the whole.
+  const pillNameRef = useRef<HTMLSpanElement>(null)
+  const [pillCut, setPillCut] = useState<{ name: string; words: number } | null>(null)
+  const [pillRoom, setPillRoom] = useState(0)
+  useEffect(() => {
+    if (!phone) return
+    const resize = () => setPillRoom(room => room + 1)
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [phone])
+  useLayoutEffect(() => { setPillCut(null) }, [pill?.name, pillRoom])
+  useLayoutEffect(() => {
+    const element = pillNameRef.current
+    if (!element || !pill?.name || element.scrollWidth <= element.clientWidth + .5) return
+    const words = pill.name.split(/\s+/)
+    const shown = pillCut && pillCut.name === pill.name ? pillCut.words : words.length
+    if (shown <= 1) return
+    setPillCut({ name: pill.name, words: shown - 1 })
+  })
+  const pillName = pill && pillCut && pillCut.name === pill.name
+    ? `${pill.name.split(/\s+/).slice(0, pillCut.words).join(' ').replace(/[\s,;:.—–-]+$/, '')}…`
+    : pill?.name ?? ''
   const playIcon = props.play?.icon === 'pause' ? <PauseGlyph size={phone ? 15 : 16} /> : props.play?.icon === 'stop' ? <StopGlyph size={phone ? 15 : 16} /> : <PlayGlyph size={phone ? 15 : 16} />
   return <header
     ref={ref}
@@ -174,7 +197,7 @@ export function NrHeader(props: NrHeaderProps) {
           aria-label={props.chapter ? t('top.contentsAt', { chapter: props.chapter }) : t('top.contents')} aria-haspopup="dialog" aria-expanded={props.open?.chapter ?? false} onClick={props.onChapter}>
           <span className="nr-pill-label">
             {pill?.number && <span className="nr-pill-number">{pill.number} · </span>}
-            <span className="nr-pill-name">{pill?.name ?? ''}</span>
+            <span className="nr-pill-name" ref={pillNameRef}>{pillName}</span>
           </span>
           <span className="nr-pill-chevron" aria-hidden="true"> ∨</span>
         </button>

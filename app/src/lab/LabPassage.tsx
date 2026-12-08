@@ -203,6 +203,8 @@ export function renderWordGroups<T extends { text: string }>(
   renderWord: (word: T, wordIndex: number, spacing: string) => ReactNode,
   lineation?: { text?: string; from: number },
   renderSpacing?: (spacing: string, wordIndex: number) => ReactNode,
+  /** The new reader only (newReaderSeam.ts): the chapter's number of the verse line starting at this word. */
+  verseLineNumber?: (start: number) => number | null,
 ): ReactNode[] {
   const rendered: Array<{ at: number; node: ReactNode }> = []
   // Verse numbers with no text: no separator, no unit with the next word (as labMeasureParagraphInto).
@@ -248,7 +250,13 @@ export function renderWordGroups<T extends { text: string }>(
   return ranges.map(([start, end], index) => {
     const items = rendered.filter(item => base + item.at >= start && base + item.at < end)
     const speakerEnd = verseSpeakerEnd(lineation?.text, start)
-    return <span className={verseLineStarts(lineation?.text) ? "lab-verse-line" : "lab-speech-run"} key={`verse-line-${index}`}>
+    const verse = verseLineStarts(lineation?.text)
+    // The new reader names each verse line and prints every tenth line's number in the margin (STATES.md F343); the
+    // number stands outside the text's flow, so lines and pages are laid out as without it.
+    const number = verse && verseLineNumber ? verseLineNumber(start) : null
+    return <span className={verse ? "lab-verse-line" : "lab-speech-run"} key={`verse-line-${index}`}
+      {...(number != null ? { 'data-testid': 'nr-verse-line', 'data-line': number } : {})}>
+      {number != null && number % 10 === 0 && <span className="nr-line-number" data-testid="nr-line-number" aria-hidden="true">{number}</span>}
       {start < speakerEnd && <span className="lab-verse-speaker">{items.filter(item => base + item.at < speakerEnd).map(item => item.node)}</span>}
       <span className="lab-verse-dialogue">{items.filter(item => base + item.at >= speakerEnd).map(item => item.node)}</span>
       {isInternalVerseBreak(lineation?.text, end) && <span className="lab-verse-break" aria-hidden="true" />}
@@ -656,6 +664,27 @@ export function LabPassage({
   // text, one paragraph. Null with the switch off: nothing is added.
   const newReader = useNewReaderSeam()
   const nrText = newReader ? { 'data-testid': 'nr-text', 'data-compare': 'flow' } : null
+  // The new reader numbers a poem's lines through the chapter (STATES.md F343): verse lines counted paragraph by
+  // paragraph, as production lays them out (presentationLineRanges). Null for prose and with the switch off.
+  const nrVerseStarts = useMemo(() => {
+    if (!newReader) return null
+    const starts: Array<number[] | null> = []
+    const before: number[] = []
+    let count = 0
+    for (const text of paragraphs) {
+      const ranges = verseLineStarts(text) ? presentationLineRanges(text, 0, tokenizeHearingWords(text).length) : null
+      before.push(count)
+      starts.push(ranges ? ranges.map(([start]) => start) : null)
+      count += ranges?.length ?? 0
+    }
+    return count ? { starts, before } : null
+  }, [newReader, paragraphs])
+  const nrVerseLines = nrVerseStarts ? (paragraphIndex: number, start: number): number | null => {
+    const starts = nrVerseStarts.starts[paragraphIndex]
+    if (!starts) return null
+    const index = starts.findIndex((at, k) => at <= start && (k === starts.length - 1 || starts[k + 1] > start))
+    return index < 0 ? null : nrVerseStarts.before[paragraphIndex] + index + 1
+  } : null
   // On the phone the head stands inside the page's column, as on the spread: the column is the text block
   // (measurements.md "Phone upright", 338 × 627). The hidden measuring copies keep it above the column; neither the
   // column nor its stage starts a formatting context there (newReader/core/styles.css), so both lay out alike.
@@ -1191,7 +1220,7 @@ export function LabPassage({
                       const previousSelecting = !!activeSelecting && onPrimary && wordInHighlightRange(activeSelecting, paragraphIndex, previousWord)
                       const className = labHighlightGapCssClass(color, selecting, previousColor, previousSelecting)
                       return className ? <span className={className} data-highlight-id={mark?.id}>{spacing}</span> : spacing
-                    })
+                    }, nrVerseLines ? start => nrVerseLines(paragraphIndex, start) : undefined)
     }
     // A stable line is painted again only when its signature changes: the marks on its paragraph (in order: the topmost
     // owns a word), the selection over it, the spoken word while narration paints the text, and its footnotes.
