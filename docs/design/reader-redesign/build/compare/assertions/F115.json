@@ -138,9 +138,9 @@
    }
   },
   {
-   "name": "progress line",
+   "name": "progress line (rule 5.8: \"% of chapter\"; QUESTIONS Q-S2-05)",
    "selector": "[data-testid=\"nr-progress\"]",
-   "text": "The Counterpane · 34% of chapter",
+   "text": "34% of chapter",
    "box": {
     "x": 0,
     "y": 852,
@@ -1272,5 +1272,24 @@
    }
   }
  ],
- "accept": []
+ "accept": [
+  {
+   "rect": [
+    560,
+    846,
+    320,
+    30
+   ],
+   "reason": "rule 5.8: the line under the book is \"% of chapter\" and stays while a panel is open; the picture draws it with the chapter name, or not at all (ERRATA rule 5.8 row)"
+  },
+  {
+   "rect": [
+    1280,
+    8,
+    150,
+    40
+   ],
+   "reason": "rule 9.1: one header in every state; the play, Aa and t controls stand where F017 puts them (S1), the panel frames draw them up to 13.5px further left (QUESTIONS Q-S2-03)"
+  }
+ ]
 }

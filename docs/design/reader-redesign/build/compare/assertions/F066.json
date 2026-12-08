@@ -54,5 +54,8 @@
     {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"}
   ],
-  "accept": []
+  "accept": [
+    {"rect": [1036, 740, 350, 90], "reason": "R-088 (D-208): the More list hangs where production's rule puts the bar; the halo of its shadow at the drawn place"},
+    {"rect": [1290, 432, 140, 16], "reason": "R-088 (D-208): the halo of the bar's shadow where production's rule places it"}
+  ]
 }

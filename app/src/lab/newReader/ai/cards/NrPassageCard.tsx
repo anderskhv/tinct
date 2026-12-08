@@ -1,0 +1,189 @@
+/**
+ * The cards on a passage (DESIGN-RULES.md 11.7–11.10; INTERACTION.md R-101, R-102, R-110, R-118–R-121; MOTION.md
+ * M-28, M-29; NEW-BEHAVIOUR.md N-31): Explain, Simplify, Evaluate, Counterpoint, Define and Ask, drawn in the one card
+ * shell (NrAiCard). Every answer is production's: the same request (LabApp's `phoneCompanion`, useLabAsk
+ * `explainSelection`), the same save (`keep`), the same follow-up (the chat's own turns), only the look is new.
+ *
+ * - Explain: label "explain" with no ⁂ (rule 11.7); the answer as paragraphs.
+ * - Evaluate: "⁂ evaluate"; the answer's Markdown with its verdict in bold, and its "Sources:" list as source lines,
+ *   "source · {title}" (nr.ai.sourceLine, so Danish reads "kilde ·").
+ * - Counterpoint, Simplify: "⁂ counterpoint", "⁂ simplify".
+ * - Define: no heading (rule 11.8); the word, the sense that fits the passage first marked "here", the dictionary's
+ *   other senses numbered, then "Ask about this word" (R-118). Never saved (R-120).
+ * - Ask: "ask" with the quoted passage while the reader types; once asked "⁂ ask", the question in italic above the
+ *   answer (F102–F110).
+ *
+ * While an answer is pending the card shows the wait dots (M-28); while it streams, a caret after its last word (M-29).
+ */
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useReaderText } from '../../../../i18n/useReaderCopy'
+import { parseContextualLookup } from '../../../../components/reader/contextualLookup'
+import type { NrCardPlacement } from '../seam'
+import { NrAiCard, type NrAiCardProps, type NrCardAnchor } from './NrAiCard'
+import { NrStreamCaret, NrWait } from '../states/NrWait'
+import { NrCardFailure } from './NrCardFailure'
+import { nrAiNotice, nrReadOnline, type NrAiAction } from '../states/nrAiNotice'
+
+export type NrPassageKind = 'explain' | 'simplify' | 'evaluate' | 'counterpoint' | 'define' | 'ask'
+
+/** Inline Markdown of an answer: **bold** and *italic*. */
+export function NrInline({ text }: { text: string }) {
+  const parts = text.split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*|_[^_\n]+_)/)
+  return <>{parts.map((part, i) => {
+    if (/^\*\*[^*]+\*\*$/.test(part)) return <b key={i}>{part.slice(2, -2)}</b>
+    if (/^\*[^*]+\*$/.test(part) || /^_[^_]+_$/.test(part)) return <i key={i}>{part.slice(1, -1)}</i>
+    return part
+  })}</>
+}
+
+/** An answer's paragraphs, and the sources an Evaluate answer lists under "Sources:". */
+export function nrAnswerParts(text: string): { paragraphs: string[]; sources: string[] } {
+  const lines = text.replace(/\r/g, '').split('\n')
+  const at = lines.findIndex(line => /^\s*(\*\*)?sources?:?(\*\*)?\s*$/i.test(line))
+  const body = at >= 0 ? lines.slice(0, at) : lines
+  const sources = at >= 0
+    ? lines.slice(at + 1).map(line => line.replace(/^\s*[-*•]\s+/, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim()).filter(Boolean)
+    : []
+  const paragraphs = body.join('\n').split(/\n\s*\n/).map(part => part.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean)
+  return { paragraphs, sources }
+}
+
+export function NrAnswer({ text, streaming = false }: { text: string; streaming?: boolean }) {
+  const t = useReaderText()
+  const { paragraphs, sources } = nrAnswerParts(text)
+  return <>
+    <div className="nr-card-answer" data-testid="nr-card-answer">
+      {paragraphs.map((paragraph, i) => <p key={i}><NrInline text={paragraph} />{streaming && i === paragraphs.length - 1 && !sources.length && <NrStreamCaret />}</p>)}
+    </div>
+    {sources.length > 0 && <div className="nr-card-sources">
+      {sources.map((source, i) => <div key={i} className="nr-card-source" data-testid="nr-card-source"><span className="nr-card-source-word">{t('nr.ai.source')} · </span><NrInline text={source} /></div>)}
+    </div>}
+  </>
+}
+
+export type NrStreamState = 'loading' | 'streaming' | 'ready' | 'error'
+
+/** Production's answer stream for a card (marginPhone PhoneStreamAnswer): loading, streaming, ready, failed. */
+export function useNrStream(request: ((onDelta: (text: string) => void) => Promise<string>) | null, onReady?: (answer: string) => void) {
+  const [answer, setAnswer] = useState('')
+  const [state, setState] = useState<NrStreamState>('loading')
+  const [error, setError] = useState<unknown>(null)
+  const [attempt, setAttempt] = useState(0)
+  const requestRef = useRef(request)
+  requestRef.current = request
+  const readyRef = useRef(onReady)
+  readyRef.current = onReady
+  const asked = !!request
+  useEffect(() => {
+    if (!requestRef.current) return
+    let live = true
+    setState('loading'); setAnswer(''); setError(null)
+    void requestRef.current(text => { if (live && text) { setAnswer(text); setState('streaming') } }).then(text => {
+      if (!live) return
+      setAnswer(text); setState('ready'); readyRef.current?.(text)
+    }).catch(failure => { if (live) { setError(failure); setState('error') } })
+    return () => { live = false }
+  }, [attempt, asked])
+  return { answer, state, error, retry: () => setAttempt(n => n + 1) }
+}
+
+/** The define card's senses: the one that fits the passage first (from the contextual lookup's "Here, …"), then the
+ *  dictionary's others, numbered (R-118). */
+export function nrDefineSenses(lookup: string, dictionary: readonly string[] | undefined): { here: string | null; others: string[] } {
+  const parsed = lookup ? parseContextualLookup(lookup) : null
+  const definition = parsed && parsed.kind === 'definition' ? parsed.definition : ''
+  const hereMatch = /(?:^|[.;]\s+)Here,\s*([^]*?)$/i.exec(definition)
+  const here = hereMatch ? hereMatch[1].trim() : (definition || null)
+  const same = (a: string, b: string) => a.replace(/[.\s]+$/, '').toLowerCase() === b.replace(/[.\s]+$/, '').toLowerCase()
+  const others = (dictionary ?? []).filter(sense => !(here && same(sense, here)))
+  return { here, others }
+}
+
+export function NrDefineBody({ word, lookup, dictionary }: { word: string; lookup: string; dictionary?: readonly string[] }) {
+  const t = useReaderText()
+  const { here, others } = nrDefineSenses(lookup, dictionary)
+  return <div className="nr-card-answer is-define" data-testid="nr-card-answer">
+    <div className="nr-define-word">{word}</div>
+    {here && <div className="nr-define-sense is-here"><b>{t('nr.ai.defineHere')}</b> {here}</div>}
+    {others.map((sense, i) => <div key={i} className="nr-define-sense"><b>{i + 2}</b> {sense}</div>)}
+  </div>
+}
+
+export interface NrPassageCardProps {
+  kind: NrPassageKind
+  placement: NrCardPlacement
+  anchor?: NrCardAnchor
+  /** The passage's words, quoted on an Ask card before it is asked. */
+  passage: string
+  /** Production's answer request (`phoneCompanion`); absent for Ask, whose answers are the chat's turns. */
+  request?: (onDelta: (text: string) => void) => Promise<string>
+  onReady?: (answer: string) => void
+  /** Define: the word and the dictionary's senses (useDefine). */
+  word?: string
+  dictionary?: readonly string[]
+  /** Ask, and every follow-up: the conversation's turns from this card. */
+  turns?: readonly { id: string; role: 'user' | 'assistant'; content: string }[]
+  pending?: boolean
+  /** The status line while an answer is pending (M-28: "I’ll look that up."). */
+  waitLine?: string | null
+  field?: ReactNode
+  /** Part c's line for a failed answer, with production's retry; a plain line without it. */
+  failure?: (error: unknown, retry: () => void) => ReactNode
+  /** Anything under the field (a quiet line from part c). */
+  after?: ReactNode
+  onClose: () => void
+  account?: NrAiCardProps['account']
+}
+
+/** Widths on a page, from the frames (measurements.md § 2; F088 400, F091 420, F094 440, F095 460, F102 420, F103 440). */
+export function nrPassageCardWidth(kind: NrPassageKind, answered: boolean): number {
+  if (kind === 'explain' || kind === 'simplify') return 400
+  if (kind === 'define') return 420
+  if (kind === 'ask') return answered ? 440 : 420
+  return answered ? 460 : 440
+}
+
+const LABEL = { explain: 'bar.explain', simplify: 'bar.simplify', evaluate: 'more.factcheck', counterpoint: 'more.counterpoint', define: 'more.define', ask: 'bar.ask' } as const
+
+export function NrPassageCard({ kind, placement, anchor, passage, request, onReady, word, dictionary, turns = [], pending = false, waitLine, field, failure, after, onClose, account }: NrPassageCardProps) {
+  const t = useReaderText()
+  const stream = useNrStream(kind === 'ask' ? null : request ?? null, onReady)
+  const shownTurns = turns.filter(turn => turn.content.trim())
+  const lastIsQuestion = shownTurns[shownTurns.length - 1]?.role === 'user'
+  const answered = kind === 'ask' ? shownTurns.some(turn => turn.role === 'assistant') : stream.state === 'ready' || stream.state === 'streaming'
+  const asked = kind === 'ask' && shownTurns.length > 0
+  // Explain has no ⁂ (rule 11.7); Ask gains it with its question (F102 against F103); define has no label (11.8).
+  const mark = kind !== 'explain' && (kind !== 'ask' || asked)
+  const body = (() => {
+    if (kind === 'ask') {
+      if (!asked) return null
+      return <>
+        {shownTurns.map((turn, i) => turn.role === 'user'
+          ? <p key={turn.id} className="nr-card-question" data-testid="nr-card-question">{turn.content}</p>
+          : <NrAnswer key={turn.id} text={turn.content} streaming={pending && i === shownTurns.length - 1} />)}
+        {pending && lastIsQuestion && <NrWait line={waitLine} />}
+      </>
+    }
+    if (stream.state === 'loading') return <NrWait line={waitLine} />
+    // Part c's quiet line where the answer would be (R-182–R-184, N-36, N-37); offline it offers no retry.
+    if (stream.state === 'error') return failure ? failure(stream.error, stream.retry)
+      : <NrCardFailure notice={nrAiNotice({ error: stream.error, surface: 'card', action: (kind === 'simplify' ? 'explain' : kind) as NrAiAction, online: nrReadOnline() })} onRetry={stream.retry} />
+    if (kind === 'define') return <NrDefineBody word={word ?? passage} lookup={stream.answer} dictionary={dictionary} />
+    return <NrAnswer text={stream.answer} streaming={stream.state === 'streaming'} />
+  })()
+  // Follow-ups asked from an answered card: the chat's turns under the answer.
+  const thread = kind !== 'ask' && shownTurns.length > 0 ? <div className="nr-card-thread">
+    {shownTurns.map((turn, i) => turn.role === 'user'
+      ? <p key={turn.id} className="nr-card-question" data-testid="nr-card-question">{turn.content}</p>
+      : <NrAnswer key={turn.id} text={turn.content} streaming={pending && i === shownTurns.length - 1} />)}
+    {pending && lastIsQuestion && <NrWait />}
+  </div> : null
+  // Evaluate and Counterpoint look things up: while they do, the card is the wait alone, no field (F094).
+  const lookingUp = (kind === 'evaluate' || kind === 'counterpoint') && stream.state === 'loading'
+  return <NrAiCard kind={kind} placement={placement} label={t(LABEL[kind])} mark={mark} bare={kind === 'define'}
+    anchor={anchor} width={nrPassageCardWidth(kind, answered)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} account={account}
+    lead={kind === 'ask' && !asked && passage ? <p className="nr-card-quote" data-testid="nr-card-quote" data-compare="flow">“{passage}”</p> : null}
+    field={lookingUp ? null : field} after={<>{thread}{after}</>}>
+    {body}
+  </NrAiCard>
+}

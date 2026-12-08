@@ -12,7 +12,7 @@ import type { NrLayout } from '../core/seam'
 export type NrCardKind = 'ask' | 'explain' | 'simplify' | 'evaluate' | 'counterpoint' | 'define' | 'primer' | 'summary' | 'catch-up' | 'note' | 'quiz'
 
 /** Where a card stands (INTERACTION.md R-101–R-104): under or over its line on a page, in the notes column, a bottom card. */
-export type NrCardPlacement = 'page' | 'column' | 'sheet'
+export type NrCardPlacement = 'page' | 'column' | 'sheet' | 'panel'
 
 export function nrCardPlacement(layout: NrLayout): NrCardPlacement {
   if (layout === 'phone') return 'sheet'

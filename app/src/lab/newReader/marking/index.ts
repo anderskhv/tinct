@@ -15,3 +15,4 @@ export { NrMarginNumbers, numberMarks, type NrNumbered } from './NrMarginNumbers
 export { NrNoteCard, type NrNoteCardProps } from './NrNoteCard'
 export { NrUndoLine, NR_UNDO_MS } from './NrUndoLine'
 export { NrShareSheet, type NrShareSheetProps } from './NrShareSheet'
+export { NrNotesList, NrRemovedLine, NrOtherEditionLines, otherEditionCounts, nrEntryPage, NR_NOTES_FOLD, type NrNotesEntry, type NrOtherEditionCount } from './NrNotesList'

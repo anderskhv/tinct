@@ -240,6 +240,44 @@ for (const layout of LAYOUTS) {
   }
 }
 
+// ---- Slice S4: an AI card or panel opened and closed keeps the place (prep-s4.md § 3; TESTS.md § 3) ----
+// Every /api/ answers 404 here, so the cards show their failure line: what is tested is the place, not the answer.
+for (const layout of LAYOUTS) {
+  // The primer card at the chapter's head, opened and closed (Escape).
+  {
+    const { context, page, errors } = await opened(layout, { paragraphIndex: 0, wordIndex: 0 })
+    await page.waitForTimeout(800)
+    const before = await read(page)
+    await page.locator('[data-testid="nr-primer-line-primer"]').first().click()
+    const shown = await page.waitForSelector('[data-testid="nr-card"][data-kind="primer"]', { timeout: 15000 }).then(() => true, () => false)
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(900)
+    const after = await read(page)
+    ok(`${layout.name} S4 primer card: it opened`, shown)
+    ok(`${layout.name} S4 primer card: closed, the reader is where it was`, after.place === before.place && after.chapter === before.chapter, { before: before.place, after: after.place })
+    ok(`${layout.name} S4 primer card: the stored place did not move`, JSON.stringify(after.stored) === JSON.stringify(before.stored), { before: before.stored, after: after.stored })
+    ok(`${layout.name} S4 primer card: no page error`, errors.length === 0, errors)
+    await context.close()
+  }
+  // Catch me up from the t menu, opened and closed, at paragraph 12.
+  {
+    const { context, page, errors } = await opened(layout)
+    await page.waitForTimeout(800)
+    const before = await read(page)
+    await page.locator('[data-testid="nr-header-t"]').first().click()
+    await page.locator('[data-testid="nr-menu-row"][data-row="catch-me-up"]').first().click({ timeout: 15000 }).catch(() => {})
+    const shown = await page.waitForSelector('[data-testid="nr-card"][data-kind="catch-up"]', { timeout: 15000 }).then(() => true, () => false)
+    await page.locator('[data-testid="nr-card"][data-kind="catch-up"] [data-testid="nr-card-close"]').first().click().catch(() => {})
+    await page.waitForTimeout(900)
+    const after = await read(page)
+    ok(`${layout.name} S4 catch me up: it opened`, shown)
+    ok(`${layout.name} S4 catch me up: closed, the reader is where it was`, after.place === before.place && after.chapter === before.chapter, { before: before.place, after: after.place })
+    ok(`${layout.name} S4 catch me up: the stored place did not move`, JSON.stringify(after.stored) === JSON.stringify(before.stored), { before: before.stored, after: after.stored })
+    ok(`${layout.name} S4 catch me up: no page error`, errors.length === 0, errors)
+    await context.close()
+  }
+}
+
 await browser.close()
 server.close()
 const failed = results.filter(pass => !pass).length

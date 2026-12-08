@@ -19,6 +19,7 @@
  */
 import type { LanguageCode } from './languages'
 import { NEW_READER_COPY } from './newReaderCopy'
+import { READER_COPY_AI } from './readerCopyAi'
 
 /** English always; every other language may leave a row out (English is shown). */
 export type ReaderCopyRow = { en: string } & Partial<Record<Exclude<LanguageCode, 'en'>, string>>
@@ -162,6 +163,14 @@ export const READER_COPY = {
   'share.share': { en: 'Share', da: 'Del' },
   'share.copyImage': { en: 'Copy image', da: 'Kopiér billede' },
   'share.download': { en: 'Download', da: 'Hent' },
+  // Notes & highlights in the new reader (docs/design/reader-redesign F137–F140; DATA.md § 6).
+  'notes.count': { en: '{entries} entries · {chapters} chapters', da: '{entries} noter · {chapters} kapitler' },
+  'notes.madeInThe': { en: 'the', da: 'den' },
+  'notes.otherBoth': { en: '{h} highlights and {n} notes were made in {edition}', da: '{h} fremhævninger og {n} noter blev lavet i {edition}' },
+  'notes.otherHighlights': { en: '{h} highlights were made in {edition}', da: '{h} fremhævninger blev lavet i {edition}' },
+  'notes.otherHighlight': { en: '1 highlight was made in {edition}', da: '1 fremhævning blev lavet i {edition}' },
+  'notes.otherNotes': { en: '{n} notes were made in {edition}', da: '{n} noter blev lavet i {edition}' },
+  'notes.otherNote': { en: '1 note was made in {edition}', da: '1 note blev lavet i {edition}' },
   'color.gold': { en: 'Gold', da: 'Guld' },
   'color.rose': { en: 'Rose', da: 'Rosa' },
   'color.sage': { en: 'Sage', da: 'Salvie' },
@@ -296,6 +305,8 @@ export const READER_COPY = {
   'menu.aiUse': { en: 'AI use', da: 'AI-forbrug' },
   'menu.aiResets': { en: 'Resets {date}', da: 'Nulstilles {date}' },
   'sheet.offlineSavingCount': { en: 'Saving… {done} of {total}', da: 'Gemmer … {done} af {total}' },
+  // ── The AI surfaces' production words outside this table, for the new reader (readerCopyAi.ts) ──
+  ...READER_COPY_AI,
   // ── The new reader (docs/design/reader-redesign/), one file per slice: newReaderCopy/ ──
   ...NEW_READER_COPY,
 } as const satisfies Record<string, ReaderCopyRow>

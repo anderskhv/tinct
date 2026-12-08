@@ -1,0 +1,265 @@
+/* The new reader, slice S4 part c: the states every AI surface shares — the quiet line (rule 12.2), waiting and
+   streaming (M-28, M-29), the allowance row and top-ups (N-35), and catch me up's timeline (N-33).
+   Values: the reference boards (reference/css/reader.css .ql8, .ql8f, .ql8a, .aiuse8, .tops8, .cu, .tl, .e, .w, .s)
+   and tokens/tokens.css. Every rule starts with [data-new-reader="1"]. */
+
+/* ── The quiet line ────────────────────────────────────────────────────────────────────────────────────────────── */
+[data-new-reader="1"] .nr-quiet {
+  display: block;
+  margin: 8px 0 0;
+  font: italic 400 15.5px/1.45 var(--nr-font-book);
+  color: var(--nr-meta);
+  text-align: left;
+  text-indent: 0;
+}
+[data-new-reader="1"] .nr-quiet.is-chat,
+[data-new-reader="1"] .nr-quiet.is-talk {
+  margin: 10px 2px 0;
+  font-size: 15px;
+}
+[data-new-reader="1"] .nr-quiet.is-talk {
+  text-align: center;
+  max-width: 300px;
+  margin-left: auto;
+  margin-right: auto;
+}
+[data-new-reader="1"] .nr-quiet-text {
+  font-style: italic;
+}
+/* " · " between the line and each link: the board's separator stands .45em off each side. */
+[data-new-reader="1"] .nr-quiet.is-card .nr-quiet-sep {
+  word-spacing: .3em;
+}
+[data-new-reader="1"] .nr-quiet .nr-quiet-link {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  cursor: pointer;
+  font: inherit;
+  font-style: normal;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  letter-spacing: .12em;
+  color: var(--nr-accent);
+  text-decoration: none;
+  white-space: nowrap;
+  line-height: inherit;
+}
+[data-new-reader="1"] .nr-quiet:is(.is-chat, .is-talk) .nr-quiet-link {
+  font-size: 14.5px;
+}
+[data-new-reader="1"] .nr-quiet .nr-quiet-link:focus-visible {
+  outline: 2px solid var(--nr-focus-ring);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* ── Waiting and streaming (M-28, M-29) ────────────────────────────────────────────────────────────────────────── */
+[data-new-reader="1"] .nr-wait {
+  margin: 6px 0 0;
+}
+[data-new-reader="1"] .nr-wait-dots {
+  display: flex;
+  gap: 5px;
+  height: 18px;
+  align-items: center;
+}
+[data-new-reader="1"] .nr-wait-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--nr-meta);
+  animation: nr-wait-breathe 1400ms ease-in-out infinite;
+}
+[data-new-reader="1"] .nr-wait-dots i:nth-child(2) { animation-delay: 200ms; }
+[data-new-reader="1"] .nr-wait-dots i:nth-child(3) { animation-delay: 400ms; }
+@keyframes nr-wait-breathe { 50% { opacity: .25; } }
+[data-new-reader="1"] .nr-wait-line {
+  margin: 4px 0 0;
+  font: italic 400 15.5px/1.45 var(--nr-font-book);
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-wait.is-chat .nr-wait-line {
+  font-size: 16.5px;
+}
+[data-new-reader="1"] .nr-stream-caret {
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -.15em;
+  background: var(--nr-ink);
+  animation: nr-caret-blink 1000ms steps(1) infinite;
+}
+@keyframes nr-caret-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"] :is(.nr-wait-dots i, .nr-stream-caret) { animation: none; }
+}
+[data-new-reader="1"][data-eink="true"] :is(.nr-wait-dots i, .nr-stream-caret) { animation: none; }
+
+/* ── The allowance (N-35): "AI use", the bar, the note; at zero the paused line and the top-ups ─────────────────── */
+[data-new-reader="1"] .nr-allowance {
+  margin: 10px 0 0;
+}
+[data-new-reader="1"] .nr-ai-use {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* Padding 6px 0, the t menu's (ERRATA F281–F283). */
+  padding: 6px 0;
+  margin: 0 2px;
+  font: 12.5px var(--nr-font-ui);
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-ai-use-track {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(106,98,86,.18);
+  overflow: hidden;
+}
+[data-new-reader="1"] .nr-ai-use-track i {
+  display: block;
+  height: 100%;
+  background: #8a8070;
+}
+[data-new-reader="1"][data-theme="dark"] .nr-ai-use-track { background: rgba(255,255,255,.12); }
+[data-new-reader="1"][data-theme="dark"] .nr-ai-use-track i { background: var(--nr-meta); }
+[data-new-reader="1"] .nr-allowance .nr-quiet {
+  margin-top: 4px;
+}
+[data-new-reader="1"] .nr-top-up {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 8px;
+  font: italic 15px var(--nr-font-book);
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-top-up .nr-top-up-pill {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  cursor: pointer;
+  font: 14px var(--nr-font-ui);
+  font-style: normal;
+  line-height: normal;
+  color: var(--nr-accent);
+  padding: 4px 12px;
+  border-radius: var(--nr-r-pill);
+  box-shadow: inset 0 0 0 1px rgba(31,74,92,.45);
+}
+[data-new-reader="1"][data-theme="dark"] .nr-top-up .nr-top-up-pill { box-shadow: inset 0 0 0 1px var(--nr-accent); }
+[data-new-reader="1"] .nr-top-up .nr-top-up-pill:disabled { cursor: default; opacity: .6; }
+[data-new-reader="1"] .nr-top-up .nr-top-up-pill:focus-visible {
+  outline: 2px solid var(--nr-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ── Catch me up (N-33): the rail, grey dots, the open ring at "you are here" ──────────────────────────────────── */
+[data-new-reader="1"] .nr-catch-up {
+  font-family: var(--nr-font-book);
+  padding: 14px 22px 0;
+}
+[data-new-reader="1"] .nr-catch-up.is-panel { padding-top: 16px; }
+[data-new-reader="1"] .nr-catch-up.is-margin { padding: 6px 0 0; }
+[data-new-reader="1"] .nr-catch-up.is-phone { padding: 14px 0 6px; }
+[data-new-reader="1"] .nr-catch-up-line {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 26px;
+}
+[data-new-reader="1"] .nr-catch-up-line::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  bottom: 22px;
+  width: 1px;
+  background: rgba(106,98,86,.3);
+}
+[data-new-reader="1"] .nr-catch-up-entry {
+  position: relative;
+  margin: 0 0 12px;
+}
+[data-new-reader="1"] .nr-catch-up-entry::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #b9b09e;
+}
+[data-new-reader="1"] .nr-catch-up-entry.is-here::before {
+  left: -25px;
+  top: 4px;
+  width: 11px;
+  height: 11px;
+  background: var(--nr-panel);
+  box-shadow: 0 0 0 1.5px var(--nr-accent);
+}
+[data-new-reader="1"] .nr-catch-up.is-margin .nr-catch-up-entry.is-here::before { background: var(--nr-card); }
+[data-new-reader="1"] .nr-catch-up.is-phone .nr-catch-up-entry.is-here::before { background: var(--nr-sheet); }
+[data-new-reader="1"] .nr-catch-up-label {
+  display: block;
+  font: 400 12.5px var(--nr-font-book);
+  letter-spacing: .14em;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-catch-up .nr-catch-up-label.is-fold {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  text-align: left;
+  cursor: pointer;
+  line-height: normal;
+}
+[data-new-reader="1"] .nr-catch-up-entry.is-here .nr-catch-up-label { color: var(--nr-accent); }
+[data-new-reader="1"] .nr-catch-up-text {
+  margin: 1px 0 0;
+  font: 400 16.5px/1.45 var(--nr-font-book);
+  color: var(--nr-ink);
+  text-indent: 0;
+  text-align: left;
+}
+[data-new-reader="1"] .nr-catch-up-text.is-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--nr-chrome-open);
+  cursor: pointer;
+}
+[data-new-reader="1"] .nr-catch-up-text.is-reserved {
+  min-height: 2.9em;
+}
+[data-new-reader="1"] .nr-catch-up-entry.is-here .nr-catch-up-text {
+  font-style: italic;
+  font-size: 15.5px;
+  color: var(--nr-meta);
+}
+/* The margin card's smaller type (the board's .mc7 .tl). */
+[data-new-reader="1"] .nr-catch-up.is-margin .nr-catch-up-line { padding-left: 26px; }
+[data-new-reader="1"] .nr-catch-up.is-margin .nr-catch-up-label { font-size: 12px; }
+[data-new-reader="1"] .nr-catch-up.is-margin .nr-catch-up-text { font-size: 15px; line-height: 1.42; }
+[data-new-reader="1"] .nr-catch-up.is-margin .nr-catch-up-entry.is-here .nr-catch-up-text { font-size: 15px; }

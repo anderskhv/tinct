@@ -300,7 +300,7 @@
     if (ai.mode === 'waiting') return NEVER
     if (ai.mode === 'error') {
       if (ai.error === 'offline') return REFUSED
-      if (ai.error === 'allowance') return json(402, { error: 'allowance_used_up', code: 'allowance_used_up' })
+      if (ai.error === 'allowance') return json(402, { error: 'allowance_used', code: 'allowance_used' })
       if (ai.error === 'guest-limit') return json(429, { error: 'guest_limit', code: 'guest_limit' })
       if (ai.error === 'busy') return { status: 200, headers: { 'content-type': 'text/event-stream' }, body: 'data: ' + JSON.stringify({ type: 'error', error: { type: 'rate_limit_error', message: 'busy' } }) + '\n\n' }
       if (ai.error === 'overloaded') return { status: 200, headers: { 'content-type': 'text/event-stream' }, body: 'data: ' + JSON.stringify({ type: 'error', error: { type: 'overloaded_error', message: 'overloaded' } }) + '\n\n' }

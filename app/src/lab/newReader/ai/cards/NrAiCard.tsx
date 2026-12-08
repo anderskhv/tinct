@@ -13,21 +13,30 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { NrPanelFrame } from '../../panels/NrPanelFrame'
+import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardKind, NrCardPlacement } from '../seam'
-import { nrPagePlace, type NrRect } from './placement'
+import { NR_ARROW_AHEAD, nrPagePlace, type NrRect } from './placement'
 
 export interface NrCardAnchor {
   /** The element the card hangs on: a passage's mark, a word, a link. Read afresh at each placement. */
   element: () => Element | null
+  /** Instead of `element`'s boxes: the passage's own first and last line boxes (words over several elements). */
+  lines?: () => { first: NrRect; last: NrRect } | null
+  /** Told the side the card took, after each placement (a passage marks the word its card's compare anchor names). */
+  onPlaced?: (side: 'below' | 'above') => void
   /** The compare anchor id (`data-anchor-id` of the passage, STATE-PAGE.md § 6), when the anchor has one. */
   id?: string
   /** The x the arrow points at: by default the passage's start; a primer or summary card points at its link's centre. */
   pointAt?: () => number | null
   /** A chapter end's summary opens over its link (R-103). */
   prefer?: 'below' | 'above'
-  /** In the notes column: how far the card's top stands above the anchor's line (12px; a chapter end's line 14.75px, F060). */
+  /** In the notes column: how far the card's top stands above the anchor's line (12px; a chapter end's line 13.4px: F060 draws 14.75, F282 12). */
   columnLead?: number
+  /** In the notes column, when the line is not on screen: the card stands at the column's foot instead of closing
+   *  (catch me up at a place scrolled past its chapter's head, F182). */
+  columnFoot?: boolean
 }
 
 export interface NrAiCardProps {
@@ -43,6 +52,8 @@ export interface NrAiCardProps {
   /** The card's width on a page, from the frames (measurements.md § 2). */
   width?: number
   onClose: () => void
+  /** A desktop panel's – (catch me up, F187): the card folds to its head. */
+  minimise?: boolean
   /** The answer's body. */
   children?: ReactNode
   /** Above the answer: the reader's question, the quoted passage. */
@@ -52,6 +63,8 @@ export interface NrAiCardProps {
   /** Anything after the field: a quiet line, the follow-up thread. */
   after?: ReactNode
   busy?: boolean
+  /** The reader's account, for the AI allowance above the field (N-35; F281–F286): signed in only. */
+  account?: { signedIn: boolean; getToken?: () => Promise<string | null | undefined> } | null
 }
 
 type Place = { left: number; top: number; side?: 'below' | 'above'; arrow?: number }
@@ -79,7 +92,9 @@ function lineBoxes(element: Element): { first: NrRect; last: NrRect } | null {
   return { first: row(top, 'top'), last: row(bottom, 'bottom') }
 }
 
-export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, children, lead, field, after, busy = false }: NrAiCardProps) {
+export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, busy = false, account = null }: NrAiCardProps) {
+  const allowance = useNrAllowance({ signedIn: !!account?.signedIn, getToken: account?.getToken })
+  const [folded, setFolded] = useState(false)
   const t = useReaderText()
   const ref = useRef<HTMLDivElement>(null)
   const [place, setPlace] = useState<Place | null>(null)
@@ -90,31 +105,42 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
 
   const measure = useCallback(() => {
     const card = ref.current
-    if (!card || placement === 'sheet') return
+    if (!card || placement === 'sheet' || placement === 'panel') return
     const target = anchor?.element()
-    const lines = target && target.isConnected ? lineBoxes(target) : null
+    const lines = anchor?.lines ? anchor.lines() : target && target.isConnected ? lineBoxes(target) : null
     // The line has left the screen (a page turn, a jump): the card goes with it (M-14).
+    // The notes column's foot: the card's bottom 38px above the window's (F060, F182: y 862 at 900).
+    const columnBottom = window.innerHeight - 38
+    if (!lines && placement === 'column' && anchor?.columnFoot) {
+      const host = document.querySelector('.lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper')
+      const right = host ? host.getBoundingClientRect().right : window.innerWidth - 352
+      const next = { left: right + 26, top: columnBottom - card.offsetHeight }
+      setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 ? current : next)
+      return
+    }
     if (!lines) { if (target === null || (target && !target.isConnected)) close.current(); return }
     if (placement === 'column') {
       // The notes column starts 30px right of the sheet; the card stands 4px into the room before it (measurements.md
       // "Card in the notes column", F056 x 1114).
       const sheet = target!.closest('.book-scroll-chapter') ?? target!.closest('.continuous-reader-paper')
       const right = sheet ? sheet.getBoundingClientRect().right : lines.first.right
-      const next = { left: right + 26, top: lines.first.top - (anchor?.columnLead ?? 12) }
+      const next = { left: right + 26, top: Math.min(lines.first.top - (anchor?.columnLead ?? 12), columnBottom - card.offsetHeight) }
       setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 ? current : next)
       return
     }
-    const blockEl = target!.closest('[data-testid="nr-text"]')
+    const blockEl = (target ?? document.elementFromPoint(lines.first.left + 1, lines.first.top + 1))?.closest('[data-testid="nr-text"]') ?? null
     const block = blockEl ? blockEl.getBoundingClientRect() : lines.first
-    const pointAt = anchor?.pointAt?.() ?? lines.first.left
-    const next = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot: block.bottom, width, height: card.offsetHeight, prefer: anchor?.prefer })
+    const linked = anchor?.pointAt?.()
+    const pointAt = linked ?? lines.first.left
+    const next = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot: block.bottom, width, height: card.offsetHeight, prefer: anchor?.prefer, ahead: linked == null ? NR_ARROW_AHEAD : 0 })
+    anchor?.onPlaced?.(next.side)
     setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - next.arrow) < .25 ? current : next)
   }, [anchor, placement, width])
 
   useLayoutEffect(() => {
     measure()
     const card = ref.current
-    if (!card || placement === 'sheet') return
+    if (!card || placement === 'sheet' || placement === 'panel') return
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => measure())
     observer?.observe(card)
     const onMove = () => measure()
@@ -134,17 +160,17 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const style = placement === 'sheet' ? undefined : {
+  const style = placement === 'sheet' || placement === 'panel' ? undefined : {
     width: placement === 'page' ? width : undefined,
     left: place?.left ?? 0,
     top: place?.top ?? 0,
     visibility: place ? undefined : 'hidden' as const,
     ...(place?.arrow != null ? { '--nr-arrow-x': `${place.arrow}px` } : {}),
   }
-  const anchored = placement !== 'sheet' && anchor?.id
+  const anchored = (placement === 'page' || placement === 'column') && anchor?.id
   const card = <div
     ref={ref}
-    className={`nr-card is-${placement}`}
+    className={`nr-card is-${placement}${folded ? ' is-folded' : ''}`}
     data-testid="nr-card"
     data-kind={kind}
     data-side={place?.side}
@@ -165,16 +191,28 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
         {mark && <span className="nr-card-label-space"> </span>}
         {label}
       </span>}
+      {minimise && <button type="button" className="nr-card-minimise" data-testid="nr-card-minimise" aria-label={t('rail.minimise')} aria-expanded={!folded} onClick={() => setFolded(value => !value)}>–</button>}
       <button type="button" className="nr-card-close" data-testid="nr-card-close" aria-label={t('card.close')} onClick={() => close.current()}>×</button>
     </div>
-    {lead}
-    {children}
-    {field}
-    {after}
+    {!folded && <>
+      {lead}
+      {children}
+      <NrAllowanceBlock allowance={allowance} getToken={account?.getToken} />
+      {/* Used up: no field; the line and the top-ups stand in its place (F285). */}
+      {allowance?.state === 'used_up' ? null : field}
+      {after}
+    </>}
   </div>
   // The notes column belongs to the margin reader's surface: the card is drawn inside it, so the surface's fades at
   // the window's top and foot (core styles.css, the page wrap's mask) fade the card too, as they fade the text.
   if (placement === 'column' && columnHost) return createPortal(card, columnHost)
+  // A desktop panel from the t (catch me up on the spread, R-104): S2's frame in S1's one panel shell, joins and all.
+  if (placement === 'panel') {
+    const windowWidth = typeof window === 'undefined' ? 1440 : window.innerWidth
+    return <NrPanelFrame panel={kind} place={{ kind: 'desktop', x: windowWidth - width, width }} scrim={null} from="icons" label={label} onClose={() => close.current()}>
+      {card}
+    </NrPanelFrame>
+  }
   if (placement !== 'sheet') return card
   return <>
     <div className="nr-card-scrim" data-testid="nr-card-scrim" aria-hidden="true" onClick={() => close.current()} />

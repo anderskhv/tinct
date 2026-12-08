@@ -17,6 +17,7 @@ import { contentsQuestion, contentsQuote, searchContents, type ContentsPlace } f
 import { sharedNotebookFilename, sharedNotebookMarkdown } from '../../sharedReader/sharedReaderNotebook'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import { nrDisplayPin } from '../nrDisplayPin'
+import { newReaderMarking } from '../../newReaderMarkingSeam'
 import { NrPanelFrame } from './NrPanelFrame'
 import {
   NR_SEARCH_PASSAGE_ROWS, NR_SEARCH_TITLE_ROWS, nrContentsFirstRow, nrContentsRows, nrCurrentPercent, nrFrontPageLabel,
@@ -61,6 +62,11 @@ export interface NrContentsProps {
   onOpenPassage: (place: ContentsPlace) => void
   onOpenHighlight?: (highlight: LabHighlight) => void
   onContinueConversation: (conversation: ChatConversation) => void
+  /** S3: every mark of the book (for the marks made in other editions), their names, and removing an entry. */
+  allHighlights?: LabHighlight[]
+  editionName?: (editionKey: string) => string | null
+  onShowEdition?: (editionKey: string) => void
+  onRemoveHighlight?: (highlight: LabHighlight) => (() => void) | null
 }
 
 function SearchGlyph() {
@@ -111,7 +117,13 @@ export function NrContents(props: NrContentsProps) {
   }, [open, props.notebook, props.search])
 
   const chats = useMemo(() => props.conversations.filter(chat => chat.bookId === bookId), [props.conversations, bookId])
-  const highlights = useMemo(() => props.highlights.filter(h => h.bookId === bookId && h.editionKey === editionKey), [props.highlights, bookId, editionKey])
+  // S3: "show them" lists the marks made in another edition (DATA.md § 6) with their own quoted text.
+  const [showOther, setShowOther] = useState<string | null>(null)
+  useEffect(() => { setShowOther(null) }, [open, editionKey])
+  const highlights = useMemo(() => [
+    ...props.highlights.filter(h => h.bookId === bookId && h.editionKey === editionKey),
+    ...(showOther ? (props.allHighlights ?? []).filter(h => h.bookId === bookId && h.editionKey === showOther && !isLabChapterNote(h)) : []),
+  ], [props.highlights, props.allHighlights, bookId, editionKey, showOther])
   const chapterNotes = useMemo(() => (props.chapterNotes ?? []).filter(h => h.bookId === bookId), [props.chapterNotes, bookId])
 
   // The edition's whole text, for search (production loads it the same way, LabContentsV2).
@@ -263,13 +275,32 @@ export function NrContents(props: NrContentsProps) {
     setFeedback(t('contents.notebookDownloaded'))
   }
   const emptyLine = { all: t('nr.notes.emptyAll'), highlights: t('nr.notes.emptyHighlights'), notes: t('nr.notes.emptyNotes'), ai: t('nr.notes.emptyAi') }[filter]
-  const notesBody = (): ReactNode => {
-    const groups: Array<{ chapter: number; items: typeof entries }> = []
-    for (const entry of entries.slice(0, notesLimit)) {
-      const last = groups[groups.length - 1]
+  // Slice S3's parts of this tab (newReader/marking/NrNotesList.tsx): folded chapters, the bin and its undo line,
+  // the marks made in other editions. Null until the marking module is in.
+  const nrMarking = newReaderMarking()
+  const groupsOf = (list: typeof entries) => {
+    const out: Array<{ chapter: number; items: typeof entries }> = []
+    for (const entry of list) {
+      const last = out[out.length - 1]
       if (last && last.chapter === entry.chapter) last.items.push(entry)
-      else groups.push({ chapter: entry.chapter, items: [entry] })
+      else out.push({ chapter: entry.chapter, items: [entry] })
     }
+    return out
+  }
+  const renderEntry = (entry: (typeof entries)[number]) => <button type="button" key={entry.id} className="nr-c-entry" data-testid="nr-entry" data-kind={entry.kind}
+    onClick={() => {
+      if (entry.chat) props.onContinueConversation(entry.chat)
+      else if (entry.highlight) props.onOpenHighlight ? props.onOpenHighlight(entry.highlight)
+        : props.onOpenPassage({ chapterNumber: entry.highlight.chapterNumber, paragraphIndex: entry.highlight.paragraphIndex, wordIndex: entry.highlight.fromWord })
+    }}>
+    {entry.highlight && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) && <span className="nr-c-nq">{quote(entry.highlight) ?? ''}</span>}
+    {entry.highlight && isLabChapterNote(entry.highlight) && <span className="nr-c-nq is-label">{t('contents.chapterNote')}</span>}
+    {entry.highlight?.note?.trim() && <span className="nr-c-nn is-mine">{entry.highlight.note.trim()}</span>}
+    {entry.chat && <span className="nr-c-nn is-ai"><span className="nr-c-ast" aria-hidden="true">⁂</span>{contentsQuestion(entry.chat)}</span>}
+    <span className="nr-c-go" data-testid="nr-entry-page">{t('nr.notes.page', { page: nrMarking ? nrMarking.nrEntryPage(entry.highlight?.id, rowPage(entry.chapter)) : rowPage(entry.chapter) })}</span>
+  </button>
+  const notesBody = (): ReactNode => {
+    const groups = groupsOf(entries.slice(0, notesLimit))
     const filterLabel = { ai: t('nr.notes.filterAi'), highlights: t('nr.notes.filterHighlights'), notes: t('nr.notes.filterNotes'), all: t('nr.notes.filterAll') }
     return <>
       <div className="nr-c-nhtabs">
@@ -284,9 +315,22 @@ export function NrContents(props: NrContentsProps) {
       {feedback && <p className="nr-c-quiet" role="status"><i>{feedback}</i></p>}
       {!entries.length && props.historyStatus !== 'loading' && <>
         <p className="nr-c-quiet" data-testid="nr-notes-empty"><i>{emptyLine}</i></p>
-        {filter === 'all' && <p className="nr-c-quiet" data-testid="nr-notes-empty-hint"><i>{props.touch ? t('contents.emptyHintTouch') : t('nr.notes.emptyHint')}</i></p>}
+        {filter === 'all' && <p className="nr-c-quiet" data-testid="nr-notes-empty-hint"><i>{t('nr.notes.emptyHint')}</i></p>}
       </>}
-      {groups.map(group => <section key={group.chapter} className="nr-c-nhgroup" data-testid="nr-notes-chapter" data-chapter={group.chapter}>
+      {nrMarking && props.editionName && !entries.length && <nrMarking.NrOtherEditionLines
+        counts={nrMarking.otherEditionCounts(props.allHighlights ?? [], bookId, editionKey, props.editionName)}
+        onShow={key => { setShowOther(key); props.onShowEdition?.(key) }} />}
+      {nrMarking ? <nrMarking.NrNotesList entries={entries.map(entry => ({ ...entry, markId: entry.highlight?.id ?? null }))}
+        chapterParts={n => { const parts = nrRowParts(chapterTitle(n), n); return { number: String(parts.number ?? ''), name: String(parts.name ?? '') } }}
+        renderEntry={entry => renderEntry(entry)}
+        onRemove={props.onRemoveHighlight ? entry => entry.highlight ? props.onRemoveHighlight!(entry.highlight) : null : undefined}
+        renderFlat={decorate => groupsOf(entries.slice(0, notesLimit)).map(group => <section key={group.chapter} className="nr-c-nhgroup" data-testid="nr-notes-chapter" data-chapter={group.chapter}>
+          <div className="nr-c-nhh"><span className="nr-c-no">{nrRowParts(chapterTitle(group.chapter), group.chapter).number}</span>
+            <span>{nrRowParts(chapterTitle(group.chapter), group.chapter).name}</span>
+            <span className="nr-c-nhcount">{entries.filter(entry => entry.chapter === group.chapter).length}</span></div>
+          {group.items.map(entry => <div key={entry.id}>{decorate({ ...entry, markId: entry.highlight?.id ?? null })}</div>)}
+        </section>)} />
+      : groups.map(group => <section key={group.chapter} className="nr-c-nhgroup" data-testid="nr-notes-chapter" data-chapter={group.chapter}>
         <div className="nr-c-nhh"><span className="nr-c-no">{nrRowParts(chapterTitle(group.chapter), group.chapter).number}</span>
           <span>{nrRowParts(chapterTitle(group.chapter), group.chapter).name}</span>
           <span className="nr-c-nhcount">{entries.filter(entry => entry.chapter === group.chapter).length}</span></div>
@@ -300,10 +344,10 @@ export function NrContents(props: NrContentsProps) {
           {entry.highlight && isLabChapterNote(entry.highlight) && <span className="nr-c-nq is-label">{t('contents.chapterNote')}</span>}
           {entry.highlight?.note?.trim() && <span className="nr-c-nn is-mine">{entry.highlight.note.trim()}</span>}
           {entry.chat && <span className="nr-c-nn is-ai"><span className="nr-c-ast" aria-hidden="true">⁂</span>{contentsQuestion(entry.chat)}</span>}
-          <span className="nr-c-go">{t('nr.notes.page', { page: rowPage(entry.chapter) })}</span>
+          <span className="nr-c-go" data-testid="nr-entry-page">{t('nr.notes.page', { page: rowPage(entry.chapter) })}</span>
         </button>)}
       </section>)}
-      {entries.length > notesLimit && <button type="button" className="nr-c-smore is-centre" onClick={() => setNotesLimit(limit => limit + SHOW_STEP)}>{t('nr.notes.showMore', { n: entries.length - notesLimit })}</button>}
+      {entries.length > notesLimit && (!nrMarking || entries.length <= nrMarking.NR_NOTES_FOLD) && <button type="button" className="nr-c-smore is-centre" onClick={() => setNotesLimit(limit => limit + SHOW_STEP)}>{t('nr.notes.showMore', { n: entries.length - notesLimit })}</button>}
     </>
   }
 
