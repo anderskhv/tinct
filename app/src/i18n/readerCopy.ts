@@ -155,6 +155,13 @@ export const READER_COPY = {
   'more.copyHint': { en: 'The passage, to paste elsewhere', da: 'Tekststykket, til at sætte ind et andet sted' },
   'more.shareHint': { en: 'The quote as a card to post', da: 'Citatet som et kort, du kan dele' },
   'more.pageHint': { en: 'This passage on its original page', da: 'Tekststykket på sin originale side' },
+  // The share sheet's words (LabShareSheet.tsx; the new reader shows them, docs/design/reader-redesign F097, F099).
+  'share.surrounding': { en: 'Surrounding text', da: 'Omgivende tekst' },
+  'share.highlightColour': { en: 'Highlight colour', da: 'Fremhævningsfarve' },
+  'share.tagline': { en: 'Read free at tinct.app', da: 'Læs gratis på tinct.app' },
+  'share.share': { en: 'Share', da: 'Del' },
+  'share.copyImage': { en: 'Copy image', da: 'Kopiér billede' },
+  'share.download': { en: 'Download', da: 'Hent' },
   'color.gold': { en: 'Gold', da: 'Guld' },
   'color.rose': { en: 'Rose', da: 'Rosa' },
   'color.sage': { en: 'Sage', da: 'Salvie' },

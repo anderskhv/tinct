@@ -14,3 +14,4 @@ export { nativeSelectionWords, paintedSelectionWords, holdPaintedSelection, rele
 export { NrMarginNumbers, numberMarks, type NrNumbered } from './NrMarginNumbers'
 export { NrNoteCard, type NrNoteCardProps } from './NrNoteCard'
 export { NrUndoLine, NR_UNDO_MS } from './NrUndoLine'
+export { NrShareSheet, type NrShareSheetProps } from './NrShareSheet'
