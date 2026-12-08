@@ -39,12 +39,9 @@ export const NR_COPY_S7 = {
   'nr.pdf.originalPages': { en: 'Original pages', da: 'Originale sider' },
   'nr.pdf.head': { en: 'your PDF · {n} pages', da: 'din PDF · {n} sider' },
   'nr.pdf.leave': { en: 'You can leave this page; the book appears on your shelf when it is ready.', da: 'Du kan godt forlade siden; bogen kommer på din hylde, når den er klar.' },
-  'nr.pdf.scan': { en: 'This PDF needs recognised text before it can become a Tinct book. You can keep reading its original pages.', da: 'PDF’en skal have genkendt tekst, før den kan blive en Tinct-bog. Du kan blive ved med at læse de originale sider.' },
   'nr.pdf.openPages': { en: 'open its pages', da: 'åbn siderne' },
   'nr.pdf.backToBooks': { en: 'back to your books', da: 'tilbage til dine bøger' },
   'nr.pdf.source': { en: 'from your pdf', da: 'fra din pdf' },
-  'nr.pdf.backToTinct': { en: 'back to the Tinct book', da: 'tilbage til Tinct-bogen' },
-  'nr.pdf.rotate': { en: 'Turn your phone sideways to read the original pages.', da: 'Vend telefonen på tværs for at læse de originale sider.' },
   // Quiz me (DESIGN-RULES.md 8.5, 11.10; F335–F337).
   'nr.quiz.score': { en: '{n} of {total} · {right} of {answered} right', da: '{n} af {total} · {right} af {answered} rigtige' },
 } as const satisfies Record<string, ReaderCopyRow>

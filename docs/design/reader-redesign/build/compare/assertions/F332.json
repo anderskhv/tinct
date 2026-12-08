@@ -29,5 +29,8 @@
     {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"}
   ],
-  "accept": []
+  "accept": [
+    {"rect": [96, 85, 994, 8], "reason": "rule 2.7, build/DATA.md § 2 step 3: a reader's own book takes the default cloth #3b3329 → #2d271f; the picture draws another book's cloth"},
+    {"rect": [96, 85, 9, 815], "reason": "rule 2.7, build/DATA.md § 2 step 3: a reader's own book takes the default cloth #3b3329 → #2d271f; the picture draws another book's cloth"}
+  ]
 }

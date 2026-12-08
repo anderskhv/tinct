@@ -4,8 +4,8 @@
     {"name": "new reader is on", "selector": "html", "attrs": {"data-new-reader": "1"}},
     {"name": "theme", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-theme": "book"}},
     {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 1440, "height": 56}},
-    {"name": "book title in the top bar", "selector": "[data-testid=\"nr-header-title\"]", "text": "Survey 1911 (scan)", "box": {"x": 606, "y": 17, "width": 75.75, "height": 22}},
-    {"name": "chapter in the top bar", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Original pages", "box": {"x": 705, "y": 17.5, "width": 112.25, "height": 21}},
+    {"name": "book title in the top bar", "selector": "[data-testid=\"nr-header-title\"]", "text": "Survey 1911 (scan)", "box": {"y": 17, "height": 22}},
+    {"name": "chapter in the top bar", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Original pages", "box": {"y": 17.5, "height": 21}},
     {"name": "the sheet", "selector": "[data-testid=\"nr-sheet\"]", "box": {"x": 104, "y": 92, "width": 984, "height": 404}},
     {"name": "no edition part in the header (rule 4.8)", "selector": "[data-testid=\"nr-header-edition\"]", "count": 0},
     {"name": "the PDF", "selector": "[data-testid=\"nr-pdf-status-head\"]", "text": "your PDF · 212 pages"},
@@ -15,5 +15,10 @@
     {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
     {"name": "the header is as high as the token says", "selector": "[data-testid=\"nr-header\"]", "style": {"height": "token:nr-header-h"}}
   ],
-  "accept": []
+  "accept": [
+    {"rect": [96, 85, 994, 8], "reason": "rule 2.7, build/DATA.md § 2 step 3: a reader's own book takes the default cloth #3b3329 → #2d271f; the picture draws another book's cloth"},
+    {"rect": [96, 85, 9, 411], "reason": "rule 2.7, build/DATA.md § 2 step 3: a reader's own book takes the default cloth #3b3329 → #2d271f; the picture draws another book's cloth"},
+    {"rect": [560, 10, 320, 36], "reason": "rule 4.8 (erratum): the bar names the PDF and its state with no ∨, so the centred line is narrower than the picture's"},
+    {"rect": [370, 312, 452, 50], "reason": "rule 12.1, 12.2 (erratum F331): production's sentence, in the quiet italic line, where the picture prints another sentence"}
+  ]
 }
