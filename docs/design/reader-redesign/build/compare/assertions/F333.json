@@ -1,0 +1,23 @@
+{
+  "frame": "F333",
+  "checks": [
+    {"name": "new reader is on", "selector": "html", "attrs": {"data-new-reader": "1"}},
+    {"name": "theme", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-theme": "book"}},
+    {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 1440, "height": 56}},
+    {"name": "back arrow", "selector": "[data-testid=\"nr-header-back\"]", "text": "←", "box": {"x": 30, "y": 16, "width": 19, "height": 24}},
+    {"name": "book title in the top bar", "selector": "[data-testid=\"nr-header-title\"]", "text": "Symposium", "box": {"x": 615.25, "y": 17, "width": 80.75, "height": 22}},
+    {"name": "chapter in the top bar", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "The Gathering ∨", "box": {"x": 719.5, "y": 17.5, "width": 88.5, "height": 21}},
+    {"name": "margin note 3", "selector": "[data-testid=\"nr-margin-note\"][data-number=\"3\"]", "attrs": {"data-compare": "anchored"}, "anchored": {"dy": -2}, "box": {"x": 1118, "y": 334, "width": 300, "height": 38.75}},
+    {"name": "margin note 4", "selector": "[data-testid=\"nr-margin-note\"][data-number=\"4\"]", "attrs": {"data-compare": "anchored"}, "anchored": {"dy": -2}, "box": {"x": 1118, "y": 839, "width": 300, "height": 63.25}},
+    {"name": "no edition part in the header (rule 4.8)", "selector": "[data-testid=\"nr-header-edition\"]", "count": 0},
+    {"name": "the original page view, drawn by the reader", "selector": "[data-testid=\"nr-pdf-pages\"]", "count": 1},
+    {"name": "margin note 3 label", "selector": "[data-testid=\"nr-margin-note\"][data-number=\"3\"] [data-testid=\"nr-margin-note-label\"]", "text": "explain"},
+    {"name": "margin note 4 label", "selector": "[data-testid=\"nr-margin-note\"][data-number=\"4\"] [data-testid=\"nr-margin-note-label\"]", "text": "your note"},
+    {"name": "back to the Tinct book", "selector": "[data-testid=\"nr-pdf-action\"][data-action=\"tinct\"]", "text": "back to the tinct book", "domText": "back to the Tinct book"},
+    {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
+    {"name": "the header is as high as the token says", "selector": "[data-testid=\"nr-header\"]", "style": {"height": "token:nr-header-h"}},
+    {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
+    {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"}
+  ],
+  "accept": []
+}
