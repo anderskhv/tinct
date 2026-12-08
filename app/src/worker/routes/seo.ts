@@ -79,6 +79,7 @@ export const HOME_JSON_LD = jsonLd({
     {
       '@type': 'Organization', '@id': 'https://tinct.app/#organization', name: 'Tinct', url: 'https://tinct.app',
       logo: 'https://tinct.app/brand/20260921/apple-touch-icon.png', email: 'contact@tinct.app',
+      legalName: 'Tinct ApS',
       founder: { '@type': 'Person', name: 'Anders K. Hvelplund' },
       address: { '@type': 'PostalAddress', addressLocality: 'Copenhagen', addressCountry: 'DK' },
     },

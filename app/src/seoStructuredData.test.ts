@@ -50,11 +50,12 @@ describe('the home page (/)', () => {
     expect(organization).toEqual({
       '@type': 'Organization', '@id': 'https://tinct.app/#organization', name: 'Tinct', url: 'https://tinct.app',
       logo: 'https://tinct.app/brand/20260921/apple-touch-icon.png', email: 'contact@tinct.app',
+      legalName: 'Tinct ApS',
       founder: { '@type': 'Person', name: 'Anders K. Hvelplund' },
       address: { '@type': 'PostalAddress', addressLocality: 'Copenhagen', addressCountry: 'DK' },
     })
     expect(existsSync('public/brand/20260921/apple-touch-icon.png')).toBe(true)
-    expect(read('public/terms.html')).toContain('operated by Anders K. Hvelplund, Copenhagen, Denmark (contact@tinct.app)')
+    expect(read('public/terms.html')).toContain('operated by Tinct ApS (CVR 46867645), Luftmarinegade 130, 1432 København K, Denmark (contact@tinct.app)')
     expect(typed(html, '/', 'WebSite')).toHaveLength(1)
     expect(html).not.toContain('sameAs')
   })

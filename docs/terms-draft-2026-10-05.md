@@ -8,7 +8,7 @@ Not live. Based on the approved mockup (`docs/terms-mockup.html` on `claude/grac
 Last updated [date of publication]
 
 ## 1. The service
-Tinct is a reading platform for classic and public-domain literature, operated by Anders K. Hvelplund, Copenhagen, Denmark (contact@tinct.app). It offers editions of texts, audio narration, reading tools and AI features: a reading companion you can chat with, and Talk, a voice conversation. We may change features over time. If a change materially reduces what you've paid for, we'll tell you in advance and you may cancel.
+Tinct is a reading platform for classic and public-domain literature, operated by Tinct ApS (CVR 46867645), Luftmarinegade 130, 1432 København K, Denmark (contact@tinct.app). It offers editions of texts, audio narration, reading tools and AI features: a reading companion you can chat with, and Talk, a voice conversation. We may change features over time. If a change materially reduces what you've paid for, we'll tell you in advance and you may cancel.
 
 ## 2. Who can use Tinct
 Anyone can read the public library, at any age, without an account.
