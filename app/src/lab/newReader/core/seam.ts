@@ -40,6 +40,8 @@ export interface NrSeam {
   /** S7b: one page instead of the spread (a narrow window, a tablet upright), or the flat tablet's spread
    * (editions/edges/pane.ts). */
   pane?: 'one' | 'tall' | 'flat' | null
+  /** S7b: how many lines deep the engraved initial is (rule 17.4; measurements.md "Two-line initial"). Absent: 3. */
+  initialLines?: 2 | 3
   /** Later slices: anything drawn under a chapter head (S6's quiet lines, for example). */
   headExtra?: (chapterNumber: number) => ReactNode
   /** S7: a book that sets its head's lines its own way (the Bible: "JOHN" over the rule, then "CHAPTER 3."). `book`

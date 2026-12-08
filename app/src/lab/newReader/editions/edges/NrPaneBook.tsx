@@ -9,8 +9,8 @@
  */
 import type { NrLeaf } from '../../core/NrSpreadBook'
 
-export function NrPaneBook({ leaf }: { leaf: NrLeaf }) {
-  return <div className="nr-book is-pane" data-testid="nr-book" aria-hidden="true">
+export function NrPaneBook({ leaf, motion }: { leaf: NrLeaf; motion?: 'fade' | 'none' }) {
+  return <div className="nr-book is-pane" data-testid="nr-book" data-motion={motion} aria-hidden="true">
     <div className="nr-cloth" />
     <div className="nr-block" />
     <div className="nr-page is-left is-blank nr-pane-spine" />

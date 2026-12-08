@@ -166,3 +166,101 @@
 }
 [data-new-reader="1"] .nr-load-error .nr-load-error-action:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; border-radius: 3px; }
 [data-new-reader="1"] .nr-load-error-sep { color: var(--nr-meta); margin: 0 .45em; }
+
+/* ── Accessibility (DESIGN-RULES.md 17.1–17.4; N-65) ─────────────────────────────────────────────────────────────── */
+
+/* 17.4: the text stays justified at every size; a word longer than the line breaks rather than running out. Long words
+   hyphenate as production hyphenates them (the paragraphs carry production's `hyphens`). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] [data-testid="nr-text"] {
+  text-align: justify;
+  overflow-wrap: break-word;
+}
+/* The phone's block holds as many whole lines as fit (measurements.md "Phone upright"). The line height is a product
+   of the text size, which can land a hair over a whole division (62.7 × 10 = 627.0000001 at setting 2.2), so the
+   division is taken with a hundredth of a pixel of room. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
+  --nr-phone-block: round(down, calc(100vh - var(--nr-safe-top) - 167px + .01px), var(--nr-phone-line));
+}
+/* 17.4: the two-line initial: three lines less one line of text, at the same text size (measurements.md). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage-header.nr-chapter-head.has-two-line-initial { --dc: 41.75px; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"]) .lab-passage-header.nr-chapter-head.has-two-line-initial { --dc: 46.75px; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="sideways"]) .lab-passage-header.nr-chapter-head.has-two-line-initial { --dc: 52.75px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-passage-header.nr-chapter-head.has-two-line-initial { --dc: 33.5px; }
+
+/* ── Free mode (rule 16.2a, 7.11; N-66; measurements.md "Compare", F327, F329) ─────────────────────────────────── */
+
+[data-new-reader="1"] .nr-free-switch {
+  display: flex;
+  align-items: baseline;
+  font: 400 15px var(--nr-font-book);
+  line-height: normal;
+  letter-spacing: .14em;
+  font-variant: small-caps;
+  white-space: nowrap;
+}
+[data-new-reader="1"] .nr-free-switch.is-desktop { color: inherit; opacity: .85; }
+[data-new-reader="1"] .nr-free-switch.is-phone {
+  position: fixed;
+  left: 24px;
+  top: calc(100vh - 45px);
+  z-index: 4;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-free-item { display: inline-flex; align-items: baseline; }
+[data-new-reader="1"] .nr-free-sep { margin: 0 .5em; opacity: .6; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-free-switch .nr-free-option {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  padding: 0 0 1px;
+  font: inherit;
+  letter-spacing: inherit;
+  font-variant: inherit;
+  text-transform: lowercase;
+  color: inherit;
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-free-switch .nr-free-option.is-on {
+  color: var(--nr-ink);
+  box-shadow: inset 0 -1.5px 0 var(--nr-accent);
+}
+/* The spread's and Compare's dark bar: the chosen one in the bar's light ink. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-free-switch.is-desktop .nr-free-option.is-on { color: var(--nr-initial-line); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-free-switch .nr-free-option:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; border-radius: 3px; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-free-switch .nr-free-option:focus-visible { outline-color: var(--nr-focus-ring-on-dark); }
+/* The phone's page line stands at the right of the switch (erratum F329: "page 1 of 15 · 0% of chapter"). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-free-mode="true"][data-nr-layout="phone"] .nr-foot.is-phone {
+  justify-content: flex-end;
+  padding-right: 24px;
+}
+/* The source line under the chapter name: italic grey, 15 px (phone 13.5 px over two lines). */
+[data-new-reader="1"] .nr-chapter-head .nr-edition-source {
+  margin: calc(14px * var(--u) * var(--nr-scale)) 0 0;
+  font: italic 400 calc(15px * var(--nr-scale)) var(--nr-font-book);
+  line-height: normal;
+  color: var(--nr-meta);
+  text-indent: 0;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-chapter-head .nr-edition-source {
+  font-size: calc(13.5px * var(--nr-scale));
+  line-height: 1.35;
+  margin: 9px 8px 0;
+}
+
+/* 17.2, R-174: the t's name and key, under the t, on keyboard focus and after 600 ms of hover (NrTooltip). */
+[data-new-reader="1"] .nr-tooltip {
+  position: fixed;
+  z-index: 70;
+  right: 14px;
+  top: 52px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--nr-tooltip-fill);
+  color: #f2ede2;
+  font: 400 13px var(--nr-font-ui);
+  line-height: normal;
+  white-space: nowrap;
+  pointer-events: none;
+}

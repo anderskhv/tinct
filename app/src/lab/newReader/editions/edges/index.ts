@@ -7,3 +7,6 @@ export { nrPaneFor, nrIsTablet, nrSinglePane, NR_ONE_PANE_MAX_WIDTH, type NrPane
 export { NrPaneBook } from './NrPaneBook'
 export { NrLoadError, type NrLoadErrorKind, type NrLoadErrorProps } from './NrLoadError'
 export { nrChapterTitle } from './chapterTitle'
+export { NrTooltip } from './NrTooltip'
+export { NrFreeSwitch } from './NrFreeSwitch'
+export { NrEditionSource } from './NrEditionSource'
