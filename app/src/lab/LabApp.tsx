@@ -232,7 +232,7 @@ import { readCachedSupabaseUser, readLabLibraryBootSnapshot, snapshotWithReaderP
 import { LAB_THEME_PAPER } from './readerBoot'
 import { hyphenLangForEdition, loadHyphenator } from './labHyphenate'
 import { LAB_READER_HANDOFF_KEY, consumeLabReaderHandoffForPage, deepLinkViewForPage, linkedEditionForPage, modernReturnForPage, sharedLinkForPage, pendingLabSourceForHandoff, prefsFromLabReaderHandoff, prefsFromLabResumePlace, releaseLabReaderHandoffForPage, sceneHandoffForPage, type PageSceneHandoff } from './labReaderHandoff'
-import { chosenDesktopReaderLayout, defaultDesktopReaderLayout, desktopLayoutDevice, initialDesktopReaderLayout, marginReaderRoom, readsMarginOnHandheld, storeDesktopReaderLayout, type DesktopLayoutDevice, type DesktopReaderLayout } from './labDesktopLayout'
+import { chosenDesktopReaderLayout, defaultDesktopReaderLayout, desktopLayoutDevice, initialDesktopReaderLayout, marginReaderRoom, readerDeviceClass, readsMarginOnHandheld, storeDesktopReaderLayout, type DesktopLayoutDevice, type DesktopReaderLayout } from './labDesktopLayout'
 import { marginPreviewOptedIn } from './marginPreview/marginPreviewFlag'
 import { isMarginPreviewBook, marginPreviewReturnHref } from './marginPreview/marginPreviewModel'
 import { accountLabPositionRecord, recentChapterPlace, type LabBookPlace, type LabReaderStateSnapshot } from './labPosition'
@@ -240,6 +240,9 @@ import { furtherPlaceLabel, furtherPlaceTarget, type FurtherPlace } from './labF
 import { isResumeListenCommand, resolveLabPlaybackSkip, type LabPlaybackSkip } from './labAsk'
 import { LabParagraphListen, LISTEN_OFFER_MS } from './LabParagraphListen'
 import { boxOnScreen, firstSentenceStartOnPage, firstSentenceStartOnScreen, sentenceStartTest, type ScreenWord, type SentenceStartTest } from './labListenFromHere'
+import { isChapterFirstReadingPage } from './labHearing'
+import { isPlayText } from './labVerseLines'
+import { paragraphSetRagged } from './labParagraphStyle'
 import { adjacentPageIndex, applyPaintShrink, canUseLabPageBudget, chapterHearingPages, chapterPageSegments, chapterPageTail, clampedChapterProgress, cutPageTailTo, followOnReadingPage, growPageByFirstOmittedWord, growPageByWords, growPaintedPageIfSlack, labChapterProgress, labNavPageList, labPageBudgetFromMetrics, leftoverWordCount, listeningSentenceStart, pageAnchorOf, pageIndexForPlace, reflowAfterCut, restorePageIndexForAnchor, sameChapterPages, snapShrinkEndToSentence, tokenizeHearingWords, type ChapterHearingPage } from './labHearing'
 import { SelectionPopup, type PopupMode, type SelectionInfo } from '../components/reader/SelectionPopup'
 import { useDefine } from '../components/reader/useDefine'
@@ -304,6 +307,8 @@ import { liveCardFollowupTurns, PHONE_CARD_NAMES, phoneCardName, PhoneCharacterB
 import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
+import { NewReaderSeamContext, newReaderCore } from './newReaderSeam'
+import type { NrLayout, NrSeam } from './newReader/core/seam'
 
 const PHONE_QUERY = LAB_PHONE_QUERY
 
@@ -593,6 +598,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useEffect(() => {
     if (newReader) void import('./newReader/newReaderStyles').catch(() => {})
   }, [newReader])
+  // The new reader's core (newReaderSeam.ts): loaded by main.tsx before the first render when the switch is on.
+  // Null with the switch off, so every branch point below keeps today's reader.
+  const nr = newReader ? newReaderCore() : null
   // Back from Checkout without paying: the buyer's own session is ended at once, so the
   // book is not held from other buyers until it lapses (the Worker checks it is theirs).
   useEffect(() => {
@@ -742,7 +750,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [desktopDefaultFontSize, setDesktopDefaultFontSize] = useState(() => TRY_DEMO ? TRY_DEMO_DESKTOP_FONT_SIZE : labDesktopDefaultFontSize(typeof window === 'undefined' ? 0 : window.innerWidth))
   const readingFontSize = labReadingFontSize(prefs, appearanceProfile, desktopDefaultFontSize)
   const displayPrefs = { ...prefs, alignment: readingAlignment, fontSize: readingFontSize }
-  const readingFont = labReadingFont(prefs.fontFamily)
+  // The new reader reads a reader who never chose a face in EB Garamond (rule 3.1a, N-67); nothing is stored.
+  const readingFont = nr ? (prefs.fontFamily ?? 'garamond') : labReadingFont(prefs.fontFamily)
   const [systemDark, setSystemDark] = useState(() => typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches)
   const desktopAppearance = useDesktopAppearance()
   const resolvedDarkMode = desktopAppearance?.dark ?? (prefs.theme === 'dark' || (prefs.theme === 'system' && systemDark))
@@ -1058,6 +1067,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     direction: 'next' | 'previous'
     nonce: number
   } | null>(null)
+  // The new reader: a chapter whose text is still on its way after 400 ms (N-11; NrLoadingLeaf). Null with the switch off.
+  const [nrLoadingChapter, setNrLoadingChapter] = useState<{ number: number; title: string } | null>(null)
+  const nrLoadingTimerRef = useRef<number | null>(null)
   useEffect(() => {
     if (!pageTurn) return
     const nonce = pageTurn.nonce
@@ -3869,7 +3881,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // What the chapter heading and end draw (the simple first page, 16 Nov 2026): the first visit's line and pills, and
     // the first chapter's "Read with an angle". A change lays the chapter out again, anchored on the reader's word,
     // as a type change is, so the place never moves.
-    marginPhone || sharedReader ? `${firstVisit ? 'first' : 'used'}/${!bookAngle.trim() && book.chapters[0]?.number === book.chapterNumber ? 'angle' : ''}` : '',
+    marginPhone || sharedReader || nr ? `${firstVisit ? 'first' : 'used'}/${!bookAngle.trim() && book.chapters[0]?.number === book.chapterNumber ? 'angle' : ''}` : '',
     // The one-time language line under the heading (labLanguageNotice.ts): its arrival lays the chapter out again,
     // anchored on the reader's word, as the first visit's line does.
     languageNotice ? `notice-${languageNotice.lang}` : '',
@@ -4100,7 +4112,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     && carriedEnding.editionKey === readerEditionKey && carriedEnding.targetChapter === book.chapterNumber
     && carriedEnding.layoutKey === `${readerLayoutKey}:${fullscreen}` && carriedEnding.width === window.innerWidth && carriedEnding.height === window.innerHeight
     ? carriedEnding : null
-  const openingOnRight = Boolean(carriedEndingCurrent && readingPageIndex === 0)
+  // The new reader opens chapter 1 of a book on the right-hand page, its left page blank (DESIGN-RULES.md 5.3;
+  // NEW-BEHAVIOUR.md N-03): treated as production treats a carried ending, which also puts the chapter's opening on
+  // the right. Every later chapter keeps production's rule.
+  const nrChapterOneOnRight = !!nr && desktopSpread && !desktopCompareActive && !carriedEndingCurrent && readingPageIndex === 0
+    && book.chapters.length > 0 && book.chapterNumber === book.chapters[0].number && !book.chaptersProvisional
+  const openingOnRight = Boolean(carriedEndingCurrent && readingPageIndex === 0) || nrChapterOneOnRight
   // The paragraphs on the page (or spread) in view, for an added book's Modern
   // English edition still being written (labModernEdition.ts).
   const modernSpreadPage = desktopSpread && !openingOnRight ? readingPages[readingPageIndex + 1] : undefined
@@ -5077,6 +5094,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       paragraphIndex: 0,
       wordIndex: 0,
     })
+    if (newReader) {
+      // N-11: after 400 ms of waiting the chapter's head and bars stand in for its text.
+      if (nrLoadingTimerRef.current !== null) window.clearTimeout(nrLoadingTimerRef.current)
+      const title = book.chapters.find(chapter => chapter.number === number)?.title ?? ''
+      nrLoadingTimerRef.current = window.setTimeout(() => {
+        nrLoadingTimerRef.current = null
+        if (navigation === chapterNavigationRef.current) setNrLoadingChapter({ number, title })
+      }, 400)
+    }
+    const endNrLoading = () => {
+      if (!newReader || navigation !== chapterNavigationRef.current) return
+      if (nrLoadingTimerRef.current !== null) window.clearTimeout(nrLoadingTimerRef.current)
+      nrLoadingTimerRef.current = null
+      setNrLoadingChapter(null)
+    }
     let loaded: LabSource
     try {
       loaded = await loadLabBookSource({
@@ -5087,7 +5119,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         compareEditionKey: prefs.compareOpen && prefs.compareEdition !== prefs.primaryEdition ? prefs.compareEdition : undefined,
         audioEditionKey: bookEditions.some(edition => edition.key === audioEditionKey && edition.hasAudio) ? audioEditionKey : undefined,
       })
+      endNrLoading()
     } catch {
+      endNrLoading()
       if (navigation === chapterNavigationRef.current) {
         if (preserveAudioSession) listen.stop()
         setAudioChapterTransitioning(false)
@@ -7524,7 +7558,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // page, 16 Nov 2026); while a signed-in reader's account is read, nothing.
   // Free reading mode (freeMode.ts) keeps only the first-visit hint, without its Primer: no chapter notes there.
   const startCard = marginStartCard({ freeMode: FREE_MODE, firstVisit })
-  if (startCard && continuousReader && !book.chaptersProvisional && !initialResolving && selectionActions !== 'unknown') {
+  // The new reader has no start cards: the head's line "⁂ primer · summary" and its first-visit hint replace them (N-08, N-09).
+  if (startCard && !nr && continuousReader && !book.chaptersProvisional && !initialResolving && selectionActions !== 'unknown') {
     const first = book.chapters[0]?.number === book.chapterNumber
     // "Before you start" sits at the very top of the book, level with the opening heading (Anders, 10 Nov 2026),
     // not at the first line of text below it.
@@ -7579,7 +7614,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   if (bookScroll && bookScrollUnitNow && !book.chaptersProvisional && !initialResolving) {
     // The simple first page: a reader who has never used the selection actions sees no neighbour's start actions either.
     // Free reading mode (freeMode.ts) draws no start actions at all.
-    const neighbourStarts = !FREE_MODE && selectionActions === 'used'
+    const neighbourStarts = !nr && !FREE_MODE && selectionActions === 'used'
     const unitChapters = bookScrollUnitNow.chapters
     const ownIndex = unitChapters.findIndex(chapter => chapter.number === book.chapterNumber)
     const neighbourSource = (number: number, place?: { paragraphIndex: number; fromWord: number } | null, atEnd = false) => () => {
@@ -7786,6 +7821,99 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     thread: pillCardThread(catchUpOpenedAt),
   }
 
+  // ── The new reader (newReader/core, slice S1): what its components read from this reader ──────────────────────
+  // Everything below is derived from the engines above; nothing here writes a place or a preference.
+  const nrLayout: NrLayout = showPhoneChrome ? 'phone'
+    : continuousReader ? (handheldMargin && readerDeviceClass(desktopLayoutDevice()) === 'phone-landscape' ? 'sideways' : 'margin')
+    : desktopCompareActive ? 'compare' : 'spread'
+  // The default setting for this window and surface: the size the frames draw (DESIGN-RULES.md 2.9, N-68).
+  const nrDefaultFontSize = labReadingFontSize({ fontSize: readingFontSize, fontSizeExplicit: false }, appearanceProfile, desktopDefaultFontSize)
+  const nrCloth = nr ? nr.clothFor(privateBook ? null : book.bookId || 'bible') : null
+  const nrRootStyle: Record<string, string> = nrCloth ? {
+    '--nr-scale': String(readingFontSize / Math.max(.1, nrDefaultFontSize)),
+    '--nr-book-cloth-top': nrCloth.top,
+    '--nr-book-cloth-bottom': nrCloth.bottom,
+  } : {}
+  const nrBookTitle = nr ? nr.displayTitle(privateBook ? null : book.bookId, book.bookTitle) : book.bookTitle
+  const nrFirstParagraph = (chapterNumber: number): string | undefined => chapterNumber === book.chapterNumber
+    ? (book.paragraphs.length ? readerParagraphs[0] : undefined)
+    : nextChapterOpening?.chapterNumber === chapterNumber ? nextChapterOpening.paragraphs[0]
+    : carriedEndingCurrent?.chapterNumber === chapterNumber ? carriedEndingCurrent.paragraphs[0]
+    : bookScrollTexts.texts.get(chapterNumber)?.paragraphs[0]
+  // DATA.md § 1 "When there is no initial": a play, or a chapter that opens with a line set apart (verse set as lines,
+  // a letter's address, a heading, a label, a list).
+  const nrPlainOpenings = useRef(new WeakMap<readonly string[], boolean>())
+  const nrPlainOpening = (chapterNumber: number): boolean => {
+    const paragraphs = chapterNumber === book.chapterNumber ? (book.paragraphs.length ? readerParagraphs : null)
+      : nextChapterOpening?.chapterNumber === chapterNumber ? nextChapterOpening.paragraphs
+      : carriedEndingCurrent?.chapterNumber === chapterNumber ? carriedEndingCurrent.paragraphs
+      : bookScrollTexts.texts.get(chapterNumber)?.paragraphs ?? null
+    if (!paragraphs?.length) return false
+    let plain = nrPlainOpenings.current.get(paragraphs)
+    if (plain === undefined) {
+      plain = paragraphSetRagged(paragraphs[0]) || isPlayText(paragraphs)
+      nrPlainOpenings.current.set(paragraphs, plain)
+    }
+    return plain
+  }
+  const nrPlainOpeningRef = useRef(nrPlainOpening)
+  nrPlainOpeningRef.current = nrPlainOpening
+  const nrFirstParagraphRef = useRef(nrFirstParagraph)
+  nrFirstParagraphRef.current = nrFirstParagraph
+  const openChapterNotesRef = useRef(openChapterNotes)
+  openChapterNotesRef.current = openChapterNotes
+  const nrSeam = useMemo<NrSeam | null>(() => nr ? {
+    layout: nrLayout,
+    bookId: book.bookId || 'bible',
+    bookTitle: nrBookTitle,
+    chapters: book.chapters,
+    liveChapter: book.chapterNumber,
+    firstVisit,
+    accountLine: savePlaceOn,
+    nextFacing: !!nextChapterOpening,
+    freeMode: FREE_MODE,
+    firstParagraph: chapterNumber => nrFirstParagraphRef.current(chapterNumber),
+    plainOpening: chapterNumber => nrPlainOpeningRef.current(chapterNumber),
+    onPrimer: chapterNumber => openChapterNotesRef.current('primer', chapterNumber, 'pill'),
+    onSummary: chapterNumber => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, chapterNumber, 'pill', 'summary'),
+  } : null, [nr, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
+    // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
+    readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts])
+  // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
+  // page (STATE-PAGE.md § 2); the right-hand page prints the next number.
+  const nrLeftFolio = (() => {
+    const pinned = nr?.nrDisplayPin()?.folio
+    if (pinned != null) return pinned
+    if (openingOnRight && carriedEndingCurrent) return carriedEndingCurrent.folio
+    return nrChapterOneOnRight ? bookPageEstimate.page - 1 : bookPageEstimate.page
+  })()
+  const nrRightHasHead = nrChapterOneOnRight || (openingOnRight && !!carriedEndingCurrent) || !!nextChapterOpening
+  const nrLeftHasHead = !nrChapterOneOnRight && !(openingOnRight && carriedEndingCurrent) && isChapterFirstReadingPage(readingPage)
+  const nrChapterName = (title: string) => nr ? nr.runningHeadName(title) : title
+  const nrRightRunningHead = nextChapterOpening ? null : nrChapterName(book.chapterTitle)
+  const nrSpreadLeaves = nr && (nrLayout === 'spread' || nrLayout === 'compare') && !initialResolving && nrLoadingChapter ? {
+    // A chapter on its way opens on the left-hand page (rule 5.3; ERRATA F272): its head there, bars on both pages.
+    left: { runningHead: null, folio: labPageFolio(nrLeftFolio) },
+    right: { runningHead: nrChapterName(nrLoadingChapter.title), folio: labPageFolio(nrLeftFolio + 1) },
+  } : nr && (nrLayout === 'spread' || nrLayout === 'compare') && !initialResolving ? {
+    left: { blank: nrChapterOneOnRight, runningHead: nrLeftHasHead ? null : nrBookTitle, folio: labPageFolio(nrLeftFolio) },
+    right: { runningHead: nrRightHasHead ? null : nrRightRunningHead,
+      folio: openingOnRight || (desktopSpread && readingPages[readingPageIndex + 1]) || nextChapterOpening ? labPageFolio(nrLeftFolio + 1) : null },
+  } : null
+  const nrFootNumbers = nr ? {
+    mode: readerProgressMode,
+    page: chapterProgress.currentPage,
+    pages: chapterProgress.totalPages,
+    chapterPercent: chapterProgress.percent,
+    bookPage: bookPageEstimate.page,
+    bookPages: bookPageEstimate.totalPages,
+    bookPercent: bookPageEstimate.percent,
+    chapterTitle: book.chapterTitle,
+  } : null
+  const nrEdition = nr && !FREE_MODE && !privateBook
+    ? nr.nrEditionName(bookEditions.find(edition => edition.key === readerEditionKey) ?? null, ui) || null
+    : null
+
   if (temporaryHold && !holdRecovery) return (
     <EditionHoldPanel
       title={book.bookTitle}
@@ -7798,6 +7926,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   return (
     <ReaderLanguageContext.Provider value={uiLang}>
+    <NewReaderSeamContext.Provider value={nrSeam}>
     <FreeModeSourceContext.Provider value={freeModeSource}>
     <LanguageNoticeContext.Provider value={languageNotice}>
     <SavePlaceContext.Provider value={savePlaceReader}>
@@ -7809,6 +7938,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-testid="lab-root"
       data-shared-reader={sharedReader ? 'true' : undefined}
       data-new-reader={newReader ? '1' : undefined}
+      data-nr-layout={nr ? nrLayout : undefined}
+      // The tokens' theme blocks match this root too (it carries data-new-reader and data-theme), so e-ink is named here
+      // as on <html> (main.tsx), or the root's theme block would win over the e-ink block.
+      data-eink={nr && typeof document !== 'undefined' && document.documentElement.dataset.eink === 'true' ? 'true' : undefined}
       data-build={newReader && typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : undefined}
       data-try-demo={TRY_DEMO ? 'true' : undefined}
       data-free-mode={FREE_MODE ? 'true' : undefined}
@@ -7824,7 +7957,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-chapter={String(book.chapterNumber)}
       data-book-id={book.bookId || 'bible'}
       data-cover-page={chapterCoverTitle ? 'true' : 'false'}
-      data-reader-ready={readerReady ? 'true' : 'false'}
+      data-reader-ready={readerReady && !(nr && selectionActions === 'unknown') ? 'true' : 'false'}
       data-characters-ready={primaryCharacters ? 'true' : 'false'}
       data-position-resolving={initialResolving ? 'true' : 'false'}
       data-biblical-book={biblicalBook}
@@ -7864,6 +7997,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         // stay in step.
         ['--lab-reader-margin-scale' as string]: String(labMarginScale(prefs.margins)),
         ['--lab-paragraph-gap' as string]: typeof prefs.paragraphSpacing === 'number' ? `${labParagraphGap(prefs.paragraphSpacing)}em` : prefs.paragraphSpacing === 'compact' ? '.08em' : prefs.paragraphSpacing === 'generous' ? '.55em' : '.28em',
+        ...(nr ? nrRootStyle : {}),
       }}
     >
       {fullscreen && !showPhoneChrome && (
@@ -7877,7 +8011,37 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           <FullscreenIcon on />
         </button>
       )}
-      {!frontispieceVisible && <header
+      {/* The new reader's room behind the book (DESIGN-RULES.md 3.3). */}
+      {nr && <div className="nr-room" aria-hidden="true" />}
+      {nr && !showPhoneChrome && <nr.NrFullScreenHint fullscreen={fullscreen} />}
+      {!frontispieceVisible && nr && !(fullscreen && !showPhoneChrome) && <nr.NrHeader
+        layout={nrLayout}
+        title={nrBookTitle}
+        chapter={nr.headerChapterLabel(nrLoadingChapter?.title || paintedChapterLabel)}
+        edition={nrEdition}
+        controlsLit={readerControlsVisible}
+        panelOpen={tocOpen || bookSwitcherOpen || superSheet != null}
+        phoneLit={phoneReaderControlsVisible}
+        onBack={TRY_DEMO ? undefined : () => {
+          if (FREE_MODE) { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
+          handleSuperMenuSelect('library')
+        }}
+        onTitle={TRY_DEMO ? undefined : openBookSwitcher}
+        titleExpanded={bookSwitcherOpen}
+        onChapter={() => { setReaderControlsVisible(true); setTocOpen(true) }}
+        onEdition={() => { setSuperMenuOpen(false); setSuperSheet('mainEdition') }}
+        open={{ chapter: tocOpen, edition: superSheet === 'mainEdition', aa: superSheet === 'reading' }}
+        play={FREE_MODE || (privateBook && !ownNarration) ? null : {
+          label: narrationInfo?.loading ? ui('top.loadingAudio') : listen.pending ? ui('top.cancelAudio') : listen.playing ? ui('top.pause') : ui('top.play'),
+          disabled: narrationInfo?.loading === true,
+          busy: !!(narrationInfo?.loading || listen.pending),
+          icon: listen.playing && !listen.pending ? 'pause' : 'play',
+          onPress: handleBarListen,
+        }}
+        onAa={FREE_MODE ? null : () => { setSuperMenuOpen(false); setCompareFromLayout(false); setSuperSheet('reading') }}
+        t={{ open: superMenuOpen, spin: superFirstView, onSpinEnd: handleFirstViewEnd, onToggle: handleSuperToggle, dot: profileDot && !superMenuOpen }}
+      />}
+      {!frontispieceVisible && !nr && <header
         className="lab-header"
         {...((showPhoneChrome || desktopPaging) ? {
           // Hidden chrome: a press anywhere in the top bar reveals it and does
@@ -8238,8 +8402,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           ref={pageWrapRef}
           data-testid="lab-page-wrap"
           aria-busy={initialResolving || undefined}
+          {...(nr ? { role: 'main', 'data-nr-surface': nrLayout, 'data-nr-opening': nrChapterOneOnRight ? 'right' : undefined, 'data-nr-loading': nrLoadingChapter ? 'true' : undefined } : {})}
         >
-          {desktopCompareActive && <div className="lab-compare-divider" aria-hidden="true"><span>Compare</span></div>}
+          {nrSpreadLeaves && nr && <nr.NrSpreadBook left={nrSpreadLeaves.left} right={nrSpreadLeaves.right} />}
+          {nrSpreadLeaves && nr && nrLoadingChapter && <div className="nr-loading-layer">
+            <nr.NrLoadingLeaf title={nrLoadingChapter.title} withHead lines={24} />
+            <nr.NrLoadingLeaf title={nrLoadingChapter.title} withHead={false} lines={24} />
+          </div>}
+          {desktopCompareActive && !nr && <div className="lab-compare-divider" aria-hidden="true"><span>Compare</span></div>}
           {modern.wait && !readerLoadError && !chapterCoverTitle && (
             <LabModernWait
               wait={modern.wait}
@@ -8593,6 +8763,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               />
             </div>
           )}
+          {nrSpreadLeaves && nr && <nr.NrLeafTurn turn={pageTurn} />}
         </div>
         )}
         {desktopVoiceOpen && !callMinimized && (
@@ -8696,7 +8867,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           ) : (
             !showPhoneChrome ? <span className="lab-page-turn-spacer" /> : null
           )}
-          {showPhoneChrome && FREE_MODE ? (
+          {nr && !(showPhoneChrome && FREE_MODE) ? (
+            // The new reader's foot line (rules 5.8, 7.3): production's numbers and toggle.
+            // Full screen (F036): no foot; the key hint stands under the book once, for 4 s.
+            <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
+              hidden={!footProgressLabel} off={fullscreen && !showPhoneChrome} /></>
+          ) : showPhoneChrome && FREE_MODE ? (
             // Free reading mode's bottom band (p-modern.jpg): Original | Modern in the centre, the page number on the right.
             <LabFreeModePhoneBand editions={bookEditions} current={prefs.primaryEdition} progressLabel={footProgressLabel} onChoose={chooseFreeModeView} />
           ) : showPhoneChrome ? (
@@ -9322,6 +9498,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     </SavePlaceContext.Provider>
     </LanguageNoticeContext.Provider>
     </FreeModeSourceContext.Provider>
+    </NewReaderSeamContext.Provider>
     </ReaderLanguageContext.Provider>
   )
 }

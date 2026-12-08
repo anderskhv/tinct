@@ -1535,7 +1535,7 @@ Caption on the board: The leaf turns (audio uses the same turn)
 **Fixture.**
 
 ```json
-{"id": "F023", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.5}, "steps": [{"do": "key", "key": "ArrowRight"}], "header": "quiet", "pagination": {"folio": 4}}}
+{"id": "F023", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.66}, "steps": [{"do": "key", "key": "ArrowRight"}], "header": "quiet", "pagination": {"folio": 4}}}
 ```
 
 <a id="f024"></a>
@@ -3626,7 +3626,7 @@ Caption on the board: Chapter end
 **Fixture.**
 
 ```json
-{"id": "F061", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"paragraph": 14}, "pagination": {"page": 20, "pages": 20, "chapterPercent": 100}}}
+{"id": "F061", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"paragraph": 14, "word": 60}, "pagination": {"page": 20, "pages": 20, "chapterPercent": 100}}}
 ```
 
 <a id="f062"></a>
@@ -17793,7 +17793,7 @@ Caption on the board: Text on its way
 **Fixture.**
 
 ```json
-{"id": "F272", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "routes": {"/data/editions-chapters/moby-dick-original-en/ch0002.json": "hang"}, "pagination": {"folio": 11, "chapterPercent": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"The Carpet-Bag\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]", "gone": true}, {"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}]}}
+{"id": "F272", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "routes": {"/data/editions-chapters/moby-dick-original-en/ch0003.json": "hang"}, "pagination": {"folio": 11, "chapterPercent": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"The Carpet-Bag\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]", "gone": true}, {"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}]}}
 ```
 - The reader is in chapter 1 and chooses chapter 2 in contents. The file of chapter 2 never arrives (`routes`: the request hangs), so the reader shows chapter 2 loading: its head, and bars in place of the lines.
 - Arriving from contents is a direct arrival: the loading chapter opens on the left-hand page (rule 5.3), and the right-hand page carries bars (`../states/NEW-BEHAVIOUR.md` N-11). The picture draws the left page blank and the head on the right; see the erratum. `pagination.folio` is the folio of the left-hand page, 11.

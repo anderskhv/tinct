@@ -5,6 +5,7 @@ import { FREE_MODE, useFreeModeSourceLine } from './freeMode/freeModeContext'
 import { useLanguageNoticeLine } from './labLanguageNotice'
 import { useReaderText } from '../i18n/useReaderCopy'
 import type { ReaderText } from '../i18n/readerCopy'
+import { newReaderCore, useNewReaderSeam } from './newReaderSeam'
 
 /**
  * Shared by visible pages and inert measurement surfaces. A reader's own book
@@ -53,7 +54,19 @@ function bookSegments(book: MarginBookStart, t: ReaderText): Segment[] {
   ]
 }
 
-export function LabChapterHeading({ title, preview: previewAsked = false, busy = false, measuring = false, onPreview }: {
+type LabChapterHeadingProps = { title: string; preview?: boolean; busy?: boolean; measuring?: boolean; onPreview?: () => void }
+
+/**
+ * With the new reader's switch on (newReaderSeam.ts), the new chapter head stands here instead, in painted pages and
+ * measuring copies alike; with it off this is today's heading, unchanged.
+ */
+export function LabChapterHeading(props: LabChapterHeadingProps) {
+  const newReader = useNewReaderSeam()
+  const NewHead = newReader ? newReaderCore()?.NrChapterHead : undefined
+  return NewHead ? <NewHead {...props} /> : <TodaysChapterHeading {...props} />
+}
+
+function TodaysChapterHeading({ title, preview: previewAsked = false, busy = false, measuring = false, onPreview }: {
   title: string; preview?: boolean; busy?: boolean; measuring?: boolean; onPreview?: () => void
 }) {
   // The pills' words in the reader's interface language (i18n/readerCopy.ts), in painted pages and measuring copies alike.

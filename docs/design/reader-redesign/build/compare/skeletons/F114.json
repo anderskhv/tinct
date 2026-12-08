@@ -14,7 +14,9 @@
   {"name":"the sheet","selector":"[data-testid=\"nr-sheet\"]","box":{"x":104,"width":984}},
   {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":286,"width":620}},
   {"name":"drawn initial","selector":"[data-testid=\"nr-initial\"]","box":{"x":286,"width":79}},
-  {"name":"panel","selector":"[data-testid=\"nr-panel\"]","box":{"x":500.25,"y":56,"width":540,"height":744}}
+  {"name":"panel","selector":"[data-testid=\"nr-panel\"]","box":{"x":500.25,"y":56,"width":540,"height":744}},
+  {"name":"join between the bar and the panel 1","selector":"[data-testid=\"nr-panel-join\"]","box":{"x":484.25,"y":56,"width":16,"height":16}},
+  {"name":"join between the bar and the panel 2","selector":"[data-testid=\"nr-panel-join\"]","index":1,"box":{"x":1040.25,"y":56,"width":16,"height":16}}
  ],
  "copy": [
   {"text":"←","box":[30,16,19,24]},

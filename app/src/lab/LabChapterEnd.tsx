@@ -2,8 +2,21 @@ import { useMarginPhone } from './marginPhone/marginPhoneContext'
 import { FREE_MODE } from './freeMode/freeModeContext'
 import { LabSavePlaceChapterEnd, LabSavePlaceRoom } from './LabSavePlaceBox'
 import { useReaderText } from '../i18n/useReaderCopy'
+import { newReaderCore, useNewReaderSeam } from './newReaderSeam'
 
-export function LabChapterEnd({ chapterTitle, chapterNumber, hasNext, busy = false, measuring = false, docked = false, recap: recapAsked = true, onContinue, onDiscuss, finishedCard: finishedCardAsked }: {
+type LabChapterEndProps = Parameters<typeof TodaysChapterEnd>[0]
+
+/**
+ * With the new reader's switch on (newReaderSeam.ts), the new chapter end stands here instead, in painted pages and
+ * measuring copies alike; with it off this is today's chapter end, unchanged.
+ */
+export function LabChapterEnd(props: LabChapterEndProps) {
+  const newReader = useNewReaderSeam()
+  const NewEnd = newReader ? newReaderCore()?.NrChapterEnd : undefined
+  return NewEnd ? <NewEnd {...props} /> : <TodaysChapterEnd {...props} />
+}
+
+function TodaysChapterEnd({ chapterTitle, chapterNumber, hasNext, busy = false, measuring = false, docked = false, recap: recapAsked = true, onContinue, onDiscuss, finishedCard: finishedCardAsked }: {
   /** The chapter's title (measuring copies pass it too). */
   chapterTitle?: string
   /** The chapter's number, for a signed-out reader's save-your-place box under the actions (LabSavePlaceBox). */

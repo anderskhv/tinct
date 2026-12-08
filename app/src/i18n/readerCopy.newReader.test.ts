@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { READER_COPY } from './readerCopy'
+import { NEW_READER_COPY_BY_SLICE } from './newReaderCopy'
 
 // docs/design/reader-redesign/build/TESTS.md § 5, "Interface language", item 6, with the owner's ruling of
 // 8 Dec 2026 (DECISIONS.md: "Reader redesign keeps the Danish reader interface"): every new reader string
@@ -39,13 +40,40 @@ describe('the new reader’s copy rows', () => {
   it('words every nr. row in English as the package does', () => {
     const copy = packageCopy()
     const spec = specText()
+    const rules = readFileSync(resolve(pkg, 'DESIGN-RULES.md'), 'utf8').toLowerCase()
     for (const [key, row] of newRows) {
       const en = row.en.toLowerCase()
-      expect(copy.has(en) || spec.includes(en), `${key}: "${row.en}" is not in the package's copy list`).toBe(true)
+      // A row with placeholders ("page {page} of {total} · …") is the form of strings the copy list gives with their
+      // figures filled in ("page 1 of 20 · 0% of chapter"): a placeholder stands for any figure (slice S1).
+      const form = /\{\w+\}/.test(en)
+        ? new RegExp(`^${en.split(/\{\w+\}/).map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\d.,  ]+')}$`)
+        : null
+      const formListed = (pattern: RegExp | null) => pattern !== null && [...copy].some(text => pattern.test(text))
+      // The phone foot's unit word: DESIGN-RULES.md 7.3 gives the one form and names the other units ("of letter",
+      // "of act"); a row that is the chapter's listed form with a unit the rule names is the package's wording.
+      const unit = /% of (\w+)$/.exec(en)?.[1]
+      const unitForm = form && unit && unit !== 'chapter' && rules.includes(`"of ${unit}"`)
+        ? new RegExp(form.source.replace(new RegExp(`of ${unit}\\$$`), 'of chapter$')) : null
+      const listed = copy.has(en) || spec.includes(en) || formListed(form) || formListed(unitForm)
+      expect(listed, `${key}: "${row.en}" is not in the package's copy list`).toBe(true)
     }
   })
 
   it('gives every nr. row a Danish entry (owner ruling, 8 Dec 2026)', () => {
     for (const [key, row] of newRows) expect(row.da?.trim(), key).toBeTruthy()
+  })
+})
+
+describe('the new reader’s copy files, one per slice', () => {
+  it('give every key the nr. prefix and each key to one slice only', () => {
+    const seen = new Map<string, string>()
+    for (const [slice, rows] of Object.entries(NEW_READER_COPY_BY_SLICE)) {
+      for (const key of Object.keys(rows)) {
+        expect(key.startsWith('nr.'), `${slice}: ${key}`).toBe(true)
+        expect(seen.get(key), `${key} is in ${seen.get(key)} and ${slice}`).toBeUndefined()
+        seen.set(key, slice)
+      }
+    }
+    for (const key of seen.keys()) expect(Object.prototype.hasOwnProperty.call(READER_COPY, key)).toBe(true)
   })
 })

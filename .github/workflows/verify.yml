@@ -515,6 +515,18 @@ jobs:
         id: prepare
         with:
           browsers: chromium
+      # The design frames were drawn with Inter as the system font and unhinted greyscale text;
+      # the runner's stock fontconfig hints text and falls back to DejaVu, which moves glyphs by
+      # half a pixel and changes the width of "←". Give the runner the frames' font setup.
+      - name: Font setup the design frames were drawn with
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-inter
+          sudo cp scripts/reader-states/fontconfig/*.conf /etc/fonts/conf.d/
+          fc-cache -f
+          fc-match system-ui
+          fc-match -v serif | grep -E 'hinting|hintstyle|rgba'
       - name: The state page's fixtures
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node --test scripts/reader-states/fixtures.test.mjs
@@ -535,7 +547,32 @@ jobs:
       - name: Every fixture boots
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --boot --out artifacts/new-reader/boot
-      # One step per finished slice ("Compare S1", …) joins here; none exists in S0.
+      # The design pictures were rendered by Chromium in its full headless mode (COMPARE.md § "Where it runs"); the
+      # headless shell Playwright launches by default rasterises text a little differently. compare.cjs takes the
+      # browser from PW_CHROMIUM (its chromiumPath()): give it the full Chromium of the pinned Playwright.
+      - name: Compare with the full Chromium of the pinned Playwright
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          CHROME=$(node -e "console.log(require('playwright').chromium.executablePath())")
+          test -x "$CHROME"
+          echo "PW_CHROMIUM=$CHROME" >> "$GITHUB_ENV"
+      # One step per finished slice ("Compare S1", …) joins here.
+      - name: Compare S1 (core reading)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --slice S1 --out artifacts/new-reader/S1
+      - name: S1 initials are the generator's
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        working-directory: app/scripts/initials
+        run: python3 -I make.py --check initials.json
+      - name: S1 typesetting on the new page
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-typeset.mjs
+      - name: S1 accessibility and speed (A1, A2, A4, A6, A9, A10, V2, V3, V4, V9)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-s1.mjs
+      - name: The desktop panel shell's joins and one colour (rules 9.2b, 9.2c)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-panel-shell.mjs
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') }}
         working-directory: .

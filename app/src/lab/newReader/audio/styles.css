@@ -1,0 +1,3 @@
+/* The new reader, slice S5: the cloth ribbon, the speed tray, the header stop, the word-by-word trail, Audio settings, narration limits and errors.
+   Every rule starts with [data-new-reader="1"] and uses nr- class names and --nr- tokens (build/FLAG.md § 5).
+   Only slice S5 edits this file; it arrives with the new reader's lazy chunk (../newReaderStyles.ts). */
