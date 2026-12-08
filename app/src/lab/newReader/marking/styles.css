@@ -544,3 +544,66 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-more.is-sheet:focus { outline: none; }
 /* The foot line's own size (token), so what stands in it (the undo line) inherits the foot's type. */
 [data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-progress"] { font-size: var(--nr-type-foot-size); }
+
+/* ── Notes & highlights: S3's parts (N-18, R-111, R-115; F137–F140) ────────────────────────────────────────────── */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-count { margin: 12px 4px 4px; font: 400 14px var(--nr-font-book); color: var(--nr-meta); font-variant-numeric: tabular-nums; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter { border-bottom: 1px solid var(--nr-panel-line); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-row {
+  appearance: none;
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  margin: 0;
+  padding: 10px 28px 10px 0;
+  border: 0;
+  background: none;
+  color: var(--nr-ink);
+  font: 400 17px var(--nr-font-book);
+  text-align: left;
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-no { flex: 0 0 30px; font-variant-numeric: tabular-nums; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-title { flex: 1; font-style: italic; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-count { margin-left: 12px; font-size: 14px; color: var(--nr-meta); font-variant-numeric: tabular-nums; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-caret { margin-left: 10px; font-size: 11px; color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry { position: relative; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-bin {
+  appearance: none;
+  position: absolute;
+  right: 4px;
+  top: 9px;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nr-placeholder);
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-bin svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-removed,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-other {
+  margin: 0;
+  padding: 2px 64px 10px 30px;
+  font: italic 400 16px/23.2px var(--nr-font-book);
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-removed { padding-top: 8px; border-bottom: 1px solid var(--nr-panel-line); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-other { padding: 14px 4px 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-removed button,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-other button,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-more {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: normal 400 16px/23.2px var(--nr-font-book);
+  letter-spacing: .12em;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  color: var(--nr-accent);
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-more { display: block; margin: 6px 0 12px 30px; font-size: 13.5px; color: var(--nr-meta); }
