@@ -1,0 +1,196 @@
+/**
+ * The cloth ribbon: the one audio player of the new reader (DESIGN-RULES.md 13.1–13.9; NEW-BEHAVIOUR.md N-41–N-47;
+ * INTERACTION.md R-134–R-145, R-181; MOTION.md M-21–M-25; tokens/measurements.md "Audio ribbon and speed tray").
+ *
+ * Left to right: skip back, the play / pause disc, skip forward; "AI narration · {chapter}", the scrubber, the chapter
+ * time; the speed chip with its tray; the audio-settings icon. Skips are equal: 30 s on the desktop, 15 s on the phone.
+ * One line takes the place of label, scrubber and time when there is something to say: "back to the voice", the end of
+ * the book, the guest's five minutes, a narration failure, no audio, offline (N-44, N-46, N-47). Every control calls the
+ * handler production's dock and phone bar call; the ribbon holds no playback state of its own.
+ */
+import { useEffect, useRef, type ReactNode } from 'react'
+import { useReaderText } from '../../../i18n/useReaderCopy'
+import type { NrLayout } from '../core/seam'
+import { NrSpeedTray } from './NrSpeedTray'
+import { speedLabel } from './time'
+
+export type NrRibbonActionKind = 'replay' | 'library' | 'account' | 'reload' | 'retry' | 'original' | 'downloads'
+
+/** One line in the ribbon's place of label, scrubber and time (N-46, N-47). */
+export interface NrRibbonMessage {
+  /** "the-end", "trial", "error", "unavailable", "offline". */
+  kind: string
+  /** The statement, stored in sentence case (the ribbon draws small caps). */
+  text: string
+  /** The line's accessible name when it differs from its words (the daily limit: production's full sentence). */
+  name?: string
+  /** At most one link that does something (rule 13.9); the end of the book has two (N-46). */
+  actions?: Array<{ kind: NrRibbonActionKind; label: string; onPress: () => void }>
+}
+
+export interface NrRibbonProps {
+  layout: NrLayout
+  /** The disc shows pause while the voice plays. */
+  playing: boolean
+  /** The narration is being prepared: a ring on the disc, "cancel" beside the transport (F219, F221, F223). */
+  loading: boolean
+  /** "AI narration" and the chapter's name as the running head prints it. */
+  narration: string
+  chapter: string
+  /** "2:28 / 14:12", or null before there is a total (DATA.md § 4 rule 6). */
+  time: string | null
+  /** The share heard, 0–1. */
+  share: number
+  slider: { min: number; max: number; now: number; text: string; onSeek: (fraction: number) => void; onKey: (key: string) => void }
+  speed: number
+  trayOpen: boolean
+  onSpeed: () => void
+  onChooseSpeed: (speed: number) => void
+  onCloseTray: () => void
+  onPlay: () => void
+  onCancel: () => void
+  onBack: () => void
+  onForward: () => void
+  onSettings: () => void
+  /** "back to the voice ↓/↑" (N-44): the arrow points to where the voice is. */
+  voiceAway?: { direction: 'up' | 'down'; onPress: () => void } | null
+  message?: NrRibbonMessage | null
+  /** The spread: where the book stands, so the ribbon lies along its foot (measurements: x 64, y 829, w 1312). */
+  bookBox?: { left: number; width: number; bottom: number } | null
+  /** The margin reader: the sheet's left edge and width (the ribbon is 6 px wider on the left). */
+  sheetBox?: { left: number; width: number } | null
+}
+
+const SKIP_DESKTOP = 30
+const SKIP_PHONE = 15
+
+function SkipIcon({ direction, seconds, size }: { direction: 'back' | 'forward'; seconds: number; size: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true" focusable="false">
+    {direction === 'back'
+      ? <><path d="M5.2 12a6.8 6.8 0 1 0 2-4.8" /><path d="M7 3.6v3.8h3.8" /></>
+      : <><path d="M18.8 12a6.8 6.8 0 1 1-2-4.8" /><path d="M17 3.6v3.8h-3.8" /></>}
+    <text x={direction === 'back' ? 12.2 : 11.8} y="15" fontSize="6.6" textAnchor="middle" fill="currentColor" stroke="none" fontFamily="system-ui,sans-serif">{seconds}</text>
+  </svg>
+}
+
+function DiscIcon({ playing, loading, size }: { playing: boolean; loading: boolean; size: number }) {
+  if (loading) return <span className="nr-ribbon-spin" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" focusable="false"><path d="M12 4a8 8 0 1 1-7.4 5" /></svg>
+  </span>
+  return playing
+    ? <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6.5" y="5" width="3.6" height="14" rx="1" /><rect x="13.9" y="5" width="3.6" height="14" rx="1" /></svg>
+    : <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" /></svg>
+}
+
+function SettingsIcon({ size }: { size: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true" focusable="false">
+    <path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" />
+  </svg>
+}
+
+function ReplayIcon() {
+  return <svg className="nr-ribbon-replay-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false">
+    <path d="M5 12a7 7 0 1 0 2.1-5" /><path d="M6.5 3.2v4.3h4.3" />
+  </svg>
+}
+
+export function NrRibbon(props: NrRibbonProps) {
+  const t = useReaderText()
+  const phone = props.layout === 'phone'
+  const skip = phone ? SKIP_PHONE : SKIP_DESKTOP
+  const ref = useRef<HTMLDivElement>(null)
+  const message = props.voiceAway ? null : props.message ?? null
+  const hasLine = Boolean(message || props.voiceAway)
+  const end = message?.kind === 'the-end'
+
+  // The ribbon's height is the page's foot room: the reader's own layout keeps its text above it.
+  useEffect(() => {
+    const root = ref.current?.closest<HTMLElement>('[data-testid="lab-root"]')
+    if (!root) return
+    root.dataset.nrRibbon = props.layout
+    return () => { delete root.dataset.nrRibbon }
+  }, [props.layout])
+  // ▶ in the bar became ■ and the one pause is on the ribbon (R-134, R-135): focus that pressed ▶ moves to the disc,
+  // so the bar is free to go quiet (M-09) and the keyboard reader lands on the control that now plays and pauses.
+  useEffect(() => {
+    const active = document.activeElement
+    if (active instanceof HTMLElement && active.dataset.testid === 'nr-header-play') {
+      ref.current?.querySelector<HTMLElement>('[data-testid="nr-ribbon-play"]')?.focus({ preventScroll: true })
+    }
+  }, [])
+
+  const place: Record<string, string | number> = {}
+  if (props.layout === 'spread' && props.bookBox) { place.left = props.bookBox.left; place.width = props.bookBox.width; place.top = props.bookBox.bottom + 12 }
+  if ((props.layout === 'margin' || props.layout === 'sideways') && props.sheetBox) { place.left = props.sheetBox.left - 6; place.width = props.sheetBox.width + 6 }
+
+  const label = <span className="nr-ribbon-label" data-testid="nr-ribbon-label">
+    {props.narration}<span className="nr-ribbon-gap"> </span><i className="nr-ribbon-dot">·</i><span className="nr-ribbon-gap"> </span><span className="nr-ribbon-chapter">{props.chapter}</span>
+  </span>
+  const track = <span className="nr-ribbon-track" role="slider" tabIndex={0}
+    aria-label={t('nr.ribbon.position')} aria-valuemin={props.slider.min} aria-valuemax={props.slider.max} aria-valuenow={props.slider.now}
+    aria-valuetext={props.slider.text}
+    onPointerDown={event => {
+      const rect = event.currentTarget.getBoundingClientRect()
+      props.slider.onSeek((event.clientX - rect.left) / Math.max(1, rect.width))
+    }}
+    onKeyDown={event => { if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); props.slider.onKey(event.key) } }}>
+    <i className="nr-ribbon-fill" style={{ width: `${props.share * 100}%` }} />
+    <b className="nr-ribbon-knob" style={{ left: `${props.share * 100}%` }} />
+  </span>
+  const time = props.time ? <span className="nr-ribbon-time" data-testid="nr-ribbon-time">{props.time}</span> : null
+  const line: ReactNode = props.voiceAway
+    ? <span className="nr-ribbon-line">
+      <button type="button" className="nr-ribbon-link" data-testid="nr-ribbon-return" onClick={props.voiceAway.onPress}>
+        {t('nr.ribbon.backToVoice')}<span className="nr-ribbon-arrow" aria-hidden="true"> {props.voiceAway.direction === 'up' ? '↑' : '↓'}</span>
+      </button>
+    </span>
+    : message ? <span className={`nr-ribbon-line${end ? ' is-end' : ''}`} role="status">
+      <span className="nr-ribbon-message" data-testid="nr-ribbon-message" aria-label={message.name}>{message.text}</span>
+      {(message.actions ?? []).map(action => <span key={action.kind} className="nr-ribbon-action-wrap">
+        <i className="nr-ribbon-line-dot" aria-hidden="true"> · </i>
+        <button type="button" className="nr-ribbon-link" data-testid="nr-ribbon-action" data-action={action.kind} onClick={action.onPress}>
+          {action.kind === 'replay' && <ReplayIcon />}{action.label}
+        </button>
+      </span>)}
+    </span> : null
+
+  const chip = <span className={`nr-ribbon-chipwrap${props.trayOpen ? ' is-open' : ''}`}>
+    {props.trayOpen && <NrSpeedTray speed={props.speed} phone={phone} onChoose={props.onChooseSpeed} onClose={props.onCloseTray} />}
+    <button type="button" className="nr-ribbon-speed" data-testid="nr-ribbon-speed" aria-expanded={props.trayOpen} aria-haspopup="listbox"
+      aria-label={t('nr.ribbon.speedName', { speed: String(Math.round(props.speed * 100) / 100) })} onClick={props.onSpeed}>{speedLabel(props.speed)}</button>
+  </span>
+
+  return <div ref={ref} className={`nr-ribbon is-${props.layout}${hasLine ? ' has-line' : ''}${end ? ' is-end' : ''}${props.loading ? ' is-loading' : ''}`}
+    data-testid="nr-ribbon" role="region" aria-label={t('nr.ribbon.aiNarration')} style={place}>
+    <div className="nr-ribbon-row">
+      <button type="button" className="nr-ribbon-skip" data-testid="nr-ribbon-back" aria-label={t('nr.ribbon.back', { seconds: skip })} onClick={props.onBack}>
+        <SkipIcon direction="back" seconds={skip} size={phone ? 26 : 24} />
+      </button>
+      <button type="button" className={`nr-ribbon-play${props.loading ? ' is-loading' : ''}`} data-testid="nr-ribbon-play"
+        aria-label={props.loading ? t('top.cancelAudio') : props.playing ? t('top.pause') : t('top.play')}
+        aria-pressed={props.playing && !props.loading} aria-busy={props.loading || undefined} onClick={props.onPlay}>
+        <DiscIcon playing={props.playing} loading={props.loading} size={phone ? 16 : 14} />
+      </button>
+      <button type="button" className="nr-ribbon-skip" data-testid="nr-ribbon-forward" aria-label={t('nr.ribbon.forward', { seconds: skip })} onClick={props.onForward}>
+        <SkipIcon direction="forward" seconds={skip} size={phone ? 26 : 24} />
+      </button>
+      {phone ? <>
+        <span className="nr-ribbon-mid">
+          {props.loading && !hasLine
+            ? <button type="button" className="nr-ribbon-cancel" data-testid="nr-ribbon-cancel" aria-label={t('top.cancelAudio')} onClick={props.onCancel}>{t('nr.ribbon.cancel')}</button>
+            : hasLine ? line : <>{label}{track}{time}</>}
+        </span>
+        {chip}
+      </> : <>
+        {props.loading && !hasLine && <button type="button" className="nr-ribbon-cancel" data-testid="nr-ribbon-cancel" aria-label={t('top.cancelAudio')} onClick={props.onCancel}>{t('nr.ribbon.cancel')}</button>}
+        <span className="nr-ribbon-sep" aria-hidden="true" />
+        {hasLine ? line : <>{label}{track}{time}</>}
+        <span className="nr-ribbon-sep" aria-hidden="true" />
+        {chip}
+      </>}
+      <button type="button" className="nr-ribbon-settings" data-testid="nr-ribbon-settings" aria-label={t('menu.audioSettings')} onClick={props.onSettings}>
+        <SettingsIcon size={phone ? 22 : 20} />
+      </button>
+    </div>
+  </div>
+}

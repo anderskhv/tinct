@@ -24,6 +24,12 @@ export interface LabSuperMenuProps {
   language?: string
   /** A quiet control at the foot of the menu (the layout trace's Copy trace, ?layoutTrace=1 only). */
   footer?: ReactNode
+  /**
+   * The new reader (slice S5 stand-in until slice S2's own t menu): the menu answers to the new reader's test ids
+   * (STATE-PAGE.md § 6: `nr-panel` with `data-panel="t"`, `nr-menu-row` with `data-row`) so Audio settings can be
+   * reached from it. False (the switch off): nothing changes.
+   */
+  nrIds?: boolean
   onSelect: (id: LabSuperMenuId) => void
   onClose: () => void
 }
@@ -123,7 +129,12 @@ export function RowIcon({ id }: { id: LabSuperMenuId }) {
  * is never blurred — the reader must be able to read the words behind the
  * panel — so the blur lives on the panel's own backdrop.
  */
-export function LabSuperMenu({ rows: suppliedRows, open, phone, privateBook, ownPdf, sharedReader, profileDot, request, readingAngle, language, footer, onSelect, onClose }: LabSuperMenuProps) {
+/** The new reader's `data-row` names for the t menu's rows (STATE-PAGE.md § 6). */
+const NR_MENU_ROWS: Partial<Record<LabSuperMenuId, string>> = {
+  text: 'appearance', editions: 'book-settings', audio: 'audio-settings', ai: 'ai-settings', catchup: 'catch-me-up', account: 'profile', library: 'library',
+}
+
+export function LabSuperMenu({ rows: suppliedRows, open, phone, privateBook, ownPdf, sharedReader, profileDot, request, readingAngle, language, footer, nrIds = false, onSelect, onClose }: LabSuperMenuProps) {
   const layerRef = useRef<HTMLDivElement>(null)
   const lang = useReaderLanguage()
   useLayoutEffect(() => {
@@ -164,7 +175,7 @@ export function LabSuperMenu({ rows: suppliedRows, open, phone, privateBook, own
         aria-label={readerText(lang, 'menu.close')}
         onClick={onClose}
       />
-      <nav className="lab-super-panel" data-testid="lab-super-menu" aria-label={readerText(lang, 'menu.name')}>
+      <nav className="lab-super-panel" data-testid={nrIds ? 'nr-panel' : 'lab-super-menu'} data-panel={nrIds ? 't' : undefined} aria-label={readerText(lang, 'menu.name')}>
         {request}
         {/* Chat and Talk keep their existing destinations on every surface. */}
         {rows.map(row => row.modes && row.id === 'conversation' ? (
@@ -215,8 +226,8 @@ export function LabSuperMenu({ rows: suppliedRows, open, phone, privateBook, own
             key={row.id}
             type="button"
             className={`lab-super-row${row.ruleBefore ? ' has-rule' : ''}`}
-            data-row={row.id}
-            data-testid={`lab-super-row-${row.id}`}
+            data-row={nrIds ? NR_MENU_ROWS[row.id] ?? row.id : row.id}
+            data-testid={nrIds ? 'nr-menu-row' : `lab-super-row-${row.id}`}
             onClick={() => onSelect(row.id)}
           >
             <span className="lab-super-row-icon" aria-hidden="true"><RowIcon id={row.id} /></span>

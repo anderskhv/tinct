@@ -1784,6 +1784,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     titleClip: listenSource.audioTitle,
     onChapterComplete: () => audioChapterCompleteRef.current(),
     nextChapterAudio: () => nextChapterAudioRef.current(),
+    // The new reader rests two seconds between a chapter's last word and the next chapter (N-45, M-25). Off with the switch off.
+    restBeforeNextChapter: nr ? () => nextLabChapter(book.chapters, book.chapterNumber) != null : undefined,
   })
   listenSpeedRef.current = listen.speed
   listenPlayingRef.current = listen.playing
@@ -1793,7 +1795,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const listenTrialEndRef = useRef<() => void>(() => {})
   useLabListenTrial({
     active: !signedIn && !FREE_MODE && !privateBook,
-    playing: listen.playing && !listen.pending && !listen.buffering,
+    // The new reader's rest between chapters is not counted (N-45, designer default); always false with the switch off.
+    playing: listen.playing && !listen.pending && !listen.buffering && !listen.resting,
     follow: listen.follow,
     paragraphs: listenSource.paragraphs,
     onEnd: () => listenTrialEndRef.current(),
@@ -3966,6 +3969,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     else if (listen.playing || listen.pending) setPausedTransportVisible(true)
   }, [showPhoneChrome, listen.playing, listen.pending, listen.narration.status])
   useEffect(() => { setPausedTransportVisible(false) }, [book.bookId, book.chapterNumber])
+  // The new reader's ribbon lines (S5; NEW-BEHAVIOUR.md N-46, N-47): a guest's five minutes used, and the end of the
+  // book. Never set with the switch off.
+  const [nrTrialLine, setNrTrialLine] = useState(false)
+  const [nrBookEnded, setNrBookEnded] = useState(false)
+  useEffect(() => { setNrBookEnded(false) }, [book.bookId, book.chapterNumber])
+  useEffect(() => { if (listen.playing) { setNrTrialLine(false); setNrBookEnded(false) } }, [listen.playing])
   const audioBarActive = showPhoneChrome
     && phoneBarPossible
     && !phoneAsk
@@ -5192,6 +5201,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // Hearing a chapter out is finishing it, same as turning past the last
     // page — on the book's final chapter too, where there is nothing to open.
     if (!temporaryHold) markChapterFinished(book.chapterNumber)
+    // The new reader: the last word of the book has been read; the ribbon says so (N-46).
+    if (next == null && newReader) setNrBookEnded(true)
     if (next == null) return false
     if (nextChapterOpening?.chapterNumber === next && readingPage) {
       const endedChapter = book.chapterNumber
@@ -5525,7 +5536,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (audioUnavailable && !narrationOption && !retainedBella && !streamedNarrationEdition && !listen.isPending()) { setAudioUnavailableNotice(true); return }
     if (audioAccountRequiredRef.current && !signedIn) { setAccountPrompt({ action: 'audio' }); return }
     // A second Play once today's five minutes are used goes straight to the sheet (labListenTrial.ts).
-    if (!signedIn && !FREE_MODE && !privateBook && !listen.playing && listenTrialUsedToday()) { setAccountPrompt({ action: 'audio' }); return }
+    // The new reader says so in the ribbon instead, with its one link to the account (N-47): no sheet as the first thing.
+    if (!signedIn && !FREE_MODE && !privateBook && !listen.playing && listenTrialUsedToday()) { if (newReader) setNrTrialLine(true); else setAccountPrompt({ action: 'audio' }); return }
     if (listen.isPending()) { listen.pause(); return }
     if ((audioUnavailable && !narrationOption && !retainedBella) || (narrationInfo?.provider === 'grok' && streamedNarrationEdition && !narrationOption)) { setAudioUnavailableNotice(true); return }
     setAudioUnavailableNotice(false)
@@ -5621,7 +5633,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setInTheBookOpen(false)
     notePlace('play')
     void listen.startAtPlace(place)
-  }, [temporaryHold, signedIn, audioUnavailable, narrationOption, narrationInfo, prefs.primaryEdition, retainedBella, streamedNarrationEdition, book, chrome, listen, listenSource.bookId, listenSource.chapterNumber, measuredPaging, notePlace, pausedTransportVisible, readingPageIndex, readingPages, resumeListeningPlace, showPhoneChrome, continuousReader, privateBook])
+  }, [temporaryHold, signedIn, audioUnavailable, narrationOption, narrationInfo, prefs.primaryEdition, retainedBella, streamedNarrationEdition, book, chrome, listen, listenSource.bookId, listenSource.chapterNumber, measuredPaging, notePlace, pausedTransportVisible, readingPageIndex, readingPages, resumeListeningPlace, showPhoneChrome, continuousReader, privateBook, newReader])
 
   startHearingRef.current = () => startHearing({ force: true })
   // Today's five minutes are up (useLabListenTrial): pause the way the Pause button does, so the
@@ -5637,6 +5649,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       setPeekBook(false)
     }
     audioAccountRequiredRef.current = true
+    // The new reader: the ribbon says the five minutes are used, with its one link (N-47); no sheet opens by itself.
+    if (newReader) { setNrTrialLine(true); return }
     setAccountPrompt({ action: 'audio' })
   }
 
@@ -7914,6 +7928,116 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ? nr.nrEditionName(bookEditions.find(edition => edition.key === readerEditionKey) ?? null, ui) || null
     : null
 
+  // ── The new reader's audio (newReader/audio, slice S5): the cloth ribbon in place of the dock and the phone bar ──────
+  // It shows under production's conditions (desktopAudioBarActive, audioBarActive), and while it has a line to say:
+  // a narration failure, no audio, the guest's five minutes, the end of the book (N-41, N-46, N-47). Null with the switch off.
+  const nrNarrationError = listen.narration.status === 'error' && listen.narration.reason !== 'unauthenticated' && listen.narration.reason !== 'own_book_premium'
+  const nrRibbonLine = nrNarrationError || audioUnavailableNotice || nrTrialLine || nrBookEnded
+  const nrRibbonUp = !!nr && !frontispieceVisible && (showPhoneChrome
+    ? audioBarActive || (phoneBarPossible && !phoneAsk && nrRibbonLine)
+    : desktopAudioBarActive || nrRibbonLine)
+  // Where the ribbon lies: along the book's foot on the spread, under the sheet in the margin reader (measurements.md § 2).
+  const [nrBookBox, setNrBookBox] = useState<{ left: number; width: number; bottom: number } | null>(null)
+  const [nrSheetBox, setNrSheetBox] = useState<{ left: number; width: number } | null>(null)
+  useLayoutEffect(() => {
+    if (!nrRibbonUp) return
+    const measure = () => {
+      const bookBox = document.querySelector('[data-testid="nr-book"]')?.getBoundingClientRect()
+      setNrBookBox(prev => !bookBox ? null : prev && prev.left === bookBox.left && prev.width === bookBox.width && prev.bottom === bookBox.bottom ? prev
+        : { left: bookBox.left, width: bookBox.width, bottom: bookBox.bottom })
+      const sheetBox = document.querySelector('[data-testid="nr-sheet"]')?.getBoundingClientRect()
+      setNrSheetBox(prev => !sheetBox ? null : prev && prev.left === sheetBox.left && prev.width === sheetBox.width ? prev : { left: sheetBox.left, width: sheetBox.width })
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  })
+  const nrStopNarration = () => {
+    // ■ (rule 13.4, N-43): stops narration and closes the ribbon, through the handlers behind production's Pause and its dismiss.
+    if (listen.playing || listen.isPending()) handleHeaderListen()
+    if (nrNarrationError) listen.dismissNarration()
+    setAudioUnavailableNotice(false)
+    setNrTrialLine(false)
+    setNrBookEnded(false)
+    setPausedTransportVisible(false)
+    setSpeedPopoverOpen(false)
+  }
+  // "replay" and the header ▶ at the end of the book: the last chapter again from its first word (N-46).
+  const nrReplay = () => { setNrBookEnded(false); startHearing({ force: true, at: { paragraphIndex: 0, wordIndex: 0 } }) }
+  const nrVoiceDirection = (): 'up' | 'down' => {
+    const word = typeof document !== 'undefined' ? document.querySelector('[data-testid="nr-audio-word"]') : null
+    if (word) return word.getBoundingClientRect().top < window.innerHeight / 2 ? 'up' : 'down'
+    const follow = listen.follow
+    if (follow.kind === 'none') return 'down'
+    if (continuousReader) return follow.paragraphIndex < continuousVisibleRef.current.paragraphIndex ? 'up' : 'down'
+    return pageIndexForPlace(readingPages, follow.paragraphIndex, follow.kind === 'word' ? follow.wordIndex : 0) < readingPageIndex ? 'up' : 'down'
+  }
+  const nrRibbonMessage = ((): import('./newReader/audio').NrRibbonMessage | null => {
+    if (!nr) return null
+    if (nrBookEnded) return { kind: 'the-end', text: ui('nr.ribbon.theEnd', { title: nrBookTitle }), actions: [
+      { kind: 'replay', label: ui('nr.ribbon.replay'), onPress: nrReplay },
+      { kind: 'library', label: ui('nr.ribbon.backToLibrary'), onPress: () => handleSuperMenuSelect('library') },
+    ] }
+    if (nrTrialLine) return { kind: 'trial', text: ui('nr.ribbon.trialUsed'), actions: [
+      { kind: 'account', label: ui('nr.ribbon.createAccount'), onPress: () => setAccountPrompt({ action: 'audio' }) },
+    ] }
+    if (nrNarrationError) {
+      const reason = listen.narration.status === 'error' ? listen.narration.reason : undefined
+      if (!online) return { kind: 'offline', text: ui('nr.ribbon.needsConnection'), actions: [{ kind: 'downloads', label: ui('nr.ribbon.downloadedChapters'), onPress: () => { setReaderControlsVisible(true); setTocOpen(true) } }] }
+      if (reason === 'budget_exhausted') return { kind: 'error', text: ui('nr.ribbon.dailyLimit'), name: ui('nr.ribbon.dailyLimitName') }
+      if (reason === 'text_mismatch') return { kind: 'error', text: ui('nr.ribbon.passageChanged'), actions: [{ kind: 'reload', label: ui('nr.ribbon.reloadToPlay'), onPress: () => { notePlace('hide'); window.location.reload() } }] }
+      if (reason === 'stalled') return { kind: 'error', text: ui('nr.ribbon.stoppedLoading'), actions: [{ kind: 'retry', label: ui('card.retry'), onPress: listen.retryNarration }] }
+      if (reason === 'own_book_limit' || reason === 'own_book_unavailable') return { kind: 'error', text: listen.narration.status === 'error' ? listen.narration.message : '' }
+      return { kind: 'error', text: ui('nr.ribbon.couldNotStart'), actions: [{ kind: 'retry', label: ui('card.retry'), onPress: listen.retryNarration }] }
+    }
+    if (audioUnavailableNotice) {
+      if (audioHeld && !isAudioHeld(book.bookId || 'bible', audioEditionKey)) return { kind: 'unavailable', text: ui('nr.ribbon.noChapterAudio') }
+      const original = bookEditions.find(edition => edition.hasAudio && edition.key !== prefs.primaryEdition)
+      return { kind: 'unavailable', text: ui('nr.ribbon.noEditionAudio'), actions: original ? [{ kind: 'original', label: ui('nr.ribbon.listenOriginal'), onPress: () => {
+        setAudioUnavailableNotice(false)
+        sheetPrefs(labPrefsForMainEdition(prefs, original.key, book.bookId || 'bible', bookEditions, getBook(book.bookId || 'bible')?.year))
+      } }] : undefined }
+    }
+    return null
+  })()
+  const nrNarratedTitle = book.chapters.find(chapter => chapter.number === listenSource.chapterNumber)?.title ?? book.chapterTitle
+  const nrRibbon = nr && nrRibbonUp ? <nr.NrRibbon
+    layout={nrLayout}
+    playing={listen.playing && !listen.pending}
+    loading={!!(listen.pending || listen.loading || listen.buffering)}
+    narration={ui('nr.ribbon.aiNarration')}
+    chapter={nr.runningHeadName(nrNarratedTitle)}
+    time={nr.chapterTimeText(listen.chapterTime, listen.chapterDuration, listen.chapterDurationEstimated)}
+    share={nr.chapterShare(listen.chapterTime, listen.chapterDuration)}
+    slider={{
+      min: 0,
+      max: Math.max(1, Math.round(listen.chapterDuration)),
+      now: Math.round(listen.chapterTime),
+      text: `${Math.round(listen.chapterTime)} of ${Math.round(listen.chapterDuration)} seconds${listen.chapterDurationEstimated ? ', estimated total' : ''}`,
+      onSeek: fraction => listen.seekChapter(Math.max(0, Math.min(1, fraction)) * listen.chapterDuration),
+      onKey: key => listen.seekChapter(key === 'ArrowLeft' ? Math.max(0, listen.chapterTime - (showPhoneChrome ? 15 : 30)) : Math.min(listen.chapterDuration, listen.chapterTime + (showPhoneChrome ? 15 : 30))),
+    }}
+    speed={listen.speed}
+    trayOpen={speedPopoverOpen}
+    onSpeed={() => setSpeedPopoverOpen(open => !open)}
+    onChooseSpeed={listen.setSpeed}
+    onCloseTray={() => setSpeedPopoverOpen(false)}
+    onPlay={() => {
+      if (nrBookEnded) { nrReplay(); return }
+      if (nrTrialLine) { setAccountPrompt({ action: 'audio' }); return }
+      if (nrNarrationError && !listen.playing) { listen.retryNarration(); return }
+      if (showPhoneChrome) handleBarListen(); else handleHeaderListen()
+    }}
+    onCancel={listen.pause}
+    onBack={() => listen.seek(showPhoneChrome ? -15 : -30)}
+    onForward={() => listen.seek(showPhoneChrome ? 15 : 30)}
+    onSettings={() => { setSpeedPopoverOpen(false); setSuperMenuOpen(false); setSuperSheet('audio') }}
+    voiceAway={showVoicePills && !nrRibbonMessage ? { direction: nrVoiceDirection(), onPress: backToVoice } : null}
+    message={nrRibbonMessage}
+    bookBox={nrLayout === 'spread' ? nrBookBox : null}
+    sheetBox={nrLayout === 'margin' || nrLayout === 'sideways' ? nrSheetBox : null}
+  /> : null
+
   if (temporaryHold && !holdRecovery) return (
     <EditionHoldPanel
       title={book.bookTitle}
@@ -8031,7 +8155,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onChapter={() => { setReaderControlsVisible(true); setTocOpen(true) }}
         onEdition={() => { setSuperMenuOpen(false); setSuperSheet('mainEdition') }}
         open={{ chapter: tocOpen, edition: superSheet === 'mainEdition', aa: superSheet === 'reading' }}
-        play={FREE_MODE || (privateBook && !ownNarration) ? null : {
+        // While the ribbon is up the ▶ is ■ and closes it (rule 13.4, N-43); at the end of the book ▶ again, as "replay" (N-46).
+        play={FREE_MODE || (privateBook && !ownNarration) ? null : nrBookEnded ? { label: ui('nr.ribbon.replay'), icon: 'play', onPress: nrReplay }
+          : nrRibbonUp ? { label: ui('nr.header.stop'), icon: 'stop', onPress: nrStopNarration } : {
           label: narrationInfo?.loading ? ui('top.loadingAudio') : listen.pending ? ui('top.cancelAudio') : listen.playing ? ui('top.pause') : ui('top.play'),
           disabled: narrationInfo?.loading === true,
           busy: !!(narrationInfo?.loading || listen.pending),
@@ -8233,9 +8359,39 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           footer={traceOn ? <LabLayoutTraceCopy /> : undefined}
           onSelect={handleSuperMenuSelect}
           onClose={() => setSuperMenuOpen(false)}
+          nrIds={!!nr}
         />
       )}
-      {!frontispieceVisible && (
+      {!frontispieceVisible && nr && superSheet === 'audio' && (() => {
+        // Audio settings in the new reader (N-22; S5): voices as rows, the one speed list. The handlers are LabV2Sheet's.
+        const grok = narrationInfo?.provider === 'grok'
+        const value = !grok ? displayPrefs.voicePersona
+          : !signedIn && !FREE_MODE ? (narrationVoice === 'm' ? 'male' : narrationVoice === 'f' ? 'female' : displayPrefs.voicePersona)
+          : displayPrefs.audiobookVoice || displayPrefs.voicePersona
+        const audioEdition = bookEditions.find(edition => edition.key === prefs.audioEdition)
+        return <nr.NrAudioSettings
+          phone={showPhoneChrome}
+          windowWidth={typeof window === 'undefined' ? 1440 : window.innerWidth}
+          voice={value === 'male' ? 'm' : value === 'female' ? 'f' : value === 'orion' || value === 'eve' ? value : 'f'}
+          voices={grok ? nr.NR_AUDIO_VOICES : nr.NR_AUDIO_VOICES.filter(voice => voice.key === 'm' || voice.key === 'f')}
+          locked={!signedIn && !FREE_MODE}
+          onVoice={key => {
+            const chosen = key === 'm' ? 'male' : key === 'f' ? 'female' : key
+            if (chosen !== 'orion' && chosen !== 'eve') sheetPrefs({ ...displayPrefs, audiobookVoice: null, voicePersona: chosen === 'male' ? 'male' : 'female', voicePersonaChosen: true })
+            else if (!signedIn && !FREE_MODE) { setSuperSheet(null); setAccountPrompt({ action: 'audio' }) }
+            else sheetPrefs({ ...displayPrefs, audiobookVoice: chosen, voicePersonaChosen: true })
+          }}
+          audiobookVersion={(!privateBook || ownEditions) && !ownEditions
+            ? prefs.audioFollowsPrimary === false ? (audioEdition ? readerEditionLabel(audioEdition) : prefs.audioEdition) : ui('sheet.followMain')
+            : null}
+          onAudiobookVersion={() => setSuperSheet('audioEdition')}
+          speed={listen.speed}
+          onSpeed={speed => { listen.setSpeed(speed) }}
+          onBack={() => { setSuperSheet(null); openSuperMenu() }}
+          onClose={() => setSuperSheet(null)}
+        />
+      })()}
+      {!frontispieceVisible && !(nr && superSheet === 'audio') && (
         <LabV2Sheet
           bookId={book.bookId || 'bible'}
           chapterNumber={book.chapterNumber}
@@ -8796,7 +8952,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       </div>
 
       <LabParagraphListen
-        enabled={continuousReader && !showPhoneChrome && !listenPlaybackUnavailable && !selectionPopup && !frontispieceVisible && !initialResolving && !tocOpen
+        enabled={!nr && continuousReader && !showPhoneChrome && !listenPlaybackUnavailable && !selectionPopup && !frontispieceVisible && !initialResolving && !tocOpen
           && (listen.playing || listen.pending || pausedTransportVisible)}
         chapterNumber={book.chapterNumber}
         voice={(listen.playing || listen.pending || pausedTransportVisible) && listen.follow.kind !== 'none' && listenSource.bookId === (book.bookId || 'bible')
@@ -8806,12 +8962,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       />
       <span className="lab-visually-hidden" role="status" aria-live="polite">{listen.loading ? 'Loading audio. Tap Play again to cancel.' : listen.buffering ? 'Loading audio.' : ''}</span>
       {!frontispieceVisible && <div className="lab-bottom-chrome" ref={bottomChromeRef} data-testid="lab-bottom-chrome" onPointerDown={() => { if (desktopPaging) setReaderControlsVisible(true) }}>
-      {listen.narration.status === 'loading' && listen.narration.waiting && listen.pending && <div className="lab-narration-inline" role="status" data-testid="lab-narration-preparing">
+      {!nr && listen.narration.status === 'loading' && listen.narration.waiting && listen.pending && <div className="lab-narration-inline" role="status" data-testid="lab-narration-preparing">
         {/* The ring the Play button shows, in the row; "Preparing narration…" stays for screen readers. */}
         <LabWait label={LAB_COPY.preparingNarration} size={18} live={false} testId="lab-narration-preparing-wait" />
         <button type="button" data-testid="lab-narration-cancel" onClick={listen.pause}>Cancel</button>
       </div>}
-      {listen.narration.status === 'error' && listen.narration.reason !== 'unauthenticated' && listen.narration.reason !== 'own_book_premium' && <div className="lab-narration-inline" role="status" data-testid="lab-narration-error">
+      {!nr && listen.narration.status === 'error' && listen.narration.reason !== 'unauthenticated' && listen.narration.reason !== 'own_book_premium' && <div className="lab-narration-inline" role="status" data-testid="lab-narration-error">
         <span title={listen.narration.message} aria-label={listen.narration.message}>{listen.narration.reason === 'unauthenticated'
           ? listen.narration.message
           : listen.narration.reason === 'budget_exhausted' ? 'Daily narration limit reached.'
@@ -8846,7 +9002,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           openContentsPassage({ chapterNumber: book.chapterNumber, paragraphIndex: recentChapterReturn.paragraphIndex, wordIndex: recentChapterReturn.wordIndex })
         }}>Continue from last position</button>
       )}
-      {showVoicePills && (
+      {showVoicePills && !nr && (
         <div className="lab-listen-pills" data-testid="lab-listen-pills">
           <button type="button" className="lab-listen-pill" data-testid="lab-back-to-voice" onClick={backToVoice}><span aria-hidden="true">↑</span> Back to the voice</button>
           <button type="button" className="lab-listen-pill is-primary" data-testid="lab-listen-from-here" onClick={listenFromHere}><span aria-hidden="true">▶</span> Listen from here</button>
@@ -8870,7 +9026,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           {nr && !(showPhoneChrome && FREE_MODE) ? (
             // The new reader's foot line (rules 5.8, 7.3): production's numbers and toggle.
             // Full screen (F036): no foot; the key hint stands under the book once, for 4 s.
-            <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
+            // While the audio ribbon is up it takes the foot's place (rules 5.8, 7.3): the line is not drawn at all.
+            nrRibbonUp ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
               hidden={!footProgressLabel || (fullscreen && !showPhoneChrome)} /></>
           ) : showPhoneChrome && FREE_MODE ? (
             // Free reading mode's bottom band (p-modern.jpg): Original | Modern in the centre, the page number on the right.
@@ -8916,7 +9073,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         </nav>
       )}
 
-      {desktopAudioBarActive && (
+      {nr && nrRibbonUp && nrRibbon}
+      {desktopAudioBarActive && !nr && (
         <section ref={desktopDockRef} className="lab-desktop-audio-dock" data-testid="lab-desktop-audio-dock" aria-label="Audio player">
           <button type="button" ref={speedButtonRef} className="lab-desktop-audio-speed" data-testid="lab-hearing-speed" aria-controls="lab-audio-speed-popover" onClick={() => setSpeedPopoverOpen(open => !open)} aria-label={`Playback speed ${listen.speed} times`} aria-expanded={speedPopoverOpen}>{listen.speed}×</button>
           <button type="button" data-testid="lab-hearing-back" onClick={() => listen.seek(-15)} aria-label="Back 15 seconds"><SkipIcon direction="back" /></button>
@@ -8950,7 +9108,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         </section>
       )}
 
-      {(audioBarActive || desktopAudioBarActive) && speedPopoverOpen && (
+      {!nr && (audioBarActive || desktopAudioBarActive) && speedPopoverOpen && (
         <LabAudioSpeedPopover speed={listen.speed} onChange={listen.setSpeed} anchorRef={speedButtonRef} desktop={!showPhoneChrome} />
       )}
 
@@ -8963,7 +9121,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           )}
         </aside>
       )}
-      {showPhoneBar && (
+      {showPhoneBar && !nr && (
         <footer className={`lab-phone-bar${phonePausedCloseAllowed ? ' is-swipe-closable' : ''}`} data-testid="lab-phone-bar" ref={phoneBarSwipe.ref} {...phoneBarSwipe.handlers}>
           <div className={`lab-phone-bar-row ${audioBarActive ? 'is-audio has-5' : 'is-read has-3'}`}>
             {audioBarActive ? (
@@ -9093,7 +9251,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         hideToggle
       />
 
-      {audioUnavailableNotice && <div className="lab-audio-unavailable" role="status">
+      {audioUnavailableNotice && !nr && <div className="lab-audio-unavailable" role="status">
         <span>{audioHeld && !isAudioHeld(book.bookId || 'bible', audioEditionKey) ? 'Audio is temporarily unavailable for this chapter. Other chapters are available. You can keep reading.' : 'Audio is temporarily unavailable for this edition. You can keep reading.'}</span>
         <button type="button" onClick={() => setAudioUnavailableNotice(false)} aria-label="Dismiss audio notice">×</button>
       </div>}
