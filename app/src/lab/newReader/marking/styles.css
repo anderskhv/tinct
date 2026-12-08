@@ -276,3 +276,145 @@
    the stroke"). Production's Night word colour would otherwise stand. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] [data-testid="nr-text"],
 [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] [data-testid="nr-text"] .lab-hearing-word { color: var(--nr-ink); }
+
+/* ── Margin numbers on the spread (measurements.md "Margin numbers", "Margin numbers and closed notes") ───────────── */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-numbers { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number {
+  position: fixed;
+  width: var(--nr-margin-number-w);
+  height: var(--nr-type-margin-number-line);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 var(--nr-type-margin-number-size)/var(--nr-type-margin-number-line) var(--nr-font-book);
+  letter-spacing: var(--nr-type-margin-number-track);
+  font-variant-numeric: tabular-nums;
+  color: var(--nr-note-ai);
+  cursor: pointer;
+  pointer-events: auto;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-left { text-align: right; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-right { text-align: left; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-mine { color: var(--nr-note-mine); }
+/* A hit area one line high and 44px wide, centred on the figure (designer default, measurements.md § 4). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number::before { content: ""; position: absolute; left: -7px; right: -7px; top: -8px; bottom: -8px; }
+
+/* ── Cards on the spread: your note (measurements.md "Card: your note") ──────────────────────────────────────── */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card {
+  position: fixed;
+  z-index: 200;
+  box-sizing: border-box;
+  width: 400px;
+  padding: 14px 18px 12px;
+  border-radius: var(--nr-r-card);
+  background: var(--nr-card);
+  color: var(--nr-ink);
+  box-shadow: var(--nr-sh-card);
+  font: 400 16px var(--nr-font-book);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card { box-shadow: inset 3px 0 0 var(--nr-note-mine-rule), var(--nr-sh-card); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-arrow {
+  position: absolute;
+  left: var(--nr-arrow-x, 40px);
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  background: var(--nr-card);
+  transform: rotate(45deg);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-above .nr-card-arrow { bottom: -6px; box-shadow: 1px 1px 0 rgba(32,26,19,.14); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-below .nr-card-arrow { top: -6px; box-shadow: -1px -1px 0 rgba(32,26,19,.14); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 19px;
+  font: 400 var(--nr-type-label-size) var(--nr-font-book);
+  letter-spacing: var(--nr-type-label-track);
+  font-variant: small-caps;
+  text-transform: lowercase;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-grip { color: #b3aa98; letter-spacing: 0; cursor: grab; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-number { font-weight: 500; letter-spacing: 0; color: var(--nr-note-mine); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-tools { margin-left: auto; display: flex; gap: 6px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-icon {
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nr-placeholder);
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-icon svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-body { position: relative; max-height: 250px; overflow-y: auto; margin-top: 26px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input {
+  min-height: 21px;
+  outline: none;
+  font: italic 400 16px var(--nr-font-book);
+  color: var(--nr-ink-note);
+  white-space: pre-wrap;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input:empty::before { content: attr(data-placeholder); color: var(--nr-placeholder); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tools { display: flex; align-items: center; gap: 16px; height: 18px; margin-top: 26px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tool {
+  appearance: none;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  font: 400 13.5px var(--nr-font-ui);
+  color: var(--nr-meta);
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tool.is-bold { font-weight: 700; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tool.is-italic { font-style: italic; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tool.is-ask {
+  margin-left: auto;
+  font: 400 13.5px var(--nr-font-book);
+  letter-spacing: 1.89px;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  color: var(--nr-accent);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-ast { letter-spacing: 0; }
+
+/* ── The undo line (measurements.md "Note removed · undo"): in the foot's place ───────────────────────────────── */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-undo-line { font: italic 400 15px/21.75px var(--nr-font-book); color: var(--nr-chrome); white-space: nowrap; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-undo-sep { color: var(--nr-quiet-sep-room); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-undo-action {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: normal 400 15px/21.75px var(--nr-font-book);
+  letter-spacing: 1.8px;
+  font-variant: small-caps;
+  color: var(--nr-quiet-link-room);
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-undo-line.is-phone { font-size: 14px; line-height: 20.3px; color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-undo-line.is-phone .nr-undo-sep { color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-undo-line.is-phone .nr-undo-action { font-size: 14px; line-height: 20.3px; letter-spacing: 1.68px; color: var(--nr-accent); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-undo-line.is-margin {
+  position: fixed;
+  left: var(--nr-sheet-x);
+  bottom: 0;
+  z-index: 60;
+  width: var(--nr-sheet-w);
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 23.2px;
+  color: var(--nr-meta);
+  background: linear-gradient(rgba(228,221,205,0), var(--nr-room-margin) 40%);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-undo-line.is-margin .nr-undo-sep { color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-undo-line.is-margin .nr-undo-action { font-size: 16px; line-height: 23.2px; letter-spacing: 1.92px; color: var(--nr-accent); }

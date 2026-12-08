@@ -108,7 +108,7 @@ export interface SelectionPopupProps {
   /** One in-card persistence status for a shared contextual answer. */
   saveError?: boolean
   /** The new reader's switch is on (newReaderMarkingSeam.ts): its bar, with Share as image for any selection. */
-  newReaderBar?: { onShare?: () => void }
+  newReaderBar?: { onShare?: () => void; onNote?: () => void }
 }
 
 /** A passage quoted in the note editor, cut at 120 characters with … (margin.js cut). */
@@ -498,7 +498,7 @@ export function SelectionPopup({
           onColorClick(color)
         }}
         onSwatch={color => { remember(color); onColorClick(color) }}
-        onNote={() => requestNote(currentHighlightColor ?? lastColor)}
+        onNote={() => (newReaderBar.onNote ? newReaderBar.onNote() : requestNote(currentHighlightColor ?? lastColor))}
         onRemove={() => { if (markId) (selection.highlightIds ?? [markId]).forEach(id => onDeleteHighlight?.(id)); dismissPopup() }}
       />
     )

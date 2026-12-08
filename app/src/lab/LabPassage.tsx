@@ -1185,7 +1185,7 @@ export function LabPassage({
                           {...(nrMarking && mark ? nrMarking.wordAttributes(mark, nrOpenMark) : null)}
                         >
                           {spacing}
-                          {nrMarking && mark && (lineIndex === 0 && wordIndex === 0 || (paragraphIndex === mark.paragraphIndex && absoluteWord === mark.fromWord))
+                          {nrMarking && mark && paragraphIndex === mark.paragraphIndex && absoluteWord === mark.fromWord
                             ? <span {...nrMarking.markAttributes(mark)}>{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}</span>
                             : renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}
                         </span>
