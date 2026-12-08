@@ -546,15 +546,15 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-progress"] { font-size: var(--nr-type-foot-size); }
 
 /* ── Notes & highlights: S3's parts (N-18, R-111, R-115; F137–F140) ────────────────────────────────────────────── */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-count { margin: 12px 4px 4px; font: 400 14px var(--nr-font-book); color: var(--nr-meta); font-variant-numeric: tabular-nums; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter { border-bottom: 1px solid var(--nr-panel-line); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-count { margin: 10px 0 2px; font: 400 13px var(--nr-font-ui); color: var(--nr-meta); font-variant-numeric: tabular-nums; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter.is-open .nr-notes-chapter-row { border-bottom: 1px solid var(--nr-panel-line); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-row {
   appearance: none;
   display: flex;
   align-items: baseline;
   width: 100%;
   margin: 0;
-  padding: 10px 28px 10px 0;
+  padding: 8px 0;
   border: 0;
   background: none;
   color: var(--nr-ink);
@@ -562,10 +562,25 @@
   text-align: left;
   cursor: pointer;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-no { flex: 0 0 30px; font-variant-numeric: tabular-nums; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-no { flex: 0 0 30px; color: var(--nr-meta); font-variant-numeric: tabular-nums; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-c.is-phone .nr-notes-chapter-no { flex-basis: 22px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-title { flex: 1; font-style: italic; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-count { margin-left: 12px; font-size: 14px; color: var(--nr-meta); font-variant-numeric: tabular-nums; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-caret { margin-left: 10px; font-size: 11px; color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-count { margin-left: 12px; font: 400 13px var(--nr-font-ui); color: var(--nr-meta); font-variant-numeric: tabular-nums; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-caret { flex: 0 0 auto; margin-left: 10px; font: 400 12px var(--nr-font-book); color: var(--nr-meta); }
+/* A highlight's quote in the list carries its marker (measurements.md "Marker stroke under a quoted passage"): the
+   colour's ink as a rough wash on the words. A note's quote is plain; its note carries the gold rule. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color] .nr-c-nq {
+  display: inline;
+  padding: 0 3px;
+  border-radius: 2px 7px 3px 8px / 5px 3px 7px 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="gold"] .nr-c-nq { background: var(--nr-hl-ochre); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="rose"] .nr-c-nq { background: var(--nr-hl-rose); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="sage"] .nr-c-nq { background: var(--nr-hl-sage); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="sky"] .nr-c-nq { background: var(--nr-hl-sky); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="lavender"] .nr-c-nq { background: var(--nr-hl-lavender); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry { position: relative; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-bin {
   appearance: none;
