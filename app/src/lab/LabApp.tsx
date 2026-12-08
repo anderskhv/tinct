@@ -7499,6 +7499,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return anchor
   }
   const nrAiAccount = { signedIn, getToken: async () => authToken ?? await readSupabaseAccessToken() }
+  // A guest's eleventh AI action (N-34, R-185): the question stays in the field, the card says why (part c's line).
+  const [nrGuestLine, setNrGuestLine] = useState<string | null>(null)
+  const nrGuestGate = (key: string, text: string): boolean => {
+    if (!nrAi || signedIn || !nrAi.nrGuestLimited(false)) return true
+    nrAi.nrKeepQuestion(key, text)
+    setNrGuestLine(key)
+    return false
+  }
+  const nrGuestLineFor = (key: string) => nrAi && nrGuestLine === key ? (() => {
+    const hrefs = nrAi.nrGuestLimitHrefs()
+    return <nrAi.NrGuestLimitLine createHref={hrefs.create} signInHref={hrefs.signIn} onLeave={() => notePlace('hide')} />
+  })() : null
   const nrSourceOf = () => userBook
     ? { kind: 'own-text' as const, bookId: userBook.bookId, ownHex: userBook.hex, converter: userBook.edition.converter, editionKey: ownSourceEditionKey(userBook.edition) as 'own' | 'own-en' | 'own-da' }
     : { kind: 'catalogue' as const, bookId: book.bookId || 'bible' }
@@ -7552,11 +7564,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       pending={ask.typedLoading && (card.kind === 'ask' || turns.length > 0)}
       waitLine={wait}
       onClose={closePhoneCard}
+      after={nrGuestLineFor(key)}
       field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone'} value={draft}
         placeholder={card.kind === 'define' ? ui('nr.ai.defineAsk') : card.kind === 'ask' ? ui('bar.askLabel') : undefined}
         autoFocus={card.kind === 'ask'}
         onChange={text => { dictation.stop(); setDraft(text) }}
-        onSend={text => sendPhoneFollow(word ? { ...passage, text: word } : passage, text)}
+        onSend={text => { if (nrGuestGate(key, text)) sendPhoneFollow(word ? { ...passage, text: word } : passage, text) }}
         onMic={handleMic} micOn={dictation.state !== 'idle'} onTalk={nrTalkAbout(passage)} disabled={ask.typedLoading} />}</WithDraft>} />
   }
   // A saved AI card opened again from its margin number (R-110): the same answer, never asked again.
