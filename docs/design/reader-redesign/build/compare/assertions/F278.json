@@ -1,0 +1,353 @@
+{
+ "frame": "F278",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 521.75,
+    "y": 17,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Chapter 1 — Loomings",
+   "box": {
+    "x": 623.5,
+    "y": 17.5,
+    "width": 138.5,
+    "height": 21
+   }
+  },
+  {
+   "name": "edition in the top bar",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "· original · 1851 ∨",
+   "box": {
+    "x": 772,
+    "y": 18.5,
+    "width": 146.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the book",
+   "selector": "[data-testid=\"nr-book\"]",
+   "box": {
+    "x": 64,
+    "y": 97,
+    "width": 1312,
+    "height": 720
+   }
+  },
+  {
+   "name": "left page",
+   "selector": "[data-testid=\"nr-page-left\"]",
+   "box": {
+    "x": 64,
+    "y": 97,
+    "width": 656,
+    "height": 720
+   }
+  },
+  {
+   "name": "right page",
+   "selector": "[data-testid=\"nr-page-right\"]",
+   "box": {
+    "x": 720,
+    "y": 97,
+    "width": 656,
+    "height": 720
+   }
+  },
+  {
+   "name": "left running head",
+   "selector": "[data-testid=\"nr-running-head-left\"]",
+   "text": "moby-dick",
+   "box": {
+    "x": 64,
+    "y": 133,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "right running head",
+   "selector": "[data-testid=\"nr-running-head-right\"]",
+   "text": "loomings",
+   "box": {
+    "x": 720,
+    "y": 133,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "left folio",
+   "selector": "[data-testid=\"nr-folio-left\"]",
+   "text": "2",
+   "box": {
+    "x": 64,
+    "y": 772,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "right folio",
+   "selector": "[data-testid=\"nr-folio-right\"]",
+   "text": "3",
+   "box": {
+    "x": 720,
+    "y": 771,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region 1",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 138,
+    "y": 167,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "text region 2",
+   "selector": "[data-testid=\"nr-text\"]",
+   "index": 1,
+   "box": {
+    "x": 770,
+    "y": 167,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "chat",
+   "selector": "[data-testid=\"nr-chat\"]",
+   "box": {
+    "x": 1000,
+    "y": 56,
+    "width": 440,
+    "height": 800
+   }
+  },
+  {
+   "name": "join between the bar and the panel",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "box": {
+    "x": 984,
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "dot between book title and chapter",
+   "selector": "[data-testid=\"nr-header-sep\"]",
+   "text": "·"
+  },
+  {
+   "name": "Aa in the top bar",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa"
+  },
+  {
+   "name": "the t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "top bar in the panel's colour while the panel is open (rule 9.2c)",
+   "selector": "[data-testid=\"nr-header\"]",
+   "style": {
+    "background-color": "token:nr-panel"
+   }
+  },
+  {
+   "name": "the word \"primer\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-primer\"]",
+   "text": "primer",
+   "domText": "Primer"
+  },
+  {
+   "name": "the word \"summary\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-summary\"]",
+   "text": "summary",
+   "domText": "Summary"
+  },
+  {
+   "name": "panel paper, same colour as the bar (rule 9.2c)",
+   "selector": "[data-testid=\"nr-chat\"]",
+   "style": {
+    "background-color": "token:nr-panel",
+    "border-bottom-left-radius": "token:nr-r-panel",
+    "border-top-left-radius": "0px"
+   }
+  },
+  {
+   "name": "chat label",
+   "selector": "[data-testid=\"nr-chat\"] [data-testid=\"nr-chat-label\"]",
+   "text": "⁂ chat",
+   "domText": "⁂ Chat"
+  },
+  {
+   "name": "minimise",
+   "selector": "[data-testid=\"nr-chat\"] [data-testid=\"nr-chat-minimise\"]",
+   "text": "–"
+  },
+  {
+   "name": "close (×)",
+   "selector": "[data-testid=\"nr-chat\"] [data-testid=\"nr-chat-close\"]",
+   "text": "×"
+  },
+  {
+   "name": "chapter divider in the thread",
+   "selector": "[data-testid=\"nr-chat-divider\"]",
+   "index": 0,
+   "text": "chapter 1 — loomings"
+  },
+  {
+   "name": "your question",
+   "selector": "[data-testid=\"nr-chat-question\"]",
+   "index": 0,
+   "text": "Why does he call going to sea his “substitute for pistol and ball”?",
+   "style": {
+    "font-style": "italic",
+    "background-color": "token:nr-bubble"
+   }
+  },
+  {
+   "name": "answer",
+   "selector": "[data-testid=\"nr-chat-answer\"]",
+   "index": 0,
+   "text": "Because the alternative he is joking about is suicide. Cato, the Roman statesman, fell on his sword rather than live under Caesar; when the gloom gets that bad, Ishmael takes a ship instead. “With a philosophical flourish Cato throws himself upon his sword; I quietly take to the ship.”"
+  },
+  {
+   "name": "your question",
+   "selector": "[data-testid=\"nr-chat-question\"]",
+   "index": 1,
+   "text": "Who are the Manhattoes?",
+   "style": {
+    "font-style": "italic",
+    "background-color": "token:nr-bubble"
+   }
+  },
+  {
+   "name": "answer",
+   "selector": "[data-testid=\"nr-chat-answer\"]",
+   "index": 1,
+   "text": "An old name for the people of Manhattan. “Your insular city of the Manhattoes” is New York: an island ringed by wharves, the way coral reefs ring the Indian isles."
+  },
+  {
+   "name": "the ask field",
+   "selector": "[data-testid=\"nr-chat-input\"]",
+   "style": {
+    "border-top-color": "token:nr-field-line",
+    "background-color": "token:nr-field-fill",
+    "border-top-left-radius": "18px"
+   }
+  },
+  {
+   "name": "quiet line (rule 12.2)",
+   "selector": "[data-testid=\"nr-notice\"][data-notice=\"guest-limit\"]",
+   "text": "Create a free account to keep using AI. Your question is kept. · create one · sign in",
+   "style": {
+    "font-style": "italic",
+    "color": "token:nr-meta",
+    "font-family~": "EB Garamond"
+   }
+  },
+  {
+   "name": "the line under the book stays while a panel is open (rule 5.8)",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "box": {
+    "x": 0,
+    "y": 852,
+    "width": 1440,
+    "height": 18
+   },
+   "text": "14% of chapter"
+  },
+  {
+   "name": "right page: no padding, no line while a panel is open (rule 2.3)",
+   "selector": "[data-testid=\"nr-page-right\"]",
+   "style": {
+    "padding-top": "0px",
+    "padding-bottom": "0px",
+    "border-bottom-width": "0px"
+   }
+  }
+ ],
+ "accept": [
+  {
+   "rect": [
+    560,
+    848,
+    320,
+    26
+   ],
+   "reason": "ERRATA (rule 5.8): the line under the book stays while a panel is open; the picture leaves it out"
+  },
+  {
+   "rect": [
+    720,
+    812,
+    656,
+    6
+   ],
+   "reason": "ERRATA (rule 2.3): no padding and no line at the right page's foot while a panel is open"
+  }
+ ]
+}

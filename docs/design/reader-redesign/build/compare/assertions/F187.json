@@ -1,0 +1,392 @@
+{
+ "frame": "F187",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 499,
+    "y": 17,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Chapter 4 — The Counterpane",
+   "box": {
+    "x": 600.75,
+    "y": 17.5,
+    "width": 184,
+    "height": 21
+   }
+  },
+  {
+   "name": "edition in the top bar",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "· original · 1851 ∨",
+   "box": {
+    "x": 794.75,
+    "y": 18.5,
+    "width": 146.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the book",
+   "selector": "[data-testid=\"nr-book\"]",
+   "box": {
+    "x": 64,
+    "y": 97,
+    "width": 1312,
+    "height": 720
+   }
+  },
+  {
+   "name": "left page",
+   "selector": "[data-testid=\"nr-page-left\"]",
+   "box": {
+    "x": 64,
+    "y": 97,
+    "width": 656,
+    "height": 720
+   }
+  },
+  {
+   "name": "right page",
+   "selector": "[data-testid=\"nr-page-right\"]",
+   "box": {
+    "x": 720,
+    "y": 97,
+    "width": 656,
+    "height": 720
+   }
+  },
+  {
+   "name": "left running head",
+   "selector": "[data-testid=\"nr-running-head-left\"]",
+   "text": "moby-dick",
+   "box": {
+    "x": 64,
+    "y": 133,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "right running head",
+   "selector": "[data-testid=\"nr-running-head-right\"]",
+   "text": "the counterpane",
+   "box": {
+    "x": 720,
+    "y": 133,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "left folio",
+   "selector": "[data-testid=\"nr-folio-left\"]",
+   "text": "42",
+   "box": {
+    "x": 64,
+    "y": 772,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "right folio",
+   "selector": "[data-testid=\"nr-folio-right\"]",
+   "text": "43",
+   "box": {
+    "x": 720,
+    "y": 771,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region 1",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 138,
+    "y": 167,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "text region 2",
+   "selector": "[data-testid=\"nr-text\"]",
+   "index": 1,
+   "box": {
+    "x": 770,
+    "y": 167,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "catch-up card",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]",
+   "box": {
+    "x": 990,
+    "y": 56,
+    "width": 450,
+    "height": 446
+   }
+  },
+  {
+   "name": "join between the bar and the panel",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "box": {
+    "x": 974,
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "dot between book title and chapter",
+   "selector": "[data-testid=\"nr-header-sep\"]",
+   "text": "·"
+  },
+  {
+   "name": "Aa in the top bar",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa"
+  },
+  {
+   "name": "the t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "top bar in the panel's colour while the panel is open (rule 9.2c)",
+   "selector": "[data-testid=\"nr-header\"]",
+   "style": {
+    "background-color": "token:nr-panel"
+   }
+  },
+  {
+   "name": "panel paper, same colour as the bar (rule 9.2c)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]",
+   "style": {
+    "background-color": "token:nr-panel",
+    "border-bottom-left-radius": "token:nr-r-panel",
+    "border-top-left-radius": "0px"
+   }
+  },
+  {
+   "name": "card label",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-card-label\"]",
+   "text": "⁂ catch me up",
+   "domText": "⁂ Catch me up"
+  },
+  {
+   "name": "minimise",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-card-minimise\"]",
+   "text": "–"
+  },
+  {
+   "name": "close (×)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-card-close\"]",
+   "text": "×"
+  },
+  {
+   "name": "the ask field",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-card-input\"]",
+   "style": {
+    "border-top-color": "token:nr-field-line",
+    "background-color": "token:nr-field-fill",
+    "border-top-left-radius": "token:nr-r-field"
+   },
+   "attrs": {
+    "placeholder": "Ask a follow-up"
+   }
+  },
+  {
+   "name": "catch-up entries",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-catch-up-entry\"]",
+   "count": 4
+  },
+  {
+   "name": "catch-up entry 1",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-catch-up-entry\"]",
+   "index": 0,
+   "text": "chapter 1 · loomings Ishmael goes to sea whenever he feels grim; this time he signs on for a whaling voyage."
+  },
+  {
+   "name": "catch-up entry 2",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-catch-up-entry\"]",
+   "index": 1,
+   "text": "chapter 2 · the carpet-bag He reaches New Bedford on a December Saturday, too late for the Nantucket packet, and looks for a cheap bed."
+  },
+  {
+   "name": "catch-up entry 3",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-catch-up-entry\"]",
+   "index": 2,
+   "text": "chapter 3 · the spouter-inn At the Spouter-Inn the landlord, Peter Coffin, gives him half of a harpooneer’s bed. The harpooneer comes in late: Queequeg, tattooed, with a tomahawk pipe, back from selling an embalmed head. Ishmael settles it: “Better sleep with a sober cannibal than a drunken Christian.”"
+  },
+  {
+   "name": "catch-up entry 4",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-catch-up-entry\"]",
+   "index": 3,
+   "text": "you are here Chapter 4 — The Counterpane, 34% in",
+   "attrs": {
+    "data-here": "true"
+   }
+  },
+  {
+   "name": "running head left fades to .78 while a card is open (rule 5.6, M-15)",
+   "selector": "[data-testid=\"nr-running-head-left\"]",
+   "style": {
+    "opacity": "0.78"
+   }
+  },
+  {
+   "name": "running head right fades to .78 while a card is open (rule 5.6, M-15)",
+   "selector": "[data-testid=\"nr-running-head-right\"]",
+   "style": {
+    "opacity": "0.78"
+   }
+  },
+  {
+   "name": "folio left fades to .78 while a card is open (rule 5.6, M-15)",
+   "selector": "[data-testid=\"nr-folio-left\"]",
+   "style": {
+    "opacity": "0.78"
+   }
+  },
+  {
+   "name": "folio right fades to .78 while a card is open (rule 5.6, M-15)",
+   "selector": "[data-testid=\"nr-folio-right\"]",
+   "style": {
+    "opacity": "0.78"
+   }
+  },
+  {
+   "name": "the line under the book stays while a panel is open (rule 5.8)",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "box": {
+    "x": 0,
+    "y": 852,
+    "width": 1440,
+    "height": 18
+   },
+   "text": "34% of chapter"
+  },
+  {
+   "name": "right page: no padding, no line while a panel is open (rule 2.3)",
+   "selector": "[data-testid=\"nr-page-right\"]",
+   "style": {
+    "padding-top": "0px",
+    "padding-bottom": "0px",
+    "border-bottom-width": "0px"
+   }
+  }
+ ],
+ "accept": [
+  {
+   "rect": [
+    64,
+    133,
+    656,
+    17
+   ],
+   "reason": "rule 5.6, M-15: page furniture fades to .78 while a card is open; the picture draws it at full strength"
+  },
+  {
+   "rect": [
+    720,
+    133,
+    656,
+    17
+   ],
+   "reason": "rule 5.6, M-15: page furniture fades to .78 while a card is open; the picture draws it at full strength"
+  },
+  {
+   "rect": [
+    64,
+    772,
+    656,
+    17
+   ],
+   "reason": "rule 5.6, M-15: page furniture fades to .78 while a card is open; the picture draws it at full strength"
+  },
+  {
+   "rect": [
+    720,
+    771,
+    656,
+    17
+   ],
+   "reason": "rule 5.6, M-15: page furniture fades to .78 while a card is open; the picture draws it at full strength"
+  },
+  {
+   "rect": [
+    560,
+    848,
+    320,
+    26
+   ],
+   "reason": "ERRATA (rule 5.8): the line under the book stays while a panel is open; the picture leaves it out"
+  },
+  {
+   "rect": [
+    720,
+    812,
+    656,
+    6
+   ],
+   "reason": "ERRATA (rule 2.3): no padding and no line at the right page's foot while a panel is open"
+  }
+ ]
+}

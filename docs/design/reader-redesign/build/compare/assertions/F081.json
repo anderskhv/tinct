@@ -1,0 +1,162 @@
+{
+ "frame": "F081",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "1 · Loomings ∨",
+   "box": {
+    "x": 119.75,
+    "y": 57.5,
+    "width": 125.5,
+    "height": 27
+   }
+  },
+  {
+   "name": "progress line",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "page 3 of 20 · 11% of chapter",
+   "box": {
+    "x": 0,
+    "y": 801,
+    "width": 390,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 627
+   }
+  },
+  {
+   "name": "note card",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]",
+   "box": {
+    "x": 0,
+    "y": 660,
+    "width": 390,
+    "height": 184
+   }
+  },
+  {
+   "name": "dot between book title and chapter pill",
+   "selector": "[data-testid=\"nr-header-sep\"]",
+   "text": "·"
+  },
+  {
+   "name": "the t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "the word \"primer\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-primer\"]",
+   "text": "primer",
+   "domText": "Primer"
+  },
+  {
+   "name": "the word \"summary\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-summary\"]",
+   "text": "summary",
+   "domText": "Summary"
+  },
+  {
+   "name": "the card's paper",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]",
+   "style": {
+    "background-color": "token:nr-sheet",
+    "border-top-left-radius": "token:nr-r-sheet-answer",
+    "border-bottom-left-radius": "0px"
+   }
+  },
+  {
+   "name": "card label",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-label\"]",
+   "text": "your note"
+  },
+  {
+   "name": "minimise the note card",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-minimise\"]",
+   "text": "–"
+  },
+  {
+   "name": "delete the note",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-remove\"]",
+   "count": 1
+  },
+  {
+   "name": "the text of your note",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-input\"]",
+   "text": "He makes running away to sea sound like a cure. Narcissus is the key he hands us: we go to the water to look at ourselves.",
+   "style": {
+    "font-style": "italic",
+    "color": "token:nr-ink-note"
+   }
+  },
+  {
+   "name": "note tools: bold, italic, list, ask",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-note-tools\"]",
+   "text": "B I • ⁂ ask"
+  }
+ ],
+ "accept": [
+  {
+   "rect": [
+    22,
+    690,
+    117.25,
+    21
+   ],
+   "reason": "ERRATA F081, rule 11.6: the label reads \"your note\""
+  }
+ ]
+}
