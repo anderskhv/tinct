@@ -14,8 +14,10 @@ export interface NrLeaf {
   folio?: string | null
 }
 
-export function NrSpreadBook({ left, right }: { left: NrLeaf; right: NrLeaf }) {
-  return <div className="nr-book" data-testid="nr-book" aria-hidden="true">
+export function NrSpreadBook({ left, right, motion }: { left: NrLeaf; right: NrLeaf
+  /** How the pages change (S7b, rule 17.3): "fade" under reduced motion, "none" in e-ink; absent for the turn. */
+  motion?: 'fade' | 'none' }) {
+  return <div className="nr-book" data-testid="nr-book" data-motion={motion} aria-hidden="true">
     <div className="nr-cloth" />
     <div className="nr-block" />
     <div className={`nr-page is-left${left.blank ? ' is-blank' : ''}`} data-testid="nr-page-left">

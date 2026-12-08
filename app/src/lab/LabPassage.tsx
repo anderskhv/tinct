@@ -659,7 +659,8 @@ export function LabPassage({
   // On the phone the head stands inside the page's column, as on the spread: the column is the text block
   // (measurements.md "Phone upright", 338 × 627). The hidden measuring copies keep it above the column; neither the
   // column nor its stage starts a formatting context there (newReader/core/styles.css), so both lay out alike.
-  const headInColumn = desktopSpread || newReader?.layout === 'phone'
+  // One page in a narrow window or on a tablet upright (S7b) sets its head in the column as the spread does.
+  const headInColumn = desktopSpread || newReader?.layout === 'phone' || newReader?.pane === 'one' || newReader?.pane === 'tall'
   const nrParagraph = (paragraphIndex: number, resumed: boolean) => newReader
     ? { 'data-testid': 'nr-paragraph', 'data-paragraph': paragraphIndex, 'data-chapter': chapterNumber, 'data-anchor-id': `${chapterNumber}:${paragraphIndex}`,
       'data-nr-resumed': resumed ? 'true' : undefined, 'data-nr-poetry': poetryLineKind(paragraphs, paragraphIndex) ?? undefined,

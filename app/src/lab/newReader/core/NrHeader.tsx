@@ -38,6 +38,8 @@ export interface NrHeaderProps {
   play?: { label: string; disabled?: boolean; busy?: boolean; icon: 'play' | 'pause' | 'stop' | 'wait'; onPress: () => void } | null
   onAa?: (() => void) | null
   t: { open: boolean; spin: boolean; onSpinEnd?: () => void; onToggle: () => void; dot?: boolean }
+  /** S7b: the desktop chapter part carries no ∨ (free mode: the switch names the edition, F327). Default true. */
+  chapterChevron?: boolean
   /** Anything a later slice lays into the bar (the free-mode switch, S7). */
   extra?: ReactNode
 }
@@ -179,7 +181,7 @@ export function NrHeader(props: NrHeaderProps) {
       ) : (
         <button type="button" className="nr-header-chapter" data-testid="nr-header-chapter"
           aria-label={props.chapter ? t('top.contentsAt', { chapter: props.chapter }) : t('top.contents')} aria-haspopup="dialog" aria-expanded={props.open?.chapter ?? false} onClick={props.onChapter}>
-          {props.chapter}{!editionPart && <span className="nr-header-chevron" aria-hidden="true"> ∨</span>}
+          {props.chapter}{!editionPart && props.chapterChevron !== false && <span className="nr-header-chevron" aria-hidden="true"> ∨</span>}
         </button>
       )}
       {editionPart && <button type="button" className="nr-header-edition" data-testid="nr-header-edition"

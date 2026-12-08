@@ -24,7 +24,7 @@
     {"name": "margin number 4", "selector": "[data-testid=\"nr-margin-number\"][data-number=\"4\"]", "attrs": {"data-compare": "anchored"}, "anchored": {"dy": 5}, "box": {"x": 98, "y": 670.25, "width": 30, "height": 13.5}, "style": {"font-size": "token:nr-type-margin-number-size"}},
     {"name": "margin number 5", "selector": "[data-testid=\"nr-margin-number\"][data-number=\"5\"]", "attrs": {"data-compare": "anchored"}, "anchored": {"dy": 5}, "box": {"x": 1318, "y": 377.75, "width": 30, "height": 13.5}, "style": {"font-size": "token:nr-type-margin-number-size"}},
     {"name": "margin number 6", "selector": "[data-testid=\"nr-margin-number\"][data-number=\"6\"]", "attrs": {"data-compare": "anchored"}, "anchored": {"dy": 5}, "box": {"x": 1318, "y": 670.25, "width": 30, "height": 13.5}, "style": {"font-size": "token:nr-type-margin-number-size"}},
-    {"name": "focus ring on t, on the dark bar (rule 17.1, erratum F304)", "selector": "[data-testid=\"nr-header-t\"]", "style": {"outline-style": "solid", "outline-width": "2px", "outline-offset": "2px", "outline-color": "token:nr-focus-ring-on-dark"}},
+    {"name": "focus ring on t, on the dark bar (rule 17.1, erratum F304)", "selector": "[data-testid=\"nr-header-t\"]", "style": {"outline-style": "solid", "outline": "2px solid #6fa8c4", "outline-offset": "2px", "outline-color": "token:nr-focus-ring-on-dark"}},
     {"name": "the name and key of t (R-174)", "selector": "[data-testid=\"nr-tooltip\"]", "text": "Tinct menu: chat, talk, settings · t", "style": {"background-color": "token:nr-tooltip-fill"}},
     {"name": "t is focused", "selector": "[data-testid=\"nr-header-t\"]:focus-visible", "count": 1},
     {"name": "book text face and size (rule 2.1, 2.9)", "selector": "[data-testid=\"nr-text\"]", "style": {"font-family~": "EB Garamond", "font-size": "token:nr-text-spread-size"}},
@@ -33,5 +33,5 @@
     {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"}
   ],
-  "accept": []
+  "accept": [{"rect": [1390, 6, 40, 44], "reason": "Erratum F304, rule 17.1: the frame draws the focus ring 5px from the t; the build draws it 2px from it (outline-offset asserted above)."}]
 }

@@ -25,6 +25,8 @@ export { nrEditionName, chapterParts, headerChapterLabel, runningHeadName, chapt
 export { displayTitle, displayShortTitle } from '../displayTitles'
 export { nrDisplayPin } from '../nrDisplayPin'
 export type { NrSeam, NrLayout, NrChapterRef } from './seam'
+// S7b (tablet, narrow window, accessibility, free mode, failed pages, edge cases): ../editions/edges.
+export * from '../editions/edges'
 // Slice S7 (editions): its components and helpers travel in the same chunk.
 export * from '../editions'
 

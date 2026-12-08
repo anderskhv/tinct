@@ -72,18 +72,19 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   }, [])
   const motif = initialMotif(seam?.bookId ?? '', printedChapterNumber(title, chapterNumber))
   const drawing = letter ? initialSvg(letter, motif, uid) : null
-  const firstVisitHint = !!seam?.firstVisit && !seam.freeMode && chapterNumber === seam.liveChapter
+  // Free mode keeps the first-visit hint, without the primer line (production's free mode; STATES.md F327 change 5).
+  const firstVisitHint = !!seam?.firstVisit && chapterNumber === seam.liveChapter
   const hint = firstVisitHint && (layout === 'phone' ? t('nr.hintPhone') : t('start.firstHintDesktop'))
   return <header
     ref={ref}
-    className={`lab-passage-header nr-chapter-head${letter ? ' has-initial' : ''}${bookTitle ? ' has-book-title' : ''}`}
+    className={`lab-passage-header nr-chapter-head${letter ? ' has-initial' : ''}${bookTitle ? ' has-book-title' : ''}${seam?.initialLines === 2 ? ' has-two-line-initial' : ''}`}
     data-testid={measuring ? undefined : 'nr-chapter-head'}
     data-chapter={chapterNumber}
   >
     {seam?.headBefore?.(chapterNumber, measuring)}
     {hint && (layout === 'margin' || layout === 'sideways') && <p className="nr-first-hint is-sheet" data-testid={measuring ? undefined : 'nr-first-hint'}>{hint}</p>}
     {bookTitle && <>
-      <div className="nr-head-book" data-testid={measuring ? undefined : 'nr-head-book'}>{ownLines?.book ?? seam?.bookTitle ?? ''}</div>
+      <div className={`nr-head-book${seam?.titleFit ? ` is-${seam.titleFit}` : ''}`} data-testid={measuring ? undefined : 'nr-head-book'}>{ownLines?.book ?? seam?.bookTitle ?? ''}</div>
       <div className="nr-head-rule" aria-hidden="true" />
     </>}
     <h1 className="lab-passage-headline nr-head-chapter" data-testid={measuring ? undefined : 'nr-head-chapter'}>{lines.unit}</h1>
@@ -112,7 +113,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
       unit={lines.unit} name={lines.name} primer={!seam?.freeMode && !seam?.headSource} drawing={letter ? initialSvg(letter, motif, uid + 'twin') : null} />}
     {loading && <span className="nr-initial is-placeholder" aria-hidden="true" />}
     {letter && !loading && <span className="nr-initial" aria-hidden="true" data-testid={measuring ? undefined : 'nr-initial'}
-      data-letter={letter} data-motif={motif}
+      data-letter={letter} data-motif={motif} data-lines={seam?.initialLines ?? 3}
       {...(drawing ? { dangerouslySetInnerHTML: { __html: drawing } } : {})} />}
   </header>
 }
