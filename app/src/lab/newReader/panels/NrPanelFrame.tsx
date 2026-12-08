@@ -34,7 +34,16 @@ export interface NrPanelFrameProps {
   children: ReactNode
 }
 
-const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+/** The panels open now (one, or two for a moment while one hands over to the next), written to the root. */
+const OPEN = new Set<{ key: string }>()
+function writeOpen() {
+  if (typeof document === 'undefined') return
+  const words = new Set([...OPEN].flatMap(token => token.key.split(' ')))
+  if (words.size) document.documentElement.setAttribute('data-nr-open', [...words].join(' '))
+  else document.documentElement.removeAttribute('data-nr-open')
+}
+
+const FOCUSABLE ='button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
 
 export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from = 'icons', className, children }: NrPanelFrameProps) {
   const inner = useRef<HTMLDivElement>(null)
@@ -48,6 +57,17 @@ export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from 
   }, [])
 
   // The system Back closes a phone card or drop (R-082): LabApp's useBackCloses for each panel's state, as today.
+
+  // The bar's open state (rule 9.2; measurements "Desktop header") reads which panel is open from the root
+  // (`data-nr-open`: desktop | drop | sheet, line | icons, full), not from a :has() over the whole reader, which the
+  // browser would re-test on every change to the book's pages.
+  const openKey = [place.kind, from, place.kind === 'drop' && place.full ? 'full' : ''].filter(Boolean).join(' ')
+  useLayoutEffect(() => {
+    const token = { key: openKey }
+    OPEN.add(token)
+    writeOpen()
+    return () => { OPEN.delete(token); writeOpen() }
+  }, [openKey])
 
   // Focus moves in on open (R-071, R-175) and returns to the opener on close (R-070).
   const opener = useRef<HTMLElement | null>(null)

@@ -23,7 +23,7 @@
    the bar over the drop while one is open (183: the drop's shadow never falls on the bar, rule 9.2c), a card's scrim
    184 over the bar, the card 185. */
 [data-new-reader="1"] :is(.nr-scrim, .nr-catcher).is-drop { top: calc(var(--nr-safe-top) + 42px); z-index: 181; }
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-drop) .nr-header.is-phone { z-index: 183; }
+[data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.is-phone { z-index: 183; }
 /* Phone: a bottom card dims page and bar under one scrim (rule 7.7; R-081). */
 [data-new-reader="1"] :is(.nr-scrim, .nr-catcher).is-sheet { top: 0; z-index: 184; }
 [data-new-reader="1"] .nr-scrim.is-sheet { background: var(--nr-scrim-sheet); }
@@ -51,22 +51,22 @@
 
 /* ── The bar while a panel is open (measurements.md "Desktop header": F111, F112, F146, F155) ───────────────────── */
 
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop { color: var(--nr-chrome-open); }
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > *) { color: var(--nr-chrome-open); }
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop { color: var(--nr-chrome-open); }
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > *) { color: var(--nr-chrome-open); }
 /* A panel from the title line (contents, search, notes, reading now, the edition panel): the rest steps back to .55. */
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel-layer[data-nr-from="line"] .nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > *):not([aria-expanded="true"]) { opacity: .55; }
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="line"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > *):not([aria-expanded="true"]) { opacity: .55; }
 /* A panel from the icons (Aa, t, and every panel under them): the line keeps .85, the icons step back to .55. */
 /* The line as a whole steps back to .55 (the reference draws .trig at .55: F146, F147), its parts keep their own. */
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel-layer[data-nr-from="icons"] .nr-panel.is-desktop) .nr-header.is-desktop .nr-header-line { opacity: .55; }
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel-layer[data-nr-from="icons"] .nr-panel.is-desktop) .nr-header.is-desktop .nr-header-title { opacity: 1; }
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel-layer[data-nr-from="icons"] .nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-chapter, .nr-header-edition) { opacity: .85; }
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel-layer[data-nr-from="icons"] .nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-back, .nr-header-icons > *):not([aria-expanded="true"]) { opacity: .55; }
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-line { opacity: .55; }
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-title { opacity: 1; }
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-chapter, .nr-header-edition) { opacity: .85; }
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-icons > *):not([aria-expanded="true"]) { opacity: .55; }
 /* The open bar's own shadow falls on the page beside the panel (measurements.md "Desktop header": --nr-sh-header-open);
    the panel lies above the bar, so the shadow never shows between bar and panel (rule 9.2c). */
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop { box-shadow: var(--nr-sh-header-open); }
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop.is-desktop { box-shadow: var(--nr-sh-header-open); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-panel.is-desktop { z-index: 61; }
 /* The control whose panel is open: ink. */
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop [aria-expanded="true"] { color: var(--nr-ink); opacity: 1; }
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop [aria-expanded="true"] { color: var(--nr-ink); opacity: 1; }
 /* The phone: the open pill and the open t are ringed (F113, F157); the bar stays the page's paper. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] { background: var(--nr-paper); box-shadow: 0 0 0 1px rgba(32,26,19,.18); }
 [data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] { background: var(--nr-bubble-pill); box-shadow: none; } /* F116 */
@@ -75,7 +75,7 @@
   background: var(--nr-paper); box-shadow: 0 0 0 1px rgba(32,26,19,.18); z-index: -1;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t { z-index: 0; }
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-phone.is-drop) .nr-header.is-phone { opacity: 1; background: var(--nr-paper); }
+[data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.is-phone { opacity: 1; background: var(--nr-paper); }
 
 /* ── Phone panels: the drop under the bar and the bottom card (rules 7.5, 7.6; measurements § 3) ───────────────── */
 
@@ -83,7 +83,7 @@
 [data-new-reader="1"] .nr-panel.is-drop { top: calc(var(--nr-safe-top) + 42px); z-index: 182; background: var(--nr-paper); }
 [data-new-reader="1"] .nr-panel.is-drop.is-full { bottom: 0; border-radius: 0; box-shadow: none; }
 /* The full page's hairline under the bar (F113, F312), drawn in the bar's last row, which stands over the drop. */
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-drop.is-full) .nr-header.is-phone { box-shadow: inset 0 -1px 0 var(--nr-panel-line); }
+[data-new-reader="1"][data-nr-open~="full"] .lab.lab[data-new-reader="1"] .nr-header.is-phone { box-shadow: inset 0 -1px 0 var(--nr-panel-line); }
 [data-new-reader="1"] .nr-panel.is-drop:not(.is-full) { border-radius: 0 0 var(--nr-r-sheet-tool) var(--nr-r-sheet-tool); box-shadow: 0 22px 34px rgba(0,0,0,.16); }
 [data-new-reader="1"] .nr-panel.is-sheet {
   bottom: 0; z-index: 185; max-height: 70vh; overflow: auto;
