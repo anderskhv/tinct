@@ -145,7 +145,7 @@ export function NrTalkPanel(props: NrTalkPanelProps) {
       </div>
     }
     const x = Math.max(0, windowWidth - NR_TALK_TAB_WIDTH)
-    return <NrPanelShell panel="talk" x={x} width={windowWidth - x} windowWidth={windowWidth} label={t('menu.talk')}>
+    return <div className="nr-panel-layer" data-nr-from="line"><NrPanelShell panel="talk" x={x} width={windowWidth - x} windowWidth={windowWidth} label={t('menu.talk')}>
       <div className="nr-talk is-desktop is-minimised" data-testid="nr-talk" role="group" aria-label={t('menu.talk')}>
         <div className="nr-talk-head is-tab">
           <span className="nr-talk-tab-label" data-testid="nr-talk-label"><span className="nr-chat-label-mark" aria-hidden="true">⁂</span><span className="nr-chat-label-gap"> </span>{t('menu.talk').toLowerCase()} · {status}</span>
@@ -155,7 +155,7 @@ export function NrTalkPanel(props: NrTalkPanelProps) {
           </span>
         </div>
       </div>
-    </NrPanelShell>
+    </NrPanelShell></div>
   }
 
   const line = shape === 'trial'
@@ -218,7 +218,7 @@ export function NrTalkPanel(props: NrTalkPanelProps) {
     </div>
   }
   const x = Math.max(0, windowWidth - NR_TALK_WIDTH)
-  return <NrPanelShell panel="talk" x={x} width={windowWidth - x} windowWidth={windowWidth} label={t('menu.talk')}>
+  return <div className="nr-panel-layer" data-nr-from="line"><NrPanelShell panel="talk" x={x} width={windowWidth - x} windowWidth={windowWidth} label={t('menu.talk')}>
     {body}
-  </NrPanelShell>
+  </NrPanelShell></div>
 }

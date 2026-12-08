@@ -287,7 +287,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
   if (minimized) return null
   const height = empty ? undefined : Math.max(240, size.height - 56 - NR_CHAT_FOOT)
   const x = Math.max(0, size.width - NR_CHAT_WIDTH)
-  return <NrPanelShell panel="chat" x={x} width={size.width - x} windowWidth={size.width} height={height} label={t('menu.chat')}>
+  return <div className="nr-panel-layer" data-nr-from="line"><NrPanelShell panel="chat" x={x} width={size.width - x} windowWidth={size.width} height={height} label={t('menu.chat')}>
     {body}
-  </NrPanelShell>
+  </NrPanelShell></div>
 }
