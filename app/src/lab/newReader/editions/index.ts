@@ -12,3 +12,4 @@ export { BIBLE_SHORT_NAMES, bibleChapterLabel, bibleHeadLines, bibleTitleParts }
 export { NrChapterArgument, isArgument } from './NrChapterArgument'
 export { NrModernWait, NrModernReady } from './NrModernWait'
 export { NrEditionPanel, difficultyDots } from './NrEditionPanel'
+export { ownHeadLines, ownPdfSource } from './own'

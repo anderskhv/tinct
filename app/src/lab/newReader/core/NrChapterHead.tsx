@@ -89,7 +89,8 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     {lines.name && (isArgument(lines.name)
       ? <NrChapterArgument text={lines.name} measuring={measuring} />
       : <div className="nr-head-name" data-testid={measuring ? undefined : 'nr-head-name'}>{lines.name}</div>)}
-    {!seam?.freeMode && <div className="nr-primer-line" data-testid={measuring ? undefined : 'nr-primer-line'}>
+    {seam?.headSource && <div className="nr-pdf-source" data-testid={measuring ? undefined : 'nr-pdf-source'}>{seam.headSource}</div>}
+    {!seam?.freeMode && !seam?.headSource && <div className="nr-primer-line" data-testid={measuring ? undefined : 'nr-primer-line'}>
       <span className="nr-ast" aria-hidden="true">⁂</span>{' '}
       <button type="button" className="nr-head-link" data-testid={measuring ? undefined : 'nr-primer-line-primer'} disabled={busy}
         tabIndex={measuring ? -1 : 0} aria-label={t('start.primerFor', { title })}

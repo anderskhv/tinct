@@ -193,3 +193,17 @@
 [data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop [aria-expanded="true"] { color: var(--nr-ink); opacity: 1; }
 /* Open, the edition part stands against the chapter: the frame draws no room between them (F295). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-edition[aria-expanded="true"] { margin-left: 0; }
+
+/* ── A reader's own PDF (N-63; F332): the source line in the primer line's place ──────────────────────────────── */
+[data-new-reader="1"] .nr-pdf-source {
+  margin: calc(14px * var(--u) * var(--nr-scale)) 0 0;
+  font: 400 calc(13px * var(--nr-scale)) var(--nr-font-book);
+  line-height: normal;
+  letter-spacing: .16em;
+  text-transform: lowercase;
+  font-variant: small-caps;
+  color: var(--nr-meta);
+}
+/* Its bar: "Symposium · The Gathering ∨" with no edition part; the ∨ hangs after the name, outside its box (F332). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-book-id^="userbook-"] .nr-header.is-desktop .nr-header-chapter { position: relative; margin-right: 19px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-book-id^="userbook-"] .nr-header.is-desktop .nr-header-chapter .nr-header-chevron { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: 6px; }
