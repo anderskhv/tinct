@@ -19088,7 +19088,7 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F291", "book": "bible", "chapter": 1000, "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"scroll": {"paragraph": 1, "top": 20}}}
+{"id": "F291", "book": "bible", "chapter": 1000, "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"scroll": {"paragraph": 1, "top": 20, "chapter": 1000}}}
 ```
 
 <a id="f292"></a>
