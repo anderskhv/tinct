@@ -420,16 +420,28 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line,
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line:first-child {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line:first-child,
+/* The next chapter opening on the facing page of the spread (F058). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-hearing-stage > .lab-next-chapter-opening > .lab-opening-passage > .lab-hearing-line:first-child {
   text-indent: 0;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child::first-letter,
-/* Not in the phone paginator's column-flow preflight: it places every word by its box, and a one-letter first word ("I")
-   would have none (LabNativePaginator). The fitted pages below it hide the letter as the painted page does. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child:not(.lab-native-page-flow *)::first-letter,
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line::first-letter,
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line:first-child::first-letter {
+/* Not in the phone paginator's column-flow preflight: it places every word by its box, and a hidden first letter or
+   word would have none (LabNativePaginator). The fitted pages below it hide them as the painted page does. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not(.has-word-initial):not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child::first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not(.has-word-initial):not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child:not(.lab-native-page-flow *)::first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not(.has-word-initial):not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line::first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not(.has-word-initial):not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line:first-child::first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not(.has-word-initial):not([hidden]) ~ .lab-hearing-stage > .lab-next-chapter-opening > .lab-opening-passage > .lab-hearing-line:first-child::first-letter {
   font-size: 0;
+}
+/* A first word that is the initial's letter alone ("I stuffed…", F019, F348): the word goes, and the space after it
+   falls at the start of the line, where it is not drawn, so the next word starts the line. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-word-initial:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child > .lab-hearing-word:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-word-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child:not(.lab-native-page-flow *) > .lab-hearing-word:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-word-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line > .lab-hearing-word:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-word-initial:not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line:first-child > .lab-hearing-word:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-word-initial:not([hidden]) ~ .lab-hearing-stage > .lab-next-chapter-opening > .lab-opening-passage > .lab-hearing-line:first-child > .lab-hearing-word:first-child {
+  display: none;
 }
 
 /* ── The chapter head (measurements.md "Chapter head, primer line and initial") ─────────────────────────────────── */
@@ -532,7 +544,8 @@
 [data-new-reader="1"] .nr-initial [fill="#efe7d2"] { fill: var(--nr-initial-line); }
 [data-new-reader="1"] .nr-initial [stroke="#1d1914"] { stroke: var(--nr-initial-ground); }
 [data-new-reader="1"] .nr-initial [stroke="#efe7d2"] { stroke: var(--nr-initial-line); }
-[data-new-reader="1"] .nr-initial.is-placeholder { background: rgba(32,26,19,.08); }
+/* A shade darker than the bars beside it (F272). */
+[data-new-reader="1"] .nr-initial.is-placeholder { background: rgba(32,26,19,.12); }
 
 /* The first-visit hint (rules 5.3b, 6.10, 7.8; N-09): the pale AI grey. */
 [data-new-reader="1"] .nr-first-hint {
@@ -644,7 +657,8 @@
   width: 100%;
 }
 [data-new-reader="1"] .nr-loading-bar.is-last { width: 70%; }
-[data-new-reader="1"] .nr-loading-bar.is-beside { margin-left: calc(71px * var(--nr-scale) * 1.15); width: auto; }
+/* Beside the initial the bars stop short, at 62 % of the measure (F272: 853–1183 in a column of 770–1302). */
+[data-new-reader="1"] .nr-loading-bar.is-beside { margin-left: calc(71px * var(--nr-scale) * 1.15); width: 62%; }
 [data-new-reader="1"] .nr-loading-bar.is-beside.is-last { width: calc(70% - 71px * var(--nr-scale) * 1.15); }
 [data-new-reader="1"] .nr-loading-leaf .nr-chapter-head .nr-initial.is-placeholder { margin-bottom: calc(-1 * (71px + 8px) * var(--nr-scale)); }
 

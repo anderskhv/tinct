@@ -9,7 +9,7 @@ import { readerTextFor } from '../../../i18n/readerCopy'
 import { BOOKS } from '../../../data/bookRegistry'
 import cloth from '../cloth.json'
 import { clothFor, DEFAULT_CLOTH } from './cloth'
-import { initialLetter, initialMotif, initialSvg, loadInitials, printedChapterNumber } from './initials'
+import { initialIsWord, initialLetter, initialMotif, initialSvg, loadInitials, printedChapterNumber } from './initials'
 import {
   ARGUMENT_CHARS, chapterHeadLines, chapterParts, desktopFootText, headerChapterLabel, nrEditionName, phoneFootText,
   phonePillLabel, pinnedFoot, runningHeadName, type NrFootNumbers,
@@ -28,6 +28,15 @@ describe('initials (rule 17; F346 – F349)', () => {
     expect(initialLetter('Call me Ishmael.')).toBe('C')
     expect(initialLetter('“Queequeg was a native')).toBe('Q')
     expect(initialLetter(undefined)).toBeNull()
+  })
+
+  it('knows when the initial is the whole first word ("I stuffed…")', () => {
+    expect(initialIsWord('I stuffed a shirt or two')).toBe(true)
+    expect(initialIsWord('“I am off')).toBe(true)
+    expect(initialIsWord('Call me Ishmael.')).toBe(false)
+    expect(initialIsWord('I, Ishmael')).toBe(false)
+    expect(initialIsWord('I')).toBe(false)
+    expect(initialIsWord(undefined)).toBe(false)
   })
 
   it('reads the printed number from the title, else the fallback', () => {

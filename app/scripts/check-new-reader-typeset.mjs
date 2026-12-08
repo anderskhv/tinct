@@ -83,6 +83,35 @@ for (const phone of [false, true]) {
   }
 }
 
+// A chapter's opening page on the spread holds no line below its column: the page map is measured with the head the
+// page paints. With production's hyphenation, and with hyphenation off on painted and measured text alike, as the
+// state page sets it (STATE-PAGE.md § 3 `hyphenation`; QUESTIONS.md Q-S1-15).
+const NO_HYPHENS = ':is([data-testid="nr-text"], .lab-page-measure, .lab-native-page-flow) :is(.lab-hearing-line, .lab-hearing-line *), [data-testid="nr-text"] { -webkit-hyphens: manual !important; hyphens: manual !important; }'
+for (const hyphens of [true, false]) {
+  for (const chapter of [1, 2, 3]) {
+    const label = `spread, chapter ${chapter}'s opening page${hyphens ? '' : ', hyphenation off'}`
+    const context = await readerContext(browser, origin, { init: { handoff: handoffAt('moby-dick', chapter, 0) } })
+    if (!hyphens) await context.addInitScript(rule => {
+      document.addEventListener('DOMContentLoaded', () => { const style = document.createElement('style'); style.textContent = rule; document.head.append(style) })
+    }, NO_HYPHENS)
+    const page = await context.newPage()
+    await page.goto(`${origin}/reader?layout=desktop&view=two-page&sharedReader=1&newReader=1&book=moby-dick`, { waitUntil: 'domcontentloaded' })
+    await readerReady(page)
+    await page.waitForTimeout(1500)
+    const columns = await page.evaluate(() => {
+      const head = [...document.querySelectorAll('[data-testid="nr-chapter-head"]')].find(element => !element.closest('[aria-hidden="true"]') && element.getBoundingClientRect().height > 0)
+      const column = head?.closest('[data-testid="nr-text"]')
+      if (!column) return null
+      const box = column.getBoundingClientRect()
+      const words = [...column.querySelectorAll('.lab-hearing-word')].filter(word => word.getBoundingClientRect().width > 0)
+      const lowest = Math.max(...words.map(word => [...word.getClientRects()].pop().bottom))
+      return { chapter: head.dataset.chapter, columnBottom: box.bottom, lowest: Math.round(lowest * 10) / 10, words: words.length }
+    })
+    ok(`${label}: no line below its column`, !!columns && columns.words > 0 && columns.lowest <= columns.columnBottom + 0.5, columns)
+    await context.close()
+  }
+}
+
 await browser.close()
 close()
 const failed = results.filter(pass => !pass).length
