@@ -18,7 +18,11 @@ import { NR_UNDO_MS } from './NrUndoLine'
 /** More entries than this and the chapters start folded (N-18). */
 export const NR_NOTES_FOLD = 30
 
-export interface NrNotesEntry { id: string; chapter: number; kind: string; markId?: string | null }
+export interface NrNotesEntry {
+  id: string; chapter: number; kind: string; markId?: string | null
+  /** A plain highlight's stored colour: its quote carries the marker. Null for notes and AI cards. */
+  color?: string | null
+}
 
 /** "removed · undo", in the removed entry's place (F137). */
 export function NrRemovedLine({ onUndo, onDone }: { onUndo: () => void; onDone: () => void }) {
@@ -65,7 +69,7 @@ export function NrNotesList<E extends NrNotesEntry>(props: NrNotesListProps<E>) 
   const { entries } = props
 
   const decorate = (entry: E) => (
-    <div key={entry.id} className="nr-notes-entry">
+    <div key={entry.id} className="nr-notes-entry" data-color={entry.color ?? undefined}>
       {props.renderEntry(entry)}
       {props.onRemove && <button type="button" className="nr-notes-bin" data-testid="nr-entry-remove" aria-label={t('card.delete')} title={t('card.delete')}
         onClick={() => {
