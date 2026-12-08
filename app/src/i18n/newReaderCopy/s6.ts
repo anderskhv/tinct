@@ -13,13 +13,10 @@ import type { ReaderCopyRow } from '../readerCopy'
 export const NR_COPY_S6 = {
   // The title page (DESIGN-RULES.md 15.3–15.5; F002, F004–F016).
   'nr.title.difficulty': { en: 'Difficulty', da: 'Sværhedsgrad' },
-  'nr.title.difficultyAria': { en: 'Difficulty: {n} of 5', da: 'Sværhedsgrad: {n} af 5' },
   'nr.title.theAuthor': { en: 'The author', da: 'Forfatteren' },
   'nr.title.introduction': { en: 'Introduction', da: 'Indledning' },
   'nr.title.structure': { en: 'Structure', da: 'Opbygning' },
   'nr.title.peopleIdeas': { en: 'People & ideas', da: 'Personer og idéer' },
-  'nr.title.cover': { en: 'The cover of {title}', da: 'Omslaget til {title}' },
-  'nr.title.portrait': { en: 'Portrait of {name}', da: 'Portræt af {name}' },
   // Quiet lines on the title page (NEW-BEHAVIOUR.md N-50; F014–F016, F271).
   'nr.title.accountLine': { en: 'An account keeps your place on every device', da: 'En konto husker dit sted på alle dine enheder' },
   'nr.title.createOne': { en: 'Create one', da: 'Opret en' },

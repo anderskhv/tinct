@@ -378,17 +378,18 @@
 
 /* ── "finding your place…" (M-04; N-51): the device's place painted veiled while the account is awaited ────────── */
 
-[data-new-reader="1"] .lab[data-new-reader="1"][data-position-resolving="true"] .lab-page-wrap[data-nr-surface] {
-  visibility: visible !important;
+/* Production keeps the resolving page laid out and paints nothing (lab.css `.is-resolving > *`); the new reader paints it. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-position-resolving="true"]:not([data-nr-front="open"]) .lab-page-wrap.is-resolving[data-nr-surface] > * {
+  visibility: visible;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] :is([data-testid="nr-text"], .lab-book-columns) {
   transition: opacity 240ms ease-out, filter 240ms ease-out;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-position-resolving="true"] .lab-page-wrap[data-nr-surface] :is([data-testid="nr-text"]) {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-veil="true"] .lab-page-wrap[data-nr-surface] :is([data-testid="nr-text"]) {
   opacity: .32;
   filter: blur(.4px);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-position-resolving="true"] :is(.nr-running-head, .nr-folio) { opacity: .3; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-veil="true"] :is(.nr-running-head, .nr-folio) { opacity: .3; }
 
 /* ── The End (NrEndPage; rule 15.10, N-54) ──────────────────────────────────────────────────────────────────────── */
 
@@ -432,8 +433,9 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-page.is-page .nr-end-heading { font-size: 24px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-hair { width: 60px; border-top: 1px solid var(--nr-end-hairline); margin: 18px 0 16px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-book { font: italic 400 19px var(--nr-font-book); line-height: normal; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-page.is-page .nr-end-book { font-size: 19px; }
+/* The page's own line of 1.5 holds the title and the ⁂, as on the book's pages. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-page { line-height: 1.5; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-book { font: italic 400 19px / 1.5 var(--nr-font-book); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-dates { margin-top: 22px; font: italic 400 16px var(--nr-font-book); line-height: normal; color: var(--nr-meta); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-counts {
   margin-top: 6px;
@@ -443,16 +445,16 @@
   font-variant: small-caps;
   color: var(--nr-meta);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-mark { margin-top: 30px; color: var(--nr-accent); font-size: 24px; line-height: 1; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-mark { margin-top: 30px; color: var(--nr-accent); font-size: 24px; line-height: 1.5; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-actions {
   margin-top: 6px;
-  font: 400 13.5px var(--nr-font-book);
-  line-height: 2.2;
+  font: 400 14px var(--nr-font-book);
+  line-height: normal;
   letter-spacing: .16em;
   font-variant: small-caps;
   color: var(--nr-meta);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-actions + .nr-end-actions { margin-top: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-actions + .nr-end-actions { margin-top: 14px; letter-spacing: .14em; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-action {
   appearance: none;
   background: none;

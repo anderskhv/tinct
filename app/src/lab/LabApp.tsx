@@ -236,7 +236,7 @@ import { LAB_READER_HANDOFF_KEY, consumeLabReaderHandoffForPage, deepLinkViewFor
 import { chosenDesktopReaderLayout, defaultDesktopReaderLayout, desktopLayoutDevice, initialDesktopReaderLayout, marginReaderRoom, readerDeviceClass, readsMarginOnHandheld, storeDesktopReaderLayout, type DesktopLayoutDevice, type DesktopReaderLayout } from './labDesktopLayout'
 import { marginPreviewOptedIn } from './marginPreview/marginPreviewFlag'
 import { isMarginPreviewBook, marginPreviewReturnHref } from './marginPreview/marginPreviewModel'
-import { accountLabPositionRecord, recentChapterPlace, type LabBookPlace, type LabReaderStateSnapshot } from './labPosition'
+import { LAB_INITIAL_CLOUD_WAIT_MS, accountLabPositionRecord, recentChapterPlace, type LabBookPlace, type LabReaderStateSnapshot } from './labPosition'
 import { furtherPlaceLabel, furtherPlaceTarget, type FurtherPlace } from './labFurtherPlace'
 import { isResumeListenCommand, resolveLabPlaybackSkip, type LabPlaybackSkip } from './labAsk'
 import { LabParagraphListen, LISTEN_OFFER_MS } from './LabParagraphListen'
@@ -1900,8 +1900,19 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // (R-150, N-52). `nrPaintedRef` holds the place on screen once the page has settled; null while resolving.
   const nrPaintedRef = useRef<{ chapterNumber: number; paragraphIndex: number; wordIndex: number; editionKey: string } | null>(null)
   const [nrLate, setNrLate] = useState<{ chapterNumber: number; paragraphIndex: number; wordIndex: number; editionKey: string; toChapter: number } | null>(null)
+  // M-04, R-053: the account's place is waited for at most the first cloud wait. A place that comes after it, while
+  // the device's place stands painted under the veil or after, is a late place: it moves the page as production does
+  // and the way back is offered (R-150). Only the offer is added: production's resolution and writes are untouched.
+  const nrMountAtRef = useRef(typeof performance === 'undefined' ? 0 : performance.now())
+  const [nrWaited, setNrWaited] = useState(false)
+  useEffect(() => {
+    if (!newReader) return
+    const id = window.setTimeout(() => setNrWaited(true), LAB_INITIAL_CLOUD_WAIT_MS)
+    return () => window.clearTimeout(id)
+  }, [newReader])
   const nrNoteLateMove = (toChapter: number) => {
-    const painted = newReader ? nrPaintedRef.current : null
+    const waited = typeof performance === 'undefined' || performance.now() - nrMountAtRef.current >= LAB_INITIAL_CLOUD_WAIT_MS
+    const painted = newReader && waited ? nrPaintedRef.current : null
     if (painted && (painted.chapterNumber !== toChapter || painted.paragraphIndex !== placeRef.current.paragraphIndex)) setNrLate({ ...painted, toChapter })
   }
   const placeWritesSuspended = Boolean(temporaryHold) || Boolean(chapterCoverTitle) || handoffWritesSuspended || remoteResumePending || Boolean(readerLoadError) || tocOpen || nrHoldsPlace
@@ -2150,7 +2161,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The place on screen for the new reader's late-move offer (nrNoteLateMove): kept only once the page has settled.
   useEffect(() => {
     if (!newReader) return
-    nrPaintedRef.current = initialResolving || !book.paragraphs.length ? null
+    nrPaintedRef.current = !book.paragraphs.length || !!book.chaptersProvisional ? null
       : { chapterNumber: book.chapterNumber, paragraphIndex: placeRef.current.paragraphIndex, wordIndex: placeRef.current.wordIndex, editionKey: prefs.primaryEdition }
   })
   // Danish step 1 (Anders, 1 Dec 2026). The edition's language, on the allowlist (i18n/languages.ts); the reader's
@@ -6227,6 +6238,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const readerReady = readerLaidOut
     && (continuousReader || !measuredPaging || nativeMeasuredContent === readerParagraphs || nativeHeadContent === readerParagraphs)
     && (!desktopPaging || desktopMeasuredKey === desktopLayoutKey)
+  // The new reader paints the device's place while the account's is awaited (N-51): once the first cloud wait has
+  // passed with no answer, that veiled page is the reader at rest.
+  const nrFindingReady = !!newReader && nrWaited && initialResolving && book.paragraphs.length > 0
+    && (continuousReader || !measuredPaging || nativeMeasuredContent === readerParagraphs || nativeHeadContent === readerParagraphs)
+    && (!desktopPaging || desktopMeasuredKey === desktopLayoutKey)
   // The account's place, once its chapter is on screen and settled: landed,
   // the watch ends; on another page (a stale map, a reflow), restore it again.
   // The reader acting first ends the watch: their page is the place.
@@ -7931,11 +7947,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrEndOnRight = !!nr && desktopSpread && !desktopCompareActive && !initialResolving && nrLastChapter && showChapterEnd
     && !openingOnRight && !nextChapterOpening && !readingPages[readingPageIndex + 1]
   const nrRightRunningHead = nextChapterOpening || nrEndOnRight ? null : nrChapterName(book.chapterTitle)
-  const nrSpreadLeaves =nr && (nrLayout === 'spread' || nrLayout === 'compare') && !initialResolving && nrLoadingChapter ? {
+  // S6 (N-51, M-04): while the account's place is awaited, the device's own place is painted under a veil.
+  const nrFinding = !!nr && initialResolving && book.paragraphs.length > 0 && !readerLoadError && !book.chaptersProvisional
+  const nrFindingShown = nrFinding
+  const nrSpreadLeaves =nr && (nrLayout === 'spread' || nrLayout === 'compare') && (!initialResolving || nrFinding) && nrLoadingChapter ? {
     // A chapter on its way opens on the left-hand page (rule 5.3; ERRATA F272): its head there, bars on both pages.
     left: { runningHead: null, folio: labPageFolio(nrLeftFolio) },
     right: { runningHead: nrChapterName(nrLoadingChapter.title), folio: labPageFolio(nrLeftFolio + 1) },
-  } : nr && (nrLayout === 'spread' || nrLayout === 'compare') && !initialResolving ? {
+  } : nr && (nrLayout === 'spread' || nrLayout === 'compare') && (!initialResolving || nrFinding) ? {
     left: { blank: nrChapterOneOnRight, runningHead: nrLeftHasHead ? null : nrBookTitle, folio: labPageFolio(nrLeftFolio) },
     right: { runningHead: nrRightHasHead ? null : nrRightRunningHead,
       folio: openingOnRight || (desktopSpread && readingPages[readingPageIndex + 1]) || nextChapterOpening ? labPageFolio(nrLeftFolio + 1) : null },
@@ -8034,6 +8053,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return numbered ? ui('nr.place.chapter', { n: numbered[1] }) : rest
   }
   const nrContinueAction = (name: string, onAct: () => void) => ({ template: ui('nr.place.continueFrom', { place: '{place}' }), vars: { place: name }, onAct })
+  // Production's condition for "Continue from chapter N" less its pane test: the new reader's foot line stands beside
+  // the margin reader's ask pane, which production's floating button would have covered.
+  const nrFurtherShown = !!furtherPlace && !initialResolving && !readerLoadError && !contentsTarget && !tocOpen && !notebookCard
+    && !mobileCompareActive && !listen.playing && furtherPlace.libraryBookId === (book.bookId || 'bible')
+    && furtherPlace.fromChapter === book.chapterNumber && book.chapters.some(chapter => chapter.number === furtherPlace.place.sequentialChapter)
   const nrLateShown = !!nrLate && !initialResolving && !readerLoadError && nrLate.toChapter === book.chapterNumber
     && book.chapters.some(chapter => chapter.number === nrLate.chapterNumber)
   const nrRecentShown = !!recentChapterReturn && !initialResolving && !contentsTarget && !phoneAsk && !desktopAskOpen
@@ -8046,17 +8070,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     && !initialResolving && !contentsTarget && !tocOpen && !phoneAsk && !desktopAskOpen && !notebookCard
   type NrNoticeT = import('./newReader/opening').NrNotice & { id: string }
   const nrNotice: NrNoticeT | null = !nrOpening || nrBarHidden || nrEndShown ? null : nrOpening.pickNotice<NrNoticeT>([
-    initialResolving && book.paragraphs.length > 0 && !readerLoadError && !book.chaptersProvisional
-      && { id: 'finding', kind: 'finding-place', statement: [ui('nr.place.finding')] },
+    nrFindingShown && { id: 'finding', kind: 'finding-place', statement: [ui('nr.place.finding')] },
     nrLateShown && nrLate && (() => {
       const name = nrPlaceName(furtherPlaceLabel({ place: { bookId: book.bookId || 'bible', headerBook: book.bookTitle, chapterNumber: nrLate.chapterNumber, sequentialChapter: nrLate.chapterNumber } as unknown as LabBookPlace,
         libraryBookId: (book.bookId || 'bible') === 'bible' ? 'bible' : book.bookId!, fromChapter: nrLate.toChapter },
         book.chapters.find(chapter => chapter.number === nrLate.chapterNumber)?.title))
       const back = () => { const late = nrLate; setNrLate(null); openContentsPassage({ chapterNumber: late.chapterNumber, paragraphIndex: late.paragraphIndex, wordIndex: late.wordIndex }) }
       return { id: `late:${nrLate.toChapter}`, kind: 'late-place' as const, statement: [ui('nr.place.moved')],
-        action: nrPhone ? { template: '{place}', vars: { place: name }, onAct: back } : nrContinueAction(name, back) }
+        action: nrPhone ? { template: name.charAt(0).toUpperCase() + name.slice(1), onAct: back } : nrContinueAction(name, back) }
     })(),
-    furtherPlaceShown && furtherPlace && (() => {
+    nrFurtherShown && furtherPlace && (() => {
       const name = nrPlaceName(furtherPlaceLabel(furtherPlace, book.chapters.find(chapter => chapter.number === furtherPlace.place.sequentialChapter)?.title))
       const go = () => {
         const target = furtherPlaceTarget(furtherPlace, prefs.primaryEdition, key => book.editions?.find(edition => edition.key === key)?.aligned === true)
@@ -8076,16 +8099,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // R-151: a line belongs to the page it appeared on; a turn, or a new chapter, withdraws it. In the margin reader,
   // where scrolling has no pages, a new chapter does (production's rule for "Continue from chapter N").
   const nrPageKey = `${book.bookId || 'bible'}:${book.chapterNumber}:${continuousReader ? '' : readingPageIndex}`
-  const nrNoticeSeenRef = useRef<{ id: string; key: string } | null>(null)
+  // Only the reader's own move counts (interactionCountRef): the page settling on its restored place does not.
+  const nrNoticeSeenRef = useRef<{ id: string; key: string; interactions: number } | null>(null)
   useEffect(() => {
     if (!nrNotice || nrNotice.kind === 'finding-place') return
     const seen = nrNoticeSeenRef.current
     if (!seen || seen.id !== nrNotice.id) {
-      nrNoticeSeenRef.current = { id: nrNotice.id, key: nrPageKey }
+      nrNoticeSeenRef.current = { id: nrNotice.id, key: nrPageKey, interactions: interactionCountRef.current }
       if (nrNotice.kind === 'welcome-back') markWelcomeBackSeen()
       return
     }
     if (seen.key === nrPageKey) return
+    if (interactionCountRef.current === seen.interactions) { seen.key = nrPageKey; return }
     if (nrNotice.kind === 'late-place') setNrLate(null)
     else if (nrNotice.kind === 'further-place') setFurtherPlace(null)
     else if (nrNotice.kind === 'welcome-back') closeWelcomeBack()
@@ -8120,6 +8145,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-nr-layout={nr ? nrLayout : undefined}
       data-nr-front={nrFrontShown ? 'open' : nrFrontTail ? 'tail' : undefined}
       data-nr-end={nrEndOnRight ? 'right' : undefined}
+      data-nr-veil={nrFindingShown ? 'true' : undefined}
       // The tokens' theme blocks match this root too (it carries data-new-reader and data-theme), so e-ink is named here
       // as on <html> (main.tsx), or the root's theme block would win over the e-ink block.
       data-eink={nr && typeof document !== 'undefined' && document.documentElement.dataset.eink === 'true' ? 'true' : undefined}
@@ -8138,7 +8164,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-chapter={String(book.chapterNumber)}
       data-book-id={book.bookId || 'bible'}
       data-cover-page={chapterCoverTitle ? 'true' : 'false'}
-      data-reader-ready={readerReady && !(nr && selectionActions === 'unknown') ? 'true' : 'false'}
+      data-reader-ready={(readerReady || nrFindingReady) && !(nr && selectionActions === 'unknown') ? 'true' : 'false'}
       data-characters-ready={primaryCharacters ? 'true' : 'false'}
       data-position-resolving={initialResolving ? 'true' : 'false'}
       data-biblical-book={biblicalBook}

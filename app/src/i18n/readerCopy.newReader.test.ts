@@ -13,11 +13,22 @@ const pkg = resolve(__dirname, '../../../docs/design/reader-redesign')
 
 function packageCopy(): Set<string> {
   const states = JSON.parse(readFileSync(resolve(pkg, 'states/states.json'), 'utf8')) as {
-    frames: Array<{ copy?: Array<{ text: string; status: string }> }>
+    frames: Array<{ copy?: Array<{ text: string; status: string }>; content?: string[] }>
   }
   const strings = new Set<string>()
+  const add = (text: string) => {
+    const lower = text.toLowerCase()
+    strings.add(lower)
+    // A quiet line is one string in the list and two rows here, its statement and its action (slice S6): each part
+    // between " · " is the package's wording too.
+    const parts = lower.split(' · ')
+    for (const part of parts) if (part.trim()) strings.add(part.trim())
+    for (let end = 2; end < parts.length; end++) strings.add(parts.slice(0, end).join(' · '))
+  }
   for (const frame of states.frames) {
-    for (const row of frame.copy ?? []) if (row.status === 'new') strings.add(row.text.toLowerCase())
+    for (const row of frame.copy ?? []) if (row.status === 'new') add(row.text)
+    // The words a frame shows that its Copy table leaves to the content (the title page's "the author", slice S6).
+    for (const text of frame.content ?? []) add(text)
   }
   return strings
 }
@@ -26,6 +37,8 @@ function specText(): string {
   return readdirSync(resolve(pkg, 'spec'))
     .filter(name => name.endsWith('.md'))
     .map(name => readFileSync(resolve(pkg, 'spec', name), 'utf8'))
+    // build/DATA.md words the forms the frames do not draw (The End's singulars, "read on 7 December"; slice S6).
+    .concat(readFileSync(resolve(pkg, 'build/DATA.md'), 'utf8'))
     .join('\n')
     .toLowerCase()
 }
@@ -45,8 +58,11 @@ describe('the new reader’s copy rows', () => {
       const en = row.en.toLowerCase()
       // A row with placeholders ("page {page} of {total} · …") is the form of strings the copy list gives with their
       // figures filled in ("page 1 of 20 · 0% of chapter"): a placeholder stands for any figure (slice S1).
+      // A place, a title or a date (slice S6: "continue from {place}", "share: finished {title}", "begun {date}") stands
+      // for the book's own words: any text.
       const form = /\{\w+\}/.test(en)
-        ? new RegExp(`^${en.split(/\{\w+\}/).map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\d.,  ]+')}$`)
+        ? new RegExp(`^${en.split(/(\{\w+\})/).map(part => /^\{(place|title|date)\}$/.test(part) ? '.+'
+          : /^\{\w+\}$/.test(part) ? '[\\d.,  ]+' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('')}$`)
         : null
       const formListed = (pattern: RegExp | null) => pattern !== null && [...copy].some(text => pattern.test(text))
       // The phone foot's unit word: DESIGN-RULES.md 7.3 gives the one form and names the other units ("of letter",
@@ -54,7 +70,8 @@ describe('the new reader’s copy rows', () => {
       const unit = /% of (\w+)$/.exec(en)?.[1]
       const unitForm = form && unit && unit !== 'chapter' && rules.includes(`"of ${unit}"`)
         ? new RegExp(form.source.replace(new RegExp(`of ${unit}\\$$`), 'of chapter$')) : null
-      const listed = copy.has(en) || spec.includes(en) || formListed(form) || formListed(unitForm)
+      // DESIGN-RULES.md names some words itself ("People & ideas", rule 15.5; slice S6).
+      const listed = copy.has(en) || spec.includes(en) || rules.includes(en) || (form !== null && new RegExp(form.source.slice(1, -1).replace(/\.\+/g, "[^`|\\n]+")).test(spec)) || formListed(form) || formListed(unitForm)
       expect(listed, `${key}: "${row.en}" is not in the package's copy list`).toBe(true)
     }
   })

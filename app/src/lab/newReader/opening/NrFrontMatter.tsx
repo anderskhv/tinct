@@ -233,7 +233,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
             onFocus={() => setHover(edition.key)} onBlur={() => setHover(null)}
             onClick={() => { if (edition.key !== chosen) onChoose(edition.key) }}>{edition.name}</button>)}
         </div>}
-        {dots != null && <div className="nr-tp-difficulty" data-testid={id('nr-difficulty')} aria-label={t('nr.title.difficultyAria', { n: dots })}>
+        {dots != null && <div className="nr-tp-difficulty" data-testid={id('nr-difficulty')} aria-label={`${t('nr.title.difficulty')} ${dots}/5`}>
           <span className="nr-lc">{t('nr.title.difficulty')}</span> <span className="nr-tp-dots" aria-hidden="true">{difficultyDots(dots)}</span>
         </div>}
         {opening && <div className="nr-tp-opening" data-testid={id('nr-title-opening')}>{opening}</div>}
@@ -248,7 +248,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
         {notice && <div className="nr-tp-quiet">{ids ? <NrQuietLine notice={notice} /> : <span className="nr-notice"><NrQuietLineCopy notice={notice} /></span>}</div>}
       </div>
       {author?.name && <div className="nr-author" data-testid={id('nr-author-block')}>
-        {data?.portrait && <img className="nr-author-portrait" data-testid={id('nr-author-portrait')} src={data.portrait} alt={ids ? t('nr.title.portrait', { name: author.name }) : ''} />}
+        {data?.portrait && <img className="nr-author-portrait" data-testid={id('nr-author-portrait')} src={data.portrait} alt="" />}
         <div className="nr-author-text">
           <div className="nr-author-label nr-lc" data-testid={id('nr-author-label')}>{t('nr.title.theAuthor')}</div>
           <div className="nr-author-line"><span className="nr-author-name" data-testid={id('nr-author-name')}>{author.name}</span>{author.years && <> <span className="nr-author-years" data-testid={id('nr-author-years')}>{author.years}</span></>}</div>
@@ -286,7 +286,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
         <div className="nr-front-columns" ref={measured ? flowRef : undefined} style={{ transform: `translateX(calc(${-column} * (100% + var(--nr-front-gap))))` }}>{flow(ids)}</div>
       </div>}
       {column == null && side === 'left' && !facingOnly && <div className="nr-front-cover">
-        <img src={frontCoverSrc(bookId)} alt={t('nr.title.cover', { title })} onError={event => { const frame = event.currentTarget.parentElement; if (frame) frame.hidden = true }} />
+        <img src={frontCoverSrc(bookId)} alt="" onError={event => { const frame = event.currentTarget.parentElement; if (frame) frame.hidden = true }} />
       </div>}
     </div>
     if (facingOnly) {

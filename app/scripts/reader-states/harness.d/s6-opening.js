@@ -23,6 +23,23 @@
     } catch (e) { /* the place still opens, without the account's */ }
   }
 
+  // Welcome back (F051–F053): a guest who read here on an earlier day. The device's reading memory
+  // (app/src/readingMemory/sessions.ts parseReadingMemory) keeps sessions as a map by id with `v`; harness.js writes
+  // them as a list, which the reader reads as no memory at all. Write the same session in the stored form.
+  if (H.state.lastReadAt) {
+    try {
+      var at = Date.parse(H.state.lastReadAt)
+      var id = 'state-page-session'
+      var sessions = {}
+      sessions[id] = { id: id, seq: 1, deviceId: 'state-page-device', owner: null, state: 'progressed',
+        anchor: { bookId: H.fixture.book, editionKey: H.resolved.edition || H.fixture.edition || 'original-en', chapterNumber: H.resolved.chapter || 1,
+          chapterLabel: 'Chapter ' + (H.resolved.chapter || 1), page: 1, totalPages: 1, paragraphIndex: 0, wordIndex: 0,
+          range: { startParagraphIndex: 0, startWordIndex: 0, startCharOffset: 0, endParagraphIndex: 0, endWordIndex: 1, endCharOffset: 4, firstWords: 'It', lastWords: 'was' } },
+        startedAt: at, lastActiveAt: at, endedAt: at, completedAt: null }
+      localStorage.setItem('tinct:reading-memory', JSON.stringify({ v: 1, sessions: sessions, updatedAt: at }))
+    } catch (e) { /* no welcome back then */ }
+  }
+
   // The End (F301–F303): production's Worker marks the reader's page with the social switches, which the finished
   // card's share needs (app/src/social/friendsClient.ts socialFriendsOn). The state page's own page has no Worker, so
   // a fixture that gives reading time (only The End's) gets the two marks the Worker would put there.
@@ -32,6 +49,12 @@
       meta.setAttribute('name', name)
       meta.setAttribute('content', '1')
       document.head.appendChild(meta)
+    })
+    // With the switches on, the reader warms the leaderboard: an empty board, as the Worker answers a new reader.
+    H.route(function (request) {
+      var p = request.url.pathname
+      if (p !== '/api/social/board' && p !== '/api/social/rank') return undefined
+      return H.json(200, { tab: 'friends', window: { start: '2026-12-01', end: '2026-12-07' }, refreshedAt: null, total: 0, me: null, meShown: false, friends: 0, everyoneOpen: false, entries: [] })
     })
   }
 
