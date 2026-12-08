@@ -183,12 +183,27 @@ export function consumeLabReaderHandoff(storage?: HandoffStorage | null): Reader
     // still protects the current render from malformed or cross-book state.
   }
   try {
-    const candidate = JSON.parse(raw) as ReaderHandoffIntent
+    const candidate = JSON.parse(raw) as ReaderHandoffIntent & { firstOpening?: unknown }
     if (candidate?.kind !== 'open-reader') return null
-    return createReaderHandoffIntent(candidate)
+    const intent = createReaderHandoffIntent(candidate)
+    // The new reader's first opening (NEW-BEHAVIOUR.md N-49): the library hands over a book with no saved place.
+    // Read only by the new reader's title page (firstOpeningForPage); the intent itself is unchanged.
+    pageFirstOpening = !!intent && candidate.firstOpening === true && !intent.savedPlace
+    return intent
   } catch {
     return null
   }
+}
+
+let pageFirstOpening = false
+
+/**
+ * Whether this page's hand-off was the library's first opening of a book (no saved place): the new reader opens on
+ * its title page (DESIGN-RULES.md 15.1, 15.2). False whenever the switch is off, because only the switched-on library
+ * writes the field.
+ */
+export function firstOpeningForPage(): boolean {
+  return pageFirstOpening
 }
 
 /**

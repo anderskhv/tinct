@@ -191,7 +191,7 @@ export function NrHeader(props: NrHeaderProps) {
       {props.extra}
       {props.play && <button type="button" className="nr-header-play" data-testid="nr-header-play"
         aria-label={props.play.label} disabled={props.play.disabled} aria-busy={props.play.busy || undefined}
-        data-icon={props.play.icon} onClick={props.play.onPress}>{playIcon}</button>}
+        data-icon={props.play.icon} data-state={props.play.icon} onClick={props.play.onPress}>{playIcon}</button>}
       {!phone && props.onAa && <button type="button" className="nr-header-aa" data-testid="nr-header-aa"
         aria-label={t('top.appearance')} aria-haspopup="dialog" aria-expanded={props.open?.aa ?? false} onClick={props.onAa}>Aa</button>}
       <button type="button" className={`nr-header-t${props.t.open ? ' is-open' : ''}${props.t.spin ? ' is-spinning' : ''}`} data-testid="nr-header-t"
