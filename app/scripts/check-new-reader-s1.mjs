@@ -10,7 +10,7 @@
  *   A9  one main; the bar is a banner or a labelled navigation
  *   A10 the DOM order of a page's paragraphs is the reading order
  *   V2  switch on: extra gzip bytes of JS and CSS before data-reader-ready ≤ 120 KB
- *   V3  navigation start → data-reader-ready: switch on ≤ switch off × 1.10 (median of five)
+ *   V3  navigation start → data-reader-ready: switch on ≤ switch off × 1.10 (median of nine)
  *   V4  page turn: key press → first frame of the turn within 100 ms; no long task over 50 ms during the turn
  *   V9  the initials table is one request of at most 100 KB gzip; the cloth needs none; the initial's box is
  *       reserved before its drawing (the chapter opening does not move when it arrives)
@@ -168,13 +168,13 @@ for (const layout of LAYOUTS) {
     return { sizes, time: Math.min(time, elapsed + 50) }
   }
   const runs = { on: [], off: [] }
-  for (let i = 0; i < 5; i++) { runs.off.push(await measure(false)); runs.on.push(await measure(true)) }
+  for (let i = 0; i < 9; i++) { runs.off.push(await measure(false)); runs.on.push(await measure(true)) }
   const sum = list => list.filter(entry => /\.(js|css)(\?|$)/.test(entry.url)).reduce((total, entry) => total + entry.gzip, 0)
   const extra = sum(runs.on[0].sizes) - sum(runs.off[0].sizes)
   ok('V2: switch on, extra gzip JS and CSS before data-reader-ready ≤ 120 KB', extra <= 120 * 1024, { extraKB: Math.round(extra / 102.4) / 10 })
   const median = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)]
   const on = median(runs.on.map(run => run.time)), off = median(runs.off.map(run => run.time))
-  ok('V3: navigation start → data-reader-ready, switch on ≤ switch off × 1.10 (median of five)', on <= off * 1.10, { onMs: Math.round(on), offMs: Math.round(off) })
+  ok('V3: navigation start → data-reader-ready, switch on ≤ switch off × 1.10 (median of nine)', on <= off * 1.10, { onMs: Math.round(on), offMs: Math.round(off) })
   const initials = runs.on[0].sizes.filter(entry => /initials/i.test(entry.url))
   ok('V9: the initials table is one request of at most 100 KB gzip', initials.length === 1 && initials[0].gzip <= 100 * 1024, initials)
   ok('V9: the cloth needs no request of its own', !runs.on[0].sizes.some(entry => /cloth/i.test(entry.url)), runs.on[0].sizes.filter(entry => /cloth/i.test(entry.url)))

@@ -179,10 +179,10 @@ Format — one entry per question, newest last:
 - Why: `AGENTS.md` reading-position invariants (never lose the place); README § 5 step 4.
 - Cost to change later: small
 
-## Q-S1-12 — The probe tool and compare use the same Chromium
+## Q-S1-12 — Which Chromium judges the pictures
 - Slice / frames: S1 · tooling
 - What was unclear: `compare.cjs` launches `/opt/pw-browsers/chromium` when it exists (`chromiumPath()`), Playwright's own launcher a different build; the two lay text out a little differently, so pages break differently.
-- What I chose: `app/scripts/reader-states/probe-state.mjs` (a hand tool) uses the same rule as `compare.cjs`. CI has no `/opt` browser, so both use Playwright's there.
+- What I chose: `app/scripts/reader-states/probe-state.mjs` (a hand tool) uses the same rule as `compare.cjs`. The frames match Chromium in its full headless mode to the pixel (`/opt` Chromium 1243 and Playwright 1.58.2's own full Chromium 1208 alike); Playwright's default headless shell sets text a little differently (S1's pixel frames fail by 0.2–0.8 % and boxes by 3–5 px). CI's job `new-reader` therefore gives `compare.cjs` the full Chromium of the pinned Playwright through `PW_CHROMIUM` (`chromium.executablePath()`), as COMPARE.md asks for "the Chromium version pinned by `app/package-lock.json`". The browser is half of it: the frames were drawn with Inter as the system font (`system-ui`, `sans-serif`) and unhinted greyscale text. The stock runner hints text (glyphs sit half a device pixel higher, phone frames failed at 0.27–0.39 %) and draws "←" in DejaVu (16.8 px wide, not 19). The job therefore installs `fonts-inter` and copies the two fontconfig files of the drawing machine, kept in `app/scripts/reader-states/fontconfig/`, before it judges anything.
 - Why: README § 5 step 4.
 - Cost to change later: small
 
@@ -192,4 +192,11 @@ Format — one entry per question, newest last:
 - What the package says: `build/TESTS.md` § 5 "Interface language", rule 2; outranked by Q-001.
 - What I chose: `app/src/i18n/readerCopy.newReader.test.ts` requires a non-empty Danish entry for every `nr.` key and never that it equals the English (as S0 wrote it). S1 changes that test in one way only: a row with placeholders (`page {page} of {total} · …`) matches the copy list's filled-in strings, and a foot unit named by DESIGN-RULES 7.3 ("of act") counts as listed. `core.newReader.test.ts` adds that every S1 row gives its English with Sprog = English and its own Danish with Sprog = Danish. The S1 Danish strings are listed in `PROGRESS.md` → "S1 for the owner". Flagged in the S1 pull request.
 - Why: an owner ruling outranks the package (README § 4).
+- Cost to change later: small
+
+## Q-S1-14 — A motion caught mid-way on a slow machine (F023)
+- Slice / frames: S1 · F023 (M-06 at 0.5)
+- What was unclear: STATE-PAGE.md § 3 (`motion`) has `compare.cjs` pause the motion after the steps, two frames, the fonts and the top bar; "if no animation is found the frame fails". The page turn runs 600 ms (MOTION M-06) and production's render of the turn holds the main thread for 100–250 ms of it, so on CI's runner the turn was sometimes over before it was caught (one run in five: "no running animation inside [data-motion="M-06"]"; the picture showed the finished turn).
+- What I chose: the S1 state page add-on (`app/scripts/reader-states/harness.d/s1-core.js`) holds every animation made inside the fixture's `data-motion` element at its start; `compare.cjs` then sets it to its share of the length as before. The picture is the same (6.47 % against the frame, as on every passing run); only the race is gone. The reader is unchanged.
+- Why: README § 5 step 4; a still must not depend on the machine's speed.
 - Cost to change later: small

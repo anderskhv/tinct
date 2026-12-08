@@ -73,24 +73,32 @@ function copyPage(wrap: HTMLElement, side: Side): HTMLElement | null {
     width: `${wrapBox.width}px`, height: `${wrapBox.height}px`,
   })
   const pageCopy = quiet(page.cloneNode(true) as HTMLElement)
-  const passageCopy = quiet(passage.cloneNode(true) as HTMLElement)
+  // Only this page's column is copied in full (a turn copies three pages and must stay well inside a frame, V4); the
+  // passage, its columns box and the other column are copied empty, so the grid lays the column where it stands.
+  const passageCopy = quiet(passage.cloneNode(false) as HTMLElement)
   const computed = getComputedStyle(passage)
   Object.assign(passageCopy.style, {
     position: 'absolute', left: `${passageBox.left - wrapBox.left}px`, top: `${passageBox.top - wrapBox.top}px`,
     width: `${passageBox.width}px`, height: `${passageBox.height}px`, padding: computed.padding, boxSizing: computed.boxSizing,
     margin: '0', zIndex: '1',
   })
-  // The copy's text on this page is book text; the other page's text is cut away by the leaf.
-  const columns = [...passage.querySelectorAll<HTMLElement>('[data-testid="nr-text"]')]
-  const copies = [...passageCopy.querySelectorAll<HTMLElement>('.lab-book-col')]
-  columns.forEach((column, index) => {
-    const box = column.getBoundingClientRect()
-    const middle = box.left + box.width / 2
-    if (box.width > 0 && middle >= pageBox.left && middle <= pageBox.right && copies[index]) {
-      copies[index].setAttribute('data-testid', 'nr-text')
-      copies[index].setAttribute('data-compare', 'flow')
+  const columnsBox = [...passage.children].find(child => child.classList.contains('lab-book-columns')) as HTMLElement | undefined
+  if (columnsBox) {
+    const columnsCopy = quiet(columnsBox.cloneNode(false) as HTMLElement)
+    for (const column of [...columnsBox.children] as HTMLElement[]) {
+      const box = column.getBoundingClientRect()
+      const middle = box.left + box.width / 2
+      const onThisPage = box.width > 0 && middle >= pageBox.left && middle <= pageBox.right
+      const copy = quiet(column.cloneNode(onThisPage) as HTMLElement)
+      // The copy's text on this page is book text (COMPARE.md § 5).
+      if (onThisPage && column.matches('[data-testid="nr-text"]')) {
+        copy.setAttribute('data-testid', 'nr-text')
+        copy.setAttribute('data-compare', 'flow')
+      }
+      columnsCopy.append(copy)
     }
-  })
+    passageCopy.append(columnsCopy)
+  }
   inner.append(pageCopy, passageCopy)
   const shade = document.createElement('div')
   shade.className = 'nr-leaf-shade'

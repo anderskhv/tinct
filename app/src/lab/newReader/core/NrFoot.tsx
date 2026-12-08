@@ -3,25 +3,32 @@
  * "page 3 of 20 · 11% of chapter". A click switches between chapter and book (production's toggle, kept per book).
  * The numbers are production's; on the state page the display pin holds them (STATE-PAGE.md § 2).
  */
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
 import { readerNumber } from '../../../i18n/readerCopy'
 import { nrDisplayPin } from '../nrDisplayPin'
 import { desktopFootText, phoneFootText, pinnedFoot, type NrFootNumbers } from './text'
 
-export function NrFoot({ phone, numbers, onToggle, hidden = false, extra }: {
+export function NrFoot({ phone, numbers, onToggle, hidden = false, off = false, extra }: {
   phone: boolean
   numbers: NrFootNumbers | null
   onToggle: () => void
   /** Nothing to show yet (the place still resolving). */
   hidden?: boolean
+  /** No foot at all (full screen, F036). */
+  off?: boolean
   /** A quiet line that takes the foot's place (S6, R-154), or the audio ribbon's room (S5). */
   extra?: ReactNode
 }) {
   const t = useReaderText()
   const lang = useReaderLanguage()
   const shown = numbers && !hidden ? pinnedFoot(numbers, nrDisplayPin()) : null
-  const text = shown ? (phone ? phoneFootText(shown, t, value => readerNumber(lang, value)) : desktopFootText(shown, t)) : ''
+  const fresh = shown ? (phone ? phoneFootText(shown, t, value => readerNumber(lang, value)) : desktopFootText(shown, t)) : ''
+  // A page map laid out again for a moment has no numbers: the line keeps what it last said rather than blinking
+  // empty, until new numbers come (the foot is cleared only when the chapter changes).
+  const last = useRef<{ chapter: string; text: string }>({ chapter: '', text: '' })
+  if (fresh) last.current = { chapter: numbers?.chapterTitle ?? '', text: fresh }
+  const text = off ? '' : fresh || (hidden && last.current.chapter === (numbers?.chapterTitle ?? '') ? last.current.text : '')
   const other = numbers?.mode === 'book' ? 'chapter' : 'book'
   // The line is `nr-progress` (STATE-PAGE.md § 6): what stands in the place of the progress text stands inside it.
   return <div className={`nr-foot is-${phone ? 'phone' : 'desktop'}`} data-testid="nr-progress">

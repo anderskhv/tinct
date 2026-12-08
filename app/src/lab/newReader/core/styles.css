@@ -164,10 +164,9 @@
   transition: color 240ms ease;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet .nr-header-title { font-weight: 500; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-line { transition: transform 140ms ease; }
+/* The line settles to its centre at once; the parts that go quiet fade (M-09). A still taken mid-turn (F023) sees it centred. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet .nr-header-line {
   transform: translateX(var(--nr-quiet-shift, 0px));
-  transition: transform 240ms ease;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-header.is-quiet :is(.nr-header-title, .nr-header-dot, .nr-header-chapter) {
   color: var(--nr-chrome-paper-dim);
@@ -425,7 +424,9 @@
   text-indent: 0;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child::first-letter,
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child::first-letter,
+/* Not in the phone paginator's column-flow preflight: it places every word by its box, and a one-letter first word ("I")
+   would have none (LabNativePaginator). The fitted pages below it hide the letter as the painted page does. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child:not(.lab-native-page-flow *)::first-letter,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line::first-letter,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line:first-child::first-letter {
   font-size: 0;
