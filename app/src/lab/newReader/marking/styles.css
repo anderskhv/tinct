@@ -217,8 +217,8 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-more-label { font: 500 14.5px/1.25 var(--nr-font-ui); color: var(--nr-ink); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-more-hint { grid-column: 2; margin-top: 1px; font: 400 12.5px/1.3 var(--nr-font-ui); color: var(--nr-meta); }
 
-/* The phone's More: a bottom card over the scrim (rule 7.5, 7.7; F068). */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-scrim {
+/* The phone's More: a bottom card over the scrim (rule 7.5, 7.7; F068). Only S3's own scrims: S2 places its panel scrims. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-scrim:is(.is-more, .is-share) {
   position: fixed;
   inset: 0;
   z-index: 225;

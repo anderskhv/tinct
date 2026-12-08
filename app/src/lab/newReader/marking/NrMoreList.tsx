@@ -98,7 +98,7 @@ export function NrMoreList(props: NrMoreListProps) {
   const quote = props.quote.replace(/\s+/g, ' ').trim()
   return createPortal(
     <>
-      <div className="nr-scrim is-sheet" data-testid="nr-scrim" aria-hidden="true" onPointerDown={event => { event.preventDefault(); props.onClose() }} />
+      <div className="nr-scrim is-sheet is-more" data-testid="nr-scrim" aria-hidden="true" onPointerDown={event => { event.preventDefault(); props.onClose() }} />
       <div ref={ref} className="nr-more is-sheet" data-testid="nr-more" role="dialog" aria-modal="false" aria-label={t('bar.more')} tabIndex={-1} onKeyDown={onKeyDown}
         onPointerDown={event => event.stopPropagation()}>
         <div className="nr-mark-grab" aria-hidden="true" />
