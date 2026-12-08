@@ -64,3 +64,86 @@
   background: var(--nr-paper);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-argument:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }
+
+/* ── Modern English being written (measurements.md "Edition control and Modern English waiting"; N-53) ──────────── */
+/* The wait stands on the right-hand page's text block (spread), or the phone page's; the left page stays blank. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-wait {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--nr-ink);
+  font-family: var(--nr-font-book);
+  pointer-events: auto;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-wait.is-page {
+  top: var(--nr-text-top);
+  bottom: 65px;
+  left: calc(50% + var(--nr-margin-inner));
+  right: var(--nr-margin-outer);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-wait.is-phone {
+  position: fixed;
+  top: calc(var(--nr-safe-top) + 62px);
+  bottom: 60px;
+  left: 26px;
+  right: 26px;
+  background: var(--nr-paper);
+}
+/* The page under the wait carries no text of its own while it waits. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface]:has(> .nr-modern-wait) > .lab-passage { visibility: hidden; }
+[data-new-reader="1"] .nr-modern-wait-inner { width: 100%; }
+[data-new-reader="1"] .nr-modern-wait-label {
+  margin: 0;
+  font: 400 13px var(--nr-font-book);
+  letter-spacing: 3.12px;
+  text-transform: lowercase;
+  font-variant: small-caps;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-modern-wait-book { margin: 22px 0 0; font: 500 38px / 1.1 var(--nr-font-book); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-modern-wait-chapter { margin: 4px 0 0; font: italic 400 20px var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-modern-wait-title { margin: 40px 0 0; font: italic 400 18px var(--nr-font-book); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-modern-wait-bar { width: 240px; height: 2px; margin: 12px auto 0; background: #d8cfbd; }
+[data-new-reader="1"] .nr-modern-wait-bar > span { display: block; height: 100%; background: var(--nr-ink); }
+[data-new-reader="1"] .nr-modern-wait-count { margin: 10px 0 0; font: 400 13px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-wait button.nr-modern-original {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 46px 0 0;
+  cursor: pointer;
+  font: 400 15px var(--nr-font-book);
+  letter-spacing: 2.4px;
+  text-transform: lowercase;
+  font-variant: small-caps;
+  color: var(--nr-accent);
+}
+[data-new-reader="1"] .nr-modern-wait-note { margin: 6px 0 0; font: italic 400 15px var(--nr-font-book); color: var(--nr-meta); }
+/* "modern english is ready · switch" in the progress line's place (F300). */
+[data-new-reader="1"] .nr-modern-ready {
+  font: 400 15px var(--nr-font-book);
+  letter-spacing: .12em;
+  text-transform: lowercase;
+  font-variant: small-caps;
+  color: var(--nr-chrome-2, var(--nr-meta));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-ready button.nr-modern-switch {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: lowercase;
+  font-variant: small-caps;
+  color: var(--nr-accent);
+}
+[data-new-reader="1"] :is(.nr-modern-original, .nr-modern-switch):focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }
+/* The ready line is a little taller than the progress figures it replaces: 21.75px, centred where they stand (F300). */
+[data-new-reader="1"] .nr-foot.is-desktop:has(.nr-modern-ready) { height: 21.75px; margin-top: -3.75px; align-items: center; }

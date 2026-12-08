@@ -730,7 +730,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const isShakespeare = getBook(book.bookId || 'bible')?.author === 'William Shakespeare'
   // Long books read by chapter; a reader's own tap is remembered per book.
   const progressBookId = book.bookId || 'bible'
-  const progressModeFor = (bookId: string) => readStoredReaderProgressMode(bookId) ?? defaultReaderProgressMode(getBook(bookId)?.wordCount)
+  // The new reader opens every book at chapter progress (DESIGN-RULES.md 7.3: "one unit per state", a tap switches to
+  // the book); a reader's own stored choice still wins. With the switch off, production's default by length.
+  const progressModeFor = (bookId: string) => readStoredReaderProgressMode(bookId) ?? (newReader ? 'chapter' : defaultReaderProgressMode(getBook(bookId)?.wordCount))
   const [readerProgressMode, setReaderProgressMode] = useState<LabReaderProgressMode>(() => progressModeFor(progressBookId))
   useEffect(() => { setReaderProgressMode(progressModeFor(progressBookId)) }, [progressBookId])
   const toggleReaderProgressMode = useCallback(() => setReaderProgressMode(mode => {
@@ -7821,6 +7823,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     thread: pillCardThread(catchUpOpenedAt),
   }
 
+  // Modern English being written (labModernEdition.ts): the original meanwhile, and back once it is ready. Shared by
+  // today's wait page and notice and the new reader's (S7, N-53).
+  const modernReadOriginal = () => {
+    // The edition toggle, to the original (paragraph-aligned: the place is kept).
+    const original = editionCommand('original')
+    modern.readOriginal()
+    if (original && prefs.primaryEdition !== original.key) updatePrefs({ ...prefs, primaryEdition: original.key, compareOpen: prefs.compareOpen && prefs.compareEdition !== original.key })
+  }
+  const modernSwitchBack = () => {
+    const modernEdition = editionCommand('modern')
+    modern.backToModern()
+    if (modernEdition) updatePrefs({ ...prefs, primaryEdition: modernEdition.key, compareOpen: prefs.compareOpen && prefs.compareEdition !== modernEdition.key })
+  }
+  const modernReadyShown = modern.originalNote === 'ready' && modernNoteDismissed !== `${book.bookId}:${book.chapterNumber}` && !modern.wait && !readerLoadError && !chapterCoverTitle
+
   // ── The new reader (newReader/core, slice S1): what its components read from this reader ──────────────────────
   // Everything below is derived from the engines above; nothing here writes a place or a preference.
   const nrLayout: NrLayout = showPhoneChrome ? 'phone'
@@ -8415,29 +8432,24 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             <nr.NrLoadingLeaf title={nrLoadingChapter.title} withHead={false} lines={24} />
           </div>}
           {desktopCompareActive && !nr && <div className="lab-compare-divider" aria-hidden="true"><span>Compare</span></div>}
-          {modern.wait && !readerLoadError && !chapterCoverTitle && (
+          {modern.wait && !readerLoadError && !chapterCoverTitle && (nr ? (
+            // The new reader's wait page (S7, N-53): production's wait, drawn on the right-hand page.
+            <nr.NrModernWait wait={modern.wait} bookTitle={nrBookTitle} chapterTitle={book.chapterTitle} phone={showPhoneChrome}
+              onReadOriginal={modernReadOriginal} />
+          ) : (
             <LabModernWait
               wait={modern.wait}
               bookTitle={book.bookTitle}
               chapterTitle={book.chapterTitle}
-              onReadOriginal={() => {
-                // The edition toggle, to the original (paragraph-aligned: the place is kept).
-                const original = editionCommand('original')
-                modern.readOriginal()
-                if (original && prefs.primaryEdition !== original.key) updatePrefs({ ...prefs, primaryEdition: original.key, compareOpen: prefs.compareOpen && prefs.compareEdition !== original.key })
-              }}
+              onReadOriginal={modernReadOriginal}
             />
-          )}
+          ))}
           {/* Reading the original meanwhile, the folio names it (readingFootLabel); once Modern
               English is ready here, one notice switches (dismissed for this chapter: the folio stays). */}
-          {modern.originalNote === 'ready' && modernNoteDismissed !== `${book.bookId}:${book.chapterNumber}` && !modern.wait && !readerLoadError && !chapterCoverTitle && (
+          {modernReadyShown && !nr && (
             <LabModernReadyNotice
               onDismiss={() => setModernNoteDismissed(`${book.bookId}:${book.chapterNumber}`)}
-              onSwitch={() => {
-                const modernEdition = editionCommand('modern')
-                modern.backToModern()
-                if (modernEdition) updatePrefs({ ...prefs, primaryEdition: modernEdition.key, compareOpen: prefs.compareOpen && prefs.compareEdition !== modernEdition.key })
-              }}
+              onSwitch={modernSwitchBack}
             />
           )}
           {/* The version just swapped to, named for about a second and then
@@ -8876,7 +8888,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             // The new reader's foot line (rules 5.8, 7.3): production's numbers and toggle.
             // Full screen (F036): no foot; the key hint stands under the book once, for 4 s.
             <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
-              hidden={!footProgressLabel || (fullscreen && !showPhoneChrome)} /></>
+              hidden={!footProgressLabel || (fullscreen && !showPhoneChrome)}
+              extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : undefined} /></>
           ) : showPhoneChrome && FREE_MODE ? (
             // Free reading mode's bottom band (p-modern.jpg): Original | Modern in the centre, the page number on the right.
             <LabFreeModePhoneBand editions={bookEditions} current={prefs.primaryEdition} progressLabel={footProgressLabel} onChoose={chooseFreeModeView} />

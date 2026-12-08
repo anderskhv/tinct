@@ -10,3 +10,4 @@ setPoetryAsLines(true)
 
 export { BIBLE_SHORT_NAMES, bibleChapterLabel, bibleHeadLines, bibleTitleParts } from './bible'
 export { NrChapterArgument, isArgument } from './NrChapterArgument'
+export { NrModernWait, NrModernReady } from './NrModernWait'

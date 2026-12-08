@@ -33,13 +33,16 @@ export const NR_COPY_S7 = {
   'nr.error.chapterKept': { en: 'Your current reading place has been preserved.', da: 'Dit læsested er bevaret.' },
   'nr.error.backToChapter': { en: 'back to chapter {n}', da: 'tilbage til kapitel {n}' },
   // Modern English being written (NEW-BEHAVIOUR.md N-53; F298–F300).
-  'nr.modern.label': { en: 'modern english', da: 'moderne engelsk' },
+  'nr.modern.confirming': { en: 'Confirming your purchase.', da: 'Bekræfter dit køb.' },
   'nr.modern.writing': { en: 'Writing this page.', da: 'Skriver siden.' },
+  'nr.modern.unavailable': { en: 'Modern English for this chapter could not be written yet.', da: 'Den moderne engelske udgave af kapitlet kunne ikke skrives endnu.' },
+  'nr.modern.written': { en: 'Chapter written', da: 'Kapitel skrevet' },
   'nr.modern.progress': { en: '{done} of {total} paragraphs in this chapter written', da: '{done} af {total} afsnit i kapitlet er skrevet' },
-  'nr.modern.readOriginal': { en: 'read the original meanwhile', da: 'læs originalen imens' },
+  'nr.modern.readOriginal': { en: 'Read the original meanwhile', da: 'Læs originalen imens' },
+  'nr.modern.readOriginalNow': { en: 'Read the original', da: 'Læs originalen' },
   'nr.modern.notice': { en: 'You’ll see a note when Modern English is ready here.', da: 'Du får besked her, når den moderne engelske udgave er klar.' },
-  'nr.modern.ready': { en: 'modern english is ready', da: 'moderne engelsk er klar' },
-  'nr.modern.switch': { en: 'switch', da: 'skift' },
+  'nr.modern.ready': { en: 'Modern English is ready', da: 'Moderne engelsk er klar' },
+  'nr.modern.switch': { en: 'Switch', da: 'Skift' },
   // Free mode's switch (DESIGN-RULES.md 16.2a; NEW-BEHAVIOUR.md N-66; F327–F329).
   'nr.free.switch': { en: 'Edition', da: 'Udgave' },
   // A reader's own PDF (DESIGN-RULES.md 4.8; NEW-BEHAVIOUR.md N-63; F330–F334).
