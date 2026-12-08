@@ -30,7 +30,7 @@ import { LabChapterNoteEditor } from './LabChapterNoteEditor'
 import { useFinishedCard } from '../social/useFinishedCard'
 import { CHAPTER_CHAT_MESSAGES, createChapterChatRequest, recapHighlightPassages } from './labChapterChat'
 import { LabDesktopPaginator, type LabLeafCapacity } from './LabDesktopPaginator'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type MutableRefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type MutableRefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { sourceAuthorship, withAuthorship } from '../companion/authorship'
 import {
   applyNarrationPilotFlag,
@@ -139,7 +139,8 @@ import { LabSuperButton } from './LabSuperButton'
 import { LabSuperMenu } from './LabSuperMenu.tsx'
 import { installLayoutTraceListeners, layoutTrace, layoutTraceOn, setLayoutTraceOpenGetter, tracePage, tracePainted } from './labLayoutTrace'
 import { LabLayoutTraceCopy } from './LabLayoutTraceCopy'
-import { LabV2Sheet } from './LabV2Sheet.tsx'
+import { LabV2Sheet, type LabV2SheetProps } from './LabV2Sheet.tsx'
+import type { NrSettingsProps } from './newReader/panels/NrSettings'
 import { PhoneIcon } from './marginPhone/LabPhoneCard'
 import { BOOK_SUMMARY_TITLE, CATCH_UP_TITLE, LabCatchUpSheet } from './LabCatchUpSheet'
 import { BOOK_PRIMER_TITLE, LabBookPrimerSheet, useBookPrimerAvailable } from './LabBookPrimerSheet'
@@ -307,7 +308,8 @@ import { liveCardFollowupTurns, PHONE_CARD_NAMES, phoneCardName, PhoneCharacterB
 import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
-import { NewReaderSeamContext, newReaderCore, useNewReaderAi } from './newReaderSeam'
+import { NewReaderSeamContext, newReaderCore, newReaderPanels, useNewReaderAi } from './newReaderSeam'
+import { newReaderMarking } from './newReaderMarkingSeam'
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 
 const PHONE_QUERY = LAB_PHONE_QUERY
@@ -606,6 +608,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Chat and Talk (newReader/ai/chat, S4 part b): drawn in place of LabAskPane and the voice surfaces with the same
   // engines and handlers. Null with the switch off.
   const nrChat = nrAi
+  // The new reader's panels (newReader/panels, slice S2), and which control opened the settings panel: the t menu (its
+  // panels have ← back to it), Aa, or the header's edition control. Null and unused with the switch off.
+  const nrp = nr ? newReaderPanels() : null
+  const [nrSheetOrigin, setNrSheetOrigin] = useState<'menu' | 'aa' | 'edition'>('menu')
   // Back from Checkout without paying: the buyer's own session is ended at once, so the
   // book is not held from other buyers until it lapses (the Worker checks it is theirs).
   useEffect(() => {
@@ -972,6 +978,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const desktopDraftsRef = useRef<Record<string, string>>({})
   const desktopNoteConversionRef = useRef(new Map<number, { highlightId?: string; created?: boolean; chapterNumber?: number; text: string }>())
   const [desktopOpenId, setDesktopOpenId] = useState<string | null>(null)
+  // The new reader (newReader/marking, slice S3): the note card open on the spread (its mark and the page part it
+  // opened from), and the quiet undo line after a removal (R-111).
+  const [nrNoteOpen, setNrNoteOpen] = useState<{ id: string; part: number } | null>(null)
+  const [nrUndo, setNrUndo] = useState<{ kind: 'note' | 'highlight'; at: number } | null>(null)
+  const nrOpenNoteRef = useRef<(markId: string) => boolean>(() => false)
   const [desktopContinuationId, setDesktopContinuationId] = useState<string | null>(null)
   const menuMarginChatRef = useRef<() => void>(() => {})
   const [marginHost, setMarginHost] = useState<HTMLElement | null>(null)
@@ -4293,6 +4304,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const measuredWordsPerPage = phoneWordsPerPage
     ?? Math.max(1, Math.round(chapterProgress.wordsTotal / Math.max(1, chapterProgress.totalPages)))
   const bookWordCount = getBook(book.bookId || 'bible')?.wordCount
+  // The new reader's contents: the first page of every chapter (NEW-BEHAVIOUR.md N-04), with the folio's own
+  // arithmetic, computed while contents is open and never stored. The margin reader counts 300 words to a page (D-043).
+  const nrChapterPages = useMemo(() => nrp && tocOpen
+    ? nrp.nrChapterFirstPages(book.chapters, continuousReader ? 300 : measuredWordsPerPage, bookWordCount)
+    : new Map<number, number>(), [nrp, tocOpen, book.chapters, continuousReader, measuredWordsPerPage, bookWordCount])
   const progressInput = {
     mode: readerProgressMode,
     currentPage: chapterProgress.currentPage,
@@ -4700,6 +4716,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   const handleSelectRange = useCallback((range: LabHighlightRange, clientX: number, clientY: number, side?: 'compare', intent?: 'lookup', highlightId?: string, context?: { chapterNumber: number; chapterLabel: string; paragraphs: string[] }) => {
     if (initialResolving || frontispieceVisible || phoneAskOpen) return
+    // New reader: a click on a passage that has a note opens its card, like a click on its number (R-026).
+    if (nr && intent === 'lookup' && highlightId && nrOpenNoteRef.current(highlightId)) return
     const selectedChapter = context?.chapterNumber ?? book.chapterNumber
     const comparison = side === 'compare' || mobileCompareActive
     const editionKey = comparison ? prefs.compareEdition : prefs.primaryEdition
@@ -6907,6 +6925,67 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (kind === 'quiz') { openPhoneCard({ kind: 'quiz', passage, chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel, openedAt: Date.now() }); return }
     openPhoneCard({ kind, passage, openedAt: Date.now() })
   }
+  // The new reader (newReader/marking, slice S3): Share as image for any selection. A fresh selection is highlighted
+  // first, in the colour last used, then shared (NEW-BEHAVIOUR.md N-25); a saved one is shared as it is.
+  const nrMarking = nr ? newReaderMarking() : null
+  const nrShareSelection = privateBook || !nrMarking ? undefined : () => {
+    const selection = selectionPopup
+    if (!selection) return
+    let mark = selection.existingHighlightId
+      ? highlightsApi.allHighlights.find(item => item.id === selection.existingHighlightId)
+      : undefined
+    if (!mark && selection.range) {
+      mark = selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : highlightsApi.addOrReuse(selection.range, lastHighlightColor(), selection.editionKey, selection.chapterNumber)
+    }
+    dismissSelectionPopup()
+    if (!mark) return
+    const editionKey = mark.editionKey || selection.editionKey || readerEditionKey
+    setShareTarget({
+      bookId: mark.bookId || book.bookId || 'bible', editionKey, editionLabel: editionLabelFor(editionKey, allBookEditions),
+      chapterNumber: mark.chapterNumber, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord,
+      endParagraphIndex: mark.endParagraphIndex, toWord: mark.toWord,
+    })
+  }
+  // The new reader's notes on the spread (newReader/marking): numbers in the margin, the note card, the undo line.
+  const nrPaged = !!nrMarking && !showPhoneChrome && !continuousReader
+  const nrNoteMarks = nrMarking ? highlightsApi.highlights.filter(mark => mark.chapterNumber === book.chapterNumber && nrMarking.isNoteMark(mark)) : []
+  const nrNumbered = nrMarking ? [
+    ...nrNoteMarks.map(mark => ({ id: mark.id, kind: 'note' as const, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord, endParagraphIndex: mark.endParagraphIndex, toWord: mark.toWord, chapterNumber: mark.chapterNumber })),
+    ...ask.conversations.filter(item => item.bookId === (book.bookId || 'bible') && item.card && !item.card.gone && item.card.anchor && item.card.kind !== 'define'
+      && item.chapterNumber === book.chapterNumber && item.card.anchor.editionKey === readerEditionKey && item.messages.some(message => message.role === 'assistant'))
+      .map(item => ({ id: item.card!.id, kind: 'ai' as const, paragraphIndex: item.card!.anchor!.paragraphIndex, fromWord: item.card!.anchor!.fromWord, endParagraphIndex: item.card!.anchor!.endParagraphIndex, toWord: item.card!.anchor!.toWord, chapterNumber: item.chapterNumber })),
+  ] : []
+  const nrRemoved = (kind: 'note' | 'highlight') => setNrUndo({ kind, at: Date.now() })
+  nrOpenNoteRef.current = markId => {
+    const mark = nrMarking ? highlightsApi.allHighlights.find(item => item.id === markId) : undefined
+    if (!mark || !nrMarking?.isNoteMark(mark)) return false
+    if (nrPaged) { setSelectionPopup(null); setNrNoteOpen({ id: mark.id, part: 0 }); return true }
+    if (marginPhone) {
+      const passage: PhonePassage = { text: mark.text || '', paragraphIndex: mark.paragraphIndex, chapterNumber: mark.chapterNumber, chapterLabel: book.chapterLabel, editionKey: mark.editionKey || readerEditionKey, paragraphs: book.paragraphs, ranges: [{ chapterNumber: mark.chapterNumber, range: mark }] }
+      setSelectionPopup(null)
+      setPhoneNote(mark.note || '')
+      openPhoneCard({ kind: 'note', passage, highlightId: mark.id, created: false })
+      return true
+    }
+    return false
+  }
+  const nrOpenNote = nrNoteOpen ? highlightsApi.allHighlights.find(mark => mark.id === nrNoteOpen.id) : undefined
+  // The undo line stands in the foot's place (spread, phone) or at the foot of the margin reader's sheet (R-111).
+  const nrUndoLine = nrMarking && nrUndo ? (() => {
+    const NrUndoLine = nrMarking.NrUndoLine
+    return <NrUndoLine key={nrUndo.at} kind={nrUndo.kind} layout={showPhoneChrome ? 'phone' : continuousReader ? 'margin' : 'spread'}
+      onUndo={() => { highlightsApi.undo(); setNrUndo(null) }} onDone={() => setNrUndo(current => current?.at === nrUndo.at ? null : current)} />
+  })() : null
+  // The pencil on a new selection (desktop): the passage gets its note card, empty, the cursor in it (R-094).
+  const nrNewNote = nrPaged ? () => {
+    const selection = selectionPopup
+    if (!selection) return
+    let id = selection.existingHighlightId
+    if (!id && selection.range) id = (selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : highlightsApi.addOrReuse(selection.range, lastHighlightColor(), selection.editionKey, selection.chapterNumber)).id
+    if (!id) return
+    dismissSelectionPopup()
+    setNrNoteOpen({ id, part: 0 })
+  } : undefined
   const marginCatchUp = catchUpAvailable(book.chapters, book.chapterNumber)
   // The start actions (approved mockup, Anders 9 Nov 2026). The whole book: Primer (a Tinct book's introduction),
   // Summary (every chapter, through the catch-up timeline). The reading angle (AI settings, the field focused) is the
@@ -7942,7 +8021,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     onPrimer: chapterNumber => openChapterNotesRef.current('primer', chapterNumber, 'pill'),
     onSummary: chapterNumber => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, chapterNumber, 'pill', 'summary'),
     chapterCard: nrChapterCard,
-  } : null, [nr, nrChapterCard, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
+    openMarkId: nrNoteOpen?.id ?? null,
+  } : null, [nrNoteOpen?.id, nr, nrChapterCard, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
     readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
@@ -7979,6 +8059,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrEdition = nr && !FREE_MODE && !privateBook
     ? nr.nrEditionName(bookEditions.find(edition => edition.key === readerEditionKey) ?? null, ui) || null
     : null
+
+  // The settings sheet: production's LabV2Sheet, or with the switch on the new reader's panels (NrSettings takes the
+  // same props, plus where it was opened from). With the switch off this is LabV2Sheet and no extra prop.
+  const V2Sheet = (nrp ? nrp.NrSettings : LabV2Sheet) as ComponentType<LabV2SheetProps & Partial<Pick<NrSettingsProps, 'phone' | 'fromMenu' | 'fromHeader' | 'onBackToMenu'>>>
+  const nrSheetExtras: Partial<Pick<NrSettingsProps, 'phone' | 'fromMenu' | 'fromHeader' | 'onBackToMenu'>> = nrp ? {
+    phone: showPhoneChrome,
+    fromMenu: nrSheetOrigin === 'menu',
+    fromHeader: nrSheetOrigin === 'edition',
+    onBackToMenu: () => { setSuperSheet(null); openSuperMenu() },
+  } : {}
 
   if (temporaryHold && !holdRecovery) return (
     <EditionHoldPanel
@@ -8092,11 +8182,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           if (FREE_MODE) { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
           handleSuperMenuSelect('library')
         }}
-        onTitle={TRY_DEMO ? undefined : openBookSwitcher}
+        onTitle={TRY_DEMO ? undefined : () => { if (bookSwitcherOpen) setBookSwitcherOpen(false); else openBookSwitcher() }}
         titleExpanded={bookSwitcherOpen}
-        onChapter={() => { setReaderControlsVisible(true); setTocOpen(true) }}
-        onEdition={() => { setSuperMenuOpen(false); setSuperSheet('mainEdition') }}
-        open={{ chapter: tocOpen, edition: superSheet === 'mainEdition', aa: superSheet === 'reading' }}
+        onChapter={() => {
+          if (tocOpen) { setTocOpen(false); return }
+          setSuperMenuOpen(false); setSuperSheet(null); setBookSwitcherOpen(false)
+          setReaderControlsVisible(true); setTocOpen(true)
+        }}
+        onEdition={() => { setSuperMenuOpen(false); setNrSheetOrigin('edition'); setSuperSheet(layer => layer === 'mainEdition' ? null : 'mainEdition') }}
+        // Which panel is open, for aria-expanded and the open control's ink (A2; rule 9.2): a settings panel says so on
+        // the control that opened it (Aa, the edition control, or t for every panel chosen in the t menu).
+        open={{ chapter: tocOpen, edition: superSheet === 'mainEdition' && nrSheetOrigin === 'edition',
+          aa: nrSheetOrigin === 'aa' && (superSheet === 'reading' || superSheet === 'advanced' || superSheet === 'font' || superSheet === 'compareEdition') }}
         play={FREE_MODE || (privateBook && !ownNarration) ? null : {
           label: narrationInfo?.loading ? ui('top.loadingAudio') : listen.pending ? ui('top.cancelAudio') : listen.playing ? ui('top.pause') : ui('top.play'),
           disabled: narrationInfo?.loading === true,
@@ -8104,8 +8201,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           icon: listen.playing && !listen.pending ? 'pause' : 'play',
           onPress: handleBarListen,
         }}
-        onAa={FREE_MODE ? null : () => { setSuperMenuOpen(false); setCompareFromLayout(false); setSuperSheet('reading') }}
-        t={{ open: superMenuOpen, spin: superFirstView, onSpinEnd: handleFirstViewEnd, onToggle: handleSuperToggle, dot: profileDot && !superMenuOpen }}
+        onAa={FREE_MODE ? null : () => {
+          setSuperMenuOpen(false); setCompareFromLayout(false); setNrSheetOrigin('aa')
+          // The trigger closes its own panel (R-069).
+          setSuperSheet(layer => nrSheetOrigin === 'aa' && (layer === 'reading' || layer === 'advanced' || layer === 'font') ? null : 'reading')
+        }}
+        t={{ open: superMenuOpen || (superSheet !== null && superSheet !== 'account' && nrSheetOrigin === 'menu'), spin: superFirstView, onSpinEnd: handleFirstViewEnd,
+          onToggle: () => {
+            // One panel at a time (R-068); the t closes whatever it opened (R-069).
+            if (superSheet !== null && nrSheetOrigin === 'menu') { setSuperSheet(null); return }
+            if (superSheet !== null) setSuperSheet(null)
+            setBookSwitcherOpen(false)
+            handleSuperToggle()
+          },
+          // The dot stays on the t while the menu shows the request (F160).
+          dot: profileDot || (superMenuOpen && !!menuRequestShown) }}
       />}
       {!frontispieceVisible && !nr && <header
         className="lab-header"
@@ -8269,7 +8379,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           )}
         </p>
       </header>}
-      {bookSwitcherOpen && !frontispieceVisible && <LabBookSwitcher
+      {bookSwitcherOpen && !frontispieceVisible && nrp && <nrp.NrReadingNow
+        phone={showPhoneChrome}
+        current={{ bookId: book.bookId || 'bible', title: book.bookTitle, chapterLabel: paintedChapterLabel, ...currentSwitcherCover(book.bookId || 'bible', userBook) }}
+        rows={bookSwitcherRows}
+        loading={bookSwitcherLoading}
+        error={bookSwitcherError}
+        offline={!readOnline(online)}
+        onClose={() => setBookSwitcherOpen(false)}
+        onSelect={switchQuickBook}
+        onLibrary={() => { setBookSwitcherOpen(false); handleSuperMenuSelect('library', 'elsewhere') }}
+      />}
+      {bookSwitcherOpen && !frontispieceVisible && !nrp && <LabBookSwitcher
         current={{ bookId: book.bookId || 'bible', title: book.bookTitle, chapterLabel: paintedChapterLabel, ...currentSwitcherCover(book.bookId || 'bible', userBook), coverTone: userBook ? null : getBook(book.bookId || 'bible')?.coverColor ?? null }}
         rows={bookSwitcherRows}
         loading={bookSwitcherLoading}
@@ -8278,7 +8399,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onSelect={switchQuickBook}
         onLibrary={() => { setBookSwitcherOpen(false); handleSuperMenuSelect('library', 'elsewhere') }}
       />}
-      {!frontispieceVisible && (
+      {!frontispieceVisible && nrp && superMenuOpen && <nrp.NrTMenu
+        phone={showPhoneChrome}
+        privateBook={privateBook}
+        ownPdf={ownEditions}
+        libraryLabel={privateBook ? ui('menu.yourBooks') : undefined}
+        followRequests={menuRequestShown ? menuRequestShown.request.others + 1 : 0}
+        getToken={signedIn ? async () => authToken ?? await readSupabaseAccessToken() : null}
+        onSelect={id => { setNrSheetOrigin('menu'); handleSuperMenuSelect(id) }}
+        onClose={() => setSuperMenuOpen(false)}
+      />}
+      {!frontispieceVisible && !nrp && (
         <LabSuperMenu
           open={superMenuOpen}
           rows={FREE_MODE ? freeModeMenuRows(undefined, languageMenu?.detail, uiLang) : undefined}
@@ -8302,7 +8433,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         />
       )}
       {!frontispieceVisible && (
-        <LabV2Sheet
+        // The new reader draws the same sheet, with the same props, as its settings panels (newReader/panels, S2).
+        <V2Sheet
+          {...nrSheetExtras}
           bookId={book.bookId || 'bible'}
           chapterNumber={book.chapterNumber}
           layer={superSheet}
@@ -8963,7 +9096,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             // The new reader's foot line (rules 5.8, 7.3): production's numbers and toggle.
             // Full screen (F036): no foot; the key hint stands under the book once, for 4 s.
             <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
-              hidden={!footProgressLabel} off={fullscreen && !showPhoneChrome} /></>
+              hidden={!footProgressLabel} off={fullscreen && !showPhoneChrome} extra={nrUndoLine ?? undefined} /></>
           ) : showPhoneChrome && FREE_MODE ? (
             // Free reading mode's bottom band (p-modern.jpg): Original | Modern in the centre, the page number on the right.
             <LabFreeModePhoneBand editions={bookEditions} current={prefs.primaryEdition} progressLabel={footProgressLabel} onChoose={chooseFreeModeView} />
@@ -9198,7 +9331,36 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         bookTitle={book.bookTitle}
       />
 
-      <LabContentsV2
+      {nrp && <nrp.NrContents
+        phone={showPhoneChrome}
+        open={tocOpen}
+        bookId={book.bookId || 'bible'}
+        title={book.bookTitle}
+        editionKey={prefs.primaryEdition}
+        chapters={book.chapters}
+        chaptersReady={!book.chaptersProvisional}
+        sections={book.sections}
+        currentChapter={book.chapterNumber}
+        currentPercent={continuousReader ? continuousPercent : chapterProgress.percent}
+        finished={finishedChapters}
+        chapterPages={nrChapterPages}
+        conversations={ask.conversations}
+        historyStatus={ask.historyStatus}
+        highlights={highlightsApi.highlights}
+        chapterNotes={highlightsApi.chapterNotes}
+        notebook={contentsNotebook}
+        search={contentsSearch}
+        touch={showPhoneChrome || handheldMargin}
+        sharedNotebook={sharedReader}
+        onOpenIntroduction={privateBook ? undefined : openIntroduction}
+        onClose={() => setTocOpen(false)}
+        onSelectChapter={number => openContentsPassage({ chapterNumber: number, paragraphIndex: 0, wordIndex: 0 }, undefined, true)}
+        onWarmChapter={warmChapterTexts}
+        onOpenPassage={place => openFromNotebook(place, { paragraphIndex: place.paragraphIndex, endParagraphIndex: place.paragraphIndex, fromWord: place.wordIndex, toWord: place.wordIndex + 1 })}
+        onOpenHighlight={highlight => openFromNotebook({ chapterNumber: highlight.chapterNumber, paragraphIndex: highlight.paragraphIndex, wordIndex: highlight.fromWord }, highlight)}
+        onContinueConversation={openNotebookConversation}
+      />}
+      {!nrp && <LabContentsV2
         onSwitchBook={openBookSwitcher}
         open={tocOpen}
         bookId={book.bookId || 'bible'}
@@ -9240,7 +9402,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           return () => highlightsApi.restore(saved)
         } : undefined}
         onClose={() => setTocOpen(false)}
-      />
+      />}
       {callFullScreen && !marginPhone && (
         <LabVoiceCall
           view={callView}
@@ -9292,7 +9454,37 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         kind: 'define', passage: phonePassageOf(selectionPopup), word: selectionPopup.defineText || selectionPopup.text,
         namesakes: selectionPopup.namesakes, openedAt: selectionPopup.openedAt ?? 0,
       }, true)}
-      {selectionPopup && marginPhone && popupMode !== 'character' && popupMode !== 'define' && (
+      {selectionPopup && marginPhone && popupMode !== 'character' && popupMode !== 'define' && nrMarking && (() => {
+        // The new reader's phone bar (newReader/marking): two rows, the same handlers as LabPhoneBar below.
+        const NrSelectionBar = nrMarking.NrSelectionBar
+        const saved = selectionPopup.existingHighlightId ? highlightsApi.allHighlights.find(highlight => highlight.id === selectionPopup.existingHighlightId) : undefined
+        return <NrSelectionBar
+          variant="phone"
+          saved={!!saved}
+          color={saved?.color ?? lastHighlightColor()}
+          marked={!!saved}
+          noted={!!saved?.note}
+          text={selectionPopup.text}
+          fallback={{ x: selectionPopup.x, y: selectionPopup.y }}
+          onAsk={() => phoneBarAsk()}
+          onExplain={() => phoneBarAction('explain')}
+          onSimplify={() => phoneBarAction('simplify')}
+          onEvaluate={() => phoneBarAction('factcheck')}
+          onCounterpoint={() => phoneBarAction('counterpoint')}
+          onCopy={() => phoneBarAction('copy')}
+          onShare={nrShareSelection}
+          onDefine={() => phoneBarAction('define')}
+          onShowPage={ownPdf && selectionPopup.range && !selectionPopup.side
+            ? () => { const range = selectionPopup.range!; setSelectionPopup(null); openPdfPages({ chapterNumber: selectionPopup.chapterNumber ?? book.chapterNumber, paragraphIndex: range.paragraphIndex, wordIndex: range.fromWord }) }
+            : undefined}
+          onHighlight={() => phoneBarHighlight(lastHighlightColor())}
+          onSwatch={color => { try { localStorage.setItem('tinct-highlight-color', color) } catch { /* private mode */ } phoneBarHighlight(color) }}
+          onNote={phoneBarNote}
+          onRemove={() => { if (selectionPopup.existingHighlightId) { highlightsApi.remove(selectionPopup.existingHighlightId); nrRemoved(saved?.note?.trim() ? 'note' : 'highlight') } dismissSelectionPopup() }}
+          onDismiss={dismissSelectionPopup}
+        />
+      })()}
+      {selectionPopup && marginPhone && popupMode !== 'character' && popupMode !== 'define' && !nrMarking && (
         <LabPhoneBar
           text={selectionPopup.text}
           fallbackY={selectionPopup.y}
@@ -9312,6 +9504,39 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         />
       )}
       {(marginPhone || sharedReader) && !continuousReader && phoneCard && renderPhoneCard(phoneCard)}
+      {nrPaged && nrMarking && (() => {
+        const NrMarginNumbers = nrMarking.NrMarginNumbers
+        return <NrMarginNumbers items={nrNumbered} chapterNumber={book.chapterNumber} layoutKey={`${readingPageIndex}:${nrLayout}:${readingFontSize}:${book.paragraphs.length}`}
+          openId={nrNoteOpen?.id ?? null}
+          onOpen={(id, part) => {
+            if (nrNoteMarks.some(mark => mark.id === id)) { setSelectionPopup(null); setNrNoteOpen(current => current?.id === id && current.part === part ? null : { id, part }) }
+          }} />
+      })()}
+      {nrPaged && nrMarking && nrNoteOpen && nrOpenNote && (() => {
+        const NrNoteCard = nrMarking.NrNoteCard
+        const numbered = nrMarking.numberMarks(nrNumbered)
+        const mark = nrOpenNote
+        return <NrNoteCard key={mark.id} markId={mark.id} part={nrNoteOpen.part}
+          number={numbered.find(item => item.id === mark.id)?.number ?? null}
+          value={mark.note || ''} paragraphIndex={mark.paragraphIndex} fromWord={mark.fromWord} endParagraphIndex={mark.endParagraphIndex} toWord={mark.toWord}
+          chapterNumber={mark.chapterNumber}
+          onChange={note => highlightsApi.setNote(mark.id, note)}
+          onClose={() => {
+            // A note closed empty leaves nothing behind (R-107; production LabApp's note save and close).
+            const current = highlightsApi.allHighlights.find(item => item.id === mark.id)
+            if (current && !current.note?.trim()) highlightsApi.remove(mark.id, { undoable: false })
+            setNrNoteOpen(null)
+          }}
+          onDelete={() => { highlightsApi.remove(mark.id); setNrNoteOpen(null); nrRemoved('note') }}
+          onAsk={sharedReader && !FREE_MODE ? () => {
+            setNrNoteOpen(null)
+            setAskAttachment({ bookId: book.bookId || 'bible', text: mark.text || '', sourceLocation: { chapterNumber: mark.chapterNumber, chapterLabel: book.chapterLabel, paragraphIndex: mark.paragraphIndex } })
+            setDraft('')
+            setDesktopAskOpen(true)
+          } : undefined}
+        />
+      })()}
+      {continuousReader && nrUndoLine}
       {continuousReader && <SourceMarginRail host={marginHost} entries={withFirstHint(desktopMarginEntries)} onBlankNote={openBlankMarginNote} />}
       {continuousReader && marginUndo && !highlightUndoNotice && <div className="source-margin-undo" role="status">Deleted. <button onClick={() => { marginUndo(); setMarginUndo(null) }}>Undo</button></div>}
       {highlightUndoNotice && <div key={highlightUndoNotice.at} className="source-margin-undo is-undone" role="status" data-testid="lab-undo-notice">{highlightUndoNotice.text}</div>}
@@ -9529,7 +9754,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             }
           }}
           onDeleteHighlight={(id) => {
+            const removed = nrMarking ? highlightsApi.allHighlights.find(mark => mark.id === id) : undefined
             highlightsApi.remove(id)
+            if (nrMarking) nrRemoved(removed?.note?.trim() ? 'note' : 'highlight')
             dismissSelectionPopup()
           }}
           onShareHighlight={privateBook ? undefined : (id) => {
@@ -9547,6 +9774,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           lab
           keyboardDock={isPhone || showPhoneChrome}
           darkBar={!(isPhone || showPhoneChrome)}
+          newReaderBar={nrMarking ? { onShare: nrShareSelection, onNote: nrNewNote } : undefined}
         />
       )}
       {chapterNoteEditor && (
@@ -9562,7 +9790,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
       {openFootnote && <LabFootnote open={openFootnote} onClose={() => setOpenFootnote(null)} />}
 
-      {shareTarget && (
+      {shareTarget && nrMarking && (() => {
+        // The new reader's share sheet (newReader/marking): production's image and choices, the design's sheet.
+        const NrShareSheet = nrMarking.NrShareSheet
+        const paragraphs = shareTarget.editionKey === prefs.compareEdition && shareTarget.editionKey !== prefs.primaryEdition ? book.compareParagraphs : book.paragraphs
+        return <NrShareSheet target={shareTarget} format={isPhone ? 'phone' : 'desktop'} align={readingAlignment}
+          look={typeof document !== 'undefined' && document.documentElement.dataset.eink === 'true' ? 'eink' : resolvedDarkMode ? 'night' : prefs.theme === 'book' ? 'book' : 'paper'}
+          bookTitle={nrBookTitle} chapterLabel={nr ? nr.chapterParts(shareTarget.chapterNumber === book.chapterNumber ? book.chapterTitle : book.chapters.find(chapter => chapter.number === shareTarget.chapterNumber)?.title ?? '').unit : book.chapterLabel} paragraphs={shareTarget.chapterNumber === book.chapterNumber ? paragraphs : []}
+          onClose={() => setShareTarget(null)} />
+      })()}
+      {shareTarget && !nrMarking && (
         <LabShareSheet
           target={shareTarget}
           format={isPhone ? 'phone' : 'desktop'}

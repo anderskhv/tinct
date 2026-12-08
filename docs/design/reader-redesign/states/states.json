@@ -18945,7 +18945,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "pagination": {
       "chapterPercent": 34,
@@ -19472,7 +19473,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "pagination": {
       "chapterPercent": 34,
@@ -23278,7 +23280,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "pagination": {
       "chapterPages": {
@@ -23815,7 +23818,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "open": {
       "panel": "search"
@@ -24546,7 +24550,8 @@
      "marks": "moby-7-entries",
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "pagination": {
       "markPages": {
@@ -25141,7 +25146,8 @@
      "marks": "moby-301-entries",
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "open": {
       "panel": "notes"
@@ -25546,7 +25552,8 @@
      "marks": "moby-original-only-5",
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "open": {
       "panel": "notes"
@@ -25830,7 +25837,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "open": {
       "panel": "reading-now"
@@ -27232,6 +27240,14 @@
       },
       {
        "do": "click",
+       "target": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-panel\"][data-panel=\"advanced\"]"
+      },
+      {
+       "do": "click",
        "target": "[data-testid=\"nr-aa-row\"][data-row=\"font\"]"
       },
       {
@@ -27391,6 +27407,14 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"
+      },
+      {
+       "do": "click",
+       "target": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-panel\"][data-panel=\"advanced\"]"
       },
       {
        "do": "click",
@@ -27881,6 +27905,14 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"
+      },
+      {
+       "do": "click",
+       "target": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-panel\"][data-panel=\"advanced\"]"
       },
       {
        "do": "click",
@@ -51624,7 +51656,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "open": {
       "panel": "notes"
@@ -51917,7 +51950,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "open": {
       "panel": "search"

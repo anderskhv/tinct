@@ -4,6 +4,54 @@ import type { ReaderCopyRow } from '../readerCopy'
  * The new reader's words for slice S2 (panels): rows of READER_COPY, keys starting `nr.`, English and the Danish
  * production would show (owner ruling, 8 Dec 2026; docs/design/reader-redesign/QUESTIONS.md Q-001). Only slice S2
  * edits this file, so slices built side by side never touch the same lines.
+ *
+ * Stored in sentence case as the screen shows them where it can; capitals and small caps are CSS (TESTS.md § 5).
+ * Rows S2 reuses from production instead of adding: menu.*, sheet.*, top.*, foot.chapterPercent.
  */
 export const NR_COPY_S2 = {
+  // Contents: the two tabs and the icons of its top row (DESIGN-RULES.md 10.2; F111).
+  'nr.contents.tabContents': { en: 'Contents', da: 'Indhold' },
+  'nr.contents.tabNotes': { en: 'Notes & highlights', da: 'Noter og fremhævninger' },
+  'nr.contents.search': { en: 'Search', da: 'Søg' },
+  'nr.contents.close': { en: 'Close', da: 'Luk' },
+  'nr.contents.titlePage': { en: 'Title page', da: 'Titelblad' },
+  'nr.contents.introduction': { en: 'Introduction', da: 'Indledning' },
+  // Search (DESIGN-RULES.md 10.3; NEW-BEHAVIOUR.md N-16; F128–F131, F313, F314).
+  'nr.search.scopeAll': { en: 'All', da: 'Alle' },
+  'nr.search.scopeBook': { en: 'Book', da: 'Bog' },
+  'nr.search.scopeChats': { en: 'Chats', da: 'Samtaler' },
+  'nr.search.titles': { en: 'Chapter titles', da: 'Kapiteltitler' },
+  'nr.search.text': { en: 'In the text', da: 'I teksten' },
+  'nr.search.moreChapters': { en: '{n} more chapters', da: '{n} kapitler mere' },
+  'nr.search.passages': { en: '{n} passages', da: '{n} steder' },
+  'nr.search.showMore': { en: 'show more · {n} remaining', da: 'vis flere · {n} tilbage' },
+  'nr.search.noMatchesFor': { en: 'No matches for “{query}”.', da: 'Ingen resultater for “{query}”.' },
+  'nr.search.suggest': { en: 'search for {word}', da: 'søg efter {word}' },
+  'nr.search.retry': { en: 'Retry', da: 'Prøv igen' },
+  // Notes & highlights (N-18; F311, F312).
+  'nr.notes.filterAi': { en: 'AI', da: 'AI' },
+  'nr.notes.filterHighlights': { en: 'Highlights', da: 'Fremhævninger' },
+  'nr.notes.filterNotes': { en: 'Notes', da: 'Noter' },
+  'nr.notes.filterAll': { en: 'All', da: 'Alle' },
+  'nr.notes.copyAll': { en: 'Copy all', da: 'Kopiér alt' },
+  'nr.notes.download': { en: 'Download', da: 'Hent' },
+  'nr.notes.emptyAll': { en: 'Nothing saved in this book yet.', da: 'Intet gemt i denne bog endnu.' },
+  'nr.notes.emptyHighlights': { en: 'No highlights saved for this edition.', da: 'Ingen fremhævninger gemt i denne udgave.' },
+  'nr.notes.emptyNotes': { en: 'No notes saved for this edition.', da: 'Ingen noter gemt i denne udgave.' },
+  'nr.notes.emptyAi': { en: 'No saved conversations.', da: 'Ingen gemte samtaler.' },
+  'nr.notes.emptyHint': { en: 'select a passage to highlight it, or click the margin to write a note', da: 'markér et tekststykke for at fremhæve det, eller klik i margenen for at skrive en note' },
+  'nr.notes.showMore': { en: 'show more · {n} remaining', da: 'vis flere · {n} tilbage' },
+  'nr.notes.page': { en: 'p. {page}', da: 's. {page}' },
+  // Reading now (R-063; N-19; F141–F145).
+  'nr.reading.label': { en: 'Reading now', da: 'Læser nu' },
+  'nr.reading.yourPdf': { en: '(your PDF)', da: '(din PDF)' },
+  'nr.reading.pdf': { en: 'PDF', da: 'PDF' },
+  // The t menu (R-075; N-20; F155–F160).
+  'nr.menu.followRequest': { en: '{n} follow request', da: '{n} venneanmodning' },
+  // Book settings and Main version (rules 9.7, 15.6, 15.6b; N-21; F161–F167).
+  'nr.sheet.offline': { en: 'Available offline', da: 'Tilgængelig offline' },
+  'nr.sheet.theme': { en: 'Theme', da: 'Tema' },
+  'nr.sheet.remove': { en: 'Remove', da: 'Fjern' },
+  'nr.edition.difficulty': { en: 'difficulty', da: 'sværhedsgrad' },
+  'nr.panel.back': { en: 'Back', da: 'Tilbage' },
 } as const satisfies Record<string, ReaderCopyRow>

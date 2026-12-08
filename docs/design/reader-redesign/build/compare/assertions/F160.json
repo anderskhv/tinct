@@ -1,0 +1,547 @@
+{
+ "frame": "F160",
+ "checks": [
+  {
+   "name": "the switch is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, section 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 521.75,
+    "y": 17,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Chapter 1 — Loomings",
+   "box": {
+    "x": 623.5,
+    "y": 17.5,
+    "width": 138.5,
+    "height": 21
+   }
+  },
+  {
+   "name": "edition in the top bar",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "· original · 1851 ∨",
+   "box": {
+    "x": 772,
+    "y": 18.5,
+    "width": 146.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the book",
+   "selector": "[data-testid=\"nr-book\"]",
+   "box": {
+    "x": 64,
+    "y": 97,
+    "width": 1312,
+    "height": 720
+   }
+  },
+  {
+   "name": "left page",
+   "selector": "[data-testid=\"nr-page-left\"]",
+   "box": {
+    "x": 64,
+    "y": 97,
+    "width": 656,
+    "height": 720
+   }
+  },
+  {
+   "name": "right page (ERRATA rule 2.3: no padding, no line)",
+   "selector": "[data-testid=\"nr-page-right\"]",
+   "box": {
+    "x": 720,
+    "y": 97,
+    "width": 656,
+    "height": 720
+   },
+   "style": {
+    "padding-top": "0px",
+    "padding-bottom": "0px",
+    "border-bottom-width": "0px"
+   }
+  },
+  {
+   "name": "left running head",
+   "selector": "[data-testid=\"nr-running-head-left\"]",
+   "text": "moby-dick",
+   "box": {
+    "x": 64,
+    "y": 133,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "right running head",
+   "selector": "[data-testid=\"nr-running-head-right\"]",
+   "text": "loomings",
+   "box": {
+    "x": 720,
+    "y": 133,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "left folio",
+   "selector": "[data-testid=\"nr-folio-left\"]",
+   "text": "2",
+   "box": {
+    "x": 64,
+    "y": 772,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "right folio",
+   "selector": "[data-testid=\"nr-folio-right\"]",
+   "text": "3",
+   "box": {
+    "x": 720,
+    "y": 771,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region 1",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 138,
+    "y": 167,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "text region 2",
+   "selector": "[data-testid=\"nr-text\"]",
+   "index": 1,
+   "box": {
+    "x": 770,
+    "y": 167,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "panel",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "box": {
+    "x": 1150,
+    "y": 56,
+    "width": 290,
+    "height": 346
+   },
+   "attrs": {
+    "data-panel": "t",
+    "role": "dialog"
+   }
+  },
+  {
+   "name": "join between the bar and the panel",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "box": {
+    "x": 1134,
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "the line under the book stays while the panel is open (ERRATA, rule 5.8)",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "14% of chapter",
+   "box": {
+    "x": 0,
+    "y": 852,
+    "width": 1440
+   }
+  },
+  {
+   "name": "Aa in the top bar (header icons: F017 places, QUESTIONS Q-S2-03)",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa",
+   "box": {
+    "x": 1353.75,
+    "y": 17,
+    "width": 19.25,
+    "height": 22
+   }
+  },
+  {
+   "name": "t in the top bar, with its name (rule 17.2, R-174) (header icons: F017 places, QUESTIONS Q-S2-03)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   },
+   "box": {
+    "x": 1403,
+    "y": 14.5,
+    "width": 7,
+    "height": 27
+   }
+  },
+  {
+   "name": "one panel at a time (rule 9.4, R-068)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "count": 1
+  },
+  {
+   "name": "the whole bar has the panel colour while the panel is open (rules 9.2a, 9.2c; R-067)",
+   "selector": "[data-testid=\"nr-header\"]",
+   "style": {
+    "background-color": "token:nr-panel"
+   },
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "the panel is the same colour as the bar; top edge on the bar, no top radius; foot radius 16px (rules 9.2b, 9.2c)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "style": {
+    "background-color": "token:nr-panel",
+    "border-top-left-radius": "0px",
+    "border-top-right-radius": "0px",
+    "border-bottom-left-radius": "token:nr-r-panel",
+    "border-bottom-right-radius": "0px",
+    "border-top-width": "0px"
+   }
+  },
+  {
+   "name": "one join (the panel is flush with the window edge) between bar and panel (rule 9.2b)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "count": 1
+  },
+  {
+   "name": "join 1 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "index": 0,
+   "style": {
+    "background-color": "token:nr-panel"
+   },
+   "box": {
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "the control whose panel is open says so",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "attrs": {
+    "aria-expanded": "true"
+   }
+  },
+  {
+   "name": "open control in ink (measurements: Desktop header, F146/F155)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "style": {
+    "color": "token:nr-ink"
+   }
+  },
+  {
+   "name": "book title in the open bar (F146/F155)",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "style": {
+    "color": "token:nr-chrome-open"
+   }
+  },
+  {
+   "name": "chapter in the open bar (F146/F155)",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "style": {
+    "color": "token:nr-chrome-open",
+    "opacity": "0.85"
+   }
+  },
+  {
+   "name": "edition in the open bar (F146/F155)",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "style": {
+    "color": "token:nr-chrome-open",
+    "opacity": "0.85"
+   }
+  },
+  {
+   "name": "the scrim over the page, not over the bar (rule 9.3, R-072)",
+   "selector": "[data-testid=\"nr-scrim\"]",
+   "count": 1
+  },
+  {
+   "name": "the scrim starts under the bar (R-072)",
+   "selector": "[data-testid=\"nr-scrim\"]",
+   "box": {
+    "y": 56
+   }
+  },
+  {
+   "name": "8 rows (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "count": 8
+  },
+  {
+   "name": "row 1: \"Chat\"",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"] [data-testid=\"nr-row-label\"]",
+   "text": "Chat",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 1200,
+    "y": 74.5
+   }
+  },
+  {
+   "name": "row \"Chat\" in its place in the order (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 0,
+   "attrs": {
+    "data-row": "chat"
+   }
+  },
+  {
+   "name": "row 2: \"Talk\"",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"] [data-testid=\"nr-row-label\"]",
+   "text": "Talk",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 1345,
+    "y": 74.5
+   }
+  },
+  {
+   "name": "row \"Talk\" in its place in the order (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 1,
+   "attrs": {
+    "data-row": "talk"
+   }
+  },
+  {
+   "name": "row 3: \"Catch me up\"",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"] [data-testid=\"nr-row-label\"]",
+   "text": "Catch me up",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 1200,
+    "y": 118.5
+   }
+  },
+  {
+   "name": "row \"Catch me up\" in its place in the order (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 2,
+   "attrs": {
+    "data-row": "catch-me-up"
+   }
+  },
+  {
+   "name": "row 4: \"Appearance\"",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"appearance\"] [data-testid=\"nr-row-label\"]",
+   "text": "Appearance",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 1200,
+    "y": 175.5
+   }
+  },
+  {
+   "name": "row \"Appearance\" in its place in the order (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 3,
+   "attrs": {
+    "data-row": "appearance"
+   }
+  },
+  {
+   "name": "the Appearance row's \"Aa\" icon",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"appearance\"] [data-testid=\"nr-row-icon\"]",
+   "text": "Aa"
+  },
+  {
+   "name": "row 5: \"Book settings\"",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"book-settings\"] [data-testid=\"nr-row-label\"]",
+   "text": "Book settings",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 1200,
+    "y": 219.5
+   }
+  },
+  {
+   "name": "row \"Book settings\" in its place in the order (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 4,
+   "attrs": {
+    "data-row": "book-settings"
+   }
+  },
+  {
+   "name": "row 6: \"Audio settings\"",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"audio-settings\"] [data-testid=\"nr-row-label\"]",
+   "text": "Audio settings",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 1200,
+    "y": 263.5
+   }
+  },
+  {
+   "name": "row \"Audio settings\" in its place in the order (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 5,
+   "attrs": {
+    "data-row": "audio-settings"
+   }
+  },
+  {
+   "name": "row 7: \"AI settings\"",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"ai-settings\"] [data-testid=\"nr-row-label\"]",
+   "text": "AI settings",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 1200,
+    "y": 307.5
+   }
+  },
+  {
+   "name": "row \"AI settings\" in its place in the order (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 6,
+   "attrs": {
+    "data-row": "ai-settings"
+   }
+  },
+  {
+   "name": "row 8: \"Profile\"",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"profile\"] [data-testid=\"nr-row-label\"]",
+   "text": "Profile",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 1200,
+    "y": 364.5
+   }
+  },
+  {
+   "name": "row \"Profile\" in its place in the order (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 7,
+   "attrs": {
+    "data-row": "profile"
+   }
+  },
+  {
+   "name": "no Notebook row (section 14)",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "no Summarize row",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"summarize\"]",
+   "count": 0
+  },
+  {
+   "name": "no AI use line while the allowance does not matter (R-075)",
+   "selector": "[data-testid=\"nr-ai-use\"]",
+   "count": 0
+  },
+  {
+   "name": "the request as a red detail on the Profile row (F160)",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"profile\"] [data-testid=\"nr-menu-request\"]",
+   "text": "1 follow request",
+   "style": {
+    "color": "token:nr-end-call"
+   },
+   "box": {
+    "x": 1267.5,
+    "y": 366.5
+   }
+  },
+  {
+   "name": "the t keeps its dot while the menu is open (F160)",
+   "selector": "[data-testid=\"nr-header-t-dot\"]",
+   "style": {
+    "background-color": "token:nr-end-call"
+   }
+  }
+ ],
+ "accept": []
+}
