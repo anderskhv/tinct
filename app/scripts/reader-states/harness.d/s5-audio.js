@@ -90,6 +90,12 @@
     atIndex = 0
   }
   function wordStart(n) { return n < atIndex ? n * lengthBefore : lead + atIndex * lengthBefore + (n - atIndex) * lengthAfter }
+  // `at` with no `time` (F233): the voice is at that word, at the time the even clock gives it.
+  var atWithoutTime = 0
+  if (audio.at && !audio.at.title && typeof audio.time !== 'number') {
+    for (var q = 0; q < audio.at.paragraph && q < words.paragraphs.length; q++) atWithoutTime += words.paragraphs[q].length
+    atWithoutTime = wordStart(atWithoutTime + (audio.at.word || 0)) + lengthAfter / 2
+  }
   var CLIPS = []
   var byChunk = {}
   var counted = 0
@@ -108,7 +114,7 @@
     })
     counted += list.length
   })
-  var TARGET = audio.status === 'ended' ? Infinity : typeof audio.time === 'number' ? audio.time : 0
+  var TARGET = audio.status === 'ended' ? Infinity : typeof audio.time === 'number' ? audio.time : atWithoutTime
   if (audio.status === 'playing' && typeof audio.time === 'number' && audio.time >= duration - 0.001) TARGET = Infinity
 
   function clipAnswer(index, textHash) {
@@ -227,7 +233,8 @@
   proto.addEventListener = function (type, listener, options) { return nativeAdd.call(this, type, wrap(listener), options) }
   proto.removeEventListener = function (type, listener, options) { return nativeRemove.call(this, type, wrap(listener), options) }
   var paused = false
-  var later = function (fn) { window.setTimeout(fn, 0) }
+  // A microtask, not a timer: the reader runs through the clips before the moment within one task, as fast as it can.
+  var later = function (fn) { Promise.resolve().then(fn) }
   proto.play = function () {
     var el = this
     var st = stateOf(el)
@@ -269,10 +276,11 @@
       if (audio.status === 'paused' && !paused) {
         paused = true
         // The reader paused here: the ribbon's own pause, as a reader presses it.
-        later(function () {
+        // After the reader has drawn the voice playing (two frames), so the press reads as a pause.
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
           var button = document.querySelector('[data-testid="nr-ribbon-play"]') || document.querySelector('[data-testid="lab-hearing-pause"]')
           if (button) button.click()
-        })
+        }) })
       }
     })
     return Promise.resolve()

@@ -123,9 +123,9 @@
   line-height: 18px;
 }
 /* The spaces round the dot are in the text (its words read "AI narration · Loomings"); the dot's margins draw the gap. */
-[data-new-reader="1"] .nr-ribbon-gap { font-size: 0; letter-spacing: 0; }
-[data-new-reader="1"] .nr-ribbon-dot { font-style: normal; font-size: 14px; letter-spacing: .2em; margin: 0 7px; color: var(--nr-on-cloth-2); }
-[data-new-reader="1"] .nr-ribbon-chapter { font-size: 14px; letter-spacing: .2em; color: var(--nr-on-cloth); }
+[data-new-reader="1"] .nr-ribbon-gap { font-size: 0; line-height: 0; letter-spacing: 0; }
+[data-new-reader="1"] .nr-ribbon-dot { font-style: normal; font-size: 14px; line-height: 1; letter-spacing: .2em; margin: 0 7px; color: var(--nr-on-cloth-2); }
+[data-new-reader="1"] .nr-ribbon-chapter { font-size: 14px; line-height: 1; letter-spacing: .2em; color: var(--nr-on-cloth); }
 [data-new-reader="1"] .nr-ribbon-track { position: relative; height: 1px; flex: 1; min-width: 60px; cursor: pointer; }
 [data-new-reader="1"] .nr-ribbon-track::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: currentColor; opacity: .28; }
 [data-new-reader="1"] .nr-ribbon-fill { position: absolute; left: 0; top: -.5px; height: 2px; background: currentColor; border-radius: 1px; }

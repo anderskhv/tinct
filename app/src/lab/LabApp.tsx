@@ -5557,7 +5557,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           : follow.kind === 'paragraph' ? { paragraphIndex: follow.paragraphIndex, wordIndex: 0 }
           : continuousVisibleRef.current
         placeRef.current = place
-        setContinuousAnchor(place)
+        // The new reader keeps the page where it is when the voice's word is on it (F220): the place is the word all the same.
+        if (!(newReader && voiceOnScreenRef.current().onScreen)) setContinuousAnchor(place)
         browseWhileListeningRef.current = false
         setBrowseWhileListening(false)
         setChrome('reading')
@@ -7933,6 +7934,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // a narration failure, no audio, the guest's five minutes, the end of the book (N-41, N-46, N-47). Null with the switch off.
   const nrNarrationError = listen.narration.status === 'error' && listen.narration.reason !== 'unauthenticated' && listen.narration.reason !== 'own_book_premium'
   const nrRibbonLine = nrNarrationError || audioUnavailableNotice || nrTrialLine || nrBookEnded
+  // Paused, or stopped by a failure, the trail and the spoken word stay on the page (F220, F222, F224; N-47).
+  const nrPausedPaint = !!nr && !listen.playing && !listen.pending && (pausedTransportVisible || nrNarrationError) && listen.follow.kind !== 'none'
   const nrRibbonUp = !!nr && !frontispieceVisible && (showPhoneChrome
     ? audioBarActive || (phoneBarPossible && !phoneAsk && nrRibbonLine)
     : desktopAudioBarActive || nrRibbonLine)
@@ -8691,10 +8694,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
                 finishedCard={finishedCard} />,
               follow: listen.follow,
               followParagraphs: listen.followParagraphs,
-              playing: listen.playing,
+              playing: listen.playing || nrPausedPaint,
               browseWhileListening,
               onSeekToWord: listen.playing || listen.pending ? seekAudioToWord : undefined,
-              inlineHearingPaint: showHearing && listen.playing,
+              inlineHearingPaint: showHearing && listen.playing || nrPausedPaint,
               markedIndexes,
               onMark: handleMark,
               focusParagraph,
@@ -8743,10 +8746,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
                 finishedCard={finishedCard} />,
               follow: listen.follow,
               followParagraphs: listen.followParagraphs,
-              playing: listen.playing,
+              playing: listen.playing || nrPausedPaint,
               browseWhileListening,
               onSeekToWord: listen.playing || listen.pending ? seekAudioToWord : undefined,
-              inlineHearingPaint: showHearing && listen.playing,
+              inlineHearingPaint: showHearing && listen.playing || nrPausedPaint,
               markedIndexes,
               onMark: handleMark,
               focusParagraph,
@@ -8793,15 +8796,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             compareParagraphs={book.compareParagraphs}
             compare={desktopCompareActive && desktopCompareEnabled}
             mode="reading"
-            follow={(showHearing && listen.playing || pausedTransportVisible && !listen.playing && !mobileCompareActive) ? listen.follow : { kind: 'none' }}
+            follow={(showHearing && listen.playing || pausedTransportVisible && !listen.playing && !mobileCompareActive || nrPausedPaint) ? listen.follow : { kind: 'none' }}
             followParagraphs={listen.followParagraphs}
             clips={listen.clips}
-            playing={listen.playing}
+            playing={listen.playing || nrPausedPaint}
             clipIndex={listen.clipIndex}
             currentTime={listen.currentTime}
             speed={listen.speed}
             browseWhileListening={browseWhileListening}
-            inlineHearingPaint={pausedTransportVisible && !listen.playing && !mobileCompareActive || showHearing && listen.playing}
+            inlineHearingPaint={pausedTransportVisible && !listen.playing && !mobileCompareActive || showHearing && listen.playing || nrPausedPaint}
             onSeekToWord={listen.playing || listen.pending || (pausedTransportVisible && !mobileCompareActive) ? seekAudioToWord : undefined}
             onTogglePlay={() => {
               if (listen.isPending() || listen.playing) listen.pause()
