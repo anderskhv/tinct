@@ -251,6 +251,19 @@
     "width": 656,
     "height": 17
    }
+  },
+  {
+   "name": "chapter 2 opens: the word \"I\" is the initial, not repeated in the text",
+   "selector": "[data-testid=\"nr-paragraph\"][data-chapter=\"2\"][data-paragraph=\"0\"] [data-word-index=\"0\"]",
+   "visible": false
+  },
+  {
+   "name": "chapter 2 opens: \"stuffed\" starts the first line beside the initial",
+   "selector": "[data-testid=\"nr-paragraph\"][data-chapter=\"2\"][data-paragraph=\"0\"] [data-word-index=\"1\"]",
+   "text": "stuffed",
+   "box": {
+    "x": 219.64
+   }
   }
  ],
  "accept": []

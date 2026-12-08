@@ -32,6 +32,16 @@ export function initialLetter(paragraph: string | undefined): string | null {
   return /^[A-Z]$/.test(first) ? first : null
 }
 
+/**
+ * Whether the paragraph's first word is the initial's letter alone ("I stuffed a shirt…"). The initial draws the whole
+ * word then, and the page hides the word with the space after it, so the next word starts the line (F019, F348).
+ */
+export function initialIsWord(paragraph: string | undefined): boolean {
+  if (!paragraph) return false
+  const first = paragraph.trimStart().split(/\s/, 1)[0] ?? ''
+  return /^[“‘"'([]*[A-Za-z]$/.test(first) && /\s/.test(paragraph.trimStart().charAt(first.length))
+}
+
 /** The number printed in a chapter's head: the first number of its title ("Chapter 3 — The Spouter-Inn" → 3). */
 export function printedChapterNumber(title: string, fallback: number): number {
   const found = /(\d+)/.exec(title)

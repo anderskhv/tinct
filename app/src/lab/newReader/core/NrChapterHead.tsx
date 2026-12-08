@@ -17,7 +17,7 @@ import type { NrChapterHeadProps } from './seam'
 import { chapterHeadLines } from './text'
 import { NrChapterArgument, isArgument } from '../editions/NrChapterArgument'
 import { NrHeadTwin } from '../editions/NrHeadTwin'
-import { initialLetter, initialMotif, initialSvg, initialsLoaded, loadInitials, printedChapterNumber } from './initials'
+import { initialIsWord, initialLetter, initialMotif, initialSvg, initialsLoaded, loadInitials, printedChapterNumber } from './initials'
 
 /** Reads the first paragraph painted after the head, for a chapter whose text the seam does not hold. */
 function paintedFirstParagraph(head: HTMLElement | null): string | undefined {
@@ -70,6 +70,8 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     void loadInitials().then(() => { if (live) setLoaded(true) })
     return () => { live = false }
   }, [])
+  // The initial is the whole first word ("I"): the page hides the word and its space, not only the letter.
+  const wordInitial = !!letter && initialIsWord(known ?? painted)
   const motif = initialMotif(seam?.bookId ?? '', printedChapterNumber(title, chapterNumber))
   const drawing = letter ? initialSvg(letter, motif, uid) : null
   // Free mode keeps the first-visit hint, without the primer line (production's free mode; STATES.md F327 change 5).
@@ -77,7 +79,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   const hint = firstVisitHint && (layout === 'phone' ? t('nr.hintPhone') : t('start.firstHintDesktop'))
   return <header
     ref={ref}
-    className={`lab-passage-header nr-chapter-head${letter ? ' has-initial' : ''}${bookTitle ? ' has-book-title' : ''}${seam?.initialLines === 2 ? ' has-two-line-initial' : ''}`}
+    className={`lab-passage-header nr-chapter-head${letter ? ' has-initial' : ''}${wordInitial ? ' has-word-initial' : ''}${bookTitle ? ' has-book-title' : ''}${seam?.initialLines === 2 ? ' has-two-line-initial' : ''}`}
     data-testid={measuring ? undefined : 'nr-chapter-head'}
     data-chapter={chapterNumber}
   >

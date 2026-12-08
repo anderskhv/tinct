@@ -31,8 +31,9 @@ export function chapterParts(title: string): { unit: string; name: string | null
   return { unit, name: name || null, number }
 }
 
-/** A chapter name that is a long argument (The Odyssey's books), not a title: longer than this many characters. */
-export const ARGUMENT_CHARS = 60
+/** A chapter name that is a long argument (The Odyssey's books), not a title: longer than this many characters
+ * (STATES.md F339, F340: production's `is-long-title` threshold, LabChapterHeading.tsx). */
+export const ARGUMENT_CHARS = 64
 
 /** The unit's label for the top bar and the pill: "Book 17" alone when its name is an argument (rule 16.3). */
 export function headerChapterLabel(title: string): string {
