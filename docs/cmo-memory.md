@@ -69,6 +69,7 @@ Checked live on desktop and phone: the redesigned page (#968) works (demo cycles
 - Keep the name Tinct for now (rename explored: no candidate Anders loved; the naming-story research is in `reports/Tinct naming story.md`).
 
 ## Ads test planned
+- **"No Fear" keywords (8 Dec advice, awaiting Anders + volumes):** the best ad idea so far: the same intent as the "read X online" searches that produced the only ad readers, and Shakespeare units run for weeks, so readers can become fans. Plan: start in January when school is back (December volume drops over the break). Keywords: "no fear shakespeare {play}", "{play} modern english", "{play} act N scene N translation", for the five plays with scene pages first (Hamlet, Macbeth, Romeo and Juliet, Julius Caesar, Othello); land on the matching scene page. Never use "No Fear" in the ad text (their trademark), and keep a friendly tone. DKK 50/day, stop at DKK 700. Success: cost per engaged reader ≤ DKK 50, and some come back in a second week. Anders checks US/UK volumes in Keyword Planner first.
 - January, after the new landing ships: one "read-online" campaign, 8–10 books (one ad group each, chosen from Bing keyword volumes), landing in Chapter 1, DKK 50/day, ~DKK 700. Success: ≥ 25% read ≥ 1 min; rank books by cost per engaged reader. Needs: Anders sends Bing Keyword Research volumes for 15–20 candidates.
 
 ## Open ideas, not yet done
