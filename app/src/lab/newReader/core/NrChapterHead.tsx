@@ -15,6 +15,7 @@ import { useNewReaderSeam } from '../../newReaderSeam'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { NrChapterHeadProps } from './seam'
 import { chapterHeadLines } from './text'
+import { NrChapterArgument, isArgument } from '../editions/NrChapterArgument'
 import { initialLetter, initialMotif, initialSvg, initialsLoaded, loadInitials, printedChapterNumber } from './initials'
 
 /** Reads the first paragraph painted after the head, for a chapter whose text the seam does not hold. */
@@ -43,7 +44,9 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   const measuring = inMeasure
   const chapter = useMemo(() => seam?.chapters.find(entry => entry.title === title), [seam?.chapters, title])
   const chapterNumber = chapter?.number ?? seam?.liveChapter ?? 1
-  const lines = chapterHeadLines(title)
+  // S7: a book that sets its head its own way (the Bible), else the head is built from the title.
+  const ownLines = seam?.headLines?.(title, chapterNumber) ?? null
+  const lines = ownLines ?? chapterHeadLines(title)
   const layout = seam?.layout ?? 'spread'
   const firstChapter = seam?.chapters[0]?.number === chapterNumber
   // The book's title stands on every head on the spread, in Compare and on the phone; in the margin reader only on
@@ -76,13 +79,16 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     data-testid={measuring ? undefined : 'nr-chapter-head'}
     data-chapter={chapterNumber}
   >
+    {seam?.headBefore?.(chapterNumber, measuring)}
     {hint && (layout === 'margin' || layout === 'sideways') && <p className="nr-first-hint is-sheet" data-testid={measuring ? undefined : 'nr-first-hint'}>{hint}</p>}
     {bookTitle && <>
-      <div className="nr-head-book" data-testid={measuring ? undefined : 'nr-head-book'}>{seam?.bookTitle ?? ''}</div>
+      <div className="nr-head-book" data-testid={measuring ? undefined : 'nr-head-book'}>{ownLines?.book ?? seam?.bookTitle ?? ''}</div>
       <div className="nr-head-rule" aria-hidden="true" />
     </>}
     <h1 className="lab-passage-headline nr-head-chapter" data-testid={measuring ? undefined : 'nr-head-chapter'}>{lines.unit}</h1>
-    {lines.name && <div className="nr-head-name" data-testid={measuring ? undefined : 'nr-head-name'}>{lines.name}</div>}
+    {lines.name && (isArgument(lines.name)
+      ? <NrChapterArgument text={lines.name} measuring={measuring} />
+      : <div className="nr-head-name" data-testid={measuring ? undefined : 'nr-head-name'}>{lines.name}</div>)}
     {!seam?.freeMode && <div className="nr-primer-line" data-testid={measuring ? undefined : 'nr-primer-line'}>
       <span className="nr-ast" aria-hidden="true">⁂</span>{' '}
       <button type="button" className="nr-head-link" data-testid={measuring ? undefined : 'nr-primer-line-primer'} disabled={busy}

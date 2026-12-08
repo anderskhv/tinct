@@ -39,6 +39,11 @@ export interface NrSeam {
   onSummary: (chapterNumber: number) => void
   /** Later slices: anything drawn under a chapter head (S6's quiet lines, for example). */
   headExtra?: (chapterNumber: number) => ReactNode
+  /** S7: a book that sets its head's lines its own way (the Bible: "JOHN" over the rule, then "CHAPTER 3."). `book`
+   * stands where the book's title stands. Null or absent: the head is built from the title as for every book. */
+  headLines?: (title: string, chapterNumber: number) => { book: string; unit: string; name: string | null } | null
+  /** S7: a block drawn before the chapter head (a part's title, a biblical book's half-title). */
+  headBefore?: (chapterNumber: number, measuring: boolean) => ReactNode
 }
 
 /** The props production's chapter heading takes (LabChapterHeading.tsx); the new head takes the same. */

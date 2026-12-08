@@ -1,3 +1,66 @@
 /* The new reader, slice S7: tablet, narrow window, Bible, Compare, edition change, free mode, PDFs, accessibility, edge cases.
    Every rule starts with [data-new-reader="1"] and uses nr- class names and --nr- tokens (build/FLAG.md § 5).
    Only slice S7 edits this file; it arrives with the new reader's lazy chunk (../newReaderStyles.ts). */
+
+/* ── Book text's size on its container (measurements.md "Text size"): the paragraphs set their own size; the
+   container carries the same, so the text block reads as the layout's size. ─────────────────────────────────────── */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) [data-testid="nr-text"] { font-size: calc(var(--nr-text-spread-size) * var(--nr-scale)); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] [data-testid="nr-text"] { font-size: calc(var(--nr-text-phone-size) * var(--nr-scale)); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] [data-testid="nr-text"] { font-size: calc(var(--nr-text-margin-size) * var(--nr-scale)); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] [data-testid="nr-text"] { font-size: calc(var(--nr-text-sideways-size) * var(--nr-scale)); }
+
+/* ── The Bible (measurements.md "Bible: verse and poetry setting"; NEW-BEHAVIOUR.md N-57) ───────────────────────── */
+/* Verse numbers: small raised figures in the line, UI face 600, the accent. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-verse-mark {
+  font-family: var(--nr-font-ui);
+  font-weight: 600;
+  font-size: .58em;
+  line-height: 0;
+  vertical-align: .62em;
+  color: var(--nr-accent);
+  letter-spacing: 0;
+}
+/* Verse 1 is not printed: the initial opens the chapter. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-verse-mark.nr-verse-first { display: none; }
+/* Poetry: one line per stored paragraph, flush with its number, its following lines indented; no justification. A
+   line too long for the measure turns over with a further 1.2em (designer default). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line[data-nr-poetry] {
+  text-align: left;
+  text-indent: -1.2em;
+  hyphens: manual;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line[data-nr-poetry="start"] { padding-left: calc(1.4em + 1.2em); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line[data-nr-poetry="line"] { padding-left: calc(2.6em + 1.2em); }
+/* The chapter's opening line stands beside the initial, flush. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line[data-nr-poetry]:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line[data-nr-poetry]:first-child { padding-left: 0; text-indent: 0; }
+
+/* ── A long chapter argument (DESIGN-RULES.md 16.3) — handed to S7b (progress/S7.md) ───────────────────────────── */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-argument {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: calc(10px * var(--u) * var(--nr-scale)) 0 0;
+  font: italic 400 calc(15px * var(--nr-scale)) / 1.4 var(--nr-font-book);
+  color: var(--nr-meta);
+  text-align: center;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-argument-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-argument.is-open .nr-chapter-argument-text {
+  -webkit-line-clamp: unset;
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 3;
+  background: var(--nr-paper);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-argument:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }

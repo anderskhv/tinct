@@ -18,8 +18,9 @@ export function initialMotif(bookId: string, chapterNumber: number): string {
   return NEUTRAL[n % 3]
 }
 
-/** Opening quotation marks and brackets the initial skips (printers drop them). */
-const SKIPPED = /^[“‘"'([\s]+/
+/** Opening quotation marks and brackets the initial skips (printers drop them), and a Bible's verse number before
+ * the first word (verse 1 is not printed after the initial; NEW-BEHAVIOUR.md N-57). */
+const SKIPPED = /^[“‘"'([\s\u00B9\u00B2\u00B3\u2070-\u2079]+/
 
 /**
  * The letter the initial draws: the first character of the chapter's first paragraph after opening quotation marks
