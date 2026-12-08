@@ -2,7 +2,7 @@
 
 What this file is: part b's section for `PROGRESS.md` (S4), written apart so the three S4 parts never edit the same lines. The S4 integrator (branch `reader-redesign/s4-ai`) merges `reader-redesign/s4b-chat-talk` and joins this file and `S4b-questions.md`.
 
-Branch: `reader-redesign/s4b-chat-talk`, cut from `reader-redesign/s1-core-reading`, with `reader-redesign/prep-s4` taken (updates 1 and 2 were already on S1; the prep's own commit cherry-picked) and `reader-redesign/s4-ai` merged in (part a's AI module, S2, S3), so the integrator's merge is clean.
+Branch: `reader-redesign/s4b-chat-talk` (origin/main with S1 #980 merged in, 9 Dec), cut from `reader-redesign/s1-core-reading`, with `reader-redesign/prep-s4` taken (updates 1 and 2 were already on S1; the prep's own commit cherry-picked) and `reader-redesign/s4-ai` merged in (part a's AI module, S2, S3), so the integrator's merge is clean.
 
 ## What is built
 
@@ -26,14 +26,14 @@ Compare, every frame of part b (`compare.cjs --only …`, concurrency 1):
 
 - **Spread and desktop Talk/chat, 21 frames** (F183, F184, F185, F193, F194, F195, F197, F198, F199, F200, F201, F202, F203, F209, F210, F211, F256, F258, F259, F279, F315): pictures pass (pixels, blocks, largest patch), and every assertion passes **except** the two primer-line copy checks the prepared files hold for a chapter opening that is not on these pages (Q-S4b-3). F203 (structural) passes every assertion. Looked at side by side: panel, joins, bar colour, thread, field, orb place, discs.
 - **Margin reader, F178–F180**: chat and Talk match (their checks pass); the frames fail on the chapter head 44 px lower and the open header's shadow strip (Q-S4b-10; shared furniture, not part b).
-- **Phone, 14 frames** (F188–F190, F196, F204–F208, F212, F257, F260, F261, F280): **not judged by compare here.** The fixtures open chat and Talk from S2's t menu, and in the merged S2+S3 code S3's `.nr-scrim` rule (`marking/styles.css:221`, z-index 225) lies over S2's phone t-menu drop (z-index 40), so the menu rows cannot be pressed (S2's own F157 fails the same way). Checked by hand with the row pressed in script: card heights and places match the frames (chat 0,691,390×153; chat with thread 0,318,390×526; Talk 0,338,390×506; status, notice, Close as F190/F261), looked at side by side for F188, F189, F190, F261. **For the integrator:** give S3's scrim its own class or scope (it collides with S2's `nr-scrim`), then run the phone frames.
+- **Phone, 14 frames** (after part a's integration fixed S3's scrim over S2's t menu): **pass** F190, F204, F205, F208, F257 (each passed on at least one run). F212: blocks 0.58% (one patch at the field). F261, F280: everything but the contradictory "Close" check (Q-S4b-4). F188, F189, F196: the t menu's row click missed compare's 10 s step limit under the machine's load (35–46 on 4 cores) in every run; the cards themselves were checked by hand (card places and heights as the frames: chat 0,691,390×153; with thread 0,318,390×526; Talk 0,338,390×506) and F189 passed once. F206, F207, F260 last measured at blocks 0.67% before the cards were lifted over the foot rail (the cause of that patch, fixed since; F190/F204 with the same card now pass); not re-run to the end.
 - Machine load during these runs was 35–46 on 4 cores; at concurrency 3 the state page's 20 s ready limit and the 10 s step limit were missed. Results above are at concurrency 1.
 
 Place checks: `check-new-reader-chat-talk-place.mjs` **19 of 19** (spread at paragraph 6, margin at paragraph 3, phone at paragraph 2; Talk's move to chapter 2 and undo back to paragraph 6). To add to the `new-reader` job beside `check-new-reader-place.mjs` (needs the state page, as the compare steps do).
 
 Old reader (switch off): `compare.cjs --frames old-reader.json … --design <old-before> --strict` on this build: 17 of 18 identical; O09 ("Narration playing at 0:10") differs by a few pixels at the edge of the dock's pause disc (pixels 0.00%, blocks 0.00%, strict). Part b changes nothing in the old dock; the snapshot used was another session's `old-before` (22:07), not this branch's parent, so the CI step (which builds `HEAD^1`) is the judge.
 
-Unit tests: `vitest run src/lab/newReader src/i18n src/readerInitialGraph.test.ts src/lab/LabAskPane.test.tsx src/lab/labVoiceCall.test.ts`: 12 files, 168 tests pass (copy test included). Full suite: see the commit that adds this file.
+Unit tests: S2's `panels/panels.newReader.test.ts` does not parse (line 115, an apostrophe inside a single-quoted title; on `s4-ai` too, not part b's); `moduleCaseCollisions.test.ts` fails on S2's `NrSettings.tsx` import of `../../LabV2Sheet` (on `s4-ai` too). The full suite run under load had 19 more failures that pass when run alone (timeouts). `vitest run src/lab/newReader src/i18n src/readerInitialGraph.test.ts src/lab/LabAskPane.test.tsx src/lab/labVoiceCall.test.ts`: 12 files, 168 tests pass (copy test included). Full suite: see the commit that adds this file.
 
 Zero AI, Talk or dictation calls: every chat answer, voice session, socket and recording is the state page's.
 
