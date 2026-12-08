@@ -116,8 +116,9 @@ export function nrTitleFit(title: string, measure: number, scale: number): NrTit
  */
 export function partLength(chapters: number, words: number | null, t: ReaderText): string {
   if (words != null && words > 0) {
-    const minutes = words / 250
-    const halfHours = Math.round(minutes / 30) / 2
+    // Minutes rounded to the nearest 5; from 50 minutes on, the nearest half hour.
+    const minutes = Math.round(words / 250 / 5) * 5
+    const halfHours = Math.round(words / 250 / 30) / 2
     if (minutes >= 50 && halfHours === 1) return t('nr.part.lengthHour', { n: chapters, h: 1 })
   }
   return t('nr.part.length', { n: chapters })

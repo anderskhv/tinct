@@ -8047,16 +8047,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       .then(title => { if (live && title) setNrFailedTitle({ key, title }) })
     return () => { live = false }
   }, [nr, nrFailKind, book.chaptersProvisional, nrFailedTitleKey, book.bookId, prefs.primaryEdition, book.chapterNumber])
-  // S7b (F342): a part's words, from its chapters' word counts, or the book's words shared by paragraphs.
-  const nrPartWords = (() => {
-    if (!nrPartHere) return null
-    const inPart = book.chapters.filter(chapter => nrPartHere.chapters.includes(chapter.number))
-    if (inPart.length && inPart.every(chapter => typeof chapter.wordCount === 'number')) return inPart.reduce((sum, chapter) => sum + (chapter.wordCount ?? 0), 0)
-    const total = getBook(book.bookId || 'bible')?.wordCount
-    const paragraphs = (list: typeof book.chapters) => list.reduce((sum, chapter) => sum + (chapter.paragraphCount ?? 0), 0)
-    const all = paragraphs(book.chapters)
-    return total && all > 0 ? Math.round(total * paragraphs(inPart) / all) : null
-  })()
   // S7b (F341, F342): the bar's and the pill's label for a chapter titled "I. Name" or by its name alone.
   const nrEdgeLabel = (title: string) => {
     if (!nr || !title || privateBook || (book.bookId || 'bible') === 'bible') return title
@@ -8199,6 +8189,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         }}
         onAa={FREE_MODE ? null : () => { setSuperMenuOpen(false); setCompareFromLayout(false); setSuperSheet('reading') }}
         t={{ open: superMenuOpen, spin: superFirstView, onSpinEnd: handleFirstViewEnd, onToggle: handleSuperToggle, dot: profileDot && !superMenuOpen }}
+        chapterChevron={!FREE_MODE}
         // Free mode (S7b, rule 16.2a): "original · modern · both" before the t, in place of ▶ and Aa.
         extra={FREE_MODE && !showPhoneChrome ? <nr.NrFreeSwitch editions={bookEditions} current={desktopCompareActive ? 'both' : prefs.primaryEdition}
           both={desktopCompareEnabled || desktopCompareActive} onChoose={chooseFreeModeView} /> : undefined}
@@ -8934,7 +8925,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               />
             </div>
           )}
-          {nrSpreadLeaves && nr && nrPartHere && nrOpensPart && nrChapterOneOnRight && !nrSingle && <nr.NrPartTitle part={nrPartHere} words={nrPartWords} />}
+          {nrSpreadLeaves && nr && nrPartHere && nrOpensPart && nrChapterOneOnRight && !nrSingle && <nr.NrPartTitle part={nrPartHere} bookId={book.bookId || 'bible'} editionKey={readerEditionKey} />}
           {nrSpreadLeaves && nr && <nr.NrLeafTurn turn={pageTurn} />}
           {nr && nrFailKind && <nr.NrLoadError kind={nrFailKind} backChapter={book.chapterNumber} ownBook={privateBook}
             libraryHref={privateBook ? USER_BOOKS_SHELF_URL : '/library'}

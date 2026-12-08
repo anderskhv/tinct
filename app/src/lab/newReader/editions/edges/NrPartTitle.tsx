@@ -5,8 +5,10 @@
  *
  * The part comes from the edition's own sections tree (production's contentsTree reads the same).
  */
+import { useEffect, useState } from 'react'
 import type { Section } from '../../../../types'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
+import { loadEditionWindow } from '../../../../data/editionLoader'
 import { partLength, partName, partUnit, romanUnit } from './heads'
 
 export interface NrPart { title: string; chapters: number[] }
@@ -38,8 +40,31 @@ function headlineCase(name: string): string {
   return name.split(/(\s+)/).map((word, index) => index > 0 && SMALL_WORDS.has(word.toLowerCase()) ? word.toLowerCase() : word).join('')
 }
 
-export function NrPartTitle({ part, words }: { part: NrPart; words: number | null }) {
+/**
+ * The part's words, from its chapters' own text: the edition loader's chapter windows, which share the packs the
+ * reader has already fetched (a part's chapters are neighbours, so mostly no new request).
+ */
+async function partWords(bookId: string, editionKey: string, chapters: readonly number[]): Promise<number | null> {
+  let words = 0
+  for (const number of chapters) {
+    const data = await loadEditionWindow(bookId, editionKey as Parameters<typeof loadEditionWindow>[1], number)
+    const chapter = data.chapters.find(entry => entry.number === number)
+    if (!chapter?.paragraphs) return null
+    for (const paragraph of chapter.paragraphs) words += paragraph.split(/\s+/).filter(Boolean).length
+  }
+  return words
+}
+
+export function NrPartTitle({ part, bookId, editionKey }: { part: NrPart; bookId: string; editionKey: string }) {
   const t = useReaderText()
+  const key = `${bookId}:${editionKey}:${part.chapters.join(',')}`
+  const [counted, setCounted] = useState<{ key: string; words: number | null } | null>(null)
+  useEffect(() => {
+    let live = true
+    void partWords(bookId, editionKey, part.chapters).catch(() => null).then(found => { if (live) setCounted({ key, words: found }) })
+    return () => { live = false }
+  }, [key, bookId, editionKey, part.chapters])
+  const words = counted?.key === key ? counted.words : null
   const name = partName(part.title)
   return <div className="nr-part-title" data-testid="nr-part-title">
     <div className="nr-part-title-unit">{romanUnit(partUnit(part.title))}</div>
