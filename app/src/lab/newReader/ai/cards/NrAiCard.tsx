@@ -65,6 +65,9 @@ export interface NrAiCardProps {
   busy?: boolean
   /** The reader's account, for the AI allowance above the field (N-35; F281–F286): signed in only. */
   account?: { signedIn: boolean; getToken?: () => Promise<string | null | undefined> } | null
+  /** An Ask card before its question: the field stands even with the allowance used up; the allowance shows once
+   * the question is asked (F283: the question, then the used-up block, no field). */
+  askFirst?: boolean
 }
 
 type Place = { left: number; top: number; side?: 'below' | 'above'; arrow?: number }
@@ -92,7 +95,7 @@ function lineBoxes(element: Element): { first: NrRect; last: NrRect } | null {
   return { first: row(top, 'top'), last: row(bottom, 'bottom') }
 }
 
-export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, busy = false, account = null }: NrAiCardProps) {
+export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, busy = false, account = null, askFirst = false }: NrAiCardProps) {
   const allowance = useNrAllowance({ signedIn: !!account?.signedIn, getToken: account?.getToken })
   const [folded, setFolded] = useState(false)
   const t = useReaderText()
@@ -125,6 +128,8 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       const sheet = target!.closest('.book-scroll-chapter') ?? target!.closest('.continuous-reader-paper')
       const right = sheet ? sheet.getBoundingClientRect().right : lines.first.right
       const next = { left: right + 26, top: Math.min(lines.first.top - (anchor?.columnLead ?? 12), columnBottom - card.offsetHeight) }
+      // Its line is the passage's first (the compare anchor: F104, F105, F109).
+      anchor?.onPlaced?.('above')
       setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 ? current : next)
       return
     }
@@ -202,9 +207,9 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     {!folded && <>
       {lead}
       {children}
-      <NrAllowanceBlock allowance={allowance} getToken={account?.getToken} />
+      {!askFirst && <NrAllowanceBlock allowance={allowance} getToken={account?.getToken} />}
       {/* Used up: no field; the line and the top-ups stand in its place (F285). */}
-      {allowance?.state === 'used_up' ? null : field}
+      {allowance?.state === 'used_up' && !askFirst ? null : field}
       {after}
     </>}
   </div>

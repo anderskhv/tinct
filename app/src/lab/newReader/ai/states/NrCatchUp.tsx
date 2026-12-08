@@ -14,7 +14,7 @@
  * fetchCatchUpEntry: `/api/lab-catch-up` per earlier unit, `/api/lab-recap` for the current one), its concurrency,
  * cool-down and one retry of a 502. It reads the place once, at open, and never writes one.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Section } from '../../../../types'
 import { catchUpBeforePlace, catchUpPlan, catchUpSeparateWorks, catchUpUnits, type CatchUpEntry } from '../../../../catchUp'
 import { AI_ALLOWANCE_ENFORCED } from '../../../../aiAllowanceSwitch'
@@ -57,6 +57,8 @@ export interface NrCatchUpProps {
   placement: NrCatchUpPlacement
   /** Hears what the timeline shows (`catchUpContextText`), for the follow-up field, as production's Chat button does. */
   onShown?: (text: string) => void
+  /** Hears how many chapters come before the place (0: only "you are here"), once, when the card opens. */
+  onEntries?: (count: number) => void
 }
 
 interface EntryState { state: CatchUpLoadState; summary?: string; allowanceUsed?: true; resting?: true; status?: number }
@@ -74,6 +76,8 @@ export function NrCatchUp(props: NrCatchUpProps) {
     }).filter(entry => catchUpBeforePlace(entry, chapterNumber))
   })
   const [place] = useState(() => nrCatchUpPlace(t, props.chapterTitle, props.chapterPercent))
+  const onEntries = useRef(props.onEntries)
+  useLayoutEffect(() => { onEntries.current?.(entries.length) }, [entries])
   const keys = useMemo(() => entries.map(entry => entry.key), [entries])
   const [states, setStates] = useState<Record<string, EntryState>>(() => {
     const initial: Record<string, EntryState> = {}

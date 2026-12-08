@@ -388,7 +388,7 @@ Fixtures and assertions find things by `data-testid`. The new reader's ids start
 | `nr-text` on every container of the book's running text: a page, a column, the margin reader's text column; plus `data-compare="flow"`. A passage quoted inside a card is `data-compare="flow"` without this id. | Book text (see `COMPARE.md` § 5, difference 2) |
 | `nr-paragraph` with `data-paragraph="<index>"`, `data-chapter="<chapter number>"` and `data-anchor-id="<chapter number>:<index>"` | One paragraph. `data-paragraph` counts from 0 within the chapter. |
 | `nr-audio-word` with `data-anchor-id="audio"` | The word being spoken, while narration is playing or paused |
-| `nr-chapter-head`, `nr-initial`, `nr-primer-line`, `nr-primer-line-primer`, `nr-primer-line-summary` | Chapter opening. The last two are the words "primer" and "summary" of the primer line, each a control. |
+| `nr-chapter-head`, `nr-initial`, `nr-primer-line`, `nr-primer-line-mark` (its ⁂), `nr-primer-line-primer`, `nr-primer-line-summary` | Chapter opening. The last two are the words "primer" and "summary" of the primer line, each a control. |
 | `nr-chapter-end`, `nr-chapter-end-summary`, `nr-chapter-end-next`, `nr-chapter-end-quiz` | The chapter-end line and its links ("quiz me" only in a reader's own PDF) |
 | `nr-selection-bar`, `nr-selection-<action>` (`ask`, `explain`, `simplify`, `more`, `highlight`, `note`, `remove`, and one per colour dot: `color-gold`, `color-rose`, `color-sage`, `color-sky`, `color-lavender`) | Selection bar and saved-highlight bar |
 | `nr-more`, `nr-more-row` with `data-row="evaluate" \| "counterpoint" \| "copy" \| "share-image" \| "define" \| "show-page"` | The More list and its six rows |

@@ -7539,7 +7539,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       onPlaced: side => {
         document.querySelectorAll(`[data-anchor-id="${id}"]`).forEach(el => el.removeAttribute('data-anchor-id'))
         const list = words()
-        const word = side === 'below' ? list[list.length - 1] : list[0]
+        // Below: the last word that ends on the passage's last line (a word broken onto the next line, "plaster—tied",
+        // would name that line instead: F268).
+        const r = rows(list)
+        const onLast = (word: Element) => { const rects = [...word.getClientRects()].filter(rect => rect.width > 0); return !!r && rects.length > 0 && Math.abs(rects[rects.length - 1].bottom - r.last.bottom) < 4 }
+        const word = side === 'below' ? ([...list].reverse().find(onLast) ?? list[list.length - 1]) : list[0]
         word?.setAttribute('data-anchor-id', id)
       },
     }

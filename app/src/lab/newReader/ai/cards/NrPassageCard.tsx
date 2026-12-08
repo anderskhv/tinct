@@ -141,6 +141,7 @@ export interface NrPassageCardProps {
 export function nrPassageCardWidth(kind: NrPassageKind, answered: boolean): number {
   if (kind === 'explain' || kind === 'simplify') return 400
   if (kind === 'define') return 420
+  // Ask widens once its question is asked (F103 answered, F275 refused at the guest limit: both 440).
   if (kind === 'ask') return answered ? 440 : 420
   return answered ? 460 : 440
 }
@@ -186,10 +187,11 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
   const lookingUp = (kind === 'evaluate' || kind === 'counterpoint') && stream.state === 'loading'
   // Offline, a card that has no answer is its quiet line alone: a follow-up could not be sent either (F268 against F252).
   const offlineFailed = kind !== 'ask' && stream.state === 'error' && !nrReadOnline()
+  // On the phone a question on its way is the card alone, no field, until the answer comes (F110 against F108).
   return <NrAiCard kind={kind} placement={placement} label={t(LABEL[kind])} mark={mark} bare={kind === 'define'}
-    anchor={anchor} width={nrPassageCardWidth(kind, answered)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} account={account}
+    anchor={anchor} askFirst={kind === 'ask' && !asked} width={nrPassageCardWidth(kind, kind === 'ask' ? asked : answered)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} account={account}
     lead={kind === 'ask' && !asked && passage ? <p className="nr-card-quote" data-testid="nr-card-quote" data-compare="flow">“{passage}”</p> : null}
-    field={lookingUp || offlineFailed ? null : field} after={<>{thread}{after}</>}>
+    field={lookingUp || offlineFailed || (placement === 'sheet' && pending) ? null : field} after={<>{thread}{after}</>}>
     {body}
   </NrAiCard>
 }
