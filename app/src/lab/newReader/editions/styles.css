@@ -366,3 +366,38 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line > .lab-verse-line:nth-child(-n+3) {
   text-indent: 0;
 }
+
+/* ── A reader's own PDF as its original pages (STATES.md F333, F334; rules 4.4, 4.8) ── */
+/* Production's pages under the new bar: the room's colour, the bar's height kept clear. */
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] { background: var(--nr-room-margin); }
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"][data-nr-layout="phone"] { background: var(--nr-paper); }
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] > .lab-body { padding-top: var(--nr-header-h); }
+/* Each page a sheet with the cloth at its left and top edge (F333 change 1), as the PDF sheet of F330/F331. The edge is a
+   shadow, so the page box (and the text layer and marks laid on it) keeps production's size. */
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .pdf-original__page {
+  background: var(--nr-sheet);
+  box-shadow: -6px -5px 0 0 var(--nr-cloth-top), 0 1px 3px rgba(40, 32, 20, .12);
+}
+/* Production's page overview strip stands where the room's link stands; the new reader leaves it out (Q-S7-24). */
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .pdf-original__minimap { display: none; }
+/* The sheets stand in the room as F333 lays them (a 766 px sheet from x 210 at 1440 wide, the notes column at the right),
+   moving left as the window narrows; production sizes the page to this column. */
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .pdf-original--desktop .pdf-original__pages {
+  width: min(798px, calc(100% - 444px));
+  margin-left: clamp(0px, calc(100% - 1226px), 142px);
+}
+/* "← back to the tinct book": teal small caps at the top left of the room; the arrow is drawn, not read. */
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-back {
+  position: fixed; z-index: 4; top: 98px; left: 24px; width: 120px; margin: 0;
+  font: 400 12px / 18px var(--nr-font-book); letter-spacing: .16em;
+}
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-back-link { text-align: left; line-height: inherit; }
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-back-link::before { content: "← "; }
+/* A phone held upright: no pages, a phone on its side (96 × 54) and one italic grey line (F334). */
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-rotate-room {
+  position: fixed; left: 26px; right: 26px; top: 112px; height: 627px;
+  display: flex; align-items: center; justify-content: center;
+}
+[data-new-reader="1"] .nr-pdf-rotate { display: flex; flex-direction: column; align-items: center; gap: 44px; transform: translateY(10px); }
+[data-new-reader="1"] .nr-pdf-rotate-phone { display: block; width: 96px; height: 54px; box-sizing: border-box; border: 2px solid var(--nr-meta); border-radius: 10px; }
+[data-new-reader="1"] .nr-pdf-rotate-line { margin: 0; max-width: 272px; text-align: center; font: italic 400 15px / 22.5px var(--nr-font-book); color: var(--nr-meta); }

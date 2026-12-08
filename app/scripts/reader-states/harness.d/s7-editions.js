@@ -26,6 +26,49 @@
   // book. The address names it as production does: /reader?userBook=<hex>.
   var OWN_HEX = { 'symposium': '5e7e0000a1b2c3d4e5f60001', 'survey-1911': '5e7e0000a1b2c3d4e5f60002', 'field-notes-2026': '5e7e0000a1b2c3d4e5f60003', 'field-notes': '5e7e0000a1b2c3d4e5f60004' }
   var OWNER = '00000000-0000-4000-8000-00000000aa01'
+
+  /** A plain PDF of `count` pages (Letter, Times 11 pt), the paragraphs set in order, each page numbered at its foot. */
+  function makePdf(count, paragraphs, title) {
+    var ascii = function (s) {
+      return String(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[—–]/g, '--').replace(/…/g, '...')
+        .replace(/[^\x20-\x7e]/g, '').replace(/([\\()])/g, '\\$1')
+    }
+    var lines = []
+    paragraphs.forEach(function (paragraph) {
+      var words = String(paragraph).split(/\s+/), line = '   '
+      words.forEach(function (word) {
+        if ((line + ' ' + word).length > 92) { lines.push(line); line = word } else line = line ? line + ' ' + word : word
+      })
+      if (line) lines.push(line)
+      lines.push('')
+    })
+    var perPage = 46
+    var objects = ['<</Type/Catalog/Pages 2 0 R>>', '', '<</Type/Font/Subtype/Type1/BaseFont/Times-Roman>>']
+    var kids = []
+    for (var p = 0; p < count; p++) {
+      var body = 'BT /F1 11 Tf 14 TL 72 720 Td\n'
+      // The text runs on through the pages and starts again when it runs out (a book longer than its canned text).
+      var start = lines.length ? (p * perPage) % lines.length : 0
+      var slice = lines.slice(start, start + perPage)
+      if (p === 0 && title) body += '(' + ascii(title).toUpperCase() + ') Tj T* T*\n'
+      slice.forEach(function (line) { body += '(' + ascii(line) + ') Tj T*\n' })
+      body += 'ET\nBT /F1 10 Tf 300 40 Td (' + (p + 1) + ') Tj ET\n'
+      objects.push('<</Length ' + body.length + '>>\nstream\n' + body + 'endstream')
+      var contentId = objects.length
+      objects.push('<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</Font<</F1 3 0 R>>>>/Contents ' + contentId + ' 0 R>>')
+      kids.push(objects.length + ' 0 R')
+    }
+    objects[1] = '<</Type/Pages/Kids[' + kids.join(' ') + ']/Count ' + count + '>>'
+    var out = '%PDF-1.4\n', offsets = []
+    objects.forEach(function (object, index) { offsets.push(out.length); out += (index + 1) + ' 0 obj\n' + object + '\nendobj\n' })
+    var xref = out.length
+    out += 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n'
+    offsets.forEach(function (offset) { out += String(offset).padStart(10, '0') + ' 00000 n \n' })
+    out += 'trailer\n<</Size ' + (objects.length + 1) + '/Root 1 0 R>>\nstartxref\n' + xref + '\n%%EOF\n'
+    var bytes = new Uint8Array(out.length)
+    for (var i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 0xff
+    return bytes.buffer
+  }
   var ownName = typeof F.book === 'string' && F.book.indexOf('own:') === 0 ? F.book.slice(4) : null
   var own = ownName && R.own ? R.own[ownName] : null
   if (own && OWN_HEX[ownName]) {
@@ -93,7 +136,26 @@
         history.replaceState(history.state, '', converting.pathname + '?' + converting.searchParams.toString() + converting.hash)
       } catch (e) { /* the address stays */ }
     }
-    if (F.edition === 'pages') window.localStorage.setItem('tinct-addbook:edition:' + hex, JSON.stringify('pages'))
+    if (F.edition === 'pages') {
+      window.localStorage.setItem('tinct-addbook:edition:' + hex, JSON.stringify('pages'))
+      // The original pages (F333, F334): the book's file is a PDF made here, its pages set with the book's Tinct text
+      // where it has one (canned text set), so production's viewer draws real pages with a text layer. The page the
+      // reader is on is the canned book's page, else the fixture's place, given as production's own address (`page`).
+      if (!record.bytes) record.bytes = makePdf(pages, text && Array.isArray(text.paragraphs) ? text.paragraphs : [], own.title)
+      // A PDF with a Tinct text names its chapters on the pages too, as Add a book's scan keeps them (`scan.entries`):
+      // the canned book's one section from page 1.
+      if (record.edition && own.sections && own.sections.length) {
+        record.scan.nav = 'contents'
+        record.scan.entries = own.sections.map(function (label, index) { return { id: 's' + (index + 1), label: label, page: 1 + index, kind: 'chapter' } })
+      }
+      // The fixture's place is a page index (STATE-PAGE.md § 3); the address names the page from 1.
+      var atPage = own.page || (state.place && typeof state.place.page === 'number' ? state.place.page + 1 : 1)
+      try {
+        var paged = new URL(window.location.href)
+        paged.searchParams.set('page', String(atPage))
+        history.replaceState(history.state, '', paged.pathname + '?' + paged.searchParams.toString() + paged.hash)
+      } catch (e) { /* the stored place stands */ }
+    }
     H.ownRecord = record
     try {
       var open = window.indexedDB.open('tinct-addbook', 1)
