@@ -34,6 +34,13 @@
       }
     } catch (e) { /* the address stays */ }
   }
+  // A step that presses a reader's letter key (F036: "f" for full screen). Production's letter shortcuts belong to the
+  // desktop commands (public/omarchy/experience.js), which a reader opts into once; the state page opts in for a
+  // fixture whose steps press such a key, as that reader would have.
+  var steps = Array.isArray(state.steps) ? state.steps : []
+  if (steps.some(function (step) { return step && step.do === 'key' && /^([a-z]|\?)$/.test(String(step.key)) })) {
+    try { window.localStorage.setItem('tinct:desktop-commands:v1', 'on') } catch (e) { /* no storage */ }
+  }
   // A route that names one chapter file (QUESTIONS.md Q-005). The build serves chapter-sharded editions in packs, so
   // the reader never asks for `chNNNN.json` and the route would match nothing. The edition's manifest is answered with
   // that chapter's entry pointing at its own file again, so the reader asks for it there and the route applies to it.

@@ -7992,7 +7992,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       )}
       {/* The new reader's room behind the book (DESIGN-RULES.md 3.3). */}
       {nr && <div className="nr-room" aria-hidden="true" />}
-      {!frontispieceVisible && nr && <nr.NrHeader
+      {nr && !showPhoneChrome && <nr.NrFullScreenHint fullscreen={fullscreen} />}
+      {!frontispieceVisible && nr && !(fullscreen && !showPhoneChrome) && <nr.NrHeader
         layout={nrLayout}
         title={nrBookTitle}
         chapter={nr.headerChapterLabel(nrLoadingChapter?.title || paintedChapterLabel)}
@@ -8846,8 +8847,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           )}
           {nr && !(showPhoneChrome && FREE_MODE) ? (
             // The new reader's foot line (rules 5.8, 7.3): production's numbers and toggle.
-            <nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
-              hidden={!footProgressLabel} />
+            // Full screen (F036): no foot; the key hint stands under the book once, for 4 s.
+            <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
+              hidden={!footProgressLabel || (fullscreen && !showPhoneChrome)} /></>
           ) : showPhoneChrome && FREE_MODE ? (
             // Free reading mode's bottom band (p-modern.jpg): Original | Modern in the centre, the page number on the right.
             <LabFreeModePhoneBand editions={bookEditions} current={prefs.primaryEdition} progressLabel={footProgressLabel} onChoose={chooseFreeModeView} />
