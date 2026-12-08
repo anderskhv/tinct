@@ -123,8 +123,8 @@ Format as in `../QUESTIONS.md`. Numbered Q-S5-nn so they do not collide with oth
 
 ## Q-S5-17 — Accepted regions in the Dark audio frames
 - Slice / frames: S5 · F216, F217, F230
-- What was unclear: the Dark audio frames are drawn from their own greys (ERRATA row 27, `tokens/inconsistencies.md` row 1): the margin sheet shaded along its spine, the spread's cloth lit from its left edge. The Dark tokens have no sheet spine and a flat cloth.
-- What I chose: built from the Dark tokens; the strip along the sheet's spine (F216, F230) and the cloth's left end at the top and under the ribbon (F217) are accepted regions citing row 27.
+- What was unclear: the Dark audio frames are drawn from their own greys (ERRATA F114–F117, F216–F218, F230, F232; `tokens/inconsistencies.md` row 1): the margin sheet shaded along its spine, the spread's cloth lit from its left edge. The Dark tokens have no sheet spine and a flat cloth.
+- What I chose: built from the Dark tokens; the strip along the sheet's spine (F216, F230) and the cloth's left end at the top and under the ribbon (F217) are accepted regions citing that erratum.
 - Why: README § 4 (an erratum ranks above the picture).
 - Cost to change later: small
 

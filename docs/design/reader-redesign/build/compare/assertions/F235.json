@@ -79,7 +79,8 @@
     "x": 286,
     "y": 590.5,
     "width": 620
-   }
+   },
+   "index": 1
   },
   {
    "name": "primer line (erratum: \"⁂ primer · summary\", rule 8.2)",
@@ -275,5 +276,15 @@
    "count": 0
   }
  ],
- "accept": []
+ "accept": [
+  {
+   "rect": [
+    284,
+    540,
+    624,
+    300
+   ],
+   "reason": "ERRATA F235, F236 (rule 6.3, 8.2): chapter 2's sheet starts with \"CHAPTER 2.\" (no book title over it) and reads \"⁂ primer · summary\"; its head is shorter, so its first lines stand where the picture draws the head."
+  }
+ ]
 }

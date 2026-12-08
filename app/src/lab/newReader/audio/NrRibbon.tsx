@@ -94,6 +94,14 @@ function ReplayIcon() {
   </svg>
 }
 
+/** The arrow after "back to the voice" (R-139): an icon pointing to the voice, not text. */
+function ArrowIcon({ up }: { up: boolean }) {
+  return <svg className="nr-ribbon-arrow" width="9" height="11" viewBox="0 0 9 11" fill="none" stroke="currentColor" strokeWidth="1.2"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" style={up ? { transform: 'rotate(180deg)' } : undefined}>
+    <path d="M4.5 1v9M1 6.5l3.5 3.5L8 6.5" />
+  </svg>
+}
+
 export function NrRibbon(props: NrRibbonProps) {
   const t = useReaderText()
   const phone = props.layout === 'phone'
@@ -141,7 +149,7 @@ export function NrRibbon(props: NrRibbonProps) {
   const line: ReactNode = props.voiceAway
     ? <span className="nr-ribbon-line">
       <button type="button" className="nr-ribbon-link" data-testid="nr-ribbon-return" onClick={props.voiceAway.onPress}>
-        {t('nr.ribbon.backToVoice')}<span className="nr-ribbon-arrow" aria-hidden="true"> {props.voiceAway.direction === 'up' ? '↑' : '↓'}</span>
+        {t('nr.ribbon.backToVoice')}<ArrowIcon up={props.voiceAway.direction === 'up'} />
       </button>
     </span>
     : message ? <span className={`nr-ribbon-line${end ? ' is-end' : ''}`} role="status">
