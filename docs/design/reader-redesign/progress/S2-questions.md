@@ -96,3 +96,33 @@ Format as in `QUESTIONS.md`. The prep plan's proposals (`progress/prep-s2.md` §
 - What was unclear: the reader's own PDF row needs Add a book's stores, which S0 left to S7 (Q-006).
 - What I chose: the panel draws own books as production lists them (title + "(your PDF)", the PDF tile); see PROGRESS S2 for what the state page shows.
 - Cost to change later: medium
+
+## Q-S2-15 — The follow-request dot comes 4 seconds after the reader opens
+- Slice / frames: S2 · F159, F160
+- What was unclear: production asks for follow requests 4 s after the reader opens (`useFollowRequestDot.ts`, `REQUEST_DOT_DELAY_MS`), so the dot and the menu's request row come after the state page is ready; F160's steps opened the menu before that.
+- What I chose: a fixture change (`states/fixture-changes.json`): both frames first wait for the dot on the t; F160 then opens the menu. Production's delay is unchanged.
+- Cost to change later: small
+
+## Q-S2-16 — The cloth along the spine in Dark
+- Slice / frames: S2 · F114
+- What was unclear: the frame keeps Moby-Dick's green cloth along the sheet's spine in Dark; rule 3.2 says Dark's cloth is `#26282b` and no colour anywhere.
+- What I chose: the rule (rank 1 over the picture). F114's assertions accept the 14px strip, with the rule named.
+- Cost to change later: small
+
+## Q-S2-17 — The desktop panel's shadow in Dark
+- Slice / frames: S2 · F114
+- What was unclear: `tokens.css` sets Dark's `--nr-sh-panel` to `0 22px 44px rgba(0,0,0,.5)`; the measurements row for F114 reads `rgba(30,24,14,0.22)`.
+- What I chose: the token (S1's shell draws it; the token file is the package's value for every dark panel). The few blocks of shadow beyond the panel's corner differ.
+- Cost to change later: small
+
+## Q-S2-18 — Where a slider's knob stands
+- Slice / frames: S2 · F146, F148, F152, F153
+- What was unclear: the measurements put the knob's centre at its value along the drawn track (line spacing 1.48 at 35.4% of the track); a native range input keeps the knob inside the track, 9px short at each end.
+- What I chose: the frame: the input reaches 9px past each end of the drawn track, so the knob's centre stands at the value. The text-size knob still stands where production's default puts it (1.1 on 0.8–2.2 at 1440 wide, `labDesktopDefaultFontSize()`), about 12px right of the picture's knob.
+- Cost to change later: small
+
+## Q-S2-19 — Phone panels over the foot
+- Slice / frames: S2 · F113, F165, F314
+- What was unclear: production's bottom chrome (the page foot) stands at z 180, over a panel at z 40–62, so "page 1 of 20 · 0% of chapter" showed on the contents page and through bottom cards.
+- What I chose: the frames: phone drops and bottom cards and their scrims stand at z 181–184, over the foot.
+- Cost to change later: small

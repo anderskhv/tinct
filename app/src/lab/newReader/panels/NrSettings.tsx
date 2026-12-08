@@ -68,7 +68,7 @@ function Slider({ setting, label, value, min, max, step, shown, onChange, start,
   return <div className="nr-s-slider" data-testid="nr-slider" data-setting={setting}>
     {start}
     <input type="range" className="nr-s-range" aria-label={label} min={min} max={max} step={step} value={value}
-      style={{ ['--nr-fill' as string]: `${fill}%` }} onChange={event => onChange(Number(event.target.value))} />
+      style={{ ['--nr-f' as string]: String(fill / 100) }} onChange={event => onChange(Number(event.target.value))} />
     {shown != null && <span className="nr-s-value"><span data-testid="nr-slider-value">{shown}</span></span>}
     {end}
   </div>

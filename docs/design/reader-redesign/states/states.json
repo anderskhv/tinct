@@ -28655,6 +28655,12 @@
      "place": {
       "page": 1
      },
+     "steps": [
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-header-t-dot\"]"
+      }
+     ],
      "followRequests": 1,
      "pagination": {
       "chapterPercent": 14,
@@ -28810,6 +28816,10 @@
       "page": 1
      },
      "steps": [
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-header-t-dot\"]"
+      },
       {
        "do": "click",
        "target": "[data-testid=\"nr-header-t\"]"
