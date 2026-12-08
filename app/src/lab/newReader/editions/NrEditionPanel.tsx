@@ -76,7 +76,7 @@ export function NrEditionPanel({ bookId, editions, current, difficulty, onChoose
             onClick={() => { if (!chosen) onChoose(edition.key); onClose() }}>
             <span className="nr-edition-text">
               <span className="nr-edition-label" data-testid="nr-edition-label">{name(edition)}</span>
-              {dots && <span className="nr-difficulty" data-testid="nr-difficulty">{t('nr.edition.difficulty', { dots })}</span>}
+              {dots && <span className="nr-difficulty" data-testid="nr-difficulty">{t('nr.edition.difficulty')} {dots}</span>}
             </span>
             <span className="nr-edition-tick" aria-hidden="true">{chosen ? '✓' : ''}</span>
           </button>

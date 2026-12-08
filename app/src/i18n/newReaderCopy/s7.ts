@@ -15,7 +15,6 @@ export const NR_COPY_S7 = {
   'nr.part.length': { en: '{n} chapters', da: '{n} kapitler' },
   // The edition panel (DESIGN-RULES.md 15.9; NEW-BEHAVIOUR.md N-55, N-56; F295–F297).
   'nr.edition.stay': { en: 'You stay on this paragraph.', da: 'Du bliver på dette afsnit.' },
-  'nr.edition.difficulty': { en: 'difficulty {dots}', da: 'sværhed {dots}' },
   // A page that failed (DESIGN-RULES.md 12.2; NEW-BEHAVIOUR.md N-64; F273, F274).
   'nr.error.edition': { en: 'This edition is temporarily unavailable.', da: 'Udgaven er midlertidigt utilgængelig.' },
   'nr.error.editionKept': { en: 'Your place and your notes are kept.', da: 'Dit sted og dine noter er gemt.' },
@@ -46,6 +45,17 @@ export const NR_COPY_S7 = {
   'nr.pdf.rotate': { en: 'Turn your phone sideways to read the original pages.', da: 'Vend telefonen på siden for at læse de originale sider.' },
   // A biblical book's half-title (NEW-BEHAVIOUR.md N-58; F290).
   'nr.halfTitle.chapters': { en: '{n} chapters', da: '{n} kapitler' },
+  // The Bible's contents and its reference search (DESIGN-RULES.md 10.1, 10.3, 10.5; F117–F127, F132, F133).
+  'nr.bible.yourPlace': { en: 'your place', da: 'din plads' },
+  'nr.bible.books': { en: '{n} books', da: '{n} bøger' },
+  'nr.bible.chapters': { en: '{n} chapters', da: '{n} kapitler' },
+  'nr.bible.read': { en: 'read', da: 'læst' },
+  'nr.bible.chaptersRead': { en: '{n} chapters · {m} read', da: '{n} kapitler · {m} læst' },
+  'nr.bible.someRead': { en: '{n} of {total} read', da: '{n} af {total} læst' },
+  'nr.bible.otherBooks': { en: 'other books ∨', da: 'andre bøger ∨' },
+  'nr.bible.goTo': { en: 'Go to', da: 'Gå til' },
+  'nr.bible.versesIn': { en: 'Verses in {title}', da: 'Vers i {title}' },
+  'nr.bible.verses': { en: '{n} verses', da: '{n} vers' },
   // Quiz me (DESIGN-RULES.md 8.5, 11.10; F335–F337).
   'nr.quiz.score': { en: '{n} of {total} · {right} of {answered} right', da: '{n} af {total} · {right} af {answered} rigtige' },
 } as const satisfies Record<string, ReaderCopyRow>
