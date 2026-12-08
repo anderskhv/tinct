@@ -16,7 +16,7 @@ import {
   labFontFamilyCss, type LabFontFamily, type LabPrefs, type LabTextAlignment,
 } from '../../labPrefs'
 import { LAB_FONT_PICKER_GROUPS, LAB_V2_THEMES, labAlignmentValue, labFontValue, labPrefsForMainEdition, labV2SheetTitle, type LabV2SheetLayer } from '../../labV2Sheet'
-import type { LabV2SheetProps } from '../../LabV2Sheet'
+import type { LabV2SheetProps } from '../../LabV2Sheet.tsx'
 import {
   OFFLINE_BOOK_SAVED_EVENT, offlineBookSaved, offlineBookSupported, offlineEditionKeys, removeBookOffline, requestPersistentStorage, saveBookOffline,
 } from '../../labOfflineBook'
