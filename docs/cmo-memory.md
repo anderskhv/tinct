@@ -69,7 +69,7 @@ Checked live on desktop and phone: the redesigned page (#968) works (demo cycles
 - Keep the name Tinct for now (rename explored: no candidate Anders loved; the naming-story research is in `reports/Tinct naming story.md`).
 
 ## Ads test planned
-- **"No Fear" keywords (8 Dec advice, awaiting Anders + volumes):** the best ad idea so far: the same intent as the "read X online" searches that produced the only ad readers, and Shakespeare units run for weeks, so readers can become fans. Plan: start in January when school is back (December volume drops over the break). Keywords: "no fear shakespeare {play}", "{play} modern english", "{play} act N scene N translation", for the five plays with scene pages first (Hamlet, Macbeth, Romeo and Juliet, Julius Caesar, Othello); land on the matching scene page. Never use "No Fear" in the ad text (their trademark), and keep a friendly tone. DKK 50/day, stop at DKK 700. Success: cost per engaged reader ≤ DKK 50, and some come back in a second week. Anders checks US/UK volumes in Keyword Planner first.
+- **"No Fear" keywords (8 Dec, full plan in `docs/google-ads-nofear-plan-2026-12.md`; Anders said "lets do it now", goal accounts):** phase 1 runs 9–19 Dec at DKK 100/day (Maximise clicks, max CPC DKK 8, US+UK, Search only), pause over Christmas, phase 2 from 5 Jan. Five ad groups (Hamlet, Macbeth, Romeo and Juliet, Julius Caesar, Othello), keyword-level URLs to the matching scene pages. Never "No Fear" in ad text. Finding: scene pages never ask for an account ("No account needed"; "Continue reading" stays on static pages), so phase 1 judges engagement; a scene-end save-place box needs the coder and a release go-ahead. Accounts counted first-party by utm (no Google tag).
 - January, after the new landing ships: one "read-online" campaign, 8–10 books (one ad group each, chosen from Bing keyword volumes), landing in Chapter 1, DKK 50/day, ~DKK 700. Success: ≥ 25% read ≥ 1 min; rank books by cost per engaged reader. Needs: Anders sends Bing Keyword Research volumes for 15–20 candidates.
 
 ## Open ideas, not yet done
@@ -87,4 +87,4 @@ Checked live on desktop and phone: the redesigned page (#968) works (demo cycles
 - **SEO tooling:** the OpenSEO method is adapted in `docs/seo-method.md`. Claude SEO plugin (free) suggested for Anders's Mac. DataForSEO only as a $1 test.
 
 ## Where the details live
-`MARKETING.md` (Reddit rules, review checklist, lessons log §8) · `docs/seo-method.md` (method + SEO strategy, see 'Strategy' section) · `docs/google-ads-plan-2026-11.md` · `docs/seo-chapter-pages-brief-2026-11-16.md` · `docs/x-post-ideas.md` · `GROWTH-PLAN.md` · `STRATEGY.md`
+`MARKETING.md` (Reddit rules, review checklist, lessons log §8) · `docs/seo-method.md` (method + SEO strategy, see 'Strategy' section) · `docs/google-ads-plan-2026-11.md` · `docs/google-ads-nofear-plan-2026-12.md` · `docs/seo-chapter-pages-brief-2026-11-16.md` · `docs/x-post-ideas.md` · `GROWTH-PLAN.md` · `STRATEGY.md`
