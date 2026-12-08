@@ -2,7 +2,7 @@
 // The new reader's two-second rest between chapters (docs/design/reader-redesign NEW-BEHAVIOUR.md N-45, MOTION.md M-25):
 // with `restBeforeNextChapter`, the chapter's last clip ends, the voice rests NARRATION_CHAPTER_REST_MS with the whole
 // chapter in the trail, then hands off. Without it (the switch off), the hand-off is immediate, as today.
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { NARRATION_CHAPTER_REST_MS, useLabListen } from './useLabListen'
@@ -10,6 +10,9 @@ import type { NarrationParagraphResult } from './labNarration'
 import { chunkNarrationText, narrationTextForParagraph, sha256Hex } from '../narration/narrationCore'
 
 const paragraph = 'Call me Ishmael. Some years ago, never mind how long precisely, I thought I would sail about a little.'
+// Stable across renders, as the reader's are: a new array each render would re-run the player's effects.
+const paragraphs = [paragraph]
+const followParagraphs = [{ index: 0, text: paragraph }]
 async function ready(): Promise<NarrationParagraphResult[]> {
   const tokens = narrationTextForParagraph(paragraph).split(' ')
   const chunks = chunkNarrationText(paragraph).map(chunk => ({
@@ -31,16 +34,17 @@ async function setUp(rest: boolean) {
   })
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })))
   const completed = vi.fn(() => true)
+  const ensure = vi.fn(async () => prepared)
+  const narration = { voice: 'ara', prepared: () => prepared, ensure }
+  const restBeforeNextChapter = rest ? () => true : undefined
   const h = renderHook(() => {
     const [chapter] = useState(1)
-    const ref = useRef(0)
-    ref.current += 1
     return useLabListen({
       guardPlaybackRequests: true, bookId: 'moby-dick', chapterNumber: chapter, audioEdition: 'original-en',
-      paragraphs: [paragraph], followParagraphs: [{ index: 0, text: paragraph }], createAudio: () => audio,
-      narration: { voice: 'ara', prepared: () => prepared, ensure: vi.fn(async () => prepared) },
+      paragraphs, followParagraphs, createAudio: () => audio,
+      narration,
       onChapterComplete: completed,
-      restBeforeNextChapter: rest ? () => true : undefined,
+      restBeforeNextChapter,
     })
   })
   return { h, audio, completed, clips: (prepared[0] as Extract<NarrationParagraphResult, { status: 'ready' }>).chunks.length }
