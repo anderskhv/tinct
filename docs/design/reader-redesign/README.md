@@ -37,6 +37,7 @@ Files you write or run, not read. Run every command from the repository root.
 | File | What it is |
 |---|---|
 | `QUESTIONS.md` | Your log of every decision the package did not make for you. The format is in the file |
+| `UPDATES.md` | Changes made to this package after you started, newest first, each with the paths to bring across. Read it whenever the owner says the package was updated |
 | `PROGRESS.md` | You create it at the package root: the evidence for each slice, ending with the section "For the owner" (`SLICES.md`) |
 | `progress/contact-S<n>.jpg` | You commit one per slice: the contact sheet the compare script writes (`SLICES.md`, acceptance 2) |
 | `build/check/check-refs.py` | Checks every link, file path, frame id, rule number and section number written in the package, and that `ERRATA.md`, `states/STATES.md`, `SLICES.md` and `states/states.lock.json` agree with `states/states.json`. Run it after any change to a package file: `python3 -I docs/design/reader-redesign/build/check/check-refs.py`. It must print `0 problems` |

@@ -16,7 +16,8 @@
   {"name":"chapter head","selector":"[data-testid=\"nr-chapter-head\"]","box":{"x":286,"y":132,"width":620,"height":211}},
   {"name":"drawn initial","selector":"[data-testid=\"nr-initial\"]","box":{"x":286,"y":389,"width":79,"height":79}},
   {"name":"primer line","selector":"[data-testid=\"nr-primer-line\"]","text":"⁂ primer · summary","box":{"width":620,"height":21}},
-  {"name":"panel","selector":"[data-testid=\"nr-panel\"]","box":{"x":1020,"y":56,"width":420,"height":279.25}}
+  {"name":"panel","selector":"[data-testid=\"nr-panel\"]","box":{"x":1020,"y":56,"width":420,"height":279.25}},
+  {"name":"join between the bar and the panel","selector":"[data-testid=\"nr-panel-join\"]","box":{"x":1004,"y":56,"width":16,"height":16}}
  ],
  "copy": [
   {"text":"MOBY-DICK","box":[436.5,125,325.25,62]},
