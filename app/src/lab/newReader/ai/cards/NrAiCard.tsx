@@ -17,7 +17,7 @@ import { NrPanelFrame } from '../../panels/NrPanelFrame'
 import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardKind, NrCardPlacement } from '../seam'
-import { NR_ARROW_AHEAD, nrPagePlace, type NrRect } from './placement'
+import { NR_ARROW_AHEAD, NR_CARD_GAP, nrPagePlace, type NrRect } from './placement'
 
 export interface NrCardAnchor {
   /** The element the card hangs on: a passage's mark, a word, a link. Read afresh at each placement. */
@@ -132,7 +132,12 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     const block = blockEl ? blockEl.getBoundingClientRect() : lines.first
     const linked = anchor?.pointAt?.()
     const pointAt = linked ?? lines.first.left
-    const next = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot: block.bottom, width, height: card.offsetHeight, prefer: anchor?.prefer, ahead: linked == null ? NR_ARROW_AHEAD : 0 })
+    // The page's foot is the book's paper less the card's gap: a card may stand over the folio (F268 reaches y 777.75
+    // under a text block ending at 750; F103 fits below, F108 and F255 do not and open above).
+    // (The book is the pages' painted paper, a sibling of the text: NrSpreadBook.)
+    const bookEl = blockEl ? document.querySelector('.lab[data-new-reader="1"] [data-testid="nr-book"]') : null
+    const foot = bookEl ? bookEl.getBoundingClientRect().bottom - NR_CARD_GAP : block.bottom
+    const next = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot, width, height: card.offsetHeight, prefer: anchor?.prefer, ahead: linked == null ? NR_ARROW_AHEAD : 0 })
     anchor?.onPlaced?.(next.side)
     setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - next.arrow) < .25 ? current : next)
   }, [anchor, placement, width])

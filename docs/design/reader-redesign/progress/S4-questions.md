@@ -37,6 +37,12 @@ Entries for `QUESTIONS.md`, to be merged at release. Format as `QUESTIONS.md`. P
 - What I chose: measurements outrank the assertion files (README § 4: tokens and measurements rank 3; assertion files are the builder's test): `.nr-settings-hint` is `--nr-meta`. **Proposed, not made:** in F171 F172 F173 F174 F175 F176 change the `nr-settings-hint` colour from `token:nr-hint` to `token:nr-meta`. Until then those checks fail.
 - Cost to change later: small
 
+## Q-S4-18b — AI settings' labels are capitals by CSS
+- Slice / frames: S4 · F171–F176
+- What the package says: `tokens/measurements.md` "Section label" (`.sl`): ui 600 11px, uppercase; the reference pages draw "Reading angle", "Length", "Your instructions" in capitals.
+- What I chose: part c's build (capitals by `text-transform`, the stored words in sentence case). The prep files check the label's rendered text as "Reading angle", which a capitalised label never shows. **Proposed, not made:** in F171–F176 read `nr-settings-label` through `domText` instead of `text`.
+- Cost to change later: small
+
 ## Q-S4-19 — The bar stays lit while an AI card is open
 - Slice / frames: S4 · F055, F056, F059, F060, F088 and every card frame
 - What was unclear: M-09 quiets the bar after 3 s of rest; the card frames draw it lit, and the compare run, on a loaded machine, sometimes passed 3 s before the picture.
@@ -65,4 +71,17 @@ Entries for `QUESTIONS.md`, to be merged at release. Format as `QUESTIONS.md`. P
 - Slice / frames: S4 · F102–F110
 - What was unclear: production's Ask on the spread and the phone opens the chat's ask pane with the passage attached; the design asks in a card on the passage in every layout (R-101).
 - What I chose: with the switch on, Ask opens production's ask card (the one the margin reader already uses: `openPhoneCard({ kind: 'ask' })`), whose question goes through production's `sendPhoneFollow` with the passage attached.
+- Cost to change later: small
+- Follow-ups stay in the card: with the switch on, `sendPhoneFollow` keeps the card open on the spread too (as the margin reader and the phone do today), so its answer arrives in the card (F103). Switch off: unchanged.
+
+## Q-S4-24 — "Kept on this device only" when the account copy fails (F255)
+- Slice / frames: S4 · F255
+- What was unclear: F255 draws "Kept on this device only: it could not be saved to your account. · retry saving · copy" when `commit_user_data` fails. Production shows its save warning only when this device could not store the card and the account has not confirmed it (iPhone, 31 Oct 2026); an account failure alone, with the card safe on the device, says nothing. The chat cloud writer reports only success (`onCloudHolds`), no failure.
+- What I chose: the line is built (part c's `NrKeptOnDeviceLine`) and shown on production's existing condition only. Showing it for an account failure needs a failure signal from the chat cloud writer, which is sync code: not changed in this slice. F255 is reported failing for that check.
+- Cost to change later: small (a failure callback on `createLabChatCloudWriter`, then the same line)
+
+## Q-S4-25 — A card's foot is the book's, not the text block's
+- Slice / frames: S4 · F103, F268 (and F108, F255, which open above)
+- What was unclear: R-101 says a card flips above "when it would pass the page's foot"; F268's card ends at y 777.75, under a text block ending at 752.
+- What I chose: the foot is the painted book's bottom less the 12px card gap (y 805 at 900). F103 and F268 now stand below; F108 and F255 still open above, as drawn. A passage's last word broken over two lines ("plaster—tied") counts only its first line.
 - Cost to change later: small

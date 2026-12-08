@@ -133,6 +133,8 @@ export interface NrPassageCardProps {
   after?: ReactNode
   onClose: () => void
   account?: NrAiCardProps['account']
+  /** A follow-up or an Ask that failed: the quiet line under its question (R-182). */
+  turnFailure?: ReactNode
 }
 
 /** Widths on a page, from the frames (measurements.md § 2; F088 400, F091 420, F094 440, F095 460, F102 420, F103 440). */
@@ -145,7 +147,7 @@ export function nrPassageCardWidth(kind: NrPassageKind, answered: boolean): numb
 
 const LABEL = { explain: 'bar.explain', simplify: 'bar.simplify', evaluate: 'more.factcheck', counterpoint: 'more.counterpoint', define: 'more.define', ask: 'bar.ask' } as const
 
-export function NrPassageCard({ kind, placement, anchor, passage, request, onReady, word, dictionary, turns = [], pending = false, waitLine, field, failure, after, onClose, account }: NrPassageCardProps) {
+export function NrPassageCard({ kind, placement, anchor, passage, request, onReady, word, dictionary, turns = [], pending = false, waitLine, field, failure, after, onClose, account, turnFailure }: NrPassageCardProps) {
   const t = useReaderText()
   const stream = useNrStream(kind === 'ask' ? null : request ?? null, onReady)
   const shownTurns = turns.filter(turn => turn.content.trim())
@@ -162,6 +164,7 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
           ? <p key={turn.id} className="nr-card-question" data-testid="nr-card-question">{turn.content}</p>
           : <NrAnswer key={turn.id} text={turn.content} streaming={pending && i === shownTurns.length - 1} />)}
         {pending && lastIsQuestion && <NrWait line={waitLine} />}
+        {!pending && lastIsQuestion && turnFailure}
       </>
     }
     if (stream.state === 'loading') return <NrWait line={waitLine} />
@@ -177,13 +180,16 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
       ? <p key={turn.id} className="nr-card-question" data-testid="nr-card-question">{turn.content}</p>
       : <NrAnswer key={turn.id} text={turn.content} streaming={pending && i === shownTurns.length - 1} />)}
     {pending && lastIsQuestion && <NrWait />}
+    {!pending && lastIsQuestion && turnFailure}
   </div> : null
   // Evaluate and Counterpoint look things up: while they do, the card is the wait alone, no field (F094).
   const lookingUp = (kind === 'evaluate' || kind === 'counterpoint') && stream.state === 'loading'
+  // Offline, a card that has no answer is its quiet line alone: a follow-up could not be sent either (F268 against F252).
+  const offlineFailed = kind !== 'ask' && stream.state === 'error' && !nrReadOnline()
   return <NrAiCard kind={kind} placement={placement} label={t(LABEL[kind])} mark={mark} bare={kind === 'define'}
     anchor={anchor} width={nrPassageCardWidth(kind, answered)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} account={account}
     lead={kind === 'ask' && !asked && passage ? <p className="nr-card-quote" data-testid="nr-card-quote" data-compare="flow">“{passage}”</p> : null}
-    field={lookingUp ? null : field} after={<>{thread}{after}</>}>
+    field={lookingUp || offlineFailed ? null : field} after={<>{thread}{after}</>}>
     {body}
   </NrAiCard>
 }

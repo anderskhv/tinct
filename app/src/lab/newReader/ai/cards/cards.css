@@ -266,7 +266,9 @@
 [data-new-reader="1"] .nr-card-question { color: var(--nr-meta); }
 [data-new-reader="1"] .nr-card-quote { padding-left: 10px; border-left: 2px solid #d9cfbb; color: #5c5447; }
 [data-new-reader="1"][data-theme="dark"] .nr-card-quote { border-left-color: rgba(255,255,255,.16); color: var(--nr-meta); }
-[data-new-reader="1"] .nr-card-question + .nr-card-answer { margin-top: 6px; }
+/* The answer follows its question at once on a page or sheet, 7px under it in the notes column (reference .cb p, .mc7 .cb p; F103, F105). */
+[data-new-reader="1"] .nr-card-question + .nr-card-answer { margin-top: 0; }
+[data-new-reader="1"] .nr-card.is-column .nr-card-question + .nr-card-answer { margin-top: 7px; }
 [data-new-reader="1"] .nr-card-thread { margin-top: 4px; }
 
 /* Evaluate's sources (F095). */
@@ -292,3 +294,8 @@
 [data-new-reader="1"][data-theme="dark"] .nr-define-sense { color: var(--nr-meta); }
 [data-new-reader="1"][data-theme="dark"] .nr-define-sense.is-here { color: var(--nr-ink); }
 [data-new-reader="1"] .nr-card.is-column .nr-define-word { color: var(--nr-ink-note); }
+
+/* The wait in a card on a page or sheet (F108: the dots' line is 33px, the field 10px under it; F094: the status line
+   under them in the answer's size, 16.5px/1.47). The notes column keeps part c's smaller wait. */
+[data-new-reader="1"] .nr-card:not(.is-column) .nr-wait-dots { height: 33px; }
+[data-new-reader="1"] .nr-card:not(.is-column) .nr-wait-line { margin: 5px 0 0; font-size: 16.5px; line-height: 1.47; }

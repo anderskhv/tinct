@@ -6829,7 +6829,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       highlightedText: passage?.text || undefined, conversationId,
       onAccepted: () => {
         // The margin and the phone keep the card: its follow-ups answer in it until it is closed (iPhone, 29 Oct 2026).
-        if (continuousReader || showPhoneChrome) {
+        // So does the new reader's card in every layout: the answer arrives in the card (R-101; F103).
+        if (continuousReader || showPhoneChrome || nrAiRef.current) {
           setDraft('')
           return
         }
@@ -7476,7 +7477,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       return found
     }
     const rows = (list: Element[]) => {
-      const boxes = list.map(word => word.getBoundingClientRect())
+      // A word broken over two lines ("plaster—tied") has a box on each: its client rects, not its bounding box. The
+      // passage's last word ends on its first line ("lath and plaster" ends before "tied": F268's card hangs under it).
+      const boxes = list.flatMap((word, i) => {
+        const rects = [...word.getClientRects()].filter(rect => rect.width > 0)
+        return i === list.length - 1 && list.length > 1 ? rects.slice(0, 1) : rects
+      })
       if (!boxes.length) return null
       const top = Math.min(...boxes.map(b => b.top)), bottom = Math.max(...boxes.map(b => b.bottom))
       const row = (on: DOMRect[]) => ({ left: Math.min(...on.map(b => b.left)), right: Math.max(...on.map(b => b.right)), top: Math.min(...on.map(b => b.top)), bottom: Math.max(...on.map(b => b.bottom)) })
@@ -7506,6 +7512,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     nrAi.nrKeepQuestion(key, text)
     setNrGuestLine(key)
     return false
+  }
+  // A question asked from a card that failed (production's ask.notice): part c's quiet line, with production's retry.
+  const nrTurnFailure = (turns: readonly { role: string }[]) => {
+    if (!nrAi || !ask.notice || ask.typedLoading || !turns.length || turns[turns.length - 1].role !== 'user') return null
+    const key = (['ai.busyService', 'ai.busyChat', 'ai.interrupted', 'ai.unavailable', 'ai.resting'] as const).find(name => ui(name) === ask.notice)
+    const kind = key === 'ai.interrupted' ? 'ai-interrupted' as const : key === 'ai.busyService' || key === 'ai.busyChat' || key === 'ai.resting' ? 'ai-busy' as const : 'ai-error' as const
+    return <nrAi.NrAiFailureLine notice={{ kind, text: { key: key ?? 'card.loadFailed' }, retry: !!ask.retryTyped && key !== 'ai.resting' }} onRetry={ask.retryTyped} />
   }
   const nrGuestLineFor = (key: string) => nrAi && nrGuestLine === key ? (() => {
     const hrefs = nrAi.nrGuestLimitHrefs()
@@ -7576,10 +7589,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       pending={ask.typedLoading && (card.kind === 'ask' || turns.length > 0)}
       waitLine={wait}
       onClose={closePhoneCard}
-      after={nrGuestLineFor(key)}
+      turnFailure={nrTurnFailure(turns)}
+      after={<>{nrGuestLineFor(key)}{sharedReader && cardSaveWarning && card.kind !== 'ask' && card.kind !== 'define' && <nrAi.NrKeptOnDeviceLine
+        onRetrySaving={() => { const retained = phoneAnswerRef.current; if (retained?.card === card) keep(retained.answer) }}
+        onCopy={() => { const retained = phoneAnswerRef.current; if (retained?.answer) void navigator.clipboard?.writeText(retained.answer).catch(() => {}) }} />}</>}
       field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone'} value={draft}
-        placeholder={card.kind === 'define' ? ui('nr.ai.defineAsk') : card.kind === 'ask' ? ui('bar.askLabel') : undefined}
-        autoFocus={card.kind === 'ask'}
+        placeholder={card.kind === 'define' ? ui('nr.ai.defineAsk') : card.kind === 'ask' && !turns.length ? ui('bar.askLabel') : undefined}
+        autoFocus={card.kind === 'ask' && !turns.length}
         onChange={text => { dictation.stop(); setDraft(text) }}
         onSend={text => { if (nrGuestGate(key, text)) sendPhoneFollow(word ? { ...passage, text: word } : passage, text) }}
         onMic={handleMic} micOn={dictation.state !== 'idle'} onTalk={nrTalkAbout(passage)} disabled={ask.typedLoading} />}</WithDraft>} />
