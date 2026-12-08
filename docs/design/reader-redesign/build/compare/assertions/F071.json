@@ -42,6 +42,7 @@
     {"rect": [900, 515, 12, 70], "reason": "erratum F071 (rule 2.3): the marks' strokes past the text column's edge move down with the text"},
     {"rect": [92, 860, 16, 40], "reason": "erratum F071 (rule 2.3): the sheet's foot and fade sit 44px lower with the text"},
     {"rect": [370, 386, 545, 32], "reason": "erratum F071 (rule 2.3): the first line of text, which the picture draws 44px higher, beside the initial"},
-    {"rect": [282, 872, 44, 28], "reason": "erratum F071 (rule 2.3): the last line under the fade sits 44px lower with the text"}
+    {"rect": [282, 872, 44, 28], "reason": "erratum F071 (rule 2.3): the last line under the fade sits 44px lower with the text"},
+    {"rect": [740, 588, 140, 40], "reason": "rule 11.5 (STATES F071 \"the tooltip shows over Remove\"): the tooltip is centred over the word Remove; the picture draws it 64px left of the word. Q-S3-11"}
   ]
 }

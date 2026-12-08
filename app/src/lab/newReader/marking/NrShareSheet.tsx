@@ -180,7 +180,7 @@ export function NrShareSheet({ target, look, format, align = 'justify', bookTitl
     <div className={`nr-share-layer is-${format}`} onPointerDown={event => { if (event.target === event.currentTarget) onClose() }}>
       <div className="nr-scrim is-share" data-testid="nr-scrim" aria-hidden="true" onClick={onClose} />
       <div ref={dialog} className={`nr-share is-${format}`} data-testid="nr-panel" data-panel="share" role="dialog" aria-modal="true" aria-label={t('more.share')} tabIndex={-1}>
-        {phone && <div className="nr-sheet-grab" aria-hidden="true" />}
+        {phone && <div className="nr-mark-grab" aria-hidden="true" />}
         <div className="nr-share-head">
           <span className="nr-share-title" data-testid="nr-share-title">{t('more.share')}</span>
           <button type="button" className="nr-close" data-testid="nr-close" aria-label={t('sheet.close')} onClick={onClose}>×</button>

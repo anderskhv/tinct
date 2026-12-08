@@ -86,3 +86,18 @@ Format as `QUESTIONS.md`. Newest last.
 - What I chose: in the Dark theme the book text and its words take `--nr-ink` (marking/styles.css).
 - Why: rule 3.2; F073's change list.
 - Cost to change later: small
+
+## Q-S3-11 — Where the tooltip over Remove stands
+- Slice / frames: S3 · F071
+- What was unclear: STATES F071 says the tooltip "Remove highlight" shows over Remove; the picture draws it centred 64px left of the word, over the pencil's right edge.
+- What I chose: the tooltip is centred over Remove, 34px above the bar; the compare accepts the tooltip's place on F071 (an accept rect naming rule 11.5).
+- Why: README § 5 step 2 (the words of the state over the drawing's detail).
+- Cost to change later: small
+
+## Q-S3-12 — Two marks of the long list that production deletes
+- Slice / frames: S3 · F137, F138 (the set `moby-301-entries`)
+- What was unclear: the count line read "298 entries" after one removal, not 300. The set's m144 and m212 were one-word gold highlights; production's highlight store deletes every one-word gold highlight without a note when it reads the store (labHighlights.ts `removeLegacyTapHighlights`, the old tap-to-save bug), in the old reader as in the new one.
+- What the package says: COMPARE.md § 7 ("A fixture is changed for one reason only: it does not describe the frame"); DATA.md (no change to stored formats).
+- What I chose: the two marks are sage, with the same words and places; the change is listed in `states/fixture-changes.json`. Production's clean-up is unchanged.
+- Why: README § 5 step 3 (production stands); the set could not describe 301 entries.
+- Cost to change later: small
