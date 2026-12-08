@@ -137,10 +137,15 @@
    }
   },
   {
-   "name": "text region 4: the unfolding leaf, edge-on at 300 ms (M-06)",
+   "name": "text region 4: leaf B, the new left page, a fifth open (M-06 at 0.66)",
    "selector": "[data-testid=\"nr-text\"]",
    "index": 3,
-   "visible": false
+   "box": {
+    "x": 600.75,
+    "y": 167,
+    "width": 109,
+    "height": 585
+   }
   },
   {
    "name": "the top bar is quiet (M-09: a page turn quiets it)",
