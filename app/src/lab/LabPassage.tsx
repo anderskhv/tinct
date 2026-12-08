@@ -662,7 +662,8 @@ export function LabPassage({
   const headInColumn = desktopSpread || newReader?.layout === 'phone'
   const nrParagraph = (paragraphIndex: number, resumed: boolean) => newReader
     ? { 'data-testid': 'nr-paragraph', 'data-paragraph': paragraphIndex, 'data-chapter': chapterNumber, 'data-anchor-id': `${chapterNumber}:${paragraphIndex}`,
-      'data-nr-resumed': resumed ? 'true' : undefined, 'data-nr-poetry': poetryLineKind(paragraphs, paragraphIndex) ?? undefined }
+      'data-nr-resumed': resumed ? 'true' : undefined, 'data-nr-poetry': poetryLineKind(paragraphs, paragraphIndex) ?? undefined,
+      'data-nr-number': paragraphIndex + 1 }
     : null
   const [endOverflow, setEndOverflow] = useState(false)
   // Up/down turns only on a paginated single page that turns at all.
@@ -1420,6 +1421,8 @@ export function LabPassage({
               }
               const pieceData = (paragraphIndex: number, segment: { from: number; to: number }) => ({
                 'data-compare-paragraph': paragraphIndex, 'data-compare-from': segment.from, 'data-compare-to': segment.to,
+                // The new reader marks where each paragraph opens on the modern page too (Compare's ¶ marks, rule 16.1).
+                ...(newReader ? { 'data-nr-number': paragraphIndex + 1 } : {}),
               })
               const renderPiece = (paragraphIndex: number, segment: { from: number; to: number }, key: number | string, style?: CSSProperties) => (
                 <p key={key} className="lab-hearing-line" style={style} {...pieceData(paragraphIndex, segment)}>{pieceWords(paragraphIndex, segment)}</p>

@@ -7916,12 +7916,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // S7: the Bible names a psalm in the singular ("Psalm 23"; STATES.md F289, F292).
   const nrBibleLabel = (title: string) => nr && !privateBook && (book.bookId || 'bible') === 'bible' ? nr.bibleChapterLabel(title, ui) : title
   const nrChapterName = (title: string) => nr ? nr.runningHeadName(nrBibleLabel(title)) : title
+  const nrCompareLabel = (key: string) => {
+    const edition = allBookEditions.find(item => item.key === key) ?? bookEditions.find(item => item.key === key) ?? null
+    return nr ? ((book.bookId || 'bible') === 'bible' ? nr.BIBLE_SHORT_NAMES[key] : undefined) ?? (nr.nrEditionName(edition, ui) || null) : null
+  }
   const nrRightRunningHead = nextChapterOpening ? null : nrChapterName(book.chapterTitle)
   const nrSpreadLeaves = nr && (nrLayout === 'spread' || nrLayout === 'compare') && !initialResolving && nrLoadingChapter ? {
     // A chapter on its way opens on the left-hand page (rule 5.3; ERRATA F272): its head there, bars on both pages.
     left: { runningHead: null, folio: labPageFolio(nrLeftFolio) },
     right: { runningHead: nrChapterName(nrLoadingChapter.title), folio: labPageFolio(nrLeftFolio + 1) },
-  } : nr && (nrLayout === 'spread' || nrLayout === 'compare') && !initialResolving ? {
+  } : nr && nrLayout === 'compare' && !initialResolving ? {
+    // Compare (S7, rule 16.1; F323-F325): each page labelled with its edition in the running head's place, on every
+    // page, and one folio, centred under the gutter.
+    left: { runningHead: nrCompareLabel(readerEditionKey), folio: labPageFolio(nrLeftFolio) },
+    right: { runningHead: nrCompareLabel(prefs.compareEdition), folio: null },
+  } : nr && nrLayout === 'spread' && !initialResolving ? {
     left: { blank: nrChapterOneOnRight, runningHead: nrLeftHasHead ? null : nrBookTitle, folio: labPageFolio(nrLeftFolio) },
     right: { runningHead: nrRightHasHead ? null : nrRightRunningHead,
       folio: openingOnRight || (desktopSpread && readingPages[readingPageIndex + 1]) || nextChapterOpening ? labPageFolio(nrLeftFolio + 1) : null },
@@ -7937,7 +7946,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     chapterTitle: book.chapterTitle,
   } : null
   const nrEdition = nr && !FREE_MODE && !privateBook
-    ? ((book.bookId || 'bible') === 'bible' ? nr.BIBLE_SHORT_NAMES[readerEditionKey] : undefined)
+    // Compare names the edition part (F323): "· compare ∨".
+    ? (nrLayout === 'compare' ? ui('sheet.layoutCompare').toLocaleLowerCase(uiLang === 'da' ? 'da-DK' : 'en-US') : undefined)
+      || ((book.bookId || 'bible') === 'bible' ? nr.BIBLE_SHORT_NAMES[readerEditionKey] : undefined)
       || nr.nrEditionName(bookEditions.find(edition => edition.key === readerEditionKey) ?? null, ui) || null
     : null
 
@@ -8440,6 +8451,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           {...(nr ? { role: 'main', 'data-nr-surface': nrLayout, 'data-nr-opening': nrChapterOneOnRight ? 'right' : undefined, 'data-nr-loading': nrLoadingChapter ? 'true' : undefined } : {})}
         >
           {nrSpreadLeaves && nr && <nr.NrSpreadBook left={nrSpreadLeaves.left} right={nrSpreadLeaves.right} />}
+          {/* Compare (S7): the two pages' text blocks, named as the book's text for the checks (STATE-PAGE.md § 6): the
+              aligned rows themselves lie in one grid across both pages (production's is-aligned-compare). */}
+          {nrSpreadLeaves && nr && nrLayout === 'compare' && <nr.NrCompareRegions />}
           {nrSpreadLeaves && nr && nrLoadingChapter && <div className="nr-loading-layer">
             <nr.NrLoadingLeaf title={nrLoadingChapter.title} withHead lines={24} />
             <nr.NrLoadingLeaf title={nrLoadingChapter.title} withHead={false} lines={24} />

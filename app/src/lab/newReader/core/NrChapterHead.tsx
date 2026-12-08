@@ -16,6 +16,7 @@ import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { NrChapterHeadProps } from './seam'
 import { chapterHeadLines } from './text'
 import { NrChapterArgument, isArgument } from '../editions/NrChapterArgument'
+import { NrHeadTwin } from '../editions/NrHeadTwin'
 import { initialLetter, initialMotif, initialSvg, initialsLoaded, loadInitials, printedChapterNumber } from './initials'
 
 /** Reads the first paragraph painted after the head, for a chapter whose text the seam does not hold. */
@@ -107,6 +108,8 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     {hint && (layout === 'spread' || layout === 'compare') && <p className="nr-first-hint is-under" data-testid={measuring ? undefined : 'nr-first-hint'}>{hint}</p>}
     {hint && layout === 'phone' && <p className="nr-first-hint is-phone" data-testid={measuring ? undefined : 'nr-first-hint'}>{hint}</p>}
     {seam?.headExtra?.(chapterNumber)}
+    {layout === 'compare' && !measuring && !loading && <NrHeadTwin book={bookTitle ? (ownLines?.book ?? seam?.bookTitle ?? '') : null}
+      unit={lines.unit} name={lines.name} primer={!seam?.freeMode && !seam?.headSource} drawing={letter ? initialSvg(letter, motif, uid + 'twin') : null} />}
     {loading && <span className="nr-initial is-placeholder" aria-hidden="true" />}
     {letter && !loading && <span className="nr-initial" aria-hidden="true" data-testid={measuring ? undefined : 'nr-initial'}
       data-letter={letter} data-motif={motif}
