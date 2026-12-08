@@ -8941,7 +8941,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             // The new reader's foot line (rules 5.8, 7.3): production's numbers and toggle.
             // Full screen (F036): no foot; the key hint stands under the book once, for 4 s.
             <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
-              hidden={!footProgressLabel || (fullscreen && !showPhoneChrome)} extra={nrUndoLine ?? undefined} /></>
+              hidden={!footProgressLabel} off={fullscreen && !showPhoneChrome} extra={nrUndoLine ?? undefined} /></>
           ) : showPhoneChrome && FREE_MODE ? (
             // Free reading mode's bottom band (p-modern.jpg): Original | Modern in the centre, the page number on the right.
             <LabFreeModePhoneBand editions={bookEditions} current={prefs.primaryEdition} progressLabel={footProgressLabel} onChoose={chooseFreeModeView} />

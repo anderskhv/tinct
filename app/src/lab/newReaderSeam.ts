@@ -26,9 +26,15 @@ let loading: Promise<NrCoreModule | null> | null = null
  * when the switch is on, so the reader never paints today's face first. A failed load leaves today's face.
  */
 export function loadNewReaderCore(): Promise<NrCoreModule | null> {
-  loading ??= import('./newReader/core')
-    .then(async module => { await Promise.all([module.prepareNewReaderCore(), loadNewReaderMarking()]); loadedCore = module; return module })
-    .catch(() => null)
+  if (!loading) {
+    // The initials table is asked for beside the core, not after it: one round trip, not two (V3).
+    const initials = import('./newReader/initials/initials.json').catch(() => null)
+    // The marking (slice S3, newReaderMarkingSeam.ts) beside it too.
+    const marking = loadNewReaderMarking()
+    loading = import('./newReader/core')
+      .then(async module => { await initials; await Promise.all([module.prepareNewReaderCore(), marking]); loadedCore = module; return module })
+      .catch(() => null)
+  }
   return loading
 }
 
