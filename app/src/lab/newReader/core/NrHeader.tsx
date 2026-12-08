@@ -9,7 +9,7 @@
  * reader on a downward scroll; it returns when the pointer comes to the top 56 px, on focus, on a press, on an upward
  * scroll and while a panel is open. On the phone production decides (its controls state), drawn at opacity .58.
  */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { NrLayout } from './seam'
 import { phonePillLabel } from './text'
@@ -135,6 +135,17 @@ export function NrHeader(props: NrHeaderProps) {
 
   const shownQuiet = phone ? !props.phoneLit : quiet && !panelOpen
   const editionPart = props.edition && !phone ? props.edition : null
+  // Quiet, the line shows only "Book · Chapter", centred on the window as the dimmed frames draw it (F022, F023): the
+  // line slides by half the edition part's width. The edition part slides with it and stays where a click finds it.
+  const lineRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const line = lineRef.current
+    if (!line || phone) return
+    const edition = line.querySelector<HTMLElement>('.nr-header-edition')
+    const chapter = line.querySelector<HTMLElement>('.nr-header-chapter')
+    const shift = edition && chapter ? (line.getBoundingClientRect().right - chapter.getBoundingClientRect().right) / 2 : 0
+    line.style.setProperty('--nr-quiet-shift', `${shift}px`)
+  }, [phone, editionPart, props.chapter, props.title])
   const pill = phone ? phonePillLabel(props.chapter) : null
   const playIcon = props.play?.icon === 'pause' ? <PauseGlyph size={phone ? 15 : 16} /> : props.play?.icon === 'stop' ? <StopGlyph size={phone ? 15 : 16} /> : <PlayGlyph size={phone ? 15 : 16} />
   return <header
@@ -148,7 +159,7 @@ export function NrHeader(props: NrHeaderProps) {
   >
     {!phone && props.onBack && <button type="button" className="nr-header-back" data-testid="nr-header-back"
       aria-label={t('top.backToLibrary')} onClick={props.onBack}>←</button>}
-    <div className="nr-header-line">
+    <div className="nr-header-line" ref={lineRef}>
       <button type="button" className="nr-header-title" data-testid="nr-header-title"
         aria-label={t('top.switchBooks', { title: props.title })} aria-haspopup="dialog" aria-expanded={props.titleExpanded ?? false}
         onClick={props.onTitle}>{props.title}</button>

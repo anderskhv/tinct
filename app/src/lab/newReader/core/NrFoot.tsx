@@ -23,8 +23,9 @@ export function NrFoot({ phone, numbers, onToggle, hidden = false, extra }: {
   const shown = numbers && !hidden ? pinnedFoot(numbers, nrDisplayPin()) : null
   const text = shown ? (phone ? phoneFootText(shown, t, value => readerNumber(lang, value)) : desktopFootText(shown, t)) : ''
   const other = numbers?.mode === 'book' ? 'chapter' : 'book'
-  return <div className={`nr-foot is-${phone ? 'phone' : 'desktop'}`}>
-    {extra ?? <button type="button" className="nr-progress" data-testid="nr-progress"
+  // The line is `nr-progress` (STATE-PAGE.md § 6): what stands in the place of the progress text stands inside it.
+  return <div className={`nr-foot is-${phone ? 'phone' : 'desktop'}`} data-testid="nr-progress">
+    {extra ?? <button type="button" className="nr-progress"
       aria-label={text ? `${text}. Show ${other} progress` : undefined}
       onClick={onToggle}>{text}</button>}
   </div>

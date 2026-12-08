@@ -164,6 +164,11 @@
   transition: color 240ms ease;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet .nr-header-title { font-weight: 500; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-line { transition: transform 140ms ease; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet .nr-header-line {
+  transform: translateX(var(--nr-quiet-shift, 0px));
+  transition: transform 240ms ease;
+}
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-header.is-quiet :is(.nr-header-title, .nr-header-dot, .nr-header-chapter) {
   color: var(--nr-chrome-paper-dim);
 }
@@ -442,10 +447,16 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage-header.nr-chapter-head[hidden] { display: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-chapter-head { --u: 1; --dc: 79px; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-chapter-head { --u: .62; --dc: 62px; --dt: 7px; }
+/* The title and the chapter line are set solid (line-height 1) as the frames set them; their boxes are the frames'
+   boxes, 1.28 em high, with the glyphs where a solid line puts them: .14 em of padding above and below, taken back by
+   a relative shift and a negative margin, so nothing moves. */
 [data-new-reader="1"] .nr-head-book {
+  position: relative;
+  top: -.14em;
+  margin-bottom: -.28em;
+  padding: .14em 0 .14em .13em;
   font: 500 calc(48px * var(--u) * var(--nr-scale)) / 1 var(--nr-font-book);
   letter-spacing: .13em;
-  padding-left: .13em;
   text-transform: uppercase;
 }
 [data-new-reader="1"] .nr-head-rule {
@@ -459,8 +470,10 @@
 }
 [data-new-reader="1"][data-eink="true"] .nr-head-rule { background: #000; height: 1px; width: 40%; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head .lab-passage-headline.nr-head-chapter {
-  margin: calc(32px * var(--u) * var(--nr-scale)) 0 0;
-  padding: 0 0 0 .09em;
+  position: relative;
+  top: -.14em;
+  margin: calc(32px * var(--u) * var(--nr-scale)) 0 -.28em;
+  padding: .14em 0 .14em .09em;
   font: 600 calc(30px * var(--u) * var(--nr-scale)) / 1 var(--nr-font-book);
   letter-spacing: .09em;
   text-transform: uppercase;
@@ -572,8 +585,10 @@
   font-variant: small-caps;
   color: var(--nr-accent);
 }
-[data-new-reader="1"] .nr-end-line .nr-sep { margin: 0 .45em; }
-[data-new-reader="1"] .nr-end-line .nr-head-link.is-next { letter-spacing: .12em; }
+/* The markup keeps the spaces of "summary · next chapter →"; they stand for most of the frame's .45 em margins. */
+[data-new-reader="1"] .nr-end-line .nr-sep { margin: 0 .05em; }
+/* "next chapter →" is set a little closer on the desktop layouts (the frames' .nx); the phone sets it as the line. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="phone"]) .nr-end-line .nr-head-link.is-next { letter-spacing: .12em; }
 [data-new-reader="1"] .nr-end-quiet {
   margin: 26px auto 0;
   display: grid;
@@ -784,7 +799,7 @@
   padding: 0;
   background: none;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] .lab-book-col { height: auto; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] .lab-book-col { height: var(--nr-phone-block); }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] > .lab-passage .lab-hearing-stage { padding: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-body { background: none; }
 
@@ -809,3 +824,30 @@
   background: none;
   box-shadow: none;
 }
+
+/* ── The page turn on the spread (M-06, NrLeafTurn) ──────────────────────────────────────────────────────────────── */
+
+[data-new-reader="1"] .nr-leaf-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+[data-new-reader="1"] .nr-leaf-layer:empty { display: none; }
+[data-new-reader="1"] .nr-leaf-spread { position: absolute; inset: 0; }
+[data-new-reader="1"] .nr-leaf { position: absolute; overflow: hidden; }
+[data-new-reader="1"] .nr-leaf-inner { position: absolute; }
+[data-new-reader="1"] .nr-leaf-shade { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; }
+
+/* ── The desktop panel shell (NrPanelShell; rules 9.2, 9.2b; measurements.md § 2 "The join") ───────────────────── */
+
+[data-new-reader="1"] .nr-panel.is-desktop {
+  position: fixed;
+  top: var(--nr-header-h);
+  z-index: 40;
+  background: var(--nr-panel);
+  color: var(--nr-ink);
+  border-radius: 0 0 var(--nr-r-panel) var(--nr-r-panel);
+  box-shadow: var(--nr-sh-panel);
+}
+[data-new-reader="1"] .nr-panel.is-desktop.is-flush-right { border-bottom-right-radius: 0; }
+[data-new-reader="1"] .nr-panel.is-desktop.is-flush-left { border-bottom-left-radius: 0; }
+[data-new-reader="1"] .nr-panel-join { position: absolute; top: 0; width: 16px; height: 16px; pointer-events: none; }
+[data-new-reader="1"] .nr-panel-join.is-left { left: -16px; background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--nr-panel) 16px); }
+[data-new-reader="1"] .nr-panel-join.is-right { right: -16px; background: radial-gradient(circle at 100% 100%, transparent 15.5px, var(--nr-panel) 16px); }
+[data-new-reader="1"] .nr-panel-body { position: relative; height: 100%; overflow: auto; border-radius: inherit; }

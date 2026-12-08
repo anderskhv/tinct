@@ -31,7 +31,7 @@ export function NrChapterEnd({ hasNext, busy = false, measuring = false, recap =
     </div>
     {account && <div className="nr-end-quiet">
       <div className="nr-end-rule" aria-hidden="true" />
-      <p className="nr-quiet-line">{t('nr.keepPlace')} · <a className="nr-quiet-link" data-testid={measuring ? undefined : 'nr-account-link'}
+      <p className="nr-quiet-line" data-testid={measuring ? undefined : 'nr-account-line'}>{t('nr.keepPlace')} · <a className="nr-quiet-link" data-testid={measuring ? undefined : 'nr-account-link'}
         tabIndex={measuring ? -1 : 0}
         href={measuring ? undefined : labSignInHref('create', labCurrentPath(), 'save_place')}
         onClick={event => { if (measuring) { event.preventDefault(); return } event.currentTarget.href = labSignInHref('create', labCurrentPath(), 'save_place') }}

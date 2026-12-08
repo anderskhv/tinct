@@ -1,0 +1,134 @@
+{
+ "frame": "F061",
+ "checks": [
+  {
+   "name": "the switch is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "1 · Loomings ∨",
+   "box": {
+    "x": 119.75,
+    "y": 57.5,
+    "width": 125.5,
+    "height": 27
+   }
+  },
+  {
+   "name": "progress line",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "page 20 of 20 · 100% of chapter",
+   "box": {
+    "x": 0,
+    "y": 801,
+    "width": 390,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 627
+   }
+  },
+  {
+   "name": "chapter-end line",
+   "selector": "[data-testid=\"nr-chapter-end\"]",
+   "text": "summary · next chapter →",
+   "box": {
+    "width": 338,
+    "height": 18
+   }
+  },
+  {
+   "name": "t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "box": {
+    "x": 361.75,
+    "y": 58.5,
+    "width": 6.5,
+    "height": 25
+   }
+  },
+  {
+   "name": "summary on the chapter-end line",
+   "selector": "[data-testid=\"nr-chapter-end-summary\"]",
+   "text": "summary",
+   "box": {
+    "x": 91,
+    "width": 64.75,
+    "height": 18
+   }
+  },
+  {
+   "name": "next chapter on the chapter-end line",
+   "selector": "[data-testid=\"nr-chapter-end-next\"]",
+   "text": "next chapter →",
+   "box": {
+    "x": 173.5,
+    "width": 125.5,
+    "height": 18
+   }
+  },
+  {
+   "name": "the quiet account line",
+   "selector": "[data-testid=\"nr-account-line\"]",
+   "text": "keep your place on every device · create a free account",
+   "box": {}
+  },
+  {
+   "name": "the account link",
+   "selector": "[data-testid=\"nr-account-link\"]",
+   "text": "create a free account",
+   "box": {
+    "x": 156.75,
+    "width": 193.75,
+    "height": 46
+   }
+  }
+ ],
+ "accept": []
+}

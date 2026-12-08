@@ -3626,7 +3626,7 @@ Caption on the board: Chapter end
 **Fixture.**
 
 ```json
-{"id": "F061", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"paragraph": 14}, "pagination": {"page": 20, "pages": 20, "chapterPercent": 100}}}
+{"id": "F061", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"paragraph": 14, "word": 60}, "pagination": {"page": 20, "pages": 20, "chapterPercent": 100}}}
 ```
 
 <a id="f062"></a>

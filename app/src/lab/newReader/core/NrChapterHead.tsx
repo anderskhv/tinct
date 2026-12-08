@@ -77,11 +77,11 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   >
     {hint && (layout === 'margin' || layout === 'sideways') && <p className="nr-first-hint is-sheet" data-testid={measuring ? undefined : 'nr-first-hint'}>{hint}</p>}
     {bookTitle && <>
-      <div className="nr-head-book">{seam?.bookTitle ?? ''}</div>
+      <div className="nr-head-book" data-testid={measuring ? undefined : 'nr-head-book'}>{seam?.bookTitle ?? ''}</div>
       <div className="nr-head-rule" aria-hidden="true" />
     </>}
-    <h1 className="lab-passage-headline nr-head-chapter">{lines.unit}</h1>
-    {lines.name && <div className="nr-head-name">{lines.name}</div>}
+    <h1 className="lab-passage-headline nr-head-chapter" data-testid={measuring ? undefined : 'nr-head-chapter'}>{lines.unit}</h1>
+    {lines.name && <div className="nr-head-name" data-testid={measuring ? undefined : 'nr-head-name'}>{lines.name}</div>}
     {!seam?.freeMode && <div className="nr-primer-line" data-testid={measuring ? undefined : 'nr-primer-line'}>
       <span className="nr-ast" aria-hidden="true">⁂</span>{' '}
       <button type="button" className="nr-head-link" data-testid={measuring ? undefined : 'nr-primer-line-primer'} disabled={busy}

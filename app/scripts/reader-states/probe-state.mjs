@@ -10,6 +10,7 @@
  * use compare.cjs for a state that needs them.
  */
 import { chromium } from '@playwright/test'
+import { existsSync } from 'node:fs'
 
 const args = process.argv.slice(2)
 const [id, expression] = args
@@ -21,7 +22,9 @@ const html = await (await fetch(`${base}?state=${id}`)).text()
 const match = html.match(/window\.__tinctFixture = (\{.*?\})<\/script>/)
 const fixture = match ? JSON.parse(match[1]) : {}
 const vp = fixture.viewport || { width: 1440, height: 900, scale: 1 }
-const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] })
+// The same Chromium as compare.cjs (its chromiumPath()): a different build lays text out differently.
+const executablePath = process.env.PW_CHROMIUM || (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined)
+const browser = await chromium.launch({ headless: true, args: ['--mute-audio'], executablePath })
 const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.scale || 1,
   serviceWorkers: 'block', hasTouch: /phone|tablet/.test(String(fixture.layout)), locale: 'en-US', timezoneId: 'UTC' })
 const page = await context.newPage()

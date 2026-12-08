@@ -3,6 +3,14 @@
 What this file is: the record of what each slice of the reader redesign built and how it was proved, written as the slice is done. Failures and skips are written down, not left out.
 When to read it: before starting a slice (what the earlier ones left), and at the end of the project (the section "For the owner").
 
+## Package updates taken
+
+| Update | Taken | Commit | Checks after |
+|---|---|---|---|
+| 1 — the curved join between the top bar and every desktop panel (8 Dec 2026) | During S1, on `reader-redesign/s1-core-reading`, with the exact paths and command of `UPDATES.md` update 1 | `0918cb3591` | `check-refs.py` 0 problems; `validate-fixtures.mjs` 0 problems; `make-states-md.py --check` status 0; `make-skeletons.cjs --check` 351 checked, 0 differ, 0 spaced differently |
+
+What update 1 changed in the build: S1 builds no panel body, so no desktop panel had been built with square corners. S1 now builds the one desktop panel shell (`app/src/lab/newReader/core/NrPanelShell.tsx`), which draws the joins of rule 9.2b itself (`nr-panel-join`, 16 × 16, left first; a panel flush with the window's right edge has the left join only and a square foot corner there), so the panels of S2, S5 and S7 cannot be mounted without them. `NrPanelShell.test.tsx` holds the package's three checks at 1440 wide (F112, F295 both sides; F155 left only). None of the 78 frames of update 1 is judged in S1, and no S1 assertion file is for one of them; the `nr-panel-join` checks in their skeletons and the pixel test of `build/TESTS.md` (S2 panel check) are kept for S2.
+
 ## S0 — foundations
 
 Branch `reader-redesign/s0-foundations`, cut from `origin/main` at `b351fa5` (main had moved past `19b8f1e`; code was found by name). The package folder was brought across alone, and the three package checks printed `0 problems`, `0 problems` and exit status 0 on the fresh checkout.

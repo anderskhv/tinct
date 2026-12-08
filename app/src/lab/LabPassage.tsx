@@ -644,6 +644,10 @@ export function LabPassage({
   // text, one paragraph. Null with the switch off: nothing is added.
   const newReader = useNewReaderSeam()
   const nrText = newReader ? { 'data-testid': 'nr-text', 'data-compare': 'flow' } : null
+  // On the phone the head stands inside the page's column, as on the spread: the column is the text block
+  // (measurements.md "Phone upright", 338 × 627). The hidden measuring copies keep it above the column; neither the
+  // column nor its stage starts a formatting context there (newReader/core/styles.css), so both lay out alike.
+  const headInColumn = desktopSpread || newReader?.layout === 'phone'
   const nrParagraph = (paragraphIndex: number, resumed: boolean) => newReader
     ? { 'data-testid': 'nr-paragraph', 'data-paragraph': paragraphIndex, 'data-chapter': chapterNumber, 'data-anchor-id': `${chapterNumber}:${paragraphIndex}`,
       'data-nr-resumed': resumed ? 'true' : undefined }
@@ -1311,7 +1315,7 @@ export function LabPassage({
         if (!hearing && onSelectRange) event.preventDefault()
       }}
     >
-            {showHeadline && !desktopSpread && (
+            {showHeadline && !headInColumn && (
         <LabChapterHeading title={chapterTitle} preview={!!onPreviewChapter} busy={chapterActionsBusy} onPreview={onPreviewChapter} measuring={inertWords} />
       )}
       <div className="lab-book-columns">
@@ -1326,7 +1330,7 @@ export function LabPassage({
               onPageTurn={onPageTurn} tapZones="none" spreadTapZones={tapZones} spreadTapSurfaceRef={articleRef} />
             {previousChapterEnding.chapterEnd}
           </> : <>
-          {desktopSpread && showHeadline && <LabChapterHeading title={chapterTitle} preview={!!onPreviewChapter} busy={chapterActionsBusy} onPreview={onPreviewChapter} />}
+          {headInColumn && showHeadline && <LabChapterHeading title={chapterTitle} preview={!!onPreviewChapter} busy={chapterActionsBusy} onPreview={onPreviewChapter} measuring={desktopSpread ? undefined : inertWords} />}
           {hearing && followActive ? (
             <div className="lab-hearing" data-testid="lab-hearing">
               <div className="lab-hearing-stage" data-testid="lab-hearing-stage">
