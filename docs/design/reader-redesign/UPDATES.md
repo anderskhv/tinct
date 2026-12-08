@@ -14,6 +14,37 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
+## Update 2 — 8 December 2026 — the bar and its panel are exactly the same colour
+
+**What was wrong.** In the frames the top bar was slightly darker than the panel just above it (up to 8 levels per channel in the light theme, 2 in the dark theme, 3 on the phone's t menu). The cause was the panel's own shadow falling upward onto the bar. The owner saw it as "almost the same colour" and wants exactly the same colour.
+
+**What is right now.** `DESIGN-RULES.md` 9.2c. In short: the bar, the panel it opens, the joins and every header inside the panel have the same token and the same pixel value on screen. The panel's shadow falls on the page only, never on the bar. No line, shadow, gradient, tint or scrim lies on the bar above the panel or between the two. A reader must not be able to see where the bar ends and the panel begins.
+
+**What changed in the package.**
+
+| Path | Change |
+|---|---|
+| `DESIGN-RULES.md` | Rule 9.2c added |
+| `tokens/measurements.md` | A paragraph "One colour for bar and panel" at the head of the section on panels, with the values and how to keep the shadow off the bar |
+| `build/TESTS.md` | The S2 panel check asserts identical pixels above and below the panel's top edge |
+| `reference/css/reader.css` | The panel's shadow is cut at the bar's bottom edge |
+| `frames/` | 79 pictures redrawn in the bar only, in the 23px above the panel (nothing else in them changed) |
+| `UPDATES.md` | This entry |
+
+The 79 frames: the 78 frames of update 1, and F157 (the t menu on the phone).
+
+**What to do.**
+
+1. Bring the update across:
+   `git checkout origin/claude/happy-brown-0x2zcz -- docs/design/reader-redesign/DESIGN-RULES.md docs/design/reader-redesign/UPDATES.md docs/design/reader-redesign/tokens/measurements.md docs/design/reader-redesign/build/TESTS.md docs/design/reader-redesign/frames docs/design/reader-redesign/reference/css/reader.css`
+2. Run the checks named at the top of this file.
+3. In your build, give the bar (while a panel is open), the panel, the joins and the headers inside the panel one and the same colour token. Remove whatever makes them differ on screen: a shadow that reaches the bar, a border or hairline between bar and panel, a scrim or dim layer that covers one and not the other, an opacity or a blend on one of them.
+4. Add the pixel check from `build/TESTS.md` (the S2 panel check) and run it for every panel, in the light and the dark theme, on desktop and phone. The picture comparison alone does not catch this fault: the difference is far below its thresholds.
+5. If you have already built any panel, fix it now and re-run compare for the 79 frames.
+6. Record in `PROGRESS.md` that update 2 was taken, with the commit.
+
+---
+
 ## Update 1 — 8 December 2026 — the curved join between the top bar and every desktop panel
 
 **What was wrong.** The owner approved desktop panels that flow out of the top bar: bar and panel are one shape, joined by curves. A late drawing fix removed the curves by mistake, so 78 frames showed each panel as a square-topped box under the bar. The owner did not approve that. The curves are a key feature of the desktop design.

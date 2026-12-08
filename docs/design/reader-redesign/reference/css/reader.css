@@ -1201,3 +1201,6 @@ p.first.pl8{padding-left:0}
    reference shell (not design): the frame sits at 0,0 of its own page
    ====================================================================== */
 html.ref body{margin:0!important;padding:0!important}
+
+/* One surface: the bar and the panel it opens have exactly the same colour. The panel's shadow falls on the page only, never upward onto the bar (DESIGN-RULES 9.2c). */
+.pan.s-a,.hang,.phang{clip-path:inset(0 -140px -140px -140px)}
