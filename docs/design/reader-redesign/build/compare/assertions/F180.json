@@ -1,0 +1,227 @@
+{
+ "frame": "F180",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 521.75,
+    "y": 17,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Chapter 1 — Loomings",
+   "box": {
+    "x": 623.5,
+    "y": 17.5,
+    "width": 138.5,
+    "height": 21
+   }
+  },
+  {
+   "name": "edition in the top bar",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "· original · 1851 ∨",
+   "box": {
+    "x": 772,
+    "y": 18.5,
+    "width": 146.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the sheet",
+   "selector": "[data-testid=\"nr-sheet\"]",
+   "box": {
+    "x": 104,
+    "width": 984
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 286,
+    "width": 620
+   }
+  },
+  {
+   "name": "chapter head",
+   "selector": "[data-testid=\"nr-chapter-head\"]",
+   "box": {
+    "x": 286,
+    "y": 176,
+    "width": 620,
+    "height": 211
+   },
+   "text": "MOBY-DICK CHAPTER 1. Loomings."
+  },
+  {
+   "name": "drawn initial",
+   "selector": "[data-testid=\"nr-initial\"]",
+   "box": {
+    "x": 286,
+    "y": 433,
+    "width": 79,
+    "height": 79
+   }
+  },
+  {
+   "name": "primer line",
+   "selector": "[data-testid=\"nr-primer-line\"]",
+   "text": "⁂ primer · summary",
+   "box": {
+    "width": 620,
+    "height": 21
+   }
+  },
+  {
+   "name": "Talk",
+   "selector": "[data-testid=\"nr-talk\"]",
+   "box": {
+    "x": 1080,
+    "y": 56,
+    "width": 360,
+    "height": 374
+   }
+  },
+  {
+   "name": "join between the bar and the panel",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "box": {
+    "x": 1064,
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "dot between book title and chapter",
+   "selector": "[data-testid=\"nr-header-sep\"]",
+   "text": "·"
+  },
+  {
+   "name": "Aa in the top bar",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa"
+  },
+  {
+   "name": "the t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "top bar in the panel's colour while the panel is open (rule 9.2c)",
+   "selector": "[data-testid=\"nr-header\"]",
+   "style": {
+    "background-color": "token:nr-panel"
+   }
+  },
+  {
+   "name": "the word \"primer\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-primer\"]",
+   "text": "primer",
+   "domText": "Primer"
+  },
+  {
+   "name": "the word \"summary\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-summary\"]",
+   "text": "summary",
+   "domText": "Summary"
+  },
+  {
+   "name": "panel paper, same colour as the bar (rule 9.2c)",
+   "selector": "[data-testid=\"nr-talk\"]",
+   "style": {
+    "background-color": "token:nr-panel",
+    "border-bottom-left-radius": "token:nr-r-panel",
+    "border-top-left-radius": "0px"
+   }
+  },
+  {
+   "name": "talk label",
+   "selector": "[data-testid=\"nr-talk\"] [data-testid=\"nr-talk-label\"]",
+   "text": "⁂ talk",
+   "domText": "⁂ Talk"
+  },
+  {
+   "name": "minimise",
+   "selector": "[data-testid=\"nr-talk\"] [data-testid=\"nr-talk-minimise\"]",
+   "text": "–"
+  },
+  {
+   "name": "Talk status",
+   "selector": "[data-testid=\"nr-talk-status\"]",
+   "text": "Listening",
+   "style": {
+    "font-style": "italic",
+    "color": "token:nr-ink"
+   }
+  },
+  {
+   "name": "Talk control \"Mute\"",
+   "selector": "[data-testid=\"nr-talk-mute\"]",
+   "text": "Mute"
+  },
+  {
+   "name": "Talk control \"1× Speed\"",
+   "selector": "[data-testid=\"nr-talk-speed\"]",
+   "text": "1× Speed"
+  },
+  {
+   "name": "Talk control \"End\"",
+   "selector": "[data-testid=\"nr-talk-end\"]",
+   "text": "End"
+  }
+ ],
+ "accept": []
+}
