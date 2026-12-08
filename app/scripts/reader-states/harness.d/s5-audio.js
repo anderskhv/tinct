@@ -25,6 +25,8 @@
   if (!H) return
   var audio = H.state.audio
   if (!audio) return
+  // The old reader's states (`newReader: false`, the baseline of COMPARE.md § 8) keep harness.js's audio as it was.
+  if (H.state.newReader === false) return
   var R = H.resolved || {}
 
   // The speed the fixture names (`audio.speed`): production keeps it in the reader's preferences (labPrefs.ts audioSpeed).
