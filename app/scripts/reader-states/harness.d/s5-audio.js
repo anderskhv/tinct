@@ -39,11 +39,15 @@
   // A guest's five free minutes are used today (F248, F249). Production keeps the count on the device
   // (app/src/lab/labListenTrial.ts: LAB_LISTEN_TRIAL_KEY, the UTC day, LISTEN_TRIAL_SECONDS = 300). The clock is the
   // harness's frozen one, so the day matches the reader's.
-  if (audio.status === 'trial-ended') {
+  // With `at` (F248, F249: the trail up to the word heard last), the voice first plays to `at`; the five minutes run out
+  // there (see play: the frozen clock cannot count them), and the reader's next ▶ meets the used day.
+  var useTrial = function () {
     try {
       window.localStorage.setItem('tinct:lab-listen-trial', JSON.stringify({ day: new Date(Date.now()).toISOString().slice(0, 10), seconds: 300 }))
     } catch (e) { /* storage refused: the reader then starts the trial; the frame fails visibly */ }
   }
+  var TRIAL_AT = audio.status === 'trial-ended' && audio.at && !audio.at.title
+  if (audio.status === 'trial-ended' && !TRIAL_AT) useTrial()
 
   // A narration failure after some words were read (F262 budget_exhausted, F263 text_mismatch, F264 start_failed,
   // F265 stalled: `audio.at` is set). STATE-PAGE.md § 3: "the first narration answer carries the timings and the clips
@@ -115,6 +119,7 @@
   })
   // A failure (FAIL): the voice plays to `at` first, and the next request after that fails (reachedAt).
   var reachedAt = false
+  var trialUsed = false
   var TARGET = audio.status === 'ended' ? Infinity : typeof audio.time === 'number' ? audio.time : atWithoutTime
   if (audio.status === 'playing' && typeof audio.time === 'number' && audio.time >= duration - 0.001) TARGET = Infinity
 
@@ -140,7 +145,7 @@
     return { paragraph: index, status: chunks.every(function (k) { return k.ready }) ? 'ready' : 'partial', textHash: textHash || '', chunkCount: chunks.length, readyChunks: chunks.filter(function (k) { return k.ready }).length, chunks: chunks,
       duration: last ? last.start + last.duration - paragraphStart : 0.05, words: all, timingsUsable: true, source: 'cache' }
   }
-  if (audio.status !== 'trial-ended') {
+  if (audio.status !== 'trial-ended' || TRIAL_AT) {
     H.route(function (request) {
       var path = request.url.pathname
       if (!/^\/api\/(narration\/ensure|narration\/listen|narration\/own\/ensure)$/.test(path)) return undefined
@@ -302,6 +307,17 @@
       // The clip that holds the moment: it stops there and stays playing (the fake clock does not move).
       if (local > st.time) st.time = local
       fire(el, 'timeupdate')
+      if (TRIAL_AT && !trialUsed) {
+        // The five minutes run out at `at`: the reader pauses, the day is marked used, and ▶ is pressed again, as a
+        // guest does; production then refuses and the ribbon says so (N-47).
+        trialUsed = true
+        var press = function () { var b = document.querySelector('[data-testid="nr-ribbon-play"]'); if (b) b.click() }
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+          press()
+          useTrial()
+          requestAnimationFrame(function () { requestAnimationFrame(function () { if (!document.querySelector('[data-testid="nr-ribbon-message"]')) press() }) })
+        }) })
+      }
       if (FAIL) {
         // The failure comes after the word at `at` was heard: this clip ends, and the next request fails.
         reachedAt = true

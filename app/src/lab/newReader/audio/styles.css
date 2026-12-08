@@ -243,7 +243,7 @@
   letter-spacing: .08em;
 }
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-line.is-end .nr-ribbon-message { flex-basis: 100%; text-align: center; }
-[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-line.is-end > .nr-ribbon-action-wrap:first-of-type .nr-ribbon-line-dot { display: none; }
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-line.is-end > .nr-ribbon-message + .nr-ribbon-action-wrap .nr-ribbon-line-dot { display: none; }
 [data-new-reader="1"] .nr-ribbon.is-phone.is-end .nr-ribbon-skip { display: none; }
 [data-new-reader="1"] .nr-ribbon.is-phone.is-end .nr-ribbon-row { gap: 14px; padding-left: 22px; }
 

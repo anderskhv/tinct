@@ -5702,7 +5702,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const scope = host.querySelector<HTMLElement>(`[data-book-scroll-chapter="${listenSource.chapterNumber}"]`)
         ?? (listenSource.chapterNumber === book.chapterNumber && !host.dataset.bookScroll ? host : null)
       const word = scope?.querySelector<HTMLElement>(`[data-paragraph-index="${follow.paragraphIndex}"][data-word-index="${wordIndex}"]:is([data-testid="lab-word"],[data-testid="lab-opening-word"])`)
-      return { onScreen: !!word && boxOnScreen(word.getBoundingClientRect(), continuousView(host)), view }
+      // The new reader counts a word half under the ribbon (or the sheet's foot) as away: the whole word must be in view.
+      const wordBox = word?.getBoundingClientRect()
+      const inView = continuousView(host)
+      return { onScreen: !!wordBox && (newReader ? wordBox.height > 0 && wordBox.top >= inView.top && wordBox.bottom <= inView.bottom : boxOnScreen(wordBox, inView)), view }
     }
     const view = `${book.chapterNumber}:${readingPageIndex}`
     if (!sameBook || listenSource.chapterNumber !== book.chapterNumber || chapterCoverTitle) return { onScreen: false, view }
@@ -7946,7 +7949,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrHeardFollow = nrLastFollowRef.current
   const nrFollow: typeof listen.follow = !nr ? listen.follow
     : listen.pending ? { kind: 'none' }
-    : listen.resting ? { kind: 'word', paragraphIndex: readerParagraphs.length, wordIndex: 0 }
+    // Resting between chapters, or at the end of the book: the whole chapter is in the trail and no word is washed (F235, F247).
+    : listen.resting || nrBookEnded ? { kind: 'word', paragraphIndex: readerParagraphs.length, wordIndex: 0 }
     : nrNarrationError && nrHeardFollow.kind === 'word' ? { kind: 'word', paragraphIndex: nrHeardFollow.paragraphIndex, wordIndex: nrHeardFollow.wordIndex }
     : listen.follow
   const nrPausedPaint = !!nr && !listen.playing && !listen.pending && (pausedTransportVisible || nrNarrationError) && nrFollow.kind !== 'none'
