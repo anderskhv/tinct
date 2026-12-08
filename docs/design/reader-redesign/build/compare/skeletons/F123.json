@@ -21,7 +21,9 @@
   {"name":"progress line","selector":"[data-testid=\"nr-progress\"]","text":"Proverbs 28 · 40% of chapter","box":{"x":0,"y":852,"width":1440,"height":18}},
   {"name":"text region 1","selector":"[data-testid=\"nr-text\"]","box":{"x":138,"y":167,"width":532,"height":585}},
   {"name":"text region 2","selector":"[data-testid=\"nr-text\"]","index":1,"box":{"x":770,"y":167,"width":532,"height":585}},
-  {"name":"panel","selector":"[data-testid=\"nr-panel\"]","box":{"x":485,"y":56,"width":560,"height":744}}
+  {"name":"panel","selector":"[data-testid=\"nr-panel\"]","box":{"x":485,"y":56,"width":560,"height":744}},
+  {"name":"join between the bar and the panel 1","selector":"[data-testid=\"nr-panel-join\"]","box":{"x":469,"y":56,"width":16,"height":16}},
+  {"name":"join between the bar and the panel 2","selector":"[data-testid=\"nr-panel-join\"]","index":1,"box":{"x":1045,"y":56,"width":16,"height":16}}
  ],
  "copy": [
   {"text":"the bible","box":[357.75,133,68.25,17]},

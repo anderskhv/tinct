@@ -18,7 +18,9 @@
   {"name":"progress line","selector":"[data-testid=\"nr-progress\"]","text":"The Counterpane · 34% of chapter","box":{"x":0,"y":852,"width":1440,"height":18}},
   {"name":"text region 1","selector":"[data-testid=\"nr-text\"]","box":{"x":138,"y":167,"width":532,"height":585}},
   {"name":"text region 2","selector":"[data-testid=\"nr-text\"]","index":1,"box":{"x":770,"y":167,"width":532,"height":585}},
-  {"name":"panel","selector":"[data-testid=\"nr-panel\"]","box":{"x":500.25,"y":56,"width":540,"height":744}}
+  {"name":"panel","selector":"[data-testid=\"nr-panel\"]","box":{"x":500.25,"y":56,"width":540,"height":744}},
+  {"name":"join between the bar and the panel 1","selector":"[data-testid=\"nr-panel-join\"]","box":{"x":484.25,"y":56,"width":16,"height":16}},
+  {"name":"join between the bar and the panel 2","selector":"[data-testid=\"nr-panel-join\"]","index":1,"box":{"x":1040.25,"y":56,"width":16,"height":16}}
  ],
  "copy": [
   {"text":"moby-dick","box":[354.75,133,74.5,17]},

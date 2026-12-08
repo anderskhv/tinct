@@ -474,9 +474,10 @@ body.kitpage{padding:20px;background:#2b2b28;display:flex;flex-wrap:wrap;gap:24p
 .kt>.cv .r5h.s-a .hdr .on{color:#1a1712}
 .pan.s-a{border-radius:0 0 16px 16px;overflow:visible;box-shadow:0 22px 44px rgba(30,24,14,.22)}
 .pan.s-a>.clipa{position:absolute;inset:0;border-radius:0 0 16px 16px;overflow:hidden}
-.pan.s-a::before,.pan.s-a::after{content:"";position:absolute;top:1px;width:16px;height:16px;z-index:2}
-.pan.s-a::before{left:-16px;background:radial-gradient(circle at 0 100%,transparent 15.5px,var(--pan) 16px)}
-.pan.s-a::after{right:-16px;background:radial-gradient(circle at 100% 100%,transparent 15.5px,var(--pan) 16px)}
+/* The join (DESIGN-RULES 9.2b): the bar flows into every desktop panel through a concave fillet, radius 16px, in the panel's paper, on each side of the panel that has window beside it. A panel that reaches the window's edge is flush there and has no fillet on that side. */
+.acorner{position:absolute;top:56px;width:16px;height:16px;z-index:7;pointer-events:none}
+.acorner.acl{background:radial-gradient(circle at 0 100%,transparent 15.5px,var(--pan) 16px)}
+.acorner.acr{background:radial-gradient(circle at 100% 100%,transparent 15.5px,var(--pan) 16px)}
 /* ---- panel top bar: search field / back / title, marks + close */
 .tb-field{display:flex;align-items:center;gap:12px;flex:1;color:var(--meta);font:italic 400 17px var(--serif)}
 .tb-field svg{width:19px;height:19px;flex:none}
@@ -669,7 +670,6 @@ body.kitpage{padding:20px;background:#2b2b28;display:flex;flex-wrap:wrap;gap:24p
 .pdrop.r5p .cswitch~.crumb~.bhead~.lst{top:130px}
 .pdrop.r5p .cswitch.srow{padding:0 12px 0 18px}
 .pdrop.r5p .cswitch.srow .tb-field{font-size:16.5px}
-.pan.s-a::before,.pan.s-a::after{display:none}
 .ql8c{margin:14px 4px 0;font:italic 400 16px/1.45 var(--serif);color:var(--meta)}
 .ql8c a{font-style:normal;font-variant:small-caps;letter-spacing:.12em;color:var(--acc);font-size:15px}
 .nhsum8{margin:10px 0 2px;font:13px var(--ui);color:var(--meta)}
@@ -1178,11 +1178,10 @@ p.first.pl8{padding-left:0}
 :where(.rs-gaps3) .anc.mine{background:linear-gradient(transparent 90%,rgba(196,150,30,.62) 90%,rgba(196,150,30,.62) 97%,transparent 97%)!important}
 
 /* ======================================================================
-   LAYER 3 · round-7 decisions (phone top bar dims under bottom cards; panels meet the bar with no corner pieces)
+   LAYER 3 · round-7 decisions (phone top bar dims under bottom cards)
    ====================================================================== */
 .scrimp.top{top:0!important}
 .ph:has(.phang) .scrimp.top{top:92px!important}
-.pan.s-a::before,.pan.s-a::after,.acorner{display:none!important}
 
 /* ======================================================================
    LAYER 4 · round-8 decisions (justified text, no margin numbers on the upright phone, read chapters in ink + check, search back arrow, title-page back arrow, two-row phone selection bar, audio trail grey)

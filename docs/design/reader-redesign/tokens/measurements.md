@@ -424,6 +424,8 @@ The frames draw no bottom inset. On a device with a bottom safe-area inset the f
 
 Desktop panels hang from the header: top edge at y 56, no gap, no top radius, the header above them takes the panel colour. Widths are fixed; heights follow the content unless noted.
 
+**The join between bar and panel (`../DESIGN-RULES.md` 9.2b).** For a panel at x, width w: a left join fills the square x − 16 … x by y 56 … 72, a right join the square x + w … x + w + 16 by y 56 … 72. Inside the square the panel's colour fills everything farther than 16px from the square's outer bottom corner (left join: the point x − 16, 72; right join: x + w + 16, 72); the rest is clear and shows the page or the scrim. In CSS: `radial-gradient(circle at 0 100%, transparent 15.5px, var(--nr-panel) 16px)` for the left join and `circle at 100% 100%` for the right. A panel whose right edge is the window's right edge (x + w = window width: every panel from Aa and t) has the left join only, and its radius is `0 0 0 16px`. Checks at 1440 wide: contents F112 x 500.25, w 540: joins at x 484.25 and 1040.25. The t menu F155 x 1150, w 290: one join at x 1134. The edition panel F295 x 690.125, w 300: joins at x 674.125 and 990.125. Each join carries `data-testid="nr-panel-join"` (`../build/STATE-PAGE.md` § 6).
+
 | Item | Layout | Frame | x | y | width | height | Radius | Note |
 |---|---|---|---|---|---|---|---|---|
 | Contents panel | margin | F111 | 500.2 | 56 | 540 | 744 | 0px 0px 16px 16px | Hangs from the header under the book title . chapter control. Fixed place: x 500.25, width 540. The Bible (F118): x 485.09, width 560. |

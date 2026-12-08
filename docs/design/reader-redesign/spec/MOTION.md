@@ -255,6 +255,8 @@ Closing, total `160 ms` (+ the bar):
 
 The panel's shadow is clipped with it; let the clip extend `60px` below the panel at the end state so the shadow shows.
 
+The joins (DESIGN-RULES 9.2b) are part of the panel's shape. They are clipped by the same unroll, so they are the first part of the panel to show and the last to go; the clip extends `16px` to each side of the panel to take them in. They have no motion of their own.
+
 | Case | Motion |
 |---|---|
 | Opening another header panel while one is open | The old panel is removed in `0 ms`. The bar stays paper. The new panel opens with the table above. The scrim stays when both panels have one (no flicker). |
