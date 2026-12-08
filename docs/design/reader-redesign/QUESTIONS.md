@@ -185,3 +185,11 @@ Format — one entry per question, newest last:
 - What I chose: `app/scripts/reader-states/probe-state.mjs` (a hand tool) uses the same rule as `compare.cjs`. CI has no `/opt` browser, so both use Playwright's there.
 - Why: README § 5 step 4.
 - Cost to change later: small
+
+## Q-S1-13 — The copy test under the Danish ruling (Q-001)
+- Slice / frames: S1 · every `nr.` row
+- What was unclear: `build/TESTS.md` § 5 says a new string's Danish slot equals its English; the owner's ruling (Q-001) gives the new reader real Danish.
+- What the package says: `build/TESTS.md` § 5 "Interface language", rule 2; outranked by Q-001.
+- What I chose: `app/src/i18n/readerCopy.newReader.test.ts` requires a non-empty Danish entry for every `nr.` key and never that it equals the English (as S0 wrote it). S1 changes that test in one way only: a row with placeholders (`page {page} of {total} · …`) matches the copy list's filled-in strings, and a foot unit named by DESIGN-RULES 7.3 ("of act") counts as listed. `core.newReader.test.ts` adds that every S1 row gives its English with Sprog = English and its own Danish with Sprog = Danish. The S1 Danish strings are listed in `PROGRESS.md` → "S1 for the owner". Flagged in the S1 pull request.
+- Why: an owner ruling outranks the package (README § 4).
+- Cost to change later: small

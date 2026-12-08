@@ -45,6 +45,17 @@ describe('initials (rule 17; F346 – F349)', () => {
   })
 })
 
+describe('the S1 words in English and Danish (owner ruling, QUESTIONS.md Q-001)', () => {
+  it('shows only English with Sprog = English, and real Danish with Sprog = Danish', async () => {
+    const { NR_COPY_S1 } = await import('../../../i18n/newReaderCopy/s1')
+    for (const [key, row] of Object.entries(NR_COPY_S1) as Array<[Parameters<typeof en>[0], { en: string; da: string }]>) {
+      expect(en(key), key).toBe(row.en.replace(/\{\w+\}/g, match => match))
+      expect(row.da.trim(), key).not.toBe('')
+      expect(da(key), key).toBe(row.da)
+    }
+  })
+})
+
 describe('the data the package ships (build/DATA.md § 1, § 2)', () => {
   const pkg = join(process.cwd(), '../docs/design/reader-redesign/build/data')
   it('ships the initials and the cloth table byte for byte', () => {
