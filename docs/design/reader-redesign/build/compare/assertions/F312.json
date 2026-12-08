@@ -1,0 +1,264 @@
+{
+ "frame": "F312",
+ "checks": [
+  {
+   "name": "the switch is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, section 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "4 · The Counterpane ∧",
+   "box": {
+    "x": 119.75,
+    "y": 57.5,
+    "width": 168,
+    "height": 27
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 627
+   }
+  },
+  {
+   "name": "panel",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "box": {
+    "x": 0,
+    "y": 92,
+    "width": 390,
+    "height": 752
+   },
+   "attrs": {
+    "data-panel": "notes",
+    "role": "dialog"
+   }
+  },
+  {
+   "name": "t in the top bar, with its name (rule 17.2, R-174)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   },
+   "box": {
+    "x": 361.75,
+    "y": 58.5,
+    "width": 6.5,
+    "height": 25
+   }
+  },
+  {
+   "name": "one panel at a time (rule 9.4, R-068)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "count": 1
+  },
+  {
+   "name": "contents takes the full page under the top bar, in paper (rules 7.6, 9.2c)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "style": {
+    "background-color": "token:nr-paper",
+    "border-top-left-radius": "0px",
+    "border-top-right-radius": "0px"
+   }
+  },
+  {
+   "name": "the chapter pill shows it is open",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "attrs": {
+    "aria-expanded": "true"
+   }
+  },
+  {
+   "name": "no joins on the phone (rule 9.2b)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "count": 0
+  },
+  {
+   "name": "tab \"Contents\"",
+   "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"contents\"]",
+   "text": "Contents",
+   "attrs": {
+    "aria-selected": "false"
+   },
+   "style": {
+    "font-family~": "system-ui"
+   },
+   "box": {
+    "x": 22,
+    "y": 104.5,
+    "width": 64,
+    "height": 19
+   }
+  },
+  {
+   "name": "tab \"Notes & highlights\"",
+   "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]",
+   "text": "Notes & highlights",
+   "attrs": {
+    "aria-selected": "true"
+   },
+   "style": {
+    "font-family~": "system-ui"
+   },
+   "box": {
+    "x": 108,
+    "y": 104.5,
+    "width": 128.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the search icon in the top row (rule 10.2)",
+   "selector": "[data-testid=\"nr-contents-search\"]"
+  },
+  {
+   "name": "× closes the panel",
+   "selector": "[data-testid=\"nr-panel-close\"]"
+  },
+  {
+   "name": "filter \"AI\"",
+   "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"ai\"]",
+   "text": "AI",
+   "attrs": {
+    "aria-pressed": "false"
+   },
+   "box": {
+    "x": 22,
+    "y": 164
+   }
+  },
+  {
+   "name": "filter \"Highlights\"",
+   "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"highlights\"]",
+   "text": "Highlights",
+   "attrs": {
+    "aria-pressed": "false"
+   },
+   "box": {
+    "x": 49,
+    "y": 164
+   }
+  },
+  {
+   "name": "filter \"Notes\"",
+   "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"notes\"]",
+   "text": "Notes",
+   "attrs": {
+    "aria-pressed": "false"
+   },
+   "box": {
+    "x": 126.75,
+    "y": 164
+   }
+  },
+  {
+   "name": "filter \"All\"",
+   "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"all\"]",
+   "text": "All",
+   "attrs": {
+    "aria-pressed": "true"
+   },
+   "box": {
+    "x": 178.25,
+    "y": 164
+   }
+  },
+  {
+   "name": "\"Copy all\", greyed while the list is empty",
+   "selector": "[data-testid=\"nr-notes-copy-all\"]",
+   "text": "Copy all",
+   "attrs": {
+    "aria-disabled": "true"
+   },
+   "box": {
+    "x": 235.25,
+    "y": 164
+   }
+  },
+  {
+   "name": "\"Download\", greyed while the list is empty",
+   "selector": "[data-testid=\"nr-notes-download\"]",
+   "text": "Download",
+   "attrs": {
+    "aria-disabled": "true"
+   },
+   "box": {
+    "x": 304,
+    "y": 164
+   }
+  },
+  {
+   "name": "the empty line (production NOTEBOOK_EMPTY.all)",
+   "selector": "[data-testid=\"nr-notes-empty\"]",
+   "text": "Nothing saved in this book yet.",
+   "style": {
+    "font-style": "italic",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 26,
+    "y": 200
+   }
+  },
+  {
+   "name": "the hint under it (D-080: this wording on a pointer device)",
+   "selector": "[data-testid=\"nr-notes-empty-hint\"]",
+   "text": "select a passage to highlight it, or click the margin to write a note",
+   "style": {
+    "font-style": "italic"
+   },
+   "box": {
+    "x": 26
+   }
+  },
+  {
+   "name": "no entries",
+   "selector": "[data-testid=\"nr-entry\"]",
+   "count": 0
+  }
+ ],
+ "accept": []
+}

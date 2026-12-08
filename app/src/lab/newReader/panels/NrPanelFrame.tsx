@@ -1,0 +1,141 @@
+/**
+ * Where every panel of the new reader is drawn (slice S2): on desktop in the one panel shell of S1 (NrPanelShell, the
+ * paper strip with its curved joins: DESIGN-RULES.md 9.2, 9.2b, 9.2c), on the phone as the full-page drop under the
+ * top bar (contents, the t menu: rule 7.6) or as a bottom card (rule 7.5). One frame for all of them, so each panel
+ * gets the same scrim (rule 9.3), focus handling and ways to close (rule 9.4; INTERACTION.md R-069–R-072, R-082,
+ * R-175) without repeating them.
+ */
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { NrPanelShell } from '../core/NrPanelShell'
+
+export type NrPanelPlace =
+  /** Desktop: hangs from the bar at `x`, `width` wide (NrPanelShell). */
+  | { kind: 'desktop'; x: number; width: number; height?: number }
+  /** Phone: drops from the top bar, full width; `full` reaches the screen bottom (contents), else its own height. */
+  | { kind: 'drop'; full: boolean }
+  /** Phone: a bottom card. */
+  | { kind: 'sheet' }
+
+export type NrScrim = 'panel' | 'menu' | 'sheet' | null
+
+export interface NrPanelFrameProps {
+  /** `data-panel` (STATE-PAGE.md § 6). */
+  panel: string
+  place: NrPanelPlace
+  /** Which scrim lies behind it (rule 9.3; R-072, R-073, R-081). */
+  scrim: NrScrim
+  label: string
+  onClose: () => void
+  /** Where focus goes when the panel opens (R-071): a selector inside the panel; else its first control. */
+  focus?: string
+  /** Which header control opened it: the bar dims its other parts by this (measurements.md "Desktop header"). */
+  from?: 'line' | 'icons'
+  className?: string
+  children: ReactNode
+}
+
+const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+
+export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from = 'icons', className, children }: NrPanelFrameProps) {
+  const inner = useRef<HTMLDivElement>(null)
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  const [windowWidth, setWindowWidth] = useState(() => (typeof window === 'undefined' ? 1440 : window.innerWidth))
+  useEffect(() => {
+    const resize = () => setWindowWidth(window.innerWidth)
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [])
+
+  // The system Back closes a phone card or drop (R-082): LabApp's useBackCloses for each panel's state, as today.
+
+  // Focus moves in on open (R-071, R-175) and returns to the opener on close (R-070).
+  const opener = useRef<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    opener.current = document.activeElement as HTMLElement | null
+    const root = inner.current?.closest<HTMLElement>('[data-testid="nr-panel"]') ?? inner.current
+    const target = (focus && root?.querySelector<HTMLElement>(focus)) || root?.querySelector<HTMLElement>(FOCUSABLE)
+    target?.focus({ preventScroll: true })
+    return () => {
+      const back = opener.current
+      if (back && back.isConnected && back !== document.body) back.focus({ preventScroll: true })
+    }
+  }, [])
+
+  // Escape closes everything (R-074); Tab stays inside (R-070).
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      const root = inner.current?.closest<HTMLElement>('[data-testid="nr-panel"]')
+      if (!root) return
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeRef.current(); return }
+      if (event.key !== 'Tab') return
+      const controls = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(node => node.getClientRects().length)
+      if (!controls.length) return
+      const first = controls[0], last = controls[controls.length - 1]
+      const inside = root.contains(document.activeElement)
+      if (event.shiftKey && (!inside || document.activeElement === first)) { event.preventDefault(); last.focus() }
+      else if (!event.shiftKey && (!inside || document.activeElement === last)) { event.preventDefault(); first.focus() }
+    }
+    document.addEventListener('keydown', key, true)
+    return () => document.removeEventListener('keydown', key, true)
+  }, [])
+
+  const body = <div ref={inner} className={`nr-panel-inner${className ? ' ' + className : ''}`}>{children}</div>
+  // A click outside closes the panel and does nothing else (R-069, R-072, R-073): on the scrim when there is one,
+  // else on a clear layer over the page (never over the bar, whose controls keep working).
+  const catcher = scrim
+    ? <div className={`nr-scrim is-${scrim} is-${place.kind}`} data-testid="nr-scrim" aria-hidden="true" onClick={() => closeRef.current()} />
+    : <div className={`nr-catcher is-${place.kind}`} aria-hidden="true" onClick={() => closeRef.current()} />
+
+  if (place.kind === 'desktop') {
+    return <div className="nr-panel-layer" data-nr-from={from}>
+      {catcher}
+      <NrPanelShell panel={panel} x={place.x} width={place.width} height={place.height} windowWidth={windowWidth} label={label}>
+        {body}
+      </NrPanelShell>
+    </div>
+  }
+  return <div className="nr-panel-layer" data-nr-from={from}>
+    {catcher}
+    <div className={`nr-panel is-phone is-${place.kind}${place.kind === 'drop' && place.full ? ' is-full' : ''}`}
+      data-testid="nr-panel" data-panel={panel} role="dialog" aria-modal="true" aria-label={label}>
+      {place.kind === 'sheet' && <SheetGrab onClose={() => closeRef.current()} />}
+      {body}
+    </div>
+  </div>
+}
+
+/**
+ * The grab handle of a bottom card (measurements.md § 3): a downward drag past 80 px, or a quick downward flick,
+ * closes the card (R-082; M-11).
+ */
+function SheetGrab({ onClose }: { onClose: () => void }) {
+  const start = useRef<{ y: number; at: number } | null>(null)
+  return <div className="nr-sheet-grab" aria-hidden="true"
+    onPointerDown={event => { start.current = { y: event.clientY, at: performance.now() }; event.currentTarget.setPointerCapture?.(event.pointerId) }}
+    onPointerUp={event => {
+      const from = start.current
+      start.current = null
+      if (!from) return
+      const dy = event.clientY - from.y
+      const speed = dy / Math.max(1, performance.now() - from.at)
+      if (dy > 80 || (dy > 24 && speed > .5)) onClose()
+    }}
+    onPointerCancel={() => { start.current = null }}
+  ><span /></div>
+}
+
+/** The head of a panel or card: ← (sub-panels only), the title, × (R-074; measurements.md "Panel head row"). */
+export function NrPanelHead({ title, onBack, backLabel, onClose, closeLabel }: {
+  title: ReactNode
+  onBack?: (() => void) | null
+  backLabel: string
+  onClose: () => void
+  closeLabel: string
+}) {
+  return <div className="nr-panel-head">
+    {onBack && <button type="button" className="nr-panel-back" aria-label={backLabel} onClick={onBack}><span data-testid="nr-panel-back">←</span></button>}
+    <h2 className="nr-panel-title"><span data-testid="nr-panel-title">{title}</span></h2>
+    <button type="button" className="nr-panel-close" data-testid="nr-panel-close" aria-label={closeLabel} onClick={onClose}>×</button>
+  </div>
+}
