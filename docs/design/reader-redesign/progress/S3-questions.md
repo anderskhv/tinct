@@ -28,8 +28,8 @@ Format as `QUESTIONS.md`. Newest last.
 
 ## Q-S3-03 — The phone's first colour dot
 - Slice / frames: S3 · F065, F072
-- What was unclear: the prep's assertion put soft ochre at x 66, y 341 (measurements.md § 4 "Swatch, phone", which measured F065, where the picture's reversed order puts sky at 66). F072 draws ochre first at x 21; the bar itself is anchored, so an absolute y cannot hold.
-- What the package says: ERRATA F065 (soft ochre first); measurements.md § 4; COMPARE.md § 6 "anchored".
+- What was unclear: the prep's assertion put soft ochre at x 66, y 341 (`../tokens/measurements.md` § 4 "Swatch, phone", which measured F065, where the picture's reversed order puts sky at 66). F072 draws ochre first at x 21; the bar itself is anchored, so an absolute y cannot hold.
+- What the package says: ERRATA F065 (soft ochre first); `../tokens/measurements.md` § 4; COMPARE.md § 6 "anchored".
 - What I chose: the dots in rule 11.4's order, 28 × 28, 10px apart (as F072), the row's first child; the check asserts the first dot of the row and its size, not an absolute place. F065's picture draws a separator after its first dot; the build has none (F072 has none).
 - Why: README § 5 steps 2 and 4 (the frame with the corrected order, F072, is the closest pattern).
 - Cost to change later: small
@@ -45,7 +45,7 @@ Format as `QUESTIONS.md`. Newest last.
 ## Q-S3-05 — A paragraph that runs on from the page before, and character offsets
 - Slice / frames: S3 · F065, F068 (and every `select` step on a page that does not start a paragraph)
 - What was unclear: the state page's `select` step counts characters in `nr-paragraph`; on a page that starts mid-paragraph the element held only the page's part, so the offsets of the fixture (counted from the paragraph's start) fell outside it.
-- What the package says: STATE-PAGE § 5 (select), § 6 (`nr-paragraph`).
+- What the package says: STATE-PAGE § 5 (select), STATE-PAGE § 6 (`nr-paragraph`).
 - What I chose: in the new reader a paragraph's part on a later page carries the words before it, hidden (`hidden`, `aria-hidden`, no layout), at its head. Nothing is drawn or read aloud; offsets mean the same on every page map.
 - Why: README § 5 step 4.
 - Cost to change later: small

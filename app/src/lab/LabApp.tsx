@@ -9513,7 +9513,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         chapterPages={nrChapterPages}
         conversations={ask.conversations}
         historyStatus={ask.historyStatus}
-        highlights={highlightsApi.highlights}
+        highlights={nrMarking ? highlightsApi.allHighlights.filter(mark => mark.kind !== 'chapter') : highlightsApi.highlights}
         chapterNotes={highlightsApi.chapterNotes}
         notebook={contentsNotebook}
         search={contentsSearch}
