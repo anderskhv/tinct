@@ -574,13 +574,16 @@ jobs:
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-panel-shell.mjs
       # S7 is built in parts (progress/S7.md): the frames it has built so far must pass; the whole slice joins as
-      # "--slice S7" once the frames waiting on S2, S3, S4 and S7b are in.
+      # "--slice S7" once the frames waiting on S2, S3 and S4 are in.
       - name: Compare S7 (frames built so far)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
-        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F287,F288,F289,F291,F292,F298,F299,F300,F323,F324,F325 --out artifacts/new-reader/S7
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F032,F035,F273,F274,F287,F288,F289,F291,F292,F298,F299,F300,F306,F307,F323,F324,F325,F330,F331,F341,F345 --out artifacts/new-reader/S7
       - name: S7 place checks (P4 edition change, P2c Compare, P7)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-place-s7.mjs
+      - name: S7 place checks of the panes (P2 narrow window and tablet)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-place-s7b.mjs
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') }}
         working-directory: .
