@@ -7465,10 +7465,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const last = range.endParagraphIndex ?? range.paragraphIndex
         for (let p = range.paragraphIndex; p <= last; p++) {
           const from = p === range.paragraphIndex ? range.fromWord : 0
-          const to = p === last ? range.toWord : Infinity
+          // At least one word, should a range ever arrive empty.
+          const to = p === last ? Math.max(range.toWord, p === range.paragraphIndex ? range.fromWord + 1 : 1) : Infinity
           document.querySelectorAll(`[data-testid="nr-text"] [data-testid="nr-paragraph"][data-chapter="${chapterNumber}"][data-paragraph="${p}"] [data-testid="lab-word"]`).forEach(word => {
             const index = Number(word.getAttribute('data-word-index'))
-            if (index < from || index > to) return
+            // `toWord` is exclusive (LabHighlightRange, marginPreviewAnchors.ts).
+            if (index < from || index >= to) return
             const box = word.getBoundingClientRect()
             if (box.width > 0 && box.bottom > 0 && box.top < window.innerHeight) found.push(word)
           })
