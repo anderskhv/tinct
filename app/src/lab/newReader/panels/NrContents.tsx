@@ -18,6 +18,8 @@ import { sharedNotebookFilename, sharedNotebookMarkdown } from '../../sharedRead
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import { nrDisplayPin } from '../nrDisplayPin'
 import { NrPanelFrame } from './NrPanelFrame'
+// S7 (DESIGN-RULES.md 10.1, 10.5; STATES.md F117–F127): the Bible's contents, one level per view.
+import { NrBibleContents } from '../editions/NrBibleContents'
 import {
   NR_SEARCH_PASSAGE_ROWS, NR_SEARCH_TITLE_ROWS, nrContentsFirstRow, nrContentsRows, nrCurrentPercent, nrFrontPageLabel,
   nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
@@ -86,6 +88,7 @@ const isNotebookNote = (h: LabHighlight) => isLabChapterNote(h) || highlightHasN
 export function NrContents(props: NrContentsProps) {
   const t = useReaderText()
   const { open, phone, bookId, editionKey, chapters, currentChapter, onClose } = props
+  const bible = bookId === 'bible' && !!props.sections?.length
   const [tab, setTab] = useState<Tab>(props.notebook ? 'notes' : 'contents')
   const [searching, setSearching] = useState(!!props.search && !props.notebook)
   const [query, setQuery] = useState('')
@@ -308,8 +311,18 @@ export function NrContents(props: NrContentsProps) {
   }
 
   if (!open) return null
+  const frontRows = <div className="nr-c-fm">
+    {front.map(item => <button type="button" key={item.which} className="nr-c-row is-front" data-testid="nr-contents-row" data-label={item.label}
+      onClick={() => { item.onOpen?.(); onClose() }} disabled={!item.onOpen}>
+      <span className="nr-c-no" />
+      <span className="nr-c-tt"><i data-testid="nr-contents-row-title">{item.label}</i></span>
+      <span className="nr-c-ld" aria-hidden="true" />
+      <span className="nr-c-fo"><span data-testid="nr-contents-row-page">{nrFrontPageLabel(item.which, pin)}</span></span>
+    </button>)}
+  </div>
   const panelName = searching ? 'search' : tab === 'notes' ? 'notes' : 'contents'
   const place = phone ? { kind: 'drop' as const, full: true }
+    : bible ? { kind: 'desktop' as const, x: Math.round((window.innerWidth / 2 - 235) * 4) / 4, width: 560, height: Math.min(744, window.innerHeight - 156) }
     : { kind: 'desktop' as const, x: Math.round((window.innerWidth / 2 - 219.75) * 4) / 4, width: 540, height: Math.min(744, window.innerHeight - 156) }
   const topRow = searching
     ? <div className="nr-c-switch is-search">
@@ -335,7 +348,10 @@ export function NrContents(props: NrContentsProps) {
     focus={searching ? '[data-testid="nr-search-input"]' : tab === 'contents' ? '[data-testid="nr-contents-row"][aria-current="true"]' : undefined}>
     <div className={`nr-c${phone ? ' is-phone' : ''}`}>
       {topRow}
-      <div className="nr-c-lst" ref={listRef}>
+      {bible && !searching && tab === 'contents' && props.chaptersReady ? <NrBibleContents phone={phone} editionKey={editionKey} sections={props.sections ?? []}
+        chapters={chapters} current={currentChapter} percent={percent} finished={props.finished} marked={marked} front={frontRows}
+        onSelectChapter={props.onSelectChapter} onWarmChapter={props.onWarmChapter} />
+      : <div className="nr-c-lst" ref={listRef}>
         <div className="nr-c-lin">
           {searching ? <>
             <div className="nr-c-scope" role="group">
@@ -347,15 +363,7 @@ export function NrContents(props: NrContentsProps) {
           </> : tab === 'notes' ? notesBody() : !props.chaptersReady
             ? <p className="nr-c-quiet"><i>{t('contents.loading')}</i></p>
             : <>
-              <div className="nr-c-fm">
-                {front.map(item => <button type="button" key={item.which} className="nr-c-row is-front" data-testid="nr-contents-row" data-label={item.label}
-                  onClick={() => { item.onOpen?.(); onClose() }} disabled={!item.onOpen}>
-                  <span className="nr-c-no" />
-                  <span className="nr-c-tt"><i data-testid="nr-contents-row-title">{item.label}</i></span>
-                  <span className="nr-c-ld" aria-hidden="true" />
-                  <span className="nr-c-fo"><span data-testid="nr-contents-row-page">{nrFrontPageLabel(item.which, pin)}</span></span>
-                </button>)}
-              </div>
+              {frontRows}
               <div className="nr-c-chs">
                 {rows.map(row => <button type="button" key={row.chapter} className={`nr-c-row${row.read ? ' is-read' : ''}${row.current ? ' is-current' : ''}`}
                   data-testid="nr-contents-row" data-chapter={row.chapter} data-label={row.name} aria-current={row.current ? 'true' : undefined}
@@ -371,7 +379,7 @@ export function NrContents(props: NrContentsProps) {
               </div>
             </>}
         </div>
-      </div>
+      </div>}
     </div>
   </NrPanelFrame>
 }
