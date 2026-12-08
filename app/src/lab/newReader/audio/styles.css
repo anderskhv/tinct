@@ -266,9 +266,9 @@
   text-align: left;
   cursor: pointer;
 }
-[data-new-reader="1"] .nr-audio-head { display: flex; align-items: center; gap: 10px; padding: 16px 20px 12px; border-bottom: 1px solid rgba(106, 98, 86, .16); }
+[data-new-reader="1"] .nr-audio-head { display: flex; align-items: center; gap: 10px; padding: 13px 20px 9px; border-bottom: 1px solid rgba(106, 98, 86, .16); }
 [data-new-reader="1"] .nr-audio-settings .nr-audio-back { font: 20px/1 var(--nr-font-ui); color: var(--nr-ink); margin-right: 2px; }
-[data-new-reader="1"] .nr-audio-title { margin: 0; font: 500 22px/1.1 var(--nr-font-book); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-audio-title { margin: 0; font: 500 22px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
 [data-new-reader="1"] .nr-audio-settings .nr-audio-close { margin-left: auto; font: 18px var(--nr-font-ui); color: var(--nr-meta); }
 [data-new-reader="1"] .nr-audio-body { padding: 6px 20px 18px; }
 [data-new-reader="1"] .nr-audio-settings .nr-audio-row {
@@ -291,6 +291,8 @@
   text-transform: uppercase;
   color: var(--nr-meta);
 }
+/* The voice rows set their names 2 px lower than a plain row (F168: "Helios" at y 215.25 in a row from 200). */
+[data-new-reader="1"] .nr-audio-settings .nr-audio-row.nr-voice-row { padding: 8px 0 4px; }
 [data-new-reader="1"] .nr-voice-name { font-size: 15px; color: var(--nr-ink); }
 [data-new-reader="1"] .nr-voice-persona { margin-left: auto; color: var(--nr-meta); font-size: 14px; white-space: nowrap; text-transform: lowercase; }
 [data-new-reader="1"] .nr-voice-tick { margin-left: 12px; width: 18px; text-align: right; color: var(--nr-accent); font-size: 16px; flex: none; }
@@ -335,5 +337,5 @@
 }
 [data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings { display: flex; flex-direction: column; min-height: 0; }
 [data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-body { overflow: auto; min-height: 0; }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-head { padding: 8px 20px 12px; }
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-head { padding: 5px 20px 9px; }
 [data-new-reader="1"] .nr-sheet-grab { width: 38px; height: 5px; border-radius: 3px; background: var(--nr-grab); margin: 9px auto 0; flex: none; }

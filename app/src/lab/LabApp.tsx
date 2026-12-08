@@ -5580,7 +5580,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         )
         if (!jumpedBack) {
           placeRef.current = { paragraphIndex: follow.paragraphIndex, wordIndex: follow.wordIndex }
-          setReadingPageIndex(pageIndexForPlace(readingPages, follow.paragraphIndex, follow.wordIndex))
+          // The new reader keeps the spread or page in view when the voice's word is on it (F222, F224): the place is
+          // the word all the same.
+          if (!(newReader && voiceOnScreenRef.current().onScreen)) setReadingPageIndex(pageIndexForPlace(readingPages, follow.paragraphIndex, follow.wordIndex))
         }
       } else if (follow.kind === 'paragraph') {
         if (!(page && follow.paragraphIndex < page.paragraphIndex)) {
@@ -7935,7 +7937,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrNarrationError = listen.narration.status === 'error' && listen.narration.reason !== 'unauthenticated' && listen.narration.reason !== 'own_book_premium'
   const nrRibbonLine = nrNarrationError || audioUnavailableNotice || nrTrialLine || nrBookEnded
   // Paused, or stopped by a failure, the trail and the spoken word stay on the page (F220, F222, F224; N-47).
-  const nrPausedPaint = !!nr && !listen.playing && !listen.pending && (pausedTransportVisible || nrNarrationError) && listen.follow.kind !== 'none'
+  // A failure clears production's follow (finishPlayback); the new reader keeps the trail to the last word heard, with no
+  // word washed, while the ribbon says what went wrong (N-47). While the narration still loads nothing is spoken yet (F219).
+  const nrLastFollowRef = useRef(listen.follow)
+  if (listen.follow.kind !== 'none') nrLastFollowRef.current = listen.follow
+  useEffect(() => { nrLastFollowRef.current = { kind: 'none' } }, [book.bookId, book.chapterNumber])
+  const nrHeardFollow = nrLastFollowRef.current
+  const nrFollow: typeof listen.follow = !nr ? listen.follow
+    : listen.pending ? { kind: 'none' }
+    : listen.resting ? { kind: 'word', paragraphIndex: readerParagraphs.length, wordIndex: 0 }
+    : nrNarrationError && nrHeardFollow.kind === 'word' ? { kind: 'word', paragraphIndex: nrHeardFollow.paragraphIndex, wordIndex: nrHeardFollow.wordIndex + 1 }
+    : listen.follow
+  const nrPausedPaint = !!nr && !listen.playing && !listen.pending && (pausedTransportVisible || nrNarrationError) && nrFollow.kind !== 'none'
   const nrRibbonUp = !!nr && !frontispieceVisible && (showPhoneChrome
     ? audioBarActive || (phoneBarPossible && !phoneAsk && nrRibbonLine)
     : desktopAudioBarActive || nrRibbonLine)
@@ -8369,7 +8382,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       )}
       {!frontispieceVisible && nr && superSheet === 'audio' && (() => {
         // Audio settings in the new reader (N-22; S5): voices as rows, the one speed list. The handlers are LabV2Sheet's.
-        const grok = narrationInfo?.provider === 'grok'
+        // Production's four voices (narration.ts:190-193) whenever the server offers them.
+        const grok = narrationInfo?.provider === 'grok' || (narrationInfo?.voices.length ?? 0) >= 4
         const value = !grok ? displayPrefs.voicePersona
           : !signedIn && !FREE_MODE ? (narrationVoice === 'm' ? 'male' : narrationVoice === 'f' ? 'female' : displayPrefs.voicePersona)
           : displayPrefs.audiobookVoice || displayPrefs.voicePersona
@@ -8694,7 +8708,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
                 onDiscuss={() => openChapterNotes('end', book.chapterNumber, 'pill')}
                 onNote={pill => openChapterNoteRef.current(book.chapterNumber, pill)}
                 finishedCard={finishedCard} />,
-              follow: listen.follow,
+              follow: nrFollow,
               followParagraphs: listen.followParagraphs,
               playing: listen.playing || nrPausedPaint,
               browseWhileListening,
@@ -8746,7 +8760,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
                 onDiscuss={() => openChapterNotes(CHAPTER_SUMMARY_KIND, book.chapterNumber, 'pill', 'summary', 'end')}
                 onNote={pill => openChapterNoteRef.current(book.chapterNumber, pill)}
                 finishedCard={finishedCard} />,
-              follow: listen.follow,
+              follow: nrFollow,
               followParagraphs: listen.followParagraphs,
               playing: listen.playing || nrPausedPaint,
               browseWhileListening,
@@ -8798,7 +8812,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             compareParagraphs={book.compareParagraphs}
             compare={desktopCompareActive && desktopCompareEnabled}
             mode="reading"
-            follow={(showHearing && listen.playing || pausedTransportVisible && !listen.playing && !mobileCompareActive || nrPausedPaint) ? listen.follow : { kind: 'none' }}
+            follow={(showHearing && listen.playing || pausedTransportVisible && !listen.playing && !mobileCompareActive && !(nr && listen.pending) || nrPausedPaint) ? nrFollow : { kind: 'none' }}
             followParagraphs={listen.followParagraphs}
             clips={listen.clips}
             playing={listen.playing || nrPausedPaint}
@@ -8806,7 +8820,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             currentTime={listen.currentTime}
             speed={listen.speed}
             browseWhileListening={browseWhileListening}
-            inlineHearingPaint={pausedTransportVisible && !listen.playing && !mobileCompareActive || showHearing && listen.playing || nrPausedPaint}
+            inlineHearingPaint={pausedTransportVisible && !listen.playing && !mobileCompareActive && !(nr && listen.pending) || showHearing && listen.playing || nrPausedPaint}
             onSeekToWord={listen.playing || listen.pending || (pausedTransportVisible && !mobileCompareActive) ? seekAudioToWord : undefined}
             onTogglePlay={() => {
               if (listen.isPending() || listen.playing) listen.pause()

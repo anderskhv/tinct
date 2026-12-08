@@ -304,5 +304,15 @@
    "text": "of"
   }
  ],
- "accept": []
+ "accept": [
+  {
+   "rect": [
+    52,
+    84,
+    50,
+    795
+   ],
+   "reason": "ERRATA (tokens/inconsistencies.md row 14): the audio frames draw the cloth sheen from rgba(255,240,210,.06); built from .09 as every other spread (rule 2.3). Only the cloth strip at the book's left edge differs by more than 6 levels."
+  }
+ ]
 }

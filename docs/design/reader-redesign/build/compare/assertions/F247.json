@@ -77,14 +77,14 @@
    }
   },
   {
-   "name": "the ribbon carries skip back",
+   "name": "the ribbon has no skip back at the end of the book on the phone (F247, the reference: no skips)",
    "selector": "[data-testid=\"nr-ribbon-back\"]",
-   "count": 1
+   "count": 0
   },
   {
-   "name": "the ribbon carries skip forward",
+   "name": "the ribbon has no skip forward at the end of the book on the phone (F247, the reference: no skips)",
    "selector": "[data-testid=\"nr-ribbon-forward\"]",
-   "count": 1
+   "count": 0
   },
   {
    "name": "the play / pause disc",

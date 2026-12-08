@@ -45,26 +45,13 @@
     } catch (e) { /* storage refused: the reader then starts the trial; the frame fails visibly */ }
   }
 
-  // A narration failure after some words were read (F262 budget_exhausted, F263 text_mismatch, F264 start_failed:
-  // `audio.at` is set). Answer the paragraphs the reader asks for with production's not-ready shape
-  // (app/src/lab/labNarration.ts NarrationParagraphNotReady): text_mismatch as its own status, every other reason as
-  // `failed` with the reason. No word is then spoken, so there is neither trail nor wash (the frames assert no wash; the
-  // trail is book text, ERRATA F266, F267, F270). `stalled` (F265) is the media watchdog's, below.
-  if (audio.status === 'error' && audio.error && audio.error !== 'stalled' && audio.at) {
-    H.route(function (request) {
-      var p = request.url.pathname
-      if (!/^\/api\/(narration\/ensure|narration\/listen|narration\/own\/ensure)$/.test(p)) return undefined
-      var body = {}
-      try { body = JSON.parse(request.body || '{}') } catch (e) { body = {} }
-      var asked = Array.isArray(body.paragraphs) ? body.paragraphs : []
-      return H.json(200, { paragraphs: asked.map(function (para) {
-        if (audio.error === 'text_mismatch') return { paragraph: para.index, status: 'text_mismatch', textHash: para.textHash || '', reason: 'text_mismatch' }
-        return { paragraph: para.index, status: 'failed', textHash: para.textHash || '', reason: audio.error }
-      }) })
-    })
-    return
-  }
-  if (audio.status === 'error') return
+  // A narration failure after some words were read (F262 budget_exhausted, F263 text_mismatch, F264 start_failed,
+  // F265 stalled: `audio.at` is set). STATE-PAGE.md § 3: "the first narration answer carries the timings and the clips
+  // play to time; the failure comes on the next request". Below, the paragraphs up to `at` are ready, the sentence
+  // group holding `at` is the last ready one, and every later request answers production's not-ready shape
+  // (labNarration.ts NarrationParagraphNotReady): text_mismatch as its own status, every other reason `failed`.
+  var FAIL = audio.status === 'error' && audio.error && audio.at && !audio.at.title ? audio.error : null
+  if (audio.status === 'error' && !FAIL) return
 
   // ---- 1. One chapter clock, clip by clip --------------------------------------------------------------------------
   var words = R.audioWords
@@ -114,7 +101,8 @@
     })
     counted += list.length
   })
-  var TARGET = audio.status === 'ended' ? Infinity : typeof audio.time === 'number' ? audio.time : atWithoutTime
+  var failAsked = 0
+  var TARGET = audio.status === 'ended' || FAIL ? Infinity : typeof audio.time === 'number' ? audio.time : atWithoutTime
   if (audio.status === 'playing' && typeof audio.time === 'number' && audio.time >= duration - 0.001) TARGET = Infinity
 
   function clipAnswer(index, textHash) {
@@ -126,12 +114,17 @@
     for (var c = 0; byChunk[index + ':' + c]; c++) {
       var clip = byChunk[index + ':' + c]
       if (paragraphStart === null) paragraphStart = clip.start
+      // A failure to come (FAIL): the sentence groups after the one holding `at` are not ready.
+      if (FAIL && index === audio.at.paragraph && clip.wordFrom > (audio.at.word || 0)) {
+        chunks.push({ index: c, wordFrom: clip.wordFrom, wordTo: clip.wordTo, ready: false })
+        continue
+      }
       chunks.push({ index: c, wordFrom: clip.wordFrom, wordTo: clip.wordTo, ready: true, hash: 'nr-' + index + '-' + c, url: '/__state/audio/silence.wav?nrclip=' + clip.key,
         duration: clip.duration, words: clip.words.map(function (w) { return { text: w.text, start: w.start, end: w.end } }) })
       clip.words.forEach(function (w) { all.push({ text: w.text, start: w.start + clip.start - paragraphStart, end: w.end + clip.start - paragraphStart }) })
     }
     var last = chunks.length ? byChunk[index + ':' + (chunks.length - 1)] : null
-    return { paragraph: index, status: 'ready', textHash: textHash || '', chunkCount: chunks.length, readyChunks: chunks.length, chunks: chunks,
+    return { paragraph: index, status: chunks.every(function (k) { return k.ready }) ? 'ready' : 'partial', textHash: textHash || '', chunkCount: chunks.length, readyChunks: chunks.filter(function (k) { return k.ready }).length, chunks: chunks,
       duration: last ? last.start + last.duration - paragraphStart : 0.05, words: all, timingsUsable: true, source: 'cache' }
   }
   if (audio.status !== 'trial-ended') {
@@ -141,6 +134,24 @@
       var body = {}
       try { body = JSON.parse(request.body || '{}') } catch (e) { body = {} }
       var asked = Array.isArray(body.paragraphs) ? body.paragraphs : []
+      // Another chapter (the next one, asked ahead at the end of this one): still being prepared. The state holds the
+      // moment, so it never arrives.
+      if (typeof body.chapter === 'number' && words.chapter && body.chapter !== words.chapter) {
+        return H.json(200, { paragraphs: asked.map(function (para) { return { paragraph: para.index, status: 'pending', textHash: para.textHash || '', chunkCount: 1, readyChunks: 0, chunks: [] } }) })
+      }
+      if (FAIL) {
+        var failAnswer = function (para) {
+          if (FAIL === 'text_mismatch') return { paragraph: para.index, status: 'text_mismatch', textHash: para.textHash || '', reason: 'text_mismatch' }
+          return { paragraph: para.index, status: 'failed', textHash: para.textHash || '', reason: FAIL }
+        }
+        failAsked = failAsked || 0
+        var answered = asked.map(function (para) {
+          if (para.index > audio.at.paragraph) return { paragraph: para.index, status: 'pending', textHash: para.textHash || '', chunkCount: 1, readyChunks: 0, chunks: [] }
+          if (para.index === audio.at.paragraph && failAsked++ > 0) return failAnswer(para)
+          return clipAnswer(para.index, para.textHash)
+        })
+        return H.json(200, { paragraphs: answered })
+      }
       var answer = asked.map(function (para) { return clipAnswer(para.index, para.textHash) })
       // Every other paragraph of the chapter comes with it, so the reader knows every clip's real length and the
       // chapter's total is not an estimate (DATA.md § 4: "the frames show the plain total because their fixtures have
@@ -234,6 +245,15 @@
   proto.removeEventListener = function (type, listener, options) { return nativeRemove.call(this, type, wrap(listener), options) }
   var paused = false
   // A microtask, not a timer: the reader runs through the clips before the moment within one task, as fast as it can.
+  // Held from the chapter's end: a 2 s timer (useLabListen NARRATION_CHAPTER_REST_MS) set in that same task never fires.
+  var holdRest = function () {
+    var nativeSetTimeout = window.setTimeout
+    window.setTimeout = function (fn, ms) {
+      if (ms === 2000) return 0
+      return nativeSetTimeout.apply(window, arguments)
+    }
+    Promise.resolve().then(function () { window.setTimeout = nativeSetTimeout })
+  }
   var later = function (fn) { Promise.resolve().then(fn) }
   proto.play = function () {
     var el = this
@@ -242,7 +262,7 @@
     st.ended = false
     var src = String(el.src || "")
     // Loading (F219, F221, F223): the media never becomes playable; only `play` is said.
-    if (audio.status === "loading") { later(function () { fire(el, "play") }); return Promise.resolve() }
+    if (audio.status === "loading") { later(function () { fire(el, "play") }); return new Promise(function () {}) }
     later(function () {
       if (st.paused || String(el.src || '') !== src) return
       fire(el, 'play')
@@ -259,6 +279,9 @@
           if (st.paused || String(el.src || '') !== src) return
           st.ended = true
           st.paused = true
+          // The chapter's last clip: the state holds the moment of the rest between chapters (N-45, F235, F240, F245),
+          // so the reader's two-second timer, set from this `ended`, never runs out.
+          if (clip.key === CLIPS.length - 1 && audio.status === 'playing') holdRest()
           fire(el, 'pause')
           fire(el, 'ended')
         })

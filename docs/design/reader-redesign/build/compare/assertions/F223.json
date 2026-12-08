@@ -117,12 +117,12 @@
    "count": 1
   },
   {
-   "name": "the play / pause disc",
+   "name": "the disc while loading: a ring, no fill (measurements \"Leader dots\" .pp.ld; F219)",
    "selector": "[data-testid=\"nr-ribbon-play\"]",
    "style": {
     "width": "38px",
     "height": "38px",
-    "background-color": "token:nr-on-cloth",
+    "background-color": "rgba(0, 0, 0, 0)",
     "border-radius": "50%"
    }
   },

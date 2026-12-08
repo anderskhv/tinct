@@ -163,17 +163,18 @@ export function NrRibbon(props: NrRibbonProps) {
   return <div ref={ref} className={`nr-ribbon is-${props.layout}${hasLine ? ' has-line' : ''}${end ? ' is-end' : ''}${props.loading ? ' is-loading' : ''}`}
     data-testid="nr-ribbon" role="region" aria-label={t('nr.ribbon.aiNarration')} style={place}>
     <div className="nr-ribbon-row">
-      <button type="button" className="nr-ribbon-skip" data-testid="nr-ribbon-back" aria-label={t('nr.ribbon.skipBack')} onClick={props.onBack}>
+      {/* The phone's end of the book has no skips (F247): the line needs the room. */}
+      {!(phone && end) && <button type="button" className="nr-ribbon-skip" data-testid="nr-ribbon-back" aria-label={t('nr.ribbon.skipBack')} onClick={props.onBack}>
         <SkipIcon direction="back" seconds={skip} size={phone ? 26 : 24} />
-      </button>
+      </button>}
       <button type="button" className={`nr-ribbon-play${props.loading ? ' is-loading' : ''}`} data-testid="nr-ribbon-play"
         aria-label={props.loading ? t('top.cancelAudio') : props.playing ? t('top.pause') : t('top.play')}
         aria-pressed={props.playing && !props.loading} aria-busy={props.loading || undefined} onClick={props.onPlay}>
         <DiscIcon playing={props.playing} loading={props.loading} size={phone ? 16 : 14} />
       </button>
-      <button type="button" className="nr-ribbon-skip" data-testid="nr-ribbon-forward" aria-label={t('nr.ribbon.skipForward')} onClick={props.onForward}>
+      {!(phone && end) && <button type="button" className="nr-ribbon-skip" data-testid="nr-ribbon-forward" aria-label={t('nr.ribbon.skipForward')} onClick={props.onForward}>
         <SkipIcon direction="forward" seconds={skip} size={phone ? 26 : 24} />
-      </button>
+      </button>}
       {phone ? <>
         <span className="nr-ribbon-mid">
           {props.loading && !hasLine

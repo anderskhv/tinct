@@ -347,5 +347,24 @@
    "count": 1
   }
  ],
- "accept": []
+ "accept": [
+  {
+   "rect": [
+    52,
+    84,
+    50,
+    795
+   ],
+   "reason": "ERRATA (tokens/inconsistencies.md row 14): the audio frames draw the cloth sheen from rgba(255,240,210,.06); built from .09 as every other spread (rule 2.3). Only the cloth strip at the book's left edge differs by more than 6 levels."
+  },
+  {
+   "rect": [
+    1246,
+    444,
+    104,
+    290
+   ],
+   "reason": "ERRATA F228–F232 (rule 13.2): the frame draws eight speeds; built eleven in the same row style, so the tray is 93 px taller and its rows stand elsewhere."
+  }
+ ]
 }

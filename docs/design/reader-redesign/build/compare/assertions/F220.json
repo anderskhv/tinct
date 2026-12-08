@@ -263,5 +263,15 @@
    "text": "drizzly"
   }
  ],
- "accept": []
+ "accept": [
+  {
+   "rect": [
+    400,
+    242,
+    392,
+    16
+   ],
+   "reason": "ERRATA (tokens/inconsistencies.md row 13): the audio frames draw the chapter head rule at opacity .9; built at opacity 1 (rule 2.3)."
+  }
+ ]
 }
