@@ -152,14 +152,14 @@
 }
 
 /* Search (DESIGN-RULES.md 10.3; measurements.md "Contents panel: search") */
-[data-new-reader="1"] .nr-c-scope { display: flex; gap: 22px; margin: 4px 0 12px; font: 400 14px var(--nr-font-book); letter-spacing: .16em; font-variant: small-caps; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-scope { display: flex; gap: 22px; margin: 4px 0 0; padding-bottom: 12px; font: 400 14px var(--nr-font-book); letter-spacing: .16em; font-variant: small-caps; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-c-scope-item { padding-bottom: 5px; line-height: normal; }
 [data-new-reader="1"] .nr-c-scope-item.is-on { color: var(--nr-ink); box-shadow: inset 0 -1.5px 0 var(--nr-accent); }
 [data-new-reader="1"] .nr-c-shd { display: flex; align-items: baseline; margin: 18px 0 4px; font: 400 13px var(--nr-font-book); letter-spacing: .22em; text-transform: uppercase; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-c-shd-count { margin-left: auto; font: italic 400 14.5px var(--nr-font-book); letter-spacing: 0; text-transform: none; }
 [data-new-reader="1"] .nr-panel mark { background: rgba(204,160,80,.28); color: inherit; border-radius: 2px; padding: 0 1px; }
 [data-new-reader="1"] .nr-c-smore { display: block; margin: 6px 0 0 34px; font: 400 13.5px var(--nr-font-book); letter-spacing: .16em; font-variant: small-caps; color: var(--nr-meta); }
-[data-new-reader="1"] .nr-c-smore.is-centre { width: 100%; margin: 14px 0 0; text-align: center; color: var(--nr-accent); }
+[data-new-reader="1"] .nr-c-smore.is-centre { width: fit-content; margin: 14px auto 0; text-align: center; color: var(--nr-accent); }
 [data-new-reader="1"] .nr-c-hit { display: block; width: 100%; padding: 9px 0; border-bottom: 1px solid var(--nr-panel-line); text-align: left; }
 [data-new-reader="1"] .nr-c-hit-place { display: block; font: 400 13px var(--nr-font-book); letter-spacing: .14em; font-variant: small-caps; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-c-hit-text { display: block; font: 400 16.5px/1.38 var(--nr-font-book); color: var(--nr-ink); }

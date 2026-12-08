@@ -284,7 +284,7 @@ export function NrContents(props: NrContentsProps) {
       {feedback && <p className="nr-c-quiet" role="status"><i>{feedback}</i></p>}
       {!entries.length && props.historyStatus !== 'loading' && <>
         <p className="nr-c-quiet" data-testid="nr-notes-empty"><i>{emptyLine}</i></p>
-        {filter === 'all' && <p className="nr-c-quiet" data-testid="nr-notes-empty-hint"><i>{props.touch ? t('contents.emptyHintTouch') : t('nr.notes.emptyHint')}</i></p>}
+        {filter === 'all' && <p className="nr-c-quiet" data-testid="nr-notes-empty-hint"><i>{t('nr.notes.emptyHint')}</i></p>}
       </>}
       {groups.map(group => <section key={group.chapter} className="nr-c-nhgroup" data-testid="nr-notes-chapter" data-chapter={group.chapter}>
         <div className="nr-c-nhh"><span className="nr-c-no">{nrRowParts(chapterTitle(group.chapter), group.chapter).number}</span>
