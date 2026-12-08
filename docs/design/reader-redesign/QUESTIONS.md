@@ -179,10 +179,10 @@ Format — one entry per question, newest last:
 - Why: `AGENTS.md` reading-position invariants (never lose the place); README § 5 step 4.
 - Cost to change later: small
 
-## Q-S1-12 — The probe tool and compare use the same Chromium
+## Q-S1-12 — Which Chromium judges the pictures
 - Slice / frames: S1 · tooling
 - What was unclear: `compare.cjs` launches `/opt/pw-browsers/chromium` when it exists (`chromiumPath()`), Playwright's own launcher a different build; the two lay text out a little differently, so pages break differently.
-- What I chose: `app/scripts/reader-states/probe-state.mjs` (a hand tool) uses the same rule as `compare.cjs`. CI has no `/opt` browser, so both use Playwright's there.
+- What I chose: `app/scripts/reader-states/probe-state.mjs` (a hand tool) uses the same rule as `compare.cjs`. The frames match Chromium in its full headless mode to the pixel (`/opt` Chromium 1243 and Playwright 1.58.2's own full Chromium 1208 alike); Playwright's default headless shell sets text a little differently (S1's pixel frames fail by 0.2–0.8 % and boxes by 3–5 px). CI's job `new-reader` therefore gives `compare.cjs` the full Chromium of the pinned Playwright through `PW_CHROMIUM` (`chromium.executablePath()`), as COMPARE.md asks for "the Chromium version pinned by `app/package-lock.json`".
 - Why: README § 5 step 4.
 - Cost to change later: small
 

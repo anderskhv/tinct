@@ -535,6 +535,15 @@ jobs:
       - name: Every fixture boots
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --boot --out artifacts/new-reader/boot
+      # The design pictures were rendered by Chromium in its full headless mode (COMPARE.md § "Where it runs"); the
+      # headless shell Playwright launches by default rasterises text a little differently. compare.cjs takes the
+      # browser from PW_CHROMIUM (its chromiumPath()): give it the full Chromium of the pinned Playwright.
+      - name: Compare with the full Chromium of the pinned Playwright
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          CHROME=$(node -e "console.log(require('playwright').chromium.executablePath())")
+          test -x "$CHROME"
+          echo "PW_CHROMIUM=$CHROME" >> "$GITHUB_ENV"
       # One step per finished slice ("Compare S1", …) joins here.
       - name: Compare S1 (core reading)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}

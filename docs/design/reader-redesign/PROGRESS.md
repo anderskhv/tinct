@@ -99,7 +99,7 @@ Branch `reader-redesign/s1-core-reading`, started from `6dc1598` (the S0 release
 
 | # | Item | Evidence |
 |---|---|---|
-| 1 | Every frame judged in S1 passes | `compare.cjs --base http://127.0.0.1:3210/reader --slice S1` on the production build served by `serve.mjs`: **13 pass, 0 fail, 3 manual** (16 frames; `report/results.json` totals `{"frames":16,"pass":13,"fail":0,"manual":3}`). Pixel frames, picture difference (strict %): F017 0.010, F019 0.011, F020 0.000, F024 0.001, F061 0.001, F321 0.000, F322 0.001, F347 0.000. Structural frames (every assertion passes): F023, F058, F272, F348, F349. Manual: three lines below. No earlier slice judges frames. |
+| 1 | Every frame judged in S1 passes | `compare.cjs --base http://127.0.0.1:3210/reader --slice S1` on the production build served by `serve.mjs`, judged by Playwright 1.58.2's full Chromium (as CI now does, Q-S1-12), three runs in a row: **13 pass, 0 fail, 3 manual** (16 frames; `report/results.json` totals `{"frames":16,"pass":13,"fail":0,"manual":3}`). Pixel frames, picture difference (strict %): F017 0.010, F019 0.011, F020 0.000, F024 0.001, F061 0.001, F321 0.000, F322 0.001, F347 0.000. Structural frames (every assertion passes): F023, F058, F272, F348, F349. Manual: three lines below. No earlier slice judges frames. |
 | 2 | I looked; the owner can look | Every S1 frame opened side by side in the report and on the contact sheet, committed as `progress/contact-S1.jpg`. Visible differences accepted: listed under "For the owner" |
 | 3 | Rules hold | The rules of `DESIGN-RULES.md` on initials, cloth and text sizes (2.x), the spread (5.x), the margin reader (6.x), the phone (7.x) and the chapter end (8.x), 9.1, 9.2b, 9.2c, 16.3 (in part, Q-S1-10), 17.1–17.3 and MOTION M-06, M-09, M-07's replacement by production on the phone, are covered by the assertion files of the 13 judged frames, `core.newReader.test.ts` (20), `NrPanelShell.test.tsx` (3), `check-new-reader-typeset.mjs` (14 of 14), `check-new-reader-s1.mjs` (29 of 29), `check-new-reader-panel-shell.mjs` (24 of 24) |
 | 4 | Switch off = unchanged | Old-reader baseline (COMPARE § 8), base `6dc1598` built in a second tree (its missing `newReader/audio/styles.css`, which this slice adds, copied in so it builds): `saved 18 screenshot(s)`; second take `18 pass, 0 fail, 0 manual`; this build against it `18 pass, 0 fail, 0 manual`. `check-new-reader-off.mjs`: 20 of 20. V1: switch off, gzip JS and CSS before ready, base 780,748 B, this build 783,293 B: **+2,545 B** (budget 15 KB), the new chunk not requested |
@@ -122,14 +122,15 @@ F018, F021, F022, F025, F028–F031, F316–F319: the page, bar, foot and themes
 
 | Suite | Result |
 |---|---|
-| `npm test` (vitest, whole app) | 811 files passed, 1 skipped; 10,246 tests passed, 6 skipped |
+| `npm test` (vitest, whole app) | 811 files passed, 1 skipped; 10,247 tests passed, 6 skipped |
 | `npm run build` (`CI=true`), `npm run verify-bundle` | green; "new reader switch: phase \"dark\", build default off" |
 | `check-new-reader-off.mjs` | 20 of 20 |
 | `check-new-reader-place.mjs` | 66 of 66 (P13 desktop and phone both ways; P1, P2, P3, P9, P11, P12 in the spread, the margin reader and the phone page; P9 in the two paged layouts). P3 changes the stored preferences and reloads. P11: the stored record beyond the chapter is kept until the next write exactly as the old reader keeps it (position code unchanged), and the reader opens at a valid place |
-| `check-new-reader-s1.mjs` | 29 of 29: A1, A2, A4, A9, A10 in three layouts; A6; V4 first frame 40 ms, no long task; V2 +34.1 KB gzip; V3 on 1,100 ms vs off 1,003 ms (×1.097, median of five, on a loaded machine); V9 initials one request of 14,165 B gzip, the cloth no request, the initial's square reserved at 71 px |
+| `check-new-reader-s1.mjs` | 29 of 29: A1, A2, A4, A9, A10 in three layouts; A6; V4 first frame 36 ms, no long task (a turn copies only the turning page's column); V2 +34.1 KB gzip; V3 on 885 ms vs off 857 ms (×1.03, median of nine interleaved; the initials table is fetched beside the core chunk); V9 initials one request of 14,165 B gzip, the cloth no request, the initial's square reserved at 71 px |
 | `check-new-reader-typeset.mjs` | 14 of 14 (a play has no initial and keeps its speakers and verse lines; prose pages end on a filled line; no word outside its column; spread and phone) |
 | `check-new-reader-panel-shell.mjs` | 24 of 24 (joins and one colour, Book and Dark, F112, F295, F155 positions) |
 | Package checks | `check-refs.py` 0 problems; `validate-fixtures.mjs` 0 problems; `make-states-md.py --check` status 0; `make-skeletons.cjs --check` 351 checked, 0 differ |
+| Every fixture boots (`compare.cjs --boot`) | `boot: 0 of 342 fixture(s) failed`. CI's first run found two phone fixtures (F046, F246) that never got ready: a chapter whose first word is one letter ("I stuffed…") had that word hidden by the initial's `::first-letter` in the phone paginator's column-flow preflight, which places every word by its box, so the page map was never published. The preflight keeps the letter now (styles.css) |
 | `scripts/initials/make.py --check` | runs in CI (Python 3.12; the sandbox's Python is older); the app's copy equals the package's file byte for byte (`core.newReader.test.ts`) |
 
 ### Not done in S1, and where it is done
