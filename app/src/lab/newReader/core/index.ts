@@ -25,6 +25,8 @@ export { nrEditionName, chapterParts, headerChapterLabel, runningHeadName, chapt
 export { displayTitle, displayShortTitle } from '../displayTitles'
 export { nrDisplayPin } from '../nrDisplayPin'
 export type { NrSeam, NrLayout, NrChapterRef } from './seam'
+// Slice S7 (editions): its components and helpers travel in the same chunk.
+export * from '../editions'
 
 /** Everything the core needs before the reader first paints with it: the drawn initials (one request, V9). */
 export async function prepareNewReaderCore(): Promise<void> {

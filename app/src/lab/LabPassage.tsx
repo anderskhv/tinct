@@ -1,6 +1,6 @@
 import {buildChapterSelection,type SelectionChapter,type ChapterSelectionPart} from './labChapterSelection'
 import { transcriptTurns, transcriptWordClass } from './labTranscript'
-import { lineSlice, proseRuns, sliceJoinsPrevious, sliceRunContinues } from './labPoetry'
+import { lineSlice, poetryLineKind, proseRuns, sliceJoinsPrevious, sliceRunContinues } from './labPoetry'
 import { LAB_CONTINUED_TAIL_MAX_GAP_EM, continuedTailJustifiedGap, labBareWords, labFragmentClass, labWordSpacing, measuredTailGapEm, type LabTailRect } from './labMeasureParagraph'
 import { paragraphKindClass, wordLink } from './labParagraphStyle'
 import { hyphenPlanClass, plannedBreak } from './labHyphenPlan'
@@ -163,6 +163,18 @@ interface LabPassageProps {
   plannedHyphens?: boolean
 }
 
+/**
+ * A verse number in the line. With the new reader's switch on (newReaderSeam.ts) it is named for the new reader's
+ * checks and verse 1 is not printed after the initial (NEW-BEHAVIOUR.md N-57); with it off, today's mark unchanged.
+ */
+function LabVerseMark({ text }: { text: string }) {
+  const newReader = useNewReaderSeam()
+  const shown = labVerseMarkerDisplay(text)
+  if (!newReader) return <span className="lab-verse-mark">{shown}</span>
+  return <span className={`lab-verse-mark${shown === '1' ? ' nr-verse-first' : ''}`}
+    data-testid={shown === '1' ? undefined : 'nr-verse-number'} data-verse={shown}>{shown}</span>
+}
+
 function renderWordText(text: string, emphasis = false, paragraph?: string, wordIndex = -1, hyphenAt?: number, onOpenFigure?: (figure: LabFigure) => void) {
   const figure = figureFor(text)
   if (figure) return <LabFigureView figure={figure} onOpen={onOpenFigure} />
@@ -171,7 +183,7 @@ function renderWordText(text: string, emphasis = false, paragraph?: string, word
     <>{link.lead}<a className={`lab-link${link.end ? ' is-link-end' : ''}`} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>{link.trail}</>
   ) : isLabVerseMarker(text) ? (
     // A verse number with no text after it is not drawn (labBareVerseMarkers); its word span stays, empty.
-    isBareVerseMarker(paragraph, wordIndex) ? null : <span className="lab-verse-mark">{labVerseMarkerDisplay(text)}</span>
+    isBareVerseMarker(paragraph, wordIndex) ? null : <LabVerseMark text={text} />
   ) : hyphenAt != null && hyphenAt > 0 && hyphenAt < text.length ? (
     // A planned hyphen (labHyphenPlan): drawn by CSS after the head, never in the text.
     <><span className="lab-syl">{text.slice(0, hyphenAt)}</span>{text.slice(hyphenAt)}</>
@@ -650,7 +662,7 @@ export function LabPassage({
   const headInColumn = desktopSpread || newReader?.layout === 'phone'
   const nrParagraph = (paragraphIndex: number, resumed: boolean) => newReader
     ? { 'data-testid': 'nr-paragraph', 'data-paragraph': paragraphIndex, 'data-chapter': chapterNumber, 'data-anchor-id': `${chapterNumber}:${paragraphIndex}`,
-      'data-nr-resumed': resumed ? 'true' : undefined }
+      'data-nr-resumed': resumed ? 'true' : undefined, 'data-nr-poetry': poetryLineKind(paragraphs, paragraphIndex) ?? undefined }
     : null
   const [endOverflow, setEndOverflow] = useState(false)
   // Up/down turns only on a paginated single page that turns at all.

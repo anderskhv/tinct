@@ -7876,9 +7876,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     plainOpening: chapterNumber => nrPlainOpeningRef.current(chapterNumber),
     onPrimer: chapterNumber => openChapterNotesRef.current('primer', chapterNumber, 'pill'),
     onSummary: chapterNumber => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, chapterNumber, 'pill', 'summary'),
+    // S7: the Bible's head, "JOHN" over the rule and "CHAPTER 3." (NEW-BEHAVIOUR.md N-57).
+    headLines: !privateBook && (book.bookId || 'bible') === 'bible' ? title => nr.bibleHeadLines(title, ui) : undefined,
   } : null, [nr, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
-    readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts])
+    readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts, uiLang, privateBook])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
   // page (STATE-PAGE.md § 2); the right-hand page prints the next number.
   const nrLeftFolio = (() => {
@@ -7889,7 +7891,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   })()
   const nrRightHasHead = nrChapterOneOnRight || (openingOnRight && !!carriedEndingCurrent) || !!nextChapterOpening
   const nrLeftHasHead = !nrChapterOneOnRight && !(openingOnRight && carriedEndingCurrent) && isChapterFirstReadingPage(readingPage)
-  const nrChapterName = (title: string) => nr ? nr.runningHeadName(title) : title
+  // S7: the Bible names a psalm in the singular ("Psalm 23"; STATES.md F289, F292).
+  const nrBibleLabel = (title: string) => nr && !privateBook && (book.bookId || 'bible') === 'bible' ? nr.bibleChapterLabel(title, ui) : title
+  const nrChapterName = (title: string) => nr ? nr.runningHeadName(nrBibleLabel(title)) : title
   const nrRightRunningHead = nextChapterOpening ? null : nrChapterName(book.chapterTitle)
   const nrSpreadLeaves = nr && (nrLayout === 'spread' || nrLayout === 'compare') && !initialResolving && nrLoadingChapter ? {
     // A chapter on its way opens on the left-hand page (rule 5.3; ERRATA F272): its head there, bars on both pages.
@@ -7911,7 +7915,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     chapterTitle: book.chapterTitle,
   } : null
   const nrEdition = nr && !FREE_MODE && !privateBook
-    ? nr.nrEditionName(bookEditions.find(edition => edition.key === readerEditionKey) ?? null, ui) || null
+    ? ((book.bookId || 'bible') === 'bible' ? nr.BIBLE_SHORT_NAMES[readerEditionKey] : undefined)
+      || nr.nrEditionName(bookEditions.find(edition => edition.key === readerEditionKey) ?? null, ui) || null
     : null
 
   if (temporaryHold && !holdRecovery) return (
@@ -8017,7 +8022,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {!frontispieceVisible && nr && !(fullscreen && !showPhoneChrome) && <nr.NrHeader
         layout={nrLayout}
         title={nrBookTitle}
-        chapter={nr.headerChapterLabel(nrLoadingChapter?.title || paintedChapterLabel)}
+        chapter={nr.headerChapterLabel(nrBibleLabel(nrLoadingChapter?.title || paintedChapterLabel))}
         edition={nrEdition}
         controlsLit={readerControlsVisible}
         panelOpen={tocOpen || bookSwitcherOpen || superSheet != null}
