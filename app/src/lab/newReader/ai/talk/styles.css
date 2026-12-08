@@ -1,0 +1,133 @@
+/* The new reader, slice S4 part b: Talk (NEW-BEHAVIOUR.md N-38, N-39; DESIGN-RULES.md 9.2–9.2c, 12.1, 12.2).
+   Every rule starts with [data-new-reader="1"] and uses nr- classes and --nr- tokens (build/FLAG.md § 5).
+   Loaded with ai/talk (index.ts), which arrives with the new reader's lazy chunk. The ⁂ label, the quiet line and the
+   bottom card's grab and scrim are chat's (ai/chat/styles.css). */
+
+[data-new-reader="1"] .nr-talk {
+  position: relative;
+  background: var(--nr-panel);
+  color: var(--nr-ink);
+  font: 15px/21px var(--nr-font-ui);
+}
+[data-new-reader="1"] .nr-talk.is-desktop { border-radius: inherit; }
+[data-new-reader="1"] .nr-panel[data-panel="talk"] .nr-panel-body { overflow: hidden; }
+
+[data-new-reader="1"] .nr-talk-head {
+  display: flex;
+  align-items: baseline;
+  padding: 15px 20px 10px;
+  border-bottom: 1px solid var(--nr-label-line);
+  font: 400 var(--nr-type-label-panel-size) var(--nr-font-book);
+  letter-spacing: var(--nr-type-label-panel-track);
+  font-variant: small-caps;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-talk-head.is-tab { padding: 11px 16px; }
+[data-new-reader="1"] .nr-talk-tab-label { white-space: nowrap; }
+[data-new-reader="1"] .nr-talk-tools {
+  margin-left: auto;
+  display: flex;
+  gap: 9px;
+  letter-spacing: 0;
+  font: 16px var(--nr-font-ui);
+  font-variant: normal;
+  color: var(--nr-placeholder);
+}
+[data-new-reader="1"] .nr-talk-tool {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  line-height: normal;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* The body (reference .talk): the orb, the status word, a quiet line, three discs. */
+[data-new-reader="1"] .nr-talk-body {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 0 20px 4px;
+}
+[data-new-reader="1"] .nr-talk-orb { margin-top: 18px; color: var(--nr-ink); }
+[data-new-reader="1"] .nr-talk-orb canvas { display: block; }
+[data-new-reader="1"] .nr-talk-status {
+  margin: 12px 0 0;
+  font: italic 400 19px var(--nr-font-book);
+  color: var(--nr-ink);
+}
+[data-new-reader="1"] .nr-talk-status.is-dim { color: var(--nr-meta); }
+[data-new-reader="1"] .nr-talk-words { margin: 10px 0 0; font: 400 15px/1.45 var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-chat-quiet.is-talk { text-align: center; max-width: 300px; margin-top: 10px; }
+[data-new-reader="1"] .nr-talk-controls { display: flex; gap: 30px; margin: 22px 0; }
+[data-new-reader="1"] .nr-talk-control {
+  appearance: none;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 12.5px var(--nr-font-ui);
+  color: var(--nr-meta);
+  cursor: pointer;
+}
+[data-new-reader="1"] .nr-talk-disc {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1.2px #c6bca9;
+  color: var(--nr-ink);
+  font: normal 500 15px var(--nr-font-ui);
+}
+[data-new-reader="1"] .nr-talk-disc svg { width: 24px; height: 24px; }
+[data-new-reader="1"] .nr-talk-disc.is-end { background: var(--nr-end-call); box-shadow: none; color: #fbf6ee; }
+[data-new-reader="1"] .nr-talk-disc.is-on { background: var(--nr-ink); color: var(--nr-panel); box-shadow: none; }
+[data-new-reader="1"] .nr-talk-disc.is-wide { width: auto; padding: 0 18px; border-radius: var(--nr-r-pill); font: 14px var(--nr-font-ui); }
+
+/* ── Phone: a bottom card with × (rule 7.5; reference .psheet.r5) and, minimised, the strip under the bar ───────── */
+[data-new-reader="1"] .nr-talk-layer.is-phone { position: fixed; inset: 0; z-index: 200; } /* over the page's foot rail (lab.css .lab-page-turn, 180) */
+[data-new-reader="1"] .nr-talk.is-phone:not(.is-minimised) {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 22px 26px;
+  border-radius: var(--nr-r-sheet-answer) var(--nr-r-sheet-answer) 0 0;
+  background: var(--nr-sheet);
+  box-shadow: var(--nr-sh-sheet);
+}
+[data-new-reader="1"] .nr-talk.is-phone .nr-talk-head { padding: 0 0 10px; font-size: 14px; }
+[data-new-reader="1"] .nr-talk.is-phone .nr-chat-label-mark { margin-right: 7px; font-size: 16px; }
+[data-new-reader="1"] .nr-talk.is-phone .nr-talk-tools { font-size: 18px; }
+[data-new-reader="1"] .nr-talk.is-phone .nr-talk-body { padding-top: 24px; }
+[data-new-reader="1"] .nr-talk.is-phone .nr-talk-orb { margin-top: 20px; }
+/* The card is 60% of the screen (F190: 506 of 844 px). */
+[data-new-reader="1"] .nr-talk.is-phone:not(.is-minimised) { height: 59.95%; box-sizing: border-box; }
+[data-new-reader="1"] .nr-talk.is-phone .nr-talk-controls { margin-top: 26px; }
+[data-new-reader="1"] .nr-talk.is-phone.is-minimised {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(var(--nr-safe-top) + 42px);
+  height: 40px;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  background: var(--nr-panel);
+  box-shadow: 0 1px 0 var(--nr-panel-line);
+  font: 400 14px var(--nr-font-book);
+  letter-spacing: .1em;
+  font-variant: small-caps;
+  color: var(--nr-ink);
+}
+[data-new-reader="1"] .nr-talk-strip-links { margin-left: auto; color: var(--nr-accent); font-size: 13px; }
+[data-new-reader="1"] .nr-talk-link { appearance: none; border: 0; background: none; padding: 0; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; }
