@@ -1,0 +1,9 @@
+{
+  "frame": "F022",
+  "checks": [
+    { "name": "book title in the header", "selector": "[data-testid=\"nr-header-title\"]", "text": "Moby-Dick",
+      "style": { "height": "token:nr-no-such-token" },
+      "box": { "x": 521, "y": 20 } }
+  ],
+  "accept": []
+}

@@ -1,0 +1,67 @@
+{
+  "frame": "F021",
+  "checks": [
+    {
+      "name": "new reader is on",
+      "selector": "html",
+      "attrs": {
+        "data-new-reader": "1"
+      }
+    },
+    {
+      "name": "the header is as high as the token says",
+      "selector": "[data-testid=\"nr-header\"]",
+      "style": {
+        "height": "token:nr-header-h"
+      },
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 1440
+      }
+    },
+    {
+      "name": "book title in the header",
+      "selector": "[data-testid=\"nr-header-title\"]",
+      "text": "Moby-Dick",
+      "box": {
+        "x": 521,
+        "y": 20,
+        "height": 20
+      }
+    },
+    {
+      "name": "no notebook button",
+      "selector": "[data-testid=\"lab-header-notebook\"]",
+      "count": 0
+    },
+    {
+      "name": "one text region on the left page",
+      "selector": "[data-compare=\"flow\"]",
+      "count": 1,
+      "box": {
+        "x": 138,
+        "width": 532
+      }
+    },
+    {
+      "name": "margin number 1 stands beside the first line of its passage",
+      "selector": "[data-testid=\"nr-margin-number\"][data-number=\"1\"]",
+      "anchored": {
+        "dy": 4
+      },
+      "box": {
+        "x": 104,
+        "y": 263,
+        "width": 12,
+        "height": 14
+      }
+    },
+    {
+      "name": "progress line (no pagination pin in this fixture, so the numbers are free)",
+      "selector": "[data-testid=\"nr-progress\"]",
+      "pattern": "page \\d+ of \\d+ · \\d+% of chapter"
+    }
+  ],
+  "accept": []
+}

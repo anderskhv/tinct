@@ -1,0 +1,614 @@
+{
+ "what": "The old reader with the switch off, in 18 fixed states. Used only for the \"switch off = unchanged\" check (../COMPARE.md \u00a7 8). Same shape as ../../frames.json, with the fixture inline.",
+ "frames": [
+  {
+   "id": "O01",
+   "name": "old-spread-open",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "Two-page view, chapter 1 opening",
+   "width": 1440,
+   "height": 900,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O01",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "spread",
+    "theme": "book",
+    "viewport": {
+     "width": 1440,
+     "height": 900,
+     "scale": 1
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "O02",
+   "name": "old-spread-mid",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "Two-page view, mid chapter with two highlights",
+   "width": 1440,
+   "height": 900,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O02",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "spread",
+    "theme": "book",
+    "viewport": {
+     "width": 1440,
+     "height": 900,
+     "scale": 1
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 6
+     },
+     "marks": "two-highlights"
+    }
+   }
+  },
+  {
+   "id": "O03",
+   "name": "old-margin",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "Margin reader, mid chapter",
+   "width": 1440,
+   "height": 900,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O03",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "margin",
+    "theme": "light",
+    "viewport": {
+     "width": 1440,
+     "height": 900,
+     "scale": 1
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 6
+     }
+    }
+   }
+  },
+  {
+   "id": "O04",
+   "name": "old-compare",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "Compare, original and modern",
+   "width": 1440,
+   "height": 900,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O04",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "compare",
+    "theme": "light",
+    "viewport": {
+     "width": 1440,
+     "height": 900,
+     "scale": 1
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 3
+     },
+     "compareWith": "modern-en"
+    }
+   }
+  },
+  {
+   "id": "O05",
+   "name": "old-contents",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "Contents open",
+   "width": 1440,
+   "height": 900,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O05",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "spread",
+    "theme": "book",
+    "viewport": {
+     "width": 1440,
+     "height": 900,
+     "scale": 1
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 0
+     },
+     "steps": [
+      {
+       "do": "click",
+       "target": "[data-testid=\"lab-header-chapter\"]"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "O06",
+   "name": "old-appearance",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "Appearance open",
+   "width": 1440,
+   "height": 900,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O06",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "spread",
+    "theme": "book",
+    "viewport": {
+     "width": 1440,
+     "height": 900,
+     "scale": 1
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 0
+     },
+     "steps": [
+      {
+       "do": "click",
+       "target": "[data-testid=\"lab-header-aa\"]"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "O07",
+   "name": "old-menu",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "t menu open",
+   "width": 1440,
+   "height": 900,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O07",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "spread",
+    "theme": "book",
+    "viewport": {
+     "width": 1440,
+     "height": 900,
+     "scale": 1
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 0
+     },
+     "steps": [
+      {
+       "do": "click",
+       "target": "[data-testid=\"lab-super\"]"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "O08",
+   "name": "old-selection",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "A sentence selected, the selection bar showing",
+   "width": 1440,
+   "height": 900,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O08",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "spread",
+    "theme": "book",
+    "viewport": {
+     "width": 1440,
+     "height": 900,
+     "scale": 1
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 0
+     },
+     "steps": [
+      {
+       "do": "select",
+       "target": "p.lab-hearing-line",
+       "from": 0,
+       "to": 15
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "O09",
+   "name": "old-audio",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "Narration playing at 0:10",
+   "width": 1440,
+   "height": 900,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O09",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "spread",
+    "theme": "book",
+    "viewport": {
+     "width": 1440,
+     "height": 900,
+     "scale": 1
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 0
+     },
+     "audio": {
+      "status": "playing",
+      "time": 10,
+      "duration": 852,
+      "speed": 1
+     },
+     "steps": [
+      {
+       "do": "click",
+       "target": "[data-testid=\"lab-v2-play\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"lab-desktop-audio-dock\"]"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "O10",
+   "name": "old-dark",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "Dark theme",
+   "width": 1440,
+   "height": 900,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O10",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "spread",
+    "theme": "dark",
+    "viewport": {
+     "width": 1440,
+     "height": 900,
+     "scale": 1
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 6
+     }
+    }
+   }
+  },
+  {
+   "id": "O11",
+   "name": "old-modern",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "Modern English edition",
+   "width": 1440,
+   "height": 900,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O11",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "modern-en",
+    "layout": "spread",
+    "theme": "book",
+    "viewport": {
+     "width": 1440,
+     "height": 900,
+     "scale": 1
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 6
+     }
+    }
+   }
+  },
+  {
+   "id": "O12",
+   "name": "old-bible",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "The Bible, Genesis 1, King James Version",
+   "width": 1440,
+   "height": 900,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O12",
+    "book": "bible",
+    "chapter": 1,
+    "edition": "kjv-en",
+    "layout": "spread",
+    "theme": "book",
+    "viewport": {
+     "width": 1440,
+     "height": 900,
+     "scale": 1
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "O13",
+   "name": "old-play",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "A play: Hamlet, act 1 scene 1",
+   "width": 1440,
+   "height": 900,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O13",
+    "book": "hamlet",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "spread",
+    "theme": "book",
+    "viewport": {
+     "width": 1440,
+     "height": 900,
+     "scale": 1
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "O14",
+   "name": "old-phone",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "Phone, mid chapter",
+   "width": 780,
+   "height": 1688,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O14",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "phone",
+    "theme": "light",
+    "viewport": {
+     "width": 390,
+     "height": 844,
+     "scale": 2
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 6
+     }
+    }
+   }
+  },
+  {
+   "id": "O15",
+   "name": "old-phone-menu",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "Phone, t menu open",
+   "width": 780,
+   "height": 1688,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O15",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "phone",
+    "theme": "light",
+    "viewport": {
+     "width": 390,
+     "height": 844,
+     "scale": 2
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 6
+     },
+     "steps": [
+      {
+       "do": "click",
+       "target": "[data-testid=\"lab-super\"]"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "O16",
+   "name": "old-phone-dark",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "Phone, dark theme, chapter opening",
+   "width": 780,
+   "height": 1688,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O16",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "phone",
+    "theme": "dark",
+    "viewport": {
+     "width": 390,
+     "height": 844,
+     "scale": 2
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "O17",
+   "name": "old-guest",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "Guest (signed out), chapter opening",
+   "width": 1440,
+   "height": 900,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O17",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "spread",
+    "theme": "book",
+    "viewport": {
+     "width": 1440,
+     "height": 900,
+     "scale": 1
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 0
+     },
+     "account": "guest"
+    }
+   }
+  },
+  {
+   "id": "O18",
+   "name": "old-tablet",
+   "section": "old",
+   "section_no": 0,
+   "section_title": "Old reader (switch off)",
+   "row": "Baseline",
+   "caption": "Tablet upright",
+   "width": 1024,
+   "height": 1366,
+   "compare": "pixel",
+   "fixture": {
+    "id": "O18",
+    "book": "moby-dick",
+    "chapter": 1,
+    "edition": "original-en",
+    "layout": "tablet-upright",
+    "theme": "book",
+    "viewport": {
+     "width": 1024,
+     "height": 1366,
+     "scale": 1
+    },
+    "state": {
+     "newReader": false,
+     "place": {
+      "paragraph": 6
+     }
+    }
+   }
+  }
+ ]
+}
