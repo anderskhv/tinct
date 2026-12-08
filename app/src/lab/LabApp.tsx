@@ -241,6 +241,8 @@ import { isResumeListenCommand, resolveLabPlaybackSkip, type LabPlaybackSkip } f
 import { LabParagraphListen, LISTEN_OFFER_MS } from './LabParagraphListen'
 import { boxOnScreen, firstSentenceStartOnPage, firstSentenceStartOnScreen, sentenceStartTest, type ScreenWord, type SentenceStartTest } from './labListenFromHere'
 import { isChapterFirstReadingPage } from './labHearing'
+import { isPlayText } from './labVerseLines'
+import { paragraphSetRagged } from './labParagraphStyle'
 import { adjacentPageIndex, applyPaintShrink, canUseLabPageBudget, chapterHearingPages, chapterPageSegments, chapterPageTail, clampedChapterProgress, cutPageTailTo, followOnReadingPage, growPageByFirstOmittedWord, growPageByWords, growPaintedPageIfSlack, labChapterProgress, labNavPageList, labPageBudgetFromMetrics, leftoverWordCount, listeningSentenceStart, pageAnchorOf, pageIndexForPlace, reflowAfterCut, restorePageIndexForAnchor, sameChapterPages, snapShrinkEndToSentence, tokenizeHearingWords, type ChapterHearingPage } from './labHearing'
 import { SelectionPopup, type PopupMode, type SelectionInfo } from '../components/reader/SelectionPopup'
 import { useDefine } from '../components/reader/useDefine'
@@ -7838,6 +7840,24 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     : nextChapterOpening?.chapterNumber === chapterNumber ? nextChapterOpening.paragraphs[0]
     : carriedEndingCurrent?.chapterNumber === chapterNumber ? carriedEndingCurrent.paragraphs[0]
     : bookScrollTexts.texts.get(chapterNumber)?.paragraphs[0]
+  // DATA.md § 1 "When there is no initial": a play, or a chapter that opens with a line set apart (verse set as lines,
+  // a letter's address, a heading, a label, a list).
+  const nrPlainOpenings = useRef(new WeakMap<readonly string[], boolean>())
+  const nrPlainOpening = (chapterNumber: number): boolean => {
+    const paragraphs = chapterNumber === book.chapterNumber ? (book.paragraphs.length ? readerParagraphs : null)
+      : nextChapterOpening?.chapterNumber === chapterNumber ? nextChapterOpening.paragraphs
+      : carriedEndingCurrent?.chapterNumber === chapterNumber ? carriedEndingCurrent.paragraphs
+      : bookScrollTexts.texts.get(chapterNumber)?.paragraphs ?? null
+    if (!paragraphs?.length) return false
+    let plain = nrPlainOpenings.current.get(paragraphs)
+    if (plain === undefined) {
+      plain = paragraphSetRagged(paragraphs[0]) || isPlayText(paragraphs)
+      nrPlainOpenings.current.set(paragraphs, plain)
+    }
+    return plain
+  }
+  const nrPlainOpeningRef = useRef(nrPlainOpening)
+  nrPlainOpeningRef.current = nrPlainOpening
   const nrFirstParagraphRef = useRef(nrFirstParagraph)
   nrFirstParagraphRef.current = nrFirstParagraph
   const openChapterNotesRef = useRef(openChapterNotes)
@@ -7853,6 +7873,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     nextFacing: !!nextChapterOpening,
     freeMode: FREE_MODE,
     firstParagraph: chapterNumber => nrFirstParagraphRef.current(chapterNumber),
+    plainOpening: chapterNumber => nrPlainOpeningRef.current(chapterNumber),
     onPrimer: chapterNumber => openChapterNotesRef.current('primer', chapterNumber, 'pill'),
     onSummary: chapterNumber => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, chapterNumber, 'pill', 'summary'),
   } : null, [nr, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
@@ -8009,6 +8030,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         titleExpanded={bookSwitcherOpen}
         onChapter={() => { setReaderControlsVisible(true); setTocOpen(true) }}
         onEdition={() => { setSuperMenuOpen(false); setSuperSheet('mainEdition') }}
+        open={{ chapter: tocOpen, edition: superSheet === 'mainEdition', aa: superSheet === 'reading' }}
         play={FREE_MODE || (privateBook && !ownNarration) ? null : {
           label: narrationInfo?.loading ? ui('top.loadingAudio') : listen.pending ? ui('top.cancelAudio') : listen.playing ? ui('top.pause') : ui('top.play'),
           disabled: narrationInfo?.loading === true,
@@ -8380,7 +8402,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           ref={pageWrapRef}
           data-testid="lab-page-wrap"
           aria-busy={initialResolving || undefined}
-          {...(nr ? { 'data-nr-surface': nrLayout, 'data-nr-opening': nrChapterOneOnRight ? 'right' : undefined, 'data-nr-loading': nrLoadingChapter ? 'true' : undefined } : {})}
+          {...(nr ? { role: 'main', 'data-nr-surface': nrLayout, 'data-nr-opening': nrChapterOneOnRight ? 'right' : undefined, 'data-nr-loading': nrLoadingChapter ? 'true' : undefined } : {})}
         >
           {nrSpreadLeaves && nr && <nr.NrSpreadBook left={nrSpreadLeaves.left} right={nrSpreadLeaves.right} />}
           {nrSpreadLeaves && nr && nrLoadingChapter && <div className="nr-loading-layer">

@@ -172,10 +172,10 @@ Format — one entry per question, newest last:
 - Why: README § 5 step 4.
 - Cost to change later: small
 
-## Q-S1-11 — The book face and the first-visit state before the first page
-- Slice / frames: S1 · every frame
-- What was unclear: the paginators lay a chapter out again when a font arrives, keeping the page's first word; a page laid out first in the fallback face can open a page before the reader's place. A signed-in reader's first-visit hint arrives with the account read, after the first layout.
-- What I chose: with the switch on, `prepareNewReaderCore()` waits for the four cuts of EB Garamond the page sets, at most 1.5 s, before the first render. The first-visit state is part of the layout key with the switch on (as production does for the margin phone), and the root's `data-reader-ready` (the checks' signal) waits until that state is known.
+## Q-S1-11 — The first-visit state before the first page
+- Slice / frames: S1 · F017, F020, F024 (first-visit frames)
+- What was unclear: a signed-in reader's first-visit hint arrives with the account read, after the first layout, and its arrival lays the chapter out again.
+- What I chose: with the switch on, the first-visit state is part of the paginators' layout key (as production already does for the margin phone), and the root's `data-reader-ready` (the signal the checks wait for) waits until that state is known. The reader itself is revealed as before. (A wait for the book face before the first render was tried and dropped: it cost V3 about 10 % and the fault it was meant for was a stale fixture on the dev server.)
 - Why: `AGENTS.md` reading-position invariants (never lose the place); README § 5 step 4.
 - Cost to change later: small
 

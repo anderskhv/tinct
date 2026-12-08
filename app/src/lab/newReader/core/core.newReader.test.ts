@@ -2,7 +2,7 @@
 
 // Slice S1 (core reading): the pure parts of the new reader's core — initials, cloth, the bar's and the foot's words,
 // the display pin. docs/design/reader-redesign/build/TESTS.md § 7, S1 row.
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { readerTextFor } from '../../../i18n/readerCopy'
@@ -42,6 +42,14 @@ describe('initials (rule 17; F346 – F349)', () => {
     expect(a).toContain('<svg')
     expect(a).not.toBe(b)
     expect(initialSvg('Q', 'shells', 'x')).toContain('<svg')
+  })
+})
+
+describe('the data the package ships (build/DATA.md § 1, § 2)', () => {
+  const pkg = join(process.cwd(), '../docs/design/reader-redesign/build/data')
+  it('ships the initials and the cloth table byte for byte', () => {
+    expect(readFileSync(join(process.cwd(), 'src/lab/newReader/initials/initials.json'), 'utf8')).toBe(readFileSync(join(pkg, 'initials/initials.json'), 'utf8'))
+    expect(readFileSync(join(process.cwd(), 'src/lab/newReader/cloth.json'), 'utf8')).toBe(readFileSync(join(pkg, 'cloth/cloth.json'), 'utf8'))
   })
 })
 

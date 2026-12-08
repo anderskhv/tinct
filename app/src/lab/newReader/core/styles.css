@@ -897,3 +897,9 @@
 [data-new-reader="1"] .nr-panel-join.is-left { left: -16px; background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--nr-panel) 16px); }
 [data-new-reader="1"] .nr-panel-join.is-right { right: -16px; background: radial-gradient(circle at 100% 100%, transparent 15.5px, var(--nr-panel) 16px); }
 [data-new-reader="1"] .nr-panel-body { position: relative; height: 100%; overflow: auto; border-radius: inherit; }
+
+/* Reduced motion and e-ink: the bar changes state in 0 ms (M-09). */
+@media (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-header, .nr-header *) { transition: none !important; }
+}
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] :is(.nr-header, .nr-header *) { transition: none !important; }

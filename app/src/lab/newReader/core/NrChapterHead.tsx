@@ -57,7 +57,8 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     setPainted(previous => previous === text ? previous : text)
   })
   // A measuring copy reserves the initial whenever the chapter's text is not known yet, as a painted page would draw it.
-  const letter = initialLetter(known ?? painted) ?? (known == null && (measuring || painted == null) ? 'A' : null)
+  const plain = !!seam?.plainOpening?.(chapterNumber)
+  const letter = plain ? null : initialLetter(known ?? painted) ?? (known == null && (measuring || painted == null) ? 'A' : null)
   const [, setLoaded] = useState(initialsLoaded())
   useLayoutEffect(() => {
     if (initialsLoaded()) return

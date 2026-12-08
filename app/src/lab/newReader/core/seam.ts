@@ -32,6 +32,8 @@ export interface NrSeam {
   freeMode: boolean
   /** The first paragraph of a chapter whose text is in memory, for the drawn initial's letter (build/DATA.md § 1). */
   firstParagraph: (chapterNumber: number) => string | undefined
+  /** The chapter opens with no initial (DATA.md § 1): a play, or a first line set apart (verse lines, an address). */
+  plainOpening?: (chapterNumber: number) => boolean
   /** Production's handlers: the chapter's primer and summary (LabApp `openChapterNotes`). */
   onPrimer: (chapterNumber: number) => void
   onSummary: (chapterNumber: number) => void

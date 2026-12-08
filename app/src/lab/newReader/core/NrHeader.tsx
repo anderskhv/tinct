@@ -33,6 +33,8 @@ export interface NrHeaderProps {
   titleExpanded?: boolean
   onChapter?: () => void
   onEdition?: () => void
+  /** Which of the bar's panels is open, for `aria-expanded` (A2): contents, the edition panel, Aa. */
+  open?: { chapter?: boolean; edition?: boolean; aa?: boolean }
   play?: { label: string; disabled?: boolean; busy?: boolean; icon: 'play' | 'pause' | 'stop' | 'wait'; onPress: () => void } | null
   onAa?: (() => void) | null
   t: { open: boolean; spin: boolean; onSpinEnd?: () => void; onToggle: () => void; dot?: boolean }
@@ -167,7 +169,7 @@ export function NrHeader(props: NrHeaderProps) {
       <span className="nr-header-dot" aria-hidden="true">·</span>
       {phone ? (
         <button type="button" className="nr-header-pill" data-testid="nr-header-chapter"
-          aria-label={props.chapter ? t('top.contentsAt', { chapter: props.chapter }) : t('top.contents')} onClick={props.onChapter}>
+          aria-label={props.chapter ? t('top.contentsAt', { chapter: props.chapter }) : t('top.contents')} aria-haspopup="dialog" aria-expanded={props.open?.chapter ?? false} onClick={props.onChapter}>
           <span className="nr-pill-label">
             {pill?.number && <span className="nr-pill-number">{pill.number} · </span>}
             <span className="nr-pill-name">{pill?.name ?? ''}</span>
@@ -176,12 +178,12 @@ export function NrHeader(props: NrHeaderProps) {
         </button>
       ) : (
         <button type="button" className="nr-header-chapter" data-testid="nr-header-chapter"
-          aria-label={props.chapter ? t('top.contentsAt', { chapter: props.chapter }) : t('top.contents')} onClick={props.onChapter}>
+          aria-label={props.chapter ? t('top.contentsAt', { chapter: props.chapter }) : t('top.contents')} aria-haspopup="dialog" aria-expanded={props.open?.chapter ?? false} onClick={props.onChapter}>
           {props.chapter}{!editionPart && <span className="nr-header-chevron" aria-hidden="true"> ∨</span>}
         </button>
       )}
       {editionPart && <button type="button" className="nr-header-edition" data-testid="nr-header-edition"
-        aria-label={`${t('top.edition')}: ${editionPart}`} onClick={props.onEdition}>
+        aria-label={`${t('top.edition')}: ${editionPart}`} aria-haspopup="dialog" aria-expanded={props.open?.edition ?? false} onClick={props.onEdition}>
         <span className="nr-header-edition-dot">· </span>{editionPart}<span className="nr-header-chevron"> ∨</span>
       </button>}
     </div>
@@ -191,7 +193,7 @@ export function NrHeader(props: NrHeaderProps) {
         aria-label={props.play.label} disabled={props.play.disabled} aria-busy={props.play.busy || undefined}
         data-icon={props.play.icon} onClick={props.play.onPress}>{playIcon}</button>}
       {!phone && props.onAa && <button type="button" className="nr-header-aa" data-testid="nr-header-aa"
-        aria-label={t('top.appearance')} onClick={props.onAa}>Aa</button>}
+        aria-label={t('top.appearance')} aria-haspopup="dialog" aria-expanded={props.open?.aa ?? false} onClick={props.onAa}>Aa</button>}
       <button type="button" className={`nr-header-t${props.t.open ? ' is-open' : ''}${props.t.spin ? ' is-spinning' : ''}`} data-testid="nr-header-t"
         aria-label={t('nr.menuName')} aria-expanded={props.t.open} aria-haspopup="menu"
         onAnimationEnd={() => props.t.onSpinEnd?.()} onClick={props.t.onToggle}>

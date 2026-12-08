@@ -535,7 +535,23 @@ jobs:
       - name: Every fixture boots
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --boot --out artifacts/new-reader/boot
-      # One step per finished slice ("Compare S1", …) joins here; none exists in S0.
+      # One step per finished slice ("Compare S1", …) joins here.
+      - name: Compare S1 (core reading)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --slice S1 --out artifacts/new-reader/S1
+      - name: S1 initials are the generator's
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        working-directory: app/scripts/initials
+        run: python3 -I make.py --check initials.json
+      - name: S1 typesetting on the new page
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-typeset.mjs
+      - name: S1 accessibility and speed (A1, A2, A4, A6, A9, A10, V2, V3, V4, V9)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-s1.mjs
+      - name: The desktop panel shell's joins and one colour (rules 9.2b, 9.2c)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-panel-shell.mjs
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') }}
         working-directory: .
