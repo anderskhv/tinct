@@ -573,6 +573,12 @@ jobs:
       - name: The desktop panel shell's joins and one colour (rules 9.2b, 9.2c)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-panel-shell.mjs
+      - name: Compare S2 (panels)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --slice S2 --out artifacts/new-reader/S2
+      - name: S2 every panel's joins, one colour with the bar, and closing (rules 9.2b, 9.2c)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-panels.mjs
       # F137 and F139 (the desktop notes & highlights panel in the margin reader) wait on S2 (progress/S3.md).
       - name: Compare S3 (selecting, highlights, notes, cards, share)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}

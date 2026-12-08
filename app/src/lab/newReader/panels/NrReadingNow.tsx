@@ -66,7 +66,7 @@ export function NrReadingNow({ phone, current, rows, loading, error, offline, on
           const own = id.startsWith('own:')
           const title = row ? (own ? row.title : displayTitle(row.bookId, row.title)) : displayTitle(current.bookId, current.title)
           const shown = own && row?.kind === 'pdf' ? `${title} ${t('nr.reading.yourPdf')}` : title
-          const placeLabel = active ? current.chapterLabel : row?.chapterLabel ?? ''
+          const placeLabel = active ? current.chapterLabel : row?.placeLabel ?? row?.chapterLabel ?? ''
           const cover = active ? current.coverSrc || row?.coverSrc : row?.coverSrc
           const inert = !active && offline && (own || !savedHere(row!))
           return <button type="button" key={id} className={`nr-rnow-row${active ? ' is-on' : ''}${inert ? ' is-inert' : ''}`} data-testid="nr-reading-row" data-book={id}

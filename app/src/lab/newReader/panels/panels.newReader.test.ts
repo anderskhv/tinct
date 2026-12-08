@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -8,7 +10,7 @@ import {
 import { nrAllowanceMatters } from './NrTMenu'
 import { nrEditionName } from '../core/text'
 import { searchContents } from '../../labContents'
-import { loadLabPrefs, saveLabPrefs } from '../../labPrefs'
+import { readLabPrefs, writeLabPrefs } from '../../labPrefs'
 import { readerText } from '../../../i18n/readerCopy'
 import { NR_COPY_S2 } from '../../../i18n/newReaderCopy/s2'
 
@@ -97,9 +99,9 @@ describe('the t menu’s AI use line (R-075; rule 12.4)', () => {
 
 describe('preferences the panels write are the old reader’s (TESTS.md § 6, S2)', () => {
   it('round-trips through tinct-lab-prefs unchanged in shape', () => {
-    const before = loadLabPrefs()
-    saveLabPrefs({ ...before, theme: 'dark', fontFamily: 'literata', lineSpacing: 1.6 })
-    const after = loadLabPrefs()
+    const before = readLabPrefs('desktop')
+    writeLabPrefs({ ...before, theme: 'dark', fontFamily: 'literata', lineSpacing: 1.6 }, 'desktop')
+    const after = readLabPrefs('desktop')
     expect(after).toMatchObject({ theme: 'dark', fontFamily: 'literata', lineSpacing: 1.6 })
     expect(Object.keys(after).sort()).toEqual(Object.keys(before).sort())
   })
@@ -112,7 +114,7 @@ describe('the S2 words in Danish (owner ruling, Q-001)', () => {
       expect(readerText('da', key as never)).toBe(row.da)
     }
   })
-  it('has no file under panels/ that reads the display pin's global', () => {
+  it('has no file under panels/ that reads the display pin’s global', () => {
     for (const name of ['NrContents.tsx', 'model.ts', 'NrReadingNow.tsx', 'NrSettings.tsx', 'NrTMenu.tsx']) {
       expect(readFileSync(resolve(__dirname, name), 'utf8')).not.toContain('__nrDisplayPin')
     }
