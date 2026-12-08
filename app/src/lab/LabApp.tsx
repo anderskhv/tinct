@@ -733,7 +733,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const isShakespeare = getBook(book.bookId || 'bible')?.author === 'William Shakespeare'
   // Long books read by chapter; a reader's own tap is remembered per book.
   const progressBookId = book.bookId || 'bible'
-  const progressModeFor = (bookId: string) => readStoredReaderProgressMode(bookId) ?? defaultReaderProgressMode(getBook(bookId)?.wordCount)
+  // The new reader opens on chapter progress for every book (DESIGN-RULES.md 5.8, 7.3; S7b); the reader's own choice
+  // for the book still wins. With the switch off, production's default by the book's length stands.
+  const progressModeFor = (bookId: string) => readStoredReaderProgressMode(bookId) ?? (newReader ? 'chapter' : defaultReaderProgressMode(getBook(bookId)?.wordCount))
   const [readerProgressMode, setReaderProgressMode] = useState<LabReaderProgressMode>(() => progressModeFor(progressBookId))
   useEffect(() => { setReaderProgressMode(progressModeFor(progressBookId)) }, [progressBookId])
   const toggleReaderProgressMode = useCallback(() => setReaderProgressMode(mode => {
