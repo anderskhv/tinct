@@ -131,17 +131,6 @@
    "name": "text region 1",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 138,
-    "y": 167,
-    "width": 532,
-    "height": 585
-   }
-  },
-  {
-   "name": "text region 2",
-   "selector": "[data-testid=\"nr-text\"]",
-   "index": 1,
-   "box": {
     "x": 770,
     "y": 167,
     "width": 532,
@@ -156,8 +145,7 @@
     "y": 167,
     "width": 532,
     "height": 156.25
-   },
-   "text": "MOBY-DICK CHAPTER 1. Loomings."
+   }
   },
   {
    "name": "drawn initial",

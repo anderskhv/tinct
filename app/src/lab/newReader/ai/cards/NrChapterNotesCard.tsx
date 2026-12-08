@@ -1,0 +1,126 @@
+/**
+ * Primer and summary as cards (DESIGN-RULES.md 6.6, 8.1, 8.3; INTERACTION.md R-103; NEW-BEHAVIOUR.md N-30): the
+ * primer opens from "⁂ primer · summary" under a chapter head, the summary from "summary" at a chapter end (above
+ * it on the spread), from the head's "summary" under the head. Production's chapter notes in a new card: the same
+ * request, cache and store (labChapterNotes.ts `fetchChapterNotes`, `storedChapterNotes`, the reader's AI settings
+ * through `aiPrefsFor`), what LabChapterNotesSheet does with them, drawn as the frames draw them:
+ *
+ * - Primer: each beat under its title, in teal small caps; a beat that is a list ("Words") on one line, each item's
+ *   term in italic and its gloss after it, the items joined by " · " (F055–F057).
+ * - Summary: the beats' texts as paragraphs, without their titles (the frames show none; QUESTIONS.md Q-S4-4).
+ *
+ * Failures and limits are part c's lines (`../settings`): this card hands them the state and the retry.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { ChapterNotesBeat, ChapterNotesRequest } from '../../../../chapterNotes'
+import { fetchChapterNotes, storedChapterNotes, type ChapterNotesResult } from '../../../labChapterNotes'
+import { aiPrefsFor } from '../../../labAiPrefs'
+import { isUserBookId } from '../../../userBook/userBookId'
+import { fetchOwnChapterNotes, isOwnChapterNotesKind, type OwnChapterNotesSource } from '../../../userBook/ownChapterNotes'
+import { keepChapterNotes } from '../../../labChapterNotes'
+import { useReaderText } from '../../../../i18n/useReaderCopy'
+import type { NrCardPlacement } from '../seam'
+import { NrAiCard, type NrCardAnchor } from './NrAiCard'
+import { NrWait } from './NrWait'
+
+/** One item of a list beat, "hypos: low spirits": the term in italic, then its gloss. */
+function NrListItem({ item }: { item: string }) {
+  const cut = item.indexOf(': ')
+  if (cut <= 0) return <>{item}</>
+  return <><i>{item.slice(0, cut)}</i> {item.slice(cut + 2)}</>
+}
+
+export function NrChapterNotesBody({ kind, beats }: { kind: 'primer' | 'summary'; beats: readonly ChapterNotesBeat[] }) {
+  if (kind === 'summary') return <div className="nr-card-answer" data-testid="nr-card-answer">
+    {beats.map((beat, i) => <p key={i}><NrEmphasis text={beat.text} /></p>)}
+  </div>
+  return <div className="nr-card-answer" data-testid="nr-card-answer">
+    {beats.map((beat, i) => <BeatBlock key={i} beat={beat} />)}
+  </div>
+}
+
+/** A beat's text with its *emphasis* in italic (a primer's terms: "*hypos* low spirits · *spleen* gloom"). */
+export function NrEmphasis({ text }: { text: string }) {
+  const parts = text.split(/\*([^*\n]+)\*/)
+  return <>{parts.map((part, i) => i % 2 ? <i key={i}>{part}</i> : part)}</>
+}
+
+function BeatBlock({ beat }: { beat: ChapterNotesBeat }) {
+  const items = beat.items?.length ? beat.items : null
+  return <>
+    {beat.title && <h4>{beat.title}</h4>}
+    <p>{items ? items.map((item, i) => <span key={i}>{i > 0 && ' · '}<NrListItem item={item} /></span>) : <NrEmphasis text={beat.text} />}</p>
+  </>
+}
+
+export type NrChapterNotesState =
+  | { state: 'loading' }
+  | { state: 'ok'; beats: ChapterNotesBeat[] }
+  | { state: 'error'; allowanceUsed: boolean; resting: boolean; status: number }
+
+/** Production's chapter-notes request for this card, with the reader's AI settings (LabChapterNotesSheet). */
+export function useNrChapterNotes(asked: ChapterNotesRequest, options: { readToken?: () => Promise<string | null>; own?: OwnChapterNotesSource; onReady?: (beats: ChapterNotesBeat[]) => void }) {
+  const request = useMemo<ChapterNotesRequest>(() => {
+    const ai = aiPrefsFor(asked.kind === 'primer' ? 'primer' : 'summary')
+    return ai ? { ...asked, ai } : asked
+  }, [asked])
+  const [result, setResult] = useState<NrChapterNotesState>(() => {
+    const beats = storedChapterNotes(request)
+    return beats ? { state: 'ok', beats } : { state: 'loading' }
+  })
+  const live = useRef(true)
+  useEffect(() => { live.current = true; return () => { live.current = false } }, [])
+  const ready = useRef(options.onReady)
+  ready.current = options.onReady
+  useEffect(() => { if (result.state === 'ok') ready.current?.(result.beats) }, [result])
+  const { readToken, own } = options
+  const load = useCallback(() => {
+    setResult({ state: 'loading' })
+    const notes: Promise<ChapterNotesResult> = own && isOwnChapterNotesKind(request.kind)
+      ? fetchOwnChapterNotes(request.kind, own, { readToken }).then(answer => { if (answer.ok) keepChapterNotes(request, answer.beats); return answer })
+      : isUserBookId(request.bookId) ? Promise.resolve<ChapterNotesResult>({ ok: false, status: 0 })
+      : fetchChapterNotes(request, { readToken })
+    void notes.then(answer => {
+      if (!live.current) return
+      setResult(answer.ok ? { state: 'ok', beats: answer.beats }
+        : { state: 'error', allowanceUsed: answer.allowanceUsed === true, resting: answer.resting === true, status: answer.status })
+    })
+  }, [request, readToken, own])
+  useEffect(() => { if (result.state === 'loading') load() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  return { result, retry: load }
+}
+
+export interface NrChapterNotesCardProps {
+  request: ChapterNotesRequest
+  /** primer, or summary (the chapter end's and the head's summary alike). */
+  kind: 'primer' | 'summary'
+  placement: NrCardPlacement
+  anchor?: NrCardAnchor
+  onClose: () => void
+  readToken?: () => Promise<string | null>
+  own?: OwnChapterNotesSource
+  onReady?: (beats: ChapterNotesBeat[]) => void
+  /** The ask field, given the beats shown (LabApp's follow-up: the card is kept as an explanation, then asked). */
+  field?: (beats: ChapterNotesBeat[] | null) => ReactNode
+  /** The follow-ups asked from the card and their answers. */
+  thread?: ReactNode
+  /** Part c's line for a failure, a limit or an allowance at zero, with production's retry. */
+  failure?: (state: Extract<NrChapterNotesState, { state: 'error' }>, retry: () => void) => ReactNode
+}
+
+/** Widths on a page, from the frames (measurements.md § 2: primer F055 430, summary F059 440). */
+const PAGE_WIDTH = { primer: 430, summary: 440 } as const
+
+export function NrChapterNotesCard({ request, kind, placement, anchor, onClose, readToken, own, onReady, field, thread, failure }: NrChapterNotesCardProps) {
+  const t = useReaderText()
+  const { result, retry } = useNrChapterNotes(request, { readToken, own, onReady })
+  const beats = result.state === 'ok' ? result.beats : null
+  return <NrAiCard kind={kind} placement={placement} label={t(kind === 'primer' ? 'card.primer' : 'card.summary')} mark
+    anchor={anchor} width={PAGE_WIDTH[kind]} onClose={onClose} busy={result.state === 'loading'}
+    field={field?.(beats)} after={thread}>
+    {result.state === 'ok' ? <NrChapterNotesBody kind={kind} beats={result.beats} />
+      : result.state === 'loading' ? <NrWait />
+      : failure ? failure(result, retry)
+      : <p className="nr-card-quiet" data-testid="nr-card-answer">{t('card.loadFailed')} <button type="button" className="nr-quiet-link" onClick={retry}>{t('card.tryAgain')}</button></p>}
+  </NrAiCard>
+}

@@ -44,7 +44,7 @@
 
     if (p === '/api/lab-chapter-notes' && (ai.kind === 'primer' || ai.kind === 'summary')) {
       var req = parse(request.body)
-      var beats = Array.isArray(R.ai.beats) ? R.ai.beats.map(function (b) { return { title: b.title, text: b.text } }) : null
+      var beats = Array.isArray(R.ai.beats) ? R.ai.beats.map(function (b) { return Array.isArray(b.items) ? { title: b.title, text: b.text, items: b.items } : { title: b.title, text: b.text } }) : null
       if (!beats || !beats.length) return H.json(502, { error: 'Notes unavailable' })
       return H.json(200, { beats: beats, kind: req.kind || (ai.kind === 'primer' ? 'primer' : 'end'), chapterNumber: req.chapterNumber || 1, through: null, source: 'cache' })
     }

@@ -3682,7 +3682,7 @@ Caption on the board: Summary
 **Fixture.**
 
 ```json
-{"id": "F062", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 14}, "ai": {"kind": "summary", "mode": "done", "text": "summary-ch1"}, "pagination": {"page": 20, "pages": 20, "chapterPercent": 100}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-summary\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"summary\"]"}], "open": {"card": "summary"}}}
+{"id": "F062", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 14, "word": 60}, "ai": {"kind": "summary", "mode": "done", "text": "summary-ch1"}, "pagination": {"page": 20, "pages": 20, "chapterPercent": 100}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-summary\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"summary\"]"}], "open": {"card": "summary"}}}
 ```
 
 <a id="marking"></a>

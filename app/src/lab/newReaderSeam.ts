@@ -7,8 +7,9 @@
  * and they draw exactly what they drew before. Only types are imported from `newReader/` here: this file adds
  * nothing of the new reader to the first page (readerInitialGraph.test.ts).
  */
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import type { NrCoreModule, NrSeam } from './newReader/core/seam'
+import type { NrAiModule } from './newReader/ai/seam'
 
 /** The new reader's seam for the open book; `null` whenever the switch is off. */
 export const NewReaderSeamContext = createContext<NrSeam | null>(null)
@@ -38,4 +39,32 @@ export function loadNewReaderCore(): Promise<NrCoreModule | null> {
 /** The loaded core, or `null` (not asked for, still loading, or failed). Read once per render by LabApp. */
 export function newReaderCore(): NrCoreModule | null {
   return loadedCore
+}
+
+// Slice S4 (newReader/ai): the AI cards, chat, Talk and settings. Asked for once the core has loaded, never before the
+// first paint (V3); LabApp redraws when it arrives (useNewReaderAi). Only types of it are imported here.
+let loadedAi: NrAiModule | null = null
+let aiLoading: Promise<NrAiModule | null> | null = null
+const aiListeners = new Set<() => void>()
+
+export function loadNewReaderAi(): Promise<NrAiModule | null> {
+  if (!aiLoading) {
+    aiLoading = import('./newReader/ai')
+      .then(module => { loadedAi = module; aiListeners.forEach(listener => listener()); return module })
+      .catch(() => null)
+  }
+  return aiLoading
+}
+
+/** The AI module while the switch is on: `null` until it has loaded (or with the switch off, when it is never asked). */
+export function useNewReaderAi(on: boolean): NrAiModule | null {
+  const [, redraw] = useState(0)
+  useEffect(() => {
+    if (!on || loadedAi) return
+    const listener = () => redraw(n => n + 1)
+    aiListeners.add(listener)
+    void loadNewReaderAi()
+    return () => { aiListeners.delete(listener) }
+  }, [on])
+  return on ? loadedAi : null
 }

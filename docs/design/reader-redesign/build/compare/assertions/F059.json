@@ -178,13 +178,17 @@
    }
   },
   {
-   "name": "summary card",
+   "name": "summary card, over the end line's \"summary\" (R-103; its arrow at the link: Q-S4-15)",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"summary\"]",
    "box": {
     "x": 226.5,
     "y": 450.75,
     "width": 440,
     "height": 254.5
+   },
+   "anchored": {
+    "dx": -133.5,
+    "dy": -266.5
    }
   },
   {

@@ -307,7 +307,7 @@ import { liveCardFollowupTurns, PHONE_CARD_NAMES, phoneCardName, PhoneCharacterB
 import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
-import { NewReaderSeamContext, newReaderCore } from './newReaderSeam'
+import { NewReaderSeamContext, newReaderCore, useNewReaderAi } from './newReaderSeam'
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 
 const PHONE_QUERY = LAB_PHONE_QUERY
@@ -601,6 +601,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The new reader's core (newReaderSeam.ts): loaded by main.tsx before the first render when the switch is on.
   // Null with the switch off, so every branch point below keeps today's reader.
   const nr = newReader ? newReaderCore() : null
+  // Slice S4's AI cards, chat, Talk and settings (newReader/ai): asked for after the core, null until they arrive.
+  const nrAi = useNewReaderAi(!!nr)
   // Back from Checkout without paying: the buyer's own session is ended at once, so the
   // book is not held from other buyers until it lapses (the Worker checks it is theirs).
   useEffect(() => {
@@ -7379,7 +7381,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   const unitRailId = (notes: NonNullable<typeof chapterNotes>) => `mc_unit_${notes.as === 'summary' ? 'summary' : notes.request.kind === 'end' ? 'recap' : notes.request.kind}_${notes.request.chapterNumber}_${notes.request.editionKey}`
   useEffect(() => {
-    if (!continuousReader || !chapterNotes) return
+    // The new reader draws the chapter's card in its notes column itself (newReader/ai, R-103).
+    if (!continuousReader || !chapterNotes || nrAi) return
     const id = unitRailId(chapterNotes)
     if (chapterNotes.railAnchor) desktopUnitAnchorsRef.current.set(id, chapterNotes.railAnchor)
     if (phoneCardRef.current?.kind === 'note' || phoneCardRef.current?.kind === 'chapter-note') closePhoneCard()
@@ -7862,6 +7865,29 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   nrFirstParagraphRef.current = nrFirstParagraph
   const openChapterNotesRef = useRef(openChapterNotes)
   openChapterNotesRef.current = openChapterNotes
+  // S4: the chapter's primer or summary as a card (R-103): from the head (primer, the head's summary) or the end.
+  const nrChapterCardKind = chapterNotes ? (chapterNotes.request.kind === 'primer' ? 'primer' as const : 'summary' as const) : null
+  const nrChapterCardAt = chapterNotes ? (chapterNotes.request.kind === 'primer' || (chapterNotes.as === 'summary' && !chapterNotes.atEnd) ? 'head' as const : 'end' as const) : null
+  const nrChapterCard = useMemo(() => nrAi && chapterNotes && nrChapterCardKind && nrChapterCardAt
+    ? { kind: nrChapterCardKind, chapterNumber: chapterNotes.request.chapterNumber, at: nrChapterCardAt } : null,
+  [nrAi, chapterNotes, nrChapterCardKind, nrChapterCardAt])
+  // The line the card hangs on: the head's "⁂ primer · summary" (its arrow at the link pressed), or the end's "summary".
+  const nrChapterCardAnchors = useRef(new Map<string, { element: () => Element | null; pointAt: () => number | null; prefer?: 'above'; id?: string; columnLead?: number }>())
+  const nrChapterCardAnchor = (card: NonNullable<typeof nrChapterCard>) => {
+    const key = `${card.at}:${card.chapterNumber}:${card.kind}:${nrLayout}`
+    let anchor = nrChapterCardAnchors.current.get(key)
+    if (!anchor) {
+      const onScreen = (selector: string) => [...document.querySelectorAll(selector)].find(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight }) ?? null
+      const head = `[data-testid="nr-chapter-head"][data-chapter="${card.chapterNumber}"]`
+      const link = card.at === 'end' ? '[data-testid="nr-chapter-end-summary"]' : `${head} [data-testid="nr-primer-line-${card.kind}"]`
+      const centre = () => { const el = onScreen(link); if (!el) return null; const r = el.getBoundingClientRect(); return (r.left + r.right) / 2 }
+      anchor = card.at === 'head'
+        ? { element: () => onScreen(`${head} .nr-primer-run`), pointAt: centre }
+        : { element: () => onScreen(link), pointAt: centre, prefer: 'above', columnLead: 14.75, ...(nrLayout === 'margin' ? {} : { id: `end:${card.chapterNumber}` }) }
+      nrChapterCardAnchors.current.set(key, anchor)
+    }
+    return anchor
+  }
   const nrSeam = useMemo<NrSeam | null>(() => nr ? {
     layout: nrLayout,
     bookId: book.bookId || 'bible',
@@ -7876,7 +7902,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     plainOpening: chapterNumber => nrPlainOpeningRef.current(chapterNumber),
     onPrimer: chapterNumber => openChapterNotesRef.current('primer', chapterNumber, 'pill'),
     onSummary: chapterNumber => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, chapterNumber, 'pill', 'summary'),
-  } : null, [nr, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
+    chapterCard: nrChapterCard,
+  } : null, [nr, nrChapterCard, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
     readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
@@ -8020,7 +8047,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         chapter={nr.headerChapterLabel(nrLoadingChapter?.title || paintedChapterLabel)}
         edition={nrEdition}
         controlsLit={readerControlsVisible}
-        panelOpen={tocOpen || bookSwitcherOpen || superSheet != null}
+        panelOpen={tocOpen || bookSwitcherOpen || superSheet != null || !!nrChapterCard}
         phoneLit={phoneReaderControlsVisible}
         onBack={TRY_DEMO ? undefined : () => {
           if (FREE_MODE) { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
@@ -8351,7 +8378,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           readToken={readSupabaseAccessToken} onClose={close} onChat={text => continueCatchUp('chat', text)} onTalk={text => continueCatchUp('talk', text)}
           onTopUp={() => { close(); setSuperSheet('account') }} card={marginPhone ? { label: `${shownName} · ${title}` } : undefined} {...phoneFollow} />
       })()}
-      {!frontispieceVisible && chapterNotes && !continuousReader && (
+      {!frontispieceVisible && chapterNotes && !continuousReader && !nrAi && (
         <LabChapterNotesSheet
           key={JSON.stringify(chapterNotes.request)}
           request={chapterNotes.request}
@@ -8371,6 +8398,31 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           } : {})}
         />
       )}
+      {!frontispieceVisible && chapterNotes && nrAi && nrChapterCard && <nrAi.NrChapterNotesCard
+        key={`${JSON.stringify(chapterNotes.request)}:${nrChapterCard.at}`}
+        request={chapterNotes.request}
+        kind={nrChapterCard.kind}
+        own={chapterNotes.own}
+        placement={nrAi.nrCardPlacement(nrLayout)}
+        anchor={nrChapterCardAnchor(nrChapterCard)}
+        onClose={() => setChapterNotes(null)}
+        readToken={readSupabaseAccessToken}
+        field={beats => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone'} value={draft}
+          onChange={text => { dictation.stop(); setDraft(text) }}
+          onSend={question => {
+            const key = `notes:${notesOpenedAt}`
+            if (pillCardKeptRef.current !== key && beats) {
+              ask.keepExplanation(chapterNotes.title, chapterNotesText(chapterNotes.title, beats), Math.max(0, placeRef.current.paragraphIndex), { bookId: chapterNotes.request.bookId, chapterNumber: chapterNotes.request.chapterNumber })
+              pillCardKeptRef.current = key
+            }
+            dictation.stop()
+            void ask.sendTyped(question, undefined, undefined, { onAccepted: () => setDraft('') })
+          }}
+          onMic={handleMic} micOn={dictation.state !== 'idle'}
+          onTalk={() => { dictation.stop(); continueChapterNotes('talk', chapterNotes.title, beats) }}
+          disabled={ask.typedLoading} />}</WithDraft>}
+        thread={pillCardThread(notesOpenedAt)}
+      />}
       {temporaryHold && holdRecovery && <div role="status" data-testid="edition-hold-recovery" style={{ padding: '12px 20px', borderBottom: '1px solid currentColor' }}>
         <strong>Preserved edition · recovery view</strong>
         <p>{TEMPORARY_HOLD_NOTICE} Your reading place and history will not advance in this view. Use Contents to access your highlights and notes.</p>
