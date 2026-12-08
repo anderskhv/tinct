@@ -36,10 +36,10 @@ export function NrQuietLine({ notice, className = '' }: { notice: NrNotice; clas
     : <button type="button" className="nr-notice-action" data-testid="nr-notice-action" onClick={() => action.onAct?.()}><NrCased template={action.template} vars={action.vars} /></button>)
   return <span className={`nr-notice ${className}`.trim()} data-testid="nr-notice" data-notice={notice.kind} aria-live="polite">
     {notice.statement.map((part, index) => <Fragment key={index}>
-      {index > 0 && <span className="nr-notice-sep" aria-hidden="true"> · </span>}
+      {index > 0 && <span className="nr-notice-sep" aria-hidden="true"><span className="nr-gap"> </span>·<span className="nr-gap"> </span></span>}
       <i className="nr-notice-statement nr-lc">{part}</i>
     </Fragment>)}
-    {link && notice.statement.length > 0 && <span className="nr-notice-sep" aria-hidden="true"> · </span>}
+    {link && notice.statement.length > 0 && <span className="nr-notice-sep" aria-hidden="true"><span className="nr-gap"> </span>·<span className="nr-gap"> </span></span>}
     {link}
   </span>
 }

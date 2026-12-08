@@ -599,12 +599,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     () => newReader && !source && !userBook && !FREE_MODE && firstOpeningForPage() ? { mode: 'open', startAtEnd: false } : null)
   // The account's place as the page's head script asked for it (readerBootEntry.ts): when its answer came, measured
   // against when this reader opened, for the new reader's late-place offer (R-150). Read only; the store consumes it.
-  const nrAccountAnswerRef = useRef<{ openedAt: number; answeredAt: number | null } | null>(null)
+  const nrAccountAnswerRef = useRef<{ sentAt: number; openedAt: number; answeredAt: number | null } | null>(null)
   useState(() => {
     if (!newReader || typeof window === 'undefined' || typeof performance === 'undefined') return null
     const early = (window as unknown as Record<string, { body?: Promise<unknown> } | undefined>)[READER_BOOT_POSITION_PREFETCH]
     if (!early?.body) return null
-    const record = { openedAt: performance.now(), answeredAt: null as number | null }
+    // The head script runs as the page's response ends: that is when its request set out.
+    const navigation = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined
+    const record = { sentAt: navigation?.responseEnd ?? 0, openedAt: performance.now(), answeredAt: null as number | null }
     nrAccountAnswerRef.current = record
     void early.body.then(() => { record.answeredAt = performance.now() }, () => {})
     return null
@@ -1915,8 +1917,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // M-04, R-053: the account's place is waited for at most the first cloud wait. A place that comes after it, while
   // the device's place stands painted under the veil or after, is a late place: it moves the page as production does
   // and the way back is offered (R-150). Only the offer is added: production's resolution and writes are untouched.
-  // When this device's page was first laid out (veiled or not).
-  const nrWaitFromRef = useRef<number | null>(null)
   // A move back to an earlier chapter is offered as "further on this device" (production's offer), not as a late place.
   const nrMovedBackRef = useRef(false)
   const [nrWaited, setNrWaited] = useState(false)
@@ -1926,13 +1926,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return () => window.clearTimeout(id)
   }, [newReader])
   const nrNoteLateMove = (toChapter: number) => {
-    // Late: the account answered after the first cloud wait and after this reader had opened (its head script's
-    // request, readerBootEntry.ts); without that request, after the wait and not in the moment the page was laid out.
-    const now = typeof performance === 'undefined' ? Infinity : performance.now()
+    // Late: the account's answer to the head script's request (readerBootEntry.ts, sent as the page arrived) came after
+    // the first cloud wait, and after this reader had opened. Without that request no late place is offered.
     const answer = nrAccountAnswerRef.current
-    const waited = answer
-      ? answer.answeredAt != null && answer.answeredAt >= LAB_INITIAL_CLOUD_WAIT_MS * .9 && answer.answeredAt - answer.openedAt >= 600
-      : now >= LAB_INITIAL_CLOUD_WAIT_MS * .9 && nrWaitFromRef.current != null && now - nrWaitFromRef.current >= 300
+    const waited = !!answer && answer.answeredAt != null && answer.answeredAt - answer.sentAt >= LAB_INITIAL_CLOUD_WAIT_MS * .9
+      && answer.answeredAt >= answer.openedAt
     const movedBack = nrMovedBackRef.current
     nrMovedBackRef.current = false
     const painted = newReader && waited && !movedBack ? nrPaintedRef.current : null
@@ -6266,7 +6264,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrPageLaidOut = !!newReader && book.paragraphs.length > 0
     && (continuousReader || !measuredPaging || nativeMeasuredContent === readerParagraphs || nativeHeadContent === readerParagraphs)
     && (!desktopPaging || desktopMeasuredKey === desktopLayoutKey)
-  if (nrPageLaidOut && nrWaitFromRef.current == null && typeof performance !== 'undefined') nrWaitFromRef.current = performance.now()
   const nrFindingReady = nrPageLaidOut && nrWaited && initialResolving
   // The account's place, once its chapter is on screen and settled: landed,
   // the watch ends; on another page (a stale map, a reflow), restore it again.
@@ -8279,7 +8276,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {!frontispieceVisible && nr && !(fullscreen && !showPhoneChrome) && !nrBarHidden && <nr.NrHeader
         layout={nrLayout}
         title={nrBookTitle}
-        chapter={nr.headerChapterLabel(nrLoadingChapter?.title || paintedChapterLabel || (nrFinding ? book.chapterTitle : ''))}
+        // The printed apostrophe in a unit's title (F301: "The Drama’s Done"; DESIGN-RULES.md 9.1).
+        chapter={nr.headerChapterLabel(nrLoadingChapter?.title || paintedChapterLabel || (nrFinding ? book.chapterTitle : '')).replace(/(\w)'(\w)/g, '$1’$2')}
         edition={nrEdition}
         controlsLit={readerControlsVisible}
         panelOpen={tocOpen || bookSwitcherOpen || superSheet != null}

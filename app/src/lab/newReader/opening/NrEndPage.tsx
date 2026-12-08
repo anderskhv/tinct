@@ -83,6 +83,8 @@ export function NrEndPage({ surface, fullTitle, source, onSummary, share, onLibr
     if (figures.notes > 0) counts.push(figures.notes === 1 ? t('nr.end.note') : t('nr.end.notes', { n: number(figures.notes) }))
     if (figures.hours >= 1) counts.push(figures.hours === 1 ? t('nr.end.hour') : t('nr.end.hours', { n: number(figures.hours) }))
   }
+  // The page stands once its figures are read (a moment, from this device and the ledger), whole, not in two steps.
+  if (!figures) return <section className={`nr-end-page is-${surface}`} aria-busy="true" />
   return <section className={`nr-end-page is-${surface}`} data-testid="nr-end-page" aria-label={t('nr.end.theEnd')}
     onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
     <h2 className="nr-end-heading" data-testid="nr-end-heading">{t('nr.end.theEnd')}</h2>

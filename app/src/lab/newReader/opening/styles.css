@@ -334,7 +334,11 @@
 }
 @keyframes nr-notice-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notice-statement { font-style: italic; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notice-sep { font-style: normal; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notice-sep { font-style: inherit; }
+/* Under the book and in the margin reader the separator stands in its own room (.45 em each side), as drawn; the
+   spaces stay in the text for screen readers and copy, at no width. */
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-foot, .nr-margin-notice) .nr-notice-sep { margin: 0 .45em; }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-foot, .nr-margin-notice) .nr-gap { font-size: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notice-action {
   appearance: none;
   background: none;
