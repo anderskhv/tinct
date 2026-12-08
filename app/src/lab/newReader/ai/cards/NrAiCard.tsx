@@ -34,6 +34,9 @@ export interface NrCardAnchor {
   prefer?: 'below' | 'above'
   /** In the notes column: how far the card's top stands above the anchor's line (12px; a chapter end's line 13.4px: F060 draws 14.75, F282 12). */
   columnLead?: number
+  /** In the notes column, when the line is not on screen: the card stands at the column's foot instead of closing
+   *  (catch me up at a place scrolled past its chapter's head, F182). */
+  columnFoot?: boolean
 }
 
 export interface NrAiCardProps {
@@ -106,13 +109,22 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     const target = anchor?.element()
     const lines = anchor?.lines ? anchor.lines() : target && target.isConnected ? lineBoxes(target) : null
     // The line has left the screen (a page turn, a jump): the card goes with it (M-14).
+    // The notes column's foot: the card's bottom 38px above the window's (F060, F182: y 862 at 900).
+    const columnBottom = window.innerHeight - 38
+    if (!lines && placement === 'column' && anchor?.columnFoot) {
+      const host = document.querySelector('.lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper')
+      const right = host ? host.getBoundingClientRect().right : window.innerWidth - 352
+      const next = { left: right + 26, top: columnBottom - card.offsetHeight }
+      setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 ? current : next)
+      return
+    }
     if (!lines) { if (target === null || (target && !target.isConnected)) close.current(); return }
     if (placement === 'column') {
       // The notes column starts 30px right of the sheet; the card stands 4px into the room before it (measurements.md
       // "Card in the notes column", F056 x 1114).
       const sheet = target!.closest('.book-scroll-chapter') ?? target!.closest('.continuous-reader-paper')
       const right = sheet ? sheet.getBoundingClientRect().right : lines.first.right
-      const next = { left: right + 26, top: lines.first.top - (anchor?.columnLead ?? 12) }
+      const next = { left: right + 26, top: Math.min(lines.first.top - (anchor?.columnLead ?? 12), columnBottom - card.offsetHeight) }
       setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 ? current : next)
       return
     }

@@ -51,12 +51,14 @@ export function nrAnswerParts(text: string): { paragraphs: string[]; sources: st
 export function NrAnswer({ text, streaming = false }: { text: string; streaming?: boolean }) {
   const t = useReaderText()
   const { paragraphs, sources } = nrAnswerParts(text)
-  return <div className="nr-card-answer" data-testid="nr-card-answer">
-    {paragraphs.map((paragraph, i) => <p key={i}><NrInline text={paragraph} />{streaming && i === paragraphs.length - 1 && !sources.length && <NrStreamCaret />}</p>)}
+  return <>
+    <div className="nr-card-answer" data-testid="nr-card-answer">
+      {paragraphs.map((paragraph, i) => <p key={i}><NrInline text={paragraph} />{streaming && i === paragraphs.length - 1 && !sources.length && <NrStreamCaret />}</p>)}
+    </div>
     {sources.length > 0 && <div className="nr-card-sources">
       {sources.map((source, i) => <div key={i} className="nr-card-source" data-testid="nr-card-source"><span className="nr-card-source-word">{t('nr.ai.source')} · </span><NrInline text={source} /></div>)}
     </div>}
-  </div>
+  </>
 }
 
 export type NrStreamState = 'loading' | 'streaming' | 'ready' | 'error'

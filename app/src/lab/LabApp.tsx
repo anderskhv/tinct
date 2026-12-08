@@ -7511,6 +7511,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const hrefs = nrAi.nrGuestLimitHrefs()
     return <nrAi.NrGuestLimitLine createHref={hrefs.create} signInHref={hrefs.signIn} onLeave={() => notePlace('hide')} />
   })() : null
+  // Catch me up in the notes column (R-104): beside its chapter's head while the head is on screen (F181), else at the
+  // column's foot (F182).
+  const nrCatchUpAnchors = useRef(new Map<number, { element: () => Element | null; columnFoot: true }>())
+  const nrCatchUpAnchor = (chapterNumber: number) => {
+    let anchor = nrCatchUpAnchors.current.get(chapterNumber)
+    if (!anchor) {
+      anchor = { columnFoot: true, element: () => [...document.querySelectorAll(`[data-testid="nr-chapter-head"][data-chapter="${chapterNumber}"] .nr-primer-run`)]
+        .find(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.top > 56 && r.bottom < window.innerHeight }) ?? null }
+      nrCatchUpAnchors.current.set(chapterNumber, anchor)
+    }
+    return anchor
+  }
   const nrSourceOf = () => userBook
     ? { kind: 'own-text' as const, bookId: userBook.bookId, ownHex: userBook.hex, converter: userBook.edition.converter, editionKey: ownSourceEditionKey(userBook.edition) as 'own' | 'own-en' | 'own-da' }
     : { kind: 'catalogue' as const, bookId: book.bookId || 'bible' }
@@ -8645,7 +8657,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {!frontispieceVisible && nrAi && superSheet === 'catchup' && !userBook && !book.chaptersProvisional && <nrAi.NrCatchUpCard
         key={catchUpOpenedAt}
         placement={nrAi.nrCardPlacement(nrLayout)}
-        anchor={nrLayout === 'margin' ? { ...nrPassageAnchor(`catch-up:${catchUpOpenedAt}`, [{ chapterNumber: book.chapterNumber, range: { paragraphIndex: Math.max(0, placeRef.current.paragraphIndex), fromWord: placeRef.current.wordIndex ?? 0, toWord: (placeRef.current.wordIndex ?? 0) + 2 } }]), id: undefined, onPlaced: undefined } : undefined}
+        anchor={nrLayout === 'margin' ? nrCatchUpAnchor(book.chapterNumber) : undefined}
         bookId={book.bookId || 'bible'} editionKey={readerEditionKey} bookTitle={book.bookTitle}
         chapters={book.chapters} sections={book.sections}
         chapterNumber={book.chapterNumber} chapterTitle={book.chapterTitle}
