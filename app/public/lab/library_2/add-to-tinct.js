@@ -13,6 +13,13 @@ import {paperCover,ownCoverImage} from '../book-cover.js?v=20261009owncover';
 import {shortTitle} from '../book-title.js?v=20261009owncover';
 import {addToTinctEnabled,isPublicBookId,modernEditionsEnabled,groupSearchResults,freeRow,importSource,personName,inTinct,mergePublicBooks,PUBLIC_BOOKS_INDEX_URL,PUBLIC_BOOKS_INDEX_FETCH,IMPORT_LANGUAGES,REGISTRY_GUTENBERG_IDS} from '../public-books.js?v=20261009rel10';
 import {sharedReaderEnabled} from '../shared-reader-activation.js?v=20261023activate';
+// The new reader's switch (docs/design/reader-redesign/build/FLAG.md § 3): read and stripped from the address here,
+// so a book opened from the library carries it into the reader; it decides only the opening motion (app.js).
+import {applyNewReaderFromUrl,newReaderEnabled} from '../new-reader-activation.js?v=20261208s6';
+try{applyNewReaderFromUrl();}catch{}
+let newReaderOnce=null;
+/** Whether the new reader is on for this device (read once per page load, FLAG.md § 3 rule 4). */
+export const newReaderOn=()=>{if(newReaderOnce===null){try{newReaderOnce=sharedReaderEnabled(location.search)&&newReaderEnabled((()=>{try{return localStorage;}catch{return null;}})());}catch{newReaderOnce=false;}}return newReaderOnce;};
 import {addEngine,loadFileEngine,pasteTooLong,pasteBook,savePastedText,keepOwnFile,noteAdded,draftFromLink,isFileLink,importFile} from './own-add.js?v=20261111link';
 import {pasteBox} from './paste-box.js?v=20261109add3';
 import {htmlText} from './paste-text.js?v=20261109add3';

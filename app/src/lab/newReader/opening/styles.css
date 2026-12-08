@@ -216,7 +216,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-sep { color: inherit; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-quiet { margin: 12px auto 0; max-width: 507px; text-align: center; font: italic 400 15.5px / 1.45 var(--nr-font-book); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-quiet .nr-notice { font: inherit; color: var(--nr-meta); white-space: normal; animation: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-quiet .nr-notice-action { letter-spacing: .14em; color: var(--nr-accent); white-space: normal; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-quiet .nr-notice .nr-notice-action { letter-spacing: .14em; color: var(--nr-accent); white-space: normal; }
 
 /* The author block, set apart from the introduction by a hairline (rule 15.4). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-author {
@@ -318,7 +318,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-author-line { font-size: 17.5px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-author-years { display: block; margin: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-author-note { font-size: 14.5px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-intro-head { font-size: 16px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-intro-head { font-size: 16px; margin-bottom: 10px; }
 
 /* ── Chapter 1 right after the introduction: still full screen until the first turn (N-48) ─────────────────────── */
 

@@ -14,9 +14,9 @@ import {loadCatalogueData,loadCatalogue,libraryBook,attachCatalogue,loadIntroduc
 import {drawSceneLife,drawSceneFilm,scenePainting,sceneLifeBoxes} from './scene-life.js?v=20261021still';
 import {mountSceneVideo} from './scene-video.js?v=20261001v4';
 import {categories,eras,metadata} from './taxonomy.js?v=20261120shelf';
-import {clamp,ease,mix,destination,bookPages,orbFrame,sceneCrop,panelBounds,TUCK,tuckAt,tuckStep,tuckRelease,tuckSettled,tuckShape,tuckRestY,tuckCovers} from './motion.js?v=20261112winopen';
+import {clamp,ease,mix,destination,bookPages,orbFrame,sceneCrop,panelBounds,TUCK,tuckAt,tuckStep,tuckRelease,tuckSettled,tuckShape,tuckRestY,tuckCovers,NEW_OPENING,newOpeningFrame,newOpeningPhoneFrame} from './motion.js?v=20261208s6';
 import {renderBookMetadata,readingTime,bookCategory} from './book-metadata.js?v=20261120shelf';
-import {enabled as addEnabled,warmFreeSearch,borrowFromCatalogue,renderSearchGroups,tinctRow,addEngine,paperCover,appendOwnShelf,setAddBusy,syncSearchAddFile,syncLibraryAdd,syncShelfAdd,confirmDeleteUpload,deleteUpload,editOwnBookDetails,ownTableId,ownBookCard,shelfMenu,shelfMenuOpenIn,afterShelfMenu,closeShelfMenus,shelfAction,READ_LATER,OFF_READING,ADD_PARAM,PREMIUM_PAGE,resetAddAccess,canAdd,finishAdd,openFileEntry} from './add-to-tinct.js?v=20261120shelf';
+import {newReaderOn,enabled as addEnabled,warmFreeSearch,borrowFromCatalogue,renderSearchGroups,tinctRow,addEngine,paperCover,appendOwnShelf,setAddBusy,syncSearchAddFile,syncLibraryAdd,syncShelfAdd,confirmDeleteUpload,deleteUpload,editOwnBookDetails,ownTableId,ownBookCard,shelfMenu,shelfMenuOpenIn,afterShelfMenu,closeShelfMenus,shelfAction,READ_LATER,OFF_READING,ADD_PARAM,PREMIUM_PAGE,resetAddAccess,canAdd,finishAdd,openFileEntry} from './add-to-tinct.js?v=20261120shelf';
 import {takeHandoffFiles,peekPasteHandoff} from '../addbook/js/file-handoff.js?v=20261109bulk';
 import {openOwnStart} from './own-start.js?v=20261109add3';
 import {librarySearch} from './library-search.js?v=20261113dasearch';
@@ -403,7 +403,48 @@ let introExpanded=false,introProgress=null;
 // Another book's introduction from inside one (a suggested prerequisite): close this one, then open that one.
 async function openLibraryBook(id){let book=books.find(b=>b.id===id);if(!book){const entry=(await loadCatalogueData()).books.find(b=>b.id===id&&b.discoveryAvailable!==false);if(!entry)return;book=libraryBook(entry);attachCatalogue(book,entry);books.push(book);}if(activeBook?.id===id||closing)return;if(activeBook)await closeBook();const canvas=all('canvas[data-book]').find(c=>c.dataset.book===id&&c.getClientRects().length)||$('hero-book').querySelector('canvas');await openBook(book,canvas);}
 // While a book opens it has the connection: the optional warming waits until its introduction is open (quiet-loads.js).
-async function openBook(book,canvas){if(activeBook)return;const release=quiet.hold();try{await openingBook(book,canvas);}finally{release();}}
+async function openBook(book,canvas){if(activeBook)return;if(newReaderOn())return openNewReaderBook(book,canvas);const release=quiet.hold();try{await openingBook(book,canvas);}finally{release();}}
+// The new reader only (its switch on, docs/design/reader-redesign DESIGN-RULES 1.2a, 15.1, 15.7): a book already begun
+// opens straight at the reader's place; a first opening comes forward and opens onto the reader's title page (MOTION
+// M-01, M-02), which the hand-off's `firstOpening` asks the reader to show. Nothing here runs with the switch off.
+let newOpening=null;
+async function openNewReaderBook(book,canvas){
+ if(newOpening||leaving)return;newOpening={};leaving=true;
+ const done=()=>{newOpening=null;leaving=false;};
+ let href;try{href=await readerDestination(book,null);if(!opensReader(href))throw new Error('Reader unavailable');}catch{done();notice('This book could not open. Please try again.');return;}
+ let first=false;
+ try{const key='tinct:lab-reader-handoff',handoff=JSON.parse(sessionStorage.getItem(key)||'null');if(handoff&&handoff.kind==='open-reader'&&!handoff.savedPlace){handoff.firstOpening=true;sessionStorage.setItem(key,JSON.stringify(handoff));first=true;}}catch{}
+ rememberVisit({featured:featured.id});
+ if(!first||!canvas){document.body.classList.add('leaving');location.assign(href);return;}
+ // The title page's files start now, so they are there when the motion ends (N-49).
+ for(const url of [`/lab/library_2/intro-data/${encodeURIComponent(book.id)}.json?v=20261112onesentence`,`/lab/library_2/primer-data/${encodeURIComponent(book.id)}.en.json`,'/lab/library_2/author-images.json?v=20260929reviewed'])fetch(url).catch(()=>{});
+ const W=innerWidth,H=innerHeight,spread=!destination(W,H).tour,source=rectOf(canvas);
+ const layer=el('div','nr-opening');layer.dataset.motion=spread?'M-01':'M-02';layer.setAttribute('aria-hidden','true');
+ layer.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:auto;';
+ const room=el('div');room.style.cssText=`position:absolute;inset:0;opacity:0;background:${spread?'radial-gradient(120% 90% at 50% 35%,#25281f,#111310)':'#ede8dc'}`;
+ const book3d=el('div');book3d.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;perspective:2600px;';
+ const paper=el('div');paper.style.cssText='position:absolute;inset:0;background:#ede8dc;box-shadow:0 10px 24px rgba(8,4,2,.3),0 24px 46px rgba(8,4,2,.4);';
+ const cover=el('canvas');cover.width=canvas.width;cover.height=canvas.height;try{cover.getContext('2d').drawImage(canvas,0,0);}catch{}
+ cover.style.cssText='position:absolute;inset:0;width:100%;height:100%;transform-origin:0 50%;backface-visibility:hidden;';
+ const back=el('div');back.style.cssText='position:absolute;inset:0;background:#ede8dc;transform-origin:0 50%;transform:rotateY(180deg);backface-visibility:hidden;';
+ const leaf=el('div');leaf.style.cssText='position:absolute;inset:0;transform-style:preserve-3d;transform-origin:0 50%;';leaf.append(back,cover);
+ book3d.append(paper,leaf);layer.append(room,book3d);document.body.append(layer);
+ canvas.style.visibility='hidden';
+ const total=reduced.matches?200:spread?NEW_OPENING.spreadTotal:NEW_OPENING.phoneTotal,start=performance.now();
+ let finished=false;
+ const finish=()=>{if(finished)return;finished=true;room.style.opacity='1';document.body.classList.add('leaving');location.assign(href);};
+ const skip=()=>finish();addEventListener('keydown',skip,{once:true});layer.addEventListener('pointerdown',skip,{once:true});addEventListener('wheel',skip,{once:true,passive:true});
+ const frame=now=>{
+  if(finished)return;const t=now-start;
+  if(reduced.matches){room.style.opacity=String(clamp(t/200,0,1));book3d.style.opacity='0';}
+  else if(spread){const f=newOpeningFrame(source,W,H,t);room.style.opacity=String(f.room);book3d.style.transform=`translate(${f.x}px,${f.y}px)`;book3d.style.width=`${f.w}px`;book3d.style.height=`${f.h}px`;leaf.style.transform=`rotateY(${f.angle}deg)`;}
+  else{const f=newOpeningPhoneFrame(source,W,H,t);room.style.opacity=String(f.room);book3d.style.transform=`translate(${f.x}px,${f.y}px)`;book3d.style.width=`${f.w}px`;book3d.style.height=`${f.h}px`;paper.style.display='none';}
+  if(t>=total){finish();return;}
+  requestAnimationFrame(frame);
+ };
+ requestAnimationFrame(frame);
+ addEventListener('pageshow',event=>{if(event.persisted){layer.remove();canvas.style.visibility='';document.body.classList.remove('leaving');done();}},{once:true});
+}
 async function openingBook(book,canvas){if(menuOpen)setMenu(false);const editionReady=readingApi().then(async api=>({main:(await api.initialEdition?.(book.id))??null,compare:(await api.initialCompareEdition?.(book.id))??null}));editionReady.catch(()=>{});try{const catalogue=(await loadCatalogueData()).books,entry=catalogue.find(b=>b.id===book.id);if(entry)attachCatalogue(book,entry);await Promise.all([ensureCover(book,COVER_OPEN_PX),loadIntroduction(book),loadPrimer(book).then(()=>{for(const item of book.primer?.prerequisites||[])if(item.bookId&&!catalogue.some(b=>b.id===item.bookId&&b.discoveryAvailable!==false))item.bookId=null;}).catch(()=>{book.opening=null;book.primer=null;}),loadAuthorFlap(book.id).then(images=>{book.authorImages=images;}).catch(()=>{book.authorImages=[];})]);}catch{notice('This book could not load. Please try again.');return;}if(activeBook)return;warmSheet(book.id);activeBook=book;pushLayer('book');introExpanded=false;introProgress=null;$('turning-cover').style.setProperty('--cover-tone',book.coverTone);sourceCanvas=canvas;sourceRect=rectOf(canvas);openedFromSearch=searchOpen;if(openedFromSearch){$('search-input').blur();$('search-panel').inert=true;}reading=false;readerProgress=0;tourProgress=0;setSlip(book);$('book-slip').scrollTop=0;$('slip-content').scrollTop=0;updateSaveButton();currentTab='preface';bookProgress=0;renderIntro();settleEdition(book,editionReady);paintCover($('moving-cover'),book.id);$('book-overlay').hidden=false;bookOpenMemory(true);sourceCanvas.style.visibility='hidden';drawBook(0);syncLock();updateLibrarianContext();await animateBook(1);if(activeBook!==book||closing)return;dispatchEvent(new CustomEvent('tinct:funnel',{detail:{name:'book_intro_viewed',props:{book_id:book.id}}}));resetIntroScroll();(destination(innerWidth,innerHeight).tour?$('slip-next'):screenBack).focus({preventScroll:true});}
 async function closeBook(){if(!activeBook||closing)return;dropLayer('book');closing=true;screenBack.hidden=true;if(mode!=='minimized')minimize();if(readerProgress)await animateReader(0);if(tourProgress)await animateTour(0);const returnToSearch=openedFromSearch;sourceRect=rectOf(sourceCanvas);await animateBook(0);$('book-overlay').hidden=true;bookOpenMemory(false);sourceCanvas.style.visibility='';const focus=sourceCanvas.closest('button')||sourceCanvas.parentElement;activeBook=null;sourceCanvas=null;closing=false;if(returnToSearch){$('search-panel').inert=false;openedFromSearch=false;}syncLock();updateLibrarianContext();focus.focus({preventScroll:true});dispatchEvent(new Event('library2:overlayclosed'));if(collectionChoice!=='home'&&!returnToSearch){renderCollection();$('collection-back').focus({preventScroll:true});}}
 function animateTour(to){if(tourAnimation)cancelAnimationFrame(tourAnimation);resolveTourAnimation?.();const from=tourProgress,start=performance.now();return new Promise(resolve=>{resolveTourAnimation=resolve;function step(now){const t=reduced.matches?1:clamp((now-start)/550,0,1);tourProgress=t===1?to:mix(from,to,t);drawBook(1);if(t<1)tourAnimation=requestAnimationFrame(step);else{tourAnimation=null;resolveTourAnimation=null;resolve();}}tourAnimation=requestAnimationFrame(step);});}

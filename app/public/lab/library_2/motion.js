@@ -21,6 +21,27 @@ export function bookFrame(source,target,t,viewWidth=Infinity){t=clamp(t,0,1);con
 // paper grew, whenever the cover's shape differs from the page's (iPhone QA, 2026-10-14).
 // Opened, the flap keeps at least its own height (the compact tour, #173).
 export function bookPages(source,target,t,flap=target,viewWidth=Infinity){const f=bookFrame(source,target,t,viewWidth);const height=f.h/f.scale;const backHeight=clamp(t,0,1)===1?Math.max(flap.h,height):height;return {frame:f,height,backHeight,paper:{x:f.x,y:f.y,w:target.w*f.scale,h:f.h},back:{x:f.x-flap.w*f.scale,y:f.y,w:flap.w*f.scale,h:backHeight*f.scale}};}
+// The new reader's first opening (docs/design/reader-redesign/spec/MOTION.md M-01, M-02; DESIGN-RULES 15.1, 1.2a),
+// used only with the new reader's switch on. M-01 (a spread fits): the closed book, the size of the title page's
+// right page, flies from its place on the shelf to half a page left of that page (0–760 ms, `fly`), then its cover
+// swings open about the spine onto the left page while the book slides half a page right (760–1740 ms, `swing`),
+// the room fading in under it. M-02 (phone, one pane): the cover grows to fill the screen (0–520 ms, `fly`), then
+// turns away to the left (520–840 ms, `turn`). Times in ms; `t` is the time since the start.
+export const NEW_OPENING={spreadTotal:1880,flyEnd:760,openEnd:1740,phoneGrow:520,phoneTotal:840};
+const fly=t=>1-Math.pow(1-t,3),swing=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+/** The title page's spread in a window w × h, as the reader draws it full screen (book 90 px down, 1312 px at most). */
+export function newOpeningSpread(w,h){const bw=Math.min(1312,w-128),bh=h-180;return {x:(w-bw)/2,y:90,w:bw,h:bh,page:bw/2};}
+/** M-01 at time t: the closed book's box, the cover's turn (0..-180 deg), the room's opacity, the book's slide. */
+export function newOpeningFrame(source,w,h,t){
+ const s=newOpeningSpread(w,h),target={x:s.x+s.page-s.page/2,y:s.y,w:s.page,h:s.h};
+ const f=fly(clamp(t/NEW_OPENING.flyEnd,0,1)),o=swing(clamp((t-NEW_OPENING.flyEnd)/(NEW_OPENING.openEnd-NEW_OPENING.flyEnd),0,1));
+ return {x:mix(source.x,target.x,f)+o*s.page/2,y:mix(source.y,target.y,f),w:mix(source.w,target.w,f),h:mix(source.h,target.h,f),angle:-180*o,room:fly(clamp(t/NEW_OPENING.flyEnd,0,1)),cloth:clamp((t-NEW_OPENING.flyEnd)/196,0,1)};
+}
+/** M-02 at time t: the cover grows to the screen, then slides off to the left. */
+export function newOpeningPhoneFrame(source,w,h,t){
+ const g=fly(clamp(t/NEW_OPENING.phoneGrow,0,1)),l=swing(clamp((t-NEW_OPENING.phoneGrow)/(NEW_OPENING.phoneTotal-NEW_OPENING.phoneGrow),0,1));
+ return {x:mix(source.x,0,g)-l*w,y:mix(source.y,0,g),w:mix(source.w,w,g),h:mix(source.h,h,g),room:g};
+}
 export function orbFrame(a,b,t){const p=ease(clamp(t,0,1));return {x:mix(a.x,b.x,p),y:mix(a.y,b.y,p),size:mix(a.size,b.size,p)};}
 export function sceneCrop(w,h,iw,ih,focus=.5){const scale=Math.max(w/iw,h/ih);const sw=w/scale,sh=h/scale;return {x:clamp((iw-sw)*focus,0,iw-sw),y:0,w:sw,h:sh,scale};}
 export function panelBounds(rect,w,h){const width=clamp(rect.w,Math.min(320,w-24),w-24),height=clamp(rect.h,Math.min(440,h-24),h-24);return {x:clamp(rect.x,12,w-width-12),y:clamp(rect.y,12,h-height-12),w:width,h:height};}
