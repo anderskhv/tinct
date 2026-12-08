@@ -272,6 +272,15 @@
     16
    ],
    "reason": "ERRATA (tokens/inconsistencies.md row 13): the audio frames draw the chapter head rule at opacity .9; built at opacity 1 (rule 2.3)."
+  },
+  {
+   "rect": [
+    104,
+    56,
+    24,
+    786
+   ],
+   "reason": "ERRATA row 27 (rule 3.2): the audio frames draw Dark from their own greys; built from the Dark tokens. The picture shades the sheet along its spine (down to #17181a); the Dark token --nr-sheet-spine is none."
   }
  ]
 }

@@ -234,8 +234,7 @@
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-line {
   justify-content: center;
   flex-wrap: wrap;
-  row-gap: 2px;
-  gap: 7px;
+  gap: 2px 7px;
   white-space: normal;
   text-align: center;
   line-height: 1.35;
@@ -339,3 +338,5 @@
 [data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-body { overflow: auto; min-height: 0; }
 [data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-head { padding: 5px 20px 9px; }
 [data-new-reader="1"] .nr-sheet-grab { width: 38px; height: 5px; border-radius: 3px; background: var(--nr-grab); margin: 9px auto 0; flex: none; }
+/* The phone ■ stands where the ▶'s triangle stood (F231, F249: its centre 3 px right of the glyph box's centre). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-play[data-state="stop"] svg { transform: translateX(3px); }

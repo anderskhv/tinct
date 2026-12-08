@@ -226,10 +226,10 @@ const savedCatchesUp = page => waitFor(page, s => {
 
 // ── Phone (WebKit, iPhone 13) ────────────────────────────────────────────────────────────────────────────────────
 // TINCT_PHONE_CHROMIUM=1: a machine without WebKit runs the phone cases in Chromium with the iPhone's viewport and touch.
-const phoneBrowser = await markInternal(process.env.TINCT_PHONE_CHROMIUM
+const phoneBrowser = process.env.TINCT_AUDIO_T1_ONLY ? null : await markInternal(process.env.TINCT_PHONE_CHROMIUM
   ? await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM || undefined, args: ['--mute-audio'] })
   : await webkit.launch({ headless: true }))
-try {
+if (phoneBrowser) try {
   // 1. Hands-free listening, then the page dies with no warning.
   {
     const context = await newContext(phoneBrowser, 'phone-kill', { ...devices['iPhone 13'] })
@@ -332,10 +332,36 @@ try {
   {
     const guest = await newContext(browser, 'desktop-trial', { viewport: { width: 1440, height: 900 } }, 296)
     const opened = await openReader(guest)
+    const trialAt = () => opened.page.evaluate(() => localStorage.getItem('tinct:lab-listen-trial'))
+    if (process.env.TINCT_AUDIO_TIMELINE) await opened.page.evaluate(() => {
+      const log = window.__t1 = []
+      const t0 = performance.now()
+      const set = Storage.prototype.setItem
+      Storage.prototype.setItem = function (k, v) { if (k === 'tinct:lab-listen-trial') log.push(`${Math.round(performance.now() - t0)} trial ${v} ${new Error().stack.split('\n').slice(2, 6).map(l => l.trim().slice(0, 60)).join(' | ')}`); return set.call(this, k, v) }
+      let last = ''
+      new MutationObserver(() => {
+        const now = `${document.querySelector('[data-testid="lab-root"]')?.dataset.playing} ${document.querySelector('[data-testid="nr-ribbon-message"]')?.textContent || '-'} ${document.body.textContent.includes('to keep listening') ? 'SHEET' : ''}`
+        if (now !== last) { last = now; log.push(`${Math.round(performance.now() - t0)} ${now}`) }
+      }).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true })
+    })
+    if (process.env.TINCT_AUDIO_TIMELINE) console.log('trial before ▶', await trialAt())
     await opened.page.getByTestId('nr-header-play').click()
-    const ended = await opened.page.waitForFunction(() => /free minutes/i.test(document.querySelector('[data-testid="nr-ribbon-message"]')?.textContent || ''), null, { timeout: 45000 }).then(() => true, () => false)
+    // The interface follows the edition's language (Danish here): the line is found by its link, not its words.
+    const timeline = []
+    const sheetShown = () => opened.page.getByText('Create a free account to keep listening').isVisible().catch(() => false)
+    let ended = false
+    for (let i = 0; i < 90 && !ended; i++) {
+      await opened.page.waitForTimeout(i < 10 ? 100 : 500)
+      const now = await look(opened.page)
+      const line = await opened.page.locator('[data-testid="nr-ribbon-message"]').textContent().catch(() => null)
+      ended = await opened.page.locator('[data-testid="nr-ribbon-action"][data-action="account"]').isVisible().catch(() => false)
+      timeline.push(`${i} ${(await trialAt()) || ''} ${now.playing ? 'playing' : 'stopped'} ${line || '-'}${await sheetShown() ? ' SHEET' : ''}`)
+    }
+    await opened.page.waitForTimeout(1500)
     const state = await look(opened.page)
-    const sheet = await opened.page.getByText('Create a free account to keep listening').isVisible().catch(() => false)
+    const sheet = await sheetShown()
+    if (process.env.TINCT_AUDIO_TIMELINE) console.log(timeline.join('\n'))
+    if (process.env.TINCT_AUDIO_TIMELINE) console.log((await opened.page.evaluate(() => window.__t1 || [])).join('\n'))
     ok('desktop T1: the five minutes run out while playing; the ribbon says so and the voice stops', ended && !state.playing, { ended, playing: state.playing })
     ok('desktop T1: no account sheet opens by itself (N-47)', !sheet)
     ok('desktop T1: the ribbon\'s one link opens the account sheet', await opened.page.locator('[data-testid="nr-ribbon-action"][data-action="account"]').click().then(() => opened.page.getByText('Create a free account to keep listening').isVisible()).catch(() => false))

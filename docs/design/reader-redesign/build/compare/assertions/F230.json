@@ -340,12 +340,21 @@
   },
   {
    "rect": [
-    944,
-    468,
-    104,
-    290
+    936,
+    446,
+    122,
+    312
    ],
    "reason": "ERRATA F228–F232 (rule 13.2): the frame draws eight speeds; built eleven in the same row style, so the tray is 93 px taller and its rows stand elsewhere."
+  },
+  {
+   "rect": [
+    104,
+    56,
+    24,
+    786
+   ],
+   "reason": "ERRATA row 27 (rule 3.2): the audio frames draw Dark from their own greys; built from the Dark tokens. The picture shades the sheet along its spine (down to #17181a); the Dark token --nr-sheet-spine is none."
   }
  ]
 }

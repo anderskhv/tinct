@@ -5651,9 +5651,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       setReturnTo('reading')
       setPeekBook(false)
     }
-    audioAccountRequiredRef.current = true
-    // The new reader: the ribbon says the five minutes are used, with its one link (N-47); no sheet opens by itself.
+    // The new reader: the ribbon says the five minutes are used, with its one link (N-47); no sheet opens by itself,
+    // now or at the next ▶ (which meets the used day and says so again in startHearing).
     if (newReader) { setNrTrialLine(true); return }
+    audioAccountRequiredRef.current = true
     setAccountPrompt({ action: 'audio' })
   }
 

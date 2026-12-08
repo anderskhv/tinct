@@ -113,3 +113,24 @@ Format as in `../QUESTIONS.md`. Numbered Q-S5-nn so they do not collide with oth
 - What I chose (`harness.d/s5-audio.js`): every paragraph before `at` is ready; in the paragraph holding `at`, the sentence groups after it are not ready; the voice plays to the word at `at`, holds there for 300 ms, and its clip ends; the reader's next request for that paragraph answers the fixture's failure. Production stops, and the new reader keeps the trail to the last word heard with that word washed (Q-S5-11). The media mock reads a clip from the element's `src` first (its `currentSrc` lags a clip behind until the browser has loaded it).
 - Why: README § 5 step 4.
 - Cost to change later: small
+
+## Q-S5-16 — A guest's five minutes run out at the fixture's word (F248, F249)
+- Slice / frames: S5 · F248, F249
+- What was unclear: the frames draw the trail up to a word with "5 free minutes used today" on the ribbon, while the fixture seeds a day already used, so production refuses ▶ before a word is heard. The state page's clock is frozen, so the reader cannot count the five minutes itself.
+- What I chose (`harness.d/s5-audio.js`): with `at`, the voice plays to `at`; the day is then marked used and the ribbon's disc pressed (a pause), and pressed again only if the line has not shown, as a guest does; production then says the minutes are used. With the switch on, the trial's end no longer flags "account required", so no account sheet opens by itself at the end or at the next ▶ (N-47); the ribbon's link opens it. `check-new-reader-audio.mjs` T1 runs the real count on a real clock.
+- Why: README § 5 step 4; N-47.
+- Cost to change later: small
+
+## Q-S5-17 — Accepted regions in the Dark audio frames
+- Slice / frames: S5 · F216, F217, F230
+- What was unclear: the Dark audio frames are drawn from their own greys (ERRATA row 27, `tokens/inconsistencies.md` row 1): the margin sheet shaded along its spine, the spread's cloth lit from its left edge. The Dark tokens have no sheet spine and a flat cloth.
+- What I chose: built from the Dark tokens; the strip along the sheet's spine (F216, F230) and the cloth's left end at the top and under the ribbon (F217) are accepted regions citing row 27.
+- Why: README § 4 (an erratum ranks above the picture).
+- Cost to change later: small
+
+## Q-S5-18 — The phone's second page starts seven words later than the picture (F243, F244)
+- Slice / frames: S5 · F243, F244
+- What was unclear: F244 washes "Coenties", the picture's first word of page 2; the built phone page 1 (S1's paginator) holds seven more words, so page 2 starts at "northward." and ▶ on it starts there (1:51, not 1:49).
+- What I chose: nothing in S5: the voice starts at the page's first word as production does; the pagination is S1's. The two frames fail on that word and time.
+- Why: README § 5 step 3.
+- Cost to change later: small

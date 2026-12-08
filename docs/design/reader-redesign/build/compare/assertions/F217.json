@@ -282,5 +282,24 @@
    "text": "desks."
   }
  ],
- "accept": []
+ "accept": [
+  {
+   "rect": [
+    52,
+    84,
+    120,
+    16
+   ],
+   "reason": "ERRATA row 27 (rule 3.2): the audio frames draw Dark from their own greys; built from the Dark tokens. The picture lights the cloth from its left edge; the Dark cloth is built flat."
+  },
+  {
+   "rect": [
+    52,
+    812,
+    120,
+    68
+   ],
+   "reason": "ERRATA row 27 (rule 3.2): the audio frames draw Dark from their own greys; built from the Dark tokens. The picture lights the cloth from its left edge; the Dark cloth is built flat."
+  }
+ ]
 }
