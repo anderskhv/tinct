@@ -1,0 +1,380 @@
+{
+ "frame": "F170",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the fixture theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "1 · Loomings ∨",
+   "box": {
+    "x": 119.75,
+    "y": 57.5,
+    "width": 125.5,
+    "height": 27
+   }
+  },
+  {
+   "name": "progress line",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "page 1 of 20 · 0% of chapter",
+   "box": {
+    "x": 0,
+    "y": 801,
+    "width": 390,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 627
+   }
+  },
+  {
+   "name": "chapter head",
+   "selector": "[data-testid=\"nr-chapter-head\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 140.25
+   }
+  },
+  {
+   "name": "drawn initial",
+   "selector": "[data-testid=\"nr-initial\"]",
+   "box": {
+    "x": 26,
+    "y": 282.75,
+    "width": 62,
+    "height": 62
+   }
+  },
+  {
+   "name": "primer line",
+   "selector": "[data-testid=\"nr-primer-line\"]",
+   "text": "⁂ primer · summary",
+   "box": {
+    "width": 338,
+    "height": 21
+   }
+  },
+  {
+   "name": "the Audio settings panel",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"]",
+   "box": {
+    "x": 0,
+    "width": 390
+   },
+   "style": {
+    "background-color": "token:nr-paper"
+   }
+  },
+  {
+   "name": "t in the top bar, with its name (rule 17.2)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "no Aa on the phone (rule 7.2)",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "count": 0
+  },
+  {
+   "name": "the top bar play control draws ▶",
+   "selector": "[data-testid=\"nr-header-play\"]",
+   "attrs": {
+    "data-state": "play"
+   }
+  },
+  {
+   "name": "no join on the phone (rule 9.2b)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "count": 0
+  },
+  {
+   "name": "the panel title",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-panel-title\"]",
+   "text": "Audio settings",
+   "box": {
+    "x": 51,
+    "y": 184,
+    "height": 29
+   }
+  },
+  {
+   "name": "a back arrow at top-left (rule 9.5)",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-panel-back\"]",
+   "text": "←",
+   "box": {
+    "x": 20,
+    "y": 187
+   }
+  },
+  {
+   "name": "× closes the panel",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-panel-close\"]",
+   "text": "×",
+   "attrs": {
+    "aria-label": "Close"
+   }
+  },
+  {
+   "name": "Audiobook version row",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-settings-row\"][data-row=\"audiobook-version\"] [data-testid=\"nr-settings-row-label\"]",
+   "text": "Audiobook version",
+   "style": {
+    "font-size": "15px",
+    "color": "token:nr-ink"
+   }
+  },
+  {
+   "name": "its value",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-settings-row\"][data-row=\"audiobook-version\"] [data-testid=\"nr-settings-row-value\"]",
+   "text": "Follow main version"
+  },
+  {
+   "name": "the section \"VOICE\"",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-panel-section\"][data-section=\"voice\"]",
+   "text": "VOICE",
+   "domText": "Voice",
+   "box": {
+    "x": 20,
+    "y": 297.25
+   }
+  },
+  {
+   "name": "the section \"SPEED\"",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-panel-section\"][data-section=\"speed\"]",
+   "text": "SPEED",
+   "domText": "Speed"
+  },
+  {
+   "name": "four voices as rows (N-22)",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-voice-row\"]",
+   "count": 4
+  },
+  {
+   "name": "voice row 1: Helios",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-voice-row\"]",
+   "index": 0,
+   "attrs": {
+    "data-voice": "m",
+    "aria-checked": "true"
+   }
+  },
+  {
+   "name": "Helios: name",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-voice-row\"][data-voice=\"m\"] [data-testid=\"nr-voice-name\"]",
+   "text": "Helios",
+   "style": {
+    "font-size": "15px",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 20,
+    "y": 330.25
+   }
+  },
+  {
+   "name": "Helios: persona",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-voice-row\"][data-voice=\"m\"] [data-testid=\"nr-voice-persona\"]",
+   "text": "male",
+   "domText": "Male",
+   "style": {
+    "font-size": "14px",
+    "color": "token:nr-meta"
+   }
+  },
+  {
+   "name": "voice row 2: Ara",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-voice-row\"]",
+   "index": 1,
+   "attrs": {
+    "data-voice": "f",
+    "aria-checked": "false"
+   }
+  },
+  {
+   "name": "Ara: name",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-voice-row\"][data-voice=\"f\"] [data-testid=\"nr-voice-name\"]",
+   "text": "Ara",
+   "style": {
+    "font-size": "15px",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 20,
+    "y": 376.25
+   }
+  },
+  {
+   "name": "Ara: persona",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-voice-row\"][data-voice=\"f\"] [data-testid=\"nr-voice-persona\"]",
+   "text": "female",
+   "domText": "Female",
+   "style": {
+    "font-size": "14px",
+    "color": "token:nr-meta"
+   }
+  },
+  {
+   "name": "voice row 3: Orion",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-voice-row\"]",
+   "index": 2,
+   "attrs": {
+    "data-voice": "orion",
+    "aria-checked": "false"
+   }
+  },
+  {
+   "name": "Orion: name",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-voice-row\"][data-voice=\"orion\"] [data-testid=\"nr-voice-name\"]",
+   "text": "Orion",
+   "style": {
+    "font-size": "15px",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 20,
+    "y": 422.25
+   }
+  },
+  {
+   "name": "Orion: persona",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-voice-row\"][data-voice=\"orion\"] [data-testid=\"nr-voice-persona\"]",
+   "text": "male",
+   "domText": "Male",
+   "style": {
+    "font-size": "14px",
+    "color": "token:nr-meta"
+   }
+  },
+  {
+   "name": "voice row 4: Eve",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-voice-row\"]",
+   "index": 3,
+   "attrs": {
+    "data-voice": "eve",
+    "aria-checked": "false"
+   }
+  },
+  {
+   "name": "Eve: name",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-voice-row\"][data-voice=\"eve\"] [data-testid=\"nr-voice-name\"]",
+   "text": "Eve",
+   "style": {
+    "font-size": "15px",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 20,
+    "y": 468.25
+   }
+  },
+  {
+   "name": "Eve: persona",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-voice-row\"][data-voice=\"eve\"] [data-testid=\"nr-voice-persona\"]",
+   "text": "female",
+   "domText": "Female",
+   "style": {
+    "font-size": "14px",
+    "color": "token:nr-meta"
+   }
+  },
+  {
+   "name": "the tick on Helios",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-voice-row\"][data-voice=\"m\"] [data-testid=\"nr-voice-tick\"]",
+   "style": {
+    "color": "token:nr-accent"
+   }
+  },
+  {
+   "name": "one voice ticked",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-voice-row\"][aria-checked=\"true\"]",
+   "count": 1
+  },
+  {
+   "name": "the same eleven speeds as the tray (rule 13.2)",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-speed-option\"]",
+   "count": 11
+  },
+  {
+   "name": "fastest at the top (ERRATA)",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-speed-option\"]",
+   "index": 0,
+   "text": "3×",
+   "attrs": {
+    "data-speed": "3"
+   }
+  },
+  {
+   "name": "slowest at the foot",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-speed-option\"]",
+   "index": 10,
+   "text": "0.5×",
+   "attrs": {
+    "data-speed": "0.5"
+   }
+  },
+  {
+   "name": "1× ticked",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-speed-option\"][aria-checked=\"true\"]",
+   "text": "1×",
+   "attrs": {
+    "data-speed": "1"
+   }
+  },
+  {
+   "name": "the foot line",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-panel-note\"]",
+   "text": "Every voice is AI narration.",
+   "style": {
+    "font-size": "13px",
+    "color": "token:nr-meta"
+   }
+  }
+ ],
+ "accept": []
+}
