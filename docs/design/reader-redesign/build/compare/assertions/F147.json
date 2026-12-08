@@ -635,5 +635,15 @@
    }
   }
  ],
- "accept": []
+ "accept": [
+  {
+   "rect": [
+    560,
+    846,
+    320,
+    30
+   ],
+   "reason": "rule 5.8: the line under the book is \"% of chapter\" and stays while a panel is open; the picture draws it with the chapter name, or not at all (ERRATA rule 5.8 row)"
+  }
+ ]
 }
