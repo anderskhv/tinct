@@ -26,5 +26,7 @@
     {"name": "no Aa on the phone (rule 7.2)", "selector": "[data-testid=\"nr-header-aa\"]", "count": 0},
     {"name": "no joins on the phone (rule 9.2b)", "selector": "[data-testid=\"nr-panel-join\"]", "count": 0}
   ],
-  "accept": []
+  "accept": [
+    {"rect": [120, 800, 150, 20], "reason": "rule 7.3: the foot line counts the build's own pages; this fixture pins no pagination (STATE-PAGE.md § 2), so its figures are the build's"}
+  ]
 }
