@@ -63,6 +63,31 @@
   animation: nr-card-arrive 180ms cubic-bezier(.3, 1.4, .5, 1) both;
 }
 
+/* A desktop panel from the t (catch me up on the spread, F187): the card is the panel's paper, in S2's frame. */
+[data-new-reader="1"] .nr-card.is-panel {
+  position: relative;
+  width: 100%;
+  padding: 22px 22px 18px;
+  background: var(--nr-panel);
+  border-radius: 0 0 0 var(--nr-r-panel);
+}
+[data-new-reader="1"] .nr-card.is-panel.is-folded { padding-bottom: 14px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-card-minimise {
+  appearance: none;
+  margin: 0 12px 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 400 14px var(--nr-font-ui);
+  line-height: normal;
+  letter-spacing: 0;
+  font-variant: normal;
+  color: var(--nr-placeholder);
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-card-minimise + button.nr-card-close { margin-left: 0; }
+[data-new-reader="1"] .nr-card-answer.is-catch-up { margin-top: 0; font: inherit; }
+
 /* The phone's bottom card over its scrim (rule 7.5, M-11; measurements.md § 3). */
 [data-new-reader="1"] .nr-card-scrim {
   position: fixed;

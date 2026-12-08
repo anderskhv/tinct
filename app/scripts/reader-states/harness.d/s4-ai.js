@@ -51,7 +51,10 @@
 
     if (p === '/api/lab-catch-up' && ai.kind === 'catch-up') {
       var entryReq = parse(request.body)
+      // Production names the unit, not its chapters (catchUp.ts: "ch-4", "chs-2-3"; QUESTIONS.md Q-S4-10).
       var wanted = Array.isArray(entryReq.chapters) ? entryReq.chapters : []
+      var unit = /^ch-(\d+)$/.exec(entryReq.unitId || '') || /^chs-(\d+)-(\d+)$/.exec(entryReq.unitId || '')
+      if (!wanted.length && unit) { for (var n = Number(unit[1]); n <= Number(unit[2] || unit[1]); n++) wanted.push(n) }
       var entries = (R.ai.entries || []).filter(function (e) { return wanted.indexOf(e.chapter) >= 0 })
       if (!entries.length) return H.json(200, { empty: true })
       return H.json(200, {

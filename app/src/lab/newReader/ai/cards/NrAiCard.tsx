@@ -13,6 +13,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { NrPanelFrame } from '../../panels/NrPanelFrame'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardKind, NrCardPlacement } from '../seam'
 import { nrPagePlace, type NrRect } from './placement'
@@ -47,6 +48,8 @@ export interface NrAiCardProps {
   /** The card's width on a page, from the frames (measurements.md § 2). */
   width?: number
   onClose: () => void
+  /** A desktop panel's – (catch me up, F187): the card folds to its head. */
+  minimise?: boolean
   /** The answer's body. */
   children?: ReactNode
   /** Above the answer: the reader's question, the quoted passage. */
@@ -83,7 +86,8 @@ function lineBoxes(element: Element): { first: NrRect; last: NrRect } | null {
   return { first: row(top, 'top'), last: row(bottom, 'bottom') }
 }
 
-export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, children, lead, field, after, busy = false }: NrAiCardProps) {
+export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, busy = false }: NrAiCardProps) {
+  const [folded, setFolded] = useState(false)
   const t = useReaderText()
   const ref = useRef<HTMLDivElement>(null)
   const [place, setPlace] = useState<Place | null>(null)
@@ -94,7 +98,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
 
   const measure = useCallback(() => {
     const card = ref.current
-    if (!card || placement === 'sheet') return
+    if (!card || placement === 'sheet' || placement === 'panel') return
     const target = anchor?.element()
     const lines = anchor?.lines ? anchor.lines() : target && target.isConnected ? lineBoxes(target) : null
     // The line has left the screen (a page turn, a jump): the card goes with it (M-14).
@@ -119,7 +123,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   useLayoutEffect(() => {
     measure()
     const card = ref.current
-    if (!card || placement === 'sheet') return
+    if (!card || placement === 'sheet' || placement === 'panel') return
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => measure())
     observer?.observe(card)
     const onMove = () => measure()
@@ -139,17 +143,17 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const style = placement === 'sheet' ? undefined : {
+  const style = placement === 'sheet' || placement === 'panel' ? undefined : {
     width: placement === 'page' ? width : undefined,
     left: place?.left ?? 0,
     top: place?.top ?? 0,
     visibility: place ? undefined : 'hidden' as const,
     ...(place?.arrow != null ? { '--nr-arrow-x': `${place.arrow}px` } : {}),
   }
-  const anchored = placement !== 'sheet' && anchor?.id
+  const anchored = (placement === 'page' || placement === 'column') && anchor?.id
   const card = <div
     ref={ref}
-    className={`nr-card is-${placement}`}
+    className={`nr-card is-${placement}${folded ? ' is-folded' : ''}`}
     data-testid="nr-card"
     data-kind={kind}
     data-side={place?.side}
@@ -170,16 +174,26 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
         {mark && <span className="nr-card-label-space"> </span>}
         {label}
       </span>}
+      {minimise && <button type="button" className="nr-card-minimise" data-testid="nr-card-minimise" aria-label={t('rail.minimise')} aria-expanded={!folded} onClick={() => setFolded(value => !value)}>–</button>}
       <button type="button" className="nr-card-close" data-testid="nr-card-close" aria-label={t('card.close')} onClick={() => close.current()}>×</button>
     </div>
-    {lead}
-    {children}
-    {field}
-    {after}
+    {!folded && <>
+      {lead}
+      {children}
+      {field}
+      {after}
+    </>}
   </div>
   // The notes column belongs to the margin reader's surface: the card is drawn inside it, so the surface's fades at
   // the window's top and foot (core styles.css, the page wrap's mask) fade the card too, as they fade the text.
   if (placement === 'column' && columnHost) return createPortal(card, columnHost)
+  // A desktop panel from the t (catch me up on the spread, R-104): S2's frame in S1's one panel shell, joins and all.
+  if (placement === 'panel') {
+    const windowWidth = typeof window === 'undefined' ? 1440 : window.innerWidth
+    return <NrPanelFrame panel={kind} place={{ kind: 'desktop', x: windowWidth - width, width }} scrim={null} from="icons" label={label} onClose={() => close.current()}>
+      {card}
+    </NrPanelFrame>
+  }
   if (placement !== 'sheet') return card
   return <>
     <div className="nr-card-scrim" data-testid="nr-card-scrim" aria-hidden="true" onClick={() => close.current()} />

@@ -217,8 +217,9 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-more-label { font: 500 14.5px/1.25 var(--nr-font-ui); color: var(--nr-ink); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-more-hint { grid-column: 2; margin-top: 1px; font: 400 12.5px/1.3 var(--nr-font-ui); color: var(--nr-meta); }
 
-/* The phone's More: a bottom card over the scrim (rule 7.5, 7.7; F068). */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-scrim {
+/* The phone's More: a bottom card over the scrim (rule 7.5, 7.7; F068). Not S2's panel scrims (.nr-panel-layer):
+   S4 integration, the two slices' rules met on one class name. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-scrim:not(.nr-panel-layer > .nr-scrim) {
   position: fixed;
   inset: 0;
   z-index: 225;
@@ -301,7 +302,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number::before { content: ""; position: absolute; left: -7px; right: -7px; top: -8px; bottom: -8px; }
 
 /* ── Cards on the spread: your note (measurements.md "Card: your note") ──────────────────────────────────────── */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card {
   position: fixed;
   z-index: 200;
   box-sizing: border-box;
@@ -314,7 +315,7 @@
   font: 400 16px var(--nr-font-book);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card { box-shadow: inset 3px 0 0 var(--nr-note-mine-rule), var(--nr-sh-card); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-arrow {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-arrow {
   position: absolute;
   left: var(--nr-arrow-x, 40px);
   width: 12px;
@@ -323,9 +324,9 @@
   background: var(--nr-card);
   transform: rotate(45deg);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-above .nr-card-arrow { bottom: -6px; box-shadow: 1px 1px 0 rgba(32,26,19,.14); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-below .nr-card-arrow { top: -6px; box-shadow: -1px -1px 0 rgba(32,26,19,.14); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-head {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-above .nr-card-arrow { bottom: -6px; box-shadow: 1px 1px 0 rgba(32,26,19,.14); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-below .nr-card-arrow { top: -6px; box-shadow: -1px -1px 0 rgba(32,26,19,.14); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-head {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -336,10 +337,10 @@
   text-transform: lowercase;
   color: var(--nr-meta);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-grip { color: #b3aa98; letter-spacing: 0; cursor: grab; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-number { font-weight: 500; letter-spacing: 0; color: var(--nr-note-mine); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-tools { margin-left: auto; display: flex; gap: 6px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-icon {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-grip { color: #b3aa98; letter-spacing: 0; cursor: grab; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-number { font-weight: 500; letter-spacing: 0; color: var(--nr-note-mine); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-tools { margin-left: auto; display: flex; gap: 6px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-icon {
   appearance: none;
   width: 17px;
   height: 17px;
@@ -350,7 +351,7 @@
   color: var(--nr-placeholder);
   cursor: pointer;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-icon svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-icon svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-body { position: relative; max-height: 250px; overflow-y: auto; margin-top: 26px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input {
   min-height: 21px;

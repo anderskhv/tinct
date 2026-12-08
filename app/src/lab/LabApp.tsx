@@ -606,6 +606,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nr = newReader ? newReaderCore() : null
   // Slice S4's AI cards, chat, Talk and settings (newReader/ai): asked for after the core, null until they arrive.
   const nrAi = useNewReaderAi(!!nr)
+  const nrAiRef = useRef(nrAi)
+  nrAiRef.current = nrAi
+  const [nrAiSettings, setNrAiSettings] = useState<{ tab: 'general' | 'this-book'; focusAngle: boolean } | null>(null)
   // The new reader's panels (newReader/panels, slice S2), and which control opened the settings panel: the t menu (its
   // panels have ← back to it), Aa, or the header's edition control. Null and unused with the switch off.
   const nrp = nr ? newReaderPanels() : null
@@ -6435,6 +6438,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // AI settings: its own dialog (openAiSettingsLayer), from the t menu's row and the desktop command alike.
   // `angle`: a "Set reading angle" entry opens on This book with the caret in the reading angle (Anders, 11 Nov 2026).
   const openAiSettings = useCallback((angle = false) => {
+    // The new reader (newReader/ai/settings, part c of S4): a sub-panel of the t menu in S2's frame (F171–F176).
+    if (nrAiRef.current) { setNrAiSettings({ tab: angle ? 'this-book' : 'general', focusAngle: angle }); return }
     void import('./openAiSettingsLayer').then(layer => layer.openAiSettingsLayer({
       dark: resolvedDarkMode, phone: showPhoneChrome, userId: authUser?.id ?? null,
       book: { id: book.bookId || 'bible', title: book.bookTitle || '' },
@@ -6883,7 +6888,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const selection = selectionPopup
     if (!selection) return
     const passage = phonePassageOf(selection)
-    if (continuousReader) {
+    // The new reader asks in a card on the passage in every layout (newReader/ai, R-101; F102–F110).
+    if (continuousReader || nrAiRef.current) {
       openPhoneCard({ kind: 'ask', passage, openedAt: Date.now() })
       setDraft(initialQuestion ?? '')
       return
@@ -7643,7 +7649,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return {left:frame.left,right:frame.right,top:frame.top+y-marginHost.scrollTop,bottom:frame.top+y-marginHost.scrollTop+1}
   }
   useEffect(() => {
-    if (!continuousReader || superSheet !== 'catchup') return
+    // The new reader draws catch me up in its notes column itself (newReader/ai, R-104).
+    if (!continuousReader || superSheet !== 'catchup' || nrAiRef.current) return
     if (phoneCardRef.current?.kind === 'note' || phoneCardRef.current?.kind === 'chapter-note') closePhoneCard()
     const id=`mc_unit_catchup_${book.chapterNumber}_${readerEditionKey}`
     desktopUnitAnchorsRef.current.set(id,{paragraphIndex:placeRef.current.paragraphIndex,fromWord:placeRef.current.wordIndex ?? 0})
@@ -8277,7 +8284,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         chapter={nr.headerChapterLabel(nrLoadingChapter?.title || paintedChapterLabel)}
         edition={nrEdition}
         controlsLit={readerControlsVisible}
-        panelOpen={tocOpen || bookSwitcherOpen || superSheet != null || !!nrChapterCard || !!(nrAi && (nrSavedCard || nrPassageKindOf(phoneCard)))}
+        panelOpen={tocOpen || bookSwitcherOpen || superSheet != null || !!nrChapterCard || !!nrAiSettings || !!(nrAi && (nrSavedCard || nrPassageKindOf(phoneCard)))}
         phoneLit={phoneReaderControlsVisible}
         onBack={TRY_DEMO ? undefined : () => {
           if (FREE_MODE) { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
@@ -8510,6 +8517,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onSelect={id => { setNrSheetOrigin('menu'); handleSuperMenuSelect(id) }}
         onClose={() => setSuperMenuOpen(false)}
       />}
+      {!frontispieceVisible && nrp && nrAi && nrAiSettings && <nrp.NrPanelFrame panel="ai-settings"
+        place={showPhoneChrome ? { kind: 'sheet' } : { kind: 'desktop', x: window.innerWidth - 540, width: 540 }}
+        scrim={showPhoneChrome ? 'sheet' : 'menu'} from="icons" label={ui('menu.aiSettings')} onClose={() => setNrAiSettings(null)}>
+        <nrp.NrPanelHead title={ui('menu.aiSettings')} backLabel={ui('nr.panel.back')} closeLabel={ui('sheet.close')}
+          onBack={() => { setNrAiSettings(null); setSuperMenuOpen(true) }} onClose={() => setNrAiSettings(null)} />
+        <nrAi.NrAiSettings book={privateBook ? null : { id: book.bookId || 'bible', title: nrBookTitle }} tab={nrAiSettings.tab} focusAngle={nrAiSettings.focusAngle}
+          dictation={{ signedIn, getAuthToken: async () => authToken ?? await readSupabaseAccessToken() }} phone={showPhoneChrome} />
+      </nrp.NrPanelFrame>}
       {!frontispieceVisible && !nrp && (
         <LabSuperMenu
           open={superMenuOpen}
@@ -8613,7 +8628,33 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           {...(showPhoneChrome ? catchUpFollowProps : {})}
         />
       )}
-      {!frontispieceVisible && superSheet === 'catchup' && !continuousReader && !userBook && !book.chaptersProvisional && (
+      {!frontispieceVisible && nrAi && superSheet === 'catchup' && !userBook && !book.chaptersProvisional && <nrAi.NrCatchUpCard
+        key={catchUpOpenedAt}
+        placement={nrAi.nrCardPlacement(nrLayout)}
+        anchor={nrLayout === 'margin' ? { ...nrPassageAnchor(`catch-up:${catchUpOpenedAt}`, [{ chapterNumber: book.chapterNumber, range: { paragraphIndex: Math.max(0, placeRef.current.paragraphIndex), fromWord: placeRef.current.wordIndex ?? 0, toWord: (placeRef.current.wordIndex ?? 0) + 2 } }]), id: undefined, onPlaced: undefined } : undefined}
+        bookId={book.bookId || 'bible'} editionKey={readerEditionKey} bookTitle={book.bookTitle}
+        chapters={book.chapters} sections={book.sections}
+        chapterNumber={book.chapterNumber} chapterTitle={book.chapterTitle}
+        paragraphIndex={Math.max(0, placeRef.current.paragraphIndex)}
+        completed={finishedChapters.has(book.chapterNumber)}
+        paragraphs={readerParagraphs}
+        form={getLibraryMeta(book.bookId || 'bible')?.form ?? null}
+        chapterPercent={nr?.nrDisplayPin()?.chapterPercent ?? chapterProgress.percent}
+        readToken={readSupabaseAccessToken}
+        onClose={() => setSuperSheet(null)}
+        field={shown => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone'} value={draft}
+          onChange={text => { dictation.stop(); setDraft(text) }}
+          onSend={question => {
+            const key = `catchup:${catchUpOpenedAt}`
+            const text = shown()
+            if (pillCardKeptRef.current !== key && text) { ask.keepExplanation(CATCH_UP_TITLE, text, Math.max(0, placeRef.current.paragraphIndex), { bookId: book.bookId || 'bible', chapterNumber: book.chapterNumber }); pillCardKeptRef.current = key }
+            dictation.stop()
+            void ask.sendTyped(question, undefined, undefined, { onAccepted: () => setDraft('') })
+          }}
+          onMic={handleMic} micOn={dictation.state !== 'idle'}
+          onTalk={() => { dictation.stop(); continueCatchUp('talk', shown()) }} disabled={ask.typedLoading} />}</WithDraft>}
+      />}
+      {!frontispieceVisible && superSheet === 'catchup' && !continuousReader && !userBook && !book.chaptersProvisional && !nrAi && (
         // Read-only over the reader: it takes the place once, at open, and never writes one.
         <LabCatchUpSheet
           bookId={book.bookId || 'bible'} editionKey={readerEditionKey} bookTitle={book.bookTitle}

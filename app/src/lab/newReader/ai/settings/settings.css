@@ -65,7 +65,7 @@
 [data-new-reader="1"] .nr-settings-hint {
   margin: 2px 0 10px;
   font: 13px/1.45 var(--nr-font-ui);
-  color: var(--nr-hint);
+  color: var(--nr-meta);  /* measurements.md "Hint text" .hint2: #6a6256 (Q-S4c-8, decided by the integrator) */
 }
 [data-new-reader="1"] .nr-settings-hint.is-scope {
   margin-top: 14px;
