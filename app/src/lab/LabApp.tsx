@@ -9501,6 +9501,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onOpenPassage={place => openFromNotebook(place, { paragraphIndex: place.paragraphIndex, endParagraphIndex: place.paragraphIndex, fromWord: place.wordIndex, toWord: place.wordIndex + 1 })}
         onOpenHighlight={highlight => openFromNotebook({ chapterNumber: highlight.chapterNumber, paragraphIndex: highlight.paragraphIndex, wordIndex: highlight.fromWord }, highlight)}
         onContinueConversation={openNotebookConversation}
+        allHighlights={nrMarking ? highlightsApi.allHighlights : undefined}
+        editionName={nrMarking && nr ? key => nr.nrEditionName(allBookEditions.find(edition => edition.key === key) ?? null, ui) || null : undefined}
+        onRemoveHighlight={nrMarking ? mark => { const removed = highlightsApi.allHighlights.filter(item => item.id === mark.id || (mark.groupId && item.groupId === mark.groupId)); highlightsApi.remove(mark.id); return () => { highlightsApi.restore(removed) } } : undefined}
       />}
       {!nrp && <LabContentsV2
         onSwitchBook={openBookSwitcher}

@@ -31,12 +31,13 @@ let loading: Promise<NrCoreModule | null> | null = null
 export function loadNewReaderCore(): Promise<NrCoreModule | null> {
   if (!loading) {
     // The initials table is asked for beside the core, not after it: one round trip, not two (V3). The panels (slice
-    // S2) load beside the core; a failed panel load leaves today's panels.
+    // S2) load beside them too; a failed panel load leaves today's panels.
     const initials = import('./newReader/initials/initials.json').catch(() => null)
+    const panels = import('./newReader/panels').catch(() => null)
     // The marking (slice S3, newReaderMarkingSeam.ts) beside it too.
     const marking = loadNewReaderMarking()
-    loading = Promise.all([import('./newReader/core'), import('./newReader/panels').catch(() => null)])
-      .then(async ([module, panels]) => { await initials; await Promise.all([module.prepareNewReaderCore(), marking]); loadedCore = module; loadedPanels = panels; return module })
+    loading = import('./newReader/core')
+      .then(async module => { await initials; await Promise.all([module.prepareNewReaderCore(), marking]); loadedPanels = await panels; loadedCore = module; return module })
       .catch(() => null)
   }
   return loading

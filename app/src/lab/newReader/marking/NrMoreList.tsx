@@ -55,7 +55,8 @@ export function NrMoreList(props: NrMoreListProps) {
     setAt({ left: placed.left - box.left, top: placed.top - box.top })
   }, [sheet, props.barBelow])
   useLayoutEffect(() => {
-    if (sheet) ref.current?.querySelector<HTMLElement>('[data-testid="nr-close"]')?.focus({ preventScroll: true })
+    // The card itself takes focus (no ring drawn on a control nobody chose); Tab reaches × and the rows.
+    if (sheet) ref.current?.focus({ preventScroll: true })
     else ref.current?.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled])')?.focus({ preventScroll: true })
   }, [sheet])
 
@@ -98,7 +99,7 @@ export function NrMoreList(props: NrMoreListProps) {
   return createPortal(
     <>
       <div className="nr-scrim is-sheet" data-testid="nr-scrim" aria-hidden="true" onPointerDown={event => { event.preventDefault(); props.onClose() }} />
-      <div ref={ref} className="nr-more is-sheet" data-testid="nr-more" role="dialog" aria-modal="false" aria-label={t('bar.more')} onKeyDown={onKeyDown}
+      <div ref={ref} className="nr-more is-sheet" data-testid="nr-more" role="dialog" aria-modal="false" aria-label={t('bar.more')} tabIndex={-1} onKeyDown={onKeyDown}
         onPointerDown={event => event.stopPropagation()}>
         <div className="nr-sheet-grab" aria-hidden="true" />
         <div className="nr-more-head">

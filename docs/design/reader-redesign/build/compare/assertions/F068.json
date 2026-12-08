@@ -38,5 +38,7 @@
     {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "no Aa on the phone (rule 7.2)", "selector": "[data-testid=\"nr-header-aa\"]", "count": 0}
   ],
-  "accept": []
+  "accept": [
+    {"rect": [44, 773, 230, 36], "reason": "R-092: Show page is greyed where the book has no printed-page data (Moby-Dick); the picture draws it in ink"}
+  ]
 }

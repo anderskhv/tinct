@@ -35,5 +35,13 @@
     {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"}
   ],
-  "accept": []
+  "accept": [
+    {"rect": [400, 125, 390, 265], "reason": "erratum F071 (rule 2.3): the chapter head stands 84px below the sheet top, the picture draws it 40px below"},
+    {"rect": [278, 386, 95, 48], "reason": "erratum F071 (rule 2.3): the drawn initial moves down with the head"},
+    {"rect": [278, 515, 12, 100], "reason": "erratum F071 (rule 2.3): the marks' strokes past the text column's edge move down with the text"},
+    {"rect": [900, 515, 12, 70], "reason": "erratum F071 (rule 2.3): the marks' strokes past the text column's edge move down with the text"},
+    {"rect": [92, 860, 16, 40], "reason": "erratum F071 (rule 2.3): the sheet's foot and fade sit 44px lower with the text"},
+    {"rect": [370, 386, 545, 32], "reason": "erratum F071 (rule 2.3): the first line of text, which the picture draws 44px higher, beside the initial"},
+    {"rect": [282, 872, 44, 28], "reason": "erratum F071 (rule 2.3): the last line under the fade sits 44px lower with the text"}
+  ]
 }

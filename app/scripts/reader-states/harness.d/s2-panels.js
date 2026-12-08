@@ -39,6 +39,18 @@
     })
   }
 
+  // ---- state.allowance (F158): the Worker's answer says the allowance is switched on --------------------------------
+  // labAiAllowance.ts parseAiAllowance reads an allowance only with `enabled: true`, as the Worker sends it.
+  var allowance = H.state && H.state.allowance
+  if (allowance) {
+    H.route(function (request) {
+      if (request.url.pathname !== '/api/ai-allowance') return undefined
+      return H.json(200, { enabled: true, usedFraction: allowance.usedFraction, monthUsedFraction: allowance.usedFraction,
+        topUpLeftFraction: allowance.hasTopUp ? 0.5 : null, state: allowance.state, resetsAt: allowance.resetsAt || '2027-01-01T00:00:00Z',
+        hasTopUp: Boolean(allowance.hasTopUp), hasAllowance: true, topUps: ['chat_pack_200', 'top_up_10'] })
+    })
+  }
+
   var offline = H.state && H.state.offlineBooks
   if (!Array.isArray(offline) || !offline.length) return
   var RECORD_KEY = 'tinct:offline-books'

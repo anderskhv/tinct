@@ -31,5 +31,10 @@
     {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "no Aa on the phone (rule 7.2)", "selector": "[data-testid=\"nr-header-aa\"]", "count": 0}
   ],
-  "accept": []
+  "accept": [
+    {"rect": [0, 270, 26, 130], "reason": "R-088 (D-208): production's placement stands the bar below the selection where the picture draws it above; the halo of its shadow around both places"},
+    {"rect": [364, 270, 26, 130], "reason": "R-088 (D-208): production's placement stands the bar below the selection where the picture draws it above; the halo of its shadow around both places"},
+    {"rect": [0, 425, 26, 160], "reason": "R-088 (D-208): production's placement stands the bar below the selection where the picture draws it above; the halo of its shadow around both places"},
+    {"rect": [364, 425, 26, 160], "reason": "R-088 (D-208): production's placement stands the bar below the selection where the picture draws it above; the halo of its shadow around both places"}
+  ]
 }
