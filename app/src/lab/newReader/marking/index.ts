@@ -1,0 +1,13 @@
+/**
+ * The new reader's marking (slice S3, docs/design/reader-redesign/SLICES.md): the selection bar, More, the marker in
+ * its two strengths and five inks, notes and their numbers, cards, undo, define and share. Loaded only with the switch
+ * on, through `../../newReaderMarkingSeam.ts`; LabApp keeps every store and handler and draws these at its branch
+ * points.
+ */
+
+export { NrSelectionBar, isOneWord, type NrSelectionBarProps, type NrBarVariant } from './NrSelectionBar'
+export { NrMoreList, type NrMoreRowId } from './NrMoreList'
+export { markerInk, nrColorToken, NR_COLORS } from './inks'
+export { isNoteMark, lineHasNote, noteUnderlineLayer, wordAttributes, markAttributes, markSignature } from './marks'
+export { paragraphPrefix } from './paragraphPrefix'
+export { nativeSelectionWords, paintedSelectionWords, holdPaintedSelection, releaseHeldSelection } from './nrSelection'

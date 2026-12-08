@@ -1,6 +1,7 @@
 import { lexicalWords } from './labLookupWord'
 import { CARE_INKS, CARE_INKS_NIGHT, careSeed, careStroke, careStrokeBox } from './careHighlight'
 import { useId, useLayoutEffect, useRef, type RefObject } from 'react'
+import { newReaderMarking } from './newReaderMarkingSeam'
 
 type PaintRect = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom' | 'height'>
 /** Full-sized line fragments; raised verse glyphs do not grow the band. */
@@ -329,16 +330,36 @@ function paintRanges(mounted: Mounted): void {
   mounted.layers.splice(0).forEach(layer => layer.remove())
   if (!root.isConnected || !mounted.runs.length) return
   const careful = drawsCarefulHand(root)
+  // The new reader (newReaderMarkingSeam.ts) draws the same strokes in its own inks; null with the switch off.
+  const nr = root.closest('.lab[data-new-reader="1"]') ? newReaderMarking() : null
   // A saved highlight's line fragments, in reading order, so each knows its index within the highlight and whether
   // it is the highlight's first (the tip lands) or last (the tip lifts).
-  const strokes: Array<{ id: string; line: Element; box: DOMRect; fontSize: number; color: string; row: PaintRow }> = []
+  const strokes: Array<{ id: string; line: Element; box: DOMRect; fontSize: number; color: string; row: PaintRow; firstPass?: boolean }> = []
   for (const { line, color, range, id, selecting } of mounted.runs) {
     if (typeof range.getClientRects !== 'function' || !line.isConnected) continue
     const box = line.getBoundingClientRect(), fontSize = parseFloat(getComputedStyle(line).fontSize)
     const rects = [...range.getClientRects(), ...generatedHyphenRects(line, range)]
     const rows = highlightRows(rects, fontSize).map(r => ({ left: r.left, top: r.top, width: r.right - r.left, height: r.bottom - r.top, seam: false }))
     if (careful && id && !selecting) {
+      // The new reader draws a passage that has a note with its underline, not the marker (newReader/marking/marks.ts).
+      if (nr?.lineHasNote(line, id)) {
+        const open = !!line.querySelector(`[data-highlight-id="${CSS.escape(id)}"][data-nr-open]`)
+        for (const row of rows) { const layer = nr.noteUnderlineLayer(row, box, id, open); line.append(layer); mounted.layers.push(layer) }
+        continue
+      }
       for (const row of rows) strokes.push({ id, line, box, fontSize, color, row })
+      continue
+    }
+    // The new reader draws a selection as the marker's thin first pass (DESIGN-RULES.md 11.3; NEW-BEHAVIOUR.md N-26).
+    // A selection over a saved highlight (the reader clicked it) keeps that highlight's full stroke.
+    if (careful && selecting && nr) {
+      const start = range.startContainer instanceof Element ? range.startContainer : range.startContainer.parentElement
+      const savedId = start?.closest('[data-highlight-id]')?.getAttribute('data-highlight-id') ?? null
+      if (savedId && nr.lineHasNote(line, savedId)) {
+        for (const row of rows) { const layer = nr.noteUnderlineLayer(row, box, savedId, true); line.append(layer); mounted.layers.push(layer) }
+        continue
+      }
+      for (const row of rows) strokes.push({ id: savedId ?? 'nr-first-pass', line, box, fontSize, color, row, firstPass: !savedId })
       continue
     }
     const paint: PaintRow[] = [...rows, ...highlightSeams(rects, fontSize, 1 / (window.devicePixelRatio || 1)).map(r => ({ ...r, seam: true }))]
@@ -357,11 +378,11 @@ function paintRanges(mounted: Mounted): void {
   const lastIndex = new Map<string, number>()
   strokes.forEach(({ id }, index) => lastIndex.set(id, index))
   const fragmentIndex = new Map<string, number>()
-  strokes.forEach(({ id, line, box, fontSize, color, row }, index) => {
+  strokes.forEach(({ id, line, box, fontSize, color, row, firstPass }, index) => {
     const k = fragmentIndex.get(id) ?? 0
     fragmentIndex.set(id, k + 1)
     const inks = carePaper(root) === 'night' ? CARE_INKS_NIGHT : CARE_INKS
-    const ink = inks[color as keyof typeof inks] ?? inks.warm
+    const ink = nr?.markerInk(root, color, firstPass) ?? inks[color as keyof typeof inks] ?? inks.warm
     const at = careStrokeBox({ left: row.left - box.left, top: row.top - box.top, bottom: row.top + row.height - box.top, width: row.width }, fontSize)
     const layer = document.createElement('span')
     layer.className = 'lab-highlight-stroke'

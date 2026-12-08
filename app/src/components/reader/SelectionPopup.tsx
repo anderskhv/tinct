@@ -15,6 +15,7 @@ import { ChatIcon, HighlightIcon } from '../../lab/LabReaderIcons'
 import { useLabKeyboardDock } from '../../lab/useLabKeyboardDock'
 import { LAB_KEYBOARD_SHEET_ATTR } from '../../lab/labChrome'
 import { SelectionDeskBar, type DeskBarState, type DeskMoreId } from './SelectionDeskBar'
+import { newReaderMarking } from '../../lab/newReaderMarkingSeam'
 
 /** The companion's passage actions the explanation card can show besides Explain (the margin reader's bar and •••). */
 export type ExplainIntent = 'simplify' | 'factcheck' | 'counterpoint'
@@ -106,6 +107,8 @@ export interface SelectionPopupProps {
   sharedReader?: boolean
   /** One in-card persistence status for a shared contextual answer. */
   saveError?: boolean
+  /** The new reader's switch is on (newReaderMarkingSeam.ts): its bar, with Share as image for any selection. */
+  newReaderBar?: { onShare?: () => void }
 }
 
 /** A passage quoted in the note editor, cut at 120 characters with … (margin.js cut). */
@@ -242,6 +245,7 @@ export function SelectionPopup({
   darkBar = false,
   sharedReader = false,
   saveError = false,
+  newReaderBar,
 }: SelectionPopupProps) {
   const windowRef = useReaderWindow<HTMLDivElement>(popupMode === 'define' ? 'define' : 'explain', lab && (popupMode === 'explain' || popupMode === 'define'))
   const combinedRef = useCallback((node: HTMLDivElement | null) => { popupRef.current = node; windowRef(node) }, [popupRef, windowRef])
@@ -457,6 +461,48 @@ export function SelectionPopup({
   const selectionKey = `${selection.x}:${selection.y}:${selection.text}`
   if (openedOnMark.current?.key !== selectionKey) openedOnMark.current = { key: selectionKey, existing: !!selection.existingHighlightId }
   const darkDesk = darkBar && lab && !keyboardDock
+  // The new reader's bar (newReader/marking, slice S3): the same handlers, its own look and contents (rule 11.1).
+  const nrMarking = newReaderBar ? newReaderMarking() : null
+  if (nrMarking && newReaderBar && darkDesk && (popupMode === 'main' || popupMode === 'colors')) {
+    const NrSelectionBar = nrMarking.NrSelectionBar
+    const markId = selection.existingHighlightId
+    const ask = contextualExplain
+    const remember = (color: HighlightColor) => {
+      setLastColor(color)
+      try { localStorage.setItem('tinct-highlight-color', color) } catch { /* private mode */ }
+    }
+    return (
+      <NrSelectionBar
+        ref={combinedRef}
+        variant="desk"
+        saved={openedOnMark.current.existing}
+        color={currentHighlightColor ?? lastColor}
+        marked={!!markId}
+        noted={!!selection.existingNote}
+        text={selection.text}
+        fallback={{ x: selection.x, y: selection.y }}
+        cursor={{ x: selection.x, y: selection.y + (selection.showBelow ? -12 : 12) }}
+        containerProps={{ tabIndex: -1, onKeyDown: trapKeys, 'data-popup-home': homeMode, onClick: (e: React.MouseEvent) => e.stopPropagation(), onMouseUp: (e: React.MouseEvent) => e.stopPropagation(), onTouchEnd: (e: React.TouchEvent) => e.stopPropagation() }}
+        onAsk={() => (onPassageAsk ? onPassageAsk() : onExplain())}
+        onExplain={() => (ask ? openContextualExplanation() : onExplain())}
+        onSimplify={() => (ask ? openContextualExplanation('simplify') : onExplain())}
+        onEvaluate={() => (ask ? openContextualExplanation('factcheck') : onExplain())}
+        onCounterpoint={() => (ask ? openContextualExplanation('counterpoint') : onExplain())}
+        onCopy={onCopy}
+        onShare={newReaderBar.onShare}
+        onDefine={() => { if (onPassageAction) onPassageAction('define'); else onDefine() }}
+        onShowPage={onShowPage}
+        onHighlight={() => {
+          const color = currentHighlightColor ?? lastColor
+          remember(color)
+          onColorClick(color)
+        }}
+        onSwatch={color => { remember(color); onColorClick(color) }}
+        onNote={() => requestNote(currentHighlightColor ?? lastColor)}
+        onRemove={() => { if (markId) (selection.highlightIds ?? [markId]).forEach(id => onDeleteHighlight?.(id)); dismissPopup() }}
+      />
+    )
+  }
   if (darkDesk && (popupMode === 'main' || popupMode === 'colors')) {
     const barState: DeskBarState = openedOnMark.current.existing ? 'existing' : popupMode === 'colors' ? 'colors' : 'menu'
     const markId = selection.existingHighlightId

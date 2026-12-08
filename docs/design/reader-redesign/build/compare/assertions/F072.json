@@ -21,7 +21,7 @@
     {"name": "colour dot 3: sage", "selector": "[data-testid=\"nr-selection-color-sage\"]", "box": {"width": 28, "height": 28}, "style": {"background-color": "token:nr-swatch-sage"}, "attrs": {"aria-pressed": "true"}},
     {"name": "colour dot 4: sky", "selector": "[data-testid=\"nr-selection-color-sky\"]", "box": {"width": 28, "height": 28}, "style": {"background-color": "token:nr-swatch-sky"}, "attrs": {"aria-pressed": "false"}},
     {"name": "colour dot 5: lavender", "selector": "[data-testid=\"nr-selection-color-lavender\"]", "box": {"width": 28, "height": 28}, "style": {"background-color": "token:nr-swatch-lavender"}, "attrs": {"aria-pressed": "false"}},
-    {"name": "soft ochre is the first dot, 12px card + 54px in (rule 11.4; tokens/measurements.md § 4 \"Swatch, phone\")", "selector": "[data-testid=\"nr-selection-color-gold\"]", "box": {"x": 66, "y": 341}},
+    {"name": "soft ochre is the first dot of the second row, 28 x 28 (rule 11.4, 7.10; its place moves with the bar, which is anchored: QUESTIONS.md Q-S3-03)", "selector": "[data-testid=\"nr-selection-color-gold\"]:first-child", "box": {"width": 28, "height": 28}},
     {"name": "Remove, a word (rule 11.5)", "selector": "[data-testid=\"nr-selection-remove\"]", "text": "Remove"},
     {"name": "the highlight m1 on \"fixed in ocean reveries\"", "selector": "[data-testid=\"nr-mark\"][data-anchor-id=\"m1\"]", "attrs": {"data-kind": "highlight", "data-color": "gold"}},
     {"name": "the highlight m2 on \"Some leaning against the spiles\"", "selector": "[data-testid=\"nr-mark\"][data-anchor-id=\"m2\"]", "attrs": {"data-kind": "highlight", "data-color": "rose"}},

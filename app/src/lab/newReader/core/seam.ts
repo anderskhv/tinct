@@ -39,6 +39,8 @@ export interface NrSeam {
   onSummary: (chapterNumber: number) => void
   /** Later slices: anything drawn under a chapter head (S6's quiet lines, for example). */
   headExtra?: (chapterNumber: number) => ReactNode
+  /** S3: the saved mark whose card is open (its passage is drawn "on"), or null. */
+  openMarkId?: string | null
 }
 
 /** The props production's chapter heading takes (LabChapterHeading.tsx); the new head takes the same. */

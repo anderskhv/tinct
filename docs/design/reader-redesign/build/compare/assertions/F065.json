@@ -21,7 +21,7 @@
     {"name": "colour dot 3: sage", "selector": "[data-testid=\"nr-selection-color-sage\"]", "box": {"width": 28, "height": 28}, "style": {"background-color": "token:nr-swatch-sage"}},
     {"name": "colour dot 4: sky", "selector": "[data-testid=\"nr-selection-color-sky\"]", "box": {"width": 28, "height": 28}, "style": {"background-color": "token:nr-swatch-sky"}},
     {"name": "colour dot 5: lavender", "selector": "[data-testid=\"nr-selection-color-lavender\"]", "box": {"width": 28, "height": 28}, "style": {"background-color": "token:nr-swatch-lavender"}},
-    {"name": "soft ochre is the first dot, 12px card + 54px in (rule 11.4; tokens/measurements.md § 4 \"Swatch, phone\")", "selector": "[data-testid=\"nr-selection-color-gold\"]", "box": {"x": 66, "y": 341}},
+    {"name": "soft ochre is the first dot of the second row, 28 x 28 (rule 11.4, 7.10; its place moves with the bar, which is anchored: QUESTIONS.md Q-S3-03)", "selector": "[data-testid=\"nr-selection-color-gold\"]:first-child", "box": {"width": 28, "height": 28}},
     {"name": "no Remove on a new selection", "selector": "[data-testid=\"nr-selection-remove\"]", "count": 0},
     {"name": "the selection carries the first-pass wash, not a saved mark (rule 11.3)", "selector": "[data-testid=\"nr-mark\"]", "count": 0},
     {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},

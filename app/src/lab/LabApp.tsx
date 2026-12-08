@@ -308,6 +308,7 @@ import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
 import { NewReaderSeamContext, newReaderCore } from './newReaderSeam'
+import { newReaderMarking } from './newReaderMarkingSeam'
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 
 const PHONE_QUERY = LAB_PHONE_QUERY
@@ -6898,6 +6899,27 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (kind === 'quiz') { openPhoneCard({ kind: 'quiz', passage, chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel, openedAt: Date.now() }); return }
     openPhoneCard({ kind, passage, openedAt: Date.now() })
   }
+  // The new reader (newReader/marking, slice S3): Share as image for any selection. A fresh selection is highlighted
+  // first, in the colour last used, then shared (NEW-BEHAVIOUR.md N-25); a saved one is shared as it is.
+  const nrMarking = nr ? newReaderMarking() : null
+  const nrShareSelection = privateBook || !nrMarking ? undefined : () => {
+    const selection = selectionPopup
+    if (!selection) return
+    let mark = selection.existingHighlightId
+      ? highlightsApi.allHighlights.find(item => item.id === selection.existingHighlightId)
+      : undefined
+    if (!mark && selection.range) {
+      mark = selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : highlightsApi.addOrReuse(selection.range, lastHighlightColor(), selection.editionKey, selection.chapterNumber)
+    }
+    dismissSelectionPopup()
+    if (!mark) return
+    const editionKey = mark.editionKey || selection.editionKey || readerEditionKey
+    setShareTarget({
+      bookId: mark.bookId || book.bookId || 'bible', editionKey, editionLabel: editionLabelFor(editionKey, allBookEditions),
+      chapterNumber: mark.chapterNumber, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord,
+      endParagraphIndex: mark.endParagraphIndex, toWord: mark.toWord,
+    })
+  }
   const marginCatchUp = catchUpAvailable(book.chapters, book.chapterNumber)
   // The start actions (approved mockup, Anders 9 Nov 2026). The whole book: Primer (a Tinct book's introduction),
   // Summary (every chapter, through the catch-up timeline). The reading angle (AI settings, the field focused) is the
@@ -9200,7 +9222,37 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         kind: 'define', passage: phonePassageOf(selectionPopup), word: selectionPopup.defineText || selectionPopup.text,
         namesakes: selectionPopup.namesakes, openedAt: selectionPopup.openedAt ?? 0,
       }, true)}
-      {selectionPopup && marginPhone && popupMode !== 'character' && popupMode !== 'define' && (
+      {selectionPopup && marginPhone && popupMode !== 'character' && popupMode !== 'define' && nrMarking && (() => {
+        // The new reader's phone bar (newReader/marking): two rows, the same handlers as LabPhoneBar below.
+        const NrSelectionBar = nrMarking.NrSelectionBar
+        const saved = selectionPopup.existingHighlightId ? highlightsApi.allHighlights.find(highlight => highlight.id === selectionPopup.existingHighlightId) : undefined
+        return <NrSelectionBar
+          variant="phone"
+          saved={!!saved}
+          color={saved?.color ?? lastHighlightColor()}
+          marked={!!saved}
+          noted={!!saved?.note}
+          text={selectionPopup.text}
+          fallback={{ x: selectionPopup.x, y: selectionPopup.y }}
+          onAsk={() => phoneBarAsk()}
+          onExplain={() => phoneBarAction('explain')}
+          onSimplify={() => phoneBarAction('simplify')}
+          onEvaluate={() => phoneBarAction('factcheck')}
+          onCounterpoint={() => phoneBarAction('counterpoint')}
+          onCopy={() => phoneBarAction('copy')}
+          onShare={nrShareSelection}
+          onDefine={() => phoneBarAction('define')}
+          onShowPage={ownPdf && selectionPopup.range && !selectionPopup.side
+            ? () => { const range = selectionPopup.range!; setSelectionPopup(null); openPdfPages({ chapterNumber: selectionPopup.chapterNumber ?? book.chapterNumber, paragraphIndex: range.paragraphIndex, wordIndex: range.fromWord }) }
+            : undefined}
+          onHighlight={() => phoneBarHighlight(lastHighlightColor())}
+          onSwatch={color => { try { localStorage.setItem('tinct-highlight-color', color) } catch { /* private mode */ } phoneBarHighlight(color) }}
+          onNote={phoneBarNote}
+          onRemove={() => { if (selectionPopup.existingHighlightId) highlightsApi.remove(selectionPopup.existingHighlightId); dismissSelectionPopup() }}
+          onDismiss={dismissSelectionPopup}
+        />
+      })()}
+      {selectionPopup && marginPhone && popupMode !== 'character' && popupMode !== 'define' && !nrMarking && (
         <LabPhoneBar
           text={selectionPopup.text}
           fallbackY={selectionPopup.y}
@@ -9453,6 +9505,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           lab
           keyboardDock={isPhone || showPhoneChrome}
           darkBar={!(isPhone || showPhoneChrome)}
+          newReaderBar={nrMarking ? { onShare: nrShareSelection } : undefined}
         />
       )}
       {chapterNoteEditor && (
