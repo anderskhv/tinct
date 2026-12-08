@@ -186,25 +186,25 @@
    }
   },
   {
-   "name": "Aa in the top bar",
+   "name": "Aa in the top bar (header icons: F017 places, QUESTIONS Q-S2-03)",
    "selector": "[data-testid=\"nr-header-aa\"]",
    "text": "Aa",
    "box": {
-    "x": 1343.75,
+    "x": 1353.75,
     "y": 17,
     "width": 19.25,
     "height": 22
    }
   },
   {
-   "name": "t in the top bar, with its name (rule 17.2, R-174)",
+   "name": "t in the top bar, with its name (rule 17.2, R-174) (header icons: F017 places, QUESTIONS Q-S2-03)",
    "selector": "[data-testid=\"nr-header-t\"]",
    "text": "t",
    "attrs": {
     "aria-label": "Tinct menu: chat, talk, settings"
    },
    "box": {
-    "x": 1393,
+    "x": 1403,
     "y": 14.5,
     "width": 7,
     "height": 27

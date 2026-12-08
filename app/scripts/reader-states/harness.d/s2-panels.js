@@ -14,6 +14,31 @@
   // as saved only when the record's version is this build's version (offlineBookSaved). The build version exists only
   // inside the bundle; the new reader prints it on the reader root as data-build (LabApp.tsx, lab-root). So the record
   // is written when it is first read, from that attribute, and never before the reader has drawn its root.
+  // ---- state.progressMode's default (STATE-PAGE.md § 3: "chapter") for a book opened as an added copy ----------------
+  // F167: the fixture opens Moby-Dick as an added copy (modernOffer). Production's default progress mode for a book it
+  // has no word count for is the book's; the fixture states no progressMode, so the default of the state page holds.
+  if (H.state && !H.state.progressMode && (H.state.modernOffer || H.state.modernWait) && H.fixture && H.fixture.book) {
+    try {
+      var modes = JSON.parse(window.localStorage.getItem('tinct:reader-progress-mode') || '{}') || {}
+      modes['pd-nr-' + H.fixture.book] = 'chapter'
+      window.localStorage.setItem('tinct:reader-progress-mode', JSON.stringify(modes))
+    } catch (e) { /* storage blocked: production's default stands */ }
+  }
+
+  // ---- state.routes['/api/lab-chat-history'] (F131: "Cloud history is unavailable") ----------------------------------
+  // Production keeps the account's chats in the versioned user_data rows (labChatHistory.ts createLabChatHistoryCloud,
+  // key "chat-history:<book>"); /api/lab-chat-history is only the legacy copy it migrates from. A fixture that fails the
+  // chat history route therefore fails the account's chat rows too, which is what production calls unavailable.
+  var chatRule = H.state && H.state.routes && H.state.routes['/api/lab-chat-history']
+  if (chatRule !== undefined && chatRule !== null) {
+    H.route(function (request) {
+      var url = request.url
+      if (url.pathname !== '/rest/v1/user_data' || String(request.method || 'GET').toUpperCase() !== 'GET') return undefined
+      if (decodeURIComponent(url.search).indexOf('chat-history:') < 0) return undefined
+      return H.json(typeof chatRule === 'number' ? chatRule : 500, { message: 'unavailable' })
+    })
+  }
+
   var offline = H.state && H.state.offlineBooks
   if (!Array.isArray(offline) || !offline.length) return
   var RECORD_KEY = 'tinct:offline-books'
