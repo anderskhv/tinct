@@ -54,7 +54,7 @@ export function NrChatField(props: NrChatFieldProps) {
   const writing = dictation === 'transcribing'
   const status = dictation === 'listening' ? t('nr.dict.listening')
     : dictation === 'transcribing' ? t('nr.dict.writing')
-      : dictation === 'starting' ? 'Starting microphone…' : null
+      : dictation === 'starting' ? t('ai.dictStarting') : null
 
   // Grow with the text to five lines (production's fitComposer), then scroll.
   useLayoutEffect(() => {
@@ -99,9 +99,9 @@ export function NrChatField(props: NrChatFieldProps) {
       {recording
         ? <button type="button" className="nr-chat-field-button is-stop" data-testid={micTestId} aria-label="Stop dictation" aria-pressed="true" onClick={onMic}><i /></button>
         : <>
-          {onMic && <button type="button" className="nr-chat-field-button" data-testid={micTestId} aria-label="Dictate a question" aria-pressed="false"
+          {onMic && <button type="button" className="nr-chat-field-button" data-testid={micTestId} aria-label={t('ai.chatDictate')} aria-pressed="false"
             disabled={writing || (props.voice !== undefined && props.voice !== 'idle')} onClick={onMic}><NrMicIcon /></button>}
-          {onTalk && <button type="button" className="nr-chat-field-button" data-testid="nr-chat-talk" aria-label="Talk about this book" disabled={writing} onClick={onTalk}><NrTalkIcon /></button>}
+          {onTalk && <button type="button" className="nr-chat-field-button" data-testid="nr-chat-talk" aria-label={t('ai.chatTalkAbout')} disabled={writing} onClick={onTalk}><NrTalkIcon /></button>}
         </>}
       <button type="button" className="nr-chat-field-button" data-testid="nr-chat-send" aria-label={t('nr.chat.send')}
         disabled={disabled || writing || !value.trim()} onPointerDown={event => event.preventDefault()} onClick={onSend}><NrSendIcon /></button>

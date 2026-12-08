@@ -586,6 +586,9 @@ jobs:
       - name: S3 marking (select, highlight, note, remove, undo, reload; three layouts)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-marking.mjs
+      - name: S4 chat and Talk keep the place (C1-C4; spread, margin reader, phone)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-chat-talk-place.mjs
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') }}
         working-directory: .
