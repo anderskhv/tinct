@@ -22,6 +22,18 @@
       }
     } catch (e) { /* no hand-off */ }
   }
+  // A phone held sideways reads the margin reader (production's handheld margin, labDesktopLayout.ts
+  // readsMarginOnHandheld; F026, F027). STATE-PAGE.md § 3 gives it the address `layout=phone`, and any layout in the
+  // address turns that rule off, so the phone reader would open. The device alone decides here (QUESTIONS.md Q-S1-08).
+  if (F.layout === 'phone-sideways') {
+    try {
+      var sideways = new URL(location.href)
+      if (sideways.searchParams.get('layout') === 'phone') {
+        sideways.searchParams.delete('layout')
+        history.replaceState(history.state, '', sideways.pathname + sideways.search + sideways.hash)
+      }
+    } catch (e) { /* the address stays */ }
+  }
   // A route that names one chapter file (QUESTIONS.md Q-005). The build serves chapter-sharded editions in packs, so
   // the reader never asks for `chNNNN.json` and the route would match nothing. The edition's manifest is answered with
   // that chapter's entry pointing at its own file again, so the reader asks for it there and the route applies to it.

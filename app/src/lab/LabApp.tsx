@@ -7868,7 +7868,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   })()
   const nrRightHasHead = nrChapterOneOnRight || (openingOnRight && !!carriedEndingCurrent) || !!nextChapterOpening
   const nrLeftHasHead = !nrChapterOneOnRight && !(openingOnRight && carriedEndingCurrent) && isChapterFirstReadingPage(readingPage)
-  const nrChapterName = (title: string) => nr ? nr.chapterParts(title).name ?? nr.chapterParts(title).unit : title
+  const nrChapterName = (title: string) => nr ? nr.runningHeadName(title) : title
   const nrRightRunningHead = nextChapterOpening ? null : nrChapterName(book.chapterTitle)
   const nrSpreadLeaves = nr && (nrLayout === 'spread' || nrLayout === 'compare') && !initialResolving && nrLoadingChapter ? {
     // A chapter on its way opens on the left-hand page (rule 5.3; ERRATA F272): its head there, bars on both pages.
@@ -7995,7 +7995,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {!frontispieceVisible && nr && <nr.NrHeader
         layout={nrLayout}
         title={nrBookTitle}
-        chapter={nrLoadingChapter?.title || paintedChapterLabel}
+        chapter={nr.headerChapterLabel(nrLoadingChapter?.title || paintedChapterLabel)}
         edition={nrEdition}
         controlsLit={readerControlsVisible}
         panelOpen={tocOpen || bookSwitcherOpen || superSheet != null}

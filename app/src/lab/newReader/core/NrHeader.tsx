@@ -64,7 +64,8 @@ export function NrHeader(props: NrHeaderProps) {
   const { layout } = props
   const phone = layout === 'phone'
   const ref = useRef<HTMLElement>(null)
-  const [quiet, setQuiet] = useState(false)
+  // A phone held sideways reads with no header; it comes back on an upward scroll or at the top edge (F026).
+  const [quiet, setQuiet] = useState(layout === 'sideways')
   const focusInside = useRef(false)
   const pointerTop = useRef(false)
   const panelOpen = props.panelOpen || props.t.open

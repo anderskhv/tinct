@@ -308,6 +308,11 @@
   letter-spacing: var(--nr-type-running-head-track);
   font-variant: small-caps;
   text-transform: lowercase;
+  /* One line: a long name ends in "…" inside the page's margins rather than running over the text. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 var(--desktop-pad-x, 74px);
   color: var(--nr-meta);
 }
 [data-new-reader="1"] .nr-folio {
@@ -769,6 +774,35 @@
   font-size: calc(var(--nr-text-margin-size) * var(--nr-scale));
   text-indent: 1.2em;
 }
+/* A phone held sideways (measurements.md "Phone sideways"; F026, F027): the margin reader with no header while
+   reading and no foot; the sheet from x 30, W − 234 wide, its text 50 px in and 40 px from its right edge, at the
+   desktop surface's default size (17.5 px at 844 wide). The bar comes back on an upward scroll or at the top edge
+   (M-09), over the sheet. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] {
+  --nr-sheet-left: 30px;
+  --nr-sheet-width: calc(100vw - 234px);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] {
+  top: 0;
+  bottom: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] .continuous-reader[data-book-scroll="true"] .book-scroll-chapter + .book-scroll-chapter {
+  padding-left: 50px;
+  padding-right: 40px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] .lab-hearing-line {
+  font-size: calc(17.5px * var(--nr-scale));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-header { z-index: 30; transition: transform 140ms ease, opacity 140ms ease; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-header.is-quiet {
+  transform: translateY(-100%);
+  opacity: 0;
+  transition: transform 240ms ease, opacity 240ms ease;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-foot { display: none; }
 /* The left minimap bars are gone (rule 6.9). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .source-minimap { display: none; }
 

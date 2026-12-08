@@ -31,6 +31,21 @@ export function chapterParts(title: string): { unit: string; name: string | null
   return { unit, name: name || null, number }
 }
 
+/** A chapter name that is a long argument (The Odyssey's books), not a title: longer than this many characters. */
+export const ARGUMENT_CHARS = 60
+
+/** The unit's label for the top bar and the pill: "Book 17" alone when its name is an argument (rule 16.3). */
+export function headerChapterLabel(title: string): string {
+  const parts = chapterParts(title)
+  return parts.name && parts.name.length > ARGUMENT_CHARS ? parts.unit : title
+}
+
+/** The right-hand running head: the chapter's name, or its unit when the name is an argument (rule 16.3). */
+export function runningHeadName(title: string): string {
+  const parts = chapterParts(title)
+  return parts.name && parts.name.length <= ARGUMENT_CHARS ? parts.name : parts.unit
+}
+
 /** A head line ends with a full stop, as printed heads do ("CHAPTER 1.", "Loomings."), unless it has its own stop. */
 function stopped(text: string): string {
   return /[.!?…:;]$/.test(text) ? text : `${text}.`
