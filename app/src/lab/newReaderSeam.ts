@@ -7,9 +7,9 @@
  * and they draw exactly what they drew before. Only types are imported from `newReader/` here: this file adds
  * nothing of the new reader to the first page (readerInitialGraph.test.ts).
  */
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import type { NrCoreModule, NrSeam } from './newReader/core/seam'
-import type { NrChatTalkModule } from './newReader/ai/chat/module'
+import type { NrAiModule } from './newReader/ai/seam'
 
 /** The new reader's seam for the open book; `null` whenever the switch is off. */
 export const NewReaderSeamContext = createContext<NrSeam | null>(null)
@@ -29,10 +29,8 @@ export function loadNewReaderCore(): Promise<NrCoreModule | null> {
   if (!loading) {
     // The initials table is asked for beside the core, not after it: one round trip, not two (V3).
     const initials = import('./newReader/initials/initials.json').catch(() => null)
-    // Chat and Talk (slice S4 part b) come beside the core, so the t's chat and Talk are ready with the first paint.
-    const chatTalk = loadNewReaderChatTalk()
     loading = import('./newReader/core')
-      .then(async module => { await initials; await chatTalk; await module.prepareNewReaderCore(); loadedCore = module; return module })
+      .then(async module => { await initials; await module.prepareNewReaderCore(); loadedCore = module; return module })
       .catch(() => null)
   }
   return loading
@@ -43,18 +41,30 @@ export function newReaderCore(): NrCoreModule | null {
   return loadedCore
 }
 
-let loadedChatTalk: NrChatTalkModule | null = null
-let loadingChatTalk: Promise<NrChatTalkModule | null> | null = null
+// Slice S4 (newReader/ai): the AI cards, chat, Talk and settings. Asked for once the core has loaded, never before the
+// first paint (V3); LabApp redraws when it arrives (useNewReaderAi). Only types of it are imported here.
+let loadedAi: NrAiModule | null = null
+let aiLoading: Promise<NrAiModule | null> | null = null
+const aiListeners = new Set<() => void>()
 
-/** Loads the new reader's chat and Talk (newReader/ai/chat, slice S4 part b) once; a failed load leaves production's. */
-export function loadNewReaderChatTalk(): Promise<NrChatTalkModule | null> {
-  loadingChatTalk ??= import('./newReader/ai/chat')
-    .then(module => { loadedChatTalk = module; return module })
-    .catch(() => null)
-  return loadingChatTalk
+export function loadNewReaderAi(): Promise<NrAiModule | null> {
+  if (!aiLoading) {
+    aiLoading = import('./newReader/ai')
+      .then(module => { loadedAi = module; aiListeners.forEach(listener => listener()); return module })
+      .catch(() => null)
+  }
+  return aiLoading
 }
 
-/** The loaded chat and Talk, or `null`. Read once per render by LabApp, only when the core is on. */
-export function newReaderChatTalk(): NrChatTalkModule | null {
-  return loadedChatTalk
+/** The AI module while the switch is on: `null` until it has loaded (or with the switch off, when it is never asked). */
+export function useNewReaderAi(on: boolean): NrAiModule | null {
+  const [, redraw] = useState(0)
+  useEffect(() => {
+    if (!on || loadedAi) return
+    const listener = () => redraw(n => n + 1)
+    aiListeners.add(listener)
+    void loadNewReaderAi()
+    return () => { aiListeners.delete(listener) }
+  }, [on])
+  return on ? loadedAi : null
 }

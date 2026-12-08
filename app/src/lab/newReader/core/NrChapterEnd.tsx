@@ -12,13 +12,15 @@ import { useReaderText } from '../../../i18n/useReaderCopy'
 import { labCurrentPath, labSignInHref } from '../../labAccountPrompt'
 import type { NrChapterEndProps } from './seam'
 
-export function NrChapterEnd({ hasNext, busy = false, measuring = false, recap = true, onContinue, onDiscuss }: NrChapterEndProps) {
+export function NrChapterEnd({ chapterNumber, hasNext, busy = false, measuring = false, recap = true, onContinue, onDiscuss }: NrChapterEndProps) {
   const seam = useNewReaderSeam()
   const t = useReaderText()
   const facing = !!seam?.nextFacing && (seam.layout === 'spread' || seam.layout === 'compare')
   const summary = recap && !seam?.freeMode
   const next = hasNext && !facing
   const account = !!seam?.accountLine
+  // S4: the summary card this end opened is open.
+  const open = !measuring && seam?.chapterCard?.at === 'end' && seam.chapterCard.kind === 'summary' && (chapterNumber == null || seam.chapterCard.chapterNumber === chapterNumber)
   // "keep your place on every device · create a free account": the words after the last " · " are the link.
   const accountWords = t('nr.keepPlace')
   const cut = accountWords.lastIndexOf(' · ')
@@ -28,8 +30,8 @@ export function NrChapterEnd({ hasNext, busy = false, measuring = false, recap =
     onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
     <div className="nr-end-ast" aria-hidden="true">⁂</div>
     <div className="nr-end-line" data-testid={measuring ? undefined : 'nr-chapter-end'}>
-      {summary && <button type="button" className="nr-head-link" data-testid={measuring ? undefined : 'nr-chapter-end-summary'} disabled={busy}
-        tabIndex={measuring ? -1 : 0} aria-label={t('end.summaryAria')} onClick={() => { if (!measuring) onDiscuss?.() }}>{t('card.summary')}</button>}
+      {summary && <button type="button" className={`nr-head-link${open ? ' is-on' : ''}`} data-testid={measuring ? undefined : 'nr-chapter-end-summary'} data-anchor-id={measuring || chapterNumber == null ? undefined : `end:${chapterNumber}`} disabled={busy}
+        tabIndex={measuring ? -1 : 0} aria-label={t('end.summaryAria')} aria-expanded={open || undefined} onClick={() => { if (!measuring) onDiscuss?.() }}>{t('card.summary')}</button>}
       {summary && next && <span className="nr-sep" aria-hidden="true"> · </span>}
       {next && <button type="button" className="nr-head-link is-next" data-testid={measuring ? undefined : 'nr-chapter-end-next'}
         tabIndex={measuring ? -1 : 0} onClick={() => { if (!measuring) onContinue?.() }}>{t('end.next')} <span aria-hidden="true">→</span></button>}

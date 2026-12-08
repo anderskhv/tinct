@@ -39,6 +39,8 @@ export interface NrSeam {
   onSummary: (chapterNumber: number) => void
   /** Later slices: anything drawn under a chapter head (S6's quiet lines, for example). */
   headExtra?: (chapterNumber: number) => ReactNode
+  /** S4: the primer or summary card open from a chapter head or a chapter end, so its link shows it is open. */
+  chapterCard?: { kind: 'primer' | 'summary'; chapterNumber: number; at: 'head' | 'end' } | null
 }
 
 /** The props production's chapter heading takes (LabChapterHeading.tsx); the new head takes the same. */

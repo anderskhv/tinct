@@ -61,7 +61,7 @@
 }
 [data-new-reader="1"] .nr-talk-status.is-dim { color: var(--nr-meta); }
 [data-new-reader="1"] .nr-talk-words { margin: 10px 0 0; font: 400 15px/1.45 var(--nr-font-book); color: var(--nr-meta); }
-[data-new-reader="1"] .nr-quiet-line.is-talk { text-align: center; max-width: 300px; margin-top: 10px; }
+[data-new-reader="1"] .nr-chat-quiet.is-talk { text-align: center; max-width: 300px; margin-top: 10px; }
 [data-new-reader="1"] .nr-talk-controls { display: flex; gap: 30px; margin: 22px 0; }
 [data-new-reader="1"] .nr-talk-control {
   appearance: none;
@@ -104,7 +104,7 @@
   box-shadow: var(--nr-sh-sheet);
 }
 [data-new-reader="1"] .nr-talk.is-phone .nr-talk-head { padding: 0 0 10px; font-size: 14px; }
-[data-new-reader="1"] .nr-talk.is-phone .nr-ai-label-mark { margin-right: 7px; font-size: 16px; }
+[data-new-reader="1"] .nr-talk.is-phone .nr-chat-label-mark { margin-right: 7px; font-size: 16px; }
 [data-new-reader="1"] .nr-talk.is-phone .nr-talk-tools { font-size: 18px; }
 [data-new-reader="1"] .nr-talk.is-phone .nr-talk-body { padding-top: 24px; }
 [data-new-reader="1"] .nr-talk.is-phone .nr-talk-orb { margin-top: 0; }

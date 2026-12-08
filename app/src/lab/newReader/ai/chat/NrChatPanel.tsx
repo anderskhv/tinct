@@ -23,7 +23,7 @@ import { useNewReaderSeam } from '../../../newReaderSeam'
 import { NrPanelShell } from '../../core/NrPanelShell'
 import { consumeDismissGesture } from '../../../../utils/consumeDismissGesture'
 import { composerKey, cutQuote, lastQuestion } from '../../../../../public/lab/chat-thread.js'
-import { NrAskField } from './NrAskField'
+import { NrChatField } from './NrChatField'
 import { nrChatFailureLine, nrChatNoticeKind, nrDictationNotice } from './notices'
 
 export type NrChatPanelProps = ComponentProps<typeof LabAskPane>
@@ -82,7 +82,7 @@ export function NrChatAnswerBody({ content }: { content: string }) {
 
 /** The ⁂ and its label, as one string for the DOM ("⁂ Chat") and two for the eye. */
 export function NrAiLabel({ testId, children }: { testId: string; children: ReactNode }) {
-  return <span className="nr-ai-label" data-testid={testId}><span className="nr-ai-label-mark" aria-hidden="true">⁂</span><span className="nr-ai-label-gap"> </span>{children}</span>
+  return <span className="nr-chat-label-text" data-testid={testId}><span className="nr-chat-label-mark" aria-hidden="true">⁂</span><span className="nr-chat-label-gap"> </span>{children}</span>
 }
 
 function useWindowSize() {
@@ -237,23 +237,23 @@ export function NrChatPanel(props: NrChatPanelProps) {
       </div>
     })}
     {waiting && <div className="nr-chat-answer is-waiting">
-      <span className="nr-wait-dots" data-testid="nr-wait-dots" role="status" aria-label="Answer on the way"><span className="nr-wait-mark">⁂</span><i>·</i><i>·</i><i>·</i></span>
-      {typedStatus && <p className="nr-wait-line" data-testid="nr-wait-line" aria-live="polite">{typedStatus}</p>}
+      <span className="nr-chat-wait-dots" data-testid="nr-wait-dots" role="status" aria-label="Answer on the way"><span className="nr-chat-wait-mark">⁂</span><i>·</i><i>·</i><i>·</i></span>
+      {typedStatus && <p className="nr-chat-wait-line" data-testid="nr-wait-line" aria-live="polite">{typedStatus}</p>}
     </div>}
     {failedHere && <div className="nr-chat-answer is-failed">
-      <p className="nr-quiet-line" data-testid="nr-notice" data-notice={nrChatNoticeKind(answerNotice)}>
-        <i>{answerNotice}</i>{onRetry && <> · <button type="button" className="nr-quiet-link" onClick={onRetry}>{t('card.tryAgain')}</button></>}
+      <p className="nr-chat-quiet" data-testid="nr-notice" data-notice={nrChatNoticeKind(answerNotice)}>
+        <i>{answerNotice}</i>{onRetry && <> · <button type="button" className="nr-chat-quiet-link" onClick={onRetry}>{t('card.tryAgain')}</button></>}
       </p>
     </div>}
   </div>
 
   const footNotice = dictationNotice
-    ? <p className="nr-quiet-line is-under-field" data-testid="nr-notice" data-notice={dictationNotice.kind}><i>{notice}</i></p>
+    ? <p className="nr-chat-quiet is-under-field" data-testid="nr-notice" data-notice={dictationNotice.kind}><i>{notice}</i></p>
     : answerNotice && !failedHere
-      ? <p className="nr-quiet-line is-under-field" data-testid="nr-notice" data-notice={nrChatNoticeKind(answerNotice)}><i>{answerNotice}</i></p>
-      : localError ? <p className="nr-quiet-line is-under-field"><i>{localError}</i></p> : null
+      ? <p className="nr-chat-quiet is-under-field" data-testid="nr-notice" data-notice={nrChatNoticeKind(answerNotice)}><i>{answerNotice}</i></p>
+      : localError ? <p className="nr-chat-quiet is-under-field"><i>{localError}</i></p> : null
 
-  const field = <NrAskField
+  const field = <NrChatField
     testId="nr-chat-input" micTestId="nr-chat-mic" big
     value={draft} placeholder={placeholder} fieldRef={setField}
     dictation={dictationState} voice={conversationState}

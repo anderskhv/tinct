@@ -130,13 +130,13 @@ export function NrTalkPanel(props: NrTalkPanelProps) {
   const said = moved ? [...voice].reverse().find(turn => turn.role === 'assistant')?.content : undefined
   const words = !!(heard || said)
 
-  const label = <span className="nr-ai-label" data-testid="nr-talk-label"><span className="nr-ai-label-mark" aria-hidden="true">⁂</span><span className="nr-ai-label-gap"> </span>{t('menu.talk')}</span>
+  const label = <span className="nr-chat-label-text" data-testid="nr-talk-label"><span className="nr-chat-label-mark" aria-hidden="true">⁂</span><span className="nr-chat-label-gap"> </span>{t('menu.talk')}</span>
 
   if (minimized) {
     const status = t(STATUS_KEY[view.status]).toLowerCase()
     if (phone) {
       return <div className="nr-talk is-phone is-minimised" data-testid="nr-talk" role="group" aria-label={t('menu.talk')}>
-        <span className="nr-talk-tab-label" data-testid="nr-talk-label"><span className="nr-ai-label-mark" aria-hidden="true">⁂</span><span className="nr-ai-label-gap"> </span>{t('menu.talk').toLowerCase()} · {status}</span>
+        <span className="nr-talk-tab-label" data-testid="nr-talk-label"><span className="nr-chat-label-mark" aria-hidden="true">⁂</span><span className="nr-chat-label-gap"> </span>{t('menu.talk').toLowerCase()} · {status}</span>
         <span className="nr-talk-strip-links">
           <button type="button" className="nr-talk-link" data-testid="nr-talk-open" onClick={props.onExpand}>{t('rail.open').toLowerCase()}</button>
           <span aria-hidden="true"> · </span>
@@ -148,7 +148,7 @@ export function NrTalkPanel(props: NrTalkPanelProps) {
     return <NrPanelShell panel="talk" x={x} width={windowWidth - x} windowWidth={windowWidth} label={t('menu.talk')}>
       <div className="nr-talk is-desktop is-minimised" data-testid="nr-talk" role="group" aria-label={t('menu.talk')}>
         <div className="nr-talk-head is-tab">
-          <span className="nr-talk-tab-label" data-testid="nr-talk-label"><span className="nr-ai-label-mark" aria-hidden="true">⁂</span><span className="nr-ai-label-gap"> </span>{t('menu.talk').toLowerCase()} · {status}</span>
+          <span className="nr-talk-tab-label" data-testid="nr-talk-label"><span className="nr-chat-label-mark" aria-hidden="true">⁂</span><span className="nr-chat-label-gap"> </span>{t('menu.talk').toLowerCase()} · {status}</span>
           <span className="nr-talk-tools">
             <button type="button" className="nr-talk-tool" data-testid="nr-talk-minimise" aria-label="Open the conversation" onClick={props.onExpand}>▾</button>
             <button type="button" className="nr-talk-tool" data-testid="nr-talk-close" aria-label="End conversation" onClick={props.onEnd}>×</button>
@@ -159,18 +159,18 @@ export function NrTalkPanel(props: NrTalkPanelProps) {
   }
 
   const line = shape === 'trial'
-    ? <p className="nr-quiet-line is-talk" data-testid="nr-notice" data-notice="guest-limit">
-      <i>{KEEP_TALKING}</i> · <a className="nr-quiet-link" href={trialEnded!.createHref} onClick={trialEnded!.onFollow}>{t('nr.talk.createOne')}</a> · <a className="nr-quiet-link" href={trialEnded!.signInHref} onClick={trialEnded!.onFollow}>{t('nr.talk.signIn')}</a>
+    ? <p className="nr-chat-quiet is-talk" data-testid="nr-notice" data-notice="guest-limit">
+      <i>{KEEP_TALKING}</i> · <a className="nr-chat-quiet-link" href={trialEnded!.createHref} onClick={trialEnded!.onFollow}>{t('nr.talk.createOne')}</a> · <a className="nr-chat-quiet-link" href={trialEnded!.signInHref} onClick={trialEnded!.onFollow}>{t('nr.talk.signIn')}</a>
     </p>
     : shape === 'blocked'
-      ? <p className="nr-quiet-line is-talk" data-testid="nr-notice" data-notice="mic-denied"><i>{MIC_BLOCKED[1]}</i></p>
+      ? <p className="nr-chat-quiet is-talk" data-testid="nr-notice" data-notice="mic-denied"><i>{MIC_BLOCKED[1]}</i></p>
       : shape === 'lost'
-        ? (notice ? <p className="nr-quiet-line is-talk" data-testid="nr-notice" data-notice="mic-denied"><i>{notice}</i></p> : null)
+        ? (notice ? <p className="nr-chat-quiet is-talk" data-testid="nr-notice" data-notice="mic-denied"><i>{notice}</i></p> : null)
         : moved
-          ? <p className="nr-quiet-line is-talk" data-testid="nr-notice" data-notice="talk-moved"><i>{t('nr.talk.moved', { n: moved.chapter })}</i> · <button type="button" className="nr-quiet-link" onClick={moved.onUndo}>{t('nr.talk.undo')}</button></p>
+          ? <p className="nr-chat-quiet is-talk" data-testid="nr-notice" data-notice="talk-moved"><i>{t('nr.talk.moved', { n: moved.chapter })}</i> · <button type="button" className="nr-chat-quiet-link" onClick={moved.onUndo}>{t('nr.talk.undo')}</button></p>
           : disclose && view.status === 'connecting'
-            ? <p className="nr-quiet-line is-talk" data-testid="nr-notice" data-notice="ai-voice"><i>{t('nr.talk.aiVoice')}</i></p>
-            : notice ? <p className="nr-quiet-line is-talk" data-testid="nr-notice" data-notice="ai-error"><i>{notice}</i></p> : null
+            ? <p className="nr-chat-quiet is-talk" data-testid="nr-notice" data-notice="ai-voice"><i>{t('nr.talk.aiVoice')}</i></p>
+            : notice ? <p className="nr-chat-quiet is-talk" data-testid="nr-notice" data-notice="ai-error"><i>{notice}</i></p> : null
 
   const controls = shape === 'trial' || shape === 'blocked'
     ? <Disc testId="nr-talk-close" word={t('sheet.close')} label={t('sheet.close')} className="is-end" onClick={props.onEnd}>{END}</Disc>

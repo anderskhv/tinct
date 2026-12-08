@@ -178,7 +178,7 @@
   },
   {
    "name": "phone text justified (rule 2.4)",
-   "selector": "[data-testid=\"nr-text\"]",
+   "selector": "[data-testid=\"nr-paragraph\"]",
    "style": {
     "text-align": "justify"
    }

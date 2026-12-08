@@ -1,0 +1,183 @@
+/**
+ * The one card of the new reader's AI (DESIGN-RULES.md 5.6, 6.6, 7.5, 11.7–11.10; INTERACTION.md R-101–R-104;
+ * measurements.md "Primer (card from the primer line)", "Card: explain", "Card: ask", "Card: define", § 3): a label
+ * row ("⁂ primer", "explain"), ×, the body, the ask field. Three placements, one shell:
+ *
+ * - `page` (spread, Compare, one pane, tablets, phone sideways): fixed over the page, 12px under its passage or over
+ *   it when it would pass the page's foot, with the 17px arrow on the edge that faces the passage (placement.ts). The
+ *   rest of the page fades to .78 while it is open (M-15; styles.css).
+ * - `column` (margin reader): in the notes column, its top 12px above its line, moving with the text as it scrolls.
+ * - `sheet` (phone): a bottom card over a scrim; the page and the bar dim under it.
+ *
+ * The card belongs to its line: when the line leaves the screen (a page turn, M-14) the card closes.
+ */
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { useReaderText } from '../../../../i18n/useReaderCopy'
+import type { NrCardKind, NrCardPlacement } from '../seam'
+import { nrPagePlace, type NrRect } from './placement'
+
+export interface NrCardAnchor {
+  /** The element the card hangs on: a passage's mark, a word, a link. Read afresh at each placement. */
+  element: () => Element | null
+  /** The compare anchor id (`data-anchor-id` of the passage, STATE-PAGE.md § 6), when the anchor has one. */
+  id?: string
+  /** The x the arrow points at: by default the passage's start; a primer or summary card points at its link's centre. */
+  pointAt?: () => number | null
+  /** A chapter end's summary opens over its link (R-103). */
+  prefer?: 'below' | 'above'
+  /** In the notes column: how far the card's top stands above the anchor's line (12px; a chapter end's line 14.75px, F060). */
+  columnLead?: number
+}
+
+export interface NrAiCardProps {
+  kind: NrCardKind
+  placement: NrCardPlacement
+  /** The label as production stores it ("Primer", "Explain"); drawn lower case in small caps. */
+  label: string
+  /** "⁂" before the label: every AI card except explain (rule 11.7) and the define card, which has no label (11.8). */
+  mark?: boolean
+  /** No label row at all, only × (define and people cards, rule 11.8). */
+  bare?: boolean
+  anchor?: NrCardAnchor
+  /** The card's width on a page, from the frames (measurements.md § 2). */
+  width?: number
+  onClose: () => void
+  /** The answer's body. */
+  children?: ReactNode
+  /** Above the answer: the reader's question, the quoted passage. */
+  lead?: ReactNode
+  /** The ask field (NrAskField). */
+  field?: ReactNode
+  /** Anything after the field: a quiet line, the follow-up thread. */
+  after?: ReactNode
+  busy?: boolean
+}
+
+type Place = { left: number; top: number; side?: 'below' | 'above'; arrow?: number }
+
+function lineBoxes(element: Element): { first: NrRect; last: NrRect } | null {
+  // An inline anchor (a passage's mark, the primer line's run) gives one box per line; a block gives its contents'.
+  let rects = [...element.getClientRects()].filter(rect => rect.width > 0 && rect.height > 0)
+  if (rects.length === 1 && getComputedStyle(element).display !== 'inline') {
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    rects = [...range.getClientRects()].filter(rect => rect.width > 0 && rect.height > 0)
+  }
+  if (!rects.length) {
+    const box = element.getBoundingClientRect()
+    if (box.width <= 0 && box.height <= 0) return null
+    return { first: box, last: box }
+  }
+  // Rects on one line come in several pieces (one per inline box): the first line is the topmost row, the last the
+  // bottommost; each spans its pieces.
+  const top = Math.min(...rects.map(r => r.top)), bottom = Math.max(...rects.map(r => r.bottom))
+  const row = (y: number, pick: 'top' | 'bottom') => {
+    const on = rects.filter(r => Math.abs((pick === 'top' ? r.top : r.bottom) - y) < 4)
+    return { left: Math.min(...on.map(r => r.left)), right: Math.max(...on.map(r => r.right)), top: Math.min(...on.map(r => r.top)), bottom: Math.max(...on.map(r => r.bottom)) }
+  }
+  return { first: row(top, 'top'), last: row(bottom, 'bottom') }
+}
+
+export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, children, lead, field, after, busy = false }: NrAiCardProps) {
+  const t = useReaderText()
+  const ref = useRef<HTMLDivElement>(null)
+  const [place, setPlace] = useState<Place | null>(null)
+  const [columnHost] = useState<Element | null>(() => placement === 'column' && typeof document !== 'undefined'
+    ? document.querySelector('.lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface]') : null)
+  const close = useRef(onClose)
+  close.current = onClose
+
+  const measure = useCallback(() => {
+    const card = ref.current
+    if (!card || placement === 'sheet') return
+    const target = anchor?.element()
+    const lines = target && target.isConnected ? lineBoxes(target) : null
+    // The line has left the screen (a page turn, a jump): the card goes with it (M-14).
+    if (!lines) { if (target === null || (target && !target.isConnected)) close.current(); return }
+    if (placement === 'column') {
+      // The notes column starts 30px right of the sheet; the card stands 4px into the room before it (measurements.md
+      // "Card in the notes column", F056 x 1114).
+      const sheet = target!.closest('.book-scroll-chapter') ?? target!.closest('.continuous-reader-paper')
+      const right = sheet ? sheet.getBoundingClientRect().right : lines.first.right
+      const next = { left: right + 26, top: lines.first.top - (anchor?.columnLead ?? 12) }
+      setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 ? current : next)
+      return
+    }
+    const blockEl = target!.closest('[data-testid="nr-text"]')
+    const block = blockEl ? blockEl.getBoundingClientRect() : lines.first
+    const pointAt = anchor?.pointAt?.() ?? lines.first.left
+    const next = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot: block.bottom, width, height: card.offsetHeight, prefer: anchor?.prefer })
+    setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - next.arrow) < .25 ? current : next)
+  }, [anchor, placement, width])
+
+  useLayoutEffect(() => {
+    measure()
+    const card = ref.current
+    if (!card || placement === 'sheet') return
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => measure())
+    observer?.observe(card)
+    const onMove = () => measure()
+    window.addEventListener('resize', onMove)
+    // The margin reader's text scrolls inside its own box: follow it (capture: scroll does not bubble).
+    document.addEventListener('scroll', onMove, true)
+    return () => { observer?.disconnect(); window.removeEventListener('resize', onMove); document.removeEventListener('scroll', onMove, true) }
+  }, [measure, placement])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      event.preventDefault()
+      close.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  const style = placement === 'sheet' ? undefined : {
+    width: placement === 'page' ? width : undefined,
+    left: place?.left ?? 0,
+    top: place?.top ?? 0,
+    visibility: place ? undefined : 'hidden' as const,
+    ...(place?.arrow != null ? { '--nr-arrow-x': `${place.arrow}px` } : {}),
+  }
+  const anchored = placement !== 'sheet' && anchor?.id
+  const card = <div
+    ref={ref}
+    className={`nr-card is-${placement}`}
+    data-testid="nr-card"
+    data-kind={kind}
+    data-side={place?.side}
+    {...(anchored ? { 'data-compare': 'anchored', 'data-anchor': anchor!.id, ...(place?.side === 'below' ? { 'data-anchor-line': 'last' } : {}) } : {})}
+    role="dialog"
+    aria-label={label}
+    aria-busy={busy || undefined}
+    style={style}
+    onPointerDown={event => event.stopPropagation()}
+    onPointerUp={event => event.stopPropagation()}
+    onClick={event => event.stopPropagation()}
+  >
+    {placement === 'page' && place?.side && <i className="nr-card-arrow" aria-hidden="true" />}
+    {placement === 'sheet' && <div className="nr-card-grab" aria-hidden="true" />}
+    <div className={`nr-card-head${bare ? ' is-bare' : ''}`}>
+      {!bare && <span className="nr-card-label" data-testid="nr-card-label">
+        {mark && <span className="nr-card-label-mark" data-testid="nr-card-label-mark" aria-hidden="true">⁂</span>}
+        {mark && <span className="nr-card-label-space"> </span>}
+        {label}
+      </span>}
+      <button type="button" className="nr-card-close" data-testid="nr-card-close" aria-label={t('card.close')} onClick={() => close.current()}>×</button>
+    </div>
+    {lead}
+    {children}
+    {field}
+    {after}
+  </div>
+  // The notes column belongs to the margin reader's surface: the card is drawn inside it, so the surface's fades at
+  // the window's top and foot (core styles.css, the page wrap's mask) fade the card too, as they fade the text.
+  if (placement === 'column' && columnHost) return createPortal(card, columnHost)
+  if (placement !== 'sheet') return card
+  return <>
+    <div className="nr-card-scrim" data-testid="nr-card-scrim" aria-hidden="true" onClick={() => close.current()} />
+    {card}
+  </>
+}

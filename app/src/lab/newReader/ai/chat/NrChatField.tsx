@@ -23,7 +23,7 @@ export const NrSendIcon = () => <svg {...svgProps} strokeWidth={1.7} strokeLinej
 const MAX_LINES = 5
 const LINE_PX = 22
 
-export interface NrAskFieldProps {
+export interface NrChatFieldProps {
   testId: string
   micTestId?: string
   big?: boolean
@@ -46,7 +46,7 @@ export interface NrAskFieldProps {
   attachment?: { text: string; onRemove?: () => void } | null
 }
 
-export function NrAskField(props: NrAskFieldProps) {
+export function NrChatField(props: NrChatFieldProps) {
   const { testId, micTestId, big, value, placeholder, dictation, disabled, onChange, onSend, onMic, onTalk, attachment } = props
   const t = useReaderText()
   const ref = useRef<HTMLTextAreaElement | null>(null)
@@ -75,12 +75,12 @@ export function NrAskField(props: NrAskFieldProps) {
     else if (action === 'recall' && props.onRecall) { event.preventDefault(); props.onRecall() }
   }
 
-  return <div className={`nr-ask-field${big ? ' is-big' : ''}${status ? ' has-status' : ''}${recording ? ' is-recording' : ''}${writing ? ' is-writing' : ''}`}>
-    {attachment && <p className="nr-ask-attachment" data-compare="flow">{attachment.text}
-      {attachment.onRemove && <button type="button" className="nr-ask-attachment-remove" aria-label="Remove" onClick={attachment.onRemove}>×</button>}</p>}
+  return <div className={`nr-chat-field${big ? ' is-big' : ''}${status ? ' has-status' : ''}${recording ? ' is-recording' : ''}${writing ? ' is-writing' : ''}`}>
+    {attachment && <p className="nr-chat-attachment" data-compare="flow">{attachment.text}
+      {attachment.onRemove && <button type="button" className="nr-chat-attachment-remove" aria-label="Remove" onClick={attachment.onRemove}>×</button>}</p>}
     <textarea
       ref={node => { ref.current = node; props.fieldRef?.(node) }}
-      className="nr-ask-input"
+      className="nr-chat-field-input"
       data-testid={testId}
       rows={1}
       value={value}
@@ -95,15 +95,15 @@ export function NrAskField(props: NrAskFieldProps) {
       onBlur={() => props.onFocusChange?.(false)}
     />
     {status && <span className="nr-dictation-status" data-testid="nr-dictation-status" role="status">{status}</span>}
-    <span className="nr-ask-buttons">
+    <span className="nr-chat-field-buttons">
       {recording
-        ? <button type="button" className="nr-ask-button is-stop" data-testid={micTestId} aria-label="Stop dictation" aria-pressed="true" onClick={onMic}><i /></button>
+        ? <button type="button" className="nr-chat-field-button is-stop" data-testid={micTestId} aria-label="Stop dictation" aria-pressed="true" onClick={onMic}><i /></button>
         : <>
-          {onMic && <button type="button" className="nr-ask-button" data-testid={micTestId} aria-label="Dictate a question" aria-pressed="false"
+          {onMic && <button type="button" className="nr-chat-field-button" data-testid={micTestId} aria-label="Dictate a question" aria-pressed="false"
             disabled={writing || (props.voice !== undefined && props.voice !== 'idle')} onClick={onMic}><NrMicIcon /></button>}
-          {onTalk && <button type="button" className="nr-ask-button" data-testid="nr-chat-talk" aria-label="Talk about this book" disabled={writing} onClick={onTalk}><NrTalkIcon /></button>}
+          {onTalk && <button type="button" className="nr-chat-field-button" data-testid="nr-chat-talk" aria-label="Talk about this book" disabled={writing} onClick={onTalk}><NrTalkIcon /></button>}
         </>}
-      <button type="button" className="nr-ask-button" data-testid="nr-chat-send" aria-label={t('nr.chat.send')}
+      <button type="button" className="nr-chat-field-button" data-testid="nr-chat-send" aria-label={t('nr.chat.send')}
         disabled={disabled || writing || !value.trim()} onPointerDown={event => event.preventDefault()} onClick={onSend}><NrSendIcon /></button>
     </span>
   </div>

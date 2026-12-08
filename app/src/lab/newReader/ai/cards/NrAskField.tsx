@@ -1,0 +1,78 @@
+/**
+ * The ask field at the foot of every AI card (DESIGN-RULES.md 11.10; measurements.md "Primer", "Card: ask"): one
+ * bordered field with production's three buttons at its right end, microphone, Talk (three short bars) and send
+ * (arrow up), always all three (production hides the first two once a question is typed; the design keeps them).
+ *
+ * The field is a textarea with the placeholder, as production's follow-up field (`PhoneFollow`,
+ * marginPhone/LabPhoneCard.tsx): Enter sends, Shift+Enter breaks the line, it grows with the text. Free reading mode
+ * offers no dictation or Talk, as production.
+ */
+import { useLayoutEffect, useRef } from 'react'
+import { useReaderText } from '../../../../i18n/useReaderCopy'
+import { FREE_MODE } from '../../../freeMode/freeModeContext'
+import type { NrAskFieldProps } from '../seam'
+
+export function NrMicIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5" /></svg>
+}
+export function NrTalkIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M7 9v6M12 6v12M17 9v6" /></svg>
+}
+export function NrSendIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" /></svg>
+}
+
+export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTalk, placeholder, label, disabled = false, autoFocus = false, big = false }: NrAskFieldProps & {
+  /** The phone sheet's taller field (measurements.md "Ask field (big)"). */
+  big?: boolean
+}) {
+  const t = useReaderText()
+  const field = useRef<HTMLTextAreaElement>(null)
+  const shownPlaceholder = placeholder ?? t('card.followPlaceholder')
+  // The field grows with what is typed, from one line; the frame's single line is its resting height (CSS min-height).
+  useLayoutEffect(() => {
+    const el = field.current
+    if (!el) return
+    el.style.height = 'auto'
+    // border-box: the content's height plus the two 1px borders; CSS min-height keeps one line's height.
+    el.style.height = `${Math.min(120, el.scrollHeight + 2)}px`
+  }, [value])
+  useLayoutEffect(() => {
+    if (autoFocus) field.current?.focus({ preventScroll: true })
+  }, [autoFocus])
+  const send = () => {
+    const text = value.trim()
+    if (!text || disabled) return
+    onSend(text)
+  }
+  const mic = FREE_MODE ? undefined : onMic
+  const talk = FREE_MODE ? undefined : onTalk
+  return <div className={`nr-ask${big ? ' is-big' : ''}`} onClick={event => { if (!(event.target as Element).closest?.('button')) field.current?.focus({ preventScroll: true }) }}>
+    <textarea
+      ref={field}
+      className="nr-ask-input"
+      data-testid="nr-card-input"
+      rows={1}
+      autoComplete="off"
+      enterKeyHint="send"
+      placeholder={shownPlaceholder}
+      aria-label={label ?? shownPlaceholder}
+      value={value}
+      onChange={event => onChange(event.target.value)}
+      onKeyDown={event => {
+        if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send() }
+      }}
+    />
+    <span className="nr-ask-buttons">
+      {(mic || !FREE_MODE) && <button type="button" className="nr-ask-button" data-testid="nr-card-input-button" data-button="mic"
+        aria-label={t('bar.dictate')} aria-pressed={micOn} disabled={!mic}
+        onPointerDown={event => event.preventDefault()} onClick={mic}><NrMicIcon /></button>}
+      {(talk || !FREE_MODE) && <button type="button" className="nr-ask-button" data-testid="nr-card-input-button" data-button="talk"
+        aria-label={t('card.talkAbout')} disabled={!talk}
+        onPointerDown={event => event.preventDefault()} onClick={talk}><NrTalkIcon /></button>}
+      <button type="button" className="nr-ask-button" data-testid="nr-card-input-button" data-button="send"
+        aria-label={t('card.send')} aria-disabled={!value.trim() || disabled}
+        onPointerDown={event => event.preventDefault()} onClick={send}><NrSendIcon /></button>
+    </span>
+  </div>
+}

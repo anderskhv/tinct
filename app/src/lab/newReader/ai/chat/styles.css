@@ -26,8 +26,8 @@
   font-variant: small-caps;
   color: var(--nr-meta);
 }
-[data-new-reader="1"] .nr-ai-label { text-transform: lowercase; white-space: nowrap; }
-[data-new-reader="1"] .nr-ai-label-mark {
+[data-new-reader="1"] .nr-chat-label-text { text-transform: lowercase; white-space: nowrap; }
+[data-new-reader="1"] .nr-chat-label-mark {
   color: var(--nr-accent);
   letter-spacing: 0;
   margin-right: .55em;
@@ -35,7 +35,7 @@
   font-variant: normal;
 }
 /* The space between ⁂ and the word is there for the DOM's text ("⁂ Chat"); the mark's margin draws the gap. */
-[data-new-reader="1"] .nr-ai-label-gap { font-size: 0; letter-spacing: 0; }
+[data-new-reader="1"] .nr-chat-label-gap { font-size: 0; letter-spacing: 0; }
 [data-new-reader="1"] .nr-chat-tools {
   margin-left: auto;
   display: flex;
@@ -124,27 +124,27 @@
 }
 
 /* Waiting: the ⁂ and three dots, the last wait line under them (M-28; F193, F195). */
-[data-new-reader="1"] .nr-wait-dots {
+[data-new-reader="1"] .nr-chat-wait-dots {
   display: flex;
   gap: 7px;
   align-items: center;
   color: var(--nr-accent);
   font: 20px var(--nr-font-book);
 }
-[data-new-reader="1"] .nr-wait-dots i { font-style: normal; color: var(--nr-meta); opacity: .7; }
-[data-new-reader="1"] .nr-wait-dots i:nth-child(3) { opacity: .45; }
-[data-new-reader="1"] .nr-wait-dots i:nth-child(4) { opacity: .25; }
-[data-new-reader="1"] .nr-wait-line { margin: 0 0 7px; font-style: italic; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-chat-wait-dots i { font-style: normal; color: var(--nr-meta); opacity: .7; }
+[data-new-reader="1"] .nr-chat-wait-dots i:nth-child(3) { opacity: .45; }
+[data-new-reader="1"] .nr-chat-wait-dots i:nth-child(4) { opacity: .25; }
+[data-new-reader="1"] .nr-chat-wait-line { margin: 0 0 7px; font-style: italic; color: var(--nr-meta); }
 
 /* ── Quiet lines (rule 12.1): italic serif in meta grey, a small-caps teal link ─────────────────────────────────── */
-[data-new-reader="1"] .nr-quiet-line {
+[data-new-reader="1"] .nr-chat-quiet {
   margin: 10px 2px 0;
   font: italic 400 15px/1.45 var(--nr-font-book);
   color: var(--nr-meta);
   text-align: left;
 }
-[data-new-reader="1"] .nr-chat-answer.is-failed .nr-quiet-line { margin-top: 10px; }
-[data-new-reader="1"] .nr-quiet-link {
+[data-new-reader="1"] .nr-chat-answer.is-failed .nr-chat-quiet { margin-top: 10px; }
+[data-new-reader="1"] .nr-chat-quiet-link {
   appearance: none;
   border: 0;
   background: none;
@@ -164,8 +164,8 @@
 [data-new-reader="1"] .nr-chat.has-thread .nr-chat-foot { padding-top: 12px; }
 
 /* ── The ask field (reference .askf, .askf.big) ─────────────────────────────────────────────────────────────────── */
-[data-new-reader="1"] .nr-ask-field { position: relative; }
-[data-new-reader="1"] .nr-ask-input {
+[data-new-reader="1"] .nr-chat-field { position: relative; }
+[data-new-reader="1"] .nr-chat-field-input {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -184,11 +184,11 @@
   -webkit-appearance: none;
   appearance: none;
 }
-[data-new-reader="1"] .nr-ask-field.is-big .nr-ask-input { min-height: 48px; height: 48px; padding-top: 12px; padding-bottom: 12px; border-radius: 18px; }
-[data-new-reader="1"] .nr-ask-input::placeholder { color: var(--nr-placeholder); font: italic 400 15.5px/22px var(--nr-font-book); opacity: 1; }
-[data-new-reader="1"] .nr-ask-field.is-big .nr-ask-input::placeholder { font-size: 17px; }
+[data-new-reader="1"] .nr-chat-field.is-big .nr-chat-field-input { min-height: 48px; height: 48px; padding-top: 12px; padding-bottom: 12px; border-radius: 18px; }
+[data-new-reader="1"] .nr-chat-field-input::placeholder { color: var(--nr-placeholder); font: italic 400 15.5px/22px var(--nr-font-book); opacity: 1; }
+[data-new-reader="1"] .nr-chat-field.is-big .nr-chat-field-input::placeholder { font-size: 17px; }
 /* The caret is the field's focus (the frames draw the focused field so, F193–F195); no ring over its line. */
-[data-new-reader="1"] .nr-ask-field .nr-ask-input:is(:focus, :focus-visible) { outline: none; box-shadow: none; }
+[data-new-reader="1"] .nr-chat-field .nr-chat-field-input:is(:focus, :focus-visible) { outline: none; box-shadow: none; }
 [data-new-reader="1"] .nr-dictation-status {
   position: absolute;
   left: 15px;
@@ -201,9 +201,9 @@
   font: italic 400 15.5px/22px var(--nr-font-book);
   color: var(--nr-placeholder);
 }
-[data-new-reader="1"] .nr-ask-field.is-big .nr-dictation-status { top: 13px; font-size: 17px; }
-[data-new-reader="1"] .nr-ask-field.is-recording .nr-dictation-status { color: var(--nr-ink); font-style: normal; }
-[data-new-reader="1"] .nr-ask-buttons {
+[data-new-reader="1"] .nr-chat-field.is-big .nr-dictation-status { top: 13px; font-size: 17px; }
+[data-new-reader="1"] .nr-chat-field.is-recording .nr-dictation-status { color: var(--nr-ink); font-style: normal; }
+[data-new-reader="1"] .nr-chat-field-buttons {
   position: absolute;
   right: 9px;
   top: 50%;
@@ -213,8 +213,8 @@
   gap: 4px;
   color: var(--nr-meta);
 }
-[data-new-reader="1"] .nr-ask-field:has(.nr-ask-attachment) .nr-ask-buttons { top: auto; bottom: 11px; transform: none; }
-[data-new-reader="1"] .nr-ask-button {
+[data-new-reader="1"] .nr-chat-field:has(.nr-chat-attachment) .nr-chat-field-buttons { top: auto; bottom: 11px; transform: none; }
+[data-new-reader="1"] .nr-chat-field-button {
   appearance: none;
   display: block;
   width: 26px;
@@ -226,20 +226,20 @@
   color: inherit;
   cursor: pointer;
 }
-[data-new-reader="1"] .nr-ask-button:disabled { cursor: default; }
-[data-new-reader="1"] .nr-ask-button svg { display: block; width: 18px; height: 18px; }
-[data-new-reader="1"] .nr-ask-button.is-stop { width: auto; padding: 6px 12px 6px 0; }
-[data-new-reader="1"] .nr-ask-button.is-stop i { display: block; width: 14px; height: 14px; border-radius: 3px; background: var(--nr-end-call); }
-[data-new-reader="1"] .nr-ask-field.is-writing .nr-ask-buttons { opacity: .4; }
-[data-new-reader="1"] .nr-ask-attachment {
+[data-new-reader="1"] .nr-chat-field-button:disabled { cursor: default; }
+[data-new-reader="1"] .nr-chat-field-button svg { display: block; width: 18px; height: 18px; }
+[data-new-reader="1"] .nr-chat-field-button.is-stop { width: auto; padding: 6px 12px 6px 0; }
+[data-new-reader="1"] .nr-chat-field-button.is-stop i { display: block; width: 14px; height: 14px; border-radius: 3px; background: var(--nr-end-call); }
+[data-new-reader="1"] .nr-chat-field.is-writing .nr-chat-field-buttons { opacity: .4; }
+[data-new-reader="1"] .nr-chat-attachment {
   margin: 0 0 6px;
   padding-left: 10px;
   border-left: 2px solid var(--nr-field-line);
   font: italic 400 15px/1.4 var(--nr-font-book);
   color: var(--nr-meta);
 }
-[data-new-reader="1"] .nr-ask-attachment-remove { border: 0; background: none; color: var(--nr-placeholder); cursor: pointer; }
-[data-new-reader="1"] .nr-quiet-line.is-under-field { margin-top: 10px; }
+[data-new-reader="1"] .nr-chat-attachment-remove { border: 0; background: none; color: var(--nr-placeholder); cursor: pointer; }
+[data-new-reader="1"] .nr-chat-quiet.is-under-field { margin-top: 10px; }
 
 /* ── Phone: a bottom card over the sheet scrim (rule 7.5; reference .psheet.r5) ─────────────────────────────────── */
 [data-new-reader="1"] .nr-chat-layer.is-phone { position: fixed; inset: 0; z-index: 60; }
@@ -265,7 +265,7 @@
   letter-spacing: .14em;
   align-items: baseline;
 }
-[data-new-reader="1"] .nr-chat.is-phone .nr-ai-label-mark { margin-right: 7px; font-size: 16px; }
+[data-new-reader="1"] .nr-chat.is-phone .nr-chat-label-mark { margin-right: 7px; font-size: 16px; }
 [data-new-reader="1"] .nr-chat.is-phone .nr-chat-tools { font-size: 18px; }
 [data-new-reader="1"] .nr-chat.is-phone .nr-chat-thread { padding: 12px 0 0; }
 [data-new-reader="1"] .nr-chat.is-phone .nr-chat-foot { padding: 12px 0 0; }
