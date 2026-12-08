@@ -12,3 +12,4 @@ Each image is 7:8, the shape X shows each picture in a two-image post, so nothin
 | `tinct-explain-followup-close.jpg` | Close-up of the same card and the text around it. |
 
 The follow-up images are built by `followup.cjs` from reference page F033, moving the selection and the card and adding a question (`.aq`) and an answer paragraph, the same parts the design uses for a follow-up in frame F103. The answer wording is written for the image, not taken from a design frame.
+| `tinct-ipad-explain-typing.jpg` | Same as the follow-up image, but the card holds only the Explain answer and the reader is typing "Why Cato, of all peo" into the follow-up field (typed text and caret as in frame F102). Built by `typing.cjs`. |
