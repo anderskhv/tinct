@@ -97,6 +97,7 @@ const MAP = [
   { ref: '.mn', id: 'nr-margin-note', name: 'margin note', place: 'anchored', numbered: '.k' },
   { ref: '.xcard, .mc7, .mcard, .psheet', id: 'nr-card', name: 'card', place: 'anchored', many: true, byLabel: true },
   { ref: PANELS, id: 'nr-panel', name: 'panel', place: 'box', many: true, byLabel: true },
+  { ref: '.acorner', id: 'nr-panel-join', name: 'join between the bar and the panel', place: 'box', many: true },
   { ref: '.rib', id: 'nr-ribbon', name: 'audio ribbon', place: 'box' },
   { ref: '.sbar', id: 'nr-selection-bar', name: 'selection bar', place: 'selection' },
   { ref: '.smore', id: 'nr-more', name: 'the More list', place: 'selection', outside: PANELS },

@@ -123,7 +123,7 @@ These rules restate the repository's position invariants for the live reader's p
 
 | Rule | Statement | Frames | Source |
 |---|---|---|---|
-| R-067 | Every header control opens its panel as the paper strip (M-10): the panel hangs from the header as one shape with it. While any panel is open the whole bar, edge to edge, has the panel's paper colour `--nr-panel`. On the spread and in Compare that is a change from dark to paper. In the margin reader it is a change from the light room colour to the panel's paper. The bar returns to its own colour when the panel closes. | F111, F112, F141, F146, F155, F156, F295 | DR 9.2, 9.2a |
+| R-067 | Every header control opens its panel as the paper strip (M-10): the panel hangs from the header as one shape with it, the bar flowing into the panel's sides through the curved joins of DR 9.2b (a panel at the window's edge is flush there). While any panel is open the whole bar, edge to edge, has the panel's paper colour `--nr-panel`. On the spread and in Compare that is a change from dark to paper. In the margin reader it is a change from the light room colour to the panel's paper. The bar returns to its own colour when the panel closes. | F111, F112, F141, F146, F155, F156, F295 | DR 9.2, 9.2a, 9.2b |
 | R-068 | One panel is open at a time. Opening a second closes the first in the same click. | — | DR 9.4 |
 | R-069 | A panel closes on: Escape; a click outside it; a click on its trigger; its ×; choosing an item that goes somewhere (a chapter, a search result, a note, an edition, a layout). | F111, F128 | DR 9.4 |
 | R-070 | Closing a panel returns keyboard focus to its trigger. While a panel is open, Tab cycles inside it. | F304 | DR 9.4; prod `app/src/lab/LabContentsV2.tsx:164-168`, `:263-264` |
