@@ -127,12 +127,12 @@ Format — one entry per question, newest last:
 - Why: COMPARE.md § 7.
 - Cost to change later: small
 
-## Q-S1-05 — F023: the page turn at progress .5
+## Q-S1-05 — F023: the page turn caught mid-way
 - Slice / frames: S1 · F023 (F238, F305 later)
-- What was unclear: the picture draws the unfolding leaf about a fifth open; `spec/MOTION.md` M-06 has leaf A edge-on at 300 ms and leaf B starting there, which is the fixture's progress .5 of 600 ms.
-- What the package says: MOTION.md M-06 (the table of times), STATE-PAGE.md § 3 (`motion`).
-- What I chose: M-06 exactly: every part is a Web Animation 600 ms long (keyframe offsets .5), so a still at .5 has both leaves edge-on. The assertion for "text region 4" (the leaf) is kept as present and not visible, with no box; the held copy of the old left page (text region 3) is asserted at its box. The quiet bar is centred on "Book · Chapter", as F022 and F023 draw it: the line slides by half the edition part's width, and the edition part slides with it and stays clickable.
-- Why: the motion spec outranks a still drawn by hand (README § 4).
+- What was unclear: the picture draws leaf B (the new left page) about a fifth open; `spec/MOTION.md` M-06 has leaf A edge-on at 300 ms and leaf B starting there, which is the fixture's progress .5 of 600 ms, so a still at .5 shows no leaf.
+- What the package says: MOTION.md M-06 (the table of times and the `turn` easing), STATE-PAGE.md § 3 (`motion`), COMPARE.md § 7 (fixture changes).
+- What I chose: M-06 exactly: every part is a Web Animation 600 ms long (keyframe offsets .5). The fixture's motion now stands at 0.66 (`states/fixture-changes.json`): under the `turn` easing leaf B is 0.20 open there, the picture's 109 px at x 600.75, and "text region 4" is asserted at that box again (leaf B is laid before leaf A in the motion layer, so it is the fourth text region; while one leaf turns the other has no width). The quiet bar is centred on "Book · Chapter", as F022 and F023 draw it: the line slides by half the edition part's width, and the edition part slides with it and stays clickable. The held old left page prints folio 4 where the picture has 2: the frame's display pin (`pagination.folio` 4) holds one number for every folio on the screen (STATE-PAGE.md § 2), and printing the old page's own number under it would need a test-only branch. Without the pin (any reader) each leaf keeps the folio it was copied with.
+- Why: the motion spec outranks a still drawn by hand (README § 4); the review asked for the picture's moment.
 - Cost to change later: small
 
 ## Q-S1-06 — The quiet account line's centre in the margin reader
@@ -168,7 +168,7 @@ Format — one entry per question, newest last:
 ## Q-S1-10 — Long chapter arguments in the bar and the running head
 - Slice / frames: S1 (core) · F339, F340 judged later
 - What was unclear: rule 16.3 says the header uses "Book 17" alone when the chapter name is an argument, without saying when a name is one.
-- What I chose: a name longer than 60 characters is an argument: the bar, the pill and the right running head use the unit alone. Running heads are one line and end in "…" inside the page margins. The head's two-line argument with "…" and its click to open is left to the slice that judges F339.
+- What I chose: a name longer than 64 characters is an argument, the threshold STATES.md gives for F339 and F340 (production's `is-long-title`, `title.length > 64`, LabChapterHeading.tsx): the bar, the pill and the right running head use the unit alone. Running heads are one line and end in "…" inside the page margins. The head's two-line argument with "…" and its click to open is left to the slice that judges F339. (S1 first used 60, a number of its own; corrected after review.)
 - Why: README § 5 step 4.
 - Cost to change later: small
 
@@ -195,8 +195,24 @@ Format — one entry per question, newest last:
 - Cost to change later: small
 
 ## Q-S1-14 — A motion caught mid-way on a slow machine (F023)
-- Slice / frames: S1 · F023 (M-06 at 0.5)
+- Slice / frames: S1 · F023 (M-06)
 - What was unclear: STATE-PAGE.md § 3 (`motion`) has `compare.cjs` pause the motion after the steps, two frames, the fonts and the top bar; "if no animation is found the frame fails". The page turn runs 600 ms (MOTION M-06) and production's render of the turn holds the main thread for 100–250 ms of it, so on CI's runner the turn was sometimes over before it was caught (one run in five: "no running animation inside [data-motion="M-06"]"; the picture showed the finished turn).
-- What I chose: the S1 state page add-on (`app/scripts/reader-states/harness.d/s1-core.js`) holds every animation made inside the fixture's `data-motion` element at its start; `compare.cjs` then sets it to its share of the length as before. The picture is the same (6.47 % against the frame, as on every passing run); only the race is gone. The reader is unchanged.
+- What I chose: the S1 state page add-on (`app/scripts/reader-states/harness.d/s1-core.js`) holds every animation made inside the fixture's `data-motion` element at its start; `compare.cjs` then sets it to its share of the length as before. The picture does not depend on the machine's speed; only the race is gone. The reader is unchanged.
 - Why: README § 5 step 4; a still must not depend on the machine's speed.
+- Cost to change later: small
+
+## Q-S1-15 — Hyphenation off on the state page, and the pages the paginator measures
+- Slice / frames: S1 · F020, F347, F349 (the chapter-opening pages on the spread)
+- What was unclear: STATE-PAGE.md § 3 (`hyphenation`, default `false`) has the harness turn hyphenation off on `nr-text` and the words inside it, so that line breaks match the pictures. The paginators lay pages out in hidden measuring copies that carry no `nr-text`; those kept hyphenation. A page was measured hyphenated and painted unhyphenated, and the opening pages of chapters 1 and 3 got a fourteenth line below their column (757 against 752; F349's last line was clipped). Found in review.
+- What the package says: STATE-PAGE.md § 3 (`hyphenation`): the rule is there "so line breaks match" the pictures.
+- What I chose: the S1 harness add-on (`app/scripts/reader-states/harness.d/s1-core.js`) turns hyphenation off in the measuring copies too (`.lab-page-measure`, `.lab-native-page-flow`) whenever the harness turns it off on the painted text. The reader is unchanged: a reader's own pages hyphenate in both, as production does. `check-new-reader-typeset.mjs` asserts that no line of chapters 1–3's opening pages on the spread falls below its column, with production's hyphenation and with hyphenation off on painted and measured text alike.
+- Why: README § 5 step 4; the state page must measure what it paints.
+- Cost to change later: small
+
+## Q-S1-16 — F272: the bars, the square, and STATES.md's prose
+- Slice / frames: S1 · F272
+- What was unclear: STATES.md's change for F272 says the bars run "full measure" and the square is "in the same colour"; the picture stops the three bars beside the initial at 62 % of the measure (853–1183 in a column of 770–1302) and draws the square darker than the bars (22 levels under the paper against 15). The frame's prose also still describes the old fixture: "its text never arrives" for chapter 2, and "Reach it" reads chapter 1 to its last spread, where the fixture now holds back chapter 3's file and reaches chapter 2 from contents (Q-S1-07).
+- What the package says: STATES.md F272 (Shows, Errata, Reach it, Change 1); the picture.
+- What I chose: the picture, as the review asked: the bars beside the square are 62 % of the measure, the others as STATES.md says; the square is `rgba(32,26,19,.12)` against the bars' `.08`. STATES.md is generated from the package and a slice does not edit its prose: the F272 prose is left as it stands, and this entry records where it is stale.
+- Why: README § 5 step 4; the package is the designer's.
 - Cost to change later: small
