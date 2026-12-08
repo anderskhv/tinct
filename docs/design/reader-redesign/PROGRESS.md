@@ -105,7 +105,7 @@ Branch `reader-redesign/s1-core-reading`, started from `6dc1598` (the S0 release
 | 4 | Switch off = unchanged | Old-reader baseline (COMPARE § 8), base `6dc1598` built in a second tree (its missing `newReader/audio/styles.css`, which this slice adds, copied in so it builds): `saved 18 screenshot(s)`; second take `18 pass, 0 fail, 0 manual`; this build against it `18 pass, 0 fail, 0 manual`. `check-new-reader-off.mjs`: 20 of 20. V1: switch off, gzip JS and CSS before ready, base 780,748 B, this build 783,293 B: **+2,545 B** (budget 15 KB), the new chunk not requested |
 | 5 | The place is never lost | Position unit group unedited, green in `npm test`. `check-new-reader-place.mjs`: P13 (S0, desktop and phone) and S1's P1, P2, P3, P9, P11, P12 in the spread, the margin reader and the phone page: see "Suites" for the count |
 | 6 | Suites green | See "Suites" |
-| 7 | Released dark | Not yet: S1 stops at the review gate (brief, "Additions after S0") |
+| 7 | Released dark | Released 8 Dec 2026 after the independent review ("ready after fixes"; every fix in "Fixed after review" below): merge `df05a4f`, deploy run 48177995027 green, rollback skipped; production checks below |
 | 8 | Questions logged | `QUESTIONS.md` Q-S1-01 to Q-S1-16 |
 
 ### Manual frames (compared by eye)
@@ -133,11 +133,42 @@ F018, F021, F022, F025, F028–F031, F316–F319: the page, bar, foot and themes
 | Every fixture boots (`compare.cjs --boot`) | `boot: 0 of 342 fixture(s) failed`. CI's first run found two phone fixtures (F046, F246) that never got ready: a chapter whose first word is one letter ("I stuffed…") had that word hidden by the initial's `::first-letter` in the phone paginator's column-flow preflight, which places every word by its box, so the page map was never published. The preflight keeps the letter now (styles.css) |
 | `scripts/initials/make.py --check` | runs in CI (Python 3.12; the sandbox's Python is older); the app's copy equals the package's file byte for byte (`core.newReader.test.ts`) |
 
+### Fixed after review
+
+The independent review of PR #980 asked for nine changes; all are in the merged pull request.
+
+1. F058: chapter 2's opening on the facing page drew its first letter twice and indented its first line (the selectors missed `.lab-next-chapter-opening`). Fixed and asserted (no indent; "stuffed" first).
+2. F020, F347, F349: the chapter-opening page got a 14th line below its column. Cause: the state page turned hyphenation off on the painted text only, so pages were measured hyphenated (Q-S1-15). The S1 harness add-on turns it off in the measuring copies too; `check-new-reader-typeset.mjs` asserts chapters 1–3's opening pages on the spread, with and without hyphenation.
+3. F023: the still stands at 0.66 of M-06, where leaf B is a fifth open as the picture draws it (fixture change, Q-S1-05); leaf B's box is asserted again; picture difference 0.05 %. The held page keeps the pinned folio 4 (the display pin holds one number per frame).
+4. Q-S1-10: a long argument is a chapter name over 64 characters, production's `is-long-title` threshold.
+5. A first word that is the initial's letter alone ("I stuffed…") goes with its space; "stuffed" is asserted at the line's start in F019, F058, F348.
+6. F272: the bars beside the initial stop at 62 % of the measure; the square is a shade darker than the bars (Q-S1-16).
+7. The build's sitemap by-products are reverted.
+8. STATES.md's stale F272 prose is left (a package file) and recorded in Q-S1-16.
+9. For S4: F026's sheet cloth edge at x ≈ 24, the picture's about 30 (under "Built in S1, judged later").
+
+After the fixes, locally and in CI (run on `8af48fe`): compare S1 **13 pass, 0 fail, 3 manual**; boot 342 of 342; old-reader baseline 18 of 18 both takes; `check-new-reader-off.mjs` 20 of 20; place 66 of 66; typeset 20 of 20; s1 29 of 29 (V4 first frame 30.5 ms, no long task; V2 +34.3 KB; V3 727 ms on against 676 ms off); panel shell 24 of 24. Contact sheet `progress/contact-S1.jpg` redrawn.
+
+### Release of S1 (`build/RELEASE.md` § 3 and § 4)
+
+| Step | Result |
+|---|---|
+| Pull request | #980, `reader-redesign/s1-core-reading`, CI green on `8af48fe` (the macOS WebKit job is cancelled by the workflow itself, on `main` too) |
+| Merge | Squash merge `df05a4f20b7af8d159a1fdb33aec06435f3bc971` on 8 Dec 2026; no deploy was running; the branch already held the newest `main` (`8b8814c`) |
+| Deploy | Run 48177995027 (https://github.com/anderskhv/tinct/actions/runs/48177995027): **success**. Every `checks` group green (publication, reader-panels, layout-and-source, audio-smoke, library, production, page-layout); `rollback` skipped |
+| R1, R2 | The deploy's own acceptance and smoke test: green inside the run |
+| R3 | `https://tinct.app/reader` serves `assets/index-CVpy4nZg.js`, the bundle the deploy built (its log names the same file); `https://tinct.app/lab/new-reader-activation.js` is served |
+| R4 | `TINCT_ORIGIN=https://tinct.app node scripts/check-new-reader-off.mjs`: `20 of 20 checks passed against https://tinct.app` |
+| R5, R7–R9 | `TINCT_ORIGIN=https://tinct.app node scripts/check-new-reader-production.mjs --shots …/progress/s1`: `22 of 22 production checks passed`. R5 ready with the switch on, parameter gone, no page error, desktop and phone (`data-build` `mxfa7yfa`). R7 Moby-Dick chapter 1 paragraph 9 on, after a reload, and with the switch off, desktop and phone. R8 signed out through t › Profile › Settings › Sign out: the switch still `'1'`, session, highlights and chat gone. R9 the test account deleted (HTTP 200). The check's first run failed R8 at its first click: it pressed the old reader's `lab-super`, which the new bar replaces with `nr-header-t` (same menu, Profile row present); the check now presses whichever t is drawn (`check-new-reader-production.mjs`, a check change, flagged in the release-record pull request). No test account was left behind (the admin list holds no `qa-new-reader` account) |
+| R6 | `check-new-reader-typeset.mjs` against production: 20 of 20. `check-new-reader-s1.mjs` against production: 25 of 29, every A check passing; V2 and V9 read the decoded size of Cloudflare's brotli responses (curl: the initials table is 5,976 B brotli, 12,373 B gzip, within V9's 100 KB), and V4 measured 116 ms on this machine at load 27 on 4 cores (CI on the merged build: 30.5 ms, no long task). Screenshots `progress/s1/r6-desktop-opening.png`, `r6-desktop-after-turn.png`, `r6-phone-opening.png`, `r6-phone-after-turn.png` (switch on, production) and R5/R7's `r5-*`, `r7-*` |
+| Android | `android-apk.yml` dispatched on `main` at `df05a4f` (run 48183701354, https://github.com/anderskhv/tinct/actions/runs/48183701354); the artifact `tinct-android-review` comes from that run |
+
+Found on production, outside this project (as in S0, switch on and off alike): after a sign-out from inside the reader the device's `tinct-lab-position` record still holds the signed-out reader's Moby-Dick place. Reported, not changed.
+
 ### Not done in S1, and where it is done
 
 - The head's two-line argument with "…" and its click (rule 16.3, F339, F340): the slice that judges them (S7). The bar and running heads already use "Book 17" alone (Q-S1-10).
 - Phone panels and every panel body: S2, mounted in `NrPanelShell` on desktop.
-- The release: after the review.
 
 ## For the owner
 
@@ -155,6 +186,10 @@ A private window starts with the switch off: use `…/reader?newReader=1` as its
 ### The release of S0
 
 Live on 8 Dec 2026: merge `8b8814c`, deploy run 48022582005 green, rollback skipped. Expected `data-build` on the reader root with the switch on: `mxegi4ub`. A tab open before the release: close it and open `https://tinct.app/reader` again. If something still looks old: a private window with `https://tinct.app/reader?newReader=1`; in Chrome with DevTools open, right-click reload, "Empty Cache and Hard Reload"; in Safari, Develop, Empty Caches.
+
+### The release of S1
+
+Live on 8 Dec 2026: merge `df05a4f`, deploy run 48177995027 green, rollback skipped. Expected `data-build` on the reader root with the switch on: `mxfa7yfa`. With the switch on you now see the new reading page: the bar, the book on its cloth with the page turn, the margin reader's sheets, the phone page, the chapter heads with their initials. A tab open before the release: close it and open `https://tinct.app/reader` again. If something still looks old: a private window with `https://tinct.app/reader?newReader=1`; in Chrome with DevTools open, right-click reload, "Empty Cache and Hard Reload"; in Safari, Develop, Empty Caches. Android review build: run 48183701354, artifact `tinct-android-review`.
 
 ### Danish strings added (owner ruling, Q-001)
 
