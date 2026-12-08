@@ -10,7 +10,7 @@ export { NrContents, type NrContentsProps } from './NrContents'
 export { NrReadingNow, type NrReadingNowProps } from './NrReadingNow'
 export { NrTMenu, nrAllowanceMatters, type NrTMenuProps } from './NrTMenu'
 export { NrSettings, type NrSettingsProps } from './NrSettings'
-export { NrPanelFrame, NrPanelHead } from './NrPanelFrame'
+export { NrPanelFrame, NrPanelHead, useNrPanelOpen } from './NrPanelFrame'
 export { nrChapterFirstPages, nrDifficultyDots, nrRoman } from './model'
 
 export type NrPanelsModule = typeof import('./index')

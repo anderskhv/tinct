@@ -26,6 +26,7 @@ import { TALK_SPEED_STEPS, clampTalkSpeed } from '../../../labTalkSpeed'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../../i18n/readerCopy'
 import { NrPanelShell } from '../../core/NrPanelShell'
+import { useNrPanelOpen } from '../../panels/NrPanelFrame'
 
 export const NR_TALK_WIDTH = 360
 export const NR_TALK_TAB_WIDTH = 230
@@ -133,6 +134,8 @@ export function NrTalkPanel(props: NrTalkPanelProps) {
 
   const label = <span className="nr-chat-label-text" data-testid="nr-talk-label"><span className="nr-chat-label-mark" aria-hidden="true">⁂</span><span className="nr-chat-label-gap"> </span>{t('menu.talk')}</span>
 
+  // Open on a desktop layout (not minimised to its tab), the bar takes its open look as for any panel from the t.
+  useNrPanelOpen(!phone && !minimized ? 'desktop icons' : null)
   if (minimized) {
     const status = t(STATUS_KEY[view.status]).toLowerCase()
     if (phone) {

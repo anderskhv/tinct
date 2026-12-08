@@ -78,6 +78,9 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     ref={ref}
     className={`lab-passage-header nr-chapter-head${letter ? ' has-initial' : ''}${wordInitial ? ' has-word-initial' : ''}${bookTitle ? ' has-book-title' : ''}`}
     data-testid={measuring ? undefined : 'nr-chapter-head'}
+    // The margin reader's head is book furniture in the text's flow: it stands 84px below the sheet top where the
+    // frames draw it at 40px (ERRATA rule 2.3), so the compare reads it as flow (prep-s4.md Q-S4-6; Q-S4-29).
+    data-compare={!measuring && (layout === 'margin' || layout === 'sideways') ? 'flow' : undefined}
     data-chapter={chapterNumber}
   >
     {hint && (layout === 'margin' || layout === 'sideways') && <p className="nr-first-hint is-sheet" data-testid={measuring ? undefined : 'nr-first-hint'}>{hint}</p>}

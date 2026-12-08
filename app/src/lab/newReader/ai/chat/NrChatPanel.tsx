@@ -21,6 +21,7 @@ import { LabMarkdown } from '../../../LabMarkdown'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import { useNewReaderSeam } from '../../../newReaderSeam'
 import { NrPanelShell } from '../../core/NrPanelShell'
+import { useNrPanelOpen } from '../../panels/NrPanelFrame'
 import { consumeDismissGesture } from '../../../../utils/consumeDismissGesture'
 import { composerKey, cutQuote, lastQuestion } from '../../../../../public/lab/chat-thread.js'
 import { NrChatField } from './NrChatField'
@@ -282,6 +283,8 @@ export function NrChatPanel(props: NrChatPanelProps) {
     </div>
   </section>
 
+  // Open on a desktop layout, the bar takes its open look as for any panel from the t (F179: the shadow, the line at .55).
+  useNrPanelOpen(!phone && !minimized ? 'desktop icons' : null)
   if (phone) {
     return <div className="nr-chat-layer is-phone">
       <div className="nr-chat-scrim" aria-hidden="true" onClick={() => onDone?.()} />
