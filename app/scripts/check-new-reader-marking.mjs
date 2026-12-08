@@ -96,7 +96,6 @@ for (const layout of LAYOUTS) {
     ok('spread: a second selection opens the bar', await select(page, false))
     // The words just highlighted are part of it; pick the pencil.
     await page.click('[data-testid="nr-selection-note"]')
-    if (process.env.DEBUG) console.log(await page.evaluate(() => ({ card: document.querySelector('[data-testid="nr-card"]')?.outerHTML.slice(0, 300), bar: !!document.querySelector('[data-testid="nr-selection-bar"]'), popup: document.querySelector('.selection-popup')?.className })))
     const card = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
     ok('spread: the pencil opens "your note" with the cursor in it', card && await page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-card-input'))
     await page.keyboard.type('Needles point north')

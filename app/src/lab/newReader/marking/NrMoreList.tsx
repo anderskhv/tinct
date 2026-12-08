@@ -101,7 +101,7 @@ export function NrMoreList(props: NrMoreListProps) {
       <div className="nr-scrim is-sheet" data-testid="nr-scrim" aria-hidden="true" onPointerDown={event => { event.preventDefault(); props.onClose() }} />
       <div ref={ref} className="nr-more is-sheet" data-testid="nr-more" role="dialog" aria-modal="false" aria-label={t('bar.more')} tabIndex={-1} onKeyDown={onKeyDown}
         onPointerDown={event => event.stopPropagation()}>
-        <div className="nr-sheet-grab" aria-hidden="true" />
+        <div className="nr-mark-grab" aria-hidden="true" />
         <div className="nr-more-head">
           <span className="nr-more-title" data-testid="nr-more-title">{t('bar.more')}</span>
           <button type="button" className="nr-close" data-testid="nr-close" aria-label={t('sheet.close')} onClick={props.onClose}>×</button>

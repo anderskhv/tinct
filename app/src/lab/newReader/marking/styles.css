@@ -240,7 +240,7 @@
   box-shadow: var(--nr-sh-sheet);
   font-family: var(--nr-font-book);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-sheet-grab { width: 38px; height: 5px; border-radius: 3px; background: var(--nr-grab); margin: 0 auto 12px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-mark-grab { width: 38px; height: 5px; border-radius: 3px; background: var(--nr-grab); margin: 0 auto 12px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-more-head { display: flex; align-items: center; height: 21px; font: italic 400 16px var(--nr-font-book); color: var(--nr-meta); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-more-title { text-transform: lowercase; padding-left: 7px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-close {
