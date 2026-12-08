@@ -4,8 +4,8 @@
  * when it would pass the page's foot. The text never moves, and the card never covers its own passage.
  *
  * Across: the card's right edge stays within 8px of the text block's right edge and its left edge within 8px of the
- * block's left edge (F055, F088, F091, F082); inside that it starts 75.25px before the passage's first word and its
- * arrow (12px square turned 45°, 17px across) stands 24.75px into it, at 94px from the card's edge (the frames that
+ * block's left edge (F055, F088, F091, F082); inside that it starts 39.25px before the passage's first word and its
+ * arrow (12px square turned 45°, 17px across) stands 60.75px into it, at 94px from the card's edge (the frames that
  * are not held by an edge, F094 and F095, measured on the build's own first word; F054, F078 draw the same 94px).
  * A link's card (primer, summary) points its arrow at the link's centre. Pure, for the tests.
  */
@@ -13,9 +13,9 @@ export interface NrRect { left: number; top: number; right: number; bottom: numb
 
 export const NR_CARD_GAP = 12
 export const NR_CARD_REACH = 8
-export const NR_CARD_LEAD = 75.25
+export const NR_CARD_LEAD = 39.25
 /** How far into a passage's first word the arrow stands. */
-export const NR_ARROW_AHEAD = 24.75
+export const NR_ARROW_AHEAD = 60.75
 /** The arrow's own box is 12px; its tip is its centre, 6px in. */
 export const NR_ARROW_HALF = 6
 
