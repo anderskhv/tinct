@@ -541,3 +541,6 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-action.is-primary { background: var(--nr-pill-on-fill); color: #f3eee2; box-shadow: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-action svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-status { margin: 10px 0 0; font: 400 13px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-more.is-sheet:focus { outline: none; }
+/* The foot line's own size (token), so what stands in it (the undo line) inherits the foot's type. */
+[data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-progress"] { font-size: var(--nr-type-foot-size); }

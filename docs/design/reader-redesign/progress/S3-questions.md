@@ -1,0 +1,88 @@
+# Questions raised in slice S3 (to be merged into QUESTIONS.md at release)
+
+Format as `QUESTIONS.md`. Newest last.
+
+## Q-S3-00 — Owner ruling: bundled releases
+- Slice / frames: S3 (released with S2, S5, S6 in bundle B)
+- What was unclear: `build/RELEASE.md` § 3 releases one slice per deploy.
+- What the package says: `build/RELEASE.md` § 3.
+- What I chose: **Owner ruling, 8 Dec 2026** (Anders, "ok lets go"): slices release in three bundles (S1; S2+S3+S5+S6; S4+S7), each with the switch off, full compare, old-reader baseline 18/18 and production checks. The DECISIONS.md row is added by the first bundle PR after S1. S3 stops at the review gate; it is merged into bundle B by the integrator.
+- Why: an owner ruling outranks the package.
+- Cost to change later: small
+
+## Q-S3-01 — Production strings hard-coded in English (share sheet)
+- Slice / frames: S3 · F097, F099
+- What was unclear: the share sheet's words (`LabShareSheet.tsx`: "Surrounding text", "Highlight colour", "Read free at tinct.app", "Share", "Copy image", "Download") are English-only in production; the Danish ruling asks for Danish, and the copy test refuses an `nr.` row whose English is not in the package's copy list as `new`.
+- What the package says: owner ruling on Danish (brief, "Danish — one rule for every slice"); `readerCopy.newReader.test.ts`.
+- What I chose: six production-named rows `share.*` added to `app/src/i18n/readerCopy.ts` (English as production shows it, Danish written in the style of the file). The status lines of the sheet ("Copied the image." …) stay production's English. The words drawn on the image by the Worker are not translated (prep S3-2).
+- Why: README § 5 step 3 (production stands) with the owner's Danish ruling.
+- Cost to change later: small
+
+## Q-S3-02 — The selection bar's place and the anchored picture test
+- Slice / frames: S3 · F063–F072
+- What was unclear: the bar and the More list are placed by production's rule (R-088, D-208), which puts the bar below the selection where the pictures draw it above. The picture test leaves out the two rectangles of an anchored part that moved, but not its shadow (`--nr-sh-bar` reaches 36px below the box), so the halo of the bar at both places differs.
+- What the package says: COMPARE.md § 5 difference 3; INTERACTION.md R-088; DESIGNER-DEFAULTS D-208.
+- What I chose: production's placement is kept unchanged. The halo strips around the drawn and the built place of the bar and the More list are declared as `accept` regions naming R-088, listed in PROGRESS.md.
+- Why: the rule ranks above the picture (README § 4).
+- Cost to change later: small
+
+## Q-S3-03 — The phone's first colour dot
+- Slice / frames: S3 · F065, F072
+- What was unclear: the prep's assertion put soft ochre at x 66, y 341 (measurements.md § 4 "Swatch, phone", which measured F065, where the picture's reversed order puts sky at 66). F072 draws ochre first at x 21; the bar itself is anchored, so an absolute y cannot hold.
+- What the package says: ERRATA F065 (soft ochre first); measurements.md § 4; COMPARE.md § 6 "anchored".
+- What I chose: the dots in rule 11.4's order, 28 × 28, 10px apart (as F072), the row's first child; the check asserts the first dot of the row and its size, not an absolute place. F065's picture draws a separator after its first dot; the build has none (F072 has none).
+- Why: README § 5 steps 2 and 4 (the frame with the corrected order, F072, is the closest pattern).
+- Cost to change later: small
+
+## Q-S3-04 — Which saved marks are notes (underline) and which highlights (stroke)
+- Slice / frames: S3 · F069, F077, F084
+- What was unclear: production has no note-only mark: a note is a highlight row with `note` text and a colour. Rule 11.3 draws a passage with only a note as the gold underline and its number, never with the marker.
+- What the package says: DESIGN-RULES 5.5, 11.3; R-117; DATA.md (no schema change).
+- What I chose: a mark with note text is drawn as a note (underline, number, card); a plain highlight is drawn with the marker. The stored rows are unchanged. A reader who adds a note to a highlight sees the note's underline in the new reader (no frame shows a highlight with a note). An additive field `inked` is read by the drawing code (a highlight with a note that keeps its stroke) but nothing writes it yet.
+- Why: README § 5 step 3; the hard limit on stored formats.
+- Cost to change later: small
+
+## Q-S3-05 — A paragraph that runs on from the page before, and character offsets
+- Slice / frames: S3 · F065, F068 (and every `select` step on a page that does not start a paragraph)
+- What was unclear: the state page's `select` step counts characters in `nr-paragraph`; on a page that starts mid-paragraph the element held only the page's part, so the offsets of the fixture (counted from the paragraph's start) fell outside it.
+- What the package says: STATE-PAGE § 5 (select), § 6 (`nr-paragraph`).
+- What I chose: in the new reader a paragraph's part on a later page carries the words before it, hidden (`hidden`, `aria-hidden`, no layout), at its head. Nothing is drawn or read aloud; offsets mean the same on every page map.
+- Why: README § 5 step 4.
+- Cost to change later: small
+
+## Q-S3-06 — "Show page" greyed in Moby-Dick
+- Slice / frames: S3 · F064, F066–F068
+- What was unclear: the pictures draw "Show page" in ink for Moby-Dick, which has no printed-page data.
+- What the package says: DESIGN-RULES 11.2; R-092 (greyed and does nothing where it does not apply).
+- What I chose: greyed (`aria-disabled`, opacity .45) as Define is; the row is declared as an accepted difference naming R-092.
+- Why: the rule ranks above the picture.
+- Cost to change later: small
+
+## Q-S3-07 — Wording of the More hints
+- Slice / frames: S3 · F064, F066–F068
+- What was unclear: STATES.md's wording rulings keep production's "The quote as a card to post" and "This passage on its original page"; the frames' copy lists and the prep assertion files use the design's "A card with the passage and the book" and "Where this sits in the printed book".
+- What the package says: STATES.md (rank 4) vs the copy rows marked `new` in states.json (also rank 4) and the pictures.
+- What I chose: the design's wording, as the assertion files and the copy test hold it.
+- Why: README § 5 step 1 (the copy list of each frame names it `new`).
+- Cost to change later: small
+
+## Q-S3-08 — Assertion values the prep took from the skeletons, corrected to S1's measured head
+- Slice / frames: S3 · F066, F071
+- What was unclear: F066 and F071 asserted the chapter head, initial and primer line where the skeleton (the picture) has them; the errata (rule 2.3, margin reader head 84px below the sheet) and S1's assertions of the same states (F020, F017) give other values.
+- What I chose: the values S1 asserts for the same pages (F066 as F020; F071 as F017); F066 has one text region (chapter 1 on the right-hand page, the left blank).
+- Why: ERRATA and rule 2.3 rank above the skeleton.
+- Cost to change later: small
+
+## Q-S3-09 — The right-hand number of a note over the page turn
+- Slice / frames: S3 · F084
+- What was unclear: both numbers of the note carry `data-anchor="m1"`, but compare.cjs measures every anchored part from the first `[data-anchor-id="m1"]`; the right-hand number can then never stand 5px below its own line.
+- What I chose: the right-hand number is checked with `"anchored": {}` and its `x` (1318), the left-hand one with `dy: 5`.
+- Why: README § 5 step 4.
+- Cost to change later: small
+
+## Q-S3-10 — Dark text colour over the stroke
+- Slice / frames: S3 · F073
+- What was unclear: in Dark the words kept production's Night ink (#bdb3a7) over S1's paragraph colour.
+- What I chose: in the Dark theme the book text and its words take `--nr-ink` (marking/styles.css).
+- Why: rule 3.2; F073's change list.
+- Cost to change later: small

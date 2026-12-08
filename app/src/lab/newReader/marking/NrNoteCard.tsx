@@ -61,7 +61,14 @@ export function NrNoteCard(props: NrNoteCardProps) {
   useEffect(() => { if (editor.current && editor.current.getValue() !== props.value) editor.current.setValue(props.value) }, [props.value])
   // A new note opens with the cursor in it (R-094); a saved one opens to be read.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { if (!props.value.trim()) field.current?.focus({ preventScroll: true }) }, [])
+  // (Once the card has its place: a hidden card cannot take focus.)
+  const focused = useRef(false)
+  useEffect(() => {
+    if (!place || focused.current) return
+    focused.current = true
+    if (!props.value.trim()) field.current?.focus({ preventScroll: true })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [place])
 
   useLayoutEffect(() => {
     const at = () => {
