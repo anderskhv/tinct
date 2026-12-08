@@ -9084,7 +9084,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             // Full screen (F036): no foot; the key hint stands under the book once, for 4 s.
             // S6: a quiet line takes the progress text's place (R-154); the title pages and the phone's End have no foot.
             nrBarHidden || (nrEndShown && showPhoneChrome) ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
-              hidden={!footProgressLabel || (fullscreen && !showPhoneChrome)} extra={nrNoticeLine ?? undefined} /></>
+              hidden={!footProgressLabel} off={fullscreen && !showPhoneChrome} extra={nrNoticeLine ?? undefined} /></>
           ) : showPhoneChrome && FREE_MODE ? (
             // Free reading mode's bottom band (p-modern.jpg): Original | Modern in the centre, the page number on the right.
             <LabFreeModePhoneBand editions={bookEditions} current={prefs.primaryEdition} progressLabel={footProgressLabel} onChoose={chooseFreeModeView} />
