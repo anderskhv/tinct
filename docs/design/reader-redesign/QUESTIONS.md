@@ -193,3 +193,10 @@ Format — one entry per question, newest last:
 - What I chose: `app/src/i18n/readerCopy.newReader.test.ts` requires a non-empty Danish entry for every `nr.` key and never that it equals the English (as S0 wrote it). S1 changes that test in one way only: a row with placeholders (`page {page} of {total} · …`) matches the copy list's filled-in strings, and a foot unit named by DESIGN-RULES 7.3 ("of act") counts as listed. `core.newReader.test.ts` adds that every S1 row gives its English with Sprog = English and its own Danish with Sprog = Danish. The S1 Danish strings are listed in `PROGRESS.md` → "S1 for the owner". Flagged in the S1 pull request.
 - Why: an owner ruling outranks the package (README § 4).
 - Cost to change later: small
+
+## Q-S1-14 — A motion caught mid-way on a slow machine (F023)
+- Slice / frames: S1 · F023 (M-06 at 0.5)
+- What was unclear: STATE-PAGE.md § 3 (`motion`) has `compare.cjs` pause the motion after the steps, two frames, the fonts and the top bar; "if no animation is found the frame fails". The page turn runs 600 ms (MOTION M-06) and production's render of the turn holds the main thread for 100–250 ms of it, so on CI's runner the turn was sometimes over before it was caught (one run in five: "no running animation inside [data-motion="M-06"]"; the picture showed the finished turn).
+- What I chose: the S1 state page add-on (`app/scripts/reader-states/harness.d/s1-core.js`) holds every animation made inside the fixture's `data-motion` element at its start; `compare.cjs` then sets it to its share of the length as before. The picture is the same (6.47 % against the frame, as on every passing run); only the race is gone. The reader is unchanged.
+- Why: README § 5 step 4; a still must not depend on the machine's speed.
+- Cost to change later: small
