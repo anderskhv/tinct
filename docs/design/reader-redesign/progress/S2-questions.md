@@ -132,3 +132,15 @@ Format as in `QUESTIONS.md`. The prep plan's proposals (`progress/prep-s2.md` §
 - What was unclear: production paints the rows it knows at once and names them ("Book 9", "Letter 4", the reader's own PDF) when the catalogue and the reader's own books arrive; the steps took the picture as soon as the panel stood. No test id of STATE-PAGE.md § 6 marks the end of that loading.
 - What I chose: a fixture change: a last step waits 3 seconds. The panel is unchanged.
 - Cost to change later: small
+
+## Q-S2-21 — Clicking the title of a quiet bar
+- Slice / frames: S2 · F141
+- What was unclear: F141 scrolls down to chapter 4, which quiets the bar (M-09); the quiet bar stands its title 78px right of the lit place, and a press lights the bar first, so on a slow machine the title moved from under the pointer before the click landed and reading now never opened.
+- What I chose: a fixture change: point at the title, wait for the lit bar (`data-quiet="false"`), then click. S1's bar is unchanged.
+- Cost to change later: small
+
+## Q-S2-22 — Where the phone contents rows stand
+- Slice / frames: S2 · F113, F116
+- What was unclear: the picture (drawn at scale 2) stands the read rows and the current row 35px and 34.5px apart; the assertion boxes, measured in the design's page, stand them 34px and 33.5px apart, so from chapter 5 on the picture and the boxes disagree by 3.5px, beyond the boxes' ±2.
+- What I chose: the picture (rank 2 over a measured box): read rows 35px, the current row 34.5px; the 37 boxes of F113 and F116 that the picture moves are set where the picture puts them, each named "(y as the picture draws it …)".
+- Cost to change later: small

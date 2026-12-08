@@ -25826,6 +25826,14 @@
     "state": {
      "steps": [
       {
+       "do": "hover",
+       "target": "[data-testid=\"nr-header-title\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-header\"][data-quiet=\"false\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-title\"]"
       },

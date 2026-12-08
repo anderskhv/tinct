@@ -9346,7 +9346,7 @@ Caption on the board: From the book title
 **Fixture.**
 
 ```json
-{"id": "F141", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}, {"do": "wait", "ms": 3000}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "reading-now"}}}
+{"id": "F141", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "hover", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-header\"][data-quiet=\"false\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}, {"do": "wait", "ms": 3000}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "reading-now"}}}
 ```
 
 <a id="f142"></a>

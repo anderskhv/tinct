@@ -196,6 +196,9 @@
 [data-new-reader="1"] .nr-c.is-phone .nr-c-switch { height: 46px; padding: 0 12px 0 22px; gap: 22px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-tab.is-on::after { bottom: -13.5px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-switch.is-search { padding: 0 12px 0 18px; gap: 12px; }
+/* The phone's search row (F314): the ← in the meta grey, the field 29px after it. */
+[data-new-reader="1"] .nr-c.is-phone .nr-c-switch.is-search .nr-c-back { color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-switch.is-search .nr-c-field { margin-left: 17px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-field input { font-size: 16.5px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-lst {
   top: 46px; padding: 0 22px;
