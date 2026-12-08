@@ -40,9 +40,22 @@ describe('the new reader’s copy rows', () => {
   it('words every nr. row in English as the package does', () => {
     const copy = packageCopy()
     const spec = specText()
+    const rules = readFileSync(resolve(pkg, 'DESIGN-RULES.md'), 'utf8').toLowerCase()
     for (const [key, row] of newRows) {
       const en = row.en.toLowerCase()
-      expect(copy.has(en) || spec.includes(en), `${key}: "${row.en}" is not in the package's copy list`).toBe(true)
+      // A row with placeholders ("page {page} of {total} · …") is the form of strings the copy list gives with their
+      // figures filled in ("page 1 of 20 · 0% of chapter"): a placeholder stands for any figure (slice S1).
+      const form = /\{\w+\}/.test(en)
+        ? new RegExp(`^${en.split(/\{\w+\}/).map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\d.,  ]+')}$`)
+        : null
+      const formListed = (pattern: RegExp | null) => pattern !== null && [...copy].some(text => pattern.test(text))
+      // The phone foot's unit word: DESIGN-RULES.md 7.3 gives the one form and names the other units ("of letter",
+      // "of act"); a row that is the chapter's listed form with a unit the rule names is the package's wording.
+      const unit = /% of (\w+)$/.exec(en)?.[1]
+      const unitForm = form && unit && unit !== 'chapter' && rules.includes(`"of ${unit}"`)
+        ? new RegExp(form.source.replace(new RegExp(`of ${unit}\\$$`), 'of chapter$')) : null
+      const listed = copy.has(en) || spec.includes(en) || formListed(form) || formListed(unitForm)
+      expect(listed, `${key}: "${row.en}" is not in the package's copy list`).toBe(true)
     }
   })
 

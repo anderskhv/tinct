@@ -94,3 +94,94 @@ Format — one entry per question, newest last:
 - What I chose: **Owner ruling, 8 Dec 2026** (Anders: "ok go"; logged in `DECISIONS.md`). After S1, slices S2, S5, S6 and S7 are built in parallel on separate branches; S3 after S2; S4 after S3. Releases stay one at a time, each with full slice acceptance, every earlier slice re-passing, the old-reader baseline at 18 of 18 and an independent review. So that parallel branches add their own files instead of editing the same lines, S0's follow-up gives every slice its own place: `app/src/lab/newReader/<area>/` (core S1, panels S2, marking S3, ai S4, audio S5, opening S6, editions S7) with its own `styles.css`, imported once by `newReaderStyles.ts`; `app/src/i18n/newReaderCopy/s1.ts` … `s7.ts` for the `nr.` rows, joined into `READER_COPY` (a test fails on a key two slices share); `app/scripts/reader-states/harness.d/s<n>-<area>.js` for canned routes (registered through `window.__tinctStateHarness.route`) and `fixtures.d/s<n>-<area>.mjs` for what a slice's fixtures need resolved. Shared files a slice may still have to touch (`LabApp.tsx` branch points, `harness.js` core, `STATE-PAGE.md` § 6 ids) are merged in release order.
 - Why: an owner ruling outranks the package (`README.md` § 4).
 - Cost to change later: small
+
+## Q-S1-01 — Where S1's code meets production, and the seam
+- Slice / frames: S1 · every S1 frame
+- What was unclear: `build/FLAG.md` keeps new code under `newReader/`, loaded through `import()`. Production files must still reach it (the chapter head and end are rendered by `LabPassage` and both paginators; the header, foot and book furniture by `LabApp`).
+- What the package says: `build/FLAG.md` § 5 (branch points), Q-010 (one folder per slice).
+- What I chose: one small file outside the folder, `app/src/lab/newReaderSeam.ts` (a React context with the seam and a getter for the loaded core module; types only from `newReader/`). `LabChapterHeading` and `LabChapterEnd` keep their exports and hand over to `NrChapterHead` / `NrChapterEnd` when the seam is present; `main.tsx` awaits the core before the first render with the switch on. Production elements under the switch keep their `lab-` classes (the paginators find `.lab-passage-header`, `.lab-chapter-end`) and are restyled from `newReader/core/styles.css`, scoped to `[data-new-reader="1"]`. Later slices add entries to `NrSeam` and draw into `NrHeader` `extra`, `NrFoot` `extra`, the seam's `headExtra`, and `NrPanelShell`.
+- Why: README § 5 step 3 (production's engines stay); Q-010.
+- Cost to change later: small
+
+## Q-S1-02 — Chapter 1 on the right-hand page, and its blank left page
+- Slice / frames: S1 · F020, F347
+- What was unclear: production opens chapter 1 on the left-hand page of the spread; rule 5.3 opens it on the right with the left page blank. The skeletons of F020 and F347 have a text region on the blank page.
+- What the package says: `DESIGN-RULES.md` 5.3.
+- What I chose: the spread's opening flag (`openingOnRight`) is raised for page 0 of chapter 1 opened on the spread with the switch on; the first column moves to the right page by CSS, and the page turn moves by one page from there (production's carried-ending path). The blank page holds no book text, so the assertion files hold one text region (on the right page) and `count: 0` of `nr-text` on the left page.
+- Why: rule 5.3 over the skeleton (COMPARE.md § 6: a skeleton box that disagrees with the package is wrong).
+- Cost to change later: small
+
+## Q-S1-03 — The head's and the chapter line's boxes
+- Slice / frames: S1 · every frame with a chapter head
+- What was unclear: the reference pages are in quirks mode; their boxes for the book title and "CHAPTER 1." are about 1.28 em high although the CSS sets them solid, so a build that draws the same glyphs in the same place has smaller boxes.
+- What the package says: `reference/README.md` (quirks mode on purpose).
+- What I chose: the glyphs are set solid where the frames put them (the pixel test proves it); the two lines carry .14 em of padding above and below, taken back by a relative shift and a negative margin, so their boxes are the frames' boxes and nothing moves.
+- Why: README § 5 step 4.
+- Cost to change later: small
+
+## Q-S1-04 — F061: the chapter's last page
+- Slice / frames: S1 · F061 (fixture changed, `states/fixture-changes.json`)
+- What was unclear: the fixture opened chapter 1 at paragraph 14, word 0, to show the last page. Production's paging keeps the chapter end with the last lines of a paragraph, so in the built page map paragraph 14 begins on the page before the last, and the reader opened there with no chapter end.
+- What the package says: `build/COMPARE.md` § 7 (a fixture that does not describe its frame may change, with its reason).
+- What I chose: `place` names the paragraph's last word (60), which stands on the last page on any page map. The end line, the quiet line and the account link are checked for text, x and size; their y follows the built page (flow, difference 2).
+- Why: COMPARE.md § 7.
+- Cost to change later: small
+
+## Q-S1-05 — F023: the page turn at progress .5
+- Slice / frames: S1 · F023 (F238, F305 later)
+- What was unclear: the picture draws the unfolding leaf about a fifth open; `spec/MOTION.md` M-06 has leaf A edge-on at 300 ms and leaf B starting there, which is the fixture's progress .5 of 600 ms.
+- What the package says: MOTION.md M-06 (the table of times), STATE-PAGE.md § 3 (`motion`).
+- What I chose: M-06 exactly: every part is a Web Animation 600 ms long (keyframe offsets .5), so a still at .5 has both leaves edge-on. The assertion for "text region 4" (the leaf) is kept as present and not visible, with no box; the held copy of the old left page (text region 3) is asserted at its box. The quiet bar is centred on "Book · Chapter", as F022 and F023 draw it: the line slides by half the edition part's width, and the edition part slides with it and stays clickable.
+- Why: the motion spec outranks a still drawn by hand (README § 4).
+- Cost to change later: small
+
+## Q-S1-06 — The quiet account line's centre in the margin reader
+- Slice / frames: S1 · F019
+- What was unclear: the reference sets the quiet line "keep your place on every device · create a free account" 31 px left of the text column's centre (its block has no auto margins), while the end line above it is centred.
+- What the package says: `DESIGN-RULES.md` 8.3.
+- What I chose: centred on the text column, like the end line and the hairline. The assertion holds its line and size, not its x.
+- Why: README § 5 step 4.
+- Cost to change later: small
+
+## Q-S1-07 — F272: a chapter still on its way
+- Slice / frames: S1 · F272 (fixture changed); resolves Q-005 for F272
+- What was unclear: the fixture held back chapter 2's file. Production loads a window of three chapters (`editionLoader.ts` `loadEditionWindow`), so chapter 2 arrives with chapter 1, and a hanging chapter 2 stops the book from opening at all; the build serves chapters in packs, so a route naming one chapter file matched nothing (Q-005).
+- What the package says: `NEW-BEHAVIOUR.md` N-11, ERRATA F272, Q-005.
+- What I chose: the route holds back chapter 3, which is what keeps chapter 2 waiting after the jump. The S1 harness add-on answers the edition's manifest with that chapter pointing at its own file again, so the route applies to the build too. The loading state: after 400 ms of waiting the left page shows the chapter's head (from the contents list) with a square for the initial and bars, the right page bars over its whole block; the bar names the chapter; folios and foot show. Until S2 mounts contents in `NrPanelShell`, production's contents panel carries `nr-panel` (on its header) and `nr-contents-row` (on each row's name, `data-label` the name alone) under the switch, so the fixture's steps reach it.
+- Why: COMPARE.md § 7; N-11.
+- Cost to change later: small
+
+## Q-S1-08 — A phone held sideways on the state page
+- Slice / frames: S1 · F026, F027
+- What was unclear: `build/STATE-PAGE.md` § 3 gives `phone-sideways` the address `layout=phone`, and any layout in the address turns off production's rule that a phone held sideways (740 px and wider) reads the margin reader, so the phone reader opened.
+- What I chose: the S1 harness add-on removes `layout=phone` for `phone-sideways` fixtures; the device (touch, short side under 500 px, landscape) decides, as on a real phone. Sideways: no header while reading (it returns on an upward scroll or at the top edge), no foot, the sheet from x 30 and `W − 234` wide with its text 50 px in and 40 px from its edge, text 17.5 px.
+- Why: README § 5 step 3.
+- Cost to change later: small
+
+## Q-S1-09 — Letter keys on the state page (F036)
+- Slice / frames: S1 · F036
+- What was unclear: the fixture presses "f". Production's letter shortcuts belong to the desktop commands (`public/omarchy/experience.js`), which a reader opts into once (`tinct:desktop-commands:v1`); on a fresh profile "f" does nothing.
+- What I chose: the S1 harness add-on opts in for a fixture whose steps press a letter or "?". Full screen with the switch on: no bar, no foot, the key hint once for 4 s under the book; production's exit hotspot stays (F036 "keep production's exit hotspot"), to be declared in F036's assertion file when it is judged (S4).
+- Why: README § 5 step 3.
+- Cost to change later: small
+
+## Q-S1-10 — Long chapter arguments in the bar and the running head
+- Slice / frames: S1 (core) · F339, F340 judged later
+- What was unclear: rule 16.3 says the header uses "Book 17" alone when the chapter name is an argument, without saying when a name is one.
+- What I chose: a name longer than 60 characters is an argument: the bar, the pill and the right running head use the unit alone. Running heads are one line and end in "…" inside the page margins. The head's two-line argument with "…" and its click to open is left to the slice that judges F339.
+- Why: README § 5 step 4.
+- Cost to change later: small
+
+## Q-S1-11 — The book face and the first-visit state before the first page
+- Slice / frames: S1 · every frame
+- What was unclear: the paginators lay a chapter out again when a font arrives, keeping the page's first word; a page laid out first in the fallback face can open a page before the reader's place. A signed-in reader's first-visit hint arrives with the account read, after the first layout.
+- What I chose: with the switch on, `prepareNewReaderCore()` waits for the four cuts of EB Garamond the page sets, at most 1.5 s, before the first render. The first-visit state is part of the layout key with the switch on (as production does for the margin phone), and the root's `data-reader-ready` (the checks' signal) waits until that state is known.
+- Why: `AGENTS.md` reading-position invariants (never lose the place); README § 5 step 4.
+- Cost to change later: small
+
+## Q-S1-12 — The probe tool and compare use the same Chromium
+- Slice / frames: S1 · tooling
+- What was unclear: `compare.cjs` launches `/opt/pw-browsers/chromium` when it exists (`chromiumPath()`), Playwright's own launcher a different build; the two lay text out a little differently, so pages break differently.
+- What I chose: `app/scripts/reader-states/probe-state.mjs` (a hand tool) uses the same rule as `compare.cjs`. CI has no `/opt` browser, so both use Playwright's there.
+- Why: README § 5 step 4.
+- Cost to change later: small

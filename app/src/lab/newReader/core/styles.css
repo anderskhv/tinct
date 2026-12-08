@@ -880,6 +880,16 @@
   color: var(--nr-ink);
   border-radius: 0 0 var(--nr-r-panel) var(--nr-r-panel);
   box-shadow: var(--nr-sh-panel);
+  /* Rule 9.2c: the shadow falls on the page only, cut at the bar's bottom edge, never upward onto the bar. */
+  clip-path: inset(0 -140px -140px -140px);
+}
+/* Rules 9.2a, 9.2c: while a desktop panel is open the whole bar is the panel's paper, the same token, edge to edge. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop {
+  background: var(--nr-panel);
+  box-shadow: none;
+  opacity: 1;
+  filter: none;
+  mix-blend-mode: normal;
 }
 [data-new-reader="1"] .nr-panel.is-desktop.is-flush-right { border-bottom-right-radius: 0; }
 [data-new-reader="1"] .nr-panel.is-desktop.is-flush-left { border-bottom-left-radius: 0; }

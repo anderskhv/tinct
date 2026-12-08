@@ -19,6 +19,11 @@ export function NrChapterEnd({ hasNext, busy = false, measuring = false, recap =
   const summary = recap && !seam?.freeMode
   const next = hasNext && !facing
   const account = !!seam?.accountLine
+  // "keep your place on every device · create a free account": the words after the last " · " are the link.
+  const accountWords = t('nr.keepPlace')
+  const cut = accountWords.lastIndexOf(' · ')
+  const accountLead = cut >= 0 ? accountWords.slice(0, cut) : accountWords
+  const accountLink = cut >= 0 ? accountWords.slice(cut + 3) : ''
   return <section className="lab-chapter-end nr-end" data-testid={measuring ? undefined : 'nr-chapter-end-block'} aria-label={t('end.finished')}
     onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
     <div className="nr-end-ast" aria-hidden="true">⁂</div>
@@ -31,11 +36,11 @@ export function NrChapterEnd({ hasNext, busy = false, measuring = false, recap =
     </div>
     {account && <div className="nr-end-quiet">
       <div className="nr-end-rule" aria-hidden="true" />
-      <p className="nr-quiet-line" data-testid={measuring ? undefined : 'nr-account-line'}>{t('nr.keepPlace')} · <a className="nr-quiet-link" data-testid={measuring ? undefined : 'nr-account-link'}
+      <p className="nr-quiet-line" data-testid={measuring ? undefined : 'nr-account-line'}>{accountLead} · <a className="nr-quiet-link" data-testid={measuring ? undefined : 'nr-account-link'}
         tabIndex={measuring ? -1 : 0}
         href={measuring ? undefined : labSignInHref('create', labCurrentPath(), 'save_place')}
         onClick={event => { if (measuring) { event.preventDefault(); return } event.currentTarget.href = labSignInHref('create', labCurrentPath(), 'save_place') }}
-      >{t('nr.createAccount')}</a></p>
+      >{accountLink}</a></p>
     </div>}
   </section>
 }

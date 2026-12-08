@@ -17,8 +17,8 @@ export const NR_COPY_S1 = {
   // The phone's first-visit hint under the primer line (DESIGN-RULES.md 7.8; F024).
   'nr.hintPhone': { en: 'hold any passage to highlight or ask', da: 'hold på et tekststykke for at markere eller spørge' },
   // The quiet account line under a chapter end for a signed-out reader (DESIGN-RULES.md 8.3; F019, F058, F061).
-  'nr.keepPlace': { en: 'keep your place on every device', da: 'behold din plads på alle enheder' },
-  'nr.createAccount': { en: 'create a free account', da: 'opret en gratis konto' },
+  // One line with its link last (rule 8.3): the words after the last " · " are the link.
+  'nr.keepPlace': { en: 'keep your place on every device · create a free account', da: 'behold din plads på alle enheder · opret en gratis konto' },
   // The phone's foot (DESIGN-RULES.md 7.3; NEW-BEHAVIOUR.md N-10).
   'nr.footChapter': { en: 'page {page} of {total} · {percent}% of chapter', da: 'side {page} af {total} · {percent} % af kapitlet' },
   'nr.footScene': { en: 'page {page} of {total} · {percent}% of scene', da: 'side {page} af {total} · {percent} % af scenen' },
