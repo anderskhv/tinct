@@ -107,7 +107,9 @@
 [data-new-reader="1"] .nr-talk.is-phone .nr-chat-label-mark { margin-right: 7px; font-size: 16px; }
 [data-new-reader="1"] .nr-talk.is-phone .nr-talk-tools { font-size: 18px; }
 [data-new-reader="1"] .nr-talk.is-phone .nr-talk-body { padding-top: 24px; }
-[data-new-reader="1"] .nr-talk.is-phone .nr-talk-orb { margin-top: 0; }
+[data-new-reader="1"] .nr-talk.is-phone .nr-talk-orb { margin-top: 20px; }
+/* The card is 60% of the screen (F190: 506 of 844 px). */
+[data-new-reader="1"] .nr-talk.is-phone:not(.is-minimised) { height: 59.95%; box-sizing: border-box; }
 [data-new-reader="1"] .nr-talk.is-phone .nr-talk-controls { margin-top: 26px; }
 [data-new-reader="1"] .nr-talk.is-phone.is-minimised {
   position: fixed;

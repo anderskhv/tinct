@@ -196,10 +196,10 @@ export function NrTalkPanel(props: NrTalkPanelProps) {
       </span>
     </div>
     <div className="nr-talk-body">
-      {orb && <div className={`nr-talk-orb${dim ? ' is-faint' : ''}`} data-compare="ignore" style={{ width: words ? ORB_WITH_WORDS_PX : phone ? 190 : ORB_PX, height: words ? ORB_WITH_WORDS_PX : phone ? 190 : ORB_PX }}>
+      {orb && <div className={`nr-talk-orb${dim ? ' is-faint' : ''}`} data-compare="ignore" style={{ width: words ? ORB_WITH_WORDS_PX : phone ? 176 : ORB_PX, height: words ? ORB_WITH_WORDS_PX : phone ? 176 : ORB_PX }}>
         <VoiceOrb status={view.status} motion={props.reducedMotion ? 'still' : view.motion} broken={view.broken}
           getAssistantLevel={props.getAssistantLevel} reducedMotion={props.reducedMotion}
-          size={words ? ORB_WITH_WORDS_PX : phone ? 190 : ORB_PX} testId="nr-talk-orb" />
+          size={words ? ORB_WITH_WORDS_PX : phone ? 176 : ORB_PX} testId="nr-talk-orb" />
       </div>}
       <p className={`nr-talk-status${dim && shape !== 'trial' && shape !== 'blocked' ? ' is-dim' : ''}`} data-testid="nr-talk-status" aria-live="polite">{statusText}</p>
       {words && <p className="nr-talk-words">

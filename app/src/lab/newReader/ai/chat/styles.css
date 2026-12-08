@@ -269,4 +269,7 @@
 [data-new-reader="1"] .nr-chat.is-phone .nr-chat-label-mark { margin-right: 7px; font-size: 16px; }
 [data-new-reader="1"] .nr-chat.is-phone .nr-chat-tools { font-size: 18px; }
 [data-new-reader="1"] .nr-chat.is-phone .nr-chat-thread { padding: 12px 0 0; }
-[data-new-reader="1"] .nr-chat.is-phone .nr-chat-foot { padding: 12px 0 0; }
+[data-new-reader="1"] .nr-chat.is-phone .nr-chat-foot { padding: 22px 0 0; }
+/* With a thread the card stands 62% of the screen high, the passage above it still in view (rule 7.9; F189). */
+[data-new-reader="1"] .nr-chat.is-phone.has-thread { height: 62.32%; }
+[data-new-reader="1"] .nr-chat.is-phone.has-thread .nr-chat-foot { padding-top: 12px; }
