@@ -1,35 +1,40 @@
-# Library prototype, 8 December 2026 (round 2)
+# Library prototype, 8 December 2026 (round 3)
 
-A design study, not an approved design and not app code. Open `index.html` in a browser.
+A design study, not an approved design and not app code. Open `index.html` in a browser (it loads the pictures in `a/`, `b/`, `c/`, `r/` and `s/` beside it).
 
 Published copy: https://claude.ai/artifact/FNFCJBrbv1DCJZEWKg8s21
 
-Round 1 (a dark room with glossy upright spines) is commit `bae541a87`. The owner's verdict on it: nice, but it looks like AI design, it is hard to get quick information on each book, and the author is not clear. Round 2 answers those three points.
+Earlier rounds are in git history: round 1 (a dark wall of glossy spines) at `bae541a87`, round 2 (paper, ink and books lying flat) at `5b77627f7`. The owner judged both well below the quality of the production library and asked for something distinctive that is still fast. Round 3 starts from production's own painted room, painted spines, covers and reviewed book introductions.
 
-## The idea
+## The idea: one scene
 
-One page with two places.
-
-- **Your shelf** at the top: the books you picked stand as covers on a ledge, each with title, author and where you are. The book you are reading is larger and has a Continue button. Finished books lie flat in a pile at the end of the ledge.
-- **The library** below: every book lies flat in a pile, so its title and author read left to right. A thicker book takes longer to read. Its colour is the cloth that surrounds the pages in the new reader (`docs/design/reader-redesign/build/data/cloth/cloth.json`). A small ribbon marks books that are on your shelf.
-
-## What changed from round 1
-
-- Paper and ink, flat colour, plain type. No gradients, glow, gold or rounded pill controls. Playfair Display for the two headings, EB Garamond for books, the system font for controls.
-- The author is on every book. In a narrow column a long name falls back to the surname so that the title is never cut.
-- A book opens where it lies: one click shows cover, full title, author, one line about the book, year, reading time, house and shelf, with **Read** and **Put on my shelf**. Arrow keys move the open book up and down the pile.
-- Houses are split into their shelves (Plato's Dialogues, The Russians and so on), each a small pile with its name.
+- **Your table.** The painted room from production. The book in hand stands cover out, with title, author portrait, dates, occupation and one line about the author, where you are in it, a recap of where you left off, and Continue. Your shelf stands beside it as painted spines: reading (with a ribbon), to read next, finished (dimmed).
+- **The long shelf.** Along the front of the table the whole library stands as one row of 127 painted spines. Run the pointer along it: the spines under it widen and show their titles, and the table shows that book at once, with its author and the question the book asks. Click to keep it on the table. Nothing opens and nothing covers the page.
+- **Browse by cover** below the scene: every cover with title, author, year and reading time, in the same groups, with no sideways carousels. Choosing a cover there shows a bar at the bottom with the book, its question, Read and Put on my shelf.
 
 ## Getting around
 
-- Type anywhere, or press `/`, to find by title or author. Only the matches remain. Enter opens the first.
-- Arrange by House, Time, Length or Author. By Time each book shows its year, by Length its reading time, by Author the author comes first.
-- On a phone the find bar sits at the bottom, in reach of the thumb.
+- Type anywhere, or press `/`, to find by title or author. The long shelf closes to the matches, the first match stands on the table, Enter keeps it, Esc clears.
+- Arrange by House, Time, Length or Author. The labels under the long shelf jump to that group in the cover grid.
+- Left and right arrow step the book on the table along the shelf.
+- Phone and tablet up to 900px wide: the scene stacks (table, book, then the long shelf, in two rows on a phone). Drag a finger along the shelf to see titles, lift to choose; the bar at the bottom carries Read.
+
+## What each book shows, and where it comes from
+
+Title, author, author's dates and occupation, one line about the author, year, reading time, house and shelf, and the hook question. All of it is production content: `app/public/lab/library_2/intro-data/<id>.json` and `author-images.json` on main. Twelve books have no hook yet and fall back to their one-line description: The Sovereign Child, Lords of the Cosmos, Bold Conjectures 1 and 2, The Farthest Reaches, Two Gentlemen of Verona, Henry IV Part 1, Richard II, Grimms' Fairy Tales, Arabian Nights, Adventures of Sherlock Holmes, Sonnets. 63 portraits cover the authors that have one; the rest show no portrait. Picture credits are in the footer dialog.
 
 ## Prototype switches
 
-The dashed strip at the top is not part of the design. It switches the books between lying flat and standing (for comparison), the page between paper and dark, and the reader between returning and new.
+The strip at the very top (Returning reader / New reader) is not part of the design. A new reader sees an empty shelf and a suggested first book.
 
-## Data
+## Sample data, not real
 
-Titles, authors, houses, shelves and blurbs come from the live catalogue as of this date. Reading time is word count at 165 words a minute. The shelf contents and reading progress are sample data. Covers are the production covers at 220px wide.
+The shelf contents, the percentages and the three "where you left off" recaps are invented for the prototype. The recap needs a decision: production would have to supply it.
+
+## Checked
+
+Rendered in Chromium at 1440x900, 1280x720, 1366x640, 1024x1366, 820x1180 and 390x844 (touch): no console errors and no sideways scroll. Hover, click, find, arrange, cover grid, bottom bar and the new-reader state were looked at in screenshots at 1440x900; the smaller sizes were checked for layout, and the phone for tap-to-choose and the bottom bar.
+
+## Not checked
+
+Real phones and Safari; a screen reader; the other three times of day (only the evening room is included); a library much larger than 127 books (the long shelf goes to a second row below about 5.6px per spine); slow networks.
