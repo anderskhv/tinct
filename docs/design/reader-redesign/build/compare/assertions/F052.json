@@ -1,0 +1,148 @@
+{
+ "frame": "F052",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the fixture theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 499,
+    "y": 17,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Chapter 4 — The Counterpane",
+   "box": {
+    "x": 600.75,
+    "y": 17.5,
+    "width": 184,
+    "height": 21
+   }
+  },
+  {
+   "name": "edition in the top bar",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "· original · 1851 ∨",
+   "box": {
+    "x": 794.75,
+    "y": 18.5,
+    "width": 146.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the sheet",
+   "selector": "[data-testid=\"nr-sheet\"]",
+   "box": {
+    "x": 104,
+    "width": 984
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 286,
+    "width": 620
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "the bar is lit",
+   "selector": "[data-testid=\"nr-header\"]",
+   "attrs": {
+    "data-quiet": "false"
+   }
+  },
+  {
+   "name": "Aa in the header",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa"
+  },
+  {
+   "name": "t in the header, with its name (rule 17.2)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "the header play control draws ▶",
+   "selector": "[data-testid=\"nr-header-play\"]",
+   "attrs": {
+    "data-state": "play"
+   }
+  },
+  {
+   "name": "the quiet line \"welcome-back\" (M-26, R-180)",
+   "selector": "[data-testid=\"nr-notice\"][data-notice=\"welcome-back\"]",
+   "text": "welcome back · you’re where you left off on this device · create a free account",
+   "attrs": {
+    "aria-live": "polite"
+   },
+   "box": {
+    "x": 343.25,
+    "y": 862.5,
+    "height": 21
+   }
+  },
+  {
+   "name": "its action, the one link (rule 12.2)",
+   "selector": "[data-testid=\"nr-notice\"][data-notice=\"welcome-back\"] [data-testid=\"nr-notice-action\"]",
+   "text": "create a free account",
+   "style": {
+    "color": "token:nr-accent"
+   }
+  },
+  {
+   "name": "one quiet line at a time (R-154)",
+   "selector": "[data-testid=\"nr-notice\"]",
+   "count": 1
+  }
+ ],
+ "accept": []
+}

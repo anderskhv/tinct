@@ -1,0 +1,302 @@
+{
+ "frame": "F006",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the fixture theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "the book",
+   "selector": "[data-testid=\"nr-book\"]",
+   "box": {
+    "x": 64,
+    "y": 90,
+    "width": 1312,
+    "height": 720
+   }
+  },
+  {
+   "name": "left page",
+   "selector": "[data-testid=\"nr-page-left\"]",
+   "box": {
+    "x": 64,
+    "y": 90,
+    "width": 656,
+    "height": 720
+   }
+  },
+  {
+   "name": "right page",
+   "selector": "[data-testid=\"nr-page-right\"]",
+   "box": {
+    "x": 720,
+    "y": 90,
+    "width": 656,
+    "height": 720
+   }
+  },
+  {
+   "name": "right folio",
+   "selector": "[data-testid=\"nr-folio-right\"]",
+   "text": "iii",
+   "box": {
+    "x": 720,
+    "y": 765,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region 1",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 138,
+    "y": 160,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "text region 2",
+   "selector": "[data-testid=\"nr-text\"]",
+   "index": 1,
+   "box": {
+    "x": 770,
+    "y": 160,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "the title page (its first page in view)",
+   "selector": "[data-testid=\"nr-title-page\"]",
+   "box": {
+    "x": 770
+   }
+  },
+  {
+   "name": "no top bar on the title page (rule 15.2)",
+   "selector": "[data-testid=\"nr-header\"]",
+   "count": 0
+  },
+  {
+   "name": "no ▶ (rule 15.2)",
+   "selector": "[data-testid=\"nr-header-play\"]",
+   "count": 0
+  },
+  {
+   "name": "no t (rule 15.2)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "count": 0
+  },
+  {
+   "name": "the quiet ← in the page corner (rule 15.2)",
+   "selector": "[data-testid=\"nr-title-back\"]",
+   "text": "←",
+   "attrs": {
+    "aria-label": "Back to library"
+   },
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 94,
+    "y": 114
+   }
+  },
+  {
+   "name": "no foot line under the title spread (rule 15.2)",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "count": 0
+  },
+  {
+   "name": "author in spaced capitals",
+   "selector": "[data-testid=\"nr-title-author\"]",
+   "text": "HERMAN MELVILLE",
+   "domText": "Herman Melville",
+   "style": {
+    "font-size": "14px",
+    "color": "token:nr-meta",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "y": 164,
+    "height": 18
+   }
+  },
+  {
+   "name": "the title",
+   "selector": "[data-testid=\"nr-title-title\"]",
+   "text": "Moby-Dick",
+   "style": {
+    "font-size": "58px",
+    "color": "token:nr-ink",
+    "font-weight": "500"
+   },
+   "box": {
+    "y": 195
+   }
+  },
+  {
+   "name": "the subtitle",
+   "selector": "[data-testid=\"nr-title-subtitle\"]",
+   "text": "or, The Whale",
+   "style": {
+    "font-size": "22px",
+    "font-style": "italic",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "y": 268
+   }
+  },
+  {
+   "name": "two edition pills",
+   "selector": "[data-testid=\"nr-edition-pill\"]",
+   "count": 2
+  },
+  {
+   "name": "the original pill",
+   "selector": "[data-testid=\"nr-edition-pill\"]",
+   "index": 0,
+   "text": "original · 1851",
+   "attrs": {
+    "aria-pressed": "false"
+   }
+  },
+  {
+   "name": "the modern pill (rule 15.6)",
+   "selector": "[data-testid=\"nr-edition-pill\"]",
+   "index": 1,
+   "text": "modern english · ai",
+   "attrs": {
+    "aria-pressed": "true"
+   }
+  },
+  {
+   "name": "the chosen pill is filled",
+   "selector": "[data-testid=\"nr-edition-pill\"][aria-pressed=\"true\"]",
+   "style": {
+    "color": "token:nr-paper",
+    "background-color": "token:nr-pill-on-fill",
+    "border-radius": "token:nr-r-pill",
+    "font-size": "13.5px"
+   }
+  },
+  {
+   "name": "difficulty as dots only (rule 15.3), of the edition under the pointer",
+   "selector": "[data-testid=\"nr-difficulty\"]",
+   "text": "difficulty ●●●●○",
+   "style": {
+    "font-size": "13.5px",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "y": 356,
+    "height": 18
+   }
+  },
+  {
+   "name": "the opening line in the chosen edition (rule 15.3)",
+   "selector": "[data-testid=\"nr-title-opening\"]",
+   "text": "“Call me Ishmael. Some years ago — never mind exactly how long — with little or no money in my purse…”",
+   "style": {
+    "font-style": "italic",
+    "font-size": "17.5px",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "y": 387
+   }
+  },
+  {
+   "name": "no \"add to shelf\", \"start reading\" or \"skip\" (rule 15.2, § 14)",
+   "selector": "[data-testid=\"lab-intro-begin\"]",
+   "count": 0
+  },
+  {
+   "name": "the author block, set apart from the introduction (rule 15.4)",
+   "selector": "[data-testid=\"nr-author-block\"]",
+   "style": {
+    "border-top-width": "1px"
+   }
+  },
+  {
+   "name": "\"the author\" label",
+   "selector": "[data-testid=\"nr-author-label\"]",
+   "text": "the author",
+   "domText": "The author",
+   "style": {
+    "font-size": "12.5px",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 842,
+    "y": 472.75
+   }
+  },
+  {
+   "name": "the author name",
+   "selector": "[data-testid=\"nr-author-name\"]",
+   "text": "Herman Melville",
+   "style": {
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 842,
+    "y": 489.75
+   }
+  },
+  {
+   "name": "the author years",
+   "selector": "[data-testid=\"nr-author-years\"]",
+   "text": "1819–1891"
+  },
+  {
+   "name": "the short author note",
+   "selector": "[data-testid=\"nr-author-note\"]",
+   "text": "American novelist, poet and former sailor",
+   "style": {
+    "font-style": "italic",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 842,
+    "y": 514.5
+   }
+  },
+  {
+   "name": "the portrait",
+   "selector": "[data-testid=\"nr-author-portrait\"]",
+   "style": {
+    "width": "56px",
+    "height": "70px"
+   }
+  },
+  {
+   "name": "the introduction head",
+   "selector": "[data-testid=\"nr-intro-head\"]",
+   "text": "INTRODUCTION",
+   "domText": "Introduction",
+   "box": {
+    "y": 608.25
+   }
+  },
+  {
+   "name": "no quiet line on a signed-in, online title page",
+   "selector": "[data-testid=\"nr-notice\"]",
+   "count": 0
+  }
+ ],
+ "accept": []
+}
