@@ -10,6 +10,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { NrCoreModule, NrSeam } from './newReader/core/seam'
 import type { NrAiModule } from './newReader/ai/seam'
+import { loadNewReaderMarking } from './newReaderMarkingSeam'
 
 /** The new reader's seam for the open book; `null` whenever the switch is off. */
 export const NewReaderSeamContext = createContext<NrSeam | null>(null)
@@ -30,7 +31,7 @@ export function loadNewReaderCore(): Promise<NrCoreModule | null> {
     // The initials table is asked for beside the core, not after it: one round trip, not two (V3).
     const initials = import('./newReader/initials/initials.json').catch(() => null)
     loading = import('./newReader/core')
-      .then(async module => { await initials; await module.prepareNewReaderCore(); loadedCore = module; return module })
+      .then(async module => { await initials; await Promise.all([module.prepareNewReaderCore(), loadNewReaderMarking()]); loadedCore = module; return module })
       .catch(() => null)
   }
   return loading
