@@ -44,6 +44,8 @@ export const NR_COPY_S7 = {
   'nr.pdf.source': { en: 'from your pdf', da: 'fra din pdf' },
   'nr.pdf.backToText': { en: 'back to the Tinct book', da: 'tilbage til Tinct-bogen' },
   'nr.pdf.rotate': { en: 'Turn your phone sideways to read the original pages.', da: 'Vend telefonen på siden for at læse de originale sider.' },
+  // A biblical book's half-title (NEW-BEHAVIOUR.md N-58; F290).
+  'nr.halfTitle.chapters': { en: '{n} chapters', da: '{n} kapitler' },
   // Quiz me (DESIGN-RULES.md 8.5, 11.10; F335–F337).
   'nr.quiz.score': { en: '{n} of {total} · {right} of {answered} right', da: '{n} af {total} · {right} af {answered} rigtige' },
 } as const satisfies Record<string, ReaderCopyRow>

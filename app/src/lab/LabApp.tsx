@@ -1242,6 +1242,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const explicitAdoption = useRef(false)
   const desktopPaging = !continuousReader && !showPhoneChrome && browserHasNativePaging()
   const desktopSpread = desktopPaging && !desktopCompareActive && !nrSingle
+  // N-58 (S7, F290): on the new reader's spread a biblical book opens on its half-title page, never on production's
+  // cover page. `faced`: the book's chapter 1 whose half-title has just faced the end of the book before it, so that
+  // chapter opens on the next page, the left-hand page (rule 5.3). Null with the switch off: nothing changes.
+  const nrHalfTitleRef = useRef<{ spread: boolean; faced: number | null }>({ spread: false, faced: null })
+  nrHalfTitleRef.current.spread = !!nr && desktopSpread
   const measuredPaging = !continuousReader && (showPhoneChrome || desktopPaging) && browserHasNativePaging()
   const [desktopMeasuredKey, setDesktopMeasuredKey] = useState('')
   const [returnTo, setReturnTo] = useState<LabReturnTo>('reading')
@@ -4152,8 +4157,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrPartHere = nr && !privateBook && (book.bookId || 'bible') !== 'bible' && !book.chaptersProvisional
     ? nr.partOf(book.sections, book.chapterNumber) : null
   const nrOpensPart = !!nr && !!nrPartHere && nr.opensPart(nrPartHere, book.chapterNumber)
+  // N-58 (F290): the biblical book this chapter belongs to; its chapter 1 opens facing the book's half-title, unless the
+  // half-title already faced the end of the book before it.
+  const nrBibleBook = nr && !privateBook && (book.bookId || 'bible') === 'bible' && !book.chaptersProvisional
+    ? nr.bibleBookOf(book.sections, book.chapterNumber) : null
+  const nrOpensBibleBook = !!nr && nr.opensBibleBook(nrBibleBook, book.chapterNumber) && nrHalfTitleRef.current.faced !== book.chapterNumber
   const nrChapterOneOnRight = !!nr && desktopSpread && !desktopCompareActive && !carriedEndingCurrent && readingPageIndex === 0
-    && book.chapters.length > 0 && (book.chapterNumber === book.chapters[0].number || nrOpensPart) && !book.chaptersProvisional
+    && book.chapters.length > 0 && (book.chapterNumber === book.chapters[0].number || nrOpensPart || nrOpensBibleBook) && !book.chaptersProvisional
   const openingOnRight = Boolean(carriedEndingCurrent && readingPageIndex === 0) || nrChapterOneOnRight
   // The paragraphs on the page (or spread) in view, for an added book's Modern
   // English edition still being written (labModernEdition.ts).
@@ -4169,6 +4179,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [modernEnabled, readingPage, modernSpreadPage])
   const nextOpeningCurrent = nextOpening && nextOpening.key === nextOpeningKey ? nextOpening : null
   const nextOpeningLayoutKey = `${desktopLayoutKey}:next:${nextOpeningKey ?? ''}`
+  // N-58 (F290): the book ends on a left-hand page and the next chapter opens the next biblical book: its half-title
+  // is the facing right-hand page (production leaves that page blank).
+  const nrHalfTitleNext = nr && desktopSpread && !desktopCompareActive && nextOpensBibleBook && !openingOnRight
+    && readingPages.length > 0 && readingPageIndex === readingPages.length - 1 && nextChapterNumber != null && !book.chaptersProvisional
+    ? nr.bibleBookOf(book.sections, nextChapterNumber) : null
+  const nrHalfTitleFacingRef = useRef(false)
+  nrHalfTitleFacingRef.current = !!nrHalfTitleNext
+  useEffect(() => {
+    // Any other chapter clears the hand-over: a later visit to the book's chapter 1 opens facing its half-title again.
+    if (nrHalfTitleRef.current.faced != null && nrHalfTitleRef.current.faced !== book.chapterNumber) nrHalfTitleRef.current.faced = null
+  }, [book.chapterNumber])
   const nextChapterOpening = nextOpeningCurrent && nextOpeningPage?.key === nextOpeningLayoutKey && nextOpeningPage.paragraphs === nextOpeningCurrent.paragraphs
     && !openingOnRight && readingPages.length > 0 && readingPageIndex >= readingPages.length - 1
     && (nextOpeningPage.continuation || nextLabChapter(book.chapters, nextChapterNumber!) != null)
@@ -5185,7 +5206,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setReaderLoadError('')
     setChapterCoverTitle(
       // Book scroll (try-out): a chapter scrolled into is already on the page; no opening page covers it.
-      !preserveAudioSession && !scrolledInto && landing === 'start' && loaded.bookTitle === LAB_COPY.bookTitle
+      !preserveAudioSession && !scrolledInto && landing === 'start' && loaded.bookTitle === LAB_COPY.bookTitle && !nrHalfTitleRef.current.spread
         ? bibleBookOpeningTitle(loaded.chapters, number)
         : null,
     )
@@ -5391,6 +5412,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       if (afterOpening != null && !temporaryHold) markChapterFinished(next)
       const target = afterOpening ?? next
       enteredForwardRef.current = target
+      if (nrHalfTitleFacingRef.current) nrHalfTitleRef.current.faced = target
       if (listen.playing) void browseToChapter(target, 'start', continuation)
       else void goToChapter(target, 'start', false, continuation)
     }
@@ -5425,7 +5447,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const openingTitle = book.bookTitle === LAB_COPY.bookTitle
       ? bibleBookOpeningTitle(book.chapters, book.chapterNumber)
       : null
-    if (index === 0 && openingTitle && !listen.playing) {
+    if (index === 0 && openingTitle && !listen.playing && !nrHalfTitleRef.current.spread) {
       setChapterCoverTitle(openingTitle)
       return
     }
@@ -7963,7 +7985,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     liveChapter: book.chapterNumber,
     firstVisit,
     accountLine: savePlaceOn,
-    nextFacing: !!nextChapterOpening,
+    nextFacing: !!nextChapterOpening || !!nrHalfTitleNext,
     freeMode: FREE_MODE,
     firstParagraph: chapterNumber => nrFirstParagraphRef.current(chapterNumber),
     plainOpening: chapterNumber => nrPlainOpeningRef.current(chapterNumber),
@@ -7978,7 +8000,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     titleFit: nrTitleFit,
     headSource: ownPdf && userBook ? nr.ownPdfSource(userBook.edition, ui) : null,
     quizAtEnd: ownPdf,
-  } : null, [nr, nrLayout, nrPane, nrInitialLines, nrTitleFit, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
+  } : null, [nr, nrLayout, nrPane, nrInitialLines, nrTitleFit, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening, !!nrHalfTitleNext,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
     readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
@@ -8010,7 +8032,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     right: { runningHead: nrCompareLabel(prefs.compareEdition), folio: null },
   } : nr && nrLayout === 'spread' && !initialResolving ? {
     left: { blank: nrChapterOneOnRight, runningHead: nrLeftHasHead ? null : nrBookTitle, folio: labPageFolio(nrLeftFolio) },
-    right: { runningHead: nrRightHasHead ? null : nrRightRunningHead,
+    right: { runningHead: nrRightHasHead || nrHalfTitleNext ? null : nrRightRunningHead,
       folio: openingOnRight || (desktopSpread && readingPages[readingPageIndex + 1]) || nextChapterOpening ? labPageFolio(nrLeftFolio + 1) : null },
   } : null
   const nrFootNumbers = nr ? {
@@ -8925,6 +8947,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               />
             </div>
           )}
+          {nrSpreadLeaves && nr && nrBibleBook && nrOpensBibleBook && nrChapterOneOnRight && !nrSingle && <nr.NrHalfTitle book={nrBibleBook} side="left"
+            onPrimer={number => openChapterNotesRef.current('primer', number, 'pill')} onSummary={number => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary')} />}
+          {nrSpreadLeaves && nr && nrHalfTitleNext && !nrSingle && <nr.NrHalfTitle book={nrHalfTitleNext} side="right"
+            onPrimer={number => openChapterNotesRef.current('primer', number, 'pill')} onSummary={number => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary')} />}
           {nrSpreadLeaves && nr && nrPartHere && nrOpensPart && nrChapterOneOnRight && !nrSingle && <nr.NrPartTitle part={nrPartHere} bookId={book.bookId || 'bible'} editionKey={readerEditionKey} />}
           {nrSpreadLeaves && nr && <nr.NrLeafTurn turn={pageTurn} />}
           {nr && nrFailKind && <nr.NrLoadError kind={nrFailKind} backChapter={book.chapterNumber} ownBook={privateBook}

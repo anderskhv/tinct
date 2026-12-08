@@ -401,3 +401,23 @@
 [data-new-reader="1"] .nr-pdf-rotate { display: flex; flex-direction: column; align-items: center; gap: 44px; transform: translateY(10px); }
 [data-new-reader="1"] .nr-pdf-rotate-phone { display: block; width: 96px; height: 54px; box-sizing: border-box; border: 2px solid var(--nr-meta); border-radius: 10px; }
 [data-new-reader="1"] .nr-pdf-rotate-line { margin: 0; max-width: 272px; text-align: center; font: italic 400 15px / 22.5px var(--nr-font-book); color: var(--nr-meta); }
+
+/* ── A biblical book's half-title (NEW-BEHAVIOUR.md N-58; STATES.md F290; the reference's `.half`) ── */
+[data-new-reader="1"] .nr-half-title {
+  position: absolute;
+  z-index: 2;
+  width: calc(50% - var(--desktop-pad-x) - var(--desktop-gutter) / 2);
+  top: calc(var(--desktop-pad-top) + 157px);
+  text-align: center;
+  color: var(--nr-ink);
+}
+[data-new-reader="1"] .nr-half-title.is-left { left: var(--desktop-pad-x); }
+[data-new-reader="1"] .nr-half-title.is-right { left: calc(50% + var(--desktop-gutter) / 2); }
+[data-new-reader="1"] .nr-half-title-testament { font: 400 14px var(--nr-font-book); line-height: normal; letter-spacing: .26em; padding-left: .26em; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-half-title-name { margin: 18px 0 0; font: 400 44px var(--nr-font-book); line-height: normal; letter-spacing: 0; color: var(--nr-ink); }
+[data-new-reader="1"] .nr-half-title-rule { width: 60px; height: 1px; margin: 18px auto 0; background: var(--nr-meta); opacity: .6; }
+[data-new-reader="1"] .nr-half-title-full { margin-top: 20px; font: italic 400 19px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
+[data-new-reader="1"] .nr-half-title-count { margin-top: 8px; font: 400 14px var(--nr-font-book); line-height: normal; letter-spacing: .1em; font-variant: small-caps; text-transform: lowercase; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-half-title .nr-half-title-primer { margin-top: 36px; }
+[data-new-reader="1"] .nr-half-title .nr-half-title-primer .nr-ast { display: block; margin: 0 0 16px; font-size: 1.5em; }
+

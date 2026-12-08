@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { bibleChapterLabel, bibleHeadLines, bibleTitleParts, BIBLE_SHORT_NAMES } from './bible'
 import { ownHeadLines, ownPdfSource } from './own'
 import { difficultyDots } from './NrEditionPanel'
+import { bibleBookOf, bibleFullTitle, opensBibleBook } from './halfTitle'
+import { ownPhoneTitle } from './NrPdfPages'
 import { isPoetryChapter, poetryLineKind, proseJoins, registerLoadedChapter, setPoetryAsLines } from '../../labPoetry'
 import { readerTextFor } from '../../../i18n/readerCopy'
 
@@ -69,5 +71,41 @@ describe('the edition panel (F295; rule 15.3)', () => {
     expect(difficultyDots('Medium')).toBe('●●●○○')
     expect(difficultyDots('Hard')).toBe('●●●●○')
     expect(difficultyDots(undefined)).toBeNull()
+  })
+})
+
+describe('a biblical book\'s half-title (N-58)', () => {
+  const sections = [
+    { title: 'Old Testament', sections: [{ title: 'The Prophets', sections: [{ title: 'Malachi', chapters: [926, 927, 928, 929] }] }] },
+    { title: 'New Testament', sections: [{ title: 'The Gospels', sections: [{ title: 'Matthew', chapters: [930, 931, 932] }, { title: 'Mark', chapters: [958, 959] }] }] },
+  ]
+  it('finds the book, its chapter 1 and its chapter count in the sections tree', () => {
+    expect(bibleBookOf(sections, 931)).toEqual({ name: 'Matthew', testament: 'The New Testament', chapters: 3, first: 930 })
+    expect(bibleBookOf(sections, 959)).toEqual({ name: 'Mark', testament: null, chapters: 2, first: 958 })
+    expect(bibleBookOf(sections, 5000)).toBeNull()
+    expect(bibleBookOf(undefined, 930)).toBeNull()
+  })
+  it('opens only at the book\'s chapter 1', () => {
+    expect(opensBibleBook(bibleBookOf(sections, 930), 930)).toBe(true)
+    expect(opensBibleBook(bibleBookOf(sections, 931), 931)).toBe(false)
+  })
+  it('names a book in full, and no other', () => {
+    expect(bibleFullTitle('Matthew')).toBe('The Gospel according to Matthew')
+    expect(bibleFullTitle('Not a book')).toBeNull()
+  })
+  it('counts the chapters in both languages', () => {
+    expect(en('nr.halfTitle.chapters', { n: 28 })).toBe('28 chapters')
+    expect(da('nr.halfTitle.chapters', { n: 28 })).toBe('28 kapitler')
+  })
+})
+
+describe('an own PDF\'s original pages (F333, F334)', () => {
+  it('names a scan without its "(scan)" in the phone\'s bar', () => {
+    expect(ownPhoneTitle('Survey 1911 (scan)')).toBe('Survey 1911')
+    expect(ownPhoneTitle('Symposium')).toBe('Symposium')
+  })
+  it('says the rotate line and the way back in both languages', () => {
+    expect(en('nr.pdf.rotate')).toBe('Turn your phone sideways to read the original pages.')
+    expect(da('nr.pdf.backToText')).toBe('tilbage til Tinct-bogen')
   })
 })
