@@ -1,0 +1,374 @@
+{
+ "frame": "F313",
+ "checks": [
+  {
+   "name": "the switch is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, section 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 499,
+    "y": 17,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "edition in the top bar",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "· original · 1851 ∨",
+   "box": {
+    "x": 794.75,
+    "y": 18.5,
+    "width": 146.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the sheet",
+   "selector": "[data-testid=\"nr-sheet\"]",
+   "box": {
+    "x": 104,
+    "width": 984
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 286,
+    "width": 620
+   }
+  },
+  {
+   "name": "drawn initial",
+   "selector": "[data-testid=\"nr-initial\"]",
+   "box": {
+    "x": 286,
+    "width": 79
+   }
+  },
+  {
+   "name": "panel",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "box": {
+    "x": 500.25,
+    "y": 56,
+    "width": 540,
+    "height": 744
+   },
+   "attrs": {
+    "data-panel": "search",
+    "role": "dialog"
+   }
+  },
+  {
+   "name": "join between the bar and the panel 1",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "box": {
+    "x": 484.25,
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "join between the bar and the panel 2",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "index": 1,
+   "box": {
+    "x": 1040.25,
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Chapter 4 — The Counterpane",
+   "box": {
+    "x": 600.75,
+    "y": 17.5,
+    "width": 184,
+    "height": 21
+   }
+  },
+  {
+   "name": "Aa in the top bar",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa",
+   "box": {
+    "x": 1340.25,
+    "y": 17,
+    "width": 19.25,
+    "height": 22
+   }
+  },
+  {
+   "name": "t in the top bar, with its name (rule 17.2, R-174)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   },
+   "box": {
+    "x": 1396.5,
+    "y": 14.5,
+    "width": 7,
+    "height": 27
+   }
+  },
+  {
+   "name": "one panel at a time (rule 9.4, R-068)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "count": 1
+  },
+  {
+   "name": "the whole bar has the panel colour while the panel is open (rules 9.2a, 9.2c; R-067)",
+   "selector": "[data-testid=\"nr-header\"]",
+   "style": {
+    "background-color": "token:nr-panel"
+   },
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "the panel is the same colour as the bar; top edge on the bar, no top radius; foot radius 16px (rules 9.2b, 9.2c)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "style": {
+    "background-color": "token:nr-panel",
+    "border-top-left-radius": "0px",
+    "border-top-right-radius": "0px",
+    "border-bottom-left-radius": "token:nr-r-panel",
+    "border-bottom-right-radius": "token:nr-r-panel",
+    "border-top-width": "0px"
+   }
+  },
+  {
+   "name": "two joins between bar and panel (rule 9.2b)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "count": 2
+  },
+  {
+   "name": "join 1 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "index": 0,
+   "style": {
+    "background-color": "token:nr-panel"
+   },
+   "box": {
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "join 2 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "index": 1,
+   "style": {
+    "background-color": "token:nr-panel"
+   },
+   "box": {
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "the control whose panel is open says so",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "attrs": {
+    "aria-expanded": "true"
+   }
+  },
+  {
+   "name": "open control in ink (measurements: Desktop header, F111/F112)",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "style": {
+    "color": "token:nr-ink"
+   }
+  },
+  {
+   "name": "book title dimmed while contents is open",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "style": {
+    "color": "token:nr-chrome-open",
+    "opacity": "0.55"
+   }
+  },
+  {
+   "name": "edition dimmed while contents is open",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "style": {
+    "color": "token:nr-chrome-open",
+    "opacity": "0.55"
+   }
+  },
+  {
+   "name": "the scrim over the page, not over the bar (rule 9.3, R-072)",
+   "selector": "[data-testid=\"nr-scrim\"]",
+   "count": 1
+  },
+  {
+   "name": "the scrim starts under the bar (R-072)",
+   "selector": "[data-testid=\"nr-scrim\"]",
+   "style": {
+    "background-color": "token:nr-scrim-panel"
+   },
+   "box": {
+    "y": 56
+   }
+  },
+  {
+   "name": "← at the left of the field returns to contents (rule 10.3)",
+   "selector": "[data-testid=\"nr-search-back\"]",
+   "text": "←",
+   "box": {
+    "x": 524.25,
+    "y": 69.5
+   }
+  },
+  {
+   "name": "the search field",
+   "selector": "[data-testid=\"nr-search-input\"]",
+   "style": {
+    "font-family~": "EB Garamond"
+   }
+  },
+  {
+   "name": "× closes the panel (rule 10.3)",
+   "selector": "[data-testid=\"nr-panel-close\"]"
+  },
+  {
+   "name": "the contents tabs are replaced by the field",
+   "selector": "[data-testid=\"nr-contents-tab\"]",
+   "count": 0
+  },
+  {
+   "name": "scope \"All\"",
+   "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"all\"]",
+   "text": "All",
+   "attrs": {
+    "aria-pressed": "true"
+   },
+   "style": {
+    "font-variant-caps": "small-caps",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 120
+   }
+  },
+  {
+   "name": "scope \"Book\"",
+   "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"book\"]",
+   "text": "Book",
+   "attrs": {
+    "aria-pressed": "false"
+   },
+   "style": {
+    "font-variant-caps": "small-caps",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 584.25,
+    "y": 120
+   }
+  },
+  {
+   "name": "scope \"Chats\"",
+   "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]",
+   "text": "Chats",
+   "attrs": {
+    "aria-pressed": "false"
+   },
+   "style": {
+    "font-variant-caps": "small-caps",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 645.5,
+    "y": 120
+   }
+  },
+  {
+   "name": "the no-matches line with the query (F313)",
+   "selector": "[data-testid=\"nr-search-status\"]",
+   "text": "No matches for “whael”. · search for whale",
+   "style": {
+    "font-style": "italic",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 538.25,
+    "y": 168
+   }
+  },
+  {
+   "name": "the suggestion link (N-16)",
+   "selector": "[data-testid=\"nr-search-suggest\"]",
+   "text": "search for whale",
+   "domText": "search for whale",
+   "style": {
+    "color": "token:nr-accent",
+    "font-variant-caps": "small-caps"
+   },
+   "box": {
+    "x": 691.75,
+    "y": 169
+   }
+  },
+  {
+   "name": "no result groups",
+   "selector": "[data-testid=\"nr-search-group\"]",
+   "count": 0
+  }
+ ],
+ "accept": []
+}
