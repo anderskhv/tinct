@@ -149,7 +149,7 @@ The independent review of PR #980 asked for nine changes; all are in the merged 
 
 After the fixes, locally and in CI (run on `8af48fe`): compare S1 **13 pass, 0 fail, 3 manual**; boot 342 of 342; old-reader baseline 18 of 18 both takes; `check-new-reader-off.mjs` 20 of 20; place 66 of 66; typeset 20 of 20; s1 29 of 29 (V4 first frame 30.5 ms, no long task; V2 +34.3 KB; V3 727 ms on against 676 ms off); panel shell 24 of 24. Contact sheet `progress/contact-S1.jpg` redrawn.
 
-### Release of S1 (`build/RELEASE.md` § 3 and § 4)
+### Release of S1 (`build/RELEASE.md` § 3 and `build/RELEASE.md` § 4)
 
 | Step | Result |
 |---|---|
