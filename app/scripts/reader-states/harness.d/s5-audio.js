@@ -51,6 +51,18 @@
   // group holding `at` is the last ready one, and every later request answers production's not-ready shape
   // (labNarration.ts NarrationParagraphNotReady): text_mismatch as its own status, every other reason `failed`.
   var FAIL = audio.status === 'error' && audio.error && audio.at && !audio.at.title ? audio.error : null
+  // No narration for this chapter or edition (F266, F267, `audio.unavailable`): the narration answers "unavailable" for
+  // every paragraph asked, in production's not-ready shape (status `failed`, reason `unavailable`).
+  if (audio.status === 'error' && audio.unavailable) {
+    H.route(function (request) {
+      if (!/^\/api\/(narration\/ensure|narration\/listen|narration\/own\/ensure)$/.test(request.url.pathname)) return undefined
+      var body = {}
+      try { body = JSON.parse(request.body || '{}') } catch (e) { body = {} }
+      var asked = Array.isArray(body.paragraphs) ? body.paragraphs : []
+      return H.json(200, { paragraphs: asked.map(function (para) { return { paragraph: para.index, status: 'failed', textHash: para.textHash || '', reason: 'unavailable' } }) })
+    })
+    return
+  }
   if (audio.status === 'error' && !FAIL) return
 
   // ---- 1. One chapter clock, clip by clip --------------------------------------------------------------------------
@@ -101,8 +113,9 @@
     })
     counted += list.length
   })
-  var failAsked = 0
-  var TARGET = audio.status === 'ended' || FAIL ? Infinity : typeof audio.time === 'number' ? audio.time : atWithoutTime
+  // A failure (FAIL): the voice plays to `at` first, and the next request after that fails (reachedAt).
+  var reachedAt = false
+  var TARGET = audio.status === 'ended' ? Infinity : typeof audio.time === 'number' ? audio.time : atWithoutTime
   if (audio.status === 'playing' && typeof audio.time === 'number' && audio.time >= duration - 0.001) TARGET = Infinity
 
   function clipAnswer(index, textHash) {
@@ -144,10 +157,9 @@
           if (FAIL === 'text_mismatch') return { paragraph: para.index, status: 'text_mismatch', textHash: para.textHash || '', reason: 'text_mismatch' }
           return { paragraph: para.index, status: 'failed', textHash: para.textHash || '', reason: FAIL }
         }
-        failAsked = failAsked || 0
         var answered = asked.map(function (para) {
           if (para.index > audio.at.paragraph) return { paragraph: para.index, status: 'pending', textHash: para.textHash || '', chunkCount: 1, readyChunks: 0, chunks: [] }
-          if (para.index === audio.at.paragraph && failAsked++ > 0) return failAnswer(para)
+          if (para.index >= audio.at.paragraph && reachedAt) return failAnswer(para)
           return clipAnswer(para.index, para.textHash)
         })
         return H.json(200, { paragraphs: answered })
@@ -201,7 +213,7 @@
   }
   function clipOf(el) {
     var src = ''
-    try { src = String(el.currentSrc || el.src || el.getAttribute('src') || '') } catch (e) { src = '' }
+    try { src = String(el.src || el.currentSrc || el.getAttribute('src') || '') } catch (e) { src = '' }
     var m = /nrclip=(\d+)/.exec(src)
     if (m) return CLIPS[Number(m[1])] || null
     if (src.indexOf('blob:') === 0) return blobClip[src.split('#')[0]] || null
@@ -290,6 +302,18 @@
       // The clip that holds the moment: it stops there and stays playing (the fake clock does not move).
       if (local > st.time) st.time = local
       fire(el, 'timeupdate')
+      if (FAIL) {
+        // The failure comes after the word at `at` was heard: this clip ends, and the next request fails.
+        reachedAt = true
+        window.setTimeout(function () {
+          if (st.paused || String(el.src || '') !== src) return
+          st.ended = true
+          st.paused = true
+          fire(el, 'pause')
+          fire(el, 'ended')
+        }, 300)
+        return
+      }
       // A real element's clock moves; production's watchdog calls a clock that stands for 1.8 s a stall
       // (useLabListen.ts NARRATION_STALL_MS). It creeps 0.06 s every 1.4 s: the shown second and the current word stay.
       if (!st.creep) st.creep = window.setInterval(function () {

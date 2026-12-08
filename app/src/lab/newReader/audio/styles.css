@@ -198,7 +198,7 @@
 /* The tick of the chosen speed is drawn, not written, so the row's words are its speed alone ("1.25×"). */
 [data-new-reader="1"] .nr-speed-option.is-on em::before { content: "✓"; }
 /* The quiet bar on the desktop hides its icons (S1); the ■ in it is hidden with them, after their fade. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet .nr-header-play { visibility: hidden; transition: visibility 0s 240ms; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet .nr-header-play { opacity: 0; transition: opacity 0s 240ms; }
 [data-new-reader="1"] .nr-speed-tray .nr-speed-option em { font-style: normal; width: 12px; margin-left: -16px; font-size: 13px; }
 
 /* One line in the place of label, scrubber and time (N-44, N-46, N-47). */

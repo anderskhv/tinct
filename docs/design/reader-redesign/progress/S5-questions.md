@@ -98,3 +98,18 @@ Format as in `../QUESTIONS.md`. Numbered Q-S5-nn so they do not collide with oth
 - What I chose: the link opens contents (S2's panel); the greying is not built.
 - Why: README § 5 step 3.
 - Cost to change later: medium
+
+## Q-S5-14 — "No audio for this chapter" and "for this edition" from the narration's answer
+- Slice / frames: S5 · F266, F267, F270
+- What was unclear: the fixtures have `/api/narration/ensure` answer "unavailable"; production shows that answer as its generic failure ("This passage has no narration yet. Try again."), and keeps its own "no audio" notice (`lab-audio-unavailable`) for editions the catalogue marks without audio.
+- What the package says: N-47's lines; the fixture notes of F266 and F267.
+- What I chose: with the switch on, a narration answer `unavailable` reads "no audio for this chapter yet" in the original edition, and "no audio for this edition yet · listen to the original" in any other edition (the link switches the main edition to the one with audio, as production's notice does). Offline, any failure or notice reads "audio needs a connection · downloaded chapters" (F270), checked before the others.
+- Why: README § 5 step 4; the frames name the lines.
+- Cost to change later: small
+
+## Q-S5-15 — The narration failure flow on the state page
+- Slice / frames: S5 · F262, F263, F264
+- What was unclear: STATE-PAGE § 3 says "the clips play to time; the failure comes on the next request", and the frames draw the trail up to the word at `at` with that word washed.
+- What I chose (`harness.d/s5-audio.js`): every paragraph before `at` is ready; in the paragraph holding `at`, the sentence groups after it are not ready; the voice plays to the word at `at`, holds there for 300 ms, and its clip ends; the reader's next request for that paragraph answers the fixture's failure. Production stops, and the new reader keeps the trail to the last word heard with that word washed (Q-S5-11). The media mock reads a clip from the element's `src` first (its `currentSrc` lags a clip behind until the browser has loaded it).
+- Why: README § 5 step 4.
+- Cost to change later: small

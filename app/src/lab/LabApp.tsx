@@ -5681,7 +5681,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const continuousView = useCallback((host: HTMLElement) => {
     const box = host.getBoundingClientRect()
     const header = document.querySelector<HTMLElement>('.lab-header')?.getBoundingClientRect()
-    const dock = document.querySelector<HTMLElement>('[data-testid="lab-desktop-audio-dock"]')?.getBoundingClientRect()
+    // The new reader's ribbon (S5) lies where production's dock was: a word under it is not in view.
+    const dock = document.querySelector<HTMLElement>('[data-testid="lab-desktop-audio-dock"], [data-testid="nr-ribbon"]')?.getBoundingClientRect()
     return {
       top: Math.max(box.top, header && header.height > 0 && header.bottom < box.top + box.height / 2 ? header.bottom : box.top),
       bottom: Math.min(box.bottom, dock && dock.height > 0 ? dock.top : box.bottom),
@@ -7946,7 +7947,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrFollow: typeof listen.follow = !nr ? listen.follow
     : listen.pending ? { kind: 'none' }
     : listen.resting ? { kind: 'word', paragraphIndex: readerParagraphs.length, wordIndex: 0 }
-    : nrNarrationError && nrHeardFollow.kind === 'word' ? { kind: 'word', paragraphIndex: nrHeardFollow.paragraphIndex, wordIndex: nrHeardFollow.wordIndex + 1 }
+    : nrNarrationError && nrHeardFollow.kind === 'word' ? { kind: 'word', paragraphIndex: nrHeardFollow.paragraphIndex, wordIndex: nrHeardFollow.wordIndex }
     : listen.follow
   const nrPausedPaint = !!nr && !listen.playing && !listen.pending && (pausedTransportVisible || nrNarrationError) && nrFollow.kind !== 'none'
   const nrRibbonUp = !!nr && !frontispieceVisible && (showPhoneChrome
@@ -7997,9 +7998,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (nrTrialLine) return { kind: 'trial', text: ui('nr.ribbon.trialUsed'), actions: [
       { kind: 'account', label: ui('nr.ribbon.createAccount'), onPress: () => setAccountPrompt({ action: 'audio' }) },
     ] }
+    // Offline, whatever stopped the voice: it needs a connection (N-47, F270).
+    if (!isOnline && (nrNarrationError || audioUnavailableNotice)) return { kind: 'offline', text: ui('nr.ribbon.needsConnection'), actions: [{ kind: 'downloads', label: ui('nr.ribbon.downloadedChapters'), onPress: () => { setReaderControlsVisible(true); setTocOpen(true) } }] }
+    const nrEditionWithoutAudio = (): import('./newReader/audio').NrRibbonMessage => {
+      const original = bookEditions.find(edition => edition.hasAudio && edition.key !== prefs.primaryEdition)
+      return { kind: 'unavailable', text: ui('nr.ribbon.noEditionAudio'), actions: original ? [{ kind: 'original', label: ui('nr.ribbon.listenOriginal'), onPress: () => {
+        setAudioUnavailableNotice(false)
+        listen.dismissNarration()
+        sheetPrefs(labPrefsForMainEdition(prefs, original.key, book.bookId || 'bible', bookEditions, getBook(book.bookId || 'bible')?.year))
+      } }] : undefined }
+    }
     if (nrNarrationError) {
       const reason = listen.narration.status === 'error' ? listen.narration.reason : undefined
-      if (!isOnline) return { kind: 'offline', text: ui('nr.ribbon.needsConnection'), actions: [{ kind: 'downloads', label: ui('nr.ribbon.downloadedChapters'), onPress: () => { setReaderControlsVisible(true); setTocOpen(true) } }] }
+      // The narration has none for this passage (F266, F267): in the original, the chapter has no audio yet; in any other
+      // edition, the edition has none, and the original is one link away.
+      if (reason === 'unavailable') return /^original/.test(prefs.primaryEdition) ? { kind: 'unavailable', text: ui('nr.ribbon.noChapterAudio') } : nrEditionWithoutAudio()
       if (reason === 'budget_exhausted') return { kind: 'error', text: ui('nr.ribbon.dailyLimit'), name: ui('nr.ribbon.dailyLimitName') }
       if (reason === 'text_mismatch') return { kind: 'error', text: ui('nr.ribbon.passageChanged'), actions: [{ kind: 'reload', label: ui('nr.ribbon.reloadToPlay'), onPress: () => { notePlace('hide'); window.location.reload() } }] }
       if (reason === 'stalled') return { kind: 'error', text: ui('nr.ribbon.stoppedLoading'), actions: [{ kind: 'retry', label: ui('card.retry'), onPress: listen.retryNarration }] }
@@ -8008,11 +8021,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     if (audioUnavailableNotice) {
       if (audioHeld && !isAudioHeld(book.bookId || 'bible', audioEditionKey)) return { kind: 'unavailable', text: ui('nr.ribbon.noChapterAudio') }
-      const original = bookEditions.find(edition => edition.hasAudio && edition.key !== prefs.primaryEdition)
-      return { kind: 'unavailable', text: ui('nr.ribbon.noEditionAudio'), actions: original ? [{ kind: 'original', label: ui('nr.ribbon.listenOriginal'), onPress: () => {
-        setAudioUnavailableNotice(false)
-        sheetPrefs(labPrefsForMainEdition(prefs, original.key, book.bookId || 'bible', bookEditions, getBook(book.bookId || 'bible')?.year))
-      } }] : undefined }
+      return nrEditionWithoutAudio()
     }
     return null
   })()
@@ -8159,7 +8168,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {!frontispieceVisible && nr && !(fullscreen && !showPhoneChrome) && <nr.NrHeader
         layout={nrLayout}
         title={nrBookTitle}
-        chapter={nr.headerChapterLabel(nrLoadingChapter?.title || paintedChapterLabel)}
+        chapter={nr.headerChapterLabel(nrLoadingChapter?.title || paintedChapterLabel).replace(/(\p{L})'(\p{L})/gu, '$1\u2019$2')}
         edition={nrEdition}
         controlsLit={readerControlsVisible}
         panelOpen={tocOpen || bookSwitcherOpen || superSheet != null}
