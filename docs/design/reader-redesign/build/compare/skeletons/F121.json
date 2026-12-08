@@ -13,7 +13,9 @@
   {"name":"edition in the top bar","selector":"[data-testid=\"nr-header-edition\"]","text":"· original · 1851 ∨","box":{"x":731.5,"y":18.5,"width":146.5,"height":19}},
   {"name":"the sheet","selector":"[data-testid=\"nr-sheet\"]","box":{"x":104,"width":984}},
   {"name":"text region","selector":"[data-testid=\"nr-text\"]","box":{"x":286,"width":620}},
-  {"name":"panel","selector":"[data-testid=\"nr-panel\"]","box":{"x":485,"y":56,"width":560,"height":744}}
+  {"name":"panel","selector":"[data-testid=\"nr-panel\"]","box":{"x":485,"y":56,"width":560,"height":744}},
+  {"name":"join between the bar and the panel 1","selector":"[data-testid=\"nr-panel-join\"]","box":{"x":469,"y":56,"width":16,"height":16}},
+  {"name":"join between the bar and the panel 2","selector":"[data-testid=\"nr-panel-join\"]","index":1,"box":{"x":1045,"y":56,"width":16,"height":16}}
  ],
  "copy": [
   {"text":"Proverbs 28","box":[528.75,54,134.25,29]},
