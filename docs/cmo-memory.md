@@ -38,6 +38,9 @@
 - **Rules:** 3 emails a day, first line personal to the page, one follow-up after a week, then stop. Expect about 1 answer in 5. Log replies here.
 - **Not done yet:** Danish list (teachers' sites, media) and a second batch of 20 guides.
 
+## /about review (8 Dec 2026, findings given; changes need the coder and a release go-ahead)
+Checked live on desktop and phone: the redesigned page (#968) works (demo cycles Explain, Argue, Modern, Listen; phone tabs work; no console errors), pricing and AI wording match what outreach emails say. Proposed changes, ranked: (1) no person behind it: add a short "Who makes Tinct" block (name, photo, two lines, contact), since librarians and teachers click About to judge trust; (2) Free column says "Create a free account" but never "no account needed to read" or "no ads", which the emails promise; (3) nothing for teachers or Shakespeare: add a line and link to `/shakespeare`; (4) browser title says "Modern Classics" (means 20th-century books); (5) phone shows Premium before Free under "Reading is free"; (6) three names for one feature: margin tutor / margin companion / AI companion; (7) footer: social links once the accounts exist, and a link to the Android app the FAQ mentions.
+
 ## Proposed focus (1 Dec 2026, awaiting Anders's decision)
 **Go where a reading schedule already exists; stop buying one-time visitors.** Evidence: ads (~DKK 1,400, 0 accounts), Reddit (923 views, 0 replies) and X reach people once; the only repeat reading seen is Anders's own three kids.
 - **Bet 1: classical/Charlotte Mason homeschool families.** AmblesideOnline's booklists match the young-readers shelf (Pyle's Robin Hood and Hawthorne's Wonder Book Y2, Nesbit Y1–3, Pyle's King Arthur Y5, Church's Odyssey/Iliad Y6). Weekly schedule = fans. Anders-as-dad is the voice. Risk: screen and AI distrust; pitch modern English as help for the parent. Test: 5 families by hand, one book over 2 weeks.
