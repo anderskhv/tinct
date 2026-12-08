@@ -1,0 +1,102 @@
+# Slice S6 — questions (to be merged into `../QUESTIONS.md` at release)
+
+Format as in `../QUESTIONS.md`. Numbered Q-S6-nn so they never collide with the other slices built side by side.
+
+## Q-S6-01 — Owner ruling: bundled releases
+- Slice / frames: S6 · release
+- What was unclear: `build/RELEASE.md` § 3 releases one slice at a time.
+- What the package says: `build/RELEASE.md` § 3.
+- What I chose: **Owner ruling, 8 Dec 2026** (Anders, "ok lets go"): Bundle A = S1; Bundle B = S2, S3, S5, S6; Bundle C = S4, S7. S6 stops at the review gate and ships with bundle B. The `DECISIONS.md` row is added by the first bundle PR after S1, as the brief says.
+- Why: an owner ruling outranks the package.
+- Cost to change later: small
+
+## Q-S6-02 — The title page's cover is production's cover, not the frames' painting
+- Slice / frames: S6 · F002, F005, F006, F013, F014 (and F271)
+- What was unclear: the frames draw a painting with no title band on the left page (`reference/assets/5fd2621625ff.jpg`, 520 × 780). `build/DATA.md` § 11 and `states/NEW-BEHAVIOUR.md` N-48 name production's cover, `coverArtSrc(bookId)` = `/covers/v2/moby-dick.webp`, which since the cover change of 1 Dec 2026 is a painting over a title band ("Moby Dick · Herman Melville"). The repository has no painting-only copy of it.
+- What the package says: DATA.md § 11 (source of the left page art) against the frames' pictures.
+- What I chose: production's cover, as DATA.md § 11 says, in the drawn 1 px paper frame (390 × 585, rings as measured). The five frames therefore fail the picture test on the cover's area only (15.6 % of the frame; every assertion of each frame passes, and the right-hand page matches to the pixel). No accepted region is declared: the cover is 17.6 % of the frame, above the 15 % cap, and no erratum names it.
+- Why: README § 4 — DATA.md names the source; a picture is not a source of content.
+- Cost to change later: small (one image path, if the owner wants a painting-only cover per book; that is content work)
+
+## Q-S6-03 — Whole-book line: when it shows
+- Slice / frames: S6 · F002, F013, F016
+- What was unclear: F002 (a first visit) has no "⁂ the whole book · primer · summary", F013 (a later visit) has it; no rule says why. F016 (phone, offline) has none.
+- What the package says: rule 8.2 (the line's words); N-50 (a); prep-S6.md question 9 proposed "only from contents".
+- What I chose: the line shows when production knows the reader has used the selection actions (`selectionActions === 'used'`, the same state that ends the first-visit hints) and the device is online (its two links open AI cards, which need the network). F002 and F016 have none; F013 has it.
+- Why: README § 5 step 4 — the closest pattern is the first-visit hint, which F002/F013 differ by.
+- Cost to change later: small
+
+## Q-S6-04 — "introduction" at 40 % ink offline
+- Slice / frames: S6 · F016, F271
+- What was unclear: N-50 dims "introduction" to 40 % offline and F271 asserts it; F016 (owner sample, offline, phone) draws the introduction in full ink with its text.
+- What I chose: the head is dimmed when the introduction itself is not on the device (offline and its file did not load): it stands alone at 40 % ink, as F271 draws. When the introduction is there (F016, and the state page offline, which serves the app's own files: Q-003), it is in full ink with its text.
+- Why: README § 5 step 2 — F016 is the owner's sample and pixel-judged; F271's picture is of the older title page (its erratum).
+- Cost to change later: small
+
+## Q-S6-05 — F271's picture is the older title page
+- Slice / frames: S6 · F271
+- What was unclear: F271 draws the lit bar, "Title page" in the foot, a "⁂ introduction" stub and no author block, at the book's reading place (y 97). Its erratum removes the bar and the foot; the rest of the picture is the older design.
+- What I chose: the offline title page as F016 and F002 build it (full screen, book at y 90, the offline line under the opening line). F271's assertions pass except the dimmed head (Q-S6-04); its picture test fails (19 %), as any build of the current design must. Compared by eye against F002's geometry.
+- Why: rule 15.2 and ERRATA F271.
+- Cost to change later: small
+
+## Q-S6-06 — Title pages in the margin reader
+- Slice / frames: S6 · no frame
+- What was unclear: no frame draws the title page in the margin reader or sideways.
+- What I chose: a window 900 px wide or more shows the desktop title spread (F002); a narrower one, the phone's one-page form (F004).
+- Why: README § 5 step 4 — the closest drawn desktop form.
+- Cost to change later: small
+
+## Q-S6-07 — The quiet lines' words: statement and action rows
+- Slice / frames: S6 · F014–F016, F042–F053, F271
+- What was unclear: the package lists each quiet line as one string ("moved to your latest place · continue from chapter 1"); the action is a separate element and the place a value ("chapter 1", "Psalms 23").
+- What I chose: one row for the statement and one for the action, stored in sentence case and drawn in lower case by CSS, the place's own words kept in their case (`NrCased`). `readerCopy.newReader.test.ts` now also reads the parts of a listed string between " · ", the frames' `content` lists, `build/DATA.md` and `DESIGN-RULES.md` as the package's wording, and takes `{place}`, `{title}`, `{date}` as the book's own words. **Test change, flagged in the PR**: it widens where the English may be found; every row must still be the package's wording.
+- Why: TESTS.md § 5 (sentence case stored, CSS case); README § 5 step 4.
+- Cost to change later: small
+
+## Q-S6-08 — A late place: when an answer is "late"
+- Slice / frames: S6 · F037–F043
+- What was unclear: R-053 waits for the account's place "at most 3000 ms"; production's reader (`resolveBeforePaint: true`) waits without a limit and moves the page whenever the answer comes while the page is still resolving, so its "late" path (`shouldFollowLateCloudResume`) seldom runs.
+- What I chose, with no change to position code: (a) while the account's place is awaited, the device's place is painted under the veil (opacity .32, blur .4 px) with "finding your place…"; after the first cloud wait with no answer the veiled page is the reader at rest. (b) The answer to the head script's request (`readerBootEntry.ts`, sent as the page arrives) counts as late when it came at least 2.7 s (nine tenths of the wait) after it was sent and after the reader opened; then the page moves as production moves it and "moved to your latest place · continue from chapter N" offers the painted place, in memory only. A move back to an earlier chapter is production's "further on this device" instead. Without the head script's request no late line is offered.
+- Why: R-150, N-52; README § 6 (no change to position code). Measured on the state page: delay 0 answers in ~0.2 s, delay 3000 in ~3.1 s.
+- Cost to change later: small
+
+## Q-S6-09 — The state page: three harness add-ons (S6's own file)
+- Slice / frames: S6 · F037–F047, F051–F053, F301–F303
+- What was unclear: three things the harness wrote did not reach the reader as production's would.
+- What I chose, in `harness.d/s6-opening.js`: (1) a fixture with an account place hands the book over with `resumeLatest`, as the library's Continue does, so the reader waits for the account; (2) a fixture with `lastReadAt` writes the device's reading memory in its stored form (a map by id with `v`), which the reader parses — `harness.js` wrote a list, read as no memory; (3) The End's fixtures get the Worker's two social marks (`tinct-social`, `tinct-friends`) so production's finished card is offered, and an empty leaderboard answer for the warm-up it then makes.
+- Why: STATE-PAGE.md § 3 (the state is set from outside, as production would have it).
+- Cost to change later: small
+
+## Q-S6-10 — The End on a full last spread, and in the margin reader
+- Slice / frames: S6 · F301, F302
+- What was unclear: rule 15.10 / N-54 put The End on the right-hand page facing the last text page. When the last text page is itself a right-hand page, there is no facing page; and the margin reader's "own sheet" has no frame of its own content geometry.
+- What I chose: on the spread The End stands on the empty right-hand page of the last spread (the chapter's own end line stands down beside it, as F301 draws); a full last spread has no End page (no blank page is added, rule 5.3). On the phone it is the page after the last. In the margin reader it is a sheet after the last chapter's sheet. F302's fixture scrolls to paragraph 2 without naming the chapter, so the state page lands in chapter 134 and the sheet is out of view: F302 fails; the sheet was checked by hand at the end of the book.
+- Why: README § 5 step 4.
+- Cost to change later: small
+
+## Q-S6-11 — Frames judged in S6 that need parts other slices build
+- Slice / frames: S6 · F047, F050, F054, F098, F101, F039, F045, F052
+- What was unclear: with slices built side by side (Q-010), some frames judged in S6 show parts S2, S3, S4 or S7 build: F050 (notes & highlights tab, S2), F054 (the Explain card, S4), F098 and F101 (the shared passage's mark and margin numbers, S3), F047 (the Bible's edition name and Psalm titles, S7). F039, F045 and F052 (margin reader) are also held by the margin fixtures' scroll, which lands in another chapter or before the margin text is laid out.
+- What I chose: S6 builds its own part of each (the line "back to reading", the hand-over taken by the reader, the Bible's "continue from Psalms 23" wording); these frames pass once the slices they need are in the same bundle. Listed as failing in `S6.md` with the reason.
+- Why: README § 5; the owner's ruling on parallel slices.
+- Cost to change later: small
+
+## Q-S6-12 — The header play control's `data-state`
+- Slice / frames: S6 · every S6 frame with the bar
+- What was unclear: the S6 assertion files check `nr-header-play[data-state="play"]`, which S5 adds with its stop state.
+- What I chose: one attribute in S1's header, `data-state` = the icon drawn (`play` | `pause`); S5's "stop" replaces it when bundled (a one-line merge).
+- Cost to change later: small
+
+## Q-S6-13 — The opening motion's hand-over to the reader
+- Slice / frames: S6 · F001, F003 (manual)
+- What was unclear: M-01/M-02 end on the title page, which is the reader's page, a full page load away from the library.
+- What I chose: with the switch on, a cover in the library runs M-01 (spread) or M-02 (phone) in the library page — the closed book flies to the title page's right-hand page and its cover swings open onto the left, over the room fading in — and the reader then loads straight onto its title page at the same geometry. A book already begun opens straight at the place (15.7). Reduced motion and e-ink: a 200 ms fade. Any click, key or wheel finishes it. With the switch off the library's code path is unchanged (`openBook` branches on `newReaderOn()` first thing).
+- Why: rule 1.2a, 15.1, 15.1a; N-49.
+- Cost to change later: medium
+
+## Q-S6-14 — Words without a package string
+- Slice / frames: S6
+- What I chose: the difficulty dots' accessible name is "Difficulty 2/5" (the row "Difficulty" and the figure) rather than a new sentence; the cover and the portrait are decorative (`alt=""`), the title and the author's name stand beside them.
+- Why: README § 6 (no new wording beyond the package's).
+- Cost to change later: small
