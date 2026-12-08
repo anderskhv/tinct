@@ -8123,7 +8123,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const centre = () => { const el = onScreen(link); if (!el) return null; const r = el.getBoundingClientRect(); return (r.left + r.right) / 2 }
       anchor = card.at === 'head'
         ? { element: () => onScreen(`${head} .nr-primer-run`), pointAt: centre }
-        : { element: () => onScreen(link), pointAt: centre, prefer: 'above', columnLead: 14.75, ...(nrLayout === 'margin' ? {} : { id: `end:${card.chapterNumber}` }) }
+        : { element: () => onScreen(link), pointAt: centre, prefer: 'above', columnLead: 13.4, ...(nrLayout === 'margin' ? {} : { id: `end:${card.chapterNumber}` }) }
       nrChapterCardAnchors.current.set(key, anchor)
     }
     return anchor

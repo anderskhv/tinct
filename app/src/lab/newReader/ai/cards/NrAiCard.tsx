@@ -32,7 +32,7 @@ export interface NrCardAnchor {
   pointAt?: () => number | null
   /** A chapter end's summary opens over its link (R-103). */
   prefer?: 'below' | 'above'
-  /** In the notes column: how far the card's top stands above the anchor's line (12px; a chapter end's line 14.75px, F060). */
+  /** In the notes column: how far the card's top stands above the anchor's line (12px; a chapter end's line 13.4px: F060 draws 14.75, F282 12). */
   columnLead?: number
 }
 

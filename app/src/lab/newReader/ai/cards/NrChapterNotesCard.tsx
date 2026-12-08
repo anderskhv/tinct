@@ -22,7 +22,7 @@ import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardPlacement } from '../seam'
 import { NrAiCard, type NrAiCardProps, type NrCardAnchor } from './NrAiCard'
 import { NrWait } from '../states/NrWait'
-import { NrAiFailureLine } from '../states/NrQuietLine'
+import { NrCardFailure } from './NrCardFailure'
 import { nrAiNotice, nrReadOnline } from '../states/nrAiNotice'
 import { LabChatError } from '../../../labCompanion'
 
@@ -125,7 +125,7 @@ export function NrChapterNotesCard({ request, kind, placement, anchor, onClose, 
     {result.state === 'ok' ? <NrChapterNotesBody kind={kind} beats={result.beats} />
       : result.state === 'loading' ? <NrWait />
       : failure ? failure(result, retry)
-      : <NrAiFailureLine onRetry={retry} notice={nrAiNotice({
+      : <NrCardFailure onRetry={retry} notice={nrAiNotice({
         error: result.allowanceUsed ? new LabChatError('allowance_used') : result.resting ? new LabChatError('ai_resting') : null,
         surface: 'card', action: kind, online: nrReadOnline() })} />}
   </NrAiCard>

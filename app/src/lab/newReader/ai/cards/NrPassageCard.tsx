@@ -21,7 +21,7 @@ import { parseContextualLookup } from '../../../../components/reader/contextualL
 import type { NrCardPlacement } from '../seam'
 import { NrAiCard, type NrAiCardProps, type NrCardAnchor } from './NrAiCard'
 import { NrStreamCaret, NrWait } from '../states/NrWait'
-import { NrAiFailureLine } from '../states/NrQuietLine'
+import { NrCardFailure } from './NrCardFailure'
 import { nrAiNotice, nrReadOnline, type NrAiAction } from '../states/nrAiNotice'
 
 export type NrPassageKind = 'explain' | 'simplify' | 'evaluate' | 'counterpoint' | 'define' | 'ask'
@@ -165,7 +165,7 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
     if (stream.state === 'loading') return <NrWait line={waitLine} />
     // Part c's quiet line where the answer would be (R-182–R-184, N-36, N-37); offline it offers no retry.
     if (stream.state === 'error') return failure ? failure(stream.error, stream.retry)
-      : <NrAiFailureLine notice={nrAiNotice({ error: stream.error, surface: 'card', action: (kind === 'simplify' ? 'explain' : kind) as NrAiAction, online: nrReadOnline() })} onRetry={stream.retry} />
+      : <NrCardFailure notice={nrAiNotice({ error: stream.error, surface: 'card', action: (kind === 'simplify' ? 'explain' : kind) as NrAiAction, online: nrReadOnline() })} onRetry={stream.retry} />
     if (kind === 'define') return <NrDefineBody word={word ?? passage} lookup={stream.answer} dictionary={dictionary} />
     return <NrAnswer text={stream.answer} streaming={stream.state === 'streaming'} />
   })()
