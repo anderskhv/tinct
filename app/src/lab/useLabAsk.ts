@@ -1263,6 +1263,8 @@ export function useLabAsk(options: UseLabAskOptions) {
      */
     intent?: 'define' | 'simplify' | 'factcheck' | 'counterpoint' | 'quiz' | 'quiz_check'
     quiz?: { question: string; expected: string; why?: string; answer: string; turns?: import('../companion/companionRequest').QuizTurn[] }
+    /** The stream's status lines before the answer's first word (the new reader's wait line, M-28). Optional; today's reader passes none. */
+    onStatus?: (text: string) => void
   }, onDelta: (text: string) => void): Promise<string> => {
     const text = input.text.trim()
     const textless = input.intent === 'quiz' || input.intent === 'quiz_check'
@@ -1343,7 +1345,7 @@ export function useLabAsk(options: UseLabAskOptions) {
       progress()
       if (!response.ok) throw new LabChatError(await labChatErrorType(response))
       const answer = await readAnthropicResponse(response, value => { progress(); entry.text = value; entry.listeners.forEach(listener => listener(value)) },
-        { requireComplete: !!optionsRef.current.sharedReader })
+        { requireComplete: !!optionsRef.current.sharedReader, ...(input.onStatus ? { onStatus: (status: string) => { progress(); if (!entry.text.trim()) input.onStatus?.(status) } } : {}) })
       // Reject before caching so Try again makes a fresh request.
       if (input.intent === 'define' && !parseContextualLookup(answer)) throw new LabChatError('unavailable')
       return answer

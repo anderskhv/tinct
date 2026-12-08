@@ -246,3 +246,41 @@
 /* The link that opened a primer or summary card shows it is open (F055, F056, F059, F060): its line underlined. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="phone"]) .nr-primer-line.is-on .nr-primer-run,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-head-link.is-on { box-shadow: inset 0 -1.5px 0 0 var(--nr-accent); }
+
+/* ── Ask: the quoted passage, the question (measurements.md "Card: ask") ───────────────────────────────────── */
+[data-new-reader="1"] :is(.nr-card-question, .nr-card-quote) { margin: 6px 0 0; font: italic 400 15px/1.4 var(--nr-font-book); }
+[data-new-reader="1"] .nr-card-question { color: var(--nr-meta); }
+[data-new-reader="1"] .nr-card-quote { padding-left: 10px; border-left: 2px solid #d9cfbb; color: #5c5447; }
+[data-new-reader="1"][data-theme="dark"] .nr-card-quote { border-left-color: rgba(255,255,255,.16); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-card-question + .nr-card-answer { margin-top: 6px; }
+[data-new-reader="1"] .nr-card-thread { margin-top: 4px; }
+
+/* The caret after an answer that is arriving (M-29). */
+[data-new-reader="1"] .nr-caret { display: inline-block; width: 1.5px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--nr-ink); animation: nr-caret-blink 1000ms steps(1) infinite; }
+@keyframes nr-caret-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .nr-caret { animation: none; } }
+[data-new-reader="1"][data-eink="true"] .nr-caret { animation: none; }
+
+/* Evaluate's sources (F095). */
+[data-new-reader="1"] .nr-card-sources {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(106,98,86,.22);
+  font: 400 13.5px/1.35 var(--nr-font-book);
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-card-source-word { font-variant: small-caps; letter-spacing: .1em; color: var(--nr-accent); }
+
+/* Define (measurements.md "Card: define"): the word, then the senses; the one that fits the passage first. */
+[data-new-reader="1"] .nr-card-head.is-bare { justify-content: flex-end; }
+[data-new-reader="1"] .nr-card-answer.is-define { margin-top: 0; }
+[data-new-reader="1"] .nr-define-word { margin-bottom: 6px; font: 500 19px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
+[data-new-reader="1"] .nr-define-sense { margin-top: 6px; line-height: 1.38; color: #4a443a; }
+[data-new-reader="1"] .nr-define-sense.is-here { color: var(--nr-ink); }
+[data-new-reader="1"] .nr-define-sense b { margin-right: 8px; font: 600 12px var(--nr-font-ui); letter-spacing: .04em; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-define-sense.is-here b { color: var(--nr-accent); }
+[data-new-reader="1"][data-theme="dark"] .nr-define-sense { color: var(--nr-meta); }
+[data-new-reader="1"][data-theme="dark"] .nr-define-sense.is-here { color: var(--nr-ink); }
+[data-new-reader="1"] .nr-card.is-column .nr-define-word { color: var(--nr-ink-note); }

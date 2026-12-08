@@ -20,6 +20,10 @@ import { nrPagePlace, type NrRect } from './placement'
 export interface NrCardAnchor {
   /** The element the card hangs on: a passage's mark, a word, a link. Read afresh at each placement. */
   element: () => Element | null
+  /** Instead of `element`'s boxes: the passage's own first and last line boxes (words over several elements). */
+  lines?: () => { first: NrRect; last: NrRect } | null
+  /** Told the side the card took, after each placement (a passage marks the word its card's compare anchor names). */
+  onPlaced?: (side: 'below' | 'above') => void
   /** The compare anchor id (`data-anchor-id` of the passage, STATE-PAGE.md § 6), when the anchor has one. */
   id?: string
   /** The x the arrow points at: by default the passage's start; a primer or summary card points at its link's centre. */
@@ -92,7 +96,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     const card = ref.current
     if (!card || placement === 'sheet') return
     const target = anchor?.element()
-    const lines = target && target.isConnected ? lineBoxes(target) : null
+    const lines = anchor?.lines ? anchor.lines() : target && target.isConnected ? lineBoxes(target) : null
     // The line has left the screen (a page turn, a jump): the card goes with it (M-14).
     if (!lines) { if (target === null || (target && !target.isConnected)) close.current(); return }
     if (placement === 'column') {
@@ -104,10 +108,11 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 ? current : next)
       return
     }
-    const blockEl = target!.closest('[data-testid="nr-text"]')
+    const blockEl = (target ?? document.elementFromPoint(lines.first.left + 1, lines.first.top + 1))?.closest('[data-testid="nr-text"]') ?? null
     const block = blockEl ? blockEl.getBoundingClientRect() : lines.first
     const pointAt = anchor?.pointAt?.() ?? lines.first.left
     const next = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot: block.bottom, width, height: card.offsetHeight, prefer: anchor?.prefer })
+    anchor?.onPlaced?.(next.side)
     setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - next.arrow) < .25 ? current : next)
   }, [anchor, placement, width])
 

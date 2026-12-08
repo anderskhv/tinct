@@ -311,6 +311,7 @@ import './lab.css'
 import { NewReaderSeamContext, newReaderCore, newReaderPanels, useNewReaderAi } from './newReaderSeam'
 import { newReaderMarking } from './newReaderMarkingSeam'
 import type { NrLayout, NrSeam } from './newReader/core/seam'
+import type { NrPassageKind } from './newReader/ai/cards/NrPassageCard'
 
 const PHONE_QUERY = LAB_PHONE_QUERY
 
@@ -6741,7 +6742,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setDesktopAskOpen(false)
     setDraft('')
     setNotebookCard(null)
-    if (continuousReader) {
+    // The new reader draws a passage's card in its notes column itself (newReader/ai, R-101), not in the rail.
+    if (continuousReader && !(nrAi && nrPassageKindOf(card))) {
       if (desktopOpenId) delete desktopDraftsRef.current[desktopOpenId]
       const id = desktopCardId(card)
       setDesktopOpenId(id); setDesktopContinuationId(id.startsWith('mc_') ? id : null)
@@ -7438,6 +7440,144 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         </p>}
       </ResponseCard>
     )
+  }
+
+  // ── S4 (newReader/ai, part a): the cards on a passage — Explain, Simplify, Evaluate, Counterpoint, Define, Ask ──
+  // Production's requests, saves and follow-ups; the new card shell (NrPassageCard). With the switch off nothing here runs.
+  const nrPassageKindOf = (card: PhoneCard | null): NrPassageKind | null => !card ? null
+    : card.kind === 'explain' || card.kind === 'simplify' || card.kind === 'counterpoint' || card.kind === 'define' || card.kind === 'ask' ? card.kind
+    : card.kind === 'factcheck' ? 'evaluate' : null
+  const nrPassageAnchors = useRef(new Map<string, NonNullable<Parameters<NonNullable<typeof nrAi>['NrPassageCard']>[0]['anchor']>>())
+  /** The card's line: the passage's words on screen (LabPassage's `lab-word` spans), first and last line. */
+  const nrPassageAnchor = (key: string, ranges: { chapterNumber: number; range: { paragraphIndex: number; fromWord: number; endParagraphIndex?: number; toWord: number } }[]) => {
+    let anchor = nrPassageAnchors.current.get(key)
+    if (anchor) return anchor
+    const words = () => {
+      const found: Element[] = []
+      for (const { chapterNumber, range } of ranges) {
+        const last = range.endParagraphIndex ?? range.paragraphIndex
+        for (let p = range.paragraphIndex; p <= last; p++) {
+          const from = p === range.paragraphIndex ? range.fromWord : 0
+          const to = p === last ? range.toWord : Infinity
+          document.querySelectorAll(`[data-testid="nr-text"] [data-testid="nr-paragraph"][data-chapter="${chapterNumber}"][data-paragraph="${p}"] [data-testid="lab-word"]`).forEach(word => {
+            const index = Number(word.getAttribute('data-word-index'))
+            if (index < from || index > to) return
+            const box = word.getBoundingClientRect()
+            if (box.width > 0 && box.bottom > 0 && box.top < window.innerHeight) found.push(word)
+          })
+        }
+      }
+      return found
+    }
+    const rows = (list: Element[]) => {
+      const boxes = list.map(word => word.getBoundingClientRect())
+      if (!boxes.length) return null
+      const top = Math.min(...boxes.map(b => b.top)), bottom = Math.max(...boxes.map(b => b.bottom))
+      const row = (on: DOMRect[]) => ({ left: Math.min(...on.map(b => b.left)), right: Math.max(...on.map(b => b.right)), top: Math.min(...on.map(b => b.top)), bottom: Math.max(...on.map(b => b.bottom)) })
+      return { first: row(boxes.filter(b => Math.abs(b.top - top) < 4)), last: row(boxes.filter(b => Math.abs(b.bottom - bottom) < 4)), words: list, boxes }
+    }
+    const id = `card:${key}`
+    anchor = {
+      id,
+      element: () => words()[0] ?? null,
+      lines: () => { const r = rows(words()); return r ? { first: r.first, last: r.last } : null },
+      // The compare anchor (STATE-PAGE.md § 6): the word the card hangs on, the passage's first word or its last.
+      onPlaced: side => {
+        document.querySelectorAll(`[data-anchor-id="${id}"]`).forEach(el => el.removeAttribute('data-anchor-id'))
+        const list = words()
+        const word = side === 'below' ? list[list.length - 1] : list[0]
+        word?.setAttribute('data-anchor-id', id)
+      },
+    }
+    nrPassageAnchors.current.set(key, anchor)
+    return anchor
+  }
+  const nrSourceOf = () => userBook
+    ? { kind: 'own-text' as const, bookId: userBook.bookId, ownHex: userBook.hex, converter: userBook.edition.converter, editionKey: ownSourceEditionKey(userBook.edition) as 'own' | 'own-en' | 'own-da' }
+    : { kind: 'catalogue' as const, bookId: book.bookId || 'bible' }
+  const nrWaitLine = useRef<{ key: string; line: string } | null>(null)
+  const [, nrRedraw] = useState(0)
+  const nrStatus = (key: string) => (line: string) => { nrWaitLine.current = { key, line }; nrRedraw(n => n + 1) }
+  const nrTalkAbout = (passage: PhonePassage | null) => () => {
+    const shown = phoneAnswerRef.current
+    if (passage && shown && !shown.kept && shown.answer) {
+      ask.keepExplanation(passage.text, shown.answer, passage.paragraphIndex, { bookId: book.bookId || 'bible', chapterNumber: passage.chapterNumber })
+      shown.kept = true
+    }
+    dictation.stop()
+    ask.primeVoice()
+    requestAnimationFrame(() => handleTalk())
+  }
+  const renderNrPassageCard = (card: PhoneCard) => {
+    const kind = nrPassageKindOf(card)
+    if (!nrAi || !kind || !('passage' in card) || !card.passage || !('openedAt' in card)) return null
+    const passage = card.passage
+    const key = `${card.kind}:${card.openedAt}`
+    const cardTurns = phoneCardTurns(card.openedAt)
+    const turns = card.kind === 'ask' ? cardTurns : liveCardFollowupTurns(cardTurns, card.openedAt)
+    const keep = (answer: string) => {
+      phoneAnswerRef.current = { card, answer, kept: false }
+      // Define is never saved (R-120); Ask is saved by its turns (production).
+      if (!sharedReader || card.kind === 'ask' || card.kind === 'define' || !answer.trim()) return
+      const range = passage.ranges?.find(part => part.chapterNumber === passage.chapterNumber)?.range
+      const saved = ask.saveCard({
+        source: nrSourceOf(), id: `react_${card.openedAt}`, kind: card.kind, chapterNumber: passage.chapterNumber,
+        ...(range ? { anchor: { editionKey: passage.editionKey, chapterNumber: passage.chapterNumber, paragraphIndex: range.paragraphIndex, fromWord: range.fromWord, endParagraphIndex: range.endParagraphIndex, toWord: range.toWord } } : {}),
+        text: passage.text, turns: [{ role: 'assistant', content: answer }], at: card.openedAt, u: Date.now(),
+      })
+      setSharedCardSaveError(!saved)
+    }
+    const intent = card.kind === 'explain' || card.kind === 'ask' ? undefined : card.kind
+    const word = card.kind === 'define' ? card.word : undefined
+    const wait = nrWaitLine.current?.key === key ? nrWaitLine.current.line : card.kind === 'ask' ? ask.typedStatus : null
+    return <nrAi.NrPassageCard key={key} kind={kind} placement={nrAi.nrCardPlacement(nrLayout)}
+      anchor={nrPassageAnchor(key, passage.ranges ?? [])}
+      passage={passage.text}
+      request={card.kind === 'ask' ? undefined : onDelta => ask.explainSelection({
+        text: word ?? passage.text, intent, editionKey: passage.editionKey, editionLabel: editionLabelFor(passage.editionKey, allBookEditions),
+        paragraphs: passage.paragraphs, chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel, paragraphIndex: passage.paragraphIndex,
+        onStatus: nrStatus(key),
+      }, onDelta)}
+      onReady={keep}
+      word={word}
+      dictionary={card.kind === 'define' && !define.loading ? define.result?.definitions : undefined}
+      turns={turns.map(turn => ({ id: turn.id, role: turn.role, content: turn.content }))}
+      pending={ask.typedLoading && (card.kind === 'ask' || turns.length > 0)}
+      waitLine={wait}
+      onClose={closePhoneCard}
+      field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone'} value={draft}
+        placeholder={card.kind === 'define' ? ui('nr.ai.defineAsk') : card.kind === 'ask' ? ui('bar.askLabel') : undefined}
+        autoFocus={card.kind === 'ask'}
+        onChange={text => { dictation.stop(); setDraft(text) }}
+        onSend={text => sendPhoneFollow(word ? { ...passage, text: word } : passage, text)}
+        onMic={handleMic} micOn={dictation.state !== 'idle'} onTalk={nrTalkAbout(passage)} disabled={ask.typedLoading} />}</WithDraft>} />
+  }
+  // A saved AI card opened again from its margin number (R-110): the same answer, never asked again.
+  const [nrSavedCard, setNrSavedCard] = useState<string | null>(null)
+  const renderNrSavedCard = () => {
+    if (!nrAi || !nrSavedCard) return null
+    const saved = ask.conversations.find(item => item.card?.id === nrSavedCard)
+    const savedCard = saved?.card
+    if (!saved || !savedCard?.anchor) return null
+    const kind = savedCard.kind === 'factcheck' ? 'evaluate' : (['explain', 'simplify', 'counterpoint', 'ask'] as const).find(name => name === savedCard.kind)
+    if (!kind) return null
+    const messages = saved.messages.filter(message => message.content?.trim())
+    const firstAnswer = messages.findIndex(message => message.role === 'assistant')
+    const answer = firstAnswer >= 0 ? messages[firstAnswer].content : ''
+    const rest = messages.slice(firstAnswer + 1).map((message, i) => ({ id: `${saved.id}:${i}`, role: message.role as 'user' | 'assistant', content: message.content }))
+    const anchorRange = { chapterNumber: savedCard.anchor.chapterNumber, range: savedCard.anchor }
+    return <nrAi.NrPassageCard key={`saved:${savedCard.id}`} kind={kind} placement={nrAi.nrCardPlacement(nrLayout)}
+      anchor={nrPassageAnchor(`saved:${savedCard.id}`, [anchorRange])}
+      passage={savedCard.text ?? ''}
+      request={() => Promise.resolve(answer)}
+      turns={kind === 'ask' ? messages.map((message, i) => ({ id: `${saved.id}:${i}`, role: message.role as 'user' | 'assistant', content: message.content })) : rest}
+      pending={ask.typedLoading}
+      onClose={() => setNrSavedCard(null)}
+      field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone'} value={draft}
+        onChange={text => { dictation.stop(); setDraft(text) }}
+        onSend={text => discussSavedCard(saved.id, text, savedCard.text)}
+        onMic={handleMic} micOn={dictation.state !== 'idle'}
+        onTalk={() => { dictation.stop(); ask.primeVoice(); requestAnimationFrame(() => handleTalk()) }} disabled={ask.typedLoading} />}</WithDraft>} />
   }
 
   // Primer, Recap, Summarize and Catch me up end with the follow-up field too (iPhone feedback, 21 Oct 2026), as a
@@ -8137,7 +8277,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         chapter={nr.headerChapterLabel(nrLoadingChapter?.title || paintedChapterLabel)}
         edition={nrEdition}
         controlsLit={readerControlsVisible}
-        panelOpen={tocOpen || bookSwitcherOpen || superSheet != null || !!nrChapterCard}
+        panelOpen={tocOpen || bookSwitcherOpen || superSheet != null || !!nrChapterCard || !!(nrAi && (nrSavedCard || nrPassageKindOf(phoneCard)))}
         phoneLit={phoneReaderControlsVisible}
         onBack={TRY_DEMO ? undefined : () => {
           if (FREE_MODE) { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
@@ -9463,13 +9603,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onDismiss={dismissSelectionPopup}
         />
       )}
-      {(marginPhone || sharedReader) && !continuousReader && phoneCard && renderPhoneCard(phoneCard)}
+      {(marginPhone || sharedReader) && !continuousReader && phoneCard && !(nrAi && nrPassageKindOf(phoneCard)) && renderPhoneCard(phoneCard)}
+      {nrAi && phoneCard && nrPassageKindOf(phoneCard) && renderNrPassageCard(phoneCard)}
+      {nrAi && nrSavedCard && renderNrSavedCard()}
       {nrPaged && nrMarking && (() => {
         const NrMarginNumbers = nrMarking.NrMarginNumbers
         return <NrMarginNumbers items={nrNumbered} chapterNumber={book.chapterNumber} layoutKey={`${readingPageIndex}:${nrLayout}:${readingFontSize}:${book.paragraphs.length}`}
           openId={nrNoteOpen?.id ?? null}
           onOpen={(id, part) => {
             if (nrNoteMarks.some(mark => mark.id === id)) { setSelectionPopup(null); setNrNoteOpen(current => current?.id === id && current.part === part ? null : { id, part }) }
+            // S4: a saved AI card opens again from its number (R-110).
+            else if (nrAi) { setSelectionPopup(null); if (phoneCardRef.current) closePhoneCard(); setNrNoteOpen(null); setNrSavedCard(current => current === id ? null : id) }
           }} />
       })()}
       {nrPaged && nrMarking && nrNoteOpen && nrOpenNote && (() => {
