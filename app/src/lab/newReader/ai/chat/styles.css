@@ -243,7 +243,7 @@
 [data-new-reader="1"] .nr-chat-quiet.is-under-field { margin-top: 10px; }
 
 /* ── Phone: a bottom card over the sheet scrim (rule 7.5; reference .psheet.r5) ─────────────────────────────────── */
-[data-new-reader="1"] .nr-chat-layer.is-phone { position: fixed; inset: 0; z-index: 60; }
+[data-new-reader="1"] .nr-chat-layer.is-phone { position: fixed; inset: 0; z-index: 200; } /* over the page's foot rail (lab.css .lab-page-turn, 180) */
 [data-new-reader="1"] .nr-chat-scrim { position: absolute; inset: 0; background: var(--nr-scrim-sheet); }
 [data-new-reader="1"] .nr-chat.is-phone {
   position: absolute;
@@ -252,7 +252,7 @@
   bottom: 0;
   max-height: calc(100% - 140px);
   padding: 10px 22px 26px;
-  border-radius: var(--nr-r-sheet-tool) var(--nr-r-sheet-tool) 0 0;
+  border-radius: var(--nr-r-sheet-answer) var(--nr-r-sheet-answer) 0 0;
   background: var(--nr-sheet);
   box-shadow: var(--nr-sh-sheet);
   font-family: var(--nr-font-book);

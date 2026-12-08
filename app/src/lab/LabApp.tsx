@@ -4160,7 +4160,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ? { title: nextOpeningCurrent.title, chapterNumber: nextChapterNumber!, paragraphs: nextOpeningCurrent.paragraphs, page: nextOpeningPage.page }
     : undefined
   const showReaderRail = !frontispieceVisible && !fullscreen && (desktopPaging || labShowReaderRail({
-    phoneAsk,
+    // The new reader's chat is a bottom card over the page; the line under the page stays (rule 5.8; F188).
+    phoneAsk: nr ? false : phoneAsk,
     phoneChrome: showPhoneChrome,
     pageCount: Math.max(readingPages.length, draftPages.length, workingPagesRef.current.length),
     playing: listen.playing,

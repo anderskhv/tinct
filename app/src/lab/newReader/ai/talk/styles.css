@@ -92,14 +92,14 @@
 [data-new-reader="1"] .nr-talk-disc.is-wide { width: auto; padding: 0 18px; border-radius: var(--nr-r-pill); font: 14px var(--nr-font-ui); }
 
 /* ── Phone: a bottom card with × (rule 7.5; reference .psheet.r5) and, minimised, the strip under the bar ───────── */
-[data-new-reader="1"] .nr-talk-layer.is-phone { position: fixed; inset: 0; z-index: 60; }
+[data-new-reader="1"] .nr-talk-layer.is-phone { position: fixed; inset: 0; z-index: 200; } /* over the page's foot rail (lab.css .lab-page-turn, 180) */
 [data-new-reader="1"] .nr-talk.is-phone:not(.is-minimised) {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   padding: 10px 22px 26px;
-  border-radius: var(--nr-r-sheet-tool) var(--nr-r-sheet-tool) 0 0;
+  border-radius: var(--nr-r-sheet-answer) var(--nr-r-sheet-answer) 0 0;
   background: var(--nr-sheet);
   box-shadow: var(--nr-sh-sheet);
 }

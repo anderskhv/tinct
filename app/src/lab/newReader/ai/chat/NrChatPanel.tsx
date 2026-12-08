@@ -261,7 +261,8 @@ export function NrChatPanel(props: NrChatPanelProps) {
     onSend={submit}
     onRecall={() => { const last = lastQuestion(turns); if (last) onDraftChange(last) }}
     onMic={onMic} onTalk={onVoiceMode} onStopVoice={onStopVoice}
-    composerKey={(event, emptyField) => composerKey(event, { phone, empty: emptyField })}
+    // Return sends in every layout, as in the cards' fields (shift-Return breaks the line).
+    composerKey={(event, emptyField) => composerKey(event, { phone: false, empty: emptyField })}
     onFocusChange={open => onKeyboardOpenChange?.(open)}
     disabled={typedLoading}
     attachment={attachment ? { text: cutQuote(attachment.text), onRemove: onRemoveAttachment } : null}
