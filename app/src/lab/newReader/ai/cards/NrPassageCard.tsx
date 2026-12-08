@@ -54,11 +54,7 @@ export function NrAnswer({ text, streaming = false }: { text: string; streaming?
   return <div className="nr-card-answer" data-testid="nr-card-answer">
     {paragraphs.map((paragraph, i) => <p key={i}><NrInline text={paragraph} />{streaming && i === paragraphs.length - 1 && !sources.length && <NrStreamCaret />}</p>)}
     {sources.length > 0 && <div className="nr-card-sources">
-      {sources.map((source, i) => {
-        const line = t('nr.ai.sourceLine', { title: '\u0000' })
-        const [before, after = ''] = line.split('\u0000')
-        return <div key={i} className="nr-card-source" data-testid="nr-card-source"><span className="nr-card-source-word">{before}</span><NrInline text={source} />{after}</div>
-      })}
+      {sources.map((source, i) => <div key={i} className="nr-card-source" data-testid="nr-card-source"><span className="nr-card-source-word">{t('nr.ai.source')} · </span><NrInline text={source} /></div>)}
     </div>}
   </div>
 }
