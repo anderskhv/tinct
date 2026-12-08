@@ -9346,7 +9346,7 @@ Caption on the board: From the book title
 **Fixture.**
 
 ```json
-{"id": "F141", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "reading-now"}}}
+{"id": "F141", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}, {"do": "wait", "ms": 3000}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "reading-now"}}}
 ```
 
 <a id="f142"></a>
@@ -9398,7 +9398,7 @@ Caption on the board: Spread
 **Fixture.**
 
 ```json
-{"id": "F142", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}], "pagination": {"chapterPercent": 34, "folio": 42}, "open": {"panel": "reading-now"}}}
+{"id": "F142", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}, {"do": "wait", "ms": 3000}], "pagination": {"chapterPercent": 34, "folio": 42}, "open": {"panel": "reading-now"}}}
 ```
 
 <a id="f143"></a>
@@ -9447,7 +9447,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F143", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "reading-now"}}}
+{"id": "F143", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}, {"do": "wait", "ms": 3000}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "reading-now"}}}
 ```
 
 <a id="f144"></a>
@@ -9510,7 +9510,7 @@ Caption on the board: Several books
 **Fixture.**
 
 ```json
-{"id": "F144", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}], "otherBooks": [{"book": "odyssey", "chapter": 9, "paragraph": 0}, {"book": "frankenstein", "chapter": "Letter 4", "paragraph": 0}, {"book": "own:field-notes", "chapter": 2, "paragraph": 0}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "reading-now"}}}
+{"id": "F144", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}, {"do": "wait", "ms": 3000}], "otherBooks": [{"book": "odyssey", "chapter": 9, "paragraph": 0}, {"book": "frankenstein", "chapter": "Letter 4", "paragraph": 0}, {"book": "own:field-notes", "chapter": 2, "paragraph": 0}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "reading-now"}}}
 ```
 - Books in progress besides this one (`otherBooks`): The Odyssey at Book 9, Frankenstein at Letter 4, and the reader's own PDF "Field notes, 2026" at chapter 2 (`own:field-notes`, a finished conversion). The row of the open book prints the fixture's chapter, "Chapter 1 — Loomings"; the picture prints "Chapter 4 — The Counterpane" there (erratum).
 
@@ -9576,7 +9576,7 @@ Caption on the board: Offline
 **Fixture.**
 
 ```json
-{"id": "F145", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "network": "offline", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}], "otherBooks": [{"book": "odyssey", "chapter": 9, "paragraph": 0}, {"book": "frankenstein", "chapter": "Letter 4", "paragraph": 0}, {"book": "own:field-notes", "chapter": 2, "paragraph": 0}], "offlineBooks": ["moby-dick", "frankenstein"], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "reading-now"}}}
+{"id": "F145", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "network": "offline", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}, {"do": "wait", "ms": 3000}], "otherBooks": [{"book": "odyssey", "chapter": 9, "paragraph": 0}, {"book": "frankenstein", "chapter": "Letter 4", "paragraph": 0}, {"book": "own:field-notes", "chapter": 2, "paragraph": 0}], "offlineBooks": ["moby-dick", "frankenstein"], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "reading-now"}}}
 ```
 - Books in progress besides this one (`otherBooks`): The Odyssey at Book 9, Frankenstein at Letter 4, and the reader's own PDF "Field notes, 2026" at chapter 2 (`own:field-notes`, a finished conversion). The row of the open book prints the fixture's chapter, "Chapter 1 — Loomings"; the picture prints "Chapter 4 — The Counterpane" there (erratum).
 
@@ -10496,7 +10496,7 @@ Caption on the board: A follow request
 **Fixture.**
 
 ```json
-{"id": "F159", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "wait", "for": "[data-testid=\"nr-header-t-dot\"]"}], "followRequests": 1, "pagination": {"chapterPercent": 14, "folio": 2}}}
+{"id": "F159", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "wait", "ms": 3000}, {"do": "wait", "ms": 3000}], "followRequests": 1, "pagination": {"chapterPercent": 14, "folio": 2}}}
 ```
 
 <a id="f160"></a>
@@ -10570,7 +10570,7 @@ Caption on the board: The request, opened
 **Fixture.**
 
 ```json
-{"id": "F160", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "wait", "for": "[data-testid=\"nr-header-t-dot\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}], "followRequests": 1, "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"panel": "t"}}}
+{"id": "F160", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "wait", "ms": 3000}, {"do": "wait", "ms": 3000}, {"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}], "followRequests": 1, "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"panel": "t"}}}
 ```
 
 <a id="f161"></a>

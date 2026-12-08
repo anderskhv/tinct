@@ -94,13 +94,13 @@ Format as in `QUESTIONS.md`. The prep plan's proposals (`progress/prep-s2.md` §
 ## Q-S2-14 — Own PDFs in Reading now on the state page
 - Slice / frames: S2 · F144, F145
 - What was unclear: the reader's own PDF row needs Add a book's stores, which S0 left to S7 (Q-006).
-- What I chose: the panel draws own books as production lists them (title + "(your PDF)", the PDF tile); see PROGRESS S2 for what the state page shows.
+- What I chose: the panel draws own books as production lists them (title + "(your PDF)", the PDF tile, and the chapter its scan names at the page, "Chapter 2", where production's old switcher prints "p. 12 of 20"). S2's state-page add-on puts a PDF named in `otherBooks` in Add a book's store with its place, under its canned name, so the row reads `data-book="own:field-notes"`; a book opened as the fixture's own book stays S7's (its add-on keys it by a hex id).
 - Cost to change later: medium
 
 ## Q-S2-15 — The follow-request dot comes 4 seconds after the reader opens
 - Slice / frames: S2 · F159, F160
 - What was unclear: production asks for follow requests 4 s after the reader opens (`useFollowRequestDot.ts`, `REQUEST_DOT_DELAY_MS`), so the dot and the menu's request row come after the state page is ready; F160's steps opened the menu before that.
-- What I chose: a fixture change (`states/fixture-changes.json`): both frames first wait for the dot on the t; F160 then opens the menu. Production's delay is unchanged.
+- What I chose: a fixture change (`states/fixture-changes.json`): both frames first wait 6 seconds (two waits of 3, the most one step may wait); F160 then opens the menu. Production's delay is unchanged. The state page also had no friends switched on (production's Worker marks such pages with the `tinct-social` and `tinct-friends` meta tags) and its canned requests said `follower`, which production never counts as a request: S2's add-on marks the page and answers `followed` when `state.followRequests` is set.
 - Cost to change later: small
 
 ## Q-S2-16 — The cloth along the spine in Dark
@@ -112,7 +112,7 @@ Format as in `QUESTIONS.md`. The prep plan's proposals (`progress/prep-s2.md` §
 ## Q-S2-17 — The desktop panel's shadow in Dark
 - Slice / frames: S2 · F114
 - What was unclear: `tokens.css` sets Dark's `--nr-sh-panel` to `0 22px 44px rgba(0,0,0,.5)`; the measurements row for F114 reads `rgba(30,24,14,0.22)`.
-- What I chose: the token (S1's shell draws it; the token file is the package's value for every dark panel). The few blocks of shadow beyond the panel's corner differ.
+- What I chose: the frame's measurement for the panels S2 draws in Dark (the token stays as it is for everything else): F114 is the one dark desktop panel the package draws, and its shadow beyond the panel's corner is what the picture shows.
 - Cost to change later: small
 
 ## Q-S2-18 — Where a slider's knob stands
@@ -125,4 +125,10 @@ Format as in `QUESTIONS.md`. The prep plan's proposals (`progress/prep-s2.md` §
 - Slice / frames: S2 · F113, F165, F314
 - What was unclear: production's bottom chrome (the page foot) stands at z 180, over a panel at z 40–62, so "page 1 of 20 · 0% of chapter" showed on the contents page and through bottom cards.
 - What I chose: the frames: phone drops and bottom cards and their scrims stand at z 181–184, over the foot.
+- Cost to change later: small
+
+## Q-S2-20 — Reading now's rows are named when production has loaded them
+- Slice / frames: S2 · F141–F145
+- What was unclear: production paints the rows it knows at once and names them ("Book 9", "Letter 4", the reader's own PDF) when the catalogue and the reader's own books arrive; the steps took the picture as soon as the panel stood. No test id of STATE-PAGE.md § 6 marks the end of that loading.
+- What I chose: a fixture change: a last step waits 3 seconds. The panel is unchanged.
 - Cost to change later: small

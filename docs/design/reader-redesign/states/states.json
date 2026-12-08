@@ -25832,6 +25832,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 3000
       }
      ],
      "scroll": {
@@ -25948,6 +25952,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 3000
       }
      ],
      "pagination": {
@@ -26050,6 +26058,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 3000
       }
      ],
      "pagination": {
@@ -26169,6 +26181,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 3000
       }
      ],
      "otherBooks": [
@@ -26326,6 +26342,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 3000
       }
      ],
      "otherBooks": [
@@ -28658,7 +28678,11 @@
      "steps": [
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-header-t-dot\"]"
+       "ms": 3000
+      },
+      {
+       "do": "wait",
+       "ms": 3000
       }
      ],
      "followRequests": 1,
@@ -28818,7 +28842,11 @@
      "steps": [
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-header-t-dot\"]"
+       "ms": 3000
+      },
+      {
+       "do": "wait",
+       "ms": 3000
       },
       {
        "do": "click",

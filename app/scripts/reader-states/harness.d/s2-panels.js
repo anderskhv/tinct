@@ -51,6 +51,36 @@
     })
   }
 
+  // ---- state.followRequests (F159, F160): the reader has friends switched on ------------------------------------------
+  // Production's Worker marks the pages of a reader with friends on with <meta name="tinct-social"> and
+  // <meta name="tinct-friends"> (src/worker/routes/social.ts FRIENDS_META); the follow-request dot asks for requests only
+  // on such a page (social/friendsClient.ts socialFriendsOn). The state page has no Worker, so the add-on marks it.
+  if (H.state && H.state.followRequests > 0) {
+    ['tinct-social', 'tinct-friends'].forEach(function (name) {
+      if (document.querySelector('meta[name="' + name + '"]')) return
+      var meta = document.createElement('meta')
+      meta.setAttribute('name', name)
+      meta.setAttribute('content', '1')
+      document.head.appendChild(meta)
+    })
+    // With friends on, the account cards warm the reading board and rank (cards/cardsCache.ts): an empty board.
+    // A follow request is a reader who follows you and whom you have not followed back: relation "followed"
+    // (social/followRequests.ts pendingRequests); harness.js's rows say "follower", which production never counts.
+    var count = H.state.followRequests
+    H.route(function (request) {
+      var path = request.url.pathname
+      if (path === '/api/social/find' && String(request.method || 'GET').toUpperCase() === 'GET') {
+        var rows = []
+        for (var i = 0; i < count; i++) rows.push({ handle: 'reader' + (i + 1), name: 'Reader ' + (i + 1), link: 'tinct.app/@reader' + (i + 1),
+          picture: { src: null, pos: '50% 50%', cover: false, private: false, initial: 'R' }, relation: 'followed', book: null, seen: false })
+        return H.json(200, { followingYou: rows, alsoReading: [], link: 'tinct.app/@statepage', everyoneOpen: false })
+      }
+      if (path === '/api/social/board') return H.json(200, { tab: 'friends', entries: [], total: 0, friends: 0, everyoneOpen: false })
+      if (path === '/api/social/rank') return H.json(200, { rank: null, total: 0, seconds: 0 })
+      return undefined
+    })
+  }
+
   // ---- state.otherBooks naming a reader's own PDF (F144, F145; STATE-PAGE.md § 4; QUESTIONS.md Q-006, Q-S2-14) --------
   // Add a book's IndexedDB store (database tinct-addbook, store books, keyPath key) gets the PDF as this device keeps
   // it, owned by the state page's reader, with its scan's chapters from canned/own/<name>.json (one section every ten

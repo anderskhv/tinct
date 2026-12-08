@@ -69,6 +69,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop [aria-expanded="true"] { color: var(--nr-ink); opacity: 1; }
 /* The phone: the open pill and the open t are ringed (F113, F157); the bar stays the page's paper. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] { background: var(--nr-paper); box-shadow: 0 0 0 1px rgba(32,26,19,.18); }
+[data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] { background: var(--nr-bubble-pill); box-shadow: none; } /* F116 */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t[aria-expanded="true"]::before {
   content: ''; position: absolute; inset: -3px -11px; border-radius: var(--nr-r-pill);
   background: var(--nr-paper); box-shadow: 0 0 0 1px rgba(32,26,19,.18); z-index: -1;
@@ -196,7 +197,12 @@
 [data-new-reader="1"] .nr-c.is-phone .nr-c-tab.is-on::after { bottom: -13.5px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-switch.is-search { padding: 0 12px 0 18px; gap: 12px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-field input { font-size: 16.5px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-c-lst { top: 46px; padding: 0 22px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-lst {
+  top: 46px; padding: 0 22px;
+  /* The phone page ends its list a row above the window's foot (F113, F116: chapter 16 is the last row drawn). */
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 68px), transparent calc(100% - 56px));
+  mask-image: linear-gradient(#000 calc(100% - 68px), transparent calc(100% - 56px));
+}
 [data-new-reader="1"] .nr-c.is-phone .nr-c-lin { padding-bottom: 134px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-row { height: 33.5px; padding: 8px 0 0; font-size: 17.5px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-row.is-read { height: 35px; }
@@ -231,7 +237,7 @@
 [data-new-reader="1"] .nr-rnow-library > svg { width: 18px; height: 18px; flex: none; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-rnow-arrow { margin-left: auto; font: 400 16px var(--nr-font-ui); color: var(--nr-meta); opacity: .7; }
 /* Phone: a bottom card (psheet r5) */
-[data-new-reader="1"] .nr-rnow.is-phone { padding: 0; font: 400 16px var(--nr-font-book); }
+[data-new-reader="1"] .nr-rnow.is-phone { padding: 3px 0 0; font: 400 16px var(--nr-font-book); }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-head { margin: 0; padding-bottom: 10px; border-bottom: 1px solid var(--nr-label-line); align-items: center; }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-label { font: 400 14px var(--nr-font-book); letter-spacing: .14em; text-transform: lowercase; font-variant: small-caps; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-panel-close { margin-left: auto; font: 400 18px var(--nr-font-ui); color: var(--nr-meta); line-height: 1; }
@@ -288,7 +294,7 @@
 [data-new-reader="1"] .nr-s-lab2 { display: grid; gap: 1px; }
 [data-new-reader="1"] .nr-s-lab2 > small { font: 13px var(--nr-font-ui); color: var(--nr-meta); }
 [data-new-reader="1"] .nr-s-val { margin-left: auto; color: var(--nr-meta); font-size: 14px; white-space: nowrap; }
-[data-new-reader="1"] .nr-s-val.is-face { font: 17px var(--nr-font-book); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-s-val.is-face { font: 17px var(--nr-font-book); }
 [data-new-reader="1"] .nr-s-chev { color: var(--nr-meta); font-size: 17px; margin-left: 2px; line-height: 1.4; }
 [data-new-reader="1"] .nr-s-val + .nr-s-chev { margin-left: 6px; }
 [data-new-reader="1"] .nr-s-lab2 + .nr-s-chev, [data-new-reader="1"] .nr-s-row > [data-testid="nr-row-label"] + .nr-s-chev { margin-left: auto; }
@@ -360,3 +366,6 @@
 [data-new-reader="1"] .nr-s-note { margin: 10px 0 4px; font: 13px/1.45 var(--nr-font-ui); color: var(--nr-meta); }
 
 /* ── Reduced motion and e-ink: panels appear without motion (R-176). Panels themselves draw no animation here. ─── */
+
+/* Dark: the desktop panel casts the shadow F114 measures (0 22px 44px rgba(30,24,14,.22)), not the dark token's .5 black. Q-S2-17. */
+[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"][data-theme="dark"] .nr-panel.is-desktop { box-shadow: 0 22px 44px rgba(30,24,14,.22); }
