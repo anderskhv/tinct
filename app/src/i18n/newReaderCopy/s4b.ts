@@ -7,16 +7,15 @@ import type { ReaderCopyRow } from '../readerCopy'
  * index.ts. Only S4 part b edits this file, so the three S4 parts built side by side never touch the same lines.
  *
  * Rows reused from production instead of added: menu.chat (Chat/Chat), menu.talk (Talk/Tal), card.followPlaceholder
- * (Ask a follow-up/Spørg videre), card.tryAgain (Try again/Prøv igen), sheet.close (Close/Luk), rail.open (Open/Åbn).
+ * (Ask a follow-up/Spørg videre), card.tryAgain (Try again/Prøv igen), sheet.close (Close/Luk), rail.open (Open/Åbn),
+ * sheet.speed (Speed/Hastighed). Production strings the copy test does not take as `nr.` rows stay production's English
+ * (docs/design/reader-redesign/progress/S4b-questions.md Q-S4b-2).
  * Labels are stored in sentence case and drawn in small caps by CSS (TESTS.md § 5).
  */
 export const NR_COPY_S4B = {
   // ── Chat (NEW-BEHAVIOUR.md N-32) ──
-  // The empty chat's field (production composerPlaceholder, LabApp.tsx:7215, English only until now).
-  // Production's "{n} earlier messages" (LabAskPane.tsx:633).
-  'nr.chat.unanswered': { en: 'Not answered', da: 'Ikke besvaret' },
+  // The send arrow's name.
   'nr.chat.send': { en: 'Send', da: 'Send' },
-  // Production's failure lines (labCompanion.ts:297-311 LabChatError), shown in Danish with Sprog = Danish.
 
   // ── Dictation (NEW-BEHAVIOUR.md N-40; production useLabDictation.ts DICTATION_COPY, LabAskPane.tsx:470-473) ──
   'nr.dict.listening': { en: 'Listening — tap stop to finish', da: 'Lytter — tryk stop for at afslutte' },
@@ -31,7 +30,6 @@ export const NR_COPY_S4B = {
   'nr.talk.micOff': { en: 'Microphone off', da: 'Mikrofonen er slået fra' },
   'nr.talk.disconnected': { en: 'Disconnected', da: 'Afbrudt' },
   'nr.talk.mute': { en: 'Mute', da: 'Slå fra' },
-  'nr.talk.speed': { en: 'Speed', da: 'Fart' },
   'nr.talk.end': { en: 'End', da: 'Afslut' },
   'nr.talk.reconnect': { en: 'Reconnect', da: 'Forbind igen' },
   // The AI disclosure under "Connecting to AI…" for the first 4 s (N-38, designer default).
