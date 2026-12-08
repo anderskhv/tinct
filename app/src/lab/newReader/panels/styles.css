@@ -1,3 +1,374 @@
 /* The new reader, slice S2: paper-strip panels, contents, notes & highlights, search, reading now, Aa, t menu, settings, phone sheets.
    Every rule starts with [data-new-reader="1"] and uses nr- class names and --nr- tokens (build/FLAG.md § 5).
-   Only slice S2 edits this file; it arrives with the new reader's lazy chunk (../newReaderStyles.ts). */
+   Only slice S2 edits this file; it arrives with the new reader's lazy chunk (../newReaderStyles.ts).
+   Values: tokens/tokens.css and tokens/measurements.md (§ 2 "Panels", § 3 "Phone bottom sheets", § 5 "Contents panel" …
+   "Book, Main version, Audio and AI settings"); where measurements.md gives a colour that is no token, that value. */
+
+/* ── The layer, the scrim, the clear catcher (rules 9.3, 7.7; R-072, R-073, R-081) ─────────────────────────────── */
+
+[data-new-reader="1"] .nr-panel-layer { display: contents; }
+[data-new-reader="1"] .nr-scrim,
+[data-new-reader="1"] .nr-catcher { position: fixed; left: 0; right: 0; bottom: 0; }
+/* Desktop: from the bar's bottom edge down, never over the bar (R-072). */
+[data-new-reader="1"] :is(.nr-scrim, .nr-catcher).is-desktop { top: var(--nr-header-h); z-index: 39; }
+[data-new-reader="1"] .nr-scrim.is-panel { background: var(--nr-scrim-panel); }
+/* Dark margin reader: the scrim measurements.md gives for F114, the same as Book (prep-s2 Q4). */
+[data-new-reader="1"][data-theme="dark"] .nr-scrim.is-panel { background: rgba(40,32,20,.1); }
+[data-new-reader="1"] .nr-scrim.is-menu { background: var(--nr-scrim-menu); }
+/* The spread's room is dark: its scrims are the ones measurements.md gives for the spread (F112, F156; prep-s2 Q4). */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-scrim.is-panel { background: rgba(0,0,0,.28); }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-scrim.is-menu { background: rgba(10,10,8,.2); }
+/* Phone: the drop (contents, the t menu) dims the page under the bar, never the bar (rule 7.7). Phone panels stand over the
+   reader's bottom chrome (z 180, the foot), as the frames draw them (F113, F165): the drop's scrim 181, the drop 182,
+   the bar over the drop while one is open (183: the drop's shadow never falls on the bar, rule 9.2c), a card's scrim
+   184 over the bar, the card 185. */
+[data-new-reader="1"] :is(.nr-scrim, .nr-catcher).is-drop { top: calc(var(--nr-safe-top) + 42px); z-index: 181; }
+[data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.is-phone { z-index: 183; }
+/* Phone: a bottom card dims page and bar under one scrim (rule 7.7; R-081). */
+[data-new-reader="1"] :is(.nr-scrim, .nr-catcher).is-sheet { top: 0; z-index: 184; }
+[data-new-reader="1"] .nr-scrim.is-sheet { background: var(--nr-scrim-sheet); }
+[data-new-reader="1"] .nr-scrim.is-drop { background: var(--nr-scrim-sheet); }
+[data-new-reader="1"] .nr-catcher { background: transparent; }
+
+/* ── The join in the panel's paper: drawn as the panel colour under a mask, so its background colour is the panel's
+   (rule 9.2c; TESTS.md § 6, S2; prep-s2 § 4). Same outline as the shell's gradient (measurements.md § 2). ───────── */
+
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-panel-join.is-left {
+  background: var(--nr-panel);
+  -webkit-mask-image: radial-gradient(circle at 0 100%, transparent 15.5px, #000 16px);
+  mask-image: radial-gradient(circle at 0 100%, transparent 15.5px, #000 16px);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-panel-join.is-right {
+  background: var(--nr-panel);
+  -webkit-mask-image: radial-gradient(circle at 100% 100%, transparent 15.5px, #000 16px);
+  mask-image: radial-gradient(circle at 100% 100%, transparent 15.5px, #000 16px);
+}
+[data-new-reader="1"] .nr-panel.is-desktop { font: 400 16px var(--nr-font-book); }
+[data-new-reader="1"] .nr-panel-inner { position: relative; height: 100%; }
+[data-new-reader="1"] :where(.nr-panel button) { font: inherit; letter-spacing: inherit; word-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
+[data-new-reader="1"] :where(.nr-panel button:disabled) { cursor: default; }
+[data-new-reader="1"] .nr-panel :focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; border-radius: 4px; }
+
+/* ── The bar while a panel is open (measurements.md "Desktop header": F111, F112, F146, F155) ───────────────────── */
+
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop { color: var(--nr-chrome-open); }
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > *) { color: var(--nr-chrome-open); }
+/* A panel from the title line (contents, search, notes, reading now, the edition panel): the rest steps back to .55. */
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="line"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > *):not([aria-expanded="true"]) { opacity: .55; }
+/* A panel from the icons (Aa, t, and every panel under them): the line keeps .85, the icons step back to .55. */
+/* The line as a whole steps back to .55 (the reference draws .trig at .55: F146, F147), its parts keep their own. */
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-line { opacity: .55; }
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-title { opacity: 1; }
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-chapter, .nr-header-edition) { opacity: .85; }
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-icons > *):not([aria-expanded="true"]) { opacity: .55; }
+/* The open bar's own shadow falls on the page beside the panel (measurements.md "Desktop header": --nr-sh-header-open);
+   the panel lies above the bar, so the shadow never shows between bar and panel (rule 9.2c). */
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop.is-desktop { box-shadow: var(--nr-sh-header-open); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-panel.is-desktop { z-index: 61; }
+/* The control whose panel is open: ink. */
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop [aria-expanded="true"] { color: var(--nr-ink); opacity: 1; }
+/* The phone: the open pill and the open t are ringed (F113, F157); the bar stays the page's paper. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] { background: var(--nr-paper); box-shadow: 0 0 0 1px rgba(32,26,19,.18); }
+[data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] { background: var(--nr-bubble-pill); box-shadow: none; } /* F116 */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t[aria-expanded="true"]::before {
+  content: ''; position: absolute; inset: -3px -11px; border-radius: var(--nr-r-pill);
+  background: var(--nr-paper); box-shadow: 0 0 0 1px rgba(32,26,19,.18); z-index: -1;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t { z-index: 0; }
+[data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.is-phone { opacity: 1; background: var(--nr-paper); }
+
+/* ── Phone panels: the drop under the bar and the bottom card (rules 7.5, 7.6; measurements § 3) ───────────────── */
+
+[data-new-reader="1"] .nr-panel.is-phone { position: fixed; left: 0; right: 0; color: var(--nr-ink); font: 15px/1.4 var(--nr-font-ui); }
+[data-new-reader="1"] .nr-panel.is-drop { top: calc(var(--nr-safe-top) + 42px); z-index: 182; background: var(--nr-paper); }
+[data-new-reader="1"] .nr-panel.is-drop.is-full { bottom: 0; border-radius: 0; box-shadow: none; }
+/* The full page's hairline under the bar (F113, F312), drawn in the bar's last row, which stands over the drop. */
+[data-new-reader="1"][data-nr-open~="full"] .lab.lab[data-new-reader="1"] .nr-header.is-phone { box-shadow: inset 0 -1px 0 var(--nr-panel-line); }
+[data-new-reader="1"] .nr-panel.is-drop:not(.is-full) { border-radius: 0 0 var(--nr-r-sheet-tool) var(--nr-r-sheet-tool); box-shadow: 0 22px 34px rgba(0,0,0,.16); }
+[data-new-reader="1"] .nr-panel.is-sheet {
+  bottom: 0; z-index: 185; max-height: 70vh; overflow: auto;
+  background: var(--nr-sheet); border-radius: var(--nr-r-sheet-tool) var(--nr-r-sheet-tool) 0 0; box-shadow: var(--nr-sh-sheet);
+  padding-bottom: 26px;
+}
+[data-new-reader="1"] .nr-sheet-grab { display: flex; justify-content: center; padding-top: 9px; touch-action: none; }
+[data-new-reader="1"] .nr-sheet-grab > span { width: 38px; height: 5px; border-radius: 3px; background: var(--nr-grab); }
+[data-new-reader="1"] .nr-panel.is-sheet[data-panel="reading-now"] { padding: 10px 22px 26px; }
+[data-new-reader="1"] .nr-panel.is-sheet[data-panel="reading-now"] .nr-sheet-grab { padding: 0 0 10px; }
+
+/* ── Contents (DESIGN-RULES.md 10.1–10.3; measurements.md "Contents panel") ────────────────────────────────────── */
+
+[data-new-reader="1"] .nr-c { position: absolute; inset: 0; font-family: var(--nr-font-book); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-c-switch {
+  position: relative; display: flex; align-items: center; gap: 26px; box-sizing: border-box; height: 48px;
+  padding: 0 20px 0 34px; border-bottom: 1px solid var(--nr-panel-line); font: 400 15px var(--nr-font-ui); color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-c-tab { position: relative; line-height: normal; white-space: nowrap; }
+[data-new-reader="1"] .nr-c-tab.is-on { color: var(--nr-ink); }
+[data-new-reader="1"] .nr-c-tab.is-on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -14.5px; height: 2px; background: var(--nr-ink); }
+[data-new-reader="1"] .nr-c-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; color: var(--nr-meta); flex: none; }
+[data-new-reader="1"] .nr-c-icon svg { width: 20px; height: 20px; display: block; }
+[data-new-reader="1"] .nr-c-icon.is-search { margin-left: auto; }
+[data-new-reader="1"] .nr-c-icon.is-close { margin-left: 2px; }
+[data-new-reader="1"] .nr-c-switch.is-search { padding: 0 20px 0 24px; gap: 12px; }
+[data-new-reader="1"] .nr-c-back { font: 400 16px var(--nr-font-ui); line-height: normal; color: var(--nr-ink); flex: none; width: 20px; }
+[data-new-reader="1"] .nr-c-field { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-field svg { width: 19px; height: 19px; flex: none; }
+[data-new-reader="1"] .nr-c-field input {
+  flex: 1; min-width: 0; border: 0; background: none; outline: none; padding: 0;
+  font: 400 18px var(--nr-font-book); color: var(--nr-ink); caret-color: var(--nr-ink);
+}
+[data-new-reader="1"] .nr-c .nr-c-field input:focus-visible { outline: none; }
+[data-new-reader="1"] .nr-c-field input::placeholder { font-style: italic; font-size: 17px; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-field input::-webkit-search-cancel-button { display: none; }
+[data-new-reader="1"] .nr-c-lst {
+  position: absolute; left: 0; right: 0; top: 48px; bottom: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  padding: 0 34px;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
+}
+[data-new-reader="1"] .nr-c-lst::-webkit-scrollbar { display: none; }
+[data-new-reader="1"] .nr-c-lin { padding: 12px 0 50px; }
+[data-new-reader="1"] .nr-c-row {
+  position: relative; display: flex; align-items: baseline; width: 100%; box-sizing: border-box; height: 32px;
+  padding: 7px 0 0; font: 400 18px/1 var(--nr-font-book); color: var(--nr-ink); text-align: left;
+}
+[data-new-reader="1"] .nr-c-no { flex: 0 0 34px; font-variant-numeric: oldstyle-nums tabular-nums; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-tt { flex: 0 1 auto; min-width: 0; max-width: 74%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-new-reader="1"] .nr-c-ld { flex: 1 1 20px; min-width: 20px; margin: 0 8px; border-bottom: 1.5px dotted rgba(106,98,86,.5); transform: translateY(-4px); }
+[data-new-reader="1"] .nr-c-fo { flex: 0 0 auto; font-size: .94em; font-variant-numeric: oldstyle-nums tabular-nums; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-ck { margin-left: 8px; font: 500 12.5px var(--nr-font-ui); color: var(--nr-tick); flex: none; }
+[data-new-reader="1"] .nr-c-mk { flex: none; margin-left: 8px; display: inline-flex; color: #a67c12; /* in both themes (measurements: Percent read, F111, F112, F114) */ opacity: .85; transform: translateY(-1px); }
+[data-new-reader="1"] .nr-c-dash { width: 20px; height: 9px; }
+[data-new-reader="1"] .nr-c-row.is-read .nr-c-no { color: var(--nr-ink); }
+[data-new-reader="1"] .nr-c-row.is-read .nr-c-fo { color: #a39b8b; } /* in both themes (measurements: folio of a read row, F111, F112, F114) */
+[data-new-reader="1"] .nr-c-row.is-read .nr-c-ld { border-bottom-color: rgba(106,98,86,.25); }
+[data-new-reader="1"] .nr-c-row.is-current::before {
+  content: ''; position: absolute; left: -14px; top: 50%; margin-top: -6px; width: 3px; height: 14px; border-radius: 2px; background: var(--nr-accent);
+}
+[data-new-reader="1"] .nr-c-row.is-current .nr-c-no { color: var(--nr-accent); }
+[data-new-reader="1"] .nr-c-row.is-current .nr-c-fo { color: var(--nr-accent); font-style: italic; font-weight: 500; }
+[data-new-reader="1"] .nr-c-row.is-current .nr-c-fo > span { color: var(--nr-accent); }
+[data-new-reader="1"] .nr-c-bar { position: absolute; left: 34px; right: 0; bottom: 1px; height: 1.5px; background: color-mix(in srgb, var(--nr-accent) 13%, transparent); }
+[data-new-reader="1"] .nr-c-bar > i { display: block; height: 100%; background: var(--nr-accent); }
+[data-new-reader="1"] .nr-c-fm { padding-bottom: 12px; margin-bottom: 10px; border-bottom: 1px solid rgba(106,98,86,.18); }
+[data-new-reader="1"] .nr-c-row.is-front .nr-c-tt { color: var(--nr-chrome-paper); }
+[data-new-reader="1"] .nr-c-row:hover .nr-c-tt { color: var(--nr-ink); }
+[data-new-reader="1"] .nr-c-quiet { margin: 14px 4px 0; font: italic 400 16px/1.45 var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-quiet > i { font-style: inherit; }
+[data-new-reader="1"] .nr-c-suggest, [data-new-reader="1"] .nr-c-link {
+  font: normal 400 15px var(--nr-font-book) !important; font-variant: small-caps !important; letter-spacing: .12em; color: var(--nr-accent) !important; white-space: nowrap;
+}
+
+/* Search (DESIGN-RULES.md 10.3; measurements.md "Contents panel: search") */
+[data-new-reader="1"] .nr-c-scope { display: flex; gap: 22px; margin: 4px 0 0; padding-bottom: 10px; font: 400 14px var(--nr-font-book); letter-spacing: .16em; font-variant: small-caps; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-scope-item { padding-bottom: 5px; line-height: normal; }
+[data-new-reader="1"] .nr-c-scope-item.is-on { color: var(--nr-ink); box-shadow: inset 0 -1.5px 0 var(--nr-accent); }
+[data-new-reader="1"] .nr-c-shd { display: flex; align-items: baseline; margin: 18px 0 4px; font: 400 13px var(--nr-font-book); letter-spacing: .22em; text-transform: uppercase; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-shd-count { margin-left: auto; font: italic 400 14.5px var(--nr-font-book); letter-spacing: 0; text-transform: none; }
+[data-new-reader="1"] .nr-panel mark { background: rgba(204,160,80,.28); color: inherit; border-radius: 2px; padding: 0 1px; }
+[data-new-reader="1"] .nr-c-smore { display: block; margin: 6px 0 0 34px; font: 400 13.5px var(--nr-font-book); letter-spacing: .16em; font-variant: small-caps; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-smore.is-centre { width: fit-content; margin: 14px auto 0; text-align: center; color: var(--nr-accent); }
+[data-new-reader="1"] .nr-c-hit { display: block; width: 100%; padding: 9px 0; border-bottom: 1px solid var(--nr-panel-line); text-align: left; }
+[data-new-reader="1"] .nr-c-hit-place { display: block; font: 400 13px var(--nr-font-book); letter-spacing: .14em; font-variant: small-caps; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-hit-text { display: block; font: 400 16.5px/1.38 var(--nr-font-book); color: var(--nr-ink); }
+
+/* Notes & highlights (N-18; F311) */
+[data-new-reader="1"] .nr-c-nhtabs { display: flex; align-items: baseline; gap: 20px; margin: 14px 0 8px; font: 400 14px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-filter { padding-bottom: 5px; line-height: normal; }
+[data-new-reader="1"] .nr-c-filter.is-on { color: var(--nr-ink); box-shadow: inset 0 -1.5px 0 var(--nr-ink); }
+[data-new-reader="1"] .nr-c-nhact { margin-left: auto; font: 400 13.5px var(--nr-font-ui); color: var(--nr-meta); white-space: nowrap; }
+[data-new-reader="1"] .nr-c-nhact > i { font-style: normal; margin: 0 .5em; }
+[data-new-reader="1"] .nr-c-nhact > button { line-height: normal; }
+[data-new-reader="1"] .nr-c-nhact > button[aria-disabled="true"] { cursor: default; }
+[data-new-reader="1"] .nr-c-nhh { display: flex; align-items: baseline; margin: 16px 0 4px; font: 400 17px var(--nr-font-book); }
+[data-new-reader="1"] .nr-c-nhh .nr-c-no { flex: 0 0 30px; }
+[data-new-reader="1"] .nr-c-nhcount { margin-left: auto; font: 400 13px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-entry { position: relative; display: block; width: 100%; padding: 8px 64px 8px 30px; border-bottom: 1px solid var(--nr-panel-line); text-align: left; }
+[data-new-reader="1"] .nr-c-nq { display: block; font: 400 16px/1.42 var(--nr-font-book); }
+[data-new-reader="1"] .nr-c-nq.is-label { font: 400 13px var(--nr-font-book); letter-spacing: .14em; font-variant: small-caps; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-nn { display: block; margin-top: 4px; font: italic 400 15.5px/1.4 var(--nr-font-book); }
+[data-new-reader="1"] .nr-c-nn.is-mine { color: var(--nr-ink-note); padding-left: 10px; box-shadow: inset 2px 0 0 var(--nr-note-entry-rule); }
+[data-new-reader="1"] .nr-c-nn.is-ai { color: var(--nr-meta); font-style: normal; font-size: 15px; }
+[data-new-reader="1"] .nr-c-ast { color: var(--nr-accent); margin-right: 6px; }
+[data-new-reader="1"] .nr-c-go { position: absolute; right: 28px; top: 10px; font: 400 13.5px var(--nr-font-book); color: var(--nr-meta); font-variant-numeric: oldstyle-nums; }
+
+/* Contents on the phone: the whole page under the bar (rule 7.6; F113) */
+[data-new-reader="1"] .nr-c.is-phone .nr-c-switch { height: 46px; padding: 0 12px 0 22px; gap: 22px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-tab.is-on::after { bottom: -13.5px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-switch.is-search { padding: 0 12px 0 18px; gap: 12px; }
+/* The phone's search row (F314): the ← in the meta grey, the field 29px after it. */
+[data-new-reader="1"] .nr-c.is-phone .nr-c-switch.is-search .nr-c-back { color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-switch.is-search .nr-c-field { margin-left: 17px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-field input { font-size: 16.5px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-lst {
+  top: 46px; padding: 0 22px;
+  /* The phone page ends its list a row above the window's foot (F113, F116: chapter 16 is the last row drawn). */
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 68px), transparent calc(100% - 56px));
+  mask-image: linear-gradient(#000 calc(100% - 68px), transparent calc(100% - 56px));
+}
+[data-new-reader="1"] .nr-c.is-phone .nr-c-lin { padding-bottom: 134px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-row { height: 33.5px; padding: 8px 0 0; font-size: 17.5px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-row.is-read { height: 35px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-row.is-current { height: 34.5px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-bar { height: 2px; bottom: 1.5px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-nhtabs { gap: 14px; font-size: 13.5px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-entry { padding-right: 50px; padding-left: 22px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-nhh .nr-c-no { flex-basis: 22px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-hit-text { font-size: 15.5px; }
+
+/* ── Reading now (measurements.md "Reading now"; F141–F145) ───────────────────────────────────────────────────── */
+
+[data-new-reader="1"] .nr-rnow { padding: 6px 16px 10px; font: 14.5px/1.35 var(--nr-font-ui); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-rnow-head { display: flex; align-items: baseline; margin: 12px 0 6px; }
+[data-new-reader="1"] .nr-rnow-label { font: 600 11px var(--nr-font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--nr-hint); }
+[data-new-reader="1"] .nr-rnow-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px; border-radius: 10px; text-align: left; }
+[data-new-reader="1"] .nr-rnow-row.is-on { background: var(--nr-bubble); }
+[data-new-reader="1"] .nr-rnow-cover { flex: none; width: 38px; height: 57px; border-radius: 2px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.3); background: var(--nr-field-line); }
+[data-new-reader="1"] .nr-rnow-cover > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+[data-new-reader="1"] .nr-rnow-pdf { flex: none; display: grid; place-items: center; width: 40px; height: 60px; background: #ddd5c4; font: 400 11px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-rnow-copy { display: flex; flex-direction: column; min-width: 0; }
+[data-new-reader="1"] .nr-rnow-title { font: 500 17px var(--nr-font-book); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-new-reader="1"] .nr-rnow-place { font: 400 12.5px/1.35 var(--nr-font-ui); color: var(--nr-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-new-reader="1"] .nr-rnow-tick { margin-left: auto; color: var(--nr-accent); }
+[data-new-reader="1"] .nr-rnow-row.is-inert { color: color-mix(in srgb, var(--nr-ink) 40%, transparent); cursor: default; }
+[data-new-reader="1"] .nr-rnow-row.is-inert :is(.nr-rnow-place, .nr-rnow-cover, .nr-rnow-pdf) { opacity: .45; }
+[data-new-reader="1"] .nr-rnow-status { margin: 10px 2px 0; font: italic 400 15px/1.45 var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-rnow-library {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; margin-top: 8px; padding: 0 10px;
+  border-top: 1px solid var(--nr-panel-line); font: 400 14.5px var(--nr-font-ui); color: var(--nr-ink);
+}
+[data-new-reader="1"] .nr-rnow-library > svg { width: 18px; height: 18px; flex: none; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-rnow-arrow { margin-left: auto; font: 400 16px var(--nr-font-ui); color: var(--nr-meta); opacity: .7; }
+/* Phone: a bottom card (psheet r5) */
+[data-new-reader="1"] .nr-rnow.is-phone { padding: 3px 0 0; font: 400 16px var(--nr-font-book); }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-head { margin: 0; padding-bottom: 10px; border-bottom: 1px solid var(--nr-label-line); align-items: center; }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-label { font: 400 14px var(--nr-font-book); letter-spacing: .14em; text-transform: lowercase; font-variant: small-caps; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-panel-close { margin-left: auto; font: 400 18px var(--nr-font-ui); color: var(--nr-meta); line-height: 1; }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-row { padding: 14px 0; border-radius: 0; background: none; }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-cover { width: 44px; height: 66px; box-shadow: 0 0 0 1px rgba(32,26,19,.2), 0 3px 8px rgba(0,0,0,.18); }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-title { font: 500 20px/1.15 var(--nr-font-book); }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-place { margin-top: 3px; font: italic 400 15px var(--nr-font-book); }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-tick { font-size: 17px; }
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-library {
+  min-height: 0; margin-top: 0; padding: 13px 0 2px; border-top-color: var(--nr-head-line);
+  font: 400 14px var(--nr-font-book); letter-spacing: .16em; font-variant: small-caps; text-transform: lowercase; color: var(--nr-accent);
+}
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-arrow { letter-spacing: 0; opacity: 1; }
+
+/* ── The t menu (measurements.md "t menu"; F155–F160) ──────────────────────────────────────────────────────────── */
+
+[data-new-reader="1"] .nr-tm { font: 15px/1.4 var(--nr-font-ui); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-tm-group { padding: 6px 0; border-top: 1px solid var(--nr-head-line); }
+[data-new-reader="1"] .nr-tm-group:first-child { border-top: 0; }
+[data-new-reader="1"] .nr-tm-split { display: grid; grid-template-columns: 1fr 1fr; }
+[data-new-reader="1"] .nr-tm-split > .nr-tm-row + .nr-tm-row { box-shadow: inset 1px 0 0 var(--nr-head-line); }
+[data-new-reader="1"] .nr-tm-row { display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 18px; color: var(--nr-ink); }
+[data-new-reader="1"] .nr-tm-icon { width: 20px; display: grid; place-items: center; color: var(--nr-meta); flex: none; }
+[data-new-reader="1"] .nr-tm-icon svg { width: 18px; height: 18px; display: block; }
+[data-new-reader="1"] .nr-tm-icon.is-ai { color: var(--nr-accent); }
+[data-new-reader="1"] .nr-tm-ast { font: 17px var(--nr-font-book); color: var(--nr-accent); }
+[data-new-reader="1"] .nr-tm-aa { font: 600 14px var(--nr-font-book); }
+[data-new-reader="1"] .nr-tm-label { white-space: nowrap; }
+[data-new-reader="1"] .nr-tm-chevron { margin-left: auto; color: var(--nr-meta); font-size: 17px; }
+[data-new-reader="1"] .nr-tm-request { margin-left: 10px; font: 12.5px var(--nr-font-ui); color: var(--nr-end-call); }
+[data-new-reader="1"] .nr-tm-group.is-use { padding: 12px 18px 14px; }
+[data-new-reader="1"] .nr-ai-use { display: flex; align-items: center; gap: 10px; min-height: 46px; margin: 0 2px 10px; font: 12.5px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-ai-use-bar { flex: 1; height: 4px; border-radius: 2px; background: rgba(106,98,86,.18); overflow: hidden; }
+[data-new-reader="1"] .nr-ai-use-bar > i { display: block; height: 100%; background: #8a8070; }
+[data-new-reader="1"] .nr-tm.is-phone { padding: 4px 10px 10px; }
+[data-new-reader="1"] .nr-header-t-dot { background-color: var(--nr-end-call); }
+
+/* ── Settings panels (measurements.md "Aa panels", "Book, Main version, Audio and AI settings") ──────────────────── */
+
+[data-new-reader="1"] .nr-s { font: 15px/1.4 var(--nr-font-ui); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-panel-head { display: flex; align-items: center; gap: 10px; padding: 16px 20px 12px; border-bottom: 1px solid var(--nr-head-line); }
+[data-new-reader="1"] .nr-s.is-phone .nr-panel-head { padding: 8px 20px 12px; }
+[data-new-reader="1"] .nr-panel-title { margin: 0; font: 500 var(--nr-type-panel-title-size)/var(--nr-type-panel-title-line) var(--nr-font-book); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-panel-back { font: 20px/1 var(--nr-font-ui); color: var(--nr-ink); margin-right: 2px; }
+[data-new-reader="1"] .nr-panel-head .nr-panel-close { margin-left: auto; font: 18px var(--nr-font-ui); color: var(--nr-meta); line-height: normal; }
+[data-new-reader="1"] .nr-s-body { padding: 6px 20px 18px; }
+[data-new-reader="1"] .nr-s-label { margin: 16px 0 6px; font: 600 11px var(--nr-font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-s-row {
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 6px 0;
+  border-bottom: 1px solid var(--nr-row-line); text-align: left; color: var(--nr-ink);
+}
+[data-new-reader="1"] .nr-s-row:last-child { border-bottom: 0; }
+[data-new-reader="1"] .nr-s-row.is-layout { min-height: 54px; }
+[data-new-reader="1"] .nr-s-lab2 { display: grid; gap: 1px; }
+[data-new-reader="1"] .nr-s-lab2 > small { font: 13px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-s-val { margin-left: auto; color: var(--nr-meta); font-size: 14px; white-space: nowrap; }
+[data-new-reader="1"] .nr-s-val.is-face { font: 17px var(--nr-font-book); }
+[data-new-reader="1"] .nr-s-chev { color: var(--nr-meta); font-size: 17px; margin-left: 2px; line-height: 1.4; }
+[data-new-reader="1"] .nr-s-val + .nr-s-chev { margin-left: 6px; }
+[data-new-reader="1"] .nr-s-lab2 + .nr-s-chev, [data-new-reader="1"] .nr-s-row > [data-testid="nr-row-label"] + .nr-s-chev { margin-left: auto; }
+[data-new-reader="1"] .nr-s-tick { margin-left: auto; width: 18px; text-align: right; color: var(--nr-accent); font-size: 16px; flex: none; }
+[data-new-reader="1"] .nr-s-val + .nr-s-tick { margin-left: 12px; }
+[data-new-reader="1"] .nr-s-tick.is-inline { margin-left: auto; width: auto; }
+[data-new-reader="1"] .nr-s-remove { margin-left: 14px; color: var(--nr-meta); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+[data-new-reader="1"] .nr-s-row.is-offline > [data-testid="nr-row-label"] + .nr-s-remove { margin-left: auto; }
+[data-new-reader="1"] .nr-s-gap { height: 14px; }
+[data-new-reader="1"] .nr-s-select { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+[data-new-reader="1"] .nr-s-mini {
+  position: relative; flex: none; width: 46px; height: 32px; margin-right: 4px; border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--nr-field-line); background: #f7f3ea;
+}
+[data-new-reader="1"] .nr-s-mini > b { position: absolute; top: 5px; bottom: 5px; background: repeating-linear-gradient(180deg, #a49b8a 0 1px, transparent 1px 4px); }
+[data-new-reader="1"] .nr-s-mini > u { position: absolute; top: 6px; width: 8px; height: 7px; border-radius: 2px; background: var(--nr-field-line); }
+[data-new-reader="1"] .nr-s-mini.is-margin > b:first-child { left: 5px; width: 24px; }
+[data-new-reader="1"] .nr-s-mini.is-margin > b:nth-child(2) { display: none; }
+[data-new-reader="1"] .nr-s-mini.is-margin > u { left: 33px; }
+[data-new-reader="1"] :is(.nr-s-mini.is-two-page, .nr-s-mini.is-compare) > b:first-child { left: 4px; width: 17px; }
+[data-new-reader="1"] :is(.nr-s-mini.is-two-page, .nr-s-mini.is-compare) > b:nth-child(2) { left: 23px; width: 17px; }
+[data-new-reader="1"] .nr-s-mini.is-compare > b:nth-child(2) { opacity: .55; }
+[data-new-reader="1"] :is(.nr-s-mini.is-two-page, .nr-s-mini.is-compare) > u { display: none; }
+[data-new-reader="1"] .nr-s-themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 4px; }
+[data-new-reader="1"] .nr-s-themes:has(.is-eink) { grid-template-columns: repeat(5, 1fr); }
+[data-new-reader="1"] .nr-s-theme { display: grid; gap: 6px; justify-items: center; font: 12.5px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-s-theme > i {
+  display: grid; place-items: center; width: 100%; height: 58px; border-radius: 10px;
+  font: normal 400 19px var(--nr-font-book); box-shadow: inset 0 0 0 1px rgba(32,26,19,.16);
+}
+[data-new-reader="1"] .nr-s-theme.is-book > i { background: #ede8dc; color: #1a1712; }
+[data-new-reader="1"] .nr-s-theme.is-light > i { background: #f6f3ec; color: #14110d; }
+[data-new-reader="1"] .nr-s-theme.is-white > i { background: #ffffff; color: #1a1a1a; }
+[data-new-reader="1"] .nr-s-theme.is-dark > i { background: #2a2b2c; color: #c9c6c0; }
+[data-new-reader="1"] .nr-s-theme.is-eink > i { background: #ffffff; color: #000000; }
+[data-new-reader="1"] .nr-s-theme.is-on { color: var(--nr-ink); }
+[data-new-reader="1"] .nr-s-theme.is-on > i { box-shadow: inset 0 0 0 1px rgba(32,26,19,.16), 0 0 0 2px var(--nr-paper), 0 0 0 3.5px var(--nr-ink); }
+[data-new-reader="1"] .nr-s-slider { display: flex; align-items: center; gap: 14px; height: 44px; }
+[data-new-reader="1"] .nr-s-aa { font: 16px var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-s-aa.is-big { font-size: 24px; }
+[data-new-reader="1"] .nr-s-icon { color: var(--nr-meta); }
+[data-new-reader="1"] .nr-s-icon svg { width: 18px; height: 18px; display: block; }
+[data-new-reader="1"] .nr-s-value { width: 40px; flex: none; text-align: right; font: 14px var(--nr-font-ui); color: var(--nr-ink); font-variant-numeric: tabular-nums; }
+/* The knob's centre stands at its value along the drawn track (measurements.md, Knob: F146, F148): the input reaches 9px past each end. */
+[data-new-reader="1"] .nr-s-range {
+  flex: 1; min-width: 0; height: 18px; margin: 0 -9px; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer;
+}
+[data-new-reader="1"] .nr-s-range::-webkit-slider-runnable-track {
+  height: 2px; background: linear-gradient(90deg, transparent 9px, var(--nr-ink) 9px, var(--nr-ink) calc(9px + (100% - 18px) * var(--nr-f, 0)), var(--nr-track) calc(9px + (100% - 18px) * var(--nr-f, 0)), var(--nr-track) calc(100% - 9px), transparent calc(100% - 9px));
+}
+[data-new-reader="1"] .nr-s-range::-moz-range-track { height: 2px; background: linear-gradient(90deg, transparent 9px, var(--nr-ink) 9px, var(--nr-ink) calc(9px + (100% - 18px) * var(--nr-f, 0)), var(--nr-track) calc(9px + (100% - 18px) * var(--nr-f, 0)), var(--nr-track) calc(100% - 9px), transparent calc(100% - 9px)); }
+[data-new-reader="1"] .nr-s-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-top: -8px; border-radius: 50%;
+  background: #fffdf8; box-shadow: 0 0 0 1px rgba(32,26,19,.25), 0 1px 3px rgba(0,0,0,.18);
+}
+[data-new-reader="1"] .nr-s-range::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #fffdf8; box-shadow: 0 0 0 1px rgba(32,26,19,.25), 0 1px 3px rgba(0,0,0,.18); }
+[data-new-reader="1"] .nr-s-restore {
+  display: block; width: fit-content; margin: 14px auto 0; text-align: center; font: 400 13.5px var(--nr-font-book);
+  letter-spacing: .14em; font-variant: small-caps; text-transform: lowercase; color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-s-face { color: var(--nr-ink); }
+[data-new-reader="1"] .nr-s-edn { font: 400 15.5px var(--nr-font-book); letter-spacing: .1em; font-variant: small-caps; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-s-row.is-edition { min-height: 62px; }
+[data-new-reader="1"] .nr-s-row.is-edition .nr-s-edn { font-size: 17px; color: var(--nr-ink); }
+[data-new-reader="1"] .nr-s-dots { font: 400 13px var(--nr-font-book); letter-spacing: .12em; font-variant: small-caps; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-s-price { margin-left: auto; font: 15px var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-s-price + .nr-s-tick { margin-left: 12px; }
+[data-new-reader="1"] .nr-s.is-main-version .nr-s-body { padding-top: 6px; }
+[data-new-reader="1"] .nr-s-note { margin: 10px 0 4px; font: 13px/1.45 var(--nr-font-ui); color: var(--nr-meta); }
+
+/* ── Reduced motion and e-ink: panels appear without motion (R-176). Panels themselves draw no animation here. ─── */
+
+/* Dark: the desktop panel casts the shadow F114 measures (0 22px 44px rgba(30,24,14,.22)), not the dark token's .5 black. Q-S2-17. */
+[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"][data-theme="dark"] .nr-panel.is-desktop { box-shadow: 0 22px 44px rgba(30,24,14,.22); }

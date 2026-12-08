@@ -1,0 +1,377 @@
+/**
+ * Contents, its search and its notes & highlights tab (slice S2; DESIGN-RULES.md 10.1–10.3, 10.6; NEW-BEHAVIOUR.md
+ * N-04, N-14, N-16, N-18; INTERACTION.md R-126, R-133, R-203). Production's contents (LabContentsV2) keeps its data
+ * and its handlers: the same props, the same search (`searchContents`), the same Notebook rows and export. This draws
+ * them as the new reader's rows, in the paper strip on desktop and as the full page under the bar on the phone.
+ */
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { ChatConversation, EditionData, Section } from '../../../types'
+import { loadEdition } from '../../../data/editionLoader'
+import { registeredUserBook, userBookEditionKey } from '../../userBook/userBookSource'
+import { isUserBookId } from '../../userBook/userBookId'
+import type { LabChapter } from '../../labSource'
+import { isLabChapterNote, type LabHighlight } from '../../labHighlights'
+import { highlightCreatedAt, highlightHasNote } from '../../labHighlightOrder'
+import { isCardTombstone } from '../../labChatHistory'
+import { contentsQuestion, contentsQuote, searchContents, type ContentsPlace } from '../../labContents'
+import { sharedNotebookFilename, sharedNotebookMarkdown } from '../../sharedReader/sharedReaderNotebook'
+import { useReaderText } from '../../../i18n/useReaderCopy'
+import { nrDisplayPin } from '../nrDisplayPin'
+import { NrPanelFrame } from './NrPanelFrame'
+import {
+  NR_SEARCH_PASSAGE_ROWS, NR_SEARCH_TITLE_ROWS, nrContentsFirstRow, nrContentsRows, nrCurrentPercent, nrFrontPageLabel,
+  nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
+} from './model'
+
+type Tab = 'contents' | 'notes'
+type Scope = 'all' | 'book' | 'chats'
+type NotebookFilter = 'ai' | 'highlights' | 'notes' | 'all'
+const FILTERS: NotebookFilter[] = ['ai', 'highlights', 'notes', 'all']
+const SHOW_STEP = 30
+
+export interface NrContentsProps {
+  phone: boolean
+  open: boolean
+  bookId: string
+  title: string
+  editionKey: string
+  chapters: LabChapter[]
+  sections?: Section[]
+  currentChapter: number
+  currentPercent?: number
+  chaptersReady: boolean
+  finished: ReadonlySet<number>
+  /** First page of every chapter (N-04), computed when the panel opens. */
+  chapterPages: ReadonlyMap<number, number>
+  conversations: ChatConversation[]
+  highlights: LabHighlight[]
+  chapterNotes?: LabHighlight[]
+  historyStatus: 'loading' | 'ready' | 'unavailable'
+  /** Open on the notes & highlights tab (production's Notebook) or straight in search (Ctrl+F). */
+  notebook?: boolean
+  search?: boolean
+  /** A pointer device: the empty hint names the margin (D-080). */
+  touch?: boolean
+  /** Production's Notebook tools (Copy all, Download). */
+  sharedNotebook?: boolean
+  onOpenIntroduction?: () => void
+  onClose: () => void
+  onSelectChapter: (chapter: number) => void
+  onWarmChapter: (chapter: number) => void
+  onOpenPassage: (place: ContentsPlace) => void
+  onOpenHighlight?: (highlight: LabHighlight) => void
+  onContinueConversation: (conversation: ChatConversation) => void
+}
+
+function SearchGlyph() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+}
+function CloseGlyph() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
+}
+/** The ochre dash after a read chapter's ✓ that holds marks (DESIGN-RULES.md 10.1; F111). */
+function MarkDash() {
+  return <svg className="nr-c-dash" viewBox="0 0 22 10" fill="none" stroke="currentColor" strokeLinecap="round" aria-hidden="true" focusable="false">
+    <path d="M2 6.5c4-1.6 9-2.4 18-3.2" strokeWidth="1.5" /><path d="M5 7.5c3-1 6-1.4 9-1.8" strokeWidth=".8" opacity=".6" />
+  </svg>
+}
+function Marked({ text, query }: { text: string; query: string }) {
+  const at = query ? text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase()) : -1
+  return at < 0 ? <>{text}</> : <>{text.slice(0, at)}<mark>{text.slice(at, at + query.length)}</mark>{text.slice(at + query.length)}</>
+}
+
+const isPointNote = (h: LabHighlight) => !isLabChapterNote(h) && !h.text && h.paragraphIndex === h.endParagraphIndex && h.fromWord === h.toWord
+const isNotebookNote = (h: LabHighlight) => isLabChapterNote(h) || highlightHasNote(h)
+
+export function NrContents(props: NrContentsProps) {
+  const t = useReaderText()
+  const { open, phone, bookId, editionKey, chapters, currentChapter, onClose } = props
+  const [tab, setTab] = useState<Tab>(props.notebook ? 'notes' : 'contents')
+  const [searching, setSearching] = useState(!!props.search && !props.notebook)
+  const [query, setQuery] = useState('')
+  const [scope, setScope] = useState<Scope>('all')
+  const [allTitles, setAllTitles] = useState(false)
+  const [passageLimit, setPassageLimit] = useState(NR_SEARCH_PASSAGE_ROWS)
+  const [filter, setFilter] = useState<NotebookFilter>('all')
+  const [notesLimit, setNotesLimit] = useState(SHOW_STEP)
+  const [feedback, setFeedback] = useState('')
+  const editionIdentity = bookId + ':' + editionKey
+  const [loaded, setLoaded] = useState<{ key: string; data: EditionData } | null>(null)
+  const data = loaded?.key === editionIdentity ? loaded.data : null
+  const [loadError, setLoadError] = useState(false)
+  const [retry, setRetry] = useState(0)
+  const listRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    setTab(props.notebook ? 'notes' : 'contents')
+    setSearching(!!props.search && !props.notebook)
+    setQuery(''); setScope('all'); setAllTitles(false); setPassageLimit(NR_SEARCH_PASSAGE_ROWS); setFilter('all'); setNotesLimit(SHOW_STEP); setFeedback('')
+  }, [open, props.notebook, props.search])
+
+  const chats = useMemo(() => props.conversations.filter(chat => chat.bookId === bookId), [props.conversations, bookId])
+  const highlights = useMemo(() => props.highlights.filter(h => h.bookId === bookId && h.editionKey === editionKey), [props.highlights, bookId, editionKey])
+  const chapterNotes = useMemo(() => (props.chapterNotes ?? []).filter(h => h.bookId === bookId), [props.chapterNotes, bookId])
+
+  // The edition's whole text, for search (production loads it the same way, LabContentsV2).
+  const needsText = open && searching
+  useEffect(() => {
+    if (!needsText || data) return
+    let cancelled = false
+    setLoadError(false)
+    const loadText = async (): Promise<EditionData> => {
+      if (isUserBookId(bookId)) {
+        const own = registeredUserBook(bookId)
+        if (!own || editionKey !== userBookEditionKey(own)) throw new Error('This edition is not open on this device')
+        return own
+      }
+      return loadEdition(bookId, editionKey, { forceWholeBook: true })
+    }
+    void loadText().then(edition => { if (!cancelled) setLoaded({ key: editionIdentity, data: edition }) }, () => { if (!cancelled) setLoadError(true) })
+    return () => { cancelled = true }
+  }, [needsText, data, bookId, editionKey, editionIdentity, retry])
+
+  const pin = nrDisplayPin()
+  const marked = useMemo(() => new Set([...highlights, ...chapterNotes].map(h => h.chapterNumber)), [highlights, chapterNotes])
+  const rows = useMemo(() => nrContentsRows({ chapters, current: currentChapter, finished: props.finished, marked, pages: props.chapterPages, pin }),
+    [chapters, currentChapter, props.finished, marked, props.chapterPages, pin])
+  const percent = nrCurrentPercent(props.currentPercent, pin)
+
+  // R-203: the current row stands sixth from the top (phone: eighth); the list's end comes first when it is near.
+  const listTopRef = useRef(true)
+  useLayoutEffect(() => {
+    if (!open || tab !== 'contents' || searching || !listRef.current) return
+    const index = rows.findIndex(row => row.current)
+    if (index < 0) { listRef.current.scrollTop = 0; return }
+    const first = nrContentsFirstRow(index, phone)
+    const row = listRef.current.querySelector<HTMLElement>(`[data-testid="nr-contents-row"][data-chapter="${rows[first]?.chapter}"]`)
+    if (!row || first === 0) { listRef.current.scrollTop = 0; return }
+    listRef.current.scrollTop = Math.max(0, row.offsetTop - 12)
+    listTopRef.current = listRef.current.scrollTop <= 0
+  }, [open, tab, searching, rows, phone])
+
+  const front: Array<{ which: 'title' | 'introduction'; label: string; onOpen?: () => void }> = [
+    { which: 'title', label: t('nr.contents.titlePage'), onOpen: props.onOpenIntroduction },
+    { which: 'introduction', label: t('nr.contents.introduction'), onOpen: props.onOpenIntroduction },
+  ]
+
+  // ── Search ─────────────────────────────────────────────────────────────────────────────────────────────────────
+  const results = useMemo(() => searchContents(query, chapters, data, chats, highlights), [query, chapters, data, chats, highlights])
+  const counts = useMemo(() => searching && data ? nrWordCounts(data.chapters.flatMap(chapter => [chapter.title, ...chapter.paragraphs])) : null, [searching, data])
+  const paragraphText = (place: ContentsPlace) => data?.chapters.find(chapter => chapter.number === place.chapterNumber)?.paragraphs[place.paragraphIndex] ?? ''
+  const placeName = (title: string) => title.replace(/\s+[—–]\s+/, ' · ')
+  const trimmed = query.trim()
+  const historyLine = props.historyStatus === 'loading' ? t('contents.historyLoading') : props.historyStatus === 'unavailable' ? t('contents.historyLocal') : null
+  const searchBody = (): ReactNode => {
+    if (!trimmed) return <p className="nr-c-quiet" data-testid="nr-search-status"><i>{t('contents.searchEmpty')}</i></p>
+    const lines: ReactNode[] = []
+    // R-133: production's history line stands in the Chats scope (F131), not over the book's results (F313).
+    if (scope === 'chats' && historyLine) lines.push(<p key="history" className="nr-c-quiet" data-testid="nr-search-status"><i>{historyLine}</i></p>)
+    if (scope !== 'chats' && !data) {
+      lines.push(loadError
+        ? <p key="text" className="nr-c-quiet" data-testid="nr-search-status" role="status"><i>{t('contents.textFailed')}</i> <button type="button" className="nr-c-link" onClick={() => setRetry(n => n + 1)}>{t('nr.search.retry')}</button></p>
+        : <p key="text" className="nr-c-quiet" data-testid="nr-search-status"><i>{t('contents.loadingText')}</i></p>)
+      return lines
+    }
+    const titles = scope !== 'chats' ? results.chapters : []
+    const passages = scope !== 'chats' ? results.passages : []
+    const chatHits = scope !== 'book' ? results.chats : []
+    const settled = scope === 'book' || props.historyStatus !== 'loading'
+    if (!titles.length && !passages.length && !chatHits.length) {
+      if (!settled) return lines
+      if (scope === 'chats') {
+        lines.push(<p key="none" className="nr-c-quiet" data-testid="nr-search-status"><i>{t('contents.noMatches')}</i></p>)
+        return lines
+      }
+      const suggestion = counts ? nrSearchSuggestion(trimmed, counts) : null
+      lines.push(<p key="none" className="nr-c-quiet" data-testid="nr-search-status"><i>{t('nr.search.noMatchesFor', { query: trimmed })}</i>
+        {suggestion && <>{' · '}<button type="button" className="nr-c-suggest" data-testid="nr-search-suggest" onClick={() => setQuery(suggestion)}>{t('nr.search.suggest', { word: suggestion })}</button></>}
+      </p>)
+      return lines
+    }
+    if (titles.length) {
+      const shown = allTitles ? titles : titles.slice(0, NR_SEARCH_TITLE_ROWS)
+      lines.push(<div key="titles" className="nr-search-group" data-testid="nr-search-group" data-group="titles">
+        <div className="nr-c-shd"><span data-testid="nr-search-group-head">{t('nr.search.titles')}</span><span className="nr-c-shd-count" data-testid="nr-search-group-count">{titles.length}</span></div>
+        {shown.map(chapter => {
+          const parts = nrRowParts(chapter.title, chapter.number)
+          const page = rowPage(chapter.number)
+          return <button type="button" key={chapter.number} className="nr-c-row is-title-hit" data-testid="nr-search-title-row" data-chapter={chapter.number}
+            onClick={() => props.onSelectChapter(chapter.number)}>
+            <span className="nr-c-no"><span data-testid="nr-contents-row-number">{parts.number}</span></span>
+            <span className="nr-c-tt"><span data-testid="nr-contents-row-title"><Marked text={parts.name} query={trimmed} /></span></span>
+            <span className="nr-c-ld" aria-hidden="true" />
+            <span className="nr-c-fo"><span data-testid="nr-contents-row-page">{page}</span></span>
+          </button>
+        })}
+        {!allTitles && titles.length > NR_SEARCH_TITLE_ROWS && <button type="button" className="nr-c-smore" data-testid="nr-search-more-chapters" onClick={() => setAllTitles(true)}>
+          {t('nr.search.moreChapters', { n: titles.length - NR_SEARCH_TITLE_ROWS })}</button>}
+      </div>)
+    }
+    if (passages.length) {
+      lines.push(<div key="text" className="nr-search-group" data-testid="nr-search-group" data-group="text">
+        <div className="nr-c-shd"><span data-testid="nr-search-group-head">{t('nr.search.text')}</span><span className="nr-c-shd-count" data-testid="nr-search-group-count">
+          {passages.length === 1 ? t('contents.onePassage') : t('nr.search.passages', { n: passages.length })}</span></div>
+        {passages.slice(0, passageLimit).map(place => <button type="button" key={place.chapterNumber + ':' + place.paragraphIndex} className="nr-c-hit" data-testid="nr-search-hit"
+          onClick={() => props.onOpenPassage(place)}>
+          <span className="nr-c-hit-place" data-testid="nr-search-hit-place">{placeName(place.title)}</span>
+          <span className="nr-c-hit-text" data-testid="nr-search-hit-text"><Marked text={nrSearchExcerpt(paragraphText(place) || place.text, trimmed)} query={trimmed} /></span>
+        </button>)}
+        {passages.length > passageLimit && <button type="button" className="nr-c-smore is-centre" data-testid="nr-search-show-more"
+          onClick={() => setPassageLimit(limit => limit + SHOW_STEP)}>{t('nr.search.showMore', { n: passages.length - passageLimit })}</button>}
+      </div>)
+    }
+    if (chatHits.length) {
+      lines.push(<div key="chats" className="nr-search-group" data-testid="nr-search-group" data-group="chats">
+        {chatHits.slice(0, SHOW_STEP).map(chat => <button type="button" key={chat.id} className="nr-c-hit" data-testid="nr-search-hit" onClick={() => props.onContinueConversation(chat)}>
+          <span className="nr-c-hit-place" data-testid="nr-search-hit-place">{placeName(chapterTitle(chat.chapterNumber))}</span>
+          <span className="nr-c-hit-text" data-testid="nr-search-hit-text"><Marked text={nrSearchExcerpt(contentsQuestion(chat), trimmed)} query={trimmed} /></span>
+        </button>)}
+      </div>)
+    }
+    return lines
+  }
+
+  // ── Notes & highlights ─────────────────────────────────────────────────────────────────────────────────────────
+  const chapterTitle = (n: number) => chapters.find(chapter => chapter.number === n)?.title || 'Chapter ' + n
+  function rowPage(chapter: number): string {
+    return rows.find(row => row.chapter === chapter)?.page ?? ''
+  }
+  const quote = (h: LabHighlight) => h.text || contentsQuote(h, data)
+  const entries = useMemo(() => {
+    const marks = filter === 'ai' ? [] : [...highlights, ...chapterNotes].filter(h => filter === 'all' || (filter === 'notes') === isNotebookNote(h))
+      .map(h => ({ at: highlightCreatedAt(h), chapter: h.chapterNumber, id: 'highlight:' + h.id, kind: isNotebookNote(h) ? 'note' as const : 'highlight' as const, highlight: h, chat: null as ChatConversation | null }))
+    const cards = filter === 'all' || filter === 'ai' ? chats.filter(chat => !isCardTombstone(chat))
+      .map(chat => ({ at: chat.endTimestamp, chapter: chat.chapterNumber, id: 'card:' + chat.id, kind: 'ai' as const, highlight: null as LabHighlight | null, chat })) : []
+    const order = new Map(chapters.map((chapter, index) => [chapter.number, index]))
+    return [...marks, ...cards].sort((a, b) => (order.get(a.chapter) ?? 1e9) - (order.get(b.chapter) ?? 1e9) || a.at - b.at)
+  }, [filter, highlights, chapterNotes, chats, chapters])
+  const nothingSaved = !highlights.length && !chapterNotes.length && !chats.filter(chat => !isCardTombstone(chat)).length
+  const notebookMarkdown = () => sharedNotebookMarkdown({ title: props.title, bookId, editionKey, highlights, chapterNotes, conversations: chats, chapterTitle, quote })
+  const copyAll = async () => {
+    if (nothingSaved) return
+    try { await navigator.clipboard.writeText(notebookMarkdown()); setFeedback(t('contents.notebookCopied')) }
+    catch { setFeedback(t('contents.notebookCopyFailed')) }
+  }
+  const download = () => {
+    if (nothingSaved) return
+    const url = URL.createObjectURL(new Blob([notebookMarkdown()], { type: 'text/markdown;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url; link.download = sharedNotebookFilename(props.title); document.body.append(link); link.click(); link.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 0)
+    setFeedback(t('contents.notebookDownloaded'))
+  }
+  const emptyLine = { all: t('nr.notes.emptyAll'), highlights: t('nr.notes.emptyHighlights'), notes: t('nr.notes.emptyNotes'), ai: t('nr.notes.emptyAi') }[filter]
+  const notesBody = (): ReactNode => {
+    const groups: Array<{ chapter: number; items: typeof entries }> = []
+    for (const entry of entries.slice(0, notesLimit)) {
+      const last = groups[groups.length - 1]
+      if (last && last.chapter === entry.chapter) last.items.push(entry)
+      else groups.push({ chapter: entry.chapter, items: [entry] })
+    }
+    const filterLabel = { ai: t('nr.notes.filterAi'), highlights: t('nr.notes.filterHighlights'), notes: t('nr.notes.filterNotes'), all: t('nr.notes.filterAll') }
+    return <>
+      <div className="nr-c-nhtabs">
+        {FILTERS.map(value => <button type="button" key={value} className={`nr-c-filter${filter === value ? ' is-on' : ''}`} data-testid="nr-notes-filter" data-filter={value}
+          aria-pressed={filter === value} onClick={() => { setFilter(value); setNotesLimit(SHOW_STEP) }}>{filterLabel[value]}</button>)}
+        {props.sharedNotebook !== false && <span className="nr-c-nhact">
+          <button type="button" data-testid="nr-notes-copy-all" aria-disabled={nothingSaved || undefined} onClick={() => { void copyAll() }}>{t('nr.notes.copyAll')}</button>
+          <i aria-hidden="true">·</i>
+          <button type="button" data-testid="nr-notes-download" aria-disabled={nothingSaved || undefined} onClick={download}>{t('nr.notes.download')}</button>
+        </span>}
+      </div>
+      {feedback && <p className="nr-c-quiet" role="status"><i>{feedback}</i></p>}
+      {!entries.length && props.historyStatus !== 'loading' && <>
+        <p className="nr-c-quiet" data-testid="nr-notes-empty"><i>{emptyLine}</i></p>
+        {filter === 'all' && <p className="nr-c-quiet" data-testid="nr-notes-empty-hint"><i>{t('nr.notes.emptyHint')}</i></p>}
+      </>}
+      {groups.map(group => <section key={group.chapter} className="nr-c-nhgroup" data-testid="nr-notes-chapter" data-chapter={group.chapter}>
+        <div className="nr-c-nhh"><span className="nr-c-no">{nrRowParts(chapterTitle(group.chapter), group.chapter).number}</span>
+          <span>{nrRowParts(chapterTitle(group.chapter), group.chapter).name}</span>
+          <span className="nr-c-nhcount">{entries.filter(entry => entry.chapter === group.chapter).length}</span></div>
+        {group.items.map(entry => <button type="button" key={entry.id} className="nr-c-entry" data-testid="nr-entry" data-kind={entry.kind}
+          onClick={() => {
+            if (entry.chat) props.onContinueConversation(entry.chat)
+            else if (entry.highlight) props.onOpenHighlight ? props.onOpenHighlight(entry.highlight)
+              : props.onOpenPassage({ chapterNumber: entry.highlight.chapterNumber, paragraphIndex: entry.highlight.paragraphIndex, wordIndex: entry.highlight.fromWord })
+          }}>
+          {entry.highlight && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) && <span className="nr-c-nq">{quote(entry.highlight) ?? ''}</span>}
+          {entry.highlight && isLabChapterNote(entry.highlight) && <span className="nr-c-nq is-label">{t('contents.chapterNote')}</span>}
+          {entry.highlight?.note?.trim() && <span className="nr-c-nn is-mine">{entry.highlight.note.trim()}</span>}
+          {entry.chat && <span className="nr-c-nn is-ai"><span className="nr-c-ast" aria-hidden="true">⁂</span>{contentsQuestion(entry.chat)}</span>}
+          <span className="nr-c-go">{t('nr.notes.page', { page: rowPage(entry.chapter) })}</span>
+        </button>)}
+      </section>)}
+      {entries.length > notesLimit && <button type="button" className="nr-c-smore is-centre" onClick={() => setNotesLimit(limit => limit + SHOW_STEP)}>{t('nr.notes.showMore', { n: entries.length - notesLimit })}</button>}
+    </>
+  }
+
+  if (!open) return null
+  const panelName = searching ? 'search' : tab === 'notes' ? 'notes' : 'contents'
+  const place = phone ? { kind: 'drop' as const, full: true }
+    : { kind: 'desktop' as const, x: Math.round((window.innerWidth / 2 - 219.75) * 4) / 4, width: 540, height: Math.min(744, window.innerHeight - 156) }
+  const topRow = searching
+    ? <div className="nr-c-switch is-search">
+      <button type="button" className="nr-c-back" data-testid="nr-search-back" aria-label={t('contents.backToContents')}
+        onClick={() => { setSearching(false); setQuery('') }}>←</button>
+      <label className="nr-c-field"><SearchGlyph />
+        <input ref={inputRef} type="search" data-testid="nr-search-input" aria-label={t('contents.searchField', { title: props.title })}
+          placeholder={t('contents.searchPlaceholder')} value={query} onChange={event => { setQuery(event.target.value); setPassageLimit(NR_SEARCH_PASSAGE_ROWS); setAllTitles(false) }} />
+      </label>
+      <button type="button" className="nr-c-icon is-close" data-testid="nr-panel-close" aria-label={t('nr.contents.close')} onClick={onClose}><CloseGlyph /></button>
+    </div>
+    : <div className="nr-c-switch" role="tablist">
+      {(['contents', 'notes'] as const).map(value => <button type="button" key={value} role="tab" className={`nr-c-tab${tab === value ? ' is-on' : ''}`}
+        data-testid="nr-contents-tab" data-tab={value} aria-selected={tab === value} onClick={() => setTab(value)}>
+        {value === 'contents' ? t('nr.contents.tabContents') : t('nr.contents.tabNotes')}</button>)}
+      <button type="button" className="nr-c-icon is-search" data-testid="nr-contents-search" aria-label={t('nr.contents.search')} disabled={!props.chaptersReady}
+        onClick={() => { setSearching(true); setQuery(''); setScope('all') }}><SearchGlyph /></button>
+      <button type="button" className="nr-c-icon is-close" data-testid="nr-panel-close" aria-label={t('nr.contents.close')} onClick={onClose}><CloseGlyph /></button>
+    </div>
+
+  return <NrPanelFrame key={panelName === 'search' ? 'search' : 'list'} panel={panelName} place={place} scrim={phone ? null : 'panel'} from="line"
+    label={t('nr.contents.tabContents')} onClose={onClose}
+    focus={searching ? '[data-testid="nr-search-input"]' : tab === 'contents' ? '[data-testid="nr-contents-row"][aria-current="true"]' : undefined}>
+    <div className={`nr-c${phone ? ' is-phone' : ''}`}>
+      {topRow}
+      <div className="nr-c-lst" ref={listRef}>
+        <div className="nr-c-lin">
+          {searching ? <>
+            <div className="nr-c-scope" role="group">
+              {(['all', 'book', 'chats'] as const).map(value => <button type="button" key={value} className={`nr-c-scope-item${scope === value ? ' is-on' : ''}`}
+                data-testid="nr-search-scope" data-scope={value} aria-pressed={scope === value} onClick={() => setScope(value)}>
+                {value === 'all' ? t('nr.search.scopeAll') : value === 'book' ? t('nr.search.scopeBook') : t('nr.search.scopeChats')}</button>)}
+            </div>
+            {searchBody()}
+          </> : tab === 'notes' ? notesBody() : !props.chaptersReady
+            ? <p className="nr-c-quiet"><i>{t('contents.loading')}</i></p>
+            : <>
+              <div className="nr-c-fm">
+                {front.map(item => <button type="button" key={item.which} className="nr-c-row is-front" data-testid="nr-contents-row" data-label={item.label}
+                  onClick={() => { item.onOpen?.(); onClose() }} disabled={!item.onOpen}>
+                  <span className="nr-c-no" />
+                  <span className="nr-c-tt"><i data-testid="nr-contents-row-title">{item.label}</i></span>
+                  <span className="nr-c-ld" aria-hidden="true" />
+                  <span className="nr-c-fo"><span data-testid="nr-contents-row-page">{nrFrontPageLabel(item.which, pin)}</span></span>
+                </button>)}
+              </div>
+              <div className="nr-c-chs">
+                {rows.map(row => <button type="button" key={row.chapter} className={`nr-c-row${row.read ? ' is-read' : ''}${row.current ? ' is-current' : ''}`}
+                  data-testid="nr-contents-row" data-chapter={row.chapter} data-label={row.name} aria-current={row.current ? 'true' : undefined}
+                  onPointerEnter={() => props.onWarmChapter(row.chapter)} onClick={() => props.onSelectChapter(row.chapter)}>
+                  <span className="nr-c-no"><span data-testid="nr-contents-row-number">{row.number}</span></span>
+                  <span className="nr-c-tt"><span data-testid="nr-contents-row-title">{row.name}</span></span>
+                  {row.read && <span className="nr-c-ck" data-testid="nr-contents-row-tick">✓</span>}
+                  {row.read && row.marked && <span className="nr-c-mk"><MarkDash /></span>}
+                  <span className="nr-c-ld" aria-hidden="true" />
+                  <span className="nr-c-fo"><span data-testid="nr-contents-row-page">{row.current ? `${percent}%` : row.page}</span></span>
+                  {row.current && <span className="nr-c-bar" aria-hidden="true"><i style={{ width: `${percent}%` }} /></span>}
+                </button>)}
+              </div>
+            </>}
+        </div>
+      </div>
+    </div>
+  </NrPanelFrame>
+}

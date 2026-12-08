@@ -1,0 +1,388 @@
+{
+ "frame": "F154",
+ "checks": [
+  {
+   "name": "the switch is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, section 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "1 · Loomings ∨",
+   "box": {
+    "x": 119.75,
+    "y": 57.5,
+    "width": 125.5,
+    "height": 27
+   }
+  },
+  {
+   "name": "progress line",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "page 1 of 20 · 0% of chapter",
+   "box": {
+    "x": 0,
+    "y": 801,
+    "width": 390,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 627
+   }
+  },
+  {
+   "name": "chapter head",
+   "selector": "[data-testid=\"nr-chapter-head\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 140.25
+   }
+  },
+  {
+   "name": "drawn initial",
+   "selector": "[data-testid=\"nr-initial\"]",
+   "box": {
+    "x": 26,
+    "y": 282.75,
+    "width": 62,
+    "height": 62
+   }
+  },
+  {
+   "name": "primer line",
+   "selector": "[data-testid=\"nr-primer-line\"]",
+   "text": "⁂ primer · summary",
+   "box": {
+    "width": 338,
+    "height": 21
+   }
+  },
+  {
+   "name": "panel",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "box": {
+    "x": 0,
+    "y": 432.75,
+    "width": 390,
+    "height": 411.25
+   },
+   "attrs": {
+    "data-panel": "font",
+    "role": "dialog"
+   }
+  },
+  {
+   "name": "t in the top bar, with its name (rule 17.2, R-174)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   },
+   "box": {
+    "x": 361.75,
+    "y": 58.5,
+    "width": 6.5,
+    "height": 25
+   }
+  },
+  {
+   "name": "one panel at a time (rule 9.4, R-068)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "count": 1
+  },
+  {
+   "name": "a bottom card: sheet colour, top corners 22px (rule 7.5; measurements § 3)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "style": {
+    "background-color": "token:nr-sheet",
+    "border-top-left-radius": "token:nr-r-sheet-tool",
+    "border-top-right-radius": "token:nr-r-sheet-tool",
+    "border-bottom-left-radius": "0px"
+   }
+  },
+  {
+   "name": "the card sits on the screen bottom",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "box": {
+    "x": 0,
+    "width": 390
+   }
+  },
+  {
+   "name": "no joins on the phone (rule 9.2b)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "count": 0
+  },
+  {
+   "name": "no scrim: Appearance, Advanced and Font leave the page at true colour (rule 7.7, R-081)",
+   "selector": "[data-testid=\"nr-scrim\"]",
+   "count": 0
+  },
+  {
+   "name": "← back one level (rule 9.5, R-074)",
+   "selector": "[data-testid=\"nr-panel-back\"]",
+   "text": "←",
+   "box": {
+    "x": 20,
+    "y": 455
+   }
+  },
+  {
+   "name": "panel title \"Font\"",
+   "selector": "[data-testid=\"nr-panel-title\"]",
+   "text": "Font",
+   "style": {
+    "font-family~": "EB Garamond",
+    "font-size": "token:nr-type-panel-title-size"
+   },
+   "box": {
+    "x": 51,
+    "y": 451.75
+   }
+  },
+  {
+   "name": "× closes everything (R-074)",
+   "selector": "[data-testid=\"nr-panel-close\"]",
+   "text": "×"
+  },
+  {
+   "name": "label \"READING FONT\"",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"reading-font\"]",
+   "text": "READING FONT",
+   "domText": "Reading font",
+   "style": {
+    "text-transform": "uppercase",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 20,
+    "y": 514
+   }
+  },
+  {
+   "name": "font \"Literata\"",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"literata\"]",
+   "attrs": {
+    "aria-checked": "false"
+   }
+  },
+  {
+   "name": "font \"Literata\": its name, set in that font",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"literata\"] [data-testid=\"nr-option-name\"]",
+   "text": "Literata",
+   "style": {
+    "font-family~": "Literata"
+   },
+   "box": {
+    "x": 20,
+    "y": 543.5
+   }
+  },
+  {
+   "name": "font \"Literata\": the sample (D-065)",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"literata\"] [data-testid=\"nr-option-hint\"]",
+   "text": "Call me Ishmael.",
+   "style": {
+    "font-family~": "Literata",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 214.5,
+    "y": 546
+   }
+  },
+  {
+   "name": "font \"EB Garamond\"",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"garamond\"]",
+   "attrs": {
+    "aria-checked": "true"
+   }
+  },
+  {
+   "name": "font \"EB Garamond\": its name, set in that font",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"garamond\"] [data-testid=\"nr-option-name\"]",
+   "text": "EB Garamond",
+   "style": {
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 20,
+    "y": 589.5
+   }
+  },
+  {
+   "name": "font \"EB Garamond\": the sample (D-065)",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"garamond\"] [data-testid=\"nr-option-hint\"]",
+   "text": "Call me Ishmael.",
+   "style": {
+    "font-family~": "EB Garamond",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 224.75,
+    "y": 591.5
+   }
+  },
+  {
+   "name": "EB Garamond is ticked (rule 3.1a)",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"garamond\"] [data-testid=\"nr-option-tick\"]",
+   "text": "✓"
+  },
+  {
+   "name": "font \"Libre Baskerville\"",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"baskerville\"]",
+   "attrs": {
+    "aria-checked": "false"
+   }
+  },
+  {
+   "name": "font \"Libre Baskerville\": its name, set in that font",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"baskerville\"] [data-testid=\"nr-option-name\"]",
+   "text": "Libre Baskerville",
+   "style": {
+    "font-family~": "Libre Baskerville"
+   },
+   "box": {
+    "x": 20,
+    "y": 638.5
+   }
+  },
+  {
+   "name": "font \"Libre Baskerville\": the sample (D-065)",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"baskerville\"] [data-testid=\"nr-option-hint\"]",
+   "text": "Call me Ishmael.",
+   "style": {
+    "font-family~": "Libre Baskerville",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 214.25,
+    "y": 640
+   }
+  },
+  {
+   "name": "font \"Source Serif 4\"",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"sourceserif\"]",
+   "attrs": {
+    "aria-checked": "false"
+   }
+  },
+  {
+   "name": "font \"Source Serif 4\": its name, set in that font",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"sourceserif\"] [data-testid=\"nr-option-name\"]",
+   "text": "Source Serif 4",
+   "style": {
+    "font-family~": "Source Serif 4"
+   },
+   "box": {
+    "x": 20,
+    "y": 682.5
+   }
+  },
+  {
+   "name": "font \"Source Serif 4\": the sample (D-065)",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"sourceserif\"] [data-testid=\"nr-option-hint\"]",
+   "text": "Call me Ishmael.",
+   "style": {
+    "font-family~": "Source Serif 4",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 215,
+    "y": 684.5
+   }
+  },
+  {
+   "name": "label \"ACCESSIBILITY\"",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"accessibility\"]",
+   "text": "ACCESSIBILITY",
+   "domText": "Accessibility",
+   "style": {
+    "text-transform": "uppercase",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 20,
+    "y": 734
+   }
+  },
+  {
+   "name": "font \"Atkinson Hyperlegible\"",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"atkinson\"]",
+   "attrs": {
+    "aria-checked": "false"
+   }
+  },
+  {
+   "name": "font \"Atkinson Hyperlegible\": its name, set in that font",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"atkinson\"] [data-testid=\"nr-option-name\"]",
+   "text": "Atkinson Hyperlegible",
+   "style": {
+    "font-family~": "Atkinson Hyperlegible"
+   },
+   "box": {
+    "x": 20,
+    "y": 767
+   }
+  },
+  {
+   "name": "font \"Atkinson Hyperlegible\": the sample (D-065)",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"atkinson\"] [data-testid=\"nr-option-hint\"]",
+   "text": "Call me Ishmael.",
+   "style": {
+    "font-family~": "Atkinson Hyperlegible",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 233.75,
+    "y": 769
+   }
+  }
+ ],
+ "accept": []
+}

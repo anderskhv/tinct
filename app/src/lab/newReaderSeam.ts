@@ -9,6 +9,7 @@
  */
 import { createContext, useContext } from 'react'
 import type { NrCoreModule, NrSeam } from './newReader/core/seam'
+import type { NrPanelsModule } from './newReader/panels'
 
 /** The new reader's seam for the open book; `null` whenever the switch is off. */
 export const NewReaderSeamContext = createContext<NrSeam | null>(null)
@@ -18,6 +19,7 @@ export function useNewReaderSeam(): NrSeam | null {
 }
 
 let loadedCore: NrCoreModule | null = null
+let loadedPanels: NrPanelsModule | null = null
 let loading: Promise<NrCoreModule | null> | null = null
 
 /**
@@ -26,13 +28,20 @@ let loading: Promise<NrCoreModule | null> | null = null
  */
 export function loadNewReaderCore(): Promise<NrCoreModule | null> {
   if (!loading) {
-    // The initials table is asked for beside the core, not after it: one round trip, not two (V3).
+    // The initials table is asked for beside the core, not after it: one round trip, not two (V3). The panels (slice
+    // S2) load beside them too; a failed panel load leaves today's panels.
     const initials = import('./newReader/initials/initials.json').catch(() => null)
+    const panels = import('./newReader/panels').catch(() => null)
     loading = import('./newReader/core')
-      .then(async module => { await initials; await module.prepareNewReaderCore(); loadedCore = module; return module })
+      .then(async module => { await initials; await module.prepareNewReaderCore(); loadedPanels = await panels; loadedCore = module; return module })
       .catch(() => null)
   }
   return loading
+}
+
+/** The new reader's panels (slice S2), loaded with the core; `null` until then, or with the switch off. */
+export function newReaderPanels(): NrPanelsModule | null {
+  return loadedPanels
 }
 
 /** The loaded core, or `null` (not asked for, still loading, or failed). Read once per render by LabApp. */
