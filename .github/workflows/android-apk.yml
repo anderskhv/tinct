@@ -44,6 +44,10 @@ jobs:
         env:
           CI: true
           VITE_NATIVE_AUTH_DIAGNOSTICS: '1'
+          # Review APKs only: the new reader on by default (docs/design/reader-redesign/build/FLAG.md § 4).
+          # The signed Play build (android-release.yml) never gets these.
+          VITE_NEW_READER_DEFAULT: '1'
+          VITE_SHARED_READER_DEFAULT: '1'
       - run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources; npx playwright install --with-deps chromium
       - name: Verify e-ink reader and library without provider calls
         run: node scripts/android/check-eink.mjs

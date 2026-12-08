@@ -12,6 +12,7 @@ import { legacyLabPageRedirect } from './src/lab/labRoute'
 import { accountPageRedirect } from './src/cards/cardRoutes'
 import { buildReaderBootScript } from './scripts/readerBootScript'
 import { buildSharedReaderActivation } from './scripts/build-shared-reader-activation.mjs'
+import { buildNewReaderActivation } from './scripts/build-new-reader-activation.mjs'
 
 const serializedPreReaderCatalogue = JSON.stringify(addLibraryReadingStructures(
   serializePreReaderCatalogue(),
@@ -27,6 +28,25 @@ const entryPrefaces = new Map(JSON.parse(serializedPreReaderCatalogue).books.fla
 // The served chapter files, computed once per build (the native catalogue and dist share them).
 let packedEditionsCache: Map<string, PackedEdition> | null = null
 const packedEditions = () => (packedEditionsCache ??= packAllEditions(path.resolve(process.cwd(), 'public')))
+
+/**
+ * The new reader's state page on the dev server (docs/design/reader-redesign/build/STATE-PAGE.md § 2): the fixture
+ * and the harness of scripts/reader-states/, inline, first in <head>. Loaded here only for `?state=` on the dev
+ * server; a build never calls it, so neither ever reaches dist.
+ */
+async function readerStatePage(id: string) {
+  const { pathToFileURL } = await import('url')
+  const statePage = path.resolve(process.cwd(), 'scripts/reader-states')
+  const { pageFixture } = await import(pathToFileURL(path.join(statePage, 'fixtures.mjs')).href)
+  const fixture = pageFixture(id)
+  if (!fixture) return null
+  const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
+  const supabase = process.env.VITE_SUPABASE_URL ? new URL(process.env.VITE_SUPABASE_URL).origin : ''
+  return [
+    { tag: 'script', children: `window.__tinctHarness = ${json({ supabase })}; window.__tinctFixture = ${json(fixture)}`, injectTo: 'head-prepend' as const },
+    { tag: 'script', children: fs.readFileSync(path.join(statePage, 'harness.js'), 'utf8'), injectTo: 'head-prepend' as const },
+  ]
+}
 
 export default defineConfig(({ mode, command }) => {
   // Production is serialized and accepted by GitHub Actions. Workers Builds
@@ -81,7 +101,8 @@ export default defineConfig(({ mode, command }) => {
     : 'dev'
 
   let readerBootBuild: ReturnType<typeof buildReaderBootScript> | null = null
-  const readerBoot = () => (readerBootBuild ??= buildReaderBootScript(buildVersion))
+  const readerBootDefaults = { sharedReader: env.VITE_SHARED_READER_DEFAULT === '1', newReader: env.VITE_NEW_READER_DEFAULT === '1' }
+  const readerBoot = () => (readerBootBuild ??= buildReaderBootScript(buildVersion, process.cwd(), readerBootDefaults))
 
   return {
   define: {
@@ -146,19 +167,37 @@ export default defineConfig(({ mode, command }) => {
       },
     },
     {
+      // The new reader's switch for the static Library (docs/design/reader-redesign/build/FLAG.md § 3),
+      // emitted the same way, its build default baked in; verify-bundle checks it against the rollout phase.
+      name: 'new-reader-activation',
+      apply: 'build',
+      async generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'lab/new-reader-activation.js',
+          source: await buildNewReaderActivation(env.VITE_NEW_READER_DEFAULT === '1') })
+      },
+    },
+    {
       // The reader's head script: starts the opening chapter's requests and
       // paints the stored paper before the app bundle runs (src/lab/readerBoot.ts).
       name: 'reader-boot',
       apply: () => !isCapacitor,
       configureServer(server) {
+        // The state page's canned files (scripts/reader-states/canned/), dev server only.
+        server.middlewares.use('/__state/', (req: IncomingMessage, res: ServerResponse, next: () => void) => {
+          const root = path.resolve(process.cwd(), 'scripts/reader-states/canned')
+          const file = path.join(root, decodeURIComponent((req.url || '/').split('?')[0]))
+          if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) return next()
+          res.writeHead(200, { 'Content-Type': file.endsWith('.wav') ? 'audio/wav' : 'application/json', 'Cache-Control': 'no-store' })
+          res.end(fs.readFileSync(file))
+        })
         server.middlewares.use('/lab/reader-boot.js', (_req: IncomingMessage, res: ServerResponse) => {
           res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
-          res.end(buildReaderBootScript(buildVersion).source)
+          res.end(buildReaderBootScript(buildVersion, process.cwd(), readerBootDefaults).source)
         })
       },
       transformIndexHtml: {
         order: 'post',
-        handler(_html, ctx) {
+        async handler(_html, ctx) {
           if (path.resolve(ctx.filename) !== path.resolve(process.cwd(), 'index.html')) return
           const src = command === 'build' ? `/${readerBoot().fileName}` : '/lab/reader-boot.js'
           // English hyphenation is lazy-loaded, but the first page is measured
@@ -168,7 +207,12 @@ export default defineConfig(({ mode, command }) => {
           // The /try page's reader (/reader?demo=try): on the dev server its demo script goes first, as the Worker
           // adds it in production (worker/routes/seo.ts withTryDemo); the built app.html never carries it.
           const tryDemo = command !== 'build' && /[?&]demo=try(?:&|$)/.test(ctx.originalUrl || '')
+          // The new reader's state page (/reader?state=F021, docs/design/reader-redesign/build/STATE-PAGE.md § 2): on the dev
+          // server only, its fixture and harness go first, as scripts/reader-states/serve.mjs puts them in a built page.
+          const stateId = command !== 'build' && /[?&]state=[A-Z]\d+/.test(ctx.originalUrl || '') ? new URL(ctx.originalUrl || '/', 'http://dev').searchParams.get('state') : null
+          const statePage = stateId ? await readerStatePage(stateId) : null
           return [
+            ...(statePage ?? []),
             ...(tryDemo ? [{ tag: 'script', attrs: { src: '/lab/try/reader-demo.js' }, injectTo: 'head-prepend' as const }] : []),
             { tag: 'script', attrs: { src }, injectTo: 'head-prepend' },
             ...hyphenation.map(chunk => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${chunk.fileName}` }, injectTo: 'head' as const })),

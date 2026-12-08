@@ -121,13 +121,15 @@ function pageParam(): number | null {
   } catch { return null }
 }
 
-export function UserBookReader({ hex, owner, phone = false, sharedReader = false, open = openUserBook, forward = replaceLocation, reconcile = reconcilePlace }: {
+export function UserBookReader({ hex, owner, phone = false, sharedReader = false, newReader = false, open = openUserBook, forward = replaceLocation, reconcile = reconcilePlace }: {
   hex: string
   owner?: string | null
   /** The phone's reader (main.tsx: the same surface test as Tinct's books). A desktop shows the margin reader here. */
   phone?: boolean
   /** Explicit private entry; this book's text uses the shared React reader even when its old desktop preference is Margin. */
   sharedReader?: boolean
+  /** The new reader's switch (newReader/newReaderFlag.ts), passed to LabApp as sharedReader is. */
+  newReader?: boolean
   open?: (hex: string, options: { onProgress?: (progress: PdfConversionProgress) => void; owner?: string | null; page?: number | null; epubView?: EpubView; desktop?: boolean; sharedReader?: boolean }) => Promise<UserBookOpenResult>
   forward?: (url: string) => void
   /** Bring this device's place in line with the account's (bounded; never rejects the open). */
@@ -376,7 +378,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
     return () => registerFigureAssets(null)
   }, [images])
 
-  if (matches && state.status === 'ready') return <LabApp userBook={state.book} marginPhone={marginPhone || undefined} sharedReader={sharedReader || undefined} legacyOwnEpubItems={legacyEpubItems} ownCardController={state.cards} ownNotebookRecovery={sharedReader && owner && (recoverableCards + unclaimedEpubMarks + recoverableMarks > 0) ? <details className="lab-own-notebook-recovery"><summary>Review older saved entries</summary>
+  if (matches && state.status === 'ready') return <LabApp userBook={state.book} marginPhone={marginPhone || undefined} sharedReader={sharedReader || undefined} newReader={newReader || undefined} legacyOwnEpubItems={legacyEpubItems} ownCardController={state.cards} ownNotebookRecovery={sharedReader && owner && (recoverableCards + unclaimedEpubMarks + recoverableMarks > 0) ? <details className="lab-own-notebook-recovery"><summary>Review older saved entries</summary>
     {sharedReader && owner && recoverableCards > 0 && <div role="status" className="lab-own-cards-recovery">
       <p>{recoverableCards} older {recoverableCards === 1 ? 'conversation is' : 'conversations are'} not yet linked to an account. If {recoverableCards === 1 ? 'it is' : 'they are'} yours, attach {recoverableCards === 1 ? 'it' : 'them'} to this account.</p>
       <button type="button" onClick={() => { if (adoptUnassignedOwnTextCards(hex, owner, state.fileId)) window.location.reload() }}>Attach older conversations</button>

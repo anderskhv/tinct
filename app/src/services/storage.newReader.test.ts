@@ -1,0 +1,25 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it } from 'vitest'
+import { clearLocalUserData } from './storage'
+
+// docs/design/reader-redesign/build/FLAG.md § 3 and § 8: the new reader's switch is a property of the
+// device, so signing out (clearLocalUserData) keeps it while reading data goes.
+describe('sign-out and the new reader switch', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('keeps tinct:new-reader and removes reading data', () => {
+    localStorage.setItem('tinct:new-reader', '1')
+    localStorage.setItem('tinct-lab-highlights', '[{"id":"h1"}]')
+    localStorage.setItem('tinct:lab-position:moby-dick', '{"chapterNumber":1}')
+    clearLocalUserData()
+    expect(localStorage.getItem('tinct:new-reader')).toBe('1')
+    expect(localStorage.getItem('tinct-lab-highlights')).toBeNull()
+    expect(localStorage.getItem('tinct:lab-position:moby-dick')).toBeNull()
+  })
+
+  it('keeps an off switch too', () => {
+    localStorage.setItem('tinct:new-reader', '0')
+    clearLocalUserData()
+    expect(localStorage.getItem('tinct:new-reader')).toBe('0')
+  })
+})

@@ -1,0 +1,468 @@
+/* The new reader's tokens (docs/design/reader-redesign/build/FLAG.md § 5), copied from
+   docs/design/reader-redesign/tokens/tokens.css with the same values; tokens.newReader.test.ts holds them equal.
+   Loaded only with the new-reader chunk (newReaderStyles.ts), so a reader with the switch off never gets it. */
+
+/* tokens.css
+   What this file is: every colour, type size, spacing, radius, shadow and layer value of the new reader, as CSS custom properties.
+   When to read it: before writing any style. It is the single source: do not write a value that is not here or in measurements.md.
+   How it is scoped: Book theme on [data-new-reader="1"]; Light, White and Dark override on [data-new-reader="1"][data-theme="light|white|dark"].
+   E-ink is not a theme. Production sets data-eink="true" on <html> over whichever theme is chosen (app/src/main.tsx:53), and data-new-reader="1" is on <html> too (build/FLAG.md § 1). The e-ink block is [data-new-reader="1"][data-eink="true"]. It stands last in this file, so it wins over every theme block.
+   A token that a block does not override keeps its Book value. A line marked (designer default) has a value that no frame shows; the designer chose it. tokens.json holds the same values with a usage note and reference frames. */
+
+[data-new-reader="1"] {
+
+  /* Colour: surfaces */
+  --nr-paper: #ede8dc;
+  --nr-room-spread: radial-gradient(120% 90% at 50% 35%, #25281f, #111310);
+  --nr-lamp: radial-gradient(60% 70% at 18% 30%, rgba(255,220,160,.1), rgba(255,220,160,0) 70%);
+  --nr-room-margin: #e4ddcd;
+  --nr-card: #f6f2ea;
+  --nr-sheet: #f4f0e8;
+  --nr-panel: #f3efe6;
+  --nr-panel-line: rgba(32,26,19,.13);
+  --nr-row-line: rgba(106,98,86,.12);
+  --nr-head-line: rgba(106,98,86,.16);
+  --nr-label-line: rgba(106,98,86,.14);
+
+  /* Colour: text */
+  --nr-ink: #1a1712;
+  --nr-ink-note: #2a251e;
+  --nr-meta: #6a6256;
+  --nr-hint: #8a8273;
+  --nr-accent: #1f4a5c;
+  --nr-chrome: #b8b29f;
+  --nr-chrome-dim: #6f6a5c;
+  --nr-chrome-2: #9a937f;
+  --nr-chrome-paper: #3d372e;
+  --nr-chrome-paper-dim: #a59c88;  /* (designer default) */
+  --nr-chrome-open: #4a443a;
+  --nr-tick: #7d8a72;
+  --nr-placeholder: #9a9183;
+  --nr-note-margin: #a39b8b;
+  --nr-note-label: #b0a796;
+  --nr-quiet-link-room: #d8cfb8;
+  --nr-quiet-sep-room: #8d876f;
+
+  /* Colour: notes */
+  --nr-note-ai: #9fb0b6;
+  --nr-note-mine: #a67c12;
+  --nr-note-mine-label: #8a6a1f;
+  --nr-note-mine-rule: #e0b437;
+  --nr-note-entry-rule: #c9a64a;
+  --nr-note-ai-underline: rgba(122,146,154,.45);
+  --nr-note-mine-underline: rgba(196,150,30,.62);
+  --nr-note-mine-open: rgba(166,124,18,.85);
+  --nr-note-ai-open: #1f4a5c;
+
+  /* Colour: highlight marker (r,g,b + alpha; drawn by app/src/lab/careHighlight.ts) */
+  --nr-hl-ochre: rgba(206,156,58,.40);
+  --nr-hl-rose: rgba(232,104,150,.32);
+  --nr-hl-sage: rgba(112,186,86,.34);
+  --nr-hl-sky: rgba(86,156,222,.30);
+  --nr-hl-lavender: rgba(150,112,222,.30);
+  --nr-hl-first-pass: .42;
+  --nr-hl-stroke-height: 1.18;
+  --nr-swatch-ochre: #cfa65c;
+  --nr-swatch-rose: #e08a98;
+  --nr-swatch-sage: #8db87c;
+  --nr-swatch-sky: #7fa9dc;
+  --nr-swatch-lavender: #ad90dc;
+
+  /* Colour: book object */
+  --nr-cloth-top: #3b3329;
+  --nr-cloth-bottom: #2d271f;
+  --nr-cloth-sheen: linear-gradient(90deg, rgba(255,240,210,.09), rgba(255,240,210,0) 35%);
+  --nr-cloth-flat: #342d24;
+  --nr-on-cloth: #ebe3cf;
+  --nr-on-cloth-2: rgba(235,227,207,.6);
+  --nr-on-cloth-3: rgba(235,227,207,.22);
+  --nr-page-edge: #d9d0bd;
+  --nr-page-shade-left: linear-gradient(270deg, rgba(52,38,18,.13) 0, rgba(52,38,18,0) 16px), linear-gradient(90deg, rgba(255,250,236,.3), rgba(255,250,236,.06) 80%, rgba(255,250,236,0));
+  --nr-page-shade-right: linear-gradient(90deg, rgba(38,26,10,.38) 0, rgba(38,26,10,.18) 12px, rgba(38,26,10,.08) 38px, rgba(38,26,10,.03) 90px, rgba(38,26,10,0) 150px), linear-gradient(rgba(38,26,10,.045), rgba(38,26,10,.045));
+  --nr-sheet-spine: linear-gradient(90deg, rgba(40,30,15,.14), rgba(60,45,25,.04) 24px, transparent 44px);
+  --nr-initial-ground: #1d1914;
+  --nr-initial-line: #efe7d2;
+
+  /* Colour: audio */
+  --nr-audio-trail: #6a6256;
+  --nr-audio-word: rgba(204,160,80,.27);
+
+  /* Colour: controls */
+  --nr-field-line: #cfc6b4;
+  --nr-field-fill: rgba(255,255,255,.35);
+  --nr-bubble: rgba(32,26,19,.055);
+  --nr-grab: #d6cdbb;
+  --nr-track: #d3cab8;
+  --nr-pill-on-fill: #1a1712;
+  --nr-end-call: #8e3b2f;
+  --nr-focus-ring: #1f4a5c;
+  --nr-focus-ring-on-dark: #6fa8c4;
+  --nr-tooltip-fill: #2a2620;
+  --nr-scrim-sheet: rgba(48,40,26,.34);
+  --nr-scrim-panel: rgba(40,32,20,.1);
+  --nr-scrim-menu: rgba(40,32,20,.12);
+
+  /* Type: families */
+  --nr-font-book: 'EB Garamond', Georgia, serif;
+  --nr-font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Type: book text (font-size / line-height). Line-height is always 1.5 x the size. */
+  --nr-text-spread-size: 19.5px;
+  --nr-text-spread-line: 29.25px;
+  --nr-text-margin-size: 21.5px;
+  --nr-text-margin-line: 32.25px;
+  --nr-text-phone-size: 19px;
+  --nr-text-phone-line: 28.5px;
+  --nr-text-sideways-size: 17.5px;
+  --nr-text-sideways-line: 26.25px;
+  --nr-text-spread-indent: 19.5px;
+  --nr-text-margin-indent: 25.8px;
+  --nr-text-phone-indent: 19px;
+  --nr-text-sideways-indent: 21px;
+
+  /* Type: roles (size / line-height / tracking) */
+  --nr-type-running-head-size: 13px;
+  --nr-type-running-head-line: normal;
+  --nr-type-running-head-track: .2em;
+  --nr-type-folio-size: 13px;
+  --nr-type-folio-line: normal;
+  --nr-type-folio-track: 0;
+  --nr-type-foot-size: 14px;
+  --nr-type-foot-line: normal;
+  --nr-type-foot-track: 0;
+  --nr-type-margin-number-size: 13.5px;
+  --nr-type-margin-number-line: 13.5px;
+  --nr-type-margin-number-track: 0;
+  --nr-type-head-book-size: 34px;
+  --nr-type-head-book-line: 34px;
+  --nr-type-head-book-track: .13em;
+  --nr-type-head-chapter-size: 21.25px;
+  --nr-type-head-chapter-line: 21.25px;
+  --nr-type-head-chapter-track: .09em;
+  --nr-type-head-name-size: 14.87px;
+  --nr-type-head-name-line: normal;
+  --nr-type-head-name-track: 0;
+  --nr-type-head-ai-size: 14px;
+  --nr-type-head-ai-line: normal;
+  --nr-type-head-ai-track: .16em;
+  --nr-type-label-size: 12.5px;
+  --nr-type-label-line: normal;
+  --nr-type-label-track: .14em;
+  --nr-type-label-panel-size: 13px;
+  --nr-type-label-panel-line: normal;
+  --nr-type-label-panel-track: .14em;
+  --nr-type-label-section-size: 11px;
+  --nr-type-label-section-line: normal;
+  --nr-type-label-section-track: .12em;
+  --nr-type-card-body-size: 16.5px;
+  --nr-type-card-body-line: 24.255px;
+  --nr-type-card-body-track: 0;
+  --nr-type-panel-title-size: 22px;
+  --nr-type-panel-title-line: 24.2px;
+  --nr-type-panel-title-track: 0;
+  --nr-type-row-size: 15px;
+  --nr-type-row-line: 21px;
+  --nr-type-row-track: 0;
+  --nr-type-button-size: 14px;
+  --nr-type-button-line: 14px;
+  --nr-type-button-track: 0;
+  --nr-type-contents-row-size: 18px;
+  --nr-type-contents-row-line: normal;
+  --nr-type-contents-row-track: 0;
+  --nr-type-quiet-size: 15px;
+  --nr-type-quiet-line: 21.75px;
+  --nr-type-quiet-track: 0;
+  --nr-type-actions-size: 14px;
+  --nr-type-actions-line: normal;
+  --nr-type-actions-track: .16em;
+  --nr-type-ask-size: 15.5px;
+  --nr-type-ask-line: normal;
+  --nr-type-ask-track: 0;
+
+  /* Layout: two-page spread (1440 x 900) */
+  --nr-header-h: 56px;
+  --nr-safe-top: env(safe-area-inset-top, 0px);  /* the top safe-area inset; 50px in every phone frame (DESIGN-RULES.md 4.10) */
+  --nr-desk: 64px;
+  --nr-book-top: 97px;
+  --nr-page-w: 656px;
+  --nr-page-h: 720px;
+  --nr-margin-outer: 74px;
+  --nr-margin-inner: 50px;
+  --nr-text-w: 532px;
+  --nr-text-top: 70px;
+  --nr-text-h: 585px;
+  --nr-running-head-top: 36px;
+  --nr-folio-bottom: 28px;
+  --nr-cloth-out: 11px;
+  --nr-cloth-radius: 6px;
+  --nr-foot-top: 852px;
+  --nr-margin-number-w: 30px;
+
+  /* Layout: margin reader (1440 x 900) */
+  --nr-sheet-x: 104px;
+  --nr-sheet-w: 984px;
+  --nr-sheet-top-gap: 36px;
+  --nr-sheet-gap: 28px;
+  --nr-sheet-pad-top: 84px;
+  --nr-sheet-pad-side: 182px;
+  --nr-sheet-pad-bottom: 56px;
+  --nr-measure: 620px;
+  --nr-notes-x: 1118px;
+  --nr-notes-w: 300px;
+  --nr-notes-card-w: 304px;
+
+  /* Layout: phone (390 x 844) */
+  --nr-phone-top-h: 92px;
+  --nr-phone-side: 26px;
+  --nr-phone-text-top: 112px;
+  --nr-phone-text-w: 338px;
+  --nr-phone-text-h: 627px;
+  --nr-phone-foot-top: 801px;
+  --nr-phone-sheet-side: 22px;
+
+  /* Radius */
+  --nr-r-card: 12px;
+  --nr-r-panel: 16px;
+  --nr-r-sheet-answer: 28px;
+  --nr-r-sheet-tool: 22px;
+  --nr-r-sheet-keyboard: 14px;
+  --nr-r-field: 16px;
+  --nr-r-button: 8px;
+  --nr-r-pill: 999px;
+  --nr-r-bubble: 12px 12px 4px 12px;
+  --nr-r-cloth: 6px;
+  --nr-r-word: 3px;
+
+  /* Shadow */
+  --nr-sh-book: 0 30px 60px rgba(0,0,0,.55);
+  --nr-sh-card: 0 0 0 1px rgba(32,26,19,.14), 0 16px 36px rgba(0,0,0,.22);
+  --nr-sh-card-margin: 0 10px 30px rgba(40,30,15,.16), 0 0 0 1px rgba(32,26,19,.07);
+  --nr-sh-bar: 0 0 0 1px rgba(32,26,19,.15), 0 10px 26px rgba(0,0,0,.24);
+  --nr-sh-menu: 0 0 0 1px rgba(32,26,19,.15), 0 16px 36px rgba(0,0,0,.26);
+  --nr-sh-panel: 0 22px 44px rgba(30,24,14,.22);
+  --nr-sh-header-open: 0 1px 0 rgba(32,26,19,.13), 0 10px 24px rgba(30,24,14,.1);
+  --nr-sh-sheet: 0 -8px 30px rgba(0,0,0,.18);
+  --nr-sh-phone-menu: 0 22px 34px rgba(0,0,0,.16);
+  --nr-sh-sheet-edge: 0 0 0 1px rgba(32,26,19,.08);
+  --nr-sh-tray: 0 -10px 24px rgba(0,0,0,.18);
+
+  /* Z order (low to high) */
+  --nr-z-page: 0;
+  --nr-z-furniture: 1;
+  --nr-z-margin-number: 2;
+  --nr-z-margin-card: 4;
+  --nr-z-sheet: 5;
+  --nr-z-card: 6;
+  --nr-z-panel: 7;
+  --nr-z-header: 8;
+  --nr-z-selection-bar: 9;
+  --nr-z-more: 10;
+  --nr-z-tooltip: 30;
+  --nr-z-keyboard: 40;
+}
+
+/* Light */
+[data-new-reader="1"][data-theme="light"] {
+  --nr-paper: #f6f3ec;
+  --nr-room-spread: #d6cfbf;
+  --nr-lamp: radial-gradient(60% 70% at 18% 30%, rgba(255,236,200,.18), rgba(0,0,0,0) 70%);
+  --nr-room-margin: #d6cfbf;  /* (designer default) */
+  --nr-card: #fffdf8;  /* (designer default) */
+  --nr-sheet: #fffdf8;  /* (designer default) */
+  --nr-panel: #fffdf8;  /* (designer default) */
+  --nr-ink: #14110d;
+  --nr-meta: #635b50;
+  --nr-chrome: #4a443a;
+  --nr-chrome-dim: #a59c88;  /* (designer default) */
+  --nr-chrome-2: #5d564b;
+  --nr-quiet-link-room: #1f4a5c;  /* (designer default) */
+  --nr-quiet-sep-room: #635b50;  /* (designer default) */
+  --nr-page-shade-left: linear-gradient(270deg, rgba(52,38,18,.1) 0, rgba(52,38,18,0) 16px), linear-gradient(90deg, rgba(255,252,244,.4), rgba(255,252,244,.08) 80%, rgba(255,252,244,0));
+}
+
+/* White */
+[data-new-reader="1"][data-theme="white"] {
+  --nr-paper: #ffffff;
+  --nr-room-spread: #e9e9e6;
+  --nr-lamp: none;
+  --nr-room-margin: #e9e9e6;  /* (designer default) */
+  --nr-card: #ffffff;  /* (designer default) */
+  --nr-sheet: #ffffff;  /* (designer default) */
+  --nr-panel: #ffffff;  /* (designer default) */
+  --nr-ink: #1a1a1a;
+  --nr-meta: #5c5c5c;
+  --nr-chrome: #454545;
+  --nr-chrome-dim: #a59c88;  /* (designer default) */
+  --nr-chrome-2: #5c5c5c;
+  --nr-quiet-link-room: #1f4a5c;  /* (designer default) */
+  --nr-quiet-sep-room: #5c5c5c;  /* (designer default) */
+  --nr-page-shade-left: linear-gradient(270deg, rgba(0,0,0,.07) 0, rgba(0,0,0,0) 14px);
+  --nr-page-shade-right: linear-gradient(90deg, rgba(0,0,0,.07) 0, rgba(0,0,0,0) 14px);
+}
+
+/* Dark (charcoal) */
+[data-new-reader="1"][data-theme="dark"] {
+  --nr-paper: #1e1f22;
+  --nr-room-spread: #151618;
+  --nr-lamp: radial-gradient(60% 70% at 18% 30%, rgba(235,235,235,.02), rgba(0,0,0,0) 70%);
+  --nr-room-margin: #151618;
+  --nr-card: #27282c;  /* (designer default) */
+  --nr-sheet: #27282c;  /* (designer default) */
+  --nr-panel: #26282b;
+  --nr-panel-line: rgba(255,255,255,.08);
+  --nr-row-line: rgba(255,255,255,.08);  /* (designer default) */
+  --nr-head-line: rgba(255,255,255,.08);  /* (designer default) */
+  --nr-label-line: rgba(255,255,255,.08);  /* (designer default) */
+  --nr-ink: #cfcac0;
+  --nr-ink-note: #cfcac0;  /* (designer default) */
+  --nr-meta: #9c9890;
+  --nr-hint: #8f8b84;  /* (designer default) */
+  --nr-accent: #b3aea4;
+  --nr-chrome: #9c9890;
+  --nr-chrome-dim: #5d5b58;  /* (designer default) */
+  --nr-chrome-2: #8f8b84;
+  --nr-chrome-paper: #9c9890;
+  --nr-chrome-paper-dim: #5d5b58;  /* (designer default) */
+  --nr-chrome-open: #9c9890;
+  --nr-tick: #a19d95;
+  --nr-placeholder: #8f8b84;  /* (designer default) */
+  --nr-note-margin: #7b7872;
+  --nr-note-label: #7b7872;
+  --nr-quiet-link-room: #b3aea4;  /* (designer default) */
+  --nr-quiet-sep-room: #8f8b84;  /* (designer default) */
+  --nr-note-ai: #8f8b84;
+  --nr-note-mine: #c2bba9;
+  --nr-note-mine-label: #c2bba9;  /* (designer default) */
+  --nr-note-mine-rule: #8f8778;
+  --nr-note-entry-rule: #8f8778;  /* (designer default) */
+  --nr-note-ai-underline: rgba(156,152,144,.45);
+  --nr-note-mine-underline: rgba(194,187,169,.6);
+  --nr-note-mine-open: rgba(194,187,169,.85);  /* (designer default) */
+  --nr-note-ai-open: #b3aea4;  /* (designer default) */
+  --nr-hl-ochre: rgba(214,170,90,.24);
+  --nr-hl-rose: rgba(232,104,150,.30);
+  --nr-hl-sage: rgba(112,186,86,.22);
+  --nr-hl-sky: rgba(86,156,222,.28);
+  --nr-hl-lavender: rgba(150,112,222,.32);
+  --nr-cloth-top: #26282b;
+  --nr-cloth-bottom: #26282b;
+  --nr-cloth-sheen: linear-gradient(90deg, rgba(235,235,235,.024), rgba(0,0,0,0) 35%);
+  --nr-cloth-flat: #26282b;
+  --nr-on-cloth: #c9c4ba;
+  --nr-on-cloth-2: rgba(201,196,186,.55);
+  --nr-on-cloth-3: rgba(201,196,186,.18);
+  --nr-page-edge: #2e2f32;
+  --nr-page-shade-left: linear-gradient(270deg, rgba(0,0,0,.3) 0, rgba(0,0,0,0) 16px), linear-gradient(90deg, rgba(235,235,235,.03), rgba(235,235,235,.008) 80%, rgba(235,235,235,0));
+  --nr-page-shade-right: linear-gradient(90deg, rgba(0,0,0,.45) 0, rgba(0,0,0,.24) 12px, rgba(0,0,0,.1) 38px, rgba(0,0,0,.04) 90px, rgba(0,0,0,0) 150px), linear-gradient(rgba(0,0,0,.06), rgba(0,0,0,.06));
+  --nr-sheet-spine: none;  /* (designer default) */
+  --nr-initial-ground: #2c2d30;
+  --nr-initial-line: #d6d1c7;
+  --nr-audio-trail: #8e8b85;
+  --nr-audio-word: rgba(207,202,192,.14);
+  --nr-field-line: rgba(255,255,255,.14);  /* (designer default) */
+  --nr-field-fill: rgba(255,255,255,.04);  /* (designer default) */
+  --nr-bubble: rgba(207,202,192,.08);  /* (designer default) */
+  --nr-grab: #45474a;  /* (designer default) */
+  --nr-track: #45474a;  /* (designer default) */
+  --nr-pill-on-fill: #cfcac0;  /* (designer default) */
+  --nr-focus-ring: #b3aea4;
+  --nr-focus-ring-on-dark: #b3aea4;
+  --nr-scrim-sheet: rgba(0,0,0,.45);  /* (designer default) */
+  --nr-scrim-panel: rgba(0,0,0,.3);  /* (designer default) */
+  --nr-scrim-menu: rgba(0,0,0,.3);  /* (designer default) */
+  --nr-sh-book: 0 30px 60px rgba(0,0,0,.5);
+  --nr-sh-card: 0 0 0 1px rgba(255,255,255,.08), 0 16px 36px rgba(0,0,0,.5);  /* (designer default) */
+  --nr-sh-card-margin: 0 10px 30px rgba(0,0,0,.4), 0 0 0 1px rgba(255,255,255,.08);  /* (designer default) */
+  --nr-sh-bar: 0 0 0 1px rgba(255,255,255,.08), 0 10px 26px rgba(0,0,0,.5);  /* (designer default) */
+  --nr-sh-menu: 0 0 0 1px rgba(255,255,255,.08), 0 16px 36px rgba(0,0,0,.5);  /* (designer default) */
+  --nr-sh-panel: 0 22px 44px rgba(0,0,0,.5);
+  --nr-sh-header-open: 0 1px 0 rgba(255,255,255,.08), 0 10px 24px rgba(30,24,14,.1);
+  --nr-sh-sheet: 0 -8px 30px rgba(0,0,0,.5);  /* (designer default) */
+  --nr-sh-phone-menu: 0 22px 34px rgba(0,0,0,.5);  /* (designer default) */
+  --nr-sh-sheet-edge: 0 0 0 1px rgba(255,255,255,.04);  /* (designer default) */
+  --nr-sh-tray: 0 -10px 24px rgba(0,0,0,.4);  /* (designer default) */
+}
+
+/* e-ink */
+[data-new-reader="1"][data-eink="true"] {
+  --nr-paper: #ffffff;
+  --nr-room-spread: #ffffff;
+  --nr-lamp: none;
+  --nr-room-margin: #ffffff;  /* (designer default) */
+  --nr-card: #ffffff;  /* (designer default) */
+  --nr-sheet: #ffffff;  /* (designer default) */
+  --nr-panel: #ffffff;  /* (designer default) */
+  --nr-panel-line: #000000;  /* (designer default) */
+  --nr-row-line: #000000;  /* (designer default) */
+  --nr-head-line: #000000;  /* (designer default) */
+  --nr-label-line: #000000;  /* (designer default) */
+  --nr-ink: #000000;
+  --nr-ink-note: #000000;  /* (designer default) */
+  --nr-meta: #000000;
+  --nr-hint: #000000;  /* (designer default) */
+  --nr-accent: #000000;
+  --nr-chrome: #000000;
+  --nr-chrome-dim: #000000;  /* (designer default) */
+  --nr-chrome-2: #000000;
+  --nr-chrome-paper: #000000;
+  --nr-chrome-paper-dim: #000000;  /* (designer default) */
+  --nr-chrome-open: #000000;
+  --nr-tick: #000000;
+  --nr-placeholder: #000000;  /* (designer default) */
+  --nr-note-margin: #000000;
+  --nr-note-label: #000000;
+  --nr-quiet-link-room: #000000;  /* (designer default) */
+  --nr-quiet-sep-room: #000000;  /* (designer default) */
+  --nr-note-ai: #000000;
+  --nr-note-mine: #000000;
+  --nr-note-mine-label: #000000;  /* (designer default) */
+  --nr-note-mine-rule: #000000;
+  --nr-note-entry-rule: #000000;  /* (designer default) */
+  --nr-note-ai-underline: #000000;
+  --nr-note-mine-underline: #000000;
+  --nr-note-mine-open: #000000;  /* (designer default) */
+  --nr-note-ai-open: #000000;  /* (designer default) */
+  --nr-hl-ochre: rgba(0,0,0,.16);
+  --nr-hl-rose: rgba(0,0,0,.16);
+  --nr-hl-sage: rgba(0,0,0,.16);
+  --nr-hl-sky: rgba(0,0,0,.16);
+  --nr-hl-lavender: rgba(0,0,0,.16);
+  --nr-page-shade-left: none;
+  --nr-page-shade-right: none;
+  --nr-sheet-spine: none;  /* (designer default) */
+  --nr-initial-ground: #000000;
+  --nr-initial-line: #ffffff;
+  --nr-audio-trail: #6b6b6b;  /* (designer default) */
+  --nr-audio-word: #dcdcdc;  /* (designer default) */
+  --nr-field-line: #000000;  /* (designer default) */
+  --nr-field-fill: #ffffff;  /* (designer default) */
+  --nr-bubble: #ffffff;  /* (designer default) */
+  --nr-grab: #000000;  /* (designer default) */
+  --nr-track: #000000;  /* (designer default) */
+  --nr-pill-on-fill: #000000;  /* (designer default) */
+  --nr-focus-ring: #000000;  /* (designer default) */
+  --nr-focus-ring-on-dark: #000000;  /* (designer default) */
+  --nr-scrim-sheet: rgba(0,0,0,.2);  /* (designer default) */
+  --nr-scrim-panel: rgba(0,0,0,.1);  /* (designer default) */
+  --nr-scrim-menu: rgba(0,0,0,.1);  /* (designer default) */
+  --nr-sh-book: none;
+  --nr-sh-card: 0 0 0 1px #000000;  /* (designer default) */
+  --nr-sh-card-margin: 0 0 0 1px #000000;  /* (designer default) */
+  --nr-sh-bar: 0 0 0 1px #000000;  /* (designer default) */
+  --nr-sh-menu: 0 0 0 1px #000000;  /* (designer default) */
+  --nr-sh-panel: 0 0 0 1px #000000;  /* (designer default) */
+  --nr-sh-header-open: 0 0 0 1px #000000;  /* (designer default) */
+  --nr-sh-sheet: 0 0 0 1px #000000;  /* (designer default) */
+  --nr-sh-phone-menu: 0 0 0 1px #000000;  /* (designer default) */
+  --nr-sh-sheet-edge: 0 0 0 1px #000000;  /* (designer default) */
+  --nr-sh-tray: 0 0 0 1px #000000;  /* (designer default) */
+  /* The cloth in e-ink: black with white text, for every book and over every theme. */
+  --nr-cloth-top: #000000;  /* (designer default) */
+  --nr-cloth-bottom: #000000;  /* (designer default) */
+  --nr-cloth-sheen: none;  /* (designer default) */
+  --nr-cloth-flat: #000000;  /* (designer default) */
+  --nr-on-cloth: #ffffff;  /* (designer default) */
+  --nr-on-cloth-2: #ffffff;  /* (designer default) */
+  --nr-on-cloth-3: #ffffff;  /* (designer default) */
+  --nr-page-edge: #000000;  /* (designer default) */
+}

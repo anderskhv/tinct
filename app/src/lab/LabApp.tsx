@@ -511,6 +511,8 @@ export interface LabAppProps {
   marginPhone?: boolean
   /** URL-only shared-reader entry; the initial slice retains this reader's layout and single position owner. */
   sharedReader?: boolean
+  /** The new reader's switch (newReader/newReaderFlag.ts), read once in main.tsx; only with the shared reader. */
+  newReader?: boolean
   /** Owner-gated, unresolved original EPUB page marks, read-only in Notebook. */
   legacyOwnEpubItems?: LegacyOwnEpubNotebookItem[]
   ownNotebookRecovery?: ReactNode
@@ -578,7 +580,7 @@ function privateLibraryDestination(destination: string, enabled: boolean): strin
 
 /** How far the reader scrolls on before the highlight menu goes (LabApp's selection menu). */
 
-export function LabApp({ pathname, search, online, source, authToken, userBook, marginPhone: marginPhoneRequested = false, sharedReader = false, legacyOwnEpubItems, ownNotebookRecovery, ownCardController }: LabAppProps) {
+export function LabApp({ pathname, search, online, source, authToken, userBook, marginPhone: marginPhoneRequested = false, sharedReader = false, newReader = false, legacyOwnEpubItems, ownNotebookRecovery, ownCardController }: LabAppProps) {
   const path = pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/reader')
   const layoutOverride = labLayoutOverride(path, search ?? (typeof window !== 'undefined' ? window.location.search : ''))
   const voiceVersion = 'v2'
@@ -586,6 +588,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [readerHandoff] = useState(() => source || userBook ? null : consumeLabReaderHandoffForPage())
   // A static scene page's hand-over (labSceneHandoff.ts), run once the deep-linked chapter is open (runSceneHandoff below).
   const sceneHandoffRef = useRef(readerHandoff ? sceneHandoffForPage() : null)
+  // The new reader (newReader/, docs/design/reader-redesign/build/FLAG.md § 5): its styles come with
+  // its own chunk, requested only when the switch is on.
+  useEffect(() => {
+    if (newReader) void import('./newReader/newReaderStyles').catch(() => {})
+  }, [newReader])
   // Back from Checkout without paying: the buyer's own session is ended at once, so the
   // book is not held from other buyers until it lapses (the Worker checks it is theirs).
   useEffect(() => {
@@ -7801,6 +7808,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       className={`lab ${isPhone ? 'is-phone' : 'is-desktop'}${frontispieceVisible ? ' is-frontispiece' : ''}${showPhoneChrome ? ' has-phone-chrome' : ''}${showPhoneChrome && phoneReaderControlsVisible ? ' has-reader-controls' : ''}${ask.notice ? ' has-notice' : ''}${phoneAskOpen && !marginPhone ? ' has-phone-ask' : ''}${marginPhone ? ' is-margin-phone' : ''}${phoneKeyboardOpen ? ' has-phone-keyboard' : ''}${resolvedDarkMode ? ' is-night' : ''}${prefs.theme === 'book' ? ' is-book-theme' : ''}${resolvedTheme === 'white' ? ' is-white-theme' : ''}${fullscreen ? ' is-fullscreen' : ''}${pageTurnAffordance.buttons ? ' has-page-buttons' : ''}`}
       data-testid="lab-root"
       data-shared-reader={sharedReader ? 'true' : undefined}
+      data-new-reader={newReader ? '1' : undefined}
+      data-build={newReader && typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : undefined}
       data-try-demo={TRY_DEMO ? 'true' : undefined}
       data-free-mode={FREE_MODE ? 'true' : undefined}
       data-reading-scroll={readingScrollActive ? 'true' : undefined}

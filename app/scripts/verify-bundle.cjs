@@ -131,3 +131,50 @@ if (packCheck.problems.length) {
   process.exit(1)
 }
 console.log(`✓ chapter packs: ${packCheck.editions} editions in ${packCheck.packs} packs; dist holds ${packCheck.total} files`)
+
+// The state page's harness (scripts/reader-states/, docs/design/reader-redesign/build/STATE-PAGE.md § 2)
+// never reaches dist: no page, script or stylesheet may carry its fixture global.
+const FIXTURE_GLOBAL = '__tinct' + 'Fixture'
+const leaked = []
+const scanFixture = rel => {
+  for (const entry of fs.readdirSync(path.join(distDir, rel), { withFileTypes: true })) {
+    const name = rel ? `${rel}/${entry.name}` : entry.name
+    if (entry.isDirectory()) scanFixture(name)
+    else if (/\.(?:html|js|mjs|css)$/.test(name) && fs.readFileSync(path.join(distDir, name), 'utf8').includes(FIXTURE_GLOBAL)) leaked.push(name)
+  }
+}
+scanFixture('')
+if (leaked.length) {
+  console.error(`\n✗ STATE PAGE LEAK: ${FIXTURE_GLOBAL} found in ${leaked.length} dist file(s):`)
+  for (const name of leaked.slice(0, 20)) console.error('  •', name)
+  console.error('\nThe state page harness must never reach dist. Do NOT deploy.\n')
+  process.exit(1)
+}
+console.log(`✓ state page: no ${FIXTURE_GLOBAL} in dist`)
+
+// The new reader's release gate (docs/design/reader-redesign/build/FLAG.md § 8): the emitted switch
+// module's build default must match release/new-reader-rollout.json, so the new look cannot reach
+// every reader by accident.
+;(async () => {
+  const rollout = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'release', 'new-reader-rollout.json'), 'utf8'))
+  if (rollout.phase !== 'dark' && rollout.phase !== 'released') {
+    console.error(`\n✗ NEW READER GATE: release/new-reader-rollout.json phase ${JSON.stringify(rollout.phase)}; only "dark" or "released". Do NOT deploy.\n`)
+    process.exit(1)
+  }
+  const activationFile = path.join(distDir, 'lab', 'new-reader-activation.js')
+  if (!fs.existsSync(activationFile)) {
+    console.error('\n✗ NEW READER GATE: dist/lab/new-reader-activation.js is missing. Re-run `npm run build`. Do NOT deploy.\n')
+    process.exit(1)
+  }
+  const source = fs.readFileSync(activationFile)
+  const activation = await import(`data:text/javascript;base64,${source.toString('base64')}`)
+  const expected = rollout.phase === 'released'
+  if (activation.NEW_READER_DEFAULT !== expected) {
+    console.error(`\n✗ NEW READER GATE: phase "${rollout.phase}" needs NEW_READER_DEFAULT === ${expected}; the build has ${activation.NEW_READER_DEFAULT}. Do NOT deploy.\n`)
+    process.exit(1)
+  }
+  console.log(`✓ new reader switch: phase "${rollout.phase}", build default ${expected ? 'on' : 'off'}`)
+})().catch(error => {
+  console.error('\n✗ NEW READER GATE could not run:', error && error.message ? error.message : error)
+  process.exit(1)
+})

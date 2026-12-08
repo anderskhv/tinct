@@ -45,7 +45,11 @@ export function readerBootPrimaryExceptions(root = process.cwd()): Record<string
  * build version inlined. The reader HTML loads it synchronously in <head>
  * (the CSP allows no inline script), so it must stay dependency-light.
  */
-export function buildReaderBootScript(buildVersion: string, root = process.cwd()): { source: string; fileName: string } {
+export function buildReaderBootScript(
+  buildVersion: string,
+  root = process.cwd(),
+  defaults: { sharedReader?: boolean; newReader?: boolean } = {},
+): { source: string; fileName: string } {
   // Encode common edition suffixes once in the synchronous head script. The
   // loader keeps the generated registry; only its build-time representation
   // changes, with every identity checked by readerBootEntry.test.ts.
@@ -75,6 +79,10 @@ export function buildReaderBootScript(buildVersion: string, root = process.cwd()
     define: {
       __BUILD_VERSION__: JSON.stringify(buildVersion),
       __READER_BOOT_PRIMARY_EXCEPTIONS__: JSON.stringify(readerBootPrimaryExceptions(root)),
+      // The build defaults of the two reader switches (sharedReaderFlag.ts, newReader/newReaderFlag.ts), baked in
+      // as the app bundle bakes them, so the head script decides as main.tsx does.
+      'import.meta.env.VITE_SHARED_READER_DEFAULT': JSON.stringify(defaults.sharedReader ? '1' : ''),
+      'import.meta.env.VITE_NEW_READER_DEFAULT': JSON.stringify(defaults.newReader ? '1' : ''),
     },
   })
   const source = result.outputFiles[0].text
