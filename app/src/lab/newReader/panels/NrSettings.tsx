@@ -16,7 +16,7 @@ import {
   labFontFamilyCss, type LabFontFamily, type LabPrefs, type LabTextAlignment,
 } from '../../labPrefs'
 import { LAB_FONT_PICKER_GROUPS, LAB_V2_THEMES, labAlignmentValue, labFontValue, labPrefsForMainEdition, labV2SheetTitle, type LabV2SheetLayer } from '../../labV2Sheet'
-import type { LabV2SheetProps } from '../../LabV2Sheet'
+import type { LabV2SheetProps } from '../../LabV2Sheet.tsx'
 import {
   OFFLINE_BOOK_SAVED_EVENT, offlineBookSaved, offlineBookSupported, offlineEditionKeys, removeBookOffline, requestPersistentStorage, saveBookOffline,
 } from '../../labOfflineBook'
@@ -68,7 +68,7 @@ function Slider({ setting, label, value, min, max, step, shown, onChange, start,
   return <div className="nr-s-slider" data-testid="nr-slider" data-setting={setting}>
     {start}
     <input type="range" className="nr-s-range" aria-label={label} min={min} max={max} step={step} value={value}
-      style={{ ['--nr-fill' as string]: `${fill}%` }} onChange={event => onChange(Number(event.target.value))} />
+      style={{ ['--nr-f' as string]: String(fill / 100) }} onChange={event => onChange(Number(event.target.value))} />
     {shown != null && <span className="nr-s-value"><span data-testid="nr-slider-value">{shown}</span></span>}
     {end}
   </div>
