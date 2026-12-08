@@ -515,6 +515,18 @@ jobs:
         id: prepare
         with:
           browsers: chromium
+      # The design frames were drawn with Inter as the system font and unhinted greyscale text;
+      # the runner's stock fontconfig hints text and falls back to DejaVu, which moves glyphs by
+      # half a pixel and changes the width of "←". Give the runner the frames' font setup.
+      - name: Font setup the design frames were drawn with
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-inter
+          sudo cp scripts/reader-states/fontconfig/*.conf /etc/fonts/conf.d/
+          fc-cache -f
+          fc-match system-ui
+          fc-match -v serif | grep -E 'hinting|hintstyle|rgba'
       - name: The state page's fixtures
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node --test scripts/reader-states/fixtures.test.mjs
