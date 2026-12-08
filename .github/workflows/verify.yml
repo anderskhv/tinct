@@ -38,6 +38,7 @@ jobs:
       shakespeare: ${{ steps.suites.outputs.shakespeare }}
       typeset: ${{ steps.suites.outputs.typeset }}
       margin: ${{ steps.suites.outputs.margin }}
+      newreader: ${{ steps.suites.outputs.newreader }}
       # The exact tree every job of this run tests (a pull request's merge commit, or the main commit).
       tree: ${{ steps.tree.outputs.tree }}
     steps:
@@ -485,9 +486,81 @@ jobs:
   # The one check to wait for (and to require, should main ever be protected): green only when the suite choice ran,
   # every suite that ran passed (every part of a split job: page-layout 1-3/3, margin-layout 1-4/4), and every skipped
   # suite was one this change did not need.
+  # The new reader (docs/design/reader-redesign/build/TESTS.md § 7): the package checks, the state page's fixtures,
+  # the switch off and on, the compare script's own test, every fixture booting on the state page, and on a
+  # redesign pull request the old reader drawn pixel for pixel as before (COMPARE.md § 8, § 10).
+  new-reader:
+    needs: changes
+    if: ${{ needs.changes.outputs.newreader == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      # A pull request's HEAD is its merge commit and HEAD^1 the base (job `changes`): the old reader's "before".
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Package check, every reference resolves
+        working-directory: .
+        run: python3 -I docs/design/reader-redesign/build/check/check-refs.py
+      - name: Package check, every fixture validates
+        working-directory: .
+        run: node docs/design/reader-redesign/build/check/validate-fixtures.mjs
+      - name: Package check, STATES.md matches states.json
+        working-directory: .
+        run: python3 -I docs/design/reader-redesign/build/check/make-states-md.py --check
+      - uses: ./.github/actions/prepare
+        id: prepare
+        with:
+          browsers: chromium
+      - name: The state page's fixtures
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node --test scripts/reader-states/fixtures.test.mjs
+      - name: The switch is off by default and works on and off
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-off.mjs
+      - name: The place is shared by the old and the new reader (P13)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-place.mjs
+      - name: The compare script tests itself
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --self-test --out /tmp/compare-self-test
+      - name: Start the state page
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          node scripts/reader-states/serve.mjs --port 3210 > /tmp/serve-3210.log 2>&1 &
+          for i in $(seq 1 50); do curl -sf -o /dev/null http://127.0.0.1:3210/reader && break; sleep 0.2; done
+      - name: Every fixture boots
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --boot --out artifacts/new-reader/boot
+      # One step per finished slice ("Compare S1", …) joins here; none exists in S0.
+      - name: Old reader unchanged (COMPARE.md § 8)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') }}
+        working-directory: .
+        run: |
+          C=docs/design/reader-redesign/build/compare
+          old() { node $C/compare.cjs --frames $C/old-reader.json --states $C/old-reader.json --no-require-assertions "$@"; }
+          git worktree add --detach ../tinct-before HEAD^1
+          (cd ../tinct-before/app && npm ci && CI=true npm run build)
+          node app/scripts/reader-states/serve.mjs --dist ../tinct-before/app/dist --port 3211 > /tmp/serve-3211.log 2>&1 &
+          for i in $(seq 1 50); do curl -sf -o /dev/null http://127.0.0.1:3211/reader && break; sleep 0.2; done
+          old --base http://127.0.0.1:3211/reader --snapshot /tmp/old-before
+          old --base http://127.0.0.1:3211/reader --design /tmp/old-before --strict --out app/artifacts/new-reader/old-twice
+          old --base http://127.0.0.1:3210/reader --design /tmp/old-before --strict --out app/artifacts/new-reader/old-reader
+      - name: Save the compare reports
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        if: always()
+        with:
+          retention-days: 3
+          name: new-reader-compare
+          path: app/artifacts/new-reader
+
   ci-summary:
     if: ${{ always() }}
-    needs: [changes, app, reader-panels, library, profile-flow-sql, page-layout, margin-layout, reading-benchmark, audio-and-menu, publication]
+    needs: [changes, app, reader-panels, library, profile-flow-sql, page-layout, margin-layout, reading-benchmark, audio-and-menu, publication, new-reader]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -501,7 +574,7 @@ jobs:
           const on = (...names) => names.some(n => s[n] === 'true')
           // Which suites a job carries: it may be skipped only when none of them was needed.
           const carries = { 'reader-panels': on('panels'), library: on('signin', 'library'), 'profile-flow-sql': on('signin', 'library'), 'page-layout': on('shakespeare', 'typeset'),
-            'margin-layout': on('margin'), 'audio-and-menu': on('audio', 'featured'), app: true, 'reading-benchmark': true, publication: true }
+            'margin-layout': on('margin'), 'audio-and-menu': on('audio', 'featured'), app: true, 'reading-benchmark': true, publication: true, 'new-reader': on('newreader') }
           const problems = []
           if (needs.changes.result !== 'success') problems.push(`changes: ${needs.changes.result} (the suites could not be chosen)`)
           for (const [job, { result }] of Object.entries(needs)) {

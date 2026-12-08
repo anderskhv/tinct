@@ -23,6 +23,8 @@ import {
   LAB_PHONE_QUERY,
   readerBootUsesDefaultFace,
 } from './readerBoot'
+import { NEW_READER_KEY, NEW_READER_PARAM, newReaderOnFor } from './newReader/newReaderFlag'
+import { SHARED_READER_DEFAULT, SHARED_READER_PARAM } from './sharedReader/sharedReaderFlag'
 
 /** Inlined by scripts/readerBootScript.ts: books whose deep-link default is not modern-en. */
 declare const __READER_BOOT_PRIMARY_EXCEPTIONS__: Readonly<Record<string, string>>
@@ -50,6 +52,11 @@ try {
   if (location.pathname === '/reader') {
     const prefs = read(() => localStorage, READER_BOOT_PREFS_KEY)
     const root = document.documentElement
+    // The new reader's switch (newReader/newReaderFlag.ts), marked before the first paint. It needs the shared reader.
+    const query = new URLSearchParams(location.search)
+    if (newReaderOnFor(query.get(SHARED_READER_PARAM), null, SHARED_READER_DEFAULT) && newReaderOnFor(query.get(NEW_READER_PARAM), read(() => localStorage, NEW_READER_KEY))) {
+      root.setAttribute('data-new-reader', '1')
+    }
     const theme = readerBootTheme(
       prefs,
       typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches,

@@ -46,3 +46,11 @@ test('a check script runs its own check', () => {
 test('no changed files runs everything', () => {
   assert.deepEqual(run(), SUITES)
 })
+
+test('the new reader’s checks, state page and package run the new-reader suite', () => {
+  assert.deepEqual(run('app/scripts/check-new-reader-off.mjs'), ['newreader'])
+  assert.deepEqual(run('app/scripts/reader-states/harness.js', 'app/scripts/reader-states/canned/own/symposium.json'), ['newreader'])
+  assert.deepEqual(run('docs/design/reader-redesign/states/states.json', 'docs/design/reader-redesign/build/compare/compare.cjs'), ['newreader'])
+  assert.deepEqual(run('docs/design/reader-redesign/README.md', 'docs/design/reader-redesign/frames/03-reading/F021-rd-show.png'), [])
+  assert.deepEqual(run('app/src/lab/newReader/newReaderFlag.ts'), SUITES)
+})

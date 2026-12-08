@@ -28,7 +28,13 @@
      "newReader": false,
      "place": {
       "paragraph": 0
-     }
+     },
+     "steps": [
+      {
+       "do": "wait",
+       "ms": 1500
+      }
+     ]
     }
    }
   },
@@ -60,7 +66,13 @@
      "place": {
       "paragraph": 6
      },
-     "marks": "two-highlights"
+     "marks": "two-highlights",
+     "steps": [
+      {
+       "do": "wait",
+       "ms": 1500
+      }
+     ]
     }
    }
   },
@@ -91,7 +103,13 @@
      "newReader": false,
      "place": {
       "paragraph": 6
-     }
+     },
+     "steps": [
+      {
+       "do": "wait",
+       "ms": 1500
+      }
+     ]
     }
    }
   },
@@ -123,7 +141,13 @@
      "place": {
       "paragraph": 3
      },
-     "compareWith": "modern-en"
+     "compareWith": "modern-en",
+     "steps": [
+      {
+       "do": "wait",
+       "ms": 1500
+      }
+     ]
     }
    }
   },
@@ -156,6 +180,10 @@
       "paragraph": 0
      },
      "steps": [
+      {
+       "do": "wait",
+       "ms": 1500
+      },
       {
        "do": "click",
        "target": "[data-testid=\"lab-header-chapter\"]"
@@ -194,6 +222,10 @@
      },
      "steps": [
       {
+       "do": "wait",
+       "ms": 1500
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"lab-header-aa\"]"
       }
@@ -231,8 +263,16 @@
      },
      "steps": [
       {
+       "do": "wait",
+       "ms": 1500
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"lab-super\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 1500
       }
      ]
     }
@@ -267,6 +307,10 @@
       "paragraph": 0
      },
      "steps": [
+      {
+       "do": "wait",
+       "ms": 1500
+      },
       {
        "do": "select",
        "target": "p.lab-hearing-line",
@@ -313,6 +357,10 @@
      },
      "steps": [
       {
+       "do": "wait",
+       "ms": 1500
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"lab-v2-play\"]"
       },
@@ -351,7 +399,13 @@
      "newReader": false,
      "place": {
       "paragraph": 6
-     }
+     },
+     "steps": [
+      {
+       "do": "wait",
+       "ms": 1500
+      }
+     ]
     }
    }
   },
@@ -382,7 +436,13 @@
      "newReader": false,
      "place": {
       "paragraph": 6
-     }
+     },
+     "steps": [
+      {
+       "do": "wait",
+       "ms": 1500
+      }
+     ]
     }
    }
   },
@@ -413,7 +473,13 @@
      "newReader": false,
      "place": {
       "paragraph": 0
-     }
+     },
+     "steps": [
+      {
+       "do": "wait",
+       "ms": 1500
+      }
+     ]
     }
    }
   },
@@ -444,7 +510,13 @@
      "newReader": false,
      "place": {
       "paragraph": 0
-     }
+     },
+     "steps": [
+      {
+       "do": "wait",
+       "ms": 1500
+      }
+     ]
     }
    }
   },
@@ -475,7 +547,13 @@
      "newReader": false,
      "place": {
       "paragraph": 6
-     }
+     },
+     "steps": [
+      {
+       "do": "wait",
+       "ms": 1500
+      }
+     ]
     }
    }
   },
@@ -509,8 +587,16 @@
      },
      "steps": [
       {
+       "do": "wait",
+       "ms": 1500
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"lab-super\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 1500
       }
      ]
     }
@@ -543,7 +629,13 @@
      "newReader": false,
      "place": {
       "paragraph": 0
-     }
+     },
+     "steps": [
+      {
+       "do": "wait",
+       "ms": 1500
+      }
+     ]
     }
    }
   },
@@ -575,7 +667,13 @@
      "place": {
       "paragraph": 0
      },
-     "account": "guest"
+     "account": "guest",
+     "steps": [
+      {
+       "do": "wait",
+       "ms": 1500
+      }
+     ]
     }
    }
   },
@@ -606,7 +704,13 @@
      "newReader": false,
      "place": {
       "paragraph": 6
-     }
+     },
+     "steps": [
+      {
+       "do": "wait",
+       "ms": 1500
+      }
+     ]
     }
    }
   }

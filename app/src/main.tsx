@@ -31,6 +31,7 @@ import { installStaleChunkRecovery } from './utils/staleChunkRecovery'
 import { startMarginPreviewFrame } from './lab/marginPreview/marginPreviewFrame'
 import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnabled } from './lab/sharedReader/sharedReaderFlag'
 import { FREE_MODE } from './lab/freeMode/freeMode'
+import { applyNewReaderFromUrl, newReaderEnabled } from './lab/newReader/newReaderFlag'
 installStaleChunkRecovery()
 loadDesktopExperience()
 
@@ -66,6 +67,12 @@ const Root = isAdmin ? AdminApp : LabApp
 // loaded only on that page.
 const userBookHex = pathname === '/reader' ? userBookFromSearch(window.location.search) : null
 const sharedReader = pathname === '/reader' && sharedReaderEnabled(window.location.search)
+// The new reader's switch (docs/design/reader-redesign/build/FLAG.md): read once, here, and passed down.
+// Off unless this device turned it on (?newReader=1); it needs the shared reader.
+if (pathname === '/reader') applyNewReaderFromUrl()
+const newReader = sharedReader && newReaderEnabled((() => { try { return window.localStorage } catch { return null } })())
+// The head script marks <html> before the first paint; the native app has no head script.
+if (newReader) document.documentElement.setAttribute('data-new-reader', '1')
 // Read now, before the auth client can drop a lapsed session: Add a book tags
 // files with the account even when its sign-in has lapsed.
 const userBookOwner = userBookHex ? (readCachedSupabaseUser()?.id ?? null) : null
@@ -93,7 +100,7 @@ function framedByMarginHost(): boolean {
 
 const render = (marginPhone = false) => ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    {userBookHex ? <React.Suspense fallback={null}><UserBookReader hex={userBookHex} owner={userBookOwner} phone={phoneSurface()} sharedReader={sharedReader} /></React.Suspense> : isAdmin ? <React.Suspense fallback={null}><AdminApp /></React.Suspense> : FREE_MODE ? <LabApp sharedReader marginPhone={phoneSurface()} authToken={null} /> : sharedReader ? <LabApp sharedReader marginPhone={phoneSurface()} /> :<LabApp marginPhone={marginPhone || undefined} />}
+    {userBookHex ? <React.Suspense fallback={null}><UserBookReader hex={userBookHex} owner={userBookOwner} phone={phoneSurface()} sharedReader={sharedReader} newReader={newReader} /></React.Suspense> : isAdmin ? <React.Suspense fallback={null}><AdminApp /></React.Suspense> : FREE_MODE && newReader ? <LabApp sharedReader newReader marginPhone={phoneSurface()} authToken={null} /> : FREE_MODE ? <LabApp sharedReader marginPhone={phoneSurface()} authToken={null} /> : sharedReader ? <LabApp sharedReader newReader={newReader} marginPhone={phoneSurface()} /> :<LabApp marginPhone={marginPhone || undefined} />}
   </React.StrictMode>,
 )
 

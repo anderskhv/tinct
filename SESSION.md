@@ -5,6 +5,8 @@
 
 > This file is a current-state snapshot, not a changelog. Fully overwrite it at the end of each session. Git log has the history.
 
+> **Reader redesign — 8 Dec 2026:** the new reader is being built in slices behind the device switch `tinct:new-reader` (`/reader?newReader=1`, off for everyone). Package, rules and evidence: `docs/design/reader-redesign/` (start with `README.md`; progress in `PROGRESS.md`, open choices in `QUESTIONS.md`). Slice S0 (switch, tokens, state page, compare in CI) is the first release.
+
 ---
 
 ## Deployed
