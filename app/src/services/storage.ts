@@ -153,16 +153,19 @@ export const ADD_BOOK_IDB_NAME = 'tinct-addbook'
 /** IndexedDB database of own books' covers read from the account (lab/userBook/ownCovers.ts). */
 export const ADD_BOOK_COVERS_IDB_NAME = 'tinct-addbook-covers'
 
+/** A localStorage key sign-out removes: Tinct's `tinct:` / `tinct-` namespace minus the device-level keys above. */
+export function isLocalUserDataKey(key: string): boolean {
+  if (PRESERVED_KEYS.has(key)) return false
+  return key.startsWith('tinct:') || key.startsWith('tinct-')
+}
+
 export function clearLocalUserData(): void {
   try {
     const toRemove: string[] = []
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i)
       if (!key) continue
-      if (PRESERVED_KEYS.has(key)) continue
-      if (key.startsWith('tinct:') || key.startsWith('tinct-')) {
-        toRemove.push(key)
-      }
+      if (isLocalUserDataKey(key)) toRemove.push(key)
     }
     for (const key of toRemove) localStorage.removeItem(key)
   } catch (e) {

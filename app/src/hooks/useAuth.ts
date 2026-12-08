@@ -6,6 +6,7 @@ import { useState, useEffect, useCallback } from 'react'
 import type { User, Session } from '@supabase/supabase-js'
 import { supabase, isSupabaseConfigured } from '../services/supabase'
 import { clearLocalUserData } from '../services/storage'
+import { sealReaderDataForSignOut } from '../services/signOutSeal'
 import type { UserProfile } from '../types'
 import { getAttributionPayload } from '../utils/attribution'
 import { trackEvent } from '../utils/analytics'
@@ -223,6 +224,8 @@ export function useAuth(): UseAuthReturn {
     // cookie after logout locks the marketing page.
     // Highlights and chat waiting for their debounce reach the account before the device copy is wiped.
     await flushBeforeSignOut()
+    // Nothing on this page writes reader data after this (services/signOutSeal.ts).
+    sealReaderDataForSignOut()
     clearSignedInCookie()
     await supabase.auth.signOut()
     clearLocalUserData()
