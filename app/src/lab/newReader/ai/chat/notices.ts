@@ -23,7 +23,7 @@ export const NR_CHAT_INTERRUPTED = new LabChatError().message
 /** Every line production words for the reader: the answer's failures and the companion's own notices. */
 const WORDED = new Set<string>([
   ...['interrupted', 'allowance_used', 'rate_limit_error', 'overloaded_error', 'authentication_error', 'ai_resting'].map(type => new LabChatError(type).message),
-  ...Object.values(LAB_COPY).filter((value): value is string => typeof value === 'string'),
+  ...(Object.values(LAB_COPY) as unknown[]).filter((value): value is string => typeof value === "string"),
 ])
 
 /**
