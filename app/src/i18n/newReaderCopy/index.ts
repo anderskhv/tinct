@@ -4,17 +4,19 @@ import { NR_COPY_S1 } from './s1'
 import { NR_COPY_S2 } from './s2'
 import { NR_COPY_S3 } from './s3'
 import { NR_COPY_S4 } from './s4'
+import { NR_COPY_S4B } from './s4b'
 import { NR_COPY_S5 } from './s5'
 import { NR_COPY_S6 } from './s6'
 import { NR_COPY_S7 } from './s7'
 
-export const NEW_READER_COPY_BY_SLICE = { S1: NR_COPY_S1, S2: NR_COPY_S2, S3: NR_COPY_S3, S4: NR_COPY_S4, S5: NR_COPY_S5, S6: NR_COPY_S6, S7: NR_COPY_S7 } as const
+export const NEW_READER_COPY_BY_SLICE = { S1: NR_COPY_S1, S2: NR_COPY_S2, S3: NR_COPY_S3, S4: { ...NR_COPY_S4, ...NR_COPY_S4B }, S5: NR_COPY_S5, S6: NR_COPY_S6, S7: NR_COPY_S7 } as const
 
 export const NEW_READER_COPY = {
   ...NR_COPY_S1,
   ...NR_COPY_S2,
   ...NR_COPY_S3,
   ...NR_COPY_S4,
+  ...NR_COPY_S4B,
   ...NR_COPY_S5,
   ...NR_COPY_S6,
   ...NR_COPY_S7,

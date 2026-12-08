@@ -307,7 +307,7 @@ import { liveCardFollowupTurns, PHONE_CARD_NAMES, phoneCardName, PhoneCharacterB
 import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
-import { NewReaderSeamContext, newReaderCore } from './newReaderSeam'
+import { NewReaderSeamContext, newReaderChatTalk, newReaderCore } from './newReaderSeam'
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 
 const PHONE_QUERY = LAB_PHONE_QUERY
@@ -601,6 +601,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The new reader's core (newReaderSeam.ts): loaded by main.tsx before the first render when the switch is on.
   // Null with the switch off, so every branch point below keeps today's reader.
   const nr = newReader ? newReaderCore() : null
+  // The new reader's chat and Talk (newReader/ai/chat, slice S4 part b): drawn in place of LabAskPane and the voice
+  // surfaces with the same engines and handlers. Null with the switch off.
+  const nrChat = nr ? newReaderChatTalk() : null
   // Back from Checkout without paying: the buyer's own session is ended at once, so the
   // book is not held from other buyers until it lapses (the Worker checks it is theirs).
   useEffect(() => {
@@ -1260,6 +1263,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Desktop only: the panel collapsed to the corner pill. Rendering state; it
   // never touches the session or the reader's place.
   const [callMinimized, setCallMinimized] = useState(false)
+  // The new reader: a chapter move Talk made, kept for its "moved to chapter {n} · undo" line (NEW-BEHAVIOUR.md N-39).
+  const [nrTalkMove, setNrTalkMove] = useState<{ chapter: number; from: { chapter: number; paragraphIndex: number; wordIndex: number } } | null>(null)
   // The paragraph the conversation is about, tinted on the desktop page.
   const [callParagraph, setCallParagraph] = useState<number | null>(null)
   // True from the moment the reader asks for a call until the session reports
@@ -5267,6 +5272,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       chapters: book.chapters,
     })
     if (resolved.chapterChanged) {
+      if (nr && callOpenRef.current) setNrTalkMove({ chapter: resolved.chapterNumber, from: { chapter: book.chapterNumber, paragraphIndex: placeRef.current.paragraphIndex, wordIndex: placeRef.current.wordIndex ?? 0 } })
       if (resolved.chapterNumber > book.chapterNumber) {
         if (!temporaryHold) markChapterFinished(book.chapterNumber)
       }
@@ -5918,6 +5924,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [ask, restoreCallAnchor, resumeListenAfterAsk])
 
   endCallRef.current = endCall
+  useEffect(() => { if (!callOpen) setNrTalkMove(null) }, [callOpen])
 
   // A guest's two-minute Talk trial ran out: the call closes (its place given
   // back) and the account sheet opens; closing the sheet returns to reading
@@ -7185,8 +7192,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
 
   // The chat's thread and composer: the desktop panel, the phone's Chat sheet, or (margin mode) the Chat card.
+  // The new reader draws its chat (newReader/ai/chat, N-32) with exactly these props.
+  const AskPane = nrChat ? nrChat.NrChatPanel : LabAskPane
   const askPaneElement = (
-          <WithDraft store={draftStore}>{draft => <LabAskPane
+          <WithDraft store={draftStore}>{draft => <AskPane
             focusTurnId={readingChatFocusTurn(ask.turns, contentsConversation)}
             onBackToContents={contentsConversation ? returnToContents : undefined}
             dictationState={dictation.state}
@@ -7209,7 +7218,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             }}
             onRetry={ask.retryTyped}
             notice={dictation.notice || ask.notice}
-            onDone={marginPhone ? undefined : () => { dictation.stop(); closePhoneAsk() }}
+            onDone={marginPhone && !nrChat ? undefined : () => { dictation.stop(); closePhoneAsk() }}
             phoneSheet={!!phoneAsk}
             embeddedPhoneCard={!!(marginPhone && phoneAsk)}
             composerPlaceholder={marginPhone && phoneAsk ? `Ask about ${paintedChapterLabel || book.chapterLabel || book.bookTitle}…` : undefined}
@@ -7223,6 +7232,36 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           />}</WithDraft>
   )
 
+
+  // The new reader's Talk (newReader/ai/talk; N-38, N-39): the call's view and production's handlers. A guest whose two
+  // minutes are used sees it in the Talk panel, not in the account sheet.
+  const nrTalkTrial = !!nrChat && accountPrompt?.action === 'voice'
+  const nrTalkElement = (phone: boolean) => nrChat && <nrChat.NrTalkPanel
+    phone={phone}
+    view={callView}
+    getAssistantLevel={ask.getAssistantLevel}
+    reducedMotion={reducedMotion}
+    notice={ask.notice}
+    onMuteToggle={toggleCallMute}
+    onEnd={() => { if (nrTalkTrial) closeAccountPrompt(); if (callOpen) endCall() }}
+    onReconnect={reconnectCall}
+    talkSpeed={ask.talkSpeed}
+    onTalkSpeedChange={ask.setTalkSpeed}
+    minimized={callMinimized && !nrTalkTrial}
+    onMinimize={() => setCallMinimized(true)}
+    onExpand={() => setCallMinimized(false)}
+    turns={ask.turns}
+    moved={nrTalkMove ? { chapter: nrTalkMove.chapter, onUndo: () => {
+      const from = nrTalkMove.from
+      setNrTalkMove(null)
+      void goToChapter(from.chapter, 'start', false, { paragraphIndex: from.paragraphIndex, wordIndex: from.wordIndex })
+    } } : null}
+    trialEnded={nrTalkTrial ? {
+      createHref: labSignInHref('create', signInReturnTo, 'save_place'),
+      signInHref: labSignInHref('signin', signInReturnTo, 'save_place'),
+      onFollow: () => rememberSignInBook(book.bookTitle),
+    } : null}
+  />
 
   /** The open card's body: the passage, what the action shows, and the follow-up line. */
   const leaveSelectionInfo = (showActions = false) => {
@@ -8766,7 +8805,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           {nrSpreadLeaves && nr && <nr.NrLeafTurn turn={pageTurn} />}
         </div>
         )}
-        {desktopVoiceOpen && !callMinimized && (
+        {nrChat && !showPhoneChrome && (desktopVoiceOpen || nrTalkTrial) && nrTalkElement(false)}
+        {desktopVoiceOpen && !callMinimized && !nrChat && (
           <LabVoiceDesktopPanel
             view={callView}
             context={talkContext}
@@ -8781,7 +8821,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             onTalkSpeedChange={ask.setTalkSpeed}
           />
         )}
-        {desktopVoiceOpen && callMinimized && (
+        {desktopVoiceOpen && callMinimized && !nrChat && (
           <LabVoicePill
             view={callView}
             getAssistantLevel={ask.getAssistantLevel}
@@ -9098,7 +9138,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         <button type="button" onClick={() => setAudioUnavailableNotice(false)} aria-label="Dismiss audio notice">×</button>
       </div>}
       <LabAccountSheet
-        open={accountPrompt !== null && !TRY_DEMO && (!FREE_MODE || freeModeAllowsAccountPrompt(accountPrompt.action))}
+        open={accountPrompt !== null && !TRY_DEMO && (!FREE_MODE || freeModeAllowsAccountPrompt(accountPrompt.action)) && !nrTalkTrial}
         action={accountPrompt?.action ?? 'chat'}
         returnTo={signInReturnTo}
         onClose={closeAccountPrompt}
@@ -9244,12 +9284,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           }} />}
         </Card>
       })()}
-      {marginPhone && phoneAsk && (
+      {marginPhone && phoneAsk && nrChat && askPaneElement}
+      {marginPhone && phoneAsk && !nrChat && (
         <LabPhoneCard label="Chat" kind="chat" closeLabel="Close chat" onClose={() => { dictation.stop(); closePhoneAsk() }}>
           {askPaneElement}
         </LabPhoneCard>
       )}
-      {marginPhone && callFullScreen && (
+      {marginPhone && (callFullScreen || nrTalkTrial) && nrTalkElement(true)}
+      {marginPhone && callFullScreen && !nrChat && (
         <LabPhoneCard label={phoneCardLabel(ui('card.talk'))} kind="talk" onClose={endCall}>
           <PhoneTalkFrame>{orbSize => (
             <LabVoiceCall

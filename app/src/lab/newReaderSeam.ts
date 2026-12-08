@@ -9,6 +9,7 @@
  */
 import { createContext, useContext } from 'react'
 import type { NrCoreModule, NrSeam } from './newReader/core/seam'
+import type { NrChatTalkModule } from './newReader/ai/chat/module'
 
 /** The new reader's seam for the open book; `null` whenever the switch is off. */
 export const NewReaderSeamContext = createContext<NrSeam | null>(null)
@@ -28,8 +29,10 @@ export function loadNewReaderCore(): Promise<NrCoreModule | null> {
   if (!loading) {
     // The initials table is asked for beside the core, not after it: one round trip, not two (V3).
     const initials = import('./newReader/initials/initials.json').catch(() => null)
+    // Chat and Talk (slice S4 part b) come beside the core, so the t's chat and Talk are ready with the first paint.
+    const chatTalk = loadNewReaderChatTalk()
     loading = import('./newReader/core')
-      .then(async module => { await initials; await module.prepareNewReaderCore(); loadedCore = module; return module })
+      .then(async module => { await initials; await chatTalk; await module.prepareNewReaderCore(); loadedCore = module; return module })
       .catch(() => null)
   }
   return loading
@@ -38,4 +41,20 @@ export function loadNewReaderCore(): Promise<NrCoreModule | null> {
 /** The loaded core, or `null` (not asked for, still loading, or failed). Read once per render by LabApp. */
 export function newReaderCore(): NrCoreModule | null {
   return loadedCore
+}
+
+let loadedChatTalk: NrChatTalkModule | null = null
+let loadingChatTalk: Promise<NrChatTalkModule | null> | null = null
+
+/** Loads the new reader's chat and Talk (newReader/ai/chat, slice S4 part b) once; a failed load leaves production's. */
+export function loadNewReaderChatTalk(): Promise<NrChatTalkModule | null> {
+  loadingChatTalk ??= import('./newReader/ai/chat')
+    .then(module => { loadedChatTalk = module; return module })
+    .catch(() => null)
+  return loadingChatTalk
+}
+
+/** The loaded chat and Talk, or `null`. Read once per render by LabApp, only when the core is on. */
+export function newReaderChatTalk(): NrChatTalkModule | null {
+  return loadedChatTalk
 }

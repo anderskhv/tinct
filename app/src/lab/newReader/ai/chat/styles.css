@@ -1,0 +1,271 @@
+/* The new reader, slice S4 part b: chat and its ask field (NEW-BEHAVIOUR.md N-32, N-40; DESIGN-RULES.md 9.2–9.2c,
+   11.10, 12.1). Every rule starts with [data-new-reader="1"] and uses nr- classes and --nr- tokens (build/FLAG.md § 5).
+   Loaded with ai/chat (index.ts), which arrives with the new reader's lazy chunk. */
+
+/* ── The panel: the shell's paper (rule 9.2c), its radius inherited, so bar, joins and panel are one colour ─────── */
+[data-new-reader="1"] .nr-chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--nr-panel);
+  color: var(--nr-ink);
+  font: 15px/21px var(--nr-font-ui);
+}
+[data-new-reader="1"] .nr-chat.is-desktop { height: 100%; border-radius: inherit; }
+[data-new-reader="1"] .nr-panel[data-panel="chat"] .nr-panel-body { overflow: hidden; }
+
+/* The head: "⁂ chat" in small caps, – and × at its right (reference .lb2). */
+[data-new-reader="1"] .nr-chat-head {
+  display: flex;
+  align-items: baseline;
+  flex: none;
+  padding: 15px 20px 10px;
+  border-bottom: 1px solid var(--nr-label-line);
+  font: 400 var(--nr-type-label-panel-size) var(--nr-font-book);
+  letter-spacing: var(--nr-type-label-panel-track);
+  font-variant: small-caps;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-ai-label { text-transform: lowercase; white-space: nowrap; }
+[data-new-reader="1"] .nr-ai-label-mark {
+  color: var(--nr-accent);
+  letter-spacing: 0;
+  margin-right: .55em;
+  font-size: 15px;
+  font-variant: normal;
+}
+/* The space between ⁂ and the word is there for the DOM's text ("⁂ Chat"); the mark's margin draws the gap. */
+[data-new-reader="1"] .nr-ai-label-gap { font-size: 0; letter-spacing: 0; }
+[data-new-reader="1"] .nr-chat-tools {
+  margin-left: auto;
+  display: flex;
+  /* "–  ×": two spaces of the bar's 16 px system face between them (reference .lb2 .tools). */
+  gap: 9px;
+  letter-spacing: 0;
+  font: 16px var(--nr-font-ui);
+  font-variant: normal;
+  color: var(--nr-placeholder);
+}
+[data-new-reader="1"] .nr-chat-tool {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  line-height: normal;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ── The thread (reference .thread, .div, .q, .a) ─────────────────────────────────────────────────────────────── */
+[data-new-reader="1"] .nr-chat-thread {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 20px 0;
+  font: 400 var(--nr-type-card-body-size)/var(--nr-type-card-body-line) var(--nr-font-book);
+  color: var(--nr-ink);
+  scrollbar-width: none;
+}
+[data-new-reader="1"] .nr-chat-thread::-webkit-scrollbar { display: none; }
+[data-new-reader="1"] .nr-chat-older {
+  display: block;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+  font: 13.5px var(--nr-font-ui);
+  color: var(--nr-meta);
+  cursor: pointer;
+}
+[data-new-reader="1"] .nr-chat-divider {
+  margin: 2px 0 12px;
+  text-align: center;
+  font: 400 var(--nr-type-label-size) var(--nr-font-book);
+  letter-spacing: .16em;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-chat-turn.is-question { margin: 0 0 8px 34px; }
+[data-new-reader="1"] .nr-chat-passage {
+  margin: 0 0 4px;
+  font: italic 400 15px/1.4 var(--nr-font-book);
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-chat-question {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--nr-r-bubble);
+  background: var(--nr-bubble);
+  font-style: italic;
+  color: var(--nr-ink-note);
+  white-space: pre-wrap;
+}
+[data-new-reader="1"] .nr-chat-answer { margin: 0 0 14px; }
+[data-new-reader="1"] .nr-chat-answer :is(p, li) { margin: 0 0 7px; }
+[data-new-reader="1"] .nr-chat-answer .lab-markdown { display: contents; }
+[data-new-reader="1"] .nr-chat-answer :is(ul, ol) { margin: 0 0 7px; padding-left: 1.2em; }
+[data-new-reader="1"] .nr-chat-quote { font-style: italic; }
+/* The answer as it arrives: a caret after its last word (F194; N-31). */
+[data-new-reader="1"] .nr-chat-answer.is-live > :last-child > :last-child::after,
+[data-new-reader="1"] .nr-chat-answer.is-live > p:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 1.5px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: var(--nr-ink);
+}
+
+/* Waiting: the ⁂ and three dots, the last wait line under them (M-28; F193, F195). */
+[data-new-reader="1"] .nr-wait-dots {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  color: var(--nr-accent);
+  font: 20px var(--nr-font-book);
+}
+[data-new-reader="1"] .nr-wait-dots i { font-style: normal; color: var(--nr-meta); opacity: .7; }
+[data-new-reader="1"] .nr-wait-dots i:nth-child(3) { opacity: .45; }
+[data-new-reader="1"] .nr-wait-dots i:nth-child(4) { opacity: .25; }
+[data-new-reader="1"] .nr-wait-line { margin: 0 0 7px; font-style: italic; color: var(--nr-meta); }
+
+/* ── Quiet lines (rule 12.1): italic serif in meta grey, a small-caps teal link ─────────────────────────────────── */
+[data-new-reader="1"] .nr-quiet-line {
+  margin: 10px 2px 0;
+  font: italic 400 15px/1.45 var(--nr-font-book);
+  color: var(--nr-meta);
+  text-align: left;
+}
+[data-new-reader="1"] .nr-chat-answer.is-failed .nr-quiet-line { margin-top: 10px; }
+[data-new-reader="1"] .nr-quiet-link {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: 400 14.5px var(--nr-font-book);
+  font-style: normal;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  letter-spacing: .12em;
+  color: var(--nr-accent);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* ── The foot: the field, 18 px above the panel's foot (reference .footask) ─────────────────────────────────────── */
+[data-new-reader="1"] .nr-chat-foot { flex: none; padding: 24px 20px 18px; }
+[data-new-reader="1"] .nr-chat.has-thread .nr-chat-foot { padding-top: 12px; }
+
+/* ── The ask field (reference .askf, .askf.big) ─────────────────────────────────────────────────────────────────── */
+[data-new-reader="1"] .nr-ask-field { position: relative; }
+[data-new-reader="1"] .nr-ask-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  height: 42px;
+  margin: 0;
+  padding: 9px 94px 9px 14px;
+  border: 1px solid var(--nr-field-line);
+  border-radius: var(--nr-r-field);
+  background: var(--nr-field-fill);
+  color: var(--nr-ink-note);
+  font: italic 400 16px/22px var(--nr-font-book);
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+[data-new-reader="1"] .nr-ask-field.is-big .nr-ask-input { min-height: 48px; height: 48px; padding-top: 12px; padding-bottom: 12px; border-radius: 18px; }
+[data-new-reader="1"] .nr-ask-input::placeholder { color: var(--nr-placeholder); font: italic 400 15.5px/22px var(--nr-font-book); opacity: 1; }
+[data-new-reader="1"] .nr-ask-field.is-big .nr-ask-input::placeholder { font-size: 17px; }
+/* The caret is the field's focus (the frames draw the focused field so, F193–F195); no ring over its line. */
+[data-new-reader="1"] .nr-ask-field .nr-ask-input:is(:focus, :focus-visible) { outline: none; box-shadow: none; }
+[data-new-reader="1"] .nr-dictation-status {
+  position: absolute;
+  left: 15px;
+  right: 94px;
+  top: 10px;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: italic 400 15.5px/22px var(--nr-font-book);
+  color: var(--nr-placeholder);
+}
+[data-new-reader="1"] .nr-ask-field.is-big .nr-dictation-status { top: 13px; font-size: 17px; }
+[data-new-reader="1"] .nr-ask-field.is-recording .nr-dictation-status { color: var(--nr-ink); font-style: normal; }
+[data-new-reader="1"] .nr-ask-buttons {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-ask-field:has(.nr-ask-attachment) .nr-ask-buttons { top: auto; bottom: 11px; transform: none; }
+[data-new-reader="1"] .nr-ask-button {
+  appearance: none;
+  display: block;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+[data-new-reader="1"] .nr-ask-button:disabled { cursor: default; }
+[data-new-reader="1"] .nr-ask-button svg { display: block; width: 18px; height: 18px; }
+[data-new-reader="1"] .nr-ask-button.is-stop { width: auto; padding: 6px 12px 6px 0; }
+[data-new-reader="1"] .nr-ask-button.is-stop i { display: block; width: 14px; height: 14px; border-radius: 3px; background: var(--nr-end-call); }
+[data-new-reader="1"] .nr-ask-field.is-writing .nr-ask-buttons { opacity: .4; }
+[data-new-reader="1"] .nr-ask-attachment {
+  margin: 0 0 6px;
+  padding-left: 10px;
+  border-left: 2px solid var(--nr-field-line);
+  font: italic 400 15px/1.4 var(--nr-font-book);
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-ask-attachment-remove { border: 0; background: none; color: var(--nr-placeholder); cursor: pointer; }
+[data-new-reader="1"] .nr-quiet-line.is-under-field { margin-top: 10px; }
+
+/* ── Phone: a bottom card over the sheet scrim (rule 7.5; reference .psheet.r5) ─────────────────────────────────── */
+[data-new-reader="1"] .nr-chat-layer.is-phone { position: fixed; inset: 0; z-index: 60; }
+[data-new-reader="1"] .nr-chat-scrim { position: absolute; inset: 0; background: var(--nr-scrim-sheet); }
+[data-new-reader="1"] .nr-chat.is-phone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: calc(100% - 140px);
+  padding: 10px 22px 26px;
+  border-radius: var(--nr-r-sheet-tool) var(--nr-r-sheet-tool) 0 0;
+  background: var(--nr-sheet);
+  box-shadow: var(--nr-sh-sheet);
+  font-family: var(--nr-font-book);
+}
+[data-new-reader="1"] .nr-chat-grab { flex: none; padding: 0 0 10px; }
+[data-new-reader="1"] .nr-chat-grab.is-button { appearance: none; display: block; width: 100%; margin: 0; border: 0; background: none; cursor: pointer; }
+[data-new-reader="1"] .nr-chat-grab span { display: block; width: 38px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--nr-grab); }
+[data-new-reader="1"] .nr-chat.is-phone .nr-chat-head {
+  padding: 0 0 10px;
+  font-size: 14px;
+  letter-spacing: .14em;
+  align-items: baseline;
+}
+[data-new-reader="1"] .nr-chat.is-phone .nr-ai-label-mark { margin-right: 7px; font-size: 16px; }
+[data-new-reader="1"] .nr-chat.is-phone .nr-chat-tools { font-size: 18px; }
+[data-new-reader="1"] .nr-chat.is-phone .nr-chat-thread { padding: 12px 0 0; }
+[data-new-reader="1"] .nr-chat.is-phone .nr-chat-foot { padding: 12px 0 0; }
