@@ -7,7 +7,6 @@
     {"name": "book title in the top bar", "selector": "[data-testid=\"nr-header-title\"]", "text": "Great Expectations", "box": {"x": 22, "y": 60, "width": 131.25, "height": 22}},
     {"name": "chapter in the top bar", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Chapter 1 ∨", "box": {"x": 172.5, "y": 57.5, "width": 110.75, "height": 27}},
     {"name": "progress line", "selector": "[data-testid=\"nr-progress\"]", "text": "page 1 of 24 · 0% of chapter", "box": {"x": 0, "y": 801, "width": 390, "height": 17}},
-    {"name": "text region", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 26, "y": 112, "width": 338, "height": 627}, "attrs": {"data-compare": "flow"}},
     {"name": "the wait page stands in for the page (STATE-PAGE § 6, nr-modern-wait)", "selector": "[data-testid=\"nr-modern-wait\"]", "count": 1},
     {"name": "label", "selector": "[data-testid=\"nr-modern-wait\"] [data-testid=\"nr-modern-wait-label\"]", "text": "modern english · ai"},
     {"name": "the line", "selector": "[data-testid=\"nr-modern-wait\"] [data-testid=\"nr-modern-wait-title\"]", "text": "Writing this page. About 2 minutes."},

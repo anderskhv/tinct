@@ -64,3 +64,237 @@
   background: var(--nr-paper);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-argument:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }
+
+/* ── Modern English being written (measurements.md "Edition control and Modern English waiting"; N-53) ──────────── */
+/* The wait stands on the right-hand page's text block (spread), or the phone page's; the left page stays blank. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-wait {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--nr-ink);
+  font-family: var(--nr-font-book);
+  pointer-events: auto;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-wait.is-page {
+  top: var(--nr-text-top);
+  bottom: 65px;
+  left: calc(50% + var(--nr-margin-inner));
+  right: var(--nr-margin-outer);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-wait.is-phone {
+  position: fixed;
+  top: calc(var(--nr-safe-top) + 62px);
+  bottom: 60px;
+  left: 26px;
+  right: 26px;
+  background: var(--nr-paper);
+}
+/* The page under the wait carries no text of its own while it waits. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface]:has(> .nr-modern-wait) > .lab-passage { visibility: hidden; }
+[data-new-reader="1"] .nr-modern-wait-inner { width: 100%; }
+[data-new-reader="1"] .nr-modern-wait-label {
+  margin: 0;
+  font: 400 13px var(--nr-font-book);
+  letter-spacing: 3.12px;
+  text-transform: lowercase;
+  font-variant: small-caps;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-modern-wait-book { margin: 22px 0 0; font: 500 38px / 1.1 var(--nr-font-book); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-modern-wait-chapter { margin: 4px 0 0; font: italic 400 20px var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-modern-wait-title { margin: 40px 0 0; font: italic 400 18px var(--nr-font-book); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-modern-wait-bar { width: 240px; height: 2px; margin: 12px auto 0; background: #d8cfbd; }
+[data-new-reader="1"] .nr-modern-wait-bar > span { display: block; height: 100%; background: var(--nr-ink); }
+[data-new-reader="1"] .nr-modern-wait-count { margin: 10px 0 0; font: 400 13px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-wait button.nr-modern-original {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 46px 0 0;
+  cursor: pointer;
+  font: 400 15px var(--nr-font-book);
+  letter-spacing: 2.4px;
+  text-transform: lowercase;
+  font-variant: small-caps;
+  color: var(--nr-accent);
+}
+[data-new-reader="1"] .nr-modern-wait-note { margin: 6px 0 0; font: italic 400 15px var(--nr-font-book); color: var(--nr-meta); }
+/* "modern english is ready · switch" in the progress line's place (F300). */
+[data-new-reader="1"] .nr-modern-ready {
+  font: 400 15px var(--nr-font-book);
+  letter-spacing: .12em;
+  text-transform: lowercase;
+  font-variant: small-caps;
+  color: var(--nr-chrome-2, var(--nr-meta));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-ready button.nr-modern-switch {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: lowercase;
+  font-variant: small-caps;
+  color: var(--nr-accent);
+}
+[data-new-reader="1"] :is(.nr-modern-original, .nr-modern-switch):focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }
+/* The ready line is a little taller than the progress figures it replaces: 21.75px, centred where they stand (F300). */
+[data-new-reader="1"] .nr-foot.is-desktop:has(.nr-modern-ready) { height: 21.75px; margin-top: -3.75px; align-items: center; }
+
+/* ── The edition panel (STATES.md F295; the reference's .hang.edp8 rows) ─────────────────────────────────────────── */
+[data-new-reader="1"] .nr-scrim.is-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--nr-header-h);
+  bottom: 0;
+  z-index: 39;
+  background: var(--nr-scrim-panel);
+}
+[data-new-reader="1"] .nr-edition-panel { padding: 8px 0 10px; font: 400 15px / 1.4 var(--nr-font-ui); }
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-edition-row {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 62px;
+  margin: 0;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(106,98,86,.12);
+  border-radius: 0;
+  background: none;
+  color: var(--nr-ink);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+[data-new-reader="1"] .nr-edition-text { display: grid; gap: 1px; }
+[data-new-reader="1"] .nr-edition-label { font: 400 17px var(--nr-font-book); letter-spacing: .1em; font-variant: small-caps; text-transform: lowercase; color: var(--nr-ink); }
+[data-new-reader="1"] .nr-difficulty { font: 400 13px var(--nr-font-book); letter-spacing: .12em; font-variant: small-caps; text-transform: lowercase; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-edition-tick { margin-left: auto; width: 18px; flex: none; text-align: right; color: var(--nr-accent); font-size: 16px; }
+[data-new-reader="1"] .nr-edition-note { margin: 6px 18px 0; font: italic 400 13px / 1.45 var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-edition-row:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: -2px; }
+/* While a desktop panel is open the bar is the panel's paper: its controls read #4a443a at .55, the open one in ink
+   (measurements.md "Desktop header", F112/F111). Written here for the edition panel; S2's panels share it. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-dot, .nr-header-chapter, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t) {
+  color: var(--nr-chrome-open);
+  opacity: .55;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-play) { opacity: 1; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop [aria-expanded="true"] { color: var(--nr-ink); opacity: 1; }
+/* Open, the edition part stands against the chapter: the frame draws no room between them (F295). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-edition[aria-expanded="true"] { margin-left: 0; }
+
+/* ── A reader's own PDF (N-63; F332): the source line in the primer line's place ──────────────────────────────── */
+[data-new-reader="1"] .nr-pdf-source {
+  margin: calc(14px * var(--u) * var(--nr-scale)) 0 0;
+  font: 400 calc(13px * var(--nr-scale)) var(--nr-font-book);
+  line-height: normal;
+  letter-spacing: .16em;
+  text-transform: lowercase;
+  font-variant: small-caps;
+  color: var(--nr-meta);
+}
+/* Its bar: "Symposium · The Gathering ∨" with no edition part; the ∨ hangs after the name, outside its box (F332). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-book-id^="userbook-"] .nr-header.is-desktop .nr-header-chapter { position: relative; margin-right: 19px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-book-id^="userbook-"] .nr-header.is-desktop .nr-header-chapter .nr-header-chevron { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: 6px; }
+
+/* ── Compare as an aligned spread (DESIGN-RULES.md 16.1; NEW-BEHAVIOUR.md N-59; measurements.md "Compare") ─────── */
+/* Production's aligned rows: the stage of the original column lays its paragraphs into the shared grid, row by row,
+   beside their modern partners (lab.css .is-aligned-compare); the core's block stage would make it one tall cell. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-page-wrap[data-nr-surface] .lab-book.is-aligned-compare .lab-hearing-stage { display: contents; }
+/* The head stands over the original page only; its twin over the modern page (F324). The initial does not float
+   into the aligned rows (a grid lays them out): it stands at the first line, and each column's first paragraph keeps
+   its room with a float of the initial's size. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-passage-header.nr-chapter-head {
+  max-width: calc((100% - var(--desktop-gutter, 100px)) / 2);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head > .nr-initial,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-head-twin > .nr-initial {
+  position: absolute;
+  float: none;
+  left: 0;
+  top: calc(100% + 38px * var(--u) * var(--nr-scale) + var(--dt) * var(--nr-scale));
+  margin: 0;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-head-twin {
+  position: absolute;
+  top: 0;
+  left: calc(100% + var(--desktop-gutter, 100px));
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+[data-new-reader="1"] .nr-head-chapter.is-twin {
+  position: relative;
+  top: -.14em;
+  margin: calc(32px * var(--u) * var(--nr-scale)) 0 -.28em;
+  padding: .14em 0 .14em .09em;
+  font: 600 calc(30px * var(--u) * var(--nr-scale)) / 1 var(--nr-font-book);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--nr-ink);
+}
+[data-new-reader="1"] .nr-head-twin .nr-primer-line .nr-head-link { text-transform: lowercase; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child .lab-hearing-line:first-child::before,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child::before {
+  content: '';
+  float: left;
+  width: calc(var(--nr-dc-spread, 71px) * 1.15 * var(--nr-scale));
+  height: calc((71px + 8px) * var(--nr-scale));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child { text-indent: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child::first-letter { font-size: 0; }
+/* The measuring copy keeps the same room beside the initial, so the pages it measures are the pages painted. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > * > .lab-hearing-line:first-child::before,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line::before {
+  content: '';
+  float: left;
+  width: calc(71px * 1.15 * var(--nr-scale));
+  height: calc((71px + 8px) * var(--nr-scale));
+}
+/* The two text blocks (NrCompareRegions): exactly the spread's. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-compare-region {
+  position: absolute;
+  top: var(--desktop-pad-top);
+  bottom: var(--desktop-pad-bottom);
+  width: calc(50% - var(--desktop-pad-x) - var(--desktop-gutter) / 2);
+  pointer-events: none;
+  z-index: 0;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-compare-region.is-left { left: var(--desktop-pad-x); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-compare-region.is-right { left: calc(50% + var(--desktop-gutter) / 2); }
+/* Page labels in the running heads' place: 14px small caps, 18px high (measurements.md "Compare"). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-running-head { font-size: 14px; height: 18px; line-height: 18px; }
+/* One folio, centred under the gutter. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-page.is-left .nr-folio { transform: translateX(50%); }
+/* The paragraph marks: "¶n" at the top of each paragraph that opens on the spread, either side of the fold
+   (boxes 34px wide at x 676 and 730 on a 1440 window), 13px figures. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-hearing-line[data-nr-number]:not([data-nr-resumed]),
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-book-col-compare > .lab-hearing-line[data-nr-number] { position: relative; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-book-col:first-child .lab-hearing-line[data-nr-number]:not([data-nr-resumed])::after,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-book-col-compare > .lab-hearing-line[data-nr-number][data-compare-from="0"]::after {
+  content: '¶' attr(data-nr-number);
+  position: absolute;
+  top: 9px;
+  width: 34px;
+  height: 13px;
+  font: 400 13px / 13px var(--nr-font-book);
+  font-variant-numeric: oldstyle-nums;
+  letter-spacing: 0;
+  text-indent: 0;
+  color: var(--nr-meta);
+  opacity: .7;
+  pointer-events: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-book-col:first-child .lab-hearing-line[data-nr-number]:not([data-nr-resumed])::after { right: -40px; text-align: right; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-book-col-compare > .lab-hearing-line[data-nr-number][data-compare-from="0"]::after { left: -40px; text-align: left; }

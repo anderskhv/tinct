@@ -17,6 +17,54 @@
   if (!H) return
   var state = H.state || {}
   var R = H.resolved || {}
+  var F = H.fixture || {}
+
+  // ---- A reader's own book (STATE-PAGE.md § 4; QUESTIONS.md Q-006): Add a book's store, the address ----------------
+  // The book is put in Add a book's IndexedDB store (app/src/lab/userBook/userBookStore.ts, database tinct-addbook,
+  // store books) as this device keeps a PDF: `pdf:<hex>`, owned by the state page's reader. A book with a Tinct text
+  // (canned text set) keeps it converted, with the reader's choice "text" (pdfEditions.ts), so it opens as a Tinct
+  // book. The address names it as production does: /reader?userBook=<hex>.
+  var OWN_HEX = { 'symposium': '5e7e0000a1b2c3d4e5f60001', 'survey-1911': '5e7e0000a1b2c3d4e5f60002', 'field-notes-2026': '5e7e0000a1b2c3d4e5f60003', 'field-notes': '5e7e0000a1b2c3d4e5f60004' }
+  var OWNER = '00000000-0000-4000-8000-00000000aa01'
+  var ownName = typeof F.book === 'string' && F.book.indexOf('own:') === 0 ? F.book.slice(4) : null
+  var own = ownName && R.own ? R.own[ownName] : null
+  if (own && OWN_HEX[ownName]) {
+    var hex = OWN_HEX[ownName]
+    H.ownHex = hex
+    try {
+      var url = new URL(window.location.href)
+      url.searchParams.set('userBook', hex)
+      history.replaceState(history.state, '', url.pathname + '?' + url.searchParams.toString() + url.hash)
+    } catch (e) { /* the address stays */ }
+    var pages = own.pages || 24
+    var record = { key: 'pdf:' + hex, kind: 'pdf', owner: OWNER, name: ownName + '.pdf', title: own.title, author: own.author || '', pages: pages }
+    var text = R.ownText
+    if (text && Array.isArray(text.paragraphs)) {
+      record.edition = { format: 'tinct-user-edition-v1', source: 'pdf', converter: 8, title: own.title, author: own.author || '', language: 'en',
+        chapters: [{ number: text.chapter || 1, title: text.title || (own.sections && own.sections[0]) || own.title,
+          paragraphs: text.paragraphs, kinds: [], links: [], figures: [], pages: text.paragraphs.map(function (_, i) { return 1 + Math.floor(i / 2) }) }] }
+      record.layout = { default: 'text' }
+      record.scan = { v: 1, pages: pages, textPages: pages, layout: { default: 'text' } }
+      window.localStorage.setItem('tinct-addbook:edition:' + hex, JSON.stringify(F.edition === 'pages' ? 'pages' : 'text'))
+    } else if (own.scan) {
+      record.layout = { default: 'pages-only' }
+      record.scan = { v: 1, pages: pages, textPages: 0, layout: { default: 'pages-only' } }
+    }
+    if (F.edition === 'pages') window.localStorage.setItem('tinct-addbook:edition:' + hex, JSON.stringify('pages'))
+    H.ownRecord = record
+    try {
+      var open = window.indexedDB.open('tinct-addbook', 1)
+      open.onupgradeneeded = function () { if (!open.result.objectStoreNames.contains('books')) open.result.createObjectStore('books', { keyPath: 'key' }) }
+      open.onsuccess = function () {
+        var db = open.result
+        try {
+          var tx = db.transaction('books', 'readwrite')
+          tx.objectStore('books').put(record)
+          tx.oncomplete = function () { db.close() }
+        } catch (e) { db.close() }
+      }
+    } catch (e) { /* no IndexedDB */ }
+  }
 
   // ---- Chat thread in the local mirror ----------------------------------------------------------------------------
   var chat = R.chat

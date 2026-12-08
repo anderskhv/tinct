@@ -26,10 +26,10 @@ function isPsalms(book: string): boolean {
 }
 
 /** The header's chapter label and the phone pill: "Psalms 23" → "Psalm 23"; every other title as the edition has it. */
-export function bibleChapterLabel(title: string, t: ReaderText): string {
+export function bibleChapterLabel(title: string, _t?: ReaderText): string {
   const parts = bibleTitleParts(title)
   if (!parts || !isPsalms(parts.book)) return title
-  return t('nr.bible.psalm', { n: parts.number })
+  return `Psalm ${parts.number}`
 }
 
 /**
@@ -39,6 +39,9 @@ export function bibleChapterLabel(title: string, t: ReaderText): string {
 export function bibleHeadLines(title: string, t: ReaderText): { book: string; unit: string; name: null } | null {
   const parts = bibleTitleParts(title)
   if (!parts) return null
-  const unit = isPsalms(parts.book) ? t('nr.bible.psalm', { n: parts.number }) : t('nr.bible.chapter', { n: parts.number })
+  // The book's words in the book's language, as every head's are (a chapter title is data): English for these
+  // translations, whatever the interface's language (QUESTIONS.md Q-S7-11).
+  void t
+  const unit = isPsalms(parts.book) ? `Psalm ${parts.number}` : `Chapter ${parts.number}`
   return { book: parts.book, unit: `${unit}.`, name: null }
 }

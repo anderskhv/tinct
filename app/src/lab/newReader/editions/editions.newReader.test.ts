@@ -1,0 +1,73 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { bibleChapterLabel, bibleHeadLines, bibleTitleParts, BIBLE_SHORT_NAMES } from './bible'
+import { ownHeadLines, ownPdfSource } from './own'
+import { difficultyDots } from './NrEditionPanel'
+import { isPoetryChapter, poetryLineKind, proseJoins, registerLoadedChapter, setPoetryAsLines } from '../../labPoetry'
+import { readerTextFor } from '../../../i18n/readerCopy'
+
+const en = readerTextFor('en')
+const da = readerTextFor('da')
+
+describe('the Bible in the new reader (N-57)', () => {
+  it('splits a chapter title at its last space', () => {
+    expect(bibleTitleParts('John 3')).toEqual({ book: 'John', number: 3 })
+    expect(bibleTitleParts('1 Kings 3')).toEqual({ book: '1 Kings', number: 3 })
+    expect(bibleTitleParts('Song of Songs 2')).toEqual({ book: 'Song of Songs', number: 2 })
+    expect(bibleTitleParts('Preface')).toBeNull()
+  })
+  it('names a psalm in the singular in the bar and the pill, every other chapter as the edition titles it', () => {
+    expect(bibleChapterLabel('Psalms 23', en)).toBe('Psalm 23')
+    expect(bibleChapterLabel('John 3', en)).toBe('John 3')
+  })
+  it('heads a chapter with the biblical book over "Chapter n." ("Psalm n." in Psalms), the book\'s own words in any interface', () => {
+    expect(bibleHeadLines('John 3', en)).toEqual({ book: 'John', unit: 'Chapter 3.', name: null })
+    expect(bibleHeadLines('Psalms 23', da)).toEqual({ book: 'Psalms', unit: 'Psalm 23.', name: null })
+  })
+  it('has a short name for each translation the header shows', () => {
+    expect(BIBLE_SHORT_NAMES['bsb-en']).toBe('Berean Standard')
+    expect(Object.keys(BIBLE_SHORT_NAMES).sort()).toEqual(['bsb-en', 'kjv-en', 'web-en', 'webc-en'])
+  })
+})
+
+describe('poetry set as lines (rule 16.2)', () => {
+  afterEach(() => setPoetryAsLines(false))
+  const psalm = ['¹ A Psalm of David.', 'The LORD is my shepherd;', 'I shall not want.', '² He makes me lie down in green pastures;', 'He leads me beside quiet waters.']
+  const prose = ['¹ In the beginning God created the heavens and the earth.', '² Now the earth was formless and void, and darkness was over the surface of the deep.']
+  it('tells a poetry chapter from prose by its continuation lines', () => {
+    registerLoadedChapter('bsb-en', psalm)
+    registerLoadedChapter('bsb-en', prose)
+    expect(isPoetryChapter(psalm)).toBe(true)
+    expect(isPoetryChapter(prose)).toBe(false)
+  })
+  it('joins nothing in a poetry chapter with the switch on, and joins as production does with it off', () => {
+    const lines = [...psalm]
+    registerLoadedChapter('bsb-en', lines)
+    setPoetryAsLines(false)
+    expect(proseJoins(lines).some(Boolean)).toBe(true)
+    expect(poetryLineKind(lines, 1)).toBeNull()
+    setPoetryAsLines(true)
+    expect(proseJoins(lines).some(Boolean)).toBe(false)
+    expect(lines.map((_, i) => poetryLineKind(lines, i))).toEqual(['start', 'line', 'line', 'start', 'line'])
+  })
+})
+
+describe('a reader\'s own PDF (N-63)', () => {
+  it('heads a named section "Chapter n." over its name, and leaves a numbered title as it is', () => {
+    expect(ownHeadLines('The Gathering', 1, 'Symposium', en)).toEqual({ book: 'Symposium', unit: 'Chapter 1.', name: 'The Gathering.' })
+    expect(ownHeadLines('Chapter 3 — The Spouter-Inn', 3, 'X', en)).toBeNull()
+  })
+  it('names its source in the primer line\'s place, in the reader\'s language', () => {
+    expect(ownPdfSource({ title: 'Symposium', author: 'Plato' }, en)).toBe('from your pdf · Plato, Symposium')
+    expect(ownPdfSource({ title: 'Symposium', author: '' }, da)).toBe('fra din pdf · Symposium')
+    expect(ownPdfSource({ title: '' }, en)).toBeNull()
+  })
+})
+
+describe('the edition panel (F295; rule 15.3)', () => {
+  it('draws production\'s three levels as dots', () => {
+    expect(difficultyDots('Easy')).toBe('●●○○○')
+    expect(difficultyDots('Medium')).toBe('●●●○○')
+    expect(difficultyDots('Hard')).toBe('●●●●○')
+    expect(difficultyDots(undefined)).toBeNull()
+  })
+})
