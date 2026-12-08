@@ -1,6 +1,6 @@
 # CMO memory: Tinct marketing state
 
-**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 7 Dec 2026.
+**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 8 Dec 2026.
 
 ## How Anders likes to work
 - **Plain language, short answers,** a clear recommendation rather than a survey of options. "Explain like I'm 13" when he asks.
@@ -34,6 +34,7 @@
 ## Link outreach, batch 1 (7 Dec 2026, drafted; Anders sends from his own email)
 - **Angle:** pages that still send students to No Fear Shakespeare, which SparkNotes now lists under its paid plan ($29.99/yr, sparknotes.com/plus; Anders to confirm on a live No Fear page before sending). Offer `tinct.app/shakespeare` (26 plays, line beside line, no account, no ads). Always disclose: AI-drafted, checked by a separate AI review; paid companion exists.
 - **Verified targets (each page checked 7 Dec):** Slippery Rock University guide (sru.libguides.com/english/shakespeare, named English librarian on the page); Lane Community College (libraryguides.lanecc.edu/shakespeare); Ohio Dominican (ohiodominican.libguides.com/shakespeare/sites); Freedom Homeschooling ("Teaching Shakespeare With Free Resources", Mar 2025, plus its "Submit a Free Resource" form; must be free long-term); Open Culture (mail@openculture.com, "Suggest a Link"; low odds, pitch `/modern-english`).
+- **Status 8 Dec:** email 1 (Slippery Rock) finalised in Anders's own wording and sent from anders@tinct.app (he asked "what's next" after the final check; confirm). Tone he chose: friendly to No Fear ("a great resource… a free option next to it"), no bashing, Elsinore line, asks for the librarian's honest take first and the listing second, states the 5 USD premium option. Emails 2–5 drafted in the same wording: Lane (library contact form), Ohio Dominican (refdesk@ohiodominican.edu), Freedom Homeschooling (form), Open Culture.
 - **Rules:** 3 emails a day, first line personal to the page, one follow-up after a week, then stop. Expect about 1 answer in 5. Log replies here.
 - **Not done yet:** Danish list (teachers' sites, media) and a second batch of 20 guides.
 
