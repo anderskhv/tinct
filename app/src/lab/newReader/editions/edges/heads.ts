@@ -83,8 +83,21 @@ export type NrTitleFit = 'long' | 'long2' | null
 
 let canvas: HTMLCanvasElement | null = null
 
+/** Widths already measured: LabApp asks on every render, a page turn included (V4). */
+const widths = new Map<string, number>()
+
 function textWidth(text: string, font: string): number | null {
   if (typeof document === 'undefined') return null
+  const key = `${font}|${text}`
+  const known = widths.get(key)
+  if (known != null) return known
+  const measured = measureWidth(text, font)
+  // Measured before the face has loaded, a width is the fallback face's: kept only once the fonts are ready.
+  if (measured != null && document.fonts?.status === 'loaded') widths.set(key, measured)
+  return measured
+}
+
+function measureWidth(text: string, font: string): number | null {
   canvas = canvas ?? document.createElement('canvas')
   const context = canvas.getContext('2d')
   if (!context) return null
