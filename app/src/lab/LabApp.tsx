@@ -9031,7 +9031,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             // Full screen (F036): no foot; the key hint stands under the book once, for 4 s.
             // While the audio ribbon is up it takes the foot's place (rules 5.8, 7.3): the line is not drawn at all.
             nrRibbonUp ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
-              hidden={!footProgressLabel || (fullscreen && !showPhoneChrome)} /></>
+              hidden={!footProgressLabel} off={fullscreen && !showPhoneChrome} /></>
           ) : showPhoneChrome && FREE_MODE ? (
             // Free reading mode's bottom band (p-modern.jpg): Original | Modern in the centre, the page number on the right.
             <LabFreeModePhoneBand editions={bookEditions} current={prefs.primaryEdition} progressLabel={footProgressLabel} onChoose={chooseFreeModeView} />

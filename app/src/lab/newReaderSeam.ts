@@ -25,9 +25,13 @@ let loading: Promise<NrCoreModule | null> | null = null
  * when the switch is on, so the reader never paints today's face first. A failed load leaves today's face.
  */
 export function loadNewReaderCore(): Promise<NrCoreModule | null> {
-  loading ??= import('./newReader/core')
-    .then(async module => { await module.prepareNewReaderCore(); loadedCore = module; return module })
-    .catch(() => null)
+  if (!loading) {
+    // The initials table is asked for beside the core, not after it: one round trip, not two (V3).
+    const initials = import('./newReader/initials/initials.json').catch(() => null)
+    loading = import('./newReader/core')
+      .then(async module => { await initials; await module.prepareNewReaderCore(); loadedCore = module; return module })
+      .catch(() => null)
+  }
   return loading
 }
 

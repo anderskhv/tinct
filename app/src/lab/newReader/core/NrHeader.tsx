@@ -77,15 +77,15 @@ export function NrHeader(props: NrHeaderProps) {
   // A panel open, or focus in the bar: lit (R-061).
   useEffect(() => { if (panelOpen) setQuiet(false) }, [panelOpen])
 
-  // The spread: a page turn quiets the bar (production's quietDesktopAfterTurn, M-09); production's controls coming
-  // back bring the bar back too.
+  // The spread: a page turn quiets the bar (production's quietDesktopAfterTurn, M-09).
+
   const controlsLit = useRef(props.controlsLit)
   useEffect(() => {
     if (controlsLit.current === props.controlsLit) return
     controlsLit.current = props.controlsLit
     if (layout !== 'spread' && layout !== 'compare') return
     if (!props.controlsLit && canQuiet()) setQuiet(true)
-    if (props.controlsLit) setQuiet(false)
+    // Production lights its controls on any pointer move; the bar comes back only by M-09's own rules (below).
   }, [props.controlsLit, layout, canQuiet])
 
   // The pointer: resting 3 s quiets the bar; coming to the top 56 px brings it back. Only once the pointer has moved:
