@@ -7977,7 +7977,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   const nrRibbonMessage = ((): import('./newReader/audio').NrRibbonMessage | null => {
     if (!nr) return null
-    if (nrBookEnded) return { kind: 'the-end', text: ui('nr.ribbon.theEnd', { title: nrBookTitle }), actions: [
+    if (nrBookEnded) return { kind: 'the-end', text: `${ui('nr.ribbon.theEnd')} · ${nrBookTitle}`, actions: [
       { kind: 'replay', label: ui('nr.ribbon.replay'), onPress: nrReplay },
       { kind: 'library', label: ui('nr.ribbon.backToLibrary'), onPress: () => handleSuperMenuSelect('library') },
     ] }
@@ -7986,7 +7986,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ] }
     if (nrNarrationError) {
       const reason = listen.narration.status === 'error' ? listen.narration.reason : undefined
-      if (!online) return { kind: 'offline', text: ui('nr.ribbon.needsConnection'), actions: [{ kind: 'downloads', label: ui('nr.ribbon.downloadedChapters'), onPress: () => { setReaderControlsVisible(true); setTocOpen(true) } }] }
+      if (!isOnline) return { kind: 'offline', text: ui('nr.ribbon.needsConnection'), actions: [{ kind: 'downloads', label: ui('nr.ribbon.downloadedChapters'), onPress: () => { setReaderControlsVisible(true); setTocOpen(true) } }] }
       if (reason === 'budget_exhausted') return { kind: 'error', text: ui('nr.ribbon.dailyLimit'), name: ui('nr.ribbon.dailyLimitName') }
       if (reason === 'text_mismatch') return { kind: 'error', text: ui('nr.ribbon.passageChanged'), actions: [{ kind: 'reload', label: ui('nr.ribbon.reloadToPlay'), onPress: () => { notePlace('hide'); window.location.reload() } }] }
       if (reason === 'stalled') return { kind: 'error', text: ui('nr.ribbon.stoppedLoading'), actions: [{ kind: 'retry', label: ui('card.retry'), onPress: listen.retryNarration }] }
@@ -8140,6 +8140,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       )}
       {/* The new reader's room behind the book (DESIGN-RULES.md 3.3). */}
       {nr && <div className="nr-room" aria-hidden="true" />}
+      {/* The audio ribbon (S5): a child of the reader root, above the page and its sheets (N-41). */}
+      {nr && nrRibbonUp && nrRibbon}
       {nr && !showPhoneChrome && <nr.NrFullScreenHint fullscreen={fullscreen} />}
       {!frontispieceVisible && nr && !(fullscreen && !showPhoneChrome) && <nr.NrHeader
         layout={nrLayout}
@@ -8160,7 +8162,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         open={{ chapter: tocOpen, edition: superSheet === 'mainEdition', aa: superSheet === 'reading' }}
         // While the ribbon is up the ▶ is ■ and closes it (rule 13.4, N-43); at the end of the book ▶ again, as "replay" (N-46).
         play={FREE_MODE || (privateBook && !ownNarration) ? null : nrBookEnded ? { label: ui('nr.ribbon.replay'), icon: 'play', onPress: nrReplay }
-          : nrRibbonUp ? { label: ui('nr.header.stop'), icon: 'stop', onPress: nrStopNarration } : {
+          : nrRibbonUp ? { label: ui('nr.ribbon.stop'), icon: 'stop', onPress: nrStopNarration } : {
           label: narrationInfo?.loading ? ui('top.loadingAudio') : listen.pending ? ui('top.cancelAudio') : listen.playing ? ui('top.pause') : ui('top.play'),
           disabled: narrationInfo?.loading === true,
           busy: !!(narrationInfo?.loading || listen.pending),
@@ -9076,7 +9078,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         </nav>
       )}
 
-      {nr && nrRibbonUp && nrRibbon}
       {desktopAudioBarActive && !nr && (
         <section ref={desktopDockRef} className="lab-desktop-audio-dock" data-testid="lab-desktop-audio-dock" aria-label="Audio player">
           <button type="button" ref={speedButtonRef} className="lab-desktop-audio-speed" data-testid="lab-hearing-speed" aria-controls="lab-audio-speed-popover" onClick={() => setSpeedPopoverOpen(open => !open)} aria-label={`Playback speed ${listen.speed} times`} aria-expanded={speedPopoverOpen}>{listen.speed}×</button>

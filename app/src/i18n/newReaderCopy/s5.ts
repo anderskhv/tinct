@@ -15,14 +15,14 @@ export const NR_COPY_S5 = {
   // "cancel" right of the transport while the narration loads (N-41; F219, F221).
   'nr.ribbon.cancel': { en: 'Cancel', da: 'Annullér' },
   // The skips' accessible names (DESIGN-RULES.md 13.1, 17.2): 30 s on the desktop, 15 s on the phone.
-  'nr.ribbon.back': { en: 'Back {seconds} seconds', da: '{seconds} sekunder tilbage' },
-  'nr.ribbon.forward': { en: 'Forward {seconds} seconds', da: '{seconds} sekunder frem' },
+  'nr.ribbon.skipBack': { en: 'Skip back', da: 'Spring tilbage' },
+  'nr.ribbon.skipForward': { en: 'Skip forward', da: 'Spring frem' },
   // The scrubber's name (production's slider: "Chapter position").
-  'nr.ribbon.position': { en: 'Chapter position', da: 'Placering i kapitlet' },
+  'nr.ribbon.scrubber': { en: 'Scrubber', da: 'Placering i kapitlet' },
   // In place of label, scrubber and time while the view is off the voice (N-44; F233).
   'nr.ribbon.backToVoice': { en: 'Back to the voice', da: 'Tilbage til stemmen' },
   // The end of the book (DESIGN-RULES.md 13.4a; N-46; F237, F242, F247).
-  'nr.ribbon.theEnd': { en: 'The end · {title}', da: 'Slut · {title}' },
+  'nr.ribbon.theEnd': { en: 'The end', da: 'Slut' },
   'nr.ribbon.replay': { en: 'Replay', da: 'Afspil igen' },
   'nr.ribbon.backToLibrary': { en: 'Back to the library', da: 'Tilbage til biblioteket' },
   // The guest's five minutes (N-47; F248, F249).
@@ -41,9 +41,9 @@ export const NR_COPY_S5 = {
   'nr.ribbon.needsConnection': { en: 'Audio needs a connection', da: 'Lyd kræver internetforbindelse' },
   'nr.ribbon.downloadedChapters': { en: 'Downloaded chapters', da: 'Hentede kapitler' },
   // The speed chip's name, and the tray's (DESIGN-RULES.md 13.2; N-42).
-  'nr.ribbon.speedName': { en: 'Playback speed {speed} times', da: 'Afspilningshastighed {speed} gange' },
+
   // The header's ■ while the ribbon is up (DESIGN-RULES.md 13.4; N-43).
-  'nr.header.stop': { en: 'Stop narration', da: 'Stop oplæsningen' },
+  'nr.ribbon.stop': { en: 'Stop', da: 'Stop' },
   // Audio settings (N-22; F168–F170, F250, F251).
   'nr.audio.withAccount': { en: 'With an account', da: 'Med en konto' },
   'nr.audio.everyVoiceAi': { en: 'Every voice is AI narration.', da: 'Alle stemmer er AI-oplæsning.' },

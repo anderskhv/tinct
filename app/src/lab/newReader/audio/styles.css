@@ -4,34 +4,32 @@
    Values: tokens/measurements.md "Audio ribbon and speed tray", "Audio: word by word", "Book, Main version, Audio and AI settings". */
 
 /* ── The word-by-word trail (rule 13.5; M-21, M-22): read words grey, the spoken word washed, the rest in ink ─────── */
-[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage.is-hearing .lab-hearing-word {
+/* Production's own hearing colours (lab.css, paged and margin alike) are overridden for the new reader only. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage:is(.is-hearing, .is-inline-hearing) .lab-hearing-word {
   border-radius: var(--nr-r-word);
   transition: color 280ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage.is-hearing .lab-hearing-word.is-spoken,
-[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage.is-reading.is-hearing .lab-hearing-word.is-spoken { color: var(--nr-audio-trail); background: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage.is-hearing .lab-hearing-word.is-upcoming,
-[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage.is-reading.is-hearing .lab-hearing-word.is-upcoming { color: var(--nr-ink); background: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage.is-hearing .lab-hearing-word.is-current,
-[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage.is-reading.is-hearing .lab-hearing-word.is-current { color: var(--nr-ink); background: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage:is(.is-hearing, .is-inline-hearing) .lab-hearing-word.is-spoken { color: var(--nr-audio-trail) !important; background: none !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage:is(.is-hearing, .is-inline-hearing) .lab-hearing-word:is(.is-upcoming, .is-line) { color: var(--nr-ink) !important; background: none !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage:is(.is-hearing, .is-inline-hearing) .lab-hearing-word.is-current { color: var(--nr-ink) !important; background: none !important; text-decoration: none !important; box-shadow: none !important; }
 /* The wash lies on the spoken word itself (nr-audio-word), not on the space before it. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage [data-testid="nr-audio-word"] {
   border-radius: var(--nr-r-word);
-  background-color: var(--nr-audio-word);
-  box-shadow: 0 0 0 2.5px var(--nr-audio-word);
+  background-color: var(--nr-audio-word) !important;
+  box-shadow: 0 0 0 2.5px var(--nr-audio-word) !important;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage.is-hearing .lab-hearing-word { transition: none; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage .lab-hearing-word { transition: none; }
 }
-[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .lab-passage.is-hearing .lab-hearing-word { transition: none; }
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .lab-passage .lab-hearing-word { transition: none; }
 
 /* ── The ribbon (N-41): the book's cloth, joined to the foot of the sheet, the book or the screen ───────────────────── */
 [data-new-reader="1"] .nr-ribbon {
   --nr-cloth-mid: color-mix(in srgb, var(--nr-cloth-top), var(--nr-cloth-bottom));
   position: fixed;
-  z-index: 30;
+  z-index: 181; /* over production's bottom chrome (lab.css, 180), which stays empty under the new reader's foot */
   color: var(--nr-on-cloth);
   font-family: var(--nr-font-ui);
   font-size: 16px;
@@ -197,6 +195,10 @@
   line-height: normal;
 }
 [data-new-reader="1"] .nr-ribbon .nr-speed-tray .nr-speed-option.is-on { color: var(--nr-on-cloth); }
+/* The tick of the chosen speed is drawn, not written, so the row's words are its speed alone ("1.25×"). */
+[data-new-reader="1"] .nr-speed-option.is-on em::before { content: "✓"; }
+/* The quiet bar on the desktop hides its icons (S1); the ■ in it is hidden with them, after their fade. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet .nr-header-play { visibility: hidden; transition: visibility 0s 240ms; }
 [data-new-reader="1"] .nr-speed-tray .nr-speed-option em { font-style: normal; width: 12px; margin-left: -16px; font-size: 13px; }
 
 /* One line in the place of label, scrubber and time (N-44, N-46, N-47). */
@@ -247,7 +249,10 @@
 
 /* ── Audio settings (N-22): the panel's body, desktop and phone ──────────────────────────────────────────────────── */
 [data-new-reader="1"] .nr-scrim.is-menu { position: fixed; left: 0; right: 0; top: var(--nr-header-h); bottom: 0; z-index: 39; background: var(--nr-scrim-menu); }
-[data-new-reader="1"] .nr-scrim.is-sheet { position: fixed; inset: 0; top: 92px; z-index: 39; background: var(--nr-scrim-sheet); }
+/* The spread's hanging-panel scrim (measurements.md "Scrim behind a hanging panel (lite)", spread: rgba(10,10,8,.2); no token). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"]:not([data-theme="dark"]) .nr-scrim.is-menu { background: rgba(10, 10, 8, .2); }
+/* Rule 7.7: a bottom card dims the page and the top bar under one scrim. */
+[data-new-reader="1"] .nr-scrim.is-sheet { position: fixed; inset: 0; z-index: 61; background: var(--nr-scrim-sheet); }
 [data-new-reader="1"] .nr-audio-settings { font: 400 15px/1.4 var(--nr-font-ui); color: var(--nr-ink); }
 [data-new-reader="1"] .nr-audio-settings button {
   appearance: none;
@@ -317,7 +322,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 40;
+  z-index: 62;
   max-height: calc(100% - 165px);
   display: flex;
   flex-direction: column;

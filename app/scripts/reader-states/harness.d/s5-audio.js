@@ -85,8 +85,8 @@
     lengthBefore = atIndex > 0 ? audio.time / atIndex : 0
     lengthAfter = (duration - audio.time) / Math.max(1, paragraphWords - atIndex)
   } else {
-    lengthBefore = lengthAfter = duration / Math.max(1, wordCount)
-    lead = titleCount * lengthBefore
+    lengthBefore = lengthAfter = duration / Math.max(1, paragraphWords)
+    // No title is read (production), so the chapter clock starts at its first word.
     atIndex = 0
   }
   function wordStart(n) { return n < atIndex ? n * lengthBefore : lead + atIndex * lengthBefore + (n - atIndex) * lengthAfter }
@@ -198,7 +198,7 @@
   }
 
   // ---- 2. The media clock -------------------------------------------------------------------------------------------
-  if (audio.status === 'loading') return
+  // (loading: the clock below never moves; see play)
   var proto = window.HTMLMediaElement && window.HTMLMediaElement.prototype
   if (!proto) return
   var fire = function (el, type) { try { el.dispatchEvent(new Event(type)) } catch (e) { /* detached */ } }
@@ -240,14 +240,15 @@
     var st = stateOf(el)
     st.paused = false
     st.ended = false
-    var src = String(el.src || '')
+    var src = String(el.src || "")
+    // Loading (F219, F221, F223): the media never becomes playable; only `play` is said.
+    if (audio.status === "loading") { later(function () { fire(el, "play") }); return Promise.resolve() }
     later(function () {
       if (st.paused || String(el.src || '') !== src) return
       fire(el, 'play')
       fire(el, 'canplay')
       fire(el, 'playing')
       var clip = clipOf(el)
-      console.log('[nr] play ' + String(el.src).slice(-12) + ' clip=' + (clip && clip.key) + ' p=' + (clip && clip.paragraph) + ' start=' + (clip && clip.start.toFixed(2)) + ' dur=' + (clip && clip.duration.toFixed(2)) + ' t=' + st.time + ' T=' + TARGET + ' at=' + performance.now().toFixed(0))
       if (!clip) return
       var local = TARGET - clip.start
       if (local >= clip.duration - 0.0005) {

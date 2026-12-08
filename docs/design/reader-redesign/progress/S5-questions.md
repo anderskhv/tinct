@@ -1,0 +1,100 @@
+# S5 questions (to be merged into `../QUESTIONS.md` at release)
+
+Format as in `../QUESTIONS.md`. Numbered Q-S5-nn so they do not collide with other slices built side by side.
+
+## Q-S5-01 — Owner ruling: bundled releases
+- Slice / frames: S5 · release
+- What was unclear: `build/RELEASE.md` § 3 releases one slice at a time.
+- What the package says: `build/RELEASE.md` § 3.
+- What I chose: **Owner ruling, 8 Dec 2026** ("ok lets go"): slices release in three bundles (S1; S2+S3+S5+S6; S4+S7). S5 stops at the review gate and is released inside bundle B. The DECISIONS.md row is added by the first bundle PR after S1.
+- Why: an owner ruling outranks the package.
+- Cost to change later: small
+
+## Q-S5-02 — The t menu that leads to Audio settings, before S2 lands
+- Slice / frames: S5 · F168, F169, F170, F250, F251
+- What was unclear: the steps of these frames open the t menu (`nr-panel` `data-panel="t"`) and press its row `nr-menu-row` `data-row="audio-settings"`. The new t menu is S2's (NrTMenu), built in parallel and not on this branch.
+- What the package says: `build/STATE-PAGE.md` § 6; `progress/prep-s2.md` § 3.
+- What I chose: a stand-in. Production's `LabSuperMenu` takes `nrIds` (true only with the switch on) and then answers to `nr-panel`/`data-panel="t"` and `nr-menu-row`/`data-row`. Nothing changes with the switch off. When S2's NrTMenu is merged in bundle B, drop the `nrIds` prop and its two attributes (S2's menu carries the same ids).
+- Why: README § 5 step 4; the frames judge the Audio settings panel, not the menu.
+- Cost to change later: small
+
+## Q-S5-03 — Production's narration reads no chapter title (F236, F241, F246)
+- Slice / frames: S5 · F236, F241, F246
+- What was unclear: N-45 and R-141 have the voice read the next chapter's number and name after the rest, and the three frames wash the word "The" of "Chapter 2 — The Carpet-Bag". Production's narration (the narration route, `useLabListen` narration clips) never reads a chapter title: `titleClip` exists only for recorded (Kokoro) audio.
+- What the package says: NEW-BEHAVIOUR.md N-45 ("The next chapter's title is already read aloud (`useLabListen.ts:216` `titleClip`)") is true only for recorded audio.
+- What I chose: not built in S5. Reading the title needs a new narration text on the Worker (a title clip per chapter and voice, a paid synthesis on first play), which is a server change outside this slice's files. The rest, the label and time switching to the new chapter and the page turn are built; the three frames fail on the washed title word and are listed as failing in `progress/S5.md`.
+- Why: README § 5 step 3 (production's behaviour stands where the design needs something production cannot do yet); a Worker change belongs to its own assignment.
+- Cost to change later: medium
+
+## Q-S5-04 — The ribbon on the phone: the holder, 38 px disc
+- Slice / frames: S5 · every phone audio frame
+- What was unclear: the assertion files (written from the skeletons) asserted `nr-ribbon` as the controls row (y 772, 44 high) and the disc as 32 px. `tokens/measurements.md` § 2 gives the phone ribbon as the holder (y 760, 84 high: "Audio ribbon, phone (holder)"), and the audio reference CSS and the pictures draw the phone disc 38 px (`.ph .ribP .rib .pp{width:38px}`); the measurements table row for the disc lists phone frames under the margin value.
+- What I chose: `nr-ribbon` is the surface (the holder, 0/760/390/84, as STATE-PAGE § 5 asks the id to be on the surface); the phone disc 38 px. The assertion files of the 18 phone frames were changed accordingly.
+- Why: README § 4 (measurements' explicit holder row; the picture where the table merges layouts).
+- Cost to change later: small
+
+## Q-S5-05 — The phone page in the audio frames is drawn 4 px lower than in the reading frames
+- Slice / frames: S5 · the phone audio frames
+- What was unclear: the audio board draws the phone chapter head at y 116 and the initial at 286.75; the shared kit (F024, F025) has the text block at y 112.
+- What the package says: `tokens/inconsistencies.md` rows 13 and 14: the audio frames redraw the page from their own style list; the shared kit is the reference for the page.
+- What I chose: the page as S1 builds it (head y 112, initial 282.75); the assertion files of the phone audio frames were changed.
+- Why: README § 4 (inconsistencies.md ranks above the picture).
+- Cost to change later: small
+
+## Q-S5-06 — Phone Audio settings with eleven speeds
+- Slice / frames: S5 · F170, F251
+- What was unclear: the sheet draws eight speeds and stands at y 165; eleven rows make it 77 px taller, over the top bar.
+- What the package says: measurements § 3 ("height follows the content"), rule 13.2 (eleven rows).
+- What I chose: the sheet is as tall as its rows up to the tallest phone sheet the package draws (F170: top at y 165, `max-height: calc(100% - 165px)`); taller, its body scrolls. The speed list is the eleven rows, fastest first; the list's area is an accepted region (ERRATA F168–F170).
+- Why: README § 5 step 4 (the frame itself is the closest pattern).
+- Cost to change later: small
+
+## Q-S5-07 — The harness's media clock for the audio states
+- Slice / frames: S5 · every audio frame
+- What was unclear: `build/STATE-PAGE.md` § 4 gives every word the same length and a media stub whose clock never moves. Production's narration plays one sentence group per clip on one element; a clock that never moves is a stall to production's watchdog (1.8 s), the canned silence really plays under autoplay and fires its own `ended`, and the reader knows the chapter's total only when every clip's length is known.
+- What I chose (in `harness.d/s5-audio.js`): every sentence group gets its own address and place on one chapter clock; an element that plays a clip before `time` plays it to its end at once, the clip that holds `time` stops there (its clock creeps 0.06 s every 1.4 s, so the shown second and word stay and production's watchdog sees a clock that moves); the browser's own media events are kept from the reader; the narration answer carries every paragraph of the chapter (hashed as production hashes them) so the total is not an estimate (DATA.md § 4: "the frames show the plain total because their fixtures have every clip's real length"); production's narration reads no title, so the clock starts with a lead as long as the title's words; before and after `at` the words are evenly long on each side, so `at` starts exactly at `time` and the chapter lasts `duration`; `status: "paused"` presses the ribbon's pause.
+- Why: README § 5 step 4; the reader's own code then reaches every state.
+- Cost to change later: small
+
+## Q-S5-08 — Accessible names of the ribbon
+- Slice / frames: S5 · F213 and every ribbon
+- What was unclear: the package names only R-181's states; the copy test asks every `nr.` row to be a string of the package's lists.
+- What I chose: disc `top.play` / `top.pause` / `top.cancelAudio` (production); skips "Skip back" / "Skip forward" (R-136's words); scrubber "Scrubber" with production's `aria-valuetext`; speed chip "Speed 1.25×"; settings icon `menu.audioSettings`; header ■ "Stop"; the daily limit line's name production's full sentence.
+- Why: README § 5 steps 1, 3.
+- Cost to change later: small
+
+## Q-S5-09 — The copy test accepts production strings the package lists
+- Slice / frames: S5 · F262–F265 (narration errors)
+- What was unclear: `readerCopy.newReader.test.ts` (S1) accepts an `nr.` row only when its English is a *new* string of the copy list. The narration error lines are production strings written inline in LabApp with no copy row, so under the owner's Danish ruling they need an `nr.` row.
+- What I chose: the test also accepts strings the package lists with status "production". Flagged as a test change in the PR.
+- Why: owner ruling Q-001 (every new reader string has Danish).
+- Cost to change later: small
+
+## Q-S5-10 — Pausing in the margin reader does not move the page when the voice is on it
+- Slice / frames: S5 · F220
+- What was unclear: production's pause in the margin reader anchors the page on the voice's paragraph (`setContinuousAnchor`), which scrolls; F220 draws the paused page where it stood.
+- What I chose: with the switch on, pause keeps the scroll when the voice's word is on screen; the place is the word all the same (stored as production stores it). Off screen, production's anchor.
+- Why: README § 4 (the frame over production's behaviour for what the design shows).
+- Cost to change later: small
+
+## Q-S5-11 — Trail and wash stay while paused or stopped by a failure
+- Slice / frames: S5 · F220, F222, F224, F262–F265
+- What was unclear: production paints the trail only while playing.
+- What the package says: N-47 ("the ribbon, the trail and the speed pill stay"); the paused frames draw trail and wash.
+- What I chose: with the switch on, the trail and the spoken word stay painted while the ribbon is up paused or with a failure line.
+- Why: README § 4.
+- Cost to change later: small
+
+## Q-S5-12 — Focus after ▶
+- Slice / frames: S5 · spread audio frames (the bar quiet)
+- What was unclear: ▶ in the bar becomes ■; production leaves focus on it, and a focused bar never goes quiet (M-09), while the spread frames draw the bar quiet.
+- What I chose: focus that pressed ▶ moves to the ribbon's disc, the one pause control (R-135).
+- Why: README § 5 step 4.
+- Cost to change later: small
+
+## Q-S5-13 — "downloaded chapters" opens contents
+- Slice / frames: S5 · F270
+- What was unclear: N-19 (d) asks contents to show chapters with downloaded audio in ink and the rest greyed; production keeps no list of downloaded audio.
+- What I chose: the link opens contents (S2's panel); the greying is not built.
+- Why: README § 5 step 3.
+- Cost to change later: medium

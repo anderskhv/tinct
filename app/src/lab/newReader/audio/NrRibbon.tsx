@@ -127,7 +127,7 @@ export function NrRibbon(props: NrRibbonProps) {
     {props.narration}<span className="nr-ribbon-gap"> </span><i className="nr-ribbon-dot">·</i><span className="nr-ribbon-gap"> </span><span className="nr-ribbon-chapter">{props.chapter}</span>
   </span>
   const track = <span className="nr-ribbon-track" role="slider" tabIndex={0}
-    aria-label={t('nr.ribbon.position')} aria-valuemin={props.slider.min} aria-valuemax={props.slider.max} aria-valuenow={props.slider.now}
+    aria-label={t('nr.ribbon.scrubber')} aria-valuemin={props.slider.min} aria-valuemax={props.slider.max} aria-valuenow={props.slider.now}
     aria-valuetext={props.slider.text}
     onPointerDown={event => {
       const rect = event.currentTarget.getBoundingClientRect()
@@ -157,13 +157,13 @@ export function NrRibbon(props: NrRibbonProps) {
   const chip = <span className={`nr-ribbon-chipwrap${props.trayOpen ? ' is-open' : ''}`}>
     {props.trayOpen && <NrSpeedTray speed={props.speed} phone={phone} onChoose={props.onChooseSpeed} onClose={props.onCloseTray} />}
     <button type="button" className="nr-ribbon-speed" data-testid="nr-ribbon-speed" aria-expanded={props.trayOpen} aria-haspopup="listbox"
-      aria-label={t('nr.ribbon.speedName', { speed: String(Math.round(props.speed * 100) / 100) })} onClick={props.onSpeed}>{speedLabel(props.speed)}</button>
+      aria-label={`${t('sheet.speed')} ${speedLabel(props.speed)}`} onClick={props.onSpeed}>{speedLabel(props.speed)}</button>
   </span>
 
   return <div ref={ref} className={`nr-ribbon is-${props.layout}${hasLine ? ' has-line' : ''}${end ? ' is-end' : ''}${props.loading ? ' is-loading' : ''}`}
     data-testid="nr-ribbon" role="region" aria-label={t('nr.ribbon.aiNarration')} style={place}>
     <div className="nr-ribbon-row">
-      <button type="button" className="nr-ribbon-skip" data-testid="nr-ribbon-back" aria-label={t('nr.ribbon.back', { seconds: skip })} onClick={props.onBack}>
+      <button type="button" className="nr-ribbon-skip" data-testid="nr-ribbon-back" aria-label={t('nr.ribbon.skipBack')} onClick={props.onBack}>
         <SkipIcon direction="back" seconds={skip} size={phone ? 26 : 24} />
       </button>
       <button type="button" className={`nr-ribbon-play${props.loading ? ' is-loading' : ''}`} data-testid="nr-ribbon-play"
@@ -171,7 +171,7 @@ export function NrRibbon(props: NrRibbonProps) {
         aria-pressed={props.playing && !props.loading} aria-busy={props.loading || undefined} onClick={props.onPlay}>
         <DiscIcon playing={props.playing} loading={props.loading} size={phone ? 16 : 14} />
       </button>
-      <button type="button" className="nr-ribbon-skip" data-testid="nr-ribbon-forward" aria-label={t('nr.ribbon.forward', { seconds: skip })} onClick={props.onForward}>
+      <button type="button" className="nr-ribbon-skip" data-testid="nr-ribbon-forward" aria-label={t('nr.ribbon.skipForward')} onClick={props.onForward}>
         <SkipIcon direction="forward" seconds={skip} size={phone ? 26 : 24} />
       </button>
       {phone ? <>

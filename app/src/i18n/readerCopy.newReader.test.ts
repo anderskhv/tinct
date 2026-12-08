@@ -17,7 +17,9 @@ function packageCopy(): Set<string> {
   }
   const strings = new Set<string>()
   for (const frame of states.frames) {
-    for (const row of frame.copy ?? []) if (row.status === 'new') strings.add(row.text.toLowerCase())
+    // Slice S5: a production string the package lists (status "production") that production writes inline, with no
+    // copy row of its own (LabApp's narration errors), is routed through an nr. row too, so a Danish reader reads it.
+    for (const row of frame.copy ?? []) if (row.status === 'new' || row.status === 'production') strings.add(row.text.toLowerCase())
   }
   return strings
 }

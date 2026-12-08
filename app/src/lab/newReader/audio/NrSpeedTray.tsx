@@ -29,7 +29,7 @@ export function NrSpeedTray({ speed, phone, onChoose, onClose }: { speed: number
       return <button key={value} type="button" role="option" className={`nr-speed-option${on ? ' is-on' : ''}`} data-testid="nr-speed-option"
         data-speed={String(value)} aria-checked={on} aria-selected={on}
         onClick={() => { onChoose(value); onClose() }}>
-        <em aria-hidden="true">{on ? '✓' : ''}</em>{speedLabel(value)}
+        <em aria-hidden="true" />{speedLabel(value)}
       </button>
     })}
   </div>

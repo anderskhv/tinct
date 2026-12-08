@@ -48,7 +48,7 @@ export function NrSpeedList({ speed, onSpeed }: { speed: number; onSpeed: (speed
       const on = Math.abs(value - speed) < 0.001
       return <button key={value} type="button" role="option" className={`nr-speed-option${on ? ' is-on' : ''}`} data-testid="nr-speed-option"
         data-speed={String(value)} aria-checked={on} aria-selected={on} onClick={() => onSpeed(value)}>
-        <em aria-hidden="true">{on ? '✓' : ''}</em>{speedLabel(value)}
+        <em aria-hidden="true" />{speedLabel(value)}
       </button>
     })}
   </div>
