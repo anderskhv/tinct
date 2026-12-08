@@ -67,7 +67,7 @@ Format — one entry per question, newest last:
 - Slice / frames: S0 · O01–O18
 - What was unclear: two takes of the same build differed in a few pixels of the t button on random states: the mark spins once 400 ms after the first page lays out (440 ms, `LabApp.tsx` "The first view"), and opening the t menu morphs the mark by script, not by a CSS animation the compare script can fast-forward.
 - What the package says: `build/COMPARE.md` § 8 ("freeze it in the baseline fixture and take the baseline again").
-- What I chose: every old-reader fixture starts with the step `{ "do": "wait", "ms": 1500 }`; O07 and O15 (t menu open) end with the same wait. With that, two takes agree on 18 of 18. Both builds read the same file, so the change cannot show as a difference itself.
+- What I chose: every old-reader fixture starts with the step `{ "do": "wait", "ms": 3000 }`; O07 and O15 (t menu open) and O09 (narration starting) end with the same wait. With that, two takes agree on 18 of 18. Both builds read the same file, so the change cannot show as a difference itself.
 - Why: COMPARE.md § 8.
 - Cost to change later: small
 
