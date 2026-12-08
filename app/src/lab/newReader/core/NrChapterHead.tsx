@@ -1,0 +1,107 @@
+/**
+ * The chapter head of the new reader (DESIGN-RULES.md 8.1, 8.2, 5.3a, 6.3; NEW-BEHAVIOUR.md N-01, N-08, N-09):
+ * the book's title in spaced capitals over the tapered rule, "CHAPTER 1.", the chapter's name in italic, the line
+ * "⁂ primer · summary" and the engraved initial.
+ *
+ * It stands where production's heading stands (LabChapterHeading), in painted pages and in the paginators' measuring
+ * copies alike, so pages are laid out with it. The root keeps production's class `lab-passage-header` and the
+ * heading `lab-passage-headline`: the paginators find the head by them (they hide it on pages that are not the
+ * chapter's first, and read the heading's face to load the font). The initial is a float at the end of the head; it
+ * reaches into the first paragraph that follows, three lines deep, and the paragraph's first letter is drawn by it
+ * (hidden by CSS, kept in the text for selection, narration and highlights).
+ */
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useNewReaderSeam } from '../../newReaderSeam'
+import { useReaderText } from '../../../i18n/useReaderCopy'
+import type { NrChapterHeadProps } from './seam'
+import { chapterHeadLines } from './text'
+import { initialLetter, initialMotif, initialSvg, initialsLoaded, loadInitials, printedChapterNumber } from './initials'
+
+/** Reads the first paragraph painted after the head, for a chapter whose text the seam does not hold. */
+function paintedFirstParagraph(head: HTMLElement | null): string | undefined {
+  const scope = head?.parentElement
+  const line = scope?.querySelector('.lab-hearing-line')
+  return line?.textContent ?? undefined
+}
+
+export function NrChapterHead({ title, measuring: measuringAsked = false, busy = false, loading = false }: NrChapterHeadProps & {
+  /** The chapter's text is still on its way (NrLoadingLeaf): a plain square stands for the initial. */
+  loading?: boolean
+}) {
+  const seam = useNewReaderSeam()
+  const t = useReaderText()
+  const ref = useRef<HTMLElement>(null)
+  const uid = useId()
+  // Production passes `measuring` to the paginators' hidden copies and to the margin reader's painted neighbour
+  // chapters alike. Only a copy inside a hidden measuring host is a measuring copy here: a painted neighbour is a page
+  // the reader sees, with its controls and names.
+  const [inMeasure, setInMeasure] = useState(measuringAsked)
+  useLayoutEffect(() => {
+    const hidden = measuringAsked && !!ref.current?.closest('[aria-hidden="true"]')
+    setInMeasure(previous => previous === hidden ? previous : hidden)
+  }, [measuringAsked])
+  const measuring = inMeasure
+  const chapter = useMemo(() => seam?.chapters.find(entry => entry.title === title), [seam?.chapters, title])
+  const chapterNumber = chapter?.number ?? seam?.liveChapter ?? 1
+  const lines = chapterHeadLines(title)
+  const layout = seam?.layout ?? 'spread'
+  const firstChapter = seam?.chapters[0]?.number === chapterNumber
+  // The book's title stands on every head on the spread, in Compare and on the phone; in the margin reader only on
+  // chapter 1's sheet (rules 5.3a, 6.3).
+  const bookTitle = layout === 'margin' || layout === 'sideways' ? firstChapter : true
+  const known = seam?.firstParagraph(chapterNumber)
+  const [painted, setPainted] = useState<string | undefined>(undefined)
+  useLayoutEffect(() => {
+    if (known != null || measuring || loading) return
+    const text = paintedFirstParagraph(ref.current)
+    setPainted(previous => previous === text ? previous : text)
+  })
+  // A measuring copy reserves the initial whenever the chapter's text is not known yet, as a painted page would draw it.
+  const letter = initialLetter(known ?? painted) ?? (known == null && (measuring || painted == null) ? 'A' : null)
+  const [, setLoaded] = useState(initialsLoaded())
+  useLayoutEffect(() => {
+    if (initialsLoaded()) return
+    let live = true
+    void loadInitials().then(() => { if (live) setLoaded(true) })
+    return () => { live = false }
+  }, [])
+  const motif = initialMotif(seam?.bookId ?? '', printedChapterNumber(title, chapterNumber))
+  const drawing = letter ? initialSvg(letter, motif, uid) : null
+  const firstVisitHint = !!seam?.firstVisit && !seam.freeMode && chapterNumber === seam.liveChapter
+  const hint = firstVisitHint && (layout === 'phone' ? t('nr.hintPhone') : t('start.firstHintDesktop'))
+  return <header
+    ref={ref}
+    className={`lab-passage-header nr-chapter-head${letter ? ' has-initial' : ''}${bookTitle ? ' has-book-title' : ''}`}
+    data-testid={measuring ? undefined : 'nr-chapter-head'}
+    data-chapter={chapterNumber}
+  >
+    {hint && (layout === 'margin' || layout === 'sideways') && <p className="nr-first-hint is-sheet" data-testid={measuring ? undefined : 'nr-first-hint'}>{hint}</p>}
+    {bookTitle && <>
+      <div className="nr-head-book">{seam?.bookTitle ?? ''}</div>
+      <div className="nr-head-rule" aria-hidden="true" />
+    </>}
+    <h1 className="lab-passage-headline nr-head-chapter">{lines.unit}</h1>
+    {lines.name && <div className="nr-head-name">{lines.name}</div>}
+    {!seam?.freeMode && <div className="nr-primer-line" data-testid={measuring ? undefined : 'nr-primer-line'}>
+      <span className="nr-ast" aria-hidden="true">⁂</span>{' '}
+      <button type="button" className="nr-head-link" data-testid={measuring ? undefined : 'nr-primer-line-primer'} disabled={busy}
+        tabIndex={measuring ? -1 : 0} aria-label={t('start.primerFor', { title })}
+        onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
+        onClick={event => { event.stopPropagation(); if (!measuring) seam?.onPrimer(chapterNumber) }}>{t('card.primer')}</button>
+      <span className="nr-sep" aria-hidden="true"> · </span>
+      <button type="button" className="nr-head-link" data-testid={measuring ? undefined : 'nr-primer-line-summary'} disabled={busy}
+        tabIndex={measuring ? -1 : 0} aria-label={t('start.summaryOf', { title })}
+        onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
+        onClick={event => { event.stopPropagation(); if (!measuring) seam?.onSummary(chapterNumber) }}>{t('card.summary')}</button>
+    </div>}
+    {/* The spread: directly under the primer line, in the room the line keeps below it, so the text does not move
+        (rule 5.3b; ERRATA F020). */}
+    {hint && (layout === 'spread' || layout === 'compare') && <p className="nr-first-hint is-under" data-testid={measuring ? undefined : 'nr-first-hint'}>{hint}</p>}
+    {hint && layout === 'phone' && <p className="nr-first-hint is-phone" data-testid={measuring ? undefined : 'nr-first-hint'}>{hint}</p>}
+    {seam?.headExtra?.(chapterNumber)}
+    {loading && <span className="nr-initial is-placeholder" aria-hidden="true" />}
+    {letter && !loading && <span className="nr-initial" aria-hidden="true" data-testid={measuring ? undefined : 'nr-initial'}
+      data-letter={letter} data-motif={motif}
+      {...(drawing ? { dangerouslySetInnerHTML: { __html: drawing } } : {})} />}
+  </header>
+}

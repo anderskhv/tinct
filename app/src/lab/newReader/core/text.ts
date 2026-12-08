@@ -1,0 +1,106 @@
+/**
+ * The new reader's text builders for core reading: the edition name, the chapter's parts in the head and the pill,
+ * and the foot line. Pure functions; the words come from READER_COPY (i18n/readerCopy.ts) through `t`.
+ */
+import type { ReaderText } from '../../../i18n/readerCopy'
+import type { NrDisplayPin } from '../nrDisplayPin'
+
+export interface NrEditionLike { key: string; label: string; style?: string; year?: number; language?: string }
+
+/**
+ * One format for an edition's name, style · year, from the registry label (DESIGN-RULES.md 15.6, 15.6a):
+ * "Original (1851)" → "original · 1851", "Butler (Prose, 1900)" → "butler · 1900", "Original Text" → "original".
+ * Tinct's Modern English is "modern english · ai". Stored in lower case, as the screen shows it in small caps.
+ */
+export function nrEditionName(edition: NrEditionLike | null | undefined, t?: ReaderText): string {
+  if (!edition) return ''
+  if (edition.key === 'modern-en') return t ? t('nr.editionModern') : 'modern english · ai'
+  const label = edition.label.trim()
+  const style = (label.split(/[\s(,]+/)[0] || edition.style || '').toLowerCase()
+  const years = label.match(/\b(\d{3,4})\b/g)
+  const year = years ? years[years.length - 1] : null
+  return year ? `${style} · ${year}` : style
+}
+
+/** "Chapter 1 — Loomings" → { unit: "Chapter 1", name: "Loomings" }; a title with no " — " is all unit. */
+export function chapterParts(title: string): { unit: string; name: string | null; number: string | null } {
+  const at = title.search(/\s+[—–]\s+/)
+  const unit = (at >= 0 ? title.slice(0, at) : title).trim()
+  const name = at >= 0 ? title.slice(at).replace(/^\s+[—–]\s+/, '').trim() : null
+  const number = /^\s*(?:chapter|kapitel)\s+(\d+)\s*$/i.exec(unit)?.[1] ?? null
+  return { unit, name: name || null, number }
+}
+
+/** A head line ends with a full stop, as printed heads do ("CHAPTER 1.", "Loomings."), unless it has its own stop. */
+function stopped(text: string): string {
+  return /[.!?…:;]$/.test(text) ? text : `${text}.`
+}
+
+/** The two lines of the chapter head: "Chapter 1." (drawn in capitals) and "Loomings." in italic. */
+export function chapterHeadLines(title: string): { unit: string; name: string | null } {
+  const { unit, name } = chapterParts(title)
+  return { unit: stopped(unit), name: name ? stopped(name) : null }
+}
+
+/**
+ * The phone's chapter pill (DESIGN-RULES.md 7.1, 7.1a): number then name, "1 · Loomings". Name only: the name as the
+ * edition titles it, the part before " — " where it holds one ("Epilogue"). Number only: "Chapter 1".
+ */
+export function phonePillLabel(title: string): { number: string | null; name: string } {
+  const { unit, name, number } = chapterParts(title)
+  if (number && name) return { number, name }
+  if (number) return { number: null, name: unit }
+  return { number: null, name: unit }
+}
+
+/** The unit word of a phone foot (designer default, NEW-BEHAVIOUR.md N-10). */
+export function footUnit(chapterTitle: string): 'scene' | 'act' | 'letter' | 'chapter' {
+  if (/\bscene\b/i.test(chapterTitle)) return 'scene'
+  if (/^\s*act\b/i.test(chapterTitle)) return 'act'
+  if (/^\s*letter\b/i.test(chapterTitle)) return 'letter'
+  return 'chapter'
+}
+
+export interface NrFootNumbers {
+  mode: 'chapter' | 'book'
+  /** Page in the chapter (from 1) and pages in the chapter. */
+  page: number
+  pages: number
+  chapterPercent: number
+  /** Page in the book and pages in the book (book mode). */
+  bookPage: number
+  bookPages: number
+  bookPercent: number
+  chapterTitle: string
+}
+
+/** Numbers the display pin holds win over the reader's own (STATE-PAGE.md § 2). */
+export function pinnedFoot(numbers: NrFootNumbers, pin: NrDisplayPin | null): NrFootNumbers {
+  if (!pin) return numbers
+  return {
+    ...numbers,
+    page: numbers.mode === 'chapter' && pin.page != null ? pin.page : numbers.page,
+    pages: numbers.mode === 'chapter' && pin.pages != null ? pin.pages : numbers.pages,
+    bookPage: numbers.mode === 'book' && pin.page != null ? pin.page : numbers.bookPage,
+    bookPages: numbers.mode === 'book' && pin.pages != null ? pin.pages : numbers.bookPages,
+    chapterPercent: pin.chapterPercent ?? numbers.chapterPercent,
+    bookPercent: pin.bookPercent ?? numbers.bookPercent,
+  }
+}
+
+/** The desktop foot under the book: production's "14% of chapter" / "0% of book" (rule 5.8). */
+export function desktopFootText(numbers: NrFootNumbers, t: ReaderText): string {
+  return numbers.mode === 'book'
+    ? t('foot.bookPercent', { percent: numbers.bookPercent })
+    : t('foot.chapterPercent', { percent: numbers.chapterPercent })
+}
+
+/** The phone foot (rule 7.3): "page 3 of 20 · 11% of chapter", "page 3 of 1,314 · 0% of book". */
+export function phoneFootText(numbers: NrFootNumbers, t: ReaderText, formatNumber: (value: number) => string): string {
+  if (numbers.mode === 'book') {
+    return t('nr.footBook', { page: formatNumber(numbers.bookPage), total: formatNumber(numbers.bookPages), percent: numbers.bookPercent })
+  }
+  const unit = footUnit(numbers.chapterTitle)
+  const key = unit === 'scene' ? 'nr.footScene' : unit === 'act' ? 'nr.footAct' : unit === 'letter' ? 'nr.footLetter' : 'nr.footChapter'
+  return t(key, { page: formatNumber(numbers.page), total: formatNumber(numbers.pages), percent: numbers.chapterPercent })
+}

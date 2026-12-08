@@ -1,0 +1,64 @@
+/**
+ * The engraved initial that opens every chapter (DESIGN-RULES.md 2.8; build/DATA.md § 1).
+ *
+ * The drawings are generated at build time (`scripts/initials/make.py`) into `../initials/initials.json`: 26 letters
+ * × 7 motifs. Which drawing a chapter gets is the rule below; nothing is chosen by hand.
+ */
+
+/** Sea motifs are for Moby-Dick only. */
+const SEA = ['waves', 'rope', 'harpoons', 'patchwork', 'rigging', 'shells'] as const
+/** Every other book. */
+const NEUTRAL = ['vines', 'patchwork', 'rope'] as const
+const MOBY_DICK: Record<number, string> = { 1: 'waves', 2: 'rope', 3: 'harpoons', 4: 'patchwork', 9: 'rigging', 12: 'shells' }
+
+/** The motif of a chapter's initial; `chapterNumber` is the number printed in the head. */
+export function initialMotif(bookId: string, chapterNumber: number): string {
+  const n = Math.abs(Math.trunc(chapterNumber))
+  if (bookId === 'moby-dick') return MOBY_DICK[n] ?? SEA[(n + 2) % 6]
+  return NEUTRAL[n % 3]
+}
+
+/** Opening quotation marks and brackets the initial skips (printers drop them). */
+const SKIPPED = /^[“‘"'([\s]+/
+
+/**
+ * The letter the initial draws: the first character of the chapter's first paragraph after opening quotation marks
+ * and brackets, upper-cased. `null` when it is not A–Z (a digit, É, Æ, a non-Latin letter): then there is no initial.
+ */
+export function initialLetter(paragraph: string | undefined): string | null {
+  if (!paragraph) return null
+  const first = paragraph.replace(SKIPPED, '').charAt(0).toUpperCase()
+  return /^[A-Z]$/.test(first) ? first : null
+}
+
+/** The number printed in a chapter's head: the first number of its title ("Chapter 3 — The Spouter-Inn" → 3). */
+export function printedChapterNumber(title: string, fallback: number): number {
+  const found = /(\d+)/.exec(title)
+  return found ? Number(found[1]) : fallback
+}
+
+let drawings: Record<string, string> | null = null
+let loading: Promise<void> | null = null
+
+/** The drawings arrive with a second request (build/TESTS.md § 5, V9); the initial's box is reserved before. */
+export function loadInitials(): Promise<void> {
+  loading ??= import('../initials/initials.json')
+    .then(module => { drawings = (module.default as { svg: Record<string, string> }).svg })
+    .catch(() => { loading = null })
+  return loading ?? Promise.resolve()
+}
+
+export function initialsLoaded(): boolean {
+  return drawings != null
+}
+
+/**
+ * The drawing for a letter and motif as SVG markup, with its clip path made unique to this instance (two openings on
+ * one screen must not share one id). `null` while the drawings are not loaded or for an unknown key.
+ */
+export function initialSvg(letter: string, motif: string, uid: string): string | null {
+  const svg = drawings?.[`${letter}|${motif}`]
+  if (!svg) return null
+  const id = `nr-initial-${uid.replace(/[^a-zA-Z0-9_-]/g, '')}`
+  return svg.replace(/id="(cl\d*)"/g, `id="${id}"`).replace(/url\(#cl\d*\)/g, `url(#${id})`)
+}

@@ -7,6 +7,7 @@ import { hyphenPlanClass, plannedBreak } from './labHyphenPlan'
 import { figureFor, figureLabel, isFigureToken, type LabFigure } from './labFigures'
 import { LabFigureView } from './LabFigure'
 import { LabChapterHeading } from './LabChapterHeading'
+import { useNewReaderSeam } from './newReaderSeam'
 import { paintsTextRanges, useTextRangeHighlights } from './useTextRangeHighlights'
 import { comparisonSegment } from './LabDesktopPaginator'
 import { buildVerseAlignment, needsVerseAlignment, verseGroups } from './labVerseAlignment'
@@ -639,6 +640,14 @@ export function LabPassage({
     : null
   const pageStageRef = useRef<HTMLDivElement>(null)
   const articleRef = useRef<HTMLElement>(null)
+  // The new reader (newReaderSeam.ts) names the book's text for its checks and later slices: a column of running
+  // text, one paragraph. Null with the switch off: nothing is added.
+  const newReader = useNewReaderSeam()
+  const nrText = newReader ? { 'data-testid': 'nr-text', 'data-compare': 'flow' } : null
+  const nrParagraph = (paragraphIndex: number, resumed: boolean) => newReader
+    ? { 'data-testid': 'nr-paragraph', 'data-paragraph': paragraphIndex, 'data-chapter': chapterNumber, 'data-anchor-id': `${chapterNumber}:${paragraphIndex}`,
+      'data-nr-resumed': resumed ? 'true' : undefined }
+    : null
   const [endOverflow, setEndOverflow] = useState(false)
   // Up/down turns only on a paginated single page that turns at all.
   const verticalPageSwipe = verticalSwipeTurns && !touchScroll && !desktopSpread && !!onPageTurn
@@ -1208,6 +1217,7 @@ export function LabPassage({
                     ].filter(Boolean).join(' ')}
                     style={gridRows ? { gridColumn: 1, gridRow: lineIndex + 1 } : undefined}
                     data-follow-granularity={inlineHearingPaint ? followGranularityAttr(followParagraphs, paragraphIndex) : undefined}
+                    {...(nrParagraph(paragraphIndex, (pageLines[lineIndex].from ?? readingPage?.from ?? 0) > 0) ?? {})}
                   >
                     {joinedLines(run, body, index => ({
                       id: secondary ? undefined : `lab-p-${lineParagraph(index)}`,
@@ -1305,7 +1315,7 @@ export function LabPassage({
         <LabChapterHeading title={chapterTitle} preview={!!onPreviewChapter} busy={chapterActionsBusy} onPreview={onPreviewChapter} measuring={inertWords} />
       )}
       <div className="lab-book-columns">
-        <div className="lab-book-col">
+        <div className="lab-book-col" {...(nrText ?? {})}>
           {previousChapterEnding ? <>
             {isChapterFirstReadingPage(previousChapterEnding.page) && <LabChapterHeading title={previousChapterEnding.title} preview={Boolean(previousChapterEnding.onPrimer)} onPreview={previousChapterEnding.onPrimer} />}
             <LabPassage plannedHyphens={plannedHyphens} selectionChapters={selectionChapters} onCrossChapterSelect={onCrossChapterSelect} onCrossChapterSelecting={onCrossChapterSelecting} openingOnly chapterTitle={previousChapterEnding.title} chapterNumber={previousChapterEnding.chapterNumber}
@@ -1343,7 +1353,7 @@ export function LabPassage({
           {!compare && (!desktopSpread || !nextReadingPage) && chapterEnd}
           </>}
         </div>
-        {desktopSpread && <div className="lab-book-col lab-book-col-next" data-testid="lab-next-page-col">
+        {desktopSpread && <div className="lab-book-col lab-book-col-next" data-testid="lab-next-page-col" {...(nrText ?? {})}>
           {previousChapterEnding && showHeadline && <LabChapterHeading title={chapterTitle} preview={!!onPreviewChapter} busy={chapterActionsBusy} onPreview={onPreviewChapter} />}
           {!previousChapterEnding && !nextReadingPage && nextChapterOpening && (
             <LabChapterHeading title={nextChapterOpening.title} preview={Boolean(nextChapterOpening.onPrimer)} onPreview={nextChapterOpening.onPrimer} measuring />

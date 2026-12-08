@@ -1,3 +1,811 @@
 /* The new reader, slice S1: the spread, margin reader, phone pages, header, page turn, foot, chapter head and end, themes, initials, cloth.
    Every rule starts with [data-new-reader="1"] and uses nr- class names and --nr- tokens (build/FLAG.md § 5).
-   Only slice S1 edits this file; it arrives with the new reader's lazy chunk (../newReaderStyles.ts). */
+   Only slice S1 edits this file; it arrives with the new reader's lazy chunk (../newReaderStyles.ts).
+
+   Production's paginated passage (LabPassage, the paginators) still sets the text: these rules lay it into the new
+   pages. Where an element keeps production's lab- class (the text, the head's and end's roots the paginators find),
+   it is restyled only inside the new reader's root, `.lab[data-new-reader="1"]`, never through lab.css.
+   Values: tokens/tokens.css and tokens/measurements.md. */
+
+/* ── The root: what the reader inherits ─────────────────────────────────────────────────────────────────────────── */
+
+/* The harness and the device set the inset and a fixture's cloth on <html>; the reader root re-declares the tokens,
+   so it takes those two from <html> again. */
+[data-new-reader="1"] .lab[data-new-reader="1"] {
+  --nr-safe-top: inherit;
+  /* Text size: the frame's size × the reader's setting ÷ the default setting for this window (DESIGN-RULES.md 2.9). */
+  --nr-scale: 1;
+  --nr-line: calc(1.5 * var(--lab-line-height, 1.48) / 1.48);
+  --nr-gap: max(0px, calc(var(--lab-paragraph-gap, .28em) - .28em));
+  color: var(--nr-ink);
+  font-family: var(--nr-font-book);
+}
+/* The book's cloth (cloth.ts) in Book, Light and White; a fixture's drawn cloth (STATE-PAGE.md § 3) wins over it. */
+[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"]:not([data-theme="dark"]) {
+  --nr-cloth-top: var(--nr-fixture-cloth-top, var(--nr-book-cloth-top, #3b3329));
+  --nr-cloth-bottom: var(--nr-fixture-cloth-bottom, var(--nr-book-cloth-bottom, #2d271f));
+}
+
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-button-reset,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header button,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-head-link,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-progress {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  width: auto;
+  height: auto;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  line-height: inherit;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-header button, .nr-head-link, .nr-progress):focus-visible {
+  outline: 2px solid var(--nr-focus-ring);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-header button:focus-visible {
+  outline-color: var(--nr-focus-ring-on-dark);
+}
+
+/* The page behind the reader: the room. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) { background: var(--nr-room-spread); }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) { background: var(--nr-room-margin); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] { background: var(--nr-paper); }
+[data-new-reader="1"] .nr-room {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-room { background: var(--nr-room-spread); }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-room::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--nr-lamp);
+}
+
+/* Production's chrome the new reader replaces: its header, its folio footers, its status line. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-desktop-page-footers { display: none; }
+
+/* ── The top bar (measurements.md "Desktop header", "Phone top bar"; MOTION.md M-09) ─────────────────────────────── */
+
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 60;
+  height: var(--nr-header-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 400 16px var(--nr-font-book);
+  color: var(--nr-chrome);
+  pointer-events: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header > * { pointer-events: auto; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-header { color: var(--nr-chrome-paper); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-back {
+  position: absolute;
+  left: 30px;
+  top: 16px;
+  font: 400 20px var(--nr-font-ui);
+  line-height: 24px;
+  height: 24px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header-line {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  white-space: nowrap;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-title { font: 600 17px var(--nr-font-book); line-height: normal; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-dot { margin: 0 10px; opacity: .5; font: 400 16px var(--nr-font-book); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-chapter { font: italic 400 16px var(--nr-font-book); line-height: normal; opacity: .85; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-chapter .nr-header-chevron { font-style: normal; font-size: 12px; opacity: .7; margin-left: 8px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-edition {
+  margin-left: 10px;
+  font: 400 15px var(--nr-font-book);
+  line-height: normal;
+  letter-spacing: .12em;
+  font-variant: small-caps;
+  opacity: .85;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header-icons {
+  position: absolute;
+  right: 30px;
+  display: flex;
+  gap: 30px;
+  align-items: center;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-play { display: flex; align-items: center; height: 16px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-play svg { display: block; width: 16px; height: 16px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-aa { font: 600 17px var(--nr-font-book); line-height: normal; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-t { font: 500 21px var(--nr-font-book); line-height: normal; position: relative; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header-t-mark { display: inline-block; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header-t.is-spinning .nr-header-t-mark { animation: nr-t-spin 440ms cubic-bezier(.45, 0, .55, 1) 1; }
+@keyframes nr-t-spin {
+  0% { transform: rotate(0deg); }
+  70% { transform: rotate(405deg); }
+  100% { transform: rotate(360deg); }
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header-t-dot {
+  position: absolute;
+  top: 2px;
+  right: -6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--nr-end-call);
+}
+
+/* Quiet (M-09): only "Book · Chapter", in dim grey; every control stays where it is and still answers. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-edition, .nr-header-icons, .nr-header-chevron) {
+  transition: opacity 140ms ease;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-title, .nr-header-dot, .nr-header-chapter) { transition: color 140ms ease; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet :is(.nr-header-back, .nr-header-edition, .nr-header-icons, .nr-header-chevron) {
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet :is(.nr-header-title, .nr-header-dot, .nr-header-chapter) {
+  color: var(--nr-chrome-dim);
+  transition: color 240ms ease;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet .nr-header-title { font-weight: 500; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-header.is-quiet :is(.nr-header-title, .nr-header-dot, .nr-header-chapter) {
+  color: var(--nr-chrome-paper-dim);
+}
+
+/* The phone's top bar: T + 42 px, padding T 22px 0 (measurements.md "Phone upright"). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone {
+  height: calc(var(--nr-safe-top) + 42px);
+  padding: var(--nr-safe-top) 22px 0;
+  justify-content: flex-start;
+  gap: 8px;
+  color: var(--nr-ink);
+  background: var(--nr-paper);
+  transition: opacity 160ms ease;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet { opacity: var(--lab-quiet-chrome-opacity, .58); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-line { height: 42px; gap: 8px; min-width: 0; flex: 0 1 auto; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title { font: 600 17px var(--nr-font-book); line-height: normal; flex: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-dot { color: var(--nr-meta); font: 400 16px var(--nr-font-book); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  min-width: 0;
+  padding: 4px 14px;
+  border-radius: var(--nr-r-pill);
+  background: var(--nr-bubble-pill, rgba(32,26,19,.07));
+  font: italic 400 15px var(--nr-font-book);
+  line-height: normal;
+  color: var(--nr-ink);
+}
+[data-new-reader="1"][data-theme="dark"] .nr-header.is-phone .nr-header-pill { --nr-bubble-pill: rgba(207,202,192,.08); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-pill-label { display: flex; min-width: 0; white-space: nowrap; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-pill-number { flex: none; white-space: pre; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-pill-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-pill-chevron { font-style: normal; font-size: 12px; color: var(--nr-meta); flex: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-icons { position: static; margin-left: auto; gap: 26px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-play { display: flex; align-items: center; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-play svg { display: block; width: 15px; height: 15px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t { font: 500 19px var(--nr-font-book); line-height: normal; position: relative; }
+
+/* ── The spread (measurements.md "Two-page spread"; "Geometry as formulas of the window") ──────────────────────── */
+
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) {
+  --nr-book-w: min(1312px, calc(100vw - 128px));
+  --nr-book-h: calc(100vh - 180px);
+  --nr-book-x: calc((100vw - var(--nr-book-w)) / 2);
+  --nr-book-y: 97px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"])[data-fullscreen="true"] { --nr-book-y: 90px; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap[data-nr-surface] {
+  --desktop-pad-x: calc(var(--nr-margin-outer) * var(--lab-reader-margin-scale, 1));
+  --desktop-pad-top: var(--nr-text-top);
+  --desktop-pad-bottom: 65px;
+  --desktop-gutter: calc(2 * var(--nr-margin-inner) * var(--lab-reader-margin-scale, 1));
+  position: fixed;
+  left: var(--nr-book-x);
+  top: var(--nr-book-y);
+  width: var(--nr-book-w);
+  height: var(--nr-book-h);
+  margin: 0;
+  padding: 0;
+  z-index: 2;
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap[data-nr-surface] > .lab-passage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: var(--desktop-pad-top) var(--desktop-pad-x) var(--desktop-pad-bottom);
+  background: none;
+  box-shadow: none;
+  border: 0;
+  overflow: visible;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap[data-nr-surface] .lab-book-columns {
+  column-gap: var(--desktop-gutter);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap[data-nr-surface] .lab-book-columns::after { display: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap[data-nr-surface] .lab-book-col {
+  position: relative;
+  overflow: hidden;
+  background: none;
+}
+
+/* Chapter 1 opens on the right-hand page; its left page is blank (rule 5.3). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface][data-nr-opening="right"] .lab-book-col:first-child { grid-column: 2; grid-row: 1; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface][data-nr-opening="right"] .lab-book-col-next { display: none; }
+
+/* The book object (NrSpreadBook). */
+[data-new-reader="1"] .nr-book {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+[data-new-reader="1"] .nr-cloth {
+  position: absolute;
+  top: calc(-1 * var(--nr-cloth-out));
+  bottom: -13px;
+  left: calc(-1 * var(--nr-cloth-out));
+  right: calc(-1 * var(--nr-cloth-out));
+  border-radius: var(--nr-r-cloth);
+  background: var(--nr-cloth-sheen), linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
+  box-shadow: var(--nr-sh-book);
+}
+[data-new-reader="1"] .nr-block {
+  position: absolute;
+  inset: 0;
+  box-shadow: -3px 2px 0 -1px var(--nr-paper), -5px 3px 0 -1px var(--nr-page-edge), 3px 2px 0 -1px var(--nr-paper), 5px 3px 0 -1px var(--nr-page-edge);
+}
+[data-new-reader="1"] .nr-page {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--nr-paper);
+  color: var(--nr-ink);
+}
+[data-new-reader="1"] .nr-page.is-left { left: 0; }
+[data-new-reader="1"] .nr-page.is-right { left: 50%; }
+[data-new-reader="1"] .nr-page-shade { position: absolute; inset: 0; z-index: 0; }
+[data-new-reader="1"] .nr-page.is-left .nr-page-shade { background: var(--nr-page-shade-left); }
+[data-new-reader="1"] .nr-page.is-right .nr-page-shade { background: var(--nr-page-shade-right); }
+[data-new-reader="1"] .nr-running-head {
+  position: absolute;
+  top: var(--nr-running-head-top);
+  left: 0;
+  right: 0;
+  z-index: 1;
+  text-align: center;
+  font: 400 var(--nr-type-running-head-size) var(--nr-font-book);
+  line-height: normal;
+  letter-spacing: var(--nr-type-running-head-track);
+  font-variant: small-caps;
+  text-transform: lowercase;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-folio {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--nr-folio-bottom);
+  z-index: 1;
+  text-align: center;
+  font: 400 var(--nr-type-folio-size) var(--nr-font-book);
+  line-height: normal;
+  color: var(--nr-meta);
+  font-variant-numeric: oldstyle-nums;
+}
+
+/* Light: the room is paper-coloured; the cloth shows only as its edge (5 px, 6 px at the foot). */
+[data-new-reader="1"][data-theme="light"]:not([data-eink="true"]) .nr-cloth {
+  top: -5px; bottom: -6px; left: -5px; right: -5px;
+  border-radius: 3px;
+  box-shadow: 0 18px 40px rgba(60,50,30,.25);
+}
+[data-new-reader="1"][data-theme="light"]:not([data-eink="true"]) .nr-page.is-right .nr-page-shade {
+  background: linear-gradient(90deg, rgba(38,26,10,.28) 0, rgba(38,26,10,.13) 12px, rgba(38,26,10,.06) 38px, rgba(38,26,10,.02) 90px, rgba(38,26,10,0) 150px), linear-gradient(rgba(38,26,10,.035), rgba(38,26,10,.035));
+}
+/* White: white pages, no cloth. */
+[data-new-reader="1"][data-theme="white"]:not([data-eink="true"]) .nr-cloth { display: none; }
+[data-new-reader="1"][data-theme="white"]:not([data-eink="true"]) .nr-block { box-shadow: 0 0 0 1px #d4d4d0, 0 12px 30px rgba(0,0,0,.07); }
+[data-new-reader="1"][data-theme="white"]:not([data-eink="true"]) .nr-page.is-right .nr-page-shade {
+  background: linear-gradient(90deg, rgba(0,0,0,.2) 0, rgba(0,0,0,.09) 12px, rgba(0,0,0,.04) 38px, rgba(0,0,0,.015) 90px, rgba(0,0,0,0) 150px), linear-gradient(rgba(0,0,0,.02), rgba(0,0,0,.02));
+}
+/* Dark: the cloth is the charcoal board. */
+[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-block {
+  box-shadow: -3px 2px 0 -1px var(--nr-paper), -5px 3px 0 -1px #2c2e31, 3px 2px 0 -1px var(--nr-paper), 5px 3px 0 -1px #2c2e31;
+}
+/* e-ink: no gradients, no shadows; 1 px black rules replace the cloth and the fold. */
+[data-new-reader="1"][data-eink="true"] .nr-cloth { display: none; }
+[data-new-reader="1"][data-eink="true"] .nr-block { box-shadow: 0 0 0 1.5px #000; }
+[data-new-reader="1"][data-eink="true"] .nr-page.is-right { box-shadow: inset 1px 0 0 #000; }
+
+/* The foot under the book (rule 5.8): 35 px under the book, 18 px high, centred. */
+[data-new-reader="1"] .nr-foot.is-desktop {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(var(--nr-book-y, 97px) + var(--nr-book-h, 720px) + 35px);
+  z-index: 3;
+  height: 18px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+[data-new-reader="1"] .nr-foot > * { pointer-events: auto; }
+[data-new-reader="1"] .nr-foot.is-desktop .nr-progress {
+  font: 400 var(--nr-type-foot-size) var(--nr-font-book);
+  line-height: 18px;
+  height: 18px;
+  color: var(--nr-chrome-2);
+}
+[data-new-reader="1"] .nr-progress:hover { text-decoration: underline dotted 1px; text-underline-offset: 4px; }
+/* The phone's foot (measurements.md "Phone upright"): box top H − 43, 17 px high. */
+[data-new-reader="1"] .nr-foot.is-phone {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(100vh - 43px);
+  height: 17px;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+}
+[data-new-reader="1"] .nr-foot.is-phone .nr-progress {
+  font: 400 13px var(--nr-font-book);
+  line-height: 17px;
+  height: 17px;
+  color: var(--nr-meta);
+}
+/* The mouse's page buttons stay where production has them, restyled: meta grey, no fill (rule 5.8). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-turn .lab-page-turn-btn {
+  color: var(--nr-meta);
+  background: none;
+  box-shadow: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-turn .lab-page-turn-btn { color: var(--nr-chrome-2); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-turn { background: none; border: 0; box-shadow: none; }
+
+/* ── Book text on a page (measurements.md "Rules that hold in every layout") ────────────────────────────────────── */
+
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure, .lab-native-page-measure) .lab-hearing-line {
+  font-family: var(--lab-font-reader, var(--nr-font-book));
+  line-height: var(--nr-line);
+  text-align: var(--lab-text-align, justify);
+  text-indent: 1em;
+  margin: 0 0 var(--nr-gap);
+  color: var(--nr-ink);
+  letter-spacing: 0;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure) .lab-hearing-line {
+  font-size: calc(var(--nr-text-spread-size) * var(--nr-scale));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] :is(.lab-page-wrap[data-nr-surface], .lab-native-page-measure) .lab-hearing-line {
+  font-size: calc(var(--nr-text-phone-size) * var(--nr-scale));
+}
+/* A paragraph carried over from the page before opens without an indent. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .lab-hearing-line:is([data-nr-resumed="true"], .is-kind-resumed) { text-indent: 0; }
+/* The chapter's first paragraph: no indent, and its first letter is drawn by the initial (kept in the text). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line:first-child {
+  text-indent: 0;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child::first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child::first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line::first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line:first-child::first-letter {
+  font-size: 0;
+}
+
+/* ── The chapter head (measurements.md "Chapter head, primer line and initial") ─────────────────────────────────── */
+
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage-header.nr-chapter-head {
+  /* --u: the head's scale against the margin reader's (spread .7083, phone .62); the text size scales it too. */
+  --u: .7083;
+  --dc: 71px;
+  --dt: 8px;
+  position: relative;
+  display: block;
+  margin: 0 0 calc(38px * var(--u) * var(--nr-scale));
+  padding: 0;
+  max-width: none;
+  border: 0;
+  background: none;
+  text-align: center;
+  color: var(--nr-ink);
+  font-family: var(--nr-font-book);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage-header.nr-chapter-head[hidden] { display: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-chapter-head { --u: 1; --dc: 79px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-chapter-head { --u: .62; --dc: 62px; --dt: 7px; }
+[data-new-reader="1"] .nr-head-book {
+  font: 500 calc(48px * var(--u) * var(--nr-scale)) / 1 var(--nr-font-book);
+  letter-spacing: .13em;
+  padding-left: .13em;
+  text-transform: uppercase;
+}
+[data-new-reader="1"] .nr-head-rule {
+  width: 62%;
+  height: 3px;
+  margin: calc(26px * var(--u) * var(--nr-scale)) auto 0;
+  background: radial-gradient(50% 50% at 50% 50%, var(--nr-ink) 0, var(--nr-ink) 55%, rgba(26,23,18,.55) 85%, transparent 100%);
+}
+[data-new-reader="1"][data-theme="dark"] .nr-head-rule {
+  background: radial-gradient(50% 50% at 50% 50%, #cfcac0 0, #cfcac0 45%, rgba(207,202,192,.4) 80%, transparent 100%);
+}
+[data-new-reader="1"][data-eink="true"] .nr-head-rule { background: #000; height: 1px; width: 40%; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head .lab-passage-headline.nr-head-chapter {
+  margin: calc(32px * var(--u) * var(--nr-scale)) 0 0;
+  padding: 0 0 0 .09em;
+  font: 600 calc(30px * var(--u) * var(--nr-scale)) / 1 var(--nr-font-book);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--nr-ink);
+  max-width: none;
+  border: 0;
+}
+[data-new-reader="1"] .nr-head-name {
+  margin: calc(10px * var(--u) * var(--nr-scale)) 0 0;
+  font: italic 400 calc(21px * var(--u) * var(--nr-scale)) var(--nr-font-book);
+  line-height: normal;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-primer-line {
+  margin: calc(14px * var(--u) * var(--nr-scale)) 0 0;
+  font: 400 calc(14px * var(--nr-scale)) var(--nr-font-book);
+  line-height: normal;
+  letter-spacing: .16em;
+  font-variant: small-caps;
+  color: var(--nr-accent);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-primer-line .nr-head-link,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-head-link { text-transform: lowercase; color: inherit; }
+[data-new-reader="1"] .nr-primer-line .nr-ast {
+  font-variant: normal;
+  letter-spacing: 0;
+  font-size: 1.15em;
+  margin-right: calc(.5em - .25em);
+}
+[data-new-reader="1"] .nr-sep { color: var(--nr-meta); }
+[data-new-reader="1"] .nr-primer-line .nr-sep { color: inherit; }
+/* The head's bottom room before the text: 38 px × u in the margin reader and on the spread (44 px in the margin reader). */
+
+/* The initial: a float at the end of the head, reaching into the first paragraph (three lines deep). */
+[data-new-reader="1"] .nr-initial {
+  float: left;
+  clear: left;
+  width: calc(var(--dc) * var(--nr-scale));
+  height: calc(var(--dc) * var(--nr-scale));
+  margin: calc(var(--dt) * var(--nr-scale)) calc(var(--dc) * var(--nr-scale) * .15) 0 0;
+}
+[data-new-reader="1"] .nr-chapter-head > .nr-initial {
+  /* After the head: the head keeps 38 px × u below its last line, then the initial stands 8 px into the first line. */
+  margin-top: calc(38px * var(--u) * var(--nr-scale) + var(--dt) * var(--nr-scale));
+  position: relative;
+  top: 0;
+}
+[data-new-reader="1"] .nr-initial svg { display: block; width: 100%; height: 100%; }
+[data-new-reader="1"] .nr-initial [fill="#1d1914"] { fill: var(--nr-initial-ground); }
+[data-new-reader="1"] .nr-initial [fill="#efe7d2"] { fill: var(--nr-initial-line); }
+[data-new-reader="1"] .nr-initial [stroke="#1d1914"] { stroke: var(--nr-initial-ground); }
+[data-new-reader="1"] .nr-initial [stroke="#efe7d2"] { stroke: var(--nr-initial-line); }
+[data-new-reader="1"] .nr-initial.is-placeholder { background: rgba(32,26,19,.08); }
+
+/* The first-visit hint (rules 5.3b, 6.10, 7.8; N-09): the pale AI grey. */
+[data-new-reader="1"] .nr-first-hint {
+  margin: 0;
+  font: italic 400 15px var(--nr-font-book);
+  line-height: 1.35;
+  color: var(--nr-hint);
+  letter-spacing: 0;
+  text-align: center;
+  text-indent: 0;
+}
+[data-new-reader="1"] .nr-first-hint.is-under {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  font-size: 14px;
+}
+[data-new-reader="1"] .nr-first-hint.is-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(30px - var(--nr-sheet-pad-top));
+}
+[data-new-reader="1"] .nr-first-hint.is-phone {
+  margin-top: 9px;
+  font-size: 14.5px;
+  line-height: normal;
+  color: var(--nr-meta);
+  opacity: .9;
+}
+
+/* ── The chapter end (measurements.md "Chapter end line") ───────────────────────────────────────────────────────── */
+
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-chapter-end.nr-end {
+  display: block;
+  margin: 0;
+  padding: 1em 0 0;
+  border: 0;
+  background: none;
+  text-align: center;
+  color: var(--nr-ink);
+  font-family: var(--nr-font-book);
+  font-size: calc(var(--nr-text-spread-size) * var(--nr-scale));
+  break-inside: avoid;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-chapter-end.nr-end { font-size: calc(var(--nr-text-phone-size) * var(--nr-scale)); }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .lab-chapter-end.nr-end { font-size: calc(var(--nr-text-margin-size) * var(--nr-scale)); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-chapter-end.nr-end[hidden] { display: none; }
+[data-new-reader="1"] .nr-end-ast { color: var(--nr-accent); font-size: 26px; line-height: 1; }
+[data-new-reader="1"] .nr-end-line {
+  margin-top: 8px;
+  font: 400 14px var(--nr-font-book);
+  line-height: normal;
+  letter-spacing: .16em;
+  font-variant: small-caps;
+  color: var(--nr-accent);
+}
+[data-new-reader="1"] .nr-end-line .nr-sep { margin: 0 .45em; }
+[data-new-reader="1"] .nr-end-line .nr-head-link.is-next { letter-spacing: .12em; }
+[data-new-reader="1"] .nr-end-quiet {
+  margin: 26px auto 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  max-width: 26em;
+}
+[data-new-reader="1"] .nr-end-rule { width: 44px; border-top: 1px solid rgba(106,98,86,.35); margin-bottom: 6px; }
+[data-new-reader="1"] .nr-quiet-line {
+  margin: 0;
+  font: italic 400 16.5px var(--nr-font-book);
+  line-height: 1.45;
+  color: var(--nr-meta);
+  text-align: center;
+  text-indent: 0;
+}
+[data-new-reader="1"] .nr-quiet-link {
+  font-style: normal;
+  font-variant: small-caps;
+  letter-spacing: .14em;
+  color: var(--nr-accent);
+  text-decoration: none;
+}
+[data-new-reader="1"] .nr-quiet-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ── A chapter on its way (NrLoadingLeaf, N-11) ─────────────────────────────────────────────────────────────────── */
+
+[data-new-reader="1"] .nr-loading-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--desktop-gutter, 100px);
+  padding: var(--desktop-pad-top, 70px) var(--desktop-pad-x, 74px) var(--desktop-pad-bottom, 65px);
+}
+[data-new-reader="1"] .nr-loading-leaf { position: relative; overflow: hidden; }
+[data-new-reader="1"] .nr-loading-bars { display: flex; flex-direction: column; }
+[data-new-reader="1"] .nr-loading-bar {
+  display: block;
+  height: 9px;
+  border-radius: 2px;
+  background: rgba(32,26,19,.08);
+  margin: calc((var(--nr-text-spread-line) * var(--nr-scale) - 9px) / 2) 0;
+  width: 100%;
+}
+[data-new-reader="1"] .nr-loading-bar.is-last { width: 70%; }
+[data-new-reader="1"] .nr-loading-bar.is-beside { margin-left: calc(71px * var(--nr-scale) * 1.15); width: auto; }
+[data-new-reader="1"] .nr-loading-bar.is-beside.is-last { width: calc(70% - 71px * var(--nr-scale) * 1.15); }
+[data-new-reader="1"] .nr-loading-leaf .nr-chapter-head .nr-initial.is-placeholder { margin-bottom: calc(-1 * (71px + 8px) * var(--nr-scale)); }
+
+/* ── Full screen: no header, the book a little higher; the key hint under it (F036) ─────────────────────────────── */
+
+[data-new-reader="1"] .nr-key-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 30;
+  background: var(--nr-tooltip-fill);
+  color: #f2ede2;
+  font: 13px var(--nr-font-ui);
+  padding: 6px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  animation: nr-quiet-in 240ms ease-out 1;
+}
+@keyframes nr-quiet-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── Motion ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* The page turn on the spread is M-06 (NrPageTurn); production's 190 ms slide does not run under it. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .lab-hearing-stage[data-page-turn] { animation: none; }
+/* Theme changes (M-30): colours change together in 180 ms. */
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-page, .nr-cloth, .nr-header, .nr-progress) {
+  transition-property: background-color, color, border-color, fill;
+  transition-duration: 180ms;
+  transition-timing-function: ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"] .nr-header-t.is-spinning .nr-header-t-mark { animation: nr-quiet-in 200ms linear 1; }
+}
+[data-new-reader="1"][data-eink="true"] * { transition: none !important; }
+
+/* ── The margin reader (measurements.md "Margin reader"; rules 6.1–6.10; N-07) ────────────────────────────────── */
+
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) {
+  /* The notes column narrows first (300 px at 1440 and wider, never under 240 px); then the sheet. */
+  --nr-notes-col: clamp(240px, calc(300px - (1440px - 100vw)), 300px);
+  --nr-sheet-left: clamp(64px, calc(100vw * 104 / 1440), 112px);
+  --nr-sheet-width: min(984px, calc(100vw - var(--nr-sheet-left) - 30px - var(--nr-notes-col) - 22px));
+  --nr-sheet-side: calc((var(--nr-sheet-width) - var(--nr-measure)) / 2);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .lab-page-wrap[data-nr-surface] {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--nr-header-h);
+  bottom: 14px;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  z-index: 2;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 30px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 30px), transparent 100%);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) { --continuous-paper-pad: 0px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader {
+  height: 100%;
+  padding: 0;
+  box-sizing: border-box;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper {
+  width: var(--nr-sheet-width);
+  min-width: 0;
+  margin: 0 0 0 var(--nr-sheet-left);
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-window:last-child { padding-bottom: 0; }
+/* Each chapter is its own sheet: the paper ends after the chapter-end line, 28 px of room, then the next sheet with
+   its cloth along the spine and the top (rules 6.2, 6.4). The room above a sheet is the top of its own block (36 px
+   above the book's first sheet, 28 px between sheets), drawn as the block's top band: a reader landing on a
+   chapter's first word scrolls to the block's top (bookScrollLandingMove), and sees the room and the sheet. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter,
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader[data-book-scroll="true"] .book-scroll-chapter + .book-scroll-chapter {
+  --nr-sheet-room: var(--nr-sheet-gap);
+  position: relative;
+  z-index: 0;
+  margin: 0;
+  padding: calc(var(--nr-sheet-room) + var(--nr-sheet-pad-top)) var(--nr-sheet-side) var(--nr-sheet-pad-bottom);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:first-child { --nr-sheet-room: var(--nr-sheet-top-gap); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:has(.nr-end) { padding-bottom: 64px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::before,
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: var(--nr-sheet-room);
+  z-index: -1;
+  pointer-events: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::before {
+  top: calc(var(--nr-sheet-room) - 5px);
+  left: -6px;
+  border-radius: 3px 0 0 0;
+  background: linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::after {
+  background: var(--nr-sheet-spine), var(--nr-paper);
+  box-shadow: 0 0 0 1px rgba(32,26,19,.08);
+}
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::before {
+  background: #000;
+  top: calc(var(--nr-sheet-room) - 1px);
+  left: -1px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .lab-passage {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .lab-page-wrap[data-nr-surface] .lab-hearing-line {
+  font-size: calc(var(--nr-text-margin-size) * var(--nr-scale));
+  text-indent: 1.2em;
+}
+/* The left minimap bars are gone (rule 6.9). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .source-minimap { display: none; }
+
+/* ── The phone page (measurements.md "Phone upright") ──────────────────────────────────────────────────────────── */
+
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
+  /* The text block: x 26, y T + 62, W − 52 wide, as many whole lines as fit in H − T − 167. The page holds 24 px
+     more below them: production's clearance the paginators keep at a page's foot (LAB_OVERFLOW_CLEAR_PX). */
+  --nr-phone-line: calc(var(--nr-text-phone-line) * var(--nr-scale) * var(--lab-line-height, 1.48) / 1.48);
+  --nr-phone-block: round(down, calc(100vh - var(--nr-safe-top) - 167px), var(--nr-phone-line));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] {
+  position: fixed;
+  left: var(--nr-phone-side);
+  width: calc(100vw - 2 * var(--nr-phone-side));
+  top: calc(var(--nr-safe-top) + 62px);
+  height: calc(var(--nr-phone-block) + 24px);
+  margin: 0;
+  padding: 0;
+  z-index: 2;
+  display: block;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] .lab-passage {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] .lab-book-col { height: auto; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] > .lab-passage .lab-hearing-stage { padding: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-body { background: none; }
+
+/* Production's own fold and frame on its two leaves: the new book draws its own (NrSpreadBook). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface]::before,
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface]::after { content: none; display: none; }
+
+/* The page stage is a plain block, so the initial's float reaches into the first paragraph. */
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure) .lab-hearing-stage:not(.lab-native-page-flow *) { display: block; align-content: normal; }
+/* On the phone the head sits above the page's column (LabPassage, LabNativePaginator's fragment surface), so the
+   column and stage must not start their own block formatting context either, or the float could not reach the text.
+   The passage clips the page instead. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] :is(.lab-page-wrap[data-nr-surface] > .lab-passage, .lab-native-fragment-surface) :is(.lab-book-columns, .lab-book-col, .lab-hearing-stage) {
+  display: block;
+  overflow: visible;
+  clip-path: none;
+  align-content: normal;
+}
+
+/* Production paints the page stage's own paper; on the new pages the leaf is the paper. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] :is(.lab-passage, .lab-book-columns, .lab-book-col, .lab-hearing-stage) {
+  background: none;
+  box-shadow: none;
+}
