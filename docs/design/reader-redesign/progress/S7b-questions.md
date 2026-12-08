@@ -47,6 +47,17 @@ Slice S7, part S7b (branch `reader-redesign/s7b-edges`): tablet upright and flat
 - What I chose: the build follows the ranked files (S1's head already scales with the text size). The picture passes (0.00 %); four box checks and nothing else fail. I did not edit the assertion file; proposed values from the rules: text block height 615.6, head height 112.3, initial 49.6 × 49.6 at y 248.8, primer line 17.
 - Cost to change later: small (one CSS rule if the owner prefers the reference)
 
+## Q-S7b-12 — Six prep-written assertion files corrected (approved by Anders 8 Dec)
+- Slice / frames: S7b · F304, F306, F307, F327, F338, F342
+- What was unclear: these assertion files were written by the prep agent (COMPARE.md § 6 work, not handed over in the package) and contradicted the ranked package files, so they could not pass whatever the build did (Q-S7b-05, -06, -07, -09 and below).
+- What I did, with the owner's approval (Anders, 8 Dec 2026 ~21:40 UTC, "Yes"), nothing else changed and no other check weakened:
+  - F304: `"outline-width": "2px"` → `"outline": "2px solid #6fa8c4"` (compare.cjs canonicalises a lone outline width on a probe with no outline style, giving 0px); added the erratum's `accept` region round the t (rule 17.1: the frame draws the ring 5 px out, the build 2 px; the offset stays asserted).
+  - F306: `{"hyphens": "auto", "text-align": "justify"}` → `{"text-align": "justify", "overflow-wrap": "break-word"}` (the state page sets `hyphens: manual !important` on `nr-text` unless a fixture sets `hyphenation`; STATE-PAGE.md § 3).
+  - F307: text region height 627 → 615.6 (27 whole lines of 22.8 px, measurements.md "Phone upright"); chapter head height 140.25 → 112.3, initial 52 × 52 at y 277.75 → 49.6 × 49.6 at y 248.8, primer line height 21 → 17 (measurements.md "Text size" item 3, STATES F307: they keep their size relative to the text).
+  - F327: hint selector `nr-hint` → `nr-first-hint` (S1's id, as F017 and F020 assert).
+  - F338, F342: two text regions (x 138 and x 770) → one, at x 770 (chapter 1 opens on the right-hand page with a blank left page, rule 5.3, as F020 asserts).
+- Cost to change later: none
+
 ## Q-S7b-08 — The phone's whole lines at setting 2.2
 - Slice / frames: S7b · F306
 - What I chose: S1's `round(down, H − T − 167, line)` lost the tenth line at setting 2.2 (62.7 × 10 lands a hair over 627 in floating point). The division now has a hundredth of a pixel of room (`edges.css`). No other size changes.

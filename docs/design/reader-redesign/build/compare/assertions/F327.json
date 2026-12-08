@@ -20,7 +20,7 @@
     {"name": "modern, chosen", "selector": "[data-testid=\"nr-free-option\"][data-option=\"modern\"]", "text": "modern", "attrs": {"aria-pressed": "true"}},
     {"name": "both", "selector": "[data-testid=\"nr-free-option\"][data-option=\"both\"]", "text": "both", "attrs": {"aria-pressed": "false"}},
     {"name": "the source line of the modern edition", "selector": "[data-testid=\"nr-edition-source\"]", "text": "Modern English made with AI from Herman Melville’s original", "style": {"font-style": "italic"}},
-    {"name": "the first-visit hint, one line near the top of the sheet (rule 6.10, erratum F327)", "selector": "[data-testid=\"nr-hint\"]", "text": "Highlight any passage to have it explained, simplified, or to ask about it."},
+    {"name": "the first-visit hint, one line near the top of the sheet (rule 6.10, erratum F327)", "selector": "[data-testid=\"nr-first-hint\"]", "text": "Highlight any passage to have it explained, simplified, or to ask about it."},
     {"name": "no primer line in free mode (rule 16.2a)", "selector": "[data-testid=\"nr-primer-line\"]", "count": 0},
     {"name": "no ▶ in free mode", "selector": "[data-testid=\"nr-header-play\"]", "count": 0},
     {"name": "no Aa in free mode", "selector": "[data-testid=\"nr-header-aa\"]", "count": 0},

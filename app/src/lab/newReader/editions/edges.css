@@ -249,6 +249,58 @@
   margin: 9px 8px 0;
 }
 
+/* ── Edge cases (rule 16.3, 7.1; N-60, N-61; F338–F345; the reference's `.op` variants) ──────────────────────────── */
+
+/* A long book title: a size down to stay on one line (`bt long`), else two balanced lines (`bt long2`). */
+[data-new-reader="1"] .nr-chapter-head .nr-head-book.is-long {
+  font-size: calc(38px * var(--u) * var(--nr-scale));
+  letter-spacing: .1em;
+  padding-left: .1em;
+}
+[data-new-reader="1"] .nr-chapter-head .nr-head-book.is-long2 {
+  font-size: calc(36px * var(--u) * var(--nr-scale));
+  line-height: 1.25;
+  letter-spacing: .08em;
+  padding-left: .08em;
+  text-wrap: balance;
+  max-width: 94%;
+  margin-left: auto;
+  margin-right: auto;
+}
+/* A chapter with a number and no name: no name line, and the primer line a little lower (the reference's `.ai.nn`). */
+[data-new-reader="1"] .nr-chapter-head:not(:has(.nr-head-name, .nr-chapter-argument)) .nr-primer-line {
+  margin-top: calc(16px * var(--u) * var(--nr-scale));
+}
+/* A part's title page on the left-hand page facing its first chapter (F342; the reference's `.part`). */
+[data-new-reader="1"] .nr-part-title {
+  position: absolute;
+  z-index: 2;
+  left: var(--desktop-pad-x);
+  width: calc(50% - var(--desktop-pad-x) - var(--desktop-gutter) / 2);
+  top: calc(var(--desktop-pad-top) + 230px);
+  text-align: center;
+  color: var(--nr-ink);
+  pointer-events: none;
+}
+[data-new-reader="1"] .nr-part-title-unit { font: 500 30px var(--nr-font-book); line-height: normal; letter-spacing: .2em; padding-left: .2em; text-transform: uppercase; }
+[data-new-reader="1"] .nr-part-title-rule {
+  width: 38%;
+  height: 2.5px;
+  margin: 22px auto 0;
+  background: radial-gradient(50% 50% at 50% 50%, var(--nr-ink) 0, var(--nr-ink) 55%, rgba(26,23,18,.55) 85%, transparent 100%);
+}
+[data-new-reader="1"][data-eink="true"] .nr-part-title-rule { background: #000; height: 1px; }
+[data-new-reader="1"] .nr-part-title-name { margin-top: 22px; font: italic 400 22px var(--nr-font-book); line-height: normal; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-part-title-count {
+  margin-top: 16px;
+  font: 400 14px var(--nr-font-book);
+  line-height: normal;
+  letter-spacing: .14em;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  color: var(--nr-meta);
+}
+
 /* 17.2, R-174: the t's name and key, under the t, on keyboard focus and after 600 ms of hover (NrTooltip). */
 [data-new-reader="1"] .nr-tooltip {
   position: fixed;
@@ -264,3 +316,28 @@
   white-space: nowrap;
   pointer-events: none;
 }
+
+/* A letter: its address and date lines first, italic, flush left; the initial opens the body after them (F345). The
+   initial is the head's float, moved down past the address lines; its wrap starts there too (shape-outside), so the
+   address lines keep the whole measure. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines] { --nr-address-size: var(--nr-text-spread-size); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines][data-nr-layout="phone"] { --nr-address-size: var(--nr-text-phone-size); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) { --nr-address-size: var(--nr-text-margin-size); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="1"] { --nr-address-room: calc(var(--nr-address-size) * var(--nr-scale) * var(--nr-line)); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="2"] { --nr-address-room: calc(2 * var(--nr-address-size) * var(--nr-scale) * var(--nr-line)); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines] .nr-chapter-head > .nr-initial {
+  margin-top: calc(38px * var(--u) * var(--nr-scale) + var(--dt) * var(--nr-scale) + var(--nr-address-room));
+  shape-outside: inset(calc(38px * var(--u) * var(--nr-scale) + var(--nr-address-room)) 0 0 0) margin-box;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-paragraph="0"]:not([data-nr-resumed="true"]),
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="2"] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-paragraph="1"]:not([data-nr-resumed="true"]) {
+  font-style: italic;
+  text-align: left;
+  text-indent: 0;
+}
+/* The drawn letter is the body's first letter, not the address's. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-paragraph="0"]::first-letter { font-size: inherit !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="1"] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-paragraph="1"]:not([data-nr-resumed="true"]),
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="2"] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-paragraph="2"]:not([data-nr-resumed="true"]) { text-indent: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="1"] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-paragraph="1"]:not([data-nr-resumed="true"])::first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-address-lines="2"] .lab-page-wrap[data-nr-surface] .lab-hearing-line[data-paragraph="2"]:not([data-nr-resumed="true"])::first-letter { font-size: 0; }

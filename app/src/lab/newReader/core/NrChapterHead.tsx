@@ -84,7 +84,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     {seam?.headBefore?.(chapterNumber, measuring)}
     {hint && (layout === 'margin' || layout === 'sideways') && <p className="nr-first-hint is-sheet" data-testid={measuring ? undefined : 'nr-first-hint'}>{hint}</p>}
     {bookTitle && <>
-      <div className="nr-head-book" data-testid={measuring ? undefined : 'nr-head-book'}>{ownLines?.book ?? seam?.bookTitle ?? ''}</div>
+      <div className={`nr-head-book${seam?.titleFit ? ` is-${seam.titleFit}` : ''}`} data-testid={measuring ? undefined : 'nr-head-book'}>{ownLines?.book ?? seam?.bookTitle ?? ''}</div>
       <div className="nr-head-rule" aria-hidden="true" />
     </>}
     <h1 className="lab-passage-headline nr-head-chapter" data-testid={measuring ? undefined : 'nr-head-chapter'}>{lines.unit}</h1>
