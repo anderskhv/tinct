@@ -9,12 +9,12 @@ this section goes into `PROGRESS.md` under S4 at release.
 
 | Part | Files | Frames it serves |
 |---|---|---|
-| AI settings body: tabs General / This book; Length grid; Reset to defaults; Your instructions with Upload .md, hint, text area; folded "▸ Per action (optional): …"; This book's scope line, Reading angle, hint, field with microphone | `app/src/lab/newReader/ai/settings/` (`NrAiSettings.tsx`, `nrAiSettings.ts`, `settings.css`) | F171–F176 |
+| AI settings body: tabs General / This book; Length grid; Reset to defaults; Your instructions with Upload .md, hint, text area; folded "▸ Per action (optional): …"; This book's scope line, Reading angle, hint, field with microphone | `app/src/lab/newReader/ai/settings/` (`NrAiSettings.tsx`, `settingsModel.ts`, `settings.css`) | F171–F176 |
 | The quiet line every AI surface says instead of an answer, with its links (rule 12.2): failed, busy, interrupted, offline, guest limit, kept on this device only, allowance | `ai/states/NrQuietLine.tsx`, `nrAiNotice.ts` | F252–F257, F268, F269, F275–F278, F282, F283, F285, F286 |
 | Waiting: three breathing dots and one status line ("Still looking, back in a moment." after 6 s, or production's own line); the streaming caret | `ai/states/NrWait.tsx` | F094, F108, F110, F193–F196 (drawn by parts a and b) |
-| The allowance: "AI use" row (padding 6px 0), the paused line, "top up $5 $10" through production's checkout | `ai/states/NrAllowance.tsx`, `nrAllowance.ts` | F281–F286 |
+| The allowance: "AI use" row (padding 6px 0), the paused line, "top up $5 $10" through production's checkout | `ai/states/NrAllowance.tsx`, `allowanceModel.ts` | F281–F286 |
 | A guest's eleventh action: production's gate, the kept question across sign-in, the line with "create one · sign in" | `ai/states/nrGuestLimit.ts`, `NrQuietLine.tsx` | F275–F278 |
-| Catch me up's timeline: entries fetched exactly as production fetches them, folded on the spread and phone, "you are here" with the place | `ai/states/NrCatchUp.tsx`, `nrCatchUp.ts` | F181, F182, F186, F187, F191, F192 |
+| Catch me up's timeline: entries fetched exactly as production fetches them, folded on the spread and phone, "you are here" with the place | `ai/states/NrCatchUp.tsx`, `catchUpModel.ts` | F181, F182, F186, F187, F191, F192 |
 | Copy: new `nr.ai.*` rows; production's AI strings as `ai.*` rows so they can be Danish | `app/src/i18n/newReaderCopy/s4c.ts` (joined in `s4.ts`), `app/src/i18n/readerCopyAi.ts` (one spread line in `readerCopy.ts`) | all of the above |
 | Styles | `ai/settings/settings.css`, `ai/states/states.css`, imported by `ai/styles.css` | |
 
@@ -46,7 +46,7 @@ a's card shell.
 
 ## Evidence
 
-- Unit tests: `npx vitest run src/lab/newReader src/i18n src/lab/LabAiSettings.test.tsx src/lab/labAiAllowance.test.tsx src/catchUp.test.ts src/lab/labCompanion.stream.test.ts` — 14 files, 142 tests passed. Full suite: see the run recorded below.
+- Unit tests: `npx vitest run src/lab/newReader src/i18n src/lab/LabAiSettings.test.tsx src/lab/labAiAllowance.test.tsx src/catchUp.test.ts src/lab/labCompanion.stream.test.ts` — 14 files, 142 tests passed. Full suite (`npx vitest run`, after merging S1 at 5fb0fef): 10259 passed, 22 failed, none in or near part c: 21 are 5-second timeouts of byte-for-byte data, asset and repository-scan tests on this loaded machine (`editionShards`, `chapterPacks`, `danishEditionSources`, `labContentMigration`, `reviewedIntroductions`, `scripts.internalTraffic`, `tryPage`, …), each passing or unrelated when run alone; the 22nd, `moduleCaseCollisions`, was part c's: pure modules `nrAiSettings.ts`, `nrAllowance.ts`, `nrCatchUp.ts` collided with their components on a case-insensitive disk and were renamed `settingsModel.ts`, `allowanceModel.ts`, `catchUpModel.ts` (test green).
 - Looked at by eye, side by side with the frame at full size, in a scratch page (not committed) that mounted each body where its frame draws it, with the reference's panel head and card shell around it (Chromium, the app's fonts):
   - F173 (General, 1440 × 900): grid, reset, upload row, hint, text area, per-action line land on the frame's pixels after two fixes (the reset row's line box; no resize grip). Panel bottom at y 629 as asserted (56 + 573).
   - F171 (This book): identical layout; panel height 317 as asserted.

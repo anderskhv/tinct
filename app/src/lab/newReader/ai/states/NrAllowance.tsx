@@ -11,7 +11,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReaderLanguage, useReaderText } from '../../../../i18n/useReaderCopy'
 import { fetchAiAllowance, startTopUpCheckout, type AiAllowance, type TopUpPack } from '../../../labAiAllowance'
-import { NR_TOP_UP_PRICE, nrAllowanceFill, nrAllowanceNote, nrAllowancePausedLine, nrAllowanceShown, nrTopUpPacks } from './nrAllowance'
+import { NR_TOP_UP_PRICE, nrAllowanceFill, nrAllowanceNote, nrAllowancePausedLine, nrAllowanceShown, nrTopUpPacks } from './allowanceModel'
 import { NrQuietLine } from './NrQuietLine'
 
 /** The "AI use" row (padding 6px 0, the t menu's: ERRATA F281–F283). */

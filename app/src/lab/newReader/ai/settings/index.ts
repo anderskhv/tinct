@@ -12,4 +12,4 @@
  * `tab` is 'this-book' when opened from a "Reading angle" entry (nrSettingsTabFromProduction maps production's 'book').
  */
 export { NrAiSettings, type NrAiSettingsProps } from './NrAiSettings'
-export { nrSettingsTabs, nrPerActionParts, nrSettingsTabFromProduction, NR_SETTINGS_ACTIONS, type NrAiSettingsTab } from './nrAiSettings'
+export { nrSettingsTabs, nrPerActionParts, nrSettingsTabFromProduction, NR_SETTINGS_ACTIONS, type NrAiSettingsTab } from './settingsModel'

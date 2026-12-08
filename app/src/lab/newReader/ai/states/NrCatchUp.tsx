@@ -31,7 +31,7 @@ import {
   type CatchUpLoadState,
 } from '../../../labCatchUp'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
-import { nrCatchUpEntryLabel, nrCatchUpPlace } from './nrCatchUp'
+import { nrCatchUpEntryLabel, nrCatchUpPlace } from './catchUpModel'
 import { NrAiFailureLine } from './NrQuietLine'
 import { nrAiNotice } from './nrAiNotice'
 import { LabChatError } from '../../../labCompanion'

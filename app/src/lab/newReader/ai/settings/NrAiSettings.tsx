@@ -31,7 +31,7 @@ import { READING_ANGLE_MAX_CHARS, useReadingAngle } from '../../../labReadingAng
 import { useLabDictation, type LabDictationOptions } from '../../../useLabDictation'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../../i18n/readerCopy'
-import { NR_SETTINGS_ACTIONS, nrPerActionParts, nrSettingsTabs, type NrAiSettingsTab } from './nrAiSettings'
+import { NR_SETTINGS_ACTIONS, nrPerActionParts, nrSettingsTabs, type NrAiSettingsTab } from './settingsModel'
 
 export interface NrAiSettingsProps {
   /** The open book (its reading angle) and its display title ("Moby-Dick"). Without one there is General only. */
