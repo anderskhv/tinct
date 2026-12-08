@@ -1,0 +1,114 @@
+{
+ "frame": "F027",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 80,
+    "width": 520
+   }
+  },
+  {
+   "name": "margin number 2",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"2\"]",
+   "text": "2",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "note"
+   }
+  },
+  {
+   "name": "margin number 3",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]",
+   "text": "3",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   }
+  },
+  {
+   "name": "the word \"primer\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-primer\"]",
+   "text": "primer",
+   "domText": "Primer"
+  },
+  {
+   "name": "the word \"summary\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-summary\"]",
+   "text": "summary",
+   "domText": "Summary"
+  },
+  {
+   "name": "the card's paper",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"]",
+   "style": {
+    "background-color": "token:nr-card",
+    "border-top-left-radius": "token:nr-r-card"
+   }
+  },
+  {
+   "name": "card label",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-label\"]",
+   "text": "explain",
+   "style": {
+    "font-size": "token:nr-type-label-size",
+    "color": "token:nr-meta",
+    "font-family~": "EB Garamond",
+    "font-variant-caps": "small-caps"
+   },
+   "domText": "Explain"
+  },
+  {
+   "name": "close (×), production's name \"Close card\" (readerCopy card.close)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-close\"]",
+   "text": "×",
+   "attrs": {
+    "aria-label": "Close card"
+   }
+  },
+  {
+   "name": "the answer",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-answer\"]",
+   "text": "Indoor walls: people shut in at work all week."
+  },
+  {
+   "name": "the ask field",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-input\"]",
+   "style": {
+    "border-top-color": "token:nr-field-line",
+    "background-color": "token:nr-field-fill",
+    "border-top-left-radius": "token:nr-r-field"
+   },
+   "attrs": {
+    "placeholder": "Ask a follow-up"
+   }
+  },
+  {
+   "name": "microphone, talk and send in the ask field (rule 11.10)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-input-button\"]",
+   "count": 3
+  }
+ ],
+ "accept": []
+}

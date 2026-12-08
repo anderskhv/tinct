@@ -1,0 +1,462 @@
+{
+ "frame": "F088",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 521.75,
+    "y": 17,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Chapter 1 — Loomings",
+   "box": {
+    "x": 623.5,
+    "y": 17.5,
+    "width": 138.5,
+    "height": 21
+   }
+  },
+  {
+   "name": "edition in the top bar",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "· original · 1851 ∨",
+   "box": {
+    "x": 772,
+    "y": 18.5,
+    "width": 146.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the book",
+   "selector": "[data-testid=\"nr-book\"]",
+   "box": {
+    "x": 64,
+    "y": 97,
+    "width": 1312,
+    "height": 720
+   }
+  },
+  {
+   "name": "left page",
+   "selector": "[data-testid=\"nr-page-left\"]",
+   "box": {
+    "x": 64,
+    "y": 97,
+    "width": 656,
+    "height": 720
+   }
+  },
+  {
+   "name": "right page",
+   "selector": "[data-testid=\"nr-page-right\"]",
+   "box": {
+    "x": 720,
+    "y": 97,
+    "width": 656,
+    "height": 720
+   }
+  },
+  {
+   "name": "left running head",
+   "selector": "[data-testid=\"nr-running-head-left\"]",
+   "text": "moby-dick",
+   "box": {
+    "x": 64,
+    "y": 133,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "right running head",
+   "selector": "[data-testid=\"nr-running-head-right\"]",
+   "text": "loomings",
+   "box": {
+    "x": 720,
+    "y": 133,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "left folio",
+   "selector": "[data-testid=\"nr-folio-left\"]",
+   "text": "2",
+   "box": {
+    "x": 64,
+    "y": 772,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "right folio",
+   "selector": "[data-testid=\"nr-folio-right\"]",
+   "text": "3",
+   "box": {
+    "x": 720,
+    "y": 772,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "progress line",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "14% of chapter",
+   "box": {
+    "x": 0,
+    "y": 852,
+    "width": 1440,
+    "height": 18
+   }
+  },
+  {
+   "name": "text region 1",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 138,
+    "y": 167,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "text region 2",
+   "selector": "[data-testid=\"nr-text\"]",
+   "index": 1,
+   "box": {
+    "x": 770,
+    "y": 167,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "margin number 1",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"1\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {
+    "dy": 5
+   },
+   "box": {
+    "x": 98,
+    "y": 290,
+    "width": 30,
+    "height": 13.5
+   },
+   "text": "1"
+  },
+  {
+   "name": "margin number 2",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"2\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {
+    "dy": 5
+   },
+   "box": {
+    "x": 98,
+    "y": 494.75,
+    "width": 30,
+    "height": 13.5
+   },
+   "text": "2"
+  },
+  {
+   "name": "margin number 3",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "note"
+   },
+   "anchored": {
+    "dy": 5
+   },
+   "box": {
+    "x": 98,
+    "y": 553.25,
+    "width": 30,
+    "height": 13.5
+   },
+   "text": "3"
+  },
+  {
+   "name": "margin number 4",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"4\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {
+    "dy": 5
+   },
+   "box": {
+    "x": 98,
+    "y": 670.25,
+    "width": 30,
+    "height": 13.5
+   },
+   "text": "4"
+  },
+  {
+   "name": "margin number 5",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"5\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {
+    "dy": 5
+   },
+   "box": {
+    "x": 1318,
+    "y": 377.75,
+    "width": 30,
+    "height": 13.5
+   },
+   "text": "5"
+  },
+  {
+   "name": "margin number 6",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"6\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "note"
+   },
+   "anchored": {
+    "dy": 5
+   },
+   "box": {
+    "x": 1318,
+    "y": 670.25,
+    "width": 30,
+    "height": 13.5
+   },
+   "text": "6"
+  },
+  {
+   "name": "explain card",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"]",
+   "attrs": {
+    "data-compare": "anchored"
+   },
+   "anchored": {
+    "dy": -138
+   },
+   "box": {
+    "x": 278,
+    "y": 527.25,
+    "width": 400,
+    "height": 126.25
+   }
+  },
+  {
+   "name": "dot between book title and chapter",
+   "selector": "[data-testid=\"nr-header-sep\"]",
+   "text": "·"
+  },
+  {
+   "name": "Aa in the top bar",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa"
+  },
+  {
+   "name": "the t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "the word \"primer\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-primer\"]",
+   "text": "primer",
+   "domText": "Primer"
+  },
+  {
+   "name": "the word \"summary\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-summary\"]",
+   "text": "summary",
+   "domText": "Summary"
+  },
+  {
+   "name": "the card's paper",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"]",
+   "style": {
+    "background-color": "token:nr-card",
+    "border-top-left-radius": "token:nr-r-card",
+    "box-shadow": "token:nr-sh-card"
+   }
+  },
+  {
+   "name": "card label",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-label\"]",
+   "text": "explain",
+   "style": {
+    "font-size": "token:nr-type-label-size",
+    "color": "token:nr-meta",
+    "font-family~": "EB Garamond",
+    "font-variant-caps": "small-caps"
+   },
+   "domText": "Explain"
+  },
+  {
+   "name": "close (×), production's name \"Close card\" (readerCopy card.close)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-close\"]",
+   "text": "×",
+   "attrs": {
+    "aria-label": "Close card"
+   }
+  },
+  {
+   "name": "the answer",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-answer\"]",
+   "text": "Indoor walls: people shut in at work all week.",
+   "style": {
+    "font-size": "token:nr-type-card-body-size",
+    "line-height": "token:nr-type-card-body-line",
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   }
+  },
+  {
+   "name": "the ask field",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-input\"]",
+   "style": {
+    "border-top-color": "token:nr-field-line",
+    "background-color": "token:nr-field-fill",
+    "border-top-left-radius": "token:nr-r-field"
+   },
+   "attrs": {
+    "placeholder": "Ask a follow-up"
+   }
+  },
+  {
+   "name": "microphone, talk and send in the ask field (rule 11.10)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-input-button\"]",
+   "count": 3
+  },
+  {
+   "name": "running head left fades to .78 while a card is open (rule 5.6, M-15)",
+   "selector": "[data-testid=\"nr-running-head-left\"]",
+   "style": {
+    "opacity": "0.78"
+   }
+  },
+  {
+   "name": "running head right fades to .78 while a card is open (rule 5.6, M-15)",
+   "selector": "[data-testid=\"nr-running-head-right\"]",
+   "style": {
+    "opacity": "0.78"
+   }
+  },
+  {
+   "name": "folio left fades to .78 while a card is open (rule 5.6, M-15)",
+   "selector": "[data-testid=\"nr-folio-left\"]",
+   "style": {
+    "opacity": "0.78"
+   }
+  },
+  {
+   "name": "folio right fades to .78 while a card is open (rule 5.6, M-15)",
+   "selector": "[data-testid=\"nr-folio-right\"]",
+   "style": {
+    "opacity": "0.78"
+   }
+  }
+ ],
+ "accept": [
+  {
+   "rect": [
+    64,
+    133,
+    656,
+    17
+   ],
+   "reason": "rule 5.6, M-15: page furniture fades to .78 while a card is open; the picture draws it at full strength"
+  },
+  {
+   "rect": [
+    720,
+    133,
+    656,
+    17
+   ],
+   "reason": "rule 5.6, M-15: page furniture fades to .78 while a card is open; the picture draws it at full strength"
+  },
+  {
+   "rect": [
+    64,
+    772,
+    656,
+    17
+   ],
+   "reason": "rule 5.6, M-15: page furniture fades to .78 while a card is open; the picture draws it at full strength"
+  },
+  {
+   "rect": [
+    720,
+    772,
+    656,
+    17
+   ],
+   "reason": "rule 5.6, M-15: page furniture fades to .78 while a card is open; the picture draws it at full strength"
+  }
+ ]
+}
