@@ -44,6 +44,8 @@ export interface NrSeam {
   headLines?: (title: string, chapterNumber: number) => { book: string; unit: string; name: string | null } | null
   /** S7: a reader's own PDF names its source in the primer line's place: "from your pdf · Plato, Symposium" (N-63). */
   headSource?: string | null
+  /** S7: Quiz me at the chapter end, for a reader's own PDF only (DESIGN-RULES.md 8.5; N-63): "quiz me · summary". */
+  quizAtEnd?: boolean
   /** S7: a block drawn before the chapter head (a part's title, a biblical book's half-title). */
   headBefore?: (chapterNumber: number, measuring: boolean) => ReactNode
 }

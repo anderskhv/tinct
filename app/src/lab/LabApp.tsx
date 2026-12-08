@@ -7900,6 +7900,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       // S7: a reader's own book whose sections have names only: "CHAPTER 1." over the name (F332; N-63).
       : privateBook ? (title, chapterNumber) => nr.ownHeadLines(title, chapterNumber, nrBookTitle, ui) : undefined,
     headSource: ownPdf && userBook ? nr.ownPdfSource(userBook.edition, ui) : null,
+    quizAtEnd: ownPdf,
   } : null, [nr, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
     readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook])
