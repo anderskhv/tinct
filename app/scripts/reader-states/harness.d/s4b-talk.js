@@ -35,6 +35,15 @@
     return H.json(200, { value: 'state-page-secret', model: 'state-page-voice', expires_at: Math.floor(Date.now() / 1000) + 600 })
   })
 
+  // ---- Chat waiting with wait lines (F195): the stream sends its status lines, then holds open ----------------------
+  // harness.js answers a waiting chat with nothing at all; STATE-PAGE.md § 3 (`ai.status`) says the lines come first.
+  var ai = state.ai || null
+  H.route(function (request) {
+    if (!ai || ai.mode !== 'waiting' || !Array.isArray(ai.status) || !ai.status.length) return undefined
+    if (!/^\/api\/(lab-chat|chat)$/.test(request.url.pathname)) return undefined
+    return { stream: true, text: '', thenFail: false }
+  })
+
   // ---- The realtime socket ---------------------------------------------------------------------------------------
   var BaseSocket = window.WebSocket
   function isTalk(url) { return !!talk && (/^wss:\/\/api\.x\.ai\//.test(url) || /voice/.test(url)) }
@@ -93,7 +102,9 @@
   TalkSocket.prototype._play = function () {
     var status = talk.status
     if (status === 'error') {
-      this._message({ type: 'error', error: { message: talk.caption || 'Voice connection lost. Reconnect to continue.' } })
+      // The call was live, then dropped: production's failure with the fixture's reason.
+      var self = this
+      later(function () { self._message({ type: "error", error: { message: talk.caption || "Voice connection lost. Reconnect to continue." } }) }, 0)
       return
     }
     if (talk.heard || talk.tool) {
@@ -141,6 +152,17 @@
         var data = new Float32Array(length || 1)
         return { duration: (length || 1) / (rate || 24000), length: length || 1, numberOfChannels: channels || 1, sampleRate: rate || 24000, getChannelData: function () { return data } }
       }
+    }
+    // The orb reads the answer's loudness from the analyser (silence here).
+    var analyser = Context.prototype.createAnalyser
+    Context.prototype.createAnalyser = function () {
+      var made = analyser ? analyser.call(this) : node()
+      if (!made.getByteTimeDomainData) made.getByteTimeDomainData = function (array) { if (array && array.fill) array.fill(128) }
+      if (!made.getFloatTimeDomainData) made.getFloatTimeDomainData = function (array) { if (array && array.fill) array.fill(0) }
+      if (!made.getByteFrequencyData) made.getByteFrequencyData = function (array) { if (array && array.fill) array.fill(0) }
+      if (made.fftSize === undefined) made.fftSize = 2048
+      if (made.frequencyBinCount === undefined) made.frequencyBinCount = 1024
+      return made
     }
     // A played answer never finishes here: production says "Speaking" while it plays.
     var source = Context.prototype.createBufferSource

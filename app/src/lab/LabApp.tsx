@@ -5882,7 +5882,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       // A cancelled older attempt must not close Reconnect or a newer call.
       // A start the account policy or the microphone refused leaves nothing to
       // show a call for; the notice already says why.
-      if (started === false) setCallOpen(false)
+      if (started === false && !nr) setCallOpen(false)
     })
   }, [ask])
 

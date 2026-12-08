@@ -24,7 +24,7 @@ import { NrPanelShell } from '../../core/NrPanelShell'
 import { consumeDismissGesture } from '../../../../utils/consumeDismissGesture'
 import { composerKey, cutQuote, lastQuestion } from '../../../../../public/lab/chat-thread.js'
 import { NrAskField } from './NrAskField'
-import { nrChatNoticeKind, nrDictationNotice } from './notices'
+import { nrChatFailureLine, nrChatNoticeKind, nrDictationNotice } from './notices'
 
 export type NrChatPanelProps = ComponentProps<typeof LabAskPane>
 
@@ -134,7 +134,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
 
   // ── Notices: dictation's under the field, the answer's where the answer would be ──
   const dictationNotice = nrDictationNotice(notice)
-  const answerNotice = !dictationNotice && notice ? notice : null
+  const answerNotice = !dictationNotice && notice ? nrChatFailureLine(notice) : null
   const lastTurn = turns[turns.length - 1]
   const failedHere = !!answerNotice && !typedLoading && lastTurn?.role === 'user'
   const [localError, setLocalError] = useState<string | null>(null)
