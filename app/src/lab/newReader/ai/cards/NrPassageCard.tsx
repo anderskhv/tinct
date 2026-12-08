@@ -19,8 +19,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import { parseContextualLookup } from '../../../../components/reader/contextualLookup'
 import type { NrCardPlacement } from '../seam'
-import { NrAiCard, type NrCardAnchor } from './NrAiCard'
+import { NrAiCard, type NrAiCardProps, type NrCardAnchor } from './NrAiCard'
 import { NrStreamCaret, NrWait } from '../states/NrWait'
+import { NrAiFailureLine } from '../states/NrQuietLine'
+import { nrAiNotice, nrReadOnline, type NrAiAction } from '../states/nrAiNotice'
 
 export type NrPassageKind = 'explain' | 'simplify' | 'evaluate' | 'counterpoint' | 'define' | 'ask'
 
@@ -132,6 +134,7 @@ export interface NrPassageCardProps {
   /** Anything under the field (a quiet line from part c). */
   after?: ReactNode
   onClose: () => void
+  account?: NrAiCardProps['account']
 }
 
 /** Widths on a page, from the frames (measurements.md § 2; F088 400, F091 420, F094 440, F095 460, F102 420, F103 440). */
@@ -144,7 +147,7 @@ export function nrPassageCardWidth(kind: NrPassageKind, answered: boolean): numb
 
 const LABEL = { explain: 'bar.explain', simplify: 'bar.simplify', evaluate: 'more.factcheck', counterpoint: 'more.counterpoint', define: 'more.define', ask: 'bar.ask' } as const
 
-export function NrPassageCard({ kind, placement, anchor, passage, request, onReady, word, dictionary, turns = [], pending = false, waitLine, field, failure, after, onClose }: NrPassageCardProps) {
+export function NrPassageCard({ kind, placement, anchor, passage, request, onReady, word, dictionary, turns = [], pending = false, waitLine, field, failure, after, onClose, account }: NrPassageCardProps) {
   const t = useReaderText()
   const stream = useNrStream(kind === 'ask' ? null : request ?? null, onReady)
   const shownTurns = turns.filter(turn => turn.content.trim())
@@ -164,8 +167,9 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
       </>
     }
     if (stream.state === 'loading') return <NrWait line={waitLine} />
+    // Part c's quiet line where the answer would be (R-182–R-184, N-36, N-37); offline it offers no retry.
     if (stream.state === 'error') return failure ? failure(stream.error, stream.retry)
-      : <p className="nr-card-quiet" data-testid="nr-card-answer">{t('card.loadFailed')} <button type="button" className="nr-quiet-link" onClick={stream.retry}>{t('card.tryAgain')}</button></p>
+      : <NrAiFailureLine notice={nrAiNotice({ error: stream.error, surface: 'card', action: (kind === 'simplify' ? 'explain' : kind) as NrAiAction, online: nrReadOnline() })} onRetry={stream.retry} />
     if (kind === 'define') return <NrDefineBody word={word ?? passage} lookup={stream.answer} dictionary={dictionary} />
     return <NrAnswer text={stream.answer} streaming={stream.state === 'streaming'} />
   })()
@@ -177,7 +181,7 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
     {pending && lastIsQuestion && <NrWait />}
   </div> : null
   return <NrAiCard kind={kind} placement={placement} label={t(LABEL[kind])} mark={mark} bare={kind === 'define'}
-    anchor={anchor} width={nrPassageCardWidth(kind, answered)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'}
+    anchor={anchor} width={nrPassageCardWidth(kind, answered)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} account={account}
     lead={kind === 'ask' && !asked && passage ? <p className="nr-card-quote" data-testid="nr-card-quote" data-compare="flow">“{passage}”</p> : null}
     field={field} after={<>{thread}{after}</>}>
     {body}

@@ -20,8 +20,11 @@ import { fetchOwnChapterNotes, isOwnChapterNotesKind, type OwnChapterNotesSource
 import { keepChapterNotes } from '../../../labChapterNotes'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardPlacement } from '../seam'
-import { NrAiCard, type NrCardAnchor } from './NrAiCard'
+import { NrAiCard, type NrAiCardProps, type NrCardAnchor } from './NrAiCard'
 import { NrWait } from '../states/NrWait'
+import { NrAiFailureLine } from '../states/NrQuietLine'
+import { nrAiNotice, nrReadOnline } from '../states/nrAiNotice'
+import { LabChatError } from '../../../labCompanion'
 
 /** One item of a list beat, "hypos: low spirits": the term in italic, then its gloss. */
 function NrListItem({ item }: { item: string }) {
@@ -106,21 +109,24 @@ export interface NrChapterNotesCardProps {
   thread?: ReactNode
   /** Part c's line for a failure, a limit or an allowance at zero, with production's retry. */
   failure?: (state: Extract<NrChapterNotesState, { state: 'error' }>, retry: () => void) => ReactNode
+  account?: NrAiCardProps['account']
 }
 
 /** Widths on a page, from the frames (measurements.md § 2: primer F055 430, summary F059 440). */
 const PAGE_WIDTH = { primer: 430, summary: 440 } as const
 
-export function NrChapterNotesCard({ request, kind, placement, anchor, onClose, readToken, own, onReady, field, thread, failure }: NrChapterNotesCardProps) {
+export function NrChapterNotesCard({ request, kind, placement, anchor, onClose, readToken, own, onReady, field, thread, failure, account }: NrChapterNotesCardProps) {
   const t = useReaderText()
   const { result, retry } = useNrChapterNotes(request, { readToken, own, onReady })
   const beats = result.state === 'ok' ? result.beats : null
   return <NrAiCard kind={kind} placement={placement} label={t(kind === 'primer' ? 'card.primer' : 'card.summary')} mark
-    anchor={anchor} width={PAGE_WIDTH[kind]} onClose={onClose} busy={result.state === 'loading'}
+    anchor={anchor} width={PAGE_WIDTH[kind]} onClose={onClose} busy={result.state === 'loading'} account={account}
     field={field?.(beats)} after={thread}>
     {result.state === 'ok' ? <NrChapterNotesBody kind={kind} beats={result.beats} />
       : result.state === 'loading' ? <NrWait />
       : failure ? failure(result, retry)
-      : <p className="nr-card-quiet" data-testid="nr-card-answer">{t('card.loadFailed')} <button type="button" className="nr-quiet-link" onClick={retry}>{t('card.tryAgain')}</button></p>}
+      : <NrAiFailureLine onRetry={retry} notice={nrAiNotice({
+        error: result.allowanceUsed ? new LabChatError('allowance_used') : result.resting ? new LabChatError('ai_resting') : null,
+        surface: 'card', action: kind, online: nrReadOnline() })} />}
   </NrAiCard>
 }

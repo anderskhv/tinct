@@ -14,6 +14,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { NrPanelFrame } from '../../panels/NrPanelFrame'
+import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardKind, NrCardPlacement } from '../seam'
 import { nrPagePlace, type NrRect } from './placement'
@@ -59,6 +60,8 @@ export interface NrAiCardProps {
   /** Anything after the field: a quiet line, the follow-up thread. */
   after?: ReactNode
   busy?: boolean
+  /** The reader's account, for the AI allowance above the field (N-35; F281–F286): signed in only. */
+  account?: { signedIn: boolean; getToken?: () => Promise<string | null | undefined> } | null
 }
 
 type Place = { left: number; top: number; side?: 'below' | 'above'; arrow?: number }
@@ -86,7 +89,8 @@ function lineBoxes(element: Element): { first: NrRect; last: NrRect } | null {
   return { first: row(top, 'top'), last: row(bottom, 'bottom') }
 }
 
-export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, busy = false }: NrAiCardProps) {
+export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, busy = false, account = null }: NrAiCardProps) {
+  const allowance = useNrAllowance({ signedIn: !!account?.signedIn, getToken: account?.getToken })
   const [folded, setFolded] = useState(false)
   const t = useReaderText()
   const ref = useRef<HTMLDivElement>(null)
@@ -180,7 +184,9 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     {!folded && <>
       {lead}
       {children}
-      {field}
+      <NrAllowanceBlock allowance={allowance} getToken={account?.getToken} />
+      {/* Used up: no field; the line and the top-ups stand in its place (F285). */}
+      {allowance?.state === 'used_up' ? null : field}
       {after}
     </>}
   </div>
