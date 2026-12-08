@@ -1,6 +1,7 @@
 /**
  * Serving a built `dist` for the new reader's browser checks (check-new-reader-s1.mjs, check-new-reader-typeset.mjs):
- * every /api/ answered empty, every other host stubbed, the reader at /reader. Nothing leaves the machine.
+ * every /api/ answered empty, every other host stubbed, the reader at /reader. Nothing leaves the machine. With
+ * TINCT_ORIGIN set the checks run against that site instead (production, RELEASE.md § 4 R6): the paid routes stubbed.
  */
 import fs from 'node:fs'
 import http from 'node:http'
@@ -9,7 +10,12 @@ import zlib from 'node:zlib'
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webp': 'image/webp' }
 
+/** Production (RELEASE.md § 4, R6): TINCT_ORIGIN names the site; nothing is served, paid routes are stubbed. */
+export const REMOTE_ORIGIN = (process.env.TINCT_ORIGIN || '').replace(/\/+$/, '')
+const PAID = /\/api\/(?:lab-chat|chat|lab-chapter-notes|lab-catch-up|lab-recap|lab-voice-[^/]+|voice-session|narration\/.*|dictation|audio-file|audio-manifest)(?:$|\?)/
+
 export async function serveDist(dist) {
+  if (REMOTE_ORIGIN) return { origin: REMOTE_ORIGIN, close: () => {} }
   if (!fs.existsSync(path.join(dist, 'app.html'))) throw new Error(`no ${dist}/app.html; run npm run build`)
   const server = http.createServer((req, res) => {
     const url = new URL(req.url || '/', 'http://127.0.0.1')
@@ -46,6 +52,7 @@ export async function readerContext(browser, origin, options = {}) {
   })
   await context.route('**/*', route => {
     const url = new URL(route.request().url())
+    if (url.origin === origin && REMOTE_ORIGIN && PAID.test(url.pathname)) return route.fulfill({ status: 503, json: { error: 'stubbed by the new reader checks' } })
     if (url.origin === origin) return route.continue()
     if (url.hostname.endsWith('.supabase.co')) return route.fulfill(url.pathname === '/auth/v1/user' ? { status: 401, json: {} } : { json: url.pathname.startsWith('/rest/v1/') ? [] : {} })
     return route.fulfill({ status: 404, body: '' })

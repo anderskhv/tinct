@@ -71,6 +71,16 @@
       })
     }
   }
+  // Hyphenation off (`state.hyphenation`, STATE-PAGE.md § 3). harness.js turns it off on the painted text
+  // (`nr-text`); the paginators measure their pages in hidden copies that carry no `nr-text`, so they measured with
+  // hyphenation and painted without: a chapter's opening page got a line more than its column holds (F020, F347,
+  // F349). The measuring copies follow the painted text. QUESTIONS.md Q-S1-15.
+  if (!state.hyphenation) {
+    var measureHyph = document.createElement('style')
+    measureHyph.setAttribute('data-state-page', 'hyphenation-measure')
+    measureHyph.textContent = ':is(.lab-page-measure, .lab-native-page-flow) :is(.lab-hearing-line, .lab-hearing-line *) { -webkit-hyphens: manual !important; hyphens: manual !important; }'
+    document.head.appendChild(measureHyph)
+  }
   // A still from the middle of a motion (`state.motion`, STATE-PAGE.md § 3). compare.cjs pauses the motion after the
   // steps, two frames, the fonts and the top bar have settled; on a slow machine that is later than the motion's own
   // length (M-06 runs 600 ms, and production's render of the turn holds the main thread for part of it), and the

@@ -15,7 +15,7 @@ import { useNewReaderSeam } from '../../newReaderSeam'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { NrChapterHeadProps } from './seam'
 import { chapterHeadLines } from './text'
-import { initialLetter, initialMotif, initialSvg, initialsLoaded, loadInitials, printedChapterNumber } from './initials'
+import { initialIsWord, initialLetter, initialMotif, initialSvg, initialsLoaded, loadInitials, printedChapterNumber } from './initials'
 
 /** Reads the first paragraph painted after the head, for a chapter whose text the seam does not hold. */
 function paintedFirstParagraph(head: HTMLElement | null): string | undefined {
@@ -66,6 +66,8 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     void loadInitials().then(() => { if (live) setLoaded(true) })
     return () => { live = false }
   }, [])
+  // The initial is the whole first word ("I"): the page hides the word and its space, not only the letter.
+  const wordInitial = !!letter && initialIsWord(known ?? painted)
   const motif = initialMotif(seam?.bookId ?? '', printedChapterNumber(title, chapterNumber))
   const drawing = letter ? initialSvg(letter, motif, uid) : null
   const firstVisitHint = !!seam?.firstVisit && !seam.freeMode && chapterNumber === seam.liveChapter
@@ -74,7 +76,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   const card = !measuring && seam?.chapterCard?.at === 'head' && seam.chapterCard.chapterNumber === chapterNumber ? seam.chapterCard.kind : null
   return <header
     ref={ref}
-    className={`lab-passage-header nr-chapter-head${letter ? ' has-initial' : ''}${bookTitle ? ' has-book-title' : ''}`}
+    className={`lab-passage-header nr-chapter-head${letter ? ' has-initial' : ''}${wordInitial ? ' has-word-initial' : ''}${bookTitle ? ' has-book-title' : ''}`}
     data-testid={measuring ? undefined : 'nr-chapter-head'}
     data-chapter={chapterNumber}
   >

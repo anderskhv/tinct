@@ -158,7 +158,9 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null }> {
     const unfoldShade = unfolding.querySelector<HTMLElement>('.nr-leaf-shade')!
     foldShade.style.background = `linear-gradient(${forward ? 90 : 270}deg, rgba(0,0,0,.35), rgba(0,0,0,.12))`
     unfoldShade.style.background = `linear-gradient(${forward ? 270 : 90}deg, rgba(0,0,0,.35), rgba(0,0,0,.10))`
-    layer.append(held, folding, unfolding)
+    // Leaf B before leaf A: while one turns the other has no width, so neither covers the other, and the leaves'
+    // text keeps the frame's order (the held page, then leaf B: F023's fourth text region).
+    layer.append(held, unfolding, folding)
     const timing: KeyframeAnimationOptions = { duration: TURN_MS, fill: 'both' }
     this.run([
       folding.animate([
