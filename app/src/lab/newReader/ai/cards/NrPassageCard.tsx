@@ -176,10 +176,12 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
       : <NrAnswer key={turn.id} text={turn.content} streaming={pending && i === shownTurns.length - 1} />)}
     {pending && lastIsQuestion && <NrWait />}
   </div> : null
+  // Evaluate and Counterpoint look things up: while they do, the card is the wait alone, no field (F094).
+  const lookingUp = (kind === 'evaluate' || kind === 'counterpoint') && stream.state === 'loading'
   return <NrAiCard kind={kind} placement={placement} label={t(LABEL[kind])} mark={mark} bare={kind === 'define'}
     anchor={anchor} width={nrPassageCardWidth(kind, answered)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} account={account}
     lead={kind === 'ask' && !asked && passage ? <p className="nr-card-quote" data-testid="nr-card-quote" data-compare="flow">“{passage}”</p> : null}
-    field={field} after={<>{thread}{after}</>}>
+    field={lookingUp ? null : field} after={<>{thread}{after}</>}>
     {body}
   </NrAiCard>
 }

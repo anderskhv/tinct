@@ -17,7 +17,7 @@ import { NrPanelFrame } from '../../panels/NrPanelFrame'
 import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardKind, NrCardPlacement } from '../seam'
-import { nrPagePlace, type NrRect } from './placement'
+import { NR_ARROW_AHEAD, nrPagePlace, type NrRect } from './placement'
 
 export interface NrCardAnchor {
   /** The element the card hangs on: a passage's mark, a word, a link. Read afresh at each placement. */
@@ -118,8 +118,9 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     }
     const blockEl = (target ?? document.elementFromPoint(lines.first.left + 1, lines.first.top + 1))?.closest('[data-testid="nr-text"]') ?? null
     const block = blockEl ? blockEl.getBoundingClientRect() : lines.first
-    const pointAt = anchor?.pointAt?.() ?? lines.first.left
-    const next = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot: block.bottom, width, height: card.offsetHeight, prefer: anchor?.prefer })
+    const linked = anchor?.pointAt?.()
+    const pointAt = linked ?? lines.first.left
+    const next = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot: block.bottom, width, height: card.offsetHeight, prefer: anchor?.prefer, ahead: linked == null ? NR_ARROW_AHEAD : 0 })
     anchor?.onPlaced?.(next.side)
     setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - next.arrow) < .25 ? current : next)
   }, [anchor, placement, width])

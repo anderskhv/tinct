@@ -24,6 +24,11 @@ describe('nrPagePlace (rule 5.6, M-14)', () => {
     const place = nrPagePlace({ first: line(140, 300, 200, 326), last: line(140, 300, 200, 326), pointAt: 140, block: line(138, 167, 670, 752), foot: 752, width: 440, height: 100 })
     expect(place.left).toBe(130)
   })
+  it('stands 75.25px before a passage, its arrow 94px in (F094, F095)', () => {
+    const place = nrPagePlace({ first: line(862, 665, 1000, 691), last: line(862, 665, 1000, 691), pointAt: 862, ahead: 24.75, block, foot: 752, width: 440, height: 112.5 })
+    expect(place.left).toBeCloseTo(786.75)
+    expect(place.arrow).toBeCloseTo(94)
+  })
   it('a chapter end opens over its link (R-103)', () => {
     const place = nrPagePlace({ first: line(372, 483, 436, 501), last: line(372, 483, 436, 501), pointAt: 404, block: line(138, 167, 670, 752), foot: 752, width: 440, height: 254.5, prefer: 'above' })
     expect(place.side).toBe('above')
