@@ -1391,6 +1391,7 @@ Frames: F213, F214, F215, F216, F219, F220, F228, F231, F233, F237, F248, F262. 
 ### Audio: word by word
 
 Frames: F225, F217. Read words take the trail colour; the current word has the wash. Colour changes over 280ms.
+Inside a saved highlight (no frame; owner ruling 9 Dec 2026, owner round 1, DESIGN-RULES 13.5b) the current word's fill is `--nr-audio-word-in-highlight` with no shadow and radius `--nr-r-word-in-highlight` (1px).
 
 | Part | Selector | Where | Width x height | Type | Colour | Fill | Border | Radius | Shadow | Padding | Text in the frame |
 |---|---|---|---|---|---|---|---|---|---|---|---|
