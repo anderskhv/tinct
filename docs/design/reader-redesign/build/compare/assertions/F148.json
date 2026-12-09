@@ -309,11 +309,11 @@
    }
   },
   {
-   "name": "row \"Font\": value",
+   "name": "row \"Font\": value (ink, as the reference draws the name)",
    "selector": "[data-testid=\"nr-aa-row\"][data-row=\"font\"] [data-testid=\"nr-row-value\"]",
    "text": "EB Garamond",
    "style": {
-    "color": "token:nr-meta"
+    "color": "token:nr-ink"
    },
    "box": {
     "x": 1303.75,
