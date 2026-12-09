@@ -8235,10 +8235,22 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       // S7b: a chapter titled "I. Name" or by its name alone gets its unit line (F341, F342).
       : (title, chapterNumber) => nr.edgeHeadLines(title, chapterNumber, nrBookTitle),
     titleFit: nrTitleFit,
+    // S7 (N-58): on the phone and in the margin reader a biblical book's half-title is the top of its first page or
+    // sheet, above chapter 1's head; on the spread it stands on a leaf of its own (below).
+    headBefore: (nrLayout === 'phone' || nrLayout === 'margin' || nrLayout === 'sideways') && !privateBook && (book.bookId || 'bible') === 'bible'
+      ? (chapterNumber, measuring) => {
+          const biblical = nr.bibleBookOf(book.sections, chapterNumber)
+          return biblical && nr.opensBibleBook(biblical, chapterNumber)
+            ? <nr.NrHalfTitle book={biblical} side="top" measuring={measuring}
+              onPrimer={number => openChapterNotesRef.current('primer', number, 'pill')}
+              onSummary={number => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary')} />
+            : null
+        }
+      : undefined,
     headSource: ownPdf && userBook ? nr.ownPdfSource(userBook.edition, ui) : null,
     quizAtEnd: ownPdf,
     endExtra: chapterNumber => nrEndExtraRef.current(chapterNumber),
-  } : null, [nr, nrLayout, nrPane, nrInitialLines, nrTitleFit, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening, !!nrHalfTitleNext,
+  } : null, [nr, nrLayout, nrPane, nrInitialLines, nrTitleFit, book.bookId, nrBookTitle, book.chapters, book.sections, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening, !!nrHalfTitleNext,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
     readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state

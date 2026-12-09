@@ -366,6 +366,8 @@
   color: var(--nr-ink);
 }
 [data-new-reader="1"] .nr-half-title.is-left { left: var(--desktop-pad-x); }
+/* On the phone and the margin reader's sheet: the top of the book's first page, above chapter 1's head (N-58). */
+[data-new-reader="1"] .nr-half-title.is-top { position: static; width: auto; margin: 0 0 72px; padding-top: 24px; }
 [data-new-reader="1"] .nr-half-title.is-right { left: calc(50% + var(--desktop-gutter) / 2); }
 [data-new-reader="1"] .nr-half-title-testament { font: 400 14px var(--nr-font-book); line-height: normal; letter-spacing: .26em; padding-left: .26em; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-half-title-name { margin: 18px 0 0; font: 400 44px var(--nr-font-book); line-height: normal; letter-spacing: 0; color: var(--nr-ink); }
