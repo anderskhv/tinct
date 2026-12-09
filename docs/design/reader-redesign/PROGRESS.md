@@ -217,7 +217,7 @@ Found on production, outside this project (as in S0, switch on and off alike): a
 
 Written on the morning of 9 Dec 2026, for Anders. Where things stand after the night, what you can try, and what only you can decide. The detail behind each line is in the slice records named below. Records on a branch that is not merged yet are read with `git show <branch>:docs/design/reader-redesign/progress/<file>`.
 
-**In one paragraph.** S0, S1, S2 and S5 are live with the switch off. Nobody sees the new reader unless they turn it on. S6 (title page, opening, The End), S3 (selecting, highlights, notes) and a small S5 fix (#988) are ready and reviewed. They wait only for your go-ahead, because the permission system stopped agents from merging. S4 (AI) and S7 (editions, Bible, edges) are built in part and not ready. The project is not done. The full 351-frame compare, the audit at every theme and size, and the read-through on production (`SLICES.md`, "Acceptance — the whole project", items 1–4) have not been run.
+**In one paragraph.** S0, S1, S2, S5 and S6 are live with the switch off. Nobody sees the new reader unless they turn it on. S3 (selecting, highlights, notes) and a small S5 fix (#988) are ready and reviewed. They wait only for your go-ahead, because the permission system stopped agents from merging. S4 (AI) and S7 (editions, Bible, edges) are built in part and not ready. The project is not done. The full 351-frame compare, the audit at every theme and size, and the read-through on production (`SLICES.md`, "Acceptance — the whole project", items 1–4) have not been run.
 
 ### 1. How to turn the switch on
 
@@ -227,9 +227,9 @@ Once per device and browser (`build/FLAG.md` § 4). The switch then stays on acr
 |---|---|---|
 | Desktop or phone browser | Open `https://tinct.app/reader?newReader=1` | Open `https://tinct.app/reader?newReader=0` |
 | Home-screen web app | Android: open the link in Chrome first, then the app. iPhone: tap the link from inside the home-screen app (send it to yourself in a note, "Open in Tinct") | Same with `newReader=0` |
-| Android app | Install the review build: the artifact `tinct-android-review` from run 48228170331 (https://github.com/anderskhv/tinct/actions/runs/48228170331, built on S5's merge). It has the switch on and installs beside the Play Store app | Use the Play Store app |
+| Android app | Install the review build: the artifact `tinct-android-review` from run 48274538639 (https://github.com/anderskhv/tinct/actions/runs/48274538639, built on S6's merge). It has the switch on and installs beside the Play Store app | Use the Play Store app |
 
-A private window always starts with the switch off. Use `https://tinct.app/reader?newReader=1` as its address. You can tell you are in the new reader because the header has no notebook button. If a page still looks old, open a private window first. In Chrome with DevTools open, right-click reload and choose "Empty Cache and Hard Reload". In Safari, use Develop, Empty Caches. With the switch on, the reader root carries `data-build`. After S5 it reads `mxflmaur`.
+A private window always starts with the switch off. Use `https://tinct.app/reader?newReader=1` as its address. You can tell you are in the new reader because the header has no notebook button. If a page still looks old, open a private window first. In Chrome with DevTools open, right-click reload and choose "Empty Cache and Hard Reload". In Safari, use Develop, Empty Caches. With the switch on, the reader root carries `data-build`. After S6 it reads `mxfx8lxw`.
 
 ### 2. Live now, with the switch off
 
@@ -241,23 +241,22 @@ Each release went out alone. Each deploy run was green, with every `checks` grou
 | S1 core reading | #980 | `df05a4f` | 48177995027 | 13 / 0 / 3 | 48183701354 |
 | S2 panels | #981 | `54e150c` | 48206266474 | 41 / 0 / 0 | 48211984875 |
 | S5 audio | #984 | `9e001b3` | 48224354442 | 41 / 8 / 0 of 49 | 48228170331 |
+| S6 title page, opening, The End | #985 | `6369413` | 48269874350 | 25 / 13 / 3 of 41 | 48274538639 |
 
 S5's eight failures, in short: the voice does not read the next chapter's title (F236, F246; your decision, Q-S5-03). F168 is over the accept cap (Q-S5-20). F238 needs a fixture path (Q-S5-23). F221, F235, F243 and F244 follow S1's page breaks and chapter head (Q-S5-21). The list is in `progress/S5.md`, "Frames that fail".
 
 ### 3. Ready, waiting for your release approval
 
-All three are reviewed, have green CI and change nothing with the switch off. The agents' merges were blocked by the permission system. Nobody worked around that block.
+#988 and #986 are reviewed, have green CI and change nothing with the switch off. The agents' merges were blocked by the permission system. Nobody worked around that block.
 
 | PR | What it brings (switch on) | Frames | Review | Head |
 |---|---|---|---|---|
-| #985 S6 | The opening motion from the library, the title page and introduction, returning to your place ("finding your place…"), the quiet lines, The End | 25 / 13 / 3 of 41 | Independent review "ready after fixes". After a position check was found removed, it was restored and a focused re-review of position safety followed: safe. The root cause was in the state page's hand-off, not the reader | `3f0664c974` |
 | #988 S5 ribbon fix | A long chapter name on the phone ribbon no longer runs under the speed chip | S5 to 42 / 7 of 49 (F246 now passes) | Small. Two new audio checks, and the audio check joins CI | `d4359e869e` |
 | #986 S3 | The selection bar, highlight colours, notes and margin numbers, remove with undo, the long notes list, share as image | 12 / 0 / 3 | Independent review "ready after fixes". It found one data-loss bug: closing an empty note card deleted an existing highlight. That bug is fixed, and the marking check now proves the highlight survives a reload (38 of 38) | `3c4561c1dd` |
 | #983 records | The release records and production screenshots of S1, S2 and S5, their `DECISIONS.md` rows, and this section. Two check changes: R8 presses the new bar's t, and the panels check takes `TINCT_ORIGIN` | none | none needed | this branch |
 
-**Recommended order:** S6 (#985), then #988, then S3 (#986), then #983. Release one at a time. Wait for each deploy to go green before the next. Each branch merges `main` again and re-runs CI before it goes out.
+**Recommended order:** #988, then S3 (#986), then #983. Release one at a time. Wait for each deploy to go green before the next. Each branch merges `main` again and re-runs CI before it goes out.
 
-The S6 record (progress/S6.md on `reader-redesign/s6-opening`) says "S6 released". That line was written ahead of the release. S6 is not released.
 
 ### 4. Not finished
 
