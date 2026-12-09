@@ -1,0 +1,9 @@
+# One Hundred and Fifty Chapters — source and rights
+
+- **Work:** Gregory Palamas, *Capita physica, theologica, moralia et practica CL* (Κεφάλαια φυσικά, θεολογικά, ἠθικά τε καὶ πρακτικὰ ρν΄), Greek, c. 1349–50.
+- **Greek (`original-grc`):** Migne, *Patrologia Graeca* 150 (Paris, 1865), cols. 1121–1225. This is public domain. It was built from two copies of PG 150:
+  - archive.org OCR, `https://archive.org/download/PatrologiaGraeca/Patrologia%20Graeca%20Vol.%20150_djvu.txt`, cut to cols. 1121–1225; raw copy at `books/raw/one-hundred-and-fifty-chapters/pg150_cols1121-1225_raw_ocr.txt`, sha256 `0b03feb698b372b25af911213392298ca615325abbb94ee4520fbc214edfbc9b`;
+  - the Documenta Catholica Omnia page-image PDF of the same columns, 53 pages, sha256 `9ca6eb55494cf6f98f879b5f11e2d7160c6439a96c63fd8a78bd5a369f3a049f`. It is not committed because of its size (14.7 MB).
+- **How the Greek was made:** 12 helpers corrected the OCR chapter by chapter against the page images. They removed the Latin column, page headers and footnote marks, fixed misread chapter headings and restored lines the OCR had dropped. Migne's readings were kept, misprints included. Doubtful readings, 83 chapters with at least one, are listed in `review/greek-uncertain-readings.json`. Migne's bracketed editorial conjectures (`[ἴσ. …]`, `[ἐν ἄλλ. …]`, `[δηλ. …]`) were removed from the reading text. The geometric figure after chapter 13 is not reproduced.
+- **English (`modern-en`):** a new Tinct translation made directly from this Greek. The English translations (Sinkewicz 1988; the Philokalia, vol. 4) are in copyright and were not used. There is no `original-en`.
+- **Scope note:** the reader probably also meant the *Triads in Defence of the Holy Hesychasts*. Its only complete editions (Meyendorff 1959; Chrestou) and translations are in copyright, and Migne prints only part of it. The Chapters are Palamas's own summary of the same theology and the best public-domain choice.
