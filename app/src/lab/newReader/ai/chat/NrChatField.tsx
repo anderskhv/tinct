@@ -44,6 +44,10 @@ export interface NrChatFieldProps {
   composerKey: (event: { key: string; shiftKey?: boolean; metaKey?: boolean; ctrlKey?: boolean; altKey?: boolean; isComposing?: boolean }, empty: boolean) => 'send' | 'recall' | 'close' | null
   onFocusChange?: (focused: boolean) => void
   attachment?: { text: string; onRemove?: () => void } | null
+  /** Offline: the field and its controls at 50% and disabled (N-37; F269). */
+  offline?: boolean
+  /** A guest's question held back at the limit: it stays, in meta grey (N-34; F278). */
+  kept?: boolean
 }
 
 export function NrChatField(props: NrChatFieldProps) {
@@ -75,7 +79,7 @@ export function NrChatField(props: NrChatFieldProps) {
     else if (action === 'recall' && props.onRecall) { event.preventDefault(); props.onRecall() }
   }
 
-  return <div className={`nr-chat-field${big ? ' is-big' : ''}${status ? ' has-status' : ''}${recording ? ' is-recording' : ''}${writing ? ' is-writing' : ''}`}>
+  return <div className={`nr-chat-field${big ? ' is-big' : ''}${status ? ' has-status' : ''}${recording ? ' is-recording' : ''}${writing ? ' is-writing' : ''}${props.offline ? ' is-offline' : ''}${props.kept ? ' is-kept' : ''}`}>
     {attachment && <p className="nr-chat-attachment" data-compare="flow">{attachment.text}
       {attachment.onRemove && <button type="button" className="nr-chat-attachment-remove" aria-label="Remove" onClick={attachment.onRemove}>×</button>}</p>}
     <textarea
@@ -87,6 +91,7 @@ export function NrChatField(props: NrChatFieldProps) {
       placeholder={status ? '' : placeholder}
       aria-label={placeholder}
       readOnly={writing || recording}
+      disabled={props.offline}
       autoComplete="off"
       enterKeyHint="send"
       onChange={event => onChange(event.target.value)}
@@ -100,8 +105,8 @@ export function NrChatField(props: NrChatFieldProps) {
         ? <button type="button" className="nr-chat-field-button is-stop" data-testid={micTestId} aria-label="Stop dictation" aria-pressed="true" onClick={onMic}><i /></button>
         : <>
           {onMic && <button type="button" className="nr-chat-field-button" data-testid={micTestId} aria-label={t('ai.chatDictate')} aria-pressed="false"
-            disabled={writing || (props.voice !== undefined && props.voice !== 'idle')} onClick={onMic}><NrMicIcon /></button>}
-          {onTalk && <button type="button" className="nr-chat-field-button" data-testid="nr-chat-talk" aria-label={t('ai.chatTalkAbout')} disabled={writing} onClick={onTalk}><NrTalkIcon /></button>}
+            disabled={writing || props.offline || (props.voice !== undefined && props.voice !== 'idle')} onClick={onMic}><NrMicIcon /></button>}
+          {onTalk && <button type="button" className="nr-chat-field-button" data-testid="nr-chat-talk" aria-label={t('ai.chatTalkAbout')} disabled={writing || props.offline} onClick={onTalk}><NrTalkIcon /></button>}
         </>}
       <button type="button" className="nr-chat-field-button" data-testid="nr-chat-send" aria-label={t('nr.chat.send')}
         disabled={disabled || writing || !value.trim()} onPointerDown={event => event.preventDefault()} onClick={onSend}><NrSendIcon /></button>

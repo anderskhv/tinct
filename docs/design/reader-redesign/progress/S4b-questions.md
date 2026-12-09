@@ -72,3 +72,10 @@ Entries for `QUESTIONS.md`, in its format. Written in a separate file so the thr
 - What was unclear: the panels match; the frames fail on (1) the chapter head standing 44 px lower than the picture (`prep-s4.md` Q-S4-6: build the margin text column to contain the head, or accept it) and (2) a strip under the bar where the design draws the open header's shadow (`--nr-sh-header-open`) and the core sets none while a panel is open.
 - What I chose: left to S1 / the S4 integrator (shared furniture, not part b's files).
 - Cost to change later: small
+
+## Q-S4b-11 — Chat's states from part c: offline field, a guest's limit, the allowance (F269, F278, F284–F286)
+- Slice / frames: S4 · F269, F278, F284, F285, F286
+- What was unclear: N-37 says the offline chat's field stands at 50% opacity; F269 draws it at full strength. The board's "AI use" row is 46 px tall with its words centred, while ERRATA F281–F283 rules its padding 6px 0 (a 27 px row).
+- What I chose: chat draws part c's own parts (`NrAllowanceBlock`, `NrAiFailureLine` with `nrOfflineNotice('chat')`, `NrGuestLimitLine`, `nrGuestLimited` / `nrKeepQuestion` / `nrTakeKeptQuestion`). Offline: the field and its microphone and talk are disabled, drawn at full strength as F269 (the frame is what compare holds), the line under the field. A guest at the limit: the question stays in the field in meta grey, unsent (no account sheet), the line "… · create one · sign in" under it; after sign-in the kept question is sent once. Allowance: the row above the field when low; used up, the row, the paused line and "top up $5 $10" in place of the field; the row keeps the erratum's 6px padding and stands 19.5px above what follows, so its words sit where the board's 46 px row centres them. The phone card used up is 544 of 844 px (F286). LabApp passes the new chat an `nrAccount` (signed in, book, token) with the switch on only.
+- Why: README § 5 (the frames for the look; part c's components so every AI surface says the same).
+- Cost to change later: small
