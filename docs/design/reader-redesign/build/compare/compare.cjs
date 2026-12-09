@@ -809,7 +809,7 @@ async function pageDiff({ design, built, flow, masked, anchored, T, scale, lossl
 // ---------------------------------------------------------------------------------------------------------------
 // Steps: what a person does after the state page is ready (STATE-PAGE.md § 5). Real input, so hover and focus count.
 // ---------------------------------------------------------------------------------------------------------------
-async function runSteps(page, steps, timeout, vp) {
+async function runSteps(page, steps, timeout, vp, fixtureChapter) {
   for (const [i, step] of steps.entries()) {
     const where = `step ${i + 1} (${step.do}${step.target ? ' ' + step.target : ''})`
     const target = step.target ? page.locator(step.target).nth(step.index || 0) : null
@@ -820,7 +820,7 @@ async function runSteps(page, steps, timeout, vp) {
       else if (step.do === 'focus') await need().focus({ timeout })
       else if (step.do === 'type') await need().pressSequentially(String(step.text ?? ''), { timeout })
       else if (step.do === 'key') await page.keyboard.press(String(step.key))
-      else if (step.do === 'scroll') await scrollTo(page, step, vp)
+      else if (step.do === 'scroll') await scrollTo(page, step, vp, fixtureChapter)
       else if (step.do === 'wait') { if (step.for) await page.waitForSelector(step.for, { state: step.gone ? 'hidden' : 'visible', timeout }); else await page.waitForTimeout(Math.min(5000, step.ms || 0)) }
       else if (step.do === 'select') {
         // Characters [from, to) of the target's text. Dragged with the mouse; "via":"range" sets the selection directly
@@ -896,8 +896,12 @@ async function turnToChapterHead(page) {
  * state.scroll (STATE-PAGE.md § 3) and the step "scroll" (§ 5): turns the mouse wheel over the book text until the
  * top of paragraph n stands `top` px below the top of the window. Real input, so the reader's own scroll handling runs.
  */
-async function scrollTo(page, scroll, vp) {
-  const selector = `[data-testid="nr-paragraph"][data-paragraph="${Number(scroll.paragraph) || 0}"]` + (scroll.chapter ? `[data-chapter="${scroll.chapter}"]` : '')
+async function scrollTo(page, scroll, vp, fixtureChapter) {
+  const plain = `[data-testid="nr-paragraph"][data-paragraph="${Number(scroll.paragraph) || 0}"]`
+  // Without scroll.chapter the paragraph is the fixture's chapter's (STATE-PAGE.md § 3): the margin reader also lays
+  // out the chapters before it, whose paragraph n comes first in the document.
+  const chapter = scroll.chapter || (fixtureChapter && await page.locator(`${plain}[data-chapter="${fixtureChapter}"]`).count() ? fixtureChapter : null)
+  const selector = plain + (chapter ? `[data-chapter="${chapter}"]` : '')
   const want = Number(scroll.top) || 0
   const text = page.locator('[data-testid="nr-text"]').first()
   const box = await text.boundingBox().catch(() => null)
@@ -1013,8 +1017,8 @@ async function runFrame(ctx, frame) {
         if (fstate.place.front !== 'last') throw new Error(`place.front: "${fstate.place.front}" is not known; the only value is "last"`)
         result.frontPresses = await turnToChapterHead(page)
       }
-      if (act && fstate.scroll) await scrollTo(page, fstate.scroll, vp)
-      if (act && Array.isArray(fstate.steps) && fstate.steps.length) await runSteps(page, fstate.steps, stepTimeout, vp)
+      if (act && fstate.scroll) await scrollTo(page, fstate.scroll, vp, fixture && fixture.chapter)
+      if (act && Array.isArray(fstate.steps) && fstate.steps.length) await runSteps(page, fstate.steps, stepTimeout, vp, fixture && fixture.chapter)
       // state.talk.muted / .minimised (STATE-PAGE.md § 3) are reached with real clicks, after the fixture's own steps.
       const talkSteps = [fstate.talk && fstate.talk.muted && 'nr-talk-mute', fstate.talk && fstate.talk.minimised && 'nr-talk-minimise'].filter(Boolean)
       if (act && talkSteps.length) await runSteps(page, talkSteps.map(id => ({ do: 'click', target: `[data-testid="${id}"]` })), stepTimeout, vp)

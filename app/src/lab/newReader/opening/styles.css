@@ -381,7 +381,17 @@
   justify-content: center;
   pointer-events: none;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notice .nr-notice { pointer-events: auto; line-height: 21px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notice .nr-notice { pointer-events: auto; line-height: 21px; font-size: 16px; position: relative; }
+/* The band it stands on: the room's colour rising over the sheet's foot (54 px, solid from 40 %). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notice::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -16.5px;
+  height: 54px;
+  background: linear-gradient(color-mix(in srgb, var(--nr-room-margin) 0%, transparent), var(--nr-room-margin) 40%);
+}
 
 /* ── "finding your place…" (M-04; N-51): the device's place painted veiled while the account is awaited ────────── */
 

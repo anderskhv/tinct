@@ -8729,7 +8729,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               onToggleControls={() => setReaderControlsVisible(visible => !visible)}
               verticalSwipeTurns={showPhoneChrome}
             />
-          ) : bookScroll && bookScrollUnitNow ? (initialResolving || handoffWritesSuspended ? null : <BookScrollReader
+          ) : bookScroll && bookScrollUnitNow ? ((initialResolving && !nr) || handoffWritesSuspended ? null : <BookScrollReader
             cards={marginConversations.flatMap(item => item.card?.anchor && cardInMargin(item.card.kind, item.messages) ? [{ id: item.id, paragraphIndex: item.card.anchor.paragraphIndex, wordIndex: item.card.anchor.fromWord,
               label: `${item.card.kind.charAt(0).toUpperCase() + item.card.kind.slice(1)} · ${item.card.text || book.chapterLabel}`, onOpen: () => toggleMargin(item.id) }] : [])}
             key={`${continuousEpoch.bookId}/${continuousEpoch.editionKey}/${bookScrollUnitNow.key}`}
@@ -8770,9 +8770,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             onUserBrowse={() => {
               // The Margin reader has no pages, so "Continue from last position" (shown while on
               // page one) would never leave: reading on yourself dismisses it (5 Nov 2026).
-              setRecentChapterReturn(null)
-              setNotebookReturn(null)
-              setFurtherPlace(null)
+              // The new reader's quiet line stays at the margin reader's foot until it is used or the chapter is left.
+              if (!nr) {
+                setRecentChapterReturn(null)
+                setNotebookReturn(null)
+                setFurtherPlace(null)
+              }
               if (!listen.playing) return
               browseWhileListeningRef.current = true
               setBrowseWhileListening(true)
@@ -8808,7 +8811,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               discussedParagraph: desktopVoiceOpen ? callParagraph : null,
               layoutKey: readerLayoutKey,
             }}
-          />) : continuousReader ? (initialResolving || handoffWritesSuspended ? null : <ContinuousReader
+          />) : continuousReader ? ((initialResolving && !nr) || handoffWritesSuspended ? null : <ContinuousReader
             cards={marginConversations.flatMap(item => item.card?.anchor && cardInMargin(item.card.kind, item.messages) ? [{ id: item.id, paragraphIndex: item.card.anchor.paragraphIndex, wordIndex: item.card.anchor.fromWord,
               label: `${item.card.kind.charAt(0).toUpperCase() + item.card.kind.slice(1)} · ${item.card.text || book.chapterLabel}`, onOpen: () => toggleMargin(item.id) }] : [])}
             bookMap={(book.bookId || 'bible') === 'bible' ? undefined : { chapters: book.chapters, chapterNumber: book.chapterNumber, onJumpChapter: (number, anchor) => { if (anchor) openContentsPassage({ chapterNumber: number, ...anchor }); else void goToChapter(number, 'start') } }}
@@ -8822,9 +8825,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             onUserBrowse={() => {
               // The Margin reader has no pages, so "Continue from last position" (shown while on
               // page one) would never leave: reading on yourself dismisses it (5 Nov 2026).
-              setRecentChapterReturn(null)
-              setNotebookReturn(null)
-              setFurtherPlace(null)
+              // The new reader's quiet line stays at the margin reader's foot until it is used or the chapter is left.
+              if (!nr) {
+                setRecentChapterReturn(null)
+                setNotebookReturn(null)
+                setFurtherPlace(null)
+              }
               if (!listen.playing) return
               browseWhileListeningRef.current = true
               setBrowseWhileListening(true)
