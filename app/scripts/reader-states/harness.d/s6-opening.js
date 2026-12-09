@@ -23,6 +23,36 @@
     } catch (e) { /* the place still opens, without the account's */ }
   }
 
+  // A late place (F042, F043; Q-S6-08): the account answers `delay` ms after the reader has stopped waiting for it and
+  // shown this device's place. harness.js counts the delay from the request, which the head script sends before the
+  // bundle runs, so on a busy machine the reader could still be waiting when the answer came and nothing would be
+  // late. The state page holds the answer until the reader has settled on its own place (the reader root without
+  // data-position-resolving), then runs harness.js's delay, so the frame is the same on any machine. The reader's
+  // own timing is unchanged; a delay of 0 is answered at once, as before.
+  var cloud = H.state.cloudPlace
+  if (cloud && typeof cloud.delay === 'number' && cloud.delay > 0 && typeof MutationObserver !== 'undefined') {
+    var settled = function () {
+      var root = document.querySelector('.lab[data-new-reader]')
+      return !!root && root.getAttribute('data-position-resolving') !== 'true' && !!document.querySelector('[data-testid="nr-text"]')
+    }
+    var whenSettled = function () {
+      return new Promise(function (resolve) {
+        if (settled()) return resolve()
+        var observer = new MutationObserver(function () { if (settled()) { observer.disconnect(); resolve() } })
+        observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-position-resolving', 'data-testid'] })
+      })
+    }
+    var routed = window.fetch
+    window.fetch = function (input, init) {
+      var url
+      try { url = new URL(typeof input === 'string' ? input : input.url, location.href) } catch (e) { return routed.apply(this, arguments) }
+      var method = String((init && init.method) || (typeof input === 'object' && input.method) || 'GET').toUpperCase()
+      if (url.pathname !== '/api/lab-position' || method !== 'GET') return routed.apply(this, arguments)
+      var self = this, args = arguments
+      return whenSettled().then(function () { return routed.apply(self, args) })
+    }
+  }
+
   // Welcome back (F051–F053): a guest who read here on an earlier day. The device's reading memory
   // (app/src/readingMemory/sessions.ts parseReadingMemory) keeps sessions as a map by id with `v`; harness.js writes
   // them as a list, which the reader reads as no memory at all. Write the same session in the stored form.

@@ -599,16 +599,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     () => newReader && !source && !userBook && !FREE_MODE && firstOpeningForPage() ? { mode: 'open', startAtEnd: false } : null)
   // The account's place as the page's head script asked for it (readerBootEntry.ts): when its answer came, measured
   // against when this reader opened, for the new reader's late-place offer (R-150). Read only; the store consumes it.
-  const nrAccountAnswerRef = useRef<{ sentAt: number; openedAt: number; answeredAt: number | null } | null>(null)
+  const nrAccountAnswerRef = useRef<{ sentAt: number; openedAt: number; answeredAt: number | null; afterSettle: boolean } | null>(null)
+  // Whether the reader had already shown its own place (the first wait for the account over) when the answer came.
+  const nrSettledRef = useRef(false)
   useState(() => {
     if (!newReader || typeof window === 'undefined' || typeof performance === 'undefined') return null
     const early = (window as unknown as Record<string, { body?: Promise<unknown> } | undefined>)[READER_BOOT_POSITION_PREFETCH]
     if (!early?.body) return null
     // The head script runs as the page's response ends: that is when its request set out.
     const navigation = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined
-    const record = { sentAt: navigation?.responseEnd ?? 0, openedAt: performance.now(), answeredAt: null as number | null }
+    const record = { sentAt: navigation?.responseEnd ?? 0, openedAt: performance.now(), answeredAt: null as number | null, afterSettle: false }
     nrAccountAnswerRef.current = record
-    void early.body.then(() => { record.answeredAt = performance.now() }, () => {})
+    void early.body.then(() => { record.answeredAt = performance.now(); record.afterSettle = nrSettledRef.current }, () => {})
     return null
   })
   // The End (N-54) on the phone and after a last spread that is full: a page after the last text page. Never a place.
@@ -1931,8 +1933,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // Late: the account's answer to the head script's request (readerBootEntry.ts, sent as the page arrived) came after
     // the first cloud wait, and after this reader had opened. Without that request no late place is offered.
     const answer = nrAccountAnswerRef.current
-    const waited = !!answer && answer.answeredAt != null && answer.answeredAt - answer.sentAt >= LAB_INITIAL_CLOUD_WAIT_MS * .9
-      && answer.answeredAt >= answer.openedAt
+    // Late (R-150): the answer came after the reader had stopped waiting for it and shown this device's place. Read
+    // from the reader's own state when the answer arrived, not from a clock, so a busy device cannot misjudge it.
+    const waited = !!answer && answer.answeredAt != null && answer.afterSettle && answer.answeredAt >= answer.openedAt
     const movedBack = nrMovedBackRef.current
     nrMovedBackRef.current = false
     const painted = newReader && waited && !movedBack ? nrPaintedRef.current : null
@@ -2184,6 +2187,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The place on screen for the new reader's late-move offer (nrNoteLateMove): kept only once the page has settled.
   useEffect(() => {
     if (!newReader) return
+    nrSettledRef.current = !initialResolving
     nrPaintedRef.current = !book.paragraphs.length || !!book.chaptersProvisional ? null
       : { chapterNumber: book.chapterNumber, paragraphIndex: placeRef.current.paragraphIndex, wordIndex: placeRef.current.wordIndex, editionKey: prefs.primaryEdition }
   })
