@@ -310,7 +310,7 @@ import { liveCardFollowupTurns, PHONE_CARD_NAMES, phoneCardName, PhoneCharacterB
 import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
-import { NewReaderSeamContext, newReaderCore, newReaderOpening, newReaderPanels, newReaderPanelsSettled, onNewReaderOpening, onNewReaderPanels } from './newReaderSeam'
+import { NewReaderSeamContext, loadNewReaderPanels, newReaderCore, newReaderOpening, newReaderPanels, newReaderPanelsSettled, onNewReaderOpening, onNewReaderPanels } from './newReaderSeam'
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 
 const PHONE_QUERY = LAB_PHONE_QUERY
@@ -625,19 +625,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [nrEndOpen, setNrEndOpen] = useState(false)
   // A static scene page's hand-over (labSceneHandoff.ts), run once the deep-linked chapter is open (runSceneHandoff below).
   const sceneHandoffRef = useRef(readerHandoff ? sceneHandoffForPage() : null)
-  // The new reader (newReader/, docs/design/reader-redesign/build/FLAG.md § 5): its styles come with
-  // its own chunk, requested only when the switch is on.
-  useEffect(() => {
-    if (newReader) void import('./newReader/newReaderStyles').catch(() => {})
-  }, [newReader])
-  // The new reader's core (newReaderSeam.ts): loaded by main.tsx before the first render when the switch is on.
+  // The new reader (newReader/, docs/design/reader-redesign/build/FLAG.md § 5): its core and first-page styles are
+  // loaded by main.tsx (newReaderSeam.ts `loadNewReaderCore`) before the first render when the switch is on.
   // Null with the switch off, so every branch point below keeps today's reader.
   const nr = newReader ? newReaderCore() : null
   // The new reader's panels (newReader/panels, slice S2), and which control opened the settings panel: the t menu (its
   // panels have ← back to it), Aa, or the header's edition control. Null and unused with the switch off.
   const nrp = nr ? newReaderPanels() : null
   // The panels arrive just after the first page (they never wait it, V3). Until they have, no panel of either kind is
-  // drawn, so today's panel never shows under the new reader; a panel asked for meanwhile opens when they arrive.
+  // drawn, so today's panel never shows under the new reader; a panel asked for meanwhile asks for them at once
+  // (below, after the panels' own state) and opens when they arrive.
   const nrPanelsPending = !!nr && !nrp && !newReaderPanelsSettled()
   const [, setNrPanelsArrived] = useState(0)
   useEffect(() => (nrPanelsPending ? onNewReaderPanels(() => setNrPanelsArrived(n => n + 1)) : undefined), [nrPanelsPending])
@@ -1046,6 +1043,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [readerControlsVisible, setReaderControlsVisible] = useState(true)
   const [superMenuOpen, setSuperMenuOpen] = useState(false)
   const [superSheet, setSuperSheet] = useState<LabV2SheetLayer | null>(null)
+  // The new reader: a panel asked for before its module is here asks for it now (newReaderSeam.ts).
+  useEffect(() => {
+    if (nrPanelsPending && (tocOpen || superMenuOpen || bookSwitcherOpen || superSheet !== null)) void loadNewReaderPanels()
+  }, [nrPanelsPending, tocOpen, superMenuOpen, bookSwitcherOpen, superSheet])
   const [compareFromLayout, setCompareFromLayout] = useState(false)
   // The book's reading angle (labReadingAngle.ts), set in AI settings' This book tab: from the t menu's Reading angle
   // row and the first chapter's end (Anders, 16 Nov 2026: offered once the reader has started, never before the first page).

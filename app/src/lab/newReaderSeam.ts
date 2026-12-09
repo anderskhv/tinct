@@ -43,35 +43,95 @@ function firstOpeningWaiting(): boolean {
 /**
  * Loads the new reader's core (its components, styles and data) once. `main.tsx` awaits it before the first render
  * when the switch is on, so the reader never paints today's face first. A failed load leaves today's face.
+ *
+ * Only what paints the first page is asked for here (V3: the switch-on start within 10 % of switch-off): the core, the
+ * first-page styles, the initials and slice S6's quiet lines. Everything else (the panels, the audio components, the
+ * title page, their styles) is asked for once the first page is up, or at once when one of them is wanted first
+ * (`loadNewReaderPanels`, the stand-ins in audio/lazy.tsx and opening/lazyFront.tsx).
  */
 export function loadNewReaderCore(): Promise<NrCoreModule | null> {
   if (!loading) {
-    // The initials table is asked for beside the core, not after it: one round trip, not two (V3). The panels (slice
-    // S2) are asked for beside them too but never wait the first page: they arrive while the reader settles, and a
-    // failed panel load leaves today's panels.
+    // The initials table is asked for beside the core, not after it: one round trip, not two (V3).
     const initials = import('./newReader/initials/initials.json').catch(() => null)
-    void import('./newReader/panels').catch(() => null).then(module => {
-      loadedPanels = module
-      panelsSettled = true
-      for (const listener of [...panelsListeners]) listener()
-    })
-    // Slice S6's module (title page, quiet lines, The End) is asked for beside them and waits the first page only for a
-    // first opening from the library, whose first paint is the title page (V3: the switch-on start stays within 10 %).
-    const opening = import('./newReader/opening').catch(() => null).then(module => {
+    // The first page's styles, in the same wave (the core holds them too; this is the module LabApp used to ask for
+    // after its first render, a request of its own late in the load).
+    void import('./newReader/newReaderStyles').catch(() => null)
+    // Slice S6's module (quiet lines, The End) is asked for beside them and is there for the first page. A first opening
+    // from the library paints the title page first, so then the first page also waits for the front matter.
+    const waitOpening = firstOpeningWaiting()
+    const opening = import('./newReader/opening').catch(() => null).then(async module => {
+      if (module && waitOpening) await module.loadFrontMatter()
       loadedOpening = module
       openingSettled = true
       for (const listener of [...openingListeners]) listener()
       return module
     })
-    const waitOpening = firstOpeningWaiting()
     loading = import('./newReader/core')
-      .then(async module => { await initials; if (waitOpening) await opening; await module.prepareNewReaderCore(); loadedCore = module; return module })
+      .then(async module => {
+        await initials
+        if (waitOpening) await opening
+        await module.prepareNewReaderCore()
+        loadedCore = module
+        afterFirstPage(() => { void loadNewReaderPanels() })
+        return module
+      })
       .catch(() => null)
   }
   return loading
 }
 
-/** The new reader's panels (slice S2), loaded beside the core; `null` until then, if they failed, or with the switch off. */
+let panelsLoading: Promise<NrPanelsModule | null> | null = null
+
+/**
+ * The panels (slice S2) with the audio components (S5) and the title page (S6), and their styles: everything of the
+ * new reader that no first page shows. Asked for once the first page is up, and at once when a panel is asked for
+ * first (LabApp) or the reader first touches the page. They arrive together, so a panel that draws Audio settings
+ * finds them; a failed panel load leaves today's panels.
+ */
+export function loadNewReaderPanels(): Promise<NrPanelsModule | null> {
+  panelsLoading ??= Promise.all([
+    import('./newReader/panels').catch(() => null),
+    loadedCore?.loadNewReaderAudio(),
+    loadedOpening?.loadFrontMatter(),
+  ]).then(([module]) => {
+    loadedPanels = module
+    panelsSettled = true
+    for (const listener of [...panelsListeners]) listener()
+    return module
+  })
+  return panelsLoading
+}
+
+/**
+ * Runs `then` once, soon after the reader first says it is ready (`data-reader-ready="true"`, what V3 times), when the
+ * browser is idle, or at the reader's first touch or key before that, whichever comes first.
+ */
+function afterFirstPage(then: () => void): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return
+  let done = false
+  let observer: MutationObserver | null = null
+  const intents = ['pointerdown', 'keydown', 'touchstart'] as const
+  const run = () => {
+    if (done) return
+    done = true
+    observer?.disconnect()
+    for (const type of intents) window.removeEventListener(type, run, true)
+    then()
+  }
+  const soon = () => {
+    observer?.disconnect()
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 300 })
+    else window.setTimeout(run, 50)
+  }
+  const ready = () => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-reader-ready') === 'true'
+  for (const type of intents) window.addEventListener(type, run, { capture: true, passive: true })
+  if (ready()) { soon(); return }
+  if (typeof MutationObserver !== 'function') { window.setTimeout(run, 3000); return }
+  observer = new MutationObserver(() => { if (ready()) soon() })
+  observer.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['data-reader-ready'] })
+}
+
+/** The new reader's panels (slice S2) once loaded (`loadNewReaderPanels`); `null` until then, if they failed, or off. */
 export function newReaderPanels(): NrPanelsModule | null {
   return loadedPanels
 }

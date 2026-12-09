@@ -1,8 +1,10 @@
 /**
  * The new reader's audio (slice S5, docs/design/reader-redesign/SLICES.md): the cloth ribbon, the speed tray, Audio
- * settings and the chapter time. Loaded with the core (core/index.ts re-exports it); LabApp keeps every engine
- * (useLabListen) and draws these at its audio branch points.
+ * settings and the chapter time. The core draws them through ./lazy.tsx, which loads this module when the ribbon or
+ * Audio settings first shows, or once the first page is up; LabApp keeps every engine (useLabListen) and draws these at
+ * its audio branch points.
  */
+import '../laterStyles'
 export { NrRibbon, type NrRibbonProps, type NrRibbonMessage, type NrRibbonActionKind } from './NrRibbon'
 export { NrSpeedTray } from './NrSpeedTray'
 export { NrAudioSettings, NrSpeedList, NR_AUDIO_VOICES, type NrAudioSettingsProps, type NrVoiceKey } from './NrAudioSettings'

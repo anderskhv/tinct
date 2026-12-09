@@ -25,8 +25,9 @@ export { nrEditionName, chapterParts, headerChapterLabel, runningHeadName, chapt
 export { displayTitle, displayShortTitle } from '../displayTitles'
 export { nrDisplayPin } from '../nrDisplayPin'
 export type { NrSeam, NrLayout, NrChapterRef } from './seam'
-// Slice S5 (audio): its own folder, loaded with the core.
-export * from '../audio'
+// Slice S5 (audio): its own folder. Its components load when they first show or once the first page is up
+// (../audio/lazy.tsx); the chapter time and the phone's page slide come with the core.
+export * from '../audio/lazy'
 
 /** Everything the core needs before the reader first paints with it: the drawn initials (one request, V9). */
 export async function prepareNewReaderCore(): Promise<void> {

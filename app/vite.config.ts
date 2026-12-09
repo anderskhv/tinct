@@ -13,6 +13,7 @@ import { accountPageRedirect } from './src/cards/cardRoutes'
 import { buildReaderBootScript } from './scripts/readerBootScript'
 import { buildSharedReaderActivation } from './scripts/build-shared-reader-activation.mjs'
 import { buildNewReaderActivation } from './scripts/build-new-reader-activation.mjs'
+import { newReaderCssSplit } from './scripts/newReaderCssSplit'
 
 const serializedPreReaderCatalogue = JSON.stringify(addLibraryReadingStructures(
   serializePreReaderCatalogue(),
@@ -155,6 +156,8 @@ export default defineConfig(({ mode, command }) => {
   },
   plugins: [
     react(),
+    // The new reader's styles in a first-page part and a later part (src/lab/newReader/newReaderStyles.ts, laterStyles.ts).
+    newReaderCssSplit(),
     {
       // The Library imports this fixed-name ES module outside Vite's graph.
       // Vite's web build uses preserveEntrySignatures=false, which can erase
