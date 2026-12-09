@@ -13,6 +13,10 @@
 // Nothing reaches production: narration is answered here from the chapter text in dist/ (even word timings), and the
 // player is a silent stand-in whose clock runs on a timer (no media is fetched or played).
 //   cd app && npm run build && node scripts/check-new-reader-audio.mjs   (TINCT_DIST=<dir> for another build)
+// On production (RELEASE.md § 4, R6): TINCT_ORIGIN=https://tinct.app runs the same checks against that site; the
+// narration and every other paid route are still answered here (the stand-in voice above), everything else is real.
+// TINCT_AUDIO_BOOK / TINCT_AUDIO_EDITION / TINCT_AUDIO_CHAPTER name another book (production does not serve The Master
+// and Margarita in every country): e.g. moby-dick, original-en, 2.
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -28,7 +32,11 @@ const { chromium, webkit, devices } = playwright.chromium ? playwright : playwri
 const dist = path.resolve(process.env.TINCT_DIST || 'dist')
 const output = path.resolve(process.env.TINCT_NEW_READER_AUDIO_OUTPUT || 'artifacts/new-reader-audio')
 await fs.mkdir(output, { recursive: true })
-const BOOK = 'master-and-margarita', EDITION = 'modern-da', CHAPTER = 4
+const BOOK = process.env.TINCT_AUDIO_BOOK || 'master-and-margarita', EDITION = process.env.TINCT_AUDIO_EDITION || 'modern-da'
+const CHAPTER = Number(process.env.TINCT_AUDIO_CHAPTER || 4)
+/** Production (R6): the site; the stand-in narration below still answers every paid route. */
+const REMOTE_ORIGIN = (process.env.TINCT_ORIGIN || '').replace(/\/+$/, '')
+const PAID = /^\/api\/(?:lab-chat|chat|lab-chapter-notes|lab-catch-up|lab-recap|lab-voice-[^/]+|voice-session|narration\/.*|dictation|audio-file|audio-manifest)$/
 /** Words a second of the stand-in voice at 1×. */
 const WPS = 3
 
@@ -80,7 +88,8 @@ const server = createServer(async (req, res) => {
   } catch { if (!res.headersSent) res.writeHead(404); res.end() }
 })
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-const origin = `http://127.0.0.1:${server.address().port}`
+const stubOrigin = `http://127.0.0.1:${server.address().port}`
+const origin = REMOTE_ORIGIN || stubOrigin
 
 let failures = 0
 const ok = (label, pass, detail) => { if (!pass) failures++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 700) : ''}`) }
@@ -153,6 +162,13 @@ async function newContext(browser, name, contextOptions, trialSeconds = 0) {
   const context = await browser.newContext({ serviceWorkers: 'block', ...contextOptions })
   await context.route('**/*', route => {
     const u = new URL(route.request().url())
+    if (REMOTE_ORIGIN && u.origin === origin && PAID.test(u.pathname)) {
+      // Production: the paid routes are answered by the stand-in here, never by the site.
+      const request = route.request()
+      return fetch(`${stubOrigin}${u.pathname}${u.search}`, { method: request.method(), headers: { 'content-type': 'application/json' }, body: request.method() === 'POST' ? request.postData() || '' : undefined })
+        .then(async answer => route.fulfill({ status: answer.status, headers: { 'content-type': answer.headers.get('content-type') || 'application/json', 'cache-control': 'no-store' }, body: Buffer.from(await answer.arrayBuffer()) }))
+        .catch(() => route.fulfill({ status: 404, body: '{}' }))
+    }
     if (u.origin === origin || u.protocol === 'data:' || u.protocol === 'blob:') return route.continue()
     external.push(`${name}: ${u.hostname}${u.pathname}`)
     return route.abort()

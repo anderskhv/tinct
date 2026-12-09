@@ -165,3 +165,13 @@ Format as in `../QUESTIONS.md`. Numbered Q-S5-nn so they do not collide with oth
 - What I chose: nothing in S5; the frame fails on "no running animation". M-07 belongs with the phone page (S1's).
 - Why: README § 5 step 3.
 - Cost to change later: medium
+- **Resolved (9 Dec):** S5 builds M-07 (`newReader/audio/NrPageSlide.tsx`): with the switch on, every page change on the phone slides, 320 ms, easing `turn`, the screen's width between the top bar and the foot; a 200 ms fade with reduced motion, none on e-ink. The copies lie in a layer marked `data-motion="M-07"`, as M-06's leaves do. F243's fixture now names M-07 at progress 0.45 (fixture-changes.json: the picture's old page is 158 px off on a 390 px screen). The motion is caught; F243 still fails two checks for the reason F244 does (Q-S5-21): the built page starts at "northward." where the picture's starts at "Coenties".
+
+## Q-S5-23 — F238: ▶ after → starts the voice on the page the turn opens
+- Slice / frames: S5 · F238
+- What was unclear: F238's picture is the turn the voice makes by itself when it reaches the end of the right page: the washed word "of" is the last word the voice read before the turn, at 4:10. The fixture reaches it another way: → turns the page, then the header ▶ starts the voice. Production starts the voice at the first word of the page in view, so the built frame washes "the", the first word of the page the turn opens.
+- What the package says: DESIGN-RULES 13.7 "▶ in the header starts narration where production starts it today. The design does not change the starting point"; NEW-BEHAVIOUR N-43 says the same; INTERACTION.md keeps "Where ▶ starts narration" as production's (`LabApp.tsx:6081-6102`). MOTION.md "Audio" (the spread row) turns the page with M-06 when the voice has spoken the right page's last word.
+- What I chose: the build is right by 13.7 and is not changed; the frame keeps failing that one check. The picture's state (the voice turning the page by itself, caught mid-turn) needs a fixture path the state page does not have (the voice playing to the end of a page under the fake clock, then a still of the turn); that is the package's to add or to accept.
+- Why: README § 4: the rules rank above the pictures.
+- Cost to change later: small (a fixture path, or an accepted check)
+
