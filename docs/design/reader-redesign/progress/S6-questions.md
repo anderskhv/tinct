@@ -28,9 +28,9 @@ Format as in `../QUESTIONS.md`. Numbered Q-S6-nn so they never collide with the 
 
 ## Q-S6-04 — "introduction" at 40 % ink offline
 - Slice / frames: S6 · F016, F271
-- What was unclear: N-50 dims "introduction" to 40 % offline and F271 asserts it; F016 (owner sample, offline, phone) draws the introduction in full ink with its text.
-- What I chose: the head is dimmed when the introduction itself is not on the device (offline and its file did not load): it stands alone at 40 % ink, as F271 draws. When the introduction is there (F016, and the state page offline, which serves the app's own files: Q-003), it is in full ink with its text.
-- Why: README § 5 step 2 — F016 is the owner's sample and pixel-judged; F271's picture is of the older title page (its erratum).
+- What was unclear: STATES.md F271 change 3 dims "introduction" (40 % ink, not a link) while the offline line shows; STATES.md F016 change 1 shows the title page "from cached intro data", and F016's picture (the owner's sample, phone) draws the introduction in full ink with its text. Both are rank 4 (README § 4).
+- What I chose (changed 9 Dec): on the spread, while the offline line shows, the introduction's head is at 40 % ink (F271); on the phone page it is in full ink with its text (F016). When the introduction's file is not on the device at all, its head stands alone at 40 % on both.
+- Why: README § 4: the two rank-4 rows hold for their own layouts; neither picture outranks them.
 - Cost to change later: small
 
 ## Q-S6-05 — F271's picture is the older title page
@@ -57,8 +57,8 @@ Format as in `../QUESTIONS.md`. Numbered Q-S6-nn so they never collide with the 
 ## Q-S6-08 — A late place: when an answer is "late"
 - Slice / frames: S6 · F037–F043
 - What was unclear: R-053 waits for the account's place "at most 3000 ms"; production's reader (`resolveBeforePaint: true`) waits without a limit and moves the page whenever the answer comes while the page is still resolving, so its "late" path (`shouldFollowLateCloudResume`) seldom runs.
-- What I chose, with no change to position code: (a) while the account's place is awaited, the device's place is painted under the veil (opacity .32, blur .4 px) with "finding your place…"; after the first cloud wait with no answer the veiled page is the reader at rest. (b) The answer to the head script's request (`readerBootEntry.ts`, sent as the page arrives) counts as late when it came at least 2.7 s (nine tenths of the wait) after it was sent and after the reader opened; then the page moves as production moves it and "moved to your latest place · continue from chapter N" offers the painted place, in memory only. A move back to an earlier chapter is production's "further on this device" instead. Without the head script's request no late line is offered.
-- Why: R-150, N-52; README § 6 (no change to position code). Measured on the state page: delay 0 answers in ~0.2 s, delay 3000 in ~3.1 s.
+- What I chose, with no change to position code: (a) while the account's place is awaited, the device's place is painted under the veil (opacity .32, blur .4 px) with "finding your place…"; after the first cloud wait with no answer the veiled page is the reader at rest. (b) The answer to the head script's request (`readerBootEntry.ts`, sent as the page arrives) counts as late when, at the moment it arrived, the reader had already stopped waiting and shown this device's place (its position no longer resolving), and it arrived after the reader opened; then the page moves as production moves it and "moved to your latest place · continue from chapter N" offers the painted place, in memory only. A move back to an earlier chapter is production's "further on this device" instead. Without the head script's request no late line is offered. (Changed 9 Dec: the first version compared the answer's time with 2.7 s, nine tenths of the wait; on a loaded machine an answer that came before the reader opened was measured late, and F038/F041 flipped. The rule now reads the reader's own state, not a clock.) (c) The state page holds a delayed answer (`cloudPlace.delay` > 0, F042, F043) until the reader has settled on its own place, then runs harness.js's delay (`harness.d/s6-opening.js`), so the frames are the same on any machine; the reader's own wait is unchanged.
+- Why: R-150, N-52; README § 6 (no change to position code).
 - Cost to change later: small
 
 ## Q-S6-09 — The state page: three harness add-ons (S6's own file)
@@ -115,4 +115,25 @@ Format as in `../QUESTIONS.md`. Numbered Q-S6-nn so they never collide with the 
 - What the package says: N-49, rule 15.1.
 - What I chose: the library marks the hand-off as a first opening when its place is the first chapter's first word (paragraph 0, word 0, page 0), and the reader opens the title page for that hand-off only. A reader whose account then answers with a place further on has the title page closed and goes there (the late-place line follows its own rule, Q-S6-08). A device that had opened the book and never left its first word sees the title page again, which is where that reader is anyway.
 - Why: without it the title page never showed from the library (found in the end-to-end check from the library, 9 Dec).
+- Cost to change later: small
+
+## Q-S6-17 — compare.cjs: `state.scroll` without a chapter scrolled to the wrong chapter
+- Slice / frames: S6 · F039, F052, F302 (margin reader)
+- What was unclear: STATE-PAGE.md § 3 gives `scroll` an optional `chapter` "when the paragraph is not in the fixture's chapter", so without it the paragraph is the fixture's chapter's. `compare.cjs` looked for the first `[data-testid="nr-paragraph"][data-paragraph="n"]` in the document. The margin reader lays out the chapters before the reader's (S1's BookScrollReader), so paragraph n of an earlier chapter came first: F052 scrolled to chapter 2, F302 to chapter 134.
+- What I chose: `compare.cjs` (`scrollTo`, and the `scroll` step) adds the fixture's chapter to the selector when `scroll.chapter` is absent and that chapter has the paragraph; otherwise it behaves as before. No frame, fixture or threshold changed. Flagged in the pull request as a change to the package's tool.
+- Why: STATE-PAGE.md § 3 (ranked spec of the tool) over the tool's code.
+- Cost to change later: small
+
+## Q-S6-18 — The margin reader while the place is found, and its quiet line
+- Slice / frames: S6 · F039, F045
+- What was unclear: production mounts no margin reader while the place resolves (`initialResolving`), so F039's veiled page (N-51) had nothing to veil; and production's `onUserBrowse` clears "Continue from chapter N" on any scroll, where MOTION M-26 and rule 15.8 withdraw a line on scrolling on, and F045 shows the line after the fixture's scroll.
+- What I chose: with the switch on, the margin reader is mounted while the place resolves (its place reports are refused until the place is known, `continuousReady`, unchanged), so the device's place is painted under the veil; the quiet line stays at the foot of the margin reader until it is used or the chapter is left. The line stands on the room's band (reference `.mql8`: 54 px, the room's colour from 40 %), 16 px. Switch off: unchanged.
+- Why: N-51, M-26, rule 15.8 and the frames F039, F045 over production's behaviour, which the design changes here.
+- Cost to change later: small
+
+## Q-S6-19 — F301: the two differences left after the build, both outside S6's reach
+- Slice / frames: S6 · F301 (spread, The End), blocks 0.52 % against 0.5 %, text region 1 mean colour 8.68 against 6
+- The differing pixels, found: (1) the bar's chapter. ERRATA.md row "F301, F302" makes it "Epilogue — The Drama’s Done" where the picture keeps "Epilogue"; the 16-block patch is that text, and F301's assertion file declares no accepted region for it. (2) The left page. The frame draws the epilogue's last paragraph ("It so chanced… another orphan.") whole, 20 lines from its first word. Production's paginator (S1, unchanged) starts that paragraph on the epilogue's opening page and ends it on the last page with 10 lines, so the left page holds half the ink; the text region (a flow region) is judged by mean colour.
+- What I chose: nothing faked. The header follows the erratum; the page is the paginator's.
+- For the owner: either an accepted region for the bar's chapter and a flow allowance for the last page in F301's assertion file (package change), or F301 is judged by eye. The End itself (the right page) matches.
 - Cost to change later: small
