@@ -36,7 +36,7 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
     el.style.height = 'auto'
     // border-box: the content's height plus the two 1px borders; CSS min-height keeps one line's height.
     el.style.height = `${Math.min(120, el.scrollHeight + 2)}px`
-  }, [value])
+  }, [value, big]) // a field that stops being big (a guest's kept question, F277) is measured again
   useLayoutEffect(() => {
     if (autoFocus) field.current?.focus({ preventScroll: true })
   }, [autoFocus])

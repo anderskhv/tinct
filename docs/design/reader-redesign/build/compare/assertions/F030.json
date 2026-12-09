@@ -88,5 +88,15 @@
    }
   }
  ],
- "accept": []
+ "accept": [
+  {
+   "rect": [
+    100,
+    815,
+    190,
+    6
+   ],
+   "reason": "rule 5.8: S1's approved phone frames (F024, F025, F040, F041, F046, F061) draw the foot without an underline; this picture adds a dotted one under it"
+  }
+ ]
 }

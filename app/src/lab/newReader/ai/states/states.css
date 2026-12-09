@@ -129,8 +129,9 @@
 [data-new-reader="1"] .nr-allowance.is-card + .nr-ask { margin-top: 4px; }
 [data-new-reader="1"] .nr-card.is-column .nr-allowance.is-card + .nr-ask { margin-top: 6px; } /* F282 */
 [data-new-reader="1"] .nr-card.is-column .nr-allowance.is-card { margin-top: 4px; } /* F282: the summary ends without a margin */
-[data-new-reader="1"] .nr-card.is-sheet .nr-card-question + .nr-allowance.is-card { margin-top: 2px; } /* F283: 21px from the question's line to the row */
-[data-new-reader="1"] .nr-card.is-sheet .nr-card-question + .nr-allowance.is-card .nr-ai-use[data-state] { padding: 8px 0 4px; } /* F283: its bar 2px lower in the same row */
+/* F283: the row 23px under the question's line, the paused line where it was (the row keeps the erratum's 6px padding). */
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-question + .nr-allowance.is-card { margin-top: 4px; }
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-question + .nr-allowance.is-card .nr-quiet { margin-top: 2px; }
 [data-new-reader="1"] .nr-ai-use-track {
   flex: 1;
   height: 4px;

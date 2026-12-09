@@ -374,6 +374,7 @@
 }
 /* A pointer that hovers (F028); a tap on a touch screen leaves no sticky underline (F031). */
 @media (hover: hover) { [data-new-reader="1"] .nr-progress:hover { text-decoration: underline dotted 1px; text-underline-offset: 4px; } }
+[data-new-reader="1"] .nr-foot.is-phone .nr-progress:hover { text-decoration: none; }
 /* The phone's foot (measurements.md "Phone upright"): box top H − 43, 17 px high. */
 [data-new-reader="1"] .nr-foot.is-phone {
   position: fixed;
