@@ -1,5 +1,5 @@
 import { LIBRARY_ENTRY_PATH } from './libraryTwoRelease'
-import { TEMPORARY_EDITION_HOLDS, editionHold, isBookTemporarilyHeld, TEMPORARY_HOLD_NOTICE } from '../../data/editionAvailability'
+import { TEMPORARY_EDITION_HOLDS, editionHold, isBookTemporarilyHeld, TEMPORARY_HOLD_NOTICE, HOLD_READER_LINE } from '../../data/editionAvailability'
 import { GENERATED_BOOK_META, type BookMetaEntry } from '../../data/bookMetaGenerated'
 import { isLabPath, legacyLabPageRedirect } from '../../lab/labRoute'
 import { htmlEscape } from '../lib/html'
@@ -546,6 +546,7 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
 
   // A temporary availability page preserves old links and content assets.
   // Run before static/cached SEO pages; raw data stays available for recovery.
+  // It never prints the hold's own reason, which is internal (9 Dec 2026): one neutral line instead.
   const publicBook = url.pathname.match(/^\/(?:read\/)?([a-z0-9-]+)(?:\/.*)?$/)?.[1]
   const queryBook = ['/', '/library', '/app', '/read', '/reader'].includes(url.pathname) ? url.searchParams.get('book') : null
   const holdBook = queryBook || publicBook
@@ -567,9 +568,8 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       recovery.searchParams.set('chapter', explicitStart[1])
       recovery.searchParams.set('paragraph', String(Number(explicitStart[2]) - 1))
     }
-    const reason = editionHold(holdBook, holdKey)?.reason || 'No complete edition is currently available.'
     const title = GENERATED_BOOK_META[holdBook]?.bookName || ({ macbeth: 'Macbeth', 'as-you-like-it': 'As You Like It' } as Record<string, string>)[holdBook] || holdBook
-    const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,noarchive"><title>Temporarily unavailable · Tinct</title></head><body><main style="max-width:680px;margin:8vh auto;padding:24px;line-height:1.6"><h1>' + htmlEscape(title) + '</h1><h2>Temporarily unavailable</h2><p>' + htmlEscape(reason) + '</p><p>' + htmlEscape(TEMPORARY_HOLD_NOTICE) + '</p><p><a href="' + htmlEscape(recovery.pathname + recovery.search) + '">Open recovery and saved annotations</a></p><p><a href="/library">Return to the library</a></p></main></body></html>'
+    const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,noarchive"><title>Temporarily unavailable · Tinct</title></head><body><main style="max-width:680px;margin:8vh auto;padding:24px;line-height:1.6"><h1>' + htmlEscape(title) + '</h1><h2>Temporarily unavailable</h2><p>' + htmlEscape(HOLD_READER_LINE) + '</p><p>' + htmlEscape(TEMPORARY_HOLD_NOTICE) + '</p><p><a href="' + htmlEscape(recovery.pathname + recovery.search) + '">Open recovery and saved annotations</a></p><p><a href="/library">Return to the library</a></p></main></body></html>'
     return new Response(request.method === 'HEAD' ? null : html, { status: 200, headers: { ...SECURITY_HEADERS, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, noarchive' } })
   }
   // These pre-existing English SEO excerpts cannot represent the retained German edition.

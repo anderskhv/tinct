@@ -5,6 +5,8 @@ const path = require('node:path')
 const http = require('node:http')
 const assert = require('node:assert/strict')
 const manifest = require('../src/data/editionAvailability.json')
+// editionAvailability.ts HOLD_READER_LINE, the hold panel's one neutral line.
+const HOLD_READER_LINE = 'This edition isn’t available to read right now.'
 const { offeredDanish } = require('./lib/offeredDanish.cjs')
 const dir = process.env.ARTIFACT_DIR || 'artifacts/edition-holds'
 fs.mkdirSync(dir, { recursive: true })
@@ -13,7 +15,7 @@ let server
 if (!process.env.TEST_ORIGIN) {
   const hub=fs.readFileSync('dist/read/index.html','utf8')
   const sitemap=fs.readFileSync('dist/sitemap.xml','utf8')
-  for(const id of manifest.wholeBooks){
+  for(const id of [...manifest.wholeBooks,...(manifest.removedBooks||[])]){
     assert.ok(!hub.includes('/read/'+id),id+' absent from static discovery')
     assert.ok(!sitemap.includes('/read/'+id),id+' absent from sitemap')
   }
@@ -55,7 +57,10 @@ if (!process.env.TEST_ORIGIN) {
     },{seed,bookId,editionKey,width})
     await page.goto(origin+'/reader')
     await page.getByTestId('edition-hold').waitFor({timeout:30000})
-    assert.ok((await page.getByTestId('edition-hold').innerText()).includes(editionKey.endsWith('-da') ? 'Danish editions are no longer offered' : evidence.reason))
+    // The panel never prints the hold's internal reason (9 Dec 2026): one neutral line instead.
+    const panel=await page.getByTestId('edition-hold').innerText()
+    assert.ok(panel.includes(HOLD_READER_LINE),key+' neutral line')
+    assert.ok(!panel.includes(evidence.reason)&&!/Anders|Rights:|Cole/.test(panel),key+' no internal reason')
     await page.getByText('Saved highlights and notes (1)',{exact:true}).click()
     await page.getByText('Preserved personal note',{exact:true}).waitFor()
     const unchanged=async()=> {
@@ -75,6 +80,41 @@ if (!process.env.TEST_ORIGIN) {
     await unchanged()
     assert.equal(writes.length,0,'No account writes during hold/recovery: '+writes.join(','))
     results.push({bookId,editionKey,width,preserved:true,recovery:true})
+    await context.close()
+   }
+  }
+  // Books removed from the library (removedBooks): a saved place or the library's hand-off never shows the hold
+  // panel or a reason. One quiet line, then the library; every stored byte stays as it was and nothing is written.
+  for (const bookId of manifest.removedBooks||[]) {
+   for (const width of [390,1440]) {
+    const context=await (width < 900 ? browsers.phone : browsers.desktop).newContext({serviceWorkers:'block',viewport:{width,height:900},isMobile:width<900,hasTouch:width<900})
+    const page=await context.newPage()
+    const writes=[]
+    await page.route('**/api/**',r=>{ if (!['GET','HEAD'].includes(r.request().method())) writes.push(r.request().url());return r.fulfill({status:404,body:'{}'}) })
+    await page.route('**/*.supabase.co/**',r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}))
+    await page.route('**/library**',r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Library</title><p data-testid="library-stub">Library</p>'}))
+    const place={bookId,headerBook:bookId,chapterNumber:2,sequentialChapter:2,paragraphIndex:3,wordIndex:1,pageIndex:0,primaryEditionKey:'modern-en',updatedAt:1700000000000,deviceId:'removed-test-device',rev:1}
+    const position={books:{[bookId]:place},recentChapters:{},finished:{},hidden:{},lastSettledBookId:bookId,lastSettledAt:place.updatedAt,updatedAt:place.updatedAt,deviceId:place.deviceId,owner:null}
+    const highlights=[{id:'removed-note',bookId,editionKey:'modern-en',chapterNumber:2,paragraphIndex:3,fromWord:0,endParagraphIndex:3,toWord:2,color:'yellow',text:'Kept quotation',note:'Kept personal note',kept:true}]
+    const seed={'tinct-lab-position':JSON.stringify(position),'tinct-lab-highlights':JSON.stringify(highlights),'tinct-lab-highlights-tap-cleanup-v1':'1',['tinct:notes:'+bookId]:'legacy-note'}
+    await page.addInitScript(({seed,bookId,width})=>{
+      if(sessionStorage.getItem('removed-test-seeded'))return
+      sessionStorage.setItem('removed-test-seeded','1')
+      for(const [key,value] of Object.entries(seed))localStorage.setItem(key,value)
+      if(width<900)sessionStorage.setItem('tinct:lab-reader-handoff',JSON.stringify({kind:'open-reader',bookId,primaryEditionKey:'modern-en',savedPlace:{bookId,chapterNumber:2,paragraphIndex:3,wordIndex:1,page:0}}))
+    },{seed,bookId,width})
+    await page.goto(origin+'/reader')
+    await page.getByTestId('book-left').waitFor({timeout:30000})
+    const line=await page.getByTestId('book-left').innerText()
+    assert.ok(line.includes('That book has left the library.'),bookId+' notice')
+    assert.ok(!/Social Contract|Inequality|Rousseau|Anders|Rights|Cole/i.test(line),bookId+' names nothing')
+    assert.equal(await page.getByTestId('edition-hold').count(),0,bookId+' no hold panel')
+    await page.screenshot({path:dir+'/'+bookId+'-removed-'+width+'.png'})
+    const actual=await page.evaluate(keys=>Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)])),Object.keys(seed))
+    assert.deepEqual(actual,seed,bookId+' '+width+' preserves all fixture bytes')
+    await page.waitForURL(url=>new URL(url).pathname==='/library',{timeout:10000})
+    assert.equal(writes.length,0,'No account writes for a removed book: '+writes.join(','))
+    results.push({bookId,width,removed:true,notice:true,library:true})
     await context.close()
    }
   }

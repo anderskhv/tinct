@@ -12,10 +12,12 @@
  *   since (userBook/ownShelf.ts `ownReadingNow`), from this device and the
  *   account's private copies (userBook/ownSync.ts `ownShelfWithAccount`).
  * - One order: most recently read first (`mergeReadingNow`).
+ * - Never a book removed from the library (editionAvailability.ts removedBooks).
  *
  * Nothing here reads or writes storage; callers pass what they read.
  */
 import { readingList, type ReadingList, type ReadingListInput, type ReadingListRow } from './libraryRecap'
+import { isBookRemoved } from '../data/editionAvailability'
 
 /** The library's explicit shelf membership (libraryTwoSaved.ts): removals, with their times (0 = unknown). */
 export interface ShelfMembership {
@@ -84,11 +86,16 @@ export function readingNowList(input: ReadingListInput & { membership?: ShelfMem
   // The hide stamp is applied below with the other removals, so the in-progress
   // rows still carry removed books' places.
   const list = readingList({ ...rest, positions: input.positions ? { ...input.positions, hidden: {} } : null })
+  // A book removed from the library (editionAvailability.ts removedBooks) is on no list, in progress or finished: it
+  // cannot be opened. Its place stays stored; only these lists leave it out.
+  const listed = <T extends { bookId: string }>(rows: T[]): T[] => rows.filter(row => !isBookRemoved(row.bookId))
+  const readingNow = listed(list.readingNow)
+  const finished = listed(list.finished)
   return {
-    readingNow: list.readingNow.filter(row => !takenOffReadingNow(row, membership, hidden)),
-    finished: list.finished.filter(row => !removedFromFinished(row, membership)),
-    inProgress: list.readingNow,
-    allFinished: list.finished,
+    readingNow: readingNow.filter(row => !takenOffReadingNow(row, membership, hidden)),
+    finished: finished.filter(row => !removedFromFinished(row, membership)),
+    inProgress: readingNow,
+    allFinished: finished,
   }
 }
 

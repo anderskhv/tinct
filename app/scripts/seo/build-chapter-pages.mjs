@@ -78,7 +78,7 @@ const available = (bookId, key) => !availability.editions[`${bookId}/${key}`] &&
 const readEdition = (bookId, key) => JSON.parse(readFileSync(editionFile(bookId, key), 'utf8'))
 
 const plans = renderer.chapterPagePlans({
-  available, wholeHolds: availability.wholeBooks, publisherPermissions, machineMade: sitemap.MACHINE_MADE_ORIGINALS,
+  available, wholeHolds: [...availability.wholeBooks, ...(availability.removedBooks || [])], publisherPermissions, machineMade: sitemap.MACHINE_MADE_ORIGINALS,
 })
 // The books with Danish pages (written below); each English book page, and its chapter pages when indexable, names its
 // Danish counterpart (hreflang).

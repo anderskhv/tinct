@@ -2,7 +2,7 @@ import { isNativeCapacitor } from './utils/nativePlatform'
 import { addToTinctEnabled, isPublicBookId, mergePublicBooks, PUBLIC_BOOKS_INDEX_FETCH, PUBLIC_BOOKS_INDEX_URL } from '../public/lab/public-books.js'
 import { prepareShelfRecaps } from './preReader/recapPreparationClient'
 import { loadSavedBooks, setSavedBook, loadShelfMembership } from './libraryTwoSaved'
-import { editionHold, isEditionLanguageOffered } from './data/editionAvailability'
+import { editionHold, isBookRemoved, isEditionLanguageOffered } from './data/editionAvailability'
 /**
  * Returning-reader data for the library_2 design (public/lab/library_2).
  *
@@ -126,8 +126,8 @@ export interface ReadingTableFinished {
  * not touched, so it returns where it is served.
  */
 export function withoutRestrictedBooks(table: ReadingTable, ids: ReadonlySet<string>): ReadingTable {
-  if (!ids.size) return table
-  const keep = (book: { bookId: string }) => !ids.has(book.bookId)
+  // A book removed from the library (editionAvailability.ts removedBooks) leaves a cached table too, whatever the country.
+  const keep = (book: { bookId: string }) => !ids.has(book.bookId) && !isBookRemoved(book.bookId)
   const reading = table.reading.filter(keep)
   const finished = table.finished.filter(keep)
   if (reading.length === table.reading.length && finished.length === table.finished.length) return table

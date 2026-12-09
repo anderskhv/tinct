@@ -304,6 +304,13 @@ Code: LabApp.tsx, labPrefs.ts labReaderProgressLabel
 | `foot.throughChapter` | {percent}% through this chapter | {percent} % gennem kapitlet | The foot line |  |
 | `foot.throughBook` | {percent}% through this book | {percent} % gennem bogen | The foot line |  |
 
+### A book removed from the library
+
+| Key | English | Danish | Where it appears | Notes |
+|---|---|---|---|---|
+| `notice.bookLeft` | That book has left the library. | Den bog er ikke længere i biblioteket. | The reader, for a saved place in a removed book, before it goes to the library (9 Dec 2026) | ? alternative "Bogen er taget ud af biblioteket." |
+| `notice.bookLeftLibrary` | Go to the library | Gå til biblioteket | The link under it |  |
+
 ## Not in this PR yet: proposed Danish
 
 These are in scope but not wired in the first PR (see the PR for why). Proposed now so you can check them in one go.

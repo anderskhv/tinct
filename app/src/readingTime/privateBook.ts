@@ -11,6 +11,7 @@
  * usual. Pure: shared by the Worker and the reader.
  */
 import { isUserBookId } from '../lab/userBook/userBookId'
+import { isBookRemoved } from '../data/editionAvailability'
 import { EARLIER_BOOK_ID, PRIVATE_BOOK_ID, ledgerBookId } from './model'
 
 export { PRIVATE_BOOK_ID, ledgerBookId }
@@ -22,7 +23,10 @@ export function isPrivateBucket(bookId: unknown): boolean {
   return bookId === PRIVATE_BOOK_ID || isUserBookId(bookId)
 }
 
-/** A ledger book id that names a real book others may see (not the private bucket, not pre-ledger time). */
+/**
+ * A ledger book id that names a real book others may see (not the private bucket, not pre-ledger time, not a book
+ * removed from the library: editionAvailability.ts removedBooks).
+ */
 export function isShareableBookId(bookId: unknown): bookId is string {
-  return typeof bookId === 'string' && bookId !== EARLIER_BOOK_ID && !isPrivateBucket(bookId)
+  return typeof bookId === 'string' && bookId !== EARLIER_BOOK_ID && !isPrivateBucket(bookId) && !isBookRemoved(bookId)
 }

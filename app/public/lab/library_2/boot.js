@@ -72,6 +72,8 @@ function tableCrop(w,h,iw,ih,tableY,edgeY){
 }
 return {tableWindow,bookBox,depthRatio,tableFit,tableLayout,bookStyle,heroTitleStep,HERO_TITLE_STEPS,tableCrop};
 })();
+// Books removed from the library: the same list as src/data/editionAvailability.json removedBooks (libraryTwoFirstPaint.test.ts).
+const REMOVED_BOOKS=['discourse-on-inequality','social-contract'];
 const desk=(()=>{
 const L=deskLayout;
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -142,6 +144,8 @@ function model(record,owner,storage=localStorage,session=sessionStorage,now=Date
   if(!cache||cache.mode!=='returning'||!Array.isArray(cache.reading)||!cache.reading.length)return null;
   let rows=cache.reading.filter(row=>row&&typeof row==='object'&&typeof row.bookId==='string');
   if(rows.length!==cache.reading.length)return null;
+  // Books removed from the library (editionAvailability.json removedBooks; libraryTwoReading.ts withoutRestrictedBooks).
+  rows=rows.filter(row=>!REMOVED_BOOKS.includes(row.bookId));if(!rows.length)return null;
   // libraryTwoReading.ts justLeftReader + withJustRead: the book just read leads.
   const h=snapshot&&snapshot.v===1&&snapshot.userId===owner&&typeof snapshot.at==='number'&&now-snapshot.at<=30*24*60*60*1000?snapshot.hero:null;
   const just=h&&typeof h.bookId==='string'&&typeof h.lastReadAt==='number'&&h.lastReadAt>0&&now-h.lastReadAt<=60*60*1000?h:null;

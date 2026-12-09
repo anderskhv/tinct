@@ -48,6 +48,10 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 let openingReader=false;
 async function openInReader(book){if(openingReader)return;openingReader=true;document.body.classList.add('leaving');try{const [href]=await Promise.all([readerDestination(book,null),new Promise(r=>setTimeout(r,240))]);if(!opensReader(href))throw new Error('Reader unavailable');location.assign(href);}catch{openingReader=false;document.body.classList.remove('leaving');notice('This book could not open. Please try again.');}}
 let noticeTimer;function notice(text){$('notice').textContent=text;$('notice').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,5000);}
+// A link to a book removed from the library (the Worker's src/worker/lib/removedBooks.ts sends it here with
+// ?notice=book-left): one quiet line, the reader's copy (src/i18n/readerCopy.ts notice.bookLeft), and a clean address.
+export const BOOK_LEFT_NOTICE='That book has left the library.';
+try{const query=new URLSearchParams(location.search);if(query.get('notice')==='book-left'){query.delete('notice');const rest=query.toString();history.replaceState(history.state,'',location.pathname+(rest?'?'+rest:'')+location.hash);notice(BOOK_LEFT_NOTICE);}}catch{}
 const images={};const textures=new Map();
 // Optional warming (other books' scenes, sketches, hero covers) yields to a book being opened.
 const quiet=createQuietLoads();

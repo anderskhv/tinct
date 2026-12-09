@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import manifest from './editionAvailability.json'
-import { OFFERED_DANISH_EDITIONS, editionHold, isBookTemporarilyHeld, isEditionLanguageOffered, isOfferedDanishEdition } from './editionAvailability'
+import { OFFERED_DANISH_EDITIONS, editionHold, isBookRemoved, isBookTemporarilyHeld, isEditionLanguageOffered, isOfferedDanishEdition } from './editionAvailability'
 import { BOOKS, getBook } from './bookRegistry'
 import { hasRecordedAudio, isBookDiscoverable, isEditionDiscoverable } from './audioAvailability'
 import { defaultPrimaryEditionKey, defaultCompareEditionKey } from './editionDefaults'
@@ -16,8 +16,9 @@ describe('temporary edition holds preserve identities and recovery', () => {
     // held whole on 2026-10-02 (rights holds). 7 edition holds since Heart of Darkness's Danish was
     // replaced by the recovered translation (2026-11-18); 16 in all since Gilgamesh's two were released
     // with Thompson's 1928 text the same day. 10 since the six repaired Danish editions (Macbeth, As You Like It,
-    // Faust, Jerusalem, Paradise Lost, Vindication) were released on 1 Dec 2026.
-    expect(Object.keys(manifest.editions)).toHaveLength(10)
+    // Faust, Jerusalem, Paradise Lost, Vindication) were released on 1 Dec 2026. 4 since The Social Contract and
+    // Discourse on Inequality left the library on 9 Dec 2026 (removedBooks): no hold, no reason, no recovery page.
+    expect(Object.keys(manifest.editions)).toHaveLength(4)
     for (const [key, evidence] of Object.entries(manifest.editions)) {
       const [bookId, editionKey] = key.split('/')
       expect(getBook(bookId)?.editions.some(e => e.key === editionKey), key).toBe(true)
@@ -59,7 +60,8 @@ describe('temporary edition holds preserve identities and recovery', () => {
 
 it('withdraws every Danish edition without migrating or deleting its source identity', () => {
  // The one explicit exception (Anders, 2026-10-10) is covered by its own test below.
- const danish = BOOKS.flatMap(book => book.editions.filter(e=>e.language === 'da' && !OFFERED_DANISH_EDITIONS.has(book.id + '/' + e.key)).map(edition=>({book,edition})))
+ // A book removed from the library (removedBooks) is held whole, with no reason of its own (worker.removedBooks.test.ts).
+ const danish = BOOKS.filter(book => !isBookRemoved(book.id)).flatMap(book => book.editions.filter(e=>e.language === 'da' && !OFFERED_DANISH_EDITIONS.has(book.id + '/' + e.key)).map(edition=>({book,edition})))
  expect(danish.length).toBeGreaterThan(30)
  for (const key of ['jane-eyre/modern-da','odyssey/modern-da','julius-caesar/modern-da']) expect(danish.some(({book,edition})=>book.id+'/'+edition.key===key),key).toBe(true)
  for (const {book,edition} of danish) {

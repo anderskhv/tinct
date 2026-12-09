@@ -86,7 +86,9 @@ function loadPublicBooks() {
       console.warn(`[sitemap] BOOKS references ${name} but no const definition with that name was found — skipping.`)
       continue
     }
-    if (!require('../src/data/editionAvailability.json').wholeBooks.includes(book.id)) books.push(book)
+    // Wholly held books and books removed from the library (removedBooks) have no public page.
+    const availability = require('../src/data/editionAvailability.json')
+    if (![...availability.wholeBooks, ...(availability.removedBooks || [])].includes(book.id)) books.push(book)
   }
   return books
 }

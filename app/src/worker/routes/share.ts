@@ -15,7 +15,8 @@
  */
 
 import { getBook } from '../../data/bookRegistry'
-import { editionHold, isBookTemporarilyHeld } from '../../data/editionAvailability'
+import { editionHold, isBookRemoved, isBookTemporarilyHeld } from '../../data/editionAvailability'
+import { removedBookGone, removedBookRedirect } from '../lib/removedBooks'
 import { editionLicence, type EditionLicence } from '../../data/editionLicences'
 import { isEditionWithheld } from '../../data/withheldEditions'
 import { SERIES_MAX_CARDS, buildPassage, isValidShareRange, type ShareContent, type ShareFormat, type ShareLook, type ShareOptions, type ShareRange } from '../../share/shareLayout'
@@ -273,6 +274,8 @@ export async function handleSharePage(request: Request, env: ShareEnv, ctx: Exec
   if (!record) return notFound()
   // A book not served in this request's country (lib/regionGate.ts): checked before the image cache.
   if (region?.refuses(record.bookId)) return match[2] ? regionRefusalJson(request) : regionRefusalPage(request, record.bookId)
+  // A passage of a book removed from the library (lib/removedBooks.ts): before the image cache, which may hold its card.
+  if (isBookRemoved(record.bookId)) return match[2] ? removedBookGone(request) : removedBookRedirect()
   const regional = (response: Response) => region?.varies(record.bookId) ? privateToCountry(response) : response
   const kind = match[2]
   if (kind) {
