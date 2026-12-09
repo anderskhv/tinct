@@ -1,0 +1,351 @@
+{
+ "frame": "F153",
+ "checks": [
+  {
+   "name": "the switch is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, section 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "1 · Loomings ∨",
+   "box": {
+    "x": 119.75,
+    "y": 57.5,
+    "width": 125.5,
+    "height": 27
+   }
+  },
+  {
+   "name": "progress line",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "page 1 of 20 · 0% of chapter",
+   "box": {
+    "x": 0,
+    "y": 801,
+    "width": 390,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 627
+   }
+  },
+  {
+   "name": "chapter head",
+   "selector": "[data-testid=\"nr-chapter-head\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 140.25
+   }
+  },
+  {
+   "name": "drawn initial",
+   "selector": "[data-testid=\"nr-initial\"]",
+   "box": {
+    "x": 26,
+    "y": 282.75,
+    "width": 62,
+    "height": 62
+   }
+  },
+  {
+   "name": "primer line",
+   "selector": "[data-testid=\"nr-primer-line\"]",
+   "text": "⁂ primer · summary",
+   "box": {
+    "width": 338,
+    "height": 21
+   }
+  },
+  {
+   "name": "panel",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "box": {
+    "x": 0,
+    "y": 334.75,
+    "width": 390,
+    "height": 509.25
+   },
+   "attrs": {
+    "data-panel": "advanced",
+    "role": "dialog"
+   }
+  },
+  {
+   "name": "t in the top bar, with its name (rule 17.2, R-174)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   },
+   "box": {
+    "x": 361.75,
+    "y": 58.5,
+    "width": 6.5,
+    "height": 25
+   }
+  },
+  {
+   "name": "one panel at a time (rule 9.4, R-068)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "count": 1
+  },
+  {
+   "name": "a bottom card: sheet colour, top corners 22px (rule 7.5; measurements § 3)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "style": {
+    "background-color": "token:nr-sheet",
+    "border-top-left-radius": "token:nr-r-sheet-tool",
+    "border-top-right-radius": "token:nr-r-sheet-tool",
+    "border-bottom-left-radius": "0px"
+   }
+  },
+  {
+   "name": "the card sits on the screen bottom",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "box": {
+    "x": 0,
+    "width": 390
+   }
+  },
+  {
+   "name": "no joins on the phone (rule 9.2b)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "count": 0
+  },
+  {
+   "name": "no scrim: Appearance, Advanced and Font leave the page at true colour (rule 7.7, R-081)",
+   "selector": "[data-testid=\"nr-scrim\"]",
+   "count": 0
+  },
+  {
+   "name": "← back one level (rule 9.5, R-074)",
+   "selector": "[data-testid=\"nr-panel-back\"]",
+   "text": "←",
+   "box": {
+    "x": 20,
+    "y": 357
+   }
+  },
+  {
+   "name": "panel title \"Advanced settings\"",
+   "selector": "[data-testid=\"nr-panel-title\"]",
+   "text": "Advanced settings",
+   "style": {
+    "font-family~": "EB Garamond",
+    "font-size": "token:nr-type-panel-title-size"
+   },
+   "box": {
+    "x": 51,
+    "y": 353.75
+   }
+  },
+  {
+   "name": "× closes everything (R-074)",
+   "selector": "[data-testid=\"nr-panel-close\"]",
+   "text": "×"
+  },
+  {
+   "name": "label \"TEXT\"",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"text\"]",
+   "text": "TEXT",
+   "domText": "Text",
+   "style": {
+    "text-transform": "uppercase",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 20,
+    "y": 416
+   }
+  },
+  {
+   "name": "row \"Font\"",
+   "selector": "[data-testid=\"nr-aa-row\"][data-row=\"font\"] [data-testid=\"nr-row-label\"]",
+   "text": "Font",
+   "box": {
+    "x": 20,
+    "y": 449
+   }
+  },
+  {
+   "name": "row \"Font\": value (ink, as the reference draws the name)",
+   "selector": "[data-testid=\"nr-aa-row\"][data-row=\"font\"] [data-testid=\"nr-row-value\"]",
+   "text": "EB Garamond",
+   "style": {
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 253.75,
+    "y": 447.5
+   }
+  },
+  {
+   "name": "row \"Alignment\"",
+   "selector": "[data-testid=\"nr-aa-row\"][data-row=\"alignment\"] [data-testid=\"nr-row-label\"]",
+   "text": "Alignment",
+   "box": {
+    "x": 20,
+    "y": 495
+   }
+  },
+  {
+   "name": "row \"Alignment\": value",
+   "selector": "[data-testid=\"nr-aa-row\"][data-row=\"alignment\"] [data-testid=\"nr-row-value\"]",
+   "text": "Justified",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 290.5,
+    "y": 495.75
+   }
+  },
+  {
+   "name": "label \"LINE SPACING\"",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"line-spacing\"]",
+   "text": "LINE SPACING",
+   "domText": "Line spacing",
+   "style": {
+    "text-transform": "uppercase",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 20,
+    "y": 544
+   }
+  },
+  {
+   "name": "line spacing: the value",
+   "selector": "[data-testid=\"nr-slider\"][data-setting=\"line-spacing\"] [data-testid=\"nr-slider-value\"]",
+   "text": "1.48",
+   "style": {
+    "font-variant-numeric~": "tabular-nums"
+   },
+   "box": {
+    "x": 339,
+    "y": 577.5
+   }
+  },
+  {
+   "name": "label \"PARAGRAPH SPACING\"",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"paragraph-spacing\"]",
+   "text": "PARAGRAPH SPACING",
+   "domText": "Paragraph spacing",
+   "style": {
+    "text-transform": "uppercase",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 20,
+    "y": 624
+   }
+  },
+  {
+   "name": "paragraph spacing: the value",
+   "selector": "[data-testid=\"nr-slider\"][data-setting=\"paragraph-spacing\"] [data-testid=\"nr-slider-value\"]",
+   "text": "0.28",
+   "style": {
+    "font-variant-numeric~": "tabular-nums"
+   },
+   "box": {
+    "x": 339,
+    "y": 657.5
+   }
+  },
+  {
+   "name": "label \"MARGINS\"",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"margins\"]",
+   "text": "MARGINS",
+   "domText": "Margins",
+   "style": {
+    "text-transform": "uppercase",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 20,
+    "y": 704
+   }
+  },
+  {
+   "name": "margins: the value",
+   "selector": "[data-testid=\"nr-slider\"][data-setting=\"margins\"] [data-testid=\"nr-slider-value\"]",
+   "text": "1",
+   "style": {
+    "font-variant-numeric~": "tabular-nums"
+   },
+   "box": {
+    "x": 361,
+    "y": 737.5
+   }
+  },
+  {
+   "name": "\"restore defaults\" (production sheet.restore, drawn in small caps)",
+   "selector": "[data-testid=\"nr-restore-defaults\"]",
+   "text": "restore defaults",
+   "domText": "Restore defaults",
+   "style": {
+    "font-variant-caps": "small-caps",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 137,
+    "y": 782
+   }
+  },
+  {
+   "name": "the t carries no ring while a card opened from its menu is open (F157 rings it only while the menu is open)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "pseudo": "::before",
+   "style": {
+    "box-shadow": "none"
+   }
+  }
+ ],
+ "accept": []
+}

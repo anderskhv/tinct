@@ -1,0 +1,387 @@
+{
+ "frame": "F157",
+ "checks": [
+  {
+   "name": "the switch is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, section 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "1 · Loomings ∨",
+   "box": {
+    "x": 119.75,
+    "y": 57.5,
+    "width": 125.5,
+    "height": 27
+   }
+  },
+  {
+   "name": "progress line",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "page 1 of 20 · 0% of chapter",
+   "box": {
+    "x": 0,
+    "y": 801,
+    "width": 390,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 627
+   }
+  },
+  {
+   "name": "chapter head",
+   "selector": "[data-testid=\"nr-chapter-head\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 140.25
+   }
+  },
+  {
+   "name": "drawn initial",
+   "selector": "[data-testid=\"nr-initial\"]",
+   "box": {
+    "x": 26,
+    "y": 282.75,
+    "width": 62,
+    "height": 62
+   }
+  },
+  {
+   "name": "primer line",
+   "selector": "[data-testid=\"nr-primer-line\"]",
+   "text": "⁂ primer · summary",
+   "box": {
+    "width": 338,
+    "height": 21
+   }
+  },
+  {
+   "name": "panel",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "box": {
+    "x": 0,
+    "y": 92,
+    "width": 390,
+    "height": 404
+   },
+   "attrs": {
+    "data-panel": "t",
+    "role": "dialog"
+   }
+  },
+  {
+   "name": "t in the top bar, with its name (rule 17.2, R-174)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   },
+   "box": {
+    "x": 361.75,
+    "y": 58.5,
+    "width": 6.5,
+    "height": 25
+   }
+  },
+  {
+   "name": "one panel at a time (rule 9.4, R-068)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "count": 1
+  },
+  {
+   "name": "the top bar turns to paper with the t menu (rules 7.6, 9.2c)",
+   "selector": "[data-testid=\"nr-header\"]",
+   "style": {
+    "background-color": "token:nr-paper"
+   }
+  },
+  {
+   "name": "the t menu flows from the bar in the same paper; foot corners 22px (rule 9.2c; measurements § 3)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "style": {
+    "background-color": "token:nr-paper",
+    "border-top-left-radius": "0px",
+    "border-top-right-radius": "0px",
+    "border-bottom-left-radius": "token:nr-r-sheet-tool",
+    "border-bottom-right-radius": "token:nr-r-sheet-tool"
+   }
+  },
+  {
+   "name": "the t shows it is open",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "attrs": {
+    "aria-expanded": "true"
+   }
+  },
+  {
+   "name": "no joins on the phone (rule 9.2b)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "count": 0
+  },
+  {
+   "name": "the t menu dims the page, never the bar (rule 7.7, R-081)",
+   "selector": "[data-testid=\"nr-scrim\"]",
+   "count": 1,
+   "box": {
+    "y": 92
+   }
+  },
+  {
+   "name": "9 rows (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "count": 9
+  },
+  {
+   "name": "row 1: \"Chat\"",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"] [data-testid=\"nr-row-label\"]",
+   "text": "Chat",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 60,
+    "y": 114.5
+   }
+  },
+  {
+   "name": "row \"Chat\" in its place in the order (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 0,
+   "attrs": {
+    "data-row": "chat"
+   }
+  },
+  {
+   "name": "row 2: \"Talk\"",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"] [data-testid=\"nr-row-label\"]",
+   "text": "Talk",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 245,
+    "y": 114.5
+   }
+  },
+  {
+   "name": "row \"Talk\" in its place in the order (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 1,
+   "attrs": {
+    "data-row": "talk"
+   }
+  },
+  {
+   "name": "row 3: \"Catch me up\"",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"] [data-testid=\"nr-row-label\"]",
+   "text": "Catch me up",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 60,
+    "y": 158.5
+   }
+  },
+  {
+   "name": "row \"Catch me up\" in its place in the order (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 2,
+   "attrs": {
+    "data-row": "catch-me-up"
+   }
+  },
+  {
+   "name": "row 4: \"Appearance\"",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"appearance\"] [data-testid=\"nr-row-label\"]",
+   "text": "Appearance",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 60,
+    "y": 215.5
+   }
+  },
+  {
+   "name": "row \"Appearance\" in its place in the order (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 3,
+   "attrs": {
+    "data-row": "appearance"
+   }
+  },
+  {
+   "name": "the Appearance row's \"Aa\" icon",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"appearance\"] [data-testid=\"nr-row-icon\"]",
+   "text": "Aa"
+  },
+  {
+   "name": "row 5: \"Book settings\"",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"book-settings\"] [data-testid=\"nr-row-label\"]",
+   "text": "Book settings",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 60,
+    "y": 259.5
+   }
+  },
+  {
+   "name": "row \"Book settings\" in its place in the order (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 4,
+   "attrs": {
+    "data-row": "book-settings"
+   }
+  },
+  {
+   "name": "row 6: \"Audio settings\"",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"audio-settings\"] [data-testid=\"nr-row-label\"]",
+   "text": "Audio settings",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 60,
+    "y": 303.5
+   }
+  },
+  {
+   "name": "row \"Audio settings\" in its place in the order (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 5,
+   "attrs": {
+    "data-row": "audio-settings"
+   }
+  },
+  {
+   "name": "row 7: \"AI settings\"",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"ai-settings\"] [data-testid=\"nr-row-label\"]",
+   "text": "AI settings",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 60,
+    "y": 347.5
+   }
+  },
+  {
+   "name": "row \"AI settings\" in its place in the order (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 6,
+   "attrs": {
+    "data-row": "ai-settings"
+   }
+  },
+  {
+   "name": "row 8: \"Library\"",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"library\"] [data-testid=\"nr-row-label\"]",
+   "text": "Library",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 60,
+    "y": 404.5
+   }
+  },
+  {
+   "name": "row \"Library\" in its place in the order (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 7,
+   "attrs": {
+    "data-row": "library"
+   }
+  },
+  {
+   "name": "row 9: \"Profile\"",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"profile\"] [data-testid=\"nr-row-label\"]",
+   "text": "Profile",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 60,
+    "y": 448.5
+   }
+  },
+  {
+   "name": "row \"Profile\" in its place in the order (R-075)",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 8,
+   "attrs": {
+    "data-row": "profile"
+   }
+  },
+  {
+   "name": "no Notebook row (section 14)",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "no Summarize row",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"summarize\"]",
+   "count": 0
+  }
+ ],
+ "accept": []
+}

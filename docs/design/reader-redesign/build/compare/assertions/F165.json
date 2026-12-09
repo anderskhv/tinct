@@ -1,0 +1,299 @@
+{
+ "frame": "F165",
+ "checks": [
+  {
+   "name": "the switch is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, section 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "1 · Loomings ∨",
+   "box": {
+    "x": 119.75,
+    "y": 57.5,
+    "width": 125.5,
+    "height": 27
+   }
+  },
+  {
+   "name": "progress line",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "page 1 of 20 · 0% of chapter",
+   "box": {
+    "x": 0,
+    "y": 801,
+    "width": 390,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 627
+   }
+  },
+  {
+   "name": "chapter head",
+   "selector": "[data-testid=\"nr-chapter-head\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 140.25
+   }
+  },
+  {
+   "name": "drawn initial",
+   "selector": "[data-testid=\"nr-initial\"]",
+   "box": {
+    "x": 26,
+    "y": 282.75,
+    "width": 62,
+    "height": 62
+   }
+  },
+  {
+   "name": "primer line",
+   "selector": "[data-testid=\"nr-primer-line\"]",
+   "text": "⁂ primer · summary",
+   "box": {
+    "width": 338,
+    "height": 21
+   }
+  },
+  {
+   "name": "panel",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "box": {
+    "x": 0,
+    "y": 578.75,
+    "width": 390,
+    "height": 265.25
+   },
+   "attrs": {
+    "data-panel": "book-settings",
+    "role": "dialog"
+   }
+  },
+  {
+   "name": "t in the top bar, with its name (rule 17.2, R-174)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   },
+   "box": {
+    "x": 361.75,
+    "y": 58.5,
+    "width": 6.5,
+    "height": 25
+   }
+  },
+  {
+   "name": "one panel at a time (rule 9.4, R-068)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "count": 1
+  },
+  {
+   "name": "a bottom card: sheet colour, top corners 22px (rule 7.5; measurements § 3)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "style": {
+    "background-color": "token:nr-sheet",
+    "border-top-left-radius": "token:nr-r-sheet-tool",
+    "border-top-right-radius": "token:nr-r-sheet-tool",
+    "border-bottom-left-radius": "0px"
+   }
+  },
+  {
+   "name": "the card sits on the screen bottom",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "box": {
+    "x": 0,
+    "width": 390
+   }
+  },
+  {
+   "name": "no joins on the phone (rule 9.2b)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "count": 0
+  },
+  {
+   "name": "one scrim dims page and top bar together (rule 7.7, R-081)",
+   "selector": "[data-testid=\"nr-scrim\"]",
+   "count": 1,
+   "style": {
+    "background-color": "token:nr-scrim-sheet"
+   },
+   "box": {
+    "y": 0
+   }
+  },
+  {
+   "name": "← back one level (rule 9.5, R-074)",
+   "selector": "[data-testid=\"nr-panel-back\"]",
+   "text": "←",
+   "box": {
+    "x": 20,
+    "y": 601
+   }
+  },
+  {
+   "name": "panel title \"Book settings\"",
+   "selector": "[data-testid=\"nr-panel-title\"]",
+   "text": "Book settings",
+   "style": {
+    "font-family~": "EB Garamond",
+    "font-size": "token:nr-type-panel-title-size"
+   },
+   "box": {
+    "x": 51,
+    "y": 597.75
+   }
+  },
+  {
+   "name": "× closes everything (R-074)",
+   "selector": "[data-testid=\"nr-panel-close\"]",
+   "text": "×"
+  },
+  {
+   "name": "row \"Main version\"",
+   "selector": "[data-testid=\"nr-settings-row\"][data-row=\"main-version\"] [data-testid=\"nr-row-label\"]",
+   "text": "Main version",
+   "box": {
+    "x": 20,
+    "y": 657
+   }
+  },
+  {
+   "name": "main version value in spaced small caps (rule 15.6a)",
+   "selector": "[data-testid=\"nr-settings-row\"][data-row=\"main-version\"] [data-testid=\"nr-row-value\"]",
+   "text": "original · 1851",
+   "style": {
+    "font-variant-caps": "small-caps",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 230.75,
+    "y": 656
+   }
+  },
+  {
+   "name": "no Compare version row on the phone",
+   "selector": "[data-testid=\"nr-settings-row\"][data-row=\"compare-version\"]",
+   "count": 0
+  },
+  {
+   "name": "row \"Available offline\"",
+   "selector": "[data-testid=\"nr-settings-row\"][data-row=\"offline\"] [data-testid=\"nr-row-label\"]",
+   "text": "Available offline",
+   "box": {
+    "x": 20,
+    "y": 703
+   }
+  },
+  {
+   "name": "saved offline: the check",
+   "selector": "[data-testid=\"nr-settings-row\"][data-row=\"offline\"] [data-testid=\"nr-option-tick\"]",
+   "text": "✓",
+   "style": {
+    "color": "token:nr-accent"
+   }
+  },
+  {
+   "name": "\"Remove\", underlined",
+   "selector": "[data-testid=\"nr-settings-row\"][data-row=\"offline\"] [data-testid=\"nr-offline-remove\"]",
+   "text": "Remove",
+   "style": {
+    "text-decoration-line": "underline"
+   },
+   "box": {
+    "x": 317,
+    "y": 703.75
+   }
+  },
+  {
+   "name": "row \"Reading angle\" last (rule 9.7)",
+   "selector": "[data-testid=\"nr-settings-row\"][data-row=\"reading-angle\"] [data-testid=\"nr-row-label\"]",
+   "text": "Reading angle",
+   "box": {
+    "x": 20,
+    "y": 757
+   }
+  },
+  {
+   "name": "its hint \"In AI settings\"",
+   "selector": "[data-testid=\"nr-settings-row\"][data-row=\"reading-angle\"] [data-testid=\"nr-row-value\"]",
+   "text": "In AI settings",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 20,
+    "y": 778
+   }
+  },
+  {
+   "name": "Reading angle is the last row",
+   "selector": "[data-testid=\"nr-settings-row\"]",
+   "index": 2,
+   "attrs": {
+    "data-row": "reading-angle"
+   }
+  },
+  {
+   "name": "no \"Show compare\" (rule 9.7, section 14)",
+   "selector": "[data-testid=\"nr-settings-row\"][data-row=\"show-compare\"]",
+   "count": 0
+  },
+  {
+   "name": "the t carries no ring while a card opened from its menu is open (F157 rings it only while the menu is open)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "pseudo": "::before",
+   "style": {
+    "box-shadow": "none"
+   }
+  }
+ ],
+ "accept": []
+}
