@@ -94,11 +94,11 @@ describe('requests', () => {
     }
   })
 
-  it('names the reader on chapter notes and Catch me up only while the switch is on', () => {
+  it('names the reader on chapter notes and Catch me up, switch on or off, so their cards never draw on the guest ceiling', () => {
     expect(allowanceAuthHeaders('tok')).toEqual({ Authorization: 'Bearer tok' })
     expect(allowanceAuthHeaders(null)).toEqual({})
     switchState.on = false
-    expect(allowanceAuthHeaders('tok')).toEqual({})
+    expect(allowanceAuthHeaders('tok')).toEqual({ Authorization: 'Bearer tok' })
   })
 })
 

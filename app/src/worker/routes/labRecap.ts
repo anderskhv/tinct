@@ -30,7 +30,7 @@ import {
   type LabRecapResponse,
 } from '../../recapSummary'
 import { createBookRetrieval, parseBookRef, type AssetsBinding, type BookRetrieval, type ChapterText } from '../lib/bookRetrieval'
-import { aiRestingBody, createSpendTally, estimateAiCostMicros, holdOrCause, providerRestingCause, type HoldGuestSpend } from '../lib/aiSpend'
+import { aiRestingBody, createSpendTally, estimateAiCostMicros, gateSharedAiGeneration, providerRestingCause, type HoldGuestSpend } from '../lib/aiSpend'
 import { allowanceUsedBody } from '../lib/aiAllowance'
 import { jsonResponse } from '../lib/responses'
 import { bookAssets } from './publicBooks'
@@ -298,16 +298,15 @@ export async function handleLabRecap(
   const model = parsed.brief ? RECAP_FAST_MODEL : COMPANION_MODEL
   const maxTokens = parsed.brief ? RECAP_BRIEF_MAX_TOKENS : RECAP_MAX_TOKENS
   const estimate = estimateAiCostMicros({ inputChars: system.length + content.length, maxTokens })
-  // Cached and prepared entries above cost nothing and are always served.
-  if (deps.allowsAi && !await deps.allowsAi(request)) return jsonResponse(allowanceUsedBody(), 402, request)
-  const held = await holdOrCause(deps.holdGuestSpend, estimate)
-  if (!('hold' in held)) return jsonResponse(aiRestingBody(held.cause), 503, request)
+  // Cached and prepared entries above cost nothing and are always served. A signed-in reader draws on their own
+  // allowance only; a guest holds on the guest ceiling (aiSpend.ts gateSharedAiGeneration).
+  const gate = await gateSharedAiGeneration(request, deps, estimate)
+  if (!gate.ok) return 'allowanceUsed' in gate ? jsonResponse(allowanceUsedBody(), 402, request) : jsonResponse(aiRestingBody(gate.cause), 503, request)
+  const held = gate
   // Keep only what the call really cost (the meter's own prices); a failure that metered nothing gives it all back.
   const spent = createSpendTally()
-  const meter = createAiMeter(env, ctx, {
-    guest: ledgerGuestKey(request),
-    resolveUser: deps.resolveUser ? () => deps.resolveUser!(request) : undefined,
-  }, { feature: 'recap', bookId: parsed.bookId, model, onCostUsd: spent.add })
+  const meter = createAiMeter(env, ctx, { userId: gate.userId, guest: ledgerGuestKey(request) },
+    { feature: 'recap', bookId: parsed.bookId, model, onCostUsd: spent.add })
   try {
     const response = await (deps.fetchAnthropic ?? defaultFetchAnthropic)({
       model,

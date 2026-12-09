@@ -46,7 +46,8 @@ import { resolveReplyLanguage } from '../companion/replyLanguage'
 import {
   LabChatError,
   aiRestingCause,
-  labChatErrorType,
+  labChatErrorFrom,
+  isGuestAiCause,
   readAnthropicResponse,
 } from './labCompanion'
 import { buildLabReadingTrail, openingLineOf, recordTrailVisit, type LabReadingTrailEntry, type LabTrailVisit } from './labReadingTrail'
@@ -1099,7 +1100,7 @@ export function useLabAsk(options: UseLabAskOptions) {
             const type = typeof data.error === 'object' && data.error?.type ? data.error.type : `http_${response.status}`
             const restingCause = type === 'ai_resting' ? aiRestingCause(data) : null
             // A spent guest day asks the guest to sign in; a provider pause stays "AI is resting".
-            const message = type === 'ai_resting' ? (restingCause === 'guest_ceiling' && !authToken ? LAB_COPY.guestAiUsedUp : LAB_COPY.aiResting)
+            const message = type === 'ai_resting' ? (isGuestAiCause(restingCause) && !authToken ? LAB_COPY.guestAiUsedUp : LAB_COPY.aiResting)
               : typeof data.error === 'string' ? data.error : data.error?.message || LAB_COPY.askUnavailable
             if (attempt === 1 && (response.status === 502 || response.status === 504)) { firstFailureType = type; continue }
             fail(message, { type, status: response.status, attempts: attempt, restingCause })
@@ -1350,7 +1351,7 @@ export function useLabAsk(options: UseLabAskOptions) {
         }),
       })
       progress()
-      if (!response.ok) throw new LabChatError(await labChatErrorType(response))
+      if (!response.ok) throw await labChatErrorFrom(response)
       const answer = await readAnthropicResponse(response, value => { progress(); entry.text = value; entry.listeners.forEach(listener => listener(value)) },
         { requireComplete: !!optionsRef.current.sharedReader })
       // Reject before caching so Try again makes a fresh request.
