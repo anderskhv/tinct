@@ -10,6 +10,10 @@
 //   2. a pause that never passes through the reader's own button (the lock screen) saves the word heard;
 //   3. the page going out of sight while the voice plays saves the word heard, at once.
 // - desktop Margin reader (Chromium 1440×900): the saved place follows the voice paragraph by paragraph; P5; T1.
+// - desktop spread (Chromium 1440×900), owner round 1 item 14 (9 Dec 2026), "a right page never turns into a left page
+//   because you're selecting audio": a tap on a word on the right page, playing and paused, starts the voice at that
+//   word and keeps both pages of the spread; the voice running off the right page turns one whole spread; chapter 1
+//   opening alone on the right (DESIGN-RULES 5.3) keeps its opening, and the voice turns from it to the spread [1, 2].
 // Nothing reaches production: narration is answered here from the chapter text in dist/ (even word timings), and the
 // player is a silent stand-in whose clock runs on a timer (no media is fetched or played).
 //   cd app && npm run build && node scripts/check-new-reader-audio.mjs   (TINCT_DIST=<dir> for another build)
@@ -186,7 +190,7 @@ function initScript({ book, start, edition, trialSeconds }) {
 
 const external = []
 const START = { chapterNumber: CHAPTER, paragraphIndex: 0, wordIndex: 40 }
-async function newContext(browser, name, contextOptions, trialSeconds = 0) {
+async function newContext(browser, name, contextOptions, trialSeconds = 0, start = START) {
   const context = await browser.newContext({ serviceWorkers: 'block', ...contextOptions })
   await context.route('**/*', route => {
     const u = new URL(route.request().url())
@@ -201,7 +205,7 @@ async function newContext(browser, name, contextOptions, trialSeconds = 0) {
     external.push(`${name}: ${u.hostname}${u.pathname}`)
     return route.abort()
   })
-  await context.addInitScript(initScript, { book: BOOK, start: START, edition: EDITION, trialSeconds })
+  await context.addInitScript(initScript, { book: BOOK, start, edition: EDITION, trialSeconds })
   return context
 }
 async function openReader(context, query = '') {
@@ -238,7 +242,8 @@ const waitFor = async (page, test, timeout = 4000) => {
 }
 /** Words from `from` on to `to` in chapter 4 (negative when `to` is earlier). */
 const tokens = (await chapterParagraphs(CHAPTER)).map(text => core.narrationTokens(text))
-const ordinal = at => tokens.slice(0, at.p).reduce((sum, list) => sum + list.length, 0) + at.w
+const ordinalIn = list => at => list.slice(0, at.p).reduce((sum, words) => sum + words.length, 0) + at.w
+const ordinal = ordinalIn(tokens)
 const wordsBetween = (from, to) => ordinal(to) - ordinal(from)
 /** A phone page of this chapter holds well under 160 words. */
 const PAGE_WORDS = 160
@@ -378,6 +383,111 @@ try {
     { place: [before.place, after.place], scroll: [before.scroll, after.scroll], storedSame: before.stored === after.stored })
   ok('desktop: no page errors', errors.length === 0, errors)
   await context.close()
+
+  // ── Desktop spread (Chromium 1440×900): a tap never re-pairs the pages (owner round 1, item 14) ──────────────────
+  {
+    /** The first and last word of each page in view, the voice's word, whether the chapter opens on the right, the place saved. */
+    const spread = page => page.evaluate(book => {
+      const seen = el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth }
+      const key = w => w ? { p: Number(w.dataset.paragraphIndex), w: Number(w.dataset.wordIndex) } : null
+      const words = [...document.querySelectorAll('[data-testid="lab-word"]')].filter(seen)
+      const left = words.filter(w => w.getBoundingClientRect().left < innerWidth / 2), right = words.filter(w => w.getBoundingClientRect().left >= innerWidth / 2)
+      const saved = JSON.parse(localStorage.getItem('tinct-lab-position') || 'null')?.books?.[book]
+      return {
+        left: left.length ? { first: key(left[0]), last: key(left.at(-1)) } : null,
+        right: right.length ? { first: key(right[0]), last: key(right.at(-1)) } : null,
+        voice: key([...document.querySelectorAll('[data-testid="lab-word"].is-current')].find(seen)),
+        playing: document.querySelector('[data-testid="lab-root"]')?.dataset.playing === 'true',
+        opening: document.querySelector('[data-nr-opening]')?.dataset.nrOpening ?? null,
+        saved: saved ? { ch: saved.sequentialChapter, p: saved.paragraphIndex, w: saved.wordIndex } : null,
+      }
+    }, BOOK)
+    const pair = s => JSON.stringify([s.left?.first ?? null, s.right?.first ?? null])
+    const same = (a, b) => !!a && !!b && a.p === b.p && a.w === b.w
+    /** A word on the right page, `at` of the way through its words: four letters or more on one line (a word broken over two lines has no single point to tap). */
+    const rightWord = (page, at) => page.evaluate(at => {
+      const seen = el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.width > 0 && r.top > 0 && r.bottom < innerHeight }
+      const words = [...document.querySelectorAll('[data-testid="lab-word"]')].filter(w => seen(w) && w.getBoundingClientRect().left > innerWidth / 2 + 20 && w.getClientRects().length === 1 && /\p{L}{4,}/u.test(w.textContent))
+      const w = words[Math.min(words.length - 1, Math.floor(words.length * at))]
+      if (!w) return null
+      const r = w.getBoundingClientRect()
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, p: Number(w.dataset.paragraphIndex), w: Number(w.dataset.wordIndex), text: w.textContent }
+    }, at)
+    const settle = async (page, test, timeout = 6000) => { const t = Date.now(); let s; while (Date.now() - t < timeout) { s = await spread(page); if (test(s)) return s; await page.waitForTimeout(100) } return s }
+    const playSpread = async page => {
+      await page.getByTestId('nr-header-play').click()
+      await settle(page, s => s.playing && !!s.voice, 20000)
+      // The transport and the page map settle before the first tap; then the voice reads slowly.
+      await page.waitForTimeout(1500)
+      await page.evaluate(() => { window.__audioRate = 0.1 })
+    }
+    /** Lets the voice run (fast) until the spread in view changes, then slows it again. */
+    const runOffSpread = async (page, from) => {
+      await page.evaluate(() => { window.__audioRate = 8 })
+      const s = await settle(page, now => pair(now) !== pair(from), 60000)
+      await page.evaluate(() => { window.__audioRate = 0.1 })
+      await page.waitForTimeout(600)
+      return { ...await spread(page), moved: pair(s) !== pair(from) }
+    }
+
+    const context = await newContext(browser, 'desktop-spread', { viewport: { width: 1440, height: 900 } })
+    const { page, errors } = await openReader(context, '&layout=desktop&view=two-page')
+    await playSpread(page)
+    const before = await spread(page)
+    ok('desktop spread: two pages in view and the voice reads', !!before.left && !!before.right && before.playing && !!before.voice, before)
+    // 1. Playing: a tap on the right page.
+    const tap = await rightWord(page, 0.5)
+    await page.mouse.click(tap.x, tap.y)
+    const tapped = await settle(page, s => same(s.voice, tap))
+    await page.screenshot({ path: path.join(output, 'desktop-spread-1-tap-playing.png') })
+    ok('desktop spread: a tap on the right page while playing keeps both pages of the spread', pair(tapped) === pair(before), { before: [before.left?.first, before.right?.first], after: [tapped.left?.first, tapped.right?.first] })
+    ok('desktop spread: the voice goes on from the tapped word, and that word is the place saved', tapped.playing && same(tapped.voice, tap) && tapped.saved?.ch === CHAPTER && same(tapped.saved, tap), { tap, voice: tapped.voice, saved: tapped.saved })
+    // 2. Paused: a tap on the right page moves the voice's cursor there; Play goes on from its sentence, the spread kept.
+    await page.getByTestId('nr-ribbon-play').click()
+    await settle(page, s => !s.playing)
+    await page.waitForTimeout(500)
+    const tap2 = await rightWord(page, 0.75)
+    await page.mouse.click(tap2.x, tap2.y)
+    const pausedTap = await settle(page, s => same(s.voice, tap2))
+    ok('desktop spread: a tap on the right page while paused keeps the spread and moves the voice there', !pausedTap.playing && pair(pausedTap) === pair(before) && same(pausedTap.voice, tap2) && same(pausedTap.saved, tap2), { tap: tap2, voice: pausedTap.voice, saved: pausedTap.saved, spread: [pausedTap.left?.first, pausedTap.right?.first] })
+    await page.getByTestId('nr-ribbon-play').click()
+    const resumed = await settle(page, s => s.playing && !!s.voice)
+    await page.waitForTimeout(400)
+    const resumedNow = await spread(page)
+    const fromSentence = resumedNow.voice ? wordsBetween(resumedNow.voice, tap2) : null
+    await page.screenshot({ path: path.join(output, 'desktop-spread-2-play-after-paused-tap.png') })
+    ok('desktop spread: Play then reads from the tapped word\'s sentence, the spread still as it was', resumed.playing && pair(resumedNow) === pair(before) && fromSentence !== null && fromSentence >= -2 && fromSentence <= 80, { tap: tap2, voice: resumedNow.voice, wordsBeforeTap: fromSentence })
+    // 3. The voice runs off the right page: one whole spread turns, the right page's next page now on the left.
+    const tap3 = await rightWord(page, 0.97)
+    await page.mouse.click(tap3.x, tap3.y)
+    const nearEnd = await settle(page, s => !!s.voice && wordsBetween(tap3, s.voice) >= 0 && wordsBetween(tap3, s.voice) < 4)
+    const turned = await runOffSpread(page, nearEnd)
+    const step = turned.left && nearEnd.right ? wordsBetween(nearEnd.right.last, turned.left.first) : null
+    await page.screenshot({ path: path.join(output, 'desktop-spread-3-voice-turns-spread.png') })
+    ok('desktop spread: the voice running off the right page turns one whole spread', pair(nearEnd) === pair(before) && turned.moved && step !== null && step >= 0 && step <= 1, { before: [nearEnd.left?.first, nearEnd.right?.first, nearEnd.right?.last], after: [turned.left?.first, turned.right?.first], voice: turned.voice })
+    ok('desktop spread: no page errors', errors.length === 0, errors)
+    await context.close()
+
+    // 4. Chapter 1 opens alone on the right (DESIGN-RULES 5.3): a tap there keeps the opening; the voice turns to [1, 2].
+    const first = { chapterNumber: 1, paragraphIndex: 0, wordIndex: 0 }
+    const openingOrdinal = ordinalIn((await chapterParagraphs(1)).map(text => core.narrationTokens(text)))
+    const openingContext = await newContext(browser, 'desktop-spread-opening', { viewport: { width: 1440, height: 900 } }, 0, first)
+    const opened = await openReader(openingContext, '&layout=desktop&view=two-page')
+    const shut = await spread(opened.page)
+    ok('desktop spread: chapter 1 opens on the right-hand page, the left page blank', shut.opening === 'right' && !shut.left && !!shut.right, { opening: shut.opening, left: shut.left, right: shut.right })
+    await playSpread(opened.page)
+    const openTap = await rightWord(opened.page, 0.6)
+    await opened.page.mouse.click(openTap.x, openTap.y)
+    const openTapped = await settle(opened.page, s => same(s.voice, openTap))
+    await opened.page.screenshot({ path: path.join(output, 'desktop-spread-4-opening-tap.png') })
+    ok('desktop spread: a tap on the opening page keeps it alone on the right, the voice at the tapped word', openTapped.opening === 'right' && !openTapped.left && pair(openTapped) === pair(shut) && same(openTapped.voice, openTap), { tap: openTap, voice: openTapped.voice, opening: openTapped.opening })
+    const nextSpread = await runOffSpread(opened.page, openTapped)
+    const openingStep = nextSpread.left && openTapped.right ? openingOrdinal(nextSpread.left.first) - openingOrdinal(openTapped.right.last) : null
+    await opened.page.screenshot({ path: path.join(output, 'desktop-spread-5-opening-turns.png') })
+    ok('desktop spread: the voice runs off the opening onto the spread of its next two pages', nextSpread.moved && nextSpread.opening !== 'right' && !!nextSpread.right && openingStep !== null && openingStep >= 0 && openingStep <= 1, { opening: [openTapped.right?.first, openTapped.right?.last], after: [nextSpread.left?.first, nextSpread.right?.first], voice: nextSpread.voice })
+    ok('desktop spread (opening): no page errors', opened.errors.length === 0, opened.errors)
+    await openingContext.close()
+  }
 
   // T1: a guest with 296 of today's 300 seconds used presses ▶; the five minutes run out while the voice plays.
   {
