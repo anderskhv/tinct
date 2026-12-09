@@ -20,6 +20,8 @@ export function useNewReaderSeam(): NrSeam | null {
 
 let loadedCore: NrCoreModule | null = null
 let loadedPanels: NrPanelsModule | null = null
+let panelsSettled = false
+const panelsListeners = new Set<() => void>()
 let loading: Promise<NrCoreModule | null> | null = null
 
 /**
@@ -29,19 +31,36 @@ let loading: Promise<NrCoreModule | null> | null = null
 export function loadNewReaderCore(): Promise<NrCoreModule | null> {
   if (!loading) {
     // The initials table is asked for beside the core, not after it: one round trip, not two (V3). The panels (slice
-    // S2) load beside them too; a failed panel load leaves today's panels.
+    // S2) are asked for beside them too but never wait the first page: they arrive while the reader settles, and a
+    // failed panel load leaves today's panels.
     const initials = import('./newReader/initials/initials.json').catch(() => null)
-    const panels = import('./newReader/panels').catch(() => null)
+    void import('./newReader/panels').catch(() => null).then(module => {
+      loadedPanels = module
+      panelsSettled = true
+      for (const listener of [...panelsListeners]) listener()
+    })
     loading = import('./newReader/core')
-      .then(async module => { await initials; await module.prepareNewReaderCore(); loadedPanels = await panels; loadedCore = module; return module })
+      .then(async module => { await initials; await module.prepareNewReaderCore(); loadedCore = module; return module })
       .catch(() => null)
   }
   return loading
 }
 
-/** The new reader's panels (slice S2), loaded with the core; `null` until then, or with the switch off. */
+/** The new reader's panels (slice S2), loaded beside the core; `null` until then, if they failed, or with the switch off. */
 export function newReaderPanels(): NrPanelsModule | null {
   return loadedPanels
+}
+
+/** True once the panels have loaded or failed: until then the reader shows no panel of either kind. */
+export function newReaderPanelsSettled(): boolean {
+  return panelsSettled
+}
+
+/** Calls `listener` once the panels have loaded or failed; returns the unsubscribe. */
+export function onNewReaderPanels(listener: () => void): () => void {
+  if (panelsSettled) { listener(); return () => {} }
+  panelsListeners.add(listener)
+  return () => { panelsListeners.delete(listener) }
 }
 
 /** The loaded core, or `null` (not asked for, still loading, or failed). Read once per render by LabApp. */

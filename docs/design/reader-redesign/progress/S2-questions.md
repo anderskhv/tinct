@@ -142,5 +142,12 @@ Format as in `QUESTIONS.md`. The prep plan's proposals (`progress/prep-s2.md` §
 ## Q-S2-22 — Where the phone contents rows stand
 - Slice / frames: S2 · F113, F116
 - What was unclear: the picture (drawn at scale 2) stands the read rows and the current row 35px and 34.5px apart; the assertion boxes, measured in the design's page, stand them 34px and 33.5px apart, so from chapter 5 on the picture and the boxes disagree by 3.5px, beyond the boxes' ±2.
-- What I chose: the picture (rank 2 over a measured box): read rows 35px, the current row 34.5px; the 37 boxes of F113 and F116 that the picture moves are set where the picture puts them, each named "(y as the picture draws it …)".
+- Why they disagree: the reference's rows are sized by their content (`.row` 17.5px with line-height 1, 8px padding, the ✓ in the UI font), so they draw 35px apart at device scale 2 (the picture) and measure 34px at scale 1 (the boxes and measurements.md's "Contents row, phone … 34").
+- What I chose: what the reference draws at the phone's own scale, the picture: read rows 35px, the current row 34.5px. By README § 5 the picture ranks below measurements.md (rank 5 against rank 3); I follow it here because the measurement was taken at scale 1 and the phone reads at scale 2, where the reference itself draws 35px. The 37 boxes of F113 and F116 that this moves are set where the picture puts them, each named "(y as the picture draws it …)". Rows sized from their line height rather than fixed heights would follow the reference at every scale; left for a later pass (the fixed heights match both pictures today).
 - Cost to change later: small
+
+## Q-S2-23 — S1 typesetting the compare forgives in S2 frames (follow-ups for S1)
+- Slice / frames: S1 (seen in S2 frames) · F111, F114, F141; F151, F158; F112
+- What was unclear: the independent review of S2 saw differences in S1's page that the compare counts as flowing text: the margin reader wraps chapter 4 differently from the picture and ends a paragraph on the widow "me." (F111, F114, F141); page 2 of the spread starts mid-word, "ish Cato" (F151, F158); page 42's text differs (F112).
+- What I chose: S2 does not change S1's typesetting. Logged here for S1's owner as follow-ups.
+- Cost to change later: medium (S1)

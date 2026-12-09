@@ -211,12 +211,18 @@
    }
   },
   {
-   "name": "the follow-request dot on the t: 7px, red (F159)",
+   "name": "the follow-request dot on the t: 7px, red (F159) (place: 10px past the t's right edge, 4px down, as F159 draws it; the t itself at F017's place)",
    "selector": "[data-testid=\"nr-header-t-dot\"]",
    "style": {
     "background-color": "token:nr-end-call",
     "width": "7px",
     "height": "7px"
+   },
+   "box": {
+    "x": 1413,
+    "y": 18.5,
+    "width": 7,
+    "height": 7
    }
   },
   {
@@ -238,7 +244,7 @@
     150,
     40
    ],
-   "reason": "rule 9.1: one header in every state; the play, Aa and t controls stand where F017 puts them (S1), the panel frames draw them up to 13.5px further left (QUESTIONS Q-S2-03)"
+   "reason": "rule 9.1: one header in every state; the play, Aa and t controls stand where F017 puts them (S1), and F159 draws them 10px further left (QUESTIONS Q-S2-03). The follow-request dot inside the region is asserted by its own box."
   }
  ]
 }

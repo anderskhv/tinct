@@ -382,6 +382,14 @@
     "x": 233.75,
     "y": 769
    }
+  },
+  {
+   "name": "the t carries no ring while a card opened from its menu is open (F157 rings it only while the menu is open)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "pseudo": "::before",
+   "style": {
+    "box-shadow": "none"
+   }
   }
  ],
  "accept": []
