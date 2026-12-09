@@ -801,11 +801,18 @@
   --nr-sheet-left: 30px;
   --nr-sheet-width: calc(100vw - 234px);
 }
+/* No fade at the top (there is no header to read under); the sheet fades out over its last 50px, which run 10px past
+   the window's foot (F026: reference .spg, top and bottom -10px, mask #000 to calc(100% - 50px), then transparent):
+   from 40px above the foot to a fifth of its strength at the foot. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] {
   top: 0;
   bottom: 0;
-  -webkit-mask-image: none;
-  mask-image: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 40px), rgba(0,0,0,.2) 100%);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 40px), rgba(0,0,0,.2) 100%);
+}
+/* Sideways the sheet is plain paper: no spine shading beside the cloth strip (F026: reference .spg). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::after {
+  background: var(--nr-paper);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter,
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] .continuous-reader[data-book-scroll="true"] .book-scroll-chapter + .book-scroll-chapter {

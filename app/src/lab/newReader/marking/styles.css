@@ -651,10 +651,17 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes { position: fixed; inset: 0 auto auto 0; z-index: 30; pointer-events: none; }
 /* The notes column fades with the sheet at its top and foot (the sheet's own mask, core styles; F018, F086 draw the last
    entry fading out over the sheet's last 30px). The notes stay where they are: the box only carries the mask. */
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-margin-notes {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-margin-notes {
   inset: var(--nr-header-h) 0 14px 0;
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 30px), transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 30px), transparent 100%);
+}
+/* Sideways the sheet runs the window's full height and fades only at its foot (core styles); the column follows it,
+   so a number near the top stays whole (F026 draws number 2 at y 34). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-margin-notes {
+  inset: 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 40px), rgba(0,0,0,.2) 100%);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 40px), rgba(0,0,0,.2) 100%);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note {
   appearance: none;
