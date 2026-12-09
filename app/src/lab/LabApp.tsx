@@ -9840,6 +9840,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         return <NrMarginNotes items={nrMarginNoteItems} bare={nrLayout === 'sideways'} openId={nrNoteOpen?.id ?? null} onOpen={id => {
           // A note opens its own card (production's), a saved AI card its card in the rail.
           if (nrMarginNoteItems.some(item => item.id === id && item.kind === 'note')) { openNoteRef.current(id); return }
+          // With S4's cards, a saved AI card opens again as its card in the notes column (R-110; F089).
+          if (nrAi) { setSelectionPopup(null); if (phoneCardRef.current) closePhoneCard(); setNrNoteOpen(null); setNrSavedCard(current => current === id ? null : id); return }
           const conversation = ask.conversations.find(item => item.card?.id === id)
           if (conversation) toggleMarginRef.current(conversation.id)
         }} />

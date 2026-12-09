@@ -162,6 +162,12 @@ Entries for `QUESTIONS.md`, to be merged at release. Format as `QUESTIONS.md`. P
 - What I chose: the boards' measures, scoped to `.nr-card[data-kind="catch-up"]` and the timeline (`ai/states/states.css`), so no other card moves. The phone sheet keeps the asserted radius token (28px) where the r5 board draws 22px. Not changed: other notes-column cards with ⁂ may share the 7.7px-short gap after the ⁂ that the catch-up card had (part a's shell; their frames were not in this task).
 - Cost to change later: small
 
+## Q-S4-37 — A saved AI card from the notes column, and F089's fixture words
+- Slice / frames: S4 · F089 (and F027)
+- What was unclear: in the margin reader a click on an AI card's line in the notes column opened production's rail card; and F089's fixture gave the card and the last note other words than the frame draws.
+- What I chose: with the switch on, the notes column opens part a's saved card in the column, as the spread's numbers do (R-110). F089's fixture now carries the frame's words (`fixture-changes.json`, with its reason). F027 shares the mark set `moby-ch1-a` with many frames, so its card's words are left as they are.
+- Cost to change later: small
+
 # Part b's questions (from S4b-questions.md)
 
 ## Q-S4b-1 — Owner rulings carried: bundled releases, Danish
