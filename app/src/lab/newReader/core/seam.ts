@@ -55,6 +55,8 @@ export interface NrSeam {
   quizAtEnd?: boolean
   /** S7: a block drawn before the chapter head (a part's title, a biblical book's half-title). */
   headBefore?: (chapterNumber: number, measuring: boolean) => ReactNode
+  /** S4: the primer or summary card open from a chapter head or a chapter end, so its link shows it is open. */
+  chapterCard?: { kind: 'primer' | 'summary'; chapterNumber: number; at: 'head' | 'end' } | null
   /** S3: the saved mark whose card is open (its passage is drawn "on"), or null. */
   openMarkId?: string | null
   /** S3: the passages of the saved AI cards in this edition (named on the page as `nr-mark`, numbered in the margin). */

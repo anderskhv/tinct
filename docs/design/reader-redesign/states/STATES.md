@@ -3682,7 +3682,7 @@ Caption on the board: Summary
 **Fixture.**
 
 ```json
-{"id": "F062", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 14}, "ai": {"kind": "summary", "mode": "done", "text": "summary-ch1"}, "pagination": {"page": 20, "pages": 20, "chapterPercent": 100}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-summary\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"summary\"]"}], "open": {"card": "summary"}}}
+{"id": "F062", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 14, "word": 60}, "ai": {"kind": "summary", "mode": "done", "text": "summary-ch1"}, "pagination": {"page": 20, "pages": 20, "chapterPercent": 100}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-summary\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"summary\"]"}], "open": {"card": "summary"}}}
 ```
 
 <a id="marking"></a>
@@ -12054,7 +12054,7 @@ Caption on the board: Chapter 4: the story so far
 **Fixture.**
 
 ```json
-{"id": "F182", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "catch-up", "mode": "done", "text": "catch-up-ch4-short"}, "scroll": {"paragraph": 0, "top": -212}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "open": {"card": "catch-up"}, "pagination": {"chapterPercent": 34}}}
+{"id": "F182", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "catch-up", "mode": "done", "text": "catch-up-ch4-short"}, "scroll": {"paragraph": 0, "top": -212, "chapter": 4}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "open": {"card": "catch-up"}, "pagination": {"chapterPercent": 34}}}
 ```
 
 <a id="f183"></a>

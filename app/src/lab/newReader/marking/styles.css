@@ -301,7 +301,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number::before { content: ""; position: absolute; left: -7px; right: -7px; top: -8px; bottom: -8px; }
 
 /* ── Cards on the spread: your note (measurements.md "Card: your note") ──────────────────────────────────────── */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card {
   position: fixed;
   z-index: 200;
   box-sizing: border-box;
@@ -313,8 +313,8 @@
   box-shadow: var(--nr-sh-card);
   font: 400 16px var(--nr-font-book);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card { box-shadow: inset 3px 0 0 var(--nr-note-mine-rule), var(--nr-sh-card); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-arrow {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card { box-shadow: inset 3px 0 0 var(--nr-note-mine-rule), var(--nr-sh-card); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-arrow {
   position: absolute;
   left: var(--nr-arrow-x, 40px);
   width: 12px;
@@ -323,9 +323,9 @@
   background: var(--nr-card);
   transform: rotate(45deg);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-above .nr-card-arrow { bottom: -6px; box-shadow: 1px 1px 0 rgba(32,26,19,.14); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-below .nr-card-arrow { top: -6px; box-shadow: -1px -1px 0 rgba(32,26,19,.14); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-head {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-above .nr-card-arrow { bottom: -6px; box-shadow: 1px 1px 0 rgba(32,26,19,.14); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-below .nr-card-arrow { top: -6px; box-shadow: -1px -1px 0 rgba(32,26,19,.14); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-head {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -336,10 +336,10 @@
   text-transform: lowercase;
   color: var(--nr-meta);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-grip { color: #b3aa98; letter-spacing: 0; cursor: grab; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-number { font-weight: 500; letter-spacing: 0; color: var(--nr-note-mine); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-tools { margin-left: auto; display: flex; gap: 6px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-icon {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-grip { color: #b3aa98; letter-spacing: 0; cursor: grab; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-number { font-weight: 500; letter-spacing: 0; color: var(--nr-note-mine); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-tools { margin-left: auto; display: flex; gap: 6px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-icon {
   appearance: none;
   width: 17px;
   height: 17px;
@@ -350,7 +350,7 @@
   color: var(--nr-placeholder);
   cursor: pointer;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-icon svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-icon svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-body { position: relative; max-height: 250px; overflow-y: auto; margin-top: 26px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input {
   min-height: 21px;
@@ -576,16 +576,26 @@
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="gold"] .nr-c-nq { background: var(--nr-hl-ochre); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="rose"] .nr-c-nq { background: var(--nr-hl-rose); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="sage"] .nr-c-nq { background: var(--nr-hl-sage); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="sky"] .nr-c-nq { background: var(--nr-hl-sky); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="lavender"] .nr-c-nq { background: var(--nr-hl-lavender); }
+/* The marker stroke as measured (measurements.md "Marker stroke under a quoted passage", F134–F136): a faint upper
+   stroke and a rough lower wash in the colour's channels. Lavender has no measured value (designer default). S4
+   integration: these were flat washes. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="gold"] { --nr-mkr: 214,172,96; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="rose"] { --nr-mkr: 231,160,166; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="sage"] { --nr-mkr: 169,201,154; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="sky"] { --nr-mkr: 159,192,224; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="lavender"] { --nr-mkr: 196,180,226; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color] .nr-c-nq {
+  background-image: linear-gradient(176deg, rgba(var(--nr-mkr),0) 0, rgba(var(--nr-mkr),0) 14%, rgba(var(--nr-mkr),.2) 18%, rgba(var(--nr-mkr),0) 24%),
+    linear-gradient(100deg, rgba(var(--nr-mkr),0) 0, rgba(var(--nr-mkr),.74) .5%, rgba(var(--nr-mkr),.4) 14%, rgba(var(--nr-mkr),.62) 37%, rgba(var(--nr-mkr),.36) 63%, rgba(var(--nr-mkr),.66) 88%, rgba(var(--nr-mkr),.78) 99.4%, rgba(var(--nr-mkr),0) 100%);
+  background-size: 100% 100%, 100% 80%;
+  background-position: 0 0, 0 64%;
+  background-repeat: no-repeat;
+}
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry { position: relative; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-bin {
   appearance: none;
   position: absolute;
-  right: 4px;
+  right: 0; /* the row's right edge (F134–F137 .del at x 989.25 of 1006.25) */
   top: 9px;
   width: 17px;
   height: 17px;
@@ -593,7 +603,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--nr-placeholder);
+  color: #b0a796; /* measurements.md "Icon" (.del > svg) */
   cursor: pointer;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-bin svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }

@@ -365,6 +365,27 @@ export function useLabAsk(options: UseLabAskOptions) {
     if (!decision.allowed) optionsRef.current.onAccountPrompt?.({ action, text })
     return decision.allowed
   }, [signedIn])
+  // Cards whose account copy is not confirmed yet, by card id (NEW-BEHAVIOUR N-36, INTERACTION R-116). A card the
+  // device holds but whose account commit failed is "kept on this device only" (the new reader says so under the
+  // card) until a later commit or sync holds it. Reading only: nothing here changes what is written or when.
+  const accountPendingCardsRef = useRef(new Map<string, { bookId: string; viewerId: string; conversation: ChatConversation }>())
+  const [accountFailedCards, setAccountFailedCards] = useState<ReadonlySet<string>>(() => new Set())
+  const settleAccountCards = useCallback((bookId: string, viewer: string, conversations: ChatConversation[], outcome: 'held' | 'failed') => {
+    const touched: string[] = []
+    for (const [cardId, entry] of accountPendingCardsRef.current) {
+      if (entry.bookId !== bookId || entry.viewerId !== viewer) continue
+      if (!sameChatConversations(mergeChatConversations(conversations, [entry.conversation]), conversations)) continue
+      if (outcome === 'held') accountPendingCardsRef.current.delete(cardId)
+      touched.push(cardId)
+    }
+    if (!touched.length) return
+    setAccountFailedCards(prev => {
+      if (outcome === 'failed' ? touched.every(id => prev.has(id)) : !touched.some(id => prev.has(id))) return prev
+      const next = new Set(prev)
+      for (const id of touched) { if (outcome === 'failed') next.add(id); else next.delete(id) }
+      return next
+    })
+  }, [])
   // Signed in: the same versioned `user_data` row the classic reader
   // writes (commit_user_data with an expected rev). One writer per account.
   const cloudWriter = useMemo(() => {
@@ -373,7 +394,11 @@ export function useLabAsk(options: UseLabAskOptions) {
     if (!cloud) return null
     const writer = createLabChatCloudWriter(cloud, undefined, {
       coalesceMs: LAB_CHAT_COMMIT_COALESCE_MS,
+      onCommitFailed: (bookId, conversations) => {
+        if (cloudWriterRef.current === writer) settleAccountCards(bookId, viewerId, conversations, 'failed')
+      },
       onCloudHolds: (bookId, conversations) => {
+        if (cloudWriterRef.current === writer) settleAccountCards(bookId, viewerId, conversations, 'held')
         const failed = failedCardHistoryRef.current
         if (cloudWriterRef.current !== writer || viewerRef.current !== viewerId || chatBookIdRef.current !== bookId
           || failed?.bookId !== bookId || failed.viewerId !== viewerId) return
@@ -382,7 +407,7 @@ export function useLabAsk(options: UseLabAskOptions) {
       },
     })
     return writer
-  }, [viewerId, privateBook])
+  }, [viewerId, privateBook, settleAccountCards])
   const cloudWriterRef = useRef(cloudWriter)
   cloudWriterRef.current = cloudWriter
   // Turns waiting for their shared commit leave with the page: hide, pagehide,
@@ -496,8 +521,19 @@ export function useLabAsk(options: UseLabAskOptions) {
     if (!next.some(item => item.card?.id === card.id && !item.card.gone && item.card.u >= card.u)) return failCardSave('stale-card')
     // An identical in-memory card may be a failed write. Retry persistence
     // instead of reporting success merely because the upsert was a no-op.
-    return storeCardHistory(bookId, next, true)
+    const saved = storeCardHistory(bookId, next, true)
+    const viewer = viewerRef.current
+    const conversation = next.find(item => item.card?.id === card.id)
+    if (saved && viewer && cloudWriterRef.current && conversation) accountPendingCardsRef.current.set(card.id, { bookId, viewerId: viewer, conversation })
+    return saved
   }, [storeCardHistory, failCardSave])
+  /** The new reader's "retry saving" (R-116): the same versioned account write, sent now. */
+  const retryCardAccountSave = useCallback((cardId: string) => {
+    const entry = accountPendingCardsRef.current.get(cardId)
+    const writer = cloudWriterRef.current
+    if (!entry || !writer || entry.viewerId !== viewerRef.current) return
+    writer.push(entry.bookId, entry.bookId === chatBookIdRef.current ? conversationsRef.current : [entry.conversation], { now: true })
+  }, [])
   const revealConversation = useCallback((id: string) => {
     const row = conversationsRef.current.find(item => item.id === id && item.bookId === chatBookIdRef.current)
     if (!row) return null
@@ -1263,6 +1299,8 @@ export function useLabAsk(options: UseLabAskOptions) {
      */
     intent?: 'define' | 'simplify' | 'factcheck' | 'counterpoint' | 'quiz' | 'quiz_check'
     quiz?: { question: string; expected: string; why?: string; answer: string; turns?: import('../companion/companionRequest').QuizTurn[] }
+    /** The stream's status lines before the answer's first word (the new reader's wait line, M-28). Optional; today's reader passes none. */
+    onStatus?: (text: string) => void
   }, onDelta: (text: string) => void): Promise<string> => {
     const text = input.text.trim()
     const textless = input.intent === 'quiz' || input.intent === 'quiz_check'
@@ -1343,7 +1381,7 @@ export function useLabAsk(options: UseLabAskOptions) {
       progress()
       if (!response.ok) throw new LabChatError(await labChatErrorType(response))
       const answer = await readAnthropicResponse(response, value => { progress(); entry.text = value; entry.listeners.forEach(listener => listener(value)) },
-        { requireComplete: !!optionsRef.current.sharedReader })
+        { requireComplete: !!optionsRef.current.sharedReader, ...(input.onStatus ? { onStatus: (status: string) => { progress(); if (!entry.text.trim()) input.onStatus?.(status) } } : {}) })
       // Reject before caching so Try again makes a fresh request.
       if (input.intent === 'define' && !parseContextualLookup(answer)) throw new LabChatError('unavailable')
       return answer
@@ -1374,6 +1412,12 @@ export function useLabAsk(options: UseLabAskOptions) {
     saveCard,
     cardSaveFailure,
     cardAccountSaved: cardAccountSaved && failedCardHistoryRef.current?.viewerId === viewerId && failedCardHistoryRef.current?.bookId === chatBookId,
+    /** The account did not take this card's commit and nothing has held it since (N-36): it is on this device only. */
+    cardAccountFailed: (cardId: string) => {
+      const entry = accountPendingCardsRef.current.get(cardId)
+      return accountFailedCards.has(cardId) && entry?.viewerId === viewerId && entry.bookId === chatBookId
+    },
+    retryCardAccountSave,
     revealConversation,
     deleteCard,
     historyStatus,

@@ -22,7 +22,8 @@ export interface NrMarginNoteItem {
   fromWord: number
 }
 
-interface Placed { top: number; left: number; width: number }
+/** `inView`: its line is on screen; a note whose line has scrolled above the window is no compare anchor (F105, F109). */
+interface Placed { top: number; left: number; width: number; inView: boolean }
 
 const GAP = 8
 
@@ -40,7 +41,7 @@ function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>)
     const left = sheet.right + 30
     const width = Math.max(0, Math.min(300, window.innerWidth - 22 - left))
     const top = Math.max(line.top - 2, floor)
-    out.set(item.id, { top, left, width })
+    out.set(item.id, { top, left, width, inView: line.bottom > 0 && line.top < window.innerHeight })
     floor = top + (heights.get(item.id) ?? 40) + GAP
   }
   return out
@@ -60,7 +61,7 @@ export function NrMarginNotes({ items, onOpen, openId }: { items: readonly NrMar
       }
       const got = place(items, heights)
       setPlaced(current => {
-        if (current.size === got.size && [...got].every(([id, at]) => { const was = current.get(id); return was && was.top === at.top && was.left === at.left && was.width === at.width })) return current
+        if (current.size === got.size && [...got].every(([id, at]) => { const was = current.get(id); return was && was.top === at.top && was.left === at.left && was.width === at.width && was.inView === at.inView })) return current
         return got
       })
     }
@@ -96,7 +97,7 @@ export function NrMarginNotes({ items, onOpen, openId }: { items: readonly NrMar
         if (el) heights.set(item.id, el.offsetHeight)
       }
       const got = place(items, heights)
-      setPlaced(current => [...got].every(([id, at]) => { const was = current.get(id); return was && was.top === at.top && was.left === at.left && was.width === at.width }) && current.size === got.size ? current : got)
+      setPlaced(current => [...got].every(([id, at]) => { const was = current.get(id); return was && was.top === at.top && was.left === at.left && was.width === at.width && was.inView === at.inView }) && current.size === got.size ? current : got)
     })
     return () => cancelAnimationFrame(frame)
   })
@@ -106,7 +107,7 @@ export function NrMarginNotes({ items, onOpen, openId }: { items: readonly NrMar
         const at = placed.get(item.id)
         return (
           <button type="button" key={item.id} className={`nr-margin-note is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}`}
-            data-testid="nr-margin-note" data-number={item.number} data-kind={item.kind} data-compare={at ? 'anchored' : undefined} data-anchor={item.id}
+            data-testid="nr-margin-note" data-number={item.number} data-kind={item.kind} data-compare={at?.inView ? 'anchored' : undefined} data-anchor={item.id}
             style={at ? { top: at.top, left: at.left, width: at.width } : { top: -9999, left: 0, width: 300, visibility: 'hidden' }}
             onClick={() => onOpen(item.id)}>
             <span className="nr-margin-note-number" data-testid="nr-margin-number" data-number={item.number} data-kind={item.kind}>{item.number}</span>{' '}

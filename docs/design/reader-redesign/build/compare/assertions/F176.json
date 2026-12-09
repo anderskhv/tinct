@@ -1,0 +1,291 @@
+{
+ "frame": "F176",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "1 · Loomings ∨",
+   "box": {
+    "x": 119.75,
+    "y": 57.5,
+    "width": 125.5,
+    "height": 27
+   }
+  },
+  {
+   "name": "progress line",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "page 1 of 20 · 0% of chapter",
+   "box": {
+    "x": 0,
+    "y": 801,
+    "width": 390,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 627
+   }
+  },
+  {
+   "name": "chapter head",
+   "selector": "[data-testid=\"nr-chapter-head\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 140.25
+   }
+  },
+  {
+   "name": "drawn initial",
+   "selector": "[data-testid=\"nr-initial\"]",
+   "box": {
+    "x": 26,
+    "y": 282.75,
+    "width": 62,
+    "height": 62
+   }
+  },
+  {
+   "name": "primer line",
+   "selector": "[data-testid=\"nr-primer-line\"]",
+   "text": "⁂ primer · summary",
+   "box": {
+    "width": 338,
+    "height": 21
+   }
+  },
+  {
+   "name": "ai-settings panel",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"]",
+   "box": {
+    "x": 0,
+    "y": 112,
+    "width": 390,
+    "height": 732
+   }
+  },
+  {
+   "name": "dot between book title and chapter pill",
+   "selector": "[data-testid=\"nr-header-sep\"]",
+   "text": "·"
+  },
+  {
+   "name": "the t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "the word \"primer\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-primer\"]",
+   "text": "primer",
+   "domText": "Primer"
+  },
+  {
+   "name": "the word \"summary\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-summary\"]",
+   "text": "summary",
+   "domText": "Summary"
+  },
+  {
+   "name": "back to the t menu",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-panel-back\"]",
+   "text": "←"
+  },
+  {
+   "name": "panel title",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-panel-title\"]",
+   "text": "AI settings"
+  },
+  {
+   "name": "close (×)",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-panel-close\"]",
+   "text": "×"
+  },
+  {
+   "name": "tab \"General\"",
+   "selector": "[data-testid=\"nr-settings-tab\"][data-tab=\"general\"]",
+   "text": "General",
+   "attrs": {
+    "aria-selected": "true"
+   }
+  },
+  {
+   "name": "tab \"This book\"",
+   "selector": "[data-testid=\"nr-settings-tab\"][data-tab=\"this-book\"]",
+   "text": "This book",
+   "attrs": {
+    "aria-selected": "false"
+   }
+  },
+  {
+   "name": "setting label",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-label\"]",
+   "index": 0,
+   "text": "Length"
+  },
+  {
+   "name": "length grid heads",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-head\"]",
+   "count": 3
+  },
+  {
+   "name": "length \"Brief\"",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-head\"]",
+   "index": 0,
+   "text": "Brief"
+  },
+  {
+   "name": "length \"Standard\"",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-head\"]",
+   "index": 1,
+   "text": "Standard"
+  },
+  {
+   "name": "length \"Detailed\"",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-head\"]",
+   "index": 2,
+   "text": "Detailed"
+  },
+  {
+   "name": "length row Explain",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-row\"][data-row=\"explain\"]",
+   "text": "Explain"
+  },
+  {
+   "name": "Explain: Standard chosen",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-row\"][data-row=\"explain\"] [data-testid=\"nr-length-choice\"][data-length=\"standard\"]",
+   "attrs": {
+    "aria-checked": "true"
+   }
+  },
+  {
+   "name": "length row Ask",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-row\"][data-row=\"ask\"]",
+   "text": "Ask"
+  },
+  {
+   "name": "Ask: Standard chosen",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-row\"][data-row=\"ask\"] [data-testid=\"nr-length-choice\"][data-length=\"standard\"]",
+   "attrs": {
+    "aria-checked": "true"
+   }
+  },
+  {
+   "name": "length row Primer",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-row\"][data-row=\"primer\"]",
+   "text": "Primer"
+  },
+  {
+   "name": "Primer: Standard chosen",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-row\"][data-row=\"primer\"] [data-testid=\"nr-length-choice\"][data-length=\"standard\"]",
+   "attrs": {
+    "aria-checked": "true"
+   }
+  },
+  {
+   "name": "length row Summary",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-row\"][data-row=\"summary\"]",
+   "text": "Summary"
+  },
+  {
+   "name": "Summary: Standard chosen",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-length-row\"][data-row=\"summary\"] [data-testid=\"nr-length-choice\"][data-length=\"standard\"]",
+   "attrs": {
+    "aria-checked": "true"
+   }
+  },
+  {
+   "name": "reset link",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-reset\"]",
+   "text": "Reset to defaults"
+  },
+  {
+   "name": "setting label",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-label\"]",
+   "index": 1,
+   "text": "Your instructions"
+  },
+  {
+   "name": "upload instructions",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-upload\"]",
+   "text": "Upload .md"
+  },
+  {
+   "name": "setting hint",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-hint\"]",
+   "index": 0,
+   "text": "Loaded as context in every AI interaction: answers, explanations, summaries and Talk.",
+   "style": {
+    "color": "token:nr-hint"
+   }
+  },
+  {
+   "name": "your words field",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-input\"]",
+   "style": {
+    "border-top-color": "token:nr-field-line"
+   }
+  },
+  {
+   "name": "per-action instructions (folded)",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-per-action\"]",
+   "text": "▸ Per action (optional): Explain, Ask, Primer, Summary, Counterpoint",
+   "attrs": {
+    "aria-expanded": "false"
+   }
+  }
+ ],
+ "accept": []
+}

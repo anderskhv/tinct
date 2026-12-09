@@ -260,6 +260,7 @@ export function NrContents(props: NrContentsProps) {
     return rows.find(row => row.chapter === chapter)?.page ?? ''
   }
   const quote = (h: LabHighlight) => h.text || contentsQuote(h, data)
+  const CARD_LABEL = { explain: 'bar.explain', simplify: 'bar.simplify', ask: 'bar.ask', factcheck: 'more.factcheck', evaluate: 'more.factcheck', counterpoint: 'more.counterpoint', define: 'more.define' } as const
   const entries = useMemo(() => {
     const marks = filter === 'ai' ? [] : [...highlights, ...chapterNotes].filter(h => filter === 'all' || (filter === 'notes') === isNotebookNote(h))
       .map(h => ({ at: highlightCreatedAt(h), chapter: h.chapterNumber, id: 'highlight:' + h.id, kind: isNotebookNote(h) ? 'note' as const : 'highlight' as const, highlight: h, chat: null as ChatConversation | null }))
@@ -302,11 +303,20 @@ export function NrContents(props: NrContentsProps) {
       else if (entry.highlight) props.onOpenHighlight ? props.onOpenHighlight(entry.highlight)
         : props.onOpenPassage({ chapterNumber: entry.highlight.chapterNumber, paragraphIndex: entry.highlight.paragraphIndex, wordIndex: entry.highlight.fromWord })
     }}>
-    {entry.highlight && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) && <span className="nr-c-nq">{quote(entry.highlight) ?? ''}</span>}
+    {/* A highlight shows its passage; a note and an AI card quote it (N-18; F134–F136). */}
+    {entry.highlight && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) && <span className="nr-c-nq">{entry.highlight.note?.trim() ? `“${quote(entry.highlight) ?? ''}”` : quote(entry.highlight) ?? ''}</span>}
     {entry.highlight && isLabChapterNote(entry.highlight) && <span className="nr-c-nq is-label">{t('contents.chapterNote')}</span>}
     {entry.highlight?.note?.trim() && <span className="nr-c-nn is-mine">{entry.highlight.note.trim()}</span>}
-    {entry.chat && <span className="nr-c-nn is-ai"><span className="nr-c-ast" aria-hidden="true">⁂</span>{contentsQuestion(entry.chat)}</span>}
-    <span className="nr-c-go" data-testid="nr-entry-page">{t('nr.notes.page', { page: nrMarking ? nrMarking.nrEntryPage(entry.highlight?.id, rowPage(entry.chapter)) : rowPage(entry.chapter) })}</span>
+    {entry.chat && (() => {
+      const card = entry.chat.card
+      const label = card ? CARD_LABEL[card.kind as keyof typeof CARD_LABEL] : undefined
+      const answer = [...entry.chat.messages].reverse().find(message => message.role === 'assistant' && message.content.trim())?.content.trim()
+      // An AI card: its passage quoted, then "⁂ Explain · the answer" (F134–F136); a conversation: its question.
+      return card?.text && label && answer
+        ? <><span className="nr-c-nq">“{card.text}”</span><span className="nr-c-nn is-ai"><span className="nr-c-ast is-spaced" aria-hidden="true">⁂</span>{' '}{t(label)} · {answer}</span></>
+        : <span className="nr-c-nn is-ai"><span className="nr-c-ast" aria-hidden="true">⁂</span>{contentsQuestion(entry.chat)}</span>
+    })()}
+    <span className="nr-c-go" data-testid="nr-entry-page">{t('nr.notes.page', { page: nrMarking ? nrMarking.nrEntryPage(entry.highlight?.id ?? entry.chat?.card?.id, rowPage(entry.chapter)) : rowPage(entry.chapter) })}</span>
   </button>
   const notesBody = (): ReactNode => {
     const groups = groupsOf(entries.slice(0, notesLimit))
@@ -334,16 +344,17 @@ export function NrContents(props: NrContentsProps) {
         chapterParts={n => { const parts = nrRowParts(chapterTitle(n), n); return { number: String(parts.number ?? ''), name: String(parts.name ?? '') } }}
         renderEntry={entry => renderEntry(entry)}
         onRemove={props.onRemoveHighlight ? entry => entry.highlight ? props.onRemoveHighlight!(entry.highlight) : null : undefined}
-        renderFlat={decorate => groupsOf(entries.slice(0, notesLimit)).map(group => <section key={group.chapter} className="nr-c-nhgroup" data-testid="nr-notes-chapter" data-chapter={group.chapter}>
-          <div className="nr-c-nhh"><span className="nr-c-no">{nrRowParts(chapterTitle(group.chapter), group.chapter).number}</span>
-            <span>{nrRowParts(chapterTitle(group.chapter), group.chapter).name}</span>
+        // The chapter's row is its own line, the entries after it (F134–F136 read the row alone: "1 Loomings 4").
+        renderFlat={decorate => groupsOf(entries.slice(0, notesLimit)).map(group => <section key={group.chapter} className="nr-c-nhgroup">
+          <div className="nr-c-nhh" data-testid="nr-notes-chapter" data-chapter={group.chapter}><span className="nr-c-no">{nrRowParts(chapterTitle(group.chapter), group.chapter).number}</span>
+            <i>{nrRowParts(chapterTitle(group.chapter), group.chapter).name}</i>
             <span className="nr-c-nhcount">{entries.filter(entry => entry.chapter === group.chapter).length}</span></div>
           {group.items.map(entry => <div key={entry.id}>{decorate({ ...entry, markId: entry.highlight?.id ?? null,
             color: entry.highlight && entry.kind === 'highlight' && !entry.highlight.note?.trim() && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) ? entry.highlight.color : null })}</div>)}
         </section>)} />
       : groups.map(group => <section key={group.chapter} className="nr-c-nhgroup" data-testid="nr-notes-chapter" data-chapter={group.chapter}>
         <div className="nr-c-nhh"><span className="nr-c-no">{nrRowParts(chapterTitle(group.chapter), group.chapter).number}</span>
-          <span>{nrRowParts(chapterTitle(group.chapter), group.chapter).name}</span>
+          <i>{nrRowParts(chapterTitle(group.chapter), group.chapter).name}</i>
           <span className="nr-c-nhcount">{entries.filter(entry => entry.chapter === group.chapter).length}</span></div>
         {group.items.map(entry => <button type="button" key={entry.id} className="nr-c-entry" data-testid="nr-entry" data-kind={entry.kind}
           onClick={() => {

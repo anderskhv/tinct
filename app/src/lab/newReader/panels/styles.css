@@ -191,6 +191,7 @@
 [data-new-reader="1"] .nr-c-nn.is-mine { color: var(--nr-ink-note); padding-left: 10px; box-shadow: inset 2px 0 0 var(--nr-note-entry-rule); }
 [data-new-reader="1"] .nr-c-nn.is-ai { color: var(--nr-meta); font-style: normal; font-size: 15px; }
 [data-new-reader="1"] .nr-c-ast { color: var(--nr-accent); margin-right: 6px; }
+[data-new-reader="1"] .nr-c-ast.is-spaced { margin-right: 2px; } /* a space follows it in the text (F134–F136) */
 [data-new-reader="1"] .nr-c-go { position: absolute; right: 28px; top: 10px; font: 400 13.5px var(--nr-font-book); color: var(--nr-meta); font-variant-numeric: oldstyle-nums; }
 
 /* Contents on the phone: the whole page under the bar (rule 7.6; F113) */
@@ -206,6 +207,11 @@
   /* The phone page ends its list a row above the window's foot (F113, F116: chapter 16 is the last row drawn). */
   -webkit-mask-image: linear-gradient(#000 calc(100% - 68px), transparent calc(100% - 56px));
   mask-image: linear-gradient(#000 calc(100% - 68px), transparent calc(100% - 56px));
+}
+/* Notes & highlights on the phone fades over the window's last 56px (F136, reference `.lst.p`), not a row above it. */
+[data-new-reader="1"] [data-panel="notes"] .nr-c.is-phone .nr-c-lst {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
 }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-lin { padding-bottom: 134px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-row { height: 33.5px; padding: 8px 0 0; font-size: 17.5px; }

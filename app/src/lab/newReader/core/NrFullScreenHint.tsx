@@ -20,5 +20,5 @@ export function NrFullScreenHint({ fullscreen }: { fullscreen: boolean }) {
     return () => window.clearTimeout(timer)
   }, [fullscreen])
   if (!fullscreen || !showing) return null
-  return <div className="nr-key-hint" data-testid="nr-notice" data-notice="full-screen-keys" role="status">{t('nr.fullScreenKeys')}</div>
+  return <div className="nr-key-hint" data-testid="nr-hint" data-notice="full-screen-keys" role="status">{t('nr.fullScreenKeys')}</div>
 }
