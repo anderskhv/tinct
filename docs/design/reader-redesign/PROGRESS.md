@@ -227,7 +227,7 @@ Once per device and browser (`build/FLAG.md` § 4). The switch then stays on acr
 |---|---|---|
 | Desktop or phone browser | Open `https://tinct.app/reader?newReader=1` | Open `https://tinct.app/reader?newReader=0` |
 | Home-screen web app | Android: open the link in Chrome first, then the app. iPhone: tap the link from inside the home-screen app (send it to yourself in a note, "Open in Tinct") | Same with `newReader=0` |
-| Android app | Install the review build: the artifact `tinct-android-review` from run 48274538639 (https://github.com/anderskhv/tinct/actions/runs/48274538639, built on S6's merge). It has the switch on and installs beside the Play Store app | Use the Play Store app |
+| Android app | Install the review build: the artifact `tinct-android-review` from run 48278639294 (https://github.com/anderskhv/tinct/actions/runs/48278639294), built from S6's app code with the e-ink check fixed (PR #995). It has the switch on and installs beside the Play Store app. The review runs listed in the table below for S1, S2, S5 and S6 hold no APK (their e-ink step failed first; corrected 9 Dec) | Use the Play Store app |
 
 A private window always starts with the switch off. Use `https://tinct.app/reader?newReader=1` as its address. You can tell you are in the new reader because the header has no notebook button. If a page still looks old, open a private window first. In Chrome with DevTools open, right-click reload and choose "Empty Cache and Hard Reload". In Safari, use Develop, Empty Caches. With the switch on, the reader root carries `data-build`. After S6 it reads `mxfx8lxw`.
 
@@ -241,7 +241,7 @@ Each release went out alone. Each deploy run was green, with every `checks` grou
 | S1 core reading | #980 | `df05a4f` | 48177995027 | 13 / 0 / 3 | 48183701354 |
 | S2 panels | #981 | `54e150c` | 48206266474 | 41 / 0 / 0 | 48211984875 |
 | S5 audio | #984 | `9e001b3` | 48224354442 | 41 / 8 / 0 of 49 | 48228170331 |
-| S6 title page, opening, The End | #985 | `6369413` | 48269874350 | 25 / 13 / 3 of 41 | 48274538639 |
+| S6 title page, opening, The End | #985 | `6369413` | 48269874350 | 25 / 13 / 3 of 41 | 48274538639 (no APK; the APK is from 48278639294, PR #995) |
 
 S5's eight failures, in short: the voice does not read the next chapter's title (F236, F246; your decision, Q-S5-03). F168 is over the accept cap (Q-S5-20). F238 needs a fixture path (Q-S5-23). F221, F235, F243 and F244 follow S1's page breaks and chapter head (Q-S5-21). The list is in `progress/S5.md`, "Frames that fail".
 
