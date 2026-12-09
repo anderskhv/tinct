@@ -146,13 +146,15 @@ export function otherEditionCounts(marks: ReadonlyArray<{ bookId?: string; editi
 export function NrOtherEditionLines({ counts, onShow }: { counts: readonly NrOtherEditionCount[]; onShow: (editionKey: string) => void }) {
   const t = useReaderText()
   return <>{counts.map(row => {
-    const edition = /^original/.test(row.name) ? `${t('notes.madeInThe' as ReaderCopyKey)} ${row.name}` : row.name
-    const key = row.highlights && row.notes ? 'notes.otherBoth'
+    // The original edition takes its article in English ("made in the original · 1851"); other editions do not.
+    const title = row.editionKey.startsWith('original') ? t('nr.notes.theEdition' as ReaderCopyKey, { title: row.name }) : row.name
+    const key = row.highlights > 1 && row.notes > 1 ? 'nr.notes.otherBoth'
+      : row.highlights && row.notes ? (row.highlights === 1 ? (row.notes === 1 ? 'notes.otherHighlightNote' : 'notes.otherHighlightNotes') : 'notes.otherHighlightsNote')
       : row.highlights ? (row.highlights === 1 ? 'notes.otherHighlight' : 'notes.otherHighlights')
       : (row.notes === 1 ? 'notes.otherNote' : 'notes.otherNotes')
     return (
       <p key={row.editionKey} className="nr-notes-other" data-testid="nr-notes-other-edition">
-        <i>{t(key as ReaderCopyKey, { h: row.highlights, n: row.notes, edition })}</i><span aria-hidden="true"> · </span>
+        <i>{t(key as ReaderCopyKey, { h: row.highlights, n: row.notes, title })}</i><span aria-hidden="true"> · </span>
         <button type="button" data-testid="nr-notes-show-other" onClick={() => onShow(row.editionKey)}>{t('nr.notes.showThem' as ReaderCopyKey)}</button>
       </p>
     )

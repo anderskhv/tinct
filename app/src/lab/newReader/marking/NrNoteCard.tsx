@@ -157,10 +157,10 @@ export function NrNoteCard(props: NrNoteCardProps) {
       <div className="nr-note-body">
         <div ref={field} className="nr-note-input" data-testid="nr-card-input" data-placeholder={t('note.placeholder')} aria-label={t('nr.note.label' as ReaderCopyKey)} />
       </div>
-      <div className="nr-note-tools" data-testid="nr-note-tools" role="toolbar" aria-label="Format">
-        <button type="button" className="nr-note-tool is-bold" data-testid="nr-note-tool" data-tool="bold" aria-label="Bold" onPointerDown={hold} onMouseDown={hold} onClick={run('bold')}>B</button>
-        <button type="button" className="nr-note-tool is-italic" data-testid="nr-note-tool" data-tool="italic" aria-label="Italic" onPointerDown={hold} onMouseDown={hold} onClick={run('italic')}>I</button>
-        <button type="button" className="nr-note-tool" data-testid="nr-note-tool" data-tool="list" aria-label="Bulleted list" onPointerDown={hold} onMouseDown={hold} onClick={run('bullet')}>•</button>
+      <div className="nr-note-tools" data-testid="nr-note-tools" role="toolbar" aria-label={t('note.format' as ReaderCopyKey)}>
+        <button type="button" className="nr-note-tool is-bold" data-testid="nr-note-tool" data-tool="bold" aria-label={t('note.bold' as ReaderCopyKey)} onPointerDown={hold} onMouseDown={hold} onClick={run('bold')}>B</button>
+        <button type="button" className="nr-note-tool is-italic" data-testid="nr-note-tool" data-tool="italic" aria-label={t('note.italic' as ReaderCopyKey)} onPointerDown={hold} onMouseDown={hold} onClick={run('italic')}>I</button>
+        <button type="button" className="nr-note-tool" data-testid="nr-note-tool" data-tool="list" aria-label={t('note.bulletedList' as ReaderCopyKey)} onPointerDown={hold} onMouseDown={hold} onClick={run('bullet')}>•</button>
         {props.onAsk && <button type="button" className="nr-note-tool is-ask" data-testid="nr-note-tool" data-tool="ask" onClick={props.onAsk}>
           <span className="nr-note-ast" aria-hidden="true">⁂</span> <span>{t('bar.ask')}</span>
         </button>}

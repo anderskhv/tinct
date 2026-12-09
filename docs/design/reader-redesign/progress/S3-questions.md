@@ -94,12 +94,12 @@ Format as `QUESTIONS.md`. Newest last.
 - Why: README § 5 step 2 (the words of the state over the drawing's detail).
 - Cost to change later: small
 
-## Q-S3-12 — Two marks of the long list that production deletes
+## Q-S3-12 — Two marks of the long list that production's one-time clean-up deletes
 - Slice / frames: S3 · F137, F138 (the set `moby-301-entries`)
-- What was unclear: the count line read "298 entries" after one removal, not 300. The set's m144 and m212 were one-word gold highlights; production's highlight store deletes every one-word gold highlight without a note when it reads the store (labHighlights.ts `removeLegacyTapHighlights`, the old tap-to-save bug), in the old reader as in the new one.
-- What the package says: COMPARE.md § 7 ("A fixture is changed for one reason only: it does not describe the frame"); DATA.md (no change to stored formats).
-- What I chose: the two marks are sage, with the same words and places; the change is listed in `states/fixture-changes.json`. Production's clean-up is unchanged.
-- Why: README § 5 step 3 (production stands); the set could not describe 301 entries.
+- What was unclear: the count line read "298 entries" after one removal, not 300. The set's m144 and m212 are one-word gold highlights. Production's highlight store deletes such marks once per device, the first time it reads a store that has never been cleaned (labHighlights.ts `readLabHighlights` / `removeLegacyTapHighlights`, the old tap-to-save bug); `tinct-lab-highlights-tap-cleanup-v1` records that it ran. The state page seeded the store without that key, so the clean-up ran on the fixture's own marks.
+- What the package says: COMPARE.md § 7 (fixtures change only when they do not describe the frame); DATA.md (no change to stored formats).
+- What I chose: the fixture stays as handed over. S3's state-page add-on (`app/scripts/reader-states/harness.d/s3-marking.js`) seeds a reader whose store is past that clean-up: it sets the key whenever the state page has written marks, as every device that has read its store since the fix has it. Production is unchanged. (An earlier version of this branch recoloured the two marks with a wrong reason; that change is gone.)
+- Why: README § 5 step 3 (production stands); the fixtures are locked.
 - Cost to change later: small
 
 ## Q-S3-13 — Does a note card dim the spread? (Q-S4-33)
@@ -116,4 +116,11 @@ Format as `QUESTIONS.md`. Newest last.
 - What the package says: DESIGN-RULES.md 5.5, 5.5a, 6.4; R-107, R-108, R-113; STATE-PAGE.md § 6; measurements.md "Margin reader".
 - What I chose: built in S3's module (`NrMarginNotes`, `NrChooser`, the seam's `aiAnchors`), numbered with the notes in one sequence per chapter. A stack's numbers stand in one place, the last on top, and the first takes the click. Production's folded rail items give way to the notes column; an open card stays production's (S4 draws its own).
 - Why: README § 5 step 2; the coordinator's request for S4.
+- Cost to change later: small
+
+## Q-S3-15 — For the owner: a one-time clean-up on main can delete real one-word gold highlights (not S3's)
+- Slice / frames: none (production, on main before this project)
+- What was unclear: the independent review of S3 found that `ownTextMarksSync` can write the highlight store before its first read on a device. If that device has never run the one-time tap-to-save clean-up (`tinct-lab-highlights-tap-cleanup-v1` unset), the next read deletes every one-word gold highlight without a note, including ones the reader made on purpose.
+- What I chose: nothing changed here; S3 must not change the old reader. Logged for the owner as a separate fix.
+- Why: the hard limit on the switch-off reader.
 - Cost to change later: small

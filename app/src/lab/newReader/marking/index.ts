@@ -4,6 +4,10 @@
  * on, through `../../newReaderMarkingSeam.ts`; LabApp keeps every store and handler and draws these at its branch
  * points.
  */
+import { ensureHighlightOverride } from './highlightOverride'
+
+// Where highlight styles do not inherit (WebKit), the selection's wash is turned off on every word (highlightOverride.ts).
+ensureHighlightOverride()
 
 export { NrSelectionBar, isOneWord, type NrSelectionBarProps, type NrBarVariant } from './NrSelectionBar'
 export { NrMoreList, type NrMoreRowId } from './NrMoreList'

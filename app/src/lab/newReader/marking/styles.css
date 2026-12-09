@@ -681,10 +681,10 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chooser-row.is-note .nr-chooser-number { color: var(--nr-note-mine); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chooser-kind { font-size: 12px; letter-spacing: 1.68px; font-variant-caps: all-small-caps; color: var(--nr-meta); margin-right: 6px; }
 
-/* The page under an open card (rule 5.6, M-15; Q-S3-13): running heads, folios and text fade to .78 in 200 ms. The same
-   rule as S4's cards (ai/cards/cards.css), so a note card and an AI card dim the spread alike. */
+/* The page under an open card (rule 5.6, M-15; Q-S3-13): running heads, folios and text fade to .78 in 200 ms; the
+   noted passage's own paragraphs (data-nr-on, LabPassage) stay at full strength: "the rest of the spread dims". */
 [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: opacity 200ms ease-out; }
-[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"])) :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { opacity: .78; }
+[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"])) :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]:not([data-nr-on])) { opacity: .78; }
 @media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: none; } }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: none; }
 
