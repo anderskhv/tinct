@@ -30,7 +30,7 @@
    --fb-phone-fold → --nr-phone-fold.
 
    Cost: gradients, borders, box-shadows, a few small SVG files and pseudo-elements on the furniture behind the text;
-   the book is its own compositing layer (below).
+   the board and the deep shadows are their own compositing layer, the paper and the text are not (below).
    The text layer gets no filter, transform, opacity or background, and its colour is unchanged. */
 
 /* ── Tokens ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -70,12 +70,18 @@
 /* E-ink: lines only, no dip. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-eink="true"] { --nr-page-clip-left: none; --nr-page-clip-right: none; }
 
-/* Stack thickness from the book's progress: the left fore-edge is the pages read, the right one the pages to come.
-   The book (board, block, pages and their large shadows) is its own compositing layer, so a page turn paints the
-   text and the turning leaves, not the shadows: measured over three turns at 1440 x 900, raster time fell from
-   6.3 s to 3.7 s (Book) and from 3.4 s to 2.4 s (Dark); a layer for the board alone saved less (5.2 s, 3.2 s). */
+/* Readability first: the book's background (the board, or Dark's shadow caster, and the deep table shadows) is
+   its own compositing layer, so a page turn does not paint those large shadows again; the paper stays with the text.
+   Promoting the paper as well (the whole .nr-book) put the text in a layer of its own with no opaque paper under it,
+   where Chromium cannot draw subpixel (LCD) text. Checked with the layer tree (CDP LayerTree, each layer's command
+   log): with this rule the text and its paper share one layer, as they do with nothing promoted. Measured over three
+   turns at 1440 x 900 on a quiet machine, raster time: Book 912 ms with no layer, 300 ms with the whole book,
+   321 ms with this; Dark 378, 310, 314 ms. */
+[data-new-reader="1"] .nr-book > .nr-cloth,
+[data-new-reader="1"] .nr-book::after { will-change: transform; }
+
+/* Stack thickness from the book's progress: the left fore-edge is the pages read, the right one the pages to come. */
 [data-new-reader="1"] .nr-book {
-  will-change: transform;
   --nr-stack-read: calc(1.5px + 8.5px * var(--nr-book-progress, 0));
   --nr-stack-to-come: calc(1.5px + 8.5px * (1 - var(--nr-book-progress, 0)));
   --nr-stack-tail: 5px;

@@ -262,7 +262,7 @@ Format — one entry per question, newest last:
 - What was unclear: the frames still draw the old book, the old chapter head and flat phone pages. The larger book changes more than 15 % of every spread picture; the shorter head moves every chapter opening.
 - What the package says: `build/COMPARE.md` § 5 difference 5: "A frame whose ruling changes more than 15 % of its picture is not declared this way: it is `structural`". A change of kind is a QUESTIONS entry.
 - What I chose: under the owner's approval for this round's frame and assertion edits: a frame with an assertion file is `structural` when the build failed its picture test after the rulings (75 frames); a frame without one yet (judged in S3, S4, S7) is `structural` when it is a spread, Compare or tablet-flat frame or shows a chapter head (118 frames). Frames that still pass stay `pixel`. The phone's fold (rule 7.13) is declared once in `assertions/_accept.json` (two 16 px strips, 8.2 % of a phone frame), and every phone `pixel` frame with an assertion file gains a check that the reader marks the page's hand (`data-nr-leaf`). Box values in the assertion files follow the new geometry (the formulas in `measurements.md`; head parts as built); the book title's checks became count-0 checks (rule 5.3a).
-- Why: COMPARE.md § 5 as written. Redrawing the 348 pictures from the reference pages would restore the pixel test and is the better long-term fix; it is a package job, not a build job.
+- Why: COMPARE.md § 5 as written. Redrawing the 348 pictures from the reference pages would restore the pixel test and is the better long-term fix; it is a package job, not a build job. Accepted for now by the coordinator (9 Dec 2026, standing rule): the redrawing is part of the whole-project acceptance pass.
 - Cost to change later: large (to redraw the frames)
 
 ## Q-OR1-07 — Book progress for the page stacks, and the phone page's hand
@@ -281,13 +281,13 @@ Format — one entry per question, newest last:
 - Why: README § 5; TESTS.md V3 budget.
 - Cost to change later: small
 
-## Q-OR1-09 — The book as its own compositing layer
+## Q-OR1-09 — Which part of the book is its own compositing layer (readability first)
 - Slice / frames: owner round 1 · page turn (M-06)
-- What was unclear: the brief asks for the big shadows on their own layer so page turns do not paint them. A layer for the board alone was painted again on every turn (Chrome's layer tree, `LayerTree.layerPainted`).
-- What the package says: nothing.
-- What I chose: `will-change: transform` on the whole book (board, block, pages, shadows). Raster time over three turns at 1440 × 900: Book 6.3 s → 3.7 s, Dark 3.4 s → 2.4 s (board alone: 5.2 s, 3.2 s). Risk recorded: the text above a composited layer may lose subpixel antialiasing on Windows and Linux; headless Chrome draws greyscale text either way, so this was not visible here (identical text pixels in all three variants).
-- Why: README § 5 step 4; measured.
-- Cost to change later: small (one line in `realism/styles.css`)
+- What was unclear: the brief asks for the big shadows on their own layer so page turns do not paint them. A first build promoted the whole book (board, block, pages); Chrome's layer tree (CDP `LayerTree`, each layer's command log) showed the text then in a layer of its own with no opaque paper under it, where Chromium cannot draw subpixel (LCD) text. With nothing promoted, the text is already in a composited layer (the reader overlaps fixed parts of the page), but together with its paper.
+- What the package says: nothing. The coordinator's ruling (9 Dec 2026): readability is the owner's first goal; the promoted layer holds only the book's background, the text stays unpromoted above it.
+- What I chose: `will-change: transform` on the board (`.nr-book > .nr-cloth`, in Dark the shadow caster) and on the deep shadows (`.nr-book::after`) only; the paper, the fold and the text are not promoted. Checked on the built page, Light and Dark: the text's layer holds the text (806 runs) and its paper (2 paper fills), as with nothing promoted; `getComputedStyle` of the passage, the page wrap and the book: `will-change: auto`, `transform: none`. Raster time over three turns at 1440 × 900, quiet machine: Book 912 ms with no layer, 300 ms with the whole book, 321 ms with this; Dark 378, 310, 314 ms. Headless Chromium draws greyscale text even with `--enable-lcd-text`, so LCD itself could not be seen here; the layer tree is the proof.
+- Why: the coordinator's ruling; measured.
+- Cost to change later: small (two selectors in `app/src/lab/newReader/realism/styles.css`)
 
 ## Q-OR1-10 — The foot line's hover
 - Slice / frames: owner round 1 · the spread's foot
