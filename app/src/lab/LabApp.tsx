@@ -7011,7 +7011,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Narrowed to the clause they were made on (editions/crossClause.ts). `nr` never changes in a session, so the hook
   // is called on every render or on none.
   const nrCrossOnPage = nr ? nr.useNrClauseMarks(book.bookId || 'bible', highlightsApi.allHighlights, nrCrossRaw, readerParagraphs) : nrCrossRaw
-  const nrNoteMarks = nrMarking ? [...highlightsApi.highlights, ...nrCrossOnPage].filter(mark => mark.chapterNumber === book.chapterNumber && nrMarking.isNoteMark(mark)) : []
+  // Production's own projection (useLabHighlights) already lays such a mark over the whole paragraph; the narrowed one
+  // takes its place, so a mark is drawn and numbered once.
+  const nrCrossIds = new Set(nrCrossOnPage.map(mark => mark.id))
+  const nrWithCross = (list: LabHighlight[]) => nrCrossOnPage.length ? [...list.filter(mark => !nrCrossIds.has(mark.id)), ...nrCrossOnPage] : list
+  const nrNoteMarks = nrMarking ? nrWithCross(highlightsApi.highlights).filter(mark => mark.chapterNumber === book.chapterNumber && nrMarking.isNoteMark(mark)) : []
   const nrNumbered = nrMarking ? [
     ...nrNoteMarks.map(mark => ({ id: mark.id, kind: 'note' as const, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord, endParagraphIndex: mark.endParagraphIndex, toWord: mark.toWord, chapterNumber: mark.chapterNumber })),
     ...ask.conversations.filter(item => item.bookId === (book.bookId || 'bible') && item.card && !item.card.gone && item.card.anchor && item.card.kind !== 'define'
@@ -8851,7 +8855,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               footnotes: chapterFootnotes,
               onFootnote: showFootnote,
               onOpenFigure: setFigureCard,
-              highlights: highlightsApi.chapterHighlights,
+              highlights: nrWithCross(highlightsApi.chapterHighlights),
               selectingRange: selectionPopup?.chapterNumber === book.chapterNumber ? selectionPopup.range : null,
               onSelectRange: handleSelectRange,
               onSelectingChange: handleSelectingChange,
@@ -8903,7 +8907,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               footnotes: chapterFootnotes,
               onFootnote: showFootnote,
               onOpenFigure: setFigureCard,
-              highlights: highlightsApi.chapterHighlights,
+              highlights: nrWithCross(highlightsApi.chapterHighlights),
               selectingRange: selectionPopup?.chapterNumber === book.chapterNumber ? selectionPopup.range : null,
               onSelectRange: handleSelectRange,
               onSelectingChange: handleSelectingChange,
@@ -8993,7 +8997,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             readingPage={readingPage}
             chapterPages={readingPages}
             layoutKey={readerLayoutKey}
-            highlights={mobileCompareActive ? highlightsApi.compareHighlights : nrCrossOnPage.length ? [...highlightsApi.chapterHighlights, ...nrCrossOnPage] : highlightsApi.chapterHighlights}
+            highlights={mobileCompareActive ? highlightsApi.compareHighlights : nrWithCross(highlightsApi.chapterHighlights)}
             keyboardSelection
             compareHighlights={highlightsApi.compareHighlights}
             chapterNumber={book.chapterNumber}
