@@ -53612,6 +53612,11 @@
      "rule": "rule 5.8"
     },
     {
+     "shows": "Compare greyed for the two versions, with \"Compare isn’t available for these two versions: their paragraphs don’t line up.\" at the foot",
+     "build": "No greyed row and no reason line: since the owner's ruling of 9 Dec 2026 (owner round 1, item 11) Compare never offers a pair whose paragraphs do not line up, and a stored one falls back to None. Compare is offered for the book's partner (Q-S7-43)",
+     "rule": "rule 15.6"
+    },
+    {
      "shows": "The page dimmed behind the Advanced panel (F177) and the Appearance panel (F326)",
      "build": "Appearance, Advanced and Font do not dim the page. The frame is compared `structural`",
      "rule": "rule 9.3"

@@ -124,11 +124,10 @@ export function NrSettings(props: NrSettingsProps) {
   // S7: Compare's picker is called "Compare" (the owner's ruling of 9 Dec 2026, mock D2).
   const title = layer === 'compareEdition' && props.onCompareOpen ? t('nr.compare.title') : labV2SheetTitle(layer, lang)
 
-  // S7 (F326): the reader's two versions cannot be compared when their paragraphs do not line up, whether or not
-  // Compare is open now; production names the reason only while it is open (compareUnavailable).
-  const editionOf = (key: string) => editions.find(edition => edition.key === key)
-  const compareBlocked = props.compareUnavailable || (bookId !== 'bible' && prefs.compareEdition && prefs.compareEdition !== prefs.primaryEdition
-    && (editionOf(prefs.compareEdition)?.aligned === false || editionOf(prefs.primaryEdition)?.aligned === false) ? 'paragraphs' as const : false)
+  // Production's reasons Compare cannot be shown now (the Bible's chapters and verses). Since the owner's ruling of
+  // 9 Dec 2026 (item 11; Q-S7-43) a pair whose paragraphs do not line up is never offered, and a stored one falls back
+  // to None (LabApp), so there is no greyed row for it.
+  const compareBlocked = props.compareUnavailable
   // ── Appearance ─────────────────────────────────────────────────────────────────────────────────────────────────
   const appearance = <>
     {props.readerLayout && !phone && <>

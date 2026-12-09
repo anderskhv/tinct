@@ -795,7 +795,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const phoneShakespeare = isPhone && isShakespeare && isShakespearePhone()
   // The new reader (S7, F177) sets a play as flowing text on the desktop too, when the reader chose it in Advanced.
   const flowingShakespeare = (phoneShakespeare || (!!nr && isShakespeare && !isPhone)) && prefs.shakespeareLayout === 'flowing'
-  const readingAlignment = prefs.alignmentExplicit === false ? (isShakespeare ? 'left' : 'justify') : prefs.alignment
+  // The new reader justifies a play too when the reader never chose (rule 2.4, F177; Q-S7-44).
+  const readingAlignment = prefs.alignmentExplicit === false ? (isShakespeare && !nr ? 'left' : 'justify') : prefs.alignment
   // A reader who never set a size reads at the size for their window on the
   // desktop (labDesktopDefaultFontSize) and at the phone default on a phone;
   // a size they chose is kept exactly (labReadingFontSize).
@@ -2294,6 +2295,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       : null, uiLang === 'da').partners.map(edition => edition.key)
     : []
   const desktopCompareChoiceAvailable = nr ? nrComparePartnerKeys.length > 0 : desktopCompareChoiceAvailableOff
+  // The new reader (S7; Q-S7-43, from the owner's ruling of 9 Dec 2026, item 11): Compare never pairs editions whose
+  // paragraphs do not line up, so a stored choice of such a pair (made before the ruling) silently becomes None, as
+  // choosing None does; there is no greyed Compare row. Desktop only, where Compare is chosen. The Bible's
+  // per-chapter reasons are production's and stay.
+  const nrStaleUnalignedCompare = Boolean(nr) && !showPhoneChrome && !privateBook && !FREE_MODE && unalignedCompare
+    && prefs.compareEdition !== prefs.primaryEdition
+  useEffect(() => {
+    if (!nrStaleUnalignedCompare) return
+    updatePrefs({ ...prefs, compareEdition: prefs.primaryEdition, compareOpen: false, compareChosen: true })
+  }, [nrStaleUnalignedCompare]) // eslint-disable-line react-hooks/exhaustive-deps -- once per stale pair
   // A spent guest AI day reads in the reader's language, with the sign-in link (production's save-place link style).
   const askNotice: ReactNode = isGuestAiUsedUpNotice(ask.notice)
     ? <>{ui('card.guestAiUsedUp')} <a className="lab-save-place-link" data-testid="lab-guest-ai-sign-in" href={labSignInHref('signin', labCurrentPath())}

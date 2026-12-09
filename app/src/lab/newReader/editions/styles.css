@@ -381,5 +381,5 @@
 [data-new-reader="1"] .nr-s-row.is-layout.is-off { opacity: .45; cursor: default; }
 [data-new-reader="1"] .nr-s-note { margin: 14px 0 0; font: italic 400 14.5px/1.4 var(--nr-font-book); color: var(--nr-meta); }
 /* A play's layout in Advanced (F177). */
-[data-new-reader="1"] .nr-s-plays .nr-s-row.is-option { min-height: 44px; }
+[data-new-reader="1"] .nr-s-plays .nr-s-row.is-option { min-height: 46px; } /* as the Font and Alignment rows (F177) */
 [data-new-reader="1"] .nr-s-plays .nr-s-row.is-option[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: var(--nr-accent); font-size: 16px; }
