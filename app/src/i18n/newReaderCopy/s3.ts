@@ -29,6 +29,17 @@ export const NR_COPY_S3 = {
   // Notes & highlights with many entries (NEW-BEHAVIOUR.md N-18; F137, F138).
   'nr.notes.moreInChapter': { en: '{n} more in this chapter', da: '{n} til i kapitlet' },
   'nr.notes.showThem': { en: 'show them', da: 'vis dem' },
+  // Marks made in another edition (DATA.md § 6; F139, F140): the package's sentence, and the edition named with its
+  // article where English gives it one ("the original · 1851").
+  'nr.notes.otherBoth': { en: '{h} highlights and {n} notes were made in {title}', da: '{h} fremhævninger og {n} noter blev lavet i {title}' },
+  'nr.notes.theEdition': { en: 'the {title}', da: '{title}' },
+  // The share sheet (F097, F099): its options and actions, the words production shows as tooltips.
+  'nr.share.surrounding': { en: 'Surrounding text', da: 'Omgivende tekst' },
+  'nr.share.highlightColour': { en: 'Highlight colour', da: 'Fremhævningsfarve' },
+  'nr.share.tagline': { en: 'Read free at tinct.app', da: 'Læs gratis på tinct.app' },
+  'nr.share.share': { en: 'Share', da: 'Del' },
+  'nr.share.copyImage': { en: 'Copy image', da: 'Kopiér billede' },
+  'nr.share.download': { en: 'Download', da: 'Hent' },
   // The chooser over a stack of numbers (DESIGN-RULES.md 5.5a; F082).
   'nr.chooser.label': { en: '{n} notes on this line', da: '{n} noter på denne linje' },
 } as const satisfies Record<string, ReaderCopyRow>

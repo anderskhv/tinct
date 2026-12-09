@@ -156,21 +156,24 @@ export const READER_COPY = {
   'more.copyHint': { en: 'The passage, to paste elsewhere', da: 'Tekststykket, til at sætte ind et andet sted' },
   'more.shareHint': { en: 'The quote as a card to post', da: 'Citatet som et kort, du kan dele' },
   'more.pageHint': { en: 'This passage on its original page', da: 'Tekststykket på sin originale side' },
-  // The share sheet's words (LabShareSheet.tsx; the new reader shows them, docs/design/reader-redesign F097, F099).
-  'share.surrounding': { en: 'Surrounding text', da: 'Omgivende tekst' },
-  'share.highlightColour': { en: 'Highlight colour', da: 'Fremhævningsfarve' },
-  'share.tagline': { en: 'Read free at tinct.app', da: 'Læs gratis på tinct.app' },
-  'share.share': { en: 'Share', da: 'Del' },
-  'share.copyImage': { en: 'Copy image', da: 'Kopiér billede' },
-  'share.download': { en: 'Download', da: 'Hent' },
-  // Notes & highlights in the new reader (docs/design/reader-redesign F137–F140; DATA.md § 6).
-  'notes.count': { en: '{entries} entries · {chapters} chapters', da: '{entries} noter · {chapters} kapitler' },
-  'notes.madeInThe': { en: 'the', da: 'den' },
-  'notes.otherBoth': { en: '{h} highlights and {n} notes were made in {edition}', da: '{h} fremhævninger og {n} noter blev lavet i {edition}' },
-  'notes.otherHighlights': { en: '{h} highlights were made in {edition}', da: '{h} fremhævninger blev lavet i {edition}' },
-  'notes.otherHighlight': { en: '1 highlight was made in {edition}', da: '1 fremhævning blev lavet i {edition}' },
-  'notes.otherNotes': { en: '{n} notes were made in {edition}', da: '{n} noter blev lavet i {edition}' },
-  'notes.otherNote': { en: '1 note was made in {edition}', da: '1 note blev lavet i {edition}' },
+  // Notes & highlights in the new reader (docs/design/reader-redesign F139, F140; DATA.md § 6): the marks made in
+  // another edition. The forms the package does not word itself (one mark, one kind only) are rows of their own, whole
+  // sentences; the package's own form is S3's nr.notes.otherBoth.
+  // The count line of a long list (N-18; F137, F138; the package words it only in its erratum): it counts entries
+  // (highlights, notes and AI cards), "poster" in Danish.
+  'notes.count': { en: '{entries} entries · {chapters} chapters', da: '{entries} poster · {chapters} kapitler' },
+  'notes.otherHighlights': { en: '{h} highlights were made in {title}', da: '{h} fremhævninger blev lavet i {title}' },
+  'notes.otherHighlight': { en: '1 highlight was made in {title}', da: '1 fremhævning blev lavet i {title}' },
+  'notes.otherNotes': { en: '{n} notes were made in {title}', da: '{n} noter blev lavet i {title}' },
+  'notes.otherNote': { en: '1 note was made in {title}', da: '1 note blev lavet i {title}' },
+  'notes.otherHighlightNote': { en: '1 highlight and 1 note were made in {title}', da: '1 fremhævning og 1 note blev lavet i {title}' },
+  'notes.otherHighlightNotes': { en: '1 highlight and {n} notes were made in {title}', da: '1 fremhævning og {n} noter blev lavet i {title}' },
+  'notes.otherHighlightsNote': { en: '{h} highlights and 1 note were made in {title}', da: '{h} fremhævninger og 1 note blev lavet i {title}' },
+  // The note card's format tools (new reader, NrNoteCard; production's NoteField names them in English only).
+  'note.format': { en: 'Format', da: 'Formatering' },
+  'note.bold': { en: 'Bold', da: 'Fed' },
+  'note.italic': { en: 'Italic', da: 'Kursiv' },
+  'note.bulletedList': { en: 'Bulleted list', da: 'Punktopstilling' },
   'color.gold': { en: 'Gold', da: 'Guld' },
   'color.rose': { en: 'Rose', da: 'Rosa' },
   'color.sage': { en: 'Sage', da: 'Salvie' },

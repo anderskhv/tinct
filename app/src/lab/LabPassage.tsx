@@ -671,9 +671,13 @@ export function LabPassage({
     for (const anchor of newReader?.aiAnchors ?? []) if (anchor.chapterNumber === chapterNumber) by.set(anchor.paragraphIndex, `${by.get(anchor.paragraphIndex) ?? ''}${anchor.id}:${anchor.fromWord};`)
     return by
   }, [newReader?.aiAnchors, chapterNumber])
+  // The paragraphs of the mark whose card is open: they stay at full strength while the rest of the spread dims (rule 5.6).
+  const nrOnMark = newReader?.openMarkId ? highlights.find(mark => mark.id === newReader.openMarkId && mark.chapterNumber === chapterNumber) : undefined
   const nrParagraph = (paragraphIndex: number, resumed: boolean) => newReader
     ? { 'data-testid': 'nr-paragraph', 'data-paragraph': paragraphIndex, 'data-chapter': chapterNumber, 'data-anchor-id': `${chapterNumber}:${paragraphIndex}`,
-      'data-nr-resumed': resumed ? 'true' : undefined }
+      'data-nr-resumed': resumed ? 'true' : undefined,
+      'data-nr-on': (nrOnMark && paragraphIndex >= nrOnMark.paragraphIndex && paragraphIndex <= nrOnMark.endParagraphIndex)
+        || (newReader.openAiPassage ?? []).some(part => part.chapterNumber === chapterNumber && paragraphIndex >= part.paragraphIndex && paragraphIndex <= part.endParagraphIndex) ? '' : undefined }
     : null
   const [endOverflow, setEndOverflow] = useState(false)
   // Up/down turns only on a paginated single page that turns at all.

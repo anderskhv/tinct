@@ -27,15 +27,15 @@ const LAYOUTS = [
 const stored = page => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]') } catch { return [] } })
 
 /** Select words of the first visible paragraph of the book text: a mouse drag on desktop, the system's selection on the phone. */
-async function select(page, phone) {
-  const at = await page.evaluate(() => {
+async function select(page, phone, first = 4, last = 9) {
+  const at = await page.evaluate(({ first, last }) => {
     const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')]
       .filter(word => { const r = word.getBoundingClientRect(); return r.width && r.top > 120 && r.bottom < innerHeight - 140 })
-    const from = words[4], to = words[9]
+    const from = words[first], to = words[last]
     if (!from || !to) return null
     const a = from.getBoundingClientRect(), b = to.getBoundingClientRect()
     return { x0: a.left + 2, y0: a.top + a.height / 2, x1: b.right - 2, y1: b.top + b.height / 2 }
-  })
+  }, { first, last })
   if (!at) return false
   if (phone) {
     await page.evaluate(() => {
@@ -105,6 +105,45 @@ for (const layout of LAYOUTS) {
     marks = await stored(page)
     ok('spread: the note is saved as production saves it', marks.some(mark => mark.note === 'Needles point north'), marks.map(mark => mark.note))
     ok('spread: the note has its gold number', await page.locator('[data-testid="nr-margin-number"][data-kind="note"]').count() >= 1)
+
+    // A highlight the reader had is never lost to a note card closed empty (production removes only the marks a note
+    // made: closePhoneCard `created && !note`). 1: the note's text cleared, the card minimised.
+    const before = (await stored(page)).length
+    await page.locator('[data-testid="nr-mark"]').first().click()
+    const opened = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
+    await page.click('[data-testid="nr-card-input"]'); await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace')
+    await page.waitForTimeout(300)
+    await page.click('[data-testid="nr-card-minimise"]'); await page.waitForTimeout(500)
+    marks = await stored(page)
+    ok('spread: a note emptied and closed leaves its highlight', opened && marks.length === before && marks.every(mark => !mark.note?.trim()), marks.map(mark => ({ id: mark.id, note: mark.note })))
+    // 2: the pencil on a saved highlight, then Escape.
+    await page.mouse.click(5, 300)
+    await page.locator('[data-testid="nr-mark"]').first().click()
+    const pencil = await page.waitForSelector('[data-testid="nr-selection-note"]', { timeout: 5000 }).then(() => true, () => false)
+    if (pencil) await page.click('[data-testid="nr-selection-note"]')
+    await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).catch(() => {})
+    await page.keyboard.press('Escape'); await page.waitForTimeout(500)
+    ok('spread: the pencil on a saved highlight, closed empty, leaves the highlight', pencil && (await stored(page)).length === before, (await stored(page)).length)
+    await page.reload({ waitUntil: 'domcontentloaded' }); await readerReady(page); await page.waitForTimeout(1500)
+    ok('spread: and it is still there after a reload', (await stored(page)).length === before && await page.locator('[data-testid="nr-mark"]').count() === before)
+
+    // The undo line brings back what it removed, even after another change (R-111).
+    await page.locator('[data-testid="nr-mark"]').first().click()
+    await page.waitForSelector('[data-testid="nr-selection-remove"]', { timeout: 5000 }).catch(() => {})
+    await page.click('[data-testid="nr-selection-remove"]').catch(() => {})
+    await page.waitForTimeout(300)
+    const removedWords = before === 1 && marks[0] ? `${marks[0].paragraphIndex}:${marks[0].fromWord}:${marks[0].toWord}` : null
+    await page.mouse.click(5, 300)
+    const other = await select(page, false, 12, 15)
+    if (other) await page.click('[data-testid="nr-selection-highlight"]').catch(() => {})
+    await page.waitForTimeout(400)
+    // The new highlight's bar is still open; Escape closes it (a click outside would only close it).
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200)
+    await page.click('[data-testid="nr-notice-action"]').catch(() => {})
+    await page.waitForTimeout(400)
+    marks = await stored(page)
+    // Restored marks may come back under a new id (useLabHighlights restore, after a tombstone): compare the words.
+    ok('spread: undo brings back the removed highlight after another highlight was made', other && marks.length === before + 1 && (!removedWords || marks.some(mark => `${mark.paragraphIndex}:${mark.fromWord}:${mark.toWord}` === removedWords)), marks.map(mark => mark.id))
   }
   ok(`${layout.name}: the reading place is still stored`, !!(await page.evaluate(() => localStorage.getItem('tinct-lab-position'))) || !place)
   ok(`${layout.name}: no page error`, errors.length === 0, errors)

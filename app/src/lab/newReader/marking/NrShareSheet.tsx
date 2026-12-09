@@ -194,14 +194,14 @@ export function NrShareSheet({ target, look, format, align = 'justify', bookTitl
           </div>
         </div>
         <div className="nr-share-options">
-          {option('context', t('share.surrounding'))}
-          {option('highlight', t('share.highlightColour'))}
-          {option('tagline', t('share.tagline'))}
+          {option('context', t('nr.share.surrounding'))}
+          {option('highlight', t('nr.share.highlightColour'))}
+          {option('tagline', t('nr.share.tagline'))}
         </div>
         <div className="nr-share-actions">
-          {phone && <button type="button" className="nr-share-action is-primary" data-testid="nr-share-action" data-action="share" onClick={share}><ShareGlyph />{t('share.share')}</button>}
-          <button type="button" className="nr-share-action" data-testid="nr-share-action" data-action="copy" onClick={() => void copyImage()}><CopyGlyph />{t('share.copyImage')}</button>
-          <button type="button" className="nr-share-action" data-testid="nr-share-action" data-action="download" onClick={download}><DownloadGlyph />{t('share.download')}</button>
+          {phone && <button type="button" className="nr-share-action is-primary" data-testid="nr-share-action" data-action="share" onClick={share}><ShareGlyph />{t('nr.share.share')}</button>}
+          <button type="button" className="nr-share-action" data-testid="nr-share-action" data-action="copy" onClick={() => void copyImage()}><CopyGlyph />{t('nr.share.copyImage')}</button>
+          <button type="button" className="nr-share-action" data-testid="nr-share-action" data-action="download" onClick={download}><DownloadGlyph />{t('nr.share.download')}</button>
         </div>
         {status && <p className="nr-share-status" role="status" aria-live="polite">{status}</p>}
       </div>

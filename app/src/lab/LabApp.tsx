@@ -1003,13 +1003,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [desktopOpenId, setDesktopOpenId] = useState<string | null>(null)
   // The new reader (newReader/marking, slice S3): the note card open on the spread (its mark and the page part it
   // opened from), and the quiet undo line after a removal (R-111).
-  const [nrNoteOpen, setNrNoteOpen] = useState<{ id: string; part: number } | null>(null)
+  const [nrNoteOpen, setNrNoteOpen] = useState<{ id: string; part: number; created?: boolean } | null>(null)
   // The chooser over a stack of margin numbers (newReader/marking NrChooser; F082): the ids it lists, or null.
   const [nrChoice, setNrChoice] = useState<string[] | null>(null)
   // What opens a margin number's card (set where the numbers are drawn; the chooser's rows open through it).
   const nrOpenNumberRef = useRef<(id: string, part: number) => void>(() => {})
   const nrOpenAiAtRef = useRef<(chapterNumber: number, paragraphIndex: number, word: number) => boolean>(() => false)
-  const [nrUndo, setNrUndo] = useState<{ kind: 'note' | 'highlight'; at: number } | null>(null)
+  const [nrUndo, setNrUndo] = useState<{ kind: 'note' | 'highlight'; at: number; marks: LabHighlight[] } | null>(null)
   const nrOpenNoteRef = useRef<(markId: string) => boolean>(() => false)
   const [desktopContinuationId, setDesktopContinuationId] = useState<string | null>(null)
   const menuMarginChatRef = useRef<() => void>(() => {})
@@ -7040,7 +7040,19 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const chapters = [...new Set(all.map(item => item.chapterNumber))].sort((a, b) => a - b)
     return chapters.flatMap(chapter => nrMarking.numberMarks(all.filter(item => item.chapterNumber === chapter)))
   })() : []
-  const nrRemoved = (kind: 'note' | 'highlight') => setNrUndo({ kind, at: Date.now() })
+  // The undo line brings back exactly what it said was removed (R-111): the marks themselves, captured before they went,
+  // restored together, whatever else the reader undid or did meanwhile. Removals in one moment (Remove over several
+  // marks) share one line.
+  const nrMarksOf = (id: string) => {
+    const mark = highlightsApi.allHighlights.find(item => item.id === id)
+    return mark ? highlightsApi.allHighlights.filter(item => item.id === id || (!!mark.groupId && item.groupId === mark.groupId)) : []
+  }
+  const nrRemoved = (kind: 'note' | 'highlight', marks: LabHighlight[]) => {
+    const now = Date.now()
+    setNrUndo(current => current && now - current.at < 400
+      ? { kind: current.kind === 'note' || kind === 'note' ? 'note' : 'highlight', at: current.at, marks: [...current.marks, ...marks.filter(mark => !current.marks.some(item => item.id === mark.id))] }
+      : { kind, at: now, marks })
+  }
   // A note's card opens from its number, its line in the notes column or its passage, in every layout (rule 5.6; R-026,
   // R-110): the new reader's note card. A saved AI card's opens through the same door (slice S4 adds that branch).
   const nrOpenMarkAt = (id: string, part: number, toggle = true): boolean => {
@@ -7075,17 +7087,20 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrUndoLine = nrMarking && nrUndo ? (() => {
     const NrUndoLine = nrMarking.NrUndoLine
     return <NrUndoLine key={nrUndo.at} kind={nrUndo.kind} layout={showPhoneChrome ? 'phone' : continuousReader ? 'margin' : 'spread'}
-      onUndo={() => { highlightsApi.undo(); setNrUndo(null) }} onDone={() => setNrUndo(current => current?.at === nrUndo.at ? null : current)} />
+      onUndo={() => { highlightsApi.restore(nrUndo.marks); setNrUndo(null) }} onDone={() => setNrUndo(current => current?.at === nrUndo.at ? null : current)} />
   })() : null
   // The pencil on a new selection (desktop): the passage gets its note card, empty, the cursor in it (R-094).
   const nrNewNote = nrPaged ? () => {
     const selection = selectionPopup
     if (!selection) return
+    // Whether the pencil made the mark: only a mark the note made goes again when the note is closed empty (production's
+    // closePhoneCard: `current.created && !note`). A highlight the reader had keeps its place, whatever the note does.
+    const before = new Set(highlightsApi.allHighlights.map(mark => mark.id))
     let id = selection.existingHighlightId
     if (!id && selection.range) id = (selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : highlightsApi.addOrReuse(selection.range, lastHighlightColor(), selection.editionKey, selection.chapterNumber)).id
     if (!id) return
     dismissSelectionPopup()
-    setNrNoteOpen({ id, part: 0 })
+    setNrNoteOpen({ id, part: 0, created: !before.has(id) })
   } : undefined
   const marginCatchUp = catchUpAvailable(book.chapters, book.chapterNumber)
   // The start actions (approved mockup, Anders 9 Nov 2026). The whole book: Primer (a Tinct book's introduction),
@@ -8310,6 +8325,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     return anchor
   }
+  // The paragraphs of the open AI card's passage stay at full strength under the card (rule 5.6, as an open note's do).
+  const nrOpenAiPassage = (() => {
+    if (!nrAi) return null
+    if (nrSavedCard) {
+      const anchor = ask.conversations.find(item => item.card?.id === nrSavedCard)?.card?.anchor
+      return anchor ? [{ chapterNumber: anchor.chapterNumber ?? book.chapterNumber, paragraphIndex: anchor.paragraphIndex, endParagraphIndex: anchor.endParagraphIndex }] : null
+    }
+    if (!phoneCard || !nrPassageKindOf(phoneCard) || !('passage' in phoneCard) || !phoneCard.passage?.ranges?.length) return null
+    return phoneCard.passage.ranges.map(part => ({ chapterNumber: part.chapterNumber, paragraphIndex: part.range.paragraphIndex, endParagraphIndex: part.range.endParagraphIndex }))
+  })()
+  const nrOpenAiPassageKey = nrOpenAiPassage?.map(part => `${part.chapterNumber}:${part.paragraphIndex}:${part.endParagraphIndex}`).join(',') ?? ''
   const nrSeam = useMemo<NrSeam | null>(() => nr ? {
     layout: nrLayout,
     bookId: book.bookId || 'bible',
@@ -8326,8 +8352,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     onSummary: chapterNumber => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, chapterNumber, 'pill', 'summary'),
     chapterCard: nrChapterCard,
     openMarkId: nrNoteOpen?.id ?? null,
+    openAiPassage: nrOpenAiPassage,
     aiAnchors: nrAiAnchors,
-  } : null, [nrMarkingArrived, nrNoteOpen?.id, nrAiAnchorsKey, nr, nrChapterCard, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
+  } : null, [nrMarkingArrived, nrNoteOpen?.id, nrOpenAiPassageKey, nrAiAnchorsKey, nr, nrChapterCard, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
     readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
@@ -10020,7 +10047,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onHighlight={() => phoneBarHighlight(lastHighlightColor())}
           onSwatch={color => { try { localStorage.setItem('tinct-highlight-color', color) } catch { /* private mode */ } phoneBarHighlight(color) }}
           onNote={phoneBarNote}
-          onRemove={() => { if (selectionPopup.existingHighlightId) { highlightsApi.remove(selectionPopup.existingHighlightId); nrRemoved(saved?.note?.trim() ? 'note' : 'highlight') } dismissSelectionPopup() }}
+          onRemove={() => { if (selectionPopup.existingHighlightId) { const marks = nrMarksOf(selectionPopup.existingHighlightId); highlightsApi.remove(selectionPopup.existingHighlightId); nrRemoved(saved?.note?.trim() ? 'note' : 'highlight', marks) } dismissSelectionPopup() }}
           onDismiss={dismissSelectionPopup}
         />
       })()}
@@ -10064,12 +10091,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           chapterNumber={mark.chapterNumber}
           onChange={note => highlightsApi.setNote(mark.id, note)}
           onClose={() => {
-            // A note closed empty leaves nothing behind (R-107; production LabApp's note save and close).
+            // A note closed empty leaves nothing behind when the note made its mark (R-107; production's closePhoneCard
+            // removes only `created` marks). A highlight the reader already had stays, its note emptied.
             const current = highlightsApi.allHighlights.find(item => item.id === mark.id)
-            if (current && !current.note?.trim()) highlightsApi.remove(mark.id, { undoable: false })
+            if (current && !current.note?.trim()) {
+              if (nrNoteOpen.created) highlightsApi.remove(mark.id, { undoable: false })
+              else if (current.note) highlightsApi.setNote(mark.id, '')
+            }
             setNrNoteOpen(null)
           }}
-          onDelete={() => { highlightsApi.remove(mark.id); setNrNoteOpen(null); nrRemoved('note') }}
+          onDelete={() => { const marks = nrMarksOf(mark.id); highlightsApi.remove(mark.id); setNrNoteOpen(null); nrRemoved('note', marks) }}
           onAsk={sharedReader && !FREE_MODE ? () => {
             setNrNoteOpen(null)
             setAskAttachment({ bookId: book.bookId || 'bible', text: mark.text || '', sourceLocation: { chapterNumber: mark.chapterNumber, chapterLabel: book.chapterLabel, paragraphIndex: mark.paragraphIndex } })
@@ -10314,8 +10345,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           }}
           onDeleteHighlight={(id) => {
             const removed = nrMarking ? highlightsApi.allHighlights.find(mark => mark.id === id) : undefined
+            const marks = nrMarking ? nrMarksOf(id) : []
             highlightsApi.remove(id)
-            if (nrMarking) nrRemoved(removed?.note?.trim() ? 'note' : 'highlight')
+            if (nrMarking) nrRemoved(removed?.note?.trim() ? 'note' : 'highlight', marks)
             dismissSelectionPopup()
           }}
           onShareHighlight={privateBook ? undefined : (id) => {

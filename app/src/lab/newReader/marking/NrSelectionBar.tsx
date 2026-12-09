@@ -16,6 +16,7 @@ import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 import { useReaderSelectionCopy } from '../../../components/reader/useReaderSelectionCopy'
 import { NR_COLORS } from './inks'
+import { ensureHighlightOverride } from './highlightOverride'
 import { holdPaintedSelection, paintedSelectionWords, releaseHeldSelection } from './nrSelection'
 import { NrMoreList, type NrMoreRowId } from './NrMoreList'
 
@@ -84,6 +85,8 @@ function deskFrame(): DeskBox {
 export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(function NrSelectionBar(props, forwarded) {
   const { variant, color, marked, fallback } = props
   const phone = variant === 'phone'
+  // A selection is on the page: production's highlight rules are in place by now (highlightOverride.ts).
+  useEffect(() => { ensureHighlightOverride() }, [])
   // A saved highlight's bar stays that bar through a recolour; a fresh selection highlighted from its bar keeps its
   // own (production's SelectionPopup openedOnMark, LabPhoneBar paletteOpen).
   const openedOn = useRef<{ key: string; saved: boolean } | null>(null)

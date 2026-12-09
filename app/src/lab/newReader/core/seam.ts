@@ -43,6 +43,9 @@ export interface NrSeam {
   chapterCard?: { kind: 'primer' | 'summary'; chapterNumber: number; at: 'head' | 'end' } | null
   /** S3: the saved mark whose card is open (its passage is drawn "on"), or null. */
   openMarkId?: string | null
+  /** S4: the paragraphs of the open AI card's passage (a new card's or one opened again), drawn "on" as an open
+   * mark's are while the rest of the spread dims (rule 5.6); null with no AI card open. */
+  openAiPassage?: ReadonlyArray<{ chapterNumber: number; paragraphIndex: number; endParagraphIndex: number }> | null
   /** S3: the passages of the saved AI cards in this edition (named on the page as `nr-mark`, numbered in the margin). */
   aiAnchors?: ReadonlyArray<NrAiAnchor>
 }
