@@ -217,14 +217,49 @@
   }
   var quiz = state.quiz
   var canned = R.ai
+  var checksAnswered = 0
   if (quiz && canned && canned.checks) {
     H.route(function (request) {
       var path = request.url && request.url.pathname
       if (path !== '/api/lab-chat' && path !== '/api/chat') return undefined
       if (typeof request.body !== 'string' || request.body.indexOf('"quiz_check"') < 0) return undefined
-      var verdict = quiz.verdict || 'right'
+      // The answers before the frame's question are right; the frame's question takes its verdict (F336: nearly).
+      // A finished quiz (F337, "2 of 3 right"): right, nearly, right.
+      var nth = checksAnswered++
+      var verdict = quiz.done ? ['right', 'nearly', 'right'][Math.min(nth, 2)] : nth + 1 < (quiz.question || 1) ? 'right' : (quiz.verdict || 'right')
       var check = canned.checks[verdict] || canned.checks.right
       return stream(JSON.stringify(check))
     })
+    // S7-4 (prep-S7.md): no fixture step types the answers, so the harness answers the questions before the frame's,
+    // and the frame's own with the frame's words, once the card has its first question.
+    var answers = ['He goes to sea.', 'Passengers get seasick.', 'A great white phantom.']
+    var target = quiz.done ? (quiz.of || 3) : (quiz.question || 1) - (quiz.verdict ? 0 : 1)
+    if (target > 0) {
+      var typeInto = function (field, text) {
+        var setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set
+        setter.call(field, text)
+        field.dispatchEvent(new Event('input', { bubbles: true }))
+      }
+      var answered = 0
+      var step = function () {
+        var card = document.querySelector('[data-testid="nr-card"][data-kind="quiz"]')
+        if (!card) return window.setTimeout(step, 100)
+        var field = card.querySelector('textarea')
+        var next = card.querySelector('[data-testid="nr-quiz-action"][data-action="next"]')
+        if (answered < target && field && !field.disabled && !card.querySelector('[data-testid="nr-quiz-verdict"]')) {
+          typeInto(field, answers[answered] || answers[0])
+          answered++
+          window.setTimeout(function () {
+            var send = card.querySelector('[data-button="send"]')
+            if (send) send.click()
+            window.setTimeout(step, 150)
+          }, 50)
+          return
+        }
+        if (answered < target && next) { next.click(); return window.setTimeout(step, 150) }
+        if (answered < target) return window.setTimeout(step, 100)
+      }
+      window.setTimeout(step, 100)
+    }
   }
 })()

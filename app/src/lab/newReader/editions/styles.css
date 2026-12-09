@@ -389,3 +389,44 @@
 
 /* A note shown in another edition (F296). */
 [data-new-reader="1"] .nr-card-made-in { margin: 6px 0 0; font: italic 400 13.5px var(--nr-font-book); color: var(--nr-meta); }
+
+/* ── Quiz me for an own PDF (rule 8.5; F335–F337): in S4's card, the count in small caps, the question bold, the
+   reader's answer in italic beside a grey rule, the verdict in the accent, the links in small caps. ─────────── */
+[data-new-reader="1"] .nr-quiz { font-family: var(--nr-font-book); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-quiz-count {
+  margin: 0 0 14px;
+  font-size: var(--nr-type-label-size);
+  letter-spacing: var(--nr-type-label-track);
+  font-variant: small-caps;
+  text-transform: lowercase;
+  color: var(--nr-meta);
+  font-variant-numeric: tabular-nums;
+}
+[data-new-reader="1"] .nr-quiz-question { margin: 0 0 12px; font-size: 15px; line-height: 1.35; font-weight: 600; }
+[data-new-reader="1"] .nr-quiz-answer {
+  margin: 0 0 12px;
+  padding-left: 9px;
+  border-left: 1px solid var(--nr-hairline, rgba(0, 0, 0, .18));
+  font-size: 14px;
+  font-style: italic;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-quiz-reply { margin: 0 0 14px; font-size: 14px; line-height: 1.45; color: var(--nr-ink-soft, var(--nr-ink)); }
+[data-new-reader="1"] .nr-quiz-verdict { font-weight: 600; color: var(--nr-accent); }
+[data-new-reader="1"] .nr-quiz-actions { margin: 0; font-size: var(--nr-type-label-size); letter-spacing: var(--nr-type-label-track); }
+[data-new-reader="1"] .nr-quiz-quiet { margin: 0 0 10px; font-size: 14px; font-style: italic; color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-quiz-link {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  letter-spacing: inherit;
+  color: var(--nr-accent);
+  cursor: pointer;
+}
+[data-new-reader="1"] .nr-quiz-actions .nr-sep { color: var(--nr-meta); }
