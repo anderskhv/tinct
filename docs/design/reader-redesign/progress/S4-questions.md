@@ -162,6 +162,12 @@ Entries for `QUESTIONS.md`, to be merged at release. Format as `QUESTIONS.md`. P
 - What I chose: the boards' measures, scoped to `.nr-card[data-kind="catch-up"]` and the timeline (`ai/states/states.css`), so no other card moves. The phone sheet keeps the asserted radius token (28px) where the r5 board draws 22px. Not changed: other notes-column cards with ⁂ may share the 7.7px-short gap after the ⁂ that the catch-up card had (part a's shell; their frames were not in this task).
 - Cost to change later: small
 
+## Q-S4-37 — A saved AI card from the notes column, and F089's fixture words
+- Slice / frames: S4 · F089 (and F027)
+- What was unclear: in the margin reader a click on an AI card's line in the notes column opened production's rail card; and F089's fixture gave the card and the last note other words than the frame draws.
+- What I chose: with the switch on, the notes column opens part a's saved card in the column, as the spread's numbers do (R-110). F089's fixture now gives the last note the frame's words (`fixture-changes.json`, with its reason). The frame itself draws the explain answer two ways ("The stuff of indoor walls…" in the notes column, "Indoor walls: people shut in at work all week." in the open card), so its margin note 3 check fails against the card's answer the fixture keeps; proposed: the note check takes the card's words. F027 shares the mark set `moby-ch1-a` with many frames, so its card's words are left as they are.
+- Cost to change later: small
+
 # Part b's questions (from S4b-questions.md)
 
 ## Q-S4b-1 — Owner rulings carried: bundled releases, Danish
@@ -226,7 +232,7 @@ Entries for `QUESTIONS.md`, to be merged at release. Format as `QUESTIONS.md`. P
 - Slice / frames: S4 · every Talk and dictation frame
 - What was unclear: `harness.js` answers the voice session with a shape production does not read (`{ ok, url, token }`; production reads `value`), refuses the signed-in realtime socket (`wss://api.x.ai/...`, not a "voice" URL), has no MediaRecorder for production's recording path, and answers a waiting chat with nothing even when `ai.status` lines are given (F195).
 - What I chose: a separate add-on (`app/scripts/reader-states/harness.d/s4b-talk.js`, loaded after `s4-ai.js`) plays the far end of production's own protocol per `state.talk` (session.created/updated, speech start/stop, an answer whose audio never ends, a dropped call with the fixture's `caption`, the heard words, the voice's words and the tool call for F203, then speaking on), answers the session route with production's shapes (`talk_trial_used` for a used trial), adds the audio nodes the session builds, a MediaRecorder that hands over one small clip, and streams a waiting chat's status lines. Nothing leaves the page; harness.js is not edited.
-- Why: STATE-PAGE.md § 3 (`talk`, `ai.status`) and § 4.
+- Why: STATE-PAGE.md § 3 (`talk`, `ai.status`) and STATE-PAGE.md § 4.
 - Cost to change later: small
 
 ## Q-S4b-10 — Margin-reader frames F178–F180: two differences outside chat and Talk

@@ -94,8 +94,16 @@ export function useNewReaderAi(on: boolean): NrAiModule | null {
     if (!on || loadedAi) return
     const listener = () => redraw(n => n + 1)
     aiListeners.add(listener)
-    void loadNewReaderAi()
-    return () => { aiListeners.delete(listener) }
+    // Asked for once the reader is ready, so the AI module never competes with the first page (V3: navigation start
+    // to data-reader-ready with the switch on within 1.10 of off). A reader that never says ready still gets it.
+    const ready = () => document.querySelector('[data-testid="lab-root"][data-reader-ready="true"]') != null
+    let done = false
+    const load = () => { if (done) return; done = true; observer?.disconnect(); window.clearTimeout(late); void loadNewReaderAi() }
+    const observer = typeof MutationObserver === 'function' ? new MutationObserver(() => { if (ready()) load() }) : null
+    const late = window.setTimeout(load, 4000)
+    if (ready()) load()
+    else observer?.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['data-reader-ready'] })
+    return () => { aiListeners.delete(listener); observer?.disconnect(); window.clearTimeout(late) }
   }, [on])
   return on ? loadedAi : null
 }

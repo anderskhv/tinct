@@ -700,6 +700,11 @@ export function LabPassage({
     for (const anchor of newReader?.aiAnchors ?? []) if (anchor.chapterNumber === chapterNumber) at.set(`${anchor.paragraphIndex}:${anchor.fromWord}`, anchor.id)
     return at
   }, [newReader?.aiAnchors, chapterNumber])
+  // The words of a saved AI card's passage carry its thin underline (rule 5.5; F018, F021): the first word's mark
+  // draws it under its text, every later word under its space and text, so the line runs on between the words.
+  const nrAiRanges = useMemo(() => (newReader?.aiAnchors ?? []).filter(anchor => anchor.chapterNumber === chapterNumber), [newReader?.aiAnchors, chapterNumber])
+  const nrInAi = (paragraph: number, word: number) => nrAiRanges.some(range => (paragraph > range.paragraphIndex || (paragraph === range.paragraphIndex && word > range.fromWord))
+    && (paragraph < range.endParagraphIndex || (paragraph === range.endParagraphIndex && word < range.toWord)))
   const nrAiIn = useMemo(() => {
     const by = new Map<number, string>()
     for (const anchor of newReader?.aiAnchors ?? []) if (anchor.chapterNumber === chapterNumber) by.set(anchor.paragraphIndex, `${by.get(anchor.paragraphIndex) ?? ''}${anchor.id}:${anchor.fromWord};`)
@@ -1236,12 +1241,13 @@ export function LabPassage({
                           data-highlight-id={mark?.id}
                           data-selection-word={selecting ? activeSelecting?.lookupWord : undefined}
                           {...(nrMarking && mark ? nrMarking.wordAttributes(mark, nrOpenMark) : null)}
+                          {...(nrMarking && !mark && nrAiRanges.length && nrInAi(paragraphIndex, absoluteWord) ? { 'data-nr-ai': '' } : null)}
                         >
                           {spacing}
                           {nrMarking && mark && paragraphIndex === mark.paragraphIndex && absoluteWord === mark.fromWord
                             ? <span {...nrMarking.markAttributes(mark)}>{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}</span>
                             : nrMarking && nrAiAt.has(`${paragraphIndex}:${absoluteWord}`)
-                            ? <span data-testid="nr-mark" data-anchor-id={nrAiAt.get(`${paragraphIndex}:${absoluteWord}`)} data-kind="ai">{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}</span>
+                            ? <span data-testid="nr-mark" data-anchor-id={nrAiAt.get(`${paragraphIndex}:${absoluteWord}`)} data-kind="ai" className="nr-ai-first">{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}</span>
                             : renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}
                         </span>
                         {ownChapter && footnotesAt.get(`${paragraphIndex}:${absoluteWord}`)?.map(note => (
