@@ -57,6 +57,8 @@ const entryModel = (summary: string) => vi.fn(async () => Response.json({ model:
 const recapModel = (text: string) => vi.fn(async () => Response.json({ model: 'claude-sonnet-5', stop_reason: 'end_turn', content: [{ type: 'text', text }], usage: { input_tokens: 700, output_tokens: 120 } }))
 const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
 const allow = async () => true
+/** A granted guest-ceiling hold (lib/aiSpend.ts), settled or released by the route. */
+const hold = async () => ({ release: async () => {}, settle: async () => {} })
 afterEach(() => resetBookRetrievalCache())
 
 describe('the shared store', () => {
@@ -91,7 +93,7 @@ describe('chapter notes: edge cache → shared store → model', () => {
   it('a card written in one datacenter is served from the store in another, with no model call, and refills its edge cache', async () => {
     const store = memoryStore(), model = notesModel()
     const first = context()
-    const made = await handleLabChapterNotes(post('/api/lab-chapter-notes', body), env, first.ctx, allow, { cache: fakeCache(), store, fetchAnthropic: model, reserveGuestSpend: allow })
+    const made = await handleLabChapterNotes(post('/api/lab-chapter-notes', body), env, first.ctx, allow, { cache: fakeCache(), store, fetchAnthropic: model, holdGuestSpend: hold })
     expect(await made.json()).toMatchObject({ source: 'model' })
     await first.settle()
     const key = chapterNotesCacheKey({ ...body, kind: 'end', through: null, ai: { length: 'standard', row: 'summary' } })
@@ -99,8 +101,8 @@ describe('chapter notes: edge cache → shared store → model', () => {
     expect(store.objects.get(sharedCardPath('chapter-notes', key))).toEqual({ beats: JSON.parse(beatsJson).beats })
 
     const elsewhere = fakeCache(), second = context()
-    const reserve = vi.fn(async () => true)
-    const served = await handleLabChapterNotes(post('/api/lab-chapter-notes', body), env, second.ctx, allow, { cache: elsewhere, store, fetchAnthropic: model, reserveGuestSpend: reserve })
+    const reserve = vi.fn(hold)
+    const served = await handleLabChapterNotes(post('/api/lab-chapter-notes', body), env, second.ctx, allow, { cache: elsewhere, store, fetchAnthropic: model, holdGuestSpend: reserve })
     expect(await served.json()).toMatchObject({ source: 'store', beats: JSON.parse(beatsJson).beats })
     expect(model).toHaveBeenCalledTimes(1)
     // Stored cards cost nothing: no reservation against the daily ceiling.
@@ -111,10 +113,10 @@ describe('chapter notes: edge cache → shared store → model', () => {
 
   it('an edge-cache hit never reads the store', async () => {
     const store = memoryStore(), cache = fakeCache(), model = notesModel(), first = context()
-    await handleLabChapterNotes(post('/api/lab-chapter-notes', body), env, first.ctx, allow, { cache, store, fetchAnthropic: model, reserveGuestSpend: allow })
+    await handleLabChapterNotes(post('/api/lab-chapter-notes', body), env, first.ctx, allow, { cache, store, fetchAnthropic: model, holdGuestSpend: hold })
     await first.settle()
     store.gets.length = 0
-    const again = await handleLabChapterNotes(post('/api/lab-chapter-notes', body), env, context().ctx, allow, { cache, store, fetchAnthropic: model, reserveGuestSpend: allow })
+    const again = await handleLabChapterNotes(post('/api/lab-chapter-notes', body), env, context().ctx, allow, { cache, store, fetchAnthropic: model, holdGuestSpend: hold })
     expect(await again.json()).toMatchObject({ source: 'cache' })
     expect(store.gets).toEqual([])
   })
@@ -122,7 +124,7 @@ describe('chapter notes: edge cache → shared store → model', () => {
   it('a card with the reader\'s own instructions is neither read from nor written to the shared store', async () => {
     const store = memoryStore(), model = notesModel(), first = context()
     const personal = { ...body, ai: { length: 'standard', row: 'summary', instructions: ['Mention the trains.'] } }
-    await handleLabChapterNotes(post('/api/lab-chapter-notes', personal), env, first.ctx, allow, { cache: null, store, fetchAnthropic: model, reserveGuestSpend: allow })
+    await handleLabChapterNotes(post('/api/lab-chapter-notes', personal), env, first.ctx, allow, { cache: null, store, fetchAnthropic: model, holdGuestSpend: hold })
     await first.settle()
     expect(store.objects.size).toBe(0)
     expect(store.gets).toEqual([])
@@ -131,7 +133,7 @@ describe('chapter notes: edge cache → shared store → model', () => {
   it('a store that fails is a miss: the card is still written and returned', async () => {
     const broken: SharedCardStore = { get: async () => { throw new Error('r2 down') }, put: async () => { throw new Error('r2 down') }, update: async () => { throw new Error('r2 down') } }
     const first = context()
-    const response = await handleLabChapterNotes(post('/api/lab-chapter-notes', body), env, first.ctx, allow, { cache: null, store: broken, fetchAnthropic: notesModel(), reserveGuestSpend: allow })
+    const response = await handleLabChapterNotes(post('/api/lab-chapter-notes', body), env, first.ctx, allow, { cache: null, store: broken, fetchAnthropic: notesModel(), holdGuestSpend: hold })
     expect(response.status).toBe(200)
     await expect(first.settle()).resolves.toBeDefined()
   })
@@ -140,7 +142,7 @@ describe('chapter notes: edge cache → shared store → model', () => {
     const store = memoryStore(), model = notesModel(), first = context()
     const key = chapterNotesCacheKey({ ...body, kind: 'end', through: null, ai: { length: 'standard', row: 'summary' } })
     store.objects.set(sharedCardPath('chapter-notes', key), { beats: 'nonsense' })
-    const response = await handleLabChapterNotes(post('/api/lab-chapter-notes', body), env, first.ctx, allow, { cache: null, store, fetchAnthropic: model, reserveGuestSpend: allow })
+    const response = await handleLabChapterNotes(post('/api/lab-chapter-notes', body), env, first.ctx, allow, { cache: null, store, fetchAnthropic: model, holdGuestSpend: hold })
     expect(await response.json()).toMatchObject({ source: 'model' })
     await first.settle()
     expect(store.objects.get(sharedCardPath('chapter-notes', key))).toEqual({ beats: JSON.parse(beatsJson).beats })
@@ -148,7 +150,7 @@ describe('chapter notes: edge cache → shared store → model', () => {
 
   it('the default store is the Worker\'s AUDIO_BUCKET', async () => {
     const { bucket } = fakeUserBooksBucket(), first = context()
-    await handleLabChapterNotes(post('/api/lab-chapter-notes', body), { ...env, AUDIO_BUCKET: bucket }, first.ctx, allow, { cache: null, fetchAnthropic: notesModel(), reserveGuestSpend: allow })
+    await handleLabChapterNotes(post('/api/lab-chapter-notes', body), { ...env, AUDIO_BUCKET: bucket }, first.ctx, allow, { cache: null, fetchAnthropic: notesModel(), holdGuestSpend: hold })
     await first.settle()
     const key = chapterNotesCacheKey({ ...body, kind: 'end', through: null, ai: { length: 'standard', row: 'summary' } })
     expect(await bucket.head(sharedCardPath('chapter-notes', key))).not.toBeNull()
@@ -161,14 +163,14 @@ describe('catch-up and the whole book\'s Summary', () => {
 
   it('an entry written once is served from the store to every later reader, at no cost', async () => {
     const store = memoryStore(), model = entryModel(summary), first = context()
-    const made = await handleLabCatchUp(post('/api/lab-catch-up', unit), env, first.ctx, allow, { cache: fakeCache(), store, fetchAnthropic: model, reserveGuestSpend: allow })
+    const made = await handleLabCatchUp(post('/api/lab-catch-up', unit), env, first.ctx, allow, { cache: fakeCache(), store, fetchAnthropic: model, holdGuestSpend: hold })
     expect(await made.json()).toMatchObject({ source: 'model', summary })
     await first.settle()
     const path = sharedCardPath('catch-up', catchUpCacheKey({ ...unit, throughChapter: null }))
     expect(path).toContain(`/${CATCH_UP_PROMPT_VERSION}/anna/original-en/ch-1/end`)
     expect(store.objects.get(path)).toEqual({ summary })
-    const reserve = vi.fn(async () => true)
-    const served = await handleLabCatchUp(post('/api/lab-catch-up', unit), env, context().ctx, allow, { cache: fakeCache(), store, fetchAnthropic: model, reserveGuestSpend: reserve })
+    const reserve = vi.fn(hold)
+    const served = await handleLabCatchUp(post('/api/lab-catch-up', unit), env, context().ctx, allow, { cache: fakeCache(), store, fetchAnthropic: model, holdGuestSpend: reserve })
     expect(await served.json()).toMatchObject({ source: 'store', summary })
     expect(model).toHaveBeenCalledTimes(1)
     expect(reserve).not.toHaveBeenCalled()
@@ -176,27 +178,27 @@ describe('catch-up and the whole book\'s Summary', () => {
 
   it('a new entry also goes into the book\'s file, which the whole book\'s Summary reads in one request', async () => {
     const store = memoryStore(), first = context()
-    await handleLabCatchUp(post('/api/lab-catch-up', unit), env, first.ctx, allow, { cache: null, store, fetchAnthropic: entryModel(summary), reserveGuestSpend: allow })
+    await handleLabCatchUp(post('/api/lab-catch-up', unit), env, first.ctx, allow, { cache: null, store, fetchAnthropic: entryModel(summary), holdGuestSpend: hold })
     await first.settle()
     const bookPath = sharedCardPath('catch-up-book', catchUpBookKey(unit))
     expect(bookPath).toBe(`ai-cards/catch-up-book/${CATCH_UP_PROMPT_VERSION}/anna/original-en/book.json`)
     expect(store.objects.get(bookPath)).toEqual({ version: CATCH_UP_PROMPT_VERSION, entries: { 'ch-1': summary } })
     // A part-way entry (throughChapter) is never in the book's file.
     const partway = context()
-    await handleLabCatchUp(post('/api/lab-catch-up', { ...unit, unitId: 'part-part-1', throughChapter: 1 }), env, partway.ctx, allow, { cache: null, store, fetchAnthropic: entryModel('Anna arrives.'), reserveGuestSpend: allow })
+    await handleLabCatchUp(post('/api/lab-catch-up', { ...unit, unitId: 'part-part-1', throughChapter: 1 }), env, partway.ctx, allow, { cache: null, store, fetchAnthropic: entryModel('Anna arrives.'), holdGuestSpend: hold })
     await partway.settle()
     expect(Object.keys((store.objects.get(bookPath) as { entries: object }).entries)).toEqual(['ch-1'])
   })
 
   it('the stored lookup is one read of the book\'s file: every written entry, no model, no spend', async () => {
-    const store = memoryStore(), model = entryModel(summary), reserve = vi.fn(async () => true)
+    const store = memoryStore(), model = entryModel(summary), reserve = vi.fn(hold)
     store.objects.set(sharedCardPath('catch-up-book', catchUpBookKey(unit)), { version: CATCH_UP_PROMPT_VERSION, entries: {
       'part-part-1': 'Part one, stored.', 'ch-4': 'Chapter four, stored.',
       // chs-2-3 crosses from Part 1 into Part 2; nope is no unit: neither is ever served.
       'chs-2-3': 'Across a part.', nope: 'Unknown.',
     } })
     const response = await handleLabCatchUp(post('/api/lab-catch-up', { bookId: 'anna', editionKey: 'original-en', bookTitle: 'Anna Karenina', stored: true }),
-      env, context().ctx, allow, { cache: fakeCache(), store, fetchAnthropic: model, reserveGuestSpend: reserve })
+      env, context().ctx, allow, { cache: fakeCache(), store, fetchAnthropic: model, holdGuestSpend: reserve })
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ entries: { 'part-part-1': 'Part one, stored.', 'ch-4': 'Chapter four, stored.' }, version: CATCH_UP_PROMPT_VERSION })
     expect(store.gets).toEqual([sharedCardPath('catch-up-book', catchUpBookKey(unit))])
@@ -207,14 +209,14 @@ describe('catch-up and the whole book\'s Summary', () => {
   it('a book\'s file from an older prompt version is never served', async () => {
     const store = memoryStore()
     store.objects.set(sharedCardPath('catch-up-book', catchUpBookKey(unit)), { version: 'catch-up-v0', entries: { 'ch-1': 'Old.' } })
-    const response = await handleLabCatchUp(post('/api/lab-catch-up', { bookId: 'anna', editionKey: 'original-en', stored: true }), env, context().ctx, allow, { cache: null, store, reserveGuestSpend: allow })
+    const response = await handleLabCatchUp(post('/api/lab-catch-up', { bookId: 'anna', editionKey: 'original-en', stored: true }), env, context().ctx, allow, { cache: null, store, holdGuestSpend: hold })
     expect((await response.json() as { entries: object }).entries).toEqual({})
   })
 
   it('an entry served from its own object goes back into the book\'s file if the file lost it', async () => {
     const store = memoryStore(), served = context()
     store.objects.set(sharedCardPath('catch-up', catchUpCacheKey({ ...unit, throughChapter: null })), { summary })
-    await handleLabCatchUp(post('/api/lab-catch-up', unit), env, served.ctx, allow, { cache: null, store, reserveGuestSpend: allow })
+    await handleLabCatchUp(post('/api/lab-catch-up', unit), env, served.ctx, allow, { cache: null, store, holdGuestSpend: hold })
     await served.settle()
     expect(store.objects.get(sharedCardPath('catch-up-book', catchUpBookKey(unit)))).toEqual({ version: CATCH_UP_PROMPT_VERSION, entries: { 'ch-1': summary } })
   })
@@ -223,7 +225,7 @@ describe('catch-up and the whole book\'s Summary', () => {
     const store = memoryStore()
     store.objects.set(sharedCardPath('catch-up-book', catchUpBookKey(unit)), { version: CATCH_UP_PROMPT_VERSION, entries: { 'ch-1': 'Chapter one, stored.', 'ch-4': 'Chapter four, stored.' } })
     const response = await handleLabCatchUp(post('/api/lab-catch-up', { bookId: 'anna', editionKey: 'original-en', stored: true, placeChapter: 3 }),
-      env, context().ctx, allow, { cache: null, store, reserveGuestSpend: allow })
+      env, context().ctx, allow, { cache: null, store, holdGuestSpend: hold })
     expect((await response.json() as { entries: Record<string, string> }).entries).toEqual({ 'ch-1': 'Chapter one, stored.' })
   })
 
@@ -256,14 +258,16 @@ describe('library recap', () => {
 
   it('a summary written once is served from the store in another datacenter', async () => {
     const store = memoryStore(), model = recapModel(text), first = context()
-    const made = await handleLabRecap(post('/api/lab-recap', place), env, first.ctx, allow, { cache: fakeCache(), store, fetchAnthropic: model, reserveGuestSpend: allow })
+    const made = await handleLabRecap(post('/api/lab-recap', place), env, first.ctx, allow, { cache: fakeCache(), store, fetchAnthropic: model, holdGuestSpend: hold })
     expect(made.status).toBe(200)
     expect(await made.json()).toMatchObject({ cached: false, summary: text })
     await first.settle()
     const key = recapCacheKey({ ...place, paragraphCount: chapters[1].paragraphs.length, completed: false, previousChapterNumber: null })
     expect(store.objects.has(sharedCardPath('recap', key))).toBe(true)
-    const served = await handleLabRecap(post('/api/lab-recap', place), env, context().ctx, allow, { cache: fakeCache(), store, fetchAnthropic: model, reserveGuestSpend: allow })
+    const held = vi.fn(hold)
+    const served = await handleLabRecap(post('/api/lab-recap', place), env, context().ctx, allow, { cache: fakeCache(), store, fetchAnthropic: model, holdGuestSpend: held })
     expect(await served.json()).toMatchObject({ cached: true, summary: text })
     expect(model).toHaveBeenCalledTimes(1)
+    expect(held).not.toHaveBeenCalled()
   })
 })

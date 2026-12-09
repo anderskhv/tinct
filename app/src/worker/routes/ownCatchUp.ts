@@ -55,7 +55,7 @@ import {
   type OwnCatchUpStep,
 } from '../../ownCatchUp'
 import { sha256Hex } from '../../narration/narrationCore'
-import { aiRestingBody, estimateAiCostMicros, type ReserveGuestSpend } from '../lib/aiSpend'
+import { aiRestingBody, estimateAiCostMicros, providerRestingCause, type ReserveGuestSpend } from '../lib/aiSpend'
 import { allowanceUsedBody } from '../lib/aiAllowance'
 import { createAiMeter, ledgerGuestKey, type LedgerEnv } from '../lib/aiUsage'
 import { corsHeaders, jsonResponse } from '../lib/responses'
@@ -350,7 +350,7 @@ async function askModel(request: Request, env: OwnCatchUpEnv, ctx: ExecutionCont
   }
   const estimate = estimateAiCostMicros({ inputChars: input.system.length + input.content.length, maxTokens: input.maxTokens })
   if (deps.allowsAi && !await deps.allowsAi(request)) return { ok: false, response: jsonResponse(allowanceUsedBody(), 402, request) }
-  if (!deps.reserveGuestSpend || !await deps.reserveGuestSpend(estimate)) return { ok: false, response: jsonResponse(aiRestingBody(), 503, request) }
+  if (!deps.reserveGuestSpend || !await deps.reserveGuestSpend(estimate)) return { ok: false, response: jsonResponse(aiRestingBody(deps.reserveGuestSpend ? 'guest_ceiling' : 'ceiling_unavailable'), 503, request) }
   const meter = createAiMeter(env, ctx, { userId, guest: ledgerGuestKey(request) }, { feature: 'catch_up', bookId: OWN_CATCH_UP_LEDGER_BOOK_ID, model: RECAP_FAST_MODEL })
   try {
     const response = await (deps.fetchAnthropic ?? defaultFetchAnthropic)({
@@ -361,7 +361,7 @@ async function askModel(request: Request, env: OwnCatchUpEnv, ctx: ExecutionCont
       ...RECAP_ENTRY_TOOL_PAYLOAD,
     }, apiKey)
     if (!response.ok) {
-      if (response.status === 402 || response.status === 429) return { ok: false, response: jsonResponse(aiRestingBody(), 503, request) }
+      if (response.status === 402 || response.status === 429) return { ok: false, response: jsonResponse(aiRestingBody(providerRestingCause(response.status)), 503, request) }
       return { ok: false, response: jsonResponse({ error: 'Summary unavailable' }, 502, request) }
     }
     const message = await response.json() as AnthropicMessage

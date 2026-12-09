@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { anthropicCostUsd } from './worker/lib/aiUsage'
 import { COMPANION_MODEL, RECAP_FAST_MODEL } from './companionModel'
 import { CHAPTER_NOTES_PROMPT_VERSIONS, chapterNotesCacheKey, clipBeatText, parseChapterNotesBeats } from './chapterNotes'
 import { resetBookRetrievalCache, type ChapterText } from './worker/lib/bookRetrieval'
@@ -27,7 +28,7 @@ const post = (body: unknown) => new Request('https://tinct.app/api/lab-chapter-n
 const beatsJson = JSON.stringify({ beats: [{ title: 'The creature wakes', text: 'Victor sees it stir.' }, { title: 'Flight', text: 'He runs from the room.' }] })
 const anthropic = (text = beatsJson) => vi.fn(async () => Response.json({ stop_reason: 'end_turn', content: [{ type: 'text', text }], usage: { input_tokens: 500, output_tokens: 60 } }))
 const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
-const allow = async () => true, spend = async () => true
+const allow = async () => true, spend = async () => ({ release: async () => {}, settle: async () => {} })
 afterEach(() => resetBookRetrievalCache())
 
 describe('POST /api/lab-chapter-notes', () => {
@@ -39,7 +40,7 @@ describe('POST /api/lab-chapter-notes', () => {
 
   it('"so far" covers the chapter only through the reader\'s paragraph, with the fast model, then serves the cache', async () => {
     const cache = fakeCache(); const fetchAnthropic = anthropic(); const { ctx: c, pending } = ctx()
-    const response = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'sofar', paragraphIndex: 1 }), env, c, allow, { cache, fetchAnthropic, reserveGuestSpend: spend })
+    const response = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'sofar', paragraphIndex: 1 }), env, c, allow, { cache, fetchAnthropic, holdGuestSpend: spend })
     expect(response.status).toBe(200)
     expect(await response.json()).toMatchObject({ kind: 'sofar', source: 'model', beats: [{ title: 'The creature wakes' }, { title: 'Flight' }] })
     const [payload] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
@@ -50,14 +51,14 @@ describe('POST /api/lab-chapter-notes', () => {
     expect(user).not.toContain('A LATER SECRET')
     await Promise.all(pending)
     expect([...cache.entries.keys()][0]).toContain(`/__lab-chapter-notes/${CHAPTER_NOTES_PROMPT_VERSIONS.sofar}/frank/original-en/2/sofar/`)
-    const again = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'sofar', paragraphIndex: 1 }), env, ctx().ctx, allow, { cache, fetchAnthropic, reserveGuestSpend: spend })
+    const again = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'sofar', paragraphIndex: 1 }), env, ctx().ctx, allow, { cache, fetchAnthropic, holdGuestSpend: spend })
     expect(await again.json()).toMatchObject({ source: 'cache' })
     expect(fetchAnthropic).toHaveBeenCalledTimes(1)
   })
 
   it('a primer sees the previous chapter as read and the coming one as not to be revealed', async () => {
     const fetchAnthropic = anthropic()
-    await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'primer' }), env, ctx().ctx, allow, { cache: null, fetchAnthropic, reserveGuestSpend: spend })
+    await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'primer' }), env, ctx().ctx, allow, { cache: null, fetchAnthropic, holdGuestSpend: spend })
     const [payload] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
     const user = (payload.messages as Array<{ content: string }>)[0].content
     expect(user).toContain('PREVIOUS CHAPTER (what the reader has read)')
@@ -118,13 +119,13 @@ describe('POST /api/lab-chapter-notes', () => {
     expect(middle).toContain('> Chapter 100  (the coming chapter)')
     // The request carries it before the two chapters, titles only.
     const fetchAnthropic = anthropic()
-    await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'primer', bookTitle: 'Frankenstein' }), env, ctx().ctx, allow, { cache: null, fetchAnthropic, reserveGuestSpend: spend })
+    await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'primer', bookTitle: 'Frankenstein' }), env, ctx().ctx, allow, { cache: null, fetchAnthropic, holdGuestSpend: spend })
     const user = ((fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>])[0].messages as Array<{ content: string }>)[0].content
     expect(user).toMatch(/WHERE THIS CHAPTER SITS: the book is Frankenstein\. The coming chapter is number 2 of \d+ in it\./)
     expect(user.indexOf('WHERE THIS CHAPTER SITS')).toBeLessThan(user.indexOf('PREVIOUS CHAPTER'))
     // "In brief" is told nothing of the kind.
     const end = anthropic()
-    await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache: null, fetchAnthropic: end, reserveGuestSpend: spend })
+    await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache: null, fetchAnthropic: end, holdGuestSpend: spend })
     expect((((end.mock.calls[0] as unknown as [Record<string, unknown>])[0].messages as Array<{ content: string }>)[0].content)).not.toContain('WHERE THIS CHAPTER SITS')
   })
 
@@ -136,10 +137,10 @@ describe('POST /api/lab-chapter-notes', () => {
 
   it('malformed model output is a 502, never cached; no spend reservation is a calm 503', async () => {
     const cache = fakeCache()
-    const bad = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache, fetchAnthropic: anthropic('Here is a summary without JSON.'), reserveGuestSpend: spend })
+    const bad = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache, fetchAnthropic: anthropic('Here is a summary without JSON.'), holdGuestSpend: spend })
     expect(bad.status).toBe(502)
     expect(cache.entries.size).toBe(0)
-    const resting = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache, fetchAnthropic: anthropic(), reserveGuestSpend: async () => false })
+    const resting = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache, fetchAnthropic: anthropic(), holdGuestSpend: async () => null })
     expect(resting.status).toBe(503)
   })
 
@@ -174,7 +175,7 @@ describe('POST /api/lab-chapter-notes', () => {
   it('In brief and Primer use the companion Sonnet model, "so far" stays on the fast model', async () => {
     expect(CHAPTER_NOTES_MODEL).toEqual({ sofar: RECAP_FAST_MODEL, end: COMPANION_MODEL, primer: COMPANION_MODEL })
     const fetchAnthropic = anthropic()
-    await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache: null, fetchAnthropic, reserveGuestSpend: spend })
+    await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache: null, fetchAnthropic, holdGuestSpend: spend })
     const [payload] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
     expect(payload).toMatchObject({ model: COMPANION_MODEL, max_tokens: CHAPTER_NOTES_MAX_TOKENS.end, output_config: { effort: 'low' } })
     expect(CHAPTER_NOTES_MAX_TOKENS.end).toBeGreaterThanOrEqual(CHAPTER_NOTES_MAX_TOKENS.sofar)
@@ -201,7 +202,7 @@ describe('POST /api/lab-chapter-notes', () => {
     for (const [kind, old] of [['end', ['notes-v1', 'notes-v2', 'notes-v3']], ['primer', ['notes-v1', 'notes-v2', 'notes-v3', 'notes-v4']]] as const) {
       const cache = fakeCache(); const fetchAnthropic = anthropic(); const { ctx: c, pending } = ctx()
       for (const version of old) cache.entries.set(`https://tinct.app/__lab-chapter-notes/${version}/frank/original-en/2/${kind}/all`, kind === 'primer' ? threeBeatPrimer : beatsJson)
-      const response = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind }), env, c, allow, { cache, fetchAnthropic, reserveGuestSpend: spend })
+      const response = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind }), env, c, allow, { cache, fetchAnthropic, holdGuestSpend: spend })
       expect(await response.json()).toMatchObject({ kind, source: 'model', beats: JSON.parse(beatsJson).beats })
       const [payload] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
       expect(payload.system).toBe(CHAPTER_NOTES_SYSTEM[kind])
@@ -225,7 +226,7 @@ describe('POST /api/lab-chapter-notes', () => {
       const fetcher = vi.fn().mockResolvedValueOnce(providerError(529, 'overloaded_error')).mockResolvedValueOnce(ok())
       vi.stubGlobal('fetch', fetcher)
       vi.spyOn(console, 'warn').mockImplementation(() => {})
-      const response = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache: null, reserveGuestSpend: spend })
+      const response = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache: null, holdGuestSpend: spend })
       expect(response.status).toBe(200)
       expect(fetcher).toHaveBeenCalledTimes(2)
       expect(String(fetcher.mock.calls[0][0])).toBe('https://api.anthropic.com/v1/messages')
@@ -234,13 +235,13 @@ describe('POST /api/lab-chapter-notes', () => {
     it('logs a lasting failure without content, and a provider rate limit stays the calm resting state', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
       vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => providerError(500, 'api_error')))
-      const failed = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache: null, reserveGuestSpend: spend })
+      const failed = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache: null, holdGuestSpend: spend })
       expect(failed.status).toBe(502)
       const lines = warn.mock.calls.map(([line]) => String(line))
       expect(lines.some(line => line.includes('"event":"chapter_notes_failed"') && line.includes('"reason":"upstream"'))).toBe(true)
       expect(lines.join('\n')).not.toContain('Victor')
       vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => providerError(429, 'rate_limit_error')))
-      const resting = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache: null, reserveGuestSpend: spend })
+      const resting = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache: null, holdGuestSpend: spend })
       expect(resting.status).toBe(503)
       expect(((await resting.json()) as { error: { type: string } }).error.type).toBe('ai_resting')
     })
@@ -250,8 +251,8 @@ describe('POST /api/lab-chapter-notes', () => {
 describe('chapter notes in the reader\'s language (Danish step 1, 1 Dec 2026)', () => {
   it('a Danish edition\'s card is written in Danish and kept under its own key; English keeps its old key and prompt', async () => {
     const cache = fakeCache(); const fetchAnthropic = anthropic(); const { ctx: c, pending } = ctx()
-    await handleLabChapterNotes(post({ bookId: 'apology', editionKey: 'modern-da', chapterNumber: 2, kind: 'end' }), env, c, allow, { cache, fetchAnthropic, reserveGuestSpend: spend })
-    await handleLabChapterNotes(post({ bookId: 'apology', editionKey: 'modern-en', chapterNumber: 2, kind: 'end' }), env, c, allow, { cache, fetchAnthropic, reserveGuestSpend: spend })
+    await handleLabChapterNotes(post({ bookId: 'apology', editionKey: 'modern-da', chapterNumber: 2, kind: 'end' }), env, c, allow, { cache, fetchAnthropic, holdGuestSpend: spend })
+    await handleLabChapterNotes(post({ bookId: 'apology', editionKey: 'modern-en', chapterNumber: 2, kind: 'end' }), env, c, allow, { cache, fetchAnthropic, holdGuestSpend: spend })
     const [danish] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
     const [english] = fetchAnthropic.mock.calls[1] as unknown as [Record<string, unknown>]
     expect(String(danish.system)).toContain('Reply language: Danish.')
@@ -266,7 +267,7 @@ describe('chapter notes in the reader\'s language (Danish step 1, 1 Dec 2026)', 
     const cache = fakeCache(); const fetchAnthropic = anthropic()
     // What the old Worker cached for the Danish edition, made with no language rule.
     cache.entries.set(`https://tinct.app/__lab-chapter-notes/${CHAPTER_NOTES_PROMPT_VERSIONS.end}/apology/modern-da/2/end/all`, beatsJson)
-    const response = await handleLabChapterNotes(post({ bookId: 'apology', editionKey: 'modern-da', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache, fetchAnthropic, reserveGuestSpend: spend })
+    const response = await handleLabChapterNotes(post({ bookId: 'apology', editionKey: 'modern-da', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache, fetchAnthropic, holdGuestSpend: spend })
     expect(await response.json()).toMatchObject({ source: 'model' })
     expect(chapterNotesCacheKey({ bookId: 'apology', editionKey: 'modern-en', chapterNumber: 2, kind: 'end', ai: { replyLanguage: 'da' } })).toMatch(/\/reply-da$/)
     expect(chapterNotesCacheKey({ bookId: 'apology', editionKey: 'modern-da', chapterNumber: 2, kind: 'end', ai: { replyLanguage: 'en' } })).toMatch(/\/reply-en$/)
@@ -277,9 +278,34 @@ describe('chapter notes in the reader\'s language (Danish step 1, 1 Dec 2026)', 
 
   it('Dansk on an English book writes the card in Danish', async () => {
     const fetchAnthropic = anthropic()
-    await handleLabChapterNotes(post({ bookId: 'apology', editionKey: 'modern-en', chapterNumber: 2, kind: 'primer', ai: { replyLanguage: 'da' } }), env, ctx().ctx, allow, { cache: null, fetchAnthropic, reserveGuestSpend: spend })
+    await handleLabChapterNotes(post({ bookId: 'apology', editionKey: 'modern-en', chapterNumber: 2, kind: 'primer', ai: { replyLanguage: 'da' } }), env, ctx().ctx, allow, { cache: null, fetchAnthropic, holdGuestSpend: spend })
     const [payload] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
     expect(String(payload.system)).toContain('Reply language: Danish.')
     expect(String(payload.system).startsWith(CHAPTER_NOTES_SYSTEM.primer)).toBe(true)
+  })
+})
+
+describe('signed-out ceiling: real-cost settlement (9 Dec 2026)', () => {
+  it('settles the hold to the metered cost, gives it all back on a failure, and names a provider limit', async () => {
+    const settled: number[] = []
+    const hold = vi.fn(async () => ({ release: async () => { settled.push(0) }, settle: async (actual: number) => { settled.push(actual) } }))
+    const usage = { input_tokens: 500, output_tokens: 60 }
+    const ok = ctx()
+    expect((await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, ok.ctx, allow, { cache: null, fetchAnthropic: anthropic(), holdGuestSpend: hold })).status).toBe(200)
+    await Promise.all(ok.pending)
+    expect(settled).toEqual([anthropicCostUsd(CHAPTER_NOTES_MODEL.end, usage) * 1_000_000])
+    settled.length = 0
+    const failed = ctx()
+    const limited = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, failed.ctx, allow, { cache: null, fetchAnthropic: vi.fn(async () => new Response('{}', { status: 429 })), holdGuestSpend: hold })
+    expect(limited.status).toBe(503)
+    expect(await limited.json()).toMatchObject({ error: { type: 'ai_resting', cause: 'provider_rate_limit' } })
+    await Promise.all(failed.pending)
+    expect(settled).toEqual([0])
+  })
+
+  it('keeps the transport\'s own resting cause (a provider budget)', async () => {
+    const resting = vi.fn(async () => Response.json({ type: 'error', error: { type: 'ai_resting', message: 'x', cause: 'provider_budget' } }, { status: 503 }))
+    const response = await handleLabChapterNotes(post({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, ctx().ctx, allow, { cache: null, fetchAnthropic: resting, holdGuestSpend: spend })
+    expect(await response.json()).toMatchObject({ error: { cause: 'provider_budget' } })
   })
 })

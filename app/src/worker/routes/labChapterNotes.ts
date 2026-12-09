@@ -25,7 +25,7 @@ import {
 import { aiPrefsPromptLines, aiShorterLength, parseAiRequestPrefs, type AiRequestPrefs } from '../../aiSettings'
 import { replyLanguageLine, resolveReplyLanguage, type ReplyLanguage } from '../../companion/replyLanguage'
 import { createBookRetrieval, parseBookRef, type AssetsBinding, type BookRetrieval, type ChapterEntry, type ChapterText, type SectionNode } from '../lib/bookRetrieval'
-import { AI_RESTING_TYPE, aiRestingBody, estimateAiCostMicros, type ReserveGuestSpend } from '../lib/aiSpend'
+import { AI_RESTING_CAUSES, AI_RESTING_TYPE, aiRestingBody, createSpendTally, estimateAiCostMicros, holdOrCause, providerRestingCause, type AiRestingCause, type HoldGuestSpend } from '../lib/aiSpend'
 import { allowanceUsedBody } from '../lib/aiAllowance'
 import { jsonResponse } from '../lib/responses'
 import { fetchChatUpstream } from '../lib/chatUpstream'
@@ -53,7 +53,8 @@ export interface LabChapterNotesDeps {
   store?: SharedCardStore | null
   fetchAnthropic?: (payload: Record<string, unknown>, apiKey: string) => Promise<Response>
   createRetrieval?: typeof createBookRetrieval
-  reserveGuestSpend?: ReserveGuestSpend
+  /** Daily ceiling for signed-out AI: a hold settled to the call's real cost. Absent = refused (fail closed). */
+  holdGuestSpend?: HoldGuestSpend
   resolveUser?: (request: Request) => Promise<string | null>
   /** The AI allowance (lib/aiAllowance.ts): false refuses generation for a signed-in reader whose allowance is used up. */
   allowsAi?: (request: Request) => Promise<boolean>
@@ -285,11 +286,14 @@ function logChapterNotesFailure(reason: 'upstream' | 'unparseable' | 'exception'
   console.warn(JSON.stringify({ event: 'chapter_notes_failed', reason, kind, status: status ?? null }))
 }
 
-async function isRestingResponse(response: Response): Promise<boolean> {
-  if (response.status === 402 || response.status === 429) return true
-  if (response.status !== 503) return false
-  const body = await response.clone().json().catch(() => null) as { error?: { type?: unknown } } | null
-  return body?.error?.type === AI_RESTING_TYPE
+/** A provider budget or limit (402, 429, or the transport's own 503 ai_resting, whose cause is kept). Null otherwise. */
+async function restingCause(response: Response): Promise<AiRestingCause | null> {
+  if (response.status === 402 || response.status === 429) return providerRestingCause(response.status)
+  if (response.status !== 503) return null
+  const body = await response.clone().json().catch(() => null) as { error?: { type?: unknown; cause?: unknown } } | null
+  if (body?.error?.type !== AI_RESTING_TYPE) return null
+  const cause = body.error.cause
+  return (AI_RESTING_CAUSES as readonly unknown[]).includes(cause) ? cause as AiRestingCause : 'provider_budget'
 }
 
 function defaultCache(): RecapCache | null {
@@ -389,11 +393,14 @@ export async function handleLabChapterNotes(
   const estimate = estimateAiCostMicros({ inputChars: system.length + content.length, maxTokens })
   // Cached and prepared entries above cost nothing and are always served.
   if (deps.allowsAi && !await deps.allowsAi(request)) return jsonResponse(allowanceUsedBody(), 402, request)
-  if (!deps.reserveGuestSpend || !await deps.reserveGuestSpend(estimate)) return jsonResponse(aiRestingBody(), 503, request)
+  const held = await holdOrCause(deps.holdGuestSpend, estimate)
+  if (!('hold' in held)) return jsonResponse(aiRestingBody(held.cause), 503, request)
+  // Keep only what the call really cost (the meter's own prices); a failure that metered nothing gives it all back.
+  const spent = createSpendTally()
   const meter = createAiMeter(env, ctx, {
     guest: ledgerGuestKey(request),
     resolveUser: deps.resolveUser ? () => deps.resolveUser!(request) : undefined,
-  }, { feature: 'chapter_notes', bookId: parsed.bookId, model })
+  }, { feature: 'chapter_notes', bookId: parsed.bookId, model, onCostUsd: spent.add })
   try {
     const response = await (deps.fetchAnthropic ?? defaultFetchAnthropic)({
       model,
@@ -404,7 +411,8 @@ export async function handleLabChapterNotes(
       ...(model === RECAP_FAST_MODEL ? {} : { output_config: { effort: 'low' as const } }),
     }, apiKey)
     if (!response.ok) {
-      if (await isRestingResponse(response)) return jsonResponse(aiRestingBody(), 503, request)
+      const resting = await restingCause(response)
+      if (resting) return jsonResponse(aiRestingBody(resting), 503, request)
       logChapterNotesFailure('upstream', parsed.kind, response.status)
       return jsonResponse({ error: 'Notes unavailable' }, 502, request)
     }
@@ -424,6 +432,8 @@ export async function handleLabChapterNotes(
   } catch {
     logChapterNotesFailure('exception', parsed.kind)
     return jsonResponse({ error: 'Notes unavailable' }, 502, request)
+  } finally {
+    ctx.waitUntil(held.hold.settle(spent.micros()))
   }
 }
 

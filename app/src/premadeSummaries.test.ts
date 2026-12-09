@@ -38,6 +38,8 @@ function fakeAssets(summaries: unknown = file()) {
 }
 const ctx = { waitUntil: () => {} } as unknown as ExecutionContext
 const allow = async () => true
+/** A granted guest-ceiling hold (lib/aiSpend.ts), settled or released by the route. */
+const hold = async () => ({ release: async () => {}, settle: async () => {} })
 const post = (route: string, body: unknown) => new Request(`https://tinct.app${route}`, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.9' } })
 const standard = { length: 'standard', row: 'summary' }
 afterEach(() => { resetBookRetrievalCache(); resetPremadeSummariesMemo() })
@@ -79,15 +81,17 @@ describe('pre-made summaries file', () => {
 
 describe('served first', () => {
   it('a chapter\'s in brief and Primer come from the file: no text fetched, no cache, no store, no model', async () => {
-    const assets = fakeAssets(), model = vi.fn(), store = { get: vi.fn(), put: vi.fn(), update: vi.fn() }, cache = { match: vi.fn(), put: vi.fn() }
+    const assets = fakeAssets(), model = vi.fn(), held = vi.fn(hold), store = { get: vi.fn(), put: vi.fn(), update: vi.fn() }, cache = { match: vi.fn(), put: vi.fn() }
     for (const [kind, beats] of [['end', endBeats], ['primer', primerBeats]] as const) {
-      const response = await handleLabChapterNotes(post('/api/lab-chapter-notes', { bookId: 'frank', editionKey: 'original-en', chapterNumber: 1, kind, ai: standard }), { ANTHROPIC_API_KEY: 'k', ASSETS: assets }, ctx, allow, { cache, store, fetchAnthropic: model, reserveGuestSpend: allow })
+      const response = await handleLabChapterNotes(post('/api/lab-chapter-notes', { bookId: 'frank', editionKey: 'original-en', chapterNumber: 1, kind, ai: standard }), { ANTHROPIC_API_KEY: 'k', ASSETS: assets }, ctx, allow, { cache, store, fetchAnthropic: model, holdGuestSpend: held })
       expect(await response.json()).toEqual({ beats, kind, chapterNumber: 1, through: null, source: 'static' })
     }
     expect(assets.fetched).toEqual(['/data/summaries/frank-original-en.json'])
     expect(model).not.toHaveBeenCalled()
     expect(store.get).not.toHaveBeenCalled()
     expect(cache.match).not.toHaveBeenCalled()
+    // Pre-made cards cost nothing: no hold on the guest ceiling.
+    expect(held).not.toHaveBeenCalled()
   })
 
   it('Detailed, a reader\'s own instructions and a chapter the file lacks still generate', async () => {
@@ -99,17 +103,18 @@ describe('served first', () => {
       { chapterNumber: 1, ai: { ...standard, instructions: ['Mention Elizabeth.'] } },
       { chapterNumber: 2, ai: standard },
     ]) {
-      const response = await handleLabChapterNotes(post('/api/lab-chapter-notes', { bookId: 'frank', editionKey: 'original-en', kind: 'end', ...body }), env, ctx, allow, { cache: null, store: null, fetchAnthropic: model, reserveGuestSpend: allow })
+      const response = await handleLabChapterNotes(post('/api/lab-chapter-notes', { bookId: 'frank', editionKey: 'original-en', kind: 'end', ...body }), env, ctx, allow, { cache: null, store: null, fetchAnthropic: model, holdGuestSpend: hold })
       expect(await response.json()).toMatchObject({ source: 'model' })
     }
     expect(model).toHaveBeenCalledTimes(3)
   })
 
   it('the whole book\'s Summary: an entry from the file, alone and in the one stored lookup', async () => {
-    const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
-    const one = await handleLabCatchUp(post('/api/lab-catch-up', { bookId: 'frank', editionKey: 'original-en', unitId: 'ch-1' }), env, ctx, allow, { cache: null, store: null, reserveGuestSpend: allow })
+    const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }, held = vi.fn(hold)
+    const one = await handleLabCatchUp(post('/api/lab-catch-up', { bookId: 'frank', editionKey: 'original-en', unitId: 'ch-1' }), env, ctx, allow, { cache: null, store: null, holdGuestSpend: held })
     expect(await one.json()).toMatchObject({ source: 'static', summary: file().summary!['ch-1'] })
-    const all = await handleLabCatchUp(post('/api/lab-catch-up', { bookId: 'frank', editionKey: 'original-en', stored: true }), env, ctx, allow, { cache: null, store: null, reserveGuestSpend: allow })
+    const all = await handleLabCatchUp(post('/api/lab-catch-up', { bookId: 'frank', editionKey: 'original-en', stored: true }), env, ctx, allow, { cache: null, store: null, holdGuestSpend: held })
     expect(await all.json()).toEqual({ entries: { 'ch-1': file().summary!['ch-1'] }, version: CATCH_UP_PROMPT_VERSION })
+    expect(held).not.toHaveBeenCalled()
   })
 })

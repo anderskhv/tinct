@@ -41,10 +41,10 @@ import {
 } from '../../catchUp'
 import type { Section } from '../../types'
 import { createBookRetrieval, parseBookRef, type AssetsBinding, type BookRetrieval, type ChapterText } from '../lib/bookRetrieval'
-import { aiRestingBody, estimateAiCostMicros, type ReserveGuestSpend } from '../lib/aiSpend'
+import { aiRestingBody, createSpendTally, estimateAiCostMicros, holdOrCause, providerRestingCause, type HoldGuestSpend } from '../lib/aiSpend'
 import { allowanceUsedBody } from '../lib/aiAllowance'
 import { jsonResponse } from '../lib/responses'
-import { createAiMeter, ledgerGuestKey, type LedgerEnv } from '../lib/aiUsage'
+import { anthropicCostUsd, createAiMeter, ledgerGuestKey, type LedgerEnv } from '../lib/aiUsage'
 import { LAB_ASK_CHECKED_SPECIFICS_RULE, LAB_RECAP_GROUNDING_RULE } from '../../companion/labAskPrompt'
 import { RECAP_ENTRY_INSTRUCTION, RECAP_ENTRY_TOOL_PAYLOAD, readRecapEntry } from '../lib/recapEntry'
 import { isUsableRecapSummary } from '../../recapSummary'
@@ -78,8 +78,8 @@ export interface LabCatchUpDeps {
   /** Anthropic transport; defaults to fetch. */
   fetchAnthropic?: (payload: Record<string, unknown>, apiKey: string) => Promise<Response>
   createRetrieval?: typeof createBookRetrieval
-  /** Daily ceiling for signed-out AI. Absent = refused (fail closed). */
-  reserveGuestSpend?: ReserveGuestSpend
+  /** Daily ceiling for signed-out AI: a hold settled to the call's real cost. Absent = refused (fail closed). */
+  holdGuestSpend?: HoldGuestSpend
   /** Who to bill in the cost ledger when the request carries a session. Runs in the background write. */
   resolveUser?: (request: Request) => Promise<string | null>
   /** The AI allowance (lib/aiAllowance.ts): false refuses generation for a signed-in reader whose allowance is used up. */
@@ -298,7 +298,9 @@ export async function enforceCatchUpLength(input: {
   where: string
   send: (payload: Record<string, unknown>) => Promise<Response>
   meter?: (usage: AnthropicMessage['usage']) => void
-  reserve?: ReserveGuestSpend
+  /** The rewrite's own hold on the guest ceiling, settled to the rewrite's real cost (`costMicros`). */
+  reserve?: HoldGuestSpend
+  costMicros?: (usage: AnthropicMessage['usage']) => number
   budgetMs?: number
   /** The entry's language (replyLanguage.ts): the rewrite keeps it. */
   reply?: ReplyLanguage
@@ -310,7 +312,9 @@ export async function enforceCatchUpLength(input: {
     + `The limit is ${describeEntryLimit(limit)}. Rewrite it within the limit.\n\nEntry:\n\n${summary}`
   const shortenSystem = input.reply ? catchUpSystem(CATCH_UP_SHORTEN_SYSTEM_PROMPT, input.reply) : CATCH_UP_SHORTEN_SYSTEM_PROMPT
   const estimate = estimateAiCostMicros({ inputChars: shortenSystem.length + content.length, maxTokens: CATCH_UP_SHORTEN_MAX_TOKENS })
-  if (!input.reserve || !await input.reserve(estimate)) return { summary: trimmed, settled: Promise.resolve(trimmed), outcome: 'trimmed' }
+  const held = input.reserve ? await input.reserve(estimate).catch(() => null) : null
+  if (!held) return { summary: trimmed, settled: Promise.resolve(trimmed), outcome: 'trimmed' }
+  let spentMicros = 0
   const rewrite = (async (): Promise<{ summary: string; rewritten: boolean }> => {
     try {
       const response = await input.send({
@@ -323,11 +327,14 @@ export async function enforceCatchUpLength(input: {
       if (!response.ok) return { summary: trimmed, rewritten: false }
       const message = await response.json() as AnthropicMessage
       input.meter?.(message.usage)
+      spentMicros = input.costMicros?.(message.usage) ?? estimate
       const entry = readRecapEntry(message)
       if (entry.kind !== 'summary') return { summary: trimmed, rewritten: false }
       return entryFits(entry.summary, limit) ? { summary: entry.summary, rewritten: true } : { summary: trimEntryToLimit(entry.summary, limit), rewritten: false }
     } catch {
       return { summary: trimmed, rewritten: false }
+    } finally {
+      await held.settle(spentMicros)
     }
   })()
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -544,11 +551,15 @@ export async function handleLabCatchUp(
   const estimate = estimateAiCostMicros({ inputChars: system.length + content.length, maxTokens })
   // Cached and prepared entries above cost nothing and are always served.
   if (deps.allowsAi && !await deps.allowsAi(request)) return jsonResponse(allowanceUsedBody(), 402, request)
-  if (!deps.reserveGuestSpend || !await deps.reserveGuestSpend(estimate)) return jsonResponse(aiRestingBody(), 503, request)
+  const held = await holdOrCause(deps.holdGuestSpend, estimate)
+  if (!('hold' in held)) return jsonResponse(aiRestingBody(held.cause), 503, request)
+  // Keep only what the call really cost (the meter's own prices); a failure that metered nothing gives it all back.
+  const spent = createSpendTally()
   const meter = createAiMeter(env, ctx, {
     guest: ledgerGuestKey(request),
     resolveUser: deps.resolveUser ? () => deps.resolveUser!(request) : undefined,
-  }, { feature: 'catch_up', bookId: parsed.bookId, model: RECAP_FAST_MODEL })
+  }, { feature: 'catch_up', bookId: parsed.bookId, model: RECAP_FAST_MODEL, onCostUsd: spent.add })
+  let entryMicros = 0
   try {
     const response = await (deps.fetchAnthropic ?? defaultFetchAnthropic)({
       model: RECAP_FAST_MODEL,
@@ -558,11 +569,13 @@ export async function handleLabCatchUp(
       ...RECAP_ENTRY_TOOL_PAYLOAD,
     }, apiKey)
     if (!response.ok) {
-      if (response.status === 402 || response.status === 429) return jsonResponse(aiRestingBody(), 503, request)
+      if (response.status === 402 || response.status === 429) return jsonResponse(aiRestingBody(providerRestingCause(response.status)), 503, request)
       return jsonResponse({ error: 'Summary unavailable' }, 502, request)
     }
     const message = await response.json() as AnthropicMessage
     meter.anthropic(message.usage)
+    // The entry's own cost: a corrective rewrite below meters too, but settles its own hold.
+    entryMicros = spent.micros()
     const entry = readRecapEntry(message)
     if (entry.kind === 'none') return jsonResponse({ error: 'Summary unavailable' }, 502, request)
     console.log(JSON.stringify({
@@ -580,7 +593,8 @@ export async function handleLabCatchUp(
       where,
       send,
       meter: usage => meter.anthropic(usage),
-      reserve: deps.reserveGuestSpend,
+      reserve: deps.holdGuestSpend,
+      costMicros: usage => Math.ceil(anthropicCostUsd(RECAP_FAST_MODEL, usage ?? {}) * 1_000_000),
       reply,
     })
     if (enforced.outcome !== 'fits') {
@@ -594,5 +608,7 @@ export async function handleLabCatchUp(
     return respond(summary, 'model')
   } catch {
     return jsonResponse({ error: 'Summary unavailable' }, 502, request)
+  } finally {
+    ctx.waitUntil(held.hold.settle(entryMicros))
   }
 }

@@ -32,7 +32,7 @@ import {
   type LabRecapResponse,
 } from '../../recapSummary'
 import { createBookRetrieval, parseBookRef, type AssetsBinding, type BookRetrieval, type ChapterText } from '../lib/bookRetrieval'
-import { aiRestingBody, estimateAiCostMicros, type ReserveGuestSpend } from '../lib/aiSpend'
+import { aiRestingBody, createSpendTally, estimateAiCostMicros, holdOrCause, providerRestingCause, type HoldGuestSpend } from '../lib/aiSpend'
 import { allowanceUsedBody } from '../lib/aiAllowance'
 import { jsonResponse } from '../lib/responses'
 import { bookAssets } from './publicBooks'
@@ -68,8 +68,8 @@ export interface LabRecapDeps {
   /** Anthropic transport; defaults to fetch. */
   fetchAnthropic?: (payload: Record<string, unknown>, apiKey: string) => Promise<Response>
   createRetrieval?: typeof createBookRetrieval
-  /** Daily ceiling for signed-out AI. Absent = refused (fail closed). */
-  reserveGuestSpend?: ReserveGuestSpend
+  /** Daily ceiling for signed-out AI: a hold settled to the call's real cost. Absent = refused (fail closed). */
+  holdGuestSpend?: HoldGuestSpend
   /** Who to bill in the cost ledger when the request carries a session. Runs in the background write. */
   resolveUser?: (request: Request) => Promise<string | null>
   /** The AI allowance (lib/aiAllowance.ts): false refuses generation for a signed-in reader whose allowance is used up. */
@@ -316,11 +316,14 @@ export async function handleLabRecap(
   const estimate = estimateAiCostMicros({ inputChars: system.length + content.length, maxTokens })
   // Cached and prepared entries above cost nothing and are always served.
   if (deps.allowsAi && !await deps.allowsAi(request)) return jsonResponse(allowanceUsedBody(), 402, request)
-  if (!deps.reserveGuestSpend || !await deps.reserveGuestSpend(estimate)) return jsonResponse(aiRestingBody(), 503, request)
+  const held = await holdOrCause(deps.holdGuestSpend, estimate)
+  if (!('hold' in held)) return jsonResponse(aiRestingBody(held.cause), 503, request)
+  // Keep only what the call really cost (the meter's own prices); a failure that metered nothing gives it all back.
+  const spent = createSpendTally()
   const meter = createAiMeter(env, ctx, {
     guest: ledgerGuestKey(request),
     resolveUser: deps.resolveUser ? () => deps.resolveUser!(request) : undefined,
-  }, { feature: 'recap', bookId: parsed.bookId, model })
+  }, { feature: 'recap', bookId: parsed.bookId, model, onCostUsd: spent.add })
   try {
     const response = await (deps.fetchAnthropic ?? defaultFetchAnthropic)({
       model,
@@ -330,7 +333,7 @@ export async function handleLabRecap(
       ...(parsed.brief ? RECAP_ENTRY_TOOL_PAYLOAD : { output_config: { effort: 'low' as const } }),
     }, apiKey)
     if (!response.ok) {
-      if (response.status === 402 || response.status === 429) return jsonResponse(aiRestingBody(), 503, request)
+      if (response.status === 402 || response.status === 429) return jsonResponse(aiRestingBody(providerRestingCause(response.status)), 503, request)
       return jsonResponse({ error: 'Summary unavailable' }, 502, request)
     }
     const message = await response.json() as AnthropicMessage
@@ -356,5 +359,7 @@ export async function handleLabRecap(
     return jsonResponse(payload, 200, request)
   } catch {
     return jsonResponse({ error: 'Summary unavailable' }, 502, request)
+  } finally {
+    ctx.waitUntil(held.hold.settle(spent.micros()))
   }
 }
