@@ -10,7 +10,7 @@
  *   A9  one main; the bar is a banner or a labelled navigation
  *   A10 the DOM order of a page's paragraphs is the reading order
  *   V2  switch on: extra gzip bytes of JS and CSS before data-reader-ready ≤ 120 KB
- *   V3  navigation start → data-reader-ready: switch on ≤ switch off × 1.10 (medians of 15 strictly interleaved off/on
+ *   V3  (report only until the load-time pass; V3_ENFORCE=1 enforces) navigation start → data-reader-ready: switch on ≤ switch off × 1.10 (medians of 15 strictly interleaved off/on
  *       loads after 2 warm-up pairs; every sample printed)
  *   V4  page turn: key press → first frame of the turn within 100 ms; no long task over 50 ms during the turn
  *   V9  the initials table is one request of at most 100 KB gzip; the cloth needs none; the initial's box is
@@ -221,7 +221,12 @@ for (const layout of LAYOUTS) {
   // The gap in ms is printed beside the ratio: the switch's cost looks nearly constant, so the ratio moves with the runner's speed.
   const gap = on - off, pairedGap = median(samples.on.map((time, i) => time - samples.off[i]))
   console.log(`     V3 medians on ${Math.round(on)} ms, off ${Math.round(off)} ms, gap ${Math.round(gap)} ms (median of pair differences ${Math.round(pairedGap)} ms), ×${ratio.toFixed(3)}; trimmed means (20 %) ×${(trimmedMean(samples.on) / trimmedMean(samples.off)).toFixed(3)}`)
-  ok(`V3: navigation start → data-reader-ready, switch on ≤ switch off × 1.10 (median of ${V3_PAIRS} interleaved pairs)`, on <= off * 1.10, { onMs: Math.round(on), offMs: Math.round(off), gapMs: Math.round(gap), ratio: Math.round(ratio * 1000) / 1000 })
+  // Owner ruling 9 Dec 2026: slower load is accepted while the design is finished; the trimming pass afterwards brings
+  // it back under ×1.10 and turns enforcement on again (V3_ENFORCE=1). Until then V3 reports, it does not fail the run.
+  const v3Label = `V3: navigation start → data-reader-ready, switch on ≤ switch off × 1.10 (median of ${V3_PAIRS} interleaved pairs)`
+  const v3Detail = { onMs: Math.round(on), offMs: Math.round(off), gapMs: Math.round(gap), ratio: Math.round(ratio * 1000) / 1000 }
+  if (process.env.V3_ENFORCE === '1') ok(v3Label, on <= off * 1.10, v3Detail)
+  else console.log(`  ${on <= off * 1.10 ? 'PASS' : 'OVER (report only, owner ruling 9 Dec 2026)'} ${v3Label} ${JSON.stringify(v3Detail)}`)
 }
 {
   // The initial's box is reserved before its drawing arrives: the opening is laid out with the drawing's square.
