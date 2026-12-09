@@ -7752,7 +7752,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const intent = card.kind === 'explain' || card.kind === 'ask' ? undefined : card.kind
     const word = card.kind === 'define' ? card.word : undefined
     const wait = nrWaitLine.current?.key === key ? nrWaitLine.current.line : card.kind === 'ask' ? ask.typedStatus : null
-    return <nrAi.NrPassageCard key={key} kind={kind} account={nrAiAccount} placement={nrAi.nrCardPlacement(nrLayout)}
+    return <nrAi.NrPassageCard key={key} kind={kind} account={nrAiAccount} placement={nrAi.nrCardPlacement(nrLayout)} pane={nrPane}
       anchor={nrPassageAnchor(key, passage.ranges ?? [])}
       passage={passage.text}
       request={card.kind === 'ask' ? undefined : onDelta => ask.explainSelection({
@@ -7799,7 +7799,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const answer = firstAnswer >= 0 ? messages[firstAnswer].content : ''
     const rest = messages.slice(firstAnswer + 1).map((message, i) => ({ id: `${saved.id}:${i}`, role: message.role as 'user' | 'assistant', content: message.content }))
     const anchorRange = { chapterNumber: savedCard.anchor.chapterNumber, range: savedCard.anchor }
-    return <nrAi.NrPassageCard key={`saved:${savedCard.id}`} kind={kind} account={nrAiAccount} placement={nrAi.nrCardPlacement(nrLayout)}
+    return <nrAi.NrPassageCard key={`saved:${savedCard.id}`} kind={kind} account={nrAiAccount} placement={nrAi.nrCardPlacement(nrLayout)} pane={nrPane}
       anchor={nrPassageAnchor(`saved:${savedCard.id}`, [anchorRange])}
       passage={savedCard.text ?? ''}
       request={() => Promise.resolve(answer)}
