@@ -43142,6 +43142,22 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-card\"][data-kind=\"explain\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 5000
+      },
+      {
+       "do": "wait",
+       "ms": 5000
+      },
+      {
+       "do": "wait",
+       "ms": 5000
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-notice\"][data-notice=\"kept-on-device\"]"
       }
      ],
      "marks": [

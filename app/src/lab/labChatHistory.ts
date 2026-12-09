@@ -830,7 +830,12 @@ export const LAB_CHAT_COMMIT_COALESCE_MS = 20_000
 export function createLabChatCloudWriter(
   rawCloud: LabChatHistoryCloud,
   revs: Map<string, number> = new Map(),
-  options: { coalesceMs?: number; onCloudHolds?: (bookId: string, conversations: ChatConversation[]) => void } = {},
+  options: {
+    coalesceMs?: number
+    onCloudHolds?: (bookId: string, conversations: ChatConversation[]) => void
+    /** Hears a commit the account did not take (an error, or a conflict whose retry failed); the value stays pending. */
+    onCommitFailed?: (bookId: string, conversations: ChatConversation[]) => void
+  } = {},
 ) {
   const cloud = guardedCloud(rawCloud)
   const coalesceMs = options.coalesceMs ?? 0
@@ -921,8 +926,10 @@ export function createLabChatCloudWriter(
             }
           }
           dirty = true
+          options.onCommitFailed?.(bookId, value)
         } catch {
           dirty = true
+          options.onCommitFailed?.(bookId, value)
         }
       }
     } finally {

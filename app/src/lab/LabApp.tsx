@@ -7648,8 +7648,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       waitLine={wait}
       onClose={closePhoneCard}
       turnFailure={nrTurnFailure(turns)}
-      after={<>{nrGuestLineFor(key)}{sharedReader && cardSaveWarning && card.kind !== 'ask' && card.kind !== 'define' && <nrAi.NrKeptOnDeviceLine
-        onRetrySaving={() => { const retained = phoneAnswerRef.current; if (retained?.card === card) keep(retained.answer) }}
+      after={<>{nrGuestLineFor(key)}{sharedReader && (cardSaveWarning || ask.cardAccountFailed(`react_${card.openedAt}`)) && card.kind !== 'ask' && card.kind !== 'define' && <nrAi.NrKeptOnDeviceLine
+        onRetrySaving={() => {
+          // Only the account copy failed (N-36): send the same versioned write again. Otherwise store it again.
+          if (!cardSaveWarning) { ask.retryCardAccountSave(`react_${card.openedAt}`); return }
+          const retained = phoneAnswerRef.current
+          if (retained?.card === card) keep(retained.answer)
+        }}
         onCopy={() => { const retained = phoneAnswerRef.current; if (retained?.answer) void navigator.clipboard?.writeText(retained.answer).catch(() => {}) }} />}</>}
       field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone'} value={draft}
         placeholder={card.kind === 'define' ? ui('nr.ai.defineAsk') : card.kind === 'ask' && !turns.length ? ui('bar.askLabel') : undefined}
