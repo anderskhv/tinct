@@ -24,9 +24,10 @@
  * on hash the same. Deleting the book (routes/userBooks.ts) or the account
  * deletes the prefix.
  *
- * Gating matches the built-in Catch me up: AI use under feature `catch_up`
- * (the allowance gate, then the shared AI spend ceiling), here for signed-in
- * owners only (an own book needs an account). Ledger rows carry the marker
+ * Gating matches the built-in Catch me up for a signed-in reader: AI use under
+ * feature `catch_up`, gated by the reader's own allowance only, never by the
+ * guest ceiling (Anders, 9 Dec 2026), here for signed-in owners only (an own
+ * book needs an account). Ledger rows carry the marker
  * book id "userbook", never the book. Logs carry token counts only.
  */
 import { RECAP_FAST_MODEL } from '../../companionModel'
@@ -55,7 +56,7 @@ import {
   type OwnCatchUpStep,
 } from '../../ownCatchUp'
 import { sha256Hex } from '../../narration/narrationCore'
-import { aiRestingBody, estimateAiCostMicros, providerRestingCause, type ReserveGuestSpend } from '../lib/aiSpend'
+import { aiRestingBody, providerRestingCause } from '../lib/aiSpend'
 import { allowanceUsedBody } from '../lib/aiAllowance'
 import { createAiMeter, ledgerGuestKey, type LedgerEnv } from '../lib/aiUsage'
 import { corsHeaders, jsonResponse } from '../lib/responses'
@@ -74,8 +75,6 @@ export type OwnCatchUpEnv = LedgerEnv & {
 export interface OwnCatchUpDeps {
   verifyUser: (env: OwnCatchUpEnv, request: Request) => Promise<{ id: string } | null>
   checkRateLimit: CheckRateLimit
-  /** The shared AI spend ceiling, as the built-in Catch me up reserves it. Absent = refused (fail closed). */
-  reserveGuestSpend?: ReserveGuestSpend
   /** The AI allowance for `catch_up`: false refuses generation (402 allowance_used). */
   allowsAi?: (request: Request) => Promise<boolean>
   fetchAnthropic?: (payload: Record<string, unknown>, apiKey: string) => Promise<Response>
@@ -93,7 +92,7 @@ export const OWN_CATCH_UP_LOOKUP_RATE_PER_MINUTE = 120
  * Requests that reach the model, per account per minute. One whole-book Summary is one request
  * per section, front and back matter included (24 for a 14-chapter Penguin edition), and the fast
  * model answers a section in a second or two: at 20 a minute the 21st section of a long book was
- * refused (13 Nov 2026). The allowance and the AI spend ceiling still bound the cost.
+ * refused (13 Nov 2026). The allowance still bounds the cost.
  */
 export const OWN_CATCH_UP_GENERATE_RATE_PER_MINUTE = 60
 /** Sent with a refused (429) request: the client waits this long and carries on with the same section. */
@@ -341,16 +340,14 @@ type ModelAnswer = { ok: true; entry: Exclude<RecapEntry, { kind: 'none' }> } | 
 
 /**
  * One model call for any of this route's entries, gated and metered exactly as the recap chain always was:
- * the per-minute limit, the allowance, the shared spend ceiling, then a `catch_up` ledger row.
+ * the per-minute limit and the reader's allowance (never the guest ceiling), then a `catch_up` ledger row.
  */
 async function askModel(request: Request, env: OwnCatchUpEnv, ctx: ExecutionContext, deps: OwnCatchUpDeps, userId: string, apiKey: string,
   input: { system: string; content: string; maxTokens: number; event: string }): Promise<ModelAnswer> {
   if (!await deps.checkRateLimit(`own-catch-up-model:${userId}`, env.RATE_LIMIT, OWN_CATCH_UP_GENERATE_RATE_PER_MINUTE)) {
     return { ok: false, response: rateLimited(request) }
   }
-  const estimate = estimateAiCostMicros({ inputChars: input.system.length + input.content.length, maxTokens: input.maxTokens })
   if (deps.allowsAi && !await deps.allowsAi(request)) return { ok: false, response: jsonResponse(allowanceUsedBody(), 402, request) }
-  if (!deps.reserveGuestSpend || !await deps.reserveGuestSpend(estimate)) return { ok: false, response: jsonResponse(aiRestingBody(deps.reserveGuestSpend ? 'guest_ceiling' : 'ceiling_unavailable'), 503, request) }
   const meter = createAiMeter(env, ctx, { userId, guest: ledgerGuestKey(request) }, { feature: 'catch_up', bookId: OWN_CATCH_UP_LEDGER_BOOK_ID, model: RECAP_FAST_MODEL })
   try {
     const response = await (deps.fetchAnthropic ?? defaultFetchAnthropic)({
