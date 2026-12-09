@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { anthropicCostUsd } from './worker/lib/aiUsage'
 import { COMPANION_MODEL, RECAP_FAST_MODEL } from './companionModel'
 import { CATCH_UP_BLOCK_LIMIT, CATCH_UP_CHAPTER_LIMIT, CATCH_UP_PROMPT_VERSION, catchUpCacheKey } from './catchUp'
 import { entryFits, entryWordCount } from './worker/lib/entryLength'
@@ -82,7 +83,7 @@ function anthropicOk(text: string) {
 }
 
 const allow = async () => true
-const spend = async () => true
+const spend = async () => ({ release: async () => {}, settle: async () => {} })
 const partOne = { bookId: 'anna', editionKey: 'original-en', unitId: 'part-part-1', bookTitle: 'Anna Karenina' }
 
 afterEach(() => { vi.unstubAllGlobals(); resetBookRetrievalCache() })
@@ -123,7 +124,7 @@ describe('POST /api/lab-catch-up', () => {
   it('rejects non-POST, missing config, bad ids and unknown units before any model call', async () => {
     const { ctx } = makeContext()
     const fetchAnthropic = vi.fn()
-    const deps = { reserveGuestSpend: spend, cache: null, fetchAnthropic }
+    const deps = { holdGuestSpend: spend, cache: null, fetchAnthropic }
     const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
     expect((await handleLabCatchUp(new Request('https://tinct.app/api/lab-catch-up'), env, ctx, allow, deps)).status).toBe(405)
     expect((await handleLabCatchUp(catchUpRequest(partOne), { ASSETS: env.ASSETS }, ctx, allow, deps)).status).toBe(503)
@@ -140,7 +141,7 @@ describe('POST /api/lab-catch-up', () => {
     const cache = fakeCache()
     const fetchAnthropic = anthropicOk('Anna arrives in the snow. Levin mows.')
     const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
-    const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+    const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({
       summary: 'Anna arrives in the snow. Levin mows.', unitId: 'part-part-1', title: 'Part 1', chapters: [1, 2], complete: true, version: CATCH_UP_PROMPT_VERSION, source: 'model',
@@ -160,7 +161,7 @@ describe('POST /api/lab-catch-up', () => {
 
     // Every later reader gets the cached recap; the model is not called again.
     const second = vi.fn()
-    const again = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic: second })
+    const again = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic: second })
     expect(await again.json()).toMatchObject({ summary: 'Anna arrives in the snow. Levin mows.', source: 'cache' })
     expect(second).not.toHaveBeenCalled()
   })
@@ -170,7 +171,7 @@ describe('POST /api/lab-catch-up', () => {
     const cache = fakeCache()
     const fetchAnthropic = anthropicOk('The races begin and Vronsky falls.')
     const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
-    const response = await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'part-part-2', throughChapter: 4 }), env, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+    const response = await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'part-part-2', throughChapter: 4 }), env, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
     expect(await response.json()).toMatchObject({ chapters: [3, 4], complete: false })
     const content = ((fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>])[0].messages as Array<{ content: string }>)[0].content
     expect(content).toContain('Vronsky falls')
@@ -185,7 +186,7 @@ describe('POST /api/lab-catch-up', () => {
     const cache = fakeCache()
     const fetchAnthropic = anthropicOk('Vronsky falls from his horse.')
     const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
-    const response = await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'ch-4' }), env, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+    const response = await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'ch-4' }), env, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
     expect(await response.json()).toMatchObject({ unitId: 'ch-4', title: 'Part 2, Chapter 2', chapters: [4], complete: true })
     const content = ((fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>])[0].messages as Array<{ content: string }>)[0].content
     expect(content).toContain('Vronsky falls')
@@ -194,7 +195,7 @@ describe('POST /api/lab-catch-up', () => {
     expect(env.ASSETS.fetched.some(path => path.endsWith('ch0003.json') || path.endsWith('ch0005.json'))).toBe(false)
     await Promise.all(pending)
     expect([...cache.entries.keys()]).toEqual([`https://tinct.app/__lab-catch-up/${CATCH_UP_PROMPT_VERSION}/anna/original-en/ch-4/end`])
-    expect((await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'ch-99' }), env, ctx, allow, { reserveGuestSpend: spend, cache: null, fetchAnthropic })).status).toBe(400)
+    expect((await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'ch-99' }), env, ctx, allow, { holdGuestSpend: spend, cache: null, fetchAnthropic })).status).toBe(400)
     expect(fetchAnthropic).toHaveBeenCalledTimes(1)
   })
 
@@ -203,7 +204,7 @@ describe('POST /api/lab-catch-up', () => {
     const cache = fakeCache()
     const fetchAnthropic = anthropicOk('The races begin; Vronsky falls.')
     const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
-    const response = await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'chs-3-4' }), env, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+    const response = await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'chs-3-4' }), env, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
     expect(response.status).toBe(200)
     expect(await response.json()).toMatchObject({ unitId: 'chs-3-4', title: 'Part 2, Chapter 1 – Part 2, Chapter 2', chapters: [3, 4], complete: true })
     expect(fetchAnthropic).toHaveBeenCalledTimes(1)
@@ -220,11 +221,11 @@ describe('POST /api/lab-catch-up', () => {
     expect([...cache.entries.keys()]).toEqual([`https://tinct.app/__lab-catch-up/${CATCH_UP_PROMPT_VERSION}/anna/original-en/chs-3-4/end`])
     // Single chapters keep the short entry prompt.
     const single = anthropicOk('Vronsky falls from his horse.')
-    await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'ch-4' }), env, ctx, allow, { reserveGuestSpend: spend, cache: null, fetchAnthropic: single })
+    await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'ch-4' }), env, ctx, allow, { holdGuestSpend: spend, cache: null, fetchAnthropic: single })
     expect((single.mock.calls[0] as unknown as [Record<string, unknown>])[0]).toMatchObject({ system: CATCH_UP_SYSTEM_PROMPT, max_tokens: CATCH_UP_MAX_TOKENS })
     // A reversed or unknown range is refused, never widened; so is one across a part (every part has its own entry).
     for (const unitId of ['chs-3-1', 'chs-1-99', 'chs-0-2', 'chs-1-3', 'chs-2-5']) {
-      expect((await handleLabCatchUp(catchUpRequest({ ...partOne, unitId }), env, ctx, allow, { reserveGuestSpend: spend, cache: null, fetchAnthropic })).status).toBe(400)
+      expect((await handleLabCatchUp(catchUpRequest({ ...partOne, unitId }), env, ctx, allow, { holdGuestSpend: spend, cache: null, fetchAnthropic })).status).toBe(400)
     }
     expect(fetchAnthropic).toHaveBeenCalledTimes(1)
   })
@@ -235,7 +236,7 @@ describe('POST /api/lab-catch-up', () => {
     const fetchAnthropic = anthropicOk('The races begin.')
     const staticFile = { version: 1, units: { 'ch-4': { summary: 'Vronsky falls from his horse at the races.' }, 'part-part-2': { summary: 'The races, the fall and a later secret.' } } }
     const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets({ staticFile }) }
-    const deps = { reserveGuestSpend: spend, cache, fetchAnthropic }
+    const deps = { holdGuestSpend: spend, cache, fetchAnthropic }
     // Reader in chapter 4: chapter 3 is served, chapter 4 and anything reaching it never are.
     expect((await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'ch-3', placeChapter: 4 }), env, ctx, allow, deps)).status).toBe(200)
     for (const unitId of ['ch-4', 'ch-5', 'chs-3-4', 'part-part-2']) {
@@ -269,14 +270,14 @@ describe('POST /api/lab-catch-up', () => {
   it('a through chapter that ends the unit is the whole unit (one cache entry)', async () => {
     const { ctx } = makeContext()
     const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
-    const response = await handleLabCatchUp(catchUpRequest({ ...partOne, throughChapter: 2 }), env, ctx, allow, { reserveGuestSpend: spend, cache: null, fetchAnthropic: anthropicOk('Whole.') })
+    const response = await handleLabCatchUp(catchUpRequest({ ...partOne, throughChapter: 2 }), env, ctx, allow, { holdGuestSpend: spend, cache: null, fetchAnthropic: anthropicOk('Whole.') })
     expect(await response.json()).toMatchObject({ chapters: [1, 2], complete: true })
   })
 
   it('uses the manifest\'s sections when it has them, and chapter units when nothing groups them', async () => {
     const { ctx } = makeContext()
     const sectioned = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets({ sections: [{ title: 'Volume 1', chapters: [1, 2, 3] }, { title: 'Volume 2', chapters: [4, 5] }] }) }
-    expect(await (await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'part-volume-1' }), sectioned, ctx, allow, { reserveGuestSpend: spend, cache: null, fetchAnthropic: anthropicOk('V1.') })).json()).toMatchObject({ chapters: [1, 2, 3], title: 'Volume 1' })
+    expect(await (await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'part-volume-1' }), sectioned, ctx, allow, { holdGuestSpend: spend, cache: null, fetchAnthropic: anthropicOk('V1.') })).json()).toMatchObject({ chapters: [1, 2, 3], title: 'Volume 1' })
   })
 
   it('a long unit reads the whole edition in one asset request instead of one per chapter', async () => {
@@ -293,7 +294,7 @@ describe('POST /api/lab-catch-up', () => {
       },
     }
     const fetchAnthropic = anthropicOk('Psalms.')
-    const response = await handleLabCatchUp(catchUpRequest({ bookId: 'bible', editionKey: 'kjv-en', unitId: 'book-psalms', throughChapter: 30 }), { ANTHROPIC_API_KEY: 'k', ASSETS: assets }, ctx, allow, { reserveGuestSpend: spend, cache: null, fetchAnthropic })
+    const response = await handleLabCatchUp(catchUpRequest({ bookId: 'bible', editionKey: 'kjv-en', unitId: 'book-psalms', throughChapter: 30 }), { ANTHROPIC_API_KEY: 'k', ASSETS: assets }, ctx, allow, { holdGuestSpend: spend, cache: null, fetchAnthropic })
     expect(await response.json()).toMatchObject({ complete: false, chapters: Array.from({ length: 30 }, (_, i) => i + 1) })
     expect(fetched.filter(path => /ch\d{4}\.json$/.test(path))).toEqual([])
     const content = ((fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>])[0].messages as Array<{ content: string }>)[0].content
@@ -307,8 +308,8 @@ describe('POST /api/lab-catch-up', () => {
     const rateLimit = vi.fn(async () => true)
     const cache = fakeCache()
     const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets({ staticFile: { version: 1, units: { 'part-part-1': { summary: 'Written by hand.' }, 'part-part-2@4': { summary: 'Partial by hand.' } } } }) }
-    expect(await (await handleLabCatchUp(catchUpRequest(partOne), env, ctx, rateLimit, { reserveGuestSpend: spend, cache, fetchAnthropic })).json()).toMatchObject({ summary: 'Written by hand.', source: 'static' })
-    expect(await (await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'part-part-2', throughChapter: 4 }), env, ctx, rateLimit, { reserveGuestSpend: spend, cache, fetchAnthropic })).json()).toMatchObject({ summary: 'Partial by hand.' })
+    expect(await (await handleLabCatchUp(catchUpRequest(partOne), env, ctx, rateLimit, { holdGuestSpend: spend, cache, fetchAnthropic })).json()).toMatchObject({ summary: 'Written by hand.', source: 'static' })
+    expect(await (await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'part-part-2', throughChapter: 4 }), env, ctx, rateLimit, { holdGuestSpend: spend, cache, fetchAnthropic })).json()).toMatchObject({ summary: 'Partial by hand.' })
     expect(env.ASSETS.fetched).toContain('/data/catch-up/anna-original-en.json')
     expect(fetchAnthropic).not.toHaveBeenCalled()
     expect(rateLimit.mock.calls.every(call => String((call as unknown[])[0]).startsWith('lab-catch-up:'))).toBe(true)
@@ -318,28 +319,28 @@ describe('POST /api/lab-catch-up', () => {
     const { ctx } = makeContext()
     const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
     const closed = vi.fn(async () => false)
-    expect((await handleLabCatchUp(catchUpRequest(partOne), env, ctx, closed, { reserveGuestSpend: spend, cache: null, fetchAnthropic: vi.fn() })).status).toBe(429)
+    expect((await handleLabCatchUp(catchUpRequest(partOne), env, ctx, closed, { holdGuestSpend: spend, cache: null, fetchAnthropic: vi.fn() })).status).toBe(429)
     expect(closed).toHaveBeenCalledWith('lab-catch-up:203.0.113.9', undefined, CATCH_UP_LOOKUP_RATE_LIMIT_PER_MINUTE)
 
     const fetchAnthropic = vi.fn()
     const modelClosed = vi.fn(async (key: string) => !key.startsWith('lab-catch-up-model:'))
-    expect((await handleLabCatchUp(catchUpRequest(partOne), env, ctx, modelClosed, { reserveGuestSpend: spend, cache: null, fetchAnthropic })).status).toBe(429)
+    expect((await handleLabCatchUp(catchUpRequest(partOne), env, ctx, modelClosed, { holdGuestSpend: spend, cache: null, fetchAnthropic })).status).toBe(429)
     expect(modelClosed).toHaveBeenCalledWith('lab-catch-up-model:203.0.113.9', undefined, CATCH_UP_GENERATE_RATE_LIMIT_PER_MINUTE)
     expect(fetchAnthropic).not.toHaveBeenCalled()
 
     // A cached recap is served even when generation is closed.
     const cache = fakeCache()
-    await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic: anthropicOk('Cached.') })
+    await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic: anthropicOk('Cached.') })
     await new Promise(resolve => setTimeout(resolve, 0))
-    expect(await (await handleLabCatchUp(catchUpRequest(partOne), env, ctx, modelClosed, { reserveGuestSpend: spend, cache, fetchAnthropic })).json()).toMatchObject({ summary: 'Cached.' })
+    expect(await (await handleLabCatchUp(catchUpRequest(partOne), env, ctx, modelClosed, { holdGuestSpend: spend, cache, fetchAnthropic })).json()).toMatchObject({ summary: 'Cached.' })
   })
 
   it('answers calmly without a model call when the signed-out ceiling is spent or unavailable', async () => {
     const { ctx } = makeContext()
     const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
     const fetchAnthropic = vi.fn()
-    for (const reserveGuestSpend of [async () => false, undefined]) {
-      const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { reserveGuestSpend, cache: null, fetchAnthropic })
+    for (const holdGuestSpend of [async () => null, undefined]) {
+      const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { holdGuestSpend, cache: null, fetchAnthropic })
       expect(response.status).toBe(503)
       expect(await response.json()).toMatchObject({ error: { type: 'ai_resting' } })
     }
@@ -349,8 +350,8 @@ describe('POST /api/lab-catch-up', () => {
   it('reserves an estimate against the ceiling before the call', async () => {
     const { ctx } = makeContext()
     const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
-    const reserve = vi.fn(async () => true)
-    await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { reserveGuestSpend: reserve, cache: null, fetchAnthropic: anthropicOk('x.') })
+    const reserve = vi.fn(async () => ({ release: async () => {}, settle: async () => {} }))
+    await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { holdGuestSpend: reserve, cache: null, fetchAnthropic: anthropicOk('x.') })
     expect(reserve).toHaveBeenCalledOnce()
     expect((reserve.mock.calls[0] as unknown as [number])[0]).toBeGreaterThan(CATCH_UP_MAX_TOKENS * 15)
   })
@@ -366,10 +367,10 @@ describe('POST /api/lab-catch-up', () => {
       vi.fn(async () => { throw new Error('network') }),
     ]
     for (const fetchAnthropic of fakes) {
-      expect((await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })).status).toBe(502)
+      expect((await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })).status).toBe(502)
     }
     const limited = vi.fn(async () => Response.json({ error: 'rate' }, { status: 429 }))
-    expect((await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic: limited })).status).toBe(503)
+    expect((await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic: limited })).status).toBe(503)
     await Promise.all(pending)
     expect(cache.entries.size).toBe(0)
   })
@@ -384,7 +385,7 @@ describe('POST /api/lab-catch-up', () => {
       const { ctx } = makeContext()
       const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
       const fetchAnthropic = toolAnswer({ nothing_to_summarise: false, summary: 'Anna arrives in the snow.' })
-      const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { reserveGuestSpend: spend, cache: null, fetchAnthropic })
+      const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { holdGuestSpend: spend, cache: null, fetchAnthropic })
       expect(await response.json()).toMatchObject({ summary: 'Anna arrives in the snow.', source: 'model' })
       const [payload] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
       expect(payload.tool_choice).toEqual({ type: 'tool', name: 'write_entry' })
@@ -396,7 +397,7 @@ describe('POST /api/lab-catch-up', () => {
       const cache = fakeCache()
       const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
       for (const fetchAnthropic of [toolAnswer({ nothing_to_summarise: true, summary: '' }), toolAnswer({ nothing_to_summarise: false, summary: complaint }), anthropicOk(complaint)]) {
-        const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+        const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
         expect(response.status).toBe(200)
         expect(await response.json()).toMatchObject({ summary: '', empty: true, unitId: 'part-part-1' })
       }
@@ -411,7 +412,7 @@ describe('POST /api/lab-catch-up', () => {
       cache.entries.set(key, JSON.stringify({ summary: complaint }))
       const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets({ staticFile: { version: 1, units: { 'part-part-1': { summary: complaint } } } }) }
       const fetchAnthropic = toolAnswer({ nothing_to_summarise: false, summary: 'Anna arrives in the snow.' })
-      const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+      const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
       expect(await response.json()).toMatchObject({ summary: 'Anna arrives in the snow.', source: 'model' })
       await Promise.all(pending)
       expect(JSON.parse(cache.entries.get(key)!)).toEqual({ summary: 'Anna arrives in the snow.' })
@@ -448,11 +449,23 @@ describe('POST /api/lab-catch-up', () => {
       const { ctx } = makeContext()
       const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
       const fetchAnthropic = vi.fn(tool(short))
-      const reserve = vi.fn(async () => true)
-      const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { reserveGuestSpend: reserve, cache: null, fetchAnthropic })
+      const reserve = vi.fn(async () => ({ release: async () => {}, settle: async () => {} }))
+      const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { holdGuestSpend: reserve, cache: null, fetchAnthropic })
       expect(await response.json()).toMatchObject({ summary: short })
       expect(fetchAnthropic).toHaveBeenCalledTimes(1)
       expect(reserve).toHaveBeenCalledTimes(1)
+    })
+
+    it('the entry and its rewrite each settle their own hold to their own cost, never counted twice', async () => {
+      const { ctx, pending } = makeContext()
+      const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
+      const fetchAnthropic = vi.fn(tool(glued)).mockImplementationOnce(tool(glued)).mockImplementationOnce(tool(short))
+      const settled: number[] = []
+      const reserve = vi.fn(async () => ({ release: async () => { settled.push(0) }, settle: async (actual: number) => { settled.push(actual) } }))
+      await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { holdGuestSpend: reserve, cache: null, fetchAnthropic })
+      await Promise.all(pending)
+      const one = anthropicCostUsd(RECAP_FAST_MODEL, { input_tokens: 300, output_tokens: 60 }) * 1_000_000
+      expect(settled.map(Math.ceil).sort()).toEqual([Math.ceil(one), Math.ceil(one)])
     })
 
     it('an overlong entry gets ONE corrective call with its length and the draft only; the rewrite is shown and cached', async () => {
@@ -460,8 +473,8 @@ describe('POST /api/lab-catch-up', () => {
       const cache = fakeCache()
       const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
       const fetchAnthropic = vi.fn(tool(glued)).mockImplementationOnce(tool(glued)).mockImplementationOnce(tool(short))
-      const reserve = vi.fn(async () => true)
-      const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { reserveGuestSpend: reserve, cache, fetchAnthropic })
+      const reserve = vi.fn(async () => ({ release: async () => {}, settle: async () => {} }))
+      const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { holdGuestSpend: reserve, cache, fetchAnthropic })
       expect(await response.json()).toMatchObject({ summary: short, source: 'model' })
       expect(fetchAnthropic).toHaveBeenCalledTimes(2)
       expect(reserve).toHaveBeenCalledTimes(2)
@@ -481,14 +494,14 @@ describe('POST /api/lab-catch-up', () => {
       const { ctx } = makeContext()
       const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
       const stillLong = `${short} Eleazar dies rather than eat pork.`
-      const cases: Array<{ second: () => Promise<Response>; reserve: () => Promise<boolean>; expected: string; calls: number }> = [
-        { second: tool(stillLong), reserve: async () => true, expected: short, calls: 2 },
-        { second: async () => Response.json({ error: 'overloaded' }, { status: 529 }), reserve: async () => true, expected: 'The Jews in Jerusalem send greetings to their kin in Egypt. Jeremiah is said to have hidden the ark in a cave.', calls: 2 },
-        { second: async () => { throw new Error('network') }, reserve: async () => true, expected: 'The Jews in Jerusalem send greetings to their kin in Egypt. Jeremiah is said to have hidden the ark in a cave.', calls: 2 },
+      const cases: Array<{ second: () => Promise<Response>; reserve: () => Promise<{ release: () => Promise<void>; settle: () => Promise<void> } | null>; expected: string; calls: number }> = [
+        { second: tool(stillLong), reserve: async () => ({ release: async () => {}, settle: async () => {} }), expected: short, calls: 2 },
+        { second: async () => Response.json({ error: 'overloaded' }, { status: 529 }), reserve: async () => ({ release: async () => {}, settle: async () => {} }), expected: 'The Jews in Jerusalem send greetings to their kin in Egypt. Jeremiah is said to have hidden the ark in a cave.', calls: 2 },
+        { second: async () => { throw new Error('network') }, reserve: async () => ({ release: async () => {}, settle: async () => {} }), expected: 'The Jews in Jerusalem send greetings to their kin in Egypt. Jeremiah is said to have hidden the ark in a cave.', calls: 2 },
       ]
       for (const item of cases) {
         const fetchAnthropic = vi.fn(item.second).mockImplementationOnce(tool(glued))
-        const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { reserveGuestSpend: item.reserve, cache: null, fetchAnthropic })
+        const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { holdGuestSpend: item.reserve, cache: null, fetchAnthropic })
         const { summary } = await response.json() as { summary: string }
         expect(summary).toBe(item.expected)
         expect(entryFits(summary, CATCH_UP_BLOCK_LIMIT)).toBe(true)
@@ -497,7 +510,7 @@ describe('POST /api/lab-catch-up', () => {
       // The spend ceiling refuses the correction: no second call, the draft trimmed.
       let reserved = 0
       const fetchAnthropic = vi.fn(tool(glued))
-      const response = await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'ch-4' }), env, ctx, allow, { reserveGuestSpend: async () => ++reserved === 1, cache: null, fetchAnthropic })
+      const response = await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'ch-4' }), env, ctx, allow, { holdGuestSpend: async () => ++reserved === 1 ? ({ release: async () => {}, settle: async () => {} }) : null, cache: null, fetchAnthropic })
       expect(await response.json()).toMatchObject({ summary: 'The Jews in Jerusalem send greetings to their kin in Egypt.' })
       expect(fetchAnthropic).toHaveBeenCalledTimes(1)
     })
@@ -507,7 +520,7 @@ describe('POST /api/lab-catch-up', () => {
       const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
       const two = 'Vronsky falls from his horse. Anna gives herself away.'
       const fetchAnthropic = vi.fn(tool('Vronsky falls at the races and Anna gives herself away.')).mockImplementationOnce(tool(two))
-      const response = await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'ch-4' }), env, ctx, allow, { reserveGuestSpend: spend, cache: null, fetchAnthropic })
+      const response = await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'ch-4' }), env, ctx, allow, { holdGuestSpend: spend, cache: null, fetchAnthropic })
       expect(await response.json()).toMatchObject({ summary: 'Vronsky falls at the races and Anna gives herself away.' })
       expect(String(((fetchAnthropic.mock.calls[1] as unknown as [Record<string, unknown>])[0].messages as Array<{ content: string }>)[0].content)).toContain('one sentence of at most 25 words')
     })
@@ -532,7 +545,7 @@ describe('POST /api/lab-catch-up', () => {
     cache.entries.set('https://tinct.app/__lab-catch-up/catch-up-v4/anna/original-en/part-part-1/end', JSON.stringify({ summary: 'An old, long entry.' }))
     const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
     const fetchAnthropic = anthropicOk('Anna arrives in the snow.')
-    const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+    const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
     expect(await response.json()).toMatchObject({ summary: 'Anna arrives in the snow.', source: 'model' })
   })
 
@@ -541,7 +554,7 @@ describe('POST /api/lab-catch-up', () => {
     vi.stubGlobal('fetch', globalFetch)
     const { ctx } = makeContext()
     const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
-    const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { reserveGuestSpend: spend, cache: null })
+    const response = await handleLabCatchUp(catchUpRequest(partOne), env, ctx, allow, { holdGuestSpend: spend, cache: null })
     expect(await response.json()).toMatchObject({ summary: 'via global fetch' })
     expect((globalFetch.mock.calls[0] as unknown as [string])[0]).toBe('https://api.anthropic.com/v1/messages')
   })
@@ -555,8 +568,8 @@ describe('Catch me up in the reader\'s language (Danish step 1, 1 Dec 2026)', ()
     const cache = fakeCache()
     const fetchAnthropic = anthropicOk('Anna ankommer i sneen.')
     const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
-    await handleLabCatchUp(catchUpRequest(danishPart), env, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
-    await handleLabCatchUp(catchUpRequest({ ...danishPart, editionKey: 'modern-en' }), env, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+    await handleLabCatchUp(catchUpRequest(danishPart), env, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
+    await handleLabCatchUp(catchUpRequest({ ...danishPart, editionKey: 'modern-en' }), env, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
     const [danish] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
     const [english] = fetchAnthropic.mock.calls[1] as unknown as [Record<string, unknown>]
     expect(danish.system).toBe(`${CATCH_UP_BLOCK_SYSTEM_PROMPT}\nReply language: Danish. Write every answer in Danish, whatever the language of the book, the passage or the question, unless the reader explicitly asks for another language in this conversation. Simplify gives plain, everyday Danish. Keep structured response keys, JSON field names and any required output format unchanged.`)
@@ -577,7 +590,7 @@ describe('Catch me up in the reader\'s language (Danish step 1, 1 Dec 2026)', ()
     const cache = fakeCache()
     cache.entries.set(`https://tinct.app/__lab-catch-up/${CATCH_UP_PROMPT_VERSION}/apology/modern-da/part-part-1/end`, JSON.stringify({ summary: 'Anna arrives in the snow.' }))
     const fetchAnthropic = anthropicOk('Anna ankommer i sneen.')
-    const response = await handleLabCatchUp(catchUpRequest(danishPart), { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+    const response = await handleLabCatchUp(catchUpRequest(danishPart), { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
     expect(await response.json()).toMatchObject({ summary: 'Anna ankommer i sneen.', source: 'model' })
   })
 
@@ -585,9 +598,26 @@ describe('Catch me up in the reader\'s language (Danish step 1, 1 Dec 2026)', ()
     const { ctx } = makeContext()
     const assets = fakeAssets({ staticFile: { version: 1, units: { 'part-part-1': { summary: 'Prewritten in English.' } } } })
     const fetchAnthropic = anthropicOk('Anna ankommer i sneen.')
-    const english = await handleLabCatchUp(catchUpRequest({ ...partOne }), { ANTHROPIC_API_KEY: 'k', ASSETS: assets }, ctx, allow, { reserveGuestSpend: spend, cache: null, fetchAnthropic })
+    const english = await handleLabCatchUp(catchUpRequest({ ...partOne }), { ANTHROPIC_API_KEY: 'k', ASSETS: assets }, ctx, allow, { holdGuestSpend: spend, cache: null, fetchAnthropic })
     expect(await english.json()).toMatchObject({ source: 'static' })
-    const danish = await handleLabCatchUp(catchUpRequest({ ...partOne, ai: { replyLanguage: 'da' } }), { ANTHROPIC_API_KEY: 'k', ASSETS: assets }, ctx, allow, { reserveGuestSpend: spend, cache: null, fetchAnthropic })
+    const danish = await handleLabCatchUp(catchUpRequest({ ...partOne, ai: { replyLanguage: 'da' } }), { ANTHROPIC_API_KEY: 'k', ASSETS: assets }, ctx, allow, { holdGuestSpend: spend, cache: null, fetchAnthropic })
     expect(await danish.json()).toMatchObject({ summary: 'Anna ankommer i sneen.', source: 'model' })
+  })
+})
+
+describe('signed-out ceiling: real-cost settlement (9 Dec 2026)', () => {
+  it('settles the entry\'s hold to its metered cost, and gives it all back when the call fails', async () => {
+    const settled: number[] = []
+    const hold = vi.fn(async () => ({ release: async () => { settled.push(0) }, settle: async (actual: number) => { settled.push(actual) } }))
+    const env = { ANTHROPIC_API_KEY: 'k', ASSETS: fakeAssets() }
+    const ok = makeContext()
+    expect((await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'ch-4' }), env, ok.ctx, allow, { holdGuestSpend: hold, cache: null, fetchAnthropic: anthropicOk('Short.') })).status).toBe(200)
+    await Promise.all(ok.pending)
+    expect(settled).toEqual([anthropicCostUsd(RECAP_FAST_MODEL, { input_tokens: 900, output_tokens: 80 }) * 1_000_000])
+    settled.length = 0
+    const failed = makeContext()
+    expect((await handleLabCatchUp(catchUpRequest({ ...partOne, unitId: 'ch-4' }), env, failed.ctx, allow, { holdGuestSpend: hold, cache: null, fetchAnthropic: vi.fn(async () => { throw new Error('network') }) })).status).toBe(502)
+    await Promise.all(failed.pending)
+    expect(settled).toEqual([0])
   })
 })

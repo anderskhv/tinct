@@ -1,5 +1,5 @@
 import { consumeDismissGesture } from '../utils/consumeDismissGesture'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Ref, type MutableRefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Ref, type MutableRefObject, type ReactNode } from 'react'
 import { LAB_DESKTOP_PANES, labVoicePhaseLabel } from './labChrome'
 import { LabWait } from './LabWait'
 import { useReaderWindow } from './useReaderWindow'
@@ -36,7 +36,8 @@ interface LabAskPaneProps {
   /** Absent: no voice conversation is offered (a reader's own book). */
   onVoiceMode?: () => void
   onRetry?: () => void
-  notice?: string | null
+  /** A string, or the reader's own node (a spent guest day's line with its sign-in link). */
+  notice?: ReactNode
   onDone?: () => void
   phoneSheet?: boolean
   embeddedPhoneCard?: boolean
