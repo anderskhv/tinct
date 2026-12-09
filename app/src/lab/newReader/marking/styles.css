@@ -692,3 +692,10 @@
 [data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"])) :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { opacity: .78; }
 @media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: none; } }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: none; }
+
+/* A saved AI card's passage: a thin underline in the AI's ink (rule 5.5; tokens --nr-note-ai-underline; F018, F021). The
+   first word's mark draws it under its text; each later word (data-nr-ai) under its space and text. */
+[data-new-reader="1"] .lab[data-new-reader="1"] :is([data-nr-ai], .nr-ai-first) {
+  /* !important: production's word paints its own (empty) background image over every word. */
+  background-image: linear-gradient(transparent 90%, var(--nr-note-ai-underline) 90%, var(--nr-note-ai-underline) 96%, transparent 96%) !important;
+}
