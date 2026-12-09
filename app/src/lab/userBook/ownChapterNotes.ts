@@ -18,7 +18,7 @@ import { apiUrl } from '../../utils/apiUrl'
 import { internalTrafficHeaders } from '../../utils/internalTraffic'
 import { readableParagraph } from '../labFigures'
 import { isAllowanceUsedResponse } from '../labAiAllowance'
-import { AI_RESTING_ERROR_TYPE, labChatErrorType, readAnthropicResponse } from '../labCompanion'
+import { aiRefusalOfResponse, readAnthropicResponse } from '../labCompanion'
 import type { ChapterNotesResult } from '../labChapterNotes'
 
 /** What an own book's chapter note is made from: all of it on this device. */
@@ -142,7 +142,7 @@ export async function fetchOwnChapterNotes(kind: OwnChapterNotesKind, source: Ow
     const response = await fetchImpl(apiUrl(token ? '/api/chat' : '/api/lab-chat'), { method: 'POST', headers, body: JSON.stringify(ownChapterNotesBody(kind, source)) })
     if (!response.ok) {
       if (await isAllowanceUsedResponse(response.clone())) return { ok: false, status: response.status, allowanceUsed: true }
-      if (response.status === 503 && await labChatErrorType(response) === AI_RESTING_ERROR_TYPE) return { ok: false, status: response.status, resting: true }
+      if (response.status === 503) { const refusal = await aiRefusalOfResponse(response); if (refusal) return { ok: false, status: response.status, ...(refusal === 'guest' ? { guest: true as const } : { resting: true as const }) } }
       return { ok: false, status: response.status }
     }
     const text = await readAnthropicResponse(response)
