@@ -31,6 +31,8 @@ export interface NrNoteCardProps {
   onClose: () => void
   onDelete: () => void
   onAsk?: () => void
+  /** S7 (rule 15.9; F296): "made in the original · 1851" when the note was written in another edition. */
+  madeIn?: string | null
 }
 
 const CARD_W = 400
@@ -156,6 +158,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
       </div>
       <div className="nr-note-body">
         <div ref={field} className="nr-note-input" data-testid="nr-card-input" data-placeholder={t('note.placeholder')} aria-label={t('nr.note.label' as ReaderCopyKey)} />
+        {props.madeIn && <p className="nr-card-made-in" data-testid="nr-card-made-in">{props.madeIn}</p>}
       </div>
       <div className="nr-note-tools" data-testid="nr-note-tools" role="toolbar" aria-label={t('note.format' as ReaderCopyKey)}>
         <button type="button" className="nr-note-tool is-bold" data-testid="nr-note-tool" data-tool="bold" aria-label={t('note.bold' as ReaderCopyKey)} onPointerDown={hold} onMouseDown={hold} onClick={run('bold')}>B</button>

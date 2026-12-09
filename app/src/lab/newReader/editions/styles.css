@@ -386,3 +386,5 @@
 [data-new-reader="1"] .nr-s-plays .nr-s-row.is-option { min-height: 46px; } /* as the Font and Alignment rows (F177) */
 [data-new-reader="1"] .nr-s-plays .nr-s-row.is-option[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: var(--nr-accent); font-size: 16px; }
 
+/* A note shown in another edition (F296). */
+[data-new-reader="1"] .nr-card-made-in { margin: 6px 0 0; font: italic 400 13.5px var(--nr-font-book); color: var(--nr-meta); }
