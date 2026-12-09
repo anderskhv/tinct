@@ -125,18 +125,26 @@ function initScript({ book, start, edition, trialSeconds }) {
       queueMicrotask(() => { for (const type of ['loadstart', 'durationchange', 'loadedmetadata', 'loadeddata', 'progress', 'canplay', 'canplaythrough']) this.dispatchEvent(new Event(type)) })
     }
     get currentSrc() { return this._src }
+    // The clock follows the wall clock (×window.__audioRate): headless WebKit can hold back an idle page's timers for
+    // seconds (a short clip that paints no word, such as a chapter's spoken title, left it idle), so `look` also steps it.
+    _step() {
+      if (this.paused) return
+      const now = performance.now(), elapsed = Math.max(0, now - (this._last ?? now)) / 1000
+      this._last = now
+      this.currentTime = Math.min(this.duration, this.currentTime + elapsed * this.playbackRate * (window.__audioRate || 1))
+      this.dispatchEvent(new Event('timeupdate')); this.dispatchEvent(new Event('progress'))
+      if (this.currentTime >= this.duration) {
+        this.paused = true; this.ended = true; clearInterval(this._timer)
+        this.dispatchEvent(new Event('pause')); this.dispatchEvent(new Event('ended'))
+      }
+    }
     play() {
       this.paused = false; this.ended = false
       clearInterval(this._timer)
-      this._timer = setInterval(() => {
-        if (this.paused) return
-        this.currentTime = Math.min(this.duration, this.currentTime + 0.1 * this.playbackRate * (window.__audioRate || 1))
-        this.dispatchEvent(new Event('timeupdate')); this.dispatchEvent(new Event('progress'))
-        if (this.currentTime >= this.duration) {
-          this.paused = true; this.ended = true; clearInterval(this._timer)
-          this.dispatchEvent(new Event('pause')); this.dispatchEvent(new Event('ended'))
-        }
-      }, 100)
+      this._last = performance.now()
+      ;(window.__players ||= new Set()).add(this)
+      window.__pumpAudio = () => { for (const player of window.__players) player._step() }
+      this._timer = setInterval(() => this._step(), 100)
       queueMicrotask(() => { this.dispatchEvent(new Event('play')); this.dispatchEvent(new Event('playing')) })
       return Promise.resolve()
     }
@@ -199,6 +207,7 @@ async function openReader(context, query = '') {
 
 /** The voice's word (painted as current), the reading place on screen, and the place this device has saved. */
 const look = page => page.evaluate(book => {
+  window.__pumpAudio?.()
   const lab = document.querySelector('[data-testid="lab-root"]')
   const current = [...document.querySelectorAll('[data-testid="lab-word"].is-current')].find(word => word.getBoundingClientRect().height > 0) || document.querySelector('[data-testid="lab-word"].is-current')
   const saved = JSON.parse(localStorage.getItem('tinct-lab-position') || 'null')?.books?.[book]
@@ -215,6 +224,9 @@ const waitFor = async (page, test, timeout = 4000) => {
   const start = Date.now()
   let last
   while (Date.now() - start < timeout) { last = await look(page); if (test(last)) return last; await page.waitForTimeout(80) }
+  // Headless WebKit can hold a page busy for seconds right after Play: a look that returned past the deadline gets a
+  // second (the clock is stepped by `look`) to show what the page did once it could move again.
+  for (let i = 0; i < 10 && !test(last); i += 1) { await page.waitForTimeout(100); last = await look(page) }
   return last
 }
 /** Words from `from` on to `to` in chapter 4 (negative when `to` is earlier). */
