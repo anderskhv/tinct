@@ -291,7 +291,9 @@ export interface AiMeter {
   sourceSearch(usage: OpenAiUsage | undefined, searches: number): void
 }
 
-export function createAiMeter(env: LedgerEnv, ctx: WaitUntil | undefined, identity: AiIdentity, options: { feature: AiFeature; bookId?: string | null; model: string }): AiMeter {
+export function createAiMeter(env: LedgerEnv, ctx: WaitUntil | undefined, identity: AiIdentity, options: { feature: AiFeature; bookId?: string | null; model: string; onCostUsd?: (usd: number) => void }): AiMeter {
+  // The same cost the ledger stores, handed to the caller as it is metered (a signed-out request settles its guest hold with it).
+  const counted = (usd: number) => { try { options.onCostUsd?.(usd) } catch { /* never fails a request */ } return usd }
   return {
     anthropic(usage, model = options.model, call) {
       if (!usage) return
@@ -299,7 +301,7 @@ export function createAiMeter(env: LedgerEnv, ctx: WaitUntil | undefined, identi
         feature: call?.neverCharged ? 'explain_speculative' : options.feature, provider: 'anthropic', model, book_id: options.bookId ?? null,
         input_tokens: usage.input_tokens ?? 0, output_tokens: usage.output_tokens ?? 0,
         cache_read_tokens: usage.cache_read_input_tokens ?? 0, cache_write_tokens: usage.cache_creation_input_tokens ?? 0,
-        cost_usd: anthropicCostUsd(model, usage),
+        cost_usd: counted(anthropicCostUsd(model, usage)),
       })
     },
     sourceSearch(usage, searches) {
@@ -307,7 +309,7 @@ export function createAiMeter(env: LedgerEnv, ctx: WaitUntil | undefined, identi
         feature: 'source_search', provider: 'openai', model: 'gpt-4.1', book_id: options.bookId ?? null,
         input_tokens: usage?.input_tokens ?? 0, output_tokens: usage?.output_tokens ?? 0,
         cache_read_tokens: usage?.input_tokens_details?.cached_tokens ?? 0,
-        cost_usd: sourceSearchCostUsd(usage, searches),
+        cost_usd: counted(sourceSearchCostUsd(usage, searches)),
       })
     },
   }

@@ -85,7 +85,7 @@ describe('voice session route (Grok native speech-to-speech)', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {})
     const response = await handleLabVoiceSession(voiceRequest(), { XAI_API_KEY: env.XAI_API_KEY }, async () => true, async () => null)
     expect(response.status).toBe(503)
-    expect(await response.json()).toEqual({ error: 'AI is resting — try again later.', code: 'ai_resting' })
+    expect(await response.json()).toEqual({ error: 'Free AI for guests is used up for today. Sign in to keep going.', code: 'ai_resting', cause: 'guest_ceiling' })
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -197,7 +197,7 @@ describe('voice session route (Grok native speech-to-speech)', () => {
       const response = await handleVoiceSession(voiceRequest(), { XAI_API_KEY: env.XAI_API_KEY }, ctx, async () => ({ id: userId, email: 'reader@example.com' }), async () => true)
       expect(response.status).toBe(503)
       const body = await response.json() as { error: string; code: string }
-      expect(body).toEqual({ error: 'AI is resting — try again later.', code: 'ai_resting' })
+      expect(body).toEqual({ error: 'AI is resting — try again later.', code: 'ai_resting', cause: status === 429 ? 'provider_rate_limit' : 'provider_budget' })
       expect(JSON.stringify(body)).not.toContain('xai-test-key')
     }
   })

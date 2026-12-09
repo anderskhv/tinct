@@ -1,4 +1,4 @@
-import { AI_RESTING_MESSAGE, AI_RESTING_TYPE } from '../lib/aiSpend'
+import { aiRestingCodeBody, providerRestingCause } from '../lib/aiSpend'
 import { isProviderBudgetError } from '../lib/chatUpstream'
 import { jsonResponse } from '../lib/responses'
 import { isValidUUID } from '../lib/security'
@@ -147,7 +147,7 @@ export async function handleDictation(
       const message = typeof data.error === 'string' ? data.error : data.error?.message
       logDictationFailure(response.status, `provider: ${message || 'no text'}`)
       if (response.status === 402 || response.status === 429 || isProviderBudgetError(response.status, data)) {
-        return jsonResponse({ error: AI_RESTING_MESSAGE, code: AI_RESTING_TYPE }, 503, request)
+        return jsonResponse(aiRestingCodeBody(providerRestingCause(response.status)), 503, request)
       }
       return jsonResponse({ error: 'Could not transcribe the recording.' }, 502, request)
     }
