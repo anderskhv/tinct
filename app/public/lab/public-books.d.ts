@@ -65,9 +65,10 @@ export const PUBLIC_BOOKS_INDEX_URL: string
 export const PUBLIC_BOOKS_INDEX_FETCH: RequestInit
 export const PUBLIC_BOOK_SLUG: RegExp
 export const PUBLIC_BOOK_SLUG_TITLE_CHARS: number
+export const PUBLIC_BOOK_SLUG_TITLE_WORDS: number
 export const RESERVED_READ_SLUGS: readonly string[]
 export function slugWords(text: unknown): string
-export function publicBookSlug(title: string): string
+export function publicBookSlug(title: string, author?: string): string
 export function authorSurnameSlug(author: string): string
 export interface SlugBook { id: string; title: string; author?: string }
 export function publicBookSlugCandidates(book: SlugBook): string[]

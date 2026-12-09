@@ -65,18 +65,45 @@ describe('slug making', () => {
     expect(publicBookSlug('Les Misérables')).toBe('les-miserables')
     expect(publicBookSlug('A Doll\'s House')).toBe('a-dolls-house')
     expect(publicBookSlug('A Room of One’s Own')).toBe('a-room-of-ones-own')
-    expect(publicBookSlug('Essays — First Series')).toBe('essays-first-series')
-    expect(publicBookSlug('Three Men in a Boat (to Say Nothing of the Dog)')).toBe('three-men-in-a-boat-to-say-nothing-of-the-dog')
-    expect(publicBookSlug('Ørsted & Æsir: Straße til Łódź')).toBe('orsted-and-aesir-strasse-til-lodz')
+    expect(publicBookSlug('Ørsted & Æsir Straße til Łódź')).toBe('orsted-and-aesir-strasse-til-lodz')
     expect(publicBookSlug('The three musketeers')).toBe('the-three-musketeers')
+    expect(publicBookSlug('Thoughts on the Education of Daughters')).toBe('thoughts-on-the-education-of-daughters')
     expect(slugWords('  --Ἰλιάς-- ')).toBe('')
   })
 
-  it('cuts a long title between words, at most 72 characters', () => {
-    const slug = publicBookSlug('Clarissa Harlowe; or the history of a young lady — Volume 1, comprehending the most important concerns of private life')
-    expect(slug.length).toBeLessThanOrEqual(72)
-    expect(slug).toBe('clarissa-harlowe-or-the-history-of-a-young-lady-volume-1-comprehending')
-    expect(slug.endsWith('-')).toBe(false)
+  it('the main title only: the subtitle goes at a colon, semicolon, bracket, spaced dash or joiner', () => {
+    expect(publicBookSlug('A Christmas Carol in Prose; Being a Ghost Story of Christmas')).toBe('a-christmas-carol')
+    expect(publicBookSlug('Concerning Christian Liberty; with Letter of Martin Luther to Pope Leo X.')).toBe('concerning-christian-liberty')
+    expect(publicBookSlug('Minor Dialogues, Together With the Dialogue on Clemency')).toBe('minor-dialogues')
+    expect(publicBookSlug('Three Men in a Boat (to Say Nothing of the Dog)')).toBe('three-men-in-a-boat')
+    expect(publicBookSlug('Shakespeare\'s Sonnets (1923) Yale')).toBe('shakespeares-sonnets')
+    expect(publicBookSlug('Frankenstein, or the Modern Prometheus')).toBe('frankenstein')
+    expect(publicBookSlug('Ivanhoe: A Romance')).toBe('ivanhoe')
+    expect(publicBookSlug('Essays of Michel de Montaigne — Complete')).toBe('essays-of-michel-de-montaigne')
+    // "Being" and "or" inside a main title are not joiners.
+    expect(publicBookSlug('The Importance of Being Earnest')).toBe('the-importance-of-being-earnest')
+    expect(publicBookSlug('War and Peace')).toBe('war-and-peace')
+  })
+
+  it('keeps a volume the title names', () => {
+    expect(publicBookSlug('Clarissa Harlowe; or the history of a young lady — Volume 1')).toBe('clarissa-harlowe-volume-1')
+    expect(publicBookSlug('The History of England, Vol. III: From Charles II')).toBe('the-history-of-england-volume-iii')
+    expect(publicBookSlug('Henry IV, Part 2')).toBe('henry-iv-part-2')
+  })
+
+  it('at most about six words and 40 characters, cut between words at a phrase break, never ending on a small word', () => {
+    expect(publicBookSlug('Seneca\'s Morals of a Happy Life, Benefits, Anger and Clemency')).toBe('senecas-morals')
+    const long = publicBookSlug('An Inquiry into the Nature and Causes of the Wealth of Nations')
+    expect(long).toBe('an-inquiry-into-the-nature')
+    for (const title of ['Seneca\'s Morals of a Happy Life, Benefits, Anger and Clemency', 'An Inquiry into the Nature and Causes of the Wealth of Nations', 'Supercalifragilisticexpialidociousness Unabridged Extraordinarily']) {
+      const slug = publicBookSlug(title)
+      expect(slug.length).toBeLessThanOrEqual(40)
+      expect(slug.split('-').length).toBeLessThanOrEqual(6)
+      expect(slug).not.toMatch(/-(?:of|the|a|and|in|to)$|-$/)
+    }
+    // A title that ends with its author's name keeps it.
+    expect(publicBookSlug('The Complete Works of William Shakespeare', 'William Shakespeare')).toBe('the-complete-works-of-william-shakespeare')
+    expect(publicBookSlug('The Complete Works of William Shakespeare')).toBe('the-complete-works')
   })
 
   it('the surname is the first credited author\'s last name', () => {

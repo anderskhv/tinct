@@ -535,15 +535,17 @@ export const PUBLIC_BOOKS_INDEX_URL = '/api/public-books'
 export const PUBLIC_BOOKS_INDEX_FETCH = Object.freeze({ cache: 'no-cache' })
 
 // ---- Readable links (Anders, 9 Dec 2026) ----
-// An added book's link is /read/<slug>, made once from its catalogue title when it is added
-// ("Institutes of the Christian Religion" → /read/institutes-of-the-christian-religion), stored
+// An added book's link is /read/<slug>, made once from the main title of its catalogue title when
+// it is added ("Institutes of the Christian Religion" → /read/institutes-of-the-christian-religion,
+// "A Christmas Carol in Prose; Being a Ghost Story of Christmas" → /read/a-christmas-carol), stored
 // with its catalogue entry and never changed after. /read/<pd-id> redirects there for good.
 // Added books stay out of search: no sitemap, no llms.txt, noindex (the allowlist, docs/cmo-memory.md).
 
 /** A slug's shape: lowercase ASCII words joined by single hyphens. */
 export const PUBLIC_BOOK_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-/** The longest title part of a slug; the author's surname and a suffix may follow it. */
-export const PUBLIC_BOOK_SLUG_TITLE_CHARS = 72
+/** The longest title part of a slug, in characters and words; a volume, the author's surname and a suffix may follow it. */
+export const PUBLIC_BOOK_SLUG_TITLE_CHARS = 40
+export const PUBLIC_BOOK_SLUG_TITLE_WORDS = 6
 /** Words a slug never is: other /read/ addresses (/read/shelf/…, the hub). */
 export const RESERVED_READ_SLUGS = Object.freeze(['shelf', 'index'])
 const SLUG_FOLDS = { 'ø': 'o', 'æ': 'ae', 'œ': 'oe', 'ß': 'ss', 'đ': 'd', 'ł': 'l', 'þ': 'th', 'ð': 'd', 'ı': 'i' }
@@ -556,17 +558,56 @@ export function slugWords(text) {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 }
 
-/** At most `max` characters, cut between words. */
-function clipSlug(slug, max) {
-  if (slug.length <= max) return slug
-  const cut = slug.slice(0, max + 1)
-  const at = cut.lastIndexOf('-')
-  return (at > 0 ? cut.slice(0, at) : slug.slice(0, max)).replace(/-+$/g, '')
+/**
+ * Where a subtitle starts: a colon, semicolon or bracket, a spaced dash, or a joiner
+ * ("…, or …", "… or the …", "…, Being …", "… Together With …", "… with Letter …", "… in Prose").
+ */
+const SUBTITLE = /\s*[:;([]|\s[—–-]\s|,\s*or\b|\s+or,?\s+the\s|,\s*being\s|,?\s+together\s+with\s|\s+with\s+(?:a\s+)?letters?\b|\s+in\s+prose\b/i
+/** A volume the title names ("— Volume 1", "Vol. II", "Part Two"): kept in the slug. */
+const VOLUME = /\b(vol\.?|volume|part)\s+(\d{1,3}|[ivxlc]{1,6}|one|two|three|four|five|six|seven|eight|nine|ten)\b/i
+/** Words a shortened slug never ends on; a slug is shortened at a phrase break before one. */
+const SLUG_SMALL = new Set(['a', 'an', 'the', 'of', 'and', 'or', 'in', 'on', 'at', 'to', 'for', 'with', 'by', 'from', 'into', 'upon', 'as', 'its', 'his', 'her', 'their'])
+
+const slugFits = words => words.length <= PUBLIC_BOOK_SLUG_TITLE_WORDS && words.join('-').length <= PUBLIC_BOOK_SLUG_TITLE_CHARS
+function trimSmall(words) {
+  const out = words.slice()
+  while (out.length > 1 && SLUG_SMALL.has(out[out.length - 1])) out.pop()
+  return out
 }
 
-/** The title part of an added book's slug. */
-export function publicBookSlug(title) {
-  return clipSlug(slugWords(title), PUBLIC_BOOK_SLUG_TITLE_CHARS)
+/**
+ * The title part of an added book's slug: the main title only (no subtitle), at most about six
+ * words and 40 characters, cut between words at a phrase break, with any volume kept:
+ * "Clarissa Harlowe; or the history of a young lady — Volume 1" → clarissa-harlowe-volume-1,
+ * "Seneca's Morals of a Happy Life, Benefits, Anger and Clemency" → senecas-morals.
+ * A title that ends with its author's name ("The Complete Works of William Shakespeare") keeps the name.
+ */
+export function publicBookSlug(title, author = '') {
+  const text = String(title ?? '').trim()
+  const cut = text.search(SUBTITLE)
+  const volume = text.match(VOLUME)
+  const volumeWords = volume ? [/^vol/i.test(volume[1]) ? 'volume' : volume[1].toLowerCase(), slugWords(volume[2])] : []
+  // The volume is written once, at the end, in one form ("Vol. III" → volume-iii).
+  const main = (cut > 0 ? text.slice(0, cut) : text).replace(VOLUME, ' ')
+  let words = slugWords(main).split('-').filter(Boolean)
+  if (!slugFits(words)) {
+    const name = slugWords(String(author ?? '').split(/[,;&]| and /)[0]).split('-').filter(Boolean)
+    const endsWithName = name.length > 1 && words.slice(-name.length).join('-') === name.join('-')
+    const keep = endsWithName && words.length <= PUBLIC_BOOK_SLUG_TITLE_WORDS + 2 && words.join('-').length <= PUBLIC_BOOK_SLUG_TITLE_CHARS + 10
+    if (!keep) {
+      // The longest start that fits and stops at a phrase break (before a small word); else the longest that fits.
+      let best = 0
+      for (let k = 1; k < words.length && slugFits(words.slice(0, k)); k++) {
+        if (SLUG_SMALL.has(words[k]) && trimSmall(words.slice(0, k)).some(word => !SLUG_SMALL.has(word))) best = k
+      }
+      let k = best
+      if (!k) { k = 1; while (k < words.length && slugFits(words.slice(0, k + 1))) k++ }
+      words = trimSmall(words.slice(0, k))
+      // One very long word: cut to the limit.
+      if (words.join('-').length > PUBLIC_BOOK_SLUG_TITLE_CHARS) words = [words.join('-').slice(0, PUBLIC_BOOK_SLUG_TITLE_CHARS).replace(/-+$/g, '')]
+    }
+  }
+  return [...words, ...(words.length ? volumeWords : [])].join('-')
 }
 
 /** The first credited author's surname as slug words ("Alexandre Dumas, Auguste Maquet" → dumas). */
@@ -582,7 +623,7 @@ export function authorSurnameSlug(author) {
  * starts from the surname, and a book with neither from its id.
  */
 export function publicBookSlugCandidates({ id, title, author }) {
-  const base = publicBookSlug(title)
+  const base = publicBookSlug(title, author)
   const surname = authorSurnameSlug(author)
   const first = base || surname || String(id ?? '').replace(/^pd-/, '')
   const second = base && surname && base !== surname && !base.endsWith(`-${surname}`) ? `${base}-${surname}` : first
