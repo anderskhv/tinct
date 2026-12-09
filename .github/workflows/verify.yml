@@ -592,7 +592,7 @@ jobs:
       # on the prepared checks the owner is asked to correct (S4-questions.md Q-S4-17, Q-S4-18, Q-S4-27).
       - name: Compare S4 (AI cards, chat, Talk, settings, allowance)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
-        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F055,F056,F057,F059,F060,F062,F092,F188,F189,F190,F196,F203,F204,F205,F206,F207,F208,F257,F260,F281,F282 --out artifacts/new-reader/S4
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F055,F056,F057,F059,F060,F062,F092,F134,F136,F188,F189,F190,F196,F203,F204,F205,F206,F207,F208,F257,F260,F269,F281,F282,F286 --out artifacts/new-reader/S4
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') }}
         working-directory: .
