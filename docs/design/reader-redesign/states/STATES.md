@@ -19485,7 +19485,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F297", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "marks": [{"paragraph": 3, "from": 105, "to": 166, "kind": "note", "anchor": "Nothing will content them but the extremest limit of the land", "color": "gold", "note": "A note on this passage.", "id": "m1", "number": 1, "edition": "original-en"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}}}
+{"id": "F297", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": [{"paragraph": 3, "from": 105, "to": 166, "kind": "note", "anchor": "Nothing will content them but the extremest limit of the land", "color": "gold", "note": "A note on this passage.", "id": "m1", "number": 1, "edition": "original-en"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}}}
 ```
 - The note was made in the original (`edition` on the mark); its anchor is the original's wording. The reader shows it on the matching sentence of Modern English.
 
