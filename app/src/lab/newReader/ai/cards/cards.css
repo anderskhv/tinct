@@ -158,7 +158,7 @@
   cursor: pointer;
 }
 [data-new-reader="1"] .nr-card.is-column .nr-card-head { align-items: center; }
-[data-new-reader="1"] .nr-card.is-column .nr-card-label-mark { margin-right: 7px; }
+[data-new-reader="1"] .nr-card.is-column .nr-card-label-mark { margin-right: 14.7px; } /* the ⁂'s .55em and the row's 7px gap (.mc7 .lb .ast): 14.7px to the word (F105, F109) */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-column button.nr-card-close { font-size: 16px; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-card.is-sheet .nr-card-head {
   font: italic 400 16px var(--nr-font-book);
