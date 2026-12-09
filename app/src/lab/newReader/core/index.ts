@@ -27,8 +27,6 @@ export { nrDisplayPin } from '../nrDisplayPin'
 export type { NrSeam, NrLayout, NrChapterRef } from './seam'
 // Slice S5 (audio): its own folder, loaded with the core.
 export * from '../audio'
-// Slice S6: the title page, the quiet lines, The End (../opening).
-export * as opening from '../opening'
 
 /** Everything the core needs before the reader first paints with it: the drawn initials (one request, V9). */
 export async function prepareNewReaderCore(): Promise<void> {

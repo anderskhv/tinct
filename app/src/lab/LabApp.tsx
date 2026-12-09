@@ -309,7 +309,7 @@ import { liveCardFollowupTurns, PHONE_CARD_NAMES, phoneCardName, PhoneCharacterB
 import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
-import { NewReaderSeamContext, newReaderCore, newReaderPanels, newReaderPanelsSettled, onNewReaderPanels } from './newReaderSeam'
+import { NewReaderSeamContext, newReaderCore, newReaderOpening, newReaderPanels, newReaderPanelsSettled, onNewReaderOpening, onNewReaderPanels } from './newReaderSeam'
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 
 const PHONE_QUERY = LAB_PHONE_QUERY
@@ -640,6 +640,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrPanelsPending = !!nr && !nrp && !newReaderPanelsSettled()
   const [, setNrPanelsArrived] = useState(0)
   useEffect(() => (nrPanelsPending ? onNewReaderPanels(() => setNrPanelsArrived(n => n + 1)) : undefined), [nrPanelsPending])
+  // Slice S6's module arrives beside the core (newReaderSeam.ts); the reader draws its parts once it is there.
+  const [, setNrOpeningArrived] = useState(0)
+  const nrOpeningPending = !!nr && !newReaderOpening()
+  useEffect(() => (nrOpeningPending ? onNewReaderOpening(() => setNrOpeningArrived(n => n + 1)) : undefined), [nrOpeningPending])
   const [nrSheetOrigin, setNrSheetOrigin] = useState<'menu' | 'aa' | 'edition'>('menu')
   // Back from Checkout without paying: the buyer's own session is ended at once, so the
   // book is not held from other buyers until it lapses (the Worker checks it is theirs).
@@ -8055,7 +8059,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   // ── The new reader's opening, returning and end (newReader/opening, slice S6) ───────────────────────────────────
   // Read-outs of this reader's state and production's own conditions; the only writes are production's handlers.
-  const nrOpening = nr?.opening ?? null
+  const nrOpening = nr ? newReaderOpening() : null
   const nrLibraryBook = !!nrOpening && !privateBook && !FREE_MODE && !TRY_DEMO && (book.bookId || 'bible') !== 'bible'
   const nrAtBookStart = book.chapters.length > 0 && book.chapterNumber === book.chapters[0].number
   const nrFrontShown = nrLibraryBook && nrFront?.mode === 'open'
