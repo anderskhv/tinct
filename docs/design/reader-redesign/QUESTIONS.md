@@ -296,3 +296,51 @@ Format — one entry per question, newest last:
 - What I chose: no underline; the pointer cursor and one step stronger grey on hover (`--nr-chrome` in place of `--nr-chrome-2`: lighter on the Book and Dark rooms, darker on Light and White, the same black in e-ink).
 - Why: the round's instruction ("keep a quiet hover cue").
 - Cost to change later: small
+
+## Q-OR1-11 — Where the opening runs, and how the library hands it over
+- Slice / frames: owner round 1, item 11 · F001–F004
+- What was unclear: the build plan splits the motion between the library (the lift) and the reader (the swing) at a still frame, so that the library fades while the reader loads. A page that has navigated stops drawing, so the library cannot keep fading once the reader's page has come.
+- What the package says: MOTION M-01, M-02 (as rewritten for the ruling); the build plan in the owner-round review folder item11-opening.
+- What I chose: the reader's page draws the whole motion from its first frame (`newReader/opening/openingRun.ts`). The library navigates at the tap with a cross-document view transition: its picture stays on top as the transition's old image and fades into the reader's room over the ruling's 820 ms, under the book, which has a layer of its own. Where the browser has no cross-document view transition the library first dims to the room itself (240 ms, the cover kept on top) and the reader's first frame is that same picture. The library draws nothing else of the motion, so there is one geometry function (`openingScene.ts`), held to the reader's formulas by a unit test and to the reader's own pixels by `scripts/check-new-reader-opening.mjs`.
+- Why: the ruling's timeline (room fade to 820 ms over a swing from 400 ms) needs the library's picture in the reader's page; README § 5 step 4, the closest pattern.
+- Cost to change later: medium
+
+## Q-OR1-12 — Prefetch on hover, not prerender
+- Slice / frames: owner round 1, item 11
+- What was unclear: the prototype's defaults prerender the reader on hover (Chrome, Edge) so that the swing starts on time.
+- What the package says: the build plan allows "prerender or preload on hover".
+- What I chose: prefetch only (the reader's page by speculation rules, and the title page's three files). A prerendered reader is a running reader: it would boot with whatever book was open last and could write a place or a preference for a book the reader never opened (AGENTS.md, position invariants). When the reader is not ready at 400 ms the closed book waits for it, as the plan says; after 1.5 s from the tap the book settles in (c).
+- Why: the reading position comes first (DESIGN-RULES 18.1).
+- Cost to change later: medium (prerender needs a reader that boots read-only until it is shown)
+
+## Q-OR1-13 — The margin reader and Compare have no spread to land on
+- Slice / frames: owner round 1, item 11 · F002
+- What was unclear: on desktop the reader's default layout is the margin reader (production: two-page only when chosen, or on an iPad lying flat). The landing [title page | chapter 1] needs a left page.
+- What the package says: rule 15.2 (as rewritten) and MOTION M-01 describe the spread; nothing for a layout with no left page.
+- What I chose: in the margin reader and in Compare the first opening lands on the first spread of the title page and introduction (the title page on its left page, no cover), as before the ruling but without the cover, and the board swings onto it; chapter 1 follows by the page turn. In the two-page layout it lands on [title page | chapter 1].
+- Why: README § 5 step 4 (the closest pattern: the front matter's own spread has the same geometry as the reader's). **Needs the owner's decision** if the margin reader should land differently.
+- Cost to change later: small
+
+## Q-OR1-14 — The landing's title page leaves out the opening line
+- Slice / frames: owner round 1, item 11 · F002
+- What was unclear: rule 15.3 put the opening line (chapter 1's first words) on the title page; on the landing chapter 1's first words face it.
+- What the package says: the approved prototype's title page has author, title, subtitle, pills and difficulty only.
+- What I chose: the prototype's title page, centred on chapter 1's left page, plus the whole-book line and the quiet line where production shows them (N-50). The opening line stays on the phone's title page and on the front matter of the margin reader and Compare.
+- Why: the owner approved the prototype "as prototyped".
+- Cost to change later: small
+
+## Q-OR1-15 — Own books and direct links
+- Slice / frames: owner round 1, item 11
+- What was unclear: the plan gives (c) to direct links and to own books without a cover, and the cover motion to own books with one.
+- What the package says: DESIGN-RULES 15.1a (as rewritten).
+- What I chose: a reader's own book never starts from the shelf's first opening (it opens from My shelf as a book being read, or from Add a book by a direct link), so it gets (c): the reader's first page fades in and rises 10 px when the reader opens at a book's start with no opening over it. The cover motion for an own book with a cover is not built.
+- Why: production has no first opening of an own book from the shelf.
+- Cost to change later: medium
+
+## Q-OR1-16 — The hand-off check's measure
+- Slice / frames: owner round 1, item 11
+- What was unclear: the plan asks that the last frame of the motion and the first frame of the reader differ by "about zero".
+- What I chose: `scripts/check-new-reader-opening.mjs` fails when more than 3 % of pixels differ at all (16 levels) or more than 0.3 % differ by more than 96 levels (something moved or is missing). The board's inside is the reader's own left half drawn in a 3D layer, where the browser antialiases glyph edges a little differently: on the spread the title's edges differ (about 1–2 %, nothing over 96 levels); the phone is identical.
+- Why: measured.
+- Cost to change later: small
+

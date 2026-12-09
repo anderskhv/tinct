@@ -43,18 +43,8 @@
    }
   },
   {
-   "name": "text region 1",
+   "name": "text region: chapter 1's first page on the right (owner ruling 9 Dec 2026, item 11)",
    "selector": "[data-testid=\"nr-text\"]",
-   "box": {
-    "x": 118,
-    "width": 552,
-    "height": 645.5
-   }
-  },
-  {
-   "name": "text region 2",
-   "selector": "[data-testid=\"nr-text\"]",
-   "index": 1,
    "box": {
     "x": 770,
     "width": 552,
@@ -170,14 +160,9 @@
    }
   },
   {
-   "name": "the opening line in the chosen edition (rule 15.3)",
+   "name": "no opening line on the landing: chapter 1's first words face it (rule 15.3, owner ruling 9 Dec 2026, item 11)",
    "selector": "[data-testid=\"nr-title-opening\"]",
-   "text": "“Call me Ishmael. Some years ago — never mind exactly how long — with little or no money in my purse…”",
-   "style": {
-    "font-style": "italic",
-    "font-size": "17.5px",
-    "color": "token:nr-ink"
-   }
+   "count": 0
   },
   {
    "name": "no \"add to shelf\", \"start reading\" or \"skip\" (rule 15.2, § 14)",
@@ -207,13 +192,13 @@
    "count": 1
   },
   {
-   "name": "\"introduction\" dimmed to 40% ink offline (N-50)",
-   "selector": "[data-testid=\"nr-intro-head\"]",
-   "text": "INTRODUCTION",
-   "domText": "Introduction",
-   "style": {
-    "opacity": "0.4"
-   }
+   "name": "the landing: the title page on the left page with no cover (rule 15.1, owner ruling 9 Dec 2026, item 11)",
+   "selector": "[data-testid=\"nr-front-landing\"] img",
+   "count": 0
+  },
+  {
+   "name": "the landing: chapter 1's head on the right page (rule 15.2, owner ruling 9 Dec 2026, item 11)",
+   "selector": "[data-testid=\"nr-chapter-head\"]"
   }
  ],
  "accept": []

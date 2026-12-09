@@ -184,7 +184,7 @@ Every key is defined in STATE-PAGE.md § 3. This table says which frames use it.
 | `open` | 178: F027, F033, F054–F057, F059, F060, F062, F077–F079, F081, F083, F084, F088–F097, F099, F102–F158, F160–F212, F250–F261, F268, F269, F275–F286, F293–F296, F308–F315, F326, F335–F337 |
 | `otherBooks` | 2: F144, F145 |
 | `pagination` | 228: F008, F020–F025, F028–F038, F041, F042, F044, F047, F048, F051, F054, F055, F057–F059, F061–F063, F065–F070, F072, F073, F077, F078, F080–F085, F088, F090, F091, F093–F095, F097–F099, F101–F103, F106–F108, F110–F118, F120–F124, F126–F130, F134–F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F182–F212, F214, F217, F221, F222, F229, F238–F242, F248, F250–F252, F254–F264, F268, F269, F272, F275, F277–F281, F283–F290, F292–F301, F304–F307, F315–F326, F328, F329, F338–F345, F347–F351 |
-| `place` | 247: F008, F019–F025, F028–F038, F040–F044, F046, F048–F051, F053, F055, F057–F063, F065–F070, F072–F078, F080–F085, F087, F088, F090, F091, F093–F095, F097, F099, F102, F103, F106–F108, F110, F112, F115, F129, F135, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F183–F212, F214, F215, F217, F218, F221–F227, F229, F231, F232, F235, F238–F252, F254–F264, F266–F270, F272, F274, F275, F277–F290, F292–F310, F312, F314–F326, F328, F329, F333–F345, F347–F349 |
+| `place` | 254: F004, F008–F012, F015, F016, F019–F025, F028–F038, F040–F044, F046, F048–F051, F053, F055, F057–F063, F065–F070, F072–F078, F080–F085, F087, F088, F090, F091, F093–F095, F097, F099, F102, F103, F106–F108, F110, F112, F115, F129, F135, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F183–F212, F214, F215, F217, F218, F221–F227, F229, F231, F232, F235, F238–F252, F254–F264, F266–F270, F272, F274, F275, F277–F290, F292–F310, F312, F314–F326, F328, F329, F333–F345, F347–F349 |
 | `prefs` | 6: F168–F170, F177, F306, F307 |
 | `progressMode` | 5: F028–F031, F301 |
 | `quiz` | 3: F335–F337 |
@@ -235,6 +235,12 @@ Caption on the board: The book comes forward
 
 **Shows.** The Moby-Dick cover has lifted out of the library and is turning open on a plain dark room; the first paper page shows behind it at the right. No top bar, no library chrome.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The first opening as the book coming forward with a frontispiece cover, and the phone's cover filling the screen | The cover lifts into the closed book and opens in place (owner ruling 9 Dec 2026 (owner round 1), item 11, option A); timings in MOTION M-01, M-02 | rule 15.1, 15.1a |
+
 **Code.**
 - app/public/lab/library_2/app.js:406 openBook() -> openingBook() (cover opens into the Introduction overlay)
 - app/public/lab/library_2/motion.js (library motion helpers)
@@ -274,6 +280,12 @@ Caption on the board: The book comes forward
 Caption on the board: It opens on the title page, full screen
 
 **Shows.** End of the opening motion: the open book fills the screen with no top bar. Left page is the cover painting in a paper frame; right page is the title page (author, title, subtitle, edition pills with Modern English chosen, difficulty two dots of five, sample sentence, the author block, INTRODUCTION head and the first lines of the introduction, folio iii).
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The title page on the right-hand page facing the cover on the left | The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back | rule 15.2, 15.3, 5.3 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -337,6 +349,12 @@ Caption on the board: The cover fills the screen
 
 **Shows.** Phone still of the opening motion: the Moby-Dick cover (painting above, pale title band with "Moby Dick" and "HERMAN MELVILLE") fills the whole screen with rounded device corners; no chrome.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The first opening as the book coming forward with a frontispiece cover, and the phone's cover filling the screen | The cover lifts into the closed book and opens in place (owner ruling 9 Dec 2026 (owner round 1), item 11, option A); timings in MOTION M-01, M-02 | rule 15.1, 15.1a |
+
 **Code.**
 - app/public/lab/library_2/app.js:406 openBook() -> openingBook() (cover opens into the Introduction overlay)
 - app/public/lab/library_2/motion.js (library motion helpers)
@@ -375,6 +393,12 @@ Caption on the board: The cover fills the screen
 Caption on the board: Then the title page, full screen
 
 **Shows.** Phone landing of the opening motion: identical to F009 (title page, full screen, no top bar, Modern English chosen).
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -425,7 +449,7 @@ Caption on the board: Then the title page, full screen
 **Fixture.**
 
 ```json
-{"id": "F004", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
+{"id": "F004", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}], "place": {"front": "last"}}}
 ```
 
 <a id="title"></a>
@@ -439,6 +463,12 @@ Caption on the board: Then the title page, full screen
 Caption on the board: Modern English chosen
 
 **Shows.** Same title spread as F002 at rest: Modern English pill filled, difficulty shows two dots of five, sample sentence is the Modern English first sentence.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The title page on the right-hand page facing the cover on the left | The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back | rule 15.2, 15.3, 5.3 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -500,6 +530,12 @@ Caption on the board: Modern English chosen
 Caption on the board: Pointing at a version shows its difficulty
 
 **Shows.** Pointer rests on the "original · 1851" pill: its outline darkens and the difficulty line shows four dots of five (the rating of the edition under the pointer). The Modern English pill stays filled.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The title page on the right-hand page facing the cover on the left | The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back | rule 15.2, 15.3, 5.3 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -563,6 +599,12 @@ Caption on the board: The author, then the introduction
 
 **Shows.** The spread after the title page: running head "introduction" on both pages, the end of the opening paragraph, then "STRUCTURE" with four run-in entries (Chapters 1-27, 28-47, 48-99, 100 - epilogue) and "PEOPLE & IDEAS" with Ishmael and Queequeg; folios iv and v.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The introduction's first spread reached by a turn forward from the title page | Reached by a turn back from the landing; the author block and the introduction two columns a spread, with the running head on both pages | rule 15.2, 15.3 |
+
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
 - app/public/lab/library_2/intro-data/<book>.json (author name, years, occupation, biography, preface)
@@ -612,7 +654,7 @@ Caption on the board: The author, then the introduction
 **Fixture.**
 
 ```json
-{"id": "F007", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}]}}
+{"id": "F007", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowLeft"}]}}
 ```
 - A first opening: the book starts on the title page, and one page turn forward brings the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.
 - Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it.
@@ -630,6 +672,7 @@ Caption on the board: The introduction ends; chapter 1 starts on the right
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Chapter 1 facing the introduction's last leaf | Chapter 1 faces the title page; the introduction never faces chapter 1 | rule 5.3, 15.2 |
 | The left page before chapter 1 carries the running head "INTRODUCTION" and the folio "x" | When the introduction ends on a right-hand page, the page facing chapter 1 is blank: no running head, no folio. When it ends on a left-hand page, chapter 1 faces the introduction's last page and no blank page is added. The ← stays in its corner. Which case the build gives depends on its pagination, so the frame is `structural` | rule 5.3 |
 
 **Code.**
@@ -684,6 +727,12 @@ Caption on the board: Title page
 
 **Shows.** Phone title page, full screen, no top bar: quiet ← top-left, author, title, subtitle, two edition pills (Modern English filled), difficulty two dots, sample sentence, hairline, author block with portrait at the left, "INTRODUCTION" and the first seven lines of the introduction, folio i.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
 - app/public/lab/library_2/intro-data/<book>.json (author name, years, occupation, biography, preface)
@@ -733,7 +782,7 @@ Caption on the board: Title page
 **Fixture.**
 
 ```json
-{"id": "F009", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
+{"id": "F009", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}], "place": {"front": "last"}}}
 ```
 
 <a id="f010"></a>
@@ -744,6 +793,12 @@ Caption on the board: Title page
 Caption on the board: Structure
 
 **Shows.** Phone introduction page ii: end of the opening paragraph, "STRUCTURE" head and three run-in entries (Chapters 1-27, 28-47, 48-99). Quiet ← stays top-left. No top bar.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -784,7 +839,7 @@ Caption on the board: Structure
 **Fixture.**
 
 ```json
-{"id": "F010", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}]}}
+{"id": "F010", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}], "place": {"front": "last"}}}
 ```
 - A first opening: the book starts on the title page, and one page turn forward brings the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.
 - Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it.
@@ -797,6 +852,12 @@ Caption on the board: Structure
 Caption on the board: People and ideas
 
 **Shows.** Phone introduction page iii: the "Chapter 100 - epilogue" entry, then "PEOPLE & IDEAS" and the Ishmael entry.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -835,7 +896,7 @@ Caption on the board: People and ideas
 **Fixture.**
 
 ```json
-{"id": "F011", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}]}}
+{"id": "F011", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}], "place": {"front": "last"}}}
 ```
 - A first opening: the book starts on the title page, and two page turns forward bring the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.
 - Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it.
@@ -848,6 +909,12 @@ Caption on the board: People and ideas
 Caption on the board: People and ideas, continued
 
 **Shows.** Phone introduction page iv: Queequeg and "Ahab and Starbuck" entries; the lower half of the page is empty; folio iv. The next turn starts chapter 1.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -882,7 +949,7 @@ Caption on the board: People and ideas, continued
 **Fixture.**
 
 ```json
-{"id": "F012", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}]}}
+{"id": "F012", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}], "place": {"front": "last"}}}
 ```
 - A first opening: the book starts on the title page, and three page turns forward bring the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.
 - Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it.
@@ -895,6 +962,12 @@ Caption on the board: People and ideas, continued
 Caption on the board: Primer and summary for the whole book
 
 **Shows.** Title spread with one extra line under the sample sentence: "⁂ the whole book · primer · summary" in teal small caps. Everything else as F005.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The title page on the right-hand page facing the cover on the left | The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back | rule 15.2, 15.3, 5.3 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -961,6 +1034,12 @@ Caption on the board: Not signed in
 
 **Shows.** Title spread, signed out: one quiet italic line under the sample sentence, "an account keeps your place on every device · create one", the link in teal small caps. No box, no button, no "not now".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The title page on the right-hand page facing the cover on the left | The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back | rule 15.2, 15.3, 5.3 |
+
 **Code.**
 - app/src/lab/LabSavePlaceBox.tsx:205-223 (production account lines live at the chapter end and as Welcome back, not on a title page)
 - app/src/lab/labCopy.ts:94-101 savePlace* strings
@@ -1013,6 +1092,12 @@ Caption on the board: Not signed in, phone
 
 **Shows.** Phone title page, signed out: the same quiet line wraps to two centred lines under the sample sentence ("an account keeps your place on every device · CREATE ONE").
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+
 **Code.**
 - app/src/lab/LabSavePlaceBox.tsx:205-223 (production account lines live at the chapter end and as Welcome back, not on a title page)
 - app/src/lab/labCopy.ts:94-101 savePlace* strings
@@ -1052,7 +1137,7 @@ Caption on the board: Not signed in, phone
 **Fixture.**
 
 ```json
-{"id": "F015", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
+{"id": "F015", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}], "place": {"front": "last"}}}
 ```
 
 <a id="f016"></a>
@@ -1063,6 +1148,12 @@ Caption on the board: Not signed in, phone
 Caption on the board: Offline, phone
 
 **Shows.** Phone title page while offline and the book text is not on the device: quiet line "offline · this book opens when you're connected · your downloaded books", the last three words a teal small-caps link.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
 
 **Code.**
 - app/src/lab/LabSavePlaceBox.tsx:205-223 (production account lines live at the chapter end and as Welcome back, not on a title page)
@@ -1108,7 +1199,7 @@ Caption on the board: Offline, phone
 **Fixture.**
 
 ```json
-{"id": "F016", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"network": "offline", "firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
+{"id": "F016", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"network": "offline", "firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}], "place": {"front": "last"}}}
 ```
 - The book's text is not stored on the device and the device is offline: the edition file request fails.
 
@@ -17690,6 +17781,7 @@ Caption on the board: Offline
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The title page on the right-hand page facing the cover on the left | The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back | rule 15.2, 15.3, 5.3 |
 | The lit header "Moby-Dick · Title page ∨ ▶ Aa t" and the foot "Title page" on the offline title page | No header and no foot on the title page. The quiet ← stays in the page's corner | rule 15.2 |
 
 **Code.**

@@ -1,0 +1,542 @@
+/**
+ * The book opening, drawn by the reader page itself (owner ruling 9 Dec 2026, item 11 option A, round 2;
+ * DESIGN-RULES.md 15.1, 15.1a; MOTION.md M-01, M-02).
+ *
+ * The library writes a hand-off record at the tap and navigates at once (app/public/lab/library_2/app.js). This script
+ * runs in the reader's <head>, before the first paint, only when that record is there (readerBootEntry.ts loads it):
+ *
+ *   - Frame 0 is the shelf's cover, the same picture at the same place. With a cross-document view transition the
+ *     library's own picture stays on top and fades into the reader's room (0 → 820 ms on the spread); without one the
+ *     library has already dimmed to the room before it left.
+ *   - The cover lifts and becomes the closed hardback (0 → 460 ms; uniform scale only): the cover on its own ground
+ *     widened to the board, the cloth spine coming round at the hinge, the thickness at the fore-edge and tail.
+ *   - When the reader says its landing is laid out (openingBridge.ts), the front board swings open on the spine
+ *     (400 → 1080 ms when the reader is ready in time; otherwise from the closed book, the same motion later). Its back
+ *     carries the reader's own left half, so the last frame is the reader; the overlay leaves the frame after.
+ *   - The phone: the cover lifts to the page's width and swings off about the left edge to −100°.
+ *   - (c) settle when the reader is slow (over 1.5 s from the tap) or the cover cannot open truly; a 200 ms cross-fade
+ *     with reduced motion. E-ink never gets here.
+ *
+ * Only transform and opacity animate, every moving layer is its own composited layer, and nothing here writes a place
+ * or a preference: the reader underneath holds its place while this is up (LabApp `nrHoldsPlace`).
+ */
+import { clothFor } from '../core/cloth'
+import {
+  OPENING_EASE, OPENING_FADE_MS, OPENING_GIVE_UP_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SETTLE_MS, OPENING_SLOW_MS,
+  OPENING_SPREAD, OPENING_BOOK, openingFitsWindow, pageOpening, pageStart, pageSwing, roomBackground, spreadOpening, spreadStart, spreadSwing,
+  type OpeningRecord, type OpeningTheme, type SpreadOpening,
+} from './openingScene'
+
+export interface OpeningReadyInfo {
+  /** 'spread': the title page faces chapter 1 on the two-page book; 'page': chapter 1's first page alone. */
+  surface: 'spread' | 'page'
+}
+
+/** What the reader page calls (openingBridge.ts reads it from `window.__tinctOpening`). */
+export interface OpeningBridge {
+  bookId: string
+  view: 'spread' | 'page'
+  ready(info: OpeningReadyInfo): void
+  abort(): void
+}
+
+/**
+ * What happened, kept on `window.__tinctOpeningLast` after the overlay has gone, for the browser checks
+ * (scripts/check-new-reader-opening.mjs): times in ms from the page's time origin.
+ */
+export interface OpeningTrace {
+  view: 'spread' | 'page'
+  mode: string
+  viewTransition: boolean
+  /** The first frame of the motion. */
+  t0: number | null
+  /** When the reader said it was ready, and when the board started to swing. */
+  ready: number | null
+  swing: number | null
+  /** When the overlay left. */
+  end: number | null
+  /** Why the cover motion became (c), if it did. */
+  settled: string | null
+  /** Test hold only: where the board lands (ms from the first frame), and a way to show any moment. */
+  landsAt?: number
+  control?: { seek(ms: number): void; land(): void }
+}
+
+/**
+ * A browser check may set `window.__tinctOpeningHold = { readyAt }` before the page loads (scripts/check-new-reader-
+ * opening.mjs). The motion then stands still on its first frame, the reader's readiness is taken as `readyAt` ms from
+ * it, and `__tinctOpeningLast.control.seek(ms)` shows any moment, so a video can be made frame by frame at 60 fps.
+ * Nothing sets it in the product.
+ */
+interface OpeningHold { readyAt?: number }
+
+type Mode = 'cover' | 'settle' | 'fade'
+
+const STAGE_ID = 'nr-opening'
+const PAGE_LEAVES = {
+  light: ['#ebe4d5', '#d3c8b1', '#ddd4c2'],
+  book: ['#e4dac6', '#cbbfa6', '#d6ccb6'],
+  white: ['#f1f1ee', '#d6d6d1', '#e3e3df'],
+  dark: ['#1b1c1f', '#121315', '#17181b'],
+} as const
+
+function el(css: string, parent: HTMLElement | null, tag = 'div'): HTMLElement {
+  const node = document.createElement(tag)
+  node.style.cssText = css
+  parent?.append(node)
+  return node
+}
+
+const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+
+/** The cloth of a board, as realism/styles.css draws it (without the weave SVG, which waits for the reader). */
+function clothBackground(top: string, bottom: string): string {
+  return `background:linear-gradient(100deg, rgba(255,240,210,.08), rgba(255,240,210,0) 45%),`
+    + `repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 .5px, rgba(0,0,0,0) .5px 1.5px),`
+    + `repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 .5px, rgba(0,0,0,0) .5px 1.5px),`
+    + `linear-gradient(180deg, ${top}, ${bottom});`
+}
+
+/** The pages' edges seen from the fore-edge or the tail: leaves, lit side lighter (realism/styles.css stacks). */
+function leavesBackground(theme: OpeningTheme, vertical: boolean): string {
+  const [edge, edge2, edge3] = PAGE_LEAVES[theme]
+  const along = vertical ? 90 : 180
+  return `background:repeating-linear-gradient(${along}deg, rgba(255,255,255,${theme === 'dark' ? '.04' : '.22'}) 0 .75px, rgba(0,0,0,${theme === 'dark' ? '.18' : '.07'}) .75px 1.5px),`
+    + `linear-gradient(${vertical ? 180 : 90}deg, ${edge3}, ${edge2});background-color:${edge};`
+}
+
+/**
+ * Run in the reader's <head>, before anything is drawn. The page's opt-in to the library's view transition and the
+ * opening's own styles go in now; the scene is built at the first render (`pagereveal`, or the first frame where the
+ * browser has none), when the window's size is known: in the head of a phone's page the viewport is still the
+ * browser's default (980 px) until its meta tag is read. A window that is not the one the library measured the cover in
+ * gets no opening (the view transition, if any, is skipped).
+ */
+export function startOpening(record: OpeningRecord, options: { reduced: boolean; phoneQuery: string }): void {
+  const doc = document
+  const html = doc.documentElement
+  html.setAttribute('data-nr-book-opening', '')
+  // The view transition (where the library started one): the library's picture is the page's old image and stays on
+  // top, held, until the opening fades it into the new one, the reader with the room drawn over it; the book has a layer
+  // of its own above both. Nothing else animates.
+  const style = doc.createElement('style')
+  style.textContent = (record.vt ? '@view-transition { navigation: auto; }\n' : '')
+    + '::view-transition-group(root), ::view-transition-group(nr-opening-book), ::view-transition-new(root),'
+    + ' ::view-transition-old(nr-opening-book), ::view-transition-new(nr-opening-book) { animation: none; mix-blend-mode: normal; }\n'
+    + '::view-transition-image-pair(root) { isolation: auto; }\n'
+    + '::view-transition-old(root) { animation: nr-opening-hold 8s linear both; z-index: 1; mix-blend-mode: normal; }\n'
+    + '@keyframes nr-opening-hold { from { opacity: 1; } to { opacity: 1; } }\n'
+    + `#${STAGE_ID}, #${STAGE_ID} * { box-sizing: border-box; }\n`
+    + `#${STAGE_ID} .nr-op-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }\n`
+    // The reader's left half copied onto the board's inside is one flat picture: none of its parts is a layer of its own.
+    + `#${STAGE_ID} .nr-op-face .lab, #${STAGE_ID} .nr-op-face .lab *, #${STAGE_ID} .nr-op-face .lab *::before, #${STAGE_ID} .nr-op-face .lab *::after { will-change: auto !important; }\n`
+  ;(doc.head || html).append(style)
+  const go = (vt: ViewTransition | null) => {
+    if (!openingFitsWindow(record, window.innerWidth, window.innerHeight)) {
+      try { vt?.skipTransition() } catch { /* already over */ }
+      style.remove()
+      html.removeAttribute('data-nr-book-opening')
+      return
+    }
+    runOpening(record, options, { vt, style })
+  }
+  if ('onpagereveal' in window) window.addEventListener('pagereveal', event => go((event as Event & { viewTransition?: ViewTransition | null }).viewTransition ?? null), { once: true })
+  else requestAnimationFrame(() => go(null))
+}
+
+function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQuery: string }, reveal: { vt: ViewTransition | null; style: HTMLStyleElement }): void {
+  const doc = document
+  const html = doc.documentElement
+  const style = reveal.style
+  const W = window.innerWidth
+  const H = window.innerHeight
+  const view: 'spread' | 'page' = W >= 900 && !window.matchMedia(options.phoneQuery).matches ? 'spread' : 'page'
+  const slow = () => Date.now() - record.at > OPENING_SLOW_MS
+  let mode: Mode = options.reduced ? 'fade' : record.motion === 'cover' && !slow() ? 'cover' : 'settle'
+  const theme = record.theme
+  const room = OPENING_ROOM[theme]
+  html.setAttribute('data-nr-book-opening', view)
+  const trace: OpeningTrace = { view, mode, viewTransition: false, t0: null, ready: null, swing: null, end: null, settled: null }
+  ;(window as unknown as { __tinctOpeningLast?: OpeningTrace }).__tinctOpeningLast = trace
+
+  const stage = el(`position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:2147483000;overflow:hidden;contain:strict;pointer-events:auto;`, null)
+  stage.id = STAGE_ID
+  stage.setAttribute('aria-hidden', 'true')
+  stage.dataset.motion = view === 'spread' ? 'M-01' : 'M-02'
+  html.append(stage)
+  const roomLayer = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;`, stage)
+  const bookLayer = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;view-transition-name:nr-opening-book;`, stage)
+
+  const hold = (window as unknown as { __tinctOpeningHold?: OpeningHold }).__tinctOpeningHold ?? null
+  let heldAt = 0
+  /** ms since the first frame (in a test hold: the moment the motion is taken to stand at). */
+  const clock = () => hold ? heldAt : t0 < 0 ? 0 : performance.now() - t0
+  const anims: Animation[] = []
+  const madeAt = new Map<Animation, number>()
+  const run = (node: Element, frames: Keyframe[], timing: KeyframeAnimationOptions): Animation => {
+    const animation = node.animate(frames, { fill: 'both', ...timing })
+    anims.push(animation)
+    madeAt.set(animation, clock())
+    if (hold) animation.pause()
+    return animation
+  }
+  /** The lift's animations, made at once and paused on their first frame, so the first paint is the shelf's cover. */
+  const lift: Animation[] = []
+  const held = (node: Element, frames: Keyframe[], timing: KeyframeAnimationOptions): Animation => {
+    const animation = run(node, frames, timing)
+    animation.pause()
+    lift.push(animation)
+    return animation
+  }
+  /** A value that changes in one frame at `at` ms (from now). */
+  const step = (node: Element, property: string, from: string, to: string, at: number) =>
+    run(node, [{ [property]: from }, { [property]: to }], { delay: Math.max(0, at), duration: 1, easing: 'steps(1, jump-start)' })
+
+  let vt: ViewTransition | null = reveal.vt
+  let vtFade: Animation | null = null
+  let t0 = -1
+  let readyInfo: OpeningReadyInfo | null = null
+  let readyHandled = false
+  let hurry = false
+  let done = false
+  const listeners: Array<() => void> = []
+
+  // ── The view transition's library picture ──────────────────────────────────────────────────────────────────────
+  const fadeLibrary = (duration: number, easing: string) => {
+    if (!vt || vtFade) return
+    try {
+      vtFade = html.animate([{ opacity: 1 }, { opacity: 0 }], { duration, easing, fill: 'forwards', pseudoElement: '::view-transition-old(root)' })
+      madeAt.set(vtFade, clock())
+      if (hold) vtFade.pause()
+      vtFade.finished.then(() => { try { vt?.skipTransition() } catch { /* already over */ } }).catch(() => {})
+    } catch {
+      try { vt.skipTransition() } catch { /* already over */ }
+    }
+  }
+  const endTransition = () => { try { vtFade?.finish() } catch { /* gone */ } try { vt?.skipTransition() } catch { /* over */ } }
+
+  // ── Leaving ────────────────────────────────────────────────────────────────────────────────────────────────────
+  const finish = () => {
+    if (done) return
+    done = true
+    trace.end = performance.now()
+    trace.mode = mode
+    endTransition()
+    for (const off of listeners) off()
+    stage.remove()
+    style.remove()
+    html.removeAttribute('data-nr-book-opening')
+    if ((window as unknown as { __tinctOpening?: OpeningBridge }).__tinctOpening === bridge) delete (window as unknown as { __tinctOpening?: OpeningBridge }).__tinctOpening
+  }
+  /** The overlay goes over `ms`; the reader underneath is what remains. */
+  const leave = (ms: number) => {
+    if (done) return
+    if (ms <= 0) { finish(); return }
+    run(stage, [{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'linear' }).finished.then(finish, finish)
+  }
+  /** (c) settle: the reader's open book fades in and rises; the room and any closed book here go. */
+  const settle = () => {
+    html.setAttribute('data-nr-arrive', 'settle')
+    window.setTimeout(() => html.removeAttribute('data-nr-arrive'), OPENING_SETTLE_MS + 80)
+    roomLayer.style.visibility = 'hidden'
+    // The library's picture finishes its own fade (it started with the first frame); one never started just goes.
+    if (!vtFade) endTransition()
+    if (bookLayer.childElementCount) run(bookLayer, [{ opacity: 1 }, { opacity: 0 }], { duration: OPENING_SETTLE_MS, easing: 'ease-out' }).finished.then(finish, finish)
+    else window.setTimeout(finish, OPENING_SETTLE_MS)
+  }
+  const fade = () => {
+    if (vt && !vtFade) {
+      roomLayer.style.visibility = 'hidden'
+      fadeLibrary(OPENING_FADE_MS, 'linear')
+      const fading = vtFade as Animation | null
+      if (fading) fading.finished.then(finish, finish)
+      else finish()
+      return
+    }
+    leave(OPENING_FADE_MS)
+  }
+
+  // ── The scene ──────────────────────────────────────────────────────────────────────────────────────────────────
+  const cover = doc.createElement('img')
+  cover.alt = ''
+  cover.decoding = 'sync'
+  cover.src = record.cover
+  const coverImg = (css: string, parent: HTMLElement) => {
+    const img = cover.parentNode ? cover.cloneNode() as HTMLImageElement : cover
+    img.style.cssText = css
+    parent.append(img)
+    return img
+  }
+
+  let startScene: () => void = () => {}
+  let swing: (readyAt: number) => void = () => { settle() }
+
+  if (mode !== 'cover') {
+    el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;${view === 'spread' ? roomBackground(theme, W, H) : `background:${room.paper};`}`, roomLayer)
+    startScene = () => { if (mode === 'settle') fadeLibrary(OPENING_SETTLE_MS, 'ease-out') }
+  } else if (view === 'spread') {
+    const geo = spreadOpening(W, H, theme)
+    ;({ startScene, swing } = spreadScene(geo))
+  } else {
+    ;({ startScene, swing } = pageScene())
+  }
+
+  function frontBoard(parent: HTMLElement, geo: SpreadOpening, cloth: { top: string; bottom: string }) {
+    const { front, art } = geo
+    const ground = el(`position:absolute;left:0;top:0;width:${front.w}px;height:${front.h}px;background:${record.ground};border-radius:0 2px 2px 0;`
+      + `box-shadow:inset -1px 0 0 rgba(0,0,0,.10),inset 0 -1px 0 rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.5);transform-origin:${art.x + art.w / 2}px 50%;will-change:transform;`, parent)
+    coverImg(`position:absolute;left:${art.x}px;top:0;width:${art.w}px;height:${art.h}px;display:block;`, parent)
+    // The spine's cloth comes round onto the front board (quarter binding): light themes only.
+    const hinge = geo.board ? el(`position:absolute;left:0;top:0;width:11px;height:${front.h}px;${clothBackground(cloth.top, cloth.bottom)}`
+      + 'box-shadow:inset -1px 0 0 rgba(0,0,0,.28),inset 1px 0 0 rgba(255,255,255,.08);will-change:transform,opacity;', parent) : null
+    return { ground, hinge }
+  }
+
+  function spreadScene(geo: SpreadOpening) {
+    const { closed, front, art, leaf, spine } = geo
+    const cloth = clothFor(record.bookId)
+    const fx = closed.x, fy = closed.y
+    // The room: its left half stays until the board lands; its right half has the closed book's place cut out, filled
+    // by a plug until the reader's own page may show there, and goes as the reader's right half (its shadows) comes in.
+    // Left of the spine the room has the open board's place cut out and filled by a plug: the room around it opens onto
+    // the reader's own table (the open book's shadow on it) just before the board lands; the plug goes with the overlay.
+    const lx0 = leaf.x, ly0 = leaf.y, lx1 = spine, ly1 = leaf.y + leaf.h
+    const roomL = el(`position:absolute;left:0;top:0;width:${spine}px;height:${H}px;${roomBackground(theme, W, H, 0, 0)}`
+      + `clip-path:polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${lx0}px ${ly0}px, ${lx1}px ${ly0}px, ${lx1}px ${ly1}px, ${lx0}px ${ly1}px, ${lx0}px ${ly0}px);will-change:opacity;`, roomLayer)
+    el(`position:absolute;left:${lx0}px;top:${ly0}px;width:${lx1 - lx0}px;height:${ly1 - ly0}px;${roomBackground(theme, W, H, lx0, ly0)}`, roomLayer)
+    const rx0 = fx - spine, ry0 = fy, rx1 = rx0 + closed.w, ry1 = fy + closed.h
+    const roomR = el(`position:absolute;left:${spine}px;top:0;width:${W - spine}px;height:${H}px;${roomBackground(theme, W, H, spine, 0)}`
+      + `clip-path:polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${rx0}px ${ry0}px, ${rx1}px ${ry0}px, ${rx1}px ${ry1}px, ${rx0}px ${ry1}px, ${rx0}px ${ry0}px);will-change:opacity;`, roomLayer)
+    const plug = el(`position:absolute;left:${fx}px;top:${fy}px;width:${closed.w}px;height:${closed.h}px;${roomBackground(theme, W, H, fx, fy)}`, roomLayer)
+    const shade = el(`position:absolute;left:${spine}px;top:${fy}px;width:${front.w}px;height:${front.h}px;opacity:0;will-change:opacity;`
+      + 'background:linear-gradient(90deg,rgba(20,14,6,.32),rgba(20,14,6,.12) 55%,rgba(20,14,6,.05));', roomLayer)
+
+    const persp = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;perspective:2400px;perspective-origin:${spine}px ${fy + closed.h / 2}px;`, bookLayer)
+    const book = el(`position:absolute;left:${fx}px;top:${fy}px;width:${closed.w}px;height:${closed.h}px;transform-origin:0 0;transform-style:preserve-3d;will-change:transform;`, persp)
+    const lifted = el(`position:absolute;left:${art.x}px;top:0;width:${art.w}px;height:${closed.h}px;border-radius:3px;opacity:0;will-change:transform,opacity;`
+      + `box-shadow:0 12px 28px rgba(8,4,2,.26),0 34px 70px -12px rgba(8,4,2,.32);transform-origin:${art.w / 2}px 50%;`, book)
+    // The thickness: the page block's leaves, then the board (Dark: the block alone). The reader's own edges replace
+    // these copies under the closed book once it is ready.
+    const edgeW = closed.w - front.w, tailH = closed.h - front.h
+    const thickness: HTMLElement[] = []
+    const foreEdge = el(`position:absolute;left:${front.w}px;top:0;width:${edgeW}px;height:${closed.h}px;will-change:transform,opacity;`
+      + (geo.board ? `${clothBackground(cloth.top, cloth.bottom)}border-radius:0 4px 4px 0;` : ''), book)
+    el(`position:absolute;left:0;top:${geo.board ? OPENING_BOOK.square : 0}px;width:${OPENING_BOOK.toCome}px;height:${front.h - (geo.board ? OPENING_BOOK.square : 0) + OPENING_BOOK.tail}px;${leavesBackground(theme, true)}`, foreEdge)
+    const tail = el(`position:absolute;left:0;top:${front.h}px;width:${closed.w}px;height:${tailH}px;transform-origin:${art.x + art.w / 2}px 0;will-change:transform,opacity;`
+      + (geo.board ? `${clothBackground(cloth.top, cloth.bottom)}border-radius:0 0 4px 0;` : ''), book)
+    el(`position:absolute;left:0;top:0;width:${front.w + OPENING_BOOK.toCome}px;height:${OPENING_BOOK.tail}px;${leavesBackground(theme, false)}`, tail)
+    thickness.push(foreEdge, tail)
+    // A still copy of the closed front board under the turning one: it stands for it while the turning board draws its
+    // inside once, unseen (the warm-up), and goes when the swing starts.
+    const under = el(`position:absolute;left:0;top:0;width:${front.w}px;height:${front.h}px;`, book)
+    const underFront = frontBoard(under, geo, cloth)
+    const turning = el(`position:absolute;left:0;top:0;width:${leaf.w}px;height:${leaf.h}px;transform-style:preserve-3d;transform-origin:0 50%;will-change:transform;`, book)
+    const faceFront = el('', turning)
+    faceFront.className = 'nr-op-face'
+    const leafFront = frontBoard(faceFront, geo, cloth)
+    const faceDark = el(`position:absolute;left:0;top:0;width:${front.w}px;height:${front.h}px;background:#000;opacity:0;will-change:opacity;`, faceFront)
+    const faceBack = el('transform:rotateY(180deg);', turning)
+    faceBack.className = 'nr-op-face'
+    const backLight = el(`position:absolute;left:0;top:0;width:${leaf.w}px;height:${leaf.h}px;background:#fff;opacity:.12;will-change:opacity;`, faceBack)
+
+    const k = art.w / front.w
+    {
+      held(book, [{ transform: spreadStart(geo, record.rect) }, { transform: 'none' }], { duration: OPENING_SPREAD.lift, easing: OPENING_EASE.grow })
+      for (const part of [underFront, leafFront]) {
+        held(part.ground, [{ transform: `scaleX(${k})` }, { transform: 'none' }], { duration: OPENING_SPREAD.lift, easing: OPENING_EASE.grow })
+        if (part.hinge) held(part.hinge, [{ transform: `translateX(${art.x}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: OPENING_SPREAD.lift, easing: OPENING_EASE.grow })
+      }
+      held(foreEdge, [{ transform: `translateX(${-art.x}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: OPENING_SPREAD.lift, easing: OPENING_EASE.grow })
+      held(tail, [{ transform: `scaleX(${art.w / closed.w})`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: OPENING_SPREAD.lift, easing: OPENING_EASE.grow })
+      held(lifted, [{ opacity: 0, transform: 'none' }, { opacity: 1, transform: `scaleX(${front.w / art.w})`, offset: 0.45 }, { opacity: 0, transform: `scaleX(${front.w / art.w})` }],
+        { duration: OPENING_SPREAD.liftShadow, easing: 'ease-in-out' })
+    }
+    const start = () => {
+      if (!hold) for (const animation of lift) animation.play()
+      // The library fades into the reader's room from the lift until after the board stands upright (owner, 9 Dec 2026).
+      fadeLibrary(OPENING_SPREAD.roomEnd, OPENING_EASE.room)
+    }
+
+    const swingNow = (readyAt: number) => {
+      const now = clock()
+      const times = spreadSwing(readyAt)
+      trace.swing = t0 + times.start
+      trace.landsAt = times.land
+      const at = (ms: number) => ms - now
+      for (const part of [plug, ...thickness]) step(part, 'opacity', '1', '0', at(times.reveal))
+      run(shade, [{ opacity: 0 }, { opacity: 1, offset: 10 / (times.start + OPENING_SPREAD.shadeOff - times.reveal), easing: OPENING_EASE.shade }, { opacity: 0 }],
+        { delay: Math.max(0, at(times.reveal)), duration: times.start + OPENING_SPREAD.shadeOff - times.reveal, easing: 'linear' })
+      step(under, 'opacity', '1', '0', at(times.start))
+      run(faceDark, [{ opacity: 0 }, { opacity: 0.26 }], { delay: Math.max(0, at(times.start)), duration: OPENING_SPREAD.faceDark, easing: 'ease-in' })
+      run(backLight, [{ opacity: 0.12 }, { opacity: 0 }], { delay: Math.max(0, at(times.start + OPENING_SPREAD.faceDark)), duration: OPENING_SPREAD.swing - OPENING_SPREAD.faceDark, easing: 'ease-out' })
+      run(roomR, [{ opacity: 1 }, { opacity: 0 }], { delay: Math.max(0, at(times.right)), duration: OPENING_SPREAD.rightFade, easing: 'ease-out' })
+      run(roomL, [{ opacity: 1 }, { opacity: 0 }], { delay: Math.max(0, at(times.left)), duration: OPENING_SPREAD.leftFade, easing: 'ease-out' })
+      const turn = run(turning, [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-180deg)' }], { delay: Math.max(0, at(times.start)), duration: OPENING_SPREAD.swing, easing: OPENING_EASE.swing })
+      // Landing: the board's inside is the reader's own left half; the overlay leaves in the frame after.
+      turn.finished.then(() => requestAnimationFrame(finish), () => {})
+    }
+
+    const prepare = async (readyAt: number) => {
+      // The board's inside: the reader's own left half (its board, block and page, the title page and the ←), copied
+      // into the turning board's back, so the board lands as the reader's left half (round 2: "it opens in place").
+      if (!copyLeftHalf(faceBack, geo, backLight)) { trace.settled = 'the reader\'s book did not stand where the closed book stood'; mode = 'settle'; settle(); return }
+      // Warm-up: the turning board shows its inside once, at 1 % and unseen, so no layer is drawn for the first time
+      // mid-swing; the still copy stands for the cover meanwhile.
+      turning.style.opacity = '0.01'
+      turning.style.transform = 'rotateY(-179deg)'
+      await frame(); await frame()
+      turning.style.opacity = ''
+      turning.style.transform = ''
+      if (done) return
+      if (hurry) { finish(); return }
+      swingNow(Math.max(readyAt, clock()))
+    }
+    return { startScene: start, swing: (readyAt: number) => { void prepare(readyAt) } }
+  }
+
+  function pageScene() {
+    const geo = pageOpening(W, H)
+    const { book: b, thick } = geo
+    // Under the paper: the reader's page, shaded until the board has swung away.
+    const shade = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;will-change:opacity;background:linear-gradient(90deg,rgba(20,14,6,.28),rgba(20,14,6,.1));`, roomLayer)
+    const paper = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;background:${room.paper};will-change:opacity;`, roomLayer)
+    const persp = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;perspective:1100px;perspective-origin:${W / 2}px ${H / 2}px;`, bookLayer)
+    const book = el(`position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;transform-origin:0 0;transform-style:preserve-3d;will-change:transform;`, persp)
+    const lifted = el(`position:absolute;left:0;top:0;width:${b.w}px;height:${b.h}px;opacity:0;will-change:opacity;box-shadow:0 10px 24px rgba(8,4,2,.24),0 28px 56px -10px rgba(8,4,2,.3);`, book)
+    const edgeR = el(`position:absolute;left:${b.w - thick}px;top:${thick}px;width:${thick}px;height:${b.h - thick}px;opacity:0;will-change:opacity;${leavesBackground(theme, true)}`, book)
+    const edgeB = el(`position:absolute;left:${thick}px;top:${b.h - thick}px;width:${b.w - thick}px;height:${thick}px;opacity:0;will-change:opacity;${leavesBackground(theme, false)}`, book)
+    const turning = el(`position:absolute;left:0;top:0;width:${b.w - thick}px;height:${b.h - thick}px;transform-style:preserve-3d;transform-origin:0 50%;will-change:transform;`, book)
+    const face = el('', turning)
+    face.className = 'nr-op-face'
+    coverImg('display:block;width:100%;height:100%;', face)
+    const faceDark = el('position:absolute;inset:0;background:#000;opacity:0;will-change:opacity;', face)
+    held(book, [{ transform: pageStart(geo, record.rect) }, { transform: 'none' }], { duration: OPENING_PAGE.lift, easing: OPENING_EASE.grow })
+    for (const edge of [edgeR, edgeB]) held(edge, [{ opacity: 0 }, { opacity: 1, offset: 0.5 }, { opacity: 1, offset: 0.62 }, { opacity: 0 }], { duration: OPENING_PAGE.edges, easing: 'linear' })
+    held(lifted, [{ opacity: 0 }, { opacity: 1, offset: 0.45 }, { opacity: 0 }], { duration: OPENING_PAGE.edges, easing: 'ease-in-out' })
+    const start = () => {
+      if (!hold) for (const animation of lift) animation.play()
+      fadeLibrary(OPENING_PAGE.roomEnd, OPENING_EASE.room)
+    }
+    const swingNow = (readyAt: number) => {
+      const now = clock()
+      const times = pageSwing(Math.max(readyAt, now))
+      trace.swing = t0 + times.start
+      trace.landsAt = times.land
+      const at = (ms: number) => Math.max(0, ms - now)
+      run(paper, [{ opacity: 1 }, { opacity: 0 }], { delay: at(times.pageIn), duration: times.pageInEnd - times.pageIn, easing: OPENING_EASE.room })
+      run(shade, [{ opacity: 1 }, { opacity: 0 }], { delay: at(times.start), duration: OPENING_PAGE.swing, easing: 'ease-in' })
+      run(faceDark, [{ opacity: 0 }, { opacity: 0.3 }], { delay: at(times.start), duration: OPENING_PAGE.swing, easing: 'ease-in' })
+      const turn = run(turning, [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-100deg)' }], { delay: at(times.start), duration: OPENING_PAGE.swing, easing: OPENING_EASE.swing })
+      turn.finished.then(() => requestAnimationFrame(finish), () => {})
+    }
+    return { startScene: start, swing: (readyAt: number) => { if (hurry) finish(); else swingNow(readyAt) } }
+  }
+
+  /**
+   * The reader's left half, copied into the turning board's back: its root (for the styles), then either its book with
+   * the title page facing chapter 1 (the landing) or, on a layout with no landing spread, the front matter's first
+   * spread (the title page on its left page). Ids and test ids are taken off the copy. False when there is nothing to
+   * copy, or when the reader's book does not stand where the closed book stood (then (c), never a board landing askew).
+   */
+  function copyLeftHalf(face: HTMLElement, geo: SpreadOpening, before: HTMLElement): boolean {
+    const lab = doc.querySelector<HTMLElement>('.lab[data-new-reader="1"]')
+    if (!lab) return false
+    const landing = lab.querySelector<HTMLElement>('.nr-front.is-landing')
+    const front = landing ? null : lab.querySelector<HTMLElement>('.nr-front.is-spread[data-testid="nr-front"]')
+    const wrap = landing ? lab.querySelector<HTMLElement>('.lab-page-wrap[data-nr-surface]') : null
+    const book = (landing ? wrap : front)?.querySelector<HTMLElement>('.nr-book')
+    if (!book || (!landing && !front)) return false
+    const page = book.querySelector<HTMLElement>('.nr-page.is-right')?.getBoundingClientRect()
+    if (!page || Math.abs(page.left - geo.spine) > 1.5 || Math.abs(page.top - geo.book.y) > 1.5 || Math.abs(page.width - geo.front.w) > 1.5) return false
+    const root = lab.cloneNode(false) as HTMLElement
+    for (const [property, value] of [['position', 'absolute'], ['left', `${-geo.leaf.x}px`], ['top', `${-geo.leaf.y}px`], ['width', `${W}px`], ['height', `${H}px`],
+      ['min-height', '0'], ['margin', '0'], ['padding', '0'], ['background', 'none'], ['overflow', 'hidden'], ['contain', 'layout paint'], ['pointer-events', 'none']]) {
+      root.style.setProperty(property, value)
+    }
+    if (landing && wrap) {
+      const wrapCopy = wrap.cloneNode(false) as HTMLElement
+      wrapCopy.append(book.cloneNode(true))
+      root.append(wrapCopy, landing.cloneNode(true))
+      const back = lab.querySelector<HTMLElement>('.nr-title-back')
+      if (back) root.append(back.cloneNode(true))
+    } else if (front) {
+      root.append(front.cloneNode(true))
+    }
+    for (const node of [root, ...Array.from(root.querySelectorAll<HTMLElement>('[id], [data-testid]'))]) { node.removeAttribute('id'); node.removeAttribute('data-testid') }
+    face.insertBefore(root, before)
+    return true
+  }
+
+  // ── The bridge to the reader ───────────────────────────────────────────────────────────────────────────────────
+  const onReady = () => {
+    if (readyHandled || !readyInfo || t0 < 0 || done) return
+    readyHandled = true
+    window.clearTimeout(giveUp)
+    trace.ready = performance.now()
+    if (readyInfo.surface !== view && mode === 'cover') { mode = 'settle'; trace.settled = `the reader landed on a ${readyInfo.surface}` }
+    if (mode === 'cover' && slow()) { mode = 'settle'; trace.settled = 'the reader was not ready 1.5 s after the tap' }
+    if (mode === 'fade') { fade(); return }
+    if (mode === 'settle') { settle(); return }
+    if (hurry) { finish(); return }
+    if (hold) heldAt = Math.max(0, hold.readyAt ?? OPENING_SPREAD.swingAt)
+    swing(clock())
+  }
+  const bridge: OpeningBridge = {
+    bookId: record.bookId,
+    view,
+    ready(info) { if (!readyInfo) { readyInfo = info; onReady() } },
+    abort() { if (!readyHandled) { readyHandled = true; window.clearTimeout(giveUp); leave(OPENING_FADE_MS) } },
+  }
+  ;(window as unknown as { __tinctOpening?: OpeningBridge }).__tinctOpening = bridge
+  const giveUp = hold ? 0 : window.setTimeout(() => bridge.abort(), OPENING_GIVE_UP_MS)
+  if (hold) {
+    trace.control = {
+      seek(ms: number) {
+        // The view transition's own hold must not run out while a test takes its pictures.
+        for (const animation of document.getAnimations()) {
+          const pseudo = (animation.effect as KeyframeEffect | null)?.pseudoElement ?? ''
+          if (pseudo.startsWith('::view-transition') && animation !== vtFade) animation.pause()
+        }
+        for (const animation of [...anims, ...(vtFade ? [vtFade] : [])]) {
+          try { animation.pause(); animation.currentTime = Math.max(0, ms - (madeAt.get(animation) ?? 0)) } catch { /* gone */ }
+        }
+      },
+      land() { finish() },
+    }
+  }
+
+  // ── Interruptions: a key, click, wheel or touch finishes the motion at once (MOTION.md 0.6) ──────────────────────
+  const interrupt = (event: Event) => {
+    if (done) return
+    if (event.type === 'keydown') { event.preventDefault(); event.stopImmediatePropagation() }
+    if (hurry) return
+    hurry = true
+    for (const animation of anims) { try { animation.finish() } catch { /* infinite or gone */ } }
+    endTransition()
+    // Ready: the reader is under the overlay, laid out; it is simply there. Not yet: the closed book waits for it.
+    if (readyHandled) finish()
+  }
+  for (const type of ['keydown', 'pointerdown', 'wheel', 'touchstart'] as const) {
+    const target: EventTarget = type === 'keydown' ? window : stage
+    target.addEventListener(type, interrupt, { capture: true, passive: type !== 'keydown' })
+    listeners.push(() => target.removeEventListener(type, interrupt, { capture: true }))
+  }
+
+  // ── The first frame: the library's view transition (if any) has started, the cover is decoded ───────────────────
+  const revealed = true
+  let decoded = mode !== 'cover'
+  const begin = () => {
+    if (!revealed || !decoded || t0 >= 0 || done) return
+    requestAnimationFrame(now => {
+      if (done) return
+      t0 = now
+      trace.t0 = now
+      trace.viewTransition = !!vt
+      startScene()
+      onReady()
+    })
+  }
+  if (!decoded) {
+    cover.decode().then(() => { decoded = true; begin() }, () => { mode = 'settle'; decoded = true; begin() })
+  } else begin()
+}

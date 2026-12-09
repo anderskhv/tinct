@@ -47,8 +47,8 @@ Each motion is written in full in `spec/MOTION.md` under its number, with every 
 | Id | Where it stands | What was decided | Frames |
 |---|---|---|---|
 | D-015 | `spec/MOTION.md` § 0.4 | reduced-motion cross-fade length `200 ms` `linear` | — |
-| D-016 | `spec/MOTION.md` M-01 | the closed book sized as the title page's right page | F001, F002 |
-| D-017 | `spec/MOTION.md` M-02 | phone opening: `520 ms` grow, then leave by M-07 at once, total `840 ms` | F003, F004 |
+| D-016 | (retired) the closed book sized as the title page's right page | Retired by the owner ruling of 9 Dec 2026 (owner round 1), item 11, option A: the closed book is the open book's right half, and its timings are the approved prototype's (`spec/MOTION.md` M-01). | — |
+| D-017 | (retired) phone opening: `520 ms` grow, then leave by M-07 at once, total `840 ms` | Retired by the same ruling: the phone's opening is `spec/MOTION.md` M-02. | — |
 | D-018 | `spec/MOTION.md` M-04 | resolve fade `240 ms` `ease-out`; page swapped without a turn when a late place arrives | F037–F043 |
 | D-019 | `spec/MOTION.md` M-06 | the backward turn (mirror image) | F023, F238, F305 |
 | D-020 | `spec/MOTION.md` M-07 | plays on release, no finger-follow; a vertical swipe slides horizontally | F024, F025, F243 |

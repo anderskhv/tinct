@@ -1,0 +1,216 @@
+#!/usr/bin/env node
+/**
+ * The new reader's book opening (owner ruling 9 Dec 2026, item 11 option A; DESIGN-RULES.md 15.1–15.3; MOTION.md
+ * M-01, M-02): from the library's shelf into the reader, on the state page server (scripts/reader-states/serve.mjs).
+ *
+ *   1. The hand-off, pixel for pixel: the motion is held (the test hold of newReader/opening/openingRun.ts), shown at
+ *      its last frame, then let go. The last frame of the overlay and the first frame of the reader alone must be the
+ *      same picture, at 1440 × 900 and 390 × 844 (2×), Light and Dark: at most 3 % of pixels differ by more than 16
+ *      levels (the board's inside is drawn in a 3D layer, where glyph edges are antialiased a little differently) and
+ *      at most 0.3 % by more than 96 (nothing moved or missing; QUESTIONS.md Q-OR1-16). The book lands where the ruling says: on the spread the title page (no cover) facing chapter 1; on the
+ *      phone chapter 1. Nothing is written as a place while the overlay is up.
+ *   2. A book already begun opens at its place: no opening, no title page at any moment, the saved chapter on screen.
+ *   3. The switch off: the library writes no opening and the reader draws none.
+ *   4. Reduced motion: a cross-fade, no cover motion.
+ *   5. Frame timing, report only: requestAnimationFrame deltas while the board swings, in real time.
+ *
+ *   node scripts/check-new-reader-opening.mjs [--base http://127.0.0.1:3210] [--out artifacts/new-reader/opening]
+ *
+ * Exit 1 on any failed check (the timing never fails it).
+ */
+import { chromium } from '@playwright/test'
+import fs from 'node:fs'
+import path from 'node:path'
+
+const args = process.argv.slice(2)
+const option = (name, fallback) => { const at = args.indexOf(name); return at >= 0 && args[at + 1] ? args[at + 1] : fallback }
+const BASE = option('--base', 'http://127.0.0.1:3210').replace(/\/(reader|library)$/, '')
+const OUT = option('--out', 'artifacts/new-reader/opening')
+fs.mkdirSync(OUT, { recursive: true })
+const BOOK = 'frankenstein'
+const results = []
+const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`) }
+
+const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] })
+
+/** A fresh browser profile with the new reader on, the spread chosen for the book, a theme, and optionally a place. */
+async function open({ view, theme = 'light', hold = null, reduced = false, switchOn = true, place = null }) {
+  const desk = view === 'desk'
+  const context = await browser.newContext({
+    viewport: desk ? { width: 1440, height: 900 } : { width: 390, height: 844 }, deviceScaleFactor: desk ? 1 : 2,
+    hasTouch: !desk, isMobile: !desk, serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC', reducedMotion: reduced ? 'reduce' : 'no-preference',
+  })
+  await context.addInitScript(([book, theme, hold, switchOn, place]) => {
+    try {
+      if (location.pathname === '/library' && !sessionStorage.getItem('check-opening')) {
+        sessionStorage.setItem('check-opening', '1')
+        if (switchOn) localStorage.setItem('tinct:new-reader', '1')
+        localStorage.setItem('tinct:reader-desktop-layout', JSON.stringify({ [book]: 'two-page' }))
+        if (theme !== 'light') localStorage.setItem('tinct-lab-prefs', JSON.stringify({ theme, darkMode: theme === 'dark' }))
+        if (place) localStorage.setItem('tinct-lab-position', JSON.stringify(place))
+      }
+      if (location.pathname === '/reader') {
+        if (hold != null) window.__tinctOpeningHold = { readyAt: hold }
+        window.__raf = []
+        const tick = t => { window.__raf.push(t); requestAnimationFrame(tick) }
+        requestAnimationFrame(tick)
+        // Every moment the title page or the front matter is in the page (resume: never).
+        window.__titleSeen = false
+        const seen = () => { if (document.querySelector('[data-testid="nr-title-page"], [data-nr-front]')) window.__titleSeen = true }
+        new MutationObserver(seen).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-nr-front'] })
+      }
+    } catch { /* storage is optional */ }
+  }, [BOOK, theme, hold, switchOn, place])
+  const page = await context.newPage()
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, route => route.abort())
+  await page.goto(`${BASE}/library?sharedReader=1${switchOn ? '&newReader=1' : ''}`, { waitUntil: 'domcontentloaded' })
+  await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {})
+  await page.waitForTimeout(800)
+  return { page, desk, close: () => context.close() }
+}
+/** The book's cover where the reader would tap it: the hero's, or (a returning reader's desk) any of its covers on screen. */
+async function tapHero(page, desk) {
+  const at = await page.evaluate(book => {
+    const seen = c => { const b = c.getBoundingClientRect(); return b.width > 20 && b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth && document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('button, a') === c.closest('button, a') }
+    const c = [document.querySelector('#hero-book canvas'), ...document.querySelectorAll(`canvas[data-book="${book}"]`)].find(c => c && c.dataset.book === book && seen(c))
+    const b = (c || document.querySelector('#hero-book canvas')).getBoundingClientRect()
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+  }, BOOK)
+  if (desk) await page.mouse.click(at.x, at.y); else await page.touchscreen.tap(at.x, at.y)
+  await page.waitForURL(/\/reader/, { waitUntil: 'commit', timeout: 20000 })
+}
+const frames = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
+const visible = (page, selector) => page.evaluate(sel => [...document.querySelectorAll(sel)].some(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' && r.bottom > 0 && r.top < innerHeight }), selector)
+const placeOf = page => page.evaluate(book => { try { return JSON.parse(localStorage.getItem('tinct-lab-position') || 'null')?.books?.[book] ?? null } catch { return null } }, BOOK)
+
+/** Fractions of pixels whose largest channel differs by more than each of `levels`, computed in a blank page's canvas. */
+async function differ(a, b, levels = [16, 96]) {
+  const blank = await browser.newPage()
+  const share = await blank.evaluate(async ([a, b, levels]) => {
+    const load = src => new Promise((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = src })
+    const [ia, ib] = await Promise.all([load(a), load(b)])
+    const pixels = img => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); return x.getImageData(0, 0, c.width, c.height).data }
+    const pa = pixels(ia), pb = pixels(ib)
+    const n = levels.map(() => 0)
+    for (let i = 0; i < pa.length; i += 4) {
+      const d = Math.max(Math.abs(pa[i] - pb[i]), Math.abs(pa[i + 1] - pb[i + 1]), Math.abs(pa[i + 2] - pb[i + 2]))
+      levels.forEach((level, k) => { if (d > level) n[k]++ })
+    }
+    return n.map(count => count / (pa.length / 4))
+  }, [`data:image/png;base64,${a.toString('base64')}`, `data:image/png;base64,${b.toString('base64')}`, levels])
+  await blank.close()
+  return share
+}
+
+// 1. The hand-off, held and let go.
+for (const [view, theme] of [['desk', 'light'], ['desk', 'dark'], ['phone', 'light'], ['phone', 'dark']]) {
+  const name = `${view} ${theme}`
+  const { page, desk, close } = await open({ view, theme, hold: view === 'desk' ? 400 : 300 })
+  try {
+    await tapHero(page, desk)
+    await page.waitForFunction(() => window.__tinctOpeningLast?.landsAt != null || window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+    const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
+    check(`${name}: the cover opens (not settled)`, trace.mode === 'cover' && !trace.settled && trace.landsAt != null, JSON.stringify(trace))
+    check(`${name}: the library hands over with a view transition`, trace.viewTransition === true)
+    if (trace.landsAt == null) { await close(); continue }
+    const placeDuring = await placeOf(page)
+    await page.evaluate(t => window.__tinctOpeningLast.control.seek(t), trace.landsAt)
+    await frames(page)
+    const last = await page.screenshot()
+    fs.writeFileSync(path.join(OUT, `${view}-${theme}-last-frame.png`), last)
+    await page.evaluate(() => window.__tinctOpeningLast.control.land())
+    await frames(page)
+    const landed = await page.screenshot()
+    fs.writeFileSync(path.join(OUT, `${view}-${theme}-landed.png`), landed)
+    // The board's inside is the reader's own left half drawn in the turning board's 3D layer: only its glyphs' edges may be
+    // antialiased a little differently. Nothing may move or be missing (more than 96 levels: at most 0.3 % of pixels).
+    const [faint, moved] = await differ(last, landed)
+    check(`${name}: the last frame of the motion is the reader (≤ 3 % of pixels differ at all, ≤ 0.3 % by more than 96 levels)`, faint <= 0.03 && moved <= 0.003,
+      `${(faint * 100).toFixed(2)} % / ${(moved * 100).toFixed(2)} %`)
+    check(`${name}: the overlay has gone`, !(await page.evaluate(() => !!document.getElementById('nr-opening') || document.documentElement.hasAttribute('data-nr-book-opening'))))
+    if (desk) {
+      check(`${name}: lands on the title page facing chapter 1, no cover`, await visible(page, '[data-testid="nr-front-landing"] [data-testid="nr-title-page"]')
+        && await visible(page, '[data-testid="nr-chapter-head"]') && !(await visible(page, '.nr-front-cover, .nr-front img')))
+    } else {
+      check(`${name}: lands on chapter 1, no title page`, await visible(page, '[data-testid="nr-chapter-head"]') && !(await visible(page, '[data-testid="nr-title-page"]')))
+    }
+    check(`${name}: no top bar on the landing`, !(await visible(page, '[data-testid="nr-header"]')))
+    check(`${name}: no place written while the opening was up`, placeDuring === null && (await placeOf(page)) === null, JSON.stringify(await placeOf(page)))
+  } catch (error) {
+    check(`${name}: ran`, false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 2. A book already begun opens at its place: no opening, no title page.
+{
+  const now = Date.now() - 60000
+  const placeAt = { bookId: BOOK, headerBook: BOOK, chapterNumber: 3, sequentialChapter: 3, paragraphIndex: 2, wordIndex: 0, pageIndex: 0, primaryEditionKey: 'modern-en', readerMode: 'read', updatedAt: now, deviceId: 'check-device', rev: 1 }
+  const record = { books: { [BOOK]: placeAt }, finished: {}, owner: null, hidden: {}, lastSettledBookId: BOOK, lastSettledAt: now, updatedAt: now, deviceId: 'check-device' }
+  const { page, close } = await open({ view: 'desk', place: record })
+  try {
+    // A returning reader's desk: the book and its Continue.
+    await page.locator('.rt-continue:visible, #read-featured:visible').first().click({ timeout: 30000 })
+    await page.waitForURL(/\/reader/, { waitUntil: 'commit', timeout: 20000 })
+    await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter') && document.querySelector('[data-testid="nr-chapter-head"], [data-testid="nr-text"]'), null, { timeout: 30000 }).catch(() => {})
+    await page.waitForTimeout(1500)
+    const state = await page.evaluate(() => ({ chapter: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter'), title: window.__titleSeen, opening: !!window.__tinctOpeningLast, record: sessionStorage.getItem('tinct:opening') }))
+    check('resume: opens at the saved place (chapter 3)', state.chapter === '3', JSON.stringify(state))
+    check('resume: no opening motion and no title page at any moment', !state.opening && !state.title && !state.record, JSON.stringify(state))
+  } catch (error) {
+    check('resume: ran', false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 3. The switch off: no opening is written or drawn.
+{
+  const { page, desk, close } = await open({ view: 'desk', switchOn: false })
+  try {
+    await tapHero(page, desk).catch(() => {})
+    await page.waitForTimeout(1500)
+    const state = await page.evaluate(() => ({ record: sessionStorage.getItem('tinct:opening'), overlay: !!document.getElementById('nr-opening'), trace: !!window.__tinctOpeningLast, nr: document.documentElement.getAttribute('data-new-reader') }))
+    check('switch off: no opening hand-off and no overlay', !state.record && !state.overlay && !state.trace && state.nr !== '1', JSON.stringify(state))
+  } catch (error) {
+    check('switch off: ran', false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 4. Reduced motion: a cross-fade.
+{
+  const { page, desk, close } = await open({ view: 'desk', reduced: true })
+  try {
+    await tapHero(page, desk)
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+    const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
+    check('reduced motion: a cross-fade, no cover motion', trace.mode === 'fade' && trace.swing == null, JSON.stringify(trace))
+    check('reduced motion: lands on the title page facing chapter 1', await visible(page, '[data-testid="nr-front-landing"]'))
+  } catch (error) {
+    check('reduced motion: ran', false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 5. Frame timing (report only): rAF deltas from the swing's start to the landing, in real time.
+for (const view of ['desk', 'phone']) {
+  const { page, desk, close } = await open({ view })
+  try {
+    await tapHero(page, desk)
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+    const timing = await page.evaluate(() => {
+      const t = window.__tinctOpeningLast
+      const span = (from, to) => { const s = window.__raf.filter(x => x >= from - 1 && x <= to + 1); const d = s.slice(1).map((x, i) => x - s[i]); return { frames: s.length, dropped: d.reduce((n, x) => n + Math.max(0, Math.round(x / (1000 / 60)) - 1), 0), max: d.length ? Math.round(Math.max(...d)) : null } }
+      return { mode: t.mode, readyAfterFirstFrame: t.ready && Math.round(t.ready - t.t0), swing: t.swing ? span(t.swing, t.end) : null, whole: span(t.t0, t.end) }
+    })
+    console.log(`  timing ${view} (report only): ${JSON.stringify(timing)}`)
+  } catch (error) {
+    console.log(`  timing ${view}: not measured (${String(error).slice(0, 120)})`)
+  }
+  await close()
+}
+
+await browser.close()
+const failed = results.filter(result => !result.ok).length
+console.log(`${results.length - failed} of ${results.length}`)
+process.exit(failed ? 1 : 0)

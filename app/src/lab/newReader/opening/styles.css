@@ -47,10 +47,26 @@
 /* While the title pages are in front, the chapter behind them is laid out but not shown, and its page buttons rest. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="open"] :is(.lab-page-wrap, .lab-page-turn, .lab-bottom-chrome),
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="open"] .lab-page-wrap * { visibility: hidden !important; }
-/* Chapter 1 facing the introduction's last leaf: only that leaf stands over the reader's blank left page. */
+/* The landing (owner ruling 9 Dec 2026, item 11): the title page on chapter 1's blank left page, with no cover. Only that
+   leaf stands over the reader; the page turns and clicks are the reader's own, the pills and links answer. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-facing { background: none; pointer-events: none; z-index: 3; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-facing::before { display: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="tail"] .nr-front.is-facing .nr-front-book { top: var(--nr-book-y); }
+/* Centred on the left page, a little above the middle (the prototype's title page: padding 40 px at the foot). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing .nr-front-title {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 var(--nr-margin-outer) 40px;
+  box-sizing: border-box;
+  font: 400 calc(var(--nr-text-spread-size) * var(--nr-window-scale, 1)) / 1.5 var(--nr-font-book);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing :is(button, a) { pointer-events: auto; }
 
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-book {
   position: absolute;
@@ -92,26 +108,6 @@
   -webkit-hyphens: auto;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-leaf { z-index: 0; }
-
-/* The cover in a 1 px paper frame (measurements.md: 390 × 585, rings 1 px, 10 px paper, 1 px). */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-cover {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 40px 20px;
-}
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-cover img {
-  display: block;
-  /* 390 × 585 (measurements.md, "Title page cover"); only a window too short for it (under about 805 px) draws it
-     smaller, keeping its shape, so it never leaves the book. */
-  height: min(585px, calc(100vh - 220px));
-  width: auto;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
-  box-shadow: 0 0 0 1px var(--nr-front-ring), 0 0 0 10px var(--nr-paper), 0 0 0 11px var(--nr-front-ring);
-}
 
 /* The quiet ← in the page's corner (rule 15.2; measurements.md "Back arrow on the title page"). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-title-back {
@@ -505,3 +501,27 @@
   [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] :is([data-testid="nr-text"], .lab-book-columns) { transition: none; }
 }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-notice { animation: none; }
+
+/* ── The book opening over the reader (newReader/opening/openingRun.ts; MOTION.md M-01, M-02) ───────────────────────── */
+
+/* While the opening's overlay is up (<html data-nr-book-opening>), the reader underneath is drawn once and finished: the
+   deep shadows' fade-in would play unseen under the closed book and be caught mid-way by the swing. (Its first fade does
+   not play at all under the opening: LabApp `nrOpenedByMotion`.) */
+[data-new-reader="1"][data-nr-book-opening] .lab[data-new-reader="1"] .nr-book::after { transition: none; }
+
+/* (c) settle: the open book fades in and rises 10 px, 360 ms (a load over 1.5 s, a cover that cannot open truly; from
+   the opening's overlay on <html>), and the same for a book opened at its start with no opening (a direct link, an own
+   book; data-nr-arrive on the reader's root, LabApp). Opacity and transform only. */
+@keyframes nr-settle {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+[data-new-reader="1"][data-nr-arrive="settle"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .nr-front.is-landing, .nr-title-back),
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-arrive="settle"] .lab-page-wrap.is-first-reveal[data-nr-surface] {
+  animation: nr-settle 360ms cubic-bezier(.2,.8,.25,1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"][data-nr-arrive="settle"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .nr-front.is-landing, .nr-title-back),
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-arrive="settle"] .lab-page-wrap.is-first-reveal[data-nr-surface] { animation: none; }
+}
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .nr-front.is-landing, .nr-title-back) { animation: none; }

@@ -45,10 +45,32 @@ export function readerBootPrimaryExceptions(root = process.cwd()): Record<string
  * build version inlined. The reader HTML loads it synchronously in <head>
  * (the CSP allows no inline script), so it must stay dependency-light.
  */
+/**
+ * Bundle src/lab/readerOpeningEntry.ts, the new reader's book opening (newReader/opening/openingRun.ts), into a classic
+ * script of its own. The head script writes it into the page only when the library has handed over an opening, so no
+ * other reader load fetches it.
+ */
+export function buildReaderOpeningScript(root = process.cwd()): { source: string; fileName: string } {
+  const result = buildSync({
+    entryPoints: [path.resolve(root, 'src/lab/readerOpeningEntry.ts')],
+    bundle: true,
+    format: 'iife',
+    minify: true,
+    write: false,
+    target: 'es2019',
+    legalComments: 'none',
+    loader: { '.json': 'json' },
+  })
+  const source = result.outputFiles[0].text
+  const hash = createHash('sha256').update(source).digest('hex').slice(0, 10)
+  return { source, fileName: `assets/reader-opening-${hash}.js` }
+}
+
 export function buildReaderBootScript(
   buildVersion: string,
   root = process.cwd(),
   defaults: { sharedReader?: boolean; newReader?: boolean } = {},
+  openingSrc = '/lab/reader-opening.js',
 ): { source: string; fileName: string } {
   // Encode common edition suffixes once in the synchronous head script. The
   // loader keeps the generated registry; only its build-time representation
@@ -79,6 +101,7 @@ export function buildReaderBootScript(
     define: {
       __BUILD_VERSION__: JSON.stringify(buildVersion),
       __READER_BOOT_PRIMARY_EXCEPTIONS__: JSON.stringify(readerBootPrimaryExceptions(root)),
+      __READER_OPENING_SRC__: JSON.stringify(openingSrc),
       // The build defaults of the two reader switches (sharedReaderFlag.ts, newReader/newReaderFlag.ts), baked in
       // as the app bundle bakes them, so the head script decides as main.tsx does.
       'import.meta.env.VITE_SHARED_READER_DEFAULT': JSON.stringify(defaults.sharedReader ? '1' : ''),
