@@ -58,5 +58,5 @@ export function NrTooltip() {
     }
   }, [])
   if (!shown) return null
-  return <div className="nr-tooltip" role="tooltip" data-testid="nr-tooltip">{`${t('nr.menuName')} · t`}</div>
+  return <div className="nr-tooltip is-t" role="tooltip" data-testid="nr-tooltip">{`${t('nr.menuName')} · t`}</div>
 }

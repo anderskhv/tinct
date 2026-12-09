@@ -35,5 +35,7 @@
     {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"}
   ],
-  "accept": []
+  "accept": [
+    {"rect": [1298, 248, 34, 272], "reason": "the note card is anchored to its clause (owner-approved Q-S7-35, rule 11.12), and the built Modern English breaks a line earlier than the picture, so the card's right shadow stands a line apart from the drawn one"}
+  ]
 }

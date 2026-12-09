@@ -301,8 +301,10 @@
   color: var(--nr-meta);
 }
 
-/* 17.2, R-174: the t's name and key, under the t, on keyboard focus and after 600 ms of hover (NrTooltip). */
-[data-new-reader="1"] .nr-tooltip {
+/* 17.2, R-174: the t's name and key, under the t, on keyboard focus and after 600 ms of hover (NrTooltip). Its own class:
+   S3's selection bar names its tooltips .nr-tooltip too, placed over the bar. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tooltip.is-t, [data-new-reader="1"] .nr-tooltip.is-t {
+  transform: none;
   position: fixed;
   z-index: 70;
   right: 14px;
