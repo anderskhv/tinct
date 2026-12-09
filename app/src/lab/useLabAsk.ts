@@ -45,6 +45,7 @@ import { aiReplyLanguage } from '../aiSettings'
 import { resolveReplyLanguage } from '../companion/replyLanguage'
 import {
   LabChatError,
+  aiRestingCause,
   labChatErrorType,
   readAnthropicResponse,
 } from './labCompanion'
@@ -971,7 +972,10 @@ export function useLabAsk(options: UseLabAskOptions) {
     if (!retry) attachment?.onAccepted?.()
     setNotice(null)
 
-    const fail = (message: string, detail?: { type: string; status?: number; attempts?: number; partial?: boolean }) => {
+    // Signed in or not, for the failure event: the session as this send began, then the token it resolved.
+    let signedIn = Boolean(options.authToken !== undefined ? options.authToken : sessionToken)
+    // Codes only, never message text: `resting_cause` is the server's closed list (aiSpend.ts AI_RESTING_CAUSES).
+    const fail = (message: string, detail?: { type: string; status?: number; attempts?: number; partial?: boolean; restingCause?: string | null }) => {
       if (!stillHere()) return
       setNotice(message)
       setFailedTyped({ text, chapterRequest, context: requestContext, userTurn, attachment: attachment ?? retry?.attachment })
@@ -982,6 +986,8 @@ export function useLabAsk(options: UseLabAskOptions) {
         http_status: detail.status ?? null,
         attempts: detail.attempts ?? 1,
         had_partial_answer: detail.partial === true,
+        resting_cause: detail.restingCause ?? null,
+        signed_in: signedIn,
       }, viewerId)
     }
     // The reading trail and any personal-history evidence are read-only and do
@@ -998,10 +1004,11 @@ export function useLabAsk(options: UseLabAskOptions) {
       let chapterTarget: string[] | undefined
       if (chapterRequest) {
         try { chapterTarget = await loadChapterChatTarget(chapterRequest) }
-        catch { fail('Couldn’t load the chapter. Please try again.'); return }
+        catch { fail('Couldn’t load the chapter. Please try again.', { type: 'chapter_load' }); return }
       }
       if (!stillHere()) return
       const authToken = await resolveLabVoiceToken({ override: options.authToken, sessionToken, readSession: readSupabaseAccessToken })
+      signedIn = Boolean(authToken)
       if (!stillHere()) return
       // A card can be saved immediately before send, ahead of React rendering.
       // Use the same current-writer snapshot captured with this request’s source.
@@ -1088,12 +1095,14 @@ export function useLabAsk(options: UseLabAskOptions) {
             return
           }
           if (!response.ok) {
-            const data = await response.json().catch(() => ({})) as { error?: { message?: string; type?: string } | string }
+            const data = await response.json().catch(() => ({})) as { error?: { message?: string; type?: string; cause?: string } | string }
             const type = typeof data.error === 'object' && data.error?.type ? data.error.type : `http_${response.status}`
-            const message = type === 'ai_resting' ? LAB_COPY.aiResting
+            const restingCause = type === 'ai_resting' ? aiRestingCause(data) : null
+            // A spent guest day asks the guest to sign in; a provider pause stays "AI is resting".
+            const message = type === 'ai_resting' ? (restingCause === 'guest_ceiling' && !authToken ? LAB_COPY.guestAiUsedUp : LAB_COPY.aiResting)
               : typeof data.error === 'string' ? data.error : data.error?.message || LAB_COPY.askUnavailable
             if (attempt === 1 && (response.status === 502 || response.status === 504)) { firstFailureType = type; continue }
-            fail(message, { type, status: response.status, attempts: attempt })
+            fail(message, { type, status: response.status, attempts: attempt, restingCause })
             return
           }
           rawReply = await readAnthropicResponse(response, (next) => {
@@ -1212,7 +1221,7 @@ export function useLabAsk(options: UseLabAskOptions) {
         window.setTimeout(() => optionsRef.current.onResumeListen?.(), 0)
       }
     } catch (error) {
-      fail(error instanceof LabChatError ? error.message : LAB_COPY.askUnavailable)
+      fail(error instanceof LabChatError ? error.message : LAB_COPY.askUnavailable, { type: 'client_error' })
     } finally {
       sendingRef.current = false
       setTypedLoading(false)
