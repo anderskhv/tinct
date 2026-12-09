@@ -5,7 +5,7 @@ import type { StartVoiceSessionInput } from './session'
 const funnel = vi.hoisted(() => ({ track: vi.fn() }))
 vi.mock('../utils/funnel', () => ({ trackFunnel: funnel.track }))
 const { GrokVoiceSessionController } = await import('./GrokVoiceSessionController')
-const { MICROPHONE_MESSAGES, requestTalkMicrophone } = await import('./microphoneRequest')
+const { MICROPHONE_MESSAGES, requestTalkMicrophone, resetMicrophonePermissionForTests, watchMicrophonePermission } = await import('./microphoneRequest')
 
 const input: StartVoiceSessionInput = { authToken: 'fixture-token', isAnonymous: false,
   context: { bookId: 'bible', bookTitle: 'The Bible', bookAuthor: 'Various', chapterLabel: 'Ezra 7' },
@@ -26,13 +26,20 @@ function setup(options: { getUserMedia?: () => Promise<unknown>; startCapture?: 
 const REASONS = ['NotAllowedError', 'NotFoundError', 'NotReadableError', 'OverconstrainedError', 'AbortError',
   'SecurityError', 'InvalidStateError', 'TypeError', 'timeout', 'cancelled', 'unavailable', 'other']
 
+const PERMISSION_STATES = ['granted', 'prompt', 'denied', 'unsupported']
+const FAIL_MS_BUCKETS = ['<500ms', '>=500ms']
+
 /**
  * Every talk_failed event carries a fixed stage code and, for the microphone
  * step only, a fixed reason code (Anders, 21 Oct 2026); never message text.
+ * Since 9 Dec 2026 every one also carries permission_state and
+ * fail_ms_bucket, fixed codes checked here and left out of what is returned.
  */
 function failedEvents(): Array<{ stage: string; reason?: string }> {
   return funnel.track.mock.calls.filter(call => call[0] === 'talk_failed').map((call) => {
-    const props = call[1] as { stage: string; reason?: string }
+    const { permission_state: permissionState, fail_ms_bucket: failMsBucket, ...props } = call[1] as { stage: string; reason?: string; permission_state?: string; fail_ms_bucket?: string }
+    expect(PERMISSION_STATES).toContain(permissionState)
+    expect(FAIL_MS_BUCKETS).toContain(failMsBucket)
     if (props.stage === 'setup_mic') {
       expect(Object.keys(props)).toEqual(['stage', 'reason'])
       expect(REASONS).toContain(props.reason)
@@ -181,5 +188,62 @@ describe('Talk setup failures name their step', () => {
     grant({ getTracks: () => [track], getAudioTracks: () => [track] })
     await vi.advanceTimersByTimeAsync(0)
     expect(track.stop).toHaveBeenCalled()
+  })
+})
+
+// 8 Dec 2026: eight Talk starts failed with NotAllowedError; five on one Mac in four seconds were a saved denial.
+describe('talk_failed: the permission read before the request, and how soon it failed', () => {
+  afterEach(() => resetMicrophonePermissionForTests())
+
+  /** The Permissions API answering `state` for the microphone, read before the tap. */
+  async function permission(state: string, getUserMedia: () => Promise<unknown>) {
+    const { controller } = setup({ getUserMedia })
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia }, permissions: { query: vi.fn(async () => ({ state })) } })
+    watchMicrophonePermission()
+    await vi.advanceTimersByTimeAsync(0)
+    return controller
+  }
+
+  it('a saved denial: no getUserMedia, the fixed codes, and the failure named for the reader\'s surface', async () => {
+    const getUserMedia = vi.fn(() => new Promise(() => {}))
+    const controller = await permission('denied', getUserMedia)
+    await controller.start(input)
+    expect(getUserMedia).not.toHaveBeenCalled()
+    expect(funnel.track.mock.calls.filter(call => call[0] === 'talk_failed').map(call => call[1]))
+      .toEqual([{ stage: 'setup_mic', reason: 'NotAllowedError', permission_state: 'denied', fail_ms_bucket: '<500ms' }])
+    expect(controller.getSnapshot().microphoneFailure).toBe('denied')
+    expect(controller.getSnapshot().error).toBe(MICROPHONE_MESSAGES.denied)
+  })
+
+  it('a prompt the reader refuses after a while: asked as before, prompt and >=500ms', async () => {
+    let refuse: (error: unknown) => void = () => {}
+    const getUserMedia = vi.fn(() => new Promise((_, reject) => { refuse = reject }))
+    const controller = await permission('prompt', getUserMedia)
+    const started = controller.start(input)
+    expect(getUserMedia).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1_200)
+    refuse(Object.assign(new Error('Permission denied'), { name: 'NotAllowedError' }))
+    await started
+    expect(funnel.track.mock.calls.filter(call => call[0] === 'talk_failed').map(call => call[1]))
+      .toEqual([{ stage: 'setup_mic', reason: 'NotAllowedError', permission_state: 'prompt', fail_ms_bucket: '>=500ms' }])
+  })
+
+  it('a later step keeps the permission read before the request (granted)', async () => {
+    const track = { stop: vi.fn(), onended: null }
+    const controller = await permission('granted', vi.fn(async () => ({ getTracks: () => [track], getAudioTracks: () => [track] })))
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 403, json: async () => ({ error: 'Forbidden' }) }))
+    await controller.start(input)
+    const [event] = funnel.track.mock.calls.filter(call => call[0] === 'talk_failed').map(call => call[1])
+    expect(event).toEqual({ stage: 'setup_token', permission_state: 'granted', fail_ms_bucket: '<500ms' })
+    expect(controller.getSnapshot().microphoneFailure).toBeNull()
+  })
+
+  it('no Permissions API: unsupported, and the request goes ahead as before', async () => {
+    const getUserMedia = vi.fn(() => Promise.reject(Object.assign(new Error('x'), { name: 'NotAllowedError' })))
+    const { controller } = setup({ getUserMedia })
+    await controller.start(input)
+    expect(getUserMedia).toHaveBeenCalledTimes(1)
+    expect(funnel.track.mock.calls.filter(call => call[0] === 'talk_failed').map(call => call[1]))
+      .toEqual([{ stage: 'setup_mic', reason: 'NotAllowedError', permission_state: 'unsupported', fail_ms_bucket: '<500ms' }])
   })
 })

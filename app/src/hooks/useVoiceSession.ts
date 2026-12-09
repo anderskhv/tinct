@@ -6,7 +6,7 @@ import type { AssistantPace } from '../lab/labAsk'
 import { nearbyParagraphWindow } from '../voice/context'
 import { holdScreenWakeLock } from '../lab/wakeLock'
 import { trackFunnel } from '../utils/funnel'
-import { requestTalkMicrophone, VOICE_MICROPHONE_TIMEOUT_MS, type PendingMicrophone } from '../voice/microphoneRequest'
+import { requestTalkMicrophone, talkFailedDiagnostics, VOICE_MICROPHONE_TIMEOUT_MS, watchMicrophonePermission, type PendingMicrophone } from '../voice/microphoneRequest'
 import type { AudioPlaybackAnchor, AudioPlaybackPause, VoiceApplicationToolHandler, VoiceLatencySample, VoiceReaderContext, VoiceReaderProfile, VoiceSessionMode } from '../voice/types'
 
 type VoiceControllerModule = typeof import('../voice/GrokVoiceSessionController')
@@ -182,6 +182,9 @@ export function useVoiceSession(options: UseVoiceSessionOptions) {
 
   useEffect(() => {
     disposedRef.current = false
+    // The microphone permission, read now so a Talk tap knows a saved denial
+    // without awaiting anything before getUserMedia (microphoneRequest.ts).
+    watchMicrophonePermission()
     return () => {
       disposedRef.current = true
       const debugHost = window as Window & { __tinctVoiceCapture?: () => unknown }
@@ -278,7 +281,7 @@ export function useVoiceSession(options: UseVoiceSessionOptions) {
   const releasePrimed = useCallback((closed = false) => {
     const microphone = takePrimedMicrophone()
     if (!microphone) return
-    if (closed && !microphone.settled) trackFunnel('talk_failed', { stage: 'setup_mic', reason: 'cancelled' })
+    if (closed && !microphone.settled) trackFunnel('talk_failed', { stage: 'setup_mic', reason: 'cancelled', ...talkFailedDiagnostics(microphone, microphone.requestedAt) })
     microphone.cancel()
   }, [takePrimedMicrophone])
 
@@ -316,7 +319,7 @@ export function useVoiceSession(options: UseVoiceSessionOptions) {
     // Stopped while Talk's code was loading: the reader closed Talk, so the
     // microphone is let go and no session starts.
     if (startRequest !== startRequestRef.current) {
-      if (microphone && !microphone.settled) trackFunnel('talk_failed', { stage: 'setup_mic', reason: 'cancelled' })
+      if (microphone && !microphone.settled) trackFunnel('talk_failed', { stage: 'setup_mic', reason: 'cancelled', ...talkFailedDiagnostics(microphone, microphone.requestedAt) })
       microphone?.cancel()
       return controller?.getSnapshot() ?? IDLE_VOICE_SNAPSHOT
     }
@@ -394,6 +397,8 @@ export function useVoiceSession(options: UseVoiceSessionOptions) {
     getAssistantLevel: () => controllerRef.current?.getAssistantLevel() ?? null,
     isActive: ui.isActive,
     error: ui.error,
+    /** Which microphone failure `error` is, when the start failed there (VoiceUiSnapshot.microphoneFailure). */
+    microphoneFailure: ui.microphoneFailure,
     resumeInSeconds: ui.resumeInSeconds,
     userSpeechStarted: ui.userSpeechStarted,
     latencySamples,

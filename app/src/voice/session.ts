@@ -1,4 +1,4 @@
-import type { PendingMicrophone } from './microphoneRequest'
+import type { MicrophoneFailure, PendingMicrophone } from './microphoneRequest'
 import type { AssistantPace, LabPlaybackSkip } from '../lab/labAsk'
 import type { LabPlaybackNavigationOutcome } from '../lab/labVoiceControls'
 import type { VoiceActivityPhase } from './v2/voiceV2'
@@ -66,6 +66,12 @@ export interface VoiceUiSnapshot {
   micMuted: boolean
   resumeInSeconds: number | null
   error: string | null
+  /**
+   * Set with `error` when the start failed at the microphone: which failure,
+   * so the reader's surface can say it in the reader's language and offer
+   * typing instead (microphoneFailureMessage). Null otherwise.
+   */
+  microphoneFailure: MicrophoneFailure | null
   isActive: boolean
   userSpeechStarted: boolean
 }
@@ -111,6 +117,7 @@ export const IDLE_VOICE_SNAPSHOT: VoiceUiSnapshot = {
   micMuted: false,
   resumeInSeconds: null,
   error: null,
+  microphoneFailure: null,
   isActive: false,
   userSpeechStarted: false,
 }

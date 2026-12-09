@@ -87,6 +87,8 @@ import { catalogueCardConversation, upsertCatalogueCard, tombstoneCatalogueCard,
 import type { OwnTextCardsSync } from './userBook/ownTextCardsSync'
 import { registerSignOutFlush } from './signOutFlush'
 import { isSelectionActionKind, markSelectionActionsUsed } from './labSelectionActions'
+import { microphoneFailureMessage } from '../voice/microphoneRequest'
+import type { VoiceUiSnapshot } from '../voice/session'
 
 export type CardSaveFailure = 'book-mismatch' | 'invalid-card' | 'stale-card' | 'private-storage' | 'quota' | 'access' | 'write' | 'readback'
 
@@ -789,13 +791,28 @@ export function useLabAsk(options: UseLabAskOptions) {
     warm: (options.voiceWarm ?? true) && signedIn,
   })
 
+  // A failure at the microphone is said in the reader's language (the one Talk
+  // answers in, as the interface's), with the steps for the reader's browser
+  // when it is blocked, and ends with typing as the way on: that notice offers
+  // Type instead (noticeOffersTyping). Any other failure keeps its message.
+  const [typingNotice, setTypingNotice] = useState<string | null>(null)
+  const interfaceLanguage = resolveReplyLanguage(askContext.bookId, askContext.editionKey, replyChoice).code
+  const interfaceLanguageRef = useRef(interfaceLanguage)
+  interfaceLanguageRef.current = interfaceLanguage
+  const voiceFailureNotice = useCallback((snapshot: Pick<VoiceUiSnapshot, 'error' | 'microphoneFailure'>): string | null => {
+    if (!snapshot.microphoneFailure) return snapshot.error
+    const text = microphoneFailureMessage(snapshot.microphoneFailure, interfaceLanguageRef.current)
+    setTypingNotice(text)
+    return text
+  }, [])
+
   // Voice V2: a mid-session failure is shown, not swallowed. The notice
   // clears the moment the reader starts a new turn. V1 keeps its own path.
   useEffect(() => {
     if (!isVoiceV2) return
     if (voice.activity === 'speaking') setNotice(null)
-    else if (voice.error) setNotice(voice.error)
-  }, [isVoiceV2, voice.error, voice.activity])
+    else if (voice.error) setNotice(voiceFailureNotice({ error: voice.error, microphoneFailure: voice.microphoneFailure }))
+  }, [isVoiceV2, voice.error, voice.microphoneFailure, voice.activity, voiceFailureNotice])
   useEffect(() => {
     if (!isVoiceV2 || (!voice.userSpeechStarted && voice.activity !== 'speaking')) return
     setNotice(null)
@@ -838,7 +855,7 @@ export function useLabAsk(options: UseLabAskOptions) {
       setStarting(false)
       // Refused by the Worker (today's trial used here): the sheet is the answer.
       if (guestTrialClosedRef.current) return false
-      if (snapshot.error) { setNotice(snapshot.error); return false }
+      if (snapshot.error) { setNotice(voiceFailureNotice(snapshot)); return false }
       if (!snapshot.isActive) { setNotice(current => current || LAB_COPY.voiceStartFailed); return false }
       return true
     }
@@ -855,7 +872,7 @@ export function useLabAsk(options: UseLabAskOptions) {
     if (request !== voiceStartRequestRef.current) return 'cancelled'
     setStarting(false)
     if (snapshot.error) {
-      setNotice(snapshot.error)
+      setNotice(voiceFailureNotice(snapshot))
       return false
     }
     if (!snapshot.isActive) {
@@ -863,7 +880,7 @@ export function useLabAsk(options: UseLabAskOptions) {
       return false
     }
     return true
-  }, [signedIn, options.authToken, sessionToken, starting, voice.isActive, voice.start, voice.prime, voice.releasePrimed])
+  }, [signedIn, options.authToken, sessionToken, starting, voice.isActive, voice.start, voice.prime, voice.releasePrimed, voiceFailureNotice])
 
   const stopVoice = useCallback(() => {
     voiceStartRequestRef.current++
@@ -1378,6 +1395,8 @@ export function useLabAsk(options: UseLabAskOptions) {
     deleteCard,
     historyStatus,
     notice,
+    /** The notice is a microphone failure: the host offers Type instead beside it (talk.typeInstead). */
+    noticeOffersTyping: notice !== null && notice === typingNotice,
     dismissNotice,
     typedLoading,
     typedStatus,

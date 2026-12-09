@@ -7,6 +7,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { beforeAll, afterEach, expect, it, vi } from 'vitest'
 import type { useVoiceSession } from '../hooks/useVoiceSession'
 import { GROK_VOICE_INSTRUCTIONS } from '../voice/grokConfig'
+import { resetMicrophonePermissionForTests } from '../voice/microphoneRequest'
 import { LabApp } from './LabApp'
 import { fallbackLabSource } from './labSource'
 const accountCards = vi.hoisted(() => ({ open: vi.fn(async (_options: { start?: string }) => true) }))
@@ -80,6 +81,37 @@ it('keeps an account rejection visible after the call closes, without an audio b
   await waitFor(() => expect(accountCards.open).toHaveBeenCalled())
   fireEvent.click(screen.getByRole('button', { name: 'Dismiss message' }))
   expect(screen.queryByTestId('lab-voice-notice')).toBeNull()
+})
+
+// 8 Dec 2026: a saved denial failed at once on every Talk tap, with no way on but closing the message.
+it('a blocked microphone: no request, the steps for the browser, and Type instead opens the chat on the same book', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 404 })))
+  const getUserMedia = vi.fn(() => new Promise(() => {}))
+  vi.stubGlobal('navigator', {
+    ...navigator,
+    userAgent: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+    mediaDevices: { getUserMedia },
+    permissions: { query: vi.fn(async () => ({ state: 'denied' })) },
+  })
+  try {
+    render(<LabApp pathname="/lab/phone" source={fallbackLabSource()} authToken="test-token" />)
+    // The permission is read in the background once Talk is mounted, before any tap.
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
+    fireEvent.click(screen.getByTestId('lab-super'))
+    fireEvent.click(screen.getByTestId('lab-super-row-talk'))
+    const notice = await screen.findByTestId('lab-voice-notice')
+    expect(getUserMedia).not.toHaveBeenCalled()
+    expect(notice.textContent).toContain('Tap the site settings icon in the address bar, then Microphone, Allow. Or type your question.')
+    expect(screen.getByTestId('lab-root').className).not.toContain('has-phone-ask')
+    fireEvent.click(screen.getByRole('button', { name: 'Type instead' }))
+    expect(screen.getByTestId('lab-root').className).toContain('has-phone-ask')
+    expect(screen.getByTestId('lab-ask-input')).toBeTruthy()
+    // The message is answered: it does not follow the reader into the chat.
+    expect(screen.queryByTestId('lab-voice-notice')).toBeNull()
+    expect(screen.queryByText(/Microphone access is blocked/)).toBeNull()
+  } finally {
+    resetMicrophonePermissionForTests()
+  }
 })
 
 it('returns a spoken back-to-book request to silent reading with no stale failure', async () => {

@@ -16,7 +16,7 @@ check, then the build. Written by Claude without any translation service.
 - **How to check:** read the Danish column; a "?" in Notes marks a choice I was unsure of, with the alternative. Reply
   with the row's key and your word.
 
-221 strings, 41 marked "?".
+233 strings, 44 marked "?".
 
 ### The t menu
 
@@ -301,6 +301,25 @@ Code: LabApp.tsx, labPrefs.ts labReaderProgressLabel
 | `foot.bookPosition` | Book position | Sted i bogen | The foot line |  |
 | `foot.throughChapter` | {percent}% through this chapter | {percent} % gennem kapitlet | The foot line |  |
 | `foot.throughBook` | {percent}% through this book | {percent} % gennem bogen | The foot line |  |
+
+### Talk's microphone messages (added 9 Dec 2026)
+
+Code: i18n/talkMicrophoneCopy.ts, voice/microphoneRequest.ts, useLabAsk.ts, LabApp.tsx (the Talk notice)
+
+| Key | English | Danish | Where it appears | Notes |
+|---|---|---|---|---|
+| `talk.mic.denied` | Microphone access is blocked. Allow it for this site in your browser settings and tap Talk again, or type your question. | Mikrofonen er blokeret. Tillad den for dette websted i browserens indstillinger, og tryk på Tal igen, eller skriv dit spørgsmål. | The Talk notice: microphone blocked, any other browser |  |
+| `talk.mic.deniedChrome` | Microphone access is blocked. Tap the site settings icon in the address bar, then Microphone, Allow. Or type your question. | Mikrofonen er blokeret. Tryk på ikonet for webstedsindstillinger i adresselinjen, så Mikrofon og Tillad. Eller skriv dit spørgsmål. | The Talk notice: Chrome on a computer or Android | ? Chrome's Danish menu says "Mikrofon" and "Tillad". |
+| `talk.mic.deniedSafariIos` | Microphone access is blocked. Tap aA in the address bar, then Website Settings, Microphone, Allow. Or type your question. | Mikrofonen er blokeret. Tryk på aA i adresselinjen, så Indstillinger for websted, Mikrofon og Tillad. Eller skriv dit spørgsmål. | The Talk notice: Safari on iPhone or iPad | ? Safari's Danish menu item is "Indstillinger for websted". |
+| `talk.mic.deniedSafariMac` | Microphone access is blocked. In Safari, open Settings, Websites, Microphone, and allow this site. Or type your question. | Mikrofonen er blokeret. Åbn Indstillinger i Safari, så Websteder og Mikrofon, og tillad dette websted. Eller skriv dit spørgsmål. | The Talk notice: Safari on a Mac | ? Safari's Danish tab is "Websteder". |
+| `talk.mic.missing` | No microphone was found. Connect one and tap Talk again, or type your question. | Der blev ikke fundet nogen mikrofon. Tilslut en, og tryk på Tal igen, eller skriv dit spørgsmål. | The Talk notice |  |
+| `talk.mic.busy` | The microphone is in use by another app or call. Close it and tap Talk again, or type your question. | Mikrofonen bruges af en anden app eller et opkald. Luk den, og tryk på Tal igen, eller skriv dit spørgsmål. | The Talk notice |  |
+| `talk.mic.constraints` | No microphone could start for Talk. Check that one is connected and on, then tap Talk again, or type your question. | Ingen mikrofon kunne starte til Tal. Tjek, at en er tilsluttet og slået til, og tryk på Tal igen, eller skriv dit spørgsmål. | The Talk notice |  |
+| `talk.mic.audioSession` | Audio is busy on this device. Stop other audio and tap Talk again, or type your question. | Lyden er optaget på enheden. Stop anden lyd, og tryk på Tal igen, eller skriv dit spørgsmål. | The Talk notice |  |
+| `talk.mic.timeout` | Microphone did not become ready. Answer the browser's microphone prompt and tap Talk again, or type your question. | Mikrofonen blev ikke klar. Svar på browserens spørgsmål om mikrofonen, og tryk på Tal igen, eller skriv dit spørgsmål. | The Talk notice |  |
+| `talk.mic.unavailable` | Couldn't start voice: this browser gives Talk no microphone. Type your question instead. | Tal kunne ikke starte: browseren giver ikke Tal adgang til en mikrofon. Skriv dit spørgsmål i stedet. | The Talk notice |  |
+| `talk.mic.unknown` | The microphone could not start. Tap Talk again, or type your question. | Mikrofonen kunne ikke starte. Tryk på Tal igen, eller skriv dit spørgsmål. | The Talk notice |  |
+| `talk.typeInstead` | Type instead | Skriv i stedet | The button beside a microphone message: opens the chat |  |
 
 ## Not in this PR yet: proposed Danish
 
