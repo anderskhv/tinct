@@ -113,9 +113,8 @@
   box-shadow: var(--nr-sh-sheet);
   animation: nr-card-rise 280ms cubic-bezier(.2, .8, .2, 1) both;
 }
-/* The phone's sheet on the keyboard (rule 17.5, erratum F309): its top corners 14px while its field has focus, which on
-   a phone is while the keyboard is up. The answer sheet's 28px stands otherwise. */
-[data-new-reader="1"] .nr-card.is-sheet:focus-within { border-top-left-radius: var(--nr-r-sheet-keyboard); border-top-right-radius: var(--nr-r-sheet-keyboard); }
+/* A passage card's sheet keeps its 28px corners with its field in focus (rule 17.5 as F106 draws it: the ask sheet with
+   the typed question). The 14px keyboard corners of erratum F309 / D-142 are the chat tool sheet's, not a card's (Q-S4-38). */
 [data-new-reader="1"] .nr-card-grab { width: 38px; height: 5px; margin: 0 auto 12px; border-radius: 3px; background: var(--nr-grab); }
 
 @media (prefers-reduced-motion: reduce) {

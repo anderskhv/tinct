@@ -168,6 +168,13 @@ Entries for `QUESTIONS.md`, to be merged at release. Format as `QUESTIONS.md`. P
 - What I chose: with the switch on, the notes column opens part a's saved card in the column, as the spread's numbers do (R-110). F089's fixture now gives the last note the frame's words (`fixture-changes.json`, with its reason). The frame itself draws the explain answer two ways ("The stuff of indoor walls…" in the notes column, "Indoor walls: people shut in at work all week." in the open card), so its margin note 3 check fails against the card's answer the fixture keeps; proposed: the note check takes the card's words. F027 shares the mark set `moby-ch1-a` with many frames, so its card's words are left as they are.
 - Cost to change later: small
 
+## Q-S4-38 — A saved AI card's number, a tap on its passage, and the sheet's corners with the keyboard up
+- Slice / frames: S4 · F027, F089, F090, F096, F106 (and S7's F309)
+- What was unclear: (1) S3's `nrOpenNumberRef` opened note cards only; a number, a notes-column line or a passage of a saved AI card did nothing. (2) On the phone a tap on a saved AI passage near the page's edge turned the page (production exempts only saved marks from the edge tap), so F090's card never opened. (3) S7's commit 694dd555a7 gave every phone passage sheet 14px top corners while its field has focus; F106 (judged in S4) draws the ask sheet with its typed question, rule 17.5's state, at 28px, and D-142 / erratum F309 give 14px to the chat tool sheet only.
+- What I chose: (1) `nrOpenNumberRef` tries a note first, then opens the saved AI card (the same answer, never asked again) and rings its number. (2) With the switch on, a tap on a saved AI passage takes the saved mark's path in `LabPassage` (no edge turn; 'lookup', routed by `nrOpenAiAtRef`). Switch off: there are no AI passages, so nothing changes. (3) The card rule is removed; passage sheets keep 28px. The 14px keyboard corners stay a chat-sheet matter for S7 (the chat rule was removed earlier because F196 and F257 draw 28px with the field focused; the state page has no keyboard signal, so F309 needs one, e.g. a visualViewport check, rather than :focus-within).
+- Why: README § 5; DESIGN-RULES 17.5 and D-142 as written; the frames judged in S4.
+- Cost to change later: small
+
 # Part b's questions (from S4b-questions.md)
 
 ## Q-S4b-1 — Owner rulings carried: bundled releases, Danish
