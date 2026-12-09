@@ -265,12 +265,38 @@
   // a little differently from one take to the next under load, and the right edge of its ▶ moved by a few levels in
   // some takes of O09 (the old-reader baseline, COMPARE.md § 8). The state page draws the old dock flat, in the same
   // place, so every take is the same; the reader itself is unchanged.
+  // The dock also changes for a moment after it mounts (the ▶ turns to ❚❚, the progress line learns the duration).
+  // Whether Chromium had rastered the dock before those changes or after depends on the machine's load, and a change
+  // painted over an earlier raster draws the ▶'s rounded edge a few levels apart. So once the dock has been still for
+  // 250 ms the state page repaints all of it (a transparent outline, toggled): the last raster is always the same.
   if (state.newReader === false && state.audio) {
     var dock = document.createElement('style')
     dock.setAttribute('data-state-page', 'old-dock')
     dock.textContent = '.lab-desktop-audio-dock { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }'
       + ' .lab[data-chrome-version="v2"][data-desktop-paging="true"] .lab-desktop-audio-dock { transform: none !important; left: calc(50% - min(290px, 50% - 40px)) !important; }'
+      + ' .lab-desktop-audio-dock[data-state-repaint="1"] { outline: 1px solid transparent !important; }'
+      + ' .lab-desktop-audio-dock[data-state-repaint="2"] { outline: 2px solid transparent !important; }'
     document.head.appendChild(dock)
+    var dockStill = 0
+    var repaintDock = function () {
+      var node = document.querySelector('.lab-desktop-audio-dock')
+      if (node) node.setAttribute('data-state-repaint', node.getAttribute('data-state-repaint') === '1' ? '2' : '1')
+    }
+    new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i]
+        if (m.type === 'attributes' && m.attributeName === 'data-state-repaint') continue
+        var el = m.target.nodeType === 1 ? m.target : m.target.parentElement
+        var hit = el && el.closest && el.closest('.lab-desktop-audio-dock')
+        if (!hit && m.type === 'childList') {
+          for (var j = 0; j < m.addedNodes.length && !hit; j++) {
+            var added = m.addedNodes[j]
+            hit = added.nodeType === 1 && (added.matches('.lab-desktop-audio-dock') || added.querySelector('.lab-desktop-audio-dock'))
+          }
+        }
+        if (hit) { clearTimeout(dockStill); dockStill = setTimeout(repaintDock, 250); return }
+      }
+    }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true })
   }
 
   // ---- Network (§ 4): one router for fetch, XMLHttpRequest, beacons and sockets -------------------------------------
