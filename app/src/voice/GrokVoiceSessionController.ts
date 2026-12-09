@@ -1,5 +1,5 @@
 import { apiUrl } from '../utils/apiUrl'
-import { microphoneFailureReason, requestTalkMicrophone, VOICE_MICROPHONE_TIMEOUT_MS, type MicrophoneFailureReason } from './microphoneRequest'
+import { MicrophoneRequestError, microphoneFailureReason, requestTalkMicrophone, talkFailedDiagnostics, VOICE_MICROPHONE_TIMEOUT_MS, type MicrophoneFailureReason, type PendingMicrophone } from './microphoneRequest'
 import { ASSISTANT_PACE_SPEED, clampTalkSpeed, isLabPlaybackSkip, parseAssistantPace, parseSetPlaybackSpeedArguments, type AssistantPace } from '../lab/labAsk'
 import { LAB_COPY } from '../lab/labCopy'
 import { VOICE_TOOLS } from './context'
@@ -178,6 +178,8 @@ export class GrokVoiceSessionController {
   private socket: GrokSocket | null = null
   private setupAbort: AbortController | null = null
   private cancelMicrophone: (() => void) | null = null
+  /** This start's microphone request: talk_failed's permission_state and fail_ms_bucket. */
+  private microphone: PendingMicrophone | null = null
   /** fail() is ending the session: its own event is the record, not a cancellation. */
   private failing = false
   private stream: MediaStream | null = null
@@ -343,15 +345,28 @@ export class GrokVoiceSessionController {
   }
 
   /**
-   * `stage` and `reason` (the microphone step's browser error name or
-   * timeout, setup_mic only) are fixed codes counted in the funnel; the
-   * message never leaves the device.
+   * talk_failed's fixed codes, the ones every Talk failure carries: the
+   * permission read before the microphone request and how soon after it the
+   * failure came (for the microphone step, when the browser answered).
    */
-  private fail(message: string, stage: VoiceFailStage, reason?: MicrophoneFailureReason) {
-    trackFunnel('talk_failed', reason ? { stage, reason } : { stage })
+  private failureDiagnostics(stage: VoiceFailStage) {
+    const microphone = this.microphone
+    const failedAt = stage === 'setup_mic' ? microphone?.settledAt ?? Date.now() : Date.now()
+    return talkFailedDiagnostics(microphone, this.startedAt, failedAt)
+  }
+
+  /**
+   * `stage`, `reason` (the microphone step's browser error name or timeout,
+   * setup_mic only), `permission_state` and `fail_ms_bucket` are fixed codes
+   * counted in the funnel; the message never leaves the device.
+   * `microphoneFailure` lets the reader's surface word a microphone failure in
+   * the reader's language and offer typing instead.
+   */
+  private fail(message: string, stage: VoiceFailStage, reason?: MicrophoneFailureReason, microphoneFailure: VoiceUiSnapshot['microphoneFailure'] = null) {
+    trackFunnel('talk_failed', { stage, ...(reason ? { reason } : {}), ...this.failureDiagnostics(stage) })
     this.failing = true
     try { this.stop() } finally { this.failing = false }
-    this.emit({ error: message, connection: 'disconnected' })
+    this.emit({ error: message, microphoneFailure, connection: 'disconnected' })
   }
 
   async start(input: StartVoiceSessionInput): Promise<void> {
@@ -363,6 +378,7 @@ export class GrokVoiceSessionController {
     const { microphone: earlyMicrophone, ...rest } = input
     this.input = { ...rest }
     if (earlyMicrophone) {
+      this.microphone = earlyMicrophone
       this.cancelMicrophone = earlyMicrophone.cancel
       this.releaseAudioSession = earlyMicrophone.releaseAudioSession
     }
@@ -412,7 +428,9 @@ export class GrokVoiceSessionController {
         return
       }
       const stage = this.setupStage
-      this.fail(error instanceof Error ? error.message : 'Could not start voice.', stage, stage === 'setup_mic' ? microphoneFailureReason(error) : undefined)
+      this.fail(error instanceof Error ? error.message : 'Could not start voice.', stage,
+        stage === 'setup_mic' ? microphoneFailureReason(error) : undefined,
+        stage === 'setup_mic' && error instanceof MicrophoneRequestError ? error.failure : null)
     }
   }
 
@@ -430,6 +448,7 @@ export class GrokVoiceSessionController {
    */
   private requestMicrophone(early?: StartVoiceSessionInput['microphone']): Promise<MediaStream> {
     const microphone = early ?? requestTalkMicrophone()
+    this.microphone = microphone
     this.cancelMicrophone = microphone.cancel
     this.releaseAudioSession = microphone.releaseAudioSession
     const settled = () => { if (this.cancelMicrophone === microphone.cancel) this.cancelMicrophone = null }
@@ -1034,7 +1053,8 @@ export class GrokVoiceSessionController {
   stop(): void {
     // Closed while the microphone prompt was still unanswered: counted, so a
     // start that ends silently is visible next to the failures.
-    if (this.cancelMicrophone && this.ui.isActive && !this.failing) trackFunnel('talk_failed', { stage: 'setup_mic', reason: 'cancelled' })
+    if (this.cancelMicrophone && this.ui.isActive && !this.failing) trackFunnel('talk_failed', { stage: 'setup_mic', reason: 'cancelled', ...talkFailedDiagnostics(this.microphone, this.startedAt) })
+    this.microphone = null
     this.reportConnected()
     this.stopping = true
     this.generation++

@@ -9553,6 +9553,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           {/balance|credit|messages remaining|top up/i.test(ask.notice) && (
             <button type="button" onClick={() => setSuperSheet('account')}>View account</button>
           )}
+          {/* Talk could not use the microphone: the chat, on the same book and place, as the menu's Chat opens it. */}
+          {ask.noticeOffersTyping && (
+            <button type="button" data-testid="lab-voice-notice-type" onClick={() => {
+              ask.dismissNotice()
+              if (continuousReader) menuMarginChatRef.current(); else handleChat()
+            }}>{ui('talk.typeInstead')}</button>
+          )}
         </aside>
       )}
       {showPhoneBar && !nr && (

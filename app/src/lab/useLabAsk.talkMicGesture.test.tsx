@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useLabAsk, type UseLabAskOptions } from './useLabAsk'
+import { resetMicrophonePermissionForTests } from '../voice/microphoneRequest'
+import { readerText } from '../i18n/readerCopy'
+import { readAiSettings, writeAiSettings } from './labAiPrefs'
 
 // Safari, 21 Oct 2026: Talk failed when it asked for the microphone on a
 // first tap and worked on a second. WebKit counts a getUserMedia call as
@@ -121,11 +124,60 @@ it('a primed microphone that never becomes a call is let go', async () => {
     await act(async () => { grant({ getTracks: () => [track], getAudioTracks: () => [track] }) })
     expect(track.stop).toHaveBeenCalled()
     expect(order[order.length - 1]).toBe('audioSession:auto')
-    // Closed with the prompt unanswered: one fixed-code cancellation, no text.
-    expect(trackFunnel.mock.calls.filter(call => call[0] === 'talk_failed')).toEqual([['talk_failed', { stage: 'setup_mic', reason: 'cancelled' }]])
+    // Closed with the prompt unanswered: one fixed-code cancellation, no text
+    // (no Permissions API here; closed at once).
+    expect(trackFunnel.mock.calls.filter(call => call[0] === 'talk_failed')).toEqual([['talk_failed', { stage: 'setup_mic', reason: 'cancelled', permission_state: 'unsupported', fail_ms_bucket: '<500ms' }]])
   } finally {
     vi.useRealTimers()
   }
+})
+
+// 8 Dec 2026: five taps in four seconds on one macOS Chrome, each refused at once by a saved denial.
+describe('a microphone the browser has blocked for Tinct', () => {
+  afterEach(() => { resetMicrophonePermissionForTests(); vi.useRealTimers() })
+
+  function blockMicrophone(userAgent: string) {
+    vi.stubGlobal('navigator', {
+      ...navigator,
+      userAgent,
+      maxTouchPoints: 0,
+      audioSession: { get type() { return 'auto' }, set type(value: string) { order.push(`audioSession:${value}`) } },
+      mediaDevices: { getUserMedia: vi.fn(() => { calls.push({ inTap }); return new Promise(() => {}) }) },
+      permissions: { query: vi.fn(async () => ({ state: 'denied' })) },
+    })
+  }
+  const CHROME_MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+
+  it('the tap does not ask; the notice gives the steps for the browser and offers Type instead', async () => {
+    blockMicrophone(CHROME_MAC)
+    const { result } = renderHook(() => useLabAsk({ ...base, signedIn: false }))
+    // The permission is read when Talk mounts, before any tap.
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
+    let started: Promise<boolean | 'cancelled'> = Promise.resolve(true)
+    act(() => { tap(() => { started = result.current.startVoice() }) })
+    expect(calls).toEqual([])
+    await act(async () => { await started })
+    expect(await started).toBe(false)
+    expect(result.current.notice).toBe(readerText('en', 'talk.mic.deniedChrome'))
+    expect(result.current.noticeOffersTyping).toBe(true)
+    expect(trackFunnel.mock.calls.filter(call => call[0] === 'talk_failed').map(call => call[1]))
+      .toEqual([{ stage: 'setup_mic', reason: 'NotAllowedError', permission_state: 'denied', fail_ms_bucket: '<500ms' }])
+    // Another notice does not offer typing.
+    act(() => { result.current.dismissNotice() })
+    expect(result.current.noticeOffersTyping).toBe(false)
+  })
+
+  it('in Danish for a reader whose Sprog is Dansk', async () => {
+    blockMicrophone(CHROME_MAC)
+    writeAiSettings({ ...readAiSettings(), replyLanguage: 'da' })
+    const { result } = renderHook(() => useLabAsk({ ...base, signedIn: false }))
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
+    let started: Promise<boolean | 'cancelled'> = Promise.resolve(true)
+    act(() => { tap(() => { started = result.current.startVoice() }) })
+    await act(async () => { await started })
+    expect(result.current.notice).toBe(readerText('da', 'talk.mic.deniedChrome'))
+    expect(result.current.noticeOffersTyping).toBe(true)
+  })
 })
 
 it('a guest who closes Talk while its code is still loading gets no session and no open microphone', async () => {
