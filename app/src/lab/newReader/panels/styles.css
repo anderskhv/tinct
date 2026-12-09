@@ -230,7 +230,8 @@
 /* Reading now, option i (owner ruling 9 Dec 2026 (owner round 1)): compact rows (52px; phone 54px) with small covers, about 6.5 rows in view; only the
    list scrolls, the head and Library stay put, and the panel never runs past the window (the old reader's rule,
    lab.css .lab-book-switcher). Sentence case: "Reading now". */
-[data-new-reader="1"] .nr-panel[data-panel="reading-now"] { display: flex; flex-direction: column; overflow: hidden; }
+[data-new-reader="1"] .nr-panel[data-panel="reading-now"] { display: flex; flex-direction: column; }
+/* The joins stand outside the panel's box: only its body clips, never the panel itself. */
 [data-new-reader="1"] .nr-panel.is-desktop[data-panel="reading-now"] { max-height: calc(100vh - var(--nr-header-h) - 24px); }
 [data-new-reader="1"] .nr-panel[data-panel="reading-now"] > :is(.nr-panel-body, .nr-panel-inner) { flex: 0 1 auto; min-height: 0; height: auto; display: flex; flex-direction: column; overflow: hidden; }
 [data-new-reader="1"] .nr-panel[data-panel="reading-now"] > .nr-panel-body > .nr-panel-inner { flex: 0 1 auto; min-height: 0; height: auto; display: flex; flex-direction: column; }

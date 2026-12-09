@@ -103,13 +103,13 @@
    }
   },
   {
-   "name": "panel",
+   "name": "panel [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
-    "x": 0,
+    "x": 158,
     "y": 92,
-    "width": 390,
-    "height": 404
+    "width": 232,
+    "height": 391
    },
    "attrs": {
     "data-panel": "t",
@@ -136,21 +136,21 @@
    "count": 1
   },
   {
-   "name": "the top bar turns to paper with the t menu (rules 7.6, 9.2c)",
+   "name": "the top bar turns to paper with the t menu (rules 7.6, 9.2c) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header\"]",
    "style": {
-    "background-color": "token:nr-paper"
+    "background-color": "token:nr-bar"
    }
   },
   {
-   "name": "the t menu flows from the bar in the same paper; foot corners 22px (rule 9.2c; measurements § 3)",
+   "name": "the t menu flows from the bar in the same paper; foot corners 22px (rule 9.2c; measurements § 3) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "style": {
-    "background-color": "token:nr-paper",
+    "background-color": "token:nr-bar",
     "border-top-left-radius": "0px",
     "border-top-right-radius": "0px",
-    "border-bottom-left-radius": "token:nr-r-sheet-tool",
-    "border-bottom-right-radius": "token:nr-r-sheet-tool"
+    "border-bottom-left-radius": "16px",
+    "border-bottom-right-radius": "0px"
    }
   },
   {
@@ -161,9 +161,15 @@
    }
   },
   {
-   "name": "no joins on the phone (rule 9.2b)",
+   "name": "one curved join on the t menu's left, at the bar's bottom edge (W1; owner ruling 9 Dec 2026, owner round 1; rule 9.2b)",
    "selector": "[data-testid=\"nr-panel-join\"]",
-   "count": 0
+   "count": 1,
+   "box": {
+    "x": 143,
+    "y": 91,
+    "width": 16,
+    "height": 16
+   }
   },
   {
    "name": "the t menu dims the page, never the bar (rule 7.7, R-081)",
@@ -179,7 +185,7 @@
    "count": 9
   },
   {
-   "name": "row 1: \"Chat\"",
+   "name": "row 1: \"Chat\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-menu-row\"][data-row=\"chat\"] [data-testid=\"nr-row-label\"]",
    "text": "Chat",
    "style": {
@@ -187,7 +193,7 @@
     "color": "token:nr-ink"
    },
    "box": {
-    "x": 60,
+    "x": 203.5,
     "y": 114.5
    }
   },
@@ -200,7 +206,7 @@
    }
   },
   {
-   "name": "row 2: \"Talk\"",
+   "name": "row 2: \"Talk\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"] [data-testid=\"nr-row-label\"]",
    "text": "Talk",
    "style": {
@@ -208,7 +214,7 @@
     "color": "token:nr-ink"
    },
    "box": {
-    "x": 245,
+    "x": 315,
     "y": 114.5
    }
   },
@@ -221,7 +227,7 @@
    }
   },
   {
-   "name": "row 3: \"Catch me up\"",
+   "name": "row 3: \"Catch me up\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"] [data-testid=\"nr-row-label\"]",
    "text": "Catch me up",
    "style": {
@@ -229,7 +235,7 @@
     "color": "token:nr-ink"
    },
    "box": {
-    "x": 60,
+    "x": 203.5,
     "y": 158.5
    }
   },
@@ -242,7 +248,7 @@
    }
   },
   {
-   "name": "row 4: \"Appearance\"",
+   "name": "row 4: \"Appearance\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-menu-row\"][data-row=\"appearance\"] [data-testid=\"nr-row-label\"]",
    "text": "Appearance",
    "style": {
@@ -250,8 +256,8 @@
     "color": "token:nr-ink"
    },
    "box": {
-    "x": 60,
-    "y": 215.5
+    "x": 203.5,
+    "y": 209.6
    }
   },
   {
@@ -268,7 +274,7 @@
    "text": "Aa"
   },
   {
-   "name": "row 5: \"Book settings\"",
+   "name": "row 5: \"Book settings\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-menu-row\"][data-row=\"book-settings\"] [data-testid=\"nr-row-label\"]",
    "text": "Book settings",
    "style": {
@@ -276,8 +282,8 @@
     "color": "token:nr-ink"
    },
    "box": {
-    "x": 60,
-    "y": 259.5
+    "x": 203.5,
+    "y": 253.6
    }
   },
   {
@@ -289,7 +295,7 @@
    }
   },
   {
-   "name": "row 6: \"Audio settings\"",
+   "name": "row 6: \"Audio settings\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-menu-row\"][data-row=\"audio-settings\"] [data-testid=\"nr-row-label\"]",
    "text": "Audio settings",
    "style": {
@@ -297,8 +303,8 @@
     "color": "token:nr-ink"
    },
    "box": {
-    "x": 60,
-    "y": 303.5
+    "x": 203.5,
+    "y": 297.6
    }
   },
   {
@@ -310,7 +316,7 @@
    }
   },
   {
-   "name": "row 7: \"AI settings\"",
+   "name": "row 7: \"AI settings\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-menu-row\"][data-row=\"ai-settings\"] [data-testid=\"nr-row-label\"]",
    "text": "AI settings",
    "style": {
@@ -318,8 +324,8 @@
     "color": "token:nr-ink"
    },
    "box": {
-    "x": 60,
-    "y": 347.5
+    "x": 203.5,
+    "y": 341.6
    }
   },
   {
@@ -331,7 +337,7 @@
    }
   },
   {
-   "name": "row 8: \"Library\"",
+   "name": "row 8: \"Library\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-menu-row\"][data-row=\"library\"] [data-testid=\"nr-row-label\"]",
    "text": "Library",
    "style": {
@@ -339,8 +345,8 @@
     "color": "token:nr-ink"
    },
    "box": {
-    "x": 60,
-    "y": 404.5
+    "x": 203.5,
+    "y": 394.6
    }
   },
   {
@@ -352,7 +358,7 @@
    }
   },
   {
-   "name": "row 9: \"Profile\"",
+   "name": "row 9: \"Profile\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-menu-row\"][data-row=\"profile\"] [data-testid=\"nr-row-label\"]",
    "text": "Profile",
    "style": {
@@ -360,8 +366,8 @@
     "color": "token:nr-ink"
    },
    "box": {
-    "x": 60,
-    "y": 448.5
+    "x": 203.5,
+    "y": 438.6
    }
   },
   {

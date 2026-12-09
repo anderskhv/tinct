@@ -5956,7 +5956,7 @@
    "errata": [
     {
      "shows": "The margin reader's top bar fully lit while reading",
-     "build": "The top bar fades while reading and returns on upward scroll",
+     "build": "The top bar hides (slides up and fades, band and hairline with it) on a downward scroll and returns on an upward scroll (Owner ruling 9 Dec 2026 (owner round 1))",
      "rule": "rule 6.8, MOTION M-09"
     }
    ]
@@ -6394,8 +6394,8 @@
    "errata": [
     {
      "shows": "\"∨\" after the chapter in the dimmed header",
-     "build": "The dimmed header shows only \"Moby-Dick · Chapter 1 — Loomings\"",
-     "rule": "rule 5.4"
+     "build": "The dimmed header shows only \"Moby-Dick · Chapter 1 — Loomings\", centred on the window where it stood lit: the title never moves (Owner ruling 9 Dec 2026 (owner round 1))",
+     "rule": "rule 5.4, 9.1"
     }
    ]
   },
@@ -18936,6 +18936,10 @@
      "marks": "moby-7-entries",
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -19463,6 +19467,10 @@
      ],
      "marks": "moby-7-entries",
      "steps": [
+      {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
       {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
@@ -20169,6 +20177,10 @@
      },
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -20492,6 +20504,10 @@
      },
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -20798,6 +20814,10 @@
      },
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -21097,6 +21117,10 @@
      },
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -21390,6 +21414,10 @@
       "top": 101
      },
      "steps": [
+      {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
       {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
@@ -23258,6 +23286,10 @@
     "state": {
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -23792,6 +23824,10 @@
      },
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -24083,6 +24119,10 @@
       "top": 101
      },
      "steps": [
+      {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
       {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
@@ -24531,6 +24571,10 @@
     },
     "state": {
      "steps": [
+      {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
       {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
@@ -25111,6 +25155,10 @@
     "state": {
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -25530,6 +25578,10 @@
     "state": {
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -25828,6 +25880,10 @@
     "state": {
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-title\"]"
+      },
+      {
        "do": "hover",
        "target": "[data-testid=\"nr-header-title\"]"
       },
@@ -25861,7 +25917,14 @@
    "component_state": {
     "bookSwitcherOpen": true,
     "books": 1
-   }
+   },
+   "errata": [
+    {
+     "shows": "Reading now in 77px rows (phone 94px) under a \"READING NOW\" label, as tall as its books",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, \"Reading now\"",
+     "rule": "rule 9.2d"
+    }
+   ]
   },
   {
    "id": "F142",
@@ -25980,7 +26043,14 @@
    "component_state": {
     "bookSwitcherOpen": true,
     "books": 1
-   }
+   },
+   "errata": [
+    {
+     "shows": "Reading now in 77px rows (phone 94px) under a \"READING NOW\" label, as tall as its books",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, \"Reading now\"",
+     "rule": "rule 9.2d"
+    }
+   ]
   },
   {
    "id": "F143",
@@ -26087,7 +26157,14 @@
    "component_state": {
     "bookSwitcherOpen": true,
     "books": 1
-   }
+   },
+   "errata": [
+    {
+     "shows": "Reading now in 77px rows (phone 94px) under a \"READING NOW\" label, as tall as its books",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, \"Reading now\"",
+     "rule": "rule 9.2d"
+    }
+   ]
   },
   {
    "id": "F144",
@@ -26237,6 +26314,11 @@
     "Books in progress besides this one (`otherBooks`): The Odyssey at Book 9, Frankenstein at Letter 4, and the reader's own PDF \"Field notes, 2026\" at chapter 2 (`own:field-notes`, a finished conversion). The row of the open book prints the fixture's chapter, \"Chapter 1 — Loomings\"; the picture prints \"Chapter 4 — The Counterpane\" there (erratum)."
    ],
    "errata": [
+    {
+     "shows": "Reading now in 77px rows (phone 94px) under a \"READING NOW\" label, as tall as its books",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, \"Reading now\"",
+     "rule": "rule 9.2d"
+    },
     {
      "shows": "The open book's row reads \"Chapter 4 — The Counterpane\" while the page behind is chapter 1",
      "build": "The row prints the open book's place: \"Chapter 1 — Loomings\"",
@@ -26407,6 +26489,11 @@
     "Books in progress besides this one (`otherBooks`): The Odyssey at Book 9, Frankenstein at Letter 4, and the reader's own PDF \"Field notes, 2026\" at chapter 2 (`own:field-notes`, a finished conversion). The row of the open book prints the fixture's chapter, \"Chapter 1 — Loomings\"; the picture prints \"Chapter 4 — The Counterpane\" there (erratum)."
    ],
    "errata": [
+    {
+     "shows": "Reading now in 77px rows (phone 94px) under a \"READING NOW\" label, as tall as its books",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, \"Reading now\"",
+     "rule": "rule 9.2d"
+    },
     {
      "shows": "The open book's row reads \"Chapter 4 — The Counterpane\" while the page behind is chapter 1",
      "build": "The row prints the open book's place: \"Chapter 1 — Loomings\"",
@@ -28108,6 +28195,11 @@
    },
    "errata": [
     {
+     "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row \"55% ›\", a button to Profile",
+     "rule": "rule 7.6, 12.4"
+    },
+    {
      "shows": "Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades",
      "build": "Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom",
      "rule": "rule 2.3"
@@ -28261,6 +28353,11 @@
     "superMenuOpen": true
    },
    "errata": [
+    {
+     "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row \"55% ›\", a button to Profile",
+     "rule": "rule 7.6, 12.4"
+    },
     {
      "shows": "No line under the book while a panel, the chat, Talk or catch me up is open",
      "build": "The line under the book stays (\"14% of chapter\" at the fixture's place). Only the audio ribbon takes its place",
@@ -28419,7 +28516,14 @@
    },
    "component_state": {
     "superMenuOpen": true
-   }
+   },
+   "errata": [
+    {
+     "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row \"55% ›\", a button to Profile",
+     "rule": "rule 7.6, 12.4"
+    }
+   ]
   },
   {
    "id": "F158",
@@ -28600,6 +28704,11 @@
    },
    "errata": [
     {
+     "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row \"55% ›\", a button to Profile",
+     "rule": "rule 7.6, 12.4"
+    },
+    {
      "shows": "No line under the book while a panel, the chat, Talk or catch me up is open",
      "build": "The line under the book stays (\"14% of chapter\" at the fixture's place). Only the audio ribbon takes its place",
      "rule": "rule 5.8"
@@ -28712,6 +28821,11 @@
    },
    "fixture_notes": [],
    "errata": [
+    {
+     "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row \"55% ›\", a button to Profile",
+     "rule": "rule 7.6, 12.4"
+    },
     {
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
@@ -28888,6 +29002,11 @@
    },
    "fixture_notes": [],
    "errata": [
+    {
+     "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row \"55% ›\", a button to Profile",
+     "rule": "rule 7.6, 12.4"
+    },
     {
      "shows": "No line under the book while a panel, the chat, Talk or catch me up is open",
      "build": "The line under the book stays (\"14% of chapter\" at the fixture's place). Only the audio ribbon takes its place",
@@ -32527,6 +32646,10 @@
       "top": -212
      },
      "steps": [
+      {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-t\"]"
+      },
       {
        "do": "click",
        "target": "[data-testid=\"nr-header-t\"]"
@@ -39919,6 +40042,10 @@
      },
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-play\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-play\"]"
       },
@@ -40064,6 +40191,10 @@
       "speed": 1
      },
      "steps": [
+      {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-play\"]"
+      },
       {
        "do": "click",
        "target": "[data-testid=\"nr-header-play\"]"
@@ -40220,6 +40351,10 @@
      },
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-play\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-play\"]"
       },
@@ -40375,6 +40510,10 @@
       "speed": 1
      },
      "steps": [
+      {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-play\"]"
+      },
       {
        "do": "click",
        "target": "[data-testid=\"nr-header-play\"]"
@@ -51692,6 +51831,10 @@
     "state": {
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -51980,6 +52123,10 @@
     },
     "state": {
      "steps": [
+      {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
       {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
