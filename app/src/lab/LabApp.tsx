@@ -6364,15 +6364,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const readerReady = readerLaidOut
     && (continuousReader || !measuredPaging || nativeMeasuredContent === readerParagraphs || nativeHeadContent === readerParagraphs)
     && (!desktopPaging || desktopMeasuredKey === desktopLayoutKey)
-  // The new reader's marking (slice S3) is asked for once the reader is ready (V3; newReaderMarkingSeam.ts).
-  const nrAskMarking = !!nr && readerReady && selectionActions !== 'unknown'
-  useEffect(() => { if (nrAskMarking) void loadNewReaderMarking() }, [nrAskMarking])
   // The new reader paints the device's place while the account's is awaited (N-51): once the first cloud wait has
   // passed with no answer, that veiled page is the reader at rest.
   const nrPageLaidOut = !!newReader && book.paragraphs.length > 0
     && (continuousReader || !measuredPaging || nativeMeasuredContent === readerParagraphs || nativeHeadContent === readerParagraphs)
     && (!desktopPaging || desktopMeasuredKey === desktopLayoutKey)
   const nrFindingReady = nrPageLaidOut && nrWaited && initialResolving
+  // The new reader's marking (slice S3) is asked for once the reader is ready (V3; newReaderMarkingSeam.ts), the veiled
+  // page of a place still being found included (S6's N-51): that page is the reader at rest too.
+  const nrAskMarking = !!nr && (readerReady || nrFindingReady) && selectionActions !== 'unknown'
+  useEffect(() => { if (nrAskMarking) void loadNewReaderMarking() }, [nrAskMarking])
   // The account's place, once its chapter is on screen and settled: landed,
   // the watch ends; on another page (a stale map, a reflow), restore it again.
   // The reader acting first ends the watch: their page is the place.
