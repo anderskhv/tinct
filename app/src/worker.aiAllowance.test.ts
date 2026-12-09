@@ -168,7 +168,7 @@ describe('recap, chapter notes and Catch me up gates', () => {
 
   it('recap refuses generation at zero', async () => {
     const anthropic = fetchAnthropic()
-    const response = await handleLabRecap(post('/api/lab-recap', { bookId: 'anna', editionKey: 'original-en', chapterNumber: 1, paragraphIndex: 1, completed: false }), env, context().ctx, allow, { reserveGuestSpend: allow, cache: null, fetchAnthropic: anthropic, allowsAi: refused })
+    const response = await handleLabRecap(post('/api/lab-recap', { bookId: 'anna', editionKey: 'original-en', chapterNumber: 1, paragraphIndex: 1, completed: false }), env, context().ctx, allow, { holdGuestSpend: async () => ({ release: async () => {}, settle: async () => {} }), cache: null, fetchAnthropic: anthropic, allowsAi: refused })
     expect(response.status).toBe(402)
     expect(await response.json()).toEqual({ error: 'allowance_used' })
     expect(anthropic).not.toHaveBeenCalled()
@@ -178,14 +178,14 @@ describe('recap, chapter notes and Catch me up gates', () => {
     const stored = { summary: 'So far.', coverage: { chapterNumber: 1, throughParagraph: 1, paragraphCount: 2, complete: true, fromChapterNumber: null }, model: COMPANION_MODEL, version: 'v', cached: false }
     const cache = { match: vi.fn(async () => Response.json(stored)), put: vi.fn(async () => {}) }
     const allowsAi = vi.fn(refused)
-    const response = await handleLabRecap(post('/api/lab-recap', { bookId: 'anna', editionKey: 'original-en', chapterNumber: 1, paragraphIndex: 1, completed: false }), env, context().ctx, allow, { reserveGuestSpend: allow, cache, fetchAnthropic: fetchAnthropic(), allowsAi })
+    const response = await handleLabRecap(post('/api/lab-recap', { bookId: 'anna', editionKey: 'original-en', chapterNumber: 1, paragraphIndex: 1, completed: false }), env, context().ctx, allow, { holdGuestSpend: async () => ({ release: async () => {}, settle: async () => {} }), cache, fetchAnthropic: fetchAnthropic(), allowsAi })
     expect(response.status).toBe(200)
     expect(allowsAi).not.toHaveBeenCalled()
   })
 
   it('chapter notes refuse generation at zero', async () => {
     const anthropic = fetchAnthropic()
-    const response = await handleLabChapterNotes(post('/api/lab-chapter-notes', { bookId: 'anna', editionKey: 'original-en', chapterNumber: 2, kind: 'primer' }), env, context().ctx, allow, { reserveGuestSpend: allow, cache: null, fetchAnthropic: anthropic, allowsAi: refused })
+    const response = await handleLabChapterNotes(post('/api/lab-chapter-notes', { bookId: 'anna', editionKey: 'original-en', chapterNumber: 2, kind: 'primer' }), env, context().ctx, allow, { holdGuestSpend: async () => ({ release: async () => {}, settle: async () => {} }), cache: null, fetchAnthropic: anthropic, allowsAi: refused })
     expect(response.status).toBe(402)
     expect(anthropic).not.toHaveBeenCalled()
   })
@@ -210,7 +210,7 @@ describe('recap, chapter notes and Catch me up gates', () => {
     const allowsAi = vi.fn(async () => true)
 
     const first = context()
-    const generated = await handleLabChapterNotes(post('/api/lab-chapter-notes', body), ledgerEnv, first.ctx, allow, { reserveGuestSpend: allow, cache, fetchAnthropic: anthropic, allowsAi, resolveUser: async () => firstReader })
+    const generated = await handleLabChapterNotes(post('/api/lab-chapter-notes', body), ledgerEnv, first.ctx, allow, { holdGuestSpend: async () => ({ release: async () => {}, settle: async () => {} }), cache, fetchAnthropic: anthropic, allowsAi, resolveUser: async () => firstReader })
     await Promise.all(first.pending)
     expect(await generated.json()).toMatchObject({ source: 'model' })
     expect(anthropic).toHaveBeenCalledTimes(1)
@@ -221,7 +221,7 @@ describe('recap, chapter notes and Catch me up gates', () => {
 
     const second = context()
     const resolveSecond = vi.fn(async () => secondReader)
-    const served = await handleLabChapterNotes(post('/api/lab-chapter-notes', body), ledgerEnv, second.ctx, allow, { reserveGuestSpend: allow, cache, fetchAnthropic: anthropic, allowsAi, resolveUser: resolveSecond })
+    const served = await handleLabChapterNotes(post('/api/lab-chapter-notes', body), ledgerEnv, second.ctx, allow, { holdGuestSpend: async () => ({ release: async () => {}, settle: async () => {} }), cache, fetchAnthropic: anthropic, allowsAi, resolveUser: resolveSecond })
     await Promise.all(second.pending)
     expect(await served.json()).toMatchObject({ source: 'cache' })
     expect(anthropic).toHaveBeenCalledTimes(1)
@@ -234,14 +234,14 @@ describe('recap, chapter notes and Catch me up gates', () => {
   it('a cached chapter note is served even at zero', async () => {
     const cache = { match: vi.fn(async () => Response.json({ beats: [{ title: 'Where we are', text: 'Anna arrives.' }] })), put: vi.fn(async () => {}) }
     const allowsAi = vi.fn(refused)
-    const response = await handleLabChapterNotes(post('/api/lab-chapter-notes', { bookId: 'anna', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, context().ctx, allow, { reserveGuestSpend: allow, cache, fetchAnthropic: fetchAnthropic(), allowsAi })
+    const response = await handleLabChapterNotes(post('/api/lab-chapter-notes', { bookId: 'anna', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, context().ctx, allow, { holdGuestSpend: async () => ({ release: async () => {}, settle: async () => {} }), cache, fetchAnthropic: fetchAnthropic(), allowsAi })
     expect(response.status).toBe(200)
     expect(allowsAi).not.toHaveBeenCalled()
   })
 
   it('Catch me up refuses generation at zero', async () => {
     const anthropic = fetchAnthropic()
-    const response = await handleLabCatchUp(post('/api/lab-catch-up', { bookId: 'anna', editionKey: 'original-en', unitId: 'ch-1', bookTitle: 'Anna' }), env, context().ctx, allow, { reserveGuestSpend: allow, cache: null, fetchAnthropic: anthropic, allowsAi: refused })
+    const response = await handleLabCatchUp(post('/api/lab-catch-up', { bookId: 'anna', editionKey: 'original-en', unitId: 'ch-1', bookTitle: 'Anna' }), env, context().ctx, allow, { holdGuestSpend: async () => ({ release: async () => {}, settle: async () => {} }), cache: null, fetchAnthropic: anthropic, allowsAi: refused })
     expect(response.status).toBe(402)
     expect(anthropic).not.toHaveBeenCalled()
   })

@@ -593,6 +593,14 @@ jobs:
       - name: Compare S4 (AI cards, chat, Talk, settings, allowance)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F055,F056,F057,F059,F060,F062,F092,F105,F109,F134,F136,F181,F182,F187,F188,F189,F190,F191,F192,F196,F203,F204,F205,F206,F207,F208,F257,F260,F269,F281,F282,F286 --out artifacts/new-reader/S4
+      # S5: listening is reading (P10), the ribbon's panels move no page (P5), the guest's five minutes (T1), and the
+      # ribbon's "AI narration · chapter" kept inside its room. The job installs Chromium only: the phone cases run in
+      # Chromium with the iPhone's viewport and touch.
+      - name: S5 audio (P10, P5, T1, the ribbon's label)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        env:
+          TINCT_PHONE_CHROMIUM: '1'
+        run: node scripts/check-new-reader-audio.mjs
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') }}
         working-directory: .

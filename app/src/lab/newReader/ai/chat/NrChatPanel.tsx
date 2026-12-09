@@ -107,7 +107,7 @@ function useWindowSize() {
 
 export function NrChatPanel(props: NrChatPanelProps) {
   const {
-    turns, typedLoading, typedStatus = null, draft, onDraftChange, onSubmit, onMic, onVoiceMode, onRetry, notice, onDone,
+    turns, typedLoading, typedStatus = null, draft, onDraftChange, onSubmit, onMic, onVoiceMode, onRetry, notice: noticeProp, onDone,
     dictationState = 'idle', conversationState, onStopVoice, composerPlaceholder, inputRef, historyStatus = 'ready',
     focusTurnId, minimized: minimizedProp, onMinimizedChange, desktopCompanion, phoneSheet = false, embeddedPhoneCard = false,
     onKeyboardOpenChange, attachment, onRemoveAttachment, nrAccount,
@@ -144,6 +144,8 @@ export function NrChatPanel(props: NrChatPanelProps) {
   }, [seam])
 
   // ── Notices: dictation's under the field, the answer's where the answer would be ──
+  // Production's notice is a line of text; LabApp gives the new chat the text, never production's linked guest line.
+  const notice = typeof noticeProp === 'string' ? noticeProp : null
   const dictationNotice = nrDictationNotice(notice)
   const answerNotice = !dictationNotice && notice ? nrChatFailureLine(notice) : null
   const lastTurn = turns[turns.length - 1]

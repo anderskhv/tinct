@@ -300,9 +300,9 @@ describe('recap and catch-up routes', () => {
     const { rows } = stubFetch(() => undefined)
     const body = { bookId: 'anna', editionKey: 'original-en', chapterNumber: 1, paragraphIndex: 1, completed: false, bookTitle: 'Anna' }
     const { ctx, pending } = context()
-    const guest = await handleLabRecap(post('/api/lab-recap', body), { ...env, ASSETS: assets }, ctx, allow, { reserveGuestSpend: async () => true, cache: null, fetchAnthropic: anthropicOk('So far, Anna arrives.') })
+    const guest = await handleLabRecap(post('/api/lab-recap', body), { ...env, ASSETS: assets }, ctx, allow, { holdGuestSpend: async () => ({ release: async () => {}, settle: async () => {} }), cache: null, fetchAnthropic: anthropicOk('So far, Anna arrives.') })
     expect(guest.status).toBe(200)
-    const member = await handleLabRecap(post('/api/lab-recap', body, { authorization: 'Bearer t' }), { ...env, ASSETS: assets }, ctx, allow, { reserveGuestSpend: async () => true, cache: null, fetchAnthropic: anthropicOk('So far, Anna arrives.'), resolveUser: async () => userId })
+    const member = await handleLabRecap(post('/api/lab-recap', body, { authorization: 'Bearer t' }), { ...env, ASSETS: assets }, ctx, allow, { holdGuestSpend: async () => ({ release: async () => {}, settle: async () => {} }), cache: null, fetchAnthropic: anthropicOk('So far, Anna arrives.'), resolveUser: async () => userId })
     expect(member.status).toBe(200)
     await Promise.all(pending)
     expect(rows).toHaveLength(2)
@@ -317,7 +317,7 @@ describe('recap and catch-up routes', () => {
     const { ctx, pending } = context()
     const response = await handleLabCatchUp(
       post('/api/lab-catch-up', { bookId: 'anna', editionKey: 'original-en', unitId: 'part-part-1', bookTitle: 'Anna', throughChapter: null }),
-      { ...env, ASSETS: assets }, ctx, allow, { reserveGuestSpend: async () => true, cache: null, fetchAnthropic: anthropicOk('Anna arrives in the snow.') },
+      { ...env, ASSETS: assets }, ctx, allow, { holdGuestSpend: async () => ({ release: async () => {}, settle: async () => {} }), cache: null, fetchAnthropic: anthropicOk('Anna arrives in the snow.') },
     )
     expect(response.status).toBe(200)
     await Promise.all(pending)

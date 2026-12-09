@@ -48,6 +48,8 @@ export interface NrSeam {
   openAiPassage?: ReadonlyArray<{ chapterNumber: number; paragraphIndex: number; endParagraphIndex: number }> | null
   /** S3: the passages of the saved AI cards in this edition (named on the page as `nr-mark`, numbered in the margin). */
   aiAnchors?: ReadonlyArray<NrAiAnchor>
+  /** Later slices: anything after a chapter end in the margin reader (S6's The End sheet after the last chapter). */
+  endExtra?: (chapterNumber: number | undefined) => ReactNode
 }
 
 /** A saved AI card's passage (its card id names the mark). */

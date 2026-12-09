@@ -45,5 +45,6 @@ export function NrChapterEnd({ chapterNumber, hasNext, busy = false, measuring =
         onClick={event => { if (measuring) { event.preventDefault(); return } event.currentTarget.href = labSignInHref('create', labCurrentPath(), 'save_place') }}
       >{accountLink}</a></p>
     </div>}
+    {!measuring && seam?.endExtra?.(chapterNumber)}
   </section>
 }
