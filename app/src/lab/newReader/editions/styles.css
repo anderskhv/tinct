@@ -531,3 +531,5 @@
 [data-new-reader="1"] .nr-bv-row.is-missing .nr-bv-label { color: var(--nr-meta); opacity: .7; }
 [data-new-reader="1"] .nr-bv-missing { margin-left: auto; font: italic 400 13.5px var(--nr-font-book); color: var(--nr-meta); white-space: nowrap; }
 [data-new-reader="1"] .nr-bv-missing + .nr-s-tick { margin-left: 12px; }
+/* A note shown in another edition (F296). */
+[data-new-reader="1"] .nr-card-made-in { margin: 6px 0 0; font: italic 400 13.5px var(--nr-font-book); color: var(--nr-meta); }
