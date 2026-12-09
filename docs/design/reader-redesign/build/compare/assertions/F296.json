@@ -19,7 +19,7 @@
     {"name": "text region 1", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 138, "y": 167, "width": 532, "height": 585}, "attrs": {"data-compare": "flow"}},
     {"name": "text region 2", "selector": "[data-testid=\"nr-text\"]", "index": 1, "box": {"x": 770, "y": 167, "width": 532, "height": 585}, "attrs": {"data-compare": "flow"}},
     {"name": "margin number 1", "selector": "[data-testid=\"nr-margin-number\"][data-number=\"1\"]", "attrs": {"data-compare": "anchored", "data-kind": "note"}, "anchored": {"dy": 5}, "box": {"x": 1318, "y": 260.75, "width": 30, "height": 13.5}, "style": {"color": "token:nr-note-mine"}},
-    {"name": "card", "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]", "attrs": {"data-compare": "anchored", "data-anchor-line": "last"}, "anchored": {"dy": 38}, "box": {"x": 910, "y": 323, "width": 400, "height": 160}},
+    {"name": "card", "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]", "attrs": {"data-compare": "anchored", "data-anchor-line": "last"}, "anchored": {"dy": 67}, "box": {"x": 910, "y": 323, "width": 400, "height": 160}},
     {"name": "label \"your note\" (rule 11.6)", "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-label\"]", "text": "your note"},
     {"name": "number", "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-number\"]", "text": "1"},
     {"name": "grip", "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-grip\"]", "text": "⠿"},

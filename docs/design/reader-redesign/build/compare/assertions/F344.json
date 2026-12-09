@@ -12,7 +12,7 @@
     {"name": "primer line", "selector": "[data-testid=\"nr-primer-line\"]", "text": "⁂ primer · summary", "box": {"width": 338, "height": 21}},
     {"name": "chapter head: HAMLET", "selector": "[data-testid=\"nr-chapter-head\"]", "contains": "HAMLET"},
     {"name": "chapter head: ACT 1, SCENE 1.", "selector": "[data-testid=\"nr-chapter-head\"]", "contains": "ACT 1, SCENE 1."},
-    {"name": "chapter head: Elsinore. A platform before the castle.", "selector": "[data-testid=\"nr-chapter-head\"]", "contains": "Elsinore. A platform before the castle."},
+    {"name": "chapter head: Elsinore. A Platform Before the Castle", "selector": "[data-testid=\"nr-chapter-head\"]", "contains": "Elsinore. A Platform Before the Castle"},
     {"name": "a play has no initial (F344)", "selector": "[data-testid=\"nr-initial\"]", "count": 0},
     {"name": "book text face and size (rule 2.1, 2.9)", "selector": "[data-testid=\"nr-text\"]", "style": {"font-family~": "EB Garamond", "font-size": "token:nr-text-phone-size"}},
     {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},

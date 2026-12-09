@@ -25,5 +25,7 @@
     {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "no Aa on the phone (rule 7.2)", "selector": "[data-testid=\"nr-header-aa\"]", "count": 0}
   ],
-  "accept": []
+  "accept": [
+    {"rect": [16, 796, 358, 32], "reason": "erratum F329 (rule 7.3): \"page 1 of 15 · 0% of chapter\" at the right of the \"ORIGINAL · MODERN\" band, which stands at the left of the foot so the two do not overlap"}
+  ]
 }
