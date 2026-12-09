@@ -83,7 +83,8 @@ export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onCho
   const key = numbered.map(item => `${item.id}:${item.number}:${item.paragraphIndex}:${item.fromWord}:${item.endParagraphIndex}:${item.toWord}`).join(',')
   useLayoutEffect(() => {
     const root = host ? document : null
-    if (!root) return
+    // Nothing numbered on this chapter: nothing to measure (no layout is forced while the reader opens; V3).
+    if (!root || !numbered.length) { setPlaced(current => current.length ? [] : current); return }
     let frame = 0
     const measure = () => { frame = 0; setPlaced(placeNumbers(document, numbered, chapterNumber)) }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure) }
@@ -100,7 +101,7 @@ export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onCho
   // Every render of the reader may have moved or replaced the pages (a turn, a chapter arriving): measure again after
   // it, once, in the next frame. Only a changed result is drawn again.
   useLayoutEffect(() => {
-    if (!host) return
+    if (!host || !numbered.length) return
     const frame = requestAnimationFrame(() => {
       const got = placeNumbers(document, numbered, chapterNumber)
       setPlaced(current => JSON.stringify(current) === JSON.stringify(got) ? current : got)

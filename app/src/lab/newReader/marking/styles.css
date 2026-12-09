@@ -8,23 +8,18 @@
    Production paints a selection as the named highlight `tinct-mark-sel-<colour>` (useTextRangeHighlights.ts). In the
    new reader that flat wash is off: the painter draws the selection as production's stroke (careStrokeBox) in the
    colour's ink at `--nr-hl-first-pass` of its strength (inks.ts). The browser's own selection, which the bar keeps
-   over the same words (nrSelection.ts), shows nothing of its own. */
+   over the same words (nrSelection.ts), shows nothing of its own. Only on `.lab`, as production states them: the words
+   inherit it, and a `::highlight()` on every descendant made each layout pass of the paginator slower (V3). */
 [data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"]::highlight(tinct-mark-sel-warm),
-[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"] ::highlight(tinct-mark-sel-warm),
 [data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"]::highlight(tinct-mark-sel-rose),
-[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"] ::highlight(tinct-mark-sel-rose),
 [data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"]::highlight(tinct-mark-sel-sage),
-[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"] ::highlight(tinct-mark-sel-sage),
 [data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"]::highlight(tinct-mark-sel-sky),
-[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"] ::highlight(tinct-mark-sel-sky),
-[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"]::highlight(tinct-mark-sel-lavender),
-[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"] ::highlight(tinct-mark-sel-lavender) {
+[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"]::highlight(tinct-mark-sel-lavender) {
   background-color: transparent;
   color: inherit;
 }
 /* E-ink keeps production's flat selection, in the e-ink marker token. */
-[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]::highlight(tinct-mark-sel-warm),
-[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] ::highlight(tinct-mark-sel-warm) { background-color: var(--nr-hl-ochre); color: inherit; }
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]::highlight(tinct-mark-sel-warm) { background-color: var(--nr-hl-ochre); color: inherit; }
 [data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-text"] ::selection,
 [data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-text"]::selection { background: transparent; color: inherit; }
 /* Production gives a line with a stroke the paper's colour, so the stroke multiplies into it inside the isolated line.
