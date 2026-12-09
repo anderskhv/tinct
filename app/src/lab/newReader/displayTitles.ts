@@ -12,6 +12,11 @@ export function displayTitle(bookId: string | null | undefined, registryTitle: s
   return (bookId && DISPLAY_TITLES[bookId]?.title) || registryTitle
 }
 
+/** The subtitle the title page and The End print ("or, The Whale"), or null (DATA.md § 9). */
+export function displaySubtitle(bookId: string | null | undefined): string | null {
+  return (bookId && DISPLAY_TITLES[bookId]?.subtitle) || null
+}
+
 /** The title the phone's top bar prints: the short form when there is one. */
 export function displayShortTitle(bookId: string | null | undefined, registryTitle: string): string {
   return (bookId && DISPLAY_TITLES[bookId]?.short) || displayTitle(bookId, registryTitle)

@@ -1,3 +1,510 @@
 /* The new reader, slice S6: opening motion, title page and introduction, returning, continue-from lines, The End.
    Every rule starts with [data-new-reader="1"] and uses nr- class names and --nr- tokens (build/FLAG.md § 5).
-   Only slice S6 edits this file; it arrives with the new reader's lazy chunk (../newReaderStyles.ts). */
+   Only slice S6 edits this file; it arrives with the new reader's lazy chunk (../newReaderStyles.ts).
+   Values: tokens/tokens.css and tokens/measurements.md ("Title page and author block"); the three drawn hairlines and
+   rings below are measurements.md's values, named here once. */
+
+[data-new-reader="1"] .lab[data-new-reader="1"] {
+  --nr-front-gap: 100px;
+  --nr-front-rule: rgba(32,26,19,.16);
+  --nr-front-ring: rgba(32,26,19,.25);
+  --nr-front-ring-soft: rgba(32,26,19,.2);
+  --nr-end-hairline: rgba(106,98,86,.5);
+}
+[data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"],
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] {
+  --nr-front-rule: rgba(207,202,192,.16);
+  --nr-front-ring: rgba(207,202,192,.25);
+  --nr-front-ring-soft: rgba(207,202,192,.2);
+}
+
+/* A lower-case run inside stored sentence-case words (NrCased): "Continue from" of "Continue from Psalms 23". */
+[data-new-reader="1"] .nr-lc { text-transform: lowercase; }
+
+/* ── The front matter over the reader (NrFrontMatter): full screen, no bar, no foot (rule 15.2) ─────────────────── */
+
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  color: var(--nr-ink);
+  font-family: var(--nr-font-book);
+  -webkit-tap-highlight-color: transparent;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread {
+  --nr-book-w: min(1312px, calc(100vw - 128px));
+  --nr-book-h: calc(100vh - 180px);
+  --nr-book-x: calc((100vw - var(--nr-book-w)) / 2);
+  --nr-book-y: 90px;
+  --desktop-pad-x: var(--nr-margin-outer);
+  background: var(--nr-room-spread);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--nr-lamp);
+  pointer-events: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page { background: var(--nr-paper); --nr-front-gap: 52px; }
+/* While the title pages are in front, the chapter behind them is laid out but not shown, and its page buttons rest. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="open"] :is(.lab-page-wrap, .lab-page-turn, .lab-bottom-chrome),
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="open"] .lab-page-wrap * { visibility: hidden !important; }
+/* Chapter 1 facing the introduction's last leaf: only that leaf stands over the reader's blank left page. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-facing { background: none; pointer-events: none; z-index: 3; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-facing::before { display: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="tail"] .nr-front.is-facing .nr-front-book { top: 90px; }
+
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-book {
+  position: absolute;
+  left: var(--nr-book-x);
+  top: var(--nr-book-y);
+  width: var(--nr-book-w);
+  height: var(--nr-book-h);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-win {
+  position: absolute;
+  top: var(--nr-text-top);
+  height: calc(var(--nr-book-h) - var(--nr-text-top) - 65px);
+  width: calc(50% - var(--nr-margin-outer) - var(--nr-margin-inner));
+  z-index: 1;
+  font: 400 var(--nr-text-spread-size) / 1.5 var(--nr-font-book);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-win.is-left { left: var(--nr-margin-outer); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-win.is-right { left: calc(50% + var(--nr-margin-inner)); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-front-win {
+  left: var(--nr-phone-side);
+  right: var(--nr-phone-side);
+  top: 54px;
+  width: auto;
+  height: calc(100vh - 144px);
+  font-size: var(--nr-text-phone-size);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-clip { position: absolute; inset: 0; overflow: hidden; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-columns {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  column-count: 1;
+  column-gap: var(--nr-front-gap);
+  column-fill: auto;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-leaf { z-index: 0; }
+
+/* The cover in a 1 px paper frame (measurements.md: 390 × 585, rings 1 px, 10 px paper, 1 px). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 40px 20px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-cover img {
+  display: block;
+  /* 390 × 585 (measurements.md, "Title page cover"); only a window too short for it (under about 805 px) draws it
+     smaller, keeping its shape, so it never leaves the book. */
+  height: min(585px, calc(100vh - 220px));
+  width: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--nr-front-ring), 0 0 0 10px var(--nr-paper), 0 0 0 11px var(--nr-front-ring);
+}
+
+/* The quiet ← in the page's corner (rule 15.2; measurements.md "Back arrow on the title page"). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-title-back {
+  position: fixed;
+  z-index: 71;
+  left: calc(var(--nr-book-x, 64px) + 30px);
+  top: calc(var(--nr-book-y, 90px) + 26px);
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  font: 400 21px / 1 var(--nr-font-ui);
+  color: var(--nr-meta);
+  opacity: .8;
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-title-back,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-title-back { left: 20px; top: 20px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-title-back:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; border-radius: 3px; }
+
+/* The phone's folio, in the foot's place. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-folio {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100vh - 43px);
+  height: 17px;
+  text-align: center;
+  font: 400 13px / 17px var(--nr-font-book);
+  color: var(--nr-meta);
+  font-variant-numeric: oldstyle-nums;
+}
+
+/* ── The title page (rule 15.3; measurements.md "Title page and author block") ─────────────────────────────────── */
+
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp { text-align: center; padding-top: 4px; break-inside: avoid; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-author {
+  font: 400 14px var(--nr-font-book);
+  line-height: normal;
+  letter-spacing: .26em;
+  padding-left: .26em;
+  text-transform: uppercase;
+  color: var(--nr-meta);
+}
+/* Set at the font's own line height, the box is the glyphs' (measurements.md: top 195 on the spread); the margins
+   take back the half-leading, so the title stands where a 58 px line of 1 puts it (22 px under the author). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-title { font: 500 58px var(--nr-font-book); line-height: normal; margin: calc(22px - .15em) 0 calc(6px - .15em); color: var(--nr-ink); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-subtitle { font: italic 400 22px var(--nr-font-book); line-height: normal; color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px 6px;
+  max-width: 470px;
+  margin: 20px auto 0;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-pill {
+  appearance: none;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  font: 400 13.5px var(--nr-font-book);
+  line-height: normal;
+  letter-spacing: .1em;
+  font-variant: small-caps;
+  padding: 5px 14px;
+  border-radius: var(--nr-r-pill);
+  color: var(--nr-meta);
+  background: none;
+  border: 1px solid var(--nr-field-line);
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-pill.is-hover { border-color: var(--nr-ink); color: var(--nr-ink); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-pill.is-on { background: var(--nr-pill-on-fill); color: var(--nr-paper); border-color: var(--nr-pill-on-fill); cursor: default; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-pill:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-difficulty {
+  margin-top: 9px;
+  font: 400 13.5px var(--nr-font-book);
+  line-height: normal;
+  letter-spacing: .12em;
+  font-variant: small-caps;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-opening {
+  margin: 12px auto 0;
+  max-width: 23em;
+  font: italic 400 17.5px / 1.45 var(--nr-font-book);
+  text-align: center;
+  color: var(--nr-ink);
+  hyphens: manual;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole {
+  margin: 14px auto 0;
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: .14em;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-ast { font-size: 1em; margin-right: .5em; letter-spacing: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-sep { color: inherit; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-quiet { margin: 12px auto 0; max-width: 507px; text-align: center; font: italic 400 15.5px / 1.45 var(--nr-font-book); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-quiet .nr-notice.nr-notice { font: inherit; color: var(--nr-meta); white-space: normal; animation: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-quiet .nr-notice .nr-notice-action { letter-spacing: .14em; color: var(--nr-accent); white-space: normal; }
+
+/* The author block, set apart from the introduction by a hairline (rule 15.4). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-author {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin: 20px 0 4px;
+  padding-top: 17px;
+  position: relative;
+  break-inside: avoid;
+  text-align: left;
+}
+/* The hairline that sets the block apart (rule 15.4): 1 px, drawn as the block's top edge. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-author::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  border-top: 1px solid var(--nr-front-rule);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-author-portrait {
+  width: 56px;
+  height: 70px;
+  object-fit: cover;
+  flex: none;
+  margin-top: 3px;
+  box-shadow: 0 0 0 1px var(--nr-front-ring), 0 0 0 3px var(--nr-paper), 0 0 0 4px var(--nr-front-ring-soft);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-author-text { flex: 1; min-width: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-author-label {
+  font: 400 12.5px / 1.2 var(--nr-font-book);
+  letter-spacing: .18em;
+  font-variant: small-caps;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-author-line { margin-top: 2px; font: 500 19px / 1.3 var(--nr-font-book); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-author-name { font-variant: small-caps; letter-spacing: .05em; color: var(--nr-ink); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-author-years {
+  font: 400 15px var(--nr-font-book);
+  letter-spacing: 0;
+  color: var(--nr-meta);
+  margin-left: 8px;
+  font-variant-numeric: oldstyle-nums;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-author-note { font: italic 400 15.5px / 1.35 var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-author-bio {
+  margin: 6px 0 0;
+  font-size: 16.5px;
+  line-height: 1.42;
+  text-indent: 0;
+  text-align: left;
+  hyphens: manual;
+}
+
+/* The introduction: its head with the tapered rule, the two section heads, its paragraphs (rule 15.5). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-intro-head {
+  margin: 20px 0 12px;
+  text-align: center;
+  font: 500 18px / 1.2 var(--nr-font-book);
+  letter-spacing: .2em;
+  padding-left: .2em;
+  text-transform: uppercase;
+  color: var(--nr-ink);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-intro-head > span { display: block; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-intro-head.is-offline { opacity: .4; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-intro-rule {
+  display: block;
+  width: 34%;
+  height: 2px;
+  margin: 9px auto 0;
+  background: radial-gradient(50% 50% at 50% 50%, var(--nr-ink) 0, var(--nr-ink) 50%, color-mix(in srgb, var(--nr-ink) 50%, transparent) 82%, transparent 100%);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-intro-section {
+  margin: 16px 0 8px;
+  text-align: center;
+  font: 500 13.5px / 1.2 var(--nr-font-book);
+  letter-spacing: .22em;
+  padding-left: .22em;
+  text-transform: uppercase;
+  color: var(--nr-meta);
+  break-after: avoid;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-intro-p { margin: 0; text-indent: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-intro-p.is-first { margin-top: .2em; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-intro-p.is-row { margin: 0 0 .55em; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-intro-lead { font-variant: small-caps; letter-spacing: .04em; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-intro-range { font-variant: small-caps; letter-spacing: .05em; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-intro-name { font-variant: small-caps; letter-spacing: .06em; font-size: 1.04em; break-inside: avoid; }
+
+/* The phone's title page (measurements.md, phone rows). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-title { font-size: 46px; margin: calc(18px - .15em) 0 calc(6px - .15em); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-subtitle { font-size: 19px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-opening { font-size: 16.5px; max-width: 17em; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-pill { font-size: 12.5px; padding: 4px 11px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-author { gap: 13px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-author-portrait { width: 48px; height: 60px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-author-line { font-size: 17.5px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-author-years { display: block; margin: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-author-note { font-size: 14.5px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-intro-head { font-size: 16px; margin-bottom: 10px; }
+
+/* ── Chapter 1 right after the introduction: still full screen until the first turn (N-48) ─────────────────────── */
+
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="tail"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) { --nr-book-y: 90px; }
+
+/* ── Quiet lines (NrQuietLine; rule 12.2, M-26) ─────────────────────────────────────────────────────────────────── */
+
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notice {
+  font: italic 400 15px / 1.45 var(--nr-font-book);
+  color: var(--nr-meta);
+  white-space: nowrap;
+  animation: nr-notice-in 240ms ease-out 400ms both;
+}
+@keyframes nr-notice-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notice-statement { font-style: italic; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notice-sep { font-style: inherit; }
+/* Under the book and in the margin reader the separator stands in its own room (.45 em each side), as drawn; the
+   spaces stay in the text for screen readers and copy, at no width. */
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-foot, .nr-margin-notice) .nr-notice-sep { margin: 0 .45em; }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-foot, .nr-margin-notice) .nr-gap { font-size: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notice-action {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  font: inherit;
+  font-style: normal;
+  font-variant: small-caps;
+  letter-spacing: .12em;
+  color: var(--nr-accent);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notice-action:hover { text-decoration: underline; text-underline-offset: 4px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notice-action:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; border-radius: 3px; }
+/* Under the book on the spread: the room's quiet colours. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-foot .nr-notice { color: var(--nr-chrome); line-height: 21.75px; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-foot .nr-notice-sep { color: var(--nr-quiet-sep-room); }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-foot .nr-notice-action { color: var(--nr-quiet-link-room); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot .nr-notice { font-size: 14px; line-height: 20.25px; }
+/* In the foot, the line's own height (15 px italic at 1.45; 14 px on the phone) stands on the progress text's baseline. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-foot.is-desktop:has(> .nr-notice) { top: calc(var(--nr-book-y, 97px) + var(--nr-book-h, 720px) + 31.25px); height: 21.75px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-foot.is-phone:has(> .nr-notice) { top: calc(100vh - 46.25px); height: 20.25px; }
+/* The margin reader: alone at the foot of the window, centred on the sheet. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notice {
+  position: fixed;
+  z-index: 4;
+  left: var(--nr-sheet-left, 104px);
+  width: var(--nr-sheet-width, 984px);
+  top: calc(100vh - 37.5px);
+  height: 21px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notice .nr-notice { pointer-events: auto; line-height: 21px; font-size: 16px; position: relative; }
+/* The band it stands on: the room's colour rising over the sheet's foot (54 px, solid from 40 %). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notice::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -16.5px;
+  height: 54px;
+  background: linear-gradient(color-mix(in srgb, var(--nr-room-margin) 0%, transparent), var(--nr-room-margin) 40%);
+}
+
+/* ── "finding your place…" (M-04; N-51): the device's place painted veiled while the account is awaited ────────── */
+
+/* Production keeps the resolving page laid out and paints nothing (lab.css `.is-resolving > *`); the new reader paints it. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-position-resolving="true"]:not([data-nr-front="open"]) .lab-page-wrap.is-resolving[data-nr-surface] > * {
+  visibility: visible;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] :is([data-testid="nr-text"], .lab-book-columns) {
+  transition: opacity 240ms ease-out, filter 240ms ease-out;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-veil="true"] .lab-page-wrap[data-nr-surface] :is([data-testid="nr-text"]) {
+  opacity: .32;
+  filter: blur(.4px);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-veil="true"] :is(.nr-running-head, .nr-folio) { opacity: .3; }
+
+/* ── The End (NrEndPage; rule 15.10, N-54) ──────────────────────────────────────────────────────────────────────── */
+
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--nr-font-book);
+  color: var(--nr-ink);
+  padding: 0 30px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-page.is-spread {
+  position: absolute;
+  z-index: 2;
+  top: var(--nr-text-top);
+  left: calc(50% + var(--nr-margin-inner));
+  width: calc(50% - var(--nr-margin-outer) - var(--nr-margin-inner));
+  height: calc(var(--nr-book-h) - var(--nr-text-top) - 65px);
+  padding: 0;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-page.is-page {
+  position: fixed;
+  z-index: 3;
+  left: var(--nr-phone-side);
+  right: var(--nr-phone-side);
+  top: var(--nr-phone-text-top);
+  height: var(--nr-phone-text-h);
+  padding: 0;
+  background: var(--nr-paper);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-heading {
+  margin: 0;
+  font: 400 30px var(--nr-font-book);
+  line-height: normal;
+  letter-spacing: .32em;
+  padding-left: .32em;
+  text-transform: uppercase;
+  color: var(--nr-ink);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-page.is-page .nr-end-heading { font-size: 24px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-hair { width: 60px; border-top: 1px solid var(--nr-end-hairline); margin: 18px 0 16px; }
+/* The page's own line of 1.5 holds the title and the ⁂, as on the book's pages. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-page { line-height: 1.5; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-book { font: italic 400 19px / 1.5 var(--nr-font-book); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-dates { margin-top: 22px; font: italic 400 16px var(--nr-font-book); line-height: normal; color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-counts {
+  margin-top: 6px;
+  font: 400 14px var(--nr-font-book);
+  line-height: normal;
+  letter-spacing: .1em;
+  font-variant: small-caps;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-mark { margin-top: 30px; color: var(--nr-accent); font-size: 24px; line-height: 1.5; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-actions {
+  margin-top: 6px;
+  font: 400 14px var(--nr-font-book);
+  line-height: normal;
+  letter-spacing: .16em;
+  font-variant: small-caps;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-actions + .nr-end-actions { margin-top: 14px; letter-spacing: .14em; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-action {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--nr-accent);
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-action:hover { text-decoration: underline; text-underline-offset: 4px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-action:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; border-radius: 3px; }
+/* The margin reader's own sheet for The End, after the last chapter's sheet: the room's gap above it, then paper. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-page.is-sheet {
+  margin: var(--nr-sheet-pad-bottom, 64px) calc(-1 * var(--nr-sheet-side, 183px)) calc(-1 * var(--nr-sheet-pad-bottom, 64px));
+  min-height: 524px;
+  padding: 0;
+  border-top: 22px solid var(--nr-room-margin);
+  background: linear-gradient(var(--nr-cloth-top, #2b392a), var(--nr-cloth-top, #2b392a)) top / 100% 4px no-repeat, var(--nr-paper);
+  font-size: 19px;
+}
+/* The heading 74 px below the sheet's paper (F302, reference .endsheet8): the centred block stands 30 px higher. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-page.is-sheet > :first-child { margin-top: -60px; }
+/* The book's last page beside The End: the closing page carries the book's summary, so the chapter's own end line
+   stands down (F301; it stays laid out, so the page map is the same). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-end="right"] .lab-page-wrap[data-nr-surface] .lab-chapter-end.nr-end { visibility: hidden; }
+
+/* Reduced motion and e-ink: the lines and the veil change in 0 ms (M-04, M-26). */
+@media (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notice { animation: none; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] :is([data-testid="nr-text"], .lab-book-columns) { transition: none; }
+}
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-notice { animation: none; }
