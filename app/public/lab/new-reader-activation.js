@@ -1,1 +1,3 @@
-var n="newReader",l="tinct:new-reader",o=!1,a=null;function u(e){try{return e.localStorage}catch{return null}}function E(e=window){let t;try{t=new URL(e.location.href)}catch{return}if(!t.searchParams.has(n))return;let r=t.searchParams.get(n);if(r==="1"||r==="0"){a=r;try{u(e)?.setItem(l,r)}catch{}}t.searchParams.delete(n);try{e.history.replaceState(e.history.state,"",t.pathname+t.search+t.hash)}catch{}}function c(e,t=!1){let r=null;try{r=e?e.getItem(l):null}catch{r=null}return r==="1"?!0:r==="0"?!1:a==="1"?!0:a==="0"?!1:t}export{o as NEW_READER_DEFAULT,E as applyNewReaderFromUrl,c as newReaderEnabled};
+// Development/Vitest bridge. The Vite build emits the compiled fixed-name
+// entry over this path in dist, with its selected default baked into the code.
+export { NEW_READER_DEFAULT, newReaderEnabled, applyNewReaderFromUrl } from '../../src/newReaderActivation.ts'

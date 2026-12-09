@@ -602,7 +602,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The account's place as the page's head script asked for it (readerBootEntry.ts): when its answer came, measured
   // against when this reader opened, for the new reader's late-place offer (R-150). Read only; the store consumes it.
   const nrAccountAnswerRef = useRef<{ sentAt: number; openedAt: number; answeredAt: number | null; afterSettle: boolean } | null>(null)
-  // Whether the reader had already shown its own place (the first wait for the account over) when the answer came.
+  // Whether the reader had stopped waiting for the account (its first wait over, or its own place settled) when the
+  // answer came.
   const nrSettledRef = useRef(false)
   useState(() => {
     if (!newReader || typeof window === 'undefined' || typeof performance === 'undefined') return null
@@ -1926,7 +1927,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [nrWaited, setNrWaited] = useState(false)
   useEffect(() => {
     if (!newReader) return
-    const id = window.setTimeout(() => setNrWaited(true), LAB_INITIAL_CLOUD_WAIT_MS)
+    // The first wait for the account is over: an answer after this is late (nrNoteLateMove).
+    const id = window.setTimeout(() => { nrSettledRef.current = true; setNrWaited(true) }, LAB_INITIAL_CLOUD_WAIT_MS)
     return () => window.clearTimeout(id)
   }, [newReader])
   const nrNoteLateMove = (toChapter: number, toParagraph = 0) => {
@@ -2189,7 +2191,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The place on screen for the new reader's late-move offer (nrNoteLateMove): kept only once the page has settled.
   useEffect(() => {
     if (!newReader) return
-    nrSettledRef.current = !initialResolving
+    if (!initialResolving) nrSettledRef.current = true
     nrPaintedRef.current = !book.paragraphs.length || !!book.chaptersProvisional ? null
       : { chapterNumber: book.chapterNumber, paragraphIndex: placeRef.current.paragraphIndex, wordIndex: placeRef.current.wordIndex, editionKey: prefs.primaryEdition }
   })

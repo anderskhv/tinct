@@ -121,6 +121,13 @@ const holdAccount = body => `(() => {
     return held.then(() => body ? new Response(body, { status: 200, headers: { 'content-type': 'application/json' } }) : inner.apply(self, args))
   }
   Object.defineProperty(window, 'fetch', { configurable: true, get: () => inner ? wrapped : undefined, set: value => { inner = value } })
+  // The library's hand-off asks for the account's latest place (resumeLatest), as readerDestination writes it.
+  const set = Storage.prototype.setItem
+  Storage.prototype.setItem = function (key, value) {
+    if (key === 'tinct:lab-reader-handoff') { try { const handoff = JSON.parse(value); if (handoff && handoff.savedPlace) { handoff.resumeLatest = true; value = JSON.stringify(handoff) } } catch {} }
+    return set.call(this, key, value)
+  }
+  window.__s6Debug = () => ({ ready: document.documentElement.dataset.stateReady || null, error: document.documentElement.dataset.stateError || null, layout: document.querySelector('.lab')?.getAttribute('data-nr-layout'), resolving: document.querySelector('.lab')?.getAttribute('data-position-resolving'), texts: document.querySelectorAll('[data-testid="nr-text"]').length, notice: document.querySelector('[data-testid="nr-notice"]')?.getAttribute('data-notice') ?? null })
 })()`
 async function openHeld(id, viewport, body) {
   const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1, serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC' })
@@ -139,7 +146,7 @@ const placeWrites = page => page.evaluate(() => (window.__tinctStates?.positionW
   await page.waitForSelector('[data-testid="nr-notice"][data-notice="finding-place"]', { timeout: 20000 }).catch(() => {})
   const finding = await visible(page, '[data-testid="nr-notice"][data-notice="finding-place"]')
   const painted = await visible(page, '[data-testid="nr-text"]')
-  check('margin, finding your place…: the device\'s place painted under the veil', finding && painted, `line ${finding}, text ${painted}`)
+  check('margin, finding your place…: the device\'s place painted under the veil', finding && painted, `line ${finding}, text ${painted} ${JSON.stringify(await page.evaluate(() => window.__s6Debug()))}`)
   const before = (await placeWrites(page)).length
   await page.mouse.move(700, 450)
   for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 500); await page.waitForTimeout(250) }

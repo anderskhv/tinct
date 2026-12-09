@@ -23,23 +23,39 @@
     } catch (e) { /* the place still opens, without the account's */ }
   }
 
+  // A shared passage (F098, F101): production's /q/{id} page links to the reader with the passage's edition and first
+  // word (app/src/worker/routes/share.ts readerHref: book, edition, chapter, paragraph, word, share). harness.js writes
+  // the link without `edition` and `word`, so the reader opened the book's default edition (Modern English) instead
+  // of the shared one. The address gets the two parameters the Worker's link carries.
+  if (H.state.link && H.state.link.share) {
+    try {
+      var address = new URL(location.href)
+      if (address.searchParams.get('share') && !address.searchParams.has('edition')) {
+        address.searchParams.set('edition', H.fixture.edition || 'original-en')
+        address.searchParams.set('word', String(H.state.link.share.fromWord || 0))
+        history.replaceState(history.state, '', address.pathname + '?' + address.searchParams.toString() + address.hash)
+      }
+    } catch (e) { /* the link opens as harness.js wrote it */ }
+  }
+
   // A late place (F042, F043; Q-S6-08): the account answers `delay` ms after the reader has stopped waiting for it and
   // shown this device's place. harness.js counts the delay from the request, which the head script sends before the
   // bundle runs, so on a busy machine the reader could still be waiting when the answer came and nothing would be
-  // late. The state page holds the answer until the reader has settled on its own place (the reader root without
-  // data-position-resolving), then runs harness.js's delay, so the frame is the same on any machine. The reader's
+  // late. The state page holds the answer until the reader has stopped waiting ("finding your place…" shows, or the
+  // reader root has settled without data-position-resolving), then runs harness.js's delay, so the frame is the same on any machine. The reader's
   // own timing is unchanged; a delay of 0 is answered at once, as before.
   var cloud = H.state.cloudPlace
   if (cloud && typeof cloud.delay === 'number' && cloud.delay > 0 && typeof MutationObserver !== 'undefined') {
     var settled = function () {
       var root = document.querySelector('.lab[data-new-reader]')
+      if (document.querySelector('[data-testid="nr-notice"][data-notice="finding-place"]')) return true
       return !!root && root.getAttribute('data-position-resolving') !== 'true' && !!document.querySelector('[data-testid="nr-text"]')
     }
     var whenSettled = function () {
       return new Promise(function (resolve) {
         if (settled()) return resolve()
         var observer = new MutationObserver(function () { if (settled()) { observer.disconnect(); resolve() } })
-        observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-position-resolving', 'data-testid'] })
+        observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-position-resolving', 'data-testid', 'data-notice'] })
       })
     }
     var routed = window.fetch
