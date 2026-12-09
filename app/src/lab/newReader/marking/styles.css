@@ -293,6 +293,8 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-left { text-align: right; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-right { text-align: left; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-mine { color: var(--nr-note-mine); }
+/* An AI card's number is lit while its card is open, a new card's once its answer is saved (rule 5.5a, R-110; F095). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-ai.is-open { color: var(--nr-note-ai-open); }
 /* A hit area one line high and 44px wide, centred on the figure (designer default, measurements.md § 4). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number::before { content: ""; position: absolute; left: -7px; right: -7px; top: -8px; bottom: -8px; }
 

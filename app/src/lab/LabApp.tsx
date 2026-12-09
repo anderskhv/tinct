@@ -10421,7 +10421,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {nrPaged && nrMarking && (() => {
         const NrMarginNumbers = nrMarking.NrMarginNumbers
         return <NrMarginNumbers items={nrNumbered} chapterNumber={book.chapterNumber} layoutKey={`${readingPageIndex}:${nrLayout}:${readingFontSize}:${book.paragraphs.length}`}
-          openId={nrNoteOpen?.id ?? (nrAi ? nrSavedCard : null) ?? null}
+          openId={nrNoteOpen?.id ?? (nrAi ? nrSavedCard ?? (phoneCard && nrPassageKindOf(phoneCard) ? ask.conversations.find(item => item.id === desktopCardId(phoneCard))?.card?.id : null) : null) ?? null}
           onChoose={ids => { setSelectionPopup(null); setNrNoteOpen(null); setNrChoice(current => current && current.join() === ids.join() ? null : ids) }}
           onOpen={(id, part) => nrOpenNumberRef.current(id, part)} />
       })()}
