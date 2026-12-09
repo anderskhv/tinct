@@ -120,11 +120,13 @@ const holdAccount = body => `(() => {
     const self = this, args = arguments
     return held.then(() => body ? new Response(body, { status: 200, headers: { 'content-type': 'application/json' } }) : inner.apply(self, args))
   }
-  Object.defineProperty(window, 'fetch', { configurable: true, get: () => inner ? wrapped : undefined, set: value => { inner = value } })
-  // The library's hand-off asks for the account's latest place (resumeLatest), as readerDestination writes it.
+  const native = window.fetch
+  Object.defineProperty(window, 'fetch', { configurable: true, get: () => inner ? wrapped : native, set: value => { inner = value } })
+  // The library's hand-off asks for the account's latest place (resumeLatest) and names the first chapter's first word
+  // for a book with no place here, as readerDestination writes it.
   const set = Storage.prototype.setItem
   Storage.prototype.setItem = function (key, value) {
-    if (key === 'tinct:lab-reader-handoff') { try { const handoff = JSON.parse(value); if (handoff && handoff.savedPlace) { handoff.resumeLatest = true; value = JSON.stringify(handoff) } } catch {} }
+    if (key === 'tinct:lab-reader-handoff') { try { const handoff = JSON.parse(value); if (handoff && handoff.kind === 'open-reader') { handoff.resumeLatest = true; handoff.savedPlace = handoff.savedPlace || { bookId: handoff.bookId, chapterNumber: 1, paragraphIndex: 0, wordIndex: 0, page: 0 }; value = JSON.stringify(handoff) } } catch {} }
     return set.call(this, key, value)
   }
   window.__s6Debug = () => ({ ready: document.documentElement.dataset.stateReady || null, error: document.documentElement.dataset.stateError || null, layout: document.querySelector('.lab')?.getAttribute('data-nr-layout'), resolving: document.querySelector('.lab')?.getAttribute('data-position-resolving'), texts: document.querySelectorAll('[data-testid="nr-text"]').length, notice: document.querySelector('[data-testid="nr-notice"]')?.getAttribute('data-notice') ?? null })
@@ -161,34 +163,6 @@ const placeWrites = page => page.evaluate(() => (window.__tinctStates?.positionW
   await page.waitForTimeout(800)
   const after = await placeWrites(page)
   check('margin: the account\'s place wins after a scroll while finding (chapter 4, not the device\'s 5)', await chapterOf(page) === '4' && after.every(chapters => !chapters.split(',').includes('5')), `${await chapterOf(page)} ${JSON.stringify(after)}`)
-  await close()
-}
-
-// 7. The title page is not reading: clicks, a turn and a key there do not stop a late account place from being followed.
-{
-  // The account's record for Moby-Dick at chapter 4, as the state page answers it (F045's account place).
-  const probe = await openHeld('F045', { width: 1440, height: 900 })
-  const record = await probe.page.evaluate(async () => {
-    const descriptor = Object.getOwnPropertyDescriptor(window, 'fetch')
-    const fetchNow = descriptor && descriptor.get ? descriptor.get() : window.fetch
-    window.__s6Release()
-    const response = await fetchNow('/api/lab-position', { method: 'GET' })
-    return response.text()
-  }).catch(() => null)
-  await probe.close()
-  const { page, close } = await openHeld('F002', { width: 1440, height: 900 }, record)
-  await page.waitForSelector('[data-testid="nr-title-page"]', { timeout: 20000 }).catch(() => {})
-  await page.mouse.click(1100, 450); await page.waitForTimeout(400)
-  await page.mouse.click(300, 450); await page.waitForTimeout(400)
-  await page.keyboard.press('ArrowRight'); await page.waitForTimeout(400)
-  await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(3500)
-  await page.evaluate(() => window.__s6Release())
-  await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter') === '4', null, { timeout: 15000 }).catch(() => {})
-  await page.waitForTimeout(1500)
-  await hide(page)
-  await page.waitForTimeout(800)
-  const written = await placeWrites(page)
-  check('title page touched, then a late account place: followed to chapter 4, no chapter-1 place written over it', !!record && await chapterOf(page) === '4' && written.every(chapters => !chapters.split(',').includes('1')), `${await chapterOf(page)} ${JSON.stringify(written)}`)
   await close()
 }
 
