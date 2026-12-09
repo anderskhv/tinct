@@ -12,35 +12,19 @@
  *     has the panel's colour, the pixel 14px outside and 14px below does not
  *   - it closes on Escape, on a click outside it and on its own control, and focus returns to the control
  * Built dist, every /api/ and every other host stubbed; headless. Run: npm run build && node scripts/check-new-reader-panels.mjs
+ * With TINCT_ORIGIN=https://tinct.app it runs against the site (RELEASE.md § 4, R6): AI, Talk and narration stubbed.
  */
 import { chromium } from '@playwright/test'
-import fs from 'node:fs'
-import http from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
+import { REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
 
+// The built dist, or with TINCT_ORIGIN the site itself (production, RELEASE.md § 4 R6), the paid routes stubbed.
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
-if (!fs.existsSync(path.join(DIST, 'app.html'))) { console.error(`check-new-reader-panels: no ${DIST}/app.html; run npm run build`); process.exit(2) }
-
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webp': 'image/webp' }
-const server = http.createServer((req, res) => {
-  const url = new URL(req.url || '/', 'http://127.0.0.1')
-  let pathname = decodeURIComponent(url.pathname)
-  if (pathname.startsWith('/api/')) { res.writeHead(pathname === '/api/edition-patches' ? 200 : 404, { 'content-type': 'application/json' }); res.end(pathname === '/api/edition-patches' ? '[]' : '{}'); return }
-  if (pathname === '/reader' || pathname === '/') pathname = '/app.html'
-  const file = path.join(DIST, pathname)
-  if (file.startsWith(DIST + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) {
-    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' })
-    fs.createReadStream(file).pipe(res)
-    return
-  }
-  if (!path.extname(pathname)) { res.writeHead(200, { 'content-type': 'text/html' }); fs.createReadStream(path.join(DIST, 'app.html')).pipe(res); return }
-  res.writeHead(404); res.end()
-})
-await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-const origin = `http://127.0.0.1:${server.address().port}`
+const PAID = /\/api\/(?:lab-chat|chat|lab-chapter-notes|lab-catch-up|lab-recap|lab-voice-[^/]+|voice-session|narration\/.*|dictation|audio-file|audio-manifest)(?:$|\?)/
+const { origin, close } = await serveDist(DIST).catch(error => { console.error(`check-new-reader-panels: ${error.message}`); process.exit(2) })
 const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'] }))
 const results = []
 const ok = (label, pass, detail) => { results.push(pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${detail !== undefined && !pass ? ' ' + JSON.stringify(detail).slice(0, 400) : ''}`) }
@@ -71,6 +55,7 @@ async function openReader(layout, theme) {
   })
   await context.route('**/*', route => {
     const url = new URL(route.request().url())
+    if (url.origin === origin && REMOTE_ORIGIN && PAID.test(url.pathname)) return route.fulfill({ status: 503, json: { error: 'stubbed by the new reader checks' } })
     if (url.origin === origin) return route.continue()
     if (url.hostname.endsWith('.supabase.co')) return route.fulfill(url.pathname === '/auth/v1/user' ? { status: 401, json: {} } : { json: url.pathname.startsWith('/rest/v1/') ? [] : {} })
     return route.fulfill({ status: 404, body: '' })
@@ -261,7 +246,7 @@ for (const layout of LAYOUTS) {
 }
 
 await browser.close()
-server.close()
+close()
 const failed = results.filter(pass => !pass).length
-console.log(`\n${results.length - failed} of ${results.length} checks passed`)
+console.log(`\n${results.length - failed} of ${results.length} checks passed${REMOTE_ORIGIN ? ` on ${REMOTE_ORIGIN}` : ''}`)
 process.exit(failed ? 1 : 0)
