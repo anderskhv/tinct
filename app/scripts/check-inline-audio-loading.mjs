@@ -72,6 +72,10 @@ async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f',
     if (url.pathname === '/api/narration/ensure') {
       const body = req.postDataJSON()
       ensureBody = body
+      // The chapter's spoken title (kind 'chapter-title', owner ruling 9 Dec 2026) is answered here before and after a
+      // deploy alike and never reaches production (nothing is made for a check). This check is about the text's inline
+      // loading, so the title is declined; the reader then starts the chapter at its text, as it does for any refusal.
+      if (body.kind === 'chapter-title') return route.fulfill({ json: { paragraphs: [{ paragraph: 0, status: 'failed', reason: 'unavailable' }], generated: 0 } }).catch(() => {})
       assert.equal(body.bookId, 'frankenstein')
       assert.equal(body.voice, voice)
       assert(calls.length < 80, 'Bounded cached acceptance')

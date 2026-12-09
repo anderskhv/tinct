@@ -29,6 +29,12 @@
   if (!audio) return
   // The old reader's states (`newReader: false`, the baseline of COMPARE.md § 8) keep harness.js's audio as it was.
   if (H.state.newReader === false) return
+  // Production's voices answer names its provider (routes/narration.ts publicConfig): Grok. The reader reads a chapter's
+  // title aloud with Grok only (owner ruling 9 Dec 2026), so the audio states say so too; the voices are harness.js's.
+  H.route(function (request) {
+    if (request.url.pathname !== '/api/narration/voices') return undefined
+    return H.json(200, { enabled: true, provider: 'grok', voices: [{ key: 'f', label: 'Ara', persona: 'female' }, { key: 'm', label: 'Helios', persona: 'male' }, { key: 'orion', label: 'Orion', persona: 'male' }, { key: 'eve', label: 'Eve', persona: 'female' }] })
+  })
   // A ribbon line with no link leaves after 6 s (N-47; LabApp NR_LINE_LEAVES_MS). The state holds the moment the line
   // shows, so that one timer never runs out (F262, F266).
   if (audio.status === 'error') {

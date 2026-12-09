@@ -317,7 +317,8 @@ interface ParagraphNarration {
   retryAfterMs?: number
 }
 
-type NarrationOutcome = { ok: true } | { ok: false; reason: string; retryAfterMs?: number }
+/** `thrown`: a request of the round failed outright (the opening cue's own failures never throw: they are its answer). */
+type NarrationOutcome = { ok: true } | { ok: false; reason: string; retryAfterMs?: number; thrown?: boolean }
 
 interface ChunkTarget { paragraphIndex: number; chunkIndex: number }
 
@@ -580,6 +581,8 @@ export function useLabListen(options: UseLabListenOptions) {
   const restPendingRef = useRef<(() => void) | null>(null)
   const restTimerRef = useRef<number | null>(null)
   const [resting, setResting] = useState(false)
+  /** The spoken chapter title's word the clock last reached (syncFollow), as the page's follow is: nothing before the voice is heard. */
+  const [titleWord, setTitleWord] = useState<{ clipIndex: number; word: number } | null>(null)
   // Another chapter or book opened during the rest: its hand-off no longer applies.
   useEffect(() => () => {
     if (restTimerRef.current !== null) { window.clearTimeout(restTimerRef.current); restTimerRef.current = null }
@@ -861,8 +864,8 @@ export function useLabListen(options: UseLabListenOptions) {
       return { ok: true }
     } catch (error) {
       if ((error as Error)?.name === 'AbortError' || signal.aborted) return { ok: false, reason: 'cancelled' }
-      if (error instanceof NarrationEnsureError && error.code === 'rate_limited') return { ok: false, reason: 'pending', retryAfterMs: 3000 }
-      return { ok: false, reason: error instanceof NarrationEnsureError ? error.code : 'network' }
+      if (error instanceof NarrationEnsureError && error.code === 'rate_limited') return { ok: false, reason: 'pending', retryAfterMs: 3000, thrown: true }
+      return { ok: false, reason: error instanceof NarrationEnsureError ? error.code : 'network', thrown: true }
     } finally {
       if (narrationRoundRef.current === round) narrationRoundRef.current = null
     }
@@ -953,8 +956,9 @@ export function useLabListen(options: UseLabListenOptions) {
         following.length ? [{ index: target.paragraphIndex, chunk: target.chunkIndex }, ...following] : undefined,
       )
       if (superseded()) { reportWait('cancelled'); return }
-      // A cue that cannot be had at once is skipped, never waited on.
-      if (!outcome.ok && unavailable) break
+      // A cue that cannot be had at once is skipped, never waited on. A failure of the text asked for beside it (the
+      // round threw: the cue's own failures never do) is the text's, shown and retried as it always is.
+      if (!outcome.ok && unavailable && !outcome.thrown) break
       if (!outcome.ok) {
         const ceiling = holding() ? NARRATION_HOLD_MAX_MS : NARRATION_PREPARE_CEILING_MS
         if (outcome.reason !== 'pending') {
@@ -983,10 +987,10 @@ export function useLabListen(options: UseLabListenOptions) {
     else if (outcome.ok) outcome = { ok: false, reason: 'unavailable' }
     if (!outcome.ok) {
       if (outcome.reason === 'cancelled') { reportWait('cancelled'); return }
-      if (unavailable) { unavailable(); return }
+      if (unavailable && !outcome.thrown) { unavailable(); return }
       reportWait('failed')
       setPending(false)
-      narrationRetryRef.current = () => { void prepareThenRun(target, resume) }
+      narrationRetryRef.current = () => { void prepareThenRun(target, resume, unavailable) }
       setNarrationState({ status: 'error', paragraphIndex: target.paragraphIndex, message: narrationFailureMessage(outcome.reason), reason: outcome.reason })
       try { audioRef.current?.pause() } catch { /* ignore */ }
       holdRef.current = null
@@ -1251,6 +1255,11 @@ export function useLabListen(options: UseLabListenOptions) {
       positionRef.current.time + LAB_FOLLOW_LEAD_SECONDS,
     )
     setFollow(previous => isSameFollowTarget(previous, next) ? previous : next)
+    const title = clip?.kind === 'paragraph' && clip.announcement && clip.index === narrationOpeningIndex(optionsRef.current.paragraphs.length)
+      && clip.words && clip.words.length > 0
+      ? { clipIndex: index, word: Math.max(0, wordIndexAtTime(clip.words, followTimeFromAudio(positionRef.current.time + LAB_FOLLOW_LEAD_SECONDS))) }
+      : null
+    setTitleWord(previous => (previous?.clipIndex === title?.clipIndex && previous?.word === title?.word) ? previous : title)
   }, [])
 
   const attachAudio = useCallback((audio: HTMLAudioElement) => {
@@ -2812,9 +2821,9 @@ export function useLabListen(options: UseLabListenOptions) {
   // The word of the chapter's spoken title being said (its own token index), while the opening cue plays. The page's
   // follow stays `none` meanwhile; only the new reader's chapter head paints this (N-45, F236).
   const openingClip = clips[clipIndex]
-  const spokenTitleWord = playing && openingClip?.kind === 'paragraph' && openingClip.announcement
-    && openingClip.index === narrationOpeningIndex(options.paragraphs.length) && openingClip.words && openingClip.words.length > 0
-    ? Math.max(0, wordIndexAtTime(openingClip.words, followTimeFromAudio(currentTime + LAB_FOLLOW_LEAD_SECONDS)))
+  const spokenTitleWord = playing && titleWord && titleWord.clipIndex === clipIndex && openingClip?.kind === 'paragraph' && openingClip.announcement
+    && openingClip.index === narrationOpeningIndex(options.paragraphs.length)
+    ? titleWord.word
     : null
 
   return {

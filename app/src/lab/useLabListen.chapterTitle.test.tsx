@@ -26,7 +26,7 @@ async function recorded(text: string, clip: string, seconds: number): Promise<Re
 }
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
-async function setUp(cue: (signal: AbortSignal) => Promise<NarrationParagraphResult[]>) {
+async function setUp(cue: (signal: AbortSignal) => Promise<NarrationParagraphResult[]>, options: { warmed?: boolean; textFailsOnce?: boolean } = {}) {
   const text = await recorded(paragraph, 'moby-1', 5)
   const audio = new EventTarget() as HTMLAudioElement
   Object.assign(audio, {
@@ -35,10 +35,15 @@ async function setUp(cue: (signal: AbortSignal) => Promise<NarrationParagraphRes
     play: vi.fn(async () => {}),
   })
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })))
-  const ensure = vi.fn(async () => [text])
+  let failures = options.textFailsOnce ? 1 : 0
+  const ensure = vi.fn(async () => {
+    if (failures > 0) { failures -= 1; throw new NarrationEnsureError('HTTP 503', 'http', 503) }
+    return [text]
+  })
   const opening = vi.fn(cue)
   // Stable across renders, as the reader's options are.
-  const narration = { voice: 'ara', prepared: () => [text], ensure, openingCue: { text: title, ensure: opening } }
+  const warmed = options.warmed === false ? [] : [text]
+  const narration = { voice: 'ara', prepared: () => warmed, ensure, openingCue: { text: title, ensure: opening } }
   const h = renderHook(() => useLabListen({
     guardPlaybackRequests: true, bookId: 'moby-dick', chapterNumber: 1, audioEdition: 'original-en',
     paragraphs, followParagraphs, createAudio: () => audio, narration,
@@ -122,4 +127,27 @@ it('the locked-phone bridge leads with a whole title, and never with a title alo
   expect(narrationBridgeUrls([], [spoken])).toEqual([])
   const partial: NarrationParagraphResult = { ...spoken, status: 'partial', chunks: spoken.chunks.map(chunk => ({ ...chunk, ready: false, url: undefined })), readyChunks: 0 }
   expect(narrationBridgeUrls([text], [partial])).toEqual(textUrls)
+})
+
+it('asks for the text\'s first group beside the title; if that fails, the title still plays and the text is asked again', async () => {
+  const spoken = await recorded(title, 'title-1', 2)
+  const { h, audio, ensure } = await setUp(async () => [spoken], { warmed: false, textFailsOnce: true })
+  await act(async () => { await h.result.current.startAtPlace({ paragraphIndex: 0, wordIndex: 0 }) })
+  await waitFor(() => expect(h.result.current.src).toContain('title-1-0'))
+  expect((ensure.mock.calls[0] as unknown[])[0]).toEqual([0])
+  act(() => { Object.assign(audio, { currentTime: 2, ended: true }); audio.dispatchEvent(new Event('ended')) })
+  await waitFor(() => expect(h.result.current.src).toContain('moby-1-0'))
+  expect(ensure.mock.calls.length).toBeGreaterThanOrEqual(2)
+  expect(h.result.current.narration.status).not.toBe('error')
+})
+
+it('a title that is refused while the text beside it fails shows the text\'s failure, and Retry starts again', async () => {
+  const { h, opening } = await setUp(async () => { throw new NarrationEnsureError('HTTP 404', 'http', 404) }, { warmed: false, textFailsOnce: true })
+  await act(async () => { await h.result.current.startAtPlace({ paragraphIndex: 0, wordIndex: 0 }) })
+  await waitFor(() => expect(h.result.current.narration.status).toBe('error'))
+  expect(h.result.current.playing).toBe(false)
+  await act(async () => { h.result.current.retryNarration() })
+  await waitFor(() => expect(h.result.current.src).toContain('moby-1-0'))
+  expect(opening).toHaveBeenCalledTimes(2)
+  expect(h.result.current.narration.status).not.toBe('error')
 })

@@ -8043,9 +8043,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     onSummary: chapterNumber => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, chapterNumber, 'pill', 'summary'),
     endExtra: chapterNumber => nrEndExtraRef.current(chapterNumber),
     // The chapter's title as the voice reads it (N-45, F236): its head takes the trail and the wash, word by word.
-    spokenTitle: listen.spokenTitleWord != null && spokenTitle ? { chapter: listenSource.chapterNumber, text: spokenTitle, word: listen.spokenTitleWord } : null,
+    // As the text's trail (nrFollow): nothing is washed while the voice is still loading.
+    spokenTitle: listen.spokenTitleWord != null && !listen.pending && spokenTitle ? { chapter: listenSource.chapterNumber, text: spokenTitle, word: listen.spokenTitleWord } : null,
   } : null, [nr, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
-    listen.spokenTitleWord, spokenTitle, listenSource.chapterNumber,
+    listen.spokenTitleWord, listen.pending, spokenTitle, listenSource.chapterNumber,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
     readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
