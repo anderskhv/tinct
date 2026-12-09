@@ -9,7 +9,7 @@
  */
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
-import { NrPanelShell } from '../core/NrPanelShell'
+import { NrPanelFrame } from '../panels/NrPanelFrame'
 import { speedLabel, speedSteps } from './time'
 
 export type NrVoiceKey = 'm' | 'f' | 'orion' | 'eve'
@@ -57,15 +57,17 @@ export function NrSpeedList({ speed, onSpeed }: { speed: number; onSpeed: (speed
 export function NrAudioSettings(props: NrAudioSettingsProps) {
   const t = useReaderText()
   const ref = useRef<HTMLDivElement>(null)
-  // Focus comes into the panel and Escape closes it (R-069, R-071, R-175).
+  // The phone card: focus comes into it and Escape closes it (R-069, R-071, R-175). On desktop S2's panel frame does
+  // both, and writes the open panel to the root, which turns the bar to the panel's paper (rules 9.2a, 9.2c).
   useEffect(() => {
+    if (!props.phone) return
     const first = ref.current?.querySelector<HTMLElement>('[data-testid="nr-panel-close"]')
     first?.focus({ preventScroll: true })
     const key = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.stopPropagation(); props.onClose() } }
     document.addEventListener('keydown', key, true)
     return () => document.removeEventListener('keydown', key, true)
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opening
-  }, [])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opening, or when the window crosses to the phone
+  }, [props.phone])
   const body: ReactNode = <div ref={ref} className="nr-audio-settings">
     <div className="nr-audio-head">
       <button type="button" className="nr-audio-back" data-testid="nr-panel-back" aria-label={t('top.backTo', { place: t('menu.name') })} onClick={props.onBack}>←</button>
@@ -102,16 +104,14 @@ export function NrAudioSettings(props: NrAudioSettingsProps) {
     </div>
   </div>
   if (props.phone) return <>
-    <div className="nr-scrim is-sheet" data-testid="nr-scrim" aria-hidden="true" onClick={props.onClose} />
+    <div className="nr-scrim is-sheet is-audio" data-testid="nr-scrim" aria-hidden="true" onClick={props.onClose} />
     <div className="nr-panel is-phone-sheet" data-testid="nr-panel" data-panel="audio-settings" role="dialog" aria-label={t('menu.audioSettings')}>
-      <div className="nr-sheet-grab" aria-hidden="true" />
+      <div className="nr-sheet-grab" aria-hidden="true"><span /></div>
       {body}
     </div>
   </>
-  return <>
-    <div className="nr-scrim is-menu" data-testid="nr-scrim" aria-hidden="true" onClick={props.onClose} />
-    <NrPanelShell panel="audio-settings" x={props.windowWidth - 400} width={400} windowWidth={props.windowWidth} label={t('menu.audioSettings')}>
-      {body}
-    </NrPanelShell>
-  </>
+  return <NrPanelFrame panel="audio-settings" place={{ kind: 'desktop', x: props.windowWidth - 400, width: 400 }} scrim="menu"
+    label={t('menu.audioSettings')} onClose={props.onClose} focus='[data-testid="nr-panel-close"]' from="icons">
+    {body}
+  </NrPanelFrame>
 }

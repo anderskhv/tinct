@@ -249,11 +249,9 @@
 [data-new-reader="1"] .nr-ribbon.is-phone.is-end .nr-ribbon-row { gap: 14px; padding-left: 22px; }
 
 /* ── Audio settings (N-22): the panel's body, desktop and phone ──────────────────────────────────────────────────── */
-[data-new-reader="1"] .nr-scrim.is-menu { position: fixed; left: 0; right: 0; top: var(--nr-header-h); bottom: 0; z-index: 39; background: var(--nr-scrim-menu); }
-/* The spread's hanging-panel scrim (measurements.md "Scrim behind a hanging panel (lite)", spread: rgba(10,10,8,.2); no token). */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"]:not([data-theme="dark"]) .nr-scrim.is-menu { background: rgba(10, 10, 8, .2); }
-/* Rule 7.7: a bottom card dims the page and the top bar under one scrim. */
-[data-new-reader="1"] .nr-scrim.is-sheet { position: fixed; inset: 0; z-index: 190; background: var(--nr-scrim-sheet); }
+/* Desktop: S2's panel frame draws the scrim behind the hanging panel (panels/styles.css, the spread's included).
+   Rule 7.7: the phone card dims the page and the top bar under one scrim, over the reader's foot and S2's cards. */
+[data-new-reader="1"] .nr-scrim.is-sheet.is-audio { position: fixed; inset: 0; z-index: 190; background: var(--nr-scrim-sheet); }
 [data-new-reader="1"] .nr-audio-settings { font: 400 15px/1.4 var(--nr-font-ui); color: var(--nr-ink); }
 [data-new-reader="1"] .nr-audio-settings button {
   appearance: none;
@@ -339,7 +337,8 @@
 [data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings { display: flex; flex-direction: column; min-height: 0; }
 [data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-body { overflow: auto; min-height: 0; }
 [data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-head { padding: 5px 20px 9px; }
-[data-new-reader="1"] .nr-sheet-grab { width: 38px; height: 5px; border-radius: 3px; background: var(--nr-grab); margin: 9px auto 0; flex: none; }
+/* The grab handle is S2's (panels/styles.css); in this flex card it keeps its own height. */
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-sheet-grab { flex: none; }
 /* Audio settings is reached from t: while it hangs from the bar, t is its opener, in the opener's ink (F168, F169, F250). */
 [data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel[data-panel="audio-settings"]:not(.is-phone-sheet)) .nr-header.is-desktop .nr-header-t { color: var(--nr-chrome-open); }
 /* The phone ■ stands where the ▶'s triangle stood (F231, F249: its centre 3 px right of the glyph box's centre). */
