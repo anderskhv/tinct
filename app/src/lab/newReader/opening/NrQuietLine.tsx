@@ -33,12 +33,14 @@ export function NrQuietLine({ notice, className = '' }: { notice: NrNotice; clas
   const { action } = notice
   const link = action && (action.href
     ? <a className="nr-notice-action" data-testid="nr-notice-action" href={action.href} onClick={() => action.onAct?.()}><NrCased template={action.template} vars={action.vars} /></a>
-    : <button type="button" className="nr-notice-action" data-testid="nr-notice-action" onClick={() => action.onAct?.()}><NrCased template={action.template} vars={action.vars} /></button>)
+    // A link-styled control, not a <button>: a button is one unbreakable box, and on the title page the action
+    // wraps word by word like the sentence it ends (reference .quiet a; F016).
+    : <a className="nr-notice-action" data-testid="nr-notice-action" href="#" role="button"
+      onClick={event => { event.preventDefault(); action.onAct?.() }}
+      onKeyDown={event => { if (event.key === ' ') { event.preventDefault(); action.onAct?.() } }}><NrCased template={action.template} vars={action.vars} /></a>)
   return <span className={`nr-notice ${className}`.trim()} data-testid="nr-notice" data-notice={notice.kind} aria-live="polite">
-    {notice.statement.map((part, index) => <Fragment key={index}>
-      {index > 0 && <span className="nr-notice-sep" aria-hidden="true"><span className="nr-gap"> </span>·<span className="nr-gap"> </span></span>}
-      <i className="nr-notice-statement nr-lc">{part}</i>
-    </Fragment>)}
+    {/* Two statements read as one italic phrase, " · " in its own spaces (reference .ql8); the action keeps .sep. */}
+    {notice.statement.length > 0 && <i className="nr-notice-statement nr-lc">{notice.statement.join(' · ')}</i>}
     {link && notice.statement.length > 0 && <span className="nr-notice-sep" aria-hidden="true"><span className="nr-gap"> </span>·<span className="nr-gap"> </span></span>}
     {link}
   </span>

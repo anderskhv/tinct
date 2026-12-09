@@ -265,7 +265,9 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
       {/* Offline with the introduction not on this device: its head alone, at 40% ink (N-50). */}
       {!hasIntro && offline && <div className="nr-intro-head is-offline" data-testid={id('nr-intro-head')}><span>{t('nr.title.introduction')}</span></div>}
       {hasIntro && <>
-        <div className="nr-intro-head" data-testid={id('nr-intro-head')}><span>{t('nr.title.introduction')}</span><i className="nr-intro-rule" aria-hidden="true" /></div>
+        {/* On the spread, while the offline line shows, "introduction" stands at 40 % ink (STATES.md F271 change 3); the
+            phone page draws it in full ink with its text (F016 change 1). Q-S6-04. */}
+        <div className={`nr-intro-head${spread && notice?.kind === 'offline' ? ' is-offline' : ''}`} data-testid={id('nr-intro-head')}><span>{t('nr.title.introduction')}</span><i className="nr-intro-rule" aria-hidden="true" /></div>
         {lead && <p className="nr-intro-p is-first">{lead.lead && <span className="nr-intro-lead">{lead.lead}</span>}{lead.rest}</p>}
         {structure.length > 0 && <div className="nr-intro-section" data-testid={id('nr-intro-section')} data-section="structure">{t('nr.title.structure')}</div>}
         {structure.map((row, index) => {
