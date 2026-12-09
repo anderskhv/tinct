@@ -4,8 +4,11 @@
  *
  * The client names only the book, edition, chapter, kind and (for "so far")
  * the reader's paragraph. The Worker fetches the text itself, asks the model
- * for that kind (CHAPTER_NOTES_MODEL) for 2–4 titled beats as JSON, and caches the result: it depends
- * only on the text, so every reader at the same place shares it. Generation
+ * for that kind (CHAPTER_NOTES_MODEL) for 2–4 titled beats as JSON, and keeps the result: it depends
+ * only on the text, so every reader at the same place shares it. Lookup: the edge cache, then the durable
+ * shared store (lib/sharedAiCards.ts, R2), then the model; a new card goes to both. A card made with the
+ * reader's own instructions stays out of the shared store. Before all of them, a pre-made card shipped with the
+ * edition (premadeSummaries.ts) answers the default request (Standard length, nothing of the reader's own). Generation
  * alone is rate-limited and reserved against the signed-out daily AI ceiling,
  * exactly as `/api/lab-catch-up`.
  */
@@ -22,13 +25,16 @@ import {
 import { aiPrefsPromptLines, aiShorterLength, parseAiRequestPrefs, type AiRequestPrefs } from '../../aiSettings'
 import { replyLanguageLine, resolveReplyLanguage, type ReplyLanguage } from '../../companion/replyLanguage'
 import { createBookRetrieval, parseBookRef, type AssetsBinding, type BookRetrieval, type ChapterEntry, type ChapterText, type SectionNode } from '../lib/bookRetrieval'
-import { AI_RESTING_CAUSES, AI_RESTING_TYPE, aiRestingBody, createSpendTally, estimateAiCostMicros, holdOrCause, providerRestingCause, type AiRestingCause, type HoldGuestSpend } from '../lib/aiSpend'
+import { AI_RESTING_CAUSES, AI_RESTING_TYPE, aiRestingBody, createSpendTally, estimateAiCostMicros, gateSharedAiGeneration, providerRestingCause, type AiRestingCause, type HoldGuestSpend } from '../lib/aiSpend'
 import { allowanceUsedBody } from '../lib/aiAllowance'
 import { jsonResponse } from '../lib/responses'
 import { fetchChatUpstream } from '../lib/chatUpstream'
 import { createAiMeter, ledgerGuestKey, type LedgerEnv } from '../lib/aiUsage'
 import type { RecapCache } from './labRecap'
 import { bookAssets } from './publicBooks'
+import { loadPremadeSummaries } from '../lib/premadeSummaries'
+import { premadeChapterCard, premadeServes } from '../../premadeSummaries'
+import { chapterNotesShareable, readSharedCard, sharedCardPath, sharedCardStore, writeSharedCard, type SharedCardStore } from '../lib/sharedAiCards'
 
 export type LabChapterNotesEnv = LedgerEnv & {
   ANTHROPIC_API_KEY?: string
@@ -43,9 +49,14 @@ type CheckRateLimit = (key: string, kv?: KVNamespace, maxRequests?: number) => P
 
 export interface LabChapterNotesDeps {
   cache?: RecapCache | null
+  /** The durable shared store (lib/sharedAiCards.ts); defaults to AUDIO_BUCKET. */
+  store?: SharedCardStore | null
   fetchAnthropic?: (payload: Record<string, unknown>, apiKey: string) => Promise<Response>
   createRetrieval?: typeof createBookRetrieval
-  /** Daily ceiling for signed-out AI: a hold settled to the call's real cost. Absent = refused (fail closed). */
+  /**
+   * Daily ceiling for signed-out AI: a hold settled to the call's real cost. Absent = a guest is refused (fail
+   * closed). A signed-in reader (resolveUser) never takes one.
+   */
   holdGuestSpend?: HoldGuestSpend
   resolveUser?: (request: Request) => Promise<string | null>
   /** The AI allowance (lib/aiAllowance.ts): false refuses generation for a signed-in reader whose allowance is used up. */
@@ -319,6 +330,12 @@ export async function handleLabChapterNotes(
   }
 
   const origin = new URL(request.url).origin
+  // A card written ahead in the conversation and shipped as a file: no fetch of the text, no store, no model.
+  if ((parsed.kind === 'end' || parsed.kind === 'primer') && premadeServes(parsed.ai)) {
+    const reply = resolveReplyLanguage(parsed.bookId, parsed.editionKey, parsed.ai?.replyLanguage)
+    const premade = premadeChapterCard(await loadPremadeSummaries(env.ASSETS, origin, parsed.bookId, parsed.editionKey, reply), parsed.chapterNumber, parsed.kind)
+    if (premade) return jsonResponse({ beats: premade, kind: parsed.kind, chapterNumber: parsed.chapterNumber, through: null, source: 'static' } satisfies ChapterNotesResponse, 200, request)
+  }
   const retrieval: BookRetrieval = (deps.createRetrieval ?? createBookRetrieval)({
     assets: bookAssets(env), origin, book: { bookId: parsed.bookId, editionKey: parsed.editionKey, chapterNumber: parsed.chapterNumber },
   })
@@ -333,7 +350,9 @@ export async function handleLabChapterNotes(
   } satisfies ChapterNotesResponse, 200, request)
 
   const cache = deps.cache === undefined ? defaultCache() : deps.cache
-  const cacheKey = new Request(`${origin}/__lab-chapter-notes/${chapterNotesCacheKey({ ...parsed, through })}`)
+  const key = chapterNotesCacheKey({ ...parsed, through })
+  const cacheKey = new Request(`${origin}/__lab-chapter-notes/${key}`)
+  const cacheEntry = (beats: ChapterNotesResponse['beats']) => new Response(JSON.stringify({ beats }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CHAPTER_NOTES_CACHE_TTL_SECONDS}` } })
   if (cache) {
     try {
       const hit = await cache.match(cacheKey)
@@ -342,6 +361,14 @@ export async function handleLabChapterNotes(
         if (beats) return respond(beats, 'cache')
       }
     } catch { /* a cache failure is never a user-facing failure */ }
+  }
+  // The durable store, for cards every reader shares: a card written in any datacenter, or evicted from this one.
+  const store = chapterNotesShareable(parsed.ai) ? (deps.store === undefined ? sharedCardStore(env) : deps.store) : null
+  const storePath = sharedCardPath('chapter-notes', key)
+  const stored = parseChapterNotesBeats(await readSharedCard(store, storePath))
+  if (stored) {
+    if (cache) ctx.waitUntil(cache.put(cacheKey, cacheEntry(stored)).catch(() => {}))
+    return respond(stored, 'store')
   }
 
   if (!await checkRateLimit(`lab-chapter-notes-model:${ip}`, env.RATE_LIMIT, CHAPTER_NOTES_GENERATE_RATE_LIMIT_PER_MINUTE)) {
@@ -367,16 +394,15 @@ export async function handleLabChapterNotes(
   // No length setting raises the bound: Detailed is the prompt as written.
   const maxTokens = CHAPTER_NOTES_MAX_TOKENS[parsed.kind]
   const estimate = estimateAiCostMicros({ inputChars: system.length + content.length, maxTokens })
-  // Cached and prepared entries above cost nothing and are always served.
-  if (deps.allowsAi && !await deps.allowsAi(request)) return jsonResponse(allowanceUsedBody(), 402, request)
-  const held = await holdOrCause(deps.holdGuestSpend, estimate)
-  if (!('hold' in held)) return jsonResponse(aiRestingBody(held.cause), 503, request)
+  // Cached and prepared entries above cost nothing and are always served. A signed-in reader draws on their own
+  // allowance only; a guest holds on the guest ceiling (aiSpend.ts gateSharedAiGeneration).
+  const gate = await gateSharedAiGeneration(request, deps, estimate)
+  if (!gate.ok) return 'allowanceUsed' in gate ? jsonResponse(allowanceUsedBody(), 402, request) : jsonResponse(aiRestingBody(gate.cause), 503, request)
+  const held = gate
   // Keep only what the call really cost (the meter's own prices); a failure that metered nothing gives it all back.
   const spent = createSpendTally()
-  const meter = createAiMeter(env, ctx, {
-    guest: ledgerGuestKey(request),
-    resolveUser: deps.resolveUser ? () => deps.resolveUser!(request) : undefined,
-  }, { feature: 'chapter_notes', bookId: parsed.bookId, model, onCostUsd: spent.add })
+  const meter = createAiMeter(env, ctx, { userId: gate.userId, guest: ledgerGuestKey(request) },
+    { feature: 'chapter_notes', bookId: parsed.bookId, model, onCostUsd: spent.add })
   try {
     const response = await (deps.fetchAnthropic ?? defaultFetchAnthropic)({
       model,
@@ -402,10 +428,8 @@ export async function handleLabChapterNotes(
       logChapterNotesFailure('unparseable', parsed.kind)
       return jsonResponse({ error: 'Notes unavailable' }, 502, request)
     }
-    if (cache) {
-      const stored = new Response(JSON.stringify({ beats }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CHAPTER_NOTES_CACHE_TTL_SECONDS}` } })
-      ctx.waitUntil(cache.put(cacheKey, stored).catch(() => {}))
-    }
+    if (cache) ctx.waitUntil(cache.put(cacheKey, cacheEntry(beats)).catch(() => {}))
+    writeSharedCard(store, ctx, storePath, { beats })
     return respond(beats, 'model')
   } catch {
     logChapterNotesFailure('exception', parsed.kind)

@@ -60,7 +60,11 @@ export interface ChapterNotesResponse {
   chapterNumber: number
   /** "So far": the last paragraph covered; null for whole-chapter kinds. */
   through: number | null
-  source: 'cache' | 'model'
+  /**
+   * `static`: a pre-made card shipped with the edition (premadeSummaries.ts). `store`: the durable shared store
+   * (worker/lib/sharedAiCards.ts), the edge cache having missed.
+   */
+  source: 'static' | 'cache' | 'store' | 'model'
 }
 
 /** A card keeps at most four beats, whatever length the reader set (Detailed is the prompt as written). */

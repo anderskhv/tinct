@@ -245,7 +245,7 @@ import { boxOnScreen, firstSentenceStartOnPage, firstSentenceStartOnScreen, sent
 import { isChapterFirstReadingPage } from './labHearing'
 import { isPlayText } from './labVerseLines'
 import { paragraphSetRagged } from './labParagraphStyle'
-import { adjacentPageIndex, applyPaintShrink, canUseLabPageBudget, chapterHearingPages, chapterPageSegments, chapterPageTail, clampedChapterProgress, cutPageTailTo, followOnReadingPage, growPageByFirstOmittedWord, growPageByWords, growPaintedPageIfSlack, labChapterProgress, labNavPageList, labPageBudgetFromMetrics, leftoverWordCount, listeningSentenceStart, pageAnchorOf, pageIndexForPlace, reflowAfterCut, restorePageIndexForAnchor, sameChapterPages, snapShrinkEndToSentence, tokenizeHearingWords, type ChapterHearingPage } from './labHearing'
+import { adjacentPageIndex, applyPaintShrink, canUseLabPageBudget, chapterHearingPages, chapterPageSegments, chapterPageTail, clampedChapterProgress, cutPageTailTo, followOnReadingPage, growPageByFirstOmittedWord, growPageByWords, growPaintedPageIfSlack, labChapterProgress, labNavPageList, labPageBudgetFromMetrics, leftoverWordCount, listeningSentenceStart, pageAnchorOf, pageIndexForPlace, reflowAfterCut, restorePageIndexForAnchor, sameChapterPages, snapShrinkEndToSentence, spreadIndexForPlace, tokenizeHearingWords, type ChapterHearingPage } from './labHearing'
 import { SelectionPopup, type PopupMode, type SelectionInfo } from '../components/reader/SelectionPopup'
 import { useDefine } from '../components/reader/useDefine'
 import { defaultPopupMode } from '../components/reader/selectionPopupMode'
@@ -1557,6 +1557,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [])
   const readingPageIndexRef = useRef(readingPageIndex)
   readingPageIndexRef.current = readingPageIndex
+  // How the desktop spread pairs its pages, for the voice's jumps (spreadIndexForPlace): set each render once the
+  // chapter's opening side is known (below, next to openingOnRight).
+  const spreadPairingRef = useRef<{ spread: boolean; firstPageOnRight: boolean }>({ spread: false, firstPageOnRight: false })
+  /**
+   * The page index to show a place the voice jumps to (a tapped word, Back to the voice, Play from a word chosen
+   * while paused): on the desktop spread the pairing of pages is kept, so a right page never becomes a left page
+   * (owner round 1, item 14). `current`: the left page in view.
+   */
+  const voiceJumpIndex = useCallback((pages: ChapterHearingPage[], place: { paragraphIndex: number; wordIndex: number }, current = readingPageIndexRef.current) =>
+    spreadIndexForPlace(pages, place, current, spreadPairingRef.current), [])
   const settleIndexRef = useRef<number | null>(settleIndex)
   settleIndexRef.current = settleIndex
   const pagesStableRef = useRef(false)
@@ -3192,6 +3202,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
 
     let nextIndex = keep ? restorePageIndexForAnchor(next, keep) : 0
+    // A new map taken while the voice plays on the spread (the transport, a resize, a font): the spoken word stays in
+    // view without re-pairing the pages around it, the left page in view staying the left page where it can (owner
+    // round 1, item 14).
+    const leftInView = pageAnchorRef.current
+    if (keep && !restoring && playing && !browseWhileListeningRef.current && keep === placeRef.current && leftInView && spreadPairingRef.current.spread)
+      nextIndex = voiceJumpIndex(next, keep, restorePageIndexForAnchor(next, leftInView))
     if (restorePageRef.current != null) {
       nextIndex = Math.max(0, Math.min(restorePageRef.current, next.length - 1))
       restorePageRef.current = null
@@ -3218,7 +3234,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // rendered-page verification now that the font-settled preflight is the
     // authority; refs alone do not trigger that verification effect.
     setNativePagesRevision(revision => revision + 1)
-  }, [measuredPaging, withComparePassage])
+  }, [measuredPaging, withComparePassage, voiceJumpIndex])
 
   /**
    * The standby map, off the critical path entirely: a ref write, no state,
@@ -3228,6 +3244,22 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (pages.length === 0) return
     standbyPagesRef.current = { key: standbyKeyRef.current, pages }
   }, [])
+
+  /**
+   * Shows the page of a word the voice jumps to. On the desktop spread a word on either page in view keeps the spread
+   * exactly as it is, and a word elsewhere turns whole spreads (owner round 1, item 14). The place saved is still the
+   * word: only the view moves.
+   */
+  const showVoiceJump = useCallback((place: { paragraphIndex: number; wordIndex: number }) => {
+    const pages = readingPagesRef.current
+    const next = voiceJumpIndex(pages, place)
+    if (spreadPairingRef.current.spread && next !== readingPageIndexRef.current) {
+      const anchor = pageAnchorOf(pages[next])
+      if (anchor) pageAnchorRef.current = anchor
+      readingPageIndexRef.current = next
+    }
+    setReadingPageIndex(next)
+  }, [voiceJumpIndex])
 
   /**
    * A tap on a word while the transport is up (playing or paused). It is a
@@ -3248,7 +3280,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       // the lock screen, the end of Talk) starts from the word chosen here.
       if (sameChapter && listen.src) listen.seekToPlace(paragraphIndex, snapped)
       pausedJumpRef.current = { bookId: book.bookId || 'bible', chapterNumber: book.chapterNumber, ...place }
-      setReadingPageIndex(pageIndexForPlace(readingPagesRef.current, paragraphIndex, snapped))
+      showVoiceJump(place)
       notePlace('pause', place)
       return
     }
@@ -3269,7 +3301,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setReturnTo('hearing')
     returnToRef.current = 'hearing'
     setChrome('hearing')
-    setReadingPageIndex(pageIndexForPlace(readingPagesRef.current, paragraphIndex, snapped))
+    showVoiceJump(place)
     notePlace('play', place)
     if (!chapterChanged && listen.src && listen.playing) {
       listen.seekToPlace(paragraphIndex, snapped)
@@ -3277,7 +3309,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     // Still loading (or nothing loaded yet): this tap supersedes that start.
     await listen.startAtPlace(place)
-  }, [book, listen, listenSource.bookId, listenSource.chapterNumber, notePlace])
+  }, [book, listen, listenSource.bookId, listenSource.chapterNumber, notePlace, showVoiceJump])
 
   /** The first word of the sentence holding `place`, in the chapter audio is on. */
   const sentenceStartPlace = useCallback((place: { paragraphIndex: number; wordIndex: number }) => {
@@ -4228,6 +4260,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrChapterOneOnRight = !!nr && desktopSpread && !desktopCompareActive && !carriedEndingCurrent && readingPageIndex === 0
     && book.chapters.length > 0 && book.chapterNumber === book.chapters[0].number && !book.chaptersProvisional
   const openingOnRight = Boolean(carriedEndingCurrent && readingPageIndex === 0) || nrChapterOneOnRight
+  // The same two conditions on any page of the chapter: its first page is drawn alone on the right, so the spreads
+  // after it begin on page 1 (the voice's jumps keep that pairing).
+  spreadPairingRef.current = {
+    spread: desktopSpread,
+    firstPageOnRight: Boolean(carriedEndingCurrent) || (!!nr && desktopSpread && !desktopCompareActive
+      && book.chapters.length > 0 && book.chapterNumber === book.chapters[0].number && !book.chaptersProvisional),
+  }
   // The paragraphs on the page (or spread) in view, for an added book's Modern
   // English edition still being written (labModernEdition.ts).
   const modernSpreadPage = desktopSpread && !openingOnRight ? readingPages[readingPageIndex + 1] : undefined
@@ -5689,13 +5728,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         if (!jumpedBack) {
           placeRef.current = { paragraphIndex: follow.paragraphIndex, wordIndex: follow.wordIndex }
           // The new reader keeps the spread or page in view when the voice's word is on it (F222, F224): the place is
-          // the word all the same.
-          if (!(newReader && voiceOnScreenRef.current().onScreen)) setReadingPageIndex(pageIndexForPlace(readingPages, follow.paragraphIndex, follow.wordIndex))
+          // the word all the same. Both readers keep the spread's pairing (owner round 1, item 14).
+          if (!(newReader && voiceOnScreenRef.current().onScreen)) showVoiceJump({ paragraphIndex: follow.paragraphIndex, wordIndex: follow.wordIndex })
         }
       } else if (follow.kind === 'paragraph') {
         if (!(page && follow.paragraphIndex < page.paragraphIndex)) {
           placeRef.current = { paragraphIndex: follow.paragraphIndex, wordIndex: 0 }
-          setReadingPageIndex(pageIndexForPlace(readingPages, follow.paragraphIndex, 0))
+          showVoiceJump({ paragraphIndex: follow.paragraphIndex, wordIndex: 0 })
         }
       }
       setChrome('reading')
@@ -5725,8 +5764,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     placeRef.current = place
     if (continuousReader) setContinuousAnchor(place)
     else {
-      if (resumePlace) setReadingPageIndex(pageIndexForPlace(readingPages, resumePlace.paragraphIndex, resumePlace.wordIndex))
-      pageAnchorRef.current = pageAnchorOf(page)
+      // Play from a word chosen while paused: on the spread the pages stay paired as they are (owner round 1, item 14).
+      const shown = resumePlace ? voiceJumpIndex(readingPages, resumePlace) : null
+      if (shown !== null) setReadingPageIndex(shown)
+      pageAnchorRef.current = pageAnchorOf(shown !== null && spreadPairingRef.current.spread ? readingPages[shown] : page)
     }
     flushSync(() => setListenSource({
       bookId: book.bookId || 'bible',
@@ -5744,7 +5785,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setInTheBookOpen(false)
     notePlace('play')
     void listen.startAtPlace(place)
-  }, [temporaryHold, signedIn, audioUnavailable, narrationOption, narrationInfo, prefs.primaryEdition, retainedBella, streamedNarrationEdition, book, chrome, listen, listenSource.bookId, listenSource.chapterNumber, measuredPaging, notePlace, pausedTransportVisible, readingPageIndex, readingPages, resumeListeningPlace, showPhoneChrome, continuousReader, privateBook, newReader])
+  }, [temporaryHold, signedIn, audioUnavailable, narrationOption, narrationInfo, prefs.primaryEdition, retainedBella, streamedNarrationEdition, book, chrome, listen, listenSource.bookId, listenSource.chapterNumber, measuredPaging, notePlace, pausedTransportVisible, readingPageIndex, readingPages, resumeListeningPlace, showPhoneChrome, continuousReader, privateBook, newReader, showVoiceJump, voiceJumpIndex])
 
   startHearingRef.current = () => startHearing({ force: true })
   // Today's five minutes are up (useLabListenTrial): pause the way the Pause button does, so the
@@ -5851,8 +5892,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setBrowseWhileListening(false)
     setVoicePills(false)
     setChapterCoverTitle(null)
-    setReadingPageIndex(pageIndexForPlace(readingPages, follow.paragraphIndex, wordIndex))
-  }, [listen.follow, readingPages])
+    showVoiceJump({ paragraphIndex: follow.paragraphIndex, wordIndex })
+  }, [listen.follow, showVoiceJump])
 
   /**
    * Listen from here: the voice moves to the first sentence that begins on screen (on the phone, on this page), by
