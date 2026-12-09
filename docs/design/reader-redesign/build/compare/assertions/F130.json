@@ -1,0 +1,384 @@
+{
+ "frame": "F130",
+ "checks": [
+  {
+   "name": "the switch is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, section 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "4 · The Counterpane ∧",
+   "box": {
+    "x": 119.75,
+    "y": 57.5,
+    "width": 168,
+    "height": 27
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 627
+   }
+  },
+  {
+   "name": "panel",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "box": {
+    "x": 0,
+    "y": 92,
+    "width": 390,
+    "height": 752
+   },
+   "attrs": {
+    "data-panel": "search",
+    "role": "dialog"
+   }
+  },
+  {
+   "name": "t in the top bar, with its name (rule 17.2, R-174)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   },
+   "box": {
+    "x": 361.75,
+    "y": 58.5,
+    "width": 6.5,
+    "height": 25
+   }
+  },
+  {
+   "name": "one panel at a time (rule 9.4, R-068)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "count": 1
+  },
+  {
+   "name": "contents takes the full page under the top bar, in paper (rules 7.6, 9.2c)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "style": {
+    "background-color": "token:nr-paper",
+    "border-top-left-radius": "0px",
+    "border-top-right-radius": "0px"
+   }
+  },
+  {
+   "name": "the chapter pill shows it is open",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "attrs": {
+    "aria-expanded": "true"
+   }
+  },
+  {
+   "name": "no joins on the phone (rule 9.2b)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "count": 0
+  },
+  {
+   "name": "← at the left of the field returns to contents (rule 10.3)",
+   "selector": "[data-testid=\"nr-search-back\"]",
+   "text": "←",
+   "box": {
+    "x": 18,
+    "y": 104.5
+   }
+  },
+  {
+   "name": "the search field",
+   "selector": "[data-testid=\"nr-search-input\"]",
+   "style": {
+    "font-family~": "EB Garamond"
+   }
+  },
+  {
+   "name": "× closes the panel (rule 10.3)",
+   "selector": "[data-testid=\"nr-panel-close\"]"
+  },
+  {
+   "name": "the contents tabs are replaced by the field",
+   "selector": "[data-testid=\"nr-contents-tab\"]",
+   "count": 0
+  },
+  {
+   "name": "scope \"All\"",
+   "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"all\"]",
+   "text": "All",
+   "attrs": {
+    "aria-pressed": "true"
+   },
+   "style": {
+    "font-variant-caps": "small-caps",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 22,
+    "y": 154
+   }
+  },
+  {
+   "name": "scope \"Book\"",
+   "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"book\"]",
+   "text": "Book",
+   "attrs": {
+    "aria-pressed": "false"
+   },
+   "style": {
+    "font-variant-caps": "small-caps",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 72,
+    "y": 154
+   }
+  },
+  {
+   "name": "scope \"Chats\"",
+   "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]",
+   "text": "Chats",
+   "attrs": {
+    "aria-pressed": "false"
+   },
+   "style": {
+    "font-variant-caps": "small-caps",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 133.25,
+    "y": 154
+   }
+  },
+  {
+   "name": "group head \"chapter titles\" (measurements: uppercase; QUESTIONS prep-S2 Q2)",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-group-head\"]",
+   "text": "CHAPTER TITLES",
+   "domText": "Chapter titles",
+   "style": {
+    "text-transform": "uppercase",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 22,
+    "y": 207
+   }
+  },
+  {
+   "name": "chapter titles: the count",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-group-count\"]",
+   "text": "14",
+   "style": {
+    "font-style": "italic"
+   },
+   "box": {
+    "x": 354,
+    "y": 205
+   }
+  },
+  {
+   "name": "four title rows (D-211)",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-title-row\"]",
+   "count": 4
+  },
+  {
+   "name": "title row 1: chapter 42",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-title-row\"][data-chapter=\"42\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "42"
+  },
+  {
+   "name": "title row 1: the title",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-title-row\"][data-chapter=\"42\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "The Whiteness of the Whale"
+  },
+  {
+   "name": "title row 1: the page (pinned)",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-title-row\"][data-chapter=\"42\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "313"
+  },
+  {
+   "name": "title row 2: chapter 55",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-title-row\"][data-chapter=\"55\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "55"
+  },
+  {
+   "name": "title row 2: the title",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-title-row\"][data-chapter=\"55\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "Of the Monstrous Pictures of Whales"
+  },
+  {
+   "name": "title row 2: the page (pinned)",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-title-row\"][data-chapter=\"55\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "445"
+  },
+  {
+   "name": "title row 3: chapter 56",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-title-row\"][data-chapter=\"56\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "56"
+  },
+  {
+   "name": "title row 3: the title, cut with … where it meets the leader (ERRATA F128–F130)",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-title-row\"][data-chapter=\"56\"] [data-testid=\"nr-contents-row-title\"]"
+  },
+  {
+   "name": "title row 3: the page (pinned)",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-title-row\"][data-chapter=\"56\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "453"
+  },
+  {
+   "name": "title row 4: chapter 57",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-title-row\"][data-chapter=\"57\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "57"
+  },
+  {
+   "name": "title row 4: the title, cut with … where it meets the leader (ERRATA F128–F130)",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-title-row\"][data-chapter=\"57\"] [data-testid=\"nr-contents-row-title\"]"
+  },
+  {
+   "name": "title row 4: the page (pinned)",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-title-row\"][data-chapter=\"57\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "461"
+  },
+  {
+   "name": "\"10 more chapters\"",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-more-chapters\"]",
+   "text": "10 more chapters",
+   "style": {
+    "font-variant-caps": "small-caps",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 56,
+    "y": 368
+   }
+  },
+  {
+   "name": "group head \"in the text\" (measurements: uppercase; QUESTIONS prep-S2 Q2)",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"text\"] [data-testid=\"nr-search-group-head\"]",
+   "text": "IN THE TEXT",
+   "domText": "In the text",
+   "style": {
+    "text-transform": "uppercase"
+   },
+   "box": {
+    "x": 22,
+    "y": 406
+   }
+  },
+  {
+   "name": "in the text: the count (ERRATA: 779 passages)",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"text\"] [data-testid=\"nr-search-group-count\"]",
+   "text": "779 passages",
+   "style": {
+    "font-style": "italic"
+   },
+   "box": {
+    "x": 300.75,
+    "y": 404
+   }
+  },
+  {
+   "name": "three passages (D-211)",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"text\"] [data-testid=\"nr-search-hit\"]",
+   "count": 3
+  },
+  {
+   "name": "passage 1: where it is",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"text\"] [data-testid=\"nr-search-hit-place\"]",
+   "index": 0,
+   "text": "Chapter 1 · Loomings",
+   "style": {
+    "font-variant-caps": "small-caps"
+   }
+  },
+  {
+   "name": "passage 1: the excerpt (ERRATA F128–F130, D-211)",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"text\"] [data-testid=\"nr-search-hit-text\"]",
+   "index": 0,
+   "text": "Chief among these motives was the overwhelming idea of the great whale himself. Such a portentous and mysterious monster…"
+  },
+  {
+   "name": "passage 2: where it is",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"text\"] [data-testid=\"nr-search-hit-place\"]",
+   "index": 1,
+   "text": "Chapter 1 · Loomings",
+   "style": {
+    "font-variant-caps": "small-caps"
+   }
+  },
+  {
+   "name": "passage 2: the excerpt (ERRATA F128–F130, D-211)",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"text\"] [data-testid=\"nr-search-hit-text\"]",
+   "index": 1,
+   "text": "…two there floated into my inmost soul, endless processions of the whale, and, mid most of them all, one grand hooded phantom,…"
+  },
+  {
+   "name": "passage 3: where it is",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"text\"] [data-testid=\"nr-search-hit-place\"]",
+   "index": 2,
+   "text": "Chapter 2 · The Carpet-Bag",
+   "style": {
+    "font-variant-caps": "small-caps"
+   }
+  },
+  {
+   "name": "passage 3: the excerpt (ERRATA F128–F130, D-211)",
+   "selector": "[data-testid=\"nr-search-group\"][data-group=\"text\"] [data-testid=\"nr-search-hit-text\"]",
+   "index": 2,
+   "text": "…Tyre of this Carthage;—the place where the first dead American whale was stranded. Where else but from Nantucket did those…"
+  },
+  {
+   "name": "\"show more\" (ERRATA: 776 remaining)",
+   "selector": "[data-testid=\"nr-search-show-more\"]",
+   "text": "show more · 776 remaining",
+   "style": {
+    "color": "token:nr-accent",
+    "font-variant-caps": "small-caps"
+   },
+   "box": {
+    "x": 98.75,
+    "y": 741.5
+   }
+  }
+ ],
+ "accept": []
+}

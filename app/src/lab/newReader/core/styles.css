@@ -899,7 +899,7 @@
   clip-path: inset(0 -140px -140px -140px);
 }
 /* Rules 9.2a, 9.2c: while a desktop panel is open the whole bar is the panel's paper, the same token, edge to edge. */
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop {
+[data-new-reader="1"][data-nr-open~="desktop"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-desktop {
   background: var(--nr-panel);
   box-shadow: none;
   opacity: 1;

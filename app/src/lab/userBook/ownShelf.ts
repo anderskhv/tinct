@@ -40,6 +40,8 @@ export interface OwnShelfReading {
   chapterLabel: string
   /** "You’re in the middle of Letter 4", as for Tinct's books. */
   headline: string
+  /** A PDF's chapter at its page, as its scan names it ("Chapter 2"); the new reader's Reading now prints it. */
+  chapterName?: string
   /** Whole-book progress, 0–100, or null when the book's text is not on this device. */
   percent: number | null
   wordCount: number | null
@@ -230,6 +232,7 @@ export function pdfReading(hex: string, record: { pages?: unknown; scan?: { entr
     chapterNumber: 1,
     chapterLabel: count ? `p. ${page} of ${count}` : `p. ${page}`,
     headline,
+    ...(chapter ? { chapterName: conciseChapterLabel(chapter.label) } : {}),
     percent: count ? Math.max(0, Math.min(100, ((page - 1 + frac) / count) * 100)) : null,
     wordCount: null,
     lastActiveAt: updatedAt,

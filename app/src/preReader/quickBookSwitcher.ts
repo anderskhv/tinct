@@ -32,6 +32,8 @@ export interface QuickBookRow {
   author?: string
   /** An own book's kind (`epub`, `pdf`), printed on its paper cover as My shelf prints it. */
   kind?: 'pdf' | 'epub'
+  /** A PDF's chapter at its place, when its scan names one: the new reader's Reading now prints it for the page. */
+  placeLabel?: string
   target: ContinueTarget
   lastActiveAt: number
   /**
@@ -52,6 +54,7 @@ export function ownQuickBookRows(books: ReadonlyArray<OwnShelfBook & { reading: 
     coverTone: null,
     author: book.author,
     kind: book.kind,
+    ...(book.reading.chapterName ? { placeLabel: book.reading.chapterName } : {}),
     target: {
       bookId: book.reading.bookId, editionKey: null, chapterNumber: book.reading.chapterNumber, chapterLabel: book.reading.chapterLabel,
       pageIndex: 0, paragraphIndex: 0, wordIndex: 0, paragraphCount: null, source: 'position', at: book.reading.lastActiveAt,
