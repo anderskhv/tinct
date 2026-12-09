@@ -29,7 +29,9 @@ export interface NrAudioSettingsProps {
   onAudiobookVersion: () => void
   speed: number
   onSpeed: (speed: number) => void
-  onBack: () => void
+  /** Back to the t menu, when Audio settings was chosen there; null when it was opened directly (the ribbon's settings
+   * button). The head shows ← or ×, never both (owner ruling 9 Dec 2026, owner round 1, item 7). */
+  onBack: (() => void) | null
   onClose: () => void
 }
 
@@ -61,7 +63,7 @@ export function NrAudioSettings(props: NrAudioSettingsProps) {
   // both, and writes the open panel to the root, which turns the bar to the panel's paper (rules 9.2a, 9.2c).
   useEffect(() => {
     if (!props.phone) return
-    const first = ref.current?.querySelector<HTMLElement>('[data-testid="nr-panel-close"]')
+    const first = ref.current?.querySelector<HTMLElement>('[data-testid="nr-panel-close"], .nr-audio-back')
     first?.focus({ preventScroll: true })
     const key = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.stopPropagation(); props.onClose() } }
     document.addEventListener('keydown', key, true)
@@ -70,9 +72,9 @@ export function NrAudioSettings(props: NrAudioSettingsProps) {
   }, [props.phone])
   const body: ReactNode = <div ref={ref} className="nr-audio-settings">
     <div className="nr-audio-head">
-      <button type="button" className="nr-audio-back" data-testid="nr-panel-back" aria-label={t('top.backTo', { place: t('menu.name') })} onClick={props.onBack}>←</button>
+      {props.onBack && <button type="button" className="nr-audio-back" data-testid="nr-panel-back" aria-label={t('top.backTo', { place: t('menu.name') })} onClick={props.onBack}>←</button>}
       <h2 className="nr-audio-title" data-testid="nr-panel-title">{t('menu.audioSettings')}</h2>
-      <button type="button" className="nr-audio-close" data-testid="nr-panel-close" aria-label={t('sheet.close')} onClick={props.onClose}>×</button>
+      {!props.onBack && <button type="button" className="nr-audio-close" data-testid="nr-panel-close" aria-label={t('sheet.close')} onClick={props.onClose}>×</button>}
     </div>
     <div className="nr-audio-body">
       {props.audiobookVersion != null && <button type="button" className="nr-audio-row is-link" data-testid="nr-settings-row" data-row="audiobook-version" onClick={props.onAudiobookVersion}>
@@ -111,7 +113,7 @@ export function NrAudioSettings(props: NrAudioSettingsProps) {
     </div>
   </>
   return <NrPanelFrame panel="audio-settings" place={{ kind: 'desktop', x: props.windowWidth - 400, width: 400 }} scrim="menu"
-    label={t('menu.audioSettings')} onClose={props.onClose} focus='[data-testid="nr-panel-close"]' from="icons">
+    label={t('menu.audioSettings')} onClose={props.onClose} focus={props.onBack ? '.nr-audio-back' : '[data-testid="nr-panel-close"]'} from="icons">
     {body}
   </NrPanelFrame>
 }

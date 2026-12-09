@@ -645,7 +645,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [, setNrOpeningArrived] = useState(0)
   const nrOpeningPending = !!nr && !newReaderOpening()
   useEffect(() => (nrOpeningPending ? onNewReaderOpening(() => setNrOpeningArrived(n => n + 1)) : undefined), [nrOpeningPending])
-  const [nrSheetOrigin, setNrSheetOrigin] = useState<'menu' | 'aa' | 'edition'>('menu')
+  // Where the new reader's open settings panel came from: its head shows ← back to the t menu only when it came from
+  // there; opened directly (Aa, the edition part, the ribbon's settings button) it shows × (owner ruling 9 Dec 2026).
+  const [nrSheetOrigin, setNrSheetOrigin] = useState<'menu' | 'aa' | 'edition' | 'ribbon'>('menu')
   // Back from Checkout without paying: the buyer's own session is ended at once, so the
   // book is not held from other buyers until it lapses (the Worker checks it is theirs).
   useEffect(() => {
@@ -8060,7 +8062,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     chapterTitle: book.chapterTitle,
   } : null
   const nrEdition = nr && !FREE_MODE && !privateBook
-    ? nr.nrEditionName(bookEditions.find(edition => edition.key === readerEditionKey) ?? null, ui) || null
+    ? nr.nrHeaderEditionName(bookEditions.find(edition => edition.key === readerEditionKey) ?? null, ui) || null
     : null
 
   // ── The new reader's opening, returning and end (newReader/opening, slice S6) ───────────────────────────────────
@@ -8369,7 +8371,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     onCancel={listen.pause}
     onBack={() => listen.seek(showPhoneChrome ? -15 : -30)}
     onForward={() => listen.seek(showPhoneChrome ? 15 : 30)}
-    onSettings={() => { setSpeedPopoverOpen(false); setSuperMenuOpen(false); setSuperSheet('audio') }}
+    onSettings={() => { setSpeedPopoverOpen(false); setSuperMenuOpen(false); setNrSheetOrigin('ribbon'); setSuperSheet('audio') }}
     voiceAway={showVoicePills && !nrRibbonMessage ? { direction: nrVoiceDirection(), onPress: backToVoice } : null}
     message={nrRibbonMessage}
     bookBox={nrLayout === 'spread' ? nrBookBox : null}
@@ -8758,6 +8760,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         followRequests={menuRequestShown ? menuRequestShown.request.others + 1 : 0}
         getToken={signedIn ? async () => authToken ?? await readSupabaseAccessToken() : null}
         onSelect={id => { setNrSheetOrigin('menu'); handleSuperMenuSelect(id) }}
+        // The AI use row opens Profile, whose first card holds AI credits and its Top up (owner ruling 9 Dec 2026).
+        onAiUse={() => { setNrSheetOrigin('menu'); handleSuperMenuSelect('account') }}
         onClose={() => setSuperMenuOpen(false)}
       />}
       {!frontispieceVisible && !nrp && !nrPanelsPending && (
@@ -8809,7 +8813,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onAudiobookVersion={() => setSuperSheet('audioEdition')}
           speed={listen.speed}
           onSpeed={speed => { listen.setSpeed(speed) }}
-          onBack={() => { setSuperSheet(null); openSuperMenu() }}
+          // ← only when Audio settings was chosen in the t menu; from the ribbon's settings button it has × only.
+          onBack={nrSheetOrigin === 'menu' ? () => { setSuperSheet(null); openSuperMenu() } : null}
           onClose={() => setSuperSheet(null)}
         />
       })()}

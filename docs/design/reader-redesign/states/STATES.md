@@ -10426,7 +10426,8 @@ Caption on the board: AI use
 | AI settings | production | app/src/i18n/readerCopy.ts:40 menu.aiSettings |
 | Profile | production | app/src/i18n/readerCopy.ts:45 menu.profile |
 | AI use | production | app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY.label |
-| Resets 1 January | production | app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY.resets |
+| 55% | new | Owner ruling 9 Dec 2026 (owner round 1, item 9 option B): the AI use row shows the share used and a ›, and opens Profile › AI credits, in place of the reset date. READER_COPY nr.menu.aiUsePercent ({percent}%; Danish "{percent} %"). |
+| AI use: 55% used. Open AI credits in Profile | new | The row's accessible name (READER_COPY nr.menu.aiUseOpen). Owner ruling 9 Dec 2026 (owner round 1, item 9 option B): the AI use row shows the share used and a ›, and opens Profile › AI credits, in place of the reset date. |
 | 14% of chapter | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
 
 **Sample text.**
