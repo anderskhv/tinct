@@ -54883,6 +54883,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 4000
       }
      ],
      "open": {
@@ -55042,6 +55046,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 4000
       }
      ],
      "open": {

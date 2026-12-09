@@ -6832,7 +6832,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setDraft('')
     setNotebookCard(null)
     // The new reader draws a passage's card in its notes column itself (newReader/ai, R-101), not in the rail.
-    if (continuousReader && !(nrAi && nrPassageKindOf(card))) {
+    if (continuousReader && !(nrAi && (nrPassageKindOf(card) || nrQuizNew(card)))) {
       if (desktopOpenId) delete desktopDraftsRef.current[desktopOpenId]
       const id = desktopCardId(card)
       setDesktopOpenId(id); setDesktopContinuationId(id.startsWith('mc_') ? id : null)
@@ -7600,6 +7600,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   // ── S4 (newReader/ai, part a): the cards on a passage — Explain, Simplify, Evaluate, Counterpoint, Define, Ask ──
   // Production's requests, saves and follow-ups; the new card shell (NrPassageCard). With the switch off nothing here runs.
+  const nrQuizNew = (card: PhoneCard | null) => !!nr && !!nrAi && card?.kind === 'quiz'
   const nrPassageKindOf = (card: PhoneCard | null): NrPassageKind | null => !card ? null
     : card.kind === 'explain' || card.kind === 'simplify' || card.kind === 'counterpoint' || card.kind === 'define' || card.kind === 'ask' ? card.kind
     : card.kind === 'factcheck' ? 'evaluate' : null
@@ -7714,6 +7715,20 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     dictation.stop()
     ask.primeVoice()
     requestAnimationFrame(() => handleTalk())
+  }
+  // S7 (rule 8.5; F335–F337): Quiz me in the new reader's card, for the new reader only.
+  const renderNrQuizCard = (card: PhoneCard) => {
+    if (!nr || !nrAi || card.kind !== 'quiz') return null
+    const passage = card.passage ?? phoneChapterPassage()
+    const onScreen = (selector: string) => [...document.querySelectorAll(selector)].find(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight }) ?? null
+    const link = '[data-testid="nr-chapter-end-quiz"]'
+    return <WithDraft key={`quiz:${card.openedAt}`} store={draftStore}>{draft => <nr.NrQuizCard parts={{ Shell: nrAi.NrAiCard as never, Field: nrAi.NrAskField as never, Wait: nrAi.NrWait as never }}
+      placement={nrAi.nrCardPlacement(nrLayout)} account={nrAiAccount}
+      anchor={{ element: () => onScreen(link), pointAt: () => { const el = onScreen(link); if (!el) return null; const r = el.getBoundingClientRect(); return (r.left + r.right) / 2 }, prefer: 'above', columnLead: 13.4 }}
+      onClose={closePhoneCard}
+      request={onDelta => phoneCompanion(passage, 'quiz', onDelta)}
+      mark={(question, answer, turns) => phoneCompanion({ ...passage, text: '' }, 'quiz_check', () => {}, { question: question.q, expected: question.answer, why: question.why, answer, turns })}
+      draft={draft} setDraft={setDraft} onMic={handleMic} micOn={dictation.state !== 'idle'} />}</WithDraft>
   }
   const renderNrPassageCard = (card: PhoneCard) => {
     const kind = nrPassageKindOf(card)
@@ -10001,7 +10016,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onDismiss={dismissSelectionPopup}
         />
       )}
-      {(marginPhone || sharedReader) && !continuousReader && phoneCard && !(nrAi && nrPassageKindOf(phoneCard)) && renderPhoneCard(phoneCard)}
+      {(marginPhone || sharedReader) && !continuousReader && phoneCard && !(nrAi && (nrPassageKindOf(phoneCard) || nrQuizNew(phoneCard))) && renderPhoneCard(phoneCard)}
+      {phoneCard && nrQuizNew(phoneCard) && renderNrQuizCard(phoneCard)}
       {nrAi && phoneCard && nrPassageKindOf(phoneCard) && renderNrPassageCard(phoneCard)}
       {nrAi && nrSavedCard && renderNrSavedCard()}
       {nrPaged && nrMarking && (() => {
