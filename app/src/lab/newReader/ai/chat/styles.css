@@ -275,13 +275,16 @@
 [data-new-reader="1"] .nr-chat.is-phone.has-thread .nr-chat-foot { padding-top: 12px; }
 
 /* ── States from part c in chat's foot (N-34, N-35, N-37; F269, F278, F284–F286) ─────────────────────────────────── */
-/* Offline: the field and its controls at 50%, the line under it. */
-[data-new-reader="1"] .nr-chat-field.is-offline { opacity: .5; }
+/* Offline: the field is disabled and the line under it says why. N-37 says the field stands at 50%; F269 draws it at
+   full strength, and the frame is what compare holds (S4b-questions Q-S4b-11). */
+[data-new-reader="1"] .nr-chat-field.is-offline .nr-chat-field-input:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
 /* A guest's question held back at the limit: kept, in meta grey (reference .kept8 .typed). */
 [data-new-reader="1"] .nr-chat-field.is-kept .nr-chat-field-input { color: var(--nr-meta); }
 /* The allowance above the field (reference .aiuse8 margin 0 2px 10px), or, used up, the row, the line and top up. */
 [data-new-reader="1"] .nr-chat-foot .nr-allowance.is-chat { margin: 0; }
-[data-new-reader="1"] .nr-chat-foot .nr-allowance.is-chat .nr-ai-use[data-state] { margin-bottom: 10px; }
+/* The row keeps its 6px padding (ERRATA F281–F283); the board's row is 46px tall with its words centred, so the line
+   stands where the board has it with 19.5px below it (10px of margin plus half of the 19px the padding saves). */
+[data-new-reader="1"] .nr-chat-foot .nr-allowance.is-chat .nr-ai-use[data-state] { margin-bottom: 19.5px; }
 [data-new-reader="1"] .nr-chat-foot .nr-allowance.is-chat .nr-quiet { margin-top: 10px; }
 /* The phone card used up stands a little taller (F286: 544 of 844 px). */
 [data-new-reader="1"] .nr-chat.is-phone.has-thread[data-allowance="used_up"] { height: 64.45%; }

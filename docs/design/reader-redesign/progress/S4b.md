@@ -67,3 +67,7 @@ New Danish strings (not in production today), `app/src/i18n/newReaderCopy/s4b.ts
 Shown in English with Sprog = Danish, as production does today, until the copy test may take production's strings (Q-S4b-2): "Ask about {chapter}…", "Unmute", "Microphone access is blocked" and its instruction, "create a free account to keep talking", "Starting microphone…", "No speech heard. Tap the microphone to try again." and the other dictation lines, the chat's failure lines.
 
 Accepted / ignored regions added by part b: none accepted; one ignored (the Talk orb, Q-S4b-5).
+
+## Fixes after integration (9 Dec 2026, on `s4-ai` @5e4375c94c)
+
+F269 (chat offline), F278 (a guest at the limit), F284–F286 (the AI use row and top-ups in chat): built from part c's states (Q-S4b-11). Compare on the built state page, full Chromium, concurrency 1: **F269 pass, F286 pass**; **F278, F284, F285**: picture and every assertion pass except the two primer-line checks where no chapter head is on the page (Q-S4-17, Q-S4-27). No regression: F184, F185, F193, F211, F256, F315 as before (primer checks only), F188 and F189 pass. Place checks 19 of 19; `vitest run src/lab/newReader/ai src/i18n` 70 tests pass.
