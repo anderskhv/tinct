@@ -13,6 +13,7 @@ Branch `nr/owner-opening`, cut from `origin/nr/owner-book` (#1006, not yet on `m
   - E-ink: no motion (the head script never loads the opening).
   - The shelf's cover leaves the library's picture only when the reader moves it. Even then it is taken as a picture of its own, not hidden. The library keeps showing it while the reader loads, and the reader's book takes over in the same place on the motion's first frame, once the 2× cover is decoded (it is also warmed on hover). Hiding it instead left an empty shelf for up to 0.7 s on a slow load, and showed a blank board for one frame before the cover decoded (both seen in real-time recordings and fixed).
 - **Resuming a saved place** never runs the opening and never shows the title page.
+- **The switch reaches the reader.** On a build whose shared reader is off by default (CI's build; a release turns it on), the library has it only from its address (`sharedReader=1`). A book opened in the new reader now carries it to the reader's link and its prefetch (FLAG.md § 3: the new reader needs the shared reader). Without this the reader opened without it and the opening never ran; the opening check timed out in CI.
 
 ### Evidence
 

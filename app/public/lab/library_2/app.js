@@ -21,11 +21,15 @@ import {takeHandoffFiles,peekPasteHandoff} from '../addbook/js/file-handoff.js?v
 // The new reader's switch (docs/design/reader-redesign/build/FLAG.md § 3): read and stripped from the address here, so
 // a book opened from the library carries it into the reader. It decides the opening motion only (DESIGN-RULES 1.2a).
 import {applyNewReaderFromUrl,newReaderEnabled} from '/lab/new-reader-activation.js?v=20261208s6';
-import {sharedReaderEnabled as sharedReaderOn} from '/lab/shared-reader-activation.js?v=20261023activate';
+import {sharedReaderEnabled as sharedReaderOn,SHARED_READER_DEFAULT} from '/lab/shared-reader-activation.js?v=20261023activate';
 try{applyNewReaderFromUrl();}catch{}
 let newReaderOnce=null;
 /** Whether the new reader is on for this device, read once per page load (FLAG.md § 3, rule 4). */
 const newReaderOn=()=>{if(newReaderOnce===null){try{newReaderOnce=sharedReaderOn(location.search)&&newReaderEnabled((()=>{try{return localStorage;}catch{return null;}})());}catch{newReaderOnce=false;}}return newReaderOnce;};
+// The new reader needs the shared reader (FLAG.md § 3). Where the build leaves the shared reader off, the library has it
+// from its address (sharedReader=1), so a book opened in the new reader carries it to the reader (as
+// sharedReaderDestination does for the reader's own redirects); otherwise the reader would open without it.
+const newReaderHref=href=>{if(SHARED_READER_DEFAULT)return href;try{const url=new URL(href,location.origin);if(url.origin!==location.origin||url.pathname!=='/reader')return href;url.searchParams.set('sharedReader','1');return url.pathname+url.search+url.hash;}catch{return href;}};
 import {openOwnStart} from './own-start.js?v=20261109add3';
 import {librarySearch} from './library-search.js?v=20261113dasearch';
 import {recordRects,playFlip,fadeOut,markGone} from './shelf-motion.js?v=20261009cover';
@@ -436,7 +440,7 @@ function warmNewOpening(id){
  // The cover the opening draws (the same 2× file), decoded now so the reader's first frame has it.
  try{const book=bookById(id);if(book&&!book.paper){const im=new Image();im.decoding='async';im.src=coverSource(book,COVER_OPEN_PX).src;im.decode().catch(()=>{});}}catch{}
  if(newOpeningPage)return;newOpeningPage=true;
- try{if(HTMLScriptElement.supports?.('speculationrules')){const rules=document.createElement('script');rules.type='speculationrules';rules.textContent=JSON.stringify({prefetch:[{source:'list',urls:['/reader']}]});document.head.append(rules);}else{const link=document.createElement('link');link.rel='prefetch';link.href='/reader';document.head.append(link);}}catch{}
+ try{if(HTMLScriptElement.supports?.('speculationrules')){const rules=document.createElement('script');rules.type='speculationrules';rules.textContent=JSON.stringify({prefetch:[{source:'list',urls:[newReaderHref('/reader')]}]});document.head.append(rules);}else{const link=document.createElement('link');link.rel='prefetch';link.href=newReaderHref('/reader');document.head.append(link);}}catch{}
 }
 for(const type of ['pointerover','focusin','pointerdown'])document.addEventListener(type,event=>{const target=event.target instanceof Element?event.target.closest('button,a'):null;const canvas=target?.querySelector?.('canvas[data-book]');if(canvas)warmNewOpening(canvas.dataset.book);},{capture:true,passive:true});
 (window.requestIdleCallback||(fn=>setTimeout(fn,1500)))(()=>warmNewOpening(featured?.id));
@@ -447,6 +451,7 @@ async function openNewReaderBook(book,canvas){
  if(newOpening||leaving)return;newOpening={};leaving=true;
  const done=()=>{newOpening=null;leaving=false;};
  let href;try{href=await readerDestination(book,null);if(!opensReader(href))throw new Error('Reader unavailable');}catch{done();notice('This book could not open. Please try again.');return;}
+ href=newReaderHref(href);
  // A book with no place on this device: readerDestination hands over the first chapter's first word.
  let first=false;
  try{const key='tinct:lab-reader-handoff',handoff=JSON.parse(sessionStorage.getItem(key)||'null');const at=handoff&&handoff.savedPlace;if(handoff&&handoff.kind==='open-reader'&&(!at||(at.paragraphIndex===0&&at.wordIndex===0&&!(at.page>0)&&!(at.chapterNumber>1)))){handoff.firstOpening=true;sessionStorage.setItem(key,JSON.stringify(handoff));first=true;}}catch{}
