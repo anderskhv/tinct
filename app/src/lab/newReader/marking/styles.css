@@ -8,23 +8,18 @@
    Production paints a selection as the named highlight `tinct-mark-sel-<colour>` (useTextRangeHighlights.ts). In the
    new reader that flat wash is off: the painter draws the selection as production's stroke (careStrokeBox) in the
    colour's ink at `--nr-hl-first-pass` of its strength (inks.ts). The browser's own selection, which the bar keeps
-   over the same words (nrSelection.ts), shows nothing of its own. */
+   over the same words (nrSelection.ts), shows nothing of its own. Only on `.lab`, as production states them: the words
+   inherit it, and a `::highlight()` on every descendant made each layout pass of the paginator slower (V3). */
 [data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"]::highlight(tinct-mark-sel-warm),
-[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"] ::highlight(tinct-mark-sel-warm),
 [data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"]::highlight(tinct-mark-sel-rose),
-[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"] ::highlight(tinct-mark-sel-rose),
 [data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"]::highlight(tinct-mark-sel-sage),
-[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"] ::highlight(tinct-mark-sel-sage),
 [data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"]::highlight(tinct-mark-sel-sky),
-[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"] ::highlight(tinct-mark-sel-sky),
-[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"]::highlight(tinct-mark-sel-lavender),
-[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"] ::highlight(tinct-mark-sel-lavender) {
+[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"]::highlight(tinct-mark-sel-lavender) {
   background-color: transparent;
   color: inherit;
 }
 /* E-ink keeps production's flat selection, in the e-ink marker token. */
-[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]::highlight(tinct-mark-sel-warm),
-[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] ::highlight(tinct-mark-sel-warm) { background-color: var(--nr-hl-ochre); color: inherit; }
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]::highlight(tinct-mark-sel-warm) { background-color: var(--nr-hl-ochre); color: inherit; }
 [data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-text"] ::selection,
 [data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-text"]::selection { background: transparent; color: inherit; }
 /* Production gives a line with a stroke the paper's colour, so the stroke multiplies into it inside the isolated line.
@@ -361,7 +356,7 @@
   white-space: pre-wrap;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input:empty::before { content: attr(data-placeholder); color: var(--nr-placeholder); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tools { display: flex; align-items: center; gap: 16px; height: 18px; margin-top: 26px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tools { display: flex; align-items: center; gap: 16px; height: 18px; margin-top: 26px; font: 700 13.5px var(--nr-font-ui); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tool {
   appearance: none;
   margin: 0;
@@ -709,3 +704,21 @@
   /* !important: production's word paints its own (empty) background image over every word. */
   background-image: linear-gradient(transparent 90%, var(--nr-note-ai-underline) 90%, var(--nr-note-ai-underline) 96%, transparent 96%) !important;
 }
+
+/* The note card in the margin reader's notes column (F079) and as the phone's bottom card (F081). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin { width: 290px; padding: 13px 16px 12px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin .nr-card-arrow,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone .nr-card-arrow { display: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone {
+  left: 0 !important;
+  right: 0;
+  width: auto;
+  padding: 16px 22px 24px;
+  border-radius: var(--nr-r-sheet-answer) var(--nr-r-sheet-answer) 0 0;
+  background: var(--nr-sheet);
+  box-shadow: var(--nr-sh-sheet);
+  z-index: 232;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-min { font: 400 17px/17px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone { border-top: 3px solid var(--nr-note-mine-rule); padding-top: 10px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone :is(.nr-card-grip, .nr-card-number) { display: none; }

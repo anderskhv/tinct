@@ -19,7 +19,7 @@ export function NrUndoLine({ kind, layout, onUndo, onDone }: { kind: 'note' | 'h
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   return (
-    <div className={`nr-undo-line is-${layout}`} data-testid="nr-notice" data-notice="undo" role="status" aria-live="polite">
+    <div className={`nr-undo-line is-${layout}`} data-testid="nr-notice" data-notice="removed" role="status" aria-live="polite">
       <i className="nr-undo-text">{t((kind === 'note' ? 'nr.undo.noteRemoved' : 'nr.undo.highlightRemoved') as ReaderCopyKey)}</i>
       <span className="nr-undo-sep" aria-hidden="true"> · </span>
       <button type="button" className="nr-undo-action" data-testid="nr-notice-action" onClick={onUndo}>{t('nr.undo.action' as ReaderCopyKey)}</button>
