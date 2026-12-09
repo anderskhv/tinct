@@ -11,7 +11,7 @@ setPoetryAsLines(true)
 export { BIBLE_SHORT_NAMES, bibleChapterLabel, bibleHeadLines, bibleTitleParts } from './bible'
 export { NrChapterArgument, isArgument } from './NrChapterArgument'
 export { NrModernWait, NrModernReady } from './NrModernWait'
-export { NrEditionPanel, difficultyDots } from './NrEditionPanel'
+// The edition panel and the Bible's panels load after the first page: ./later.ts.
 export { ownHeadLines, ownPdfSource } from './own'
 export { NrHeadTwin } from './NrHeadTwin'
 export { NrPdfStatus } from './NrPdfStatus'

@@ -12,6 +12,8 @@ import type { NrCoreModule, NrSeam } from './newReader/core/seam'
 import type { NrAiModule } from './newReader/ai/seam'
 import { loadNewReaderMarking } from './newReaderMarkingSeam'
 import type { NrPanelsModule } from './newReader/panels'
+/** S7's panel-only module (types only here, as above). */
+type NrLaterModule = typeof import('./newReader/editions/later')
 
 /** The new reader's seam for the open book; `null` whenever the switch is off. */
 export const NewReaderSeamContext = createContext<NrSeam | null>(null)
@@ -106,4 +108,35 @@ export function useNewReaderAi(on: boolean): NrAiModule | null {
     return () => { aiListeners.delete(listener); observer?.disconnect(); window.clearTimeout(late) }
   }, [on])
   return on ? loadedAi : null
+}
+
+let loadedLater: NrLaterModule | null = null
+let laterLoading: Promise<NrLaterModule | null> | null = null
+const laterListeners = new Set<() => void>()
+
+/**
+ * Slice S7's panel-only parts (the edition panel, the Bible's contents, reference search and translations;
+ * `newReader/editions/later.ts`), asked for once the first page is up, or at once when a panel that needs them opens.
+ * They never wait the first page (S1's V2, V3). A failed load leaves those panels without S7's parts.
+ */
+export function loadNewReaderLater(): Promise<NrLaterModule | null> {
+  if (!laterLoading) {
+    laterLoading = import('./newReader/editions/later')
+      .then(module => { loadedLater = module; return module })
+      .catch(() => null)
+      .then(module => { for (const listener of [...laterListeners]) listener(); return module })
+  }
+  return laterLoading
+}
+
+/** S7's panel-only parts once loaded, else `null`; a component that draws them re-renders when they arrive. */
+export function useNewReaderLater(): NrLaterModule | null {
+  const [, arrived] = useState(0)
+  useEffect(() => {
+    if (loadedLater) return
+    const listener = () => arrived(n => n + 1)
+    laterListeners.add(listener)
+    return () => { laterListeners.delete(listener) }
+  }, [])
+  return loadedLater
 }
