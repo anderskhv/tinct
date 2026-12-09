@@ -495,7 +495,10 @@
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-head { height: 46px; line-height: 46px; padding: 0 16px 0 22px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-head-title { font-size: 20px; line-height: 46px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-head-count { font-size: 14px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-c-lst.nr-bc-lst { top: 88px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-lst.nr-bc-lst { top: 84px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-row.is-group { padding: 8px 0; }
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-row.is-group .nr-bc-range { display: none; }
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-heading { margin-top: 16px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-lst.nr-bc-lst.has-head { top: 130px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-lst.nr-bc-lst { -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent); mask-image: linear-gradient(#000 calc(100% - 56px), transparent); }
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-no { flex-basis: 34px; }
