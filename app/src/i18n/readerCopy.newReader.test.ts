@@ -37,6 +37,35 @@ function specText(): string {
 
 const newRows = Object.entries(READER_COPY).filter(([key]) => key.startsWith('nr.')) as Array<[string, Record<string, string>]>
 
+// Slice S6: rows whose words the package gives outside the copy list. Each names the one file and the exact string,
+// figures and names filled in as that file shows them; nothing else is matched.
+const S6_SOURCES: Record<string, { file: string; text: string; vars?: Record<string, string> }> = {
+  'nr.title.theAuthor': { file: 'states/states.json', text: 'the author' }, // the title page's content (F002, F009)
+  'nr.title.peopleIdeas': { file: 'DESIGN-RULES.md', text: 'people & ideas' }, // rule 15.5
+  'nr.title.accountLine': { file: 'states/states.json', text: 'an account keeps your place on every device' },
+  'nr.title.offline': { file: 'states/states.json', text: 'offline · this book opens when you’re connected' },
+  'nr.place.continueFrom': { file: 'states/states.json', text: 'continue from chapter 5', vars: { place: 'chapter 5' } },
+  'nr.place.chapter': { file: 'states/states.json', text: 'moved to your latest place · chapter 1', vars: { n: '1' } },
+  'nr.end.begun': { file: 'states/states.json', text: 'begun 14 november', vars: { date: '14 november' } },
+  'nr.end.finished': { file: 'states/states.json', text: 'finished 7 december', vars: { date: '7 december' } },
+  'nr.end.readOn': { file: 'build/DATA.md', text: 'read on 7 december', vars: { date: '7 december' } },
+  'nr.end.chapter': { file: 'build/DATA.md', text: '1 chapter' },
+  'nr.end.highlights': { file: 'states/states.json', text: '41 highlights', vars: { n: '41' } },
+  'nr.end.highlight': { file: 'build/DATA.md', text: '1 highlight' },
+  'nr.end.note': { file: 'build/DATA.md', text: '1 note' },
+  'nr.end.hours': { file: 'states/states.json', text: '9 hours listened', vars: { n: '9' } },
+  'nr.end.hour': { file: 'build/DATA.md', text: '1 hour listened' },
+  'nr.end.share': { file: 'build/DATA.md', text: 'share: finished moby-dick', vars: { title: 'moby-dick' } },
+}
+function sourcedExactly(key: string, en: string): boolean {
+  const source = S6_SOURCES[key]
+  if (!source) return false
+  const filled = en.replace(/\{(\w+)\}/g, (whole, name: string) => source.vars?.[name] ?? whole)
+  // 'chapter {n}' is the action of the phone's late line: its source is the whole line, which ends with the row.
+  const fits = filled === source.text || (key === 'nr.place.chapter' && source.text.endsWith(` · ${filled}`))
+  return fits && readFileSync(resolve(pkg, source.file), 'utf8').toLowerCase().includes(source.text)
+}
+
 describe('the new reader’s copy rows', () => {
   it('reads the package’s copy list', () => {
     expect(packageCopy().size).toBeGreaterThan(100)
@@ -63,7 +92,7 @@ describe('the new reader’s copy rows', () => {
       const unit = /% of (\w+)$/.exec(en)?.[1]
       const unitForm = form && unit && unit !== 'chapter' && rules.includes(`"of ${unit}"`)
         ? new RegExp(form.source.replace(new RegExp(`of ${unit}\\$$`), 'of chapter$')) : null
-      const listed = copy.has(en) || spec.includes(en) || formListed(form) || formListed(unitForm)
+      const listed = copy.has(en) || spec.includes(en) || formListed(form) || formListed(unitForm) || sourcedExactly(key, en)
       if (!listed) missing.push(`${key}: "${row.en}"`)
     }
     expect(missing, 'nr. rows whose English is not in the copy list').toEqual([])

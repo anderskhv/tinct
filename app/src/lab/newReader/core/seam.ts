@@ -55,6 +55,8 @@ export interface NrSeam {
   quizAtEnd?: boolean
   /** S7: a block drawn before the chapter head (a part's title, a biblical book's half-title). */
   headBefore?: (chapterNumber: number, measuring: boolean) => ReactNode
+  /** Later slices: anything after a chapter end in the margin reader (S6's The End sheet after the last chapter). */
+  endExtra?: (chapterNumber: number | undefined) => ReactNode
 }
 
 /** The props production's chapter heading takes (LabChapterHeading.tsx); the new head takes the same. */

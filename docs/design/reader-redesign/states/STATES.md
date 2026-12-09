@@ -2376,7 +2376,7 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F039", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"cloudPlace": {"chapter": 4, "paragraph": 6, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": "hang"}, "scroll": {"paragraph": 1, "top": -133}}}
+{"id": "F039", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"cloudPlace": {"chapter": 4, "paragraph": 6, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": "hang"}, "scroll": {"chapter": 4, "paragraph": 1, "top": -133}}}
 ```
 
 <a id="f040"></a>
@@ -3067,7 +3067,7 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F052", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "scroll": {"paragraph": 1, "top": -133}, "lastReadAt": "2026-12-05T20:00:00Z"}}
+{"id": "F052", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "scroll": {"chapter": 4, "paragraph": 1, "top": -133}, "lastReadAt": "2026-12-05T20:00:00Z"}}
 ```
 - Guest returning to a book: no sheet opens; the book opens at the place (../DESIGN-RULES.md 15.x).
 - `lastReadAt`: this device last read two days before the fixture's clock, which is what makes the welcome-back line due (production `welcomeBackDue`, app/src/lab/labSavePlace.ts:126).
@@ -19833,7 +19833,7 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F302", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 2}, "readingTime": [{"day": "2026-11-14", "bookId": "moby-dick", "read": 7200, "listen": 16200}, {"day": "2026-12-07", "bookId": "moby-dick", "read": 7200, "listen": 16200}], "finished": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136], "now": "2026-12-07T10:00:00Z", "marks": "moby-whole-book", "scroll": {"paragraph": 2, "top": -344}}}
+{"id": "F302", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 2}, "readingTime": [{"day": "2026-11-14", "bookId": "moby-dick", "read": 7200, "listen": 16200}, {"day": "2026-12-07", "bookId": "moby-dick", "read": 7200, "listen": 16200}], "finished": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136], "now": "2026-12-07T10:00:00Z", "marks": "moby-whole-book", "scroll": {"chapter": 136, "paragraph": 2, "top": -344}}}
 ```
 - Chapter 136 is the Epilogue, the last chapter of Moby-Dick (135 numbered chapters plus the Epilogue). Check the number against the edition file.
 - The set `moby-whole-book` holds 41 highlights and 12 notes; the listen seconds in `readingTime` add up to 9 hours.

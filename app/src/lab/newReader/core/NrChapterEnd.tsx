@@ -13,7 +13,7 @@ import { labCurrentPath, labSignInHref } from '../../labAccountPrompt'
 import type { NrChapterEndProps } from './seam'
 import { useMarginPhone } from '../../marginPhone/marginPhoneContext'
 
-export function NrChapterEnd({ hasNext, busy = false, measuring = false, recap = true, onContinue, onDiscuss }: NrChapterEndProps) {
+export function NrChapterEnd({ chapterNumber, hasNext, busy = false, measuring = false, recap = true, onContinue, onDiscuss }: NrChapterEndProps) {
   const seam = useNewReaderSeam()
   const t = useReaderText()
   const facing = !!seam?.nextFacing && (seam.layout === 'spread' || seam.layout === 'compare')
@@ -50,5 +50,6 @@ export function NrChapterEnd({ hasNext, busy = false, measuring = false, recap =
         onClick={event => { if (measuring) { event.preventDefault(); return } event.currentTarget.href = labSignInHref('create', labCurrentPath(), 'save_place') }}
       >{accountLink}</a></p>
     </div>}
+    {!measuring && seam?.endExtra?.(chapterNumber)}
   </section>
 }
