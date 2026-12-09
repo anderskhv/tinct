@@ -154,7 +154,14 @@
   {
    "name": "margin note 1",
    "selector": "[data-testid=\"nr-margin-note\"][data-number=\"1\"]",
-   "text": "1 explain hypos: an old word for low spirits"
+   "text": "1 explain hypos: an old word for low spirits",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {
+    "dy": -2
+   }
   },
   {
    "name": "\"Ask\" on the selection bar",
