@@ -1,0 +1,270 @@
+{
+ "frame": "F301",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the fixture theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "y": 17,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar (ERRATA: the edition’s title for the unit)",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Epilogue — The Drama’s Done",
+   "box": {
+    "y": 17.5,
+    "height": 21
+   }
+  },
+  {
+   "name": "edition in the top bar",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "· original · 1851 ∨",
+   "box": {
+    "y": 18.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the book",
+   "selector": "[data-testid=\"nr-book\"]",
+   "box": {
+    "x": 64,
+    "y": 97,
+    "width": 1312,
+    "height": 720
+   }
+  },
+  {
+   "name": "left page",
+   "selector": "[data-testid=\"nr-page-left\"]",
+   "box": {
+    "x": 64,
+    "y": 97,
+    "width": 656,
+    "height": 720
+   }
+  },
+  {
+   "name": "right page",
+   "selector": "[data-testid=\"nr-page-right\"]",
+   "box": {
+    "x": 720,
+    "y": 97,
+    "width": 656,
+    "height": 720
+   }
+  },
+  {
+   "name": "left running head",
+   "selector": "[data-testid=\"nr-running-head-left\"]",
+   "text": "moby-dick",
+   "box": {
+    "x": 64,
+    "y": 133,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "left folio",
+   "selector": "[data-testid=\"nr-folio-left\"]",
+   "text": "624",
+   "box": {
+    "x": 64,
+    "y": 772,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "progress line",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "100% of book",
+   "box": {
+    "x": 0,
+    "y": 852,
+    "width": 1440,
+    "height": 18
+   }
+  },
+  {
+   "name": "text region 1",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 138,
+    "y": 167,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "text region 2",
+   "selector": "[data-testid=\"nr-text\"]",
+   "index": 1,
+   "box": {
+    "x": 770,
+    "y": 167,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "The End",
+   "selector": "[data-testid=\"nr-end-page\"]",
+   "box": {
+    "x": 770,
+    "y": 167,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "the bar is lit",
+   "selector": "[data-testid=\"nr-header\"]",
+   "attrs": {
+    "data-quiet": "false"
+   }
+  },
+  {
+   "name": "Aa in the header",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa"
+  },
+  {
+   "name": "t in the header, with its name (rule 17.2)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "the header play control draws ▶",
+   "selector": "[data-testid=\"nr-header-play\"]",
+   "attrs": {
+    "data-state": "play"
+   }
+  },
+  {
+   "name": "\"THE END\" in spaced capitals",
+   "selector": "[data-testid=\"nr-end-page\"] [data-testid=\"nr-end-heading\"]",
+   "text": "THE END",
+   "domText": "The end",
+   "style": {
+    "font-size": "30px",
+    "letter-spacing": "9.6px",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "y": 313.75
+   }
+  },
+  {
+   "name": "the full title in italic",
+   "selector": "[data-testid=\"nr-end-page\"] [data-testid=\"nr-end-book\"]",
+   "text": "Moby-Dick; or, The Whale",
+   "style": {
+    "font-style": "italic"
+   },
+   "box": {
+    "y": 388.75
+   }
+  },
+  {
+   "name": "the dates",
+   "selector": "[data-testid=\"nr-end-page\"] [data-testid=\"nr-end-dates\"]",
+   "text": "begun 14 November · finished 7 December",
+   "style": {
+    "font-style": "italic",
+    "font-size": "16px",
+    "color": "token:nr-meta"
+   }
+  },
+  {
+   "name": "the counts (ERRATA: 136 chapters, the edition’s contents)",
+   "selector": "[data-testid=\"nr-end-page\"] [data-testid=\"nr-end-counts\"]",
+   "text": "136 chapters · 41 highlights · 12 notes · 9 hours listened",
+   "style": {
+    "font-size": "14px",
+    "color": "token:nr-meta"
+   }
+  },
+  {
+   "name": "\"summary of the book\"",
+   "selector": "[data-testid=\"nr-end-page\"] [data-testid=\"nr-end-action\"][data-action=\"summary\"]",
+   "text": "summary of the book",
+   "domText": "Summary of the book",
+   "style": {
+    "color": "token:nr-accent"
+   }
+  },
+  {
+   "name": "\"share: finished Moby-Dick\"",
+   "selector": "[data-testid=\"nr-end-page\"] [data-testid=\"nr-end-action\"][data-action=\"share\"]",
+   "text": "share: finished Moby-Dick",
+   "domText": "Share: finished Moby-Dick",
+   "style": {
+    "color": "token:nr-accent"
+   }
+  },
+  {
+   "name": "\"back to the library\"",
+   "selector": "[data-testid=\"nr-end-page\"] [data-testid=\"nr-end-action\"][data-action=\"library\"]",
+   "text": "back to the library",
+   "domText": "Back to the library",
+   "style": {
+    "color": "token:nr-accent"
+   }
+  },
+  {
+   "name": "no quiz (rule 15.10)",
+   "selector": "[data-testid=\"nr-chapter-end-quiz\"]",
+   "count": 0
+  }
+ ],
+ "accept": []
+}

@@ -1,0 +1,108 @@
+{
+ "frame": "F101",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the fixture theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "1 · Loomings ∨",
+   "box": {
+    "x": 119.75,
+    "y": 57.5,
+    "width": 125.5,
+    "height": 27
+   }
+  },
+  {
+   "name": "progress line",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "page 2 of 20 · 5% of chapter",
+   "box": {
+    "x": 0,
+    "y": 801,
+    "width": 390,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 627
+   }
+  },
+  {
+   "name": "t in the top bar, with its name (rule 17.2)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "no Aa on the phone (rule 7.2)",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "count": 0
+  },
+  {
+   "name": "the top bar play control draws ▶",
+   "selector": "[data-testid=\"nr-header-play\"]",
+   "attrs": {
+    "data-state": "play"
+   }
+  },
+  {
+   "name": "the shared passage in the full soft-ochre stroke (R-153)",
+   "selector": "[data-testid=\"nr-mark\"][data-kind=\"highlight\"]",
+   "count": 1
+  },
+  {
+   "name": "nothing else is open",
+   "selector": "[data-testid=\"nr-card\"]",
+   "count": 0
+  },
+  {
+   "name": "no margin numbers on the phone (rule 7.4)",
+   "selector": "[data-testid=\"nr-margin-number\"]",
+   "count": 0
+  }
+ ],
+ "accept": []
+}
