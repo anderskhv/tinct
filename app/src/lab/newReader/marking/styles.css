@@ -293,10 +293,10 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-left { text-align: right; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-right { text-align: left; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-mine { color: var(--nr-note-mine); }
-/* In the notes column a new AI card stands in its line's place: its number and line step aside (F096); a saved card
-   opened again keeps its number beside it (F089, LabApp passes no open id for it). Morning review: the two pictures differ. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-note.is-ai.is-open { opacity: 0; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-number.is-ai.is-open { visibility: hidden; }
+/* In the notes column an open AI card covers its line's words (F089: the number stays beside the card); a new card
+   stands in its line's place, number and all (F096). Morning review: the two pictures differ on the number. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-note.is-ai.is-open :is(.nr-margin-note-label, .nr-margin-note-text) { opacity: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes :is(.nr-margin-note, .nr-margin-number).is-ai.is-open.is-new { opacity: 0; }
 /* An AI card's number is lit while its card is open, a new card's once its answer is saved (rule 5.5a, R-110; F095). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-ai.is-open { color: var(--nr-note-ai-open); }
 /* A hit area one line high and 44px wide, centred on the figure (designer default, measurements.md § 4). */

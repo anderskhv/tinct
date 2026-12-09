@@ -48,7 +48,7 @@ function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>,
 
 /** `bare`: the phone held sideways has room for the numbers only (F026, F027): each number level with its passage,
  * 30px right of the sheet. */
-export function NrMarginNotes({ items, onOpen, openId, bare = false }: { items: readonly NrMarginNoteItem[]; onOpen: (id: string) => void; openId?: string | null; bare?: boolean }) {
+export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = false }: { items: readonly NrMarginNoteItem[]; onOpen: (id: string) => void; openId?: string | null; /** S4: the open card is a new AI card, not one opened again (F096). */ openNew?: boolean; bare?: boolean }) {
   const [placed, setPlaced] = useState<Map<string, Placed>>(new Map())
   const key = items.map(item => `${item.id}:${item.number}:${item.chapterNumber}:${item.paragraphIndex}:${item.fromWord}:${item.text.length}`).join(',')
   useLayoutEffect(() => {
@@ -108,15 +108,15 @@ export function NrMarginNotes({ items, onOpen, openId, bare = false }: { items: 
         const at = placed.get(item.id)
         // A note outside the window is not compared (it has no place a picture could show), nor a new AI card's line
         // while that card stands in its place (F096).
-        const shown = !!at && at.top < window.innerHeight && at.top > -200 && !(openId === item.id && item.kind === 'ai')
+        const shown = !!at && at.top < window.innerHeight && at.top > -200 && !(openId === item.id && item.kind === 'ai' && openNew)
         if (bare) return (
-          <button type="button" key={item.id} className={`nr-margin-number is-right is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}`}
+          <button type="button" key={item.id} className={`nr-margin-number is-right is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}${openId === item.id && openNew ? ' is-new' : ''}`}
             data-testid="nr-margin-number" data-number={item.number} data-kind={item.kind} data-compare={shown ? 'anchored' : undefined} data-anchor={item.id}
             style={at ? { left: at.left, top: at.top + 7 } : { left: 0, top: -9999, visibility: 'hidden' }}
             onClick={() => onOpen(item.id)}>{item.number}</button>
         )
         return (
-          <button type="button" key={item.id} className={`nr-margin-note is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}`}
+          <button type="button" key={item.id} className={`nr-margin-note is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}${openId === item.id && openNew ? ' is-new' : ''}`}
             data-testid="nr-margin-note" data-number={item.number} data-kind={item.kind} data-compare={shown ? 'anchored' : undefined} data-anchor={item.id}
             style={at ? { top: at.top, left: at.left, width: at.width } : { top: -9999, left: 0, width: 300, visibility: 'hidden' }}
             onClick={() => onOpen(item.id)}>
