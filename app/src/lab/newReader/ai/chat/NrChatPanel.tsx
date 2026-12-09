@@ -27,8 +27,15 @@ import { composerKey, cutQuote, lastQuestion } from '../../../../../public/lab/c
 import { NrChatField } from './NrChatField'
 import { nrChatFailureLine, nrChatNoticeKind, nrDictationNotice } from './notices'
 import { readerCopyAiKeyFor } from '../../../../i18n/readerCopyAi'
+import { NrAiFailureLine, NrGuestLimitLine } from '../states/NrQuietLine'
+import { nrOfflineNotice, nrReadOnline } from '../states/nrAiNotice'
+import { nrGuestLimited, nrGuestLimitHrefs, nrKeepQuestion, nrTakeKeptQuestion } from '../states/nrGuestLimit'
+import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
 
-export type NrChatPanelProps = ComponentProps<typeof LabAskPane>
+export type NrChatPanelProps = ComponentProps<typeof LabAskPane> & {
+  /** The reader's account as the new chat needs it (LabApp): the allowance row (N-35) and a guest's limit (N-34). */
+  nrAccount?: { signedIn: boolean; bookId: string; getToken: () => Promise<string | null | undefined> }
+}
 
 /** The desktop panel's width when it opens (N-32). */
 export const NR_CHAT_WIDTH = 440
@@ -103,7 +110,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
     turns, typedLoading, typedStatus = null, draft, onDraftChange, onSubmit, onMic, onVoiceMode, onRetry, notice, onDone,
     dictationState = 'idle', conversationState, onStopVoice, composerPlaceholder, inputRef, historyStatus = 'ready',
     focusTurnId, minimized: minimizedProp, onMinimizedChange, desktopCompanion, phoneSheet = false, embeddedPhoneCard = false,
-    onKeyboardOpenChange, attachment, onRemoveAttachment,
+    onKeyboardOpenChange, attachment, onRemoveAttachment, nrAccount,
   } = props
   const t = useReaderText()
   // Production's lines (dictation, an answer's failure) in the reader's language (readerCopyAi.ts).
@@ -143,6 +150,34 @@ export function NrChatPanel(props: NrChatPanelProps) {
   const failedHere = !!answerNotice && !typedLoading && lastTurn?.role === 'user'
   const [localError, setLocalError] = useState<string | null>(null)
   useEffect(() => { if (draft.trim()) setLocalError(null) }, [draft])
+
+  // ── Offline (N-37): the thread stays readable, the field is disabled, one line says why (F269) ──
+  const [online, setOnline] = useState(nrReadOnline)
+  useEffect(() => {
+    const update = () => setOnline(nrReadOnline())
+    window.addEventListener('online', update)
+    window.addEventListener('offline', update)
+    return () => { window.removeEventListener('online', update); window.removeEventListener('offline', update) }
+  }, [])
+
+  // ── The allowance where the reader asks (N-35; F284–F286): the row when low; used up, the paused line and top-ups
+  //    in place of the field ──
+  const allowance = useNrAllowance({ signedIn: !!nrAccount?.signedIn, getToken: nrAccount?.getToken })
+  const usedUp = allowance?.state === 'used_up'
+
+  // ── A guest's eleventh action (N-34; F278): the question stays in the field, unsent, and the line offers an account;
+  //    after sign-in the kept question is sent once ──
+  const keptKey = `chat:${nrAccount?.bookId ?? seam?.bookId ?? ''}`
+  const [guestLimited, setGuestLimited] = useState(false)
+  const sentKept = useRef(false)
+  useEffect(() => {
+    if (!nrAccount?.signedIn || sentKept.current) return
+    sentKept.current = true
+    const kept = nrTakeKeptQuestion(keptKey)
+    if (kept) onSubmit(kept)
+    // Once, when chat opens signed in.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nrAccount?.signedIn])
 
   // ── Keep the newest line in view: open at the end; a sent question is brought into view if it would fall below ──
   const threadRef = useRef<HTMLDivElement | null>(null)
@@ -199,6 +234,11 @@ export function NrChatPanel(props: NrChatPanelProps) {
     const value = draft.trim()
     if (!value) { setLocalError(t('card.followPlaceholder')); return }
     setLocalError(null)
+    if (nrAccount && !nrAccount.signedIn && nrGuestLimited(false)) {
+      nrKeepQuestion(keptKey, value)
+      setGuestLimited(true)
+      return
+    }
     onSubmit(value)
   }
 
@@ -256,6 +296,10 @@ export function NrChatPanel(props: NrChatPanelProps) {
     : answerNotice && !failedHere
       ? <p className="nr-chat-quiet is-under-field" data-testid="nr-notice" data-notice={nrChatNoticeKind(answerNotice)}><i>{say(answerNotice)}</i></p>
       : localError ? <p className="nr-chat-quiet is-under-field"><i>{localError}</i></p> : null
+  const hrefs = guestLimited ? nrGuestLimitHrefs() : null
+  const stateLine = !online
+    ? <NrAiFailureLine notice={nrOfflineNotice('chat')} place="chat" />
+    : hrefs ? <NrGuestLimitLine createHref={hrefs.create} signInHref={hrefs.signIn} place="chat" /> : null
 
   const field = <NrChatField
     testId="nr-chat-input" micTestId="nr-chat-mic" big
@@ -268,18 +312,21 @@ export function NrChatPanel(props: NrChatPanelProps) {
     // Return sends in every layout, as in the cards' fields (shift-Return breaks the line).
     composerKey={(event, emptyField) => composerKey(event, { phone: false, empty: emptyField })}
     onFocusChange={open => onKeyboardOpenChange?.(open)}
-    disabled={typedLoading}
+    disabled={typedLoading || !online}
+    offline={!online}
+    kept={guestLimited}
     attachment={attachment ? { text: cutQuote(attachment.text), onRemove: onRemoveAttachment } : null}
   />
 
   const body = <section ref={panelRef} className={`nr-chat${phone ? ' is-phone' : ' is-desktop'}${empty ? ' is-empty' : ' has-thread'}`}
-    data-testid="nr-chat" aria-label={t('menu.chat')}>
+    data-testid="nr-chat" data-allowance={allowance?.state} aria-label={t('menu.chat')}>
     {phone && <div className="nr-chat-grab" aria-hidden="true"><span /></div>}
     {head}
     {thread}
     <div className="nr-chat-foot">
-      {field}
-      {footNotice}
+      <NrAllowanceBlock allowance={allowance} getToken={nrAccount?.getToken} place="chat" />
+      {!usedUp && field}
+      {stateLine ?? footNotice}
     </div>
   </section>
 
