@@ -2,7 +2,8 @@
    line)", "Card: explain", "Card: ask", "Card: define", "Cards: evaluate, counterpoint", § 2 and § 3. */
 
 /* ── The shell ─────────────────────────────────────────────────────────────────────────────────────────────── */
-[data-new-reader="1"] .nr-card {
+/* S4's cards only: S3's note card shares the class names and keeps its own rules (Q-S4-22; F084). */
+[data-new-reader="1"] .nr-card:not(.nr-note-card) {
   position: fixed;
   box-sizing: border-box;
   font-family: var(--nr-font-book);
@@ -15,9 +16,9 @@
   -webkit-user-select: text;
   user-select: text;
 }
-[data-new-reader="1"] .nr-card *,
-[data-new-reader="1"] .nr-card *::before,
-[data-new-reader="1"] .nr-card *::after { box-sizing: border-box; }
+[data-new-reader="1"] .nr-card:not(.nr-note-card) *,
+[data-new-reader="1"] .nr-card:not(.nr-note-card) *::before,
+[data-new-reader="1"] .nr-card:not(.nr-note-card) *::after { box-sizing: border-box; }
 
 /* On a page: under or over its line (rule 5.6, M-14), with the arrow on the edge that faces it. */
 [data-new-reader="1"] .nr-card.is-page {
@@ -30,7 +31,7 @@
   transform-origin: var(--nr-arrow-x, 40px) 0;
 }
 [data-new-reader="1"] .nr-card.is-page[data-side="above"] { transform-origin: var(--nr-arrow-x, 40px) 100%; }
-[data-new-reader="1"] .nr-card-arrow {
+[data-new-reader="1"] .nr-card:not(.nr-note-card) > .nr-card-arrow {
   position: absolute;
   left: var(--nr-arrow-x, 40px);
   width: 12px;
@@ -120,7 +121,7 @@
 [data-new-reader="1"][data-eink="true"] :is(.nr-card, .nr-card-scrim) { animation: none; }
 
 /* ── The label row: "⁂ primer", "explain", × ─────────────────────────────────────────────────────────────── */
-[data-new-reader="1"] .nr-card-head {
+[data-new-reader="1"] .nr-card:not(.nr-note-card) .nr-card-head {
   display: flex;
   align-items: baseline;
   font: 400 var(--nr-type-label-size) var(--nr-font-book);
@@ -129,7 +130,7 @@
   font-variant: small-caps;
   color: var(--nr-meta);
 }
-[data-new-reader="1"] .nr-card-label { text-transform: lowercase; }
+[data-new-reader="1"] .nr-card:not(.nr-note-card) .nr-card-label { text-transform: lowercase; }
 [data-new-reader="1"] .nr-card-label-mark {
   margin-right: .55em;
   font-size: 14px;
@@ -253,7 +254,7 @@
 
 /* ── The page under an open card (rule 5.6, M-15): furniture and text fade to .78; the card's passage does not ── */
 [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: opacity 200ms ease-out; }
-[data-new-reader="1"] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"])):has(:is(.nr-card.is-page, .nr-card.is-panel)) :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { opacity: .78; }
+[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"])) :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { opacity: .78; }
 @media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: none; } }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: none; }
 
@@ -266,7 +267,9 @@
 [data-new-reader="1"] .nr-card-question { color: var(--nr-meta); }
 [data-new-reader="1"] .nr-card-quote { padding-left: 10px; border-left: 2px solid #d9cfbb; color: #5c5447; }
 [data-new-reader="1"][data-theme="dark"] .nr-card-quote { border-left-color: rgba(255,255,255,.16); color: var(--nr-meta); }
-[data-new-reader="1"] .nr-card-question + .nr-card-answer { margin-top: 6px; }
+/* The answer follows its question at once on a page or sheet, 7px under it in the notes column (reference .cb p, .mc7 .cb p; F103, F105). */
+[data-new-reader="1"] .nr-card-question + .nr-card-answer { margin-top: 0; }
+[data-new-reader="1"] .nr-card.is-column .nr-card-question + .nr-card-answer { margin-top: 7px; }
 [data-new-reader="1"] .nr-card-thread { margin-top: 4px; }
 
 /* Evaluate's sources (F095). */
@@ -283,7 +286,7 @@
 
 /* Define (measurements.md "Card: define"): the word, then the senses; the one that fits the passage first. */
 [data-new-reader="1"] .nr-card-head.is-bare { justify-content: flex-end; }
-[data-new-reader="1"] .nr-card-answer.is-define { margin-top: 0; }
+[data-new-reader="1"] .nr-card-answer.is-define { margin-top: 6px; } /* 6px under the × row, as every card (F091–F093) */
 [data-new-reader="1"] .nr-define-word { margin-bottom: 6px; font: 500 19px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
 [data-new-reader="1"] .nr-define-sense { margin-top: 6px; line-height: 1.38; color: #4a443a; }
 [data-new-reader="1"] .nr-define-sense.is-here { color: var(--nr-ink); }
@@ -292,3 +295,10 @@
 [data-new-reader="1"][data-theme="dark"] .nr-define-sense { color: var(--nr-meta); }
 [data-new-reader="1"][data-theme="dark"] .nr-define-sense.is-here { color: var(--nr-ink); }
 [data-new-reader="1"] .nr-card.is-column .nr-define-word { color: var(--nr-ink-note); }
+
+/* The wait in a card on a page or sheet (F108: the dots' line is 33px, the field 10px under it; F094: the status line
+   under them in the answer's size, 16.5px/1.47). The notes column keeps part c's smaller wait. */
+[data-new-reader="1"] .nr-card:not(.is-column) .nr-wait-dots { height: 33px; }
+[data-new-reader="1"] .nr-card:not(.is-column) .nr-wait-line { margin: 5px 0 0; font-size: 16.5px; line-height: 1.47; }
+/* A question on its way: the dots follow it at once (F110: question, then the dots, no gap). */
+[data-new-reader="1"] .nr-card:not(.is-column) .nr-card-question + .nr-wait { margin-top: 0; }

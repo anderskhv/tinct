@@ -18,10 +18,14 @@
 /* The spread's room is dark: its scrims are the ones measurements.md gives for the spread (F112, F156; prep-s2 Q4). */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-scrim.is-panel { background: rgba(0,0,0,.28); }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-scrim.is-menu { background: rgba(10,10,8,.2); }
-/* Phone: the drop (contents, the t menu) dims the page under the bar, never the bar (rule 7.7). */
-[data-new-reader="1"] :is(.nr-scrim, .nr-catcher).is-drop { top: calc(var(--nr-safe-top) + 42px); z-index: 39; }
+/* Phone: the drop (contents, the t menu) dims the page under the bar, never the bar (rule 7.7). Phone panels stand over the
+   reader's bottom chrome (z 180, the foot), as the frames draw them (F113, F165): the drop's scrim 181, the drop 182,
+   the bar over the drop while one is open (183: the drop's shadow never falls on the bar, rule 9.2c), a card's scrim
+   184 over the bar, the card 185. */
+[data-new-reader="1"] :is(.nr-scrim, .nr-catcher).is-drop { top: calc(var(--nr-safe-top) + 42px); z-index: 181; }
+[data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.is-phone { z-index: 183; }
 /* Phone: a bottom card dims page and bar under one scrim (rule 7.7; R-081). */
-[data-new-reader="1"] :is(.nr-scrim, .nr-catcher).is-sheet { top: 0; z-index: 61; }
+[data-new-reader="1"] :is(.nr-scrim, .nr-catcher).is-sheet { top: 0; z-index: 184; }
 [data-new-reader="1"] .nr-scrim.is-sheet { background: var(--nr-scrim-sheet); }
 [data-new-reader="1"] .nr-scrim.is-drop { background: var(--nr-scrim-sheet); }
 [data-new-reader="1"] .nr-catcher { background: transparent; }
@@ -47,39 +51,43 @@
 
 /* ── The bar while a panel is open (measurements.md "Desktop header": F111, F112, F146, F155) ───────────────────── */
 
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop { color: var(--nr-chrome-open); }
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > *) { color: var(--nr-chrome-open); }
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop { color: var(--nr-chrome-open); }
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > *) { color: var(--nr-chrome-open); }
 /* A panel from the title line (contents, search, notes, reading now, the edition panel): the rest steps back to .55. */
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel-layer[data-nr-from="line"] .nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > *):not([aria-expanded="true"]) { opacity: .55; }
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="line"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > *):not([aria-expanded="true"]) { opacity: .55; }
 /* A panel from the icons (Aa, t, and every panel under them): the line keeps .85, the icons step back to .55. */
 /* The line as a whole steps back to .55 (the reference draws .trig at .55: F146, F147), its parts keep their own. */
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel-layer[data-nr-from="icons"] .nr-panel.is-desktop) .nr-header.is-desktop .nr-header-line { opacity: .55; }
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel-layer[data-nr-from="icons"] .nr-panel.is-desktop) .nr-header.is-desktop .nr-header-title { opacity: 1; }
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel-layer[data-nr-from="icons"] .nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-chapter, .nr-header-edition) { opacity: .85; }
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel-layer[data-nr-from="icons"] .nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-back, .nr-header-icons > *):not([aria-expanded="true"]) { opacity: .55; }
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-line { opacity: .55; }
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-title { opacity: 1; }
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-chapter, .nr-header-edition) { opacity: .85; }
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-icons > *):not([aria-expanded="true"]) { opacity: .55; }
 /* The open bar's own shadow falls on the page beside the panel (measurements.md "Desktop header": --nr-sh-header-open);
    the panel lies above the bar, so the shadow never shows between bar and panel (rule 9.2c). */
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop { box-shadow: var(--nr-sh-header-open); }
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop.is-desktop { box-shadow: var(--nr-sh-header-open); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-panel.is-desktop { z-index: 61; }
 /* The control whose panel is open: ink. */
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop [aria-expanded="true"] { color: var(--nr-ink); opacity: 1; }
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop [aria-expanded="true"] { color: var(--nr-ink); opacity: 1; }
 /* The phone: the open pill and the open t are ringed (F113, F157); the bar stays the page's paper. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] { background: var(--nr-paper); box-shadow: 0 0 0 1px rgba(32,26,19,.18); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t[aria-expanded="true"]::before {
+[data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] { background: var(--nr-bubble-pill); box-shadow: none; } /* F116 */
+/* Only while the t menu itself drops from the bar (F157); a card opened from it leaves the t plain (F152–F154, F165, F166). */
+[data-new-reader="1"][data-nr-open~="drop"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t[aria-expanded="true"]::before {
   content: ''; position: absolute; inset: -3px -11px; border-radius: var(--nr-r-pill);
   background: var(--nr-paper); box-shadow: 0 0 0 1px rgba(32,26,19,.18); z-index: -1;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t { z-index: 0; }
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-phone.is-drop) .nr-header.is-phone { opacity: 1; background: var(--nr-paper); }
+[data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.is-phone { opacity: 1; background: var(--nr-paper); }
 
 /* ── Phone panels: the drop under the bar and the bottom card (rules 7.5, 7.6; measurements § 3) ───────────────── */
 
 [data-new-reader="1"] .nr-panel.is-phone { position: fixed; left: 0; right: 0; color: var(--nr-ink); font: 15px/1.4 var(--nr-font-ui); }
-[data-new-reader="1"] .nr-panel.is-drop { top: calc(var(--nr-safe-top) + 42px); z-index: 40; background: var(--nr-paper); }
-[data-new-reader="1"] .nr-panel.is-drop.is-full { bottom: 0; border-radius: 0; box-shadow: 0 -1px 0 var(--nr-panel-line); }
+[data-new-reader="1"] .nr-panel.is-drop { top: calc(var(--nr-safe-top) + 42px); z-index: 182; background: var(--nr-paper); }
+[data-new-reader="1"] .nr-panel.is-drop.is-full { bottom: 0; border-radius: 0; box-shadow: none; }
+/* The full page's hairline under the bar (F113, F312), drawn in the bar's last row, which stands over the drop. */
+[data-new-reader="1"][data-nr-open~="full"] .lab.lab[data-new-reader="1"] .nr-header.is-phone { box-shadow: inset 0 -1px 0 var(--nr-panel-line); }
 [data-new-reader="1"] .nr-panel.is-drop:not(.is-full) { border-radius: 0 0 var(--nr-r-sheet-tool) var(--nr-r-sheet-tool); box-shadow: 0 22px 34px rgba(0,0,0,.16); }
 [data-new-reader="1"] .nr-panel.is-sheet {
-  bottom: 0; z-index: 62; max-height: 70vh; overflow: auto;
+  bottom: 0; z-index: 185; max-height: 70vh; overflow: auto;
   background: var(--nr-sheet); border-radius: var(--nr-r-sheet-tool) var(--nr-r-sheet-tool) 0 0; box-shadow: var(--nr-sh-sheet);
   padding-bottom: 26px;
 }
@@ -110,6 +118,7 @@
   flex: 1; min-width: 0; border: 0; background: none; outline: none; padding: 0;
   font: 400 18px var(--nr-font-book); color: var(--nr-ink); caret-color: var(--nr-ink);
 }
+[data-new-reader="1"] .nr-c .nr-c-field input:focus-visible { outline: none; }
 [data-new-reader="1"] .nr-c-field input::placeholder { font-style: italic; font-size: 17px; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-c-field input::-webkit-search-cancel-button { display: none; }
 [data-new-reader="1"] .nr-c-lst {
@@ -129,10 +138,10 @@
 [data-new-reader="1"] .nr-c-ld { flex: 1 1 20px; min-width: 20px; margin: 0 8px; border-bottom: 1.5px dotted rgba(106,98,86,.5); transform: translateY(-4px); }
 [data-new-reader="1"] .nr-c-fo { flex: 0 0 auto; font-size: .94em; font-variant-numeric: oldstyle-nums tabular-nums; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-c-ck { margin-left: 8px; font: 500 12.5px var(--nr-font-ui); color: var(--nr-tick); flex: none; }
-[data-new-reader="1"] .nr-c-mk { flex: none; margin-left: 8px; display: inline-flex; color: var(--nr-note-mine); opacity: .85; transform: translateY(-1px); }
+[data-new-reader="1"] .nr-c-mk { flex: none; margin-left: 8px; display: inline-flex; color: #a67c12; /* in both themes (measurements: Percent read, F111, F112, F114) */ opacity: .85; transform: translateY(-1px); }
 [data-new-reader="1"] .nr-c-dash { width: 20px; height: 9px; }
 [data-new-reader="1"] .nr-c-row.is-read .nr-c-no { color: var(--nr-ink); }
-[data-new-reader="1"] .nr-c-row.is-read .nr-c-fo { color: var(--nr-note-margin); }
+[data-new-reader="1"] .nr-c-row.is-read .nr-c-fo { color: #a39b8b; } /* in both themes (measurements: folio of a read row, F111, F112, F114) */
 [data-new-reader="1"] .nr-c-row.is-read .nr-c-ld { border-bottom-color: rgba(106,98,86,.25); }
 [data-new-reader="1"] .nr-c-row.is-current::before {
   content: ''; position: absolute; left: -14px; top: 50%; margin-top: -6px; width: 3px; height: 14px; border-radius: 2px; background: var(--nr-accent);
@@ -152,7 +161,7 @@
 }
 
 /* Search (DESIGN-RULES.md 10.3; measurements.md "Contents panel: search") */
-[data-new-reader="1"] .nr-c-scope { display: flex; gap: 22px; margin: 4px 0 0; padding-bottom: 12px; font: 400 14px var(--nr-font-book); letter-spacing: .16em; font-variant: small-caps; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c-scope { display: flex; gap: 22px; margin: 4px 0 0; padding-bottom: 10px; font: 400 14px var(--nr-font-book); letter-spacing: .16em; font-variant: small-caps; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-c-scope-item { padding-bottom: 5px; line-height: normal; }
 [data-new-reader="1"] .nr-c-scope-item.is-on { color: var(--nr-ink); box-shadow: inset 0 -1.5px 0 var(--nr-accent); }
 [data-new-reader="1"] .nr-c-shd { display: flex; align-items: baseline; margin: 18px 0 4px; font: 400 13px var(--nr-font-book); letter-spacing: .22em; text-transform: uppercase; color: var(--nr-meta); }
@@ -188,11 +197,21 @@
 [data-new-reader="1"] .nr-c.is-phone .nr-c-switch { height: 46px; padding: 0 12px 0 22px; gap: 22px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-tab.is-on::after { bottom: -13.5px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-switch.is-search { padding: 0 12px 0 18px; gap: 12px; }
+/* The phone's search row (F314): the ← in the meta grey, the field 29px after it. */
+[data-new-reader="1"] .nr-c.is-phone .nr-c-switch.is-search .nr-c-back { color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-switch.is-search .nr-c-field { margin-left: 17px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-field input { font-size: 16.5px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-c-lst { top: 46px; padding: 0 22px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-lst {
+  top: 46px; padding: 0 22px;
+  /* The phone page ends its list a row above the window's foot (F113, F116: chapter 16 is the last row drawn). */
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 68px), transparent calc(100% - 56px));
+  mask-image: linear-gradient(#000 calc(100% - 68px), transparent calc(100% - 56px));
+}
 [data-new-reader="1"] .nr-c.is-phone .nr-c-lin { padding-bottom: 134px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-row { height: 33.5px; padding: 8px 0 0; font-size: 17.5px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-c-row:is(.is-read, .is-current) { height: 34px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-row.is-read { height: 35px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-row.is-current { height: 34.5px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-bar { height: 2px; bottom: 1.5px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-nhtabs { gap: 14px; font-size: 13.5px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-entry { padding-right: 50px; padding-left: 22px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-nhh .nr-c-no { flex-basis: 22px; }
@@ -222,7 +241,7 @@
 [data-new-reader="1"] .nr-rnow-library > svg { width: 18px; height: 18px; flex: none; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-rnow-arrow { margin-left: auto; font: 400 16px var(--nr-font-ui); color: var(--nr-meta); opacity: .7; }
 /* Phone: a bottom card (psheet r5) */
-[data-new-reader="1"] .nr-rnow.is-phone { padding: 0; font: 400 16px var(--nr-font-book); }
+[data-new-reader="1"] .nr-rnow.is-phone { padding: 3px 0 0; font: 400 16px var(--nr-font-book); }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-head { margin: 0; padding-bottom: 10px; border-bottom: 1px solid var(--nr-label-line); align-items: center; }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-label { font: 400 14px var(--nr-font-book); letter-spacing: .14em; text-transform: lowercase; font-variant: small-caps; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-panel-close { margin-left: auto; font: 400 18px var(--nr-font-ui); color: var(--nr-meta); line-height: 1; }
@@ -254,7 +273,7 @@
 [data-new-reader="1"] .nr-tm-chevron { margin-left: auto; color: var(--nr-meta); font-size: 17px; }
 [data-new-reader="1"] .nr-tm-request { margin-left: 10px; font: 12.5px var(--nr-font-ui); color: var(--nr-end-call); }
 [data-new-reader="1"] .nr-tm-group.is-use { padding: 12px 18px 14px; }
-[data-new-reader="1"] .nr-ai-use { display: flex; align-items: center; gap: 10px; margin: 0 2px 10px; font: 12.5px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-ai-use { display: flex; align-items: center; gap: 10px; min-height: 46px; margin: 0 2px 10px; font: 12.5px var(--nr-font-ui); color: var(--nr-meta); }
 [data-new-reader="1"] .nr-ai-use-bar { flex: 1; height: 4px; border-radius: 2px; background: rgba(106,98,86,.18); overflow: hidden; }
 [data-new-reader="1"] .nr-ai-use-bar > i { display: block; height: 100%; background: #8a8070; }
 [data-new-reader="1"] .nr-tm.is-phone { padding: 4px 10px 10px; }
@@ -279,7 +298,7 @@
 [data-new-reader="1"] .nr-s-lab2 { display: grid; gap: 1px; }
 [data-new-reader="1"] .nr-s-lab2 > small { font: 13px var(--nr-font-ui); color: var(--nr-meta); }
 [data-new-reader="1"] .nr-s-val { margin-left: auto; color: var(--nr-meta); font-size: 14px; white-space: nowrap; }
-[data-new-reader="1"] .nr-s-val.is-face { font: 17px var(--nr-font-book); }
+[data-new-reader="1"] .nr-s-val.is-face { font: 17px var(--nr-font-book); color: var(--nr-ink); } /* the reference draws the name in ink (F148) */
 [data-new-reader="1"] .nr-s-chev { color: var(--nr-meta); font-size: 17px; margin-left: 2px; line-height: 1.4; }
 [data-new-reader="1"] .nr-s-val + .nr-s-chev { margin-left: 6px; }
 [data-new-reader="1"] .nr-s-lab2 + .nr-s-chev, [data-new-reader="1"] .nr-s-row > [data-testid="nr-row-label"] + .nr-s-chev { margin-left: auto; }
@@ -323,13 +342,14 @@
 [data-new-reader="1"] .nr-s-icon { color: var(--nr-meta); }
 [data-new-reader="1"] .nr-s-icon svg { width: 18px; height: 18px; display: block; }
 [data-new-reader="1"] .nr-s-value { width: 40px; flex: none; text-align: right; font: 14px var(--nr-font-ui); color: var(--nr-ink); font-variant-numeric: tabular-nums; }
+/* The knob's centre stands at its value along the drawn track (measurements.md, Knob: F146, F148): the input reaches 9px past each end. */
 [data-new-reader="1"] .nr-s-range {
-  flex: 1; min-width: 0; height: 18px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer;
+  flex: 1; min-width: 0; height: 18px; margin: 0 -9px; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer;
 }
 [data-new-reader="1"] .nr-s-range::-webkit-slider-runnable-track {
-  height: 2px; background: linear-gradient(90deg, var(--nr-ink) var(--nr-fill, 0%), var(--nr-track) var(--nr-fill, 0%));
+  height: 2px; background: linear-gradient(90deg, transparent 9px, var(--nr-ink) 9px, var(--nr-ink) calc(9px + (100% - 18px) * var(--nr-f, 0)), var(--nr-track) calc(9px + (100% - 18px) * var(--nr-f, 0)), var(--nr-track) calc(100% - 9px), transparent calc(100% - 9px));
 }
-[data-new-reader="1"] .nr-s-range::-moz-range-track { height: 2px; background: linear-gradient(90deg, var(--nr-ink) var(--nr-fill, 0%), var(--nr-track) var(--nr-fill, 0%)); }
+[data-new-reader="1"] .nr-s-range::-moz-range-track { height: 2px; background: linear-gradient(90deg, transparent 9px, var(--nr-ink) 9px, var(--nr-ink) calc(9px + (100% - 18px) * var(--nr-f, 0)), var(--nr-track) calc(9px + (100% - 18px) * var(--nr-f, 0)), var(--nr-track) calc(100% - 9px), transparent calc(100% - 9px)); }
 [data-new-reader="1"] .nr-s-range::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-top: -8px; border-radius: 50%;
   background: #fffdf8; box-shadow: 0 0 0 1px rgba(32,26,19,.25), 0 1px 3px rgba(0,0,0,.18);
@@ -350,3 +370,14 @@
 [data-new-reader="1"] .nr-s-note { margin: 10px 0 4px; font: 13px/1.45 var(--nr-font-ui); color: var(--nr-meta); }
 
 /* ── Reduced motion and e-ink: panels appear without motion (R-176). Panels themselves draw no animation here. ─── */
+
+/* Dark: the desktop panel casts the shadow F114 measures (0 22px 44px rgba(30,24,14,.22)), not the dark token's .5 black. Q-S2-17. */
+[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"][data-theme="dark"] .nr-panel.is-desktop { box-shadow: 0 22px 44px rgba(30,24,14,.22); }
+
+/* While a desktop panel is open the spread's page buttons step aside: the panel is one object with the bar (rules 9.2,
+   9.2b), so a click on it never turns the page (F147, F149, F158). */
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .lab-page-turn .lab-page-turn-btn { visibility: hidden; }
+/* The follow-request dot at the t's upper right as F159 draws it: 10px past the t's right edge, 4px down. */
+[data-new-reader="1"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-t-dot { top: 4px; right: -10px; }
+/* The search row: the field starts 6px further from the ← (F128, F313). */
+[data-new-reader="1"] .nr-c:not(.is-phone) .nr-c-switch.is-search .nr-c-field { margin-left: 6px; }

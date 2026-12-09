@@ -308,7 +308,7 @@ import { liveCardFollowupTurns, PHONE_CARD_NAMES, phoneCardName, PhoneCharacterB
 import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
-import { NewReaderSeamContext, newReaderCore, newReaderPanels, useNewReaderAi } from './newReaderSeam'
+import { NewReaderSeamContext, newReaderCore, newReaderPanels, newReaderPanelsSettled, onNewReaderPanels, useNewReaderAi } from './newReaderSeam'
 import { newReaderMarking } from './newReaderMarkingSeam'
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 import type { NrPassageKind } from './newReader/ai/cards/NrPassageCard'
@@ -615,6 +615,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The new reader's panels (newReader/panels, slice S2), and which control opened the settings panel: the t menu (its
   // panels have ← back to it), Aa, or the header's edition control. Null and unused with the switch off.
   const nrp = nr ? newReaderPanels() : null
+  // The panels arrive just after the first page (they never wait it, V3). Until they have, no panel of either kind is
+  // drawn, so today's panel never shows under the new reader; a panel asked for meanwhile opens when they arrive.
+  const nrPanelsPending = !!nr && !nrp && !newReaderPanelsSettled()
+  const [, setNrPanelsArrived] = useState(0)
+  useEffect(() => (nrPanelsPending ? onNewReaderPanels(() => setNrPanelsArrived(n => n + 1)) : undefined), [nrPanelsPending])
   const [nrSheetOrigin, setNrSheetOrigin] = useState<'menu' | 'aa' | 'edition'>('menu')
   // Back from Checkout without paying: the buyer's own session is ended at once, so the
   // book is not held from other buyers until it lapses (the Worker checks it is theirs).
@@ -4763,7 +4768,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // A saved highlight is an explicit reader object. Its own controls take
     // precedence over an incidental dictionary/character match at the same
     // words, so tapping it always exposes Delete highlight first.
-    const mode = existing ? 'main' as const : character ? 'character' as const : defaultPopupMode(subject.text)
+    // The new reader: one word opens the bar like any selection; define is in its More list (R-089; F091–F093).
+    const mode = existing ? 'main' as const : character ? 'character' as const : nr ? 'main' as const : defaultPopupMode(subject.text)
     setPopupMode(mode)
     setNoteInput(highlight?.note || '')
     if (mode === 'define') define.begin(clickedWordText)
@@ -4809,7 +4815,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     selectionPopupRef.current = nextSelection
     setSelectionPopup(nextSelection)
-  }, [define, highlightsApi, primaryCharacters, compareCharacters, book, prefs.primaryEdition, prefs.compareEdition, mobileCompareActive, initialResolving, frontispieceVisible, phoneAskOpen])
+  }, [define, highlightsApi, primaryCharacters, compareCharacters, book, prefs.primaryEdition, prefs.compareEdition, mobileCompareActive, initialResolving, frontispieceVisible, phoneAskOpen, nr])
 
   const selectAcrossChapters = (parts: ChapterSelectionPart[], x: number, y: number) => {
     if(parts.length<2)return
@@ -6837,7 +6843,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       highlightedText: passage?.text || undefined, conversationId,
       onAccepted: () => {
         // The margin and the phone keep the card: its follow-ups answer in it until it is closed (iPhone, 29 Oct 2026).
-        if (continuousReader || showPhoneChrome) {
+        // So does the new reader's card in every layout: the answer arrives in the card (R-101; F103).
+        if (continuousReader || showPhoneChrome || nrAiRef.current) {
           setDraft('')
           return
         }
@@ -7504,10 +7511,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const last = range.endParagraphIndex ?? range.paragraphIndex
         for (let p = range.paragraphIndex; p <= last; p++) {
           const from = p === range.paragraphIndex ? range.fromWord : 0
-          const to = p === last ? range.toWord : Infinity
+          // At least one word, should a range ever arrive empty.
+          const to = p === last ? Math.max(range.toWord, p === range.paragraphIndex ? range.fromWord + 1 : 1) : Infinity
           document.querySelectorAll(`[data-testid="nr-text"] [data-testid="nr-paragraph"][data-chapter="${chapterNumber}"][data-paragraph="${p}"] [data-testid="lab-word"]`).forEach(word => {
             const index = Number(word.getAttribute('data-word-index'))
-            if (index < from || index > to) return
+            // `toWord` is exclusive (LabHighlightRange, marginPreviewAnchors.ts).
+            if (index < from || index >= to) return
             const box = word.getBoundingClientRect()
             if (box.width > 0 && box.bottom > 0 && box.top < window.innerHeight) found.push(word)
           })
@@ -7516,7 +7525,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       return found
     }
     const rows = (list: Element[]) => {
-      const boxes = list.map(word => word.getBoundingClientRect())
+      // A word broken over two lines ("plaster—tied") has a box on each: its client rects, not its bounding box. The
+      // passage's last word ends on its first line ("lath and plaster" ends before "tied": F268's card hangs under it).
+      const boxes = list.flatMap((word, i) => {
+        const rects = [...word.getClientRects()].filter(rect => rect.width > 0)
+        return i === list.length - 1 ? rects.slice(0, 1) : rects
+      })
       if (!boxes.length) return null
       const top = Math.min(...boxes.map(b => b.top)), bottom = Math.max(...boxes.map(b => b.bottom))
       const row = (on: DOMRect[]) => ({ left: Math.min(...on.map(b => b.left)), right: Math.max(...on.map(b => b.right)), top: Math.min(...on.map(b => b.top)), bottom: Math.max(...on.map(b => b.bottom)) })
@@ -7531,7 +7545,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       onPlaced: side => {
         document.querySelectorAll(`[data-anchor-id="${id}"]`).forEach(el => el.removeAttribute('data-anchor-id'))
         const list = words()
-        const word = side === 'below' ? list[list.length - 1] : list[0]
+        // Below: the last word that ends on the passage's last line (a word broken onto the next line, "plaster—tied",
+        // would name that line instead: F268).
+        const r = rows(list)
+        const onLast = (word: Element) => { const rects = [...word.getClientRects()].filter(rect => rect.width > 0); return !!r && rects.length > 0 && Math.abs(rects[rects.length - 1].bottom - r.last.bottom) < 4 }
+        // A one-word passage broken onto the next line ("reveries—stand", F091): the word before it on its line.
+        const before = (word: Element | undefined) => {
+          const index = Number(word?.getAttribute('data-word-index'))
+          const previous = word && Number.isFinite(index) ? word.closest('[data-testid="nr-paragraph"]')?.querySelector(`[data-testid="lab-word"][data-word-index="${index - 1}"]`) : null
+          return previous && onLast(previous) ? previous : undefined
+        }
+        const word = side === 'below' ? ([...list].reverse().find(onLast) ?? before(list[0]) ?? list[list.length - 1]) : list[0]
         word?.setAttribute('data-anchor-id', id)
       },
     }
@@ -7546,6 +7570,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     nrAi.nrKeepQuestion(key, text)
     setNrGuestLine(key)
     return false
+  }
+  // A question asked from a card that failed (production's ask.notice): part c's quiet line, with production's retry.
+  const nrTurnFailure = (turns: readonly { role: string }[]) => {
+    if (!nrAi || !ask.notice || ask.typedLoading || !turns.length || turns[turns.length - 1].role !== 'user') return null
+    const key = (['ai.busyService', 'ai.busyChat', 'ai.interrupted', 'ai.unavailable', 'ai.resting'] as const).find(name => ui(name) === ask.notice)
+    const kind = key === 'ai.interrupted' ? 'ai-interrupted' as const : key === 'ai.busyService' || key === 'ai.busyChat' || key === 'ai.resting' ? 'ai-busy' as const : 'ai-error' as const
+    return <nrAi.NrAiFailureLine notice={{ kind, text: { key: key ?? 'card.loadFailed' }, retry: !!ask.retryTyped && key !== 'ai.resting' }} onRetry={ask.retryTyped} />
   }
   const nrGuestLineFor = (key: string) => nrAi && nrGuestLine === key ? (() => {
     const hrefs = nrAi.nrGuestLimitHrefs()
@@ -7616,10 +7647,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       pending={ask.typedLoading && (card.kind === 'ask' || turns.length > 0)}
       waitLine={wait}
       onClose={closePhoneCard}
-      after={nrGuestLineFor(key)}
+      turnFailure={nrTurnFailure(turns)}
+      after={<>{nrGuestLineFor(key)}{sharedReader && cardSaveWarning && card.kind !== 'ask' && card.kind !== 'define' && <nrAi.NrKeptOnDeviceLine
+        onRetrySaving={() => { const retained = phoneAnswerRef.current; if (retained?.card === card) keep(retained.answer) }}
+        onCopy={() => { const retained = phoneAnswerRef.current; if (retained?.answer) void navigator.clipboard?.writeText(retained.answer).catch(() => {}) }} />}</>}
       field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone'} value={draft}
-        placeholder={card.kind === 'define' ? ui('nr.ai.defineAsk') : card.kind === 'ask' ? ui('bar.askLabel') : undefined}
-        autoFocus={card.kind === 'ask'}
+        placeholder={card.kind === 'define' ? ui('nr.ai.defineAsk') : card.kind === 'ask' && !turns.length ? ui('bar.askLabel') : undefined}
+        autoFocus={card.kind === 'ask' && !turns.length}
         onChange={text => { dictation.stop(); setDraft(text) }}
         onSend={text => { if (nrGuestGate(key, text)) sendPhoneFollow(word ? { ...passage, text: word } : passage, text) }}
         onMic={handleMic} micOn={dictation.state !== 'idle'} onTalk={nrTalkAbout(passage)} disabled={ask.typedLoading} />}</WithDraft>} />
@@ -8380,7 +8414,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           // The trigger closes its own panel (R-069).
           setSuperSheet(layer => nrSheetOrigin === 'aa' && (layer === 'reading' || layer === 'advanced' || layer === 'font') ? null : 'reading')
         }}
-        t={{ open: superMenuOpen || (superSheet !== null && superSheet !== 'account' && nrSheetOrigin === 'menu'), spin: superFirstView, onSpinEnd: handleFirstViewEnd,
+        t={{ open: superMenuOpen || (superSheet !== null && superSheet !== 'account' && nrSheetOrigin === 'menu')
+            // S4: chat and Talk are the t's panels too (F179: the t in ink while chat is open).
+            || (!!nrChat && !showPhoneChrome && (desktopVoiceOpen ? !callMinimized : desktopAskOpen)), spin: superFirstView, onSpinEnd: handleFirstViewEnd,
           onToggle: () => {
             // One panel at a time (R-068); the t closes whatever it opened (R-069).
             if (superSheet !== null && nrSheetOrigin === 'menu') { setSuperSheet(null); return }
@@ -8564,7 +8600,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onSelect={switchQuickBook}
         onLibrary={() => { setBookSwitcherOpen(false); handleSuperMenuSelect('library', 'elsewhere') }}
       />}
-      {bookSwitcherOpen && !frontispieceVisible && !nrp && <LabBookSwitcher
+      {bookSwitcherOpen && !frontispieceVisible && !nrp && !nrPanelsPending && <LabBookSwitcher
         current={{ bookId: book.bookId || 'bible', title: book.bookTitle, chapterLabel: paintedChapterLabel, ...currentSwitcherCover(book.bookId || 'bible', userBook), coverTone: userBook ? null : getBook(book.bookId || 'bible')?.coverColor ?? null }}
         rows={bookSwitcherRows}
         loading={bookSwitcherLoading}
@@ -8591,7 +8627,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         <nrAi.NrAiSettings book={privateBook ? null : { id: book.bookId || 'bible', title: nrBookTitle }} tab={nrAiSettings.tab} focusAngle={nrAiSettings.focusAngle}
           dictation={{ signedIn, getAuthToken: async () => authToken ?? await readSupabaseAccessToken() }} phone={showPhoneChrome} />
       </nrp.NrPanelFrame>}
-      {!frontispieceVisible && !nrp && (
+      {!frontispieceVisible && !nrp && !nrPanelsPending && (
         <LabSuperMenu
           open={superMenuOpen}
           rows={FREE_MODE ? freeModeMenuRows(undefined, languageMenu?.detail, uiLang) : undefined}
@@ -8614,7 +8650,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onClose={() => setSuperMenuOpen(false)}
         />
       )}
-      {!frontispieceVisible && (
+      {!frontispieceVisible && !nrPanelsPending && (
         // The new reader draws the same sheet, with the same props, as its settings panels (newReader/panels, S2).
         <V2Sheet
           {...nrSheetExtras}
@@ -9554,7 +9590,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         chapterPages={nrChapterPages}
         conversations={ask.conversations}
         historyStatus={ask.historyStatus}
-        highlights={highlightsApi.highlights}
+        highlights={nrMarking ? highlightsApi.allHighlights.filter(mark => mark.kind !== 'chapter') : highlightsApi.highlights}
         chapterNotes={highlightsApi.chapterNotes}
         notebook={contentsNotebook}
         search={contentsSearch}
@@ -9571,7 +9607,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         editionName={nrMarking && nr ? key => nr.nrEditionName(allBookEditions.find(edition => edition.key === key) ?? null, ui) || null : undefined}
         onRemoveHighlight={nrMarking ? mark => { const removed = highlightsApi.allHighlights.filter(item => item.id === mark.id || (mark.groupId && item.groupId === mark.groupId)); highlightsApi.remove(mark.id); return () => { highlightsApi.restore(removed) } } : undefined}
       />}
-      {!nrp && <LabContentsV2
+      {!nrp && !nrPanelsPending && <LabContentsV2
         onSwitchBook={openBookSwitcher}
         open={tocOpen}
         bookId={book.bookId || 'bible'}

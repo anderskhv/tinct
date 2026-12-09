@@ -320,7 +320,8 @@ export function NrContents(props: NrContentsProps) {
       {nrMarking && props.editionName && !entries.length && <nrMarking.NrOtherEditionLines
         counts={nrMarking.otherEditionCounts(props.allHighlights ?? [], bookId, editionKey, props.editionName)}
         onShow={key => { setShowOther(key); props.onShowEdition?.(key) }} />}
-      {nrMarking ? <nrMarking.NrNotesList entries={entries.map(entry => ({ ...entry, markId: entry.highlight?.id ?? null }))}
+      {nrMarking ? <nrMarking.NrNotesList entries={entries.map(entry => ({ ...entry, markId: entry.highlight?.id ?? null,
+          color: entry.highlight && entry.kind === 'highlight' && !entry.highlight.note?.trim() && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) ? entry.highlight.color : null }))}
         chapterParts={n => { const parts = nrRowParts(chapterTitle(n), n); return { number: String(parts.number ?? ''), name: String(parts.name ?? '') } }}
         renderEntry={entry => renderEntry(entry)}
         onRemove={props.onRemoveHighlight ? entry => entry.highlight ? props.onRemoveHighlight!(entry.highlight) : null : undefined}
@@ -328,7 +329,8 @@ export function NrContents(props: NrContentsProps) {
           <div className="nr-c-nhh"><span className="nr-c-no">{nrRowParts(chapterTitle(group.chapter), group.chapter).number}</span>
             <span>{nrRowParts(chapterTitle(group.chapter), group.chapter).name}</span>
             <span className="nr-c-nhcount">{entries.filter(entry => entry.chapter === group.chapter).length}</span></div>
-          {group.items.map(entry => <div key={entry.id}>{decorate({ ...entry, markId: entry.highlight?.id ?? null })}</div>)}
+          {group.items.map(entry => <div key={entry.id}>{decorate({ ...entry, markId: entry.highlight?.id ?? null,
+            color: entry.highlight && entry.kind === 'highlight' && !entry.highlight.note?.trim() && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) ? entry.highlight.color : null })}</div>)}
         </section>)} />
       : groups.map(group => <section key={group.chapter} className="nr-c-nhgroup" data-testid="nr-notes-chapter" data-chapter={group.chapter}>
         <div className="nr-c-nhh"><span className="nr-c-no">{nrRowParts(chapterTitle(group.chapter), group.chapter).number}</span>

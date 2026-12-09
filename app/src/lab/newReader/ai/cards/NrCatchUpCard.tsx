@@ -4,14 +4,16 @@
  * up" with – and ×, joined to the bar), in the margin reader a card in the notes column at the reader's place, on the
  * phone a bottom card. Its foot is the ask field, fed by what the timeline shows (production's Chat from the sheet).
  */
-import { useRef, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardPlacement } from '../seam'
 import { NrCatchUp, type NrCatchUpProps } from '../states/NrCatchUp'
 import { NrAiCard, type NrCardAnchor } from './NrAiCard'
 
-/** Widths: the spread's panel 450 (measurements.md § 2, F187); the notes column's card is the column's. */
+/** Widths: the spread's panel 450 with chapters before the place (F187), 420 with only "you are here" (F186); the
+ * notes column's card is the column's. */
 const PANEL_WIDTH = 450
+const PANEL_WIDTH_HERE = 420
 
 export function NrCatchUpCard({ placement, anchor, onClose, field, ...body }: Omit<NrCatchUpProps, 'placement' | 'onShown'> & {
   placement: NrCardPlacement
@@ -23,11 +25,12 @@ export function NrCatchUpCard({ placement, anchor, onClose, field, ...body }: Om
   const t = useReaderText()
   const shown = useRef('')
   const where = placement === 'sheet' ? 'phone' : placement === 'column' ? 'margin' : 'panel'
+  const [entries, setEntries] = useState<number | null>(null)
   return <NrAiCard kind="catch-up" placement={placement === 'page' ? 'panel' : placement} label={t('card.catchUp')} mark
-    anchor={anchor} width={PANEL_WIDTH} onClose={onClose} minimise={placement === 'page' || placement === 'panel'}
+    anchor={anchor} width={entries === 0 ? PANEL_WIDTH_HERE : PANEL_WIDTH} onClose={onClose} minimise={placement === 'page' || placement === 'panel'}
     field={field(() => shown.current)}>
     <div className="nr-card-answer is-catch-up" data-testid="nr-card-answer">
-      <NrCatchUp {...body} placement={where} onShown={text => { shown.current = text }} />
+      <NrCatchUp {...body} placement={where} onShown={text => { shown.current = text }} onEntries={setEntries} />
     </div>
   </NrAiCard>
 }

@@ -14,10 +14,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { NrPanelFrame } from '../../panels/NrPanelFrame'
+
+/** The cards on a page or panel now open (one, or two while one hands over). */
+const OPEN_CARDS = new Set<object>()
 import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardKind, NrCardPlacement } from '../seam'
-import { NR_ARROW_AHEAD, nrPagePlace, type NrRect } from './placement'
+import { NR_ARROW_AHEAD, NR_CARD_GAP, nrPagePlace, type NrRect } from './placement'
 
 export interface NrCardAnchor {
   /** The element the card hangs on: a passage's mark, a word, a link. Read afresh at each placement. */
@@ -65,6 +68,9 @@ export interface NrAiCardProps {
   busy?: boolean
   /** The reader's account, for the AI allowance above the field (N-35; F281–F286): signed in only. */
   account?: { signedIn: boolean; getToken?: () => Promise<string | null | undefined> } | null
+  /** An Ask card before its question: the field stands even with the allowance used up; the allowance shows once
+   * the question is asked (F283: the question, then the used-up block, no field). */
+  askFirst?: boolean
 }
 
 type Place = { left: number; top: number; side?: 'below' | 'above'; arrow?: number }
@@ -92,7 +98,7 @@ function lineBoxes(element: Element): { first: NrRect; last: NrRect } | null {
   return { first: row(top, 'top'), last: row(bottom, 'bottom') }
 }
 
-export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, busy = false, account = null }: NrAiCardProps) {
+export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, busy = false, account = null, askFirst = false }: NrAiCardProps) {
   const allowance = useNrAllowance({ signedIn: !!account?.signedIn, getToken: account?.getToken })
   const [folded, setFolded] = useState(false)
   const t = useReaderText()
@@ -125,6 +131,8 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       const sheet = target!.closest('.book-scroll-chapter') ?? target!.closest('.continuous-reader-paper')
       const right = sheet ? sheet.getBoundingClientRect().right : lines.first.right
       const next = { left: right + 26, top: Math.min(lines.first.top - (anchor?.columnLead ?? 12), columnBottom - card.offsetHeight) }
+      // Its line is the passage's first (the compare anchor: F104, F105, F109).
+      anchor?.onPlaced?.('above')
       setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 ? current : next)
       return
     }
@@ -132,10 +140,24 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     const block = blockEl ? blockEl.getBoundingClientRect() : lines.first
     const linked = anchor?.pointAt?.()
     const pointAt = linked ?? lines.first.left
-    const next = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot: block.bottom, width, height: card.offsetHeight, prefer: anchor?.prefer, ahead: linked == null ? NR_ARROW_AHEAD : 0 })
+    // The page's foot is the book's paper less the card's gap: a card may stand over the folio (F268 reaches y 777.75
+    // under a text block ending at 750; F103 fits below, F108 and F255 do not and open above).
+    // (The book is the pages' painted paper, a sibling of the text: NrSpreadBook.)
+    const bookEl = blockEl ? document.querySelector('.lab[data-new-reader="1"] [data-testid="nr-book"]') : null
+    const foot = bookEl ? bookEl.getBoundingClientRect().bottom - NR_CARD_GAP : block.bottom
+    const next = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot, width, height: card.offsetHeight, prefer: anchor?.prefer, ahead: linked == null ? NR_ARROW_AHEAD : 0 })
     anchor?.onPlaced?.(next.side)
     setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - next.arrow) < .25 ? current : next)
   }, [anchor, placement, width])
+
+  // The page under a card on it or a panel card fades (M-15): a flag on the root, not a :has() over the whole reader,
+  // which the browser would re-test on every change to the book's pages (S2 review).
+  useLayoutEffect(() => {
+    if (placement !== 'page' && placement !== 'panel') return
+    OPEN_CARDS.add(close)
+    document.documentElement.setAttribute('data-nr-card-open', '')
+    return () => { OPEN_CARDS.delete(close); if (!OPEN_CARDS.size) document.documentElement.removeAttribute('data-nr-card-open') }
+  }, [placement])
 
   useLayoutEffect(() => {
     measure()
@@ -197,9 +219,9 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     {!folded && <>
       {lead}
       {children}
-      <NrAllowanceBlock allowance={allowance} getToken={account?.getToken} />
+      {!askFirst && <NrAllowanceBlock allowance={allowance} getToken={account?.getToken} />}
       {/* Used up: no field; the line and the top-ups stand in its place (F285). */}
-      {allowance?.state === 'used_up' ? null : field}
+      {allowance?.state === 'used_up' && !askFirst ? null : field}
       {after}
     </>}
   </div>

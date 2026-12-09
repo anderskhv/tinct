@@ -28,8 +28,8 @@ Format as `QUESTIONS.md`. Newest last.
 
 ## Q-S3-03 — The phone's first colour dot
 - Slice / frames: S3 · F065, F072
-- What was unclear: the prep's assertion put soft ochre at x 66, y 341 (measurements.md § 4 "Swatch, phone", which measured F065, where the picture's reversed order puts sky at 66). F072 draws ochre first at x 21; the bar itself is anchored, so an absolute y cannot hold.
-- What the package says: ERRATA F065 (soft ochre first); measurements.md § 4; COMPARE.md § 6 "anchored".
+- What was unclear: the prep's assertion put soft ochre at x 66, y 341 (`../tokens/measurements.md` § 4 "Swatch, phone", which measured F065, where the picture's reversed order puts sky at 66). F072 draws ochre first at x 21; the bar itself is anchored, so an absolute y cannot hold.
+- What the package says: ERRATA F065 (soft ochre first); `../tokens/measurements.md` § 4; COMPARE.md § 6 "anchored".
 - What I chose: the dots in rule 11.4's order, 28 × 28, 10px apart (as F072), the row's first child; the check asserts the first dot of the row and its size, not an absolute place. F065's picture draws a separator after its first dot; the build has none (F072 has none).
 - Why: README § 5 steps 2 and 4 (the frame with the corrected order, F072, is the closest pattern).
 - Cost to change later: small
@@ -45,7 +45,7 @@ Format as `QUESTIONS.md`. Newest last.
 ## Q-S3-05 — A paragraph that runs on from the page before, and character offsets
 - Slice / frames: S3 · F065, F068 (and every `select` step on a page that does not start a paragraph)
 - What was unclear: the state page's `select` step counts characters in `nr-paragraph`; on a page that starts mid-paragraph the element held only the page's part, so the offsets of the fixture (counted from the paragraph's start) fell outside it.
-- What the package says: STATE-PAGE § 5 (select), § 6 (`nr-paragraph`).
+- What the package says: STATE-PAGE § 5 (select), STATE-PAGE § 6 (`nr-paragraph`).
 - What I chose: in the new reader a paragraph's part on a later page carries the words before it, hidden (`hidden`, `aria-hidden`, no layout), at its head. Nothing is drawn or read aloud; offsets mean the same on every page map.
 - Why: README § 5 step 4.
 - Cost to change later: small
@@ -85,4 +85,19 @@ Format as `QUESTIONS.md`. Newest last.
 - What was unclear: in Dark the words kept production's Night ink (#bdb3a7) over S1's paragraph colour.
 - What I chose: in the Dark theme the book text and its words take `--nr-ink` (marking/styles.css).
 - Why: rule 3.2; F073's change list.
+- Cost to change later: small
+
+## Q-S3-11 — Where the tooltip over Remove stands
+- Slice / frames: S3 · F071
+- What was unclear: STATES F071 says the tooltip "Remove highlight" shows over Remove; the picture draws it centred 64px left of the word, over the pencil's right edge.
+- What I chose: the tooltip is centred over Remove, 34px above the bar; the compare accepts the tooltip's place on F071 (an accept rect naming rule 11.5).
+- Why: README § 5 step 2 (the words of the state over the drawing's detail).
+- Cost to change later: small
+
+## Q-S3-12 — Two marks of the long list that production deletes
+- Slice / frames: S3 · F137, F138 (the set `moby-301-entries`)
+- What was unclear: the count line read "298 entries" after one removal, not 300. The set's m144 and m212 were one-word gold highlights; production's highlight store deletes every one-word gold highlight without a note when it reads the store (labHighlights.ts `removeLegacyTapHighlights`, the old tap-to-save bug), in the old reader as in the new one.
+- What the package says: COMPARE.md § 7 ("A fixture is changed for one reason only: it does not describe the frame"); DATA.md (no change to stored formats).
+- What I chose: the two marks are sage, with the same words and places; the change is listed in `states/fixture-changes.json`. Production's clean-up is unchanged.
+- Why: README § 5 step 3 (production stands); the set could not describe 301 entries.
 - Cost to change later: small

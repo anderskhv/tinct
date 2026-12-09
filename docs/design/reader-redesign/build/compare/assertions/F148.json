@@ -309,11 +309,11 @@
    }
   },
   {
-   "name": "row \"Font\": value",
+   "name": "row \"Font\": value (ink, as the reference draws the name)",
    "selector": "[data-testid=\"nr-aa-row\"][data-row=\"font\"] [data-testid=\"nr-row-value\"]",
    "text": "EB Garamond",
    "style": {
-    "color": "token:nr-meta"
+    "color": "token:nr-ink"
    },
    "box": {
     "x": 1303.75,
@@ -440,7 +440,7 @@
     286,
     128,
     620,
-    262
+    292
    ],
    "reason": "erratum (ERRATA.md, margin reader, rule 2.3): the chapter head stands 84px below the sheet top as built; the picture draws it 40px below, so the head and the drawn initial stand 44px lower in the build"
   },

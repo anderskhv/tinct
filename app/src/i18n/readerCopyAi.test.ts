@@ -6,6 +6,11 @@ import { AI_USAGE_COPY } from '../lab/labAiAllowance'
 import { LAB_STILL_LOOKING_LINE, LabChatError } from '../lab/labCompanion'
 import { LAB_COPY } from '../lab/labCopy'
 import { AI_INSTRUCTIONS_MAX_CHARS } from '../aiSettings'
+import { DICTATION_COPY } from '../lab/useLabDictation'
+import { MICROPHONE_MESSAGES } from '../voice/microphoneRequest'
+import { LAB_CALL_COPY } from '../lab/labVoiceCall'
+import { readFileSync } from 'node:fs'
+import { readerCopyAiKeyFor } from './readerCopyAi'
 
 // readerCopyAi.ts: production's own words for the AI surfaces, as rows the new reader can show in Danish. Their
 // English is production's constant, letter for letter, so an English reader of the new reader reads what the old one
@@ -53,6 +58,29 @@ describe('the AI surfaces’ rows keep production’s English', () => {
     expect(en('ai.resting')).toBe(LAB_COPY.aiResting)
     expect(en('ai.signIn')).toBe(LAB_COPY.accountSignIn)
     expect(en('ai.stillLooking')).toBe(LAB_STILL_LOOKING_LINE)
+  })
+
+  it('chat, dictation and Talk (useLabDictation.ts, microphoneRequest.ts, labVoiceCall.ts, labCopy.ts, LabAskPane.tsx)', () => {
+    expect(en('ai.dictUnavailable')).toBe(DICTATION_COPY.unavailable)
+    expect(en('ai.dictDenied')).toBe(DICTATION_COPY.denied)
+    expect(en('ai.dictNoSpeech')).toBe(DICTATION_COPY.noSpeech)
+    expect(en('ai.dictStopped')).toBe(DICTATION_COPY.stopped)
+    expect(en('ai.dictNoStart')).toBe(DICTATION_COPY.noStart)
+    expect(en('ai.dictFailed')).toBe(DICTATION_COPY.failed)
+    expect(en('ai.talkUnmute')).toBe(LAB_CALL_COPY.unmute)
+    expect(en('ai.talkMicBlocked')).toBe(MICROPHONE_MESSAGES.denied)
+    expect(en('ai.talkKeepTalking')).toBe(LAB_COPY.accountTitleTalk)
+    // Production writes these inline: the row's English stands in its source, letter for letter.
+    const askPane = readFileSync(new URL('../lab/LabAskPane.tsx', import.meta.url), 'utf8')
+    const labApp = readFileSync(new URL('../lab/LabApp.tsx', import.meta.url), 'utf8')
+    for (const key of ['ai.chatMinimize', 'ai.chatDictate', 'ai.dictStarting'] as const) expect(askPane).toContain(en(key))
+    expect(labApp).toContain(`'${en('ai.chatTalkAbout')}'`)
+    expect(labApp).toContain('`Ask about ${')
+    expect(en('ai.chatAskAbout', { chapter: 'Chapter 1' })).toBe('Ask about Chapter 1…')
+    // A line production hands over as text finds its row.
+    expect(readerCopyAiKeyFor(DICTATION_COPY.noSpeech)).toBe('ai.dictNoSpeech')
+    expect(readerText('da', readerCopyAiKeyFor(DICTATION_COPY.noSpeech)!)).toBe('Ingen tale hørt. Tryk på mikrofonen for at prøve igen.')
+    expect(readerCopyAiKeyFor('Not a production line.')).toBeNull()
   })
 
   it('is joined into READER_COPY, with a Danish word for every row', () => {

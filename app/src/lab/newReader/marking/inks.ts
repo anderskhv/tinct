@@ -29,10 +29,26 @@ export function parseRgba(value: string): { rgb: string; a: number } | null {
 export function markerInk(root: Element, color: string, firstPass = false): { rgb: string; a: number } | null {
   const host = root.closest('.lab[data-new-reader="1"]')
   if (!host) return null
-  const style = getComputedStyle(host)
-  const ink = parseRgba(style.getPropertyValue(`--nr-hl-${nrColorToken(color)}`).trim())
+  const tokens = themeTokens(host)
+  const ink = tokens.inks[nrColorToken(color)] ?? null
   if (!ink) return null
   if (!firstPass) return ink
-  const share = Number.parseFloat(style.getPropertyValue('--nr-hl-first-pass')) || 0.42
-  return { rgb: ink.rgb, a: Math.round(ink.a * share * 1000) / 1000 }
+  return { rgb: ink.rgb, a: Math.round(ink.a * tokens.firstPass * 1000) / 1000 }
+}
+
+/**
+ * The theme's inks, read once per painting pass. The painter draws every stroke in one synchronous loop and appends
+ * each stroke as it goes; reading a computed style there forced a style pass per stroke (seconds in the margin reader
+ * with hundreds of marks). One read serves the whole pass; the cache is dropped right after it.
+ */
+type Ink = { rgb: string; a: number }
+let cached: { host: Element; inks: Record<string, Ink | null>; firstPass: number } | null = null
+function themeTokens(host: Element) {
+  if (cached && cached.host === host) return cached
+  const style = getComputedStyle(host)
+  const inks: Record<string, Ink | null> = {}
+  for (const token of ['ochre', 'rose', 'sage', 'sky', 'lavender']) inks[token] = parseRgba(style.getPropertyValue(`--nr-hl-${token}`).trim())
+  cached = { host, inks, firstPass: Number.parseFloat(style.getPropertyValue('--nr-hl-first-pass')) || 0.42 }
+  queueMicrotask(() => { cached = null })
+  return cached
 }

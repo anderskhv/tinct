@@ -1768,7 +1768,7 @@
      "to": 13,
      "kind": "highlight",
      "anchor": "Nevertheless,",
-     "color": "gold",
+     "color": "sage",
      "id": "m144"
     },
     {
@@ -2448,7 +2448,7 @@
      "to": 13,
      "kind": "highlight",
      "anchor": "Nevertheless,",
-     "color": "gold",
+     "color": "sage",
      "id": "m212"
     },
     {
@@ -25827,12 +25827,24 @@
     "state": {
      "steps": [
       {
+       "do": "hover",
+       "target": "[data-testid=\"nr-header-title\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-header\"][data-quiet=\"false\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-title\"]"
       },
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 3000
       }
      ],
      "scroll": {
@@ -25949,6 +25961,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 3000
       }
      ],
      "pagination": {
@@ -26051,6 +26067,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 3000
       }
      ],
      "pagination": {
@@ -26170,6 +26190,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 3000
       }
      ],
      "otherBooks": [
@@ -26327,6 +26351,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 3000
       }
      ],
      "otherBooks": [
@@ -28656,6 +28684,16 @@
      "place": {
       "page": 1
      },
+     "steps": [
+      {
+       "do": "wait",
+       "ms": 3000
+      },
+      {
+       "do": "wait",
+       "ms": 3000
+      }
+     ],
      "followRequests": 1,
      "pagination": {
       "chapterPercent": 14,
@@ -28811,6 +28849,14 @@
       "page": 1
      },
      "steps": [
+      {
+       "do": "wait",
+       "ms": 3000
+      },
+      {
+       "do": "wait",
+       "ms": 3000
+      },
       {
        "do": "click",
        "target": "[data-testid=\"nr-header-t\"]"

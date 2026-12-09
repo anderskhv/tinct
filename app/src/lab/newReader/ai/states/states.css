@@ -108,16 +108,24 @@
 [data-new-reader="1"] .nr-allowance {
   margin: 10px 0 0;
 }
-[data-new-reader="1"] .nr-ai-use {
+/* Part c's row only (it carries data-state): S2's t menu draws its own .nr-ai-use (panels/styles.css; F158). */
+[data-new-reader="1"] .nr-ai-use[data-state] {
   display: flex;
   align-items: center;
   gap: 10px;
-  /* Padding 6px 0, the t menu's (ERRATA F281–F283). */
+  /* Padding 6px 0, the t menu's (ERRATA F281–F283); not the t menu row's 46px height. */
+  min-height: 0;
   padding: 6px 0;
   margin: 0 2px;
   font: 12.5px var(--nr-font-ui);
   color: var(--nr-meta);
 }
+/* In a card the row keeps its 6px padding (ERRATA F281–F283) inside the same room: its line at y 575.5 and the field
+   at 600.5 in F281, so the block and the field each come 6px closer. */
+[data-new-reader="1"] .nr-allowance.is-card { margin-top: -3px; } /* with the answer's last 7px margin it collapses to 4px */
+[data-new-reader="1"] .nr-allowance.is-card + .nr-ask { margin-top: 4px; }
+[data-new-reader="1"] .nr-card.is-column .nr-allowance.is-card + .nr-ask { margin-top: 6px; } /* F282 */
+[data-new-reader="1"] .nr-card.is-column .nr-allowance.is-card { margin-top: 4px; } /* F282: the summary ends without a margin */
 [data-new-reader="1"] .nr-ai-use-track {
   flex: 1;
   height: 4px;

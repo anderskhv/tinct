@@ -21,10 +21,12 @@ import { LabMarkdown } from '../../../LabMarkdown'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import { useNewReaderSeam } from '../../../newReaderSeam'
 import { NrPanelShell } from '../../core/NrPanelShell'
+import { useNrPanelOpen } from '../../panels/NrPanelFrame'
 import { consumeDismissGesture } from '../../../../utils/consumeDismissGesture'
 import { composerKey, cutQuote, lastQuestion } from '../../../../../public/lab/chat-thread.js'
 import { NrChatField } from './NrChatField'
 import { nrChatFailureLine, nrChatNoticeKind, nrDictationNotice } from './notices'
+import { readerCopyAiKeyFor } from '../../../../i18n/readerCopyAi'
 
 export type NrChatPanelProps = ComponentProps<typeof LabAskPane>
 
@@ -104,6 +106,8 @@ export function NrChatPanel(props: NrChatPanelProps) {
     onKeyboardOpenChange, attachment, onRemoveAttachment,
   } = props
   const t = useReaderText()
+  // Production's lines (dictation, an answer's failure) in the reader's language (readerCopyAi.ts).
+  const say = (text: string) => { const key = readerCopyAiKeyFor(text); return key ? t(key) : text }
   const seam = useNewReaderSeam()
   const phone = !desktopCompanion && (phoneSheet || embeddedPhoneCard || seam?.layout === 'phone')
   const size = useWindowSize()
@@ -207,13 +211,13 @@ export function NrChatPanel(props: NrChatPanelProps) {
 
   const chapterForEmpty = seam ? chapterTitle(seam.liveChapter) : ''
   const placeholder = empty
-    ? (composerPlaceholder || (chapterForEmpty ? `Ask about ${chapterForEmpty}…` : t('card.followPlaceholder')))
+    ? (composerPlaceholder || (chapterForEmpty ? t('ai.chatAskAbout', { chapter: chapterForEmpty }) : t('card.followPlaceholder')))
     : t('card.followPlaceholder')
 
   const head = <div className="nr-chat-head">
     <NrAiLabel testId="nr-chat-label">{t('menu.chat')}</NrAiLabel>
     <span className="nr-chat-tools">
-      {!phone && <button type="button" className="nr-chat-tool" data-testid="nr-chat-minimise" aria-label="Minimize chat" onClick={() => setMinimized(true)}>–</button>}
+      {!phone && <button type="button" className="nr-chat-tool" data-testid="nr-chat-minimise" aria-label={t('ai.chatMinimize')} onClick={() => setMinimized(true)}>–</button>}
       <button type="button" className="nr-chat-tool" data-testid="nr-chat-close" aria-label={t('sheet.close')}
         onPointerDown={event => event.preventDefault()} onClick={() => { fieldRef.current?.blur(); onKeyboardOpenChange?.(false); onDone?.() }}>×</button>
     </span>
@@ -242,15 +246,15 @@ export function NrChatPanel(props: NrChatPanelProps) {
     </div>}
     {failedHere && <div className="nr-chat-answer is-failed">
       <p className="nr-chat-quiet" data-testid="nr-notice" data-notice={nrChatNoticeKind(answerNotice)}>
-        <i>{answerNotice}</i>{onRetry && <> · <button type="button" className="nr-chat-quiet-link" onClick={onRetry}>{t('card.tryAgain')}</button></>}
+        <i>{say(answerNotice)}</i>{onRetry && <> · <button type="button" className="nr-chat-quiet-link" onClick={onRetry}>{t('card.tryAgain')}</button></>}
       </p>
     </div>}
   </div>
 
   const footNotice = dictationNotice
-    ? <p className="nr-chat-quiet is-under-field" data-testid="nr-notice" data-notice={dictationNotice.kind}><i>{notice}</i></p>
+    ? <p className="nr-chat-quiet is-under-field" data-testid="nr-notice" data-notice={dictationNotice.kind}><i>{say(notice!)}</i></p>
     : answerNotice && !failedHere
-      ? <p className="nr-chat-quiet is-under-field" data-testid="nr-notice" data-notice={nrChatNoticeKind(answerNotice)}><i>{answerNotice}</i></p>
+      ? <p className="nr-chat-quiet is-under-field" data-testid="nr-notice" data-notice={nrChatNoticeKind(answerNotice)}><i>{say(answerNotice)}</i></p>
       : localError ? <p className="nr-chat-quiet is-under-field"><i>{localError}</i></p> : null
 
   const field = <NrChatField
@@ -279,6 +283,8 @@ export function NrChatPanel(props: NrChatPanelProps) {
     </div>
   </section>
 
+  // Open on a desktop layout, the bar takes its open look as for any panel from the t (F179: the shadow, the line at .55).
+  useNrPanelOpen(!phone && !minimized ? 'desktop icons' : null)
   if (phone) {
     return <div className="nr-chat-layer is-phone">
       <div className="nr-chat-scrim" aria-hidden="true" onClick={() => onDone?.()} />

@@ -78,6 +78,9 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     ref={ref}
     className={`lab-passage-header nr-chapter-head${letter ? ' has-initial' : ''}${wordInitial ? ' has-word-initial' : ''}${bookTitle ? ' has-book-title' : ''}`}
     data-testid={measuring ? undefined : 'nr-chapter-head'}
+    // The margin reader's head is book furniture in the text's flow: it stands 84px below the sheet top where the
+    // frames draw it at 40px (ERRATA rule 2.3), so the compare reads it as flow (prep-s4.md Q-S4-6; Q-S4-29).
+    data-compare={!measuring && (layout === 'margin' || layout === 'sideways') ? 'flow' : undefined}
     data-chapter={chapterNumber}
   >
     {hint && (layout === 'margin' || layout === 'sideways') && <p className="nr-first-hint is-sheet" data-testid={measuring ? undefined : 'nr-first-hint'}>{hint}</p>}
@@ -89,7 +92,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     {lines.name && <div className="nr-head-name" data-testid={measuring ? undefined : 'nr-head-name'}>{lines.name}</div>}
     {!seam?.freeMode && <div className={`nr-primer-line${card ? ' is-on' : ''}`} data-testid={measuring ? undefined : 'nr-primer-line'}>
       {/* One inline run, so an open card's underline runs under the whole line (S4, F055). */}
-      <span className="nr-primer-run"><span className="nr-ast" aria-hidden="true">⁂</span>{' '}
+      <span className="nr-primer-run"><span className="nr-ast" data-testid={measuring ? undefined : 'nr-primer-line-mark'} aria-hidden="true">⁂</span>{' '}
       <button type="button" className="nr-head-link" data-testid={measuring ? undefined : 'nr-primer-line-primer'} disabled={busy}
         tabIndex={measuring ? -1 : 0} aria-label={t('start.primerFor', { title })} aria-expanded={card ? card === 'primer' : undefined}
         onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}

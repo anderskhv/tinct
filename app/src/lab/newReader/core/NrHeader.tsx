@@ -70,6 +70,10 @@ export function NrHeader(props: NrHeaderProps) {
   const [quiet, setQuiet] = useState(layout === 'sideways')
   const focusInside = useRef(false)
   const pointerTop = useRef(false)
+  // A press on the quiet bar brings it back when the press ends, not when it starts: the quiet line stands shifted
+  // (--nr-quiet-shift), and moving it under a pressed pointer sent the release, and so the click, to the line instead
+  // of the control that was pressed (a quiet header's chapter or title did nothing on the first click).
+  const pressing = useRef(false)
   const panelOpen = props.panelOpen || props.t.open
   const canQuiet = useCallback(() => !panelOpen && !focusInside.current && !pointerTop.current, [panelOpen])
 
@@ -156,8 +160,10 @@ export function NrHeader(props: NrHeaderProps) {
     className={`nr-header is-${phone ? 'phone' : 'desktop'}${shownQuiet ? ' is-quiet' : ''}`}
     data-testid="nr-header"
     data-quiet={shownQuiet ? 'true' : 'false'}
-    onPointerDownCapture={() => { if (!phone) setQuiet(false) }}
-    onFocusCapture={() => { focusInside.current = true; setQuiet(false) }}
+    onPointerDownCapture={() => { if (!phone) pressing.current = true }}
+    onPointerUpCapture={() => { if (pressing.current) { pressing.current = false; setQuiet(false) } }}
+    onPointerCancelCapture={() => { if (pressing.current) { pressing.current = false; setQuiet(false) } }}
+    onFocusCapture={() => { focusInside.current = true; if (!pressing.current) setQuiet(false) }}
     onBlurCapture={event => { if (!ref.current?.contains(event.relatedTarget as Node | null)) focusInside.current = false }}
   >
     {!phone && props.onBack && <button type="button" className="nr-header-back" data-testid="nr-header-back"

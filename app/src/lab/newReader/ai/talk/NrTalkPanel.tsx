@@ -25,9 +25,8 @@ import { MICROPHONE_MESSAGES } from '../../../../voice/microphoneRequest'
 import { TALK_SPEED_STEPS, clampTalkSpeed } from '../../../labTalkSpeed'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../../i18n/readerCopy'
-import { LAB_CALL_COPY } from '../../../labVoiceCall'
-import { LAB_COPY } from '../../../labCopy'
 import { NrPanelShell } from '../../core/NrPanelShell'
+import { useNrPanelOpen } from '../../panels/NrPanelFrame'
 
 export const NR_TALK_WIDTH = 360
 export const NR_TALK_TAB_WIDTH = 230
@@ -35,9 +34,9 @@ export const NR_TALK_TAB_WIDTH = 230
 export const NR_TALK_DISCLOSURE_MS = 4000
 const ORB_PX = 150
 /** Production's one sentence for a refused microphone, as the design splits it: the heading, then what to do. */
-const MIC_BLOCKED = ((text: string) => { const at = text.indexOf('. '); return at > 0 ? [text.slice(0, at), text.slice(at + 2)] : [text, ''] })(MICROPHONE_MESSAGES.denied)
-/** The guest's line after the two minutes (production labCopy.ts; English in production too). */
-const KEEP_TALKING = LAB_COPY.accountTitleTalk.charAt(0).toLowerCase() + LAB_COPY.accountTitleTalk.slice(1)
+const micBlocked = (text: string) => { const at = text.indexOf('. '); return at > 0 ? [text.slice(0, at), text.slice(at + 2)] : [text, ''] }
+/** The guest's line after the two minutes (production labCopy.ts accountTitleTalk, a row in readerCopyAi.ts), lower-cased as drawn. */
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
 const ORB_WITH_WORDS_PX = 110
 
 export interface NrTalkPanelProps {
@@ -120,6 +119,9 @@ export function NrTalkPanel(props: NrTalkPanelProps) {
   }, [view.status])
 
   const blocked = notice === MICROPHONE_MESSAGES.denied
+  // Production's sentences in the reader's language (readerCopyAi.ts: their English is production's, letter for letter).
+  const MIC_BLOCKED = micBlocked(t('ai.talkMicBlocked'))
+  const KEEP_TALKING = lowerFirst(t('ai.talkKeepTalking'))
   const shape: Shape = trialEnded ? 'trial' : blocked ? 'blocked' : view.showReconnect ? 'lost' : 'call'
   const statusText = shape === 'trial' ? t('nr.talk.trialEnded') : shape === 'blocked' ? MIC_BLOCKED[0] : t(STATUS_KEY[view.status])
   const dim = view.status === 'connecting' || view.status === 'disconnected'
@@ -132,6 +134,8 @@ export function NrTalkPanel(props: NrTalkPanelProps) {
 
   const label = <span className="nr-chat-label-text" data-testid="nr-talk-label"><span className="nr-chat-label-mark" aria-hidden="true">⁂</span><span className="nr-chat-label-gap"> </span>{t('menu.talk')}</span>
 
+  // Open on a desktop layout (not minimised to its tab), the bar takes its open look as for any panel from the t.
+  useNrPanelOpen(!phone && !minimized ? 'desktop icons' : null)
   if (minimized) {
     const status = t(STATUS_KEY[view.status]).toLowerCase()
     if (phone) {
@@ -177,7 +181,7 @@ export function NrTalkPanel(props: NrTalkPanelProps) {
     : <>
       {shape === 'lost'
         ? <Disc testId="nr-talk-reconnect" label={t('nr.talk.reconnect')} className="is-on is-wide" pill onClick={props.onReconnect}>{t('nr.talk.reconnect')}</Disc>
-        : <Disc testId="nr-talk-mute" word={view.micOff ? LAB_CALL_COPY.unmute : t('nr.talk.mute')} label={view.micOff ? LAB_CALL_COPY.unmute : t('nr.talk.mute')}
+        : <Disc testId="nr-talk-mute" word={view.micOff ? t('ai.talkUnmute') : t('nr.talk.mute')} label={view.micOff ? t('ai.talkUnmute') : t('nr.talk.mute')}
           className={view.micOff ? 'is-on' : undefined} onClick={props.onMuteToggle}>{MIC}</Disc>}
       {shape === 'call' && <SpeedDisc speed={props.talkSpeed ?? 1} onChange={props.onTalkSpeedChange} word={t('sheet.speed')} />}
       <Disc testId="nr-talk-end" word={t('nr.talk.end')} label={t('nr.talk.end')} className="is-end" onClick={props.onEnd}>{END}</Disc>

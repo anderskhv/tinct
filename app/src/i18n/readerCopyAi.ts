@@ -57,4 +57,33 @@ export const READER_COPY_AI = {
   // ── Catch me up: the "you are here" place line (NEW-BEHAVIOUR.md N-33; ERRATA F186, F192) ──
   'ai.catchUpPlace': { en: '{chapter}, {percent}% in', da: '{chapter}, {percent} % inde' },
   'ai.catchUpStart': { en: '{chapter}, at the start', da: '{chapter}, ved begyndelsen' },
+  // ── Chat, dictation and Talk (slice S4 part b): production's words in LabAskPane.tsx, LabApp.tsx, useLabDictation.ts
+  // DICTATION_COPY, voice/microphoneRequest.ts MICROPHONE_MESSAGES, labVoiceCall.ts LAB_CALL_COPY, labCopy.ts ──
+  'ai.chatAskAbout': { en: 'Ask about {chapter}…', da: 'Spørg om {chapter} …' },
+  'ai.chatMinimize': { en: 'Minimize chat', da: 'Minimer chatten' },
+  'ai.chatDictate': { en: 'Dictate a question', da: 'Indtal et spørgsmål' },
+  'ai.chatTalkAbout': { en: 'Talk about this book', da: 'Tal om denne bog' },
+  'ai.dictStarting': { en: 'Starting microphone…', da: 'Starter mikrofonen …' },
+  'ai.dictUnavailable': { en: 'Dictation is unavailable in this browser. Use your keyboard microphone or type your question.', da: 'Diktering virker ikke i denne browser. Brug tastaturets mikrofon, eller skriv dit spørgsmål.' },
+  'ai.dictDenied': { en: 'Microphone access was denied. Allow it in your browser to dictate.', da: 'Adgang til mikrofonen blev afvist. Tillad den i din browser for at diktere.' },
+  'ai.dictNoSpeech': { en: 'No speech heard. Tap the microphone to try again.', da: 'Ingen tale hørt. Tryk på mikrofonen for at prøve igen.' },
+  'ai.dictStopped': { en: 'Dictation stopped. Tap the microphone to try again.', da: 'Dikteringen stoppede. Tryk på mikrofonen for at prøve igen.' },
+  'ai.dictNoStart': { en: 'The microphone could not start. Please try again.', da: 'Mikrofonen kunne ikke starte. Prøv igen.' },
+  'ai.dictFailed': { en: 'Dictation could not be turned into text. Tap the microphone to try again.', da: 'Dikteringen kunne ikke blive til tekst. Tryk på mikrofonen for at prøve igen.' },
+  'ai.talkUnmute': { en: 'Unmute', da: 'Slå til' },
+  'ai.talkMicBlocked': { en: 'Microphone access is blocked. Allow the microphone for this site in your browser settings, then tap Talk again.', da: 'Adgang til mikrofonen er blokeret. Tillad mikrofonen for dette websted i browserens indstillinger, og tryk så på Tal igen.' },
+  'ai.talkKeepTalking': { en: 'Create a free account to keep talking', da: 'Opret en gratis konto for at blive ved med at tale' },
 } as const satisfies Record<string, ReaderCopyRow>
+
+/**
+ * A line production hands the new reader as English text (a dictation notice, an answer's failure) in the reader's
+ * language: the row whose English it is, or the text itself when no row holds it (production's words stand).
+ */
+const READER_COPY_AI_BY_EN = new Map<string, keyof typeof READER_COPY_AI>(
+  (Object.entries(READER_COPY_AI) as [keyof typeof READER_COPY_AI, ReaderCopyRow][])
+    .filter(([, row]) => !/\{\w+\}/.test(row.en))
+    .map(([key, row]) => [row.en, key]),
+)
+export function readerCopyAiKeyFor(text: string): keyof typeof READER_COPY_AI | null {
+  return READER_COPY_AI_BY_EN.get(text) ?? null
+}
