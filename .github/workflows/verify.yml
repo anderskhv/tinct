@@ -583,7 +583,7 @@ jobs:
       # "--slice S7" once the frames waiting on S2, S3 and S4 are in.
       - name: Compare S7 (frames built so far)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
-        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F032,F035,F273,F274,F287,F288,F289,F291,F292,F298,F299,F300,F306,F307,F323,F324,F325,F330,F331,F341,F345 --out artifacts/new-reader/S7
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F032,F035,F273,F274,F287,F288,F289,F291,F292,F298,F299,F300,F306,F307,F323,F324,F325,F330,F331,F334,F341,F345 --out artifacts/new-reader/S7
       - name: S7 place checks (P4 edition change, P2c Compare, P7)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-place-s7.mjs
