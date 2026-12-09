@@ -33,7 +33,7 @@ export function NrChapterEnd({ hasNext, busy = false, measuring = false, recap =
     <div className="nr-end-ast" aria-hidden="true">⁂</div>
     <div className="nr-end-line" data-testid={measuring ? undefined : 'nr-chapter-end'}>
       {quiz && <button type="button" className="nr-head-link" data-testid={measuring ? undefined : 'nr-chapter-end-quiz'} disabled={busy}
-        tabIndex={measuring ? -1 : 0} onClick={event => { if (!measuring) pills?.onQuiz?.(event.currentTarget.getBoundingClientRect()) }}>{t('end.quiz')}</button>}
+        tabIndex={measuring ? -1 : 0} onClick={event => { if (!measuring) pills?.onQuiz?.(event.currentTarget.getBoundingClientRect()) }}>{t('nr.end.quiz')}</button>}
       {quiz && (summary || next) && <span className="nr-sep" aria-hidden="true"> · </span>}
       {summary && <button type="button" className="nr-head-link" data-testid={measuring ? undefined : 'nr-chapter-end-summary'} disabled={busy}
         tabIndex={measuring ? -1 : 0} aria-label={t('end.summaryAria')} onClick={() => { if (!measuring) onDiscuss?.() }}>{t('card.summary')}</button>}

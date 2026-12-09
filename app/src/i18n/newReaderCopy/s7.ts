@@ -59,5 +59,6 @@ export const NR_COPY_S7 = {
   'nr.bible.versesIn': { en: 'Verses in {title}', da: 'Vers i {title}' },
   'nr.bible.verses': { en: '{n} verses', da: '{n} vers' },
   // Quiz me (DESIGN-RULES.md 8.5, 11.10; F335–F337).
+  'nr.end.quiz': { en: 'quiz me', da: 'quiz mig' },
   'nr.quiz.score': { en: '{n} of {total} · {right} of {answered} right', da: '{n} af {total} · {right} af {answered} rigtige' },
 } as const satisfies Record<string, ReaderCopyRow>
