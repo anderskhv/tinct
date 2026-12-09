@@ -227,7 +227,7 @@ These tokens have a value in a theme that no frame draws. The value in `tokens/t
 | D-134 | `tokens/tokens.css` `--nr-panel-line` | Hairline between panel regions; also the 1px line under the header when a panel is open. E-ink `#000000`. | — |
 | D-135 | `tokens/tokens.css` `--nr-audio-trail` | Words the voice has already read. E-ink `#6b6b6b`. | — |
 | D-136 | `tokens/tokens.css` `--nr-audio-word` | Wash behind the word being read: background plus box-shadow 0 0 0 2.5px of the same colour, radius 3px. E-ink `#dcdcdc`. | — |
-| D-240 | `tokens/tokens.css` `--nr-audio-word-in-highlight` | The spoken word inside a saved highlight (DESIGN-RULES 13.5a, owner ruling 9 Dec 2026, owner round 1). The owner ruled the Book, Light, White and Dark values; e-ink was not shown to him. E-ink `rgba(0,0,0,.16)`, the e-ink marker ink. | — |
+| D-240 | `tokens/tokens.css` `--nr-audio-word-in-highlight` | The spoken word inside a saved highlight (DESIGN-RULES 13.5b, owner ruling 9 Dec 2026, owner round 1). The owner ruled the Book, Light, White and Dark values; e-ink was not shown to him. E-ink `rgba(0,0,0,.16)`, the e-ink marker ink. | — |
 | D-137 | `tokens/tokens.css` `--nr-focus-ring` | Keyboard focus ring: outline 2px solid, outline-offset 2px (../DESIGN-RULES.md 17.1), border-radius 5px. E-ink `#000000`. | — |
 | D-138 | `tokens/tokens.css` `--nr-sh-panel` | Desktop panels. E-ink `0 0 0 1px #000000`. | — |
 | D-139 | `tokens/tokens.css` `--nr-sh-header-open` | Header while a panel is open. E-ink `0 0 0 1px #000000`. | — |

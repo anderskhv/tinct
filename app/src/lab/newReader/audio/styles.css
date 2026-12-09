@@ -21,7 +21,7 @@
   box-decoration-break: clone;
 }
 /* Inside a saved highlight the spoken word is a deeper pass of the same highlighter: a neutral wash with no rim, so
-   the highlight keeps its own colour and edge (rule 13.5a, M-21; owner ruling 9 Dec 2026, owner round 1, item 13).
+   the highlight keeps its own colour and edge (rule 13.5b, M-21; owner ruling 9 Dec 2026, owner round 1, item 13).
    In Light, White and Book the stroke multiplies over it (marking/styles.css); in Dark it lies over the stroke. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage .lab-hearing-word[class*="is-hl-"] [data-testid="nr-audio-word"] {
   background-color: var(--nr-audio-word-in-highlight) !important;
