@@ -47,19 +47,30 @@ try {
  console.log(JSON.stringify({nativeVisual:{name:'offline-library',jpeg:(await page.screenshot({type:'jpeg',quality:40,scale:'css'})).toString('base64')}}))
  stage('library-read')
  await page.locator('#read-featured').click()
- await page.locator('#book-overlay').waitFor()
- // Opening the cover makes the overlay visible before its tour button is
- // available. Wait for a usable surface rather than racing the animation.
- await page.waitForFunction(()=>{
-  const next=document.querySelector('#slip-next'),intro=document.querySelector('#intro')
-  return (next && !next.hidden) || (intro?.getAttribute('aria-hidden')==='false' && getComputedStyle(intro).pointerEvents==='auto')
- })
- if(await page.locator('#slip-next').isVisible())await page.locator('#slip-next').click()
- await page.waitForFunction(()=>{
-  const intro=document.querySelector('#intro')
-  return intro?.getAttribute('aria-hidden')==='false' && getComputedStyle(intro).pointerEvents==='auto'
- })
- await page.locator('#begin-reading').click()
+ // With the new reader's switch on (the review build: VITE_NEW_READER_DEFAULT=1) the library opens a book that has no
+ // place with the new reader's opening motion, straight onto its title page in the reader (DESIGN-RULES 15.1); with
+ // the switch off it opens production's book overlay and its introduction, as before.
+ const never=new Promise(()=>{})
+ const opened=await Promise.race([
+  page.locator('#book-overlay').waitFor().then(()=>'overlay',()=>never),
+  page.waitForFunction(()=>location.pathname==='/reader'&&!!document.querySelector('[data-testid="lab-root"]'),null,{timeout:60000}).then(()=>'reader',()=>never),
+  new Promise((_,reject)=>setTimeout(()=>reject(new Error('the featured book opened neither the book overlay nor the reader')),90000)),
+ ])
+ if(opened==='overlay'){
+  await page.locator('#book-overlay').waitFor()
+  // Opening the cover makes the overlay visible before its tour button is
+  // available. Wait for a usable surface rather than racing the animation.
+  await page.waitForFunction(()=>{
+   const next=document.querySelector('#slip-next'),intro=document.querySelector('#intro')
+   return (next && !next.hidden) || (intro?.getAttribute('aria-hidden')==='false' && getComputedStyle(intro).pointerEvents==='auto')
+  })
+  if(await page.locator('#slip-next').isVisible())await page.locator('#slip-next').click()
+  await page.waitForFunction(()=>{
+   const intro=document.querySelector('#intro')
+   return intro?.getAttribute('aria-hidden')==='false' && getComputedStyle(intro).pointerEvents==='auto'
+  })
+  await page.locator('#begin-reading').click()
+ }
  await page.waitForFunction(()=>document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady==='true',null,{timeout:60000})
  assert.match(await page.getByTestId('lab-root').innerText(),/Frankenstein/)
  await page.evaluate(()=>{
