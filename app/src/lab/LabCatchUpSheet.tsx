@@ -3,7 +3,7 @@ import type { Section } from '../types'
 import { catchUpBeforePlace, catchUpPlan, catchUpSeparateWorks, catchUpUnits, type CatchUpEntry } from '../catchUp'
 import type { LabChapter } from './labSource'
 import { useReaderWindow } from './useReaderWindow'
-import { LabBalanceEmptyLine } from './LabAiUsageBar'
+import { LabBalanceEmptyLine, LabGuestAiUsedUpLine } from './LabAiUsageBar'
 import { LAB_COPY } from './labCopy'
 import { RowIcon } from './LabSuperMenu.tsx'
 import {
@@ -20,7 +20,6 @@ import {
   type CatchUpLoadState,
 } from './labCatchUp'
 import './labCatchUp.css'
-import { AI_ALLOWANCE_ENFORCED } from '../aiAllowanceSwitch'
 import { LabPhoneCard } from './marginPhone/LabPhoneCard'
 import { FREE_MODE } from './freeMode/freeModeContext'
 import { useReaderText } from '../i18n/useReaderCopy'
@@ -70,9 +69,10 @@ export interface LabCatchUpSheetProps {
 
 /**
  * `allowanceUsed`: refused at zero (402 allowance_used, only while the AI allowance is on).
- * `resting`: the daily AI ceiling or a provider limit (503 ai_resting).
+ * `resting`: a provider limit, or a ceiling that could not be checked (503 ai_resting).
+ * `guest`: a guest's free AI is spent for today (503 ai_resting, cause guest_ceiling): the sign-in line.
  */
-interface EntryState { state: CatchUpLoadState; summary?: string; allowanceUsed?: true; resting?: true }
+interface EntryState { state: CatchUpLoadState; summary?: string; allowanceUsed?: true; resting?: true; guest?: true }
 
 /**
  * "Catch me up": a timeline of what has been read, oldest at the top, ending
@@ -158,8 +158,8 @@ export function LabCatchUpSheet(props: LabCatchUpSheetProps) {
     setStates(prev => ({ ...prev, [entry.key]: { state: 'loading' } }))
     void (async () => {
       let token: string | null = null
-      // Earlier units carry the session only while the AI allowance is on (labAiAllowance.ts).
-      if ((entry.kind === 'current' || AI_ALLOWANCE_ENFORCED) && readToken) {
+      // Every entry carries the session: a signed-in reader's entries draw on their own allowance, never the guest ceiling.
+      if (readToken) {
         tokenRef.current ??= readToken().catch(() => null)
         token = await tokenRef.current
       }
@@ -175,7 +175,7 @@ export function LabCatchUpSheet(props: LabCatchUpSheetProps) {
       setStates(prev => ({
         ...prev,
         [entry.key]: result.ok ? { state: 'ok', summary: result.summary } : result.empty || result.beyond ? { state: 'empty' }
-          : result.allowanceUsed ? { state: 'error', allowanceUsed: true } : result.resting ? { state: 'error', resting: true } : { state: 'error' },
+          : result.allowanceUsed ? { state: 'error', allowanceUsed: true } : result.resting ? { state: 'error', resting: true } : result.guest ? { state: 'error', guest: true } : { state: 'error' },
       }))
     })()
   }, [readToken])
@@ -226,6 +226,7 @@ export function LabCatchUpSheet(props: LabCatchUpSheetProps) {
                   ) : status?.state === 'error' ? (<>
                     {status.allowanceUsed && <LabBalanceEmptyLine onTopUp={onTopUp} testId="lab-catch-up-balance" />}
                     {status.resting && <p className="lab-catch-up-balance" data-testid="lab-catch-up-resting">{LAB_COPY.aiResting}</p>}
+                    {status.guest && <LabGuestAiUsedUpLine testId="lab-catch-up-guest" />}
                     <button type="button" className="lab-catch-up-retry" data-testid="lab-catch-up-retry" onClick={() => { setCoolUntil(0); load(entry) }}>{t('card.retry')}</button>
                   </>) : (
                     // Every entry's slot, in reading order, from the start: a quiet placeholder the size of the
