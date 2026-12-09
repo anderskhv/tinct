@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nrPagePlace } from './placement'
+import { nrNumberPlace, nrPagePlace } from './placement'
 import { nrAnswerParts, nrDefineSenses, nrPassageCardWidth } from './NrPassageCard'
 import { nrCardPlacement } from '../seam'
 
@@ -33,6 +33,28 @@ describe('nrPagePlace (rule 5.6, M-14)', () => {
     const place = nrPagePlace({ first: line(372, 483, 436, 501), last: line(372, 483, 436, 501), pointAt: 404, block: line(138, 167, 670, 752), foot: 752, width: 440, height: 254.5, prefer: 'above' })
     expect(place.side).toBe('above')
     expect(place.top).toBeCloseTo(483 - 12 - 254.5)
+  })
+})
+
+describe('nrNumberPlace (the phone held sideways, R-045)', () => {
+  it('comes out of the ringed number beside its passage, 300 wide (F027: 384, 171)', () => {
+    const words = line(121, 140, 224, 163)
+    const place = nrNumberPlace({ first: words, last: words, number: line(659, 139, 681, 161), foot: 390 - 12, width: 300, height: 110.7 })
+    expect(place.side).toBe('below')
+    expect(place.left).toBe(384)
+    expect(place.top).toBe(171)
+    expect(place.arrow).toBe(270)
+    expect(place.left).toBeGreaterThan(words.right)
+  })
+  it('opens over the passage when it would pass the window foot', () => {
+    const words = line(121, 300, 224, 323)
+    const place = nrNumberPlace({ first: words, last: words, number: line(659, 299, 681, 321), foot: 378, width: 300, height: 110 })
+    expect(place.side).toBe('above')
+    expect(place.top + 110 + 8).toBe(300)
+  })
+  it('is every card\'s width held sideways', () => {
+    expect(nrPassageCardWidth('explain', true, 'sideways')).toBe(300)
+    expect(nrPassageCardWidth('ask', true, 'sideways')).toBe(300)
   })
 })
 

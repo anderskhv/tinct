@@ -146,6 +146,8 @@ export interface NrPassageCardProps {
 /** Widths on a page, from the frames (measurements.md § 2; F088 400, F091 420, F094 440, F095 460, F102 420, F103 440).
  * The tablet held upright (S7b's one tall page, F033) draws Explain 430 wide; the spread's widths are unchanged. */
 export function nrPassageCardWidth(kind: NrPassageKind, answered: boolean, pane?: string | null): number {
+  // The phone held sideways: every card 300 wide (measurements.md "Card, phone sideways"; F027).
+  if (pane === 'sideways') return 300
   if (kind === 'explain' || kind === 'simplify') return pane === 'tall' ? 430 : 400
   if (kind === 'define') return 420
   // Ask widens once its question is asked (F103 answered, F275 refused at the guest limit: both 440).

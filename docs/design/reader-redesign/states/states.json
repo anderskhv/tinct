@@ -6842,7 +6842,63 @@
        "for": "[data-testid=\"nr-card\"]"
       }
      ],
-     "marks": "moby-ch1-a",
+     "marks": [
+      {
+       "paragraph": 1,
+       "from": 18,
+       "to": 48,
+       "kind": "ai",
+       "anchor": "insular city of the Manhattoes",
+       "ai": "explain",
+       "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.",
+       "id": "m1",
+       "number": 1
+      },
+      {
+       "paragraph": 2,
+       "from": 249,
+       "to": 272,
+       "kind": "note",
+       "anchor": "fixed in ocean reveries",
+       "color": "gold",
+       "note": "Everyone ends up at the edge, staring. Still true at any beach.",
+       "id": "m2",
+       "number": 2
+      },
+      {
+       "paragraph": 2,
+       "from": 527,
+       "to": 543,
+       "kind": "ai",
+       "anchor": "lath and plaster",
+       "ai": "explain",
+       "answer": "Indoor walls: people shut in at work all week.",
+       "id": "m3",
+       "number": 3
+      },
+      {
+       "paragraph": 3,
+       "from": 504,
+       "to": 534,
+       "kind": "ai",
+       "anchor": "magnetic virtue of the needles",
+       "ai": "ask",
+       "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.",
+       "id": "m4",
+       "number": 4
+      },
+      {
+       "paragraph": 4,
+       "from": 585,
+       "to": 625,
+       "kind": "note",
+       "anchor": "meditation and water are wedded for ever",
+       "color": "gold",
+       "note": "The line of the chapter.",
+       "id": "m5",
+       "number": 5
+      }
+     ],
      "scroll": {
       "paragraph": 2,
       "top": -45

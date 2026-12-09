@@ -20,7 +20,7 @@ const OPEN_CARDS = new Set<object>()
 import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardKind, NrCardPlacement } from '../seam'
-import { NR_ARROW_AHEAD, NR_CARD_GAP, nrPagePlace, type NrRect } from './placement'
+import { NR_ARROW_AHEAD, NR_CARD_GAP, nrNumberPlace, nrPagePlace, type NrRect } from './placement'
 
 export interface NrCardAnchor {
   /** The element the card hangs on: a passage's mark, a word, a link. Read afresh at each placement. */
@@ -37,6 +37,9 @@ export interface NrCardAnchor {
   prefer?: 'below' | 'above'
   /** In the notes column: how far the card's top stands above the anchor's line (12px; a chapter end's line 13.4px: F060 draws 14.75, F282 12). */
   columnLead?: number
+  /** On the phone held sideways, a saved card opened from its margin number: that number, when it is drawn (F027). The
+   *  card comes out of the number, beside its passage (nrNumberPlace). Null elsewhere: the card hangs on its passage. */
+  fromNumber?: () => Element | null
   /** In the notes column, when the line is not on screen: the card stands at the column's foot instead of closing
    *  (catch me up at a place scrolled past its chapter's head, F182). */
   columnFoot?: boolean
@@ -134,6 +137,14 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       // Its line is the passage's first (the compare anchor: F104, F105, F109).
       anchor?.onPlaced?.('above')
       setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 ? current : next)
+      return
+    }
+    const number = anchor?.fromNumber?.()
+    const numberBox = number && number.isConnected ? number.getBoundingClientRect() : null
+    if (numberBox && numberBox.width > 0) {
+      const next = nrNumberPlace({ first: lines.first, last: lines.last, number: numberBox, foot: window.innerHeight - NR_CARD_GAP, width, height: card.offsetHeight })
+      anchor?.onPlaced?.(next.side)
+      setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - next.arrow) < .25 ? current : next)
       return
     }
     const blockEl = (target ?? document.elementFromPoint(lines.first.left + 1, lines.first.top + 1))?.closest('[data-testid="nr-text"]') ?? null

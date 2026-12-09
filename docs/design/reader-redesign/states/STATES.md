@@ -109,7 +109,7 @@ The harness reads these sets from `states.json`; nobody writes them by hand. Eve
 
 | Set | Marks | What it is | Frames |
 |---|---|---|---|
-| `moby-ch1-a` | 5 | moby-dick, original-en, chapter 1: 3 saved AI cards, 2 notes, in reading order. Generated from the reference pages of F018, F026, F027. | F018, F026, F027 |
+| `moby-ch1-a` | 5 | moby-dick, original-en, chapter 1: 3 saved AI cards, 2 notes, in reading order. Generated from the reference pages of F018, F026, F027. | F018, F026 |
 | `moby-ch1-b` | 7 | moby-dick, original-en, chapter 1: 5 saved AI cards, 2 notes, in reading order. Generated from the reference pages of F021, F022, F025, F028, F029, F030, F031, F034, F036, F080, F085, F087, F102, F103, F275, F304, F305, F316, F317, F318, F319, F320. | F021, F022, F025, F028–F031, F034, F036, F080, F102, F275, F304, F305, F316–F320 |
 | `moby-ch1-c` | 4 | moby-dick, original-en, chapter 1: 3 saved AI cards, 1 highlight, in reading order. Generated from the reference pages of F067, F097, F098. | F067, F097 |
 | `moby-ch1-d` | 4 | moby-dick, original-en, chapter 1: 3 saved AI cards, 1 note, in reading order. Generated from the reference pages of F104, F105, F109, F253, F276. | F104, F105, F109, F253, F276 |
@@ -1726,7 +1726,7 @@ Caption on the board: Sideways: the card sits beside its passage
 **Fixture.**
 
 ```json
-{"id": "F027", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone-sideways", "theme": "book", "viewport": {"width": 844, "height": 390, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": "moby-ch1-a", "scroll": {"paragraph": 2, "top": -45}, "open": {"card": "explain"}}}
+{"id": "F027", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone-sideways", "theme": "book", "viewport": {"width": 844, "height": 390, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m2", "number": 2}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "Indoor walls: people shut in at work all week.", "id": "m3", "number": 3}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m4", "number": 4}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "The line of the chapter.", "id": "m5", "number": 5}], "scroll": {"paragraph": 2, "top": -45}, "open": {"card": "explain"}}}
 ```
 
 <a id="f028"></a>

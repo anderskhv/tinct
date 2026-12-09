@@ -671,6 +671,12 @@ export function LabPassage({
     for (const anchor of newReader?.aiAnchors ?? []) if (anchor.chapterNumber === chapterNumber) by.set(anchor.paragraphIndex, `${by.get(anchor.paragraphIndex) ?? ''}${anchor.id}:${anchor.fromWord};`)
     return by
   }, [newReader?.aiAnchors, chapterNumber])
+  // The saved AI card opened again: its words drawn open (a wash of the accent and the accent's underline; F027, F088,
+  // F089), first word included, and the spaces between them, so the wash runs on as an open note's does.
+  const nrOpenAi = newReader?.openAiId ? nrAiRanges.find(range => range.id === newReader.openAiId) : undefined
+  const nrInOpenAi = (paragraph: number, word: number) => !!nrOpenAi
+    && (paragraph > nrOpenAi.paragraphIndex || (paragraph === nrOpenAi.paragraphIndex && word >= nrOpenAi.fromWord))
+    && (paragraph < nrOpenAi.endParagraphIndex || (paragraph === nrOpenAi.endParagraphIndex && word < nrOpenAi.toWord))
   // The paragraphs of the mark whose card is open: they stay at full strength while the rest of the spread dims (rule 5.6).
   const nrOnMark = newReader?.openMarkId ? highlights.find(mark => mark.id === newReader.openMarkId && mark.chapterNumber === chapterNumber) : undefined
   const nrParagraph = (paragraphIndex: number, resumed: boolean) => newReader
@@ -1211,6 +1217,7 @@ export function LabPassage({
                           data-selection-word={selecting ? activeSelecting?.lookupWord : undefined}
                           {...(nrMarking && mark ? nrMarking.wordAttributes(mark, nrOpenMark) : null)}
                           {...(nrMarking && !mark && nrAiRanges.length && nrInAi(paragraphIndex, absoluteWord) ? { 'data-nr-ai': '' } : null)}
+                          {...(nrMarking && !mark && nrInOpenAi(paragraphIndex, absoluteWord) ? { 'data-nr-ai-open': '' } : null)}
                         >
                           {spacing}
                           {newReader && inlineRole === 'current'
@@ -1230,7 +1237,13 @@ export function LabPassage({
                         </Fragment>
                       )
                     }, { text: paragraphs[paragraphIndex], from: wordBase }, (spacing, wordIndex) => {
-                      if (!spacing || wordIndex <= 0 || !markedGaps) return spacing
+                      if (!spacing || wordIndex <= 0) return spacing
+                      // The new reader: the space before a later word of a saved AI card's passage carries its underline
+                      // (and its wash while the card is open), so the line runs on between the words (F026, F088).
+                      if (nrMarking && nrAiRanges.length && nrInAi(paragraphIndex, wordBase + wordIndex) && !highlightAt(highlights, chapterNumber, paragraphIndex, wordBase + wordIndex)) {
+                        return <span data-nr-ai="" {...(nrInOpenAi(paragraphIndex, wordBase + wordIndex) ? { 'data-nr-ai-open': '' } : null)}>{spacing}</span>
+                      }
+                      if (!markedGaps) return spacing
                       const absoluteWord = wordBase + wordIndex
                       const previousWord = absoluteWord - 1
                       const mark = highlightAt(highlights, chapterNumber, paragraphIndex, absoluteWord)
@@ -1261,7 +1274,7 @@ export function LabPassage({
       body = (lineIndex: number) => {
         const paragraphIndex = lineParagraph(lineIndex)
         const inSelection = selected && paragraphIndex >= selected.paragraphIndex && paragraphIndex <= selected.endParagraphIndex
-        const signature = `${stableLinesKey}|${lineIndex}|${paragraphIndex}|${marksIn.get(paragraphIndex) ?? ''}${nrMarking ? nrAiIn.get(paragraphIndex) ?? '' : ''}|${inSelection ? selectedKey : ''}|${spoken}|${ownChapter ? footnotesInParagraph.get(paragraphIndex) ?? '' : ''}`
+        const signature = `${stableLinesKey}|${lineIndex}|${paragraphIndex}|${marksIn.get(paragraphIndex) ?? ''}${nrMarking ? `${nrAiIn.get(paragraphIndex) ?? ''}${nrOpenAi && paragraphIndex >= nrOpenAi.paragraphIndex && paragraphIndex <= nrOpenAi.endParagraphIndex ? `open:${nrOpenAi.id}` : ''}` : ''}|${inSelection ? selectedKey : ''}|${spoken}|${ownChapter ? footnotesInParagraph.get(paragraphIndex) ?? '' : ''}`
         return <StableLine signature={signature} render={() => lineBody(lineIndex)} />
       }
     }

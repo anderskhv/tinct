@@ -125,6 +125,23 @@
 }
 [data-new-reader="1"][data-eink="true"] :is(.nr-card, .nr-card-scrim) { animation: none; }
 
+/* On the phone held sideways (F027; reference .scard, measurements.md "Card, phone sideways"): the page card, smaller.
+   300 wide (NrPassageCard), 12px corners, the answer at the notes column's size, a 36px field with 22px buttons. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page {
+  padding: 12px 15px 11px;
+  box-shadow: 0 12px 32px rgba(40,30,15,.22), 0 0 0 1px rgba(32,26,19,.08);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page[data-side="below"] > .nr-card-arrow { box-shadow: 1px -1px 0 0 rgba(32,26,19,.08); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page button.nr-card-close { font-size: 15px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-card-answer { margin-top: 5px; font-size: 15.5px; line-height: 1.4; color: var(--nr-ink-note); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-card-answer p { margin-bottom: 2px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-ask { margin-top: 6px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page textarea.nr-ask-input { min-height: 36px; padding-top: 6.5px; padding-bottom: 6.5px; padding-right: 88px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page textarea.nr-ask-input::placeholder { font-size: 14px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-ask-buttons { top: 7px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page button.nr-ask-button { width: 22px; height: 22px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-ask-button svg { width: 14px; height: 14px; }
+
 /* ── The label row: "⁂ primer", "explain", × ─────────────────────────────────────────────────────────────── */
 [data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) .nr-card-head {
   display: flex;
@@ -259,9 +276,17 @@
 
 /* ── The page under an open card (rule 5.6, M-15): furniture and text fade to .78; the card's passage does not ── */
 [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: opacity 200ms ease-out; }
-[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"])) :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]:not([data-nr-on])) { opacity: .78; }
+/* Not in the margin reader, on the phone or on the phone held sideways (F027 draws the page at full strength). */
+[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"], [data-nr-layout="sideways"])) :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]:not([data-nr-on])) { opacity: .78; }
 @media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: none; } }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: none; }
+
+/* A saved AI card opened again: its passage is drawn open, a wash of the accent at 12% and the accent's underline
+   (F027, F088, F089), the way an open note's is (S3's .nr-note-underline.is-open). LabPassage names the words and the
+   spaces between them (data-nr-ai-open); !important as S3's AI underline: production paints every word's background. */
+[data-new-reader="1"] .lab[data-new-reader="1"] :is([data-nr-ai][data-nr-ai-open], [data-nr-ai-open] .nr-ai-first) {
+  background-image: linear-gradient(transparent 6%, color-mix(in srgb, var(--nr-note-ai-open) 12%, transparent) 6%, color-mix(in srgb, var(--nr-note-ai-open) 12%, transparent) 90%, var(--nr-note-ai-open) 90%, var(--nr-note-ai-open) 96%, transparent 96%) !important;
+}
 
 /* The link that opened a primer or summary card shows it is open (F055, F056, F059, F060): its line underlined. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="phone"]) .nr-primer-line.is-on .nr-primer-run,

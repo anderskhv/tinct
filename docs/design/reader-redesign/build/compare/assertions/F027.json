@@ -36,7 +36,8 @@
    "attrs": {
     "data-compare": "anchored",
     "data-kind": "note"
-   }
+   },
+   "anchored": {}
   },
   {
    "name": "margin number 3",
@@ -45,7 +46,18 @@
    "attrs": {
     "data-compare": "anchored",
     "data-kind": "ai"
-   }
+   },
+   "anchored": {}
+  },
+  {
+   "name": "margin number 4",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"4\"]",
+   "text": "4",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {}
   },
   {
    "name": "the word \"primer\" of the primer line",
@@ -65,7 +77,8 @@
    "style": {
     "background-color": "token:nr-card",
     "border-top-left-radius": "token:nr-r-card"
-   }
+   },
+   "anchored": {}
   },
   {
    "name": "card label",

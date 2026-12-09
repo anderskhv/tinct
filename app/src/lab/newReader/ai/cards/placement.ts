@@ -52,3 +52,21 @@ export function nrPagePlace(input: {
   const arrow = Math.max(14, Math.min(width - 14 - 2 * NR_ARROW_HALF, pointAt + ahead - left - NR_ARROW_HALF))
   return { left, top, side, arrow }
 }
+
+/** The phone held sideways (F027; measurements.md "Card, phone sideways": 384, 171, 300 wide): a saved card opened from
+ * its margin number comes out of the number. Its right edge stands 14px right of the ringed number's centre (the
+ * ring's edge), its top 8px under the passage's last line box (F027: the words' box ends at 163, the card starts at
+ * 171; or its bottom 8px over the first, past the foot), and its arrow on that edge 18px in from the right (reference
+ * .sarr: 12px square, right 18px). */
+export const NR_NUMBER_CARD_REACH = 14
+export const NR_NUMBER_CARD_GAP = 8
+export const NR_NUMBER_ARROW_RIGHT = 18
+
+export function nrNumberPlace(input: { first: NrRect; last: NrRect; number: NrRect; foot: number; width: number; height: number }): NrPagePlace {
+  const { first, last, number, foot, width, height } = input
+  const belowTop = last.bottom + NR_NUMBER_CARD_GAP
+  const side: 'below' | 'above' = belowTop + height <= foot ? 'below' : 'above'
+  const top = side === 'below' ? belowTop : first.top - NR_NUMBER_CARD_GAP - height
+  const left = (number.left + number.right) / 2 + NR_NUMBER_CARD_REACH - width
+  return { left, top, side, arrow: width - NR_NUMBER_ARROW_RIGHT - 2 * NR_ARROW_HALF }
+}

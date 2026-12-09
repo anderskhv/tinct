@@ -7873,6 +7873,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const word = card.kind === 'define' ? card.word : undefined
     const wait = nrWaitLine.current?.key === key ? nrWaitLine.current.line : card.kind === 'ask' ? ask.typedStatus : null
     return <nrAi.NrPassageCard key={key} kind={kind} account={nrAiAccount} placement={nrAi.nrCardPlacement(nrLayout)}
+      pane={nrLayout === 'sideways' ? 'sideways' : null}
       anchor={nrPassageAnchor(key, passage.ranges ?? [])}
       passage={passage.text}
       request={card.kind === 'ask' ? undefined : onDelta => ask.explainSelection({
@@ -7922,8 +7923,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const answer = firstAnswer >= 0 ? messages[firstAnswer].content : ''
     const rest = messages.slice(firstAnswer + 1).map((message, i) => ({ id: `${saved.id}:${i}`, role: message.role as 'user' | 'assistant', content: message.content }))
     const anchorRange = { chapterNumber: savedCard.anchor.chapterNumber, range: savedCard.anchor }
+    const anchor = nrPassageAnchor(`saved:${savedCard.id}`, [anchorRange])
+    // Held sideways, the card comes out of its ringed number, beside its passage (F027; R-045). Elsewhere it hangs on
+    // the passage: the number is looked up only while the reader is sideways.
+    const numberId = savedCard.id
+    if (!anchor.fromNumber) anchor.fromNumber = () => document.querySelector(`.lab[data-new-reader="1"][data-nr-layout="sideways"] [data-testid="nr-margin-number"][data-anchor="${CSS.escape(numberId)}"]`)
     return <nrAi.NrPassageCard key={`saved:${savedCard.id}`} kind={kind} account={nrAiAccount} placement={nrAi.nrCardPlacement(nrLayout)}
-      anchor={nrPassageAnchor(`saved:${savedCard.id}`, [anchorRange])}
+      pane={nrLayout === 'sideways' ? 'sideways' : null}
+      anchor={anchor}
       passage={savedCard.text ?? ''}
       request={() => Promise.resolve(answer)}
       turns={kind === 'ask' ? messages.map((message, i) => ({ id: `${saved.id}:${i}`, role: message.role as 'user' | 'assistant', content: message.content })) : rest}
@@ -8495,9 +8502,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     chapterCard: nrChapterCard,
     openMarkId: nrNoteOpen?.id ?? null,
     openAiPassage: nrOpenAiPassage,
+    openAiId: nrAi ? nrSavedCard : null,
     aiAnchors: nrAiAnchors,
     endExtra: chapterNumber => nrEndExtraRef.current(chapterNumber),
-  } : null, [nrMarkingArrived, nrNoteOpen?.id, nrOpenAiPassageKey, nrAiAnchorsKey, nr, nrChapterCard, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
+  } : null, [nrMarkingArrived, nrNoteOpen?.id, nrOpenAiPassageKey, nrSavedCard, nrAiAnchorsKey, nr, nrChapterCard, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
     readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
@@ -9007,7 +9015,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         chapter={nr.headerChapterLabel(nrLoadingChapter?.title || paintedChapterLabel || (nrFinding ? book.chapterTitle : '')).replace(/(\p{L})'(\p{L})/gu, '$1\u2019$2')}
         edition={nrEdition}
         controlsLit={readerControlsVisible}
-        panelOpen={tocOpen || bookSwitcherOpen || superSheet != null || !!nrChapterCard || !!nrAiSettings || !!(nrAi && (nrSavedCard || nrPassageKindOf(phoneCard)))}
+        // An AI card lights the bar, except on the phone held sideways, which reads with no bar (F027: the card open
+        // from its number, the bar away).
+        panelOpen={tocOpen || bookSwitcherOpen || superSheet != null || !!nrChapterCard || !!nrAiSettings || !!(nrAi && nrLayout !== 'sideways' && (nrSavedCard || nrPassageKindOf(phoneCard)))}
         phoneLit={phoneReaderControlsVisible}
         onBack={TRY_DEMO ? undefined : () => {
           if (FREE_MODE) { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
