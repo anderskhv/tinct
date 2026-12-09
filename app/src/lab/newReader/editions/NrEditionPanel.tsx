@@ -51,6 +51,19 @@ export function NrEditionPanel({ bookId, editions, current, difficulty, onChoose
     window.addEventListener('resize', place)
     return () => window.removeEventListener('resize', place)
   }, [])
+  // While it is open the bar takes the panel's paper, as for S2's panels (rules 9.2a, 9.2c): the same word on the
+  // root that S2's panel frame writes (`data-nr-open`, a desktop panel opened from the bar's line).
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    const before = root.getAttribute('data-nr-open')
+    const words = 'desktop line'
+    root.setAttribute('data-nr-open', words)
+    return () => {
+      if (root.getAttribute('data-nr-open') !== words) return
+      if (before) root.setAttribute('data-nr-open', before)
+      else root.removeAttribute('data-nr-open')
+    }
+  }, [])
   // Escape closes, focus moves into the panel and back to the trigger when it closes (R-069, R-071).
   useEffect(() => {
     const trigger = document.querySelector<HTMLElement>('[data-testid="nr-header-edition"]')
