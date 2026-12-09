@@ -106,7 +106,7 @@ export function NrMarginNotes({ items, onOpen, openId }: { items: readonly NrMar
         const at = placed.get(item.id)
         return (
           <button type="button" key={item.id} className={`nr-margin-note is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}`}
-            data-testid="nr-margin-note" data-number={item.number} data-kind={item.kind} data-compare="anchored" data-anchor={item.id}
+            data-testid="nr-margin-note" data-number={item.number} data-kind={item.kind} data-compare={at ? 'anchored' : undefined} data-anchor={item.id}
             style={at ? { top: at.top, left: at.left, width: at.width } : { top: -9999, left: 0, width: 300, visibility: 'hidden' }}
             onClick={() => onOpen(item.id)}>
             <span className="nr-margin-note-number" data-testid="nr-margin-number" data-number={item.number} data-kind={item.kind}>{item.number}</span>{' '}
