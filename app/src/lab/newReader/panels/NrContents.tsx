@@ -20,6 +20,7 @@ import { nrDisplayPin } from '../nrDisplayPin'
 import { NrPanelFrame } from './NrPanelFrame'
 // S7 (DESIGN-RULES.md 10.1, 10.5; STATES.md F117–F127): the Bible's contents, one level per view.
 import { NrBibleContents } from '../editions/NrBibleContents'
+import { NrBibleSearch, parseBibleReference } from '../editions/NrBibleSearch'
 import {
   NR_SEARCH_PASSAGE_ROWS, NR_SEARCH_TITLE_ROWS, nrContentsFirstRow, nrContentsRows, nrCurrentPercent, nrFrontPageLabel,
   nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
@@ -166,8 +167,12 @@ export function NrContents(props: NrContentsProps) {
   const placeName = (title: string) => title.replace(/\s+[—–]\s+/, ' · ')
   const trimmed = query.trim()
   const historyLine = props.historyStatus === 'loading' ? t('contents.historyLoading') : props.historyStatus === 'unavailable' ? t('contents.historyLocal') : null
+  // S7 (F132, F133): in the Bible a reference ("Prov 28") goes to its chapter.
+  const reference = bible && scope !== 'chats' ? parseBibleReference(trimmed, props.sections) : null
   const searchBody = (): ReactNode => {
     if (!trimmed) return <p className="nr-c-quiet" data-testid="nr-search-status"><i>{t('contents.searchEmpty')}</i></p>
+    if (reference) return <NrBibleSearch reference={reference} editionKey={editionKey} titles={new Map(chapters.map(chapter => [chapter.number, chapter.title]))}
+      finished={props.finished} onSelectChapter={props.onSelectChapter} />
     const lines: ReactNode[] = []
     // R-133: production's history line stands in the Chats scope (F131), not over the book's results (F313).
     if (scope === 'chats' && historyLine) lines.push(<p key="history" className="nr-c-quiet" data-testid="nr-search-status"><i>{historyLine}</i></p>)
@@ -329,10 +334,11 @@ export function NrContents(props: NrContentsProps) {
       <button type="button" className="nr-c-back" data-testid="nr-search-back" aria-label={t('contents.backToContents')}
         onClick={() => { setSearching(false); setQuery('') }}>←</button>
       <label className="nr-c-field"><SearchGlyph />
-        <input ref={inputRef} type="search" data-testid="nr-search-input" aria-label={t('contents.searchField', { title: props.title })}
+        <input ref={inputRef} type="search" data-testid="nr-search-input" aria-label={bible ? t('nr.contents.search') : t('contents.searchField', { title: props.title })}
+          onKeyDown={event => { if (event.key === 'Enter' && reference) { event.preventDefault(); props.onSelectChapter(reference.chapters[reference.at]) } }}
           placeholder={t('contents.searchPlaceholder')} value={query} onChange={event => { setQuery(event.target.value); setPassageLimit(NR_SEARCH_PASSAGE_ROWS); setAllTitles(false) }} />
       </label>
-      <button type="button" className="nr-c-icon is-close" data-testid="nr-panel-close" aria-label={t('nr.contents.close')} onClick={onClose}><CloseGlyph /></button>
+      <button type="button" className="nr-c-icon is-close" data-testid={bible ? 'nr-close' : 'nr-panel-close'} aria-label={t('nr.contents.close')} onClick={onClose}><CloseGlyph /></button>
     </div>
     : <div className="nr-c-switch" role="tablist">
       {(['contents', 'notes'] as const).map(value => <button type="button" key={value} role="tab" className={`nr-c-tab${tab === value ? ' is-on' : ''}`}

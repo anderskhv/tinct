@@ -20168,6 +20168,14 @@
      },
      "steps": [
       {
+       "do": "hover",
+       "target": "[data-testid=\"nr-header-title\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-header\"]:not(.is-quiet)"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -20492,6 +20500,14 @@
      },
      "steps": [
       {
+       "do": "hover",
+       "target": "[data-testid=\"nr-header-title\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-header\"]:not(.is-quiet)"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -20799,6 +20815,14 @@
      },
      "steps": [
       {
+       "do": "hover",
+       "target": "[data-testid=\"nr-header-title\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-header\"]:not(.is-quiet)"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -21099,6 +21123,14 @@
      },
      "steps": [
       {
+       "do": "hover",
+       "target": "[data-testid=\"nr-header-title\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-header\"]:not(.is-quiet)"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -21393,6 +21425,14 @@
       "chapter": 656
      },
      "steps": [
+      {
+       "do": "hover",
+       "target": "[data-testid=\"nr-header-title\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-header\"]:not(.is-quiet)"
+      },
       {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
@@ -24087,6 +24127,14 @@
       "chapter": 501
      },
      "steps": [
+      {
+       "do": "hover",
+       "target": "[data-testid=\"nr-header-title\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-header\"]:not(.is-quiet)"
+      },
       {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"

@@ -79,7 +79,9 @@ export interface NrBibleContentsProps {
 
 export function NrBibleContents(props: NrBibleContentsProps) {
   const t = useReaderText()
-  const { phone, current, finished, marked } = props
+  const { phone, current, marked } = props
+  // The chapter being read is the current row, never a read one (as S2's rows).
+  const finished = useMemo(() => new Set([...props.finished].filter(number => number !== current)), [props.finished, current])
   const tree = useMemo(() => bibleTree(props.sections), [props.sections])
   const lines = useBibleFirstLines(props.editionKey)
   const titles = useMemo(() => new Map(props.chapters.map(chapter => [chapter.number, chapter.title])), [props.chapters])
@@ -166,7 +168,7 @@ export function NrBibleContents(props: NrBibleContentsProps) {
         onPointerEnter={() => props.onWarmChapter(number)} onClick={() => props.onSelectChapter(number)}>
         <span className="nr-bc-no" data-testid="nr-contents-row-number">{local}</span>
         <span className="nr-bc-tt"><span data-testid="nr-contents-row-title">{label}</span>{isRead && <span className="nr-bc-tick" data-testid="nr-contents-row-tick">✓</span>}</span>
-        {isRead && marked.has(number) && <span className="nr-bc-mk"><MarkDash /></span>}
+        {marked.has(number) && <span className="nr-bc-mk"><MarkDash /></span>}
         <span className="nr-bc-fo">{isCurrent && <span data-testid="nr-contents-row-percent">{props.percent}%</span>}</span>
         {isCurrent && <span className="nr-bc-bar" aria-hidden="true"><i style={{ width: `${props.percent}%` }} /></span>}
       </button>
@@ -190,7 +192,7 @@ export function NrBibleContents(props: NrBibleContentsProps) {
           <span className="nr-bc-name">{book.name}</span>
           {isMarked(book.chapters) && <span className="nr-bc-mk"><MarkDash /></span>}
           <span className="nr-bc-ld" aria-hidden="true" />
-          <span className="nr-bc-status" data-testid="nr-contents-row-status">{status}</span>
+          <span className={`nr-bc-status${isCurrent ? ' is-place' : ''}`} data-testid="nr-contents-row-status">{status}</span>
           <span className="nr-bc-chev" aria-hidden="true">›</span>
           {share != null && <span className="nr-bc-bar is-book" aria-hidden="true"><i style={{ width: `${share}%` }} /></span>}
         </button>
@@ -218,7 +220,7 @@ export function NrBibleContents(props: NrBibleContentsProps) {
             <span className="nr-bc-name">{group.name}</span>
             {isMarked(allChapters(group)) && <span className="nr-bc-mk"><MarkDash /></span>}
             <i className="nr-bc-range" data-testid="nr-contents-row-range">{range(group)}</i>
-            <span className="nr-bc-status" data-testid="nr-contents-row-status">{isCurrent ? <b>{place}</b> : booksRead ? t('nr.bible.someRead', { n: booksRead, total: group.books.length }) : ''}</span>
+            <span className={`nr-bc-status${isCurrent ? ' is-place' : ''}`} data-testid="nr-contents-row-status">{isCurrent ? <b>{place}</b> : booksRead ? t('nr.bible.someRead', { n: booksRead, total: group.books.length }) : ''}</span>
             <span className="nr-bc-chev" aria-hidden="true">›</span>
           </button>
         })}
