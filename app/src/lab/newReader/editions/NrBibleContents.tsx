@@ -13,6 +13,10 @@ import type { LabChapter } from '../../labSource'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import { bibleChapterLabel, bibleTitleParts } from './bible'
 
+/** The desktop chapter row: the number's column, and the room kept at the right for the place's percentage (F121). */
+const TITLE_NUMBER = 42
+const TITLE_RESERVE = 57.6
+
 /** One book of the tree: its name and chapter numbers, in reading order. */
 interface TreeBook { name: string; chapters: number[] }
 interface TreeGroup { name: string; books: TreeBook[] }
@@ -107,14 +111,51 @@ export function NrBibleContents(props: NrBibleContentsProps) {
   useLayoutEffect(() => {
     const list = listRef.current
     if (!list) return
-    if (view.level !== 'book' || !holds(view)) { list.scrollTop = 0; return }
+    // A list that fits is drawn without the fade at its foot (F118: the last group in full ink).
+    list.dataset.fits = list.scrollHeight <= list.clientHeight + 1 ? '1' : '0'
+    if (view.level !== 'book' || !holds(view)) { list.scrollTop = 0; list.dataset.top = '1'; return }
     const book = tree[view.t].groups[view.g].books[view.b]
     const index = book.chapters.indexOf(current)
     const first = Math.max(0, index - (phone ? 7 : 5))
     const row = list.querySelector<HTMLElement>(`[data-testid="nr-contents-row"][data-chapter="${book.chapters[first]}"]`)
     list.scrollTop = row && first > 0 ? Math.max(0, row.offsetTop - 12) : 0
+    list.dataset.top = list.scrollTop > 0 ? '0' : '1'
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, tree, current, phone, lines])
+
+  // A long first line is cut at a word, "…" after it and its ✓ kept, to the room the desktop row leaves before the place's
+  // percentage (F121, F123: "…Solomon, which… ✓", "…the burden…"); the phone cuts at the letter as CSS does (F126).
+  const [cuts, setCuts] = useState<Record<string, string>>({})
+  useLayoutEffect(() => {
+    const list = listRef.current
+    if (!list || phone || view.level !== 'book') { setCuts(previous => Object.keys(previous).length ? {} : previous); return }
+    let cancelled = false
+    const run = () => {
+      const ctx = !cancelled ? document.createElement('canvas').getContext('2d') : null
+      if (!ctx) return
+      const next: Record<string, string> = {}
+      list.querySelectorAll<HTMLElement>('[data-testid="nr-contents-row"]').forEach(row => {
+        const title = row.querySelector<HTMLElement>('[data-testid="nr-contents-row-title"]')
+        const full = row.dataset.label ?? ''
+        if (!title || !full || !row.dataset.chapter) return
+        const style = getComputedStyle(title)
+        ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+        const tick = row.querySelector('[data-testid="nr-contents-row-tick"]') ? ctx.measureText(' ✓').width : 0
+        const room = row.clientWidth - TITLE_NUMBER - TITLE_RESERVE
+        if (ctx.measureText(full).width + tick <= room) return
+        const words = full.replace(/…$/, '').split(' ')
+        while (words.length > 1) {
+          words.pop()
+          const shown = words.join(' ').replace(/[,;:—–-]+$/, '') + '…'
+          if (ctx.measureText(shown).width + tick <= room) { next[row.dataset.chapter] = shown; return }
+        }
+      })
+      setCuts(previous => JSON.stringify(previous) === JSON.stringify(next) ? previous : next)
+    }
+    if (!document.fonts || document.fonts.status === 'loaded') run(); else void document.fonts.ready.then(run)
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, lines, phone, finished])
 
   const testamentLabel = (name: string, short: boolean) => short ? name.replace(/\bTestament\b/, 'Test.') : name
   const crumbs: Array<{ label: string; shown: string; go: View }> = [{ label: 'Bible', shown: 'Bible', go: { level: 'top' } }]
@@ -167,7 +208,7 @@ export function NrBibleContents(props: NrBibleContentsProps) {
         data-testid="nr-contents-row" data-chapter={number} data-label={label} aria-current={isCurrent ? 'true' : undefined}
         onPointerEnter={() => props.onWarmChapter(number)} onClick={() => props.onSelectChapter(number)}>
         <span className="nr-bc-no" data-testid="nr-contents-row-number">{local}</span>
-        <span className="nr-bc-tt"><span data-testid="nr-contents-row-title">{label}</span>{isRead && <span className="nr-bc-tick" data-testid="nr-contents-row-tick">✓</span>}</span>
+        <span className="nr-bc-tt"><span data-testid="nr-contents-row-title">{cuts[String(number)] ?? label}</span>{isRead && <span className="nr-bc-tick" data-testid="nr-contents-row-tick">✓</span>}</span>
         {marked.has(number) && <span className="nr-bc-mk"><MarkDash /></span>}
         <span className="nr-bc-fo">{isCurrent && <span data-testid="nr-contents-row-percent">{props.percent}%</span>}</span>
         {isCurrent && <span className="nr-bc-bar" aria-hidden="true"><i style={{ width: `${props.percent}%` }} /></span>}
@@ -231,7 +272,8 @@ export function NrBibleContents(props: NrBibleContentsProps) {
   return <>
     {crumbLine}
     {head}
-    <div className={`nr-c-lst nr-bc-lst${head ? ' has-head' : ''}`} ref={listRef}>
+    <div className={`nr-c-lst nr-bc-lst${head ? ' has-head' : ''}`} ref={listRef}
+      onScroll={event => { event.currentTarget.dataset.top = event.currentTarget.scrollTop > 0 ? '0' : '1' }}>
       <div className="nr-c-lin">{body}</div>
     </div>
   </>

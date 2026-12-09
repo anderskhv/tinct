@@ -383,3 +383,10 @@
 /* A play's layout in Advanced (F177). */
 [data-new-reader="1"] .nr-s-plays .nr-s-row.is-option { min-height: 46px; } /* as the Font and Alignment rows (F177) */
 [data-new-reader="1"] .nr-s-plays .nr-s-row.is-option[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: var(--nr-accent); font-size: 16px; }
+
+/* ── A paragraph with a highlight on the margin layout's sheet (F117–F121, F132) ──────────────────────────────────
+   Production gives such a paragraph the paper's colour as its backdrop (lab.css, so the stroke multiplies into the
+   paper); on the new reader's sheet that colour is --nr-paper, or the paragraph shows as a band no picture draws. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .lab-passage.has-text-range-highlights .lab-hearing-line:has(> .lab-highlight-stroke) {
+  background-color: var(--nr-paper);
+}

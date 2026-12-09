@@ -74,5 +74,10 @@
     {"name": "the joins of the open panel (rule 9.2b)", "selector": "[data-testid=\"nr-panel-join\"]", "count": 2},
     {"name": "the bar takes the panel colour while it is open (rule 9.2c)", "selector": "[data-testid=\"nr-header\"]", "style": {"background-color": "token:nr-panel"}}
   ],
-  "accept": []
+  "accept": [
+    {"rect": [440, 6, 520, 44], "reason": "erratum F117-F123, F132 (rule 9.1): the header's edition part is the translation's short name \"· Berean Standard ∨\", not \"· original · 1851 ∨\", so the centred header string stands elsewhere"},
+    {"rect": [1290, 6, 130, 44], "reason": "rule 9.1: ▶, Aa and t stand where S2's approved panel frames place them (F141, F146; F017's places, Q-S2-03); this older drawing has them a few pixels apart"},
+    {"rect": [300, 128, 200, 28], "reason": "rule 5.3 (Q-S7-29): a chapter opened directly opens on the left-hand page with its head, so that page has no running head \"the bible\""},
+    {"rect": [560, 848, 320, 28], "reason": "rule 5.8 and its erratum (Q-S7-29, as S2's Q-S2-05): the line under the book reads \"40% of chapter\", without the chapter's name"}
+  ]
 }

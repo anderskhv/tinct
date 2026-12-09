@@ -37,5 +37,13 @@
     {"name": "the joins of the open panel (rule 9.2b)", "selector": "[data-testid=\"nr-panel-join\"]", "count": 2},
     {"name": "the bar takes the panel colour while it is open (rule 9.2c)", "selector": "[data-testid=\"nr-header\"]", "style": {"background-color": "token:nr-panel"}}
   ],
-  "accept": []
+  "accept": [
+    {"rect": [440, 6, 520, 44], "reason": "erratum F117-F123, F132 (rule 9.1): the header's edition part is the translation's short name \"· Berean Standard ∨\", not \"· original · 1851 ∨\", so the centred header string stands elsewhere"},
+    {"rect": [1290, 6, 130, 44], "reason": "rule 9.1: ▶, Aa and t stand where S2's approved panel frames place them (F141, F146; F017's places, Q-S2-03); this older drawing has them a few pixels apart"},
+    {"rect": [282, 106, 87, 87], "reason": "erratum F117-F121, F132 (rule 6.2): the chapter opens with its engraved initial; the older drawing prints \"¹\" and no initial"},
+    {"rect": [96, 746, 389, 154], "reason": "erratum F117-F121, F132 (rule 2.8): after \"forever.\" the chapter-end line, the end of the paper and a new sheet for Psalm 24; the older drawing runs Psalm 24 on under a plain centred line"},
+    {"rect": [485, 860, 300, 40], "reason": "erratum F117-F121, F132 (rule 2.8): the sheet below the panel, under y 860, where the chapter-end line and the end of the paper stand; the older drawing runs Psalm 24 on"},
+    {"rect": [1045, 746, 50, 154], "reason": "erratum F117-F121, F132 (rule 2.8): the sheet below y 746 right of the panel, where the new sheet for Psalm 24 begins"},
+    {"rect": [286, 196, 107, 550], "reason": "erratum F117-F121, F132 (NEW-BEHAVIOUR N-57, rule 6.2): a psalm's lines are set as verse, the turned and second lines indented (measurements.md \"Bible: verse and poetry setting\"); the older drawing sets every line flush left"}
+  ]
 }

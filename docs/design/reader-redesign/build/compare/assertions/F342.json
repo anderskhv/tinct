@@ -29,5 +29,7 @@
     {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"}
   ],
-  "accept": []
+  "accept": [
+    {"rect": [470, 6, 500, 44], "reason": "erratum F342 (rule 15.6a) and the edition's chapter titles (Q-S7b-14): the header reads \"The Brothers Karamazov · Book 1 · Chapter 1 · garnett · 1912 ∨\", centred; the picture draws \"Book I · Chapter I · original ∨\""}
+  ]
 }

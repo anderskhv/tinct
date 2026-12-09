@@ -19,5 +19,7 @@
     {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "no Aa on the phone (rule 7.2)", "selector": "[data-testid=\"nr-header-aa\"]", "count": 0}
   ],
-  "accept": []
+  "accept": [
+    {"rect": [180, 54, 84, 36], "reason": "rule 16.3 (Q-S7b-14): the pill holds the unit alone, \"Book 17 ∨\", when the chapter's name is a long argument; the picture's pill is drawn longer"}
+  ]
 }
