@@ -71,6 +71,8 @@ export const LAB_COPY = {
   askUnavailable: 'Chat is unavailable right now.',
   /** A daily ceiling or a provider limit was reached; reading is unaffected. */
   aiResting: 'AI is resting — try again later.',
+  /** The signed-out daily AI ceiling is spent (503 ai_resting, cause guest_ceiling); shown with a sign-in link. */
+  guestAiUsedUp: 'Free AI for guests is used up for today. Sign in to keep going.',
   offlineCast: 'You can read this introduction now. Chat needs a connection.',
   markAction: 'Keep this passage',
   labNote: 'Private lab for the new reading chrome.',

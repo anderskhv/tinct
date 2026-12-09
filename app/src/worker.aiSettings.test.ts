@@ -221,7 +221,7 @@ describe('AI settings on the chapter-notes cards (Summary and Primer)', () => {
 
   it('without settings: the shared card, its prompt, bound and key unchanged', async () => {
     const fetchAnthropic = model(); const c = cache(); const pending: Promise<unknown>[] = []
-    const response = await handleLabChapterNotes(notes({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, { waitUntil: (p: Promise<unknown>) => { pending.push(p) } } as unknown as ExecutionContext, async () => true, { cache: c, fetchAnthropic, reserveGuestSpend: async () => true })
+    const response = await handleLabChapterNotes(notes({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end' }), env, { waitUntil: (p: Promise<unknown>) => { pending.push(p) } } as unknown as ExecutionContext, async () => true, { cache: c, fetchAnthropic, holdGuestSpend: async () => ({ release: async () => {}, settle: async () => {} }) })
     expect(response.status).toBe(200)
     const [payload] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
     expect(payload.system).toBe(CHAPTER_NOTES_SYSTEM.end)
@@ -234,7 +234,7 @@ describe('AI settings on the chapter-notes cards (Summary and Primer)', () => {
   it('Standard: a shorter card shared by every reader without instructions; a reader with instructions has their own', async () => {
     const run = async (ai: unknown) => {
       const fetchAnthropic = model(); const c = cache(); const pending: Promise<unknown>[] = []
-      const response = await handleLabChapterNotes(notes({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end', ai }), env, { waitUntil: (p: Promise<unknown>) => { pending.push(p) } } as unknown as ExecutionContext, async () => true, { cache: c, fetchAnthropic, reserveGuestSpend: async () => true })
+      const response = await handleLabChapterNotes(notes({ bookId: 'frank', editionKey: 'original-en', chapterNumber: 2, kind: 'end', ai }), env, { waitUntil: (p: Promise<unknown>) => { pending.push(p) } } as unknown as ExecutionContext, async () => true, { cache: c, fetchAnthropic, holdGuestSpend: async () => ({ release: async () => {}, settle: async () => {} }) })
       const [payload] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
       const beatsOut = ((await response.json()) as { beats: unknown[] }).beats
       await Promise.all(pending)

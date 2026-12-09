@@ -39,7 +39,7 @@ import {
 } from '../../companion/companionRequest'
 import { CHAT_RATE_LIMIT_PER_MINUTE } from '../lib/rateLimit'
 import { libraryAssistantSystemParts, type LibraryCatalogue } from '../../lab/libraryLibrarian'
-import { aiRestingBody, estimateAiCostMicros, type GuestSpendHold, type HoldGuestSpend, type ReserveGuestSpend } from '../lib/aiSpend'
+import { aiRestingBody, createSpendTally, estimateAiCostMicros, holdOrCause, type GuestSpendHold, type HoldGuestSpend, type ReserveGuestSpend } from '../lib/aiSpend'
 import { createAiMeter, ledgerGuestKey, type AiFeature, type AiMeter } from '../lib/aiUsage'
 import { MAX_IMAGE_REQUEST_BODY_BYTES, contentHasImage, messageText, parseUserBlocks, passageImageWithinCap, type ChatUserBlock } from '../lib/chatImages'
 import { bookAssets } from './publicBooks'
@@ -1246,6 +1246,15 @@ export async function handleChat(
   }
   if (!guestRate) timing.authAccessMs = Date.now() - authStartedAt
 
+  // A signed-out hold is settled to the request's real cost once its work is
+  // done: every metered call adds to the tally, and a streamed answer's
+  // metering runs in work handed to ctx.waitUntil, which is tracked here.
+  let guestHold: GuestSpendHold | null = null
+  const guestTally = createSpendTally()
+  const guestWork: Promise<unknown>[] = []
+  const requestCtx = ctx
+  if (holdGuestSpend) ctx = trackWaitUntil(ctx, guestWork)
+
   const answer = async (): Promise<Response> => {
     // A margin request's labels, for the failure log when the provider call throws.
     let failureLabel: CacheLogLabel | undefined
@@ -1410,7 +1419,7 @@ export async function handleChat(
         return jsonResponse(allowanceUsedBody(), 402, request)
       }
       const meterBook = parseBookRef(companion ? companionBookRef(companion) : body.book)
-      const meter = createAiMeter(env, ctx, { userId, guest: ledgerGuestKey(request) }, { feature, bookId: meterBook?.bookId ?? null, model })
+      const meter = createAiMeter(env, ctx, { userId, guest: ledgerGuestKey(request) }, { feature, bookId: meterBook?.bookId ?? null, model, ...(allowLabGuest ? { onCostUsd: guestTally.add } : {}) })
 
       // Features in NEVER_CHARGED_AI_FEATURES are metered for cost but never charged to the reader (FIXES-2026-10-15 PR C).
       const chargeable = !NEVER_CHARGED_AI_FEATURES.includes(feature)
@@ -1435,16 +1444,18 @@ export async function handleChat(
           imageTokens,
         })
         if (guestRate && holdGuestSpend) {
-          const [rateAllowed, hold] = await Promise.all([guestRate, holdGuestSpend(estimate).catch((): GuestSpendHold | null => null)])
+          const [rateAllowed, held] = await Promise.all([guestRate, holdOrCause(holdGuestSpend, estimate)])
           timing.authAccessMs = Date.now() - authStartedAt
           if (!rateAllowed) {
-            if (hold) ctx.waitUntil(hold.release())
+            if ('hold' in held) requestCtx.waitUntil(held.hold.release())
             return rateLimited()
           }
-          if (!hold) return jsonResponse(aiRestingBody(), 503, request)
+          if (!('hold' in held)) return jsonResponse(aiRestingBody(held.cause), 503, request)
+          guestHold = held.hold
         } else {
+          // Without a holder (tests), a plain reservation that is never settled.
           const reserved = options?.reserveGuestSpend ? await options.reserveGuestSpend(estimate) : false
-          if (!reserved) return jsonResponse(aiRestingBody(), 503, request)
+          if (!reserved) return jsonResponse(aiRestingBody(options?.reserveGuestSpend ? 'guest_ceiling' : 'ceiling_unavailable'), 503, request)
         }
       }
 
@@ -1572,11 +1583,40 @@ export async function handleChat(
     }
   }
 
-  const response = await answer()
+  let response: Response
+  try {
+    response = await answer()
+  } finally {
+    // Keep only the real cost (a failure that metered nothing gives all of it back), once the answer's work is done.
+    const hold = guestHold as GuestSpendHold | null
+    if (hold) requestCtx.waitUntil(settleGuestHold(hold, guestWork, guestTally.micros))
+  }
   // A request refused before its reservation (bad body, too large…) still
   // answers 429 first when it was rate-limited, as when the check ran first.
   if (guestRate && !await guestRate) return rateLimited()
   return response
+}
+
+/** The request's context, with every waitUntil promise also kept in `work`. */
+function trackWaitUntil(ctx: ExecutionContext, work: Promise<unknown>[]): ExecutionContext {
+  return {
+    waitUntil: (promise: Promise<unknown>) => { work.push(promise); ctx.waitUntil(promise) },
+    passThroughOnException: () => ctx.passThroughOnException(),
+    props: (ctx as { props?: unknown }).props,
+  } as ExecutionContext
+}
+
+/**
+ * Settle a signed-out hold once the work the answer started is done (a stream
+ * meters its usage before its pump finishes), including work queued meanwhile.
+ */
+export async function settleGuestHold(hold: GuestSpendHold, work: Promise<unknown>[], actualMicros: () => number): Promise<void> {
+  for (let seen = 0; seen < work.length;) {
+    const batch = work.slice(seen)
+    seen = work.length
+    await Promise.allSettled(batch)
+  }
+  await hold.settle(actualMicros())
 }
 
 async function handleBookGroundedChat(input: {

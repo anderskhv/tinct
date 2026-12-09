@@ -493,13 +493,13 @@ const worker = {
       case '/api/lab-position': return handleLabPosition(request, env, verifyUser)
       case '/api/lab-chat-history': return handleLabChatHistory(request, env, verifyUser)
       case '/api/recap-preparation': return handleRecapPreparation(request, env, verifyUser)
-      case '/api/lab-recap': return handleLabRecap(request, env, ctx, checkRateLimit, { reserveGuestSpend, resolveUser: ledgerUser(env), allowsAi: allowsAi('recap'), prepared: async target => {
+      case '/api/lab-recap': return handleLabRecap(request, env, ctx, checkRateLimit, { holdGuestSpend, resolveUser: ledgerUser(env), allowsAi: allowsAi('recap'), prepared: async target => {
         if (!env.RECAP_PREPARATION) return null
         const user = await verifyUser(env, request)
         return user && isValidUUID(user.id) ? env.RECAP_PREPARATION.getByName(user.id).lookup(target) : null
       } })
-      case '/api/lab-catch-up': return handleLabCatchUp(request, env, ctx, checkRateLimit, { reserveGuestSpend, resolveUser: ledgerUser(env), allowsAi: allowsAi('catch_up') })
-      case '/api/lab-chapter-notes': return handleLabChapterNotes(request, env, ctx, checkRateLimit, { reserveGuestSpend, resolveUser: ledgerUser(env), allowsAi: allowsAi('chapter_notes') })
+      case '/api/lab-catch-up': return handleLabCatchUp(request, env, ctx, checkRateLimit, { holdGuestSpend, resolveUser: ledgerUser(env), allowsAi: allowsAi('catch_up') })
+      case '/api/lab-chapter-notes': return handleLabChapterNotes(request, env, ctx, checkRateLimit, { holdGuestSpend, resolveUser: ledgerUser(env), allowsAi: allowsAi('chapter_notes') })
       case '/api/balance': return handleBalance(request, env, verifyUser)
       case '/api/create-checkout': return handleCreateCheckout(request, env, verifyUser, ctx)
       case '/api/webhook': return handleWebhook(request, env, ctx, {
