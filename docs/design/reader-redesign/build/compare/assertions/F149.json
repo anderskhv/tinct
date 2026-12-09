@@ -374,11 +374,11 @@
    }
   },
   {
-   "name": "row \"Font\": value",
+   "name": "row \"Font\": value (ink, as the reference draws the name)",
    "selector": "[data-testid=\"nr-aa-row\"][data-row=\"font\"] [data-testid=\"nr-row-value\"]",
    "text": "EB Garamond",
    "style": {
-    "color": "token:nr-meta"
+    "color": "token:nr-ink"
    },
    "box": {
     "x": 1303.75,
@@ -497,6 +497,11 @@
     "x": 1182,
     "y": 497.25
    }
+  },
+  {
+   "name": "the next-page button steps aside while the panel is open, so a click on the panel never turns the page (rules 9.2, 9.2b)",
+   "selector": "[data-testid=\"lab-page-next\"]",
+   "visible": false
   }
  ],
  "accept": [

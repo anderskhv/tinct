@@ -70,7 +70,8 @@
 /* The phone: the open pill and the open t are ringed (F113, F157); the bar stays the page's paper. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] { background: var(--nr-paper); box-shadow: 0 0 0 1px rgba(32,26,19,.18); }
 [data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill[aria-expanded="true"] { background: var(--nr-bubble-pill); box-shadow: none; } /* F116 */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t[aria-expanded="true"]::before {
+/* Only while the t menu itself drops from the bar (F157); a card opened from it leaves the t plain (F152–F154, F165, F166). */
+[data-new-reader="1"][data-nr-open~="drop"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t[aria-expanded="true"]::before {
   content: ''; position: absolute; inset: -3px -11px; border-radius: var(--nr-r-pill);
   background: var(--nr-paper); box-shadow: 0 0 0 1px rgba(32,26,19,.18); z-index: -1;
 }
@@ -297,7 +298,7 @@
 [data-new-reader="1"] .nr-s-lab2 { display: grid; gap: 1px; }
 [data-new-reader="1"] .nr-s-lab2 > small { font: 13px var(--nr-font-ui); color: var(--nr-meta); }
 [data-new-reader="1"] .nr-s-val { margin-left: auto; color: var(--nr-meta); font-size: 14px; white-space: nowrap; }
-[data-new-reader="1"] .nr-s-val.is-face { font: 17px var(--nr-font-book); }
+[data-new-reader="1"] .nr-s-val.is-face { font: 17px var(--nr-font-book); color: var(--nr-ink); } /* the reference draws the name in ink (F148) */
 [data-new-reader="1"] .nr-s-chev { color: var(--nr-meta); font-size: 17px; margin-left: 2px; line-height: 1.4; }
 [data-new-reader="1"] .nr-s-val + .nr-s-chev { margin-left: 6px; }
 [data-new-reader="1"] .nr-s-lab2 + .nr-s-chev, [data-new-reader="1"] .nr-s-row > [data-testid="nr-row-label"] + .nr-s-chev { margin-left: auto; }
@@ -372,3 +373,11 @@
 
 /* Dark: the desktop panel casts the shadow F114 measures (0 22px 44px rgba(30,24,14,.22)), not the dark token's .5 black. Q-S2-17. */
 [data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"][data-theme="dark"] .nr-panel.is-desktop { box-shadow: 0 22px 44px rgba(30,24,14,.22); }
+
+/* While a desktop panel is open the spread's page buttons step aside: the panel is one object with the bar (rules 9.2,
+   9.2b), so a click on it never turns the page (F147, F149, F158). */
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .lab-page-turn .lab-page-turn-btn { visibility: hidden; }
+/* The follow-request dot at the t's upper right as F159 draws it: 10px past the t's right edge, 4px down. */
+[data-new-reader="1"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-t-dot { top: 4px; right: -10px; }
+/* The search row: the field starts 6px further from the ← (F128, F313). */
+[data-new-reader="1"] .nr-c:not(.is-phone) .nr-c-switch.is-search .nr-c-field { margin-left: 6px; }

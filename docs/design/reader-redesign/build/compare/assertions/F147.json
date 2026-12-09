@@ -633,6 +633,11 @@
     "x": 1182,
     "y": 568.25
    }
+  },
+  {
+   "name": "the next-page button steps aside while the panel is open, so a click on the panel never turns the page (rules 9.2, 9.2b)",
+   "selector": "[data-testid=\"lab-page-next\"]",
+   "visible": false
   }
  ],
  "accept": [

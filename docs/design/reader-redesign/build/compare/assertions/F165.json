@@ -285,6 +285,14 @@
    "name": "no \"Show compare\" (rule 9.7, section 14)",
    "selector": "[data-testid=\"nr-settings-row\"][data-row=\"show-compare\"]",
    "count": 0
+  },
+  {
+   "name": "the t carries no ring while a card opened from its menu is open (F157 rings it only while the menu is open)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "pseudo": "::before",
+   "style": {
+    "box-shadow": "none"
+   }
   }
  ],
  "accept": []

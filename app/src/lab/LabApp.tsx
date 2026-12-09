@@ -308,7 +308,7 @@ import { liveCardFollowupTurns, PHONE_CARD_NAMES, phoneCardName, PhoneCharacterB
 import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
-import { NewReaderSeamContext, newReaderCore, newReaderPanels, useNewReaderAi } from './newReaderSeam'
+import { NewReaderSeamContext, newReaderCore, newReaderPanels, newReaderPanelsSettled, onNewReaderPanels, useNewReaderAi } from './newReaderSeam'
 import { newReaderMarking } from './newReaderMarkingSeam'
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 import type { NrPassageKind } from './newReader/ai/cards/NrPassageCard'
@@ -615,6 +615,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The new reader's panels (newReader/panels, slice S2), and which control opened the settings panel: the t menu (its
   // panels have ← back to it), Aa, or the header's edition control. Null and unused with the switch off.
   const nrp = nr ? newReaderPanels() : null
+  // The panels arrive just after the first page (they never wait it, V3). Until they have, no panel of either kind is
+  // drawn, so today's panel never shows under the new reader; a panel asked for meanwhile opens when they arrive.
+  const nrPanelsPending = !!nr && !nrp && !newReaderPanelsSettled()
+  const [, setNrPanelsArrived] = useState(0)
+  useEffect(() => (nrPanelsPending ? onNewReaderPanels(() => setNrPanelsArrived(n => n + 1)) : undefined), [nrPanelsPending])
   const [nrSheetOrigin, setNrSheetOrigin] = useState<'menu' | 'aa' | 'edition'>('menu')
   // Back from Checkout without paying: the buyer's own session is ended at once, so the
   // book is not held from other buyers until it lapses (the Worker checks it is theirs).
@@ -8595,7 +8600,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onSelect={switchQuickBook}
         onLibrary={() => { setBookSwitcherOpen(false); handleSuperMenuSelect('library', 'elsewhere') }}
       />}
-      {bookSwitcherOpen && !frontispieceVisible && !nrp && <LabBookSwitcher
+      {bookSwitcherOpen && !frontispieceVisible && !nrp && !nrPanelsPending && <LabBookSwitcher
         current={{ bookId: book.bookId || 'bible', title: book.bookTitle, chapterLabel: paintedChapterLabel, ...currentSwitcherCover(book.bookId || 'bible', userBook), coverTone: userBook ? null : getBook(book.bookId || 'bible')?.coverColor ?? null }}
         rows={bookSwitcherRows}
         loading={bookSwitcherLoading}
@@ -8622,7 +8627,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         <nrAi.NrAiSettings book={privateBook ? null : { id: book.bookId || 'bible', title: nrBookTitle }} tab={nrAiSettings.tab} focusAngle={nrAiSettings.focusAngle}
           dictation={{ signedIn, getAuthToken: async () => authToken ?? await readSupabaseAccessToken() }} phone={showPhoneChrome} />
       </nrp.NrPanelFrame>}
-      {!frontispieceVisible && !nrp && (
+      {!frontispieceVisible && !nrp && !nrPanelsPending && (
         <LabSuperMenu
           open={superMenuOpen}
           rows={FREE_MODE ? freeModeMenuRows(undefined, languageMenu?.detail, uiLang) : undefined}
@@ -8645,7 +8650,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onClose={() => setSuperMenuOpen(false)}
         />
       )}
-      {!frontispieceVisible && (
+      {!frontispieceVisible && !nrPanelsPending && (
         // The new reader draws the same sheet, with the same props, as its settings panels (newReader/panels, S2).
         <V2Sheet
           {...nrSheetExtras}
@@ -9602,7 +9607,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         editionName={nrMarking && nr ? key => nr.nrEditionName(allBookEditions.find(edition => edition.key === key) ?? null, ui) || null : undefined}
         onRemoveHighlight={nrMarking ? mark => { const removed = highlightsApi.allHighlights.filter(item => item.id === mark.id || (mark.groupId && item.groupId === mark.groupId)); highlightsApi.remove(mark.id); return () => { highlightsApi.restore(removed) } } : undefined}
       />}
-      {!nrp && <LabContentsV2
+      {!nrp && !nrPanelsPending && <LabContentsV2
         onSwitchBook={openBookSwitcher}
         open={tocOpen}
         bookId={book.bookId || 'bible'}
