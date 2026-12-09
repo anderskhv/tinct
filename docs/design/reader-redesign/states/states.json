@@ -42978,6 +42978,10 @@
       {
        "do": "key",
        "key": "Enter"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-notice\"][data-notice=\"ai-interrupted\"]"
       }
      ],
      "pagination": {
