@@ -39,6 +39,8 @@ export interface NrSeam {
   onSummary: (chapterNumber: number) => void
   /** Later slices: anything drawn under a chapter head (S6's quiet lines, for example). */
   headExtra?: (chapterNumber: number) => ReactNode
+  /** Later slices: anything after a chapter end in the margin reader (S6's The End sheet after the last chapter). */
+  endExtra?: (chapterNumber: number | undefined) => ReactNode
 }
 
 /** The props production's chapter heading takes (LabChapterHeading.tsx); the new head takes the same. */
