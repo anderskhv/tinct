@@ -4762,7 +4762,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // A saved highlight is an explicit reader object. Its own controls take
     // precedence over an incidental dictionary/character match at the same
     // words, so tapping it always exposes Delete highlight first.
-    const mode = existing ? 'main' as const : character ? 'character' as const : defaultPopupMode(subject.text)
+    // The new reader: a word the reader dragged over is a selection like any other, its bar with Define in More
+    // (rule 11.2; F096); a click on a word still defines it, as production does.
+    const mode = existing ? 'main' as const : character ? 'character' as const : nr && intent !== 'lookup' ? 'main' as const : defaultPopupMode(subject.text)
     setPopupMode(mode)
     setNoteInput(highlight?.note || '')
     if (mode === 'define') define.begin(clickedWordText)
@@ -4808,7 +4810,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     selectionPopupRef.current = nextSelection
     setSelectionPopup(nextSelection)
-  }, [define, highlightsApi, primaryCharacters, compareCharacters, book, prefs.primaryEdition, prefs.compareEdition, mobileCompareActive, initialResolving, frontispieceVisible, phoneAskOpen])
+  }, [nr, define, highlightsApi, primaryCharacters, compareCharacters, book, prefs.primaryEdition, prefs.compareEdition, mobileCompareActive, initialResolving, frontispieceVisible, phoneAskOpen])
 
   const selectAcrossChapters = (parts: ChapterSelectionPart[], x: number, y: number) => {
     if(parts.length<2)return

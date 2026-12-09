@@ -154,7 +154,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
       <div className="nr-note-body">
         <div ref={field} className="nr-note-input" data-testid="nr-card-input" data-placeholder={t('note.placeholder')} aria-label={t('nr.note.label' as ReaderCopyKey)} />
       </div>
-      <div className="nr-note-tools" role="toolbar" aria-label="Format">
+      <div className="nr-note-tools" data-testid="nr-note-tools" role="toolbar" aria-label="Format">
         <button type="button" className="nr-note-tool is-bold" data-testid="nr-note-tool" data-tool="bold" aria-label="Bold" onPointerDown={hold} onMouseDown={hold} onClick={run('bold')}>B</button>
         <button type="button" className="nr-note-tool is-italic" data-testid="nr-note-tool" data-tool="italic" aria-label="Italic" onPointerDown={hold} onMouseDown={hold} onClick={run('italic')}>I</button>
         <button type="button" className="nr-note-tool" data-testid="nr-note-tool" data-tool="list" aria-label="Bulleted list" onPointerDown={hold} onMouseDown={hold} onClick={run('bullet')}>•</button>
