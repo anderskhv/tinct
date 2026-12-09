@@ -99,7 +99,7 @@
   right: 0;
   bottom: 0;
   padding: 10px 22px 26px;
-  border-radius: var(--nr-r-sheet-answer) var(--nr-r-sheet-answer) 0 0;
+  border-radius: var(--nr-r-sheet-tool) var(--nr-r-sheet-tool) 0 0; /* D-142: Talk is a tool sheet, 22px */
   background: var(--nr-sheet);
   box-shadow: var(--nr-sh-sheet);
 }

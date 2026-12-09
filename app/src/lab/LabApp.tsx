@@ -7898,7 +7898,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           if (retained?.card === card) keep(retained.answer)
         }}
         onCopy={() => { const retained = phoneAnswerRef.current; if (retained?.answer) void navigator.clipboard?.writeText(retained.answer).catch(() => {}) }} />}
-      field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone'} value={draft}
+      field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField big={nrLayout === 'phone' && nrGuestLine !== key} value={draft}
         placeholder={card.kind === 'define' ? ui('nr.ai.defineAsk') : card.kind === 'ask' && !turns.length ? ui('bar.askLabel') : undefined}
         autoFocus={card.kind === 'ask' && !turns.length}
         onChange={text => { dictation.stop(); setDraft(text) }}

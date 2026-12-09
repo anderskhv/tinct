@@ -231,6 +231,8 @@
 [data-new-reader="1"] .nr-chat-field-button svg { display: block; width: 18px; height: 18px; }
 [data-new-reader="1"] .nr-chat-field-button.is-stop { width: auto; padding: 6px 12px 6px 0; }
 [data-new-reader="1"] .nr-chat-field-button.is-stop i { display: block; width: 14px; height: 14px; border-radius: 3px; background: var(--nr-end-call); }
+/* The phone's big field draws its stop square 18px under the field's top, above the centre line (F212; morning review). */
+[data-new-reader="1"] .nr-chat.is-phone .nr-chat-field.is-big .nr-chat-field-button.is-stop i { transform: translateY(-6px); }
 [data-new-reader="1"] .nr-chat-field.is-writing .nr-chat-field-buttons { opacity: .4; }
 [data-new-reader="1"] .nr-chat-attachment {
   margin: 0 0 6px;
@@ -252,13 +254,13 @@
   bottom: 0;
   max-height: calc(100% - 140px);
   padding: 10px 22px 26px;
-  border-radius: var(--nr-r-sheet-answer) var(--nr-r-sheet-answer) 0 0;
+  border-radius: var(--nr-r-sheet-tool) var(--nr-r-sheet-tool) 0 0; /* D-142: the chat is a tool sheet, 22px */
   background: var(--nr-sheet);
   box-shadow: var(--nr-sh-sheet);
   font-family: var(--nr-font-book);
 }
 /* On the keyboard (rule 17.5, erratum F309) the chat's corners are 14px; focus is not that signal here: S4's F196 and
-   F257 draw the phone chat with its field in use and no keyboard, at 28px. Left to a real keyboard signal (S4/S7). */
+   F257 draw the phone chat with its field in use and no keyboard, at 22px. Left to a real keyboard signal (S4/S7). */
 [data-new-reader="1"] .nr-chat-grab { flex: none; padding: 0 0 10px; }
 [data-new-reader="1"] .nr-chat-grab.is-button { appearance: none; display: block; width: 100%; margin: 0; border: 0; background: none; cursor: pointer; }
 [data-new-reader="1"] .nr-chat-grab span { display: block; width: 38px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--nr-grab); }

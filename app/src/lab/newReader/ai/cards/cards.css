@@ -2,8 +2,9 @@
    line)", "Card: explain", "Card: ask", "Card: define", "Cards: evaluate, counterpoint", § 2 and § 3. */
 
 /* ── The shell ─────────────────────────────────────────────────────────────────────────────────────────────── */
-/* S4's cards only: S3's note card and chooser share the class names and keep their own rules (Q-S4-22; F082, F084). */
-[data-new-reader="1"] .nr-card:not(.nr-note-card):not(.nr-chooser) {
+/* S4's cards only: S3's note card and chooser share the class names and keep their own rules (Q-S4-22; F082, F084).
+   One :not() with a list keeps the specificity of one class, so the placements' own rules (.is-panel, ...) still win. */
+[data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) {
   position: fixed;
   box-sizing: border-box;
   font-family: var(--nr-font-book);
@@ -16,9 +17,9 @@
   -webkit-user-select: text;
   user-select: text;
 }
-[data-new-reader="1"] .nr-card:not(.nr-note-card):not(.nr-chooser) *,
-[data-new-reader="1"] .nr-card:not(.nr-note-card):not(.nr-chooser) *::before,
-[data-new-reader="1"] .nr-card:not(.nr-note-card):not(.nr-chooser) *::after { box-sizing: border-box; }
+[data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) *,
+[data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) *::before,
+[data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) *::after { box-sizing: border-box; }
 
 /* On a page: under or over its line (rule 5.6, M-14), with the arrow on the edge that faces it. */
 [data-new-reader="1"] .nr-card.is-page {
@@ -31,7 +32,7 @@
   transform-origin: var(--nr-arrow-x, 40px) 0;
 }
 [data-new-reader="1"] .nr-card.is-page[data-side="above"] { transform-origin: var(--nr-arrow-x, 40px) 100%; }
-[data-new-reader="1"] .nr-card:not(.nr-note-card):not(.nr-chooser) > .nr-card-arrow {
+[data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) > .nr-card-arrow {
   position: absolute;
   left: var(--nr-arrow-x, 40px);
   width: 12px;
@@ -113,6 +114,8 @@
   box-shadow: var(--nr-sh-sheet);
   animation: nr-card-rise 280ms cubic-bezier(.2, .8, .2, 1) both;
 }
+/* Catch me up is a tool sheet, not an answer: 22px corners (D-142; F191, F192). */
+[data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] { border-top-left-radius: var(--nr-r-sheet-tool); border-top-right-radius: var(--nr-r-sheet-tool); }
 /* A passage card's sheet keeps its 28px corners with its field in focus (rule 17.5 as F106 draws it: the ask sheet with
    the typed question). The 14px keyboard corners of erratum F309 / D-142 are the chat tool sheet's, not a card's (Q-S4-38). */
 [data-new-reader="1"] .nr-card-grab { width: 38px; height: 5px; margin: 0 auto 12px; border-radius: 3px; background: var(--nr-grab); }
@@ -123,7 +126,7 @@
 [data-new-reader="1"][data-eink="true"] :is(.nr-card, .nr-card-scrim) { animation: none; }
 
 /* ── The label row: "⁂ primer", "explain", × ─────────────────────────────────────────────────────────────── */
-[data-new-reader="1"] .nr-card:not(.nr-note-card):not(.nr-chooser) .nr-card-head {
+[data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) .nr-card-head {
   display: flex;
   align-items: baseline;
   font: 400 var(--nr-type-label-size) var(--nr-font-book);
@@ -132,7 +135,7 @@
   font-variant: small-caps;
   color: var(--nr-meta);
 }
-[data-new-reader="1"] .nr-card:not(.nr-note-card):not(.nr-chooser) .nr-card-label { text-transform: lowercase; }
+[data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) .nr-card-label { text-transform: lowercase; }
 [data-new-reader="1"] .nr-card-label-mark {
   margin-right: .55em;
   font-size: 14px;
