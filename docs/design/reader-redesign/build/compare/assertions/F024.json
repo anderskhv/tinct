@@ -1,0 +1,154 @@
+{
+ "frame": "F024",
+ "checks": [
+  {
+   "name": "the switch is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "1 · Loomings ∨",
+   "box": {
+    "x": 119.75,
+    "y": 57.5,
+    "width": 125.5,
+    "height": 27
+   }
+  },
+  {
+   "name": "progress line",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "page 1 of 20 · 0% of chapter",
+   "box": {
+    "x": 0,
+    "y": 801,
+    "width": 390,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 627
+   }
+  },
+  {
+   "name": "chapter head",
+   "selector": "[data-testid=\"nr-chapter-head\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 168.25
+   }
+  },
+  {
+   "name": "drawn initial",
+   "selector": "[data-testid=\"nr-initial\"]",
+   "box": {
+    "x": 26,
+    "y": 310.75,
+    "width": 62,
+    "height": 62
+   }
+  },
+  {
+   "name": "primer line",
+   "selector": "[data-testid=\"nr-primer-line\"]",
+   "text": "⁂ primer · summary",
+   "box": {
+    "width": 338,
+    "height": 21
+   }
+  },
+  {
+   "name": "t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "box": {
+    "x": 361.75,
+    "y": 58.5,
+    "width": 6.5,
+    "height": 25
+   }
+  },
+  {
+   "name": "book title on the chapter head",
+   "selector": "[data-testid=\"nr-head-book\"]",
+   "text": "MOBY-DICK",
+   "box": {
+    "y": 107,
+    "height": 39
+   }
+  },
+  {
+   "name": "chapter 1 on its head",
+   "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"1\"] [data-testid=\"nr-head-chapter\"]",
+   "text": "CHAPTER 1.",
+   "box": {
+    "y": 176.75,
+    "height": 25
+   }
+  },
+  {
+   "name": "chapter name Loomings.",
+   "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"1\"] [data-testid=\"nr-head-name\"]",
+   "text": "Loomings.",
+   "box": {
+    "y": 205.5,
+    "height": 17
+   }
+  },
+  {
+   "name": "the first-visit hint",
+   "selector": "[data-testid=\"nr-first-hint\"]",
+   "text": "hold any passage to highlight or ask",
+   "box": {
+    "y": 261.25,
+    "height": 19
+   }
+  }
+ ],
+ "accept": []
+}

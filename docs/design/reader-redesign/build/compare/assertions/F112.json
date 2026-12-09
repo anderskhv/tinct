@@ -1,0 +1,1311 @@
+{
+ "frame": "F112",
+ "checks": [
+  {
+   "name": "the switch is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, section 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 499,
+    "y": 17,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "edition in the top bar",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "· original · 1851 ∨",
+   "box": {
+    "x": 794.75,
+    "y": 18.5,
+    "width": 146.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the book",
+   "selector": "[data-testid=\"nr-book\"]",
+   "box": {
+    "x": 64,
+    "y": 97,
+    "width": 1312,
+    "height": 720
+   }
+  },
+  {
+   "name": "left page",
+   "selector": "[data-testid=\"nr-page-left\"]",
+   "box": {
+    "x": 64,
+    "y": 97,
+    "width": 656,
+    "height": 720
+   }
+  },
+  {
+   "name": "right page",
+   "selector": "[data-testid=\"nr-page-right\"]",
+   "box": {
+    "x": 720,
+    "y": 97,
+    "width": 656,
+    "height": 720
+   }
+  },
+  {
+   "name": "left running head",
+   "selector": "[data-testid=\"nr-running-head-left\"]",
+   "text": "moby-dick",
+   "box": {
+    "x": 64,
+    "y": 133,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "right running head",
+   "selector": "[data-testid=\"nr-running-head-right\"]",
+   "text": "the counterpane",
+   "box": {
+    "x": 720,
+    "y": 133,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "left folio",
+   "selector": "[data-testid=\"nr-folio-left\"]",
+   "text": "42",
+   "box": {
+    "x": 64,
+    "y": 772,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "right folio",
+   "selector": "[data-testid=\"nr-folio-right\"]",
+   "text": "43",
+   "box": {
+    "x": 720,
+    "y": 772,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "progress line (rule 5.8: \"% of chapter\"; QUESTIONS Q-S2-05)",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "34% of chapter",
+   "box": {
+    "x": 0,
+    "y": 852,
+    "width": 1440,
+    "height": 18
+   }
+  },
+  {
+   "name": "text region 1",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 138,
+    "y": 167,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "text region 2",
+   "selector": "[data-testid=\"nr-text\"]",
+   "index": 1,
+   "box": {
+    "x": 770,
+    "y": 167,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "panel",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "box": {
+    "x": 500.25,
+    "y": 56,
+    "width": 540,
+    "height": 744
+   },
+   "attrs": {
+    "data-panel": "contents",
+    "role": "dialog"
+   }
+  },
+  {
+   "name": "join between the bar and the panel 1",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "box": {
+    "x": 484.25,
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "join between the bar and the panel 2",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "index": 1,
+   "box": {
+    "x": 1040.25,
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Chapter 4 — The Counterpane",
+   "box": {
+    "x": 600.75,
+    "y": 17.5,
+    "width": 184,
+    "height": 21
+   }
+  },
+  {
+   "name": "Aa in the top bar (header icons: F017 places, QUESTIONS Q-S2-03)",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa",
+   "box": {
+    "x": 1353.75,
+    "y": 17,
+    "width": 19.25,
+    "height": 22
+   }
+  },
+  {
+   "name": "t in the top bar, with its name (rule 17.2, R-174) (header icons: F017 places, QUESTIONS Q-S2-03)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   },
+   "box": {
+    "x": 1403,
+    "y": 14.5,
+    "width": 7,
+    "height": 27
+   }
+  },
+  {
+   "name": "one panel at a time (rule 9.4, R-068)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "count": 1
+  },
+  {
+   "name": "the whole bar has the panel colour while the panel is open (rules 9.2a, 9.2c; R-067)",
+   "selector": "[data-testid=\"nr-header\"]",
+   "style": {
+    "background-color": "token:nr-panel"
+   },
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "the panel is the same colour as the bar; top edge on the bar, no top radius; foot radius 16px (rules 9.2b, 9.2c)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "style": {
+    "background-color": "token:nr-panel",
+    "border-top-left-radius": "0px",
+    "border-top-right-radius": "0px",
+    "border-bottom-left-radius": "token:nr-r-panel",
+    "border-bottom-right-radius": "token:nr-r-panel",
+    "border-top-width": "0px"
+   }
+  },
+  {
+   "name": "two joins between bar and panel (rule 9.2b)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "count": 2
+  },
+  {
+   "name": "join 1 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "index": 0,
+   "style": {
+    "background-color": "token:nr-panel"
+   },
+   "box": {
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "join 2 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "index": 1,
+   "style": {
+    "background-color": "token:nr-panel"
+   },
+   "box": {
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "the control whose panel is open says so",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "attrs": {
+    "aria-expanded": "true"
+   }
+  },
+  {
+   "name": "open control in ink (measurements: Desktop header, F111/F112)",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "style": {
+    "color": "token:nr-ink"
+   }
+  },
+  {
+   "name": "book title dimmed while contents is open",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "style": {
+    "color": "token:nr-chrome-open",
+    "opacity": "0.55"
+   }
+  },
+  {
+   "name": "edition dimmed while contents is open",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "style": {
+    "color": "token:nr-chrome-open",
+    "opacity": "0.55"
+   }
+  },
+  {
+   "name": "the scrim over the page, not over the bar (rule 9.3, R-072)",
+   "selector": "[data-testid=\"nr-scrim\"]",
+   "count": 1
+  },
+  {
+   "name": "the scrim starts under the bar (R-072)",
+   "selector": "[data-testid=\"nr-scrim\"]",
+   "box": {
+    "y": 56
+   }
+  },
+  {
+   "name": "tab \"Contents\"",
+   "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"contents\"]",
+   "text": "Contents",
+   "attrs": {
+    "aria-selected": "true"
+   },
+   "style": {
+    "font-family~": "system-ui"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 69.5,
+    "width": 64,
+    "height": 19
+   }
+  },
+  {
+   "name": "tab \"Notes & highlights\"",
+   "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]",
+   "text": "Notes & highlights",
+   "attrs": {
+    "aria-selected": "false"
+   },
+   "style": {
+    "font-family~": "system-ui"
+   },
+   "box": {
+    "x": 624.25,
+    "y": 69.5,
+    "width": 128.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the search icon in the top row (rule 10.2)",
+   "selector": "[data-testid=\"nr-contents-search\"]"
+  },
+  {
+   "name": "× closes the panel",
+   "selector": "[data-testid=\"nr-panel-close\"]"
+  },
+  {
+   "name": "front-matter row \"Title page\"",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Title page\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "Title page",
+   "style": {
+    "font-style": "italic"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 120
+   }
+  },
+  {
+   "name": "\"Title page\" page number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Title page\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "iii",
+   "box": {
+    "x": 993.75,
+    "y": 121
+   }
+  },
+  {
+   "name": "front-matter row \"Introduction\"",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Introduction\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "Introduction",
+   "style": {
+    "font-style": "italic"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 152
+   }
+  },
+  {
+   "name": "\"Introduction\" page number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Introduction\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "iv",
+   "box": {
+    "x": 994.75,
+    "y": 153
+   }
+  },
+  {
+   "name": "chapter 1 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"]",
+   "attrs": {
+    "data-label": "Loomings"
+   }
+  },
+  {
+   "name": "chapter 1 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "1",
+   "style": {
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 207
+   }
+  },
+  {
+   "name": "chapter 1 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "Loomings",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 207
+   }
+  },
+  {
+   "name": "chapter 1 is read: check mark after the title (rule 10.1)",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-tick\"]",
+   "text": "✓",
+   "style": {
+    "color": "token:nr-tick"
+   },
+   "box": {
+    "x": 646.25,
+    "y": 213
+   }
+  },
+  {
+   "name": "chapter 1 first page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "1",
+   "box": {
+    "x": 998.25,
+    "y": 208
+   }
+  },
+  {
+   "name": "chapter 2 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"]",
+   "attrs": {
+    "data-label": "The Carpet-Bag"
+   }
+  },
+  {
+   "name": "chapter 2 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "2",
+   "style": {
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 239
+   }
+  },
+  {
+   "name": "chapter 2 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "The Carpet-Bag",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 239
+   }
+  },
+  {
+   "name": "chapter 2 is read: check mark after the title (rule 10.1)",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-tick\"]",
+   "text": "✓",
+   "style": {
+    "color": "token:nr-tick"
+   },
+   "box": {
+    "x": 686.75,
+    "y": 245
+   }
+  },
+  {
+   "name": "chapter 2 first page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "11",
+   "box": {
+    "x": 990,
+    "y": 240
+   }
+  },
+  {
+   "name": "chapter 3 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"]",
+   "attrs": {
+    "data-label": "The Spouter-Inn"
+   }
+  },
+  {
+   "name": "chapter 3 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "3",
+   "style": {
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 271
+   }
+  },
+  {
+   "name": "chapter 3 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "The Spouter-Inn",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 271
+   }
+  },
+  {
+   "name": "chapter 3 is read: check mark after the title (rule 10.1)",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-tick\"]",
+   "text": "✓",
+   "style": {
+    "color": "token:nr-tick"
+   },
+   "box": {
+    "x": 693,
+    "y": 277
+   }
+  },
+  {
+   "name": "chapter 3 first page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "17",
+   "box": {
+    "x": 990,
+    "y": 272
+   }
+  },
+  {
+   "name": "chapter 4 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"4\"]",
+   "attrs": {
+    "data-label": "The Counterpane",
+    "aria-current": "true"
+   }
+  },
+  {
+   "name": "chapter 4 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"4\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "4",
+   "style": {
+    "color": "token:nr-accent"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 303
+   }
+  },
+  {
+   "name": "chapter 4 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"4\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "The Counterpane",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 303
+   }
+  },
+  {
+   "name": "chapter 4 has no check mark",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"4\"] [data-testid=\"nr-contents-row-tick\"]",
+   "count": 0
+  },
+  {
+   "name": "chapter 4 percentage (current chapter)",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"4\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "34%",
+   "style": {
+    "color": "token:nr-accent"
+   },
+   "box": {
+    "x": 979.25,
+    "y": 304
+   }
+  },
+  {
+   "name": "chapter 5 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"5\"]",
+   "attrs": {
+    "data-label": "Breakfast"
+   }
+  },
+  {
+   "name": "chapter 5 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"5\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "5",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 335
+   }
+  },
+  {
+   "name": "chapter 5 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"5\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "Breakfast",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 335
+   }
+  },
+  {
+   "name": "chapter 5 has no check mark",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"5\"] [data-testid=\"nr-contents-row-tick\"]",
+   "count": 0
+  },
+  {
+   "name": "chapter 5 first page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"5\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "49",
+   "box": {
+    "x": 990,
+    "y": 336
+   }
+  },
+  {
+   "name": "chapter 6 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"6\"]",
+   "attrs": {
+    "data-label": "The Street"
+   }
+  },
+  {
+   "name": "chapter 6 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"6\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "6",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 367
+   }
+  },
+  {
+   "name": "chapter 6 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"6\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "The Street",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 367
+   }
+  },
+  {
+   "name": "chapter 6 has no check mark",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"6\"] [data-testid=\"nr-contents-row-tick\"]",
+   "count": 0
+  },
+  {
+   "name": "chapter 6 first page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"6\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "53",
+   "box": {
+    "x": 990,
+    "y": 368
+   }
+  },
+  {
+   "name": "chapter 7 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"7\"]",
+   "attrs": {
+    "data-label": "The Chapel"
+   }
+  },
+  {
+   "name": "chapter 7 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"7\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "7",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 399
+   }
+  },
+  {
+   "name": "chapter 7 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"7\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "The Chapel",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 399
+   }
+  },
+  {
+   "name": "chapter 7 has no check mark",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"7\"] [data-testid=\"nr-contents-row-tick\"]",
+   "count": 0
+  },
+  {
+   "name": "chapter 7 first page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"7\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "57",
+   "box": {
+    "x": 990,
+    "y": 400
+   }
+  },
+  {
+   "name": "chapter 8 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"8\"]",
+   "attrs": {
+    "data-label": "The Pulpit"
+   }
+  },
+  {
+   "name": "chapter 8 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"8\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "8",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 431
+   }
+  },
+  {
+   "name": "chapter 8 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"8\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "The Pulpit",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 431
+   }
+  },
+  {
+   "name": "chapter 8 has no check mark",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"8\"] [data-testid=\"nr-contents-row-tick\"]",
+   "count": 0
+  },
+  {
+   "name": "chapter 8 first page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"8\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "61",
+   "box": {
+    "x": 990,
+    "y": 432
+   }
+  },
+  {
+   "name": "chapter 9 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"9\"]",
+   "attrs": {
+    "data-label": "The Sermon"
+   }
+  },
+  {
+   "name": "chapter 9 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"9\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "9",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 463
+   }
+  },
+  {
+   "name": "chapter 9 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"9\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "The Sermon",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 463
+   }
+  },
+  {
+   "name": "chapter 9 has no check mark",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"9\"] [data-testid=\"nr-contents-row-tick\"]",
+   "count": 0
+  },
+  {
+   "name": "chapter 9 first page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"9\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "65",
+   "box": {
+    "x": 990,
+    "y": 464
+   }
+  },
+  {
+   "name": "chapter 10 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"10\"]",
+   "attrs": {
+    "data-label": "A Bosom Friend"
+   }
+  },
+  {
+   "name": "chapter 10 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"10\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "10",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 495
+   }
+  },
+  {
+   "name": "chapter 10 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"10\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "A Bosom Friend",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 495
+   }
+  },
+  {
+   "name": "chapter 10 has no check mark",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"10\"] [data-testid=\"nr-contents-row-tick\"]",
+   "count": 0
+  },
+  {
+   "name": "chapter 10 first page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"10\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "81",
+   "box": {
+    "x": 990,
+    "y": 496
+   }
+  },
+  {
+   "name": "chapter 11 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"11\"]",
+   "attrs": {
+    "data-label": "Nightgown"
+   }
+  },
+  {
+   "name": "chapter 11 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"11\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "11",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 527
+   }
+  },
+  {
+   "name": "chapter 11 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"11\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "Nightgown",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 527
+   }
+  },
+  {
+   "name": "chapter 11 has no check mark",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"11\"] [data-testid=\"nr-contents-row-tick\"]",
+   "count": 0
+  },
+  {
+   "name": "chapter 11 first page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"11\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "89",
+   "box": {
+    "x": 990,
+    "y": 528
+   }
+  },
+  {
+   "name": "chapter 12 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"12\"]",
+   "attrs": {
+    "data-label": "Biographical"
+   }
+  },
+  {
+   "name": "chapter 12 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"12\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "12",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 559
+   }
+  },
+  {
+   "name": "chapter 12 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"12\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "Biographical",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 559
+   }
+  },
+  {
+   "name": "chapter 12 has no check mark",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"12\"] [data-testid=\"nr-contents-row-tick\"]",
+   "count": 0
+  },
+  {
+   "name": "chapter 12 first page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"12\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "93",
+   "box": {
+    "x": 990,
+    "y": 560
+   }
+  },
+  {
+   "name": "chapter 13 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"13\"]",
+   "attrs": {
+    "data-label": "Wheelbarrow"
+   }
+  },
+  {
+   "name": "chapter 13 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"13\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "13",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 591
+   }
+  },
+  {
+   "name": "chapter 13 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"13\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "Wheelbarrow",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 591
+   }
+  },
+  {
+   "name": "chapter 13 has no check mark",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"13\"] [data-testid=\"nr-contents-row-tick\"]",
+   "count": 0
+  },
+  {
+   "name": "chapter 13 first page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"13\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "97",
+   "box": {
+    "x": 990,
+    "y": 592
+   }
+  },
+  {
+   "name": "chapter 14 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"14\"]",
+   "attrs": {
+    "data-label": "Nantucket"
+   }
+  },
+  {
+   "name": "chapter 14 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"14\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "14",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 623
+   }
+  },
+  {
+   "name": "chapter 14 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"14\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "Nantucket",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 623
+   }
+  },
+  {
+   "name": "chapter 14 has no check mark",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"14\"] [data-testid=\"nr-contents-row-tick\"]",
+   "count": 0
+  },
+  {
+   "name": "chapter 14 first page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"14\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "105",
+   "box": {
+    "x": 982,
+    "y": 624
+   }
+  },
+  {
+   "name": "chapter 15 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"15\"]",
+   "attrs": {
+    "data-label": "Chowder"
+   }
+  },
+  {
+   "name": "chapter 15 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"15\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "15",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 655
+   }
+  },
+  {
+   "name": "chapter 15 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"15\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "Chowder",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 655
+   }
+  },
+  {
+   "name": "chapter 15 has no check mark",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"15\"] [data-testid=\"nr-contents-row-tick\"]",
+   "count": 0
+  },
+  {
+   "name": "chapter 15 first page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"15\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "109",
+   "box": {
+    "x": 982,
+    "y": 656
+   }
+  },
+  {
+   "name": "chapter 16 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"16\"]",
+   "attrs": {
+    "data-label": "The Ship"
+   }
+  },
+  {
+   "name": "chapter 16 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"16\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "16",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 687
+   }
+  },
+  {
+   "name": "chapter 16 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"16\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "The Ship",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 687
+   }
+  },
+  {
+   "name": "chapter 16 has no check mark",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"16\"] [data-testid=\"nr-contents-row-tick\"]",
+   "count": 0
+  },
+  {
+   "name": "chapter 16 first page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"16\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "115",
+   "box": {
+    "x": 982,
+    "y": 688
+   }
+  },
+  {
+   "name": "chapter 17 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"17\"]",
+   "attrs": {
+    "data-label": "The Ramadan"
+   }
+  },
+  {
+   "name": "chapter 17 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"17\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "17",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 719
+   }
+  },
+  {
+   "name": "chapter 17 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"17\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "The Ramadan",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 719
+   }
+  },
+  {
+   "name": "chapter 17 has no check mark",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"17\"] [data-testid=\"nr-contents-row-tick\"]",
+   "count": 0
+  },
+  {
+   "name": "chapter 17 first page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"17\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "137",
+   "box": {
+    "x": 982,
+    "y": 720
+   }
+  },
+  {
+   "name": "chapter 18 row",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"18\"]",
+   "attrs": {
+    "data-label": "His Mark"
+   }
+  },
+  {
+   "name": "chapter 18 number",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"18\"] [data-testid=\"nr-contents-row-number\"]",
+   "text": "18",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 534.25,
+    "y": 751
+   }
+  },
+  {
+   "name": "chapter 18 title",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"18\"] [data-testid=\"nr-contents-row-title\"]",
+   "text": "His Mark",
+   "style": {
+    "color": "token:nr-ink",
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 568.25,
+    "y": 751
+   }
+  },
+  {
+   "name": "chapter 18 has no check mark",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"18\"] [data-testid=\"nr-contents-row-tick\"]",
+   "count": 0
+  },
+  {
+   "name": "chapter 18 first page",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"18\"] [data-testid=\"nr-contents-row-page\"]",
+   "text": "147",
+   "box": {
+    "x": 982,
+    "y": 752
+   }
+  },
+  {
+   "name": "chapter 19 row, under the fade at the panel foot",
+   "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"19\"]",
+   "attrs": {
+    "data-label": "The Prophet"
+   }
+  }
+ ],
+ "accept": [
+  {
+   "rect": [
+    560,
+    846,
+    320,
+    30
+   ],
+   "reason": "rule 5.8: the line under the book is \"% of chapter\" and stays while a panel is open; the picture draws it with the chapter name, or not at all (ERRATA rule 5.8 row)"
+  },
+  {
+   "rect": [
+    1280,
+    8,
+    150,
+    40
+   ],
+   "reason": "rule 9.1: one header in every state; the play, Aa and t controls stand where F017 puts them (S1), the panel frames draw them up to 13.5px further left (QUESTIONS Q-S2-03)"
+  }
+ ]
+}

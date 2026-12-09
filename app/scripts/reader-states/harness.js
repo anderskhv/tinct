@@ -261,6 +261,43 @@
     hyph.textContent = '[data-testid="nr-text"], [data-testid="nr-text"] * { -webkit-hyphens: manual !important; hyphens: manual !important; }'
     document.head.appendChild(hyph)
   }
+  // The old reader's desktop dock is a composited layer (a backdrop blur, moved by a transform); Chromium rasters it
+  // a little differently from one take to the next under load, and the right edge of its ▶ moved by a few levels in
+  // some takes of O09 (the old-reader baseline, COMPARE.md § 8). The state page draws the old dock flat, in the same
+  // place, so every take is the same; the reader itself is unchanged.
+  // The dock also changes for a moment after it mounts (the ▶ turns to ❚❚, the progress line learns the duration).
+  // Whether Chromium had rastered the dock before those changes or after depends on the machine's load, and a change
+  // painted over an earlier raster draws the ▶'s rounded edge a few levels apart. So once the dock has been still for
+  // 250 ms the state page repaints all of it (a transparent outline, toggled): the last raster is always the same.
+  if (state.newReader === false && state.audio) {
+    var dock = document.createElement('style')
+    dock.setAttribute('data-state-page', 'old-dock')
+    dock.textContent = '.lab-desktop-audio-dock { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }'
+      + ' .lab[data-chrome-version="v2"][data-desktop-paging="true"] .lab-desktop-audio-dock { transform: none !important; left: calc(50% - min(290px, 50% - 40px)) !important; }'
+      + ' .lab-desktop-audio-dock[data-state-repaint="1"] { outline: 1px solid transparent !important; }'
+      + ' .lab-desktop-audio-dock[data-state-repaint="2"] { outline: 2px solid transparent !important; }'
+    document.head.appendChild(dock)
+    var dockStill = 0
+    var repaintDock = function () {
+      var node = document.querySelector('.lab-desktop-audio-dock')
+      if (node) node.setAttribute('data-state-repaint', node.getAttribute('data-state-repaint') === '1' ? '2' : '1')
+    }
+    new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i]
+        if (m.type === 'attributes' && m.attributeName === 'data-state-repaint') continue
+        var el = m.target.nodeType === 1 ? m.target : m.target.parentElement
+        var hit = el && el.closest && el.closest('.lab-desktop-audio-dock')
+        if (!hit && m.type === 'childList') {
+          for (var j = 0; j < m.addedNodes.length && !hit; j++) {
+            var added = m.addedNodes[j]
+            hit = added.nodeType === 1 && (added.matches('.lab-desktop-audio-dock') || added.querySelector('.lab-desktop-audio-dock'))
+          }
+        }
+        if (hit) { clearTimeout(dockStill); dockStill = setTimeout(repaintDock, 250); return }
+      }
+    }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true })
+  }
 
   // ---- Network (§ 4): one router for fetch, XMLHttpRequest, beacons and sockets -------------------------------------
   var OFFLINE = state.network === 'offline'
@@ -410,8 +447,21 @@
     return json(200, { paragraphs: paragraphs.map(function (p) { return paragraphClip(p.index, p.textHash) }) })
   }
 
+  // ---- Slice add-ons (harness.d/<slice>.js, put in the page after this file) -----------------------------------
+  // Each slice adds its own canned routes and after-boot steps in its own file, so slices built side by side never
+  // edit the same lines here. A route handler gets { url, method, body, headers } and returns an answer
+  // (json(...), empty(...), H.NEVER, H.REFUSED, 'pass') or undefined to leave the request to the routes below.
+  var H = window.__tinctStateHarness = {
+    fixture: F, state: state, resolved: R, states: S, routes: [], json: json, empty: empty, NEVER: NEVER, REFUSED: REFUSED,
+    route: function (handler) { H.routes.push(handler) },
+  }
+
   /** The canned answer for a request, or undefined when there is none (the request is then refused). */
   function answer(url, method, body, headers) {
+    for (var a = 0; a < H.routes.length; a++) {
+      var added = H.routes[a]({ url: url, method: method, body: body, headers: headers })
+      if (added !== undefined) return added
+    }
     var p = url.pathname
     var sameOrigin = url.origin === location.origin
     if (!sameOrigin) {
@@ -728,10 +778,28 @@
     define('readyState', function () { return audio.status === 'loading' ? 0 : 4 })
     define('muted', function () { return true }, function () {})
     define('volume', function () { return 0 }, function () {})
+    // The browser's own media events (the canned silence still loads, and reports `loadedmetadata`, `canplay`, … when
+    // its file arrives) would reach the reader at a moment no state fixes, and move the clock the reader set: the
+    // voice then stood on the first word in some takes and at `time` in others (O09, the old-reader baseline). Only
+    // this clock's events, which are not trusted, reach the reader's listeners; a real `error` still does.
+    var nativeAdd = proto.addEventListener, nativeRemove = proto.removeEventListener
+    var wrapped = new WeakMap()
+    var only = function (listener) {
+      if (typeof listener !== 'function') return listener
+      var w = wrapped.get(listener)
+      if (!w) { w = function (event) { if (event && event.isTrusted && event.type !== 'error') return; return listener.apply(this, arguments) }; wrapped.set(listener, w) }
+      return w
+    }
+    proto.addEventListener = function (type, listener, options) { return nativeAdd.call(this, type, only(listener), options) }
+    proto.removeEventListener = function (type, listener, options) { return nativeRemove.call(this, type, only(listener), options) }
     proto.play = function () {
       var el = this
       var st = stateOf(el)
       st.paused = false
+      // A playing state stands at `time`: the first play of an element starts there, whatever the reader set before
+      // (the browser's own media events no longer move it, above), so every take shows the same word and the same
+      // progress (O09, the old-reader baseline of COMPARE.md § 8).
+      if (audio.status === 'playing' && typeof audio.time === 'number' && !st.held) { st.held = true; st.time = audio.time }
       NATIVE.setTimeout(function () { fire(el, 'play'); if (audio.status !== 'loading') { fire(el, 'canplay'); fire(el, 'playing') } }, 0)
       return Promise.resolve()
     }

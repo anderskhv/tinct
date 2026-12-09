@@ -37,14 +37,15 @@ const packedEditions = () => (packedEditionsCache ??= packAllEditions(path.resol
 async function readerStatePage(id: string) {
   const { pathToFileURL } = await import('url')
   const statePage = path.resolve(process.cwd(), 'scripts/reader-states')
-  const { pageFixture } = await import(pathToFileURL(path.join(statePage, 'fixtures.mjs')).href)
+  const { harnessSource, pageFixture, prepareStatePage } = await import(pathToFileURL(path.join(statePage, 'fixtures.mjs')).href)
+  await prepareStatePage()
   const fixture = pageFixture(id)
   if (!fixture) return null
   const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
   const supabase = process.env.VITE_SUPABASE_URL ? new URL(process.env.VITE_SUPABASE_URL).origin : ''
   return [
     { tag: 'script', children: `window.__tinctHarness = ${json({ supabase })}; window.__tinctFixture = ${json(fixture)}`, injectTo: 'head-prepend' as const },
-    { tag: 'script', children: fs.readFileSync(path.join(statePage, 'harness.js'), 'utf8'), injectTo: 'head-prepend' as const },
+    { tag: 'script', children: harnessSource(), injectTo: 'head-prepend' as const },
   ]
 }
 

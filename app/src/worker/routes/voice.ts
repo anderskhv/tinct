@@ -5,7 +5,7 @@ import { corsHeaders, jsonResponse } from '../lib/responses'
 import { isValidUUID } from '../lib/security'
 import { supabaseRpc, type SupabaseEnv } from '../lib/supabase'
 import { CHECK_GUEST_KEY, ledgerGuestKey, recordAiUsage, requestGuestKey, talkCostUsd, type LedgerEnv } from '../lib/aiUsage'
-import { AI_RESTING_MESSAGE, AI_RESTING_TYPE, aiSpendSurface, releaseGuestSpend, type GuestAiSpendEnv, type GuestSpendHold, type HoldGuestSpend } from '../lib/aiSpend'
+import { aiRestingCodeBody, aiSpendSurface, holdOrCause, providerRestingCause, releaseGuestSpend, type GuestAiSpendEnv, type HoldGuestSpend } from '../lib/aiSpend'
 import {
   newTicketNonce, returnTalkTrial, signTalkTicket, takeTalkTrial, talkTrialSlot, utcDay, verifyTalkTicket,
   TALK_TICKET_PROTOCOL_PREFIX, TALK_TRIAL_CLOSE_CODE, TALK_TRIAL_CLOSE_REASON, TALK_TRIAL_RESERVE_MICROS,
@@ -62,11 +62,12 @@ export async function handleLabVoiceSession(
     return jsonResponse({ error: 'Rate limit exceeded. Try again in a minute.' }, 429, request)
   }
   const day = utcDay(now())
-  const hold = await holdGuestSpend(TALK_TRIAL_RESERVE_MICROS).catch((): GuestSpendHold | null => null)
-  if (!hold) {
-    logVoiceStartFailure(503, 'guest_ceiling', false)
-    return jsonResponse({ error: AI_RESTING_MESSAGE, code: AI_RESTING_TYPE }, 503, request)
+  const held = await holdOrCause(holdGuestSpend, TALK_TRIAL_RESERVE_MICROS)
+  if (!('hold' in held)) {
+    logVoiceStartFailure(503, held.cause, false)
+    return jsonResponse(aiRestingCodeBody(held.cause), 503, request)
   }
+  const hold = held.hold
   const slot = await talkTrialSlot(env, { ip, check, day })
   if (!await takeTalkTrial(env, slot)) {
     await hold.release()
@@ -251,7 +252,7 @@ export async function handleVoiceSession(
       logVoiceStartFailure(response.status, `provider: ${message || 'no client secret'}`, Boolean(user))
       // Provider credit, spend or rate limits: a calm resting state, not a raw provider message.
       if (response.status === 402 || response.status === 429 || isProviderBudgetError(response.status, data)) {
-        return jsonResponse({ error: AI_RESTING_MESSAGE, code: AI_RESTING_TYPE }, 503, request)
+        return jsonResponse(aiRestingCodeBody(providerRestingCause(response.status)), 503, request)
       }
       return jsonResponse({ error: message || 'Could not start a voice session.' }, response.status >= 400 ? response.status : 502, request)
     }

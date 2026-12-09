@@ -18,6 +18,7 @@
  * Pure: no browser or React APIs.
  */
 import type { LanguageCode } from './languages'
+import { NEW_READER_COPY } from './newReaderCopy'
 
 /** English always; every other language may leave a row out (English is shown). */
 export type ReaderCopyRow = { en: string } & Partial<Record<Exclude<LanguageCode, 'en'>, string>>
@@ -184,6 +185,9 @@ export const READER_COPY = {
   'card.talkAbout': { en: 'Talk about this', da: 'Tal om det' },
   'card.send': { en: 'Send', da: 'Send' },
   'card.tryAgain': { en: 'Try again', da: 'Prøv igen' },
+  // The signed-out daily AI ceiling is spent (labCompanion isGuestAiUsedUpNotice); the second line is the sign-in link.
+  'card.guestAiUsedUp': { en: 'Free AI for guests is used up for today.', da: 'Den gratis AI for gæster er brugt op for i dag.' },
+  'card.guestAiSignIn': { en: 'Sign in to keep going.', da: 'Log ind for at fortsætte.' },
   'card.retry': { en: 'Retry', da: 'Prøv igen' },
   'card.loadFailed': { en: 'The answer could not be loaded. Please try again.', da: 'Svaret kunne ikke hentes. Prøv igen.' },
   'card.youAreHere': { en: 'You are here', da: 'Du er her' },
@@ -261,6 +265,35 @@ export const READER_COPY = {
   'foot.bookPosition': { en: 'Book position', da: 'Sted i bogen' },
   'foot.throughChapter': { en: '{percent}% through this chapter', da: '{percent} % gennem kapitlet' },
   'foot.throughBook': { en: '{percent}% through this book', da: '{percent} % gennem bogen' },
+  // ── Contents, search, Notebook, Reading now (LabContentsV2.tsx, LabBookSwitcher.tsx, LabApp.tsx): production's
+  // English-only words, given Danish for the new reader's panels (slice S2; owner ruling on Danish, 8 Dec 2026). ──
+  'contents.loading': { en: 'Loading contents…', da: 'Henter indhold…' },
+  'contents.backToContents': { en: 'Back to contents', da: 'Tilbage til indhold' },
+  'contents.searchField': { en: 'Search {title}', da: 'Søg i {title}' },
+  'contents.searchPlaceholder': { en: 'Search book or chats…', da: 'Søg i bogen eller samtaler…' },
+  'contents.onePassage': { en: '1 passage', da: '1 sted' },
+  'contents.searchEmpty': { en: 'Search chapters, passages and chats.', da: 'Søg i kapitler, tekst og samtaler.' },
+  'contents.noMatches': { en: 'No matches.', da: 'Ingen resultater.' },
+  'contents.loadingText': { en: 'Loading passage text…', da: 'Henter teksten…' },
+  'contents.textFailed': { en: 'Text could not be loaded.', da: 'Teksten kunne ikke hentes.' },
+  'contents.historyLoading': { en: 'Loading saved conversations…', da: 'Henter gemte samtaler…' },
+  'contents.historyLocal': { en: 'Showing conversations saved on this device. Cloud history is unavailable.', da: 'Viser samtaler gemt på denne enhed. Historikken i skyen kan ikke hentes.' },
+  'contents.notebookCopied': { en: 'Notebook copied.', da: 'Noterne er kopieret.' },
+  'contents.notebookCopyFailed': { en: 'Could not copy the Notebook. Download is still available.', da: 'Noterne kunne ikke kopieres. Du kan stadig hente dem.' },
+  'contents.notebookDownloaded': { en: 'Notebook downloaded.', da: 'Noterne er hentet.' },
+  'contents.emptyHintTouch': { en: 'hold a passage to highlight it or write a note', da: 'hold på et tekststykke for at fremhæve det eller skrive en note' },
+  'contents.chapterNote': { en: 'Chapter note', da: 'Kapitelnote' },
+  'switcher.offline': { en: 'Showing books saved on this device.', da: 'Viser bøger gemt på denne enhed.' },
+  'switcher.loading': { en: 'Loading your books…', da: 'Henter dine bøger…' },
+  'switcher.unavailable': { en: 'That saved place is temporarily unavailable.', da: 'Det gemte sted kan ikke åbnes lige nu.' },
+  'menu.followRequestsCount': { en: '{n} follow requests', da: '{n} venneanmodninger' },
+  'sheet.offlineSaving': { en: 'Saving…', da: 'Gemmer…' },
+  'sheet.makeOffline': { en: 'Make available offline', da: 'Gør tilgængelig offline' },
+  'menu.aiUse': { en: 'AI use', da: 'AI-forbrug' },
+  'menu.aiResets': { en: 'Resets {date}', da: 'Nulstilles {date}' },
+  'sheet.offlineSavingCount': { en: 'Saving… {done} of {total}', da: 'Gemmer… {done} af {total}' },
+  // ── The new reader (docs/design/reader-redesign/), one file per slice: newReaderCopy/ ──
+  ...NEW_READER_COPY,
 } as const satisfies Record<string, ReaderCopyRow>
 
 export type ReaderCopyKey = keyof typeof READER_COPY

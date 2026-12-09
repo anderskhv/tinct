@@ -32,6 +32,7 @@ import { startMarginPreviewFrame } from './lab/marginPreview/marginPreviewFrame'
 import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnabled } from './lab/sharedReader/sharedReaderFlag'
 import { FREE_MODE } from './lab/freeMode/freeMode'
 import { applyNewReaderFromUrl, newReaderEnabled } from './lab/newReader/newReaderFlag'
+import { loadNewReaderCore } from './lab/newReaderSeam'
 installStaleChunkRecovery()
 loadDesktopExperience()
 
@@ -73,6 +74,8 @@ if (pathname === '/reader') applyNewReaderFromUrl()
 const newReader = sharedReader && newReaderEnabled((() => { try { return window.localStorage } catch { return null } })())
 // The head script marks <html> before the first paint; the native app has no head script.
 if (newReader) document.documentElement.setAttribute('data-new-reader', '1')
+// Its face (newReaderSeam.ts), requested at once and awaited before the first render, so today's face never paints first.
+const newReaderCoreReady = newReader ? loadNewReaderCore() : null
 // Read now, before the auth client can drop a lapsed session: Add a book tags
 // files with the account even when its sign-in has lapsed.
 const userBookOwner = userBookHex ? (readCachedSupabaseUser()?.id ?? null) : null
@@ -140,6 +143,7 @@ async function begin() {
   if ((sharedReader || FREE_MODE) && !userBookHex && Root === LabApp) {
     const contentMigrations = storedContentMigrations()
     if (contentMigrations) await Promise.race([contentMigrations, new Promise(resolve => setTimeout(resolve, 4000))])
+    if (newReaderCoreReady) await newReaderCoreReady
     render()
     return
   }
@@ -156,6 +160,7 @@ async function begin() {
     ReactDOM.createRoot(document.getElementById('root')!).render(<React.Suspense fallback={null}><MarginPreview bookId={previewBookId} frame={frame} /></React.Suspense>)
     return
   }
+  if (newReaderCoreReady) await newReaderCoreReady
   render(preview?.mount === 'phone')
 }
 void begin().catch(() => {

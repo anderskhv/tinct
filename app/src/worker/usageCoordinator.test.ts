@@ -8,7 +8,7 @@ vi.mock('cloudflare:workers', () => ({
 }))
 import { UsageCoordinator } from './usageCoordinator'
 import { createRateLimiter, RateLimitUnavailableError } from './lib/rateLimit'
-import { aiSpendSurface, createGuestSpendHolder, createGuestSpendReserver, estimateAiCostMicros, guestAiDailyMicros, guestSpendBudgetName, releaseGuestSpend } from './lib/aiSpend'
+import { aiRestingBody, aiRestingCodeBody, aiSpendSurface, createGuestSpendHolder, createGuestSpendReserver, createSpendTally, estimateAiCostMicros, guestAiDailyMicros, guestSpendBudgetName, holdOrCause, providerRestingCause, releaseGuestSpend, unspentGuestUnits } from './lib/aiSpend'
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as { DatabaseSync: new (path: string) => any }
 
@@ -160,6 +160,65 @@ describe('rate limiter and ceiling fail closed', () => {
     expect(c.usage()).toEqual([{ day: '2026-09-30', units: 0 }])
     expect(names).toEqual(['spend:guest-ai:2026-09', 'spend:guest-ai:2026-09', 'spend:guest-ai:2026-09'])
     expect(await createGuestSpendHolder({})(100)).toBeNull()
+  })
+
+  it('settles a hold to the real cost: the estimate minus the actual goes back, never below zero, once', async () => {
+    const c = coordinator()
+    const namespace = { getByName: () => c }
+    const hold = createGuestSpendHolder({ USAGE_COORDINATOR: namespace as any, GUEST_AI_DAILY_CENTS: '500' }, () => Date.parse('2026-12-08T12:00:00Z'))
+    // An Ask's worst case (8 Dec 2026): 4096 output tokens at $15/MTok plus input; the call really cost a fraction.
+    const held = await hold(70_000)
+    await held!.settle(15_200.4)
+    expect(c.usage()).toEqual([{ day: '2026-12-08', units: 15_201 }])
+    await held!.settle(0)
+    await held!.release()
+    expect(c.usage()).toEqual([{ day: '2026-12-08', units: 15_201 }])
+    // A call that cost more than its hold keeps the whole hold and is never charged below zero.
+    const over = await hold(1_000)
+    await over!.settle(5_000)
+    expect(c.usage()).toEqual([{ day: '2026-12-08', units: 16_201 }])
+    // A failed call gives it all back.
+    const failed = await hold(9_000)
+    await failed!.settle(Number.NaN)
+    expect(c.usage()).toEqual([{ day: '2026-12-08', units: 16_201 }])
+    expect(unspentGuestUnits(100, 30.2)).toBe(69)
+    expect(unspentGuestUnits(100, 500)).toBe(0)
+    expect(unspentGuestUnits(100, -5)).toBe(100)
+  })
+
+  it('names why a hold was refused and logs the surface and units, codes only', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const causes: string[] = []
+    const onRefused = (cause: string) => { causes.push(cause) }
+    expect(await createGuestSpendHolder({})(100, onRefused)).toBeNull()
+    const broken = { getByName: () => ({ reserve: async () => { throw new Error('down') } }) }
+    expect(await createGuestSpendHolder({ USAGE_COORDINATOR: broken as any }, Date.now, 'try')(200.5, onRefused)).toBeNull()
+    const full = { getByName: () => ({ reserve: async () => false }) }
+    expect(await createGuestSpendHolder({ USAGE_COORDINATOR: full as any })(300, onRefused)).toBeNull()
+    expect(causes).toEqual(['ceiling_unavailable', 'ceiling_unavailable', 'guest_ceiling'])
+    expect(warn.mock.calls.map(call => JSON.parse(String(call[0])))).toEqual([
+      { event: 'guest_ai_ceiling', reason: 'binding_missing', surface: 'guest', units: 100 },
+      { event: 'guest_ai_ceiling', reason: 'coordinator_error', surface: 'try', units: 201 },
+      { event: 'guest_ai_ceiling', reason: 'ceiling_reached', surface: 'guest', units: 300 },
+    ])
+    expect(await holdOrCause(undefined, 1)).toEqual({ cause: 'ceiling_unavailable' })
+    expect(await holdOrCause(async () => { throw new Error('down') }, 1)).toEqual({ cause: 'ceiling_unavailable' })
+    expect(await holdOrCause(createGuestSpendHolder({ USAGE_COORDINATOR: full as any }), 1)).toEqual({ cause: 'guest_ceiling' })
+    warn.mockRestore()
+  })
+
+  it('answers each resting cause with its code; only a spent guest day asks the guest to sign in', () => {
+    expect(aiRestingBody('guest_ceiling')).toEqual({ type: 'error', error: { type: 'ai_resting', message: 'Free AI for guests is used up for today. Sign in to keep going.', cause: 'guest_ceiling' } })
+    for (const cause of ['ceiling_unavailable', 'provider_budget', 'provider_rate_limit'] as const) {
+      expect(aiRestingBody(cause)).toEqual({ type: 'error', error: { type: 'ai_resting', message: 'AI is resting — try again later.', cause } })
+      expect(aiRestingCodeBody(cause)).toEqual({ error: 'AI is resting — try again later.', code: 'ai_resting', cause })
+    }
+    expect(providerRestingCause(402)).toBe('provider_budget')
+    expect(providerRestingCause(400)).toBe('provider_budget')
+    expect(providerRestingCause(429)).toBe('provider_rate_limit')
+    const tally = createSpendTally()
+    tally.add(0.0123); tally.add(-1); tally.add(Number.NaN); tally.add(0.0001)
+    expect(Math.round(tally.micros())).toBe(12_400)
   })
 
   it('defaults the ceiling and estimates cost from characters and output bound', () => {

@@ -102,6 +102,8 @@ const NARRATION_STALL_HIDDEN_RETRY_MS = 10_000
 export const NARRATION_HIDDEN_STREAM_AFTER_MS = 20_000
 /** How often the stall watchdog looks while playing. */
 const NARRATION_STALL_CHECK_MS = 500
+/** The new reader's rest between a chapter's last word and the next chapter (NEW-BEHAVIOUR.md N-45, MOTION.md M-25). */
+export const NARRATION_CHAPTER_REST_MS = 2000
 const STALL_EVENTS = ['waiting', 'stalled', 'suspend', 'emptied', 'error'] as const
 /** A clip still not sounding this long after it was started reads as paused on the lock screen. */
 const NARRATION_SILENT_START_MS = 1_000
@@ -225,6 +227,12 @@ export interface UseLabListenOptions {
    * The started chapter adopts it in place once its clips resolve.
    */
   nextChapterAudio?: () => NextChapterAudio | null
+  /**
+   * The new reader only (docs/design/reader-redesign NEW-BEHAVIOUR.md N-45, MOTION.md M-25): true when a next chapter
+   * follows. The voice then rests NARRATION_CHAPTER_REST_MS after the chapter's last word, still playing, before the
+   * chapter-complete hand-off. Absent (the switch off): no rest, today's hand-off at once.
+   */
+  restBeforeNextChapter?: () => boolean
   /**
    * Fish narration pilot. When set, clips are prepared on demand through
    * `ensure` instead of read from the Kokoro manifest, and only words the
@@ -537,6 +545,16 @@ export function useLabListen(options: UseLabListenOptions) {
   /** downloadAhead, for the element's handlers and the visibility listener. */
   const downloadAheadRef = useRef<() => void>(() => {})
   const narrationRetryRef = useRef<(() => void) | null>(null)
+  // The new reader's rest between chapters (N-45): the hand-off waiting, its timer, and whether the voice rests now.
+  const restPendingRef = useRef<(() => void) | null>(null)
+  const restTimerRef = useRef<number | null>(null)
+  const [resting, setResting] = useState(false)
+  // Another chapter or book opened during the rest: its hand-off no longer applies.
+  useEffect(() => () => {
+    if (restTimerRef.current !== null) { window.clearTimeout(restTimerRef.current); restTimerRef.current = null }
+    restPendingRef.current = null
+    setResting(false)
+  }, [options.bookId, options.chapterNumber])
   const [narrationState, setNarrationState] = useState<LabNarrationState>({ status: 'idle' })
   // Counted, never shown: which failure code and which book, nothing else.
   useEffect(() => {
@@ -1247,19 +1265,38 @@ export function useLabListen(options: UseLabListenOptions) {
       if (!clip) {
         if (chapterCompletedRef.current) return
         chapterCompletedRef.current = true
-        // Read before the reader moves on: it names the chapter being left.
-        const bridge = optionsRef.current.nextChapterAudio?.() ?? null
-        if (optionsRef.current.onChapterComplete?.()) {
-          // iOS lets a page keep playing without a gesture only on the same
-          // element, started from this event; the chapter text, its clips and
-          // React all arrive later. Start its opening now and adopt it then.
-          if (bridge && bridge.urls.length > 0 && playingRef.current) startBridgeRef.current(audio, bridge)
-          // No opening ready: hold the element with silence while the page
-          // loads the chapter, so its first play() is not refused.
-          else if (playingRef.current && pageHidden()) startHoldRef.current(audio)
+        const handOff = () => {
+          // Read before the reader moves on: it names the chapter being left.
+          const bridge = optionsRef.current.nextChapterAudio?.() ?? null
+          if (optionsRef.current.onChapterComplete?.()) {
+            // iOS lets a page keep playing without a gesture only on the same
+            // element, started from this event; the chapter text, its clips and
+            // React all arrive later. Start its opening now and adopt it then.
+            if (bridge && bridge.urls.length > 0 && playingRef.current) startBridgeRef.current(audio, bridge)
+            // No opening ready: hold the element with silence while the page
+            // loads the chapter, so its first play() is not refused.
+            else if (playingRef.current && pageHidden()) startHoldRef.current(audio)
+            return
+          }
+          finishPlayback()
+        }
+        if (optionsRef.current.restBeforeNextChapter?.()) {
+          // The new reader (N-45): the voice rests two seconds, still playing, the whole chapter in the trail; then the
+          // hand-off above. A hidden page holds the element with silence meanwhile, as it does while a chapter loads.
+          restPendingRef.current = handOff
+          setResting(true)
+          setFollow({ kind: 'word', paragraphIndex: paragraphsRef.current.length, wordIndex: 0 })
+          if (pageHidden()) startHoldRef.current(audio)
+          restTimerRef.current = window.setTimeout(() => {
+            restTimerRef.current = null
+            const run = restPendingRef.current
+            restPendingRef.current = null
+            setResting(false)
+            if (run && playingRef.current) run()
+          }, NARRATION_CHAPTER_REST_MS)
           return
         }
-        finishPlayback()
+        handOff()
         return
       }
       playClipRef.current(next, 0)
@@ -2264,6 +2301,8 @@ export function useLabListen(options: UseLabListenOptions) {
     userPausedRef.current = true
     systemPausedRef.current = false
     endInterruptionRef.current()
+    // A pause during the rest between chapters (N-45) cancels its timer; Play then starts the next chapter at once.
+    if (restTimerRef.current !== null) { window.clearTimeout(restTimerRef.current); restTimerRef.current = null }
     if (holdRef.current) holdRef.current.run = null
     const paused = audioRef.current
     const current = clipsRef.current[clipIndexRef.current]
@@ -2307,6 +2346,16 @@ export function useLabListen(options: UseLabListenOptions) {
     userPausedRef.current = false
     systemPausedRef.current = false
     lastAutoResumeRef.current = null
+    // Paused during the rest between chapters (N-45): Play starts the next chapter at once.
+    const rested = restPendingRef.current
+    if (rested) {
+      restPendingRef.current = null
+      setResting(false)
+      playingRef.current = true
+      setPlaying(true)
+      rested()
+      return true
+    }
     const request = ++playRequestRef.current
     const audio = audioRef.current
     const current = clipsRef.current[clipIndexRef.current]
@@ -2404,6 +2453,9 @@ export function useLabListen(options: UseLabListenOptions) {
     systemPausedRef.current = false
     endInterruptionRef.current()
     bridgeRef.current = null
+    if (restTimerRef.current !== null) { window.clearTimeout(restTimerRef.current); restTimerRef.current = null }
+    restPendingRef.current = null
+    setResting(false)
     setPending(false)
     pendingPlaceRef.current = null
     chapterHandoffRef.current = false
@@ -2689,6 +2741,8 @@ export function useLabListen(options: UseLabListenOptions) {
     chapterTime: chapterTimeline.elapsed,
     chapterDuration: chapterTimeline.duration,
     chapterDurationEstimated: chapterTimeline.estimated,
+    /** The new reader: the voice rests between chapters (N-45); still playing. Always false with the switch off. */
+    resting,
     speed,
     narration: narrationState,
     retryNarration,

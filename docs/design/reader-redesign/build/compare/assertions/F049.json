@@ -1,0 +1,146 @@
+{
+ "frame": "F049",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the fixture theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "7 · The Chapel ∨",
+   "box": {
+    "x": 119.75,
+    "y": 57.5,
+    "width": 135.5,
+    "height": 27
+   }
+  },
+  {
+   "name": "progress line",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "continue from last position",
+   "box": {
+    "x": 0,
+    "y": 797.75,
+    "width": 390,
+    "height": 20.25
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 627
+   }
+  },
+  {
+   "name": "chapter head",
+   "selector": "[data-testid=\"nr-chapter-head\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 140.25
+   }
+  },
+  {
+   "name": "drawn initial",
+   "selector": "[data-testid=\"nr-initial\"]",
+   "box": {
+    "x": 26,
+    "y": 282.75,
+    "width": 62,
+    "height": 62
+   }
+  },
+  {
+   "name": "primer line",
+   "selector": "[data-testid=\"nr-primer-line\"]",
+   "text": "⁂ primer · summary",
+   "box": {
+    "width": 338,
+    "height": 21
+   }
+  },
+  {
+   "name": "t in the top bar, with its name (rule 17.2)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "no Aa on the phone (rule 7.2)",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "count": 0
+  },
+  {
+   "name": "the top bar play control draws ▶",
+   "selector": "[data-testid=\"nr-header-play\"]",
+   "attrs": {
+    "data-state": "play"
+   }
+  },
+  {
+   "name": "the quiet line \"last-position\" (M-26, R-180)",
+   "selector": "[data-testid=\"nr-notice\"][data-notice=\"last-position\"]",
+   "text": "continue from last position",
+   "domText": "Continue from last position",
+   "attrs": {
+    "aria-live": "polite"
+   }
+  },
+  {
+   "name": "its action, the one link (rule 12.2)",
+   "selector": "[data-testid=\"nr-notice\"][data-notice=\"last-position\"] [data-testid=\"nr-notice-action\"]",
+   "text": "continue from last position",
+   "domText": "Continue from last position",
+   "style": {
+    "font-size": "14px",
+    "color": "token:nr-accent"
+   }
+  },
+  {
+   "name": "one quiet line at a time (R-154)",
+   "selector": "[data-testid=\"nr-notice\"]",
+   "count": 1
+  }
+ ],
+ "accept": []
+}

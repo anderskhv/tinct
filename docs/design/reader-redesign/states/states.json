@@ -6467,7 +6467,7 @@
      },
      "motion": {
       "id": "M-06",
-      "progress": 0.5
+      "progress": 0.66
      },
      "steps": [
       {
@@ -8076,6 +8076,7 @@
       "delay": "hang"
      },
      "scroll": {
+      "chapter": 4,
       "paragraph": 1,
       "top": -133
      }
@@ -9488,6 +9489,7 @@
     "state": {
      "account": "guest",
      "scroll": {
+      "chapter": 4,
       "paragraph": 1,
       "top": -133
      },
@@ -10626,7 +10628,8 @@
     "state": {
      "account": "guest",
      "place": {
-      "paragraph": 14
+      "paragraph": 14,
+      "word": 60
      },
      "pagination": {
       "page": 20,
@@ -18943,7 +18946,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "pagination": {
       "chapterPercent": 34,
@@ -19470,7 +19474,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "pagination": {
       "chapterPercent": 34,
@@ -23276,7 +23281,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "pagination": {
       "chapterPages": {
@@ -23813,7 +23819,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "open": {
       "panel": "search"
@@ -24544,7 +24551,8 @@
      "marks": "moby-7-entries",
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "pagination": {
       "markPages": {
@@ -25139,7 +25147,8 @@
      "marks": "moby-301-entries",
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "open": {
       "panel": "notes"
@@ -25544,7 +25553,8 @@
      "marks": "moby-original-only-5",
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "open": {
       "panel": "notes"
@@ -25818,17 +25828,30 @@
     "state": {
      "steps": [
       {
+       "do": "hover",
+       "target": "[data-testid=\"nr-header-title\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-header\"][data-quiet=\"false\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-title\"]"
       },
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 3000
       }
      ],
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "open": {
       "panel": "reading-now"
@@ -25939,6 +25962,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 3000
       }
      ],
      "pagination": {
@@ -26041,6 +26068,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 3000
       }
      ],
      "pagination": {
@@ -26160,6 +26191,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 3000
       }
      ],
      "otherBooks": [
@@ -26317,6 +26352,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 3000
       }
      ],
      "otherBooks": [
@@ -27230,6 +27269,14 @@
       },
       {
        "do": "click",
+       "target": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-panel\"][data-panel=\"advanced\"]"
+      },
+      {
+       "do": "click",
        "target": "[data-testid=\"nr-aa-row\"][data-row=\"font\"]"
       },
       {
@@ -27389,6 +27436,14 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"
+      },
+      {
+       "do": "click",
+       "target": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-panel\"][data-panel=\"advanced\"]"
       },
       {
        "do": "click",
@@ -27879,6 +27934,14 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"
+      },
+      {
+       "do": "click",
+       "target": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"]"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-panel\"][data-panel=\"advanced\"]"
       },
       {
        "do": "click",
@@ -28622,6 +28685,16 @@
      "place": {
       "page": 1
      },
+     "steps": [
+      {
+       "do": "wait",
+       "ms": 3000
+      },
+      {
+       "do": "wait",
+       "ms": 3000
+      }
+     ],
      "followRequests": 1,
      "pagination": {
       "chapterPercent": 14,
@@ -28777,6 +28850,14 @@
       "page": 1
      },
      "steps": [
+      {
+       "do": "wait",
+       "ms": 3000
+      },
+      {
+       "do": "wait",
+       "ms": 3000
+      },
       {
        "do": "click",
        "target": "[data-testid=\"nr-header-t\"]"
@@ -40299,6 +40380,7 @@
       }
      ],
      "scroll": {
+      "chapter": 136,
       "paragraph": 2,
       "top": -272
      }
@@ -40407,7 +40489,7 @@
      },
      "motion": {
       "id": "M-06",
-      "progress": 0.5
+      "progress": 0.66
      },
      "audio": {
       "status": "playing",
@@ -41132,8 +41214,8 @@
       "page": 1
      },
      "motion": {
-      "id": "M-06",
-      "progress": 0.5
+      "id": "M-07",
+      "progress": 0.45
      },
      "audio": {
       "status": "playing",
@@ -45575,7 +45657,7 @@
       "page": 1
      },
      "routes": {
-      "/data/editions-chapters/moby-dick-original-en/ch0002.json": "hang"
+      "/data/editions-chapters/moby-dick-original-en/ch0003.json": "hang"
      },
      "pagination": {
       "folio": 11,
@@ -50412,6 +50494,7 @@
      "now": "2026-12-07T10:00:00Z",
      "marks": "moby-whole-book",
      "scroll": {
+      "chapter": 136,
       "paragraph": 2,
       "top": -344
      }
@@ -51622,7 +51705,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "open": {
       "panel": "notes"
@@ -51915,7 +51999,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": -12
+      "top": -12,
+      "chapter": 4
      },
      "open": {
       "panel": "search"

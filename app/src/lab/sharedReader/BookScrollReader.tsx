@@ -13,6 +13,7 @@ import { chapterWords, NO_WORDS, type ChapterWords } from './bookScrollWords'
 import type { BookScrollChapterText } from './useBookScrollChapters'
 import type { FollowTarget } from '../labFollow'
 import { useReaderScrollKeys } from './readerScrollKeys'
+import { useNewReaderSeam } from '../newReaderSeam'
 import './continuousReader.css'
 import './bookScroll.css'
 
@@ -169,6 +170,8 @@ function ChapterEndSlot({ store }: { store: EndStore }) {
 export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, texts, onRequestChapters, onCrossChapter, onJumpChapter, bookHighlights, onVisible, onLanded, onTail, onReadToEnd, onUserBrowse, cards, bookCards, neighbourEnd, onSelectInChapter, onPaintedChange, controlRef, onLineChapter, cardOpen }: Props) {
   const passage = useStablePassage(passageProps)
   const hostRef = useRef<HTMLDivElement>(null)
+  // The new reader names each painted chapter's sheet (STATE-PAGE.md § 6, `nr-sheet`); nothing with the switch off.
+  const nrSheet = useNewReaderSeam() ? { 'data-testid': 'nr-sheet' } : null
   const nativeDragEpoch = useRef<string | null>(null)
   const live = passage.chapterNumber ?? epoch.chapterNumber
   const order = useMemo(() => unit.chapters.map(chapter => chapter.number), [unit])
@@ -876,7 +879,7 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
           layoutKey={layoutKey} onOpenFigure={onOpenFigure} chapterEnd={<ChapterEndSlot store={end} />} /> : <></> }
         neighbourPassages.current.set(chapter.number, cached)
       }
-      return <section className="book-scroll-chapter is-neighbour" data-book-scroll-chapter={chapter.number} data-book-scroll-painted="true" key={chapter.number}
+      return <section className="book-scroll-chapter is-neighbour" data-book-scroll-chapter={chapter.number} data-book-scroll-painted="true" key={chapter.number} {...nrSheet}
         onPointerDown={stopInText} onPointerMove={stopInText} onPointerUp={stopInText} onPointerCancel={stopInText} onContextMenu={stopInText}>
         {cached.element}
       </section>
@@ -897,7 +900,7 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
   onJumpRef.current = onJumpChapter
   const bookMap = useMemo(() => unit.chapters.length > 1
     ? { chapters: unit.chapters, chapterNumber: live, onJumpChapter: (number: number, place?: ContinuousReaderAnchor) => onJumpRef.current(number, place) } : undefined, [unit, live])
-  const chapters = others.map((section, index) => section ?? <section className="book-scroll-chapter is-own" data-book-scroll-chapter={live} data-book-scroll-painted="true" key={unit.chapters[index].number}>{livePassage}</section>)
+  const chapters = others.map((section, index) => section ?? <section className="book-scroll-chapter is-own" data-book-scroll-chapter={live} data-book-scroll-painted="true" key={unit.chapters[index].number} {...nrSheet}>{livePassage}</section>)
   return <><SourceMinimap cards={cards} highlights={passage.highlights?.filter(mark => mark.chapterNumber === passage.chapterNumber)}
     bookMap={bookMap} unitMarks={unitMarks}
     paragraphs={paragraphs} visible={mapVisible} visibleEnd={mapEnd} onJump={jumpFromMap} chapterMarks />

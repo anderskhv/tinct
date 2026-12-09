@@ -5,7 +5,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { APP, CANNED, PKG, allIds, editionChapters, loadNarrationCore, loadStates, pageFixture } from './fixtures.mjs'
+import { APP, CANNED, PKG, allIds, editionChapters, harnessSource, loadNarrationCore, loadStates, pageFixture, prepareStatePage } from './fixtures.mjs'
+
+await prepareStatePage()
 
 const registry = fs.readFileSync(path.join(APP, 'src', 'data', 'bookRegistry.ts'), 'utf8')
 const frameIndex = JSON.parse(fs.readFileSync(path.join(PKG, 'frames.json'), 'utf8'))
@@ -77,4 +79,15 @@ test('narration is answered in the sentence groups the reader plans (src/narrati
   assert.ok(groups.length > 1, 'a long paragraph has several groups')
   assert.equal(groups[0][0], 0)
   assert.equal(groups[groups.length - 1][1], audioWords.paragraphs[0].length)
+})
+
+test('the harness carries every slice add-on, in name order', () => {
+  const source = harnessSource()
+  const order = ['s1-core', 's2-panels', 's3-marking', 's4-ai', 's5-audio', 's6-opening', 's7-editions'].map(name => source.indexOf(`harness.d/${name}.js`))
+  assert.ok(order.every(at => at > 0), 'every add-on is in the page')
+  assert.deepEqual([...order].sort((a, b) => a - b), order)
+  new Function(source) // the joined source parses
+  // …and runs: each file is its own statement (a file ending in "})()" must not call the next one).
+  const window = {}, run = new Function('window', 'location', 'document', source)
+  assert.doesNotThrow(() => run(window, { href: 'http://x/reader' }, { documentElement: { setAttribute() {}, hasAttribute() { return false } } }))
 })

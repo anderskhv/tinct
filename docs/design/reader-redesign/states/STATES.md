@@ -192,7 +192,7 @@ Every key is defined in STATE-PAGE.md § 3. This table says which frames use it.
 | `reducedMotion` | 1: F305 |
 | `routes` | 6: F131, F210, F255, F272–F274 |
 | `scroll` | 43: F018, F019, F026, F027, F039, F045, F052, F060, F064, F079, F086, F089, F092, F096, F104, F105, F109, F111, F114, F117–F121, F128, F131, F132, F134, F137, F139, F141, F182, F234–F237, F253, F276, F282, F291, F302, F311, F313 |
-| `steps` | 267: F002, F004–F016, F023, F027, F028, F033, F036, F042, F043, F048–F050, F054–F057, F059, F060, F062–F068, F070–F072, F077–F079, F081–F097, F099, F102–F158, F160–F272, F274–F286, F293–F296, F298–F301, F303–F305, F308–F315, F326, F335–F337 |
+| `steps` | 268: F002, F004–F016, F023, F027, F028, F033, F036, F042, F043, F048–F050, F054–F057, F059, F060, F062–F068, F070–F072, F077–F079, F081–F097, F099, F102–F272, F274–F286, F293–F296, F298–F301, F303–F305, F308–F315, F326, F335–F337 |
 | `talk` | 20: F180, F185, F190, F198–F208, F258–F261, F279, F280 |
 | `text` | 5: F332, F333, F335–F337 |
 
@@ -1535,7 +1535,7 @@ Caption on the board: The leaf turns (audio uses the same turn)
 **Fixture.**
 
 ```json
-{"id": "F023", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.5}, "steps": [{"do": "key", "key": "ArrowRight"}], "header": "quiet", "pagination": {"folio": 4}}}
+{"id": "F023", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.66}, "steps": [{"do": "key", "key": "ArrowRight"}], "header": "quiet", "pagination": {"folio": 4}}}
 ```
 
 <a id="f024"></a>
@@ -2376,7 +2376,7 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F039", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"cloudPlace": {"chapter": 4, "paragraph": 6, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": "hang"}, "scroll": {"paragraph": 1, "top": -133}}}
+{"id": "F039", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"cloudPlace": {"chapter": 4, "paragraph": 6, "device": "phone", "at": "2026-12-07T08:30:00Z", "delay": "hang"}, "scroll": {"chapter": 4, "paragraph": 1, "top": -133}}}
 ```
 
 <a id="f040"></a>
@@ -3067,7 +3067,7 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F052", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "scroll": {"paragraph": 1, "top": -133}, "lastReadAt": "2026-12-05T20:00:00Z"}}
+{"id": "F052", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"account": "guest", "scroll": {"chapter": 4, "paragraph": 1, "top": -133}, "lastReadAt": "2026-12-05T20:00:00Z"}}
 ```
 - Guest returning to a book: no sheet opens; the book opens at the place (../DESIGN-RULES.md 15.x).
 - `lastReadAt`: this device last read two days before the fixture's clock, which is what makes the welcome-back line due (production `welcomeBackDue`, app/src/lab/labSavePlace.ts:126).
@@ -3626,7 +3626,7 @@ Caption on the board: Chapter end
 **Fixture.**
 
 ```json
-{"id": "F061", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"paragraph": 14}, "pagination": {"page": 20, "pages": 20, "chapterPercent": 100}}}
+{"id": "F061", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"paragraph": 14, "word": 60}, "pagination": {"page": 20, "pages": 20, "chapterPercent": 100}}}
 ```
 
 <a id="f062"></a>
@@ -6694,7 +6694,7 @@ Caption on the board: Read chapters ticked
 **Fixture.**
 
 ```json
-{"id": "F111", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "scroll": {"paragraph": 0, "top": -12}, "pagination": {"chapterPercent": 34, "chapterPages": {"1": 1, "2": 11, "3": 17, "5": 49, "6": 53, "7": 57, "8": 61, "9": 65, "10": 81, "11": 89, "12": 93, "13": 97, "14": 105, "15": 109, "16": 115, "17": 137, "18": 147, "19": 153, "20": 159, "21": 163, "22": 169, "23": 177, "24": 179}, "frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
+{"id": "F111", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"chapterPercent": 34, "chapterPages": {"1": 1, "2": 11, "3": 17, "5": 49, "6": 53, "7": 57, "8": 61, "9": 65, "10": 81, "11": 89, "12": 93, "13": 97, "14": 105, "15": 109, "16": 115, "17": 137, "18": 147, "19": 153, "20": 159, "21": 163, "22": 169, "23": 177, "24": 179}, "frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
 ```
 - The ochre dash on chapters 1 to 3 comes from the mark set `moby-7-entries`, which has entries in those chapters and none in chapter 4, so the page behind the panel shows no mark. The page numbers of the rows are pinned (`pagination.chapterPages`, `pagination.frontPages`).
 
@@ -6923,7 +6923,7 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F114", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "scroll": {"paragraph": 0, "top": -12}, "pagination": {"chapterPercent": 34, "chapterPages": {"1": 1, "2": 11, "3": 17, "5": 49, "6": 53, "7": 57, "8": 61, "9": 65, "10": 81, "11": 89, "12": 93, "13": 97, "14": 105, "15": 109, "16": 115, "17": 137, "18": 147, "19": 153, "20": 159, "21": 163, "22": 169, "23": 177, "24": 179}, "frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
+{"id": "F114", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"chapterPercent": 34, "chapterPages": {"1": 1, "2": 11, "3": 17, "5": 49, "6": 53, "7": 57, "8": 61, "9": 65, "10": 81, "11": 89, "12": 93, "13": 97, "14": 105, "15": 109, "16": 115, "17": 137, "18": 147, "19": 153, "20": 159, "21": 163, "22": 169, "23": 177, "24": 179}, "frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
 ```
 - The ochre dash on chapters 1 to 3 comes from the mark set `moby-7-entries`, which has entries in those chapters and none in chapter 4, so the page behind the panel shows no mark. The page numbers of the rows are pinned (`pagination.chapterPages`, `pagination.frontPages`).
 
@@ -8356,7 +8356,7 @@ Caption on the board: ← left of the field
 **Fixture.**
 
 ```json
-{"id": "F128", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whale"}], "scroll": {"paragraph": 0, "top": -12}, "pagination": {"chapterPages": {"42": 313, "55": 445, "56": 453, "57": 461}}, "open": {"panel": "search"}}}
+{"id": "F128", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whale"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"chapterPages": {"42": 313, "55": 445, "56": 453, "57": 461}}, "open": {"panel": "search"}}}
 ```
 - The rows are the ones production's search finds in the edition's text, not all the rows of the picture (see the erratum). The page numbers of the four title rows are pinned by chapter number (`pagination.chapterPages`).
 
@@ -8567,7 +8567,7 @@ Caption on the board: Chats
 **Fixture.**
 
 ```json
-{"id": "F131", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"routes": {"/api/lab-chat-history": 500}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "harpooneer"}, {"do": "click", "target": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]"}], "scroll": {"paragraph": 0, "top": -12}, "open": {"panel": "search"}}}
+{"id": "F131", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"routes": {"/api/lab-chat-history": 500}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "harpooneer"}, {"do": "click", "target": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "search"}}}
 ```
 - The last step chooses the scope "Chats". The canned `/api/lab-chat-history` fails (`routes`), so only conversations saved on this device are searched, and none matches.
 
@@ -8823,7 +8823,7 @@ Caption on the board: The tab in contents
 **Fixture.**
 
 ```json
-{"id": "F134", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "marks": "moby-7-entries", "scroll": {"paragraph": 0, "top": -12}, "pagination": {"markPages": {"m1": 2, "m2": 2, "m3": 2, "m4": 3, "m5": 11, "m6": 11, "m7": 17}}, "open": {"panel": "notes"}}}
+{"id": "F134", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "marks": "moby-7-entries", "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"markPages": {"m1": 2, "m2": 2, "m3": 2, "m4": 3, "m5": 11, "m6": 11, "m7": 17}}, "open": {"panel": "notes"}}}
 ```
 - Seven entries over chapters 1 to 4: canned marks file `moby-7-entries`.
 - The page number of each entry ("p. 2") is pinned by mark id (`pagination.markPages`).
@@ -9074,7 +9074,7 @@ Caption on the board: 300 entries, grouped by chapter
 **Fixture.**
 
 ```json
-{"id": "F137", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-notes-chapter\"][data-chapter=\"3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-entry\"]"}, {"do": "click", "target": "[data-testid=\"nr-entry-remove\"]", "index": 1}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}], "marks": "moby-301-entries", "scroll": {"paragraph": 0, "top": -12}, "open": {"panel": "notes"}, "pagination": {"markPages": {"m21": 21, "m23": 23}}}}
+{"id": "F137", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-notes-chapter\"][data-chapter=\"3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-entry\"]"}, {"do": "click", "target": "[data-testid=\"nr-entry-remove\"]", "index": 1}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}], "marks": "moby-301-entries", "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "notes"}, "pagination": {"markPages": {"m21": 21, "m23": 23}}}}
 ```
 - 301 entries over 10 chapters: canned marks file `moby-301-entries`. With more than 30 entries the chapters start folded, so the steps open chapter 3 (22 entries) and remove its second entry.
 - After the removal 300 entries remain, 21 of them in chapter 3. The open chapter shows its first entry, the line "removed · undo" where the second was, the next entry, and "19 more in this chapter". The list is in reading order and quotes the edition's text, so its rows are not the picture's rows; the frame is compared `structural`.
@@ -9233,7 +9233,7 @@ Caption on the board: Made in the other edition
 **Fixture.**
 
 ```json
-{"id": "F139", "book": "moby-dick", "chapter": 4, "edition": "modern-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-notes-filter\"][data-filter=\"highlights\"]"}], "marks": "moby-original-only-5", "scroll": {"paragraph": 0, "top": -12}, "open": {"panel": "notes"}}}
+{"id": "F139", "book": "moby-dick", "chapter": 4, "edition": "modern-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-notes-filter\"][data-filter=\"highlights\"]"}], "marks": "moby-original-only-5", "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "notes"}}}
 ```
 - Canned marks file `moby-original-only-5`: three highlights and two notes, all with `edition: "original-en"`, none in modern-en.
 - The last step chooses the filter "Highlights".
@@ -9346,7 +9346,7 @@ Caption on the board: From the book title
 **Fixture.**
 
 ```json
-{"id": "F141", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}], "scroll": {"paragraph": 0, "top": -12}, "open": {"panel": "reading-now"}}}
+{"id": "F141", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "hover", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-header\"][data-quiet=\"false\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}, {"do": "wait", "ms": 3000}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "reading-now"}}}
 ```
 
 <a id="f142"></a>
@@ -9398,7 +9398,7 @@ Caption on the board: Spread
 **Fixture.**
 
 ```json
-{"id": "F142", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}], "pagination": {"chapterPercent": 34, "folio": 42}, "open": {"panel": "reading-now"}}}
+{"id": "F142", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}, {"do": "wait", "ms": 3000}], "pagination": {"chapterPercent": 34, "folio": 42}, "open": {"panel": "reading-now"}}}
 ```
 
 <a id="f143"></a>
@@ -9447,7 +9447,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F143", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "reading-now"}}}
+{"id": "F143", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}, {"do": "wait", "ms": 3000}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "reading-now"}}}
 ```
 
 <a id="f144"></a>
@@ -9510,7 +9510,7 @@ Caption on the board: Several books
 **Fixture.**
 
 ```json
-{"id": "F144", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}], "otherBooks": [{"book": "odyssey", "chapter": 9, "paragraph": 0}, {"book": "frankenstein", "chapter": "Letter 4", "paragraph": 0}, {"book": "own:field-notes", "chapter": 2, "paragraph": 0}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "reading-now"}}}
+{"id": "F144", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}, {"do": "wait", "ms": 3000}], "otherBooks": [{"book": "odyssey", "chapter": 9, "paragraph": 0}, {"book": "frankenstein", "chapter": "Letter 4", "paragraph": 0}, {"book": "own:field-notes", "chapter": 2, "paragraph": 0}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "reading-now"}}}
 ```
 - Books in progress besides this one (`otherBooks`): The Odyssey at Book 9, Frankenstein at Letter 4, and the reader's own PDF "Field notes, 2026" at chapter 2 (`own:field-notes`, a finished conversion). The row of the open book prints the fixture's chapter, "Chapter 1 — Loomings"; the picture prints "Chapter 4 — The Counterpane" there (erratum).
 
@@ -9576,7 +9576,7 @@ Caption on the board: Offline
 **Fixture.**
 
 ```json
-{"id": "F145", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "network": "offline", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}], "otherBooks": [{"book": "odyssey", "chapter": 9, "paragraph": 0}, {"book": "frankenstein", "chapter": "Letter 4", "paragraph": 0}, {"book": "own:field-notes", "chapter": 2, "paragraph": 0}], "offlineBooks": ["moby-dick", "frankenstein"], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "reading-now"}}}
+{"id": "F145", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "network": "offline", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}, {"do": "wait", "ms": 3000}], "otherBooks": [{"book": "odyssey", "chapter": 9, "paragraph": 0}, {"book": "frankenstein", "chapter": "Letter 4", "paragraph": 0}, {"book": "own:field-notes", "chapter": 2, "paragraph": 0}], "offlineBooks": ["moby-dick", "frankenstein"], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "reading-now"}}}
 ```
 - Books in progress besides this one (`otherBooks`): The Odyssey at Book 9, Frankenstein at Letter 4, and the reader's own PDF "Field notes, 2026" at chapter 2 (`own:field-notes`, a finished conversion). The row of the open book prints the fixture's chapter, "Chapter 1 — Loomings"; the picture prints "Chapter 4 — The Counterpane" there (erratum).
 
@@ -9935,7 +9935,7 @@ Caption on the board: Font, with ← back
 **Fixture.**
 
 ```json
-{"id": "F150", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-aa\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}, {"do": "click", "target": "[data-testid=\"nr-aa-row\"][data-row=\"font\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"font\"]"}], "open": {"panel": "font"}}}
+{"id": "F150", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-aa\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}, {"do": "click", "target": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"advanced\"]"}, {"do": "click", "target": "[data-testid=\"nr-aa-row\"][data-row=\"font\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"font\"]"}], "open": {"panel": "font"}}}
 ```
 
 <a id="f151"></a>
@@ -10002,7 +10002,7 @@ Caption on the board: Font, spread
 **Fixture.**
 
 ```json
-{"id": "F151", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-aa\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}, {"do": "click", "target": "[data-testid=\"nr-aa-row\"][data-row=\"font\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"font\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"panel": "font"}}}
+{"id": "F151", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-aa\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}, {"do": "click", "target": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"advanced\"]"}, {"do": "click", "target": "[data-testid=\"nr-aa-row\"][data-row=\"font\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"font\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"panel": "font"}}}
 ```
 
 <a id="f152"></a>
@@ -10176,7 +10176,7 @@ Caption on the board: Font
 **Fixture.**
 
 ```json
-{"id": "F154", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"appearance\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}, {"do": "click", "target": "[data-testid=\"nr-aa-row\"][data-row=\"font\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"font\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "font"}}}
+{"id": "F154", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"appearance\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]"}, {"do": "click", "target": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"advanced\"]"}, {"do": "click", "target": "[data-testid=\"nr-aa-row\"][data-row=\"font\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"font\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"panel": "font"}}}
 ```
 
 <a id="f155"></a>
@@ -10496,7 +10496,7 @@ Caption on the board: A follow request
 **Fixture.**
 
 ```json
-{"id": "F159", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "followRequests": 1, "pagination": {"chapterPercent": 14, "folio": 2}}}
+{"id": "F159", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "wait", "ms": 3000}, {"do": "wait", "ms": 3000}], "followRequests": 1, "pagination": {"chapterPercent": 14, "folio": 2}}}
 ```
 
 <a id="f160"></a>
@@ -10570,7 +10570,7 @@ Caption on the board: The request, opened
 **Fixture.**
 
 ```json
-{"id": "F160", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}], "followRequests": 1, "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"panel": "t"}}}
+{"id": "F160", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "wait", "ms": 3000}, {"do": "wait", "ms": 3000}, {"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}], "followRequests": 1, "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"panel": "t"}}}
 ```
 
 <a id="f161"></a>
@@ -15543,7 +15543,7 @@ Caption on the board: End of the book
 **Fixture.**
 
 ```json
-{"id": "F237", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "ended", "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 2, "top": -272}}}
+{"id": "F237", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "ended", "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"chapter": 136, "paragraph": 2, "top": -272}}}
 ```
 - Chapter 136 is the Epilogue, the last chapter of Moby-Dick (135 numbered chapters plus the Epilogue). Check the number against the edition file.
 - The last chapter has ended: the ribbon shows the end-of-book line (../spec/INTERACTION.md R-141).
@@ -15605,7 +15605,7 @@ Caption on the board: The leaf turns
 **Fixture.**
 
 ```json
-{"id": "F238", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.5}, "audio": {"status": "playing", "time": 250, "duration": 852, "speed": 1, "at": {"paragraph": 5, "word": 24}}, "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 4}}}
+{"id": "F238", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.66}, "audio": {"status": "playing", "time": 250, "duration": 852, "speed": 1, "at": {"paragraph": 5, "word": 24}}, "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 4}}}
 ```
 
 <a id="f239"></a>
@@ -15925,7 +15925,7 @@ Caption on the board: The page slides
 **Fixture.**
 
 ```json
-{"id": "F243", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.5}, "audio": {"status": "playing", "time": 109, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 12}}, "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F243", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 1}, "motion": {"id": "M-07", "progress": 0.45}, "audio": {"status": "playing", "time": 109, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 12}}, "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
 
 <a id="f244"></a>
@@ -17793,7 +17793,7 @@ Caption on the board: Text on its way
 **Fixture.**
 
 ```json
-{"id": "F272", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "routes": {"/data/editions-chapters/moby-dick-original-en/ch0002.json": "hang"}, "pagination": {"folio": 11, "chapterPercent": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"The Carpet-Bag\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]", "gone": true}, {"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}]}}
+{"id": "F272", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "routes": {"/data/editions-chapters/moby-dick-original-en/ch0003.json": "hang"}, "pagination": {"folio": 11, "chapterPercent": 0}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-row\"][data-label=\"The Carpet-Bag\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]", "gone": true}, {"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}]}}
 ```
 - The reader is in chapter 1 and chooses chapter 2 in contents. The file of chapter 2 never arrives (`routes`: the request hangs), so the reader shows chapter 2 loading: its head, and bars in place of the lines.
 - Arriving from contents is a direct arrival: the loading chapter opens on the left-hand page (rule 5.3), and the right-hand page carries bars (`../states/NEW-BEHAVIOUR.md` N-11). The picture draws the left page blank and the head on the right; see the erratum. `pagination.folio` is the folio of the left-hand page, 11.
@@ -19833,7 +19833,7 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F302", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 2}, "readingTime": [{"day": "2026-11-14", "bookId": "moby-dick", "read": 7200, "listen": 16200}, {"day": "2026-12-07", "bookId": "moby-dick", "read": 7200, "listen": 16200}], "finished": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136], "now": "2026-12-07T10:00:00Z", "marks": "moby-whole-book", "scroll": {"paragraph": 2, "top": -344}}}
+{"id": "F302", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 2}, "readingTime": [{"day": "2026-11-14", "bookId": "moby-dick", "read": 7200, "listen": 16200}, {"day": "2026-12-07", "bookId": "moby-dick", "read": 7200, "listen": 16200}], "finished": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136], "now": "2026-12-07T10:00:00Z", "marks": "moby-whole-book", "scroll": {"chapter": 136, "paragraph": 2, "top": -344}}}
 ```
 - Chapter 136 is the Epilogue, the last chapter of Moby-Dick (135 numbered chapters plus the Epilogue). Check the number against the edition file.
 - The set `moby-whole-book` holds 41 highlights and 12 notes; the listen seconds in `readingTime` add up to 9 hours.
@@ -20344,7 +20344,7 @@ Caption on the board: Nothing saved yet
 **Fixture.**
 
 ```json
-{"id": "F311", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "scroll": {"paragraph": 0, "top": -12}, "open": {"panel": "notes"}}}
+{"id": "F311", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "notes"}}}
 ```
 
 <a id="f312"></a>
@@ -20459,7 +20459,7 @@ Caption on the board: No matches
 **Fixture.**
 
 ```json
-{"id": "F313", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whael"}], "scroll": {"paragraph": 0, "top": -12}, "open": {"panel": "search"}}}
+{"id": "F313", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whael"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "search"}}}
 ```
 
 <a id="f314"></a>

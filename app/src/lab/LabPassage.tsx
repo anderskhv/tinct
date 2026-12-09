@@ -7,6 +7,7 @@ import { hyphenPlanClass, plannedBreak } from './labHyphenPlan'
 import { figureFor, figureLabel, isFigureToken, type LabFigure } from './labFigures'
 import { LabFigureView } from './LabFigure'
 import { LabChapterHeading } from './LabChapterHeading'
+import { useNewReaderSeam } from './newReaderSeam'
 import { paintsTextRanges, useTextRangeHighlights } from './useTextRangeHighlights'
 import { comparisonSegment } from './LabDesktopPaginator'
 import { buildVerseAlignment, needsVerseAlignment, verseGroups } from './labVerseAlignment'
@@ -421,6 +422,8 @@ function renderHearingWords(
   chapterPages?: ChapterHearingPage[],
   onSeekToWord?: (paragraphIndex: number, wordIndex: number) => void,
   usePlans = false,
+  /** The new reader names the spoken word `nr-audio-word` (STATE-PAGE.md § 6); false with the switch off. */
+  nrWord = false,
 ) {
   const fallbackParagraphIndex = paragraph?.index ?? 0
   const lines = readingPage
@@ -446,7 +449,8 @@ function renderHearingWords(
             <span
               key={`${lineIndex}-${wordIndex}`}
               className={`lab-hearing-word is-${role}`}
-              data-testid={role === 'current' ? 'lab-hearing-current' : undefined}
+              data-testid={role === 'current' ? (nrWord ? 'nr-audio-word' : 'lab-hearing-current') : undefined}
+              data-anchor-id={nrWord && role === 'current' ? 'audio' : undefined}
               data-paragraph-index={word.wordIndex != null ? paragraphIndex : undefined}
               data-word-index={word.wordIndex}
               onClick={word.wordIndex != null && onSeekToWord
@@ -639,6 +643,18 @@ export function LabPassage({
     : null
   const pageStageRef = useRef<HTMLDivElement>(null)
   const articleRef = useRef<HTMLElement>(null)
+  // The new reader (newReaderSeam.ts) names the book's text for its checks and later slices: a column of running
+  // text, one paragraph. Null with the switch off: nothing is added.
+  const newReader = useNewReaderSeam()
+  const nrText = newReader ? { 'data-testid': 'nr-text', 'data-compare': 'flow' } : null
+  // On the phone the head stands inside the page's column, as on the spread: the column is the text block
+  // (measurements.md "Phone upright", 338 × 627). The hidden measuring copies keep it above the column; neither the
+  // column nor its stage starts a formatting context there (newReader/core/styles.css), so both lay out alike.
+  const headInColumn = desktopSpread || newReader?.layout === 'phone'
+  const nrParagraph = (paragraphIndex: number, resumed: boolean) => newReader
+    ? { 'data-testid': 'nr-paragraph', 'data-paragraph': paragraphIndex, 'data-chapter': chapterNumber, 'data-anchor-id': `${chapterNumber}:${paragraphIndex}`,
+      'data-nr-resumed': resumed ? 'true' : undefined }
+    : null
   const [endOverflow, setEndOverflow] = useState(false)
   // Up/down turns only on a paginated single page that turns at all.
   const verticalPageSwipe = verticalSwipeTurns && !touchScroll && !desktopSpread && !!onPageTurn
@@ -1143,7 +1159,10 @@ export function LabPassage({
                           data-selection-word={selecting ? activeSelecting?.lookupWord : undefined}
                         >
                           {spacing}
-                          {renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}
+                          {newReader && inlineRole === 'current'
+                            // The new reader names the spoken word for its checks and draws the wash on it (STATE-PAGE.md § 6; rule 13.5).
+                            ? <span className="nr-audio-word" data-testid="nr-audio-word" data-anchor-id="audio">{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}</span>
+                            : renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}
                         </span>
                         {ownChapter && footnotesAt.get(`${paragraphIndex}:${absoluteWord}`)?.map(note => (
                           <span key={note.id} className="lab-footnote-anchor">
@@ -1208,6 +1227,7 @@ export function LabPassage({
                     ].filter(Boolean).join(' ')}
                     style={gridRows ? { gridColumn: 1, gridRow: lineIndex + 1 } : undefined}
                     data-follow-granularity={inlineHearingPaint ? followGranularityAttr(followParagraphs, paragraphIndex) : undefined}
+                    {...(nrParagraph(paragraphIndex, (pageLines[lineIndex].from ?? readingPage?.from ?? 0) > 0) ?? {})}
                   >
                     {joinedLines(run, body, index => ({
                       id: secondary ? undefined : `lab-p-${lineParagraph(index)}`,
@@ -1301,11 +1321,11 @@ export function LabPassage({
         if (!hearing && onSelectRange) event.preventDefault()
       }}
     >
-            {showHeadline && !desktopSpread && (
+            {showHeadline && !headInColumn && (
         <LabChapterHeading title={chapterTitle} preview={!!onPreviewChapter} busy={chapterActionsBusy} onPreview={onPreviewChapter} measuring={inertWords} />
       )}
       <div className="lab-book-columns">
-        <div className="lab-book-col">
+        <div className="lab-book-col" {...(nrText ?? {})}>
           {previousChapterEnding ? <>
             {isChapterFirstReadingPage(previousChapterEnding.page) && <LabChapterHeading title={previousChapterEnding.title} preview={Boolean(previousChapterEnding.onPrimer)} onPreview={previousChapterEnding.onPrimer} />}
             <LabPassage plannedHyphens={plannedHyphens} selectionChapters={selectionChapters} onCrossChapterSelect={onCrossChapterSelect} onCrossChapterSelecting={onCrossChapterSelecting} openingOnly chapterTitle={previousChapterEnding.title} chapterNumber={previousChapterEnding.chapterNumber}
@@ -1316,11 +1336,11 @@ export function LabPassage({
               onPageTurn={onPageTurn} tapZones="none" spreadTapZones={tapZones} spreadTapSurfaceRef={articleRef} />
             {previousChapterEnding.chapterEnd}
           </> : <>
-          {desktopSpread && showHeadline && <LabChapterHeading title={chapterTitle} preview={!!onPreviewChapter} busy={chapterActionsBusy} onPreview={onPreviewChapter} />}
+          {headInColumn && showHeadline && <LabChapterHeading title={chapterTitle} preview={!!onPreviewChapter} busy={chapterActionsBusy} onPreview={onPreviewChapter} measuring={desktopSpread ? undefined : inertWords} />}
           {hearing && followActive ? (
             <div className="lab-hearing" data-testid="lab-hearing">
               <div className="lab-hearing-stage" data-testid="lab-hearing-stage">
-                {renderHearingWords(paragraph, linesFollow, paragraphs, followParagraphs, readingPage, chapterPages, onSeekToWord, plannedHyphens && !compare)}
+                {renderHearingWords(paragraph, linesFollow, paragraphs, followParagraphs, readingPage, chapterPages, onSeekToWord, plannedHyphens && !compare, !!newReader)}
               </div>
             </div>
           ) : hearing && !browseWhileListening ? (
@@ -1343,7 +1363,7 @@ export function LabPassage({
           {!compare && (!desktopSpread || !nextReadingPage) && chapterEnd}
           </>}
         </div>
-        {desktopSpread && <div className="lab-book-col lab-book-col-next" data-testid="lab-next-page-col">
+        {desktopSpread && <div className="lab-book-col lab-book-col-next" data-testid="lab-next-page-col" {...(nrText ?? {})}>
           {previousChapterEnding && showHeadline && <LabChapterHeading title={chapterTitle} preview={!!onPreviewChapter} busy={chapterActionsBusy} onPreview={onPreviewChapter} />}
           {!previousChapterEnding && !nextReadingPage && nextChapterOpening && (
             <LabChapterHeading title={nextChapterOpening.title} preview={Boolean(nextChapterOpening.onPrimer)} onPreview={nextChapterOpening.onPrimer} measuring />
