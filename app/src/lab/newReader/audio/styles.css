@@ -349,3 +349,9 @@
   padding-bottom: 254px;
   border-bottom: 226px solid transparent;
 }
+
+/* ── The phone's page slide (MOTION.md M-07; F243): two copies over the page area, the screen's width, between the top
+   bar and the foot; fixed so the page wrap's clip does not cut them. ─────────────────────────────────────────────── */
+[data-new-reader="1"] .nr-slide-layer { position: fixed; left: 0; right: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+[data-new-reader="1"] .nr-slide-layer:empty { display: none; }
+[data-new-reader="1"] .nr-slide-page { position: absolute; inset: 0; }

@@ -15925,7 +15925,7 @@ Caption on the board: The page slides
 **Fixture.**
 
 ```json
-{"id": "F243", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.5}, "audio": {"status": "playing", "time": 109, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 12}}, "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
+{"id": "F243", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 1}, "motion": {"id": "M-07", "progress": 0.45}, "audio": {"status": "playing", "time": 109, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 12}}, "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}]}}
 ```
 
 <a id="f244"></a>

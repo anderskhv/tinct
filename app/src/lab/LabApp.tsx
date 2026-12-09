@@ -9053,6 +9053,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             </div>
           )}
           {nrSpreadLeaves && nr && <nr.NrLeafTurn turn={pageTurn} />}
+          {nr && nrLayout === 'phone' && <nr.NrPageSlide turn={pageTurn} />}
         </div>
         )}
         {desktopVoiceOpen && !callMinimized && (
