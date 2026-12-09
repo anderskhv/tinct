@@ -30,7 +30,7 @@ import { LabChapterNoteEditor } from './LabChapterNoteEditor'
 import { useFinishedCard } from '../social/useFinishedCard'
 import { CHAPTER_CHAT_MESSAGES, createChapterChatRequest, recapHighlightPassages } from './labChapterChat'
 import { LabDesktopPaginator, type LabLeafCapacity } from './LabDesktopPaginator'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type MutableRefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type MutableRefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { sourceAuthorship, withAuthorship } from '../companion/authorship'
 import {
   applyNarrationPilotFlag,
@@ -139,7 +139,8 @@ import { LabSuperButton } from './LabSuperButton'
 import { LabSuperMenu } from './LabSuperMenu.tsx'
 import { installLayoutTraceListeners, layoutTrace, layoutTraceOn, setLayoutTraceOpenGetter, tracePage, tracePainted } from './labLayoutTrace'
 import { LabLayoutTraceCopy } from './LabLayoutTraceCopy'
-import { LabV2Sheet } from './LabV2Sheet.tsx'
+import { LabV2Sheet, type LabV2SheetProps } from './LabV2Sheet.tsx'
+import type { NrSettingsProps } from './newReader/panels/NrSettings'
 import { PhoneIcon } from './marginPhone/LabPhoneCard'
 import { BOOK_SUMMARY_TITLE, CATCH_UP_TITLE, LabCatchUpSheet } from './LabCatchUpSheet'
 import { BOOK_PRIMER_TITLE, LabBookPrimerSheet, useBookPrimerAvailable } from './LabBookPrimerSheet'
@@ -307,7 +308,7 @@ import { liveCardFollowupTurns, PHONE_CARD_NAMES, phoneCardName, PhoneCharacterB
 import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
-import { NewReaderSeamContext, newReaderCore } from './newReaderSeam'
+import { NewReaderSeamContext, newReaderCore, newReaderPanels, newReaderPanelsSettled, onNewReaderPanels } from './newReaderSeam'
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 
 const PHONE_QUERY = LAB_PHONE_QUERY
@@ -601,6 +602,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The new reader's core (newReaderSeam.ts): loaded by main.tsx before the first render when the switch is on.
   // Null with the switch off, so every branch point below keeps today's reader.
   const nr = newReader ? newReaderCore() : null
+  // The new reader's panels (newReader/panels, slice S2), and which control opened the settings panel: the t menu (its
+  // panels have ← back to it), Aa, or the header's edition control. Null and unused with the switch off.
+  const nrp = nr ? newReaderPanels() : null
+  // The panels arrive just after the first page (they never wait it, V3). Until they have, no panel of either kind is
+  // drawn, so today's panel never shows under the new reader; a panel asked for meanwhile opens when they arrive.
+  const nrPanelsPending = !!nr && !nrp && !newReaderPanelsSettled()
+  const [, setNrPanelsArrived] = useState(0)
+  useEffect(() => (nrPanelsPending ? onNewReaderPanels(() => setNrPanelsArrived(n => n + 1)) : undefined), [nrPanelsPending])
+  const [nrSheetOrigin, setNrSheetOrigin] = useState<'menu' | 'aa' | 'edition'>('menu')
   // Back from Checkout without paying: the buyer's own session is ended at once, so the
   // book is not held from other buyers until it lapses (the Worker checks it is theirs).
   useEffect(() => {
@@ -4286,6 +4296,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const measuredWordsPerPage = phoneWordsPerPage
     ?? Math.max(1, Math.round(chapterProgress.wordsTotal / Math.max(1, chapterProgress.totalPages)))
   const bookWordCount = getBook(book.bookId || 'bible')?.wordCount
+  // The new reader's contents: the first page of every chapter (NEW-BEHAVIOUR.md N-04), with the folio's own
+  // arithmetic, computed while contents is open and never stored. The margin reader counts 300 words to a page (D-043).
+  const nrChapterPages = useMemo(() => nrp && tocOpen
+    ? nrp.nrChapterFirstPages(book.chapters, continuousReader ? 300 : measuredWordsPerPage, bookWordCount)
+    : new Map<number, number>(), [nrp, tocOpen, book.chapters, continuousReader, measuredWordsPerPage, bookWordCount])
   const progressInput = {
     mode: readerProgressMode,
     currentPage: chapterProgress.currentPage,
@@ -7914,6 +7929,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ? nr.nrEditionName(bookEditions.find(edition => edition.key === readerEditionKey) ?? null, ui) || null
     : null
 
+  // The settings sheet: production's LabV2Sheet, or with the switch on the new reader's panels (NrSettings takes the
+  // same props, plus where it was opened from). With the switch off this is LabV2Sheet and no extra prop.
+  const V2Sheet = (nrp ? nrp.NrSettings : LabV2Sheet) as ComponentType<LabV2SheetProps & Partial<Pick<NrSettingsProps, 'phone' | 'fromMenu' | 'fromHeader' | 'onBackToMenu'>>>
+  const nrSheetExtras: Partial<Pick<NrSettingsProps, 'phone' | 'fromMenu' | 'fromHeader' | 'onBackToMenu'>> = nrp ? {
+    phone: showPhoneChrome,
+    fromMenu: nrSheetOrigin === 'menu',
+    fromHeader: nrSheetOrigin === 'edition',
+    onBackToMenu: () => { setSuperSheet(null); openSuperMenu() },
+  } : {}
+
   if (temporaryHold && !holdRecovery) return (
     <EditionHoldPanel
       title={book.bookTitle}
@@ -8026,11 +8051,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           if (FREE_MODE) { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
           handleSuperMenuSelect('library')
         }}
-        onTitle={TRY_DEMO ? undefined : openBookSwitcher}
+        onTitle={TRY_DEMO ? undefined : () => { if (bookSwitcherOpen) setBookSwitcherOpen(false); else openBookSwitcher() }}
         titleExpanded={bookSwitcherOpen}
-        onChapter={() => { setReaderControlsVisible(true); setTocOpen(true) }}
-        onEdition={() => { setSuperMenuOpen(false); setSuperSheet('mainEdition') }}
-        open={{ chapter: tocOpen, edition: superSheet === 'mainEdition', aa: superSheet === 'reading' }}
+        onChapter={() => {
+          if (tocOpen) { setTocOpen(false); return }
+          setSuperMenuOpen(false); setSuperSheet(null); setBookSwitcherOpen(false)
+          setReaderControlsVisible(true); setTocOpen(true)
+        }}
+        onEdition={() => { setSuperMenuOpen(false); setNrSheetOrigin('edition'); setSuperSheet(layer => layer === 'mainEdition' ? null : 'mainEdition') }}
+        // Which panel is open, for aria-expanded and the open control's ink (A2; rule 9.2): a settings panel says so on
+        // the control that opened it (Aa, the edition control, or t for every panel chosen in the t menu).
+        open={{ chapter: tocOpen, edition: superSheet === 'mainEdition' && nrSheetOrigin === 'edition',
+          aa: nrSheetOrigin === 'aa' && (superSheet === 'reading' || superSheet === 'advanced' || superSheet === 'font' || superSheet === 'compareEdition') }}
         play={FREE_MODE || (privateBook && !ownNarration) ? null : {
           label: narrationInfo?.loading ? ui('top.loadingAudio') : listen.pending ? ui('top.cancelAudio') : listen.playing ? ui('top.pause') : ui('top.play'),
           disabled: narrationInfo?.loading === true,
@@ -8038,8 +8070,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           icon: listen.playing && !listen.pending ? 'pause' : 'play',
           onPress: handleBarListen,
         }}
-        onAa={FREE_MODE ? null : () => { setSuperMenuOpen(false); setCompareFromLayout(false); setSuperSheet('reading') }}
-        t={{ open: superMenuOpen, spin: superFirstView, onSpinEnd: handleFirstViewEnd, onToggle: handleSuperToggle, dot: profileDot && !superMenuOpen }}
+        onAa={FREE_MODE ? null : () => {
+          setSuperMenuOpen(false); setCompareFromLayout(false); setNrSheetOrigin('aa')
+          // The trigger closes its own panel (R-069).
+          setSuperSheet(layer => nrSheetOrigin === 'aa' && (layer === 'reading' || layer === 'advanced' || layer === 'font') ? null : 'reading')
+        }}
+        t={{ open: superMenuOpen || (superSheet !== null && superSheet !== 'account' && nrSheetOrigin === 'menu'), spin: superFirstView, onSpinEnd: handleFirstViewEnd,
+          onToggle: () => {
+            // One panel at a time (R-068); the t closes whatever it opened (R-069).
+            if (superSheet !== null && nrSheetOrigin === 'menu') { setSuperSheet(null); return }
+            if (superSheet !== null) setSuperSheet(null)
+            setBookSwitcherOpen(false)
+            handleSuperToggle()
+          },
+          // The dot stays on the t while the menu shows the request (F160).
+          dot: profileDot || (superMenuOpen && !!menuRequestShown) }}
       />}
       {!frontispieceVisible && !nr && <header
         className="lab-header"
@@ -8203,7 +8248,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           )}
         </p>
       </header>}
-      {bookSwitcherOpen && !frontispieceVisible && <LabBookSwitcher
+      {bookSwitcherOpen && !frontispieceVisible && nrp && <nrp.NrReadingNow
+        phone={showPhoneChrome}
+        current={{ bookId: book.bookId || 'bible', title: book.bookTitle, chapterLabel: paintedChapterLabel, ...currentSwitcherCover(book.bookId || 'bible', userBook) }}
+        rows={bookSwitcherRows}
+        loading={bookSwitcherLoading}
+        error={bookSwitcherError}
+        offline={!readOnline(online)}
+        onClose={() => setBookSwitcherOpen(false)}
+        onSelect={switchQuickBook}
+        onLibrary={() => { setBookSwitcherOpen(false); handleSuperMenuSelect('library', 'elsewhere') }}
+      />}
+      {bookSwitcherOpen && !frontispieceVisible && !nrp && !nrPanelsPending && <LabBookSwitcher
         current={{ bookId: book.bookId || 'bible', title: book.bookTitle, chapterLabel: paintedChapterLabel, ...currentSwitcherCover(book.bookId || 'bible', userBook), coverTone: userBook ? null : getBook(book.bookId || 'bible')?.coverColor ?? null }}
         rows={bookSwitcherRows}
         loading={bookSwitcherLoading}
@@ -8212,7 +8268,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onSelect={switchQuickBook}
         onLibrary={() => { setBookSwitcherOpen(false); handleSuperMenuSelect('library', 'elsewhere') }}
       />}
-      {!frontispieceVisible && (
+      {!frontispieceVisible && nrp && superMenuOpen && <nrp.NrTMenu
+        phone={showPhoneChrome}
+        privateBook={privateBook}
+        ownPdf={ownEditions}
+        libraryLabel={privateBook ? ui('menu.yourBooks') : undefined}
+        followRequests={menuRequestShown ? menuRequestShown.request.others + 1 : 0}
+        getToken={signedIn ? async () => authToken ?? await readSupabaseAccessToken() : null}
+        onSelect={id => { setNrSheetOrigin('menu'); handleSuperMenuSelect(id) }}
+        onClose={() => setSuperMenuOpen(false)}
+      />}
+      {!frontispieceVisible && !nrp && !nrPanelsPending && (
         <LabSuperMenu
           open={superMenuOpen}
           rows={FREE_MODE ? freeModeMenuRows(undefined, languageMenu?.detail, uiLang) : undefined}
@@ -8235,8 +8301,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onClose={() => setSuperMenuOpen(false)}
         />
       )}
-      {!frontispieceVisible && (
-        <LabV2Sheet
+      {!frontispieceVisible && !nrPanelsPending && (
+        // The new reader draws the same sheet, with the same props, as its settings panels (newReader/panels, S2).
+        <V2Sheet
+          {...nrSheetExtras}
           bookId={book.bookId || 'bible'}
           chapterNumber={book.chapterNumber}
           layer={superSheet}
@@ -9106,7 +9174,36 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         bookTitle={book.bookTitle}
       />
 
-      <LabContentsV2
+      {nrp && <nrp.NrContents
+        phone={showPhoneChrome}
+        open={tocOpen}
+        bookId={book.bookId || 'bible'}
+        title={book.bookTitle}
+        editionKey={prefs.primaryEdition}
+        chapters={book.chapters}
+        chaptersReady={!book.chaptersProvisional}
+        sections={book.sections}
+        currentChapter={book.chapterNumber}
+        currentPercent={continuousReader ? continuousPercent : chapterProgress.percent}
+        finished={finishedChapters}
+        chapterPages={nrChapterPages}
+        conversations={ask.conversations}
+        historyStatus={ask.historyStatus}
+        highlights={highlightsApi.highlights}
+        chapterNotes={highlightsApi.chapterNotes}
+        notebook={contentsNotebook}
+        search={contentsSearch}
+        touch={showPhoneChrome || handheldMargin}
+        sharedNotebook={sharedReader}
+        onOpenIntroduction={privateBook ? undefined : openIntroduction}
+        onClose={() => setTocOpen(false)}
+        onSelectChapter={number => openContentsPassage({ chapterNumber: number, paragraphIndex: 0, wordIndex: 0 }, undefined, true)}
+        onWarmChapter={warmChapterTexts}
+        onOpenPassage={place => openFromNotebook(place, { paragraphIndex: place.paragraphIndex, endParagraphIndex: place.paragraphIndex, fromWord: place.wordIndex, toWord: place.wordIndex + 1 })}
+        onOpenHighlight={highlight => openFromNotebook({ chapterNumber: highlight.chapterNumber, paragraphIndex: highlight.paragraphIndex, wordIndex: highlight.fromWord }, highlight)}
+        onContinueConversation={openNotebookConversation}
+      />}
+      {!nrp && !nrPanelsPending && <LabContentsV2
         onSwitchBook={openBookSwitcher}
         open={tocOpen}
         bookId={book.bookId || 'bible'}
@@ -9148,7 +9245,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           return () => highlightsApi.restore(saved)
         } : undefined}
         onClose={() => setTocOpen(false)}
-      />
+      />}
       {callFullScreen && !marginPhone && (
         <LabVoiceCall
           view={callView}
