@@ -8,7 +8,7 @@ import { fetchOwnChapterNotes, isOwnChapterNotesKind, type OwnChapterNotesSource
 import { RowIcon } from './LabSuperMenu.tsx'
 import { CopyIcon } from '../components/reader/SelectionPopup'
 import { useReaderWindow } from './useReaderWindow'
-import { LabBalanceEmptyLine } from './LabAiUsageBar'
+import { LabBalanceEmptyLine, LabGuestAiUsedUpLine } from './LabAiUsageBar'
 import { LAB_COPY } from './labCopy'
 import { aiPrefsFor } from './labAiPrefs'
 import './labCatchUp.css'
@@ -63,8 +63,10 @@ export function LabChapterNotesSheet({ request: asked, title, onClose, onChat, o
   const [state, setState] = useState<'loading' | 'ok' | 'error'>(() => (beats ? 'ok' : 'loading'))
   // Refused at zero (402 allowance_used, only while the AI allowance is on).
   const [allowanceUsed, setAllowanceUsed] = useState(false)
-  // The daily AI ceiling or a provider limit (503 ai_resting): said above Retry.
+  // A provider limit, or a ceiling that could not be checked (503 ai_resting): said above Retry.
   const [resting, setResting] = useState(false)
+  // A guest's free AI is spent for today (503 ai_resting, cause guest_ceiling): the sign-in line above Retry.
+  const [guest, setGuest] = useState(false)
   const windowRef = useReaderWindow<HTMLElement>('chapter-notes', true)
   const ready = useRef(onReady); ready.current = onReady
   useEffect(() => { if (state === 'ok' && beats) ready.current?.(beats) }, [state, beats])
@@ -101,7 +103,7 @@ export function LabChapterNotesSheet({ request: asked, title, onClose, onChat, o
       : fetchChapterNotes(request, { readToken })
     void notes.then(result => {
       if (!mounted.current) return
-      if (result.ok) { setBeats(result.beats); setState('ok') } else { setAllowanceUsed(result.allowanceUsed === true); setResting(result.resting === true); setState('error') }
+      if (result.ok) { setBeats(result.beats); setState('ok') } else { setAllowanceUsed(result.allowanceUsed === true); setResting(result.resting === true); setGuest(result.guest === true); setState('error') }
     })
   }, [request, readToken, own])
   useEffect(() => { if (!beats) load() }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -121,6 +123,7 @@ export function LabChapterNotesSheet({ request: asked, title, onClose, onChat, o
                 <span className="lab-catch-up-dot" aria-hidden="true" />
                 {allowanceUsed && <LabBalanceEmptyLine onTopUp={onTopUp} testId="lab-chapter-notes-balance" />}
                 {resting && <p className="lab-catch-up-balance" data-testid="lab-chapter-notes-resting">{LAB_COPY.aiResting}</p>}
+                {guest && <LabGuestAiUsedUpLine testId="lab-chapter-notes-guest" />}
                 <button type="button" className="lab-catch-up-retry" data-testid="lab-chapter-notes-retry" onClick={load}>{t('card.retry')}</button>
               </li>
             ) : [0, 1, 2].map(index => (
