@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createGuestSpendHolder, type GuestAiSpendEnv } from './worker/lib/aiSpend'
+import { anthropicCostUsd } from './worker/lib/aiUsage'
 import { COMPANION_MODEL, RECAP_FAST_MODEL } from './companionModel'
 import { RECAP_BRIEF_VERSION, RECAP_PROMPT_VERSION } from './recapSummary'
 import type { ChapterText } from './worker/lib/bookRetrieval'
@@ -77,7 +79,7 @@ const env = { ANTHROPIC_API_KEY: 'anthropic-key', ASSETS: fakeAssets({ 645: prov
 const allow = async () => true
 const place = { bookId: 'bible', editionKey: 'kjv-en', chapterNumber: 645, paragraphIndex: 3, bookTitle: 'The Bible' }
 
-const spend = async () => true
+const spend = async () => ({ release: async () => {}, settle: async () => {} })
 
 describe('parseRecapRequest', () => {
   it('accepts a well-formed place and normalises the optional fields', () => {
@@ -131,24 +133,24 @@ describe('POST /api/lab-recap', () => {
   it('rejects non-POST, missing config and malformed bodies before any upstream call', async () => {
     const { ctx } = makeContext()
     const fetchAnthropic = vi.fn()
-    expect((await handleLabRecap(new Request('https://tinct.app/api/lab-recap'), env, ctx, allow, { reserveGuestSpend: spend,  cache: null, fetchAnthropic })).status).toBe(405)
-    expect((await handleLabRecap(recapRequest(place), { ASSETS: env.ASSETS }, ctx, allow, { reserveGuestSpend: spend,  cache: null, fetchAnthropic })).status).toBe(503)
-    expect((await handleLabRecap(recapRequest({ ...place, paragraphIndex: 'three' }), env, ctx, allow, { reserveGuestSpend: spend,  cache: null, fetchAnthropic })).status).toBe(400)
-    expect((await handleLabRecap(new Request('https://tinct.app/api/lab-recap', { method: 'POST', body: '{nope' }), env, ctx, allow, { reserveGuestSpend: spend,  cache: null, fetchAnthropic })).status).toBe(400)
+    expect((await handleLabRecap(new Request('https://tinct.app/api/lab-recap'), env, ctx, allow, { holdGuestSpend: spend,  cache: null, fetchAnthropic })).status).toBe(405)
+    expect((await handleLabRecap(recapRequest(place), { ASSETS: env.ASSETS }, ctx, allow, { holdGuestSpend: spend,  cache: null, fetchAnthropic })).status).toBe(503)
+    expect((await handleLabRecap(recapRequest({ ...place, paragraphIndex: 'three' }), env, ctx, allow, { holdGuestSpend: spend,  cache: null, fetchAnthropic })).status).toBe(400)
+    expect((await handleLabRecap(new Request('https://tinct.app/api/lab-recap', { method: 'POST', body: '{nope' }), env, ctx, allow, { holdGuestSpend: spend,  cache: null, fetchAnthropic })).status).toBe(400)
     expect(fetchAnthropic).not.toHaveBeenCalled()
   })
 
   it('rate-limits by IP with the recap ceiling', async () => {
     const { ctx } = makeContext()
     const rateLimit = vi.fn(async () => false)
-    const response = await handleLabRecap(recapRequest(place), env, ctx, rateLimit, { reserveGuestSpend: spend,  cache: null, fetchAnthropic: vi.fn() })
+    const response = await handleLabRecap(recapRequest(place), env, ctx, rateLimit, { holdGuestSpend: spend,  cache: null, fetchAnthropic: vi.fn() })
     expect(response.status).toBe(429)
     expect(rateLimit).toHaveBeenCalledWith('lab-recap:203.0.113.7', undefined, RECAP_RATE_LIMIT_PER_MINUTE)
   })
 
   it('returns 404 when the edition has no such chapter', async () => {
     const { ctx } = makeContext()
-    const response = await handleLabRecap(recapRequest({ ...place, chapterNumber: 9000 }), env, ctx, allow, { reserveGuestSpend: spend,  cache: null, fetchAnthropic: vi.fn() })
+    const response = await handleLabRecap(recapRequest({ ...place, chapterNumber: 9000 }), env, ctx, allow, { holdGuestSpend: spend,  cache: null, fetchAnthropic: vi.fn() })
     expect(response.status).toBe(404)
   })
 
@@ -156,7 +158,7 @@ describe('POST /api/lab-recap', () => {
     const { ctx, pending } = makeContext()
     const cache = fakeCache()
     const fetchAnthropic = anthropicOk('The proverbs so far prize a quiet home over a house full of strife, a wise servant over a shameful son, and the LORD\'s testing of hearts over the refining of silver and gold.')
-    const response = await handleLabRecap(recapRequest(place), env, ctx, allow, { reserveGuestSpend: spend,  cache, fetchAnthropic })
+    const response = await handleLabRecap(recapRequest(place), env, ctx, allow, { holdGuestSpend: spend,  cache, fetchAnthropic })
     expect(response.status).toBe(200)
     const data = await response.json()
     expect(data).toEqual({
@@ -190,7 +192,7 @@ describe('POST /api/lab-recap', () => {
     const { ctx, pending } = makeContext()
     const cache = fakeCache()
     const fetchAnthropic = anthropicOk('The proverbs so far prize a quiet home over strife.')
-    const response = await handleLabRecap(recapRequest({ ...place, brief: true }), env, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+    const response = await handleLabRecap(recapRequest({ ...place, brief: true }), env, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
     expect(response.status).toBe(200)
     const [payload] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>, string]
     expect(payload.model).toBe(RECAP_FAST_MODEL)
@@ -222,7 +224,7 @@ describe('POST /api/lab-recap', () => {
       const fetchAnthropic = vi.fn()
       // Paragraph 4 of a 39-paragraph chapter is bucketed down to paragraph 0: still only the address line.
       for (const paragraphIndex of [0, 1, 4]) {
-        const response = await handleLabRecap(recapRequest({ ...atStart, paragraphIndex }), frankensteinEnv, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+        const response = await handleLabRecap(recapRequest({ ...atStart, paragraphIndex }), frankensteinEnv, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
         expect(response.status).toBe(200)
         expect(await response.json()).toMatchObject({ summary: '', empty: true, coverage: { chapterNumber: 4, complete: false } })
       }
@@ -235,7 +237,7 @@ describe('POST /api/lab-recap', () => {
       const { ctx, pending } = makeContext()
       const cache = fakeCache()
       const fetchAnthropic = toolAnswer({ nothing_to_summarise: false, summary: 'Walton records a strange accident in the ice.' })
-      const response = await handleLabRecap(recapRequest({ ...atStart, paragraphIndex: 5 }), frankensteinEnv, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+      const response = await handleLabRecap(recapRequest({ ...atStart, paragraphIndex: 5 }), frankensteinEnv, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
       expect(await response.json()).toMatchObject({ summary: 'Walton records a strange accident in the ice.', cached: false })
       const [payload] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
       expect(payload.tool_choice).toEqual({ type: 'tool', name: 'write_entry' })
@@ -250,7 +252,7 @@ describe('POST /api/lab-recap', () => {
       const { ctx, pending } = makeContext()
       const cache = fakeCache()
       for (const fetchAnthropic of [toolAnswer({ nothing_to_summarise: true, summary: '' }), toolAnswer({ nothing_to_summarise: false, summary: complaint }), anthropicOk(complaint)]) {
-        const response = await handleLabRecap(recapRequest({ ...atStart, paragraphIndex: 5 }), frankensteinEnv, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+        const response = await handleLabRecap(recapRequest({ ...atStart, paragraphIndex: 5 }), frankensteinEnv, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
         expect(response.status).toBe(200)
         const data = await response.json() as { summary: string; empty?: boolean }
         expect(data).toMatchObject({ summary: '', empty: true })
@@ -263,7 +265,7 @@ describe('POST /api/lab-recap', () => {
     it('a cut-off structured answer is a failure, not an entry', async () => {
       const { ctx } = makeContext()
       const cutOff = vi.fn(async () => Response.json({ stop_reason: 'max_tokens', content: [{ type: 'tool_use', name: 'write_entry', input: { summary: 'Walton rec' } }] }))
-      expect((await handleLabRecap(recapRequest({ ...atStart, paragraphIndex: 5 }), frankensteinEnv, ctx, allow, { reserveGuestSpend: spend, cache: null, fetchAnthropic: cutOff })).status).toBe(502)
+      expect((await handleLabRecap(recapRequest({ ...atStart, paragraphIndex: 5 }), frankensteinEnv, ctx, allow, { holdGuestSpend: spend, cache: null, fetchAnthropic: cutOff })).status).toBe(502)
     })
 
     it('skips a cached complaint and replaces it with a real summary', async () => {
@@ -272,7 +274,7 @@ describe('POST /api/lab-recap', () => {
       const key = `https://tinct.app/__lab-recap/${RECAP_BRIEF_VERSION}/${RECAP_PROMPT_VERSION}/frankenstein/original-en/4/4/5`
       cache.entries.set(key, JSON.stringify({ summary: complaint, coverage: {}, model: 'x', version: RECAP_PROMPT_VERSION, cached: false }))
       const fetchAnthropic = toolAnswer({ nothing_to_summarise: false, summary: 'Walton records a strange accident in the ice.' })
-      const response = await handleLabRecap(recapRequest({ ...atStart, paragraphIndex: 5 }), frankensteinEnv, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+      const response = await handleLabRecap(recapRequest({ ...atStart, paragraphIndex: 5 }), frankensteinEnv, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
       expect(await response.json()).toMatchObject({ summary: 'Walton records a strange accident in the ice.', cached: false })
       expect(fetchAnthropic).toHaveBeenCalledOnce()
       await Promise.all(pending)
@@ -283,7 +285,7 @@ describe('POST /api/lab-recap', () => {
       const { ctx, pending } = makeContext()
       const cache = fakeCache()
       const fetchAnthropic = anthropicOk(complaint)
-      const response = await handleLabRecap(recapRequest({ ...atStart, brief: false, paragraphIndex: 1 }), frankensteinEnv, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+      const response = await handleLabRecap(recapRequest({ ...atStart, brief: false, paragraphIndex: 1 }), frankensteinEnv, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
       expect(await response.json()).toMatchObject({ summary: '', empty: true })
       const [payload] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
       expect(payload).not.toHaveProperty('tools')
@@ -297,10 +299,10 @@ describe('POST /api/lab-recap', () => {
     const { ctx, pending } = makeContext()
     const cache = fakeCache()
     const first = anthropicOk('First summary.')
-    await handleLabRecap(recapRequest(place), env, ctx, allow, { reserveGuestSpend: spend,  cache, fetchAnthropic: first })
+    await handleLabRecap(recapRequest(place), env, ctx, allow, { holdGuestSpend: spend,  cache, fetchAnthropic: first })
     await Promise.all(pending)
     const second = vi.fn()
-    const response = await handleLabRecap(recapRequest(place), env, ctx, allow, { reserveGuestSpend: spend,  cache, fetchAnthropic: second })
+    const response = await handleLabRecap(recapRequest(place), env, ctx, allow, { holdGuestSpend: spend,  cache, fetchAnthropic: second })
     expect(response.status).toBe(200)
     expect(await response.json()).toMatchObject({ summary: 'First summary.', cached: true })
     expect(second).not.toHaveBeenCalled()
@@ -309,7 +311,7 @@ describe('POST /api/lab-recap', () => {
   it('covers the whole chapter when finished and the previous chapter when asked', async () => {
     const { ctx } = makeContext()
     const fetchAnthropic = anthropicOk('Both chapters so far.')
-    const response = await handleLabRecap(recapRequest({ ...place, paragraphIndex: 0, chapterNumber: 645, previousChapterNumber: 644 }), env, ctx, allow, { reserveGuestSpend: spend,  cache: null, fetchAnthropic })
+    const response = await handleLabRecap(recapRequest({ ...place, paragraphIndex: 0, chapterNumber: 645, previousChapterNumber: 644 }), env, ctx, allow, { holdGuestSpend: spend,  cache: null, fetchAnthropic })
     expect(await response.json()).toMatchObject({ coverage: { chapterNumber: 645, throughParagraph: 0, complete: false, fromChapterNumber: 644 } })
     const [payload] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
     const content = (payload.messages as Array<{ content: string }>)[0].content
@@ -319,7 +321,7 @@ describe('POST /api/lab-recap', () => {
     expect(content).not.toContain('wise servant')
     expect(content).toContain('same sitting')
 
-    const finished = await handleLabRecap(recapRequest({ ...place, paragraphIndex: 1, completed: true }), env, ctx, allow, { reserveGuestSpend: spend,  cache: null, fetchAnthropic: anthropicOk('All of it.') })
+    const finished = await handleLabRecap(recapRequest({ ...place, paragraphIndex: 1, completed: true }), env, ctx, allow, { holdGuestSpend: spend,  cache: null, fetchAnthropic: anthropicOk('All of it.') })
     expect(await finished.json()).toMatchObject({ coverage: { throughParagraph: 5, complete: true, fromChapterNumber: null } })
   })
 
@@ -327,13 +329,13 @@ describe('POST /api/lab-recap', () => {
     const { ctx, pending } = makeContext()
     const cache = fakeCache()
     const failing = vi.fn(async () => Response.json({ error: 'overloaded' }, { status: 529 }))
-    expect((await handleLabRecap(recapRequest(place), env, ctx, allow, { reserveGuestSpend: spend,  cache, fetchAnthropic: failing })).status).toBe(502)
+    expect((await handleLabRecap(recapRequest(place), env, ctx, allow, { holdGuestSpend: spend,  cache, fetchAnthropic: failing })).status).toBe(502)
     const refusing = vi.fn(async () => Response.json({ stop_reason: 'refusal', content: [{ type: 'text', text: 'no' }] }))
-    expect((await handleLabRecap(recapRequest(place), env, ctx, allow, { reserveGuestSpend: spend,  cache, fetchAnthropic: refusing })).status).toBe(502)
+    expect((await handleLabRecap(recapRequest(place), env, ctx, allow, { holdGuestSpend: spend,  cache, fetchAnthropic: refusing })).status).toBe(502)
     const empty = vi.fn(async () => Response.json({ stop_reason: 'end_turn', content: [] }))
-    expect((await handleLabRecap(recapRequest(place), env, ctx, allow, { reserveGuestSpend: spend,  cache, fetchAnthropic: empty })).status).toBe(502)
+    expect((await handleLabRecap(recapRequest(place), env, ctx, allow, { holdGuestSpend: spend,  cache, fetchAnthropic: empty })).status).toBe(502)
     const throwing = vi.fn(async () => { throw new Error('network') })
-    expect((await handleLabRecap(recapRequest(place), env, ctx, allow, { reserveGuestSpend: spend,  cache, fetchAnthropic: throwing })).status).toBe(502)
+    expect((await handleLabRecap(recapRequest(place), env, ctx, allow, { holdGuestSpend: spend,  cache, fetchAnthropic: throwing })).status).toBe(502)
     await Promise.all(pending)
     expect(cache.entries.size).toBe(0)
   })
@@ -342,7 +344,7 @@ describe('POST /api/lab-recap', () => {
     const globalFetch = vi.fn(async () => Response.json({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'via global fetch' }] }))
     vi.stubGlobal('fetch', globalFetch)
     const { ctx } = makeContext()
-    const response = await handleLabRecap(recapRequest(place), env, ctx, allow, { reserveGuestSpend: spend,  cache: null })
+    const response = await handleLabRecap(recapRequest(place), env, ctx, allow, { holdGuestSpend: spend,  cache: null })
     expect(await response.json()).toMatchObject({ summary: 'via global fetch' })
     const [url, init] = globalFetch.mock.calls[0] as unknown as [string, RequestInit]
     expect(url).toBe('https://api.anthropic.com/v1/messages')
@@ -354,10 +356,10 @@ it('uses a prepared account recap without a model call, but never one beyond the
  const {ctx}=makeContext(), fetchAnthropic=anthropicOk('Fresh current passage.')
  const payload={summary:'Prepared passage.',model:'mock',version:RECAP_PROMPT_VERSION,cached:false,coverage:{chapterNumber:645,throughParagraph:3,paragraphCount:6,complete:false,fromChapterNumber:null}}
  const prepared=vi.fn(async()=>payload)
- const response=await handleLabRecap(recapRequest(place),env,ctx,allow,{ reserveGuestSpend: spend, cache: null,fetchAnthropic,prepared})
+ const response=await handleLabRecap(recapRequest(place),env,ctx,allow,{ holdGuestSpend: spend, cache: null,fetchAnthropic,prepared})
  expect(await response.json()).toMatchObject({summary:'Prepared passage.',cached:true})
  expect(fetchAnthropic).not.toHaveBeenCalled()
- await handleLabRecap(recapRequest({...place,paragraphIndex:1}),env,ctx,allow,{ reserveGuestSpend: spend, cache: null,fetchAnthropic,prepared})
+ await handleLabRecap(recapRequest({...place,paragraphIndex:1}),env,ctx,allow,{ holdGuestSpend: spend, cache: null,fetchAnthropic,prepared})
  expect(fetchAnthropic).toHaveBeenCalledOnce()
 })
 
@@ -365,12 +367,53 @@ describe('signed-out AI ceiling', () => {
   it('answers calmly without a model call when the ceiling is spent or unavailable', async () => {
     const { ctx } = makeContext()
     const fetchAnthropic = vi.fn()
-    for (const reserveGuestSpend of [async () => false, undefined]) {
-      const response = await handleLabRecap(recapRequest(place), env, ctx, allow, { reserveGuestSpend, cache: null, fetchAnthropic })
+    for (const holdGuestSpend of [async () => null, undefined]) {
+      const response = await handleLabRecap(recapRequest(place), env, ctx, allow, { holdGuestSpend, cache: null, fetchAnthropic })
       expect(response.status).toBe(503)
       expect(await response.json()).toMatchObject({ error: { type: 'ai_resting' } })
     }
     expect(fetchAnthropic).not.toHaveBeenCalled()
+  })
+
+  // Real-cost settlement (9 Dec 2026): the hold keeps only what the call really cost.
+  function coordinator() {
+    const released: number[] = []
+    let reserved = 0
+    const ns = { getByName: () => ({
+      reserve: async (_day: string, units: number) => { reserved += units; return true },
+      release: async (_day: string, units: number) => { released.push(units) },
+    }) }
+    return { env: { ...env, USAGE_COORDINATOR: ns } as typeof env & GuestAiSpendEnv, released, reserved: () => reserved }
+  }
+
+  it('settles a finished call to its metered cost: the estimate minus the real cost goes back', async () => {
+    const { ctx, pending } = makeContext()
+    const day = coordinator()
+    const usage = { input_tokens: 700, output_tokens: 120 }
+    const response = await handleLabRecap(recapRequest(place), day.env, ctx, allow, { holdGuestSpend: createGuestSpendHolder(day.env), cache: null, fetchAnthropic: anthropicOk('So far, a proverb.', usage) })
+    expect(response.status).toBe(200)
+    await Promise.all(pending)
+    const actual = Math.ceil(anthropicCostUsd(COMPANION_MODEL, usage) * 1_000_000)
+    expect(day.released).toEqual([day.reserved() - actual])
+  })
+
+  it('gives the whole hold back when the call fails before any usage', async () => {
+    const { ctx, pending } = makeContext()
+    const day = coordinator()
+    const failing = vi.fn(async () => { throw new Error('network') })
+    expect((await handleLabRecap(recapRequest(place), day.env, ctx, allow, { holdGuestSpend: createGuestSpendHolder(day.env), cache: null, fetchAnthropic: failing })).status).toBe(502)
+    await Promise.all(pending)
+    expect(day.released).toEqual([day.reserved()])
+  })
+
+  it('names the cause: a full day, no ceiling to check, a provider budget or a provider rate limit', async () => {
+    const { ctx } = makeContext()
+    const cause = async (deps: Parameters<typeof handleLabRecap>[4]) => ((await (await handleLabRecap(recapRequest(place), env, ctx, allow, { cache: null, ...deps })).json()) as { error: { cause: string } }).error.cause
+    expect(await cause({ holdGuestSpend: async (_units, onRefused) => { onRefused?.('guest_ceiling'); return null }, fetchAnthropic: vi.fn() })).toBe('guest_ceiling')
+    expect(await cause({ holdGuestSpend: createGuestSpendHolder({}), fetchAnthropic: vi.fn() })).toBe('ceiling_unavailable')
+    expect(await cause({ holdGuestSpend: async () => { throw new Error('coordinator') }, fetchAnthropic: vi.fn() })).toBe('ceiling_unavailable')
+    expect(await cause({ holdGuestSpend: spend, fetchAnthropic: vi.fn(async () => new Response('{}', { status: 402 })) })).toBe('provider_budget')
+    expect(await cause({ holdGuestSpend: spend, fetchAnthropic: vi.fn(async () => new Response('{}', { status: 429 })) })).toBe('provider_rate_limit')
   })
 })
 
@@ -382,8 +425,8 @@ describe('the "so far" summary in the reader\'s language (Danish step 1, 1 Dec 2
     const { ctx, pending } = makeContext()
     const cache = fakeCache()
     const fetchAnthropic = anthropicOk('Sokrates taler.')
-    await handleLabRecap(recapRequest(danishPlace), danishEnv, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
-    await handleLabRecap(recapRequest({ ...danishPlace, editionKey: 'modern-en' }), danishEnv, ctx, allow, { reserveGuestSpend: spend, cache, fetchAnthropic })
+    await handleLabRecap(recapRequest(danishPlace), danishEnv, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
+    await handleLabRecap(recapRequest({ ...danishPlace, editionKey: 'modern-en' }), danishEnv, ctx, allow, { holdGuestSpend: spend, cache, fetchAnthropic })
     const [danish] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
     const [english] = fetchAnthropic.mock.calls[1] as unknown as [Record<string, unknown>]
     expect(String(danish.system)).toContain('one paragraph of plain declarative Danish in the present tense')
@@ -403,7 +446,7 @@ describe('the "so far" summary in the reader\'s language (Danish step 1, 1 Dec 2
     const fetchAnthropic = anthropicOk('Ordsprog om visdom.')
     const payload = { summary: 'Prepared passage.', model: 'mock', version: RECAP_PROMPT_VERSION, cached: false, coverage: { chapterNumber: 645, throughParagraph: 3, paragraphCount: 6, complete: false, fromChapterNumber: null } }
     const prepared = vi.fn(async () => payload)
-    const response = await handleLabRecap(recapRequest({ ...place, ai: { replyLanguage: 'da' } }), env, ctx, allow, { reserveGuestSpend: spend, cache: null, fetchAnthropic, prepared })
+    const response = await handleLabRecap(recapRequest({ ...place, ai: { replyLanguage: 'da' } }), env, ctx, allow, { holdGuestSpend: spend, cache: null, fetchAnthropic, prepared })
     expect(await response.json()).toMatchObject({ summary: 'Ordsprog om visdom.' })
     expect(prepared).not.toHaveBeenCalled()
     const [sent] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]

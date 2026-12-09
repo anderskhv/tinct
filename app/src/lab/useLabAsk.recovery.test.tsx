@@ -3,7 +3,7 @@ import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { useLabAsk, type UseLabAskOptions } from './useLabAsk'
 import { LAB_COPY } from './labCopy'
-import { isAiRestingError } from './labCompanion'
+import { isAiRestingError, isGuestAiUsedUpNotice } from './labCompanion'
 import { turnsFromConversations, reconcileTurns } from './labChatHistory'
 import { COMPANION_MAX_TOKENS, buildCompanionSystem, companionBookRef, companionSelectionMessage, parseCompanionRequest } from '../companion/companionRequest'
 
@@ -431,6 +431,29 @@ it('shows the calm resting message when the AI ceiling or a provider limit is re
   })
   expect(isAiRestingError(caught)).toBe(true)
   expect((caught as Error).message).toBe(LAB_COPY.aiResting)
+})
+
+it('a spent guest day asks a guest to sign in; provider limits stay "AI is resting"; the failure event carries the cause code', async () => {
+  const resting = (cause: string) => new Response(JSON.stringify({ type: 'error', error: { type: 'ai_resting', message: 'x', cause } }), { status: 503, headers: { 'Content-Type': 'application/json' } })
+  const guest = { ...base, signedIn: false, authToken: null }
+  const cases: Array<[string, string]> = [
+    ['guest_ceiling', LAB_COPY.guestAiUsedUp],
+    ['ceiling_unavailable', LAB_COPY.aiResting],
+    ['provider_budget', LAB_COPY.aiResting],
+    ['provider_rate_limit', LAB_COPY.aiResting],
+  ]
+  for (const [cause, copy] of cases) {
+    trackEvent.mockClear()
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => resting(cause)))
+    const { result, unmount } = renderHook(() => useLabAsk(guest))
+    await act(async () => { await result.current.sendTyped('Who speaks here?') })
+    expect(result.current.notice).toBe(copy)
+    expect(isGuestAiUsedUpNotice(result.current.notice)).toBe(cause === 'guest_ceiling')
+    const failed = trackEvent.mock.calls.find(call => call[0] === 'chat_request_failed')
+    expect(failed?.[1]).toMatchObject({ failure_type: 'ai_resting', http_status: 503, resting_cause: cause, signed_in: false })
+    unmount()
+  }
+  expect(LAB_COPY.guestAiUsedUp).toBe('Free AI for guests is used up for today. Sign in to keep going.')
 })
 
 it('exposes the lookup status while the answer has not begun and clears it once text arrives', async () => {

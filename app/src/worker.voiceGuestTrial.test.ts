@@ -139,7 +139,7 @@ describe('guest Talk trial: the session route', () => {
     const deps = setup({ dailyCents: '10' }) // $0.10 < two minutes ($0.16)
     const response = await start(deps.env, deps)
     expect(response.status).toBe(503)
-    expect(await response.json()).toEqual({ error: 'AI is resting — try again later.', code: 'ai_resting' })
+    expect(await response.json()).toEqual({ error: 'Free AI for guests is used up for today. Sign in to keep going.', code: 'ai_resting', cause: 'guest_ceiling' })
     expect([...deps.ns.objects.keys()].some(name => name.startsWith('rl:talk-trial:'))).toBe(false)
   })
 

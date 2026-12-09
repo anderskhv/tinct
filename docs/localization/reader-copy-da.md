@@ -16,7 +16,7 @@ check, then the build. Written by Claude without any translation service.
 - **How to check:** read the Danish column; a "?" in Notes marks a choice I was unsure of, with the alternative. Reply
   with the row's key and your word.
 
-233 strings, 44 marked "?".
+235 strings, 44 marked "?".
 
 ### The t menu
 
@@ -204,6 +204,8 @@ Code: LabPhoneCards.tsx, LabPhoneCard.tsx, LabDesktopCard.tsx, LabApp.tsx
 | `card.talkAbout` | Talk about this | Tal om det | The cards |  |
 | `card.send` | Send | Send | The cards |  |
 | `card.tryAgain` | Try again | Prøv igen | The cards |  |
+| `card.guestAiUsedUp` | Free AI for guests is used up for today. | Den gratis AI for gæster er brugt op for i dag. | Chat (signed out, daily AI ceiling spent) | New 9 Dec 2026, for Anders to check |
+| `card.guestAiSignIn` | Sign in to keep going. | Log ind for at fortsætte. | Chat (signed out, the sign-in link) | New 9 Dec 2026, for Anders to check |
 | `card.retry` | Retry | Prøv igen | The cards |  |
 | `card.loadFailed` | The answer could not be loaded. Please try again. | Svaret kunne ikke hentes. Prøv igen. | The cards |  |
 | `card.youAreHere` | You are here | Du er her | The cards |  |

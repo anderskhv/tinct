@@ -314,6 +314,23 @@ export class LabChatError extends Error {
 /** A daily ceiling or a provider limit: the calm "AI is resting" state. */
 export const AI_RESTING_ERROR_TYPE = 'ai_resting'
 
+/**
+ * Why AI is resting, from a 503 ai_resting body: the server's closed list
+ * (worker/lib/aiSpend.ts AI_RESTING_CAUSES), or null for anything else.
+ */
+export const AI_RESTING_CAUSES = ['guest_ceiling', 'ceiling_unavailable', 'provider_budget', 'provider_rate_limit'] as const
+export type AiRestingCause = typeof AI_RESTING_CAUSES[number]
+export function aiRestingCause(data: unknown): AiRestingCause | null {
+  const error = (data as { error?: unknown } | null)?.error
+  const cause = error && typeof error === 'object' ? (error as { cause?: unknown }).cause : (data as { cause?: unknown } | null)?.cause
+  return (AI_RESTING_CAUSES as readonly unknown[]).includes(cause) ? cause as AiRestingCause : null
+}
+
+/** The notice for a spent guest day, which the reader shows with its sign-in link. */
+export function isGuestAiUsedUpNotice(notice: string | null | undefined): boolean {
+  return notice === LAB_COPY.guestAiUsedUp
+}
+
 export function isAiRestingError(error: unknown): boolean {
   return error instanceof LabChatError && error.type === AI_RESTING_ERROR_TYPE
 }
