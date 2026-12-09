@@ -10,7 +10,8 @@
  *   A9  one main; the bar is a banner or a labelled navigation
  *   A10 the DOM order of a page's paragraphs is the reading order
  *   V2  switch on: extra gzip bytes of JS and CSS before data-reader-ready ≤ 120 KB
- *   V3  navigation start → data-reader-ready: switch on ≤ switch off × 1.10 (median of nine)
+ *   V3  (report only until the load-time pass; V3_ENFORCE=1 enforces) navigation start → data-reader-ready: switch on ≤ switch off × 1.10 (medians of 15 strictly interleaved off/on
+ *       loads after 2 warm-up pairs; every sample printed)
  *   V4  page turn: key press → first frame of the turn within 100 ms; no long task over 50 ms during the turn
  *   V9  the initials table is one request of at most 100 KB gzip; the cloth needs none; the initial's box is
  *       reserved before its drawing (the chapter opening does not move when it arrives)
@@ -143,10 +144,11 @@ for (const layout of LAYOUTS) {
   await context.close()
 }
 
-// V2, V3, V9
+// V2, V9: one load each way with its responses read. Reading bodies is DevTools traffic during the load, so these
+// loads are not timed; V3 times loads of its own.
 {
   const spread = LAYOUTS[0]
-  const measure = async on => {
+  const sizesOf = async on => {
     const context = await readerContext(browser, origin, { init: { handoff: handoffAt('moby-dick', 1, 0) } })
     const page = await context.newPage()
     const sizes = []
@@ -158,26 +160,73 @@ for (const layout of LAYOUTS) {
       const body = await response.body().catch(() => Buffer.alloc(0))
       sizes.push({ url: url.replace(origin, ''), gzip: headers['content-encoding'] === 'gzip' ? (await import('node:zlib')).gzipSync(body).length : body.length })
     })
-    const started = Date.now()
     await page.goto(address(spread, on), { waitUntil: 'domcontentloaded' })
     await readerReady(page)
     ready = true
-    const time = await page.evaluate(() => performance.now())
-    const elapsed = Date.now() - started
     await context.close()
-    return { sizes, time: Math.min(time, elapsed + 50) }
+    return sizes
   }
-  const runs = { on: [], off: [] }
-  for (let i = 0; i < 9; i++) { runs.off.push(await measure(false)); runs.on.push(await measure(true)) }
+  const sizesOff = await sizesOf(false), sizesOn = await sizesOf(true)
   const sum = list => list.filter(entry => /\.(js|css)(\?|$)/.test(entry.url)).reduce((total, entry) => total + entry.gzip, 0)
-  const extra = sum(runs.on[0].sizes) - sum(runs.off[0].sizes)
+  const extra = sum(sizesOn) - sum(sizesOff)
   ok('V2: switch on, extra gzip JS and CSS before data-reader-ready ≤ 120 KB', extra <= 120 * 1024, { extraKB: Math.round(extra / 102.4) / 10 })
-  const median = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)]
-  const on = median(runs.on.map(run => run.time)), off = median(runs.off.map(run => run.time))
-  ok('V3: navigation start → data-reader-ready, switch on ≤ switch off × 1.10 (median of nine)', on <= off * 1.10, { onMs: Math.round(on), offMs: Math.round(off) })
-  const initials = runs.on[0].sizes.filter(entry => /initials/i.test(entry.url))
+  const initials = sizesOn.filter(entry => /initials/i.test(entry.url))
   ok('V9: the initials table is one request of at most 100 KB gzip', initials.length === 1 && initials[0].gzip <= 100 * 1024, initials)
-  ok('V9: the cloth needs no request of its own', !runs.on[0].sizes.some(entry => /cloth/i.test(entry.url)), runs.on[0].sizes.filter(entry => /cloth/i.test(entry.url)))
+  ok('V9: the cloth needs no request of its own', !sizesOn.some(entry => /cloth/i.test(entry.url)), sizesOn.filter(entry => /cloth/i.test(entry.url)))
+}
+
+// V3: navigation start → data-reader-ready, switch on against switch off. The ratio sat at its limit and flipped on
+// runner noise (×1.05 and ×1.11 on two main runs one CSS rule apart), so: strictly interleaved off, on, off, on in
+// fresh contexts (cold cache, as before), the first V3_WARMUP pairs thrown away, then V3_PAIRS pairs; medians compared.
+// The page stamps performance.now() when the attribute turns "true", so the poll for readiness adds nothing.
+{
+  const spread = LAYOUTS[0]
+  const V3_WARMUP = 2, V3_PAIRS = 15
+  const timeToReady = async on => {
+    const context = await readerContext(browser, origin, { init: { handoff: handoffAt('moby-dick', 1, 0) } })
+    await context.addInitScript(() => {
+      new MutationObserver((records, observer) => {
+        if (records.some(record => record.target.dataset?.readerReady === 'true' && record.target.dataset.testid === 'lab-root')) {
+          window.__v3ReadyAt = performance.now()
+          observer.disconnect()
+        }
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-reader-ready'] })
+    })
+    const page = await context.newPage()
+    await page.goto(address(spread, on), { waitUntil: 'domcontentloaded' })
+    await readerReady(page)
+    // Mounted already ready (no attribute change to observe): fall back to the time the poll saw it.
+    const time = await page.evaluate(() => window.__v3ReadyAt ?? -performance.now())
+    await context.close()
+    return time
+  }
+  const samples = { off: [], on: [] }
+  let polled = 0
+  for (let i = 0; i < V3_WARMUP + V3_PAIRS; i++) {
+    for (const side of ['off', 'on']) {
+      const time = await timeToReady(side === 'on')
+      if (time < 0) polled++
+      if (i >= V3_WARMUP) samples[side].push(Math.abs(time))
+    }
+  }
+  const sorted = list => [...list].sort((a, b) => a - b)
+  const median = list => { const s = sorted(list), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 }
+  const trimmedMean = list => { const s = sorted(list), cut = Math.floor(s.length / 5); const kept = s.slice(cut, s.length - cut); return kept.reduce((a, b) => a + b, 0) / kept.length }
+  const ms = list => list.map(time => Math.round(time))
+  console.log(`     V3 samples, ms, in run order after ${V3_WARMUP} warm-up pairs${polled ? ` (${polled} loads timed by the poll)` : ''}:`)
+  console.log(`       off ${ms(samples.off).join(' ')}`)
+  console.log(`       on  ${ms(samples.on).join(' ')}`)
+  const on = median(samples.on), off = median(samples.off)
+  const ratio = on / off
+  // The gap in ms is printed beside the ratio: the switch's cost looks nearly constant, so the ratio moves with the runner's speed.
+  const gap = on - off, pairedGap = median(samples.on.map((time, i) => time - samples.off[i]))
+  console.log(`     V3 medians on ${Math.round(on)} ms, off ${Math.round(off)} ms, gap ${Math.round(gap)} ms (median of pair differences ${Math.round(pairedGap)} ms), ×${ratio.toFixed(3)}; trimmed means (20 %) ×${(trimmedMean(samples.on) / trimmedMean(samples.off)).toFixed(3)}`)
+  // Owner ruling 9 Dec 2026: slower load is accepted while the design is finished; the trimming pass afterwards brings
+  // it back under ×1.10 and turns enforcement on again (V3_ENFORCE=1). Until then V3 reports, it does not fail the run.
+  const v3Label = `V3: navigation start → data-reader-ready, switch on ≤ switch off × 1.10 (median of ${V3_PAIRS} interleaved pairs)`
+  const v3Detail = { onMs: Math.round(on), offMs: Math.round(off), gapMs: Math.round(gap), ratio: Math.round(ratio * 1000) / 1000 }
+  if (process.env.V3_ENFORCE === '1') ok(v3Label, on <= off * 1.10, v3Detail)
+  else console.log(`  ${on <= off * 1.10 ? 'PASS' : 'OVER (report only, owner ruling 9 Dec 2026)'} ${v3Label} ${JSON.stringify(v3Detail)}`)
 }
 {
   // The initial's box is reserved before its drawing arrives: the opening is laid out with the drawing's square.

@@ -257,6 +257,9 @@
   line-height: 1.42;
   text-align: left;
 }
+/* A resting AI, once in the timeline: the phone cards' quiet status line (marginPhone.css .lab-pcard-status). */
+.lab[data-chrome-version="v2"] .lab-catch-up-balance.is-quiet { color: var(--lab-ink-muted); }
+
 .lab[data-chrome-version="v2"] .lab-catch-up-balance.is-link {
   text-decoration: underline;
   text-decoration-thickness: 1px;
