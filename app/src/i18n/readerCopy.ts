@@ -203,6 +203,9 @@ export const READER_COPY = {
   'card.talkAbout': { en: 'Talk about this', da: 'Tal om det' },
   'card.send': { en: 'Send', da: 'Send' },
   'card.tryAgain': { en: 'Try again', da: 'Prøv igen' },
+  // The signed-out daily AI ceiling is spent (labCompanion isGuestAiUsedUpNotice); the second line is the sign-in link.
+  'card.guestAiUsedUp': { en: 'Free AI for guests is used up for today.', da: 'Den gratis AI for gæster er brugt op for i dag.' },
+  'card.guestAiSignIn': { en: 'Sign in to keep going.', da: 'Log ind for at fortsætte.' },
   'card.retry': { en: 'Retry', da: 'Prøv igen' },
   'card.loadFailed': { en: 'The answer could not be loaded. Please try again.', da: 'Svaret kunne ikke hentes. Prøv igen.' },
   'card.youAreHere': { en: 'You are here', da: 'Du er her' },

@@ -266,6 +266,7 @@ import { LabAccountSheet } from './LabAccountPrompt.tsx'
 import { rememberSignInBook } from './signInEntry'
 import { LabSavePlaceWelcome, SavePlaceContext, type SavePlaceReader } from './LabSavePlaceBox'
 import { markWelcomeBackSeen, previousReadingAtThisLoad, readSavePlace, welcomeBackDue } from './labSavePlace'
+import { isGuestAiUsedUpNotice } from './labCompanion'
 import { clearLabAiActionCount, labCurrentPath, labSignInHref, type LabAccountPromptRequest } from './labAccountPrompt'
 import { narrationBridgeUrls, useLabListen, type NextChapterAudio } from './useLabListen'
 import { labComparePassagePages, mapLabCompareAnchor, mapLabCompareEnd, type LabCompareAnchor } from './labCompare'
@@ -2249,6 +2250,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Danish edition under Følg bogen has Danish menus, bar, cards and foot; English everywhere else, as before.
   const uiLang = replyCode
   const ui = readerTextFor(uiLang)
+  // A spent guest AI day reads in the reader's language, with the sign-in link (production's save-place link style).
+  const askNotice: ReactNode = isGuestAiUsedUpNotice(ask.notice)
+    ? <>{ui('card.guestAiUsedUp')} <a className="lab-save-place-link" data-testid="lab-guest-ai-sign-in" href={labSignInHref('signin', labCurrentPath())}
+        onClick={event => { event.currentTarget.href = labSignInHref('signin', labCurrentPath()) }}>{ui('card.guestAiSignIn')}</a></>
+    : ask.notice
   const languageNoticeState = useLanguageNotice(authUser?.id ?? null, !authUser && likelyAuthenticated, initialResolving ? null : readerLanguage)
   const languageNoticeLang = languageNoticeState.notice?.lang ?? null
   const languageNoticeText = languageNoticeState.notice?.text ?? null
@@ -7482,7 +7488,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               handleTalk()
             }}
             onRetry={ask.retryTyped}
-            notice={dictation.notice || ask.notice}
+            notice={dictation.notice || askNotice}
             onDone={marginPhone ? undefined : () => { dictation.stop(); closePhoneAsk() }}
             phoneSheet={!!phoneAsk}
             embeddedPhoneCard={!!(marginPhone && phoneAsk)}
@@ -7623,7 +7629,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         {desktopNoteConversionRef.current.get(card.openedAt) && turns[0]?.content !== desktopNoteConversionRef.current.get(card.openedAt)!.text && <div className="lab-pcard-you"><LabInlineMarkdown>{desktopNoteConversionRef.current.get(card.openedAt)!.text}</LabInlineMarkdown></div>}
         <PhonePassageBody lead={lead} turns={turns} pending={pending} />
         {/* A follow-up that failed stays in the card with Chat's notice and its Try again (29 Oct 2026). */}
-        {turns.length > 0 && ask.notice && !ask.typedLoading && <p className="lab-pcard-status" role="status" data-testid="lab-phone-card-notice">{ask.notice}{ask.retryTyped && <> <button type="button" className="lab-pcard-link" onPointerDown={event => { event.preventDefault(); event.stopPropagation() }} onClick={ask.retryTyped}>{ui('card.tryAgain')}</button></>}</p>}
+        {turns.length > 0 && ask.notice && !ask.typedLoading && <p className="lab-pcard-status" role="status" data-testid="lab-phone-card-notice">{askNotice}{ask.retryTyped && <> <button type="button" className="lab-pcard-link" onPointerDown={event => { event.preventDefault(); event.stopPropagation() }} onClick={ask.retryTyped}>{ui('card.tryAgain')}</button></>}</p>}
         {sharedReader && cardSaveWarning && <p role="status">
           {<>{ask.cardSaveFailure === 'quota' ? 'Tinct’s storage on this device is full. This answer could not be saved.' : ask.cardSaveFailure === 'access' ? 'This device is blocking storage. This answer could not be saved.' : 'This answer could not be saved.'} Copy the answer before leaving the reader.</>}{' '}
           <button type="button" onClick={() => { const retained = phoneAnswerRef.current; if (retained?.card.openedAt === card.openedAt) keep(retained.answer) }}>Retry saving</button>{' '}
@@ -9689,7 +9695,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
       {ask.notice && !(showPhoneChrome ? phoneAsk : desktopAskOpen) && !callOpen && (
         <aside className="lab-v2-notice" role="alert" data-testid="lab-voice-notice">
-          <p>{ask.notice}</p>
+          <p>{askNotice}</p>
           <button type="button" className="lab-v2-notice-dismiss" onClick={ask.dismissNotice} aria-label="Dismiss message">×</button>
           {/balance|credit|messages remaining|top up/i.test(ask.notice) && (
             <button type="button" onClick={() => setSuperSheet('account')}>View account</button>
