@@ -64,7 +64,7 @@ Entries for `QUESTIONS.md`, in its format. Written in a separate file so the thr
 - Slice / frames: S4 · every Talk and dictation frame
 - What was unclear: `harness.js` answers the voice session with a shape production does not read (`{ ok, url, token }`; production reads `value`), refuses the signed-in realtime socket (`wss://api.x.ai/...`, not a "voice" URL), has no MediaRecorder for production's recording path, and answers a waiting chat with nothing even when `ai.status` lines are given (F195).
 - What I chose: a separate add-on (`app/scripts/reader-states/harness.d/s4b-talk.js`, loaded after `s4-ai.js`) plays the far end of production's own protocol per `state.talk` (session.created/updated, speech start/stop, an answer whose audio never ends, a dropped call with the fixture's `caption`, the heard words, the voice's words and the tool call for F203, then speaking on), answers the session route with production's shapes (`talk_trial_used` for a used trial), adds the audio nodes the session builds, a MediaRecorder that hands over one small clip, and streams a waiting chat's status lines. Nothing leaves the page; harness.js is not edited.
-- Why: STATE-PAGE.md § 3 (`talk`, `ai.status`) and § 4.
+- Why: STATE-PAGE.md § 3 (`talk`, `ai.status`) and STATE-PAGE.md § 4.
 - Cost to change later: small
 
 ## Q-S4b-10 — Margin-reader frames F178–F180: two differences outside chat and Talk
