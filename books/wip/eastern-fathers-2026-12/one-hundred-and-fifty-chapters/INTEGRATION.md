@@ -6,3 +6,4 @@
 4. Taxonomy: see `taxonomy.md`. Onboarding: `onboarding/one-hundred-and-fifty-chapters.json`; `acclaim` is empty.
 5. A painted cover is required at integration (`app/scripts/make-book-cover.mjs`).
 6. Narration: not started. Privacy: no personal-data change.
+7. Chapter 13 refers to a geometric figure (circles lettered Α–Δ and Ε–Θ, rendered A–D and E–H) that Migne prints after the chapter. The text stands without it. An optional SVG of the two circles could be added later.
