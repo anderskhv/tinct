@@ -2,6 +2,7 @@ import { readingChatTurns, readingChatFocusTurn, freshAskConversation, freshAskT
 import { useReadingScrollActivity } from './sharedReader/useReadingScrollActivity'
 import { ReaderNotebookIcon } from './ReaderNotebookIcon'
 import { bibleBookTransition } from '../narration/bookTransition'
+import { spokenChapterTitle } from '../narration/chapterTitle'
 import { highlightMenuBoxes, highlightMenuHasKeyboard, selectionMenuScrollGone, watchHighlightMenuLeave } from './labHighlightMenuLeave'
 import { consumeDismissGesture } from '../utils/consumeDismissGesture'
 import { useRecapPreparation } from './useRecapPreparation'
@@ -1800,14 +1801,39 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       paragraphs: [{ index: 0, text: bookTransition.text, fromChunk }], mode,
     }, { signal, authToken: token })
   }, [bookTransition, narrationVoice, authToken, listenSource.bookId, listenSource.chapterNumber, prefs.primaryEdition])
+  // The chapter's title, read aloud before its first paragraph (owner, 9 Dec 2026: "yes chapters should be read aloud";
+  // NEW-BEHAVIOUR.md N-45). Its own short recording: paragraphs, word indexes and their recordings are untouched.
+  // Library books narrated by Grok only; the Worker derives the same words from its copy of the edition.
+  const spokenTitle = useMemo(() => narrationInfo?.provider === 'grok' && !privateBook
+    ? spokenChapterTitle(listenSource.chapters.find(chapter => chapter.number === listenSource.chapterNumber)?.title) : null,
+  [narrationInfo?.provider, privateBook, listenSource.chapters, listenSource.chapterNumber])
+  /** Warmed spoken titles of chapters ahead (useNarrationPrefetch), by book, edition, chapter and voice. */
+  const warmedTitleRef = useRef(new Map<string, NarrationParagraphResult[]>())
+  const narrationOpeningEnsure = useCallback(async (signal: AbortSignal, mode?: 'next' | 'all', fromChunk?: number) => {
+    const context = narrationContextRef.current
+    if (!spokenTitle || !context.voice) return []
+    const token = authToken ?? await readSupabaseAccessToken()
+    if (signal.aborted) return []
+    // Only the words' hash goes with the request; the Worker reads the title from its own copy of the edition.
+    return ensureNarration({
+      kind: 'chapter-title', bookId: context.bookId, editionKey: context.editionKey,
+      chapter: context.chapter, voice: context.voice,
+      paragraphs: [{ index: 0, text: spokenTitle, fromChunk }], mode,
+    }, { signal, authToken: token })
+  }, [spokenTitle, authToken])
+  const narrationOpeningPrepared = useCallback(() => {
+    const c = narrationContextRef.current
+    return warmedTitleRef.current.get(warmedNarrationKey(c.bookId, c.editionKey, c.chapter, c.voice)) ?? []
+  }, [])
   const narrationOption = useMemo(
     () => ((narrationApplies || ownNarration) && narrationVoice ? {
       voice: narrationVoice, ensure: narrationEnsure, prepared: narrationPrepared,
       // Own books are cut as the own-book route cuts them (English rules).
       language: editionNarrationLanguage ?? 'en',
+      openingCue: spokenTitle ? { text: spokenTitle, ensure: narrationOpeningEnsure, prepared: narrationOpeningPrepared } : undefined,
       endingCue: bookTransition ? { text: bookTransition.text, ensure: narrationEndingEnsure } : undefined,
     } : null),
-    [narrationApplies, ownNarration, narrationVoice, narrationEnsure, narrationPrepared, bookTransition, narrationEndingEnsure, editionNarrationLanguage],
+    [narrationApplies, ownNarration, narrationVoice, narrationEnsure, narrationPrepared, spokenTitle, narrationOpeningEnsure, narrationOpeningPrepared, bookTransition, narrationEndingEnsure, editionNarrationLanguage],
   )
   /** Nothing can be heard here: the player refuses to start, and Listen from here's gutter ▶ is never offered. */
   const listenPlaybackUnavailable = (privateBook && !ownNarration) || Boolean(temporaryHold) || (narrationInfo?.provider === 'grok' && streamedNarrationEdition ? !narrationOption : narrationOption || retainedBella ? false : audioUnavailable)
@@ -1889,6 +1915,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       cache.set(key, results)
       while (cache.size > 4) cache.delete(cache.keys().next().value!)
     },
+    onPreparedTitle: narrationInfo?.provider === 'grok' && !privateBook ? (target, results) => {
+      const cache = warmedTitleRef.current
+      const key = warmedNarrationKey(listenSource.bookId, prefs.primaryEdition, target, narrationVoice)
+      cache.delete(key)
+      cache.set(key, results)
+      while (cache.size > 4) cache.delete(cache.keys().next().value!)
+    } : undefined,
     speed: listen.speed,
     authToken,
     readToken: readSupabaseAccessToken,
@@ -5297,7 +5330,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       ...readNarrationReplay(scope),
       ...(warmedNarrationRef.current.get(warmedNarrationKey(scope.bookId, scope.editionKey, next, scope.voice)) ?? []),
     ]
-    const urls = narrationBridgeUrls(results)
+    const urls = narrationBridgeUrls(results, warmedTitleRef.current.get(warmedNarrationKey(scope.bookId, scope.editionKey, next, scope.voice)) ?? [])
     return urls.length > 0 ? { chapterNumber: next, urls } : null
   }
 
@@ -8015,7 +8048,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     onPrimer: chapterNumber => openChapterNotesRef.current('primer', chapterNumber, 'pill'),
     onSummary: chapterNumber => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, chapterNumber, 'pill', 'summary'),
     endExtra: chapterNumber => nrEndExtraRef.current(chapterNumber),
+    // The chapter's title as the voice reads it (N-45, F236): its head takes the trail and the wash, word by word.
+    // As the text's trail (nrFollow): nothing is washed while the voice is still loading.
+    spokenTitle: listen.spokenTitleWord != null && !listen.pending && spokenTitle ? { chapter: listenSource.chapterNumber, text: spokenTitle, word: listen.spokenTitleWord } : null,
   } : null, [nr, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
+    listen.spokenTitleWord, listen.pending, spokenTitle, listenSource.chapterNumber,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
     readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state

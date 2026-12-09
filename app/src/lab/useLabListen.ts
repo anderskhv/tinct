@@ -26,8 +26,10 @@ import {
   alignTimedWordsToText,
   followParagraphFromManifest,
   isSameFollowTarget,
+  followTimeFromAudio,
   mergeSidecarWords,
   paragraphHasWordTimings,
+  wordIndexAtTime,
   wordsFromManifestParagraph,
   type FollowParagraph,
   type FollowTarget,
@@ -104,6 +106,15 @@ export const NARRATION_HIDDEN_STREAM_AFTER_MS = 20_000
 const NARRATION_STALL_CHECK_MS = 500
 /** The new reader's rest between a chapter's last word and the next chapter (NEW-BEHAVIOUR.md N-45, MOTION.md M-25). */
 export const NARRATION_CHAPTER_REST_MS = 2000
+
+/**
+ * The virtual paragraph index of the chapter's spoken title (`openingCue`): past every source
+ * paragraph and past the tail cue (`paragraphCount`), so no source paragraph, word index or
+ * persisted place can ever name it.
+ */
+export function narrationOpeningIndex(paragraphCount: number): number {
+  return paragraphCount + 1
+}
 const STALL_EVENTS = ['waiting', 'stalled', 'suspend', 'emptied', 'error'] as const
 /** A clip still not sounding this long after it was started reads as paused on the lock screen. */
 const NARRATION_SILENT_START_MS = 1_000
@@ -177,19 +188,26 @@ export const INTERRUPTION_REPEAT_WINDOW_MS = 30_000
  * player adopts them. These play on the same element straight from `ended`
  * while the page loads that chapter (see `nextChapterAudio`).
  */
-export function narrationBridgeUrls(results: NarrationParagraphResult[]): string[] {
+export function narrationBridgeUrls(results: NarrationParagraphResult[], title: NarrationParagraphResult[] = []): string[] {
   const byParagraph = new Map<number, NarrationParagraphResult>()
   for (const result of results) byParagraph.set(result.paragraph, result)
   const urls: string[] = []
-  for (let paragraph = 0; byParagraph.has(paragraph); paragraph += 1) {
+  collect: for (let paragraph = 0; byParagraph.has(paragraph); paragraph += 1) {
     const result = byParagraph.get(paragraph)!
     if (isNotReady(result)) break
     const chunks = [...result.chunks].sort((a, b) => a.index - b.index)
     for (const chunk of chunks) {
-      if (!chunk.ready || !chunk.url) return urls
+      if (!chunk.ready || !chunk.url) break collect
       urls.push(chunk.url)
     }
     if (chunks.length < result.chunkCount) break
+  }
+  // The chapter's spoken title goes first (paragraph 0 of its own request), only when it is whole
+  // and text follows it: a bridge that ran dry after the title alone would leave a locked phone silent.
+  const spoken = title.find(result => result.paragraph === 0)
+  if (urls.length > 0 && spoken && !isNotReady(spoken) && spoken.status === 'ready' && spoken.chunkCount > 0
+    && spoken.chunks.length === spoken.chunkCount && spoken.chunks.every(chunk => chunk.ready && chunk.url)) {
+    return [...[...spoken.chunks].sort((a, b) => a.index - b.index).map(chunk => chunk.url!), ...urls]
   }
   return urls
 }
@@ -245,6 +263,19 @@ export interface UseLabListenOptions {
 export interface LabNarrationOption {
   /** Spoken language of the narrated edition (narrationLanguage): the sentence groups are cut as the Worker cuts them. English when absent. */
   language?: NarrationLanguage
+  /**
+   * Audio-only head: the chapter's title, read before its first paragraph when playback starts at
+   * the chapter's opening (owner, 9 Dec 2026: "yes chapters should be read aloud"; N-45). Its own
+   * recording at a virtual index after the tail's (`narrationOpeningIndex`), never a source
+   * paragraph: it paints no words, the paragraphs keep their indexes, and the spoken-word trail
+   * starts at the text. It never holds the chapter back: if it cannot be prepared, the text starts.
+   */
+  openingCue?: {
+    text: string
+    ensure: (signal: AbortSignal, mode?: NarrationEnsureRequest['mode'], fromChunk?: number) => Promise<NarrationParagraphResult[]>
+    /** Warmed states of the cue (reported as paragraph 0), accepted only on an exact text-hash match. */
+    prepared?: () => NarrationParagraphResult[]
+  }
   /** Audio-only tail, prepared by the ordinary bounded look-ahead after Play. */
   endingCue?: {
     text: string
@@ -286,7 +317,8 @@ interface ParagraphNarration {
   retryAfterMs?: number
 }
 
-type NarrationOutcome = { ok: true } | { ok: false; reason: string; retryAfterMs?: number }
+/** `thrown`: a request of the round failed outright (the opening cue's own failures never throw: they are its answer). */
+type NarrationOutcome = { ok: true } | { ok: false; reason: string; retryAfterMs?: number; thrown?: boolean }
 
 interface ChunkTarget { paragraphIndex: number; chunkIndex: number }
 
@@ -549,6 +581,8 @@ export function useLabListen(options: UseLabListenOptions) {
   const restPendingRef = useRef<(() => void) | null>(null)
   const restTimerRef = useRef<number | null>(null)
   const [resting, setResting] = useState(false)
+  /** The spoken chapter title's word the clock last reached (syncFollow), as the page's follow is: nothing before the voice is heard. */
+  const [titleWord, setTitleWord] = useState<{ clipIndex: number; word: number } | null>(null)
   // Another chapter or book opened during the rest: its hand-off no longer applies.
   useEffect(() => () => {
     if (restTimerRef.current !== null) { window.clearTimeout(restTimerRef.current); restTimerRef.current = null }
@@ -561,7 +595,7 @@ export function useLabListen(options: UseLabListenOptions) {
     if (narrationState.status === 'error') trackFunnel('audio_failed', { book_id: optionsRef.current.bookId || 'bible', reason: narrationState.reason || 'unknown' })
   }, [narrationState])
   const pendingPlaceRef = useRef<PlaceInput | null>(null)
-  const playPlaceRef = useRef<(clips: LabAudioClip[], place: PlaceInput, andPlay: boolean, includeTitle?: boolean) => boolean>(() => false)
+  const playPlaceRef = useRef<(clips: LabAudioClip[], place: PlaceInput, andPlay: boolean, includeTitle?: boolean, includeSpokenTitle?: boolean) => boolean>(() => false)
   const optionsRef = useRef(options)
   optionsRef.current = options
   paragraphsRef.current = followParagraphs
@@ -648,12 +682,18 @@ export function useLabListen(options: UseLabListenOptions) {
     return Boolean(entry && entry.chunkCount > 0 && entry.chunks.length === entry.chunkCount && entry.chunks.every(chunk => chunk.ready))
   }
 
-  // Keep the virtual tail out of source paragraphs, followParagraphs and reader persistence.
-  const narrationParagraphs = () => {
+  // Keep the virtual head and tail out of source paragraphs, followParagraphs and reader persistence.
+  // In playing order: the chapter's spoken title, the paragraphs, then the tail.
+  const narrationParagraphs = (): Array<{ index: number; text: string }> => {
+    const opening = optionsRef.current.narration?.openingCue
     const ending = optionsRef.current.narration?.endingCue
-    return ending
-      ? [...paragraphsRef.current, { index: optionsRef.current.paragraphs.length, text: ending.text }]
-      : paragraphsRef.current
+    const count = optionsRef.current.paragraphs.length
+    if (!opening && !ending) return paragraphsRef.current
+    return [
+      ...(opening ? [{ index: narrationOpeningIndex(count), text: opening.text }] : []),
+      ...paragraphsRef.current,
+      ...(ending ? [{ index: count, text: ending.text }] : []),
+    ]
   }
 
   /** Clips for the narration tuple: one per known sentence group, or one placeholder per paragraph. */
@@ -673,7 +713,7 @@ export function useLabListen(options: UseLabListenOptions) {
         const chunk = entry?.textHash === textHash ? entry.chunks[expected.index] : undefined
         clips.push({
           kind: 'paragraph', index: paragraph.index,
-          announcement: paragraph.index === optionsRef.current.paragraphs.length || undefined,
+          announcement: paragraph.index >= optionsRef.current.paragraphs.length || undefined,
           file: `narration-p${paragraph.index}-c${expected.index}.mp3`,
           url: chunk?.ready ? chunk.url : undefined,
           duration: chunk?.ready ? chunk.duration : undefined,
@@ -766,8 +806,20 @@ export function useLabListen(options: UseLabListenOptions) {
     // two readers (or two requests) from ever paying for the same one.
     const ensureIndexes = async (indexes: number[], fromChunks?: Record<number, number>) => {
       const tail = optionsRef.current.paragraphs.length
+      const head = narrationOpeningIndex(tail)
       const source = indexes.filter(index => index < tail)
-      const results = source.length ? await narration.ensure(source, signal, 'next', fromChunks) : []
+      const results: NarrationParagraphResult[] = []
+      if (narration.openingCue && indexes.includes(head) && !signal.aborted && generation === playRequestRef.current) {
+        // The title is never worth a failed chapter: any refusal reads as this cue failing, and the text starts.
+        try {
+          const cue = await narration.openingCue.ensure(signal, 'next', fromChunks?.[head])
+          results.push(...cue.filter(result => result.paragraph === 0).map(result => ({ ...result, paragraph: head })))
+        } catch (error) {
+          if ((error as Error)?.name === 'AbortError' || signal.aborted) throw error
+          results.push({ paragraph: head, status: 'failed', reason: error instanceof NarrationEnsureError ? error.code : 'network' })
+        }
+      }
+      if (source.length) results.push(...await narration.ensure(source, signal, 'next', fromChunks))
       if (narration.endingCue && indexes.includes(tail) && !signal.aborted && generation === playRequestRef.current) {
         const cue = await narration.endingCue.ensure(signal, 'next', fromChunks?.[tail])
         results.push(...cue.filter(result => result.paragraph === 0).map(result => ({ ...result, paragraph: tail })))
@@ -812,8 +864,8 @@ export function useLabListen(options: UseLabListenOptions) {
       return { ok: true }
     } catch (error) {
       if ((error as Error)?.name === 'AbortError' || signal.aborted) return { ok: false, reason: 'cancelled' }
-      if (error instanceof NarrationEnsureError && error.code === 'rate_limited') return { ok: false, reason: 'pending', retryAfterMs: 3000 }
-      return { ok: false, reason: error instanceof NarrationEnsureError ? error.code : 'network' }
+      if (error instanceof NarrationEnsureError && error.code === 'rate_limited') return { ok: false, reason: 'pending', retryAfterMs: 3000, thrown: true }
+      return { ok: false, reason: error instanceof NarrationEnsureError ? error.code : 'network', thrown: true }
     } finally {
       if (narrationRoundRef.current === round) narrationRoundRef.current = null
     }
@@ -866,7 +918,7 @@ export function useLabListen(options: UseLabListenOptions) {
     return found
   }, [])
 
-  const prepareThenRun = useCallback(async (target: ChunkTarget, resume: () => void) => {
+  const prepareThenRun = useCallback(async (target: ChunkTarget, resume: () => void, unavailable?: () => void) => {
     const request = ++narrationRequestRef.current
     const playRequest = playRequestRef.current
     const superseded = () => request !== narrationRequestRef.current || playRequest !== playRequestRef.current
@@ -894,7 +946,8 @@ export function useLabListen(options: UseLabListenOptions) {
       // Starting at speed, the groups after this one are asked for alongside
       // it: the first handoff would otherwise wait on a synthesis that takes
       // longer than this group plays.
-      const width = round === 0 ? narrationLookAheadWidth(speedRef.current) : 1
+      // The spoken title lasts a few seconds: the text's first group is asked for with it, so it is ready when the title ends.
+      const width = round === 0 ? Math.max(narrationLookAheadWidth(speedRef.current), unavailable ? 2 : 1) : 1
       const following = width > 1 ? nextMissingGroups(target, width - 1) : []
       outcome = await ensureRound(
         [target.paragraphIndex],
@@ -903,6 +956,9 @@ export function useLabListen(options: UseLabListenOptions) {
         following.length ? [{ index: target.paragraphIndex, chunk: target.chunkIndex }, ...following] : undefined,
       )
       if (superseded()) { reportWait('cancelled'); return }
+      // A cue that cannot be had at once is skipped, never waited on. A failure of the text asked for beside it (the
+      // round threw: the cue's own failures never do) is the text's, shown and retried as it always is.
+      if (!outcome.ok && unavailable && !outcome.thrown) break
       if (!outcome.ok) {
         const ceiling = holding() ? NARRATION_HOLD_MAX_MS : NARRATION_PREPARE_CEILING_MS
         if (outcome.reason !== 'pending') {
@@ -931,9 +987,10 @@ export function useLabListen(options: UseLabListenOptions) {
     else if (outcome.ok) outcome = { ok: false, reason: 'unavailable' }
     if (!outcome.ok) {
       if (outcome.reason === 'cancelled') { reportWait('cancelled'); return }
+      if (unavailable && !outcome.thrown) { unavailable(); return }
       reportWait('failed')
       setPending(false)
-      narrationRetryRef.current = () => { void prepareThenRun(target, resume) }
+      narrationRetryRef.current = () => { void prepareThenRun(target, resume, unavailable) }
       setNarrationState({ status: 'error', paragraphIndex: target.paragraphIndex, message: narrationFailureMessage(outcome.reason), reason: outcome.reason })
       try { audioRef.current?.pause() } catch { /* ignore */ }
       holdRef.current = null
@@ -1198,6 +1255,11 @@ export function useLabListen(options: UseLabListenOptions) {
       positionRef.current.time + LAB_FOLLOW_LEAD_SECONDS,
     )
     setFollow(previous => isSameFollowTarget(previous, next) ? previous : next)
+    const title = clip?.kind === 'paragraph' && clip.announcement && clip.index === narrationOpeningIndex(optionsRef.current.paragraphs.length)
+      && clip.words && clip.words.length > 0
+      ? { clipIndex: index, word: Math.max(0, wordIndexAtTime(clip.words, followTimeFromAudio(positionRef.current.time + LAB_FOLLOW_LEAD_SECONDS))) }
+      : null
+    setTitleWord(previous => (previous?.clipIndex === title?.clipIndex && previous?.word === title?.word) ? previous : title)
   }, [])
 
   const attachAudio = useCallback((audio: HTMLAudioElement) => {
@@ -1351,6 +1413,12 @@ export function useLabListen(options: UseLabListenOptions) {
       const current = clipsRef.current[clipIndexRef.current]
       if (current?.kind === 'paragraph' && current.narration) {
         if (!playingRef.current) return
+        // The spoken title that will not play is passed over: the chapter goes on at its first word.
+        if (current.announcement && current.index === narrationOpeningIndex(optionsRef.current.paragraphs.length)
+          && clipIndexRef.current + 1 < clipsRef.current.length) {
+          playClipRef.current(clipIndexRef.current + 1, 0)
+          return
+        }
         // Never skip ahead or swap narrators behind the reader's back: stop
         // visibly and offer a retry of the same recording, reloaded.
         const identity: ChunkTarget = { paragraphIndex: current.index, chunkIndex: current.chunk?.index ?? 0 }
@@ -1716,16 +1784,22 @@ export function useLabListen(options: UseLabListenOptions) {
     place: { paragraphIndex?: number; wordIndex?: number } | undefined,
     andPlay: boolean,
     includeTitleAtChapterStart = false,
+    /** Narration's spoken title (the opening cue) at the chapter's first word; by default where a recorded title plays. */
+    includeSpokenTitle = includeTitleAtChapterStart,
   ) => {
     const paragraphIndex = place?.paragraphIndex ?? 0
     const wordIndex = place?.wordIndex ?? 0
-    const titleIndex = clips.findIndex(clip => clip.kind === 'title')
-    let index = includeTitleAtChapterStart && paragraphIndex === 0 && wordIndex === 0 && titleIndex >= 0
+    // A recorded title clip, or narration's spoken title (the opening cue).
+    const openingIndex = narrationOpeningIndex(optionsRef.current.paragraphs.length)
+    const isOpening = (clip: LabAudioClip | undefined) => clip?.kind === 'paragraph' && !!clip.announcement && clip.index === openingIndex
+    const titleIndex = clips.findIndex(clip => (includeTitleAtChapterStart && clip.kind === 'title') || (includeSpokenTitle && isOpening(clip)))
+    let index = paragraphIndex === 0 && wordIndex === 0 && titleIndex >= 0
       ? titleIndex
       : clips.findIndex(clip => clip.kind === 'paragraph' && clip.index === paragraphIndex)
-    if (index < 0) index = 0
+    // A place that names no clip starts at the text, never at the spoken title.
+    if (index < 0) index = Math.max(0, clips.findIndex(clip => clip.kind === 'paragraph' && !isOpening(clip)))
     let clip = clips[index]
-    if (clip?.kind === 'paragraph' && clip.chunk) {
+    if (clip?.kind === 'paragraph' && clip.chunk && clip.index === paragraphIndex) {
       // Sentence-group clips: the one whose token range holds the word.
       const owner = clips.findIndex(item => item.kind === 'paragraph' && item.index === paragraphIndex && !!item.chunk
         && item.chunk.wordFrom <= wordIndex && (wordIndex < item.chunk.wordTo || item.chunk.index === item.chunk.count - 1))
@@ -1737,11 +1811,16 @@ export function useLabListen(options: UseLabListenOptions) {
       enterPreparing(index, 0)
       pendingPlaceRef.current = { paragraphIndex, wordIndex }
       if (!andPlay) { playingRef.current = false; setPlaying(false); return true }
-      void prepareThenRun(target, () => { playPlaceRef.current(clipsRef.current, place, andPlay, includeTitleAtChapterStart) })
+      // The spoken title that cannot be had now is skipped: the chapter starts at its first word.
+      const skipOpening = isOpening(clip)
+        ? () => { playPlaceRef.current(clipsRef.current, { paragraphIndex: 0, wordIndex: 0 }, andPlay, false) }
+        : undefined
+      void prepareThenRun(target, () => { playPlaceRef.current(clipsRef.current, place, andPlay, includeTitleAtChapterStart, includeSpokenTitle) }, skipOpening)
       return true
     }
     pendingPlaceRef.current = null
-    const words = clip?.kind === 'paragraph' ? clip.words : undefined
+    // The spoken title always plays from its start.
+    const words = clip?.kind === 'paragraph' && !isOpening(clip) ? clip.words : undefined
     const localIndex = clip?.kind === 'paragraph' && clip.chunk ? wordIndex - clip.chunk.wordFrom : wordIndex
     const clamped = words && words.length > 0
       ? Math.max(0, Math.min(localIndex, words.length - 1))
@@ -2148,14 +2227,24 @@ export function useLabListen(options: UseLabListenOptions) {
       // Anything prepared earlier for this tuple is reused as long as the
       // paragraph text still hashes the same.
       const audioParagraphs = narration.endingCue ? [...sourceParagraphs, narration.endingCue.text] : sourceParagraphs
-      const hashes = await Promise.all(audioParagraphs.map(text => sha256Hex(narrationTextForParagraph(text))))
+      const opening = narration.openingCue
+      const openingIndex = narrationOpeningIndex(sourceParagraphs.length)
+      const [hashes, openingHash] = await Promise.all([
+        Promise.all(audioParagraphs.map(text => sha256Hex(narrationTextForParagraph(text)))),
+        opening ? sha256Hex(narrationTextForParagraph(opening.text)) : Promise.resolve(null),
+      ])
       if (!tupleMatches()) return []
-      narrationHashesRef.current = new Map(hashes.map((hash, index) => [index, hash]))
+      const hashMap = new Map(hashes.map((hash, index) => [index, hash]))
+      if (openingHash != null) hashMap.set(openingIndex, openingHash)
+      narrationHashesRef.current = hashMap
       for (const [index, entry] of Array.from(narrationPreparedRef.current.entries())) {
-        if (entry.textHash !== hashes[index]) narrationPreparedRef.current.delete(index)
+        if (entry.textHash !== hashMap.get(index)) narrationPreparedRef.current.delete(index)
       }
       paragraphsRef.current = sourceParagraphs.map((text, index) => ({ index, text }))
-      applyPreparedNarration(narration.prepared?.() ?? [])
+      applyPreparedNarration([
+        ...(narration.prepared?.() ?? []),
+        ...(opening?.prepared?.() ?? []).filter(result => result.paragraph === 0).map(result => ({ ...result, paragraph: openingIndex })),
+      ])
       rebuildNarrationClips()
       return clipsRef.current
     }
@@ -2273,7 +2362,8 @@ export function useLabListen(options: UseLabListenOptions) {
       if (request !== playRequestRef.current) return false
       if (clips.length === 0) throw new Error('No audio available')
       if (adoptBridgeRef.current(clips)) return true
-      return playPlace(clips, place, true, false)
+      // Playing from the chapter's first word starts with its spoken title (a recorded title clip keeps today's rule).
+      return playPlace(clips, place, true, false, true)
     } catch {
       if (request !== playRequestRef.current) return false
       setPending(false)
@@ -2532,9 +2622,12 @@ export function useLabListen(options: UseLabListenOptions) {
     }
   }, [currentTime, ensureAudio, playClip, playing, syncFollow])
 
+  /** Narration's spoken title before it is recorded: not part of the chapter's clock until it is (a mid-chapter start never asks for it). */
+  const unrecordedOpening = (clip: LabAudioClip): boolean => clip.kind === 'paragraph' && !!clip.announcement
+    && clip.index === narrationOpeningIndex(optionsRef.current.paragraphs.length) && !(typeof clip.duration === 'number' && clip.duration > 0)
   const estimatedClipDuration = useCallback((clip: LabAudioClip): number => {
     if (typeof clip.duration === 'number' && clip.duration > 0) return clip.duration
-    if (clip.kind === 'title') return 0
+    if (clip.kind === 'title' || unrecordedOpening(clip)) return 0
     const text = narrationParagraphs().find(paragraph => paragraph.index === clip.index)?.text || ''
     const tokens = text.split(/\s+/).filter(Boolean)
     const from = clip.chunk?.wordFrom ?? 0
@@ -2549,7 +2642,7 @@ export function useLabListen(options: UseLabListenOptions) {
     let estimated = false
     clips.forEach((clip, index) => {
       const clipDuration = estimatedClipDuration(clip)
-      if (!(typeof clip.duration === 'number' && clip.duration > 0)) estimated = true
+      if (!(typeof clip.duration === 'number' && clip.duration > 0) && !unrecordedOpening(clip)) estimated = true
       if (index < clipIndex) elapsed += clipDuration
       else if (index === clipIndex) elapsed += Math.max(0, Math.min(currentTime, clipDuration))
       duration += clipDuration
@@ -2725,6 +2818,14 @@ export function useLabListen(options: UseLabListenOptions) {
     ? { kind: 'none' as const }
     : follow
 
+  // The word of the chapter's spoken title being said (its own token index), while the opening cue plays. The page's
+  // follow stays `none` meanwhile; only the new reader's chapter head paints this (N-45, F236).
+  const openingClip = clips[clipIndex]
+  const spokenTitleWord = playing && titleWord && titleWord.clipIndex === clipIndex && openingClip?.kind === 'paragraph' && openingClip.announcement
+    && openingClip.index === narrationOpeningIndex(options.paragraphs.length)
+    ? titleWord.word
+    : null
+
   return {
     pending,
     loading,
@@ -2733,6 +2834,8 @@ export function useLabListen(options: UseLabListenOptions) {
     isPending: () => pendingRef.current,
     playing,
     follow: visibleFollow,
+    /** Narration's spoken chapter title (owner, 9 Dec 2026): the index of its word being said, else null. */
+    spokenTitleWord,
     followParagraphs,
     clips,
     src,

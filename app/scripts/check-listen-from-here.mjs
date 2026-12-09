@@ -67,6 +67,15 @@ const server = createServer(async (req, res) => {
     if (url.pathname === '/api/narration/voices') return json(200, { enabled: true, provider: 'grok', model: 'mock', voices: [{ key: 'f', label: 'Ara', persona: 'female' }, { key: 'm', label: 'Helios', persona: 'male' }] })
     if (url.pathname === '/api/narration/ensure') {
       const body = JSON.parse(await readBody(req) || '{}')
+      // The chapter's spoken title (kind 'chapter-title', owner ruling 9 Dec 2026): a short clip of its own, before the
+      // chapter's first word. It names no paragraph and paints no word, so every place below is the text's.
+      if (body.kind === 'chapter-title') {
+        const item = (body.paragraphs || [])[0] || { index: 0 }
+        const words = ['Chapter', `${body.chapter}.`], duration = words.length / WPS
+        const timed = words.map((word, i) => ({ text: word, start: i / WPS, end: (i + 1) / WPS }))
+        return json(200, { generated: 0, paragraphs: [{ paragraph: 0, status: 'ready', textHash: item.textHash || '', chunkCount: 1, readyChunks: 1, duration, words: timed, timingsUsable: true, source: 'cache',
+          chunks: [{ index: 0, wordFrom: 0, wordTo: words.length, ready: true, hash: `${body.chapter}-title`, url: `/api/audio-file?fixture=${body.chapter}-title-d${duration}.mp3`, duration, words: timed, timingsUsable: true }] }] })
+      }
       ensured.push({ chapter: body.chapter, paragraphs: (body.paragraphs || []).map(p => p.index) })
       const source = await chapterParagraphs(Number(body.chapter))
       return json(200, {
@@ -115,18 +124,26 @@ function initScript({ start, edition }) {
       queueMicrotask(() => { for (const type of ['loadstart', 'durationchange', 'loadedmetadata', 'loadeddata', 'progress', 'canplay', 'canplaythrough']) this.dispatchEvent(new Event(type)) })
     }
     get currentSrc() { return this._src }
+    // The clock follows the wall clock (×window.__audioRate): headless WebKit can hold back an idle page's timers for
+    // seconds (a short clip that paints no word, such as a chapter's spoken title, left it idle), so `look` also steps it.
+    _step() {
+      if (this.paused) return
+      const now = performance.now(), elapsed = Math.max(0, now - (this._last ?? now)) / 1000
+      this._last = now
+      this.currentTime = Math.min(this.duration, this.currentTime + elapsed * this.playbackRate * (window.__audioRate || 1))
+      this.dispatchEvent(new Event('timeupdate')); this.dispatchEvent(new Event('progress'))
+      if (this.currentTime >= this.duration) {
+        this.paused = true; this.ended = true; clearInterval(this._timer)
+        this.dispatchEvent(new Event('pause')); this.dispatchEvent(new Event('ended'))
+      }
+    }
     play() {
       this.paused = false; this.ended = false
       clearInterval(this._timer)
-      this._timer = setInterval(() => {
-        if (this.paused) return
-        this.currentTime = Math.min(this.duration, this.currentTime + 0.1 * this.playbackRate * (window.__audioRate || 1))
-        this.dispatchEvent(new Event('timeupdate')); this.dispatchEvent(new Event('progress'))
-        if (this.currentTime >= this.duration) {
-          this.paused = true; this.ended = true; clearInterval(this._timer)
-          this.dispatchEvent(new Event('pause')); this.dispatchEvent(new Event('ended'))
-        }
-      }, 100)
+      this._last = performance.now()
+      ;(window.__players ||= new Set()).add(this)
+      window.__pumpAudio = () => { for (const player of window.__players) player._step() }
+      this._timer = setInterval(() => this._step(), 100)
       queueMicrotask(() => { this.dispatchEvent(new Event('play')); this.dispatchEvent(new Event('playing')) })
       return Promise.resolve()
     }
@@ -169,6 +186,7 @@ async function open(browser, name, contextOptions) {
 
 /** The voice's word (painted as current), the reading place, the pills and the reader's view. */
 const look = page => page.evaluate(() => {
+  window.__pumpAudio?.()
   const lab = document.querySelector('[data-testid="lab-root"]')
   const current = [...document.querySelectorAll('[data-testid="lab-word"].is-current')].find(word => word.getBoundingClientRect().height > 0) || document.querySelector('[data-testid="lab-word"].is-current')
   const host = document.querySelector('[data-testid="continuous-reader"]')
@@ -195,6 +213,9 @@ const waitFor = async (page, test, timeout = 4000) => {
   const start = Date.now()
   let last
   while (Date.now() - start < timeout) { last = await look(page); if (test(last)) return last; await page.waitForTimeout(80) }
+  // Headless WebKit can hold a page busy for seconds right after Play: a look that returned past the deadline gets a
+  // second (the clock is stepped by `look`) to show what the page did once it could move again.
+  for (let i = 0; i < 10 && !test(last); i += 1) { await page.waitForTimeout(100); last = await look(page) }
   return last
 }
 /** Where the place is: ahead of (or at) `from` by at most `words` words in the same paragraph. */

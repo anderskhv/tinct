@@ -8,13 +8,16 @@ import { markInternal } from './lib/internalTraffic.cjs'
 const live = process.env.READER_LIVE === '1', origin = (process.env.TINCT_ORIGIN || 'https://tinct.app').replace(/\/+$/, '')
 const output = 'artifacts/book-transition'
 await fs.mkdir(output, { recursive: true })
-const bundled = await build({ stdin: { contents: "export { chunkNarrationText, narrationTextForParagraph, sha256Hex } from './src/narration/narrationCore'", resolveDir: process.cwd() },
+const bundled = await build({ stdin: { contents: "export { chunkNarrationText, narrationTextForParagraph, sha256Hex } from './src/narration/narrationCore'\nexport { editionChapterTitleCue } from './src/narration/chapterTitle'", resolveDir: process.cwd() },
   bundle: true, platform: 'node', format: 'esm', write: false })
-const { chunkNarrationText, narrationTextForParagraph, sha256Hex } = await import('data:text/javascript;base64,' + Buffer.from(bundled.outputFiles[0].text).toString('base64'))
+const { chunkNarrationText, narrationTextForParagraph, sha256Hex, editionChapterTitleCue } = await import('data:text/javascript;base64,' + Buffer.from(bundled.outputFiles[0].text).toString('base64'))
 const edition = JSON.parse(await fs.readFile('public/data/editions/bible-web-en.json', 'utf8'))
 const outgoing = edition.chapters.find(c => c.title === 'Ezra 10')
 const incoming = edition.chapters.find(c => c.title === 'Nehemiah 1')
 const cueText = 'You have completed Ezra. Next book: Nehemiah.'
+// The next chapter's title is read before its first paragraph (owner, 9 Dec 2026: "yes chapters should be read aloud").
+const titleText = editionChapterTitleCue('bible', edition.chapters, incoming.number, 'en')
+assert.equal(titleText, 'Nehemiah 1.')
 const results = []
 for (const [engine, type] of [['chromium', chromium], ['webkit', webkit]]) {
  const browser = await markInternal(await type.launch({ headless: true, ...(engine === 'chromium' ? { args: ['--mute-audio'] } : {}) }))
@@ -32,15 +35,16 @@ for (const [engine, type] of [['chromium', chromium], ['webkit', webkit]]) {
      const body = req.postDataJSON(); calls.push(body)
      assert.equal(body.bookId, 'bible'); assert.equal(body.editionKey, 'web-en')
      assert(calls.length < 100, 'bounded mocked preparation')
-     if (body.kind) { assert.equal(body.kind, 'book-transition'); assert.equal(body.chapter, outgoing.number); assert.equal(body.nextChapter, incoming.number) }
+     if (body.kind === 'chapter-title') assert.equal(body.chapter, incoming.number, 'Only the arriving chapter\'s title is read')
+     else if (body.kind) { assert.equal(body.kind, 'book-transition'); assert.equal(body.chapter, outgoing.number); assert.equal(body.nextChapter, incoming.number) }
      const chapter = edition.chapters.find(c => c.number === body.chapter)
      const paragraphs = await Promise.all(body.paragraphs.map(async item => {
-      const text = body.kind ? cueText : chapter.paragraphs[item.index]
+      const text = body.kind === 'chapter-title' ? titleText : body.kind ? cueText : chapter.paragraphs[item.index]
       if (!text) return { paragraph: item.index, status: 'failed', reason: 'unknown_paragraph' }
       const textHash = await sha256Hex(narrationTextForParagraph(text))
       if (item.textHash) assert.equal(item.textHash, textHash)
       const chunks = chunkNarrationText(text).map(c => ({ ...c, ready: true, duration: 4,
-       url: '/api/audio-file?fixture=' + (body.kind ? 'cue' : body.chapter + '-' + item.index) + '-' + c.index,
+       url: '/api/audio-file?fixture=' + (body.kind === 'chapter-title' ? 'title-' + body.chapter : body.kind ? 'cue' : body.chapter + '-' + item.index) + '-' + c.index,
        words: null }))
       return { paragraph: item.index, status: 'ready', textHash, chunkCount: chunks.length, readyChunks: chunks.length, chunks, duration: chunks.length * 4 }
      }))
@@ -96,12 +100,17 @@ for (const [engine, type] of [['chromium', chromium], ['webkit', webkit]]) {
    assert(Number(during.split(':')[0]) < outgoing.paragraphs.length, 'No synthetic reading position')
    await page.screenshot({ path: output + '/' + label + '-cue.png' })
    await page.evaluate(() => window.__finish())
+   // The arriving chapter's title is spoken first, on the same audio session, painting no word; then its text.
+   await page.waitForFunction(ch => document.querySelector('.lab')?.dataset.chapter === String(ch) && window.__audio?.src.includes('fixture=title-' + ch + '-'), incoming.number, { timeout: 30000 })
+   assert.equal(await page.locator('.lab-hearing-word.is-current').count(), 0, 'The spoken title paints no source word')
+   assert.equal(await page.evaluate(() => window.__audioCreates), 1, 'One audio session through cue, title and chapter')
+   await page.evaluate(() => window.__finish())
    await page.waitForFunction(ch => document.querySelector('.lab')?.dataset.chapter === String(ch) && window.__audio?.src.includes('fixture=' + ch + '-'), incoming.number, { timeout: 30000 })
    assert.equal(await page.getByTestId('lab-chapter-cover').count(), 0, 'Incoming book text is visible while listening')
    assert.equal(await page.evaluate(() => window.__audioCreates), 1)
    assert.deepEqual(errors, [])
    await page.screenshot({ path: output + '/' + label + '-next-book.png' })
-   results.push({ label, passed: true, announcement: cueText, nextChapter: incoming.number,
+   results.push({ label, passed: true, announcement: cueText, title: titleText, nextChapter: incoming.number,
     requests: calls.length, played: await page.evaluate(() => window.__played), generated: 0 })
    console.log('BOOK_TRANSITION ' + JSON.stringify(results.at(-1)))
    await context.tracing.stop()
