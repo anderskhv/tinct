@@ -143,7 +143,7 @@ describe('signed-out companion route', () => {
     const reserve = vi.fn(async () => false)
     const response = await handleLabChat(post({ companion: { intent: 'ask', context }, messages: [{ role: 'user', content: 'Who is Athena?' }] }), { ANTHROPIC_API_KEY: 'k' }, ctx().ctx, async () => true, reserve)
     expect(response.status).toBe(503)
-    expect(await response.json()).toEqual({ type: 'error', error: { type: 'ai_resting', message: 'AI is resting — try again later.' } })
+    expect(await response.json()).toEqual({ type: 'error', error: { type: 'ai_resting', message: 'Free AI for guests is used up for today. Sign in to keep going.', cause: 'guest_ceiling' } })
     expect(reserve).toHaveBeenCalledWith(expect.any(Number))
     expect(fetchMock).not.toHaveBeenCalled()
   })
