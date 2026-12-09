@@ -2,8 +2,9 @@ import type { QuizTurn } from '../../companion/companionRequest'
 import { NoteField } from '../notes/NoteField'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type MutableRefObject } from 'react'
 import type { LabAskTurn } from '../labAsk'
-import { isAiRestingError, LabChatError } from '../labCompanion'
+import { aiRefusalOfError, LabChatError } from '../labCompanion'
 import { LAB_COPY } from '../labCopy'
+import { LabGuestAiUsedUpLine } from '../LabAiUsageBar'
 import { useDraft, type DraftStore } from '../labDraftStore'
 import { layoutTrace } from '../labLayoutTrace'
 import { PHONE_CARD_BUSY_ATTR, PhoneAnswer, PhoneFollow, PhoneWait, type PhoneFollowProps } from './LabPhoneCard'
@@ -123,7 +124,7 @@ export function PhoneStreamAnswer({ request, onReady, plain = false }: { request
   const failedRef = useRef(failedText)
   failedRef.current = failedText
   const [answer, setAnswer] = useState('')
-  const [status, setStatus] = useState<'loading' | 'streaming' | 'ready' | 'error' | 'resting'>('loading')
+  const [status, setStatus] = useState<'loading' | 'streaming' | 'ready' | 'error' | 'resting' | 'guest'>('loading')
   const [attempt, setAttempt] = useState(0)
   const [failure, setFailure] = useState('')
   const requestRef = useRef(request)
@@ -136,13 +137,14 @@ export function PhoneStreamAnswer({ request, onReady, plain = false }: { request
     void requestRef.current(text => { if (active && text) { setAnswer(text); setStatus('streaming') } }).then(text => {
       if (!active) return
       setAnswer(text); setStatus('ready'); readyRef.current?.(text)
-    }).catch(error => { if (active) { setFailure(error instanceof LabChatError ? error.message : failedRef.current); setStatus(isAiRestingError(error) ? 'resting' : 'error') } })
+    }).catch(error => { if (active) { setFailure(error instanceof LabChatError ? error.message : failedRef.current); const refusal = aiRefusalOfError(error); setStatus(refusal === 'resting' || refusal === 'guest' ? refusal : 'error') } })
     return () => { active = false }
   }, [attempt])
   return (
     <div className="lab-pcard-stream" data-state={status} data-testid="lab-phone-card-stream" aria-live="polite" aria-busy={status === 'loading' || status === 'streaming'}>
       {answer ? <PhoneAnswer text={answer} plain={plain} /> : status === 'loading' ? <PhoneWait /> : null}
       {status === 'resting' && <p className="lab-pcard-status">{LAB_COPY.aiResting}</p>}
+      {status === 'guest' && <LabGuestAiUsedUpLine className="lab-pcard-status" testId="lab-phone-card-guest" />}
       {status === 'error' && <p className="lab-pcard-status">{failure} <button type="button" className="lab-pcard-link" data-testid="lab-phone-card-retry" onClick={() => setAttempt(value => value + 1)}>{t('card.retry')}</button></p>}
     </div>
   )
