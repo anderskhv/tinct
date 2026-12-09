@@ -356,7 +356,7 @@
   white-space: pre-wrap;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input:empty::before { content: attr(data-placeholder); color: var(--nr-placeholder); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tools { display: flex; align-items: center; gap: 16px; height: 18px; margin-top: 26px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tools { display: flex; align-items: center; gap: 16px; height: 18px; margin-top: 26px; font: 700 13.5px var(--nr-font-ui); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tool {
   appearance: none;
   margin: 0;
