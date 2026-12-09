@@ -14,7 +14,7 @@ Format as in `../QUESTIONS.md`. Numbered Q-S5-nn so they do not collide with oth
 - Slice / frames: S5 · F168, F169, F170, F250, F251
 - What was unclear: the steps of these frames open the t menu (`nr-panel` `data-panel="t"`) and press its row `nr-menu-row` `data-row="audio-settings"`. The new t menu is S2's (NrTMenu), built in parallel and not on this branch.
 - What the package says: `build/STATE-PAGE.md` § 6; S2's prep plan (on the S2 branch, not this one).
-- What I chose: a stand-in. Production's `LabSuperMenu` takes `nrIds` (true only with the switch on) and then answers to `nr-panel`/`data-panel="t"` and `nr-menu-row`/`data-row`. Nothing changes with the switch off. When S2's NrTMenu is merged in bundle B, drop the `nrIds` prop and its two attributes (S2's menu carries the same ids).
+- What I chose: a stand-in. Production's `LabSuperMenu` takes `nrIds` (true only with the switch on) and then answers to `nr-panel`/`data-panel="t"` and `nr-menu-row`/`data-row`. Nothing changes with the switch off. When S2's NrTMenu is merged in bundle B, drop the `nrIds` prop and its two attributes (S2's menu carries the same ids). **Resolved:** S2 merged (54e150c282); the stand-in is dropped and S2's t menu leads to Audio settings.
 - Why: README § 5 step 4; the frames judge the Audio settings panel, not the menu.
 - Cost to change later: small
 
