@@ -68,7 +68,7 @@ export function NrAudioSettings(props: NrAudioSettingsProps) {
   }, [])
   const body: ReactNode = <div ref={ref} className="nr-audio-settings">
     <div className="nr-audio-head">
-      <button type="button" className="nr-audio-back" data-testid="nr-panel-back" aria-label={t('menu.audioSettings')} onClick={props.onBack}>←</button>
+      <button type="button" className="nr-audio-back" data-testid="nr-panel-back" aria-label={t('top.backTo', { place: t('menu.name') })} onClick={props.onBack}>←</button>
       <h2 className="nr-audio-title" data-testid="nr-panel-title">{t('menu.audioSettings')}</h2>
       <button type="button" className="nr-audio-close" data-testid="nr-panel-close" aria-label={t('sheet.close')} onClick={props.onClose}>×</button>
     </div>

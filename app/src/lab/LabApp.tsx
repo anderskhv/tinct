@@ -585,6 +585,9 @@ function privateLibraryDestination(destination: string, enabled: boolean): strin
 
 /** How far the reader scrolls on before the highlight menu goes (LabApp's selection menu). */
 
+/** The new reader: how long a ribbon line with no link stays (NEW-BEHAVIOUR.md N-47, designer default). */
+const NR_LINE_LEAVES_MS = 6000
+
 export function LabApp({ pathname, search, online, source, authToken, userBook, marginPhone: marginPhoneRequested = false, sharedReader = false, newReader = false, legacyOwnEpubItems, ownNotebookRecovery, ownCardController }: LabAppProps) {
   const path = pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/reader')
   const layoutOverride = labLayoutOverride(path, search ?? (typeof window !== 'undefined' ? window.location.search : ''))
@@ -3973,6 +3976,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // book. Never set with the switch off.
   const [nrTrialLine, setNrTrialLine] = useState(false)
   const [nrBookEnded, setNrBookEnded] = useState(false)
+  // "listen to the original" (N-47): the edition it switched to, and the text it switched from.
+  const nrPlayAfterSwitchRef = useRef<{ edition: string; paragraphs: unknown } | null>(null)
   useEffect(() => { setNrBookEnded(false) }, [book.bookId, book.chapterNumber])
   useEffect(() => { if (listen.playing) { setNrTrialLine(false); setNrBookEnded(false) } }, [listen.playing])
   const audioBarActive = showPhoneChrome
@@ -8010,6 +8015,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       return { kind: 'unavailable', text: ui('nr.ribbon.noEditionAudio'), actions: original ? [{ kind: 'original', label: ui('nr.ribbon.listenOriginal'), onPress: () => {
         setAudioUnavailableNotice(false)
         listen.dismissNarration()
+        // Production's edition switch, which keeps the place, then Play once the original's text has arrived (N-47).
+        nrPlayAfterSwitchRef.current = { edition: original.key, paragraphs: book.paragraphs }
         sheetPrefs(labPrefsForMainEdition(prefs, original.key, book.bookId || 'bible', bookEditions, getBook(book.bookId || 'bible')?.year))
       } }] : undefined }
     }
@@ -8030,6 +8037,32 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     return null
   })()
+  // "listen to the original" (N-47): Play once the switched edition's text is the page's.
+  useEffect(() => {
+    const pending = nrPlayAfterSwitchRef.current
+    if (!pending || prefs.primaryEdition !== pending.edition || book.paragraphs === pending.paragraphs) return
+    nrPlayAfterSwitchRef.current = null
+    const timer = window.setTimeout(() => startHearingRef.current(), 0)
+    return () => window.clearTimeout(timer)
+  }, [prefs.primaryEdition, book.paragraphs])
+  // A line with no link leaves after 6 s or on the next tap on the page (N-47, designer default).
+  const nrLineLeaves = !!nrRibbonMessage && !nrRibbonMessage.actions?.length && (nrRibbonMessage.kind === 'error' || nrRibbonMessage.kind === 'unavailable')
+  const nrLeaveLineRef = useRef<() => void>(() => {})
+  nrLeaveLineRef.current = () => {
+    if (nrNarrationError) listen.dismissNarration()
+    setAudioUnavailableNotice(false)
+  }
+  useEffect(() => {
+    if (!nrLineLeaves) return
+    const timer = window.setTimeout(() => nrLeaveLineRef.current(), NR_LINE_LEAVES_MS)
+    const tap = (event: PointerEvent) => {
+      const target = event.target instanceof Element ? event.target : null
+      if (target?.closest('[data-testid="nr-ribbon"], [data-testid="nr-header"]')) return
+      nrLeaveLineRef.current()
+    }
+    document.addEventListener('pointerdown', tap, true)
+    return () => { window.clearTimeout(timer); document.removeEventListener('pointerdown', tap, true) }
+  }, [nrLineLeaves])
   const nrNarratedTitle = book.chapters.find(chapter => chapter.number === listenSource.chapterNumber)?.title ?? book.chapterTitle
   const nrRibbon = nr && nrRibbonUp ? <nr.NrRibbon
     layout={nrLayout}
@@ -8043,7 +8076,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       min: 0,
       max: Math.max(1, Math.round(listen.chapterDuration)),
       now: Math.round(listen.chapterTime),
-      text: `${Math.round(listen.chapterTime)} of ${Math.round(listen.chapterDuration)} seconds${listen.chapterDurationEstimated ? ', estimated total' : ''}`,
+      // Said as the ribbon shows it ("2:28 / 14:12"), so it needs no words in any language.
+      text: nr.chapterTimeText(listen.chapterTime, listen.chapterDuration, listen.chapterDurationEstimated) ?? '',
       onSeek: fraction => listen.seekChapter(Math.max(0, Math.min(1, fraction)) * listen.chapterDuration),
       onKey: key => listen.seekChapter(key === 'ArrowLeft' ? Math.max(0, listen.chapterTime - (showPhoneChrome ? 15 : 30)) : Math.min(listen.chapterDuration, listen.chapterTime + (showPhoneChrome ? 15 : 30))),
     }}

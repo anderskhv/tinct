@@ -54,7 +54,7 @@
   bottom: 0;
   height: 58px;
   background: linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
-  box-shadow: 0 -1px 0 rgba(0, 0, 0, .08);
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, .08); /* the hairline over the ribbon in F213 (measured; no token) */
 }
 [data-new-reader="1"] .nr-ribbon.is-margin .nr-ribbon-row,
 [data-new-reader="1"] .nr-ribbon.is-sideways .nr-ribbon-row { inset: 0; padding: 0 26px 0 30px; gap: 10px; }
@@ -229,6 +229,8 @@
   color: var(--nr-on-cloth);
 }
 [data-new-reader="1"] .nr-ribbon-replay-icon { display: inline-block; vertical-align: -1px; margin-right: 6px; }
+/* "↺ replay": the underline runs under the icon too, as F237, F242 and F247 draw it. */
+[data-new-reader="1"] .nr-ribbon .nr-ribbon-link[data-action="replay"] { text-decoration: none; padding-bottom: 3px; border-bottom: 1px solid var(--nr-on-cloth-3); }
 [data-new-reader="1"] .nr-ribbon-arrow { display: inline-block; vertical-align: -1px; margin-left: 7px; }
 /* The phone: the line centred, wrapping; the end of the book has no skips (F247). */
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-line {
@@ -265,7 +267,7 @@
   text-align: left;
   cursor: pointer;
 }
-[data-new-reader="1"] .nr-audio-head { display: flex; align-items: center; gap: 10px; padding: 13px 20px 9px; border-bottom: 1px solid rgba(106, 98, 86, .16); }
+[data-new-reader="1"] .nr-audio-head { display: flex; align-items: center; gap: 10px; padding: 13px 20px 9px; border-bottom: 1px solid var(--nr-head-line); }
 [data-new-reader="1"] .nr-audio-settings .nr-audio-back { font: 20px/1 var(--nr-font-ui); color: var(--nr-ink); margin-right: 2px; }
 [data-new-reader="1"] .nr-audio-title { margin: 0; font: 500 22px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
 [data-new-reader="1"] .nr-audio-settings .nr-audio-close { margin-left: auto; font: 18px var(--nr-font-ui); color: var(--nr-meta); }
@@ -277,7 +279,7 @@
   width: 100%;
   min-height: 46px;
   padding: 6px 0;
-  border-bottom: 1px solid rgba(106, 98, 86, .12);
+  border-bottom: 1px solid var(--nr-row-line);
 }
 [data-new-reader="1"] .nr-audio-row-text { display: grid; gap: 1px; }
 [data-new-reader="1"] .nr-audio-row-label { font-size: 15px; color: var(--nr-ink); }
@@ -303,17 +305,17 @@
   margin-top: 4px;
   background: linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
   border-radius: 10px;
-  color: #d9d3c2;
+  color: var(--nr-on-cloth);
 }
 [data-new-reader="1"] .nr-audio-settings .nr-speed-list .nr-speed-option {
   position: relative;
   display: block;
   padding: 2px 0 2px 44px;
   font: 400 15px/1.45 var(--nr-font-book);
-  color: rgba(217, 211, 194, .7);
+  color: var(--nr-on-cloth-2);
   font-variant-numeric: lining-nums;
 }
-[data-new-reader="1"] .nr-audio-settings .nr-speed-list .nr-speed-option.is-on { color: #f3eee2; }
+[data-new-reader="1"] .nr-audio-settings .nr-speed-list .nr-speed-option.is-on { color: var(--nr-on-cloth); }
 [data-new-reader="1"] .nr-speed-list .nr-speed-option em { position: absolute; left: 24px; font-style: normal; font-size: 13px; }
 [data-new-reader="1"] .nr-audio-note { margin: 12px 0 10px; font: 13px/1.45 var(--nr-font-ui); color: var(--nr-meta); }
 /* The phone: a tool sheet (measurements.md § 3), as tall as its rows up to the tallest the package draws (F170, top at y 165);
@@ -329,7 +331,7 @@
   flex-direction: column;
   background: var(--nr-sheet);
   border-radius: 22px 22px 0 0;
-  box-shadow: 0 -8px 30px rgba(0, 0, 0, .18);
+  box-shadow: var(--nr-sh-sheet);
   overflow: hidden;
   padding-bottom: 26px;
   color: var(--nr-ink);
@@ -342,3 +344,9 @@
 [data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel[data-panel="audio-settings"]:not(.is-phone-sheet)) .nr-header.is-desktop .nr-header-t { color: var(--nr-chrome-open); }
 /* The phone ■ stands where the ▶'s triangle stood (F231, F249: its centre 3 px right of the glyph box's centre). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-play[data-state="stop"] svg { transform: translateX(3px); }
+/* The end of the book in the margin reader (F237): the last sheet runs on as blank paper 266 px under its end line,
+   then the desk shows, so the reader can scroll the end up into the window (measured on F237; no rule gives it). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:has(.nr-end[data-book-end="true"]) {
+  padding-bottom: 274px;
+  border-bottom: 206px solid transparent;
+}

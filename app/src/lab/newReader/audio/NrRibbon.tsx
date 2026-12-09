@@ -135,7 +135,7 @@ export function NrRibbon(props: NrRibbonProps) {
     {props.narration}<span className="nr-ribbon-gap"> </span><i className="nr-ribbon-dot">·</i><span className="nr-ribbon-gap"> </span><span className="nr-ribbon-chapter">{props.chapter}</span>
   </span>
   const track = <span className="nr-ribbon-track" role="slider" tabIndex={0}
-    aria-label={t('nr.ribbon.scrubber')} aria-valuemin={props.slider.min} aria-valuemax={props.slider.max} aria-valuenow={props.slider.now}
+    aria-label={t('foot.chapterPosition')} aria-valuemin={props.slider.min} aria-valuemax={props.slider.max} aria-valuenow={props.slider.now}
     aria-valuetext={props.slider.text}
     onPointerDown={event => {
       const rect = event.currentTarget.getBoundingClientRect()

@@ -17,8 +17,6 @@ export const NR_COPY_S5 = {
   // The skips' accessible names (DESIGN-RULES.md 13.1, 17.2): 30 s on the desktop, 15 s on the phone.
   'nr.ribbon.skipBack': { en: 'Skip back', da: 'Spring tilbage' },
   'nr.ribbon.skipForward': { en: 'Skip forward', da: 'Spring frem' },
-  // The scrubber's name (production's slider: "Chapter position").
-  'nr.ribbon.scrubber': { en: 'Scrubber', da: 'Placering i kapitlet' },
   // In place of label, scrubber and time while the view is off the voice (N-44; F233).
   'nr.ribbon.backToVoice': { en: 'Back to the voice', da: 'Tilbage til stemmen' },
   // The end of the book (DESIGN-RULES.md 13.4a; N-46; F237, F242, F247).

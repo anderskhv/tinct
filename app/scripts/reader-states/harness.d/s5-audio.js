@@ -8,8 +8,8 @@
  * 1. The narration answer, clip by clip. Every sentence group (chunk) of every paragraph gets its own address
  *    (`/__state/audio/silence.wav?nrclip=<n>`) and its own place on one chapter clock, so the media stub knows which
  *    clip an element plays. The words are timed as § 4 says (every word the same length, the chapter's duration over
- *    its words); production's narration does not read the chapter title, so the clock starts with a lead of silence
- *    as long as the title's words, and the word at `at` still starts at `time`, and the chapter still lasts `duration`.
+ *    its words); production's narration does not read the chapter title, so the clock starts at the chapter's first
+ *    word, the word at `at` still starts at `time`, and the chapter still lasts `duration`.
  * 2. The media clock. harness.js gives every element a clock that never moves. Here an element that plays a clip runs
  *    at once to the fixture's moment: a clip that ends before `time` plays to its end (its `ended` fires, so the
  *    reader goes on to the next clip as it does in production), and the clip that holds `time` stops there and stays
@@ -27,6 +27,15 @@
   if (!audio) return
   // The old reader's states (`newReader: false`, the baseline of COMPARE.md § 8) keep harness.js's audio as it was.
   if (H.state.newReader === false) return
+  // A ribbon line with no link leaves after 6 s (N-47; LabApp NR_LINE_LEAVES_MS). The state holds the moment the line
+  // shows, so that one timer never runs out (F262, F266).
+  if (audio.status === 'error') {
+    var nativeTimeout = window.setTimeout
+    window.setTimeout = function (fn, ms) {
+      if (ms === 6000) return 0
+      return nativeTimeout.apply(window, arguments)
+    }
+  }
   var R = H.resolved || {}
 
   // The speed the fixture names (`audio.speed`): production keeps it in the reader's preferences (labPrefs.ts audioSpeed).

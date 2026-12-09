@@ -59,7 +59,7 @@ Format as in `../QUESTIONS.md`. Numbered Q-S5-nn so they do not collide with oth
 ## Q-S5-08 — Accessible names of the ribbon
 - Slice / frames: S5 · F213 and every ribbon
 - What was unclear: the package names only R-181's states; the copy test asks every `nr.` row to be a string of the package's lists.
-- What I chose: disc `top.play` / `top.pause` / `top.cancelAudio` (production); skips "Skip back" / "Skip forward" (R-136's words); scrubber "Scrubber" with production's `aria-valuetext`; speed chip "Speed 1.25×"; settings icon `menu.audioSettings`; header ■ "Stop"; the daily limit line's name production's full sentence.
+- What I chose: disc `top.play` / `top.pause` / `top.cancelAudio` (production); skips "Skip back" / "Skip forward" (R-136's words); scrubber production's name `foot.chapterPosition` ("Chapter position" / "Sted i kapitlet"), its `aria-valuetext` the time as the ribbon shows it ("2:28 / 14:12", no words to translate); the panel's ← "Back to Menu" (`top.backTo`); speed chip "Speed 1.25×"; settings icon `menu.audioSettings`; header ■ "Stop"; the daily limit line's name production's full sentence.
 - Why: README § 5 steps 1, 3.
 - Cost to change later: small
 
