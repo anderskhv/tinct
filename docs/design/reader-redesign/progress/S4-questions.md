@@ -139,6 +139,16 @@ Entries for `QUESTIONS.md`, to be merged at release. Format as `QUESTIONS.md`. P
 - What I chose: unchanged (no fade under a note card), so the S3 frame that passes keeps passing; F077, F078, F083 report the fade check failing. For the owner: say whether a note card fades the page; the change is one selector in `ai/cards/cards.css`.
 - Cost to change later: small
 
+## Q-S4-34 — Prepared checks that contradict the errata or an earlier slice's frame (F018, F022, F135, F275, F277), not edited
+- Slice / frames: S4 · F018, F022 (built in S1), F135 (built in S2), F275, F277
+- What was unclear:
+  - F018 checks a lit top bar (back arrow, edition at their lit places) while also asserting `data-quiet="true"`; ERRATA (F018, rule 6.8, M-09) says the margin reader's bar fades while reading, as built.
+  - F022 checks the quiet title at x 592.25; S1's F023, judged and passing in S1, checks the same quiet line at x 600.5 (centred on the window). Both cannot pass; S1's measure stands. F022 also counts the hidden edition part as present (it fades to 0 and stays where a click finds it, as S1 built).
+  - F135 checks the foot as "The Counterpane · 34% of chapter"; S2 decided the foot keeps "34% of chapter" with a panel open (Q-S2-05), and S2's F112, F115, F129 and F142 check exactly that.
+  - F275, F277 check "the answer" (`nr-card-answer`) as the guest's kept question; the frames draw that question typed in the field, which a check cannot read (prep Q-S4-13).
+- What I chose: the build follows the errata and the slices' decisions; the checks are not edited (owner approval needed). Proposed: F018 drops the lit-bar boxes; F022's title box becomes x 600.5 and its edition count check goes; F135's progress text becomes "34% of chapter"; F275 and F277 drop "the answer".
+- Cost to change later: small
+
 # Part b's questions (from S4b-questions.md)
 
 ## Q-S4b-1 — Owner rulings carried: bundled releases, Danish
