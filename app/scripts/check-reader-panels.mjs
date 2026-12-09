@@ -28,6 +28,9 @@ const AUDIO_MANIFEST_FIXTURES = { 'antigone/modern-en/ch1/manifest.json': 'scrip
 const visibleText = (page, last) => page && !page.isClosed()
   ? page.locator('body').innerText({ timeout: 5000 }).then(text => text.slice(-last), error => `(page text unavailable: ${error.message.split('\n')[0]})`)
   : Promise.resolve('(page closed)')
+// A boot's budget, navigation included (boot), and how long a navigation may go without its document committing
+// before it is requested once more.
+const BOOT_MS = 55000, BOOT_COMMIT_MS = 15000
 const sse = text => 'data: ' + JSON.stringify({ type: 'content_block_delta', delta: { type: 'text_delta', text } }) + '\n\ndata: {"type":"message_stop"}\n\n'
 
 
@@ -117,11 +120,21 @@ async function boot(browser, phone, bookId='bible', edition='kjv-en', chapterNum
   // Phone keeps its familiar paged Read/Compare surface.
   const tracker = trackPending(page)
   const pending = tracker.pending
+  // One budget for the whole boot, ending on the reader's own ready flag (data-reader-ready). The navigation used to
+  // inherit the page's 10 s action timeout and wait for DOMContentLoaded, which waits for every static chunk of the
+  // entry module: a browser connection to the edge that stalled for 10 s failed the boot although the 45 s ready wait
+  // had not begun, and the reader was up moments later (deploys of 2 Dec 2026, #962 and #954, passed only on retry;
+  // #997 rolled back on 9 Dec, the same stall failing another of this script's ~40 boots in the retry). A document
+  // that has not even committed after 15 s (no reader code has run) is requested once more, as a reader would reload.
+  const url = origin + (phone ? '/reader?layout=phone' : '/reader?view=two-page') + (fixture.sharedReader ? '&sharedReader=1' : '')
+  const started = Date.now(), left = () => Math.max(1000, BOOT_MS - (Date.now() - started))
+  let navigations = 0
+  const navigate = () => { navigations++; return page.goto(url, {waitUntil:'commit', timeout:Math.min(BOOT_COMMIT_MS, left())}) }
   try {
-  await page.goto(origin + (phone ? '/reader?layout=phone' : '/reader?view=two-page') + (fixture.sharedReader ? '&sharedReader=1' : ''), {waitUntil:'domcontentloaded'})
-  await page.waitForFunction(()=>document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady==='true',null,{timeout:45000})
+  await navigate().catch(error => { if (error.name !== 'TimeoutError' || page.url() !== 'about:blank') throw error; return navigate() })
+  await page.waitForFunction(()=>document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady==='true',null,{timeout:left()})
   } catch(error) {
-    const diagnostic={bookId,edition,chapterNumber,phone,url:page.url(),pending:[...pending.keys()].map(request=>({url:request.url(),resourceType:request.resourceType()})),probes:await probeStalled(pending),errors,networkFailures,warnings:warnings.slice(-8),ui:await visibleText(page,3500)}
+    const diagnostic={bookId,edition,chapterNumber,phone,url:page.url(),cause:String(error.message).split('\n')[0],ms:Date.now()-started,navigations,pending:[...pending.keys()].map(request=>({url:request.url(),resourceType:request.resourceType()})),probes:await probeStalled(pending),errors,networkFailures,warnings:warnings.slice(-8),ui:await visibleText(page,3500)}
     await page.screenshot({path:output+'/boot-failure-'+bookId+'-'+chapterNumber+'-'+Date.now()+'.png'}).catch(()=>{})
     await context.close()
     throw new Error('Reader boot failed: '+JSON.stringify(diagnostic),{cause:error})
@@ -1143,7 +1156,8 @@ async function libraryContinueKeepsPage(engine,name,phone) {
     const start=await where()
     assert.notEqual(start,opened,'the fixture actually advanced before its Library round trips')
     for(let round=1;round<=2;round++){
-      await page.goto(origin+'/library',{waitUntil:'domcontentloaded'})
+      // Not the page's 10 s action timeout: a stalled edge connection failed this on 2 Dec 2026 (#954).
+      await page.goto(origin+'/library',{waitUntil:'domcontentloaded',timeout:30000})
       await page.locator('#rt-continue').waitFor({state:'visible',timeout:30000})
       await page.waitForTimeout(1000)
       // Continue prepares a handoff asynchronously. Wait for the actual reader
