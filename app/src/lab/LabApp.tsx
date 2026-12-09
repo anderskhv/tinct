@@ -6352,7 +6352,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrFindingReady = nrPageLaidOut && nrWaited && initialResolving
   // The new reader's marking (slice S3) is asked for once the reader is ready (V3; newReaderMarkingSeam.ts).
   const nrAskMarking = !!nr && (readerReady || nrFindingReady) && selectionActions !== 'unknown'
-  useEffect(() => { if (nrAskMarking) void loadNewReaderMarking() }, [nrAskMarking])
+  // It waits a moment past the first page and then for an idle main thread, so its parse and the redraw it causes do
+  // not land on the frames right after the reader says ready. The root says data-nr-marking="loading" meanwhile.
+  useEffect(() => {
+    if (!nrAskMarking || newReaderMarkingSettled()) return
+    let idle = 0
+    const idleWindow = window as Window & { requestIdleCallback?: (run: () => void, options?: { timeout: number }) => number, cancelIdleCallback?: (handle: number) => void }
+    const timer = window.setTimeout(() => {
+      if (idleWindow.requestIdleCallback) idle = idleWindow.requestIdleCallback(() => { idle = 0; void loadNewReaderMarking() }, { timeout: 500 })
+      else void loadNewReaderMarking()
+    }, 200)
+    return () => { window.clearTimeout(timer); if (idle) idleWindow.cancelIdleCallback?.(idle) }
+  }, [nrAskMarking])
   // The account's place, once its chapter is on screen and settled: landed,
   // the watch ends; on another page (a stale map, a reflow), restore it again.
   // The reader acting first ends the watch: their page is the place.
