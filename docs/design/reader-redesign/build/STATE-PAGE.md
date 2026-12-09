@@ -405,6 +405,7 @@ Fixtures and assertions find things by `data-testid`. The new reader's ids start
 | `nr-title-page`, `nr-edition-pill`, `nr-difficulty`, `nr-end-page` | Title page and The End |
 | `nr-notice` with `data-notice="<name>"` (`late-place`, `finding-place`, `guest-limit`, `offline`, `copied`, `removed`, `no-speech`, …) | Any one-line notice (limits, errors, "finding your place") |
 | `nr-modern-wait`, `nr-modern-original`, `nr-modern-ready`, `nr-modern-switch` | The page that stands in for a page of Modern English not yet written (F298, F299) and its action "read the original meanwhile"; the line "modern english is ready · switch" (it stands inside `nr-progress`, in the place of the progress text; F300) and its action "switch" |
+| `nr-selection-ask`, `nr-selection-explain`, `nr-selection-simplify`, `nr-selection-more`, `nr-selection-highlight` (the highlighter of a new selection, desktop), `nr-selection-color-<gold \| rose \| sage \| sky \| lavender>`, `nr-selection-note`, `nr-selection-remove`, `nr-tooltip`; `nr-more-row` with `data-row="evaluate" \| "counterpoint" \| "copy" \| "share-image" \| "define" \| "show-page"` and inside it `nr-more-label`, `nr-more-hint`, `nr-more-ast`; `nr-more-title`, `nr-more-quote`, `nr-close`, `nr-scrim`; `nr-card-label`, `nr-card-number`, `nr-card-grip`, `nr-card-minimise`, `nr-note-tool` with `data-tool="bold" \| "italic" \| "list" \| "ask"`; `nr-share-title`, `nr-share-card-head`, `nr-share-card-context`, `nr-share-card-passage`, `nr-share-card-foot`, `nr-share-option` with `data-option="context" \| "highlight" \| "tagline"` and `aria-checked`, `nr-share-option-label`, `nr-share-tick`, `nr-share-action` with `data-action="share" \| "copy" \| "download"`; `nr-notes-count`, `nr-notes-chapter` with `data-chapter` and `aria-expanded`, `nr-notes-chapter-title`, `nr-notes-chapter-count`, `nr-notes-more`, `nr-entry`, `nr-entry-page`, `nr-entry-remove`, `nr-notes-other-edition`, `nr-notes-show-other`, `nr-notice-action` | Slice S3 (added in its pull request, as this section allows): the selection bar's parts, More, the note card's parts, the share sheet, and the notes list's parts. A scrim is not a part over the page (`COMPARE.md` § 5, rule 6); `nr-tooltip` is |
 
 Three attributes tell the compare script how to treat a region (`COMPARE.md` § 5):
 
@@ -417,7 +418,7 @@ Three attributes tell the compare script how to treat a region (`COMPARE.md` § 
 ### Parts that lie over the page
 
 <!-- over-page:start -->
-`nr-header`, `nr-progress`, `nr-panel`, `nr-card`, `nr-more`, `nr-selection-bar`, `nr-ribbon`, `nr-talk`, `nr-chat`, `nr-notice`, `nr-speed-tray`
+`nr-header`, `nr-progress`, `nr-panel`, `nr-card`, `nr-more`, `nr-selection-bar`, `nr-ribbon`, `nr-talk`, `nr-chat`, `nr-notice`, `nr-speed-tray`, `nr-tooltip`
 <!-- over-page:end -->
 
 These parts are drawn over the page, not in it. `compare.cjs` reads the ids between the two marker comments: where a visible element with one of these ids lies over a book-text region, that part of the region is compared to the pixel like the rest of the screen (`COMPARE.md` § 5, difference 2). The test id goes on the element that draws the part's surface, never on an invisible wrapper round it. When you add a test id for a new part that lies over the page (a tray, a menu, a dialog), add it between the markers in the same PR.

@@ -9,6 +9,7 @@
  */
 import { createContext, useContext } from 'react'
 import type { NrCoreModule, NrSeam } from './newReader/core/seam'
+import { loadNewReaderMarking } from './newReaderMarkingSeam'
 import type { NrPanelsModule } from './newReader/panels'
 
 /** The new reader's seam for the open book; `null` whenever the switch is off. */
@@ -32,8 +33,10 @@ export function loadNewReaderCore(): Promise<NrCoreModule | null> {
     // S2) load beside them too; a failed panel load leaves today's panels.
     const initials = import('./newReader/initials/initials.json').catch(() => null)
     const panels = import('./newReader/panels').catch(() => null)
+    // The marking (slice S3, newReaderMarkingSeam.ts) beside it too.
+    const marking = loadNewReaderMarking()
     loading = import('./newReader/core')
-      .then(async module => { await initials; await module.prepareNewReaderCore(); loadedPanels = await panels; loadedCore = module; return module })
+      .then(async module => { await initials; await Promise.all([module.prepareNewReaderCore(), marking]); loadedPanels = await panels; loadedCore = module; return module })
       .catch(() => null)
   }
   return loading

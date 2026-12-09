@@ -55,6 +55,8 @@ export interface NrSeam {
   quizAtEnd?: boolean
   /** S7: a block drawn before the chapter head (a part's title, a biblical book's half-title). */
   headBefore?: (chapterNumber: number, measuring: boolean) => ReactNode
+  /** S3: the saved mark whose card is open (its passage is drawn "on"), or null. */
+  openMarkId?: string | null
 }
 
 /** The props production's chapter heading takes (LabChapterHeading.tsx); the new head takes the same. */
