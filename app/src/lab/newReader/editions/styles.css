@@ -148,52 +148,6 @@
 /* The ready line is a little taller than the progress figures it replaces: 21.75px, centred where they stand (F300). */
 [data-new-reader="1"] .nr-foot.is-desktop:has(.nr-modern-ready) { height: 21.75px; margin-top: -3.75px; align-items: center; }
 
-/* ── The edition panel (STATES.md F295; the reference's .hang.edp8 rows) ─────────────────────────────────────────── */
-[data-new-reader="1"] .nr-scrim.is-panel {
-  position: fixed;
-  left: 0;
-  right: 0;
-  top: var(--nr-header-h);
-  bottom: 0;
-  z-index: 39;
-  background: var(--nr-scrim-panel);
-}
-[data-new-reader="1"] .nr-edition-panel { padding: 8px 0 10px; font: 400 15px / 1.4 var(--nr-font-ui); }
-[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-edition-row {
-  appearance: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 62px;
-  margin: 0;
-  padding: 6px 0;
-  border: 0;
-  border-bottom: 1px solid rgba(106,98,86,.12);
-  border-radius: 0;
-  background: none;
-  color: var(--nr-ink);
-  text-align: left;
-  cursor: pointer;
-  font: inherit;
-}
-[data-new-reader="1"] .nr-edition-text { display: grid; gap: 1px; }
-[data-new-reader="1"] .nr-edition-label { font: 400 17px var(--nr-font-book); letter-spacing: .1em; font-variant: small-caps; text-transform: lowercase; color: var(--nr-ink); }
-[data-new-reader="1"] .nr-difficulty { font: 400 13px var(--nr-font-book); letter-spacing: .12em; font-variant: small-caps; text-transform: lowercase; color: var(--nr-meta); }
-[data-new-reader="1"] .nr-edition-tick { margin-left: auto; width: 18px; flex: none; text-align: right; color: var(--nr-accent); font-size: 16px; }
-[data-new-reader="1"] .nr-edition-note { margin: 6px 18px 0; font: italic 400 13px / 1.45 var(--nr-font-ui); color: var(--nr-meta); }
-[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-edition-row:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: -2px; }
-/* While a desktop panel is open the bar is the panel's paper: its controls read #4a443a at .55, the open one in ink
-   (measurements.md "Desktop header", F112/F111). Written here for the edition panel; S2's panels share it. */
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-dot, .nr-header-chapter, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t) {
-  color: var(--nr-chrome-open);
-  opacity: .55;
-}
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop :is(.nr-header-play) { opacity: 1; }
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel.is-desktop) .nr-header.is-desktop [aria-expanded="true"] { color: var(--nr-ink); opacity: 1; }
-/* Open, the edition part stands against the chapter: the frame draws no room between them (F295). */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-edition[aria-expanded="true"] { margin-left: 0; }
-
 /* ── A reader's own PDF (N-63; F332): the source line in the primer line's place ──────────────────────────────── */
 [data-new-reader="1"] .nr-pdf-source {
   margin: calc(14px * var(--u) * var(--nr-scale)) 0 0;
@@ -422,101 +376,6 @@
 [data-new-reader="1"] .nr-half-title .nr-half-title-primer .nr-ast { display: block; margin: 0 0 16px; font-size: 1.5em; }
 
 
-/* ── The Bible's contents, one level per view (DESIGN-RULES.md 10.1, 10.5; STATES.md F117–F127; the reference's
-   `.crumb`, `.bhead`, `.thead`, `.grow`, `.brow`, `.crow`, `.nextg`) ── */
-[data-new-reader="1"] .nr-bc-crumb {
-  display: flex; align-items: baseline; box-sizing: border-box; height: 42px; padding: 0 24px 0 34px;
-  border-bottom: 1px solid var(--nr-panel-line);
-  font: 400 14px/42px var(--nr-font-ui); letter-spacing: 0; white-space: nowrap; overflow: hidden;
-}
-[data-new-reader="1"] .nr-bc-crumb-item { display: inline-flex; align-items: baseline; }
-[data-new-reader="1"] .nr-bc-crumb-item > i { font-style: normal; color: var(--nr-meta); margin: 0 .6em; opacity: .8; }
-/* The way down in meta grey, the last crumb in ink; no teal, no underline, no small caps (F120 change 2). */
-[data-new-reader="1"] .lab .nr-bc-crumb-link { font: inherit; letter-spacing: inherit; color: var(--nr-meta); text-decoration: none; font-variant-caps: normal; }
-[data-new-reader="1"] .lab .nr-bc-crumb-link.is-here { color: var(--nr-ink); font-size: 15px; }
-[data-new-reader="1"] .lab .nr-bc-place { margin-left: auto; font: 400 14px var(--nr-font-ui); letter-spacing: 0; color: var(--nr-chrome-paper); }
-[data-new-reader="1"] .nr-bc-place b { font-weight: 400; color: inherit; }
-[data-new-reader="1"] .nr-bc-head {
-  display: flex; align-items: baseline; gap: 14px; box-sizing: border-box; height: 52px; padding: 0 24px 0 34px;
-  border-bottom: 1px solid var(--nr-panel-line); line-height: 52px;
-}
-[data-new-reader="1"] .nr-bc-head-title { font: 500 22px var(--nr-font-book); line-height: 52px; color: var(--nr-ink); }
-[data-new-reader="1"] .nr-bc-head-count { font: italic 400 15px var(--nr-font-book); color: var(--nr-meta); }
-[data-new-reader="1"] .lab .nr-bc-head-other { margin-left: auto; font: 400 14px var(--nr-font-ui); letter-spacing: 0; color: var(--nr-chrome-paper); }
-[data-new-reader="1"] .nr-c-lst.nr-bc-lst { top: 90px; }
-[data-new-reader="1"] .nr-c-lst.nr-bc-lst.has-head { top: 142px; }
-/* Testament headings: not rows (rule 10.5). */
-/* Spaced small capitals, the words kept in their case (no all-caps labels; docs/design-system.md). */
-[data-new-reader="1"] .nr-bc-heading { display: flex; align-items: baseline; margin: 20px 0 6px; color: var(--nr-meta); }
-[data-new-reader="1"] .nr-bc-heading > h3 { margin: 0; font: 400 17px var(--nr-font-book); font-variant-caps: all-small-caps; letter-spacing: .22em; color: inherit; }
-[data-new-reader="1"] .nr-bc-heading > span { margin-left: auto; font: italic 400 14.5px var(--nr-font-book); letter-spacing: 0; }
-/* Groups and books. */
-[data-new-reader="1"] .lab .nr-bc-row {
-  position: relative; display: flex; align-items: baseline; width: 100%; padding: 8px 0; text-align: left;
-  font: 400 18.5px/1.1 var(--nr-font-book); color: var(--nr-ink);
-}
-[data-new-reader="1"] .nr-bc-name { flex: none; }
-[data-new-reader="1"] .nr-bc-range { margin-left: 12px; font: italic 400 15px var(--nr-font-book); color: var(--nr-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-[data-new-reader="1"] .nr-bc-ld { flex: 1 1 20px; margin: 0 8px; border-bottom: 1.5px dotted rgba(106,98,86,.4); transform: translateY(-4px); }
-[data-new-reader="1"] .nr-bc-status { margin-left: auto; padding-left: 12px; flex: none; font: italic 400 15px var(--nr-font-book); color: var(--nr-meta); }
-[data-new-reader="1"] .nr-bc-ld + .nr-bc-status { margin-left: 0; padding-left: 0; }
-[data-new-reader="1"] .nr-bc-status.is-place { color: var(--nr-accent); }
-[data-new-reader="1"] .nr-bc-status b { font-weight: 400; color: var(--nr-accent); }
-[data-new-reader="1"] .lab .nr-bc-row.is-group { padding: 12.5px 0; }
-[data-new-reader="1"] .nr-bc-chev { flex: none; margin-left: 10px; color: var(--nr-meta); font: 400 15px var(--nr-font-ui); opacity: .7; }
-[data-new-reader="1"] .nr-bc-mk { flex: none; margin-left: 8px; display: inline-flex; color: #a67c12; transform: translateY(-1px); }
-[data-new-reader="1"] .nr-bc-dash { width: 20px; height: 9px; }
-[data-new-reader="1"] :is(.nr-bc-row, .nr-bc-ch).is-current::before {
-  content: ''; position: absolute; left: -14px; top: 50%; margin-top: -7px; width: 3px; height: 14px; border-radius: 2px; background: var(--nr-accent);
-}
-[data-new-reader="1"] .nr-bc-bar { position: absolute; left: 0; width: 120px; bottom: 2px; height: 1.5px; background: rgba(31,74,92,.12); }
-[data-new-reader="1"] .nr-bc-bar > i { display: block; height: 100%; background: rgba(31,74,92,.55); }
-[data-new-reader="1"] .lab .nr-bc-next {
-  display: flex; align-items: baseline; width: 100%; margin-top: 18px; padding: 14px 0 0; border-top: 1px solid var(--nr-panel-line);
-  text-align: left; font: 400 16px var(--nr-font-book); color: var(--nr-meta);
-}
-[data-new-reader="1"] .nr-bc-next .nr-bc-range { font-size: 14.5px; }
-[data-new-reader="1"] .nr-bc-next .nr-bc-chev { margin-left: auto; }
-/* A book's chapters, titled by their first lines. */
-[data-new-reader="1"] .lab .nr-bc-ch {
-  position: relative; display: flex; align-items: baseline; width: 100%; height: 36px; text-align: left;
-  font: 400 17.5px/36px var(--nr-font-book); color: var(--nr-ink);
-}
-[data-new-reader="1"] .nr-bc-no { flex: 0 0 42px; font-variant-numeric: oldstyle-nums tabular-nums; color: var(--nr-meta); }
-[data-new-reader="1"] .nr-bc-tt { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-[data-new-reader="1"] .nr-bc-tick { margin-left: 8px; font: 500 12.5px var(--nr-font-ui); color: var(--nr-tick); }
-[data-new-reader="1"] .nr-bc-ch.is-current .nr-bc-no { color: var(--nr-accent); font-weight: 500; }
-[data-new-reader="1"] .nr-bc-fo { margin-left: auto; padding-left: 10px; flex: none; font-weight: 500; font-style: italic; color: var(--nr-accent); }
-[data-new-reader="1"] .nr-bc-ch .nr-bc-bar { left: 42px; right: 0; width: auto; bottom: 3px; background: rgba(31,74,92,.13); }
-[data-new-reader="1"] .nr-bc-ch .nr-bc-bar > i { background: var(--nr-accent); }
-/* The phone's full page (the reference's `.pdrop.r5p`). */
-[data-new-reader="1"] .nr-c.is-phone .nr-bc-crumb { height: 38px; line-height: 38px; padding: 0 16px 0 22px; font-size: 14px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-bc-place { font-size: 13.5px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-bc-head { height: 46px; line-height: 46px; padding: 0 16px 0 22px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-bc-head-title { font-size: 20px; line-height: 46px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-bc-head-count { font-size: 14px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-c-lst.nr-bc-lst { top: 84px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-bc-row.is-group { padding: 8px 0; }
-[data-new-reader="1"] .nr-c.is-phone .nr-bc-row.is-group .nr-bc-range { display: none; }
-[data-new-reader="1"] .nr-c.is-phone .nr-bc-heading { margin-top: 16px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-c-lst.nr-bc-lst.has-head { top: 130px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-c-lst.nr-bc-lst { -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent); mask-image: linear-gradient(#000 calc(100% - 56px), transparent); }
-[data-new-reader="1"] .nr-c.is-phone .nr-bc-no { flex-basis: 34px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-bc-crumb-link.is-here { font-size: 14px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-bc-ch { height: 34px; line-height: 34px; font-size: 16.5px; }
-/* The Bible's reference search (F132, F133; the reference's `.crow.go`, `.shit`, `.crumbs2`). */
-[data-new-reader="1"] .lab .nr-bs-row {
-  position: relative; display: flex; align-items: baseline; width: 100%; height: 36px; text-align: left;
-  font: 400 17.5px/36px var(--nr-font-book); color: var(--nr-ink);
-}
-[data-new-reader="1"] .nr-bs-row.is-chosen { background: rgba(31,74,92,.07); border-radius: 8px; margin: 0 -12px; padding: 0 12px; width: calc(100% + 24px); }
-[data-new-reader="1"] .nr-bs-row.is-chosen b { font-weight: 500; color: var(--nr-accent); }
-[data-new-reader="1"] .nr-bs-row .nr-bc-fo { font-style: normal; font-weight: 400; color: var(--nr-meta); }
-[data-new-reader="1"] .lab .nr-bs-verse { display: block; width: 100%; padding: 9px 0; border-bottom: 1px solid var(--nr-panel-line); text-align: left; font: 400 16.5px/1.38 var(--nr-font-book); color: var(--nr-ink); }
-[data-new-reader="1"] .nr-bs-foot { margin: 14px 0 0; font: italic 400 14px var(--nr-font-book); color: var(--nr-meta); }
-[data-new-reader="1"] .nr-c.is-phone .nr-bs-row { height: 34px; line-height: 34px; font-size: 16.5px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-bs-verse { padding: 8px 0; font-size: 15.5px; }
-
 /* ── S7's rows in S2's settings panels ── */
 /* Compare greyed for two versions that cannot be compared, its reason at the foot (F326). */
 [data-new-reader="1"] .nr-s-row.is-layout.is-off { opacity: .45; cursor: default; }
@@ -524,12 +383,5 @@
 /* A play's layout in Advanced (F177). */
 [data-new-reader="1"] .nr-s-plays .nr-s-row.is-option { min-height: 44px; }
 [data-new-reader="1"] .nr-s-plays .nr-s-row.is-option[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: var(--nr-accent); font-size: 16px; }
-/* The Bible's translations (F293, F294): registry names in small caps, a missing book in one quiet line. */
-[data-new-reader="1"] .nr-bv .nr-bv-row { min-height: 46px; gap: 12px; }
-[data-new-reader="1"] .nr-bv-label { flex: 0 1 auto; min-width: 0; font: 400 15.5px var(--nr-font-book); letter-spacing: .1em; font-variant: small-caps; color: var(--nr-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-[data-new-reader="1"] .nr-bv-row.is-missing { cursor: default; }
-[data-new-reader="1"] .nr-bv-row.is-missing .nr-bv-label { color: var(--nr-meta); opacity: .7; }
-[data-new-reader="1"] .nr-bv-missing { margin-left: auto; font: italic 400 13.5px var(--nr-font-book); color: var(--nr-meta); white-space: nowrap; }
-[data-new-reader="1"] .nr-bv-missing + .nr-s-tick { margin-left: 12px; }
 /* A note shown in another edition (F296). */
 [data-new-reader="1"] .nr-card-made-in { margin: 6px 0 0; font: italic 400 13.5px var(--nr-font-book); color: var(--nr-meta); }

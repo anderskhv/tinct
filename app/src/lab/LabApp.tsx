@@ -308,7 +308,7 @@ import { liveCardFollowupTurns, PHONE_CARD_NAMES, phoneCardName, PhoneCharacterB
 import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
-import { NewReaderSeamContext, newReaderCore, newReaderPanels, newReaderPanelsSettled, onNewReaderPanels } from './newReaderSeam'
+import { NewReaderSeamContext, loadNewReaderLater, newReaderCore, newReaderPanels, newReaderPanelsSettled, onNewReaderPanels, useNewReaderLater } from './newReaderSeam'
 import { newReaderMarking } from './newReaderMarkingSeam'
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 
@@ -606,6 +606,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The new reader's panels (newReader/panels, slice S2), and which control opened the settings panel: the t menu (its
   // panels have ← back to it), Aa, or the header's edition control. Null and unused with the switch off.
   const nrp = nr ? newReaderPanels() : null
+  // S7's panel-only parts (editions/later.ts): asked for once the first page is up (below), never before it.
+  const nrLater = useNewReaderLater()
   // The panels arrive just after the first page (they never wait it, V3). Until they have, no panel of either kind is
   // drawn, so today's panel never shows under the new reader; a panel asked for meanwhile opens when they arrive.
   const nrPanelsPending = !!nr && !nrp && !newReaderPanelsSettled()
@@ -6287,6 +6289,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const readerReady = readerLaidOut
     && (continuousReader || !measuredPaging || nativeMeasuredContent === readerParagraphs || nativeHeadContent === readerParagraphs)
     && (!desktopPaging || desktopMeasuredKey === desktopLayoutKey)
+  // S7's panel-only parts (editions/later.ts) are asked for once the first page is up and has settled (a second on,
+  // when the browser is idle); a panel that needs them sooner asks for them itself.
+  useEffect(() => {
+    if (!nr || !readerReady || selectionActions === 'unknown') return
+    let idle = 0
+    const id = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(() => { void loadNewReaderLater() }, { timeout: 2000 })
+      else void loadNewReaderLater()
+    }, 1000)
+    return () => { window.clearTimeout(id); if (idle && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle) }
+  }, [nr, readerReady, selectionActions])
   // The account's place, once its chapter is on screen and settled: landed,
   // the watch ends; on another page (a stale map, a reflow), restore it again.
   // The reader acting first ends the watch: their page is the place.
@@ -8339,7 +8352,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           setReaderControlsVisible(true); setTocOpen(true)
         }}
         // The bar's edition part opens the edition panel (S7, rule 15.9; F295); Main version stays in Book settings (S2).
-        onEdition={() => { setSuperMenuOpen(false); setSuperSheet(null); setTocOpen(false); setNrEditionOpen(open => !open) }}
+        onEdition={() => { setSuperMenuOpen(false); setSuperSheet(null); setTocOpen(false); void loadNewReaderLater(); setNrEditionOpen(open => !open) }}
         // Which panel is open, for aria-expanded and the open control's ink (A2; rule 9.2): a settings panel says so on
         // the control that opened it (Aa, the edition control, or t for every panel chosen in the t menu).
         open={{ chapter: tocOpen, edition: nrEditionOpen,
@@ -8372,7 +8385,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         extra={FREE_MODE && !showPhoneChrome ? <nr.NrFreeSwitch editions={bookEditions} current={desktopCompareActive ? 'both' : prefs.primaryEdition}
           both={desktopCompareEnabled || desktopCompareActive} onChoose={chooseFreeModeView} /> : undefined}
       />}
-      {nr && nrEditionOpen && !showPhoneChrome && !frontispieceVisible && <nr.NrEditionPanel
+      {nr && nrLater && nrEditionOpen && !showPhoneChrome && !frontispieceVisible && <nrLater.NrEditionPanel
         bookId={book.bookId || 'bible'}
         editions={bookEditions}
         current={prefs.primaryEdition}
