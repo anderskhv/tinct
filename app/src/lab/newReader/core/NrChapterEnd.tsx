@@ -29,6 +29,7 @@ export function NrChapterEnd({ hasNext, busy = false, measuring = false, recap =
   const accountLead = cut >= 0 ? accountWords.slice(0, cut) : accountWords
   const accountLink = cut >= 0 ? accountWords.slice(cut + 3) : ''
   return <section className="lab-chapter-end nr-end" data-testid={measuring ? undefined : 'nr-chapter-end-block'} aria-label={t('end.finished')}
+    data-book-end={hasNext ? undefined : 'true'}
     onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
     <div className="nr-end-ast" aria-hidden="true">⁂</div>
     <div className="nr-end-line" data-testid={measuring ? undefined : 'nr-chapter-end'}>

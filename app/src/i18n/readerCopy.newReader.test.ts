@@ -20,6 +20,8 @@ function packageCopy(): Set<string> {
     // A production string the new reader shows in a language production does not yet speak (Danish for a string
     // production hard-codes in English: the owner's Danish rule of 8 Dec 2026) is an nr. row too: its English is the
     // copy list's production string (slice S7).
+    // Slice S5: a production string the package lists (status "production") that production writes inline, with no
+    // copy row of its own (LabApp's narration errors), is routed through an nr. row too, so a Danish reader reads it.
     for (const row of frame.copy ?? []) if (row.status === 'new' || row.status === 'production') strings.add(row.text.toLowerCase())
   }
   return strings

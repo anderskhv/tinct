@@ -1,0 +1,182 @@
+{
+ "frame": "F007",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the fixture theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "the book",
+   "selector": "[data-testid=\"nr-book\"]",
+   "box": {
+    "x": 64,
+    "y": 90,
+    "width": 1312,
+    "height": 720
+   }
+  },
+  {
+   "name": "left page",
+   "selector": "[data-testid=\"nr-page-left\"]",
+   "box": {
+    "x": 64,
+    "y": 90,
+    "width": 656,
+    "height": 720
+   }
+  },
+  {
+   "name": "right page",
+   "selector": "[data-testid=\"nr-page-right\"]",
+   "box": {
+    "x": 720,
+    "y": 90,
+    "width": 656,
+    "height": 720
+   }
+  },
+  {
+   "name": "left running head",
+   "selector": "[data-testid=\"nr-running-head-left\"]",
+   "text": "introduction",
+   "box": {
+    "x": 64,
+    "y": 126,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "right running head",
+   "selector": "[data-testid=\"nr-running-head-right\"]",
+   "text": "introduction",
+   "box": {
+    "x": 720,
+    "y": 126,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "left folio",
+   "selector": "[data-testid=\"nr-folio-left\"]",
+   "text": "iv",
+   "box": {
+    "x": 64,
+    "y": 765,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "right folio",
+   "selector": "[data-testid=\"nr-folio-right\"]",
+   "text": "v",
+   "box": {
+    "x": 720,
+    "y": 765,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region 1",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 138,
+    "y": 160,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "text region 2",
+   "selector": "[data-testid=\"nr-text\"]",
+   "index": 1,
+   "box": {
+    "x": 770,
+    "y": 160,
+    "width": 532,
+    "height": 585
+   }
+  },
+  {
+   "name": "still in the title page sequence (rule 15.3)",
+   "selector": "[data-testid=\"nr-title-page\"]"
+  },
+  {
+   "name": "no top bar on the title page (rule 15.2)",
+   "selector": "[data-testid=\"nr-header\"]",
+   "count": 0
+  },
+  {
+   "name": "no ▶ (rule 15.2)",
+   "selector": "[data-testid=\"nr-header-play\"]",
+   "count": 0
+  },
+  {
+   "name": "no t (rule 15.2)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "count": 0
+  },
+  {
+   "name": "the quiet ← in the page corner (rule 15.2)",
+   "selector": "[data-testid=\"nr-title-back\"]",
+   "text": "←",
+   "attrs": {
+    "aria-label": "Back to library"
+   },
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 94,
+    "y": 114
+   }
+  },
+  {
+   "name": "no foot line under the title spread (rule 15.2)",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "count": 0
+  },
+  {
+   "name": "the section head \"STRUCTURE\" (rule 15.5)",
+   "selector": "[data-testid=\"nr-intro-section\"][data-section=\"structure\"]",
+   "text": "STRUCTURE",
+   "domText": "Structure",
+   "style": {
+    "font-size": "13.5px",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "y": 321.25,
+    "height": 18
+   }
+  },
+  {
+   "name": "the section head \"PEOPLE & IDEAS\" (rule 15.5)",
+   "selector": "[data-testid=\"nr-intro-section\"][data-section=\"people\"]",
+   "text": "PEOPLE & IDEAS",
+   "domText": "People & ideas",
+   "style": {
+    "font-size": "13.5px",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "y": 419.75,
+    "height": 18
+   }
+  }
+ ],
+ "accept": []
+}
