@@ -1925,7 +1925,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const id = window.setTimeout(() => setNrWaited(true), LAB_INITIAL_CLOUD_WAIT_MS)
     return () => window.clearTimeout(id)
   }, [newReader])
-  const nrNoteLateMove = (toChapter: number) => {
+  const nrNoteLateMove = (toChapter: number, toParagraph = 0) => {
+    // The title page stands only before the book's first words (N-49): an account place further on closes it.
+    if (newReader && (toChapter > 1 || toParagraph > 0)) setNrFront(front => front?.mode === 'open' && !front.startAtEnd ? null : front)
     // Late: the account's answer to the head script's request (readerBootEntry.ts, sent as the page arrived) came after
     // the first cloud wait, and after this reader had opened. Without that request no late place is offered.
     const answer = nrAccountAnswerRef.current
@@ -1956,7 +1958,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     interactedRef: interactionRef,
     onMovedBack: (further) => { furtherPlaceSeenRef.current = false; nrMovedBackRef.current = true; setFurtherPlace(further) },
     onResolvedPlace: (place) => {
-      nrNoteLateMove(place.sequentialChapter)
+      nrNoteLateMove(place.sequentialChapter, place.paragraphIndex)
       resumedPlaceRef.current = { chapterNumber: place.sequentialChapter, paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
       restorePlaceRef.current = { paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
       watchRestore(restorePlaceRef.current, labRestoreChapterKey(book.bookId, book.chapterNumber))
@@ -1979,7 +1981,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const currentLibraryBookId = book.bookId || 'bible'
       const selection = remoteResumeSelection(place, { libraryBookId: currentLibraryBookId, prefs })
       if (!selection) return
-      if (selection.bookId === currentLibraryBookId) nrNoteLateMove(place.sequentialChapter)
+      if (selection.bookId === currentLibraryBookId) nrNoteLateMove(place.sequentialChapter, place.paragraphIndex)
       setChapterCoverTitle(null)
       // Own the reader like any chapter navigation: an older in-flight load
       // (the local chapter, an edition change) must not land after this one.

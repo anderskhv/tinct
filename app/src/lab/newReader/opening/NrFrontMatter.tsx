@@ -48,6 +48,12 @@ async function readJson<T>(url: string): Promise<T | null> {
 }
 
 /** The library's own files for the book (DATA.md § 11), read once per page; a missing file is a missing part. */
+/** The library's biographies mark a title in italics with *…* or _…_: drawn as italics, never as the marks. */
+function withItalics(text: string): ReactNode[] {
+  return text.split(/([*_][^*_]+[*_])/g).filter(Boolean)
+    .map((part, i) => /^[*_].+[*_]$/.test(part) ? <em key={i}>{part.slice(1, -1)}</em> : part)
+}
+
 export function loadFrontData(bookId: string): Promise<FrontData> {
   let pending = dataMemory.get(bookId)
   if (!pending) {
@@ -253,7 +259,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
           <div className="nr-author-label nr-lc" data-testid={id('nr-author-label')}>{t('nr.title.theAuthor')}</div>
           <div className="nr-author-line"><span className="nr-author-name" data-testid={id('nr-author-name')}>{author.name}</span>{author.years && <> <span className="nr-author-years" data-testid={id('nr-author-years')}>{author.years}</span></>}</div>
           {author.occupation && <div className="nr-author-note" data-testid={id('nr-author-note')}>{author.occupation}</div>}
-          {author.biography && <p className="nr-author-bio">{author.biography}</p>}
+          {author.biography && <p className="nr-author-bio">{withItalics(author.biography)}</p>}
         </div>
       </div>}
       {/* Offline with the introduction not on this device: its head alone, at 40% ink (N-50). */}

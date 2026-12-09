@@ -107,7 +107,10 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-cover img {
   display: block;
-  width: 390px;
+  /* 390 × 585 where the page holds it; on a shorter page the frame keeps its shape inside the leaf. */
+  height: min(585px, calc(100% - 22px));
+  width: auto;
+  max-width: 100%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
   box-shadow: 0 0 0 1px var(--nr-front-ring), 0 0 0 10px var(--nr-paper), 0 0 0 11px var(--nr-front-ring);

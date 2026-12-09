@@ -30,6 +30,7 @@ describe('the opening line (rule 15.3)', () => {
   })
   it('is not cut at a sentence end and keeps a short text whole', () => {
     expect(openingLine(['It was a dark night.'])).toBe('“It was a dark night.”')
+    expect(openingLine(['_To Mrs. Saville, England._', 'St. Petersburgh, *December* 11th.'])).toBe('“To Mrs. Saville, England. St. Petersburgh, December 11th.”')
   })
   it('is absent until chapter 1 is loaded', () => {
     expect(openingLine(null)).toBeNull()

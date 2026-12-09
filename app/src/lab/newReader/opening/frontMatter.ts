@@ -28,7 +28,8 @@ export const OPENING_LINE_CHARS = 100
  */
 export function openingLine(paragraphs: readonly string[] | null | undefined, max = OPENING_LINE_CHARS): string | null {
   if (!paragraphs?.length) return null
-  const text = paragraphs.map(paragraph => String(paragraph ?? '')).join(' ').replace(/\s+/g, ' ').trim()
+  // The book text marks italics with _ or * (the reader draws them); the quoted line shows the words alone.
+  const text = paragraphs.map(paragraph => String(paragraph ?? '')).join(' ').replace(/[_*]+/g, '').replace(/\s+/g, ' ').trim()
   if (!text) return null
   if (text.length <= max) return `“${text}”`
   const head = text.slice(0, max + 1)

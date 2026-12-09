@@ -420,8 +420,9 @@ async function openNewReaderBook(book,canvas){
  if(newOpening||leaving)return;newOpening={};leaving=true;
  const done=()=>{newOpening=null;leaving=false;};
  let href;try{href=await readerDestination(book,null);if(!opensReader(href))throw new Error('Reader unavailable');}catch{done();notice('This book could not open. Please try again.');return;}
+ // No place on this device: readerDestination hands over the first chapter's first word.
  let first=false;
- try{const key='tinct:lab-reader-handoff',handoff=JSON.parse(sessionStorage.getItem(key)||'null');if(handoff&&handoff.kind==='open-reader'&&!handoff.savedPlace){handoff.firstOpening=true;sessionStorage.setItem(key,JSON.stringify(handoff));first=true;}}catch{}
+ try{const key='tinct:lab-reader-handoff',handoff=JSON.parse(sessionStorage.getItem(key)||'null');const at=handoff&&handoff.savedPlace;if(handoff&&handoff.kind==='open-reader'&&(!at||(at.paragraphIndex===0&&at.wordIndex===0&&!(at.page>0)&&!(at.chapterNumber>1)))){handoff.firstOpening=true;sessionStorage.setItem(key,JSON.stringify(handoff));first=true;}}catch{}
  rememberVisit({featured:featured.id});
  if(!first||!canvas){document.body.classList.add('leaving');location.assign(href);return;}
  // The title page's files start now, so they are there when the motion ends (N-49).

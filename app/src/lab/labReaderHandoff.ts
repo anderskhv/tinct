@@ -188,7 +188,11 @@ export function consumeLabReaderHandoff(storage?: HandoffStorage | null): Reader
     const intent = createReaderHandoffIntent(candidate)
     // The new reader's first opening (NEW-BEHAVIOUR.md N-49): the library hands over a book with no saved place.
     // Read only by the new reader's title page (firstOpeningForPage); the intent itself is unchanged.
-    pageFirstOpening = !!intent && candidate.firstOpening === true && !intent.savedPlace
+    // The library's hand-off always names a place: for a book with no place on this device, the first chapter's first
+    // word (readerDestination). Only that start counts as a first opening.
+    const start = intent?.savedPlace
+    pageFirstOpening = !!intent && candidate.firstOpening === true
+      && (!start || (start.paragraphIndex === 0 && start.wordIndex === 0 && (start.page ?? 0) === 0 && start.chapterNumber <= 1))
     return intent
   } catch {
     return null
