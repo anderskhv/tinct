@@ -208,6 +208,11 @@
   -webkit-mask-image: linear-gradient(#000 calc(100% - 68px), transparent calc(100% - 56px));
   mask-image: linear-gradient(#000 calc(100% - 68px), transparent calc(100% - 56px));
 }
+/* Notes & highlights on the phone fades over the window's last 56px (F136, reference `.lst.p`), not a row above it. */
+[data-new-reader="1"] [data-panel="notes"] .nr-c.is-phone .nr-c-lst {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
+}
 [data-new-reader="1"] .nr-c.is-phone .nr-c-lin { padding-bottom: 134px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-row { height: 33.5px; padding: 8px 0 0; font-size: 17.5px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-row.is-read { height: 35px; }
