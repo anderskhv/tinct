@@ -257,6 +257,9 @@
   box-shadow: var(--nr-sh-sheet);
   font-family: var(--nr-font-book);
 }
+/* On the keyboard (rule 17.5, erratum F309): 14px top corners while the chat's field has focus, i.e. while a phone's
+   keyboard is up. */
+[data-new-reader="1"] .nr-chat.is-phone:focus-within { border-top-left-radius: var(--nr-r-sheet-keyboard); border-top-right-radius: var(--nr-r-sheet-keyboard); }
 [data-new-reader="1"] .nr-chat-grab { flex: none; padding: 0 0 10px; }
 [data-new-reader="1"] .nr-chat-grab.is-button { appearance: none; display: block; width: 100%; margin: 0; border: 0; background: none; cursor: pointer; }
 [data-new-reader="1"] .nr-chat-grab span { display: block; width: 38px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--nr-grab); }

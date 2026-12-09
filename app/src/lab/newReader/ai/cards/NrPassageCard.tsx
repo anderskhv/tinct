@@ -139,11 +139,14 @@ export interface NrPassageCardProps {
   turnFailure?: ReactNode
   /** A guest's question kept at the limit (the field still holds it): the card is as wide as an asked one (F275). */
   kept?: boolean
+  /** S7b's page layout (`one` | `tall` | `flat`), when not the spread: the tablet held upright measures its own widths. */
+  pane?: string | null
 }
 
-/** Widths on a page, from the frames (measurements.md § 2; F088 400, F091 420, F094 440, F095 460, F102 420, F103 440). */
-export function nrPassageCardWidth(kind: NrPassageKind, answered: boolean): number {
-  if (kind === 'explain' || kind === 'simplify') return 400
+/** Widths on a page, from the frames (measurements.md § 2; F088 400, F091 420, F094 440, F095 460, F102 420, F103 440).
+ * The tablet held upright (S7b's one tall page, F033) draws Explain 430 wide; the spread's widths are unchanged. */
+export function nrPassageCardWidth(kind: NrPassageKind, answered: boolean, pane?: string | null): number {
+  if (kind === 'explain' || kind === 'simplify') return pane === 'tall' ? 430 : 400
   if (kind === 'define') return 420
   // Ask widens once its question is asked (F103 answered, F275 refused at the guest limit: both 440).
   if (kind === 'ask') return answered ? 440 : 420
@@ -152,7 +155,7 @@ export function nrPassageCardWidth(kind: NrPassageKind, answered: boolean): numb
 
 const LABEL = { explain: 'bar.explain', simplify: 'bar.simplify', evaluate: 'more.factcheck', counterpoint: 'more.counterpoint', define: 'more.define', ask: 'bar.ask' } as const
 
-export function NrPassageCard({ kind, placement, anchor, passage, request, onReady, word, dictionary, turns = [], pending = false, waitLine, field, failure, after, under, onClose, account, turnFailure, kept = false }: NrPassageCardProps) {
+export function NrPassageCard({ kind, placement, anchor, passage, request, onReady, word, dictionary, turns = [], pending = false, waitLine, field, failure, after, under, onClose, account, turnFailure, kept = false, pane = null }: NrPassageCardProps) {
   const t = useReaderText()
   const stream = useNrStream(kind === 'ask' ? null : request ?? null, onReady)
   const shownTurns = turns.filter(turn => turn.content.trim())
@@ -194,7 +197,7 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
   // On the phone and in the notes column a question on its way is the card alone, no field, until the answer comes
   // (F110, F109 against F108 on the spread).
   return <NrAiCard kind={kind} placement={placement} label={t(LABEL[kind])} mark={mark} bare={kind === 'define'}
-    anchor={anchor} askFirst={kind === 'ask' && !asked} width={nrPassageCardWidth(kind, kind === 'ask' ? asked || kept : answered)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} account={account}
+    anchor={anchor} askFirst={kind === 'ask' && !asked} width={nrPassageCardWidth(kind, kind === 'ask' ? asked || kept : answered, pane)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} account={account}
     lead={kind === 'ask' && !asked && passage ? <p className="nr-card-quote" data-testid="nr-card-quote" data-compare="flow">“{passage}”</p> : null}
     field={lookingUp || offlineFailed || ((placement === 'sheet' || placement === 'column') && pending) ? null : field} after={<>{thread}{after}</>}>
     {body}
