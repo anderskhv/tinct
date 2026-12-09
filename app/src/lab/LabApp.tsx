@@ -2940,7 +2940,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const crossEditionTarget = useCallback((chapterNumber: number) => chapterNumber === book.chapterNumber ? readerParagraphs : bookScrollTexts.texts.get(chapterNumber)?.paragraphs,
     [book.chapterNumber, readerParagraphs, bookScrollTexts.texts])
   const crossEdition = useCrossEditionMarks({
-    enabled: continuousReader, bookId: book.bookId || 'bible', editionKey: readerEditionKey, editions: allBookEditions,
+    // The new reader shows them on its pages too (S7, rule 15.9; F296, F297): a note made in the original stands on
+    // the matching words of Modern English, with the line that says where it was made.
+    enabled: continuousReader || !!nr, bookId: book.bookId || 'bible', editionKey: readerEditionKey, editions: allBookEditions,
     chapters: bookScroll && bookScrollUnitNow ? bookScrollUnitNow.chapters.map(chapter => chapter.number) : [book.chapterNumber],
     conversations: ask.conversations, highlights: highlightsApi.allHighlights, target: crossEditionTarget, targetKey: crossEditionTarget,
   })
@@ -7012,7 +7014,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   // The new reader's notes on the spread (newReader/marking): numbers in the margin, the note card, the undo line.
   const nrPaged = !!nrMarking && !showPhoneChrome && !continuousReader
-  const nrNoteMarks = nrMarking ? highlightsApi.highlights.filter(mark => mark.chapterNumber === book.chapterNumber && nrMarking.isNoteMark(mark)) : []
+  // Marks made in another edition, on this chapter's matching words (S7; crossEditionMarks).
+  const nrCrossRaw = useMemo(() => nr && !continuousReader ? crossEdition.highlights.filter(mark => mark.chapterNumber === book.chapterNumber && mark.kind !== 'chapter') : [],
+    [nr, continuousReader, crossEdition.highlights, book.chapterNumber])
+  // Narrowed to the clause they were made on (editions/crossClause.ts). `nr` never changes in a session, so the hook
+  // is called on every render or on none.
+  const nrCrossOnPage = nr ? nr.useNrClauseMarks(book.bookId || 'bible', highlightsApi.allHighlights, nrCrossRaw, readerParagraphs) : nrCrossRaw
+  const nrNoteMarks = nrMarking ? [...highlightsApi.highlights, ...nrCrossOnPage].filter(mark => mark.chapterNumber === book.chapterNumber && nrMarking.isNoteMark(mark)) : []
   // Every saved AI card of this book and edition has its number and names its passage, with or without its answer
   // yet (a card seeded or saved before its answer keeps its place in the numbering).
   const nrAiAnchors = nrMarking ? ask.conversations.filter(item => item.bookId === (book.bookId || 'bible') && item.card && !item.card.gone && item.card.anchor && item.card.kind !== 'define'
@@ -7054,7 +7062,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     return false
   }
-  const nrOpenNote = nrNoteOpen ? highlightsApi.allHighlights.find(mark => mark.id === nrNoteOpen.id) : undefined
+  const nrOpenNote = nrNoteOpen ? nrCrossOnPage.find(mark => mark.id === nrNoteOpen.id) ?? highlightsApi.allHighlights.find(mark => mark.id === nrNoteOpen.id) : undefined
   // The undo line stands in the foot's place (spread, phone) or at the foot of the margin reader's sheet (R-111).
   const nrUndoLine = nrMarking && nrUndo ? (() => {
     const NrUndoLine = nrMarking.NrUndoLine
@@ -9016,7 +9024,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             readingPage={readingPage}
             chapterPages={readingPages}
             layoutKey={readerLayoutKey}
-            highlights={mobileCompareActive ? highlightsApi.compareHighlights : highlightsApi.chapterHighlights}
+            highlights={mobileCompareActive ? highlightsApi.compareHighlights : nrCrossOnPage.length ? [...highlightsApi.chapterHighlights, ...nrCrossOnPage] : highlightsApi.chapterHighlights}
             keyboardSelection
             compareHighlights={highlightsApi.compareHighlights}
             chapterNumber={book.chapterNumber}
@@ -9666,6 +9674,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           number={numbered.find(item => item.id === mark.id)?.number ?? null}
           value={mark.note || ''} paragraphIndex={mark.paragraphIndex} fromWord={mark.fromWord} endParagraphIndex={mark.endParagraphIndex} toWord={mark.toWord}
           chapterNumber={mark.chapterNumber}
+          // S7 (rule 15.9; F296): a note shown in another edition says where it was made.
+          madeIn={mark.editionKey && mark.editionKey !== readerEditionKey
+            ? ui('nr.card.madeIn', { title: nr ? nr.nrEditionName(allBookEditions.find(edition => edition.key === mark.editionKey) ?? null, ui) : mark.editionKey }) : null}
           onChange={note => highlightsApi.setNote(mark.id, note)}
           onClose={() => {
             // A note closed empty leaves nothing behind (R-107; production LabApp's note save and close).
