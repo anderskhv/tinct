@@ -263,7 +263,7 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
 
   const sep = <span className="nr-sel-sep" aria-hidden="true" />
   const ask = <>
-    <span className="nr-sel-ast" aria-hidden="true">⁂</span>
+    <span className="nr-sel-ast" data-testid="nr-selection-mark" aria-hidden="true">⁂</span>
     <button type="button" className="nr-sel-button is-ask" data-testid="nr-selection-ask" {...keyHint('ask', t('bar.ask'))} onClick={() => openAsk()}>{t('bar.ask')}</button>
   </>
   const actions = <>

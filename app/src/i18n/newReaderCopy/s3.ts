@@ -29,4 +29,6 @@ export const NR_COPY_S3 = {
   // Notes & highlights with many entries (NEW-BEHAVIOUR.md N-18; F137, F138).
   'nr.notes.moreInChapter': { en: '{n} more in this chapter', da: '{n} til i kapitlet' },
   'nr.notes.showThem': { en: 'show them', da: 'vis dem' },
+  // The chooser over a stack of numbers (DESIGN-RULES.md 5.5a; F082).
+  'nr.chooser.label': { en: '{n} notes on this line', da: '{n} noter på denne linje' },
 } as const satisfies Record<string, ReaderCopyRow>

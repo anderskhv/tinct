@@ -59,7 +59,7 @@ import { useSelectionActions } from './labSelectionActions'
 import { aiPrefsFor, setAiSettingsBook, useAiSettings, writeReplyLanguageChoice } from './labAiPrefs'
 import { aiReplyLanguage } from '../aiSettings'
 import { ENGLISH, REPLY_LANGUAGE_MENU, editionLanguage, languagePackage } from '../i18n/languages'
-import { readerTextFor } from '../i18n/readerCopy'
+import { readerTextFor, type ReaderCopyKey } from '../i18n/readerCopy'
 import { ReaderLanguageContext } from '../i18n/useReaderCopy'
 import { parseReplyLanguageChoice, resolveReplyLanguage } from '../companion/replyLanguage'
 import { LanguageNoticeContext, readReadingLanguages, replyLanguageMenuLanguages, useLanguageNotice } from './labLanguageNotice'
@@ -981,6 +981,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The new reader (newReader/marking, slice S3): the note card open on the spread (its mark and the page part it
   // opened from), and the quiet undo line after a removal (R-111).
   const [nrNoteOpen, setNrNoteOpen] = useState<{ id: string; part: number } | null>(null)
+  // The chooser over a stack of margin numbers (newReader/marking NrChooser; F082): the ids it lists, or null.
+  const [nrChoice, setNrChoice] = useState<string[] | null>(null)
+  // What opens a margin number's card (set where the numbers are drawn; the chooser's rows open through it).
+  const nrOpenNumberRef = useRef<(id: string, part: number) => void>(() => {})
   const [nrUndo, setNrUndo] = useState<{ kind: 'note' | 'highlight'; at: number } | null>(null)
   const nrOpenNoteRef = useRef<(markId: string) => boolean>(() => false)
   const [desktopContinuationId, setDesktopContinuationId] = useState<string | null>(null)
@@ -6945,12 +6949,33 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The new reader's notes on the spread (newReader/marking): numbers in the margin, the note card, the undo line.
   const nrPaged = !!nrMarking && !showPhoneChrome && !continuousReader
   const nrNoteMarks = nrMarking ? highlightsApi.highlights.filter(mark => mark.chapterNumber === book.chapterNumber && nrMarking.isNoteMark(mark)) : []
+  // Every saved AI card of this book and edition has its number and names its passage, with or without its answer
+  // yet (a card seeded or saved before its answer keeps its place in the numbering).
+  const nrAiAnchors = nrMarking ? ask.conversations.filter(item => item.bookId === (book.bookId || 'bible') && item.card && !item.card.gone && item.card.anchor && item.card.kind !== 'define'
+    && item.card.anchor.editionKey === readerEditionKey)
+    .map(item => ({ id: item.card!.id, kind: item.card!.kind as string, paragraphIndex: item.card!.anchor!.paragraphIndex, fromWord: item.card!.anchor!.fromWord, endParagraphIndex: item.card!.anchor!.endParagraphIndex, toWord: item.card!.anchor!.toWord, chapterNumber: item.card!.anchor!.chapterNumber ?? item.chapterNumber })) : []
+  const nrAiAnchorsKey = nrAiAnchors.map(item => `${item.id}:${item.chapterNumber}:${item.paragraphIndex}:${item.fromWord}:${item.endParagraphIndex}:${item.toWord}`).join(',')
   const nrNumbered = nrMarking ? [
     ...nrNoteMarks.map(mark => ({ id: mark.id, kind: 'note' as const, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord, endParagraphIndex: mark.endParagraphIndex, toWord: mark.toWord, chapterNumber: mark.chapterNumber })),
-    ...ask.conversations.filter(item => item.bookId === (book.bookId || 'bible') && item.card && !item.card.gone && item.card.anchor && item.card.kind !== 'define'
-      && item.chapterNumber === book.chapterNumber && item.card.anchor.editionKey === readerEditionKey && item.messages.some(message => message.role === 'assistant'))
-      .map(item => ({ id: item.card!.id, kind: 'ai' as const, paragraphIndex: item.card!.anchor!.paragraphIndex, fromWord: item.card!.anchor!.fromWord, endParagraphIndex: item.card!.anchor!.endParagraphIndex, toWord: item.card!.anchor!.toWord, chapterNumber: item.chapterNumber })),
+    ...nrAiAnchors.filter(item => item.chapterNumber === book.chapterNumber).map(item => ({ ...item, kind: 'ai' as const })),
   ] : []
+  // The notes column of the margin reader and the phone held sideways (newReader/marking NrMarginNotes; F018, F026):
+  // every note and saved AI card of the chapters on the sheet, numbered per chapter in reading order.
+  const nrAnswerOf = (id: string) => {
+    const conversation = ask.conversations.find(item => item.card?.id === id)
+    const raw = conversation?.messages.find(message => message.role === 'assistant')?.content ?? ''
+    return raw ? answerLead(raw) : ''
+  }
+  const nrMarginNoteItems = nrMarking && continuousReader ? (() => {
+    const notes = highlightsApi.allHighlights.filter(mark => mark.bookId === (book.bookId || 'bible') && (!mark.editionKey || mark.editionKey === readerEditionKey)
+      && mark.kind !== 'chapter' && nrMarking.isNoteMark(mark))
+    const all = [
+      ...notes.map(mark => ({ id: mark.id, kind: 'note' as const, label: ui('nr.note.label' as ReaderCopyKey), text: (mark.note ?? '').trim(), chapterNumber: mark.chapterNumber, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord })),
+      ...nrAiAnchors.map(item => ({ id: item.id, kind: 'ai' as const, label: item.kind, text: nrAnswerOf(item.id), chapterNumber: item.chapterNumber, paragraphIndex: item.paragraphIndex, fromWord: item.fromWord })),
+    ]
+    const chapters = [...new Set(all.map(item => item.chapterNumber))].sort((a, b) => a - b)
+    return chapters.flatMap(chapter => nrMarking.numberMarks(all.filter(item => item.chapterNumber === chapter)))
+  })() : []
   const nrRemoved = (kind: 'note' | 'highlight') => setNrUndo({ kind, at: Date.now() })
   nrOpenNoteRef.current = markId => {
     const mark = nrMarking ? highlightsApi.allHighlights.find(item => item.id === markId) : undefined
@@ -7961,7 +7986,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     onPrimer: chapterNumber => openChapterNotesRef.current('primer', chapterNumber, 'pill'),
     onSummary: chapterNumber => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, chapterNumber, 'pill', 'summary'),
     openMarkId: nrNoteOpen?.id ?? null,
-  } : null, [nrNoteOpen?.id, nr, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
+    aiAnchors: nrAiAnchors,
+  } : null, [nrNoteOpen?.id, nrAiAnchorsKey, nr, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
     readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
@@ -9424,9 +9450,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const NrMarginNumbers = nrMarking.NrMarginNumbers
         return <NrMarginNumbers items={nrNumbered} chapterNumber={book.chapterNumber} layoutKey={`${readingPageIndex}:${nrLayout}:${readingFontSize}:${book.paragraphs.length}`}
           openId={nrNoteOpen?.id ?? null}
-          onOpen={(id, part) => {
+          onChoose={ids => { setSelectionPopup(null); setNrNoteOpen(null); setNrChoice(current => current && current.join() === ids.join() ? null : ids) }}
+          onOpen={(nrOpenNumberRef.current = (id, part) => {
+            setNrChoice(null)
             if (nrNoteMarks.some(mark => mark.id === id)) { setSelectionPopup(null); setNrNoteOpen(current => current?.id === id && current.part === part ? null : { id, part }) }
-          }} />
+          })} />
       })()}
       {nrPaged && nrMarking && nrNoteOpen && nrOpenNote && (() => {
         const NrNoteCard = nrMarking.NrNoteCard
@@ -9451,6 +9479,24 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             setDesktopAskOpen(true)
           } : undefined}
         />
+      })()}
+      {nrPaged && nrMarking && nrChoice && (() => {
+        const NrChooser = nrMarking.NrChooser
+        const numbered = nrMarking.numberMarks(nrNumbered)
+        const choices = nrChoice.map(id => numbered.find(item => item.id === id)).filter((item): item is (typeof numbered)[number] => !!item)
+          .map(item => ({ id: item.id, number: item.number, kind: item.kind, chapterNumber: item.chapterNumber, paragraphIndex: item.paragraphIndex, fromWord: item.fromWord,
+            label: item.kind === 'note' ? ui('nr.note.label' as ReaderCopyKey) : (nrAiAnchors.find(anchor => anchor.id === item.id)?.kind ?? 'ask'),
+            text: item.kind === 'note' ? (nrNoteMarks.find(mark => mark.id === item.id)?.note ?? '').trim() : nrAnswerOf(item.id) }))
+        return <NrChooser choices={choices} onClose={() => setNrChoice(null)} onPick={id => { setNrChoice(null); nrOpenNumberRef.current(id, 0) }} />
+      })()}
+      {nrMarking && continuousReader && nrMarginNoteItems.length > 0 && (() => {
+        const NrMarginNotes = nrMarking.NrMarginNotes
+        return <NrMarginNotes items={nrMarginNoteItems} openId={nrNoteOpen?.id ?? null} onOpen={id => {
+          // A note opens its own card (production's), a saved AI card its card in the rail.
+          if (nrMarginNoteItems.some(item => item.id === id && item.kind === 'note')) { openNoteRef.current(id); return }
+          const conversation = ask.conversations.find(item => item.card?.id === id)
+          if (conversation) toggleMarginRef.current(conversation.id)
+        }} />
       })()}
       {continuousReader && nrUndoLine}
       {continuousReader && <SourceMarginRail host={marginHost} entries={withFirstHint(desktopMarginEntries)} onBlankNote={openBlankMarginNote} />}

@@ -1,0 +1,121 @@
+/**
+ * The notes column of the margin reader and of the phone held sideways (DESIGN-RULES.md 6.4, 5.5; INTERACTION.md
+ * R-107, R-108; frames F018, F026, F027): beside the sheet, each saved note and AI card closed to its number, its kind
+ * and its first words, level with its passage. Yours gold and in italic, the AI's pale and on one line. Numbered from 1
+ * in each chapter in reading order, yours and the AI's in one sequence (numberMarks). A click opens the card.
+ *
+ * Where (measurements.md "Margin reader"): the column starts 30px right of the sheet and is 300px wide (narrower when the
+ * window is: it keeps 22px from the window's edge); a closed note's top is its passage's first line box top − 2px; its
+ * number hangs 24px left of the column; its text starts 16px inside. A note that would overlap the one above moves down.
+ */
+import { useLayoutEffect, useState } from 'react'
+
+export interface NrMarginNoteItem {
+  id: string
+  kind: 'note' | 'ai'
+  number: number
+  /** "your note", or the AI card's kind ("explain", "ask" …). */
+  label: string
+  text: string
+  chapterNumber: number
+  paragraphIndex: number
+  fromWord: number
+}
+
+interface Placed { top: number; left: number; width: number }
+
+const GAP = 8
+
+function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>): Map<string, Placed> {
+  const out = new Map<string, Placed>()
+  let floor = -Infinity
+  for (const item of items) {
+    const word = Array.from(document.querySelectorAll<HTMLElement>(`[data-testid="nr-paragraph"][data-chapter="${item.chapterNumber}"] [data-testid="lab-word"][data-paragraph-index="${item.paragraphIndex}"][data-word-index="${item.fromWord}"]`))
+      .find(el => el.getClientRects().length)
+    if (!word) continue
+    const line = word.getClientRects()[0]
+    const sheet = word.closest<HTMLElement>('[data-testid="nr-sheet"]')?.getBoundingClientRect()
+      ?? word.closest<HTMLElement>('[data-testid="nr-text"]')?.getBoundingClientRect()
+    if (!sheet) continue
+    const left = sheet.right + 30
+    const width = Math.max(0, Math.min(300, window.innerWidth - 22 - left))
+    const top = Math.max(line.top - 2, floor)
+    out.set(item.id, { top, left, width })
+    floor = top + (heights.get(item.id) ?? 40) + GAP
+  }
+  return out
+}
+
+export function NrMarginNotes({ items, onOpen, openId }: { items: readonly NrMarginNoteItem[]; onOpen: (id: string) => void; openId?: string | null }) {
+  const [placed, setPlaced] = useState<Map<string, Placed>>(new Map())
+  const key = items.map(item => `${item.id}:${item.number}:${item.chapterNumber}:${item.paragraphIndex}:${item.fromWord}:${item.text.length}`).join(',')
+  useLayoutEffect(() => {
+    let frame = 0
+    const measure = () => {
+      frame = 0
+      const heights = new Map<string, number>()
+      for (const item of items) {
+        const el = document.querySelector<HTMLElement>(`[data-testid="nr-margin-note"][data-anchor="${CSS.escape(item.id)}"]`)
+        if (el) heights.set(item.id, el.offsetHeight)
+      }
+      const got = place(items, heights)
+      setPlaced(current => {
+        if (current.size === got.size && [...got].every(([id, at]) => { const was = current.get(id); return was && was.top === at.top && was.left === at.left && was.width === at.width })) return current
+        return got
+      })
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure) }
+    measure()
+    const late = window.setTimeout(schedule, 150)
+    document.addEventListener('scroll', schedule, { capture: true, passive: true })
+    window.addEventListener('resize', schedule)
+    document.fonts?.addEventListener?.('loadingdone', schedule)
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null
+    document.querySelectorAll('[data-testid="nr-text"]').forEach(column => observer?.observe(column))
+    return () => {
+      cancelAnimationFrame(frame); window.clearTimeout(late)
+      document.removeEventListener('scroll', schedule, { capture: true })
+      window.removeEventListener('resize', schedule)
+      document.fonts?.removeEventListener?.('loadingdone', schedule)
+      observer?.disconnect()
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+  // While the column is drawn, production's folded rail items give way to it (styles.css).
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.dataset.nrMarginNotes = '1'
+    return () => { delete root.dataset.nrMarginNotes }
+  }, [])
+  // Text arriving, a theme or a size change move the lines: measure again after each render, once.
+  useLayoutEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const heights = new Map<string, number>()
+      for (const item of items) {
+        const el = document.querySelector<HTMLElement>(`[data-testid="nr-margin-note"][data-anchor="${CSS.escape(item.id)}"]`)
+        if (el) heights.set(item.id, el.offsetHeight)
+      }
+      const got = place(items, heights)
+      setPlaced(current => [...got].every(([id, at]) => { const was = current.get(id); return was && was.top === at.top && was.left === at.left && was.width === at.width }) && current.size === got.size ? current : got)
+    })
+    return () => cancelAnimationFrame(frame)
+  })
+  return (
+    <div className="nr-margin-notes" data-testid="nr-margin-notes">
+      {items.map(item => {
+        const at = placed.get(item.id)
+        return (
+          <button type="button" key={item.id} className={`nr-margin-note is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}`}
+            data-testid="nr-margin-note" data-number={item.number} data-kind={item.kind} data-compare="anchored" data-anchor={item.id}
+            style={at ? { top: at.top, left: at.left, width: at.width } : { top: -9999, left: 0, width: 300, visibility: 'hidden' }}
+            onClick={() => onOpen(item.id)}>
+            <span className="nr-margin-note-number" data-testid="nr-margin-number" data-number={item.number} data-kind={item.kind}
+              data-compare="anchored" data-anchor={item.id}>{item.number}</span>{' '}
+            <span className="nr-margin-note-label">{item.label}</span>{' '}
+            <span className="nr-margin-note-text">{item.text}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
