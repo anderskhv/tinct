@@ -741,10 +741,28 @@
     define('readyState', function () { return audio.status === 'loading' ? 0 : 4 })
     define('muted', function () { return true }, function () {})
     define('volume', function () { return 0 }, function () {})
+    // The browser's own media events (the canned silence still loads, and reports `loadedmetadata`, `canplay`, … when
+    // its file arrives) would reach the reader at a moment no state fixes, and move the clock the reader set: the
+    // voice then stood on the first word in some takes and at `time` in others (O09, the old-reader baseline). Only
+    // this clock's events, which are not trusted, reach the reader's listeners; a real `error` still does.
+    var nativeAdd = proto.addEventListener, nativeRemove = proto.removeEventListener
+    var wrapped = new WeakMap()
+    var only = function (listener) {
+      if (typeof listener !== 'function') return listener
+      var w = wrapped.get(listener)
+      if (!w) { w = function (event) { if (event && event.isTrusted && event.type !== 'error') return; return listener.apply(this, arguments) }; wrapped.set(listener, w) }
+      return w
+    }
+    proto.addEventListener = function (type, listener, options) { return nativeAdd.call(this, type, only(listener), options) }
+    proto.removeEventListener = function (type, listener, options) { return nativeRemove.call(this, type, only(listener), options) }
     proto.play = function () {
       var el = this
       var st = stateOf(el)
       st.paused = false
+      // A playing state stands at `time`: the first play of an element starts there, whatever the reader set before
+      // (the browser's own media events no longer move it, above), so every take shows the same word and the same
+      // progress (O09, the old-reader baseline of COMPARE.md § 8).
+      if (audio.status === 'playing' && typeof audio.time === 'number' && !st.held) { st.held = true; st.time = audio.time }
       NATIVE.setTimeout(function () { fire(el, 'play'); if (audio.status !== 'loading') { fire(el, 'canplay'); fire(el, 'playing') } }, 0)
       return Promise.resolve()
     }
