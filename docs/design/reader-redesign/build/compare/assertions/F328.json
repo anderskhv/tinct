@@ -10,8 +10,8 @@
     {"name": "the book", "selector": "[data-testid=\"nr-book\"]", "box": {"x": 64, "y": 97, "width": 1312, "height": 720}},
     {"name": "left page", "selector": "[data-testid=\"nr-page-left\"]", "box": {"x": 64, "y": 97, "width": 656, "height": 720}},
     {"name": "right page", "selector": "[data-testid=\"nr-page-right\"]", "box": {"x": 720, "y": 97, "width": 656, "height": 720}},
-    {"name": "left running head", "selector": "[data-testid=\"nr-running-head-left\"]", "text": "original · 1851", "box": {"x": 64, "y": 133, "width": 656, "height": 18}},
-    {"name": "right running head", "selector": "[data-testid=\"nr-running-head-right\"]", "text": "modern english · ai", "box": {"x": 720, "y": 133, "width": 656, "height": 18}},
+    {"name": "left running head: the main edition (the owner's ruling of 9 Dec 2026 (Q-S7-22): the main edition stands on the left, and outside Shakespeare the main edition is Modern English)", "selector": "[data-testid=\"nr-running-head-left\"]", "text": "modern english · ai", "box": {"x": 64, "y": 133, "width": 656, "height": 18}},
+    {"name": "right running head: the other edition", "selector": "[data-testid=\"nr-running-head-right\"]", "text": "original · 1851", "box": {"x": 720, "y": 133, "width": 656, "height": 18}},
     {"name": "left folio", "selector": "[data-testid=\"nr-folio-left\"]", "text": "2", "box": {"x": 392, "width": 656}},
     {"name": "progress line", "selector": "[data-testid=\"nr-progress\"]", "text": "7% of chapter", "box": {"x": 0, "y": 852, "width": 1440, "height": 18}},
     {"name": "text region 1", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 138, "y": 167, "width": 532, "height": 585}, "attrs": {"data-compare": "flow"}},
@@ -23,8 +23,8 @@
     {"name": "both, chosen", "selector": "[data-testid=\"nr-free-option\"][data-option=\"both\"]", "text": "both", "attrs": {"aria-pressed": "true"}},
     {"name": "no ▶ in free mode (rule 16.2a)", "selector": "[data-testid=\"nr-header-play\"]", "count": 0},
     {"name": "no Aa in free mode (rule 16.2a)", "selector": "[data-testid=\"nr-header-aa\"]", "count": 0},
-    {"name": "page label: original", "selector": "[data-testid=\"nr-running-head-left\"]", "text": "original · 1851"},
-    {"name": "page label: modern", "selector": "[data-testid=\"nr-running-head-right\"]", "text": "modern english · ai"},
+    {"name": "page label: modern, the main edition, on the left (Q-S7-22)", "selector": "[data-testid=\"nr-running-head-left\"]", "text": "modern english · ai"},
+    {"name": "page label: original, on the right (Q-S7-22)", "selector": "[data-testid=\"nr-running-head-right\"]", "text": "original · 1851"},
     {"name": "one folio, under the gutter (rule 16.1)", "selector": "[data-testid=\"nr-folio-right\"]", "count": 0},
     {"name": "book text face and size (rule 2.1, 2.9)", "selector": "[data-testid=\"nr-text\"]", "style": {"font-family~": "EB Garamond", "font-size": "token:nr-text-spread-size"}},
     {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
@@ -32,5 +32,8 @@
     {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"}
   ],
-  "accept": []
+  "accept": [
+    {"rect": [64, 133, 656, 18], "reason": "the owner's ruling of 9 Dec 2026 (Q-S7-22): the main edition stands on the left, and outside Shakespeare the main edition is Modern English: the picture labels the left page original, the build labels it modern english · ai"},
+    {"rect": [720, 133, 656, 18], "reason": "the owner's ruling of 9 Dec 2026 (Q-S7-22): the main edition stands on the left, and outside Shakespeare the main edition is Modern English: the picture labels the right page modern english, the build labels it original · 1851"}
+  ]
 }
