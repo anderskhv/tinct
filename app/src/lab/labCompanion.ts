@@ -295,11 +295,12 @@ export type AnthropicStreamResult = {
 
 /** A reader-facing failure, without raw provider messages or request contents. */
 export class LabChatError extends Error {
-  constructor(public readonly type = 'interrupted') {
+  /** For `ai_resting`: why (the server's closed list); a spent guest day reads as the guest copy, not "resting". */
+  constructor(public readonly type = 'interrupted', public readonly restingCause: AiRestingCause | null = null) {
     super(type === 'allowance_used' || type === 'insufficient_balance'
       ? 'Not enough AI credits for this request. Top up to continue.'
       : type === AI_RESTING_ERROR_TYPE
-      ? LAB_COPY.aiResting
+      ? (isGuestAiCause(restingCause) ? LAB_COPY.guestAiUsedUp : LAB_COPY.aiResting)
       : type === 'rate_limit_error'
       ? 'Chat is busy. Please try again in a minute.'
       : type === 'overloaded_error'
@@ -335,12 +336,53 @@ export function isAiRestingError(error: unknown): boolean {
   return error instanceof LabChatError && error.type === AI_RESTING_ERROR_TYPE
 }
 
+/** A cause that means the guest's free AI is spent for today: the sign-in copy, never "AI is resting". */
+export function isGuestAiCause(cause: AiRestingCause | null | undefined): boolean {
+  return cause === 'guest_ceiling'
+}
+
+/**
+ * Why an AI request was refused, as every AI surface words it (Anders, 9 Dec 2026):
+ * - `guest`: a guest's free AI is spent for today: "Free AI for guests is used up for today. Sign in to keep going.";
+ * - `resting`: a provider limit, or a ceiling that could not be checked: "AI is resting — try again later.";
+ * - `allowance`: a signed-in reader's own allowance is used up: the allowance and top-up copy.
+ */
+export type AiRefusal = 'guest' | 'resting' | 'allowance'
+
+function refusalOf(type: string, cause: AiRestingCause | null): AiRefusal | null {
+  if (type === 'allowance_used' || type === 'insufficient_balance') return 'allowance'
+  if (type !== AI_RESTING_ERROR_TYPE) return null
+  return isGuestAiCause(cause) ? 'guest' : 'resting'
+}
+
+/** A failure's refusal, for a surface that caught a LabChatError. */
+export function aiRefusalOfError(error: unknown): AiRefusal | null {
+  return error instanceof LabChatError ? refusalOf(error.type, error.restingCause) : null
+}
+
+type ErrorBody = { error?: { type?: unknown; cause?: unknown } | string; cause?: unknown } | null
+
+function chatErrorParts(status: number, data: ErrorBody): { type: string; cause: AiRestingCause | null } {
+  if (status === 402 && (data?.error === 'allowance_used' || (typeof data?.error === 'object' && data.error?.type === 'insufficient_balance'))) return { type: 'allowance_used', cause: null }
+  const type = data && typeof data.error === 'object' && data.error ? data.error.type : null
+  return type === AI_RESTING_ERROR_TYPE ? { type: AI_RESTING_ERROR_TYPE, cause: aiRestingCause(data) } : { type: `http_${status}`, cause: null }
+}
+
 /** The structured error type of a failed companion response, else `http_<status>`. */
 export async function labChatErrorType(response: { status: number; json?: () => Promise<unknown> }): Promise<string> {
-  const data = await response.json?.().catch(() => null) as { error?: { type?: unknown } | string } | null
-  if (response.status === 402 && (data?.error === 'allowance_used' || (typeof data?.error === 'object' && data.error?.type === 'insufficient_balance'))) return 'allowance_used'
-  const type = data && typeof data.error === 'object' && data.error ? data.error.type : null
-  return type === AI_RESTING_ERROR_TYPE ? AI_RESTING_ERROR_TYPE : `http_${response.status}`
+  return chatErrorParts(response.status, await response.json?.().catch(() => null) as ErrorBody).type
+}
+
+/** A failed companion response as the error a surface shows, its resting cause kept. Reads the body. */
+export async function labChatErrorFrom(response: { status: number; json?: () => Promise<unknown> }): Promise<LabChatError> {
+  const { type, cause } = chatErrorParts(response.status, await response.json?.().catch(() => null) as ErrorBody)
+  return new LabChatError(type, cause)
+}
+
+/** A failed AI response's refusal (null for any other failure). Reads the body: call it on an unread response. */
+export async function aiRefusalOfResponse(response: { status: number; json?: () => Promise<unknown> }): Promise<AiRefusal | null> {
+  const { type, cause } = chatErrorParts(response.status, await response.json?.().catch(() => null) as ErrorBody)
+  return refusalOf(type, cause)
 }
 
 export function extractAnthropicSseDelta(line: string): string {

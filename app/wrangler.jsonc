@@ -48,8 +48,8 @@
     "OWN_PDF_OCR_GLOBAL_MONTHLY_USD": "75",
     // The most pages one PDF may send for recognition.
     "OCR_MAX_PAGES": "1000",
-    // Daily ceiling for signed-out AI, in whole US cents (see src/worker/lib/aiSpend.ts).
-    "GUEST_AI_DAILY_CENTS": "500",
+    // Daily ceiling for signed-out AI, in whole US cents (see src/worker/lib/aiSpend.ts). Raised to $50 on 2026-12-09 (owner): $5 ran out by mid-afternoon.
+    "GUEST_AI_DAILY_CENTS": "5000",
     // The /try page's own daily AI budget, apart from the guest ceiling, in whole US cents (aiSpend.ts; $3 default).
     "TRY_AI_DAILY_CENTS": "300",
     // Added public-domain books (src/worker/routes/publicBooks.ts). Approved by Anders 2026-10-07.

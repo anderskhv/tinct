@@ -22,7 +22,7 @@ import {
 import { aiPrefsPromptLines, aiShorterLength, parseAiRequestPrefs, type AiRequestPrefs } from '../../aiSettings'
 import { replyLanguageLine, resolveReplyLanguage, type ReplyLanguage } from '../../companion/replyLanguage'
 import { createBookRetrieval, parseBookRef, type AssetsBinding, type BookRetrieval, type ChapterEntry, type ChapterText, type SectionNode } from '../lib/bookRetrieval'
-import { AI_RESTING_CAUSES, AI_RESTING_TYPE, aiRestingBody, createSpendTally, estimateAiCostMicros, holdOrCause, providerRestingCause, type AiRestingCause, type HoldGuestSpend } from '../lib/aiSpend'
+import { AI_RESTING_CAUSES, AI_RESTING_TYPE, aiRestingBody, createSpendTally, estimateAiCostMicros, gateSharedAiGeneration, providerRestingCause, type AiRestingCause, type HoldGuestSpend } from '../lib/aiSpend'
 import { allowanceUsedBody } from '../lib/aiAllowance'
 import { jsonResponse } from '../lib/responses'
 import { fetchChatUpstream } from '../lib/chatUpstream'
@@ -45,7 +45,10 @@ export interface LabChapterNotesDeps {
   cache?: RecapCache | null
   fetchAnthropic?: (payload: Record<string, unknown>, apiKey: string) => Promise<Response>
   createRetrieval?: typeof createBookRetrieval
-  /** Daily ceiling for signed-out AI: a hold settled to the call's real cost. Absent = refused (fail closed). */
+  /**
+   * Daily ceiling for signed-out AI: a hold settled to the call's real cost. Absent = a guest is refused (fail
+   * closed). A signed-in reader (resolveUser) never takes one.
+   */
   holdGuestSpend?: HoldGuestSpend
   resolveUser?: (request: Request) => Promise<string | null>
   /** The AI allowance (lib/aiAllowance.ts): false refuses generation for a signed-in reader whose allowance is used up. */
@@ -367,16 +370,15 @@ export async function handleLabChapterNotes(
   // No length setting raises the bound: Detailed is the prompt as written.
   const maxTokens = CHAPTER_NOTES_MAX_TOKENS[parsed.kind]
   const estimate = estimateAiCostMicros({ inputChars: system.length + content.length, maxTokens })
-  // Cached and prepared entries above cost nothing and are always served.
-  if (deps.allowsAi && !await deps.allowsAi(request)) return jsonResponse(allowanceUsedBody(), 402, request)
-  const held = await holdOrCause(deps.holdGuestSpend, estimate)
-  if (!('hold' in held)) return jsonResponse(aiRestingBody(held.cause), 503, request)
+  // Cached and prepared entries above cost nothing and are always served. A signed-in reader draws on their own
+  // allowance only; a guest holds on the guest ceiling (aiSpend.ts gateSharedAiGeneration).
+  const gate = await gateSharedAiGeneration(request, deps, estimate)
+  if (!gate.ok) return 'allowanceUsed' in gate ? jsonResponse(allowanceUsedBody(), 402, request) : jsonResponse(aiRestingBody(gate.cause), 503, request)
+  const held = gate
   // Keep only what the call really cost (the meter's own prices); a failure that metered nothing gives it all back.
   const spent = createSpendTally()
-  const meter = createAiMeter(env, ctx, {
-    guest: ledgerGuestKey(request),
-    resolveUser: deps.resolveUser ? () => deps.resolveUser!(request) : undefined,
-  }, { feature: 'chapter_notes', bookId: parsed.bookId, model, onCostUsd: spent.add })
+  const meter = createAiMeter(env, ctx, { userId: gate.userId, guest: ledgerGuestKey(request) },
+    { feature: 'chapter_notes', bookId: parsed.bookId, model, onCostUsd: spent.add })
   try {
     const response = await (deps.fetchAnthropic ?? defaultFetchAnthropic)({
       model,
