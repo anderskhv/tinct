@@ -96,6 +96,49 @@ for(const engine of [chromium,webkit].filter(e=>(process.env.READER_ENGINES||'ch
   await p.getByTestId('popup-contextual-character').waitFor();
   assert.equal(await p.getByText('Minor character',{exact:true}).count(),1);
   await p.screenshot({path:path.join(out,engine.name()+'-character.png')});
+  // Owner round 1, item 14 (9 Dec 2026): "I don't want a right page to ever turn into a left page because you're
+  // selecting audio". A tap on a word on the right leaf, playing and paused, moves the voice to that word and keeps
+  // both leaves; the voice running off the right leaf turns one whole spread.
+  await p.goto(origin+'/reader?view=two-page');await ready(p);
+  assert.equal(await p.locator('.lab').getAttribute('data-chapter'),'410');
+  const leaves=async()=>{const g=await geometry(p),l=g.filter(w=>w.x<725),r=g.filter(w=>w.x>725);return {left:l[0]?l[0].p+':'+l[0].w:null,right:r[0]?r[0].p+':'+r[0].w:null,rightLast:r.length?{p:Number(r.at(-1).p),w:Number(r.at(-1).w)}:null};};
+  const pair=s=>s.left+' | '+s.right;
+  // The Bible's voice is followed by paragraph here (this fixture paints no spoken word): the voice's word is read from the
+  // place saved, which a tap writes, and from the paragraph whose audio is loaded.
+  const savedAt=()=>p.evaluate(()=>{const b=JSON.parse(localStorage.getItem('tinct-lab-position')||'null')?.books?.ezra;return b?b.sequentialChapter+':'+b.paragraphIndex+':'+b.wordIndex:null;});
+  const paragraphLoaded=()=>p.evaluate(()=>(/fixture=410-(\d+)-/.exec(window.__audio.src)||[])[1]);
+  const rightWord=frac=>p.evaluate(frac=>{const ws=[...document.querySelectorAll('.lab-page-wrap > .lab-passage [data-testid="lab-word"]')].filter(w=>{const r=w.getBoundingClientRect();return r.height>0&&r.left>760&&r.top>0&&r.bottom<innerHeight&&w.getClientRects().length===1&&/\p{L}{4,}/u.test(w.textContent);});const w=ws[Math.min(ws.length-1,Math.floor(ws.length*frac))];const r=w.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,key:w.dataset.paragraphIndex+':'+w.dataset.wordIndex};},frac);
+  const spread0=await leaves();
+  assert(spread0.left&&spread0.right,'Two leaves in view');
+  await p.getByTestId('lab-v2-play').click();
+  await p.waitForFunction(()=>window.__audio&&!window.__audio.paused);await p.waitForTimeout(400);
+  assert.equal(pair(await leaves()),pair(spread0),'Play keeps the spread');
+  const tap1=await rightWord(.5);
+  await p.mouse.click(tap1.x,tap1.y);await p.waitForTimeout(700);
+  assert.equal(pair(await leaves()),pair(spread0),'A tap on the right leaf while playing keeps both leaves');
+  assert.equal(await savedAt(),'410:'+tap1.key,'The tapped word is the place saved');
+  assert.equal(await paragraphLoaded(),tap1.key.split(':')[0],'The voice goes on in the tapped word\'s paragraph');
+  assert.equal(await p.evaluate(()=>window.__audio.paused),false,'Still playing after the tap');
+  await p.screenshot({path:path.join(out,engine.name()+'-tap-right-playing.png')});
+  await p.getByTestId('lab-v2-play').click();
+  await p.waitForFunction(()=>window.__audio.paused);await p.waitForTimeout(300);
+  const tap2=await rightWord(.8);
+  await p.mouse.click(tap2.x,tap2.y);await p.waitForTimeout(700);
+  assert.equal(pair(await leaves()),pair(spread0),'A tap on the right leaf while paused keeps both leaves');
+  assert.equal(await savedAt(),'410:'+tap2.key,'Paused, the tapped word is the place saved');
+  await p.getByTestId('lab-v2-play').click();
+  await p.waitForFunction(()=>!window.__audio.paused);await p.waitForTimeout(500);
+  assert.equal(pair(await leaves()),pair(spread0),'Play after a paused tap keeps both leaves');
+  await p.screenshot({path:path.join(out,engine.name()+'-play-after-paused-tap.png')});
+  for(let i=0;i<60&&(await leaves()).left===spread0.left;i++){
+   await p.evaluate(()=>{const a=window.__audio;a.currentTime=a.duration;a.ended=true;a.dispatchEvent(new Event('ended'));});
+   await p.waitForTimeout(300);
+  }
+  await p.waitForTimeout(400);
+  const turned=await leaves(),[tp,tw]=turned.left.split(':').map(Number),last=spread0.rightLast;
+  assert.equal(await p.locator('.lab').getAttribute('data-chapter'),'410','The voice turns the spread within the chapter');
+  assert((tp===last.p&&(tw===last.w||tw===last.w+1))||(tp===last.p+1&&tw===0),'The voice running off the right leaf turns one whole spread: '+pair(spread0)+' → '+pair(turned));
+  await p.screenshot({path:path.join(out,engine.name()+'-voice-turns-spread.png')});
   assert.deepEqual(errors,[]);
   results.push({engine:engine.name(),passed:true,calls:calls.length});
  }catch(e){fs.writeFileSync(path.join(out,engine.name()+'-failure.json'),JSON.stringify({calls,errors,words:await geometry(p),state:await p.locator('.lab').evaluate(el=>({...el.dataset})),html:await p.locator('.lab-page-wrap').innerHTML()},null,2));await p.screenshot({path:path.join(out,engine.name()+'-failure.png')});throw e;}
