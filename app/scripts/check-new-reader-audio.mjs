@@ -323,6 +323,7 @@ try {
   const behind = behindVoice(kept)
   ok('desktop: with no click since Play, the saved place is within a paragraph or two of the word being read', behind !== null && behind >= 0 && behind <= PAGE_WORDS, { voice: kept.voice, saved: kept.saved, wordsBehind: behind })
   ok('desktop: the ribbon is up while the voice plays', await page.getByTestId('nr-ribbon').isVisible())
+  await page.screenshot({ path: path.join(output, 'desktop-ribbon-playing.png') })
   // P5: with the voice paused, the speed tray and Audio settings open and close; the page and the stored place stay.
   await page.getByTestId('nr-ribbon-play').click()
   await waitFor(page, s => !s.playing, 4000)
@@ -331,10 +332,12 @@ try {
   const before = { place: (await look(page)).place, stored: await stored(), scroll: await page.evaluate(() => document.querySelector('[data-testid="continuous-reader"]')?.scrollTop ?? null) }
   await page.getByTestId('nr-ribbon-speed').click()
   const tray = await page.getByTestId('nr-speed-tray').isVisible().catch(() => false)
+  await page.screenshot({ path: path.join(output, 'desktop-speed-tray.png') })
   await page.keyboard.press('Escape')
   await page.waitForTimeout(300)
   await page.getByTestId('nr-ribbon-settings').click()
   const settings = await page.locator('[data-testid="nr-panel"][data-panel="audio-settings"]').isVisible().catch(() => false)
+  await page.screenshot({ path: path.join(output, 'desktop-audio-settings.png') })
   await page.keyboard.press('Escape')
   await page.waitForTimeout(800)
   const after = { place: (await look(page)).place, stored: await stored(), scroll: await page.evaluate(() => document.querySelector('[data-testid="continuous-reader"]')?.scrollTop ?? null) }
