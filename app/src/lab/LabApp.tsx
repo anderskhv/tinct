@@ -7907,6 +7907,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   // A saved AI card opened again from its margin number (R-110): the same answer, never asked again.
   const [nrSavedCard, setNrSavedCard] = useState<string | null>(null)
+  // The saved AI card whose card is open: one opened again from its number, or a new card once its answer is saved.
+  const nrOpenAiCardId = (): string | null => !nrAi ? null : nrSavedCard
+    ?? (phoneCard && nrPassageKindOf(phoneCard) ? ask.conversations.find(item => item.id === desktopCardId(phoneCard))?.card?.id ?? null : null)
   const renderNrSavedCard = () => {
     if (!nrAi || !nrSavedCard) return null
     const saved = ask.conversations.find(item => item.card?.id === nrSavedCard)
@@ -10421,7 +10424,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {nrPaged && nrMarking && (() => {
         const NrMarginNumbers = nrMarking.NrMarginNumbers
         return <NrMarginNumbers items={nrNumbered} chapterNumber={book.chapterNumber} layoutKey={`${readingPageIndex}:${nrLayout}:${readingFontSize}:${book.paragraphs.length}`}
-          openId={nrNoteOpen?.id ?? (nrAi ? nrSavedCard ?? (phoneCard && nrPassageKindOf(phoneCard) ? ask.conversations.find(item => item.id === desktopCardId(phoneCard))?.card?.id : null) : null) ?? null}
+          openId={nrNoteOpen?.id ?? nrOpenAiCardId() ?? null}
           onChoose={ids => { setSelectionPopup(null); setNrNoteOpen(null); setNrChoice(current => current && current.join() === ids.join() ? null : ids) }}
           onOpen={(id, part) => nrOpenNumberRef.current(id, part)} />
       })()}
@@ -10465,7 +10468,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       })()}
       {nrMarking && continuousReader && nrMarginNoteItems.length > 0 && (() => {
         const NrMarginNotes = nrMarking.NrMarginNotes
-        return <NrMarginNotes items={nrMarginNoteItems} bare={nrLayout === 'sideways'} openId={nrNoteOpen?.id ?? null} onOpen={id => {
+        return <NrMarginNotes items={nrMarginNoteItems} bare={nrLayout === 'sideways'} openId={nrNoteOpen?.id ?? (nrSavedCard ? null : nrOpenAiCardId())} onOpen={id => {
           // A note opens its card beside the column; a saved AI card through the same door as its number.
           if (nrOpenMarkAt(id, 0)) return
           nrOpenNumberRef.current(id, 0)

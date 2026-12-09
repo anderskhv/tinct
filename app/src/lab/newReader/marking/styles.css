@@ -293,6 +293,10 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-left { text-align: right; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-right { text-align: left; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-mine { color: var(--nr-note-mine); }
+/* In the notes column a new AI card stands in its line's place: its number and line step aside (F096); a saved card
+   opened again keeps its number beside it (F089, LabApp passes no open id for it). Morning review: the two pictures differ. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-note.is-ai.is-open { opacity: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-number.is-ai.is-open { visibility: hidden; }
 /* An AI card's number is lit while its card is open, a new card's once its answer is saved (rule 5.5a, R-110; F095). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-ai.is-open { color: var(--nr-note-ai-open); }
 /* A hit area one line high and 44px wide, centred on the figure (designer default, measurements.md § 4). */
@@ -645,6 +649,13 @@
    and the first words; yours gold and italic, the AI's pale on one line. Production's folded rail items give way to it
    (the column marks the root while it is drawn: no :has() over the reader); an open card stays production's. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes { position: fixed; inset: 0 auto auto 0; z-index: 30; pointer-events: none; }
+/* The notes column fades with the sheet at its top and foot (the sheet's own mask, core styles; F018, F086 draw the last
+   entry fading out over the sheet's last 30px). The notes stay where they are: the box only carries the mask. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-margin-notes {
+  inset: var(--nr-header-h) 0 14px 0;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 30px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 30px), transparent 100%);
+}
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note {
   appearance: none;
   position: fixed;

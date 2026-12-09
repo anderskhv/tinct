@@ -106,8 +106,9 @@ export function NrMarginNotes({ items, onOpen, openId, bare = false }: { items: 
     <div className="nr-margin-notes" data-testid="nr-margin-notes">
       {items.map(item => {
         const at = placed.get(item.id)
-        // A note outside the window is not compared (it has no place a picture could show).
-        const shown = !!at && at.top < window.innerHeight && at.top > -200
+        // A note outside the window is not compared (it has no place a picture could show), nor a new AI card's line
+        // while that card stands in its place (F096).
+        const shown = !!at && at.top < window.innerHeight && at.top > -200 && !(openId === item.id && item.kind === 'ai')
         if (bare) return (
           <button type="button" key={item.id} className={`nr-margin-number is-right is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}`}
             data-testid="nr-margin-number" data-number={item.number} data-kind={item.kind} data-compare={shown ? 'anchored' : undefined} data-anchor={item.id}

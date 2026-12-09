@@ -56,7 +56,8 @@
 
 /* In the margin reader's notes column (rule 6.6; F056, F089). */
 [data-new-reader="1"] .nr-card.is-column {
-  z-index: var(--nr-z-margin-card);
+  /* Over S3's notes column (z 30), so an open card covers its own line there (F089). */
+  z-index: calc(var(--nr-z-margin-card) + 30);
   width: var(--nr-notes-card-w);
   padding: 13px 16px 12px;
   border-radius: var(--nr-r-card);
