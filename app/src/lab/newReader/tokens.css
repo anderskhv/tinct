@@ -68,7 +68,8 @@
   --nr-swatch-sky: #7fa9dc;
   --nr-swatch-lavender: #ad90dc;
 
-  /* Colour: book object */
+  /* Colour: book object. The board, page stacks and fold have their own tokens beside the drawing, in
+     app/src/lab/newReader/realism/styles.css (owner round 1, item 1). */
   --nr-cloth-top: #3b3329;
   --nr-cloth-bottom: #2d271f;
   --nr-cloth-sheen: linear-gradient(90deg, rgba(255,240,210,.09), rgba(255,240,210,0) 35%);
@@ -76,9 +77,6 @@
   --nr-on-cloth: #ebe3cf;
   --nr-on-cloth-2: rgba(235,227,207,.6);
   --nr-on-cloth-3: rgba(235,227,207,.22);
-  --nr-page-edge: #d9d0bd;
-  --nr-page-shade-left: linear-gradient(270deg, rgba(52,38,18,.13) 0, rgba(52,38,18,0) 16px), linear-gradient(90deg, rgba(255,250,236,.3), rgba(255,250,236,.06) 80%, rgba(255,250,236,0));
-  --nr-page-shade-right: linear-gradient(90deg, rgba(38,26,10,.38) 0, rgba(38,26,10,.18) 12px, rgba(38,26,10,.08) 38px, rgba(38,26,10,.03) 90px, rgba(38,26,10,0) 150px), linear-gradient(rgba(38,26,10,.045), rgba(38,26,10,.045));
   --nr-sheet-spine: linear-gradient(90deg, rgba(40,30,15,.14), rgba(60,45,25,.04) 24px, transparent 44px);
   --nr-initial-ground: #1d1914;
   --nr-initial-line: #efe7d2;
@@ -193,7 +191,6 @@
   --nr-text-h: 645.52px;
   --nr-running-head-top: 39.7px;
   --nr-folio-bottom: 30.97px;
-  --nr-cloth-out: 11px;
   --nr-cloth-radius: 6px;
   --nr-foot-top: 880px;
   --nr-margin-number-w: 30px;
@@ -277,7 +274,6 @@
   --nr-chrome-2: #5d564b;
   --nr-quiet-link-room: #1f4a5c;  /* (designer default) */
   --nr-quiet-sep-room: #635b50;  /* (designer default) */
-  --nr-page-shade-left: linear-gradient(270deg, rgba(52,38,18,.1) 0, rgba(52,38,18,0) 16px), linear-gradient(90deg, rgba(255,252,244,.4), rgba(255,252,244,.08) 80%, rgba(255,252,244,0));
 }
 
 /* White */
@@ -296,14 +292,12 @@
   --nr-chrome-2: #5c5c5c;
   --nr-quiet-link-room: #1f4a5c;  /* (designer default) */
   --nr-quiet-sep-room: #5c5c5c;  /* (designer default) */
-  --nr-page-shade-left: linear-gradient(270deg, rgba(0,0,0,.07) 0, rgba(0,0,0,0) 14px);
-  --nr-page-shade-right: linear-gradient(90deg, rgba(0,0,0,.07) 0, rgba(0,0,0,0) 14px);
 }
 
 /* Dark (charcoal) */
 [data-new-reader="1"][data-theme="dark"] {
   --nr-paper: #1e1f22;
-  --nr-room-spread: #151618;
+  --nr-room-spread: radial-gradient(90% 80% at 46% 44%, #1a1b1e, #111214 70%, #0d0e10);
   --nr-lamp: radial-gradient(60% 70% at 18% 30%, rgba(235,235,235,.02), rgba(0,0,0,0) 70%);
   --nr-room-margin: #151618;
   --nr-card: #27282c;  /* (designer default) */
@@ -351,9 +345,6 @@
   --nr-on-cloth: #c9c4ba;
   --nr-on-cloth-2: rgba(201,196,186,.55);
   --nr-on-cloth-3: rgba(201,196,186,.18);
-  --nr-page-edge: #2e2f32;
-  --nr-page-shade-left: linear-gradient(270deg, rgba(0,0,0,.3) 0, rgba(0,0,0,0) 16px), linear-gradient(90deg, rgba(235,235,235,.03), rgba(235,235,235,.008) 80%, rgba(235,235,235,0));
-  --nr-page-shade-right: linear-gradient(90deg, rgba(0,0,0,.45) 0, rgba(0,0,0,.24) 12px, rgba(0,0,0,.1) 38px, rgba(0,0,0,.04) 90px, rgba(0,0,0,0) 150px), linear-gradient(rgba(0,0,0,.06), rgba(0,0,0,.06));
   --nr-sheet-spine: none;  /* (designer default) */
   --nr-initial-ground: #2c2d30;
   --nr-initial-line: #d6d1c7;
@@ -427,8 +418,6 @@
   --nr-hl-sage: rgba(0,0,0,.16);
   --nr-hl-sky: rgba(0,0,0,.16);
   --nr-hl-lavender: rgba(0,0,0,.16);
-  --nr-page-shade-left: none;
-  --nr-page-shade-right: none;
   --nr-sheet-spine: none;  /* (designer default) */
   --nr-initial-ground: #000000;
   --nr-initial-line: #ffffff;
@@ -464,5 +453,4 @@
   --nr-on-cloth: #ffffff;  /* (designer default) */
   --nr-on-cloth-2: #ffffff;  /* (designer default) */
   --nr-on-cloth-3: #ffffff;  /* (designer default) */
-  --nr-page-edge: #000000;  /* (designer default) */
 }

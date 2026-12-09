@@ -15,6 +15,7 @@ import {
   phonePillLabel, pinnedFoot, runningHeadName, type NrFootNumbers,
 } from './text'
 import { nrDisplayPin } from '../nrDisplayPin'
+import { BOOK_STACK_STEPS, bookStackProgress } from './bookProgress'
 
 const en = readerTextFor('en')
 const da = readerTextFor('da')
@@ -150,5 +151,36 @@ describe('the display pin (STATE-PAGE.md § 2)', () => {
   it('reads what the state page sets', () => {
     (globalThis as { __nrDisplayPin?: unknown }).__nrDisplayPin = { folio: 11 }
     expect(nrDisplayPin()).toEqual({ folio: 11 })
+  })
+})
+
+describe('book progress for the page stacks (owner round 1, item 1)', () => {
+  afterEach(() => { delete (globalThis as { __nrDisplayPin?: unknown }).__nrDisplayPin })
+
+  it('runs from 0 on the first page to 1 on the last, in steps of 1/26', () => {
+    expect(bookStackProgress(1, 500)).toBe(0)
+    expect(bookStackProgress(500, 500)).toBe(1)
+    expect(Math.round(bookStackProgress(250, 500) * BOOK_STACK_STEPS)).toBe(13)
+    for (const page of [2, 37, 123, 401]) {
+      const steps = bookStackProgress(page, 500) * BOOK_STACK_STEPS
+      expect(Math.abs(steps - Math.round(steps))).toBeLessThan(1e-9)
+    }
+  })
+
+  it('changes at most 26 times over a whole book, so the board is rarely painted again', () => {
+    const values = new Set(Array.from({ length: 900 }, (_, index) => bookStackProgress(index + 1, 900)))
+    expect(values.size).toBe(BOOK_STACK_STEPS + 1)
+  })
+
+  it('is 0 for a book of one page or unknown length, and stays inside 0…1', () => {
+    expect(bookStackProgress(1, 1)).toBe(0)
+    expect(bookStackProgress(1, 0)).toBe(0)
+    expect(bookStackProgress(9, 4)).toBe(1)
+    expect(bookStackProgress(Number.NaN, 10)).toBe(0)
+  })
+
+  it('takes the state page’s pinned book percentage', () => {
+    (globalThis as { __nrDisplayPin?: unknown }).__nrDisplayPin = { bookPercent: 50 }
+    expect(bookStackProgress(1, 500)).toBe(.5)
   })
 })

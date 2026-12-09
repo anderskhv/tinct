@@ -238,7 +238,7 @@ These tokens have a value in a theme that no frame draws. The value in `tokens/t
 | D-177 | `tokens/tokens.css` `--nr-on-cloth` | Text and icons on the cloth (audio ribbon). E-ink `#ffffff`. | — |
 | D-178 | `tokens/tokens.css` `--nr-on-cloth-2` | Secondary text on the cloth: "ai narration", time, tray label. E-ink `#ffffff`. | — |
 | D-179 | `tokens/tokens.css` `--nr-on-cloth-3` | Lines on the cloth: separator, chip outline, open chip fill. E-ink `#ffffff`. | — |
-| D-180 | `tokens/tokens.css` `--nr-page-edge` | Edge of the paper block under the pages. E-ink `#000000`. | — |
+| D-180 | (retired) the paper block's edge token | Retired by the owner ruling of 9 Dec 2026 (owner round 1), item 1: the page stacks are drawn by `app/src/lab/newReader/realism/styles.css` with their own tokens; e-ink draws them as black lines. | — |
 | D-181 | `tokens/tokens.css` `--nr-focus-ring-on-dark` | Keyboard focus ring on the dark room and the dark top bar of the two-page spread and Compare. E-ink `#000000`. | — |
 
 ## 7. Values where frames disagree, and measured sizes

@@ -6329,6 +6329,20 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     && (continuousReader || !measuredPaging || nativeMeasuredContent === readerParagraphs || nativeHeadContent === readerParagraphs)
     && (!desktopPaging || desktopMeasuredKey === desktopLayoutKey)
   const nrFindingReady = nrPageLaidOut && nrWaited && initialResolving
+  // The book's finest drawings (its leaf edges, the board's weave and its deep shadows, newReader/realism) wait until
+  // the reader has first been ready and the page is idle, so they add no work before it (TESTS.md V3); once drawn they
+  // stay. A styling flag only: set on the root itself, so nothing renders again for it.
+  useEffect(() => {
+    const root = labRootRef.current
+    if (!newReader || !root || root.dataset.nrSettled === 'true' || !(readerReady || nrFindingReady)) return
+    const settle = () => { root.dataset.nrSettled = 'true' }
+    if (typeof window.requestIdleCallback === 'function') {
+      const idle = window.requestIdleCallback(settle, { timeout: 300 })
+      return () => window.cancelIdleCallback(idle)
+    }
+    const timer = window.setTimeout(settle, 200)
+    return () => window.clearTimeout(timer)
+  }, [newReader, readerReady, nrFindingReady])
   // The account's place, once its chapter is on screen and settled: landed,
   // the watch ends; on another page (a stale map, a reflow), restore it again.
   // The reader acting first ends the watch: their page is the place.
@@ -8412,8 +8426,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-nr-layout={nr ? nrLayout : undefined}
       data-nr-front={nrFrontShown ? 'open' : nrFrontTail ? 'tail' : undefined}
       data-nr-end={nrEndOnRight ? 'right' : undefined}
-      data-nr-veil={nrFindingShown ? 'true' : undefined}
-      // The tokens' theme blocks match this root too (it carries data-new-reader and data-theme), so e-ink is named here
+      // The phone's page is a right-hand page (the chapter's 1st, 3rd, …) or a left-hand one: its fold lies on the spine side.
+      data-nr-leaf={nr && nrLayout === 'phone' ? (readingPageIndex % 2 === 0 ? 'right' : 'left') : undefined}
+      data-nr-veil={nrFindingShown ? 'true' : undefined}      // The tokens' theme blocks match this root too (it carries data-new-reader and data-theme), so e-ink is named here
       // as on <html> (main.tsx), or the root's theme block would win over the e-ink block.
       data-eink={nr && typeof document !== 'undefined' && document.documentElement.dataset.eink === 'true' ? 'true' : undefined}
       data-build={newReader && typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : undefined}
@@ -8984,7 +8999,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           aria-busy={initialResolving || undefined}
           {...(nr ? { role: 'main', 'data-nr-surface': nrLayout, 'data-nr-opening': nrChapterOneOnRight ? 'right' : undefined, 'data-nr-loading': nrLoadingChapter ? 'true' : undefined } : {})}
         >
-          {nrSpreadLeaves && nr && <nr.NrSpreadBook left={nrSpreadLeaves.left} right={nrSpreadLeaves.right} />}
+          {nrSpreadLeaves && nr && <nr.NrSpreadBook left={nrSpreadLeaves.left} right={nrSpreadLeaves.right}
+            progress={nr.bookStackProgress(bookPageEstimate.page, bookPageEstimate.totalPages)} />}
           {nrEndShown && !showPhoneChrome && nrEndPage}
           {nrSpreadLeaves && nr && nrLoadingChapter && <div className="nr-loading-layer">
             <nr.NrLoadingLeaf title={nrLoadingChapter.title} withHead lines={24} />

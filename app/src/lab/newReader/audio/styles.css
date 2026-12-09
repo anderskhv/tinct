@@ -60,12 +60,12 @@
 [data-new-reader="1"] .nr-ribbon.is-sideways .nr-ribbon-row { inset: 0; padding: 0 26px 0 30px; gap: 10px; }
 /* The spread: along the book's foot, on the cloth, which grows under the pages to hold it (F214). The largest book
    (owner round 1, item 2) leaves the foot line's 41 px under the pages: the ribbon stands 5 px under them and the board
-   reaches down to the window's foot. */
+   reaches down to the window's foot (realism/styles.css reads --nr-board-ribbon). */
 [data-new-reader="1"] .nr-ribbon.is-spread,
 [data-new-reader="1"] .nr-ribbon.is-compare { height: 34px; }
 [data-new-reader="1"] .nr-ribbon.is-spread .nr-ribbon-row,
 [data-new-reader="1"] .nr-ribbon.is-compare .nr-ribbon-row { inset: 0; padding: 0 18px; }
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-ribbon="spread"], [data-nr-ribbon="compare"]) .nr-cloth { bottom: -41px; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-ribbon="spread"], [data-nr-ribbon="compare"]) { --nr-board-ribbon: 41px; }
 /* The phone: the screen's foot, 84 high, the controls row 44 high at 12 (F215). */
 [data-new-reader="1"] .nr-ribbon.is-phone {
   left: 0;

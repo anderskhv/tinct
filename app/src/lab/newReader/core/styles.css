@@ -288,21 +288,10 @@
   z-index: 0;
   pointer-events: none;
 }
-[data-new-reader="1"] .nr-cloth {
-  position: absolute;
-  top: calc(-1 * var(--nr-cloth-out));
-  bottom: -13px;
-  left: calc(-1 * var(--nr-cloth-out));
-  right: calc(-1 * var(--nr-cloth-out));
-  border-radius: var(--nr-r-cloth);
-  background: var(--nr-cloth-sheen), linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
-  box-shadow: var(--nr-sh-book);
-}
-[data-new-reader="1"] .nr-block {
-  position: absolute;
-  inset: 0;
-  box-shadow: -3px 2px 0 -1px var(--nr-paper), -5px 3px 0 -1px var(--nr-page-edge), 3px 2px 0 -1px var(--nr-paper), 5px 3px 0 -1px var(--nr-page-edge);
-}
+/* The board (.nr-cloth), the page block with its stacks (.nr-block) and the fold (.nr-page-shade) are drawn in
+   ../realism/styles.css, the book's look in every theme; here they only stand in place. */
+[data-new-reader="1"] .nr-cloth { position: absolute; inset: 0; }
+[data-new-reader="1"] .nr-block { position: absolute; inset: 0; }
 [data-new-reader="1"] .nr-page {
   position: absolute;
   top: 0;
@@ -315,8 +304,6 @@
 [data-new-reader="1"] .nr-page.is-left { left: 0; }
 [data-new-reader="1"] .nr-page.is-right { left: 50%; }
 [data-new-reader="1"] .nr-page-shade { position: absolute; inset: 0; z-index: 0; }
-[data-new-reader="1"] .nr-page.is-left .nr-page-shade { background: var(--nr-page-shade-left); }
-[data-new-reader="1"] .nr-page.is-right .nr-page-shade { background: var(--nr-page-shade-right); }
 [data-new-reader="1"] .nr-running-head {
   position: absolute;
   top: var(--nr-running-head-y, var(--nr-running-head-top));
@@ -348,30 +335,6 @@
   color: var(--nr-meta);
   font-variant-numeric: oldstyle-nums;
 }
-
-/* Light: the room is paper-coloured; the cloth shows only as its edge (5 px, 6 px at the foot). */
-[data-new-reader="1"][data-theme="light"]:not([data-eink="true"]) .nr-cloth {
-  top: -5px; bottom: -6px; left: -5px; right: -5px;
-  border-radius: 3px;
-  box-shadow: 0 18px 40px rgba(60,50,30,.25);
-}
-[data-new-reader="1"][data-theme="light"]:not([data-eink="true"]) .nr-page.is-right .nr-page-shade {
-  background: linear-gradient(90deg, rgba(38,26,10,.28) 0, rgba(38,26,10,.13) 12px, rgba(38,26,10,.06) 38px, rgba(38,26,10,.02) 90px, rgba(38,26,10,0) 150px), linear-gradient(rgba(38,26,10,.035), rgba(38,26,10,.035));
-}
-/* White: white pages, no cloth. */
-[data-new-reader="1"][data-theme="white"]:not([data-eink="true"]) .nr-cloth { display: none; }
-[data-new-reader="1"][data-theme="white"]:not([data-eink="true"]) .nr-block { box-shadow: 0 0 0 1px #d4d4d0, 0 12px 30px rgba(0,0,0,.07); }
-[data-new-reader="1"][data-theme="white"]:not([data-eink="true"]) .nr-page.is-right .nr-page-shade {
-  background: linear-gradient(90deg, rgba(0,0,0,.2) 0, rgba(0,0,0,.09) 12px, rgba(0,0,0,.04) 38px, rgba(0,0,0,.015) 90px, rgba(0,0,0,0) 150px), linear-gradient(rgba(0,0,0,.02), rgba(0,0,0,.02));
-}
-/* Dark: the cloth is the charcoal board. */
-[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-block {
-  box-shadow: -3px 2px 0 -1px var(--nr-paper), -5px 3px 0 -1px #2c2e31, 3px 2px 0 -1px var(--nr-paper), 5px 3px 0 -1px #2c2e31;
-}
-/* e-ink: no gradients, no shadows; 1 px black rules replace the cloth and the fold. */
-[data-new-reader="1"][data-eink="true"] .nr-cloth { display: none; }
-[data-new-reader="1"][data-eink="true"] .nr-block { box-shadow: 0 0 0 1.5px #000; }
-[data-new-reader="1"][data-eink="true"] .nr-page.is-right { box-shadow: inset 1px 0 0 #000; }
 
 /* The foot under the book (rule 5.8): 21 px under the book (8.5 px under the board), 18 px high, centred. */
 [data-new-reader="1"] .nr-foot.is-desktop {
@@ -418,6 +381,12 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-turn .lab-page-turn-btn { color: var(--nr-chrome-2); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-turn { background: none; border: 0; box-shadow: none; }
+/* e-ink: the profile paints the buttons white (public/lab/display-profile.css); on the new spread they stand on the
+   board's outline, so they stay clear there and never cut it (owner round 1, item 1). */
+html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) :is(.lab-page-prev, .lab-page-next) {
+  background: transparent !important;
+  border-color: transparent !important;
+}
 
 /* ── Book text on a page (measurements.md "Rules that hold in every layout") ────────────────────────────────────── */
 
@@ -895,6 +864,8 @@
 [data-new-reader="1"] .nr-leaf-layer:empty { display: none; }
 [data-new-reader="1"] .nr-leaf-spread { position: absolute; inset: 0; }
 [data-new-reader="1"] .nr-leaf { position: absolute; overflow: hidden; }
+[data-new-reader="1"] .nr-leaf.is-left { clip-path: var(--nr-page-clip-left, none); }
+[data-new-reader="1"] .nr-leaf.is-right { clip-path: var(--nr-page-clip-right, none); }
 [data-new-reader="1"] .nr-leaf-inner { position: absolute; }
 [data-new-reader="1"] .nr-leaf-shade { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; }
 
