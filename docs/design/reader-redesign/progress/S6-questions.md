@@ -146,14 +146,13 @@ Format as in `../QUESTIONS.md`. Numbered Q-S6-nn so they never collide with the 
 - What I chose: S6's harness add-on adds the two parameters the Worker's link carries. No reader change.
 - Cost to change later: small
 
-## Q-S6-21 — Title-page touches and a late account place
-- Slice / frames: S6 · N-48, R-048
-- What was unclear (review): the reader's root counts any click, key, wheel or touch as reading (`interactionRef`), and a late account place is followed only while the reader has not touched the page (`shouldFollowLateCloudResume`). Clicks and turns on the title page would have counted.
-- What I chose: with the switch on, nothing done while the title page is open counts as reading (`nrFrontOpenRef` in the root listener). Position code unchanged.
-- Not proved on the state page: a check (the account's answer held, then a newer chapter-4 record released after title-page clicks) did not reach the late follow at all, with or without the clicks: the record was delivered and merged, the title page stayed open and the reader stayed at chapter 1, and no place was written. While the title page is open the place is held (`nrHoldsPlace`), and the late follow did not run under that hold. The check was removed rather than kept failing; what happens to such a late place once the reader turns from the title page into chapter 1 is not yet proved and is listed for the owner and the reviewer.
-- Measured further (state page, the account's newer chapter-4 record released 3.5 s after a first opening): after the reader turns from the title page into chapter 1, chapter 1 is written (two PUTs) and the account's chapter 4 is never followed. A place newer on another device can therefore be overwritten from a first opening on a new device when the account answers late.
-- Mitigation built: the library opens a book the account is reading (Continue's list, `__library2Reading.reading`) as a return, never as a first opening, so the title page and its hold are not in the way for a book begun elsewhere. Left open for the reviewer: a first opening whose account answer is late and whose reading list had not loaded.
-- Cost to change later: medium
+## Q-S6-21 — A first opening while the account's answer is pending
+- Slice / frames: S6 · N-48, N-49, R-048; position invariants (AGENTS.md)
+- What was unclear (review): the reader's root counts any click, key, wheel or touch as reading (`interactionRef`), and a late account place is followed only while the reader has not touched the page (`shouldFollowLateCloudResume`). On a first opening the title page invites exactly those touches; could chapter 1 be written over the account's newer place?
+- What I found (instrumented with temporary logs in `useLabPositionSync.ts`, removed again; position code unchanged): the state page wrote a first opening's hand-off with `firstOpening` only, no place and no `resumeLatest`. The reader treats such a hand-off as locked (`sourceLocked`): the account's answer is kept as pins only and never moves the page, so chapter 1 was written. The library never writes that hand-off: `readerDestination` always names the first chapter's first word with `resumeLatest`. With the library's hand-off (S6's harness add-on now writes it, as the library does), the reader waits for the account (`resolveBeforePaint`), the place stays held while it waits, and the account's place resolves the page like a first paint (`initial`), whatever was touched.
+- What I chose: with the switch on, nothing done on the title page counts as reading (`nrFrontOpenRef`), and a book in the account's reading list is never a first opening. No change to position code.
+- Proof: `check-new-reader-s6.mjs` case 7, restored after review and made stronger: a first opening with the account's answer held by the test; clicks on both halves, keys, a wheel turn, turning through the introduction into chapter 1 and two turns there, then a page hide: 0 place writes; the account's newer place (chapter 4) is then released and wins: the reader is at chapter 4, and no chapter-1 place is written. `check-new-reader-place.mjs` passes.
+- Cost to change later: small
 
 ## Q-S6-22 — The side arrows ‹ › on the spread
 - Slice / frames: S6 · F042, F098, F301
