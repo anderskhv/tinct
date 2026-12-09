@@ -69,6 +69,20 @@
     }
   }
 
+  // A first opening from the library (F002–F016, F271): the library's hand-off (readerDestination, labReaderHandoff.ts)
+  // always names the first chapter's first word and asks for the account's latest place (`resumeLatest`); harness.js
+  // writes only `firstOpening`, which the reader reads as a locked hand-off that never consults the account. The
+  // hand-off gets the two fields the library writes, so the title page is reached as a reader reaches it.
+  try {
+    var firstKey = 'tinct:lab-reader-handoff'
+    var first = JSON.parse(sessionStorage.getItem(firstKey) || 'null')
+    if (first && first.kind === 'open-reader' && first.firstOpening === true && !first.savedPlace) {
+      first.savedPlace = { bookId: first.bookId, chapterNumber: 1, paragraphIndex: 0, wordIndex: 0, page: 0 }
+      first.resumeLatest = true
+      sessionStorage.setItem(firstKey, JSON.stringify(first))
+    }
+  } catch (e) { /* the title page opens as harness.js wrote it */ }
+
   // Welcome back (F051–F053): a guest who read here on an earlier day. The device's reading memory
   // (app/src/readingMemory/sessions.ts parseReadingMemory) keeps sessions as a map by id with `v`; harness.js writes
   // them as a list, which the reader reads as no memory at all. Write the same session in the stored form.
