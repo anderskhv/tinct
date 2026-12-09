@@ -1140,6 +1140,39 @@ export function pageIndexForPlace(
   return pages.length - 1
 }
 
+/**
+ * The page index to show `place` when the voice jumps there: a tap on a word, Back to the voice, Play from a word
+ * chosen while paused, or a new page map taken while the voice plays. Owner ruling 9 Dec 2026 (owner round 1, item
+ * 14): "I don't want a right page to ever turn into a left page because you're selecting audio."
+ *
+ * On a single page (phone, Compare) it is simply the page that holds the place. On the desktop spread, where
+ * `current` is the left page and `current + 1` the right, the pairing of pages is kept:
+ * - a place on either page in view keeps `current`;
+ * - any other place moves by whole spreads, `current + 2·⌊(target − current) / 2⌋`, to the spread a page turn would
+ *   reach, so the place is on its left or right page.
+ * `firstPageOnRight`: the chapter's first page is drawn alone on the right (DESIGN-RULES 5.3: chapter 1 in the new
+ * reader, or the previous chapter's ending carried onto the left). Index 0 is then a spread of one page and the
+ * spreads after it begin on page 1, as page turns step from it.
+ *
+ * Only the view moves: the place saved is still the word itself.
+ */
+export function spreadIndexForPlace(
+  pages: ChapterHearingPage[],
+  place: { paragraphIndex: number; wordIndex: number },
+  current: number,
+  { spread, firstPageOnRight = false }: { spread: boolean; firstPageOnRight?: boolean },
+): number {
+  const target = pageIndexForPlace(pages, place.paragraphIndex, place.wordIndex)
+  if (!spread || pages.length === 0) return target
+  const at = Math.max(0, Math.min(Math.trunc(current) || 0, pages.length - 1))
+  if (firstPageOnRight && at === 0) return target === 0 ? 0 : 1 + 2 * Math.floor((target - 1) / 2)
+  if (target === at || target === at + 1) return at
+  const next = at + 2 * Math.floor((target - at) / 2)
+  // Before the first spread: page 0 opens the chapter, either as the spread [0, 1] or alone on the right.
+  if (next <= 0) return firstPageOnRight && target > 0 ? 1 : 0
+  return next
+}
+
 /** Same pages Hearing uses, flattened across the chapter for Reading. */
 /**
  * Whether a page-edge break between two adjacent segments reconstructs its
