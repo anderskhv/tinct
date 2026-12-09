@@ -428,11 +428,13 @@ function newOpeningTheme(){
   if(theme==='system')theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';return theme;}catch{return 'light';}
 }
 // The reader's page for one book, warmed on hover, focus or press of its cover (and the hero's at idle): the page itself
-// (a speculative prefetch, never a prerender: a hidden reader could write a place) and the title page's files.
+// (a speculative prefetch, never a prerender: a hidden reader could write a place), the title page's files and the cover.
 const newOpeningWarm=new Set();let newOpeningPage=false;
 function warmNewOpening(id){
  if(!id||newOpeningWarm.has(id)||!newReaderOn())return;newOpeningWarm.add(id);
  for(const url of [`/lab/library_2/intro-data/${encodeURIComponent(id)}.json?v=20261112onesentence`,`/lab/library_2/primer-data/${encodeURIComponent(id)}.en.json`,'/lab/library_2/author-images.json?v=20260929reviewed'])fetch(url).catch(()=>{});
+ // The cover the opening draws (the same 2× file), decoded now so the reader's first frame has it.
+ try{const book=bookById(id);if(book&&!book.paper){const im=new Image();im.decoding='async';im.src=coverSource(book,COVER_OPEN_PX).src;im.decode().catch(()=>{});}}catch{}
  if(newOpeningPage)return;newOpeningPage=true;
  try{if(HTMLScriptElement.supports?.('speculationrules')){const rules=document.createElement('script');rules.type='speculationrules';rules.textContent=JSON.stringify({prefetch:[{source:'list',urls:['/reader']}]});document.head.append(rules);}else{const link=document.createElement('link');link.rel='prefetch';link.href='/reader';document.head.append(link);}}catch{}
 }
@@ -462,13 +464,15 @@ async function openNewReaderBook(book,canvas){
  const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground,theme,rect:source,at:Date.now(),vw:W,vh:H,motion:ground?'cover':'settle',vt};
  try{sessionStorage.setItem('tinct:opening',JSON.stringify(record));}catch{}
  const undo=[];
- addEventListener('pageshow',event=>{if(!event.persisted)return;for(const fn of undo)fn();canvas.style.visibility='';try{sessionStorage.removeItem('tinct:opening');}catch{}holdScene(false);document.body.classList.remove('leaving');done();},{once:true});
+ addEventListener('pageshow',event=>{if(!event.persisted)return;for(const fn of undo)fn();canvas.style.visibility='';canvas.style.viewTransitionName='';try{sessionStorage.removeItem('tinct:opening');}catch{}holdScene(false);document.body.classList.remove('leaving');done();},{once:true});
  if(vt){
-  // The reader's page fades this page's picture into its room; the cover is drawn there from the first frame, so it
-  // leaves the shelf in the picture the reader keeps.
+  // The reader's page fades this page's picture into its room; the cover is drawn there from the first frame.
   // The opt-in is in the page's style for a frame before the navigation starts, so the browser sees it.
   const style=el('style');style.textContent='@view-transition{navigation:auto;}';document.head.append(style);undo.push(()=>style.remove());
-  addEventListener('pageswap',event=>{if(event.viewTransition)canvas.style.visibility='hidden';},{once:true});
+  // When the reader moves the cover, the cover is taken as a picture of its own, so the picture the reader keeps has
+  // none on the shelf. This page shows its cover until the reader's first frame draws it in the same place (hiding it
+  // here would leave an empty shelf while the reader loads). With reduced motion or a cover that settles, the picture keeps it.
+  if(record.motion==='cover'&&!reduced.matches)addEventListener('pageswap',event=>{if(event.viewTransition)canvas.style.viewTransitionName='nr-opening-cover';},{once:true});
   requestAnimationFrame(()=>requestAnimationFrame(()=>location.assign(href)));return;
  }
  // No cross-document view transition: the library dims to the reader's room (the paper on the phone) under the cover,

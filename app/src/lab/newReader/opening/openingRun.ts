@@ -126,6 +126,9 @@ export function startOpening(record: OpeningRecord, options: { reduced: boolean;
     + '::view-transition-image-pair(root) { isolation: auto; }\n'
     + '::view-transition-old(root) { animation: nr-opening-hold 8s linear both; z-index: 1; mix-blend-mode: normal; }\n'
     + '@keyframes nr-opening-hold { from { opacity: 1; } to { opacity: 1; } }\n'
+    // The shelf's cover, taken apart from the library's picture (the library names it when this page moves it). It shows
+    // until the motion's first frame, when the book layer takes over in the same place with the cover decoded.
+    + '::view-transition-group(nr-opening-cover), ::view-transition-old(nr-opening-cover) { animation: none; }\n'
     + `#${STAGE_ID}, #${STAGE_ID} * { box-sizing: border-box; }\n`
     + `#${STAGE_ID} .nr-op-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }\n`
     // The reader's left half copied onto the board's inside is one flat picture: none of its parts is a layer of its own.
@@ -165,7 +168,8 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   stage.dataset.motion = view === 'spread' ? 'M-01' : 'M-02'
   html.append(stage)
   const roomLayer = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;`, stage)
-  const bookLayer = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;view-transition-name:nr-opening-book;`, stage)
+  // Hidden until the motion's first frame (the cover decoded): until then the library's picture shows the cover.
+  const bookLayer = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;view-transition-name:nr-opening-book;${mode === 'cover' ? 'visibility:hidden;' : ''}`, stage)
 
   const hold = (window as unknown as { __tinctOpeningHold?: OpeningHold }).__tinctOpeningHold ?? null
   let heldAt = 0
@@ -208,6 +212,8 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       vtFade = html.animate([{ opacity: 1 }, { opacity: 0 }], { duration, easing, fill: 'forwards', pseudoElement: '::view-transition-old(root)' })
       madeAt.set(vtFade, clock())
       if (hold) vtFade.pause()
+      // No cover motion: the shelf's cover (when the library took it apart) goes with the library's picture.
+      if (mode !== 'cover') run(html, [{ opacity: 1 }, { opacity: 0 }], { duration, easing, pseudoElement: '::view-transition-old(nr-opening-cover)' })
       vtFade.finished.then(() => { try { vt?.skipTransition() } catch { /* already over */ } }).catch(() => {})
     } catch {
       try { vt.skipTransition() } catch { /* already over */ }
@@ -532,6 +538,11 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       t0 = now
       trace.t0 = now
       trace.viewTransition = !!vt
+      // The book takes over from the library's own picture of the cover, in one frame.
+      if (mode === 'cover') {
+        bookLayer.style.visibility = ''
+        style.textContent += '::view-transition-old(nr-opening-cover) { opacity: 0; }\n'
+      }
       startScene()
       onReady()
     })
