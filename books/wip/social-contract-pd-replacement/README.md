@@ -69,5 +69,5 @@ Gilgamesh precedent (`editionContentRevisions.ts`, `gilgamesh`): replace in plac
 
 ## Open questions
 
-- **Tozer's death date.** Identity is established (Henry John Tozer, India Office clerk, M.A. London 1893, retired June 1925; not the Oxford geographer Henry Fanshawe Tozer, d. 1916). A British Library "Untold Lives" post (June 2020) gives his death as October 1943, but the page could not be retrieved to verify. If he died in 1943, the text is public domain in the UK and EU (life + 70: from 1 Jan 2014) and in the US (published 1895). A GRO death index or probate calendar check should confirm the year before release. Fallbacks if it fails: the anonymous 1764 Becket and De Hondt translation, or Rose M. Harrington (1893).
+- **Tozer's death date: resolved (9 Dec 2026).** Henry John Tozer died on 31 October 1943, of 19 Kensington Park Gardens, London: probate calendar 1944, p. 786, and GRO death index Dec quarter 1943, Kensington 1a 139, age 79. The translation is public domain in the UK and EU (since 1 Jan 2014) and in the US (published 1895). Evidence and the identity link in [SOURCE.md](SOURCE.md). The fallback translation is not needed.
 - **Edition basis.** The text is the 1895 translation as corrected in later printings; the few 3rd-edition differences used are the translator's own corrections (B is a reprint of Tozer's text, not a reviser's).
