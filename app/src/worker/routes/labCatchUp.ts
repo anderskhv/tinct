@@ -36,7 +36,7 @@ import {
 } from '../../catchUp'
 import type { Section } from '../../types'
 import { createBookRetrieval, parseBookRef, type AssetsBinding, type BookRetrieval, type ChapterText } from '../lib/bookRetrieval'
-import { aiRestingBody, createSpendTally, estimateAiCostMicros, holdOrCause, providerRestingCause, type HoldGuestSpend } from '../lib/aiSpend'
+import { aiRestingBody, createSpendTally, estimateAiCostMicros, gateSharedAiGeneration, providerRestingCause, type HoldGuestSpend } from '../lib/aiSpend'
 import { allowanceUsedBody } from '../lib/aiAllowance'
 import { jsonResponse } from '../lib/responses'
 import { anthropicCostUsd, createAiMeter, ledgerGuestKey, type LedgerEnv } from '../lib/aiUsage'
@@ -412,16 +412,15 @@ export async function handleLabCatchUp(
   const system = catchUpSystem(block ? CATCH_UP_BLOCK_SYSTEM_PROMPT : CATCH_UP_SYSTEM_PROMPT, reply)
   const maxTokens = block ? CATCH_UP_BLOCK_MAX_TOKENS : CATCH_UP_MAX_TOKENS
   const estimate = estimateAiCostMicros({ inputChars: system.length + content.length, maxTokens })
-  // Cached and prepared entries above cost nothing and are always served.
-  if (deps.allowsAi && !await deps.allowsAi(request)) return jsonResponse(allowanceUsedBody(), 402, request)
-  const held = await holdOrCause(deps.holdGuestSpend, estimate)
-  if (!('hold' in held)) return jsonResponse(aiRestingBody(held.cause), 503, request)
+  // Cached and prepared entries above cost nothing and are always served. A signed-in reader draws on their own
+  // allowance only; a guest holds on the guest ceiling (aiSpend.ts gateSharedAiGeneration).
+  const gate = await gateSharedAiGeneration(request, deps, estimate)
+  if (!gate.ok) return 'allowanceUsed' in gate ? jsonResponse(allowanceUsedBody(), 402, request) : jsonResponse(aiRestingBody(gate.cause), 503, request)
+  const held = gate
   // Keep only what the call really cost (the meter's own prices); a failure that metered nothing gives it all back.
   const spent = createSpendTally()
-  const meter = createAiMeter(env, ctx, {
-    guest: ledgerGuestKey(request),
-    resolveUser: deps.resolveUser ? () => deps.resolveUser!(request) : undefined,
-  }, { feature: 'catch_up', bookId: parsed.bookId, model: RECAP_FAST_MODEL, onCostUsd: spent.add })
+  const meter = createAiMeter(env, ctx, { userId: gate.userId, guest: ledgerGuestKey(request) },
+    { feature: 'catch_up', bookId: parsed.bookId, model: RECAP_FAST_MODEL, onCostUsd: spent.add })
   let entryMicros = 0
   try {
     const response = await (deps.fetchAnthropic ?? defaultFetchAnthropic)({
@@ -456,7 +455,7 @@ export async function handleLabCatchUp(
       where,
       send,
       meter: usage => meter.anthropic(usage),
-      reserve: deps.holdGuestSpend,
+      reserve: gate.extraHold,
       costMicros: usage => Math.ceil(anthropicCostUsd(RECAP_FAST_MODEL, usage ?? {}) * 1_000_000),
       reply,
     })
