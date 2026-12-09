@@ -751,7 +751,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Tablet reader chrome can look like a phone. Flowing verse is a physical
   // phone preference, independent of that responsive chrome breakpoint.
   const phoneShakespeare = isPhone && isShakespeare && isShakespearePhone()
-  const flowingShakespeare = phoneShakespeare && prefs.shakespeareLayout === 'flowing'
+  // The new reader (S7, F177) sets a play as flowing text on the desktop too, when the reader chose it in Advanced.
+  const flowingShakespeare = (phoneShakespeare || (!!nr && isShakespeare && !isPhone)) && prefs.shakespeareLayout === 'flowing'
   const readingAlignment = prefs.alignmentExplicit === false ? (isShakespeare ? 'left' : 'justify') : prefs.alignment
   // A reader who never set a size reads at the size for their window on the
   // desktop (labDesktopDefaultFontSize) and at the phone default on a phone;
@@ -8092,7 +8093,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   // The settings sheet: production's LabV2Sheet, or with the switch on the new reader's panels (NrSettings takes the
   // same props, plus where it was opened from). With the switch off this is LabV2Sheet and no extra prop.
-  const V2Sheet = (nrp ? nrp.NrSettings : LabV2Sheet) as ComponentType<LabV2SheetProps & Partial<Pick<NrSettingsProps, 'phone' | 'fromMenu' | 'fromHeader' | 'onBackToMenu'>>>
+  const V2Sheet = (nrp ? nrp.NrSettings : LabV2Sheet) as ComponentType<LabV2SheetProps & Partial<Pick<NrSettingsProps, 'phone' | 'fromMenu' | 'fromHeader' | 'onBackToMenu' | 'plays'>>>
   const nrSheetExtras: Partial<Pick<NrSettingsProps, 'phone' | 'fromMenu' | 'fromHeader' | 'onBackToMenu'>> = nrp ? {
     phone: showPhoneChrome,
     fromMenu: nrSheetOrigin === 'menu',
@@ -8492,6 +8493,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onClose={() => { setSuperSheet(null); setCompareFromLayout(false) }}
           prefs={displayPrefs}
           phoneShakespeare={phoneShakespeare}
+          // S7 (F177): the new reader's Advanced offers a play's layout on the desktop too.
+          {...(nrp ? { plays: isShakespeare && !showPhoneChrome } : {})}
           onPrefs={sheetPrefs}
           ownPdf={ownEditions}
           editionRows={!privateBook || ownEditions}
