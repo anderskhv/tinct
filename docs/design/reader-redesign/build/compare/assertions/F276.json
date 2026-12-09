@@ -242,16 +242,6 @@
    "text": "Create a free account to keep using AI. Your question is kept. · create one · sign in"
   },
   {
-   "name": "the answer",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-answer\"]",
-   "text": "What magic does he mean?",
-   "style": {
-    "font-size": "15.5px",
-    "color": "token:nr-ink-note",
-    "font-family~": "EB Garamond"
-   }
-  },
-  {
    "name": "the ask field",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-input\"]",
    "style": {

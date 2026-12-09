@@ -261,68 +261,80 @@
    },
    "box": {
     "x": 430,
-    "y": 153,
+    "y": 150,
     "width": 580,
     "height": 423.5
    }
   },
   {
    "name": "the passage in the preview",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"share\"] [data-testid=\"nr-share-preview\"]",
+   "selector": "[data-testid=\"nr-share-card-passage\"]",
    "contains": "There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs—commerce surrounds it with her surf."
   },
   {
    "name": "the surrounding text in the preview",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"share\"] [data-testid=\"nr-share-preview\"]",
+   "selector": "[data-testid=\"nr-share-card-context\"]",
    "contains": "If they but knew it, almost all men in their degree, some time or other, cherish very nearly the same feelings towards the ocean with me."
   },
   {
    "name": "share title",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"share\"] [data-testid=\"nr-panel-title\"]",
-   "text": "Share as image"
+   "selector": "[data-testid=\"nr-share-title\"]",
+   "domText": "Share as image"
   },
   {
    "name": "close (×)",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"share\"] [data-testid=\"nr-panel-close\"]",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"share\"] [data-testid=\"nr-close\"]",
    "text": "×"
   },
   {
    "name": "preview head",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"share\"] [data-testid=\"nr-share-preview-head\"]",
+   "selector": "[data-testid=\"nr-share-card-head\"]",
    "text": "moby-dick · chapter 1"
   },
   {
    "name": "option \"Surrounding text\"",
    "selector": "[data-testid=\"nr-share-option\"][data-option=\"context\"]",
-   "text": "Surrounding text",
    "attrs": {
     "aria-checked": "true"
    }
+  },
+  {
+   "name": "option \"Surrounding text\": its words",
+   "selector": "[data-testid=\"nr-share-option\"][data-option=\"context\"] [data-testid=\"nr-share-option-label\"]",
+   "text": "Surrounding text"
   },
   {
    "name": "option \"Highlight colour\"",
    "selector": "[data-testid=\"nr-share-option\"][data-option=\"highlight\"]",
-   "text": "Highlight colour",
    "attrs": {
     "aria-checked": "true"
    }
   },
   {
+   "name": "option \"Highlight colour\": its words",
+   "selector": "[data-testid=\"nr-share-option\"][data-option=\"highlight\"] [data-testid=\"nr-share-option-label\"]",
+   "text": "Highlight colour"
+  },
+  {
    "name": "option \"Read free at tinct.app\"",
    "selector": "[data-testid=\"nr-share-option\"][data-option=\"tagline\"]",
-   "text": "Read free at tinct.app",
    "attrs": {
     "aria-checked": "false"
    }
   },
   {
+   "name": "option \"Read free at tinct.app\": its words",
+   "selector": "[data-testid=\"nr-share-option\"][data-option=\"tagline\"] [data-testid=\"nr-share-option-label\"]",
+   "text": "Read free at tinct.app"
+  },
+  {
    "name": "share action \"Copy image\"",
-   "selector": "[data-testid=\"nr-share-copy\"]",
+   "selector": "[data-testid=\"nr-share-action\"][data-action=\"copy\"]",
    "text": "Copy image"
   },
   {
    "name": "share action \"Download image\"",
-   "selector": "[data-testid=\"nr-share-download\"]",
+   "selector": "[data-testid=\"nr-share-action\"][data-action=\"download\"]",
    "text": "Download image"
   }
  ],

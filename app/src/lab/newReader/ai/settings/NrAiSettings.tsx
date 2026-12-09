@@ -57,7 +57,7 @@ export function NrAiSettings({ book = null, tab: firstTab = 'general', focusAngl
   const [tab, setTab] = useState<NrAiSettingsTab>(tabs.includes(firstTab) ? firstTab : 'general')
   const [settings, setSettings] = useAiSettings()
   const [angle, setAngle] = useReadingAngle(book?.id ?? null)
-  return <div className={`nr-settings${phone ? ' is-phone' : ''}`} data-testid="nr-ai-settings">
+  return <div className={`nr-settings${phone ? ' is-phone' : ''}`} data-testid="nr-ai-settings" data-tab={tab}>
     <div className="nr-settings-tabs" role="tablist" aria-label={t('menu.aiSettings')}>
       {tabs.map(id => <button key={id} type="button" role="tab" className="nr-settings-tab" data-testid="nr-settings-tab" data-tab={id}
         aria-selected={tab === id} onClick={() => setTab(id)}>{t(id === 'general' ? 'ai.settingsGeneral' : 'ai.settingsThisBook')}</button>)}

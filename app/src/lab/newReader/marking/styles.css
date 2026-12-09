@@ -296,8 +296,8 @@
 /* A hit area one line high and 44px wide, centred on the figure (designer default, measurements.md § 4). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number::before { content: ""; position: absolute; left: -7px; right: -7px; top: -8px; bottom: -8px; }
 
-/* ── Cards on the spread: your note (measurements.md "Card: your note") ──────────────────────────────────────── */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card {
+/* ── Cards on the spread: your note (measurements.md "Card: your note") and the chooser's shell (F082) ──────────────────────────────────────── */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card:is(.nr-note-card, .nr-chooser) {
   position: fixed;
   z-index: 200;
   box-sizing: border-box;
@@ -310,7 +310,7 @@
   font: 400 16px var(--nr-font-book);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card { box-shadow: inset 3px 0 0 var(--nr-note-mine-rule), var(--nr-sh-card); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-arrow {
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-note-card, .nr-chooser) .nr-card-arrow {
   position: absolute;
   left: var(--nr-arrow-x, 40px);
   width: 12px;
@@ -319,9 +319,9 @@
   background: var(--nr-card);
   transform: rotate(45deg);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-above .nr-card-arrow { bottom: -6px; box-shadow: 1px 1px 0 rgba(32,26,19,.14); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-below .nr-card-arrow { top: -6px; box-shadow: -1px -1px 0 rgba(32,26,19,.14); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-head {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card:is(.nr-note-card, .nr-chooser).is-above .nr-card-arrow { bottom: -6px; box-shadow: 1px 1px 0 rgba(32,26,19,.14); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card:is(.nr-note-card, .nr-chooser).is-below .nr-card-arrow { top: -6px; box-shadow: -1px -1px 0 rgba(32,26,19,.14); }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-note-card, .nr-chooser) .nr-card-head {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -334,8 +334,8 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-grip { color: #b3aa98; letter-spacing: 0; cursor: grab; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-number { font-weight: 500; letter-spacing: 0; color: var(--nr-note-mine); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-tools { margin-left: auto; display: flex; gap: 6px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-icon {
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-note-card, .nr-chooser) .nr-card-tools { margin-left: auto; display: flex; gap: 6px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-note-card, .nr-chooser) .nr-card-icon {
   appearance: none;
   width: 17px;
   height: 17px;
@@ -346,7 +346,7 @@
   color: var(--nr-placeholder);
   cursor: pointer;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-icon svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-note-card, .nr-chooser) .nr-card-icon svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-body { position: relative; max-height: 250px; overflow-y: auto; margin-top: 26px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input {
   min-height: 21px;
@@ -394,6 +394,11 @@
   color: var(--nr-quiet-link-room);
   cursor: pointer;
 }
+/* In the foot's place the line keeps its own height and the foot's bottom edge: the foot grows upward to it (F085
+   21.75px from y 848.25 on the spread, F087 20.25px on the phone; measurements.md "Note removed · undo"). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-foot:has(> .nr-undo-line) { height: auto; align-items: flex-end; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-foot.is-desktop:has(> .nr-undo-line) { transform: translateY(calc(18px - 100%)); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-foot.is-phone:has(> .nr-undo-line) { transform: translateY(calc(17px - 100%)); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-undo-line.is-phone { font-size: 14px; line-height: 20.3px; color: var(--nr-meta); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-undo-line.is-phone .nr-undo-sep { color: var(--nr-meta); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-undo-line.is-phone .nr-undo-action { font-size: 14px; line-height: 20.3px; letter-spacing: 1.68px; color: var(--nr-accent); }
@@ -533,6 +538,10 @@
   white-space: nowrap;
   cursor: pointer;
 }
+/* Desktop (F097): the actions are text with an icon, 26px high; the scrim is the picture's, black at .39 (morning
+   review: measurements name no desktop share scrim). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share:not(.is-phone) .nr-share-action { padding: 5px 11px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-layer:not(.is-phone) .nr-scrim.is-share { background: rgba(0, 0, 0, .39); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share.is-phone .nr-share-action { flex: 1; box-shadow: inset 0 0 0 1px var(--nr-field-line); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-action.is-primary { background: var(--nr-pill-on-fill); color: #f3eee2; box-shadow: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-action svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }

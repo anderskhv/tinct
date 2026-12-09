@@ -40,6 +40,7 @@ export const NR_COPY_S3 = {
   'nr.share.share': { en: 'Share', da: 'Del' },
   'nr.share.copyImage': { en: 'Copy image', da: 'Kopiér billede' },
   'nr.share.download': { en: 'Download', da: 'Hent' },
+  'nr.share.downloadImage': { en: 'Download image', da: 'Hent billede' },
   // The chooser over a stack of numbers (DESIGN-RULES.md 5.5a; F082).
   'nr.chooser.label': { en: '{n} notes on this line', da: '{n} noter på denne linje' },
 } as const satisfies Record<string, ReaderCopyRow>

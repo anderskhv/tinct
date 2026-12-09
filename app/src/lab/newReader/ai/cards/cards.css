@@ -2,8 +2,8 @@
    line)", "Card: explain", "Card: ask", "Card: define", "Cards: evaluate, counterpoint", § 2 and § 3. */
 
 /* ── The shell ─────────────────────────────────────────────────────────────────────────────────────────────── */
-/* S4's cards only: S3's note card shares the class names and keeps its own rules (Q-S4-22; F084). */
-[data-new-reader="1"] .nr-card:not(.nr-note-card) {
+/* S4's cards only: S3's note card and chooser share the class names and keep their own rules (Q-S4-22; F082, F084). */
+[data-new-reader="1"] .nr-card:not(.nr-note-card):not(.nr-chooser) {
   position: fixed;
   box-sizing: border-box;
   font-family: var(--nr-font-book);
@@ -16,9 +16,9 @@
   -webkit-user-select: text;
   user-select: text;
 }
-[data-new-reader="1"] .nr-card:not(.nr-note-card) *,
-[data-new-reader="1"] .nr-card:not(.nr-note-card) *::before,
-[data-new-reader="1"] .nr-card:not(.nr-note-card) *::after { box-sizing: border-box; }
+[data-new-reader="1"] .nr-card:not(.nr-note-card):not(.nr-chooser) *,
+[data-new-reader="1"] .nr-card:not(.nr-note-card):not(.nr-chooser) *::before,
+[data-new-reader="1"] .nr-card:not(.nr-note-card):not(.nr-chooser) *::after { box-sizing: border-box; }
 
 /* On a page: under or over its line (rule 5.6, M-14), with the arrow on the edge that faces it. */
 [data-new-reader="1"] .nr-card.is-page {
@@ -31,7 +31,7 @@
   transform-origin: var(--nr-arrow-x, 40px) 0;
 }
 [data-new-reader="1"] .nr-card.is-page[data-side="above"] { transform-origin: var(--nr-arrow-x, 40px) 100%; }
-[data-new-reader="1"] .nr-card:not(.nr-note-card) > .nr-card-arrow {
+[data-new-reader="1"] .nr-card:not(.nr-note-card):not(.nr-chooser) > .nr-card-arrow {
   position: absolute;
   left: var(--nr-arrow-x, 40px);
   width: 12px;
@@ -123,7 +123,7 @@
 [data-new-reader="1"][data-eink="true"] :is(.nr-card, .nr-card-scrim) { animation: none; }
 
 /* ── The label row: "⁂ primer", "explain", × ─────────────────────────────────────────────────────────────── */
-[data-new-reader="1"] .nr-card:not(.nr-note-card) .nr-card-head {
+[data-new-reader="1"] .nr-card:not(.nr-note-card):not(.nr-chooser) .nr-card-head {
   display: flex;
   align-items: baseline;
   font: 400 var(--nr-type-label-size) var(--nr-font-book);
@@ -132,7 +132,7 @@
   font-variant: small-caps;
   color: var(--nr-meta);
 }
-[data-new-reader="1"] .nr-card:not(.nr-note-card) .nr-card-label { text-transform: lowercase; }
+[data-new-reader="1"] .nr-card:not(.nr-note-card):not(.nr-chooser) .nr-card-label { text-transform: lowercase; }
 [data-new-reader="1"] .nr-card-label-mark {
   margin-right: .55em;
   font-size: 14px;

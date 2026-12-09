@@ -230,3 +230,12 @@
   font-size: 13px;
   color: var(--nr-meta);
 }
+
+/* The phone sheet (F175, F176): its grab handle 4px under the sheet's top edge, over the head row's top padding, so
+   the sheet stands 8px lower than S2's 14px grab block would put it. General is the tall card, its top 112px from the
+   window's top whatever its length (F176); This book is as tall as its words (F175). Morning review: the frames are the
+   only source for both (no rule or measurement names the sheet's height). */
+[data-new-reader="1"] .nr-panel.is-sheet[data-panel="ai-settings"] .nr-sheet-grab { position: relative; z-index: 1; padding-top: 4px; margin-bottom: -3px; }
+[data-new-reader="1"] .nr-panel.is-sheet[data-panel="ai-settings"]:has(.nr-settings[data-tab="general"]) { min-height: calc(100vh - 112px); }
+/* The tall card draws its handle 9px under its edge (F176), the short one 4px (F175); the head row stands alike. */
+[data-new-reader="1"] .nr-panel.is-sheet[data-panel="ai-settings"]:has(.nr-settings[data-tab="general"]) .nr-sheet-grab { padding-top: 9px; margin-bottom: -8px; }

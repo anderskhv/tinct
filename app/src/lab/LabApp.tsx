@@ -7811,8 +7811,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // A question asked from a card that failed (production's ask.notice): part c's quiet line, with production's retry.
   const nrTurnFailure = (turns: readonly { role: string }[]) => {
     if (!nrAi || !ask.notice || ask.typedLoading || !turns.length || turns[turns.length - 1].role !== 'user') return null
-    // A used-up allowance (production's "Not enough AI credits…"): the card's allowance block says it, with the top-ups (F283).
-    if (/AI credits/i.test(ask.notice)) return null
+    // A used-up allowance (production's "Not enough AI credits…" or LAB_COPY.balanceEmpty, the typed Ask's 402): the
+    // card's allowance block says it, with the top-ups (F283).
+    if (/AI credits/i.test(ask.notice) || ask.notice === LAB_COPY.balanceEmpty) return null
     const key = (['ai.busyService', 'ai.busyChat', 'ai.interrupted', 'ai.unavailable', 'ai.resting'] as const).find(name => ui(name) === ask.notice)
     const kind = key === 'ai.interrupted' ? 'ai-interrupted' as const : key === 'ai.busyService' || key === 'ai.busyChat' || key === 'ai.resting' ? 'ai-busy' as const : 'ai-error' as const
     return <nrAi.NrAiFailureLine notice={{ kind, text: { key: key ?? 'card.loadFailed' }, retry: !!ask.retryTyped && key !== 'ai.resting' }} onRetry={ask.retryTyped} />

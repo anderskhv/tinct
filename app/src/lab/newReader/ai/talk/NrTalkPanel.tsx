@@ -134,8 +134,9 @@ export function NrTalkPanel(props: NrTalkPanelProps) {
 
   const label = <span className="nr-chat-label-text" data-testid="nr-talk-label"><span className="nr-chat-label-mark" aria-hidden="true">⁂</span><span className="nr-chat-label-gap"> </span>{t('menu.talk')}</span>
 
-  // Open on a desktop layout (not minimised to its tab), the bar takes its open look as for any panel from the t.
-  useNrPanelOpen(!phone && !minimized ? 'desktop icons' : null)
+  // Open on a desktop layout, its tab included (F202 hangs the minimised tab from a bar in the panel's colour, rule
+  // 9.2c), the bar takes its open look as for any panel from the t.
+  useNrPanelOpen(!phone ? 'desktop icons' : null)
   if (minimized) {
     const status = t(STATUS_KEY[view.status]).toLowerCase()
     if (phone) {

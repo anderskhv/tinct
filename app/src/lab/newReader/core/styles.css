@@ -370,7 +370,8 @@
   height: 18px;
   color: var(--nr-chrome-2);
 }
-[data-new-reader="1"] .nr-progress:hover { text-decoration: underline dotted 1px; text-underline-offset: 4px; }
+/* A pointer that hovers (F028); a tap on a touch screen leaves no sticky underline (F031). */
+@media (hover: hover) { [data-new-reader="1"] .nr-progress:hover { text-decoration: underline dotted 1px; text-underline-offset: 4px; } }
 /* The phone's foot (measurements.md "Phone upright"): box top H − 43, 17 px high. */
 [data-new-reader="1"] .nr-foot.is-phone {
   position: fixed;
@@ -928,3 +929,8 @@
   [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-header, .nr-header *) { transition: none !important; }
 }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] :is(.nr-header, .nr-header *) { transition: none !important; }
+
+/* Full screen (F036, R-010): the picture draws no exit control; production's corner hotspot stays where a pointer or a
+   tab finds it and shows on hover or keyboard focus. Leaving is `f` or Escape, as the key hint says (morning review). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-fullscreen-exit-hotspot { opacity: 0; transition: opacity 150ms ease-out; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-fullscreen-exit-hotspot:is(:hover, :focus-visible) { opacity: 1; }

@@ -2,7 +2,7 @@
  * Share as image in the new reader (DESIGN-RULES.md 11.11; INTERACTION.md R-097; frames F097, F099): "SHARE AS IMAGE"
  * with ×, the card shown on a tinted well, three ink tick boxes with their words ("Surrounding text", "Highlight
  * colour", "Read free at tinct.app"; production's defaults: the first two on, the credit off), and on the phone the
- * buttons Share (filled ink), Copy image and Download; on desktop Copy image and Download (production).
+ * buttons Share (filled ink), Copy image and Download; on desktop Copy image and Download image (production's labels, F097).
  *
  * The image itself stays production's: the Worker draws it (/api/share/preview, /api/share), with the same request
  * production's LabShareSheet sends, and the same remembered choices (`tinct:share-prefs`). The card shown here is its
@@ -201,7 +201,7 @@ export function NrShareSheet({ target, look, format, align = 'justify', bookTitl
         <div className="nr-share-actions">
           {phone && <button type="button" className="nr-share-action is-primary" data-testid="nr-share-action" data-action="share" onClick={share}><ShareGlyph />{t('nr.share.share')}</button>}
           <button type="button" className="nr-share-action" data-testid="nr-share-action" data-action="copy" onClick={() => void copyImage()}><CopyGlyph />{t('nr.share.copyImage')}</button>
-          <button type="button" className="nr-share-action" data-testid="nr-share-action" data-action="download" onClick={download}><DownloadGlyph />{t('nr.share.download')}</button>
+          <button type="button" className="nr-share-action" data-testid="nr-share-action" data-action="download" onClick={download}><DownloadGlyph />{t(phone ? 'nr.share.download' : 'nr.share.downloadImage')}</button>
         </div>
         {status && <p className="nr-share-status" role="status" aria-live="polite">{status}</p>}
       </div>
