@@ -19,8 +19,8 @@ import { useReaderText } from '../../../i18n/useReaderCopy'
 import { nrDisplayPin } from '../nrDisplayPin'
 import { NrPanelFrame } from './NrPanelFrame'
 // S7 (DESIGN-RULES.md 10.1, 10.5; STATES.md F117–F127): the Bible's contents, one level per view.
-import { NrBibleContents } from '../editions/NrBibleContents'
-import { NrBibleSearch, parseBibleReference } from '../editions/NrBibleSearch'
+// They load after the first page (editions/later.ts): this panel asks for them when it opens.
+import { loadNewReaderLater, useNewReaderLater } from '../../newReaderSeam'
 import {
   NR_SEARCH_PASSAGE_ROWS, NR_SEARCH_TITLE_ROWS, nrContentsFirstRow, nrContentsRows, nrCurrentPercent, nrFrontPageLabel,
   nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
@@ -90,6 +90,8 @@ export function NrContents(props: NrContentsProps) {
   const t = useReaderText()
   const { open, phone, bookId, editionKey, chapters, currentChapter, onClose } = props
   const bible = bookId === 'bible' && !!props.sections?.length
+  const later = useNewReaderLater()
+  useEffect(() => { if (bible && open) void loadNewReaderLater() }, [bible, open])
   const [tab, setTab] = useState<Tab>(props.notebook ? 'notes' : 'contents')
   const [searching, setSearching] = useState(!!props.search && !props.notebook)
   const [query, setQuery] = useState('')
@@ -168,10 +170,10 @@ export function NrContents(props: NrContentsProps) {
   const trimmed = query.trim()
   const historyLine = props.historyStatus === 'loading' ? t('contents.historyLoading') : props.historyStatus === 'unavailable' ? t('contents.historyLocal') : null
   // S7 (F132, F133): in the Bible a reference ("Prov 28") goes to its chapter.
-  const reference = bible && scope !== 'chats' ? parseBibleReference(trimmed, props.sections) : null
+  const reference = bible && scope !== 'chats' ? later?.parseBibleReference(trimmed, props.sections) ?? null : null
   const searchBody = (): ReactNode => {
     if (!trimmed) return <p className="nr-c-quiet" data-testid="nr-search-status"><i>{t('contents.searchEmpty')}</i></p>
-    if (reference) return <NrBibleSearch reference={reference} editionKey={editionKey} titles={new Map(chapters.map(chapter => [chapter.number, chapter.title]))}
+    if (reference && later) return <later.NrBibleSearch reference={reference} editionKey={editionKey} titles={new Map(chapters.map(chapter => [chapter.number, chapter.title]))}
       loaded={data?.chapters.find(chapter => chapter.number === reference.chapters[reference.at])?.paragraphs ?? null}
       finished={props.finished} onSelectChapter={props.onSelectChapter} />
     const lines: ReactNode[] = []
@@ -355,7 +357,7 @@ export function NrContents(props: NrContentsProps) {
     focus={searching ? '[data-testid="nr-search-input"]' : tab === 'contents' ? '[data-testid="nr-contents-row"][aria-current="true"]' : undefined}>
     <div className={`nr-c${phone ? ' is-phone' : ''}`}>
       {topRow}
-      {bible && !searching && tab === 'contents' && props.chaptersReady ? <NrBibleContents phone={phone} editionKey={editionKey} sections={props.sections ?? []}
+      {bible && !searching && tab === 'contents' && props.chaptersReady && later ? <later.NrBibleContents phone={phone} editionKey={editionKey} sections={props.sections ?? []}
         chapters={chapters} current={currentChapter} percent={percent} finished={props.finished} marked={marked} front={frontRows}
         onSelectChapter={props.onSelectChapter} onWarmChapter={props.onWarmChapter} />
       : <div className="nr-c-lst" ref={listRef}>

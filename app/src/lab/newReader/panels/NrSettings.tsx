@@ -27,7 +27,8 @@ import { nrEditionName } from '../core/text'
 import { NrPanelFrame, NrPanelHead } from './NrPanelFrame'
 import { nrDifficultyDots } from './model'
 // S7: the Bible's translations (F293, F294).
-import { NrBibleVersions } from '../editions/NrBibleVersions'
+// S7's Bible translations load after the first page (editions/later.ts).
+import { loadNewReaderLater, useNewReaderLater } from '../../newReaderSeam'
 
 export interface NrSettingsProps extends LabV2SheetProps {
   phone: boolean
@@ -88,7 +89,10 @@ function plain(value: number): string {
 }
 
 export function NrSettings(props: NrSettingsProps) {
+  const later = useNewReaderLater()
   const { layer, onLayer, onClose, prefs, onPrefs, editions, phone, bookId = 'bible', chapterNumber, compareFromLayout = false } = props
+  // The Bible's translations are asked for when their panel opens.
+  useEffect(() => { if (layer === 'mainEdition' && bookId === 'bible') void loadNewReaderLater() }, [layer, bookId])
   const t = useReaderText()
   const lang = useReaderLanguage()
   const [eink, setEink] = useState(readEinkProfile)
@@ -347,7 +351,7 @@ export function NrSettings(props: NrSettingsProps) {
 
   const body = layer === 'reading' ? appearance : layer === 'advanced' ? advanced : layer === 'font' ? fonts
     : layer === 'editions' ? bookRows
-    : layer === 'mainEdition' && bookId === 'bible' ? <NrBibleVersions editions={editions} selected={prefs.primaryEdition} chapterNumber={chapterNumber} label={title}
+    : layer === 'mainEdition' && bookId === 'bible' ? !later ? null : <later.NrBibleVersions editions={editions} selected={prefs.primaryEdition} chapterNumber={chapterNumber} label={title}
       onChoose={key => { onPrefs(labPrefsForMainEdition(prefs, key, bookId, editions, getBook(bookId)?.year)); onClose() }} />
     : picker ? pickerRows : layer === 'audio' ? audioRows : layer === 'language' ? languageRows : null
   // Rule 9.3: Appearance, Advanced and Font leave the page live, at true colour; every other settings panel dims it.
