@@ -8092,7 +8092,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrFurtherShown = !!furtherPlace && !initialResolving && !readerLoadError && !contentsTarget && !tocOpen && !notebookCard
     && !mobileCompareActive && !listen.playing && furtherPlace.libraryBookId === (book.bookId || 'bible')
     && furtherPlace.fromChapter === book.chapterNumber && book.chapters.some(chapter => chapter.number === furtherPlace.place.sequentialChapter)
-  const nrLateShown = !!nrLate && !initialResolving && !readerLoadError && nrLate.toChapter === book.chapterNumber
+  // Shown once the account's chapter is laid out on screen, so the line never stands over a page still arriving.
+  const nrLateShown = !!nrLate && !initialResolving && !readerLoadError && nrLate.toChapter === book.chapterNumber && nrPageLaidOut
     && book.chapters.some(chapter => chapter.number === nrLate.chapterNumber)
   const nrRecentShown = !!recentChapterReturn && !initialResolving && !contentsTarget && !phoneAsk && !desktopAskOpen
     && !mobileCompareActive && !listen.playing && readingPageIndex === 0

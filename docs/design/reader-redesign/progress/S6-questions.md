@@ -17,6 +17,7 @@ Format as in `../QUESTIONS.md`. Numbered Q-S6-nn so they never collide with the 
 - What I chose: production's cover, as DATA.md § 11 says, in the drawn 1 px paper frame (390 × 585, rings as measured). The five frames therefore fail the picture test on the cover's area only (15.6 % of the frame; every assertion of each frame passes, and the right-hand page matches to the pixel). No accepted region is declared: the cover is 17.6 % of the frame, above the 15 % cap, and no erratum names it.
 - Why: README § 4 — DATA.md names the source; a picture is not a source of content.
 - Cost to change later: small (one image path, if the owner wants a painting-only cover per book; that is content work)
+- For the owner (decision needed): the frames' painting without the band may be the archived cover, `app/public/covers/archive-2026-11/v2/moby-dick.webp` (before the cover change of 1 Dec 2026). Using it means a second cover per book (content work, and DATA.md § 11 changed); keeping production's cover means F002, F005, F006, F013, F014 stay failed on the left page alone. The compare field is not changed.
 
 ## Q-S6-03 — Whole-book line: when it shows
 - Slice / frames: S6 · F002, F013, F016
@@ -89,11 +90,11 @@ Format as in `../QUESTIONS.md`. Numbered Q-S6-nn so they never collide with the 
 - Cost to change later: small
 
 ## Q-S6-13 — The opening motion's hand-over to the reader
-- Slice / frames: S6 · F001, F003 (manual)
-- What was unclear: M-01/M-02 end on the title page, which is the reader's page, a full page load away from the library.
-- What I chose: with the switch on, a cover in the library runs M-01 (spread) or M-02 (phone) in the library page — the closed book flies to the title page's right-hand page and its cover swings open onto the left, over the room fading in — and the reader then loads straight onto its title page at the same geometry. A book already begun opens straight at the place (15.7). Reduced motion and e-ink: a 200 ms fade. Any click, key or wheel finishes it. With the switch off the library's code path is unchanged (`openBook` branches on `newReaderOn()` first thing).
-- Why: rule 1.2a, 15.1, 15.1a; N-49.
-- Cost to change later: medium
+- Slice / frames: S6 · F001, F003 (manual) · MOTION.md M-01, M-02; rules 1.2a, 15.1, 15.1a
+- What I chose (rebuilt 9 Dec after review): in the library, behind the switch only (`openNewReaderBook` in app.js, geometry in motion.js), with the Web Animations API and MOTION.md's named curves (fly `cubic-bezier(.33,0,.15,1)`, swing `cubic-bezier(.42,0,.2,1)`, turn `cubic-bezier(.45,0,.55,1)`). M-01: the room fades in (0–760 ease-out); the closed book, the size of the title page's right page, flies from the shelf cover's rectangle to half a page left of that page (0–760 fly); the shadow goes resting → lifted (0–228 ease-out) → high (228–760 ease-in-out) and is gone by 956; the page-block edge comes in over the first 80 % of the fly and goes over the last 40 % of the open; the cover swings about the spine (760–1740 swing) while the book slides half a page right; light on the cover's face (.3, 760–1250 ease-in) and back (.1 → 0, 1250–1740 ease-out); a shade over the title page (1 → 0, 760–1740 ease-in); the cloth board (760–956 ease-out); the ← fades in (1560–1880 ease-out). The cover's back lands as the left page with the frontispiece in its paper frame (390 × 585). M-02: the cover grows to fill the screen (0–520 fly), then leaves to the left while the title page comes in from the right (520–840 turn). Reduced motion: a 200 ms linear fade; e-ink: none. A click, key or wheel finishes every part. The reader's page is prefetched at the start (speculation rules, else `<link rel=prefetch>`) with the title page's files and the cover, and the library page stays on screen until the reader's first paint, so no blank page shows (rule 15.1a). The colours are the reader's theme, resolved as boot.js resolves its leave veil.
+- Remaining gaps: the closed book's face shows the shelf cover cropped to the page box (`object-fit: cover`, the 2:3 art not stretched), not a separate jacket drawing; the title page under the cover carries the author and title only (the reader draws the rest on arrival); the moving parts are drawn in the library, so the hand-over to the reader's own title page is a cut at 1880 ms (840 ms on the phone), at the same geometry.
+- Why: MOTION.md M-01, M-02; rule 1.2a (only the library's motion.js and app.js, only behind the switch).
+- Cost to change later: small
 
 ## Q-S6-14 — Words without a package string
 - Slice / frames: S6
@@ -117,17 +118,17 @@ Format as in `../QUESTIONS.md`. Numbered Q-S6-nn so they never collide with the 
 - Why: without it the title page never showed from the library (found in the end-to-end check from the library, 9 Dec).
 - Cost to change later: small
 
-## Q-S6-17 — compare.cjs: `state.scroll` without a chapter scrolled to the wrong chapter
+## Q-S6-17 — F039, F052 and F302 name their scroll chapter (fixture change)
 - Slice / frames: S6 · F039, F052, F302 (margin reader)
-- What was unclear: STATE-PAGE.md § 3 gives `scroll` an optional `chapter` "when the paragraph is not in the fixture's chapter", so without it the paragraph is the fixture's chapter's. `compare.cjs` looked for the first `[data-testid="nr-paragraph"][data-paragraph="n"]` in the document. The margin reader lays out the chapters before the reader's (S1's BookScrollReader), so paragraph n of an earlier chapter came first: F052 scrolled to chapter 2, F302 to chapter 134.
-- What I chose: `compare.cjs` (`scrollTo`, and the `scroll` step) adds the fixture's chapter to the selector when `scroll.chapter` is absent and that chapter has the paragraph; otherwise it behaves as before. No frame, fixture or threshold changed. Flagged in the pull request as a change to the package's tool.
-- Why: STATE-PAGE.md § 3 (ranked spec of the tool) over the tool's code.
+- What was unclear: STATE-PAGE.md § 3 gives `scroll` an optional `chapter` "when the paragraph is not in the fixture's chapter". `compare.cjs` finds the first `[data-testid="nr-paragraph"][data-paragraph="n"]` in the document, and the margin reader lays out the chapters before the reader's (S1's BookScrollReader), so F052 scrolled to chapter 2 and F302 to chapter 134.
+- What I chose: the package's judge is unchanged (a first attempt edited `compare.cjs`; reverted after review). The three fixtures name their chapter in `scroll` (4, 4, 136), listed in `states/fixture-changes.json` with the reason, and STATES.md regenerated (`make-states-md.py`; `check-refs.py` 0 problems). For the owner: three fixture changes, each the fixture's own chapter.
+- Why: STATE-PAGE.md § 7 (a wrong fixture is changed and listed, never the judge).
 - Cost to change later: small
 
 ## Q-S6-18 — The margin reader while the place is found, and its quiet line
 - Slice / frames: S6 · F039, F045
 - What was unclear: production mounts no margin reader while the place resolves (`initialResolving`), so F039's veiled page (N-51) had nothing to veil; and production's `onUserBrowse` clears "Continue from chapter N" on any scroll, where MOTION M-26 and rule 15.8 withdraw a line on scrolling on, and F045 shows the line after the fixture's scroll.
-- What I chose: with the switch on, the margin reader is mounted while the place resolves (its place reports are refused until the place is known, `continuousReady`, unchanged), so the device's place is painted under the veil; the quiet line stays at the foot of the margin reader until it is used or the chapter is left. The line stands on the room's band (reference `.mql8`: 54 px, the room's colour from 40 %), 16 px. Switch off: unchanged.
+- What I chose: with the switch on, the margin reader is mounted while the place resolves, so the device's place is painted under the veil. Position safety, shown by `check-new-reader-s6.mjs` (the account's answer held by the test, F045's margin fixture): while "finding your place…" shows, four wheel turns and a page hide write no place (writes are held: `positionWritesSuspended` includes `initialResolving`, and the margin reader's place reports are refused until `continuousReady`, both unchanged); when the account answers, its place (chapter 4) wins over the device's (chapter 5), because a place resolved during the first wait is applied whatever the reader did (`useLabPositionSync` `initial`). `check-new-reader-place.mjs` passes unchanged. The quiet line stays at the foot of the margin reader until it is used or the chapter is left. The line stands on the room's band (reference `.mql8`), 16 px. Switch off: unchanged.
 - Why: N-51, M-26, rule 15.8 and the frames F039, F045 over production's behaviour, which the design changes here.
 - Cost to change later: small
 
@@ -137,3 +138,22 @@ Format as in `../QUESTIONS.md`. Numbered Q-S6-nn so they never collide with the 
 - What I chose: nothing faked. The header follows the erratum; the page is the paginator's.
 - For the owner: either an accepted region for the bar's chapter and a flow allowance for the last page in F301's assertion file (package change), or F301 is judged by eye. The End itself (the right page) matches.
 - Cost to change later: small
+
+## Q-S6-20 — The shared link opened Modern English (F098)
+- Slice / frames: S6 · F098, F101
+- What was unclear: the fixture and the share answer name `original-en`, yet the reader opened Modern English.
+- The cause: production's `/q/{id}` page links to the reader with `book, edition, chapter, paragraph, word, share` (`app/src/worker/routes/share.ts` `readerHref`). harness.js writes the link without `edition` and `word`, so `readerHandoffFromUrlParams` opened the book's default edition. The reader is right; the state page's link was not the Worker's.
+- What I chose: S6's harness add-on adds the two parameters the Worker's link carries. No reader change.
+- Cost to change later: small
+
+## Q-S6-21 — Title-page touches and a late account place
+- Slice / frames: S6 · N-48, R-048
+- What was unclear (review): the reader's root counts any click, key, wheel or touch as reading (`interactionRef`), and a late account place is followed only while the reader has not touched the page (`shouldFollowLateCloudResume`). Clicks and turns on the title page would have counted.
+- What I chose: with the switch on, nothing done while the title page is open counts as reading (`nrFrontOpenRef` in the root listener). Position code unchanged.
+- Not proved on the state page: a check (the account's answer held, then a newer chapter-4 record released after title-page clicks) did not reach the late follow at all, with or without the clicks: the record was delivered and merged, the title page stayed open and the reader stayed at chapter 1, and no place was written. While the title page is open the place is held (`nrHoldsPlace`), and the late follow did not run under that hold. The check was removed rather than kept failing; what happens to such a late place once the reader turns from the title page into chapter 1 is not yet proved and is listed for the owner and the reviewer.
+- Cost to change later: medium
+
+## Q-S6-22 — The side arrows ‹ › on the spread
+- Slice / frames: S6 · F042, F098, F301
+- Rule 5.8: production's previous-page and next-page buttons for the mouse stay where production has them, restyled with the tokens only; "the frames do not draw them". They stand in the built pictures and not in the frames, as in S1's frames; no change.
+

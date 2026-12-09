@@ -496,6 +496,8 @@
   background: linear-gradient(var(--nr-cloth-top, #2b392a), var(--nr-cloth-top, #2b392a)) top / 100% 4px no-repeat, var(--nr-paper);
   font-size: 19px;
 }
+/* The heading 74 px below the sheet's paper (F302, reference .endsheet8): the centred block stands 30 px higher. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-page.is-sheet > :first-child { margin-top: -60px; }
 /* The book's last page beside The End: the closing page carries the book's summary, so the chapter's own end line
    stands down (F301; it stays laid out, so the page map is the same). */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-end="right"] .lab-page-wrap[data-nr-surface] .lab-chapter-end.nr-end { visibility: hidden; }

@@ -433,6 +433,8 @@ async function openNewReaderBook(book,canvas){
  // A book with no place on this device: readerDestination hands over the first chapter's first word.
  let first=false;
  try{const key='tinct:lab-reader-handoff',handoff=JSON.parse(sessionStorage.getItem(key)||'null');const at=handoff&&handoff.savedPlace;if(handoff&&handoff.kind==='open-reader'&&(!at||(at.paragraphIndex===0&&at.wordIndex===0&&!(at.page>0)&&!(at.chapterNumber>1)))){handoff.firstOpening=true;sessionStorage.setItem(key,JSON.stringify(handoff));first=true;}}catch{}
+ // A book the account is reading (Continue's list) is a return, never a first opening, though this device has no place.
+ if(first&&window.__library2Reading?.reading?.some(b=>b.bookId===book.id)){first=false;try{const key='tinct:lab-reader-handoff',handoff=JSON.parse(sessionStorage.getItem(key)||'null');if(handoff){delete handoff.firstOpening;sessionStorage.setItem(key,JSON.stringify(handoff));}}catch{}}
  rememberVisit({featured:featured.id});
  const eink=document.documentElement.dataset.eink==='true';
  if(!first||!canvas||eink){document.body.classList.add('leaving');location.assign(href);return;}
