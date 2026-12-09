@@ -313,7 +313,7 @@
   box-shadow: var(--nr-sh-card);
   font: 400 16px var(--nr-font-book);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card { box-shadow: inset 3px 0 0 var(--nr-note-mine-rule), var(--nr-sh-card); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card { box-shadow: inset 3px 0 0 var(--nr-note-mine-rule), var(--nr-sh-card); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-arrow {
   position: absolute;
   left: var(--nr-arrow-x, 40px);
