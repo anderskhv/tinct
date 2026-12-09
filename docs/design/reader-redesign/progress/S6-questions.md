@@ -100,3 +100,19 @@ Format as in `../QUESTIONS.md`. Numbered Q-S6-nn so they never collide with the 
 - What I chose: the difficulty dots' accessible name is "Difficulty 2/5" (the row "Difficulty" and the figure) rather than a new sentence; the cover and the portrait are decorative (`alt=""`), the title and the author's name stand beside them.
 - Why: README § 6 (no new wording beyond the package's).
 - Cost to change later: small
+
+## Q-S6-15 — F100, the shared passage's public page, is not restyled
+- Slice / frames: S6 · F100 (manual)
+- What was unclear: F100 restyles the `/q/{id}` page, which the Worker serves (`app/src/worker/routes/share.ts`) to anyone who opens a shared link, outside the reader and outside the new reader's per-device switch.
+- What the package says: STATES.md F100 "Change" 1 and 2; FLAG.md: nothing changes with the switch off.
+- What I chose: not built in S6. A visitor's browser has no switch, so any change to that page is a change for every visitor on release, which the switch rule forbids before the new reader is on by default. The arrival from that page into the reader at the passage (F101) is built.
+- Why: FLAG.md (switch off = unchanged) outranks a frame.
+- Cost to change later: small (one Worker template, restyled when the new reader becomes the default)
+
+## Q-S6-16 — Which library openings count as a first opening
+- Slice / frames: S6 · F001–F006 · N-49
+- What was unclear: N-49 opens the title page when a book has no place on this device. The library's hand-off (`readerDestination`) always names a place: for a book with none, chapter 1's first word.
+- What the package says: N-49, rule 15.1.
+- What I chose: the library marks the hand-off as a first opening when its place is the first chapter's first word (paragraph 0, word 0, page 0), and the reader opens the title page for that hand-off only. A reader whose account then answers with a place further on has the title page closed and goes there (the late-place line follows its own rule, Q-S6-08). A device that had opened the book and never left its first word sees the title page again, which is where that reader is anyway.
+- Why: without it the title page never showed from the library (found in the end-to-end check from the library, 9 Dec).
+- Cost to change later: small
