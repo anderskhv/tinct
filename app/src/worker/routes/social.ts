@@ -82,6 +82,7 @@ import { finishedBookIds, formatDuration, plausibleToday, readingTimeStats, utcD
 import { chapterNumbersOf, yourReadingView, type CatalogueEntry } from '../../readingTime/yourReading'
 import { isShareableBookId } from '../../readingTime/privateBook'
 import { INDEX_KEY, bucketOf, readJson as readBucketJson, type PublicBooksEnv } from './publicBooks'
+import { bookReadPath } from '../lib/publicBookSlugs'
 import type { LabPositionState } from '../../lab/labPosition'
 import { GENERATED_BOOK_META } from '../../data/bookMetaGenerated'
 import { corsHeaders } from '../lib/responses'
@@ -686,9 +687,11 @@ export async function buildProfile(ctx: Context, handle: string, viewerId: strin
     const [catalogue, position] = await shelfData
     const stats = readingTimeStats(rows ?? [], new Date(ctx.now).toISOString().slice(0, 10))
     const shelf = yourReadingView({ stats, positions: position, catalogue })
-    const toBook = (book: { bookId: string; title: string; cover: string | null; progress: string | null; hours: string | null }): ProfileBook => ({
-      bookId: book.bookId, title: book.title, cover: book.cover, progress: book.progress, hours: view.shows.time ? book.hours : null,
-    })
+    const toBook = (book: { bookId: string; title: string; cover: string | null; progress: string | null; hours: string | null }): ProfileBook => {
+      // An added book links to its readable /read/<slug> (lib/publicBookSlugs.ts); every other book to /read/<id>.
+      const href = bookReadPath({ id: book.bookId, slug: catalogue.get(book.bookId)?.slug })
+      return { bookId: book.bookId, title: book.title, cover: book.cover, progress: book.progress, hours: view.shows.time ? book.hours : null, ...(href !== `/read/${book.bookId}` ? { href } : {}) }
+    }
     data.readingNow = shelf.readingNow.slice(0, 6).map(toBook)
     data.finished = shelf.finished.slice(0, 24).map(toBook)
   }
@@ -776,7 +779,8 @@ async function handleCard(request: Request, ctx: Context, viewerId: string): Pro
   // It links to the reader's public profile when others can see it, else to the book.
   const own = await ctx.profiles.getOwn(viewerId).catch(() => null)
   // Never a profile link for a reader without social (option B): the book's link, as for Only me.
-  const link = own && socialEnabledFor(own) && own.visibility !== 'only_me' ? `https://${profileLinkText(own.handle)}` : `https://tinct.app/read/${bookId}`
+  // An added book's link is its readable one, /read/<slug> (lib/publicBookSlugs.ts).
+  const link = own && socialEnabledFor(own) && own.visibility !== 'only_me' ? `https://${profileLinkText(own.handle)}` : `https://tinct.app${bookReadPath(book)}`
   // "Finished" by the same rule as the library and Your reading (preReader/bookFinished.ts).
   const position = await positionOf(ctx, viewerId).catch(() => null)
   const finished = finishedBookIds(position?.finished, () => chapterNumbersOf(book)).includes(bookId)

@@ -29,6 +29,7 @@
 
 ## Decisions made (do not reopen)
 - Publish modern-English text openly as crawlable HTML, by allowlist waves.
+- **Books readers add stay out of search (Anders, 9 Dec 2026):** they get readable share links, `/read/<slug>` (made from the title, never changed), but no sitemap or llms*.txt entry, and their /read/ answers are redirects marked noindex. A wave would have to add them to the allowlist deliberately.
 - **Edition note wording is fixed:** "drafted with AI from {translator}'s public-domain translation ({year}), then checked by a separate AI review…". Never claim human review.
 - No AI summaries, FAQs or "themes" pages. Facts counted from data are fine.
 - **Headline:** "No text is beyond you." Subheading built on "Read the books you thought were too hard, with help right on the page…"

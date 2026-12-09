@@ -47,7 +47,7 @@ import { handleLabRecap } from './worker/routes/labRecap'
 import { handleLabCatchUp } from './worker/routes/labCatchUp'
 import { handleLabChapterNotes } from './worker/routes/labChapterNotes'
 import { handleUserBooks } from './worker/routes/userBooks'
-import { COVER_RUN_LIMIT, handlePublicBooks, handlePublicEditionData, runPublicCoverJobs } from './worker/routes/publicBooks'
+import { COVER_RUN_LIMIT, handleAdminPublicBookSlugs, handlePublicBooks, handlePublicEditionData, runPublicCoverJobs } from './worker/routes/publicBooks'
 import { MODERN_EDITION_CRON, grantModernEdition, handleModernDiagnostics, releaseModernCheckout, runModernEditionJobs } from './worker/routes/publicBookModern'
 import { handleEditionPatches } from './worker/routes/editionPatches'
 import { handleScheduled, sendEmail } from './worker/routes/emails'
@@ -523,6 +523,8 @@ const worker = {
       case '/api/admin/issues': return handleAdminIssues(request, env, verifySiteAdmin)
       case '/api/admin/metrics-users': return handleAdminMetricsUsers(request, env, verifySiteAdmin)
       case '/api/admin/modern-diagnostics': return handleModernDiagnostics(request, env, verifySiteAdmin)
+      // Readable links for added books: the backfill (a dry run unless { apply: true }; scripts/backfill-public-book-slugs.mjs).
+      case '/api/admin/public-book-slugs': return handleAdminPublicBookSlugs(request, env, verifySiteAdmin)
       case '/api/admin/export-user': return handleAdminExportUser(request, env, verifySiteAdmin)
       case '/api/admin/delete-user': return handleAdminDeleteUser(request, env, verifySiteAdmin)
       case '/api/admin/position-history': return handleAdminPositionHistory(request, env, verifySiteAdmin)

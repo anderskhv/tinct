@@ -5,6 +5,8 @@ import { isLabPath, legacyLabPageRedirect } from '../../lab/labRoute'
 import { htmlEscape } from '../lib/html'
 import { jsonLd } from '../../seo/structuredData'
 import { isPublicBookId } from '../../../public/lab/public-books.js'
+import { bucketOf, metaKey, readJson, type StoredMeta } from './publicBooks'
+import { bookReadPath, resolvePublicBookSlug } from '../lib/publicBookSlugs'
 import { composeBookLibraryPage, prefillLibraryHero, readGeneratedBookPage, type GeneratedBookPage } from '../lib/bookLibraryPage'
 import { withStaticCache } from '../lib/staticCache'
 import { PLAY_BOOK_PAGE_PREFIX, isFirstScene, isScenePage, playBookPagePath, scenePageForChapter } from '../lib/scenePages'
@@ -17,6 +19,9 @@ import { legacyChapterBody, legacyChapterRequest } from '../lib/legacyChapterFil
 export type SeoEnv = {
   INDEXNOW_KEY?: string
   ASSETS: { fetch: (request: Request) => Promise<Response> }
+  /** Where added books live (routes/publicBooks.ts bucketOf): their /read/<slug> links resolve there. */
+  PUBLIC_BOOKS?: R2Bucket
+  AUDIO_BUCKET?: R2Bucket
 }
 
 const INDEXNOW_KEY_RE = /^[A-Za-z0-9-]{8,128}$/
@@ -349,6 +354,30 @@ async function loadGeneratedBookPage(url: URL, env: SeoEnv, bookId: string): Pro
     return readGeneratedBookPage(await resp.text(), bookId)
   } catch {
     return null
+  }
+}
+
+/** Added books are not search pages (the SEO allowlist, docs/cmo-memory.md): their /read/ answers say so. */
+const NOINDEX = { 'X-Robots-Tag': 'noindex' } as const
+
+/**
+ * An added book's /read/ link (lib/publicBookSlugs.ts): for its id, the slug it goes by now, when it
+ * has one (answered with a 301 there); for a slug, the book it names. Null for anything else, and
+ * where added books are not stored. A failed read leaves an id as it was: the book still opens.
+ */
+async function addedBookLink(env: SeoEnv, linked: string): Promise<{ bookId: string; slug?: string } | null> {
+  const bucket = bucketOf(env)
+  if (!bucket) return null
+  try {
+    if (isPublicBookId(linked)) {
+      const meta = await readJson<StoredMeta>(bucket, metaKey(linked))
+      const path = meta ? bookReadPath({ id: linked, slug: meta.entry?.slug }) : `/read/${linked}`
+      return path === `/read/${linked}` ? { bookId: linked } : { bookId: linked, slug: path.slice('/read/'.length) }
+    }
+    const bookId = await resolvePublicBookSlug(bucket, linked)
+    return bookId ? { bookId } : null
+  } catch {
+    return isPublicBookId(linked) ? { bookId: linked } : null
   }
 }
 
@@ -925,10 +954,18 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
     // visitors (unique title, description and canonical URL per book).
     const bookMatch = url.pathname.match(/^\/read\/([a-z0-9-]+)\/?$/i)
     if ((request.method === 'GET' || request.method === 'HEAD') && bookMatch) {
-      const bookId = bookMatch[1].toLowerCase()
+      const linked = bookMatch[1].toLowerCase()
       const cookie = request.headers.get('Cookie') || request.headers.get('cookie') || ''
       const hasAuthCookie = /(?:^|;\s*)tinct_auth=1(?:;|$)/.test(cookie)
-      const publicBook = !!(BOOK_META[bookId] || GENERATED_BOOK_META[bookId])
+      const publicBook = !!(BOOK_META[linked] || GENERATED_BOOK_META[linked])
+      // A book readers added has a readable link, /read/<slug> (Anders, 9 Dec 2026; lib/publicBookSlugs.ts):
+      // its old /read/<pd-id> link redirects there for good, and the slug opens the book as the id did.
+      // Neither is a search page (the allowlist, docs/cmo-memory.md): both redirects say noindex.
+      const added = publicBook ? null : await addedBookLink(env, linked)
+      if (added?.slug) {
+        return new Response(null, { status: 301, headers: { Location: `/read/${added.slug}${url.search}`, 'Cache-Control': 'public, max-age=86400', ...NOINDEX } })
+      }
+      const bookId = added?.bookId ?? linked
       // A book readers added (pd-…) has no static page: its link opens it in the library
       // (or the reader, with a chapter) like any book, never the 404 (QA 2026-10-09).
       const addedBook = !publicBook && isPublicBookId(bookId)
@@ -940,7 +977,7 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       if (!inApp) {
         // Signed-in readers land on their library with this book in focus.
         if (hasAuthCookie && (publicBook || addedBook)) {
-          return new Response(null, { status: 302, headers: { Location: `/library?book=${encodeURIComponent(bookId)}`, 'Cache-Control': 'no-store' } })
+          return new Response(null, { status: 302, headers: { Location: `/library?book=${encodeURIComponent(bookId)}`, 'Cache-Control': 'no-store', ...(addedBook ? NOINDEX : {}) } })
         }
         if (!hasAuthCookie && !addedBook) {
           // Since 19 Nov 2026 (docs/seo-brief-2026-11-19.md §1) a book with chapter or scene pages opens straight
@@ -965,12 +1002,12 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
           const edition = url.searchParams.get('edition')
           if (edition && /^[a-z0-9-]{1,40}$/.test(edition)) reader.searchParams.set('edition', edition)
           reader.searchParams.set('chapter', String(Number(chapter)))
-          return new Response(null, { status: 302, headers: { Location: reader.pathname + reader.search, 'Cache-Control': 'no-store' } })
+          return new Response(null, { status: 302, headers: { Location: reader.pathname + reader.search, 'Cache-Control': 'no-store', ...(addedBook ? NOINDEX : {}) } })
         }
         const target = new URL('/library', url.origin)
         target.searchParams.set('book', bookId)
         if (inApp) target.searchParams.set('view', 'book-detail')
-        return new Response(null, { status: 302, headers: { Location: target.pathname + target.search, 'Cache-Control': 'no-store' } })
+        return new Response(null, { status: 302, headers: { Location: target.pathname + target.search, 'Cache-Control': 'no-store', ...(addedBook ? NOINDEX : {}) } })
       }
       return serveNotFound(request.method, url, env)
     }

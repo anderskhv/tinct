@@ -1000,3 +1000,45 @@ describe('when Project Gutenberg is down (2026-11-26)', () => {
     expect(g.downloads).toEqual([])
   })
 })
+
+describe('readable links for added books (Anders, 9 Dec 2026)', () => {
+  const pointer = (t: ReturnType<typeof setup>, slug: string) => {
+    const object = t.r2.objects.get(`public-books/slugs/${slug}.json`)
+    return object ? JSON.parse(new TextDecoder().decode(object.bytes)) as { bookId: string } : null
+  }
+
+  it('an import makes the slug from the catalogue title and stores it with the book\'s catalogue record', async () => {
+    const t = setup()
+    await t.prepare('pg:99999')
+    const committed = await (await t.convertAndCommit('pd-pg-99999')).json() as { entry: { slug?: string } }
+    expect(committed.entry.slug).toBe('the-river-house')
+    const one = await (await t.call('/api/public-books/pd-pg-99999')).json() as { entry: { slug?: string } }
+    expect(one.entry.slug).toBe('the-river-house')
+    const index = await (await t.call('/api/public-books')).json() as { books: Array<{ id: string; slug?: string }> }
+    expect(index.books).toEqual([expect.objectContaining({ id: 'pd-pg-99999', slug: 'the-river-house' })])
+    expect(pointer(t, 'the-river-house')).toEqual({ bookId: 'pd-pg-99999' })
+  })
+
+  it('a second book with the same title takes the author\'s surname; the first keeps the plain title', async () => {
+    const other: CatalogueWork = { ...WORK, id: 'pg:88888', authors: [{ name: 'Bea Writer', birthYear: 1830, deathYear: 1900 }], editions: [{ ...WORK.editions[0], epubUrl: 'https://www.gutenberg.org/ebooks/88888.epub3.images', sourceUrl: 'https://www.gutenberg.org/ebooks/88888' }] }
+    const t = setup({ works: [WORK, other] })
+    await t.prepare('pg:99999')
+    await t.convertAndCommit('pd-pg-99999')
+    await t.prepare('pg:88888')
+    const second = await (await t.convertAndCommit('pd-pg-88888')).json() as { entry: { slug?: string } }
+    expect(second.entry.slug).toBe('the-river-house-writer')
+    expect(pointer(t, 'the-river-house')).toEqual({ bookId: 'pd-pg-99999' })
+    expect(pointer(t, 'the-river-house-writer')).toEqual({ bookId: 'pd-pg-88888' })
+  })
+
+  it('the slug never changes once set, even when the catalogue title does', async () => {
+    const t = setup()
+    await t.prepare('pg:99999')
+    await t.convertAndCommit('pd-pg-99999')
+    // The catalogue renames the work; adding it again is the existing book, slug and all.
+    const renamed = setup({ works: [{ ...WORK, title: 'A House by the River' }] })
+    for (const [key, value] of t.r2.objects) renamed.r2.objects.set(key, value)
+    const again = await (await renamed.prepare('pg:99999')).json() as { status: string; entry: { slug?: string } }
+    expect(again).toMatchObject({ status: 'exists', entry: { slug: 'the-river-house' } })
+  })
+})

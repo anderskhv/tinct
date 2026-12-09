@@ -17,6 +17,8 @@ export interface CatalogueEntry {
   wordCount?: number | null
   art?: { src?: string | null } | null
   readingStructure?: { chapters?: Array<{ number: number; title: string; paragraphCount?: number }> } | null
+  /** An added book's readable link, /read/<slug> (worker/lib/publicBookSlugs.ts). */
+  slug?: string
 }
 
 export interface ShelfBook {
