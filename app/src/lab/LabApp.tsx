@@ -59,7 +59,7 @@ import { useSelectionActions } from './labSelectionActions'
 import { aiPrefsFor, setAiSettingsBook, useAiSettings, writeReplyLanguageChoice } from './labAiPrefs'
 import { aiReplyLanguage } from '../aiSettings'
 import { ENGLISH, REPLY_LANGUAGE_MENU, editionLanguage, languagePackage } from '../i18n/languages'
-import { readerTextFor } from '../i18n/readerCopy'
+import { readerTextFor, type ReaderCopyKey } from '../i18n/readerCopy'
 import { ReaderLanguageContext } from '../i18n/useReaderCopy'
 import { parseReplyLanguageChoice, resolveReplyLanguage } from '../companion/replyLanguage'
 import { LanguageNoticeContext, readReadingLanguages, replyLanguageMenuLanguages, useLanguageNotice } from './labLanguageNotice'
@@ -309,6 +309,7 @@ import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
 import { NewReaderSeamContext, newReaderCore, newReaderPanels, newReaderPanelsSettled, onNewReaderPanels } from './newReaderSeam'
+import { newReaderMarking } from './newReaderMarkingSeam'
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 
 const PHONE_QUERY = LAB_PHONE_QUERY
@@ -983,6 +984,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const desktopDraftsRef = useRef<Record<string, string>>({})
   const desktopNoteConversionRef = useRef(new Map<number, { highlightId?: string; created?: boolean; chapterNumber?: number; text: string }>())
   const [desktopOpenId, setDesktopOpenId] = useState<string | null>(null)
+  // The new reader (newReader/marking, slice S3): the note card open on the spread (its mark and the page part it
+  // opened from), and the quiet undo line after a removal (R-111).
+  const [nrNoteOpen, setNrNoteOpen] = useState<{ id: string; part: number } | null>(null)
+  // The chooser over a stack of margin numbers (newReader/marking NrChooser; F082): the ids it lists, or null.
+  const [nrChoice, setNrChoice] = useState<string[] | null>(null)
+  // What opens a margin number's card (set where the numbers are drawn; the chooser's rows open through it).
+  const nrOpenNumberRef = useRef<(id: string, part: number) => void>(() => {})
+  const [nrUndo, setNrUndo] = useState<{ kind: 'note' | 'highlight'; at: number } | null>(null)
+  const nrOpenNoteRef = useRef<(markId: string) => boolean>(() => false)
   const [desktopContinuationId, setDesktopContinuationId] = useState<string | null>(null)
   const menuMarginChatRef = useRef<() => void>(() => {})
   const [marginHost, setMarginHost] = useState<HTMLElement | null>(null)
@@ -4767,6 +4777,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   const handleSelectRange = useCallback((range: LabHighlightRange, clientX: number, clientY: number, side?: 'compare', intent?: 'lookup', highlightId?: string, context?: { chapterNumber: number; chapterLabel: string; paragraphs: string[] }) => {
     if (initialResolving || frontispieceVisible || phoneAskOpen) return
+    // New reader: a click on a passage that has a note opens its card, like a click on its number (R-026).
+    if (nr && intent === 'lookup' && highlightId && nrOpenNoteRef.current(highlightId)) return
     const selectedChapter = context?.chapterNumber ?? book.chapterNumber
     const comparison = side === 'compare' || mobileCompareActive
     const editionKey = comparison ? prefs.compareEdition : prefs.primaryEdition
@@ -6977,6 +6989,88 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (kind === 'quiz') { openPhoneCard({ kind: 'quiz', passage, chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel, openedAt: Date.now() }); return }
     openPhoneCard({ kind, passage, openedAt: Date.now() })
   }
+  // The new reader (newReader/marking, slice S3): Share as image for any selection. A fresh selection is highlighted
+  // first, in the colour last used, then shared (NEW-BEHAVIOUR.md N-25); a saved one is shared as it is.
+  const nrMarking = nr ? newReaderMarking() : null
+  const nrShareSelection = privateBook || !nrMarking ? undefined : () => {
+    const selection = selectionPopup
+    if (!selection) return
+    let mark = selection.existingHighlightId
+      ? highlightsApi.allHighlights.find(item => item.id === selection.existingHighlightId)
+      : undefined
+    if (!mark && selection.range) {
+      mark = selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : highlightsApi.addOrReuse(selection.range, lastHighlightColor(), selection.editionKey, selection.chapterNumber)
+    }
+    dismissSelectionPopup()
+    if (!mark) return
+    const editionKey = mark.editionKey || selection.editionKey || readerEditionKey
+    setShareTarget({
+      bookId: mark.bookId || book.bookId || 'bible', editionKey, editionLabel: editionLabelFor(editionKey, allBookEditions),
+      chapterNumber: mark.chapterNumber, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord,
+      endParagraphIndex: mark.endParagraphIndex, toWord: mark.toWord,
+    })
+  }
+  // The new reader's notes on the spread (newReader/marking): numbers in the margin, the note card, the undo line.
+  const nrPaged = !!nrMarking && !showPhoneChrome && !continuousReader
+  const nrNoteMarks = nrMarking ? highlightsApi.highlights.filter(mark => mark.chapterNumber === book.chapterNumber && nrMarking.isNoteMark(mark)) : []
+  // Every saved AI card of this book and edition has its number and names its passage, with or without its answer
+  // yet (a card seeded or saved before its answer keeps its place in the numbering).
+  const nrAiAnchors = nrMarking ? ask.conversations.filter(item => item.bookId === (book.bookId || 'bible') && item.card && !item.card.gone && item.card.anchor && item.card.kind !== 'define'
+    && item.card.anchor.editionKey === readerEditionKey)
+    .map(item => ({ id: item.card!.id, kind: item.card!.kind as string, paragraphIndex: item.card!.anchor!.paragraphIndex, fromWord: item.card!.anchor!.fromWord, endParagraphIndex: item.card!.anchor!.endParagraphIndex, toWord: item.card!.anchor!.toWord, chapterNumber: item.card!.anchor!.chapterNumber ?? item.chapterNumber })) : []
+  const nrAiAnchorsKey = nrAiAnchors.map(item => `${item.id}:${item.chapterNumber}:${item.paragraphIndex}:${item.fromWord}:${item.endParagraphIndex}:${item.toWord}`).join(',')
+  const nrNumbered = nrMarking ? [
+    ...nrNoteMarks.map(mark => ({ id: mark.id, kind: 'note' as const, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord, endParagraphIndex: mark.endParagraphIndex, toWord: mark.toWord, chapterNumber: mark.chapterNumber })),
+    ...nrAiAnchors.filter(item => item.chapterNumber === book.chapterNumber).map(item => ({ ...item, kind: 'ai' as const })),
+  ] : []
+  // The notes column of the margin reader and the phone held sideways (newReader/marking NrMarginNotes; F018, F026):
+  // every note and saved AI card of the chapters on the sheet, numbered per chapter in reading order.
+  const nrAnswerOf = (id: string) => {
+    const conversation = ask.conversations.find(item => item.card?.id === id)
+    const raw = conversation?.messages.find(message => message.role === 'assistant')?.content ?? ''
+    return raw ? answerLead(raw) : ''
+  }
+  const nrMarginNoteItems = nrMarking && continuousReader ? (() => {
+    const notes = highlightsApi.allHighlights.filter(mark => mark.bookId === (book.bookId || 'bible') && (!mark.editionKey || mark.editionKey === readerEditionKey)
+      && mark.kind !== 'chapter' && nrMarking.isNoteMark(mark))
+    const all = [
+      ...notes.map(mark => ({ id: mark.id, kind: 'note' as const, label: ui('nr.note.label' as ReaderCopyKey), text: (mark.note ?? '').trim(), chapterNumber: mark.chapterNumber, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord })),
+      ...nrAiAnchors.map(item => ({ id: item.id, kind: 'ai' as const, label: item.kind, text: nrAnswerOf(item.id), chapterNumber: item.chapterNumber, paragraphIndex: item.paragraphIndex, fromWord: item.fromWord })),
+    ]
+    const chapters = [...new Set(all.map(item => item.chapterNumber))].sort((a, b) => a - b)
+    return chapters.flatMap(chapter => nrMarking.numberMarks(all.filter(item => item.chapterNumber === chapter)))
+  })() : []
+  const nrRemoved = (kind: 'note' | 'highlight') => setNrUndo({ kind, at: Date.now() })
+  nrOpenNoteRef.current = markId => {
+    const mark = nrMarking ? highlightsApi.allHighlights.find(item => item.id === markId) : undefined
+    if (!mark || !nrMarking?.isNoteMark(mark)) return false
+    if (nrPaged) { setSelectionPopup(null); setNrNoteOpen({ id: mark.id, part: 0 }); return true }
+    if (marginPhone) {
+      const passage: PhonePassage = { text: mark.text || '', paragraphIndex: mark.paragraphIndex, chapterNumber: mark.chapterNumber, chapterLabel: book.chapterLabel, editionKey: mark.editionKey || readerEditionKey, paragraphs: book.paragraphs, ranges: [{ chapterNumber: mark.chapterNumber, range: mark }] }
+      setSelectionPopup(null)
+      setPhoneNote(mark.note || '')
+      openPhoneCard({ kind: 'note', passage, highlightId: mark.id, created: false })
+      return true
+    }
+    return false
+  }
+  const nrOpenNote = nrNoteOpen ? highlightsApi.allHighlights.find(mark => mark.id === nrNoteOpen.id) : undefined
+  // The undo line stands in the foot's place (spread, phone) or at the foot of the margin reader's sheet (R-111).
+  const nrUndoLine = nrMarking && nrUndo ? (() => {
+    const NrUndoLine = nrMarking.NrUndoLine
+    return <NrUndoLine key={nrUndo.at} kind={nrUndo.kind} layout={showPhoneChrome ? 'phone' : continuousReader ? 'margin' : 'spread'}
+      onUndo={() => { highlightsApi.undo(); setNrUndo(null) }} onDone={() => setNrUndo(current => current?.at === nrUndo.at ? null : current)} />
+  })() : null
+  // The pencil on a new selection (desktop): the passage gets its note card, empty, the cursor in it (R-094).
+  const nrNewNote = nrPaged ? () => {
+    const selection = selectionPopup
+    if (!selection) return
+    let id = selection.existingHighlightId
+    if (!id && selection.range) id = (selection.chapterRanges ? highlightsApi.addGroup(selection.chapterRanges, lastHighlightColor(), selection.editionKey)[0] : highlightsApi.addOrReuse(selection.range, lastHighlightColor(), selection.editionKey, selection.chapterNumber)).id
+    if (!id) return
+    dismissSelectionPopup()
+    setNrNoteOpen({ id, part: 0 })
+  } : undefined
   const marginCatchUp = catchUpAvailable(book.chapters, book.chapterNumber)
   // The start actions (approved mockup, Anders 9 Nov 2026). The whole book: Primer (a Tinct book's introduction),
   // Summary (every chapter, through the catch-up timeline). The reading angle (AI settings, the field focused) is the
@@ -8016,7 +8110,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     titleFit: nrTitleFit,
     headSource: ownPdf && userBook ? nr.ownPdfSource(userBook.edition, ui) : null,
     quizAtEnd: ownPdf,
-  } : null, [nr, nrLayout, nrPane, nrInitialLines, nrTitleFit, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening, !!nrHalfTitleNext,
+    openMarkId: nrNoteOpen?.id ?? null,
+    aiAnchors: nrAiAnchors,
+  } : null, [nrNoteOpen?.id, nrAiAnchorsKey, nr, nrLayout, nrPane, nrInitialLines, nrTitleFit, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening, !!nrHalfTitleNext,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
     readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
@@ -9140,7 +9236,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             // Free mode on the phone (S7b, rule 7.11): the switch "original · modern" stands at the foot beside the line.
             <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
               hidden={!footProgressLabel} off={fullscreen && !showPhoneChrome}
-              extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : undefined} />
+              extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : nrUndoLine ?? undefined} />
               {showPhoneChrome && FREE_MODE && <nr.NrFreeSwitch phone editions={bookEditions} current={prefs.primaryEdition} both={false} onChoose={chooseFreeModeView} />}</>
           ) : showPhoneChrome && FREE_MODE ? (
             // Free reading mode's bottom band (p-modern.jpg): Original | Modern in the centre, the page number on the right.
@@ -9391,7 +9487,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         chapterPages={nrChapterPages}
         conversations={ask.conversations}
         historyStatus={ask.historyStatus}
-        highlights={highlightsApi.highlights}
+        highlights={nrMarking ? highlightsApi.allHighlights.filter(mark => mark.kind !== 'chapter') : highlightsApi.highlights}
         chapterNotes={highlightsApi.chapterNotes}
         notebook={contentsNotebook}
         search={contentsSearch}
@@ -9404,6 +9500,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onOpenPassage={place => openFromNotebook(place, { paragraphIndex: place.paragraphIndex, endParagraphIndex: place.paragraphIndex, fromWord: place.wordIndex, toWord: place.wordIndex + 1 })}
         onOpenHighlight={highlight => openFromNotebook({ chapterNumber: highlight.chapterNumber, paragraphIndex: highlight.paragraphIndex, wordIndex: highlight.fromWord }, highlight)}
         onContinueConversation={openNotebookConversation}
+        allHighlights={nrMarking ? highlightsApi.allHighlights : undefined}
+        editionName={nrMarking && nr ? key => nr.nrEditionName(allBookEditions.find(edition => edition.key === key) ?? null, ui) || null : undefined}
+        onRemoveHighlight={nrMarking ? mark => { const removed = highlightsApi.allHighlights.filter(item => item.id === mark.id || (mark.groupId && item.groupId === mark.groupId)); highlightsApi.remove(mark.id); return () => { highlightsApi.restore(removed) } } : undefined}
       />}
       {!nrp && !nrPanelsPending && <LabContentsV2
         onSwitchBook={openBookSwitcher}
@@ -9499,7 +9598,37 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         kind: 'define', passage: phonePassageOf(selectionPopup), word: selectionPopup.defineText || selectionPopup.text,
         namesakes: selectionPopup.namesakes, openedAt: selectionPopup.openedAt ?? 0,
       }, true)}
-      {selectionPopup && marginPhone && popupMode !== 'character' && popupMode !== 'define' && (
+      {selectionPopup && marginPhone && popupMode !== 'character' && popupMode !== 'define' && nrMarking && (() => {
+        // The new reader's phone bar (newReader/marking): two rows, the same handlers as LabPhoneBar below.
+        const NrSelectionBar = nrMarking.NrSelectionBar
+        const saved = selectionPopup.existingHighlightId ? highlightsApi.allHighlights.find(highlight => highlight.id === selectionPopup.existingHighlightId) : undefined
+        return <NrSelectionBar
+          variant="phone"
+          saved={!!saved}
+          color={saved?.color ?? lastHighlightColor()}
+          marked={!!saved}
+          noted={!!saved?.note}
+          text={selectionPopup.text}
+          fallback={{ x: selectionPopup.x, y: selectionPopup.y }}
+          onAsk={() => phoneBarAsk()}
+          onExplain={() => phoneBarAction('explain')}
+          onSimplify={() => phoneBarAction('simplify')}
+          onEvaluate={() => phoneBarAction('factcheck')}
+          onCounterpoint={() => phoneBarAction('counterpoint')}
+          onCopy={() => phoneBarAction('copy')}
+          onShare={nrShareSelection}
+          onDefine={() => phoneBarAction('define')}
+          onShowPage={ownPdf && selectionPopup.range && !selectionPopup.side
+            ? () => { const range = selectionPopup.range!; setSelectionPopup(null); openPdfPages({ chapterNumber: selectionPopup.chapterNumber ?? book.chapterNumber, paragraphIndex: range.paragraphIndex, wordIndex: range.fromWord }) }
+            : undefined}
+          onHighlight={() => phoneBarHighlight(lastHighlightColor())}
+          onSwatch={color => { try { localStorage.setItem('tinct-highlight-color', color) } catch { /* private mode */ } phoneBarHighlight(color) }}
+          onNote={phoneBarNote}
+          onRemove={() => { if (selectionPopup.existingHighlightId) { highlightsApi.remove(selectionPopup.existingHighlightId); nrRemoved(saved?.note?.trim() ? 'note' : 'highlight') } dismissSelectionPopup() }}
+          onDismiss={dismissSelectionPopup}
+        />
+      })()}
+      {selectionPopup && marginPhone && popupMode !== 'character' && popupMode !== 'define' && !nrMarking && (
         <LabPhoneBar
           text={selectionPopup.text}
           fallbackY={selectionPopup.y}
@@ -9519,6 +9648,59 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         />
       )}
       {(marginPhone || sharedReader) && !continuousReader && phoneCard && renderPhoneCard(phoneCard)}
+      {nrPaged && nrMarking && (() => {
+        const NrMarginNumbers = nrMarking.NrMarginNumbers
+        return <NrMarginNumbers items={nrNumbered} chapterNumber={book.chapterNumber} layoutKey={`${readingPageIndex}:${nrLayout}:${readingFontSize}:${book.paragraphs.length}`}
+          openId={nrNoteOpen?.id ?? null}
+          onChoose={ids => { setSelectionPopup(null); setNrNoteOpen(null); setNrChoice(current => current && current.join() === ids.join() ? null : ids) }}
+          onOpen={(nrOpenNumberRef.current = (id, part) => {
+            setNrChoice(null)
+            if (nrNoteMarks.some(mark => mark.id === id)) { setSelectionPopup(null); setNrNoteOpen(current => current?.id === id && current.part === part ? null : { id, part }) }
+          })} />
+      })()}
+      {nrPaged && nrMarking && nrNoteOpen && nrOpenNote && (() => {
+        const NrNoteCard = nrMarking.NrNoteCard
+        const numbered = nrMarking.numberMarks(nrNumbered)
+        const mark = nrOpenNote
+        return <NrNoteCard key={mark.id} markId={mark.id} part={nrNoteOpen.part}
+          number={numbered.find(item => item.id === mark.id)?.number ?? null}
+          value={mark.note || ''} paragraphIndex={mark.paragraphIndex} fromWord={mark.fromWord} endParagraphIndex={mark.endParagraphIndex} toWord={mark.toWord}
+          chapterNumber={mark.chapterNumber}
+          onChange={note => highlightsApi.setNote(mark.id, note)}
+          onClose={() => {
+            // A note closed empty leaves nothing behind (R-107; production LabApp's note save and close).
+            const current = highlightsApi.allHighlights.find(item => item.id === mark.id)
+            if (current && !current.note?.trim()) highlightsApi.remove(mark.id, { undoable: false })
+            setNrNoteOpen(null)
+          }}
+          onDelete={() => { highlightsApi.remove(mark.id); setNrNoteOpen(null); nrRemoved('note') }}
+          onAsk={sharedReader && !FREE_MODE ? () => {
+            setNrNoteOpen(null)
+            setAskAttachment({ bookId: book.bookId || 'bible', text: mark.text || '', sourceLocation: { chapterNumber: mark.chapterNumber, chapterLabel: book.chapterLabel, paragraphIndex: mark.paragraphIndex } })
+            setDraft('')
+            setDesktopAskOpen(true)
+          } : undefined}
+        />
+      })()}
+      {nrPaged && nrMarking && nrChoice && (() => {
+        const NrChooser = nrMarking.NrChooser
+        const numbered = nrMarking.numberMarks(nrNumbered)
+        const choices = nrChoice.map(id => numbered.find(item => item.id === id)).filter((item): item is (typeof numbered)[number] => !!item)
+          .map(item => ({ id: item.id, number: item.number, kind: item.kind, chapterNumber: item.chapterNumber, paragraphIndex: item.paragraphIndex, fromWord: item.fromWord,
+            label: item.kind === 'note' ? ui('nr.note.label' as ReaderCopyKey) : (nrAiAnchors.find(anchor => anchor.id === item.id)?.kind ?? 'ask'),
+            text: item.kind === 'note' ? (nrNoteMarks.find(mark => mark.id === item.id)?.note ?? '').trim() : nrAnswerOf(item.id) }))
+        return <NrChooser choices={choices} onClose={() => setNrChoice(null)} onPick={id => { setNrChoice(null); nrOpenNumberRef.current(id, 0) }} />
+      })()}
+      {nrMarking && continuousReader && nrMarginNoteItems.length > 0 && (() => {
+        const NrMarginNotes = nrMarking.NrMarginNotes
+        return <NrMarginNotes items={nrMarginNoteItems} openId={nrNoteOpen?.id ?? null} onOpen={id => {
+          // A note opens its own card (production's), a saved AI card its card in the rail.
+          if (nrMarginNoteItems.some(item => item.id === id && item.kind === 'note')) { openNoteRef.current(id); return }
+          const conversation = ask.conversations.find(item => item.card?.id === id)
+          if (conversation) toggleMarginRef.current(conversation.id)
+        }} />
+      })()}
+      {continuousReader && nrUndoLine}
       {continuousReader && <SourceMarginRail host={marginHost} entries={withFirstHint(desktopMarginEntries)} onBlankNote={openBlankMarginNote} />}
       {continuousReader && marginUndo && !highlightUndoNotice && <div className="source-margin-undo" role="status">Deleted. <button onClick={() => { marginUndo(); setMarginUndo(null) }}>Undo</button></div>}
       {highlightUndoNotice && <div key={highlightUndoNotice.at} className="source-margin-undo is-undone" role="status" data-testid="lab-undo-notice">{highlightUndoNotice.text}</div>}
@@ -9734,7 +9916,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             }
           }}
           onDeleteHighlight={(id) => {
+            const removed = nrMarking ? highlightsApi.allHighlights.find(mark => mark.id === id) : undefined
             highlightsApi.remove(id)
+            if (nrMarking) nrRemoved(removed?.note?.trim() ? 'note' : 'highlight')
             dismissSelectionPopup()
           }}
           onShareHighlight={privateBook ? undefined : (id) => {
@@ -9752,6 +9936,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           lab
           keyboardDock={isPhone || showPhoneChrome}
           darkBar={!(isPhone || showPhoneChrome)}
+          newReaderBar={nrMarking ? { onShare: nrShareSelection, onNote: nrNewNote } : undefined}
         />
       )}
       {chapterNoteEditor && (
@@ -9767,7 +9952,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
       {openFootnote && <LabFootnote open={openFootnote} onClose={() => setOpenFootnote(null)} />}
 
-      {shareTarget && (
+      {shareTarget && nrMarking && (() => {
+        // The new reader's share sheet (newReader/marking): production's image and choices, the design's sheet.
+        const NrShareSheet = nrMarking.NrShareSheet
+        const paragraphs = shareTarget.editionKey === prefs.compareEdition && shareTarget.editionKey !== prefs.primaryEdition ? book.compareParagraphs : book.paragraphs
+        return <NrShareSheet target={shareTarget} format={isPhone ? 'phone' : 'desktop'} align={readingAlignment}
+          look={typeof document !== 'undefined' && document.documentElement.dataset.eink === 'true' ? 'eink' : resolvedDarkMode ? 'night' : prefs.theme === 'book' ? 'book' : 'paper'}
+          bookTitle={nrBookTitle} chapterLabel={nr ? nr.chapterParts(shareTarget.chapterNumber === book.chapterNumber ? book.chapterTitle : book.chapters.find(chapter => chapter.number === shareTarget.chapterNumber)?.title ?? '').unit : book.chapterLabel} paragraphs={shareTarget.chapterNumber === book.chapterNumber ? paragraphs : []}
+          onClose={() => setShareTarget(null)} />
+      })()}
+      {shareTarget && !nrMarking && (
         <LabShareSheet
           target={shareTarget}
           format={isPhone ? 'phone' : 'desktop'}
