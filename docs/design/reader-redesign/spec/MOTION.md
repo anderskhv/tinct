@@ -501,7 +501,10 @@ Trigger: narration reaches a word (production's word timings).
 |---|---|---|
 | Not yet read | ink | none |
 | Being spoken | ink | wash `rgba(204,160,80,.27)` with `box-shadow: 0 0 0 2.5px` of the same colour, `border-radius: 3px` (Dark: `rgba(207,202,192,.14)`) |
+| Being spoken, inside a saved highlight | ink | a deeper pass of the same highlighter: `--nr-audio-word-in-highlight` (`rgba(70,55,25,.24)`, multiplied under the stroke; Dark `rgba(207,202,192,.12)`, over the stroke), no `box-shadow`, `border-radius: 1px` (DESIGN-RULES 13.5b) |
 | Read | grey `#6a6256` (Dark: `#8e8b85`) | none |
+
+The row "inside a saved highlight" is an owner ruling (9 Dec 2026, owner round 1, item 13: option iv). The package drew no frame of the voice inside a highlight; the tan wash and its rim mixed with the highlight to olive and spilled past its edge. No line, paragraph or page behind a highlight carries a backdrop, whether the voice plays or not (DESIGN-RULES 11.3a).
 
 Transitions on every word: `color 280 ms ease`, `background-color 160 ms ease`, `box-shadow 160 ms ease`. The wash leaves the previous word and arrives on the next in the same `160 ms` (a short cross-fade; it does not slide).
 The text does not reflow: no weight change, no size change, the same justified lines (DESIGN-RULES 2.4).

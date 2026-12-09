@@ -22,10 +22,26 @@
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]::highlight(tinct-mark-sel-warm) { background-color: var(--nr-hl-ochre); color: inherit; }
 [data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-text"] ::selection,
 [data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-text"]::selection { background: transparent; color: inherit; }
-/* Production gives a line with a stroke the paper's colour, so the stroke multiplies into it inside the isolated line.
-   The new reader's pages are not one flat colour (the lit fold, the shade at the gutter, rule 5.1): the line stays
-   clear and the stroke lies over the page in its ink. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage.has-text-range-highlights .lab-hearing-line:has(> .lab-highlight-stroke) { background-color: transparent; }
+/* ── A saved highlight lies on the page itself, with no paragraph backdrop (owner ruling 9 Dec 2026, owner round 1,
+   item 12) ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Production isolates every paragraph (.lab-hearing-line) of a passage with highlights and gives one that holds a
+   careful-hand stroke production's paper (--lab-paper) as the backdrop its multiply needs (lab.css, "The line is
+   isolated"). The new reader draws its page in its own layer (.nr-page, core/styles.css) in --nr-paper with the
+   spine's shading, so that backdrop showed as a block of another paper over the whole paragraph, before and during
+   narration. Here no paragraph gets a backdrop (rule 11.3a). In Light, White and Book a paragraph with strokes is no
+   longer isolated and its strokes stand at z-index auto: they multiply into the real page, shading included, and the
+   ink shows through (rule 11.3). While it also holds a flat fill (a selection being made) it stays isolated, so the
+   fill stays behind the text. In Dark the strokes use the normal blend (lab.css), so the paragraph only loses its
+   backdrop. E-ink draws flat fills and no strokes, so nothing here applies to it. The switch-off reader is unchanged. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage.has-text-range-highlights .lab-hearing-line:has(> .lab-highlight-stroke) {
+  background-color: transparent;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:not(.is-night) .lab-passage.has-text-range-highlights .lab-hearing-line:has(> .lab-highlight-stroke):not(:has(> :is(.lab-highlight-fill, .lab-highlight-seam))) {
+  isolation: auto;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:not(.is-night) .lab-passage.has-text-range-highlights .lab-hearing-line:not(:has(> :is(.lab-highlight-fill, .lab-highlight-seam))) > .lab-highlight-stroke {
+  z-index: auto;
+}
 
 /* ── A note's underline (rule 5.5, R-107; the reference's `.anc.mine`) ─────────────────────────────────────────── */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-underline {
