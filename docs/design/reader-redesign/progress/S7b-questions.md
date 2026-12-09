@@ -95,6 +95,7 @@ Slice S7, part S7b (branch `reader-redesign/s7b-edges`): tablet upright and flat
   - F343: the head on the right-hand page, the end of Book 1 on the left, folios 46/47: the erratum rules that a chapter opened directly opens on the left-hand page.
   - F344: "Elsinore. A platform before the castle." in sentence case: the edition's title is "Act 1, Scene 1 — Elsinore. A Platform Before the Castle", printed as the data has it.
 - Proposed: correct these to the rulings, as Q-S7b-12 did for six files.
+- Owner decision (9 Dec 2026): approved, with the accept regions of F327 and F329; applied on S7's branch (PR #982; `progress/S7.md` "Owner-approved corrections"). F327, F329, F338, F339, F343 and F344 now pass; F340 and F342 fail on one pixel patch only.
 - Cost to change later: small
 
 ## Q-S7b-15 — A long book title on the head
