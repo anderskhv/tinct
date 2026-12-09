@@ -120,6 +120,9 @@
   color: var(--nr-on-cloth-2);
   line-height: 18px;
 }
+/* A long chapter name is cut with an ellipsis inside the label's own room, never run under the controls beside it:
+   the name gives way, "AI narration ·" stays (as the pill's name gives way and its number stays, rule 7.1). */
+[data-new-reader="1"] .nr-ribbon-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* The spaces round the dot are in the text (its words read "AI narration · Loomings"); the dot's margins draw the gap. */
 [data-new-reader="1"] .nr-ribbon-gap { font-size: 0; line-height: 0; letter-spacing: 0; }
 [data-new-reader="1"] .nr-ribbon-dot { font-style: normal; font-size: 14px; line-height: 1; letter-spacing: .2em; margin: 0 7px; color: var(--nr-on-cloth-2); }
