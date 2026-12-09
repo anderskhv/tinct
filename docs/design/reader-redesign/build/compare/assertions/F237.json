@@ -65,7 +65,7 @@
   },
   {
    "name": "chapter-end line",
-   "selector": "[data-testid=\"nr-chapter-end\"]",
+   "selector": "[data-book-scroll-chapter=\"136\"] [data-testid=\"nr-chapter-end\"]",
    "text": "summary",
    "box": {
     "width": 620,

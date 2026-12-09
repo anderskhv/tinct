@@ -18,13 +18,13 @@ Format as in `../QUESTIONS.md`. Numbered Q-S5-nn so they do not collide with oth
 - Why: README § 5 step 4; the frames judge the Audio settings panel, not the menu.
 - Cost to change later: small
 
-## Q-S5-03 — Production's narration reads no chapter title (F236, F241, F246)
+## Q-S5-03 — OWNER ITEM: the voice reading the next chapter's title (F236, F246)
 - Slice / frames: S5 · F236, F241, F246
-- What was unclear: N-45 and R-141 have the voice read the next chapter's number and name after the rest, and the three frames wash the word "The" of "Chapter 2 — The Carpet-Bag". Production's narration (the narration route, `useLabListen` narration clips) never reads a chapter title: `titleClip` exists only for recorded (Kokoro) audio.
-- What the package says: NEW-BEHAVIOUR.md N-45 ("The next chapter's title is already read aloud (`useLabListen.ts:216` `titleClip`)") is true only for recorded audio.
-- What I chose: not built in S5. Reading the title needs a new narration text on the Worker (a title clip per chapter and voice, a paid synthesis on first play), which is a server change outside this slice's files. The rest, the label and time switching to the new chapter and the page turn are built; the three frames fail on the washed title word and are listed as failing in `progress/S5.md`.
-- Why: README § 5 step 3 (production's behaviour stands where the design needs something production cannot do yet). A Worker change would also change narration for readers with the switch off, so it is not made in a switched slice. **Waiting for the owner**: whether the narration should read chapter titles for everyone.
-- Cost to change later: medium
+- What was unclear: nothing in the design: N-45 and R-141 say that after the two-second rest the voice reads the next chapter's number and name, and the frames wash the word "The" of "Chapter 2 — The Carpet-Bag". Production's narration (the narration route, `useLabListen` narration clips) reads no chapter title; `titleClip` exists only for recorded (Kokoro) audio, so N-45's "already read aloud (`useLabListen.ts:216` `titleClip`)" holds only for recorded audio.
+- What the package says: NEW-BEHAVIOUR.md N-45; DESIGN-RULES.md 13.x; README § 4 (the design is not silent here).
+- What I chose: not built. Reading the title needs the Worker to synthesise a title clip per chapter and voice (a paid synthesis on first play), and the Worker serves readers with the switch off too, so the change would reach them. That is outside a switched slice and needs the owner's go-ahead (CLAUDE.md "Ask Anders first": spending money). The rest, the label and time switching to the new chapter and the page turn are built; F236 and F246 fail on the washed title word until the owner decides.
+- Why: a design-versus-production conflict that costs money and changes switch-off behaviour: the owner's decision, not a fallback.
+- Cost to change later: medium (Worker route and a narration text per chapter title; S5's ribbon needs no change)
 
 ## Q-S5-04 — The ribbon on the phone: the holder, 38 px disc
 - Slice / frames: S5 · every phone audio frame
