@@ -20173,7 +20173,7 @@
       },
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-header\"]:not(.is-quiet)"
+       "for": "[data-testid=\"nr-header\"][data-quiet=\"false\"]"
       },
       {
        "do": "click",
@@ -20505,7 +20505,7 @@
       },
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-header\"]:not(.is-quiet)"
+       "for": "[data-testid=\"nr-header\"][data-quiet=\"false\"]"
       },
       {
        "do": "click",
@@ -20820,7 +20820,7 @@
       },
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-header\"]:not(.is-quiet)"
+       "for": "[data-testid=\"nr-header\"][data-quiet=\"false\"]"
       },
       {
        "do": "click",
@@ -21128,7 +21128,7 @@
       },
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-header\"]:not(.is-quiet)"
+       "for": "[data-testid=\"nr-header\"][data-quiet=\"false\"]"
       },
       {
        "do": "click",
@@ -21431,7 +21431,7 @@
       },
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-header\"]:not(.is-quiet)"
+       "for": "[data-testid=\"nr-header\"][data-quiet=\"false\"]"
       },
       {
        "do": "click",
@@ -24133,7 +24133,7 @@
       },
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-header\"]:not(.is-quiet)"
+       "for": "[data-testid=\"nr-header\"][data-quiet=\"false\"]"
       },
       {
        "do": "click",
