@@ -1,7 +1,7 @@
 /* The new reader, slice S7: the parts drawn only once a panel opens (the edition panel, the Bible's contents, its
    reference search, its translations), loaded after the first page with `./later.ts` (S1's V2 and V3). */
 
-/* ── The edition panel (STATES.md F295; the reference's .hang.edp8 rows) ─────────────────────────────────────────── */
+/* ── The edition panel (STATES.md F295; the owner's ruling of 9 Dec 2026, mock C3: sentence case, no dots) ─────────────────────────────────────────── */
 [data-new-reader="1"] .nr-scrim.is-panel {
   position: fixed;
   left: 0;
@@ -11,14 +11,14 @@
   z-index: 39;
   background: var(--nr-scrim-panel);
 }
-[data-new-reader="1"] .nr-edition-panel { padding: 8px 0 10px; font: 400 15px / 1.4 var(--nr-font-ui); }
+[data-new-reader="1"] .nr-edition-panel { padding: 6px 24px 8px; font: 400 15px / 1.4 var(--nr-font-ui); }
 [data-new-reader="1"] .lab[data-new-reader="1"] button.nr-edition-row {
   appearance: none;
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 62px;
+  min-height: 54px;
   margin: 0;
   padding: 6px 0;
   border: 0;
@@ -30,11 +30,27 @@
   cursor: pointer;
   font: inherit;
 }
-[data-new-reader="1"] .nr-edition-text { display: grid; gap: 1px; }
-[data-new-reader="1"] .nr-edition-label { font: 400 17px var(--nr-font-book); letter-spacing: .1em; font-variant: small-caps; text-transform: lowercase; color: var(--nr-ink); }
-[data-new-reader="1"] .nr-difficulty { font: 400 13px var(--nr-font-book); letter-spacing: .12em; font-variant: small-caps; text-transform: lowercase; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-edition-label { font: 400 17px var(--nr-font-book); color: var(--nr-ink); }
 [data-new-reader="1"] .nr-edition-tick { margin-left: auto; width: 18px; flex: none; text-align: right; color: var(--nr-accent); font-size: 16px; }
-[data-new-reader="1"] .nr-edition-note { margin: 6px 18px 0; font: italic 400 13px / 1.45 var(--nr-font-ui); color: var(--nr-meta); }
+/* "Read both side by side" (desktop): the book's ink, not the accent; a small two-page drawing before it. */
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-edition-both {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--nr-ink);
+  font: 400 15px var(--nr-font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+[data-new-reader="1"] .nr-edition-both-icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; }
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-edition-both:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: -2px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] button.nr-edition-row:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: -2px; }
 /* While a desktop panel is open the bar is the panel's paper: its controls read #4a443a at .55, the open one in ink
    (measurements.md "Desktop header", F112/F111). Written here for the edition panel; S2's panels share it. */
@@ -149,3 +165,42 @@
 [data-new-reader="1"] .nr-bv-row.is-missing .nr-bv-label { color: var(--nr-meta); opacity: .7; }
 [data-new-reader="1"] .nr-bv-missing { margin-left: auto; font: italic 400 13.5px var(--nr-font-book); color: var(--nr-meta); white-space: nowrap; }
 [data-new-reader="1"] .nr-bv-missing + .nr-s-tick { margin-left: 12px; }
+
+/* ── Compare: left page, right page, Cancel and Compare (the owner's ruling of 9 Dec 2026, mock D2) ── */
+[data-new-reader="1"] .nr-cmp { padding: 4px 0 6px; font: 400 15px / 1.4 var(--nr-font-ui); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-cmp-label { margin: 14px 0 6px; font: 500 13.5px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-cmp-left { margin: 0; padding: 4px 0 14px; border-bottom: 1px solid rgba(106,98,86,.12); }
+[data-new-reader="1"] .nr-cmp-name { font: 400 18px var(--nr-font-book); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-cmp-yours { margin-left: 10px; font: 400 14px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-cmp-options { display: grid; }
+/* The chosen partner in ink, the others grey; no radio dot. */
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-cmp-option {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(106,98,86,.12);
+  background: none;
+  color: var(--nr-meta);
+  font: 400 18px var(--nr-font-book);
+  text-align: left;
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-cmp-option.is-on { color: var(--nr-ink); }
+[data-new-reader="1"] .nr-cmp-note { margin: 12px 0 0; font: italic 400 14.5px / 1.4 var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-cmp-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(button.nr-cmp-cancel, button.nr-cmp-go) {
+  appearance: none;
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font: 500 15px var(--nr-font-ui);
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-cmp-cancel { border: 1px solid rgba(106,98,86,.35); background: none; color: var(--nr-ink); }
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-cmp-go { border: 0; background: var(--nr-ink); color: var(--nr-panel); }
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-cmp-go:disabled { opacity: .4; cursor: default; }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(button.nr-cmp-option, button.nr-cmp-cancel, button.nr-cmp-go):focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }

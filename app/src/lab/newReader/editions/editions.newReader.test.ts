@@ -4,6 +4,7 @@ import { ownHeadLines, ownPdfSource } from './own'
 import { difficultyDots } from './NrEditionPanel'
 import { bibleBookOf, bibleFullTitle, opensBibleBook } from './halfTitle'
 import { ownPhoneTitle } from './NrPdfPages'
+import { nrComparePartners, nrEditionTitle } from './comparePartners'
 import { isPoetryChapter, poetryLineKind, proseJoins, registerLoadedChapter, setPoetryAsLines } from '../../labPoetry'
 import { readerTextFor } from '../../../i18n/readerCopy'
 
@@ -107,5 +108,28 @@ describe('an own PDF\'s original pages (F333, F334)', () => {
   it('says the rotate line and the way back in both languages', () => {
     expect(en('nr.pdf.rotate')).toBe('Turn your phone sideways to read the original pages.')
     expect(da('nr.pdf.backToText')).toBe('tilbage til Tinct-bogen')
+  })
+})
+
+describe('Compare partners and edition names (the owner\'s rulings of 9 Dec 2026, items 10 and 11)', () => {
+  const kierkegaard = [
+    { key: 'modern-en', label: 'Modern English', style: 'modern', language: 'en', aligned: true },
+    { key: 'original-da', label: 'Original (1843)', style: 'original', language: 'da', aligned: true },
+    { key: 'modern-da', label: 'Moderne dansk', style: 'modern', language: 'da', aligned: true },
+    { key: 'original-en', label: 'Original (English)', style: 'original', language: 'en', aligned: false },
+  ]
+  it('offers the Danish original to an English reader, keeps other Danish editions out, and leaves out what does not line up', () => {
+    const { partners, unaligned } = nrComparePartners(kierkegaard, 'modern-en', null)
+    expect(partners.map(edition => edition.key)).toEqual(['original-da'])
+    expect(unaligned.map(edition => edition.key)).toEqual(['original-en'])
+    expect(nrComparePartners(kierkegaard, 'modern-en', null, true).partners.map(edition => edition.key)).toEqual(['original-da', 'modern-da'])
+  })
+  it('offers nothing when the edition read does not line up', () => {
+    expect(nrComparePartners(kierkegaard, 'original-en', null).partners).toEqual([])
+  })
+  it('names editions in sentence case', () => {
+    expect(nrEditionTitle(kierkegaard[0], en)).toBe('Modern English')
+    expect(nrEditionTitle(kierkegaard[1], en)).toBe('Original · 1843')
+    expect(nrEditionTitle({ key: 'butler-en', label: 'Butler (Prose, 1900)' }, en)).toBe('Butler · 1900')
   })
 })

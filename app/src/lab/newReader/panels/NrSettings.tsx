@@ -27,7 +27,8 @@ import { nrEditionName } from '../core/text'
 import { NrPanelFrame, NrPanelHead } from './NrPanelFrame'
 import { nrDifficultyDots } from './model'
 // S7: the Bible's translations (F293, F294).
-// S7's Bible translations load after the first page (editions/later.ts).
+// S7's Bible translations and Compare's picker load after the first page (editions/later.ts).
+import { nrComparePartners, nrEditionTitle } from '../editions/comparePartners'
 import { loadNewReaderLater, useNewReaderLater } from '../../newReaderSeam'
 
 export interface NrSettingsProps extends LabV2SheetProps {
@@ -39,6 +40,8 @@ export interface NrSettingsProps extends LabV2SheetProps {
   fromHeader?: boolean
   /** S7 (F177): the book is a play; Advanced offers its layout, verse lines or flowing text. */
   plays?: boolean
+  /** S7 (the owner's ruling of 9 Dec 2026, item 11): "Compare" in Compare's picker stores the pair and opens Compare. */
+  onCompareOpen?: (editionKey: string) => void
 }
 
 /** The panel's name, as `data-panel` (STATE-PAGE.md § 6). */
@@ -92,7 +95,7 @@ export function NrSettings(props: NrSettingsProps) {
   const later = useNewReaderLater()
   const { layer, onLayer, onClose, prefs, onPrefs, editions, phone, bookId = 'bible', chapterNumber, compareFromLayout = false } = props
   // The Bible's translations are asked for when their panel opens.
-  useEffect(() => { if (layer === 'mainEdition' && bookId === 'bible') void loadNewReaderLater() }, [layer, bookId])
+  useEffect(() => { if ((layer === 'mainEdition' && bookId === 'bible') || layer === 'compareEdition') void loadNewReaderLater() }, [layer, bookId])
   const t = useReaderText()
   const lang = useReaderLanguage()
   const [eink, setEink] = useState(readEinkProfile)
@@ -118,7 +121,8 @@ export function NrSettings(props: NrSettingsProps) {
   }
   const parent = parentOf(layer)
   const back = parent == null ? null : parent === 'menu' ? props.onBackToMenu : () => onLayer(parent)
-  const title = labV2SheetTitle(layer, lang)
+  // S7: Compare's picker is called "Compare" (the owner's ruling of 9 Dec 2026, mock D2).
+  const title = layer === 'compareEdition' && props.onCompareOpen ? t('nr.compare.title') : labV2SheetTitle(layer, lang)
 
   // S7 (F326): the reader's two versions cannot be compared when their paragraphs do not line up, whether or not
   // Compare is open now; production names the reason only while it is open (compareUnavailable).
@@ -280,6 +284,18 @@ export function NrSettings(props: NrSettingsProps) {
     // R-069: choosing an edition goes somewhere; the panel closes.
     onClose()
   }
+  // ── Compare (S7; the owner's ruling of 9 Dec 2026, item 11, mock D2) ───────────────────────────────────────────
+  // The same partners as the Aa › Layout offer (editions/comparePartners.ts): an original in another language is one
+  // too, the owner's exception to rule 1.3 for Compare.
+  const bibleCheck = bookId === 'bible' && chapterNumber != null
+    ? { has: (key: string) => bibleEditionHasChapter(key, chapterNumber), corresponds: (key: string) => bibleVerseNumbersCorrespond(prefs.primaryEdition, key, chapterNumber) }
+    : null
+  const comparing = layer === 'compareEdition' && props.onCompareOpen ? nrComparePartners(editions, prefs.primaryEdition, bibleCheck, lang === 'da') : null
+  const compareBody = comparing && later ? <later.NrComparePicker
+    left={nrEditionTitle(editions.find(edition => edition.key === prefs.primaryEdition), t, bookId === 'bible')}
+    partners={comparing.partners.map(edition => ({ key: edition.key, name: nrEditionTitle(edition, t, bookId === 'bible') }))}
+    initial={prefs.compareEdition} someLeftOut={comparing.unaligned.length > 0}
+    onCancel={onClose} onCompare={key => { props.onCompareOpen?.(key); onClose() }} /> : null
   const pickerRows = <div className="nr-s-group is-editions" role="radiogroup" aria-label={title}>
     {layer !== 'mainEdition' && <button type="button" role="radio" className="nr-s-row is-edition" data-testid="nr-option" data-option="" aria-checked={selected === ''} onClick={() => choose('')}>
       <span className="nr-s-lab2"><span data-testid="nr-option-name">{t(layer === 'audioEdition' ? 'sheet.followMain' : 'sheet.none')}</span></span>
@@ -353,6 +369,7 @@ export function NrSettings(props: NrSettingsProps) {
     : layer === 'editions' ? bookRows
     : layer === 'mainEdition' && bookId === 'bible' ? !later ? null : <later.NrBibleVersions editions={editions} selected={prefs.primaryEdition} chapterNumber={chapterNumber} label={title}
       onChoose={key => { onPrefs(labPrefsForMainEdition(prefs, key, bookId, editions, getBook(bookId)?.year)); onClose() }} />
+    : layer === 'compareEdition' && props.onCompareOpen ? compareBody
     : picker ? pickerRows : layer === 'audio' ? audioRows : layer === 'language' ? languageRows : null
   // Rule 9.3: Appearance, Advanced and Font leave the page live, at true colour; every other settings panel dims it.
   const live = layer === 'reading' || layer === 'advanced' || layer === 'font'

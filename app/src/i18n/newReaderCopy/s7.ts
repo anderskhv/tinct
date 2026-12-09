@@ -14,6 +14,16 @@ export const NR_COPY_S7 = {
   // A part's title page (NEW-BEHAVIOUR.md N-60; F342).
   'nr.part.length': { en: '{n} chapters', da: '{n} kapitler' },
   // The edition panel (DESIGN-RULES.md 15.9; NEW-BEHAVIOUR.md N-55, N-56; F295–F297).
+  // The owner's rulings of 9 Dec 2026 (owner round 1, items 10 and 11): the edition picker and Compare's picker.
+  'nr.edition.modernTitle': { en: 'Modern English', da: 'Moderne engelsk' },
+  'nr.edition.sideBySide': { en: 'Read both side by side', da: 'Læs begge side om side' },
+  'nr.compare.title': { en: 'Compare', da: 'Sammenlign' },
+  'nr.compare.leftPage': { en: 'Left page', da: 'Venstre side' },
+  'nr.compare.rightPage': { en: 'Right page', da: 'Højre side' },
+  'nr.compare.yourEdition': { en: 'your edition', da: 'din udgave' },
+  'nr.compare.leftOut': { en: 'Editions whose paragraphs don’t line up with yours are not offered.', da: 'Udgaver, hvis afsnit ikke passer med din, tilbydes ikke.' },
+  'nr.compare.cancel': { en: 'Cancel', da: 'Annuller' },
+  'nr.compare.go': { en: 'Compare', da: 'Sammenlign' },
   'nr.edition.stay': { en: 'You stay on this paragraph.', da: 'Du bliver på dette afsnit.' },
   // A page that failed (DESIGN-RULES.md 12.2; NEW-BEHAVIOUR.md N-64; F273, F274).
   'nr.error.edition': { en: 'This edition is temporarily unavailable.', da: 'Udgaven er midlertidigt utilgængelig.' },

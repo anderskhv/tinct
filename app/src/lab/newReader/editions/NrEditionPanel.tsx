@@ -1,15 +1,17 @@
 /**
- * The edition panel (DESIGN-RULES.md 9.1, 15.6, 15.6a, 15.9; NEW-BEHAVIOUR.md N-55; STATES.md F295): the header's
- * edition part "· original · 1851 ∨" opens a paper strip under it, in the one desktop panel shell, with one row per
- * edition of the book (its name in spaced small caps, "difficulty" and five dots, a check on the current one) and the
- * promise "You stay on this paragraph." Choosing a row is production's Main version choice (labPrefsForMainEdition),
- * so the place is kept by paragraph as production keeps it. The phone has no edition part (t › Book settings).
+ * The edition panel (DESIGN-RULES.md 9.1, 15.6, 15.6a, 15.9; NEW-BEHAVIOUR.md N-55; STATES.md F295; the owner's
+ * ruling of 9 Dec 2026, owner round 1 item 10, mock C3): the header's edition part opens a paper strip under it, in
+ * the one desktop panel shell. No title, no small caps, no difficulty dots: one row per edition in sentence case, the
+ * edition read first with its check ("Modern English ✓", "Original · 1851"), then, when the book has a Compare
+ * partner, "Read both side by side" in the book's ink, which opens Compare. Choosing a row is production's Main
+ * version choice (labPrefsForMainEdition), so the place is kept by paragraph as production keeps it. The phone has no
+ * edition part (t › Book settings).
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
 import { NrPanelShell } from '../core/NrPanelShell'
-import { nrEditionName, type NrEditionLike } from '../core/text'
-import { BIBLE_SHORT_NAMES } from './bible'
+import type { NrEditionLike } from '../core/text'
+import { nrEditionTitle } from './comparePartners'
 
 export type NrDifficulty = 'Easy' | 'Medium' | 'Hard' | undefined
 
@@ -21,19 +23,22 @@ export function difficultyDots(level: NrDifficulty): string | null {
 
 const PANEL_WIDTH = 300
 
-export function NrEditionPanel({ bookId, editions, current, difficulty, onChoose, onClose }: {
+export function NrEditionPanel({ bookId, editions, current, onChoose, onSideBySide, onClose }: {
   bookId: string
   editions: readonly NrEditionLike[]
   current: string
-  difficulty: (edition: NrEditionLike) => NrDifficulty
   onChoose: (key: string) => void
+  /** "Read both side by side": present only when the book has a Compare partner for the edition read (desktop). */
+  onSideBySide?: (() => void) | null
   onClose: () => void
 }) {
   const t = useReaderText()
   const lang = useReaderLanguage()
   // A Danish edition is offered to a reader whose interface is Danish; with Sprog = English nothing Danish appears
   // (owner ruling, QUESTIONS.md Q-001; Q-S7-06).
-  const shown = editions.filter(edition => lang === 'da' || !(edition.language === 'da' || /-da$/.test(edition.key)))
+  // The edition read stands first (the owner's ruling of 9 Dec: the saved reading is the main edition).
+  const offered = editions.filter(edition => lang === 'da' || !(edition.language === 'da' || /-da$/.test(edition.key)))
+  const shown = [...offered.filter(edition => edition.key === current), ...offered.filter(edition => edition.key !== current)]
   const [x, setX] = useState<number | null>(null)
   const [width, setWidth] = useState(() => (typeof window === 'undefined' ? 1440 : window.innerWidth))
   const panelRef = useRef<HTMLDivElement>(null)
@@ -75,26 +80,25 @@ export function NrEditionPanel({ bookId, editions, current, difficulty, onChoose
     if (x == null) return
     panelRef.current?.querySelector<HTMLElement>('[aria-current="true"]')?.focus({ preventScroll: true })
   }, [x])
-  const name = (edition: NrEditionLike) => (bookId === 'bible' ? BIBLE_SHORT_NAMES[edition.key] : undefined) ?? nrEditionName(edition, t)
+  const name = (edition: NrEditionLike) => nrEditionTitle(edition, t, bookId === 'bible')
   if (x == null) return null
   return <>
     <div className="nr-scrim is-panel" data-testid="nr-scrim" aria-hidden="true" onPointerDown={event => { event.preventDefault(); onClose() }} />
     <NrPanelShell panel="edition" x={x} width={PANEL_WIDTH} windowWidth={width} label={t('top.edition')}>
       <div className="nr-edition-panel" ref={panelRef}>
         {shown.map(edition => {
-          const dots = difficultyDots(difficulty(edition))
           const chosen = edition.key === current
           return <button type="button" key={edition.key} className="nr-edition-row" data-testid="nr-edition-row" data-edition={edition.key}
             aria-current={chosen ? 'true' : undefined}
             onClick={() => { if (!chosen) onChoose(edition.key); onClose() }}>
-            <span className="nr-edition-text">
-              <span className="nr-edition-label" data-testid="nr-edition-label">{name(edition)}</span>
-              {dots && <span className="nr-difficulty" data-testid="nr-difficulty">{t('nr.edition.difficulty')} {dots}</span>}
-            </span>
+            <span className="nr-edition-label" data-testid="nr-edition-label">{name(edition)}</span>
             <span className="nr-edition-tick" aria-hidden="true">{chosen ? '✓' : ''}</span>
           </button>
         })}
-        <p className="nr-edition-note" data-testid="nr-edition-note">{t('nr.edition.stay')}</p>
+        {onSideBySide && <button type="button" className="nr-edition-both" data-testid="nr-edition-both" onClick={() => { onClose(); onSideBySide() }}>
+          <svg className="nr-edition-both-icon" viewBox="0 0 20 16" width="20" height="16" aria-hidden="true"><rect x="1.5" y="1.5" width="7.5" height="13" rx="1.2" /><rect x="11" y="1.5" width="7.5" height="13" rx="1.2" /></svg>
+          <span>{t('nr.edition.sideBySide')}</span>
+        </button>}
       </div>
     </NrPanelShell>
   </>

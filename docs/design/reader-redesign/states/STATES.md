@@ -19313,6 +19313,7 @@ Caption on the board: The edition control
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | Header "Loomings· ORIGINAL · 1851 ∧" with no space before the dot | The header of F020 with ∧ in place of ∨ while the edition panel is open: "Moby-Dick · Chapter 1 — Loomings · original · 1851 ∧" | rule 9.1 |
+| The edition panel's rows in spaced small caps ("original · 1851", "modern english · ai"), each with "difficulty" and dots, in registry order, and the promise "You stay on this paragraph." at the foot | The owner's ruling of 9 Dec 2026 (owner round 1, item 10, mock C3): rows in sentence case, the edition read first with its check ("Original · 1851 ✓", "Modern English"), no title, no small caps, no difficulty dots, no promise line; on desktop, when the book has a Compare partner, a last line "Read both side by side" in the book's ink, which opens Compare | rule 15.6, 15.6a |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
 **Code.**
@@ -19349,6 +19350,9 @@ Caption on the board: The edition control
 | difficulty ●●○○○ | new | Replaces production's words Easy / Medium / Hard (editionDifficulty.ts:126; sheet.difficulty "Reading difficulty"). |
 | You stay on this paragraph. | new |  |
 | 14% of chapter | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
+| Original · 1851 | new | The owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295; DESIGN-RULES.md 15.6). |
+| Modern English | new | The owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295; DESIGN-RULES.md 15.6). |
+| Read both side by side | new | The owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295; DESIGN-RULES.md 15.6). |
 
 **Wording rulings.**
 - "You stay on this paragraph." is new copy.

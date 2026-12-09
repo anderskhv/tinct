@@ -1235,7 +1235,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Aa can offer Compare before a second edition has been chosen. Choosing it
   // then opens the existing version picker instead of comparing the main text
   // with itself or mounting an unavailable pair.
-  const desktopCompareChoiceAvailable = !showPhoneChrome && !privateBook && bookEditions.some(edition =>
+  const desktopCompareChoiceAvailableOff = !showPhoneChrome && !privateBook && bookEditions.some(edition =>
     edition.key !== prefs.primaryEdition && edition.aligned !== false
     && allBookEditions.find(main => main.key === prefs.primaryEdition)?.aligned !== false
     && ((book.bookId || 'bible') !== 'bible' || bibleEditionHasChapter(edition.key, book.chapterNumber)
@@ -2171,6 +2171,23 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const phoneCompareRef = useRef(mobileCompareActive)
   phoneCompareRef.current = mobileCompareActive
   const surfaceSyncRef = useRef(() => {})
+  // S7 (the owner's ruling of 9 Dec 2026, item 11; diagnosis D): choosing a partner opens Compare. The pair is stored
+  // first; Compare opens once its text has arrived (desktopCompareEnabled), at the reader's paragraph.
+  const nrCompareWantedRef = useRef(false)
+  const [nrCompareAsked, setNrCompareAsked] = useState(0)
+  const nrOpenCompare = (editionKey: string) => {
+    nrCompareWantedRef.current = true
+    setSuperSheet(null)
+    if (!(prefs.compareOpen && prefs.compareEdition === editionKey)) sheetPrefs({ ...prefs, compareEdition: editionKey, compareOpen: true, compareChosen: true })
+    setNrCompareAsked(n => n + 1)
+  }
+  // "Read both side by side" (mock C3): straight into Compare with the stored partner, or the only one; else the picker.
+  const nrSideBySide = () => {
+    const stored = nrComparePartnerKeys.includes(prefs.compareEdition) ? prefs.compareEdition : null
+    const only = nrComparePartnerKeys.length === 1 ? nrComparePartnerKeys[0] : null
+    if (stored || only) nrOpenCompare((stored || only)!)
+    else { setSuperMenuOpen(false); setCompareFromLayout(true); setSuperSheet('compareEdition') }
+  }
   const chooseSharedDesktopLayout = (layout: 'margin' | 'two-page' | 'compare') => {
     if (layout === 'compare' && !desktopCompareEnabled) {
       if (desktopCompareChoiceAvailable) { setCompareFromLayout(true); setSuperSheet('compareEdition') }
@@ -2192,6 +2209,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     notePlace('mode-change', anchor)
     setSuperSheet(null)
   }
+  const chooseSharedDesktopLayoutRef = useRef(chooseSharedDesktopLayout)
+  chooseSharedDesktopLayoutRef.current = chooseSharedDesktopLayout
+  useEffect(() => {
+    if (!nrCompareWantedRef.current || !desktopCompareEnabled) return
+    nrCompareWantedRef.current = false
+    if (!desktopCompareActive) chooseSharedDesktopLayoutRef.current('compare')
+  }, [desktopCompareEnabled, desktopCompareActive, nrCompareAsked])
   /**
    * Free reading mode's switch (freeMode.ts): Original or Modern is the main edition, with the other kept as the
    * Compare edition, so Both (desktop only) is the reader's own Compare view of the two. Both paths keep the place:
@@ -2260,6 +2284,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Danish edition under Følg bogen has Danish menus, bar, cards and foot; English everywhere else, as before.
   const uiLang = replyCode
   const ui = readerTextFor(uiLang)
+  // The new reader (S7; the owner's ruling of 9 Dec 2026, item 11): Compare is offered only when its picker has a
+  // partner to choose, by the one filter the picker uses (editions/comparePartners.ts). The switch off keeps
+  // production's check below.
+  const nrComparePartnerKeys = nr && !showPhoneChrome && !privateBook
+    ? nr.nrComparePartners(bookEditions, prefs.primaryEdition, (book.bookId || 'bible') === 'bible'
+      ? { has: key => bibleEditionHasChapter(key, book.chapterNumber), corresponds: key => bibleVerseNumbersCorrespond(prefs.primaryEdition, key, book.chapterNumber) }
+      : null, uiLang === 'da').partners.map(edition => edition.key)
+    : []
+  const desktopCompareChoiceAvailable = nr ? nrComparePartnerKeys.length > 0 : desktopCompareChoiceAvailableOff
   const languageNoticeState = useLanguageNotice(authUser?.id ?? null, !authUser && likelyAuthenticated, initialResolving ? null : readerLanguage)
   const languageNoticeLang = languageNoticeState.notice?.lang ?? null
   const languageNoticeText = languageNoticeState.notice?.text ?? null
@@ -8551,7 +8584,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   /> : null
   // The settings sheet: production's LabV2Sheet, or with the switch on the new reader's panels (NrSettings takes the
   // same props, plus where it was opened from). With the switch off this is LabV2Sheet and no extra prop.
-  const V2Sheet = (nrp ? nrp.NrSettings : LabV2Sheet) as ComponentType<LabV2SheetProps & Partial<Pick<NrSettingsProps, 'phone' | 'fromMenu' | 'fromHeader' | 'onBackToMenu' | 'plays'>>>
+  const V2Sheet = (nrp ? nrp.NrSettings : LabV2Sheet) as ComponentType<LabV2SheetProps & Partial<Pick<NrSettingsProps, 'phone' | 'fromMenu' | 'fromHeader' | 'onBackToMenu' | 'plays' | 'onCompareOpen'>>>
   const nrSheetExtras: Partial<Pick<NrSettingsProps, 'phone' | 'fromMenu' | 'fromHeader' | 'onBackToMenu'>> = nrp ? {
     phone: showPhoneChrome,
     fromMenu: nrSheetOrigin === 'menu',
@@ -8756,8 +8789,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         bookId={book.bookId || 'bible'}
         editions={bookEditions}
         current={prefs.primaryEdition}
-        difficulty={edition => editionDifficulty(book.bookId || 'bible', edition as Parameters<typeof editionDifficulty>[1])}
         onChoose={key => sheetPrefs(labPrefsForMainEdition(prefs, key, book.bookId || 'bible', bookEditions, getBook(book.bookId || 'bible')?.year))}
+        onSideBySide={!desktopCompareActive && !FREE_MODE && nrComparePartnerKeys.length > 0 ? nrSideBySide : null}
         onClose={() => setNrEditionOpen(false)}
       />}
       {!frontispieceVisible && !nr && <header
@@ -9048,6 +9081,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               } }
             : null}
           compareFromLayout={compareFromLayout}
+          {...(nr && !showPhoneChrome ? { onCompareOpen: nrOpenCompare } : {})}
           compareChoice={!showPhoneChrome && !FREE_MODE}
           compareUnavailable={!prefs.compareOpen ? false : unalignedCompare ? 'paragraphs' : compareChapterMissing ? 'chapter' : compareNumberingDiffers ? 'numbering' : !showPhoneChrome && pairedCompareUnavailable ? 'verses' : false}
           narrationPilot={{ info: narrationInfo, voice: narrationVoice }}
