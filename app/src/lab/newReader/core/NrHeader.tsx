@@ -175,7 +175,7 @@ export function NrHeader(props: NrHeaderProps) {
             {pill?.number && <span className="nr-pill-number">{pill.number} · </span>}
             <span className="nr-pill-name">{pill?.name ?? ''}</span>
           </span>
-          <span className="nr-pill-chevron" aria-hidden="true"> ∨</span>
+          <span className="nr-pill-chevron" aria-hidden="true">{props.open?.chapter ? ' ∧' : ' ∨'}</span>
         </button>
       ) : (
         <button type="button" className="nr-header-chapter" data-testid="nr-header-chapter"
@@ -199,7 +199,7 @@ export function NrHeader(props: NrHeaderProps) {
         aria-label={t('nr.menuName')} aria-expanded={props.t.open} aria-haspopup="menu"
         onAnimationEnd={() => props.t.onSpinEnd?.()} onClick={props.t.onToggle}>
         <span className="nr-header-t-mark">t</span>
-        {props.t.dot && <span className="nr-header-t-dot" aria-hidden="true" />}
+        {props.t.dot && <span className="nr-header-t-dot" data-testid="nr-header-t-dot" aria-hidden="true" />}
       </button>
     </div>
   </header>

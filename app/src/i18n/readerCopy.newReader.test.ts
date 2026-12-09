@@ -47,8 +47,11 @@ describe('the new reader’s copy rows', () => {
       const en = row.en.toLowerCase()
       // A row with placeholders ("page {page} of {total} · …") is the form of strings the copy list gives with their
       // figures filled in ("page 1 of 20 · 0% of chapter"): a placeholder stands for any figure (slice S1).
+      // A placeholder for words ("No matches for “{query}”.", slice S2) stands for any words the copy list fills in.
       const form = /\{\w+\}/.test(en)
-        ? new RegExp(`^${en.split(/\{\w+\}/).map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\d.,  ]+')}$`)
+        ? new RegExp(`^${en.split(/(\{\w+\})/).map((part, index) => index % 2
+          ? (/^\{(query|word|title)\}$/.test(part) ? '.+' : '[\\d.,  ]+')
+          : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('')}$`)
         : null
       const formListed = (pattern: RegExp | null) => pattern !== null && [...copy].some(text => pattern.test(text))
       // The phone foot's unit word: DESIGN-RULES.md 7.3 gives the one form and names the other units ("of letter",

@@ -573,6 +573,12 @@ jobs:
       - name: The desktop panel shell's joins and one colour (rules 9.2b, 9.2c)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-panel-shell.mjs
+      - name: Compare S2 (panels)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --slice S2 --out artifacts/new-reader/S2
+      - name: S2 every panel's joins, one colour with the bar, and closing (rules 9.2b, 9.2c)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-panels.mjs
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') }}
         working-directory: .

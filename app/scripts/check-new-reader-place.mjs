@@ -14,6 +14,8 @@
  *   P9   chapter advance and retreat: past the last page opens chapter 2 at its first word; back opens chapter 1's last page
  *   P11  a stored place beyond the chapter opens at a valid place
  *   P12  returning opens at the place on the first laid-out page
+ * Slice S2 adds P5: opening and closing each panel (contents, reading now, edition, Aa, t) keeps data-place and
+ * writes no place.
  * Built dist, every /api/ and every other host stubbed; headless, muted.
  */
 import { chromium } from '@playwright/test'
@@ -238,6 +240,52 @@ for (const layout of LAYOUTS) {
     ok(`${layout.name} P11: no page error`, errors.length === 0, errors)
     await context.close()
   }
+}
+
+// ---- Slice S2: P5, opening and closing each panel does not move the page ----
+// Every panel under the bar (contents, reading now, edition, Aa, the t menu; the phone's contents, t menu and reading
+// now card), opened from its control and closed with Escape: data-place is identical before and after, and opening
+// and closing wrote no place (tinct-lab-position is not written at all while the panels open and close).
+const P5_PANELS = {
+  desktop: ['nr-header-chapter', 'nr-header-title', 'nr-header-edition', 'nr-header-aa', 'nr-header-t'],
+  phone: ['nr-header-chapter', 'nr-header-title', 'nr-header-t'],
+}
+for (const layout of LAYOUTS) {
+  const { context, page, errors } = await opened(layout)
+  await page.evaluate(() => {
+    const native = Storage.prototype.setItem
+    window.__qaPlaceWrites = 0
+    Storage.prototype.setItem = function (key, value) {
+      if (this === window.localStorage && key === 'tinct-lab-position') window.__qaPlaceWrites += 1
+      return native.call(this, key, value)
+    }
+  })
+  await page.waitForTimeout(1500)
+  const before = await read(page)
+  await page.evaluate(() => { window.__qaPlaceWrites = 0 })
+  const missed = []
+  for (const control of P5_PANELS[layout.phone ? 'phone' : 'desktop']) {
+    const button = page.locator(`[data-testid="${control}"]`).first()
+    let shown = false
+    for (let i = 0; i < 2 && !shown; i++) {
+      if (await button.isVisible().catch(() => false)) await button.click()
+      else await page.mouse.click(195, 420)
+      await page.waitForTimeout(900)
+      shown = await page.locator('[data-testid="nr-panel"]').count() > 0
+    }
+    if (!shown) { missed.push(control); continue }
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(700)
+    if (await page.locator('[data-testid="nr-panel"]').count() > 0) missed.push(`${control} (did not close)`)
+  }
+  await page.waitForTimeout(1000)
+  const after = await read(page)
+  const writes = await page.evaluate(() => window.__qaPlaceWrites)
+  ok(`${layout.name} P5: every panel opened and closed`, missed.length === 0, missed)
+  ok(`${layout.name} P5: data-place is identical before and after the panels`, before.place === after.place && before.chapter === after.chapter, { before: before.place, after: after.place })
+  ok(`${layout.name} P5: opening and closing the panels wrote no place`, writes === 0, { writes })
+  ok(`${layout.name} P5: no page error`, errors.length === 0, errors)
+  await context.close()
 }
 
 await browser.close()
