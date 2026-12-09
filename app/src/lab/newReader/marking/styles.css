@@ -632,3 +632,71 @@
   cursor: pointer;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-more { display: block; margin: 6px 0 12px 30px; font-size: 13.5px; color: var(--nr-meta); }
+
+/* ── The notes column of the margin reader and the phone held sideways (rule 6.4; F018, F026, F027) ─────────────────
+   measurements.md "Margin reader": a closed note is the number hanging 24px left of the column, the kind in small caps
+   and the first words; yours gold and italic, the AI's pale on one line. Production's folded rail items give way to it
+   (the column marks the root while it is drawn: no :has() over the reader); an open card stays production's. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes { position: fixed; inset: 0 auto auto 0; z-index: 30; pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note {
+  appearance: none;
+  position: fixed;
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 0 0 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: 400 15.5px/21.7px var(--nr-font-book);
+  color: #a39b8b;
+  cursor: pointer;
+  pointer-events: auto;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note-number {
+  position: absolute;
+  left: -24px;
+  top: 0;
+  width: 16px;
+  font: 500 13px/17px var(--nr-font-book);
+  letter-spacing: 1.04px;
+  color: #9fb0b6;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note-label { display: block; font: 400 12px/16px var(--nr-font-book); letter-spacing: 1.68px; font-variant-caps: all-small-caps; color: #b0a796; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note-text { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine { font-size: 16.5px; line-height: 23.1px; font-style: italic; color: #2a251e; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine .nr-margin-note-number { color: #a67c12; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine .nr-margin-note-label { color: #8a6a1f; font-style: normal; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine .nr-margin-note-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }
+[data-new-reader="1"][data-nr-margin-notes="1"] .lab[data-new-reader="1"] .source-margin-item.is-folded,
+[data-new-reader="1"][data-nr-margin-notes="1"] .lab[data-new-reader="1"] .source-margin-leaders { display: none; }
+
+/* The chooser over a stack of numbers (rule 5.5a; F082). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chooser .nr-card-head { margin-bottom: 4px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chooser .nr-card-x { font: 400 15px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chooser-rows { display: flex; flex-direction: column; gap: 4px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chooser-row {
+  appearance: none;
+  display: block;
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: 400 16px/23px var(--nr-font-book);
+  color: var(--nr-ink);
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chooser-number { font-weight: 500; color: #9fb0b6; margin-right: 4px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chooser-row.is-note .nr-chooser-number { color: var(--nr-note-mine); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chooser-kind { font-size: 12px; letter-spacing: 1.68px; font-variant-caps: all-small-caps; color: var(--nr-meta); margin-right: 6px; }
+
+/* The page under an open card (rule 5.6, M-15; Q-S3-13): running heads, folios and text fade to .78 in 200 ms. The same
+   rule as S4's cards (ai/cards/cards.css), so a note card and an AI card dim the spread alike. */
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: opacity 200ms ease-out; }
+[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"])) :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { opacity: .78; }
+@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: none; } }
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: none; }

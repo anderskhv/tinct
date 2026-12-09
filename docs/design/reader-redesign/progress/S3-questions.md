@@ -101,3 +101,19 @@ Format as `QUESTIONS.md`. Newest last.
 - What I chose: the two marks are sage, with the same words and places; the change is listed in `states/fixture-changes.json`. Production's clean-up is unchanged.
 - Why: README § 5 step 3 (production stands); the set could not describe 301 entries.
 - Cost to change later: small
+
+## Q-S3-13 — Does a note card dim the spread? (Q-S4-33)
+- Slice / frames: S3, S4 · F084 (judged in S3, drawn without the fade), F077, F078, F083 (judged in S4, assert the .78 fade under a note card)
+- What was unclear: the picture of F084 draws the page at full strength under a note card; F077, F078 and F083 fade it.
+- What the package says: DESIGN-RULES.md 5.6 "A card (your note, explain, ask, define, people …) … While a card is open the rest of the spread dims slightly"; MOTION M-15. README § 4: the rules rank above a frame's picture.
+- What I chose: a note card dims the spread as every card does: it marks the root (`data-nr-card-open`, as S4's cards do) and the fade is the same rule as S4's. F084 still passes: its text is compared as flow, and the running heads and folios it fades fall inside the accepted difference.
+- Why: README § 4 (rule 5.6 over the picture).
+- Cost to change later: small
+
+## Q-S3-14 — S3 parts that S4's frames need
+- Slice / frames: S3, S4 · F018, F021, F026, F027, F063, F064, F082 and the other frames with AI marks (the S4 integrator's list)
+- What was unclear: S3's frames show no AI card, so S3 had not built the AI cards' side of the margin: their passages as `nr-mark`, their numbers when the card has no answer yet, the notes column of the margin reader and the phone held sideways (`nr-margin-note`), the chooser over a stack of numbers (F082), and the test id of the bar's ⁂.
+- What the package says: DESIGN-RULES.md 5.5, 5.5a, 6.4; R-107, R-108, R-113; STATE-PAGE.md § 6; measurements.md "Margin reader".
+- What I chose: built in S3's module (`NrMarginNotes`, `NrChooser`, the seam's `aiAnchors`), numbered with the notes in one sequence per chapter. A stack's numbers stand in one place, the last on top, and the first takes the click. Production's folded rail items give way to the notes column; an open card stays production's (S4 draws its own).
+- Why: README § 5 step 2; the coordinator's request for S4.
+- Cost to change later: small

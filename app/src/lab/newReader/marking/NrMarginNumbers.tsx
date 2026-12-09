@@ -70,10 +70,12 @@ export interface NrMarginNumbersProps {
   /** Something that changes when the pages move (page index, layout): the numbers are measured again. */
   layoutKey: string
   onOpen: (id: string, part: number) => void
+  /** Several numbers in one place (the stack): the chooser lists them (rule 5.5a, F082). Without it the one clicked opens. */
+  onChoose?: (ids: string[]) => void
   openId?: string | null
 }
 
-export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, openId }: NrMarginNumbersProps) {
+export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onChoose, openId }: NrMarginNumbersProps) {
   const t = useReaderText()
   const [placed, setPlaced] = useState<Placed[]>([])
   const [host, setHost] = useState<HTMLElement | null>(null)
@@ -119,8 +121,8 @@ export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, openI
           data-testid="nr-margin-number" data-kind={item.kind} data-number={item.number}
           data-compare="anchored" data-anchor={item.id}
           aria-label={`${t(item.kind === 'note' ? 'nr.note.label' as ReaderCopyKey : 'card.note')} ${item.number}`}
-          style={{ left: item.left, top: item.top + index * 3, zIndex: group.length - index }}
-          onClick={() => onOpen(item.id, item.part)}>
+          style={{ left: item.left, top: item.top, zIndex: index + 1, pointerEvents: index > 0 ? 'none' : undefined }}
+          onClick={() => { if (group.length > 1 && onChoose) onChoose([...group].sort((x, y) => x.number - y.number).map(entry => entry.id)); else onOpen(item.id, item.part) }}>
           {item.number}
         </button>
       )))}
