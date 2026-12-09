@@ -1,6 +1,8 @@
 // The new reader's audio (docs/design/reader-redesign/build/TESTS.md § 3 and § 6, slice S5), with the switch on:
 // a copy of check-listen-keeps-place.mjs (P10: listening is reading) re-targeted at the new reader, plus
 //   P5   the ribbon's speed tray and Audio settings open and close without moving the page or writing a place;
+//   S5   the one speed control (owner round 1): tap, arrow keys and swipe step the speed in the tray, the same control
+//        in Audio settings, "Audiobook" and no foot line;
 //   T1   a guest's five minutes run out while the voice plays: the ribbon says so, and no account sheet opens
 //        by itself (N-47, F248).
 // On a built app (dist/), The Master and Margarita in Danish, chapter 4, a place saved on its first pages:
@@ -376,6 +378,45 @@ try {
   ok('desktop P5: the speed tray and Audio settings open from the ribbon', tray && settings, { tray, settings })
   ok('desktop P5: opening and closing them moves no page and writes no place', before.place === after.place && before.stored === after.stored && before.scroll === after.scroll,
     { place: [before.place, after.place], scroll: [before.scroll, after.scroll], storedSame: before.stored === after.stored })
+  // The one speed control (DESIGN-RULES.md 13.2 as amended by the owner ruling of 9 Dec 2026, owner round 1): in the
+  // ribbon's tray and in Audio settings, one slider; a tap on a neighbour steps, the arrow keys step, a swipe scrubs,
+  // and each step reaches the voice (the chip) while the tray stays open.
+  {
+    const control = page.locator('[data-testid="nr-speed-tray"] [data-testid="nr-speed-control"]')
+    const now = () => control.getAttribute('aria-valuenow')
+    const chip = () => page.getByTestId('nr-ribbon-speed').textContent()
+    await page.getByTestId('nr-ribbon-speed').click()
+    const opened = { role: await control.getAttribute('role'), now: await now(), text: await control.getAttribute('aria-valuetext'),
+      focused: await control.evaluate(node => document.activeElement === node).catch(() => false) }
+    ok('desktop: the speed tray holds one slider with its value as text, and takes focus', opened.role === 'slider' && opened.now === '1' && /^1 (times|gange)$/.test(opened.text || '') && opened.focused, opened)
+    const box = await control.boundingBox()
+    await page.mouse.click(box.x + box.width / 2 + 56, box.y + box.height / 2)
+    await page.waitForTimeout(250)
+    const tapped = { now: await now(), chip: await chip(), open: await page.getByTestId('nr-speed-tray').isVisible() }
+    ok('desktop: a tap on the faster neighbour steps to 1.25×, the chip follows and the tray stays', tapped.now === '1.25' && tapped.chip === '1.25×' && tapped.open, tapped)
+    await page.keyboard.press('ArrowLeft')
+    await page.keyboard.press('ArrowLeft')
+    const keyed = { now: await now(), chip: await chip() }
+    ok('desktop: ← steps slower (0.75×)', keyed.now === '0.75' && keyed.chip === '0.75×', keyed)
+    const y = box.y + box.height / 2
+    await page.mouse.move(box.x + box.width / 2, y)
+    await page.mouse.down()
+    for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + box.width / 2 - i * 14, y)
+    await page.mouse.up()
+    await page.waitForTimeout(250)
+    const swiped = { now: await now(), chip: await chip() }
+    ok('desktop: a swipe of two slots to the left scrubs two steps faster (1.25×)', swiped.now === '1.25' && swiped.chip === '1.25×', swiped)
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(250)
+    ok('desktop: Escape closes the tray', !(await page.getByTestId('nr-speed-tray').isVisible().catch(() => false)))
+    await page.getByTestId('nr-ribbon-settings').click()
+    const panel = page.locator('[data-testid="nr-panel"][data-panel="audio-settings"]')
+    const inSettings = { now: await panel.locator('[data-testid="nr-speed-control"]').getAttribute('aria-valuenow').catch(() => null),
+      note: await panel.locator('[data-testid="nr-panel-note"]').count(), row: await panel.locator('[data-testid="nr-settings-row-label"]').first().textContent().catch(() => null) }
+    ok('desktop: Audio settings shows the same control at the same speed, "Audiobook" and no foot line', inSettings.now === '1.25' && inSettings.note === 0 && /^(Audiobook|Lydbog)$/.test(inSettings.row || ''), inSettings)
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(300)
+  }
   ok('desktop: no page errors', errors.length === 0, errors)
   await context.close()
 

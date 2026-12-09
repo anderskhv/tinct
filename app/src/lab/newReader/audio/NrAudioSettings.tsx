@@ -3,14 +3,17 @@
  * Audio and AI settings"; frames F168–F170, F250, F251).
  *
  * Desktop: inside the one desktop panel shell (core/NrPanelShell: the join on its left, one colour with the bar), hung
- * from the right end of the bar, 400 px wide. Phone: a tool sheet from the screen's foot. Rows: Audiobook version, the
- * voices as rows (production's option list, its handlers unchanged), the one speed list (rule 13.2) and the foot line.
- * Signed out, Orion and Eve are greyed, read "with an account" and open production's account prompt.
+ * from the right end of the bar, 400 px wide. Phone: a tool sheet from the screen's foot. Rows: "Audiobook" with the
+ * edition the narration reads ("Original", "Modern English"), the voices as rows (production's option list, its handlers
+ * unchanged) and the one speed control (rule 13.2). Signed out, Orion and Eve are greyed, read "with an account" and
+ * open production's account prompt. Owner ruling 9 Dec 2026 (owner round 1): the speed row with its neighbours peeking
+ * replaces the speed list, "Audiobook · Original" replaces "Audiobook version / Follow main version", and the foot line
+ * "Every voice is AI narration." is gone (the ribbon's "AI narration" stays).
  */
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import { NrPanelFrame } from '../panels/NrPanelFrame'
-import { speedLabel, speedSteps } from './time'
+import { NrSpeedControl } from './NrSpeedControl'
 
 export type NrVoiceKey = 'm' | 'f' | 'orion' | 'eve'
 
@@ -24,7 +27,7 @@ export interface NrAudioSettingsProps {
   /** Signed out: Orion and Eve need an account (LabV2Sheet onAccountVoice). */
   locked: boolean
   onVoice: (key: NrVoiceKey) => void
-  /** "Follow main version", or the audiobook edition's name; null where the book has no edition rows. */
+  /** The plain name of the edition the narration reads ("Original", "Modern English"); null where the book has no edition rows. */
   audiobookVersion: string | null
   onAudiobookVersion: () => void
   speed: number
@@ -39,20 +42,6 @@ export const NR_AUDIO_VOICES: NrAudioSettingsProps['voices'] = [
   { key: 'orion', label: 'Orion', persona: 'male' },
   { key: 'eve', label: 'Eve', persona: 'female' },
 ]
-
-/** The speed list of Audio settings: the tray's rows in the panel's own frame (rule 13.2, F168). */
-export function NrSpeedList({ speed, onSpeed }: { speed: number; onSpeed: (speed: number) => void }) {
-  const t = useReaderText()
-  return <div className="nr-speed-list" role="listbox" aria-label={t('sheet.speed')}>
-    {speedSteps().map(value => {
-      const on = Math.abs(value - speed) < 0.001
-      return <button key={value} type="button" role="option" className={`nr-speed-option${on ? ' is-on' : ''}`} data-testid="nr-speed-option"
-        data-speed={String(value)} aria-checked={on} aria-selected={on} onClick={() => onSpeed(value)}>
-        <em aria-hidden="true" />{speedLabel(value)}
-      </button>
-    })}
-  </div>
-}
 
 export function NrAudioSettings(props: NrAudioSettingsProps) {
   const t = useReaderText()
@@ -75,9 +64,9 @@ export function NrAudioSettings(props: NrAudioSettingsProps) {
       <button type="button" className="nr-audio-close" data-testid="nr-panel-close" aria-label={t('sheet.close')} onClick={props.onClose}>×</button>
     </div>
     <div className="nr-audio-body">
-      {props.audiobookVersion != null && <button type="button" className="nr-audio-row is-link" data-testid="nr-settings-row" data-row="audiobook-version" onClick={props.onAudiobookVersion}>
+      {props.audiobookVersion != null && <button type="button" className="nr-audio-row is-link is-edition" data-testid="nr-settings-row" data-row="audiobook-version" onClick={props.onAudiobookVersion}>
         <span className="nr-audio-row-text">
-          <span className="nr-audio-row-label" data-testid="nr-settings-row-label">{t('sheet.audiobookVersion')}</span>
+          <span className="nr-audio-row-label" data-testid="nr-settings-row-label">{t('nr.audio.audiobook')}</span>
           <small className="nr-audio-row-value" data-testid="nr-settings-row-value">{props.audiobookVersion}</small>
         </span>
         <span className="nr-audio-chevron" aria-hidden="true">›</span>
@@ -98,9 +87,7 @@ export function NrAudioSettings(props: NrAudioSettingsProps) {
           })}
         </div>
       </>}
-      <div className="nr-audio-section" data-testid="nr-panel-section" data-section="speed">{t('sheet.speed')}</div>
-      <NrSpeedList speed={props.speed} onSpeed={props.onSpeed} />
-      <div className="nr-audio-note" data-testid="nr-panel-note">{t('nr.audio.everyVoiceAi')}</div>
+      <NrSpeedControl speed={props.speed} onSpeed={props.onSpeed} />
     </div>
   </div>
   if (props.phone) return <>

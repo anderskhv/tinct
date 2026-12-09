@@ -1222,6 +1222,8 @@ Frames: F155, F156, F157, F158, F160.
 
 Frames: F161, F163, F165, F166, F167, F168, F170, F171, F174, F175, F176.
 
+**Owner ruling 9 Dec 2026 (owner round 1):** in Audio settings the rows "Speed list in Audio settings", "Chosen speed" and the hint text "Every voice is AI narration." below are superseded. Build the speed row (`NrSpeedControl`): one row, min-height 50px in Audio settings (44px in the tray), "Speed" in ui 400 15px (14px in the tray); at its right a window 196 x 36 whose ends fade (mask: transparent → black at 30% and 70% → transparent), the figures in slots 56px wide, ui 400 14px with tabular figures in the secondary colour, the chosen one ui 600 15px in ink; behind it a pill 56 x 32, radius 9px, fill ink at 8% (on the cloth: the cloth's ink at 14%). The track slides 180ms `cubic-bezier(.2,.8,.2,1)` to the chosen figure; none while dragging, with reduced motion or on e-ink. The Audiobook row is one line: "Audiobook" at the left, the edition's plain name at the right in ui 14px, the secondary colour, then › 10px after it. Book settings' row "Main version" reads "Edition".
+
 | Part | Selector | Where | Width x height | Type | Colour | Fill | Border | Radius | Shadow | Padding | Text in the frame |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Edition name | `.val > span.edn` | margin: F161; phone: F165 | 116.8 x 21 | book 400 15.5px/normal, tracking 1.55px, small caps | #6a6256 | none | none | 0px | none | 0px | original · 1851 |
@@ -1338,6 +1340,8 @@ Frames: F181, F182, F186, F187, F191, F192.
 ### Audio ribbon and speed tray
 
 Frames: F213, F214, F215, F216, F219, F220, F228, F231, F233, F237, F248, F262. The ribbon is the book cloth. F219 = loading. F220 = paused. F228/F231 = speed tray. F233 = "back to the voice". F248/F262 = messages.
+
+**Owner ruling 9 Dec 2026 (owner round 1):** the rows "Speed tray", "\"speed\" label of the tray" and "Chosen speed in the tray" below are superseded. The tray is a tab of the cloth (the fill the tray had, #263225 on Moby-Dick's cloth; radius 10px 10px 0 0, the tray shadow) whose foot stands on the ribbon's top edge and whose right side stands 14px inside the ribbon's right end (clear of the spread's folio); padding 6px 14px 6px 18px; it holds the speed row (`NrSpeedControl`): one row, min-height 50px in Audio settings (44px in the tray), "Speed" in ui 400 15px (14px in the tray); at its right a window 196 x 36 whose ends fade (mask: transparent → black at 30% and 70% → transparent), the figures in slots 56px wide, ui 400 14px with tabular figures in the secondary colour, the chosen one ui 600 15px in ink; behind it a pill 56 x 32, radius 9px, fill ink at 8% (on the cloth: the cloth's ink at 14%). The track slides 180ms `cubic-bezier(.2,.8,.2,1)` to the chosen figure; none while dragging, with reduced motion or on e-ink.
 
 | Part | Selector | Where | Width x height | Type | Colour | Fill | Border | Radius | Shadow | Padding | Text in the frame |
 |---|---|---|---|---|---|---|---|---|---|---|---|

@@ -163,46 +163,21 @@
 }
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-speed { padding: 3px 8px; }
 [data-new-reader="1"] .nr-ribbon-chipwrap.is-open .nr-ribbon-speed { box-shadow: none; background: var(--nr-on-cloth-3); }
+/* The tray (owner ruling 9 Dec 2026, owner round 1; rule 13.2 as amended): a tab of the ribbon's cloth whose foot stands
+   on the ribbon's top edge and whose right side stands 14 px inside the ribbon's right end (NrSpeedTray sets both);
+   it holds the one speed control in the cloth's colours. */
 [data-new-reader="1"] .nr-speed-tray {
   position: absolute;
-  left: 50%;
-  bottom: -14px;
-  transform: translateX(-50%);
-  width: 96px;
-  padding: 12px 0 52px;
+  right: -14px;
+  bottom: 100%;
+  padding: 6px 14px 6px 18px;
   background: var(--nr-cloth-mid);
   border-radius: 10px 10px 0 0;
-  display: grid;
   z-index: 1;
   box-shadow: var(--nr-sh-tray);
 }
-[data-new-reader="1"] .nr-speed-tray.is-phone { bottom: -12px; }
-[data-new-reader="1"] .nr-speed-tray-label {
-  font: 400 12px var(--nr-font-book);
-  letter-spacing: .2em;
-  font-variant: small-caps;
-  text-transform: lowercase;
-  color: var(--nr-on-cloth-2);
-  text-align: center;
-  padding-bottom: 4px;
-}
-[data-new-reader="1"] .nr-ribbon .nr-speed-tray .nr-speed-option {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 5px 0 5px 22px;
-  font: 400 16px var(--nr-font-book);
-  font-variant-numeric: lining-nums;
-  color: var(--nr-on-cloth-2);
-  text-align: left;
-  line-height: normal;
-}
-[data-new-reader="1"] .nr-ribbon .nr-speed-tray .nr-speed-option.is-on { color: var(--nr-on-cloth); }
-/* The tick of the chosen speed is drawn, not written, so the row's words are its speed alone ("1.25×"). */
-[data-new-reader="1"] .nr-speed-option.is-on em::before { content: "✓"; }
 /* The quiet bar on the desktop hides its icons (S1); the ■ in it goes at once, so a still of the quiet bar never holds it half gone (F238). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet .nr-header-play { opacity: 0; transition: none; }
-[data-new-reader="1"] .nr-speed-tray .nr-speed-option em { font-style: normal; width: 12px; margin-left: -16px; font-size: 13px; }
 
 /* One line in the place of label, scrubber and time (N-44, N-46, N-47). */
 [data-new-reader="1"] .nr-ribbon-line {
@@ -299,26 +274,84 @@
 [data-new-reader="1"] .nr-voice-persona { margin-left: auto; color: var(--nr-meta); font-size: 14px; white-space: nowrap; text-transform: lowercase; }
 [data-new-reader="1"] .nr-voice-tick { margin-left: 12px; width: 18px; text-align: right; color: var(--nr-accent); font-size: 16px; flex: none; }
 [data-new-reader="1"] .nr-audio-settings .nr-voice-row.is-locked .nr-voice-name { opacity: .4; }
-[data-new-reader="1"] .nr-speed-list {
-  display: grid;
-  width: 112px;
-  padding: 8px 0;
-  margin-top: 4px;
-  background: linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
-  border-radius: 10px;
-  color: var(--nr-on-cloth);
+/* The one speed control (rule 13.2 as amended by the owner ruling of 9 Dec 2026, owner round 1; NrSpeedControl): one row,
+   "Speed" at the left, the chosen speed in a soft pill at the right with its neighbours peeking either side. The figures
+   are the system UI's, tabular. The panel's tokens by default; the ribbon's tray gives it the cloth's. */
+[data-new-reader="1"] .nr-speed-row {
+  --nr-speed-ink: var(--nr-ink);
+  --nr-speed-meta: var(--nr-meta);
+  --nr-speed-pill: color-mix(in srgb, var(--nr-ink) 8%, transparent);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  border-bottom: 1px solid var(--nr-row-line);
+  font: 400 15px var(--nr-font-ui);
+  color: var(--nr-speed-ink);
 }
-[data-new-reader="1"] .nr-audio-settings .nr-speed-list .nr-speed-option {
+[data-new-reader="1"] .nr-speed-row.is-cloth {
+  --nr-speed-ink: var(--nr-on-cloth);
+  --nr-speed-meta: var(--nr-on-cloth-2);
+  --nr-speed-pill: color-mix(in srgb, var(--nr-on-cloth) 14%, transparent);
+  width: auto;
+  min-height: 44px;
+  border-bottom: 0;
+  font-size: 14px;
+  white-space: nowrap;
+}
+[data-new-reader="1"] .nr-speed-peek {
   position: relative;
-  display: block;
-  padding: 2px 0 2px 44px;
-  font: 400 15px/1.45 var(--nr-font-book);
-  color: var(--nr-on-cloth-2);
-  font-variant-numeric: lining-nums;
+  margin-left: auto;
+  width: 196px;
+  height: 36px;
+  flex: none;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 9px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
 }
-[data-new-reader="1"] .nr-audio-settings .nr-speed-list .nr-speed-option.is-on { color: var(--nr-on-cloth); }
-[data-new-reader="1"] .nr-speed-list .nr-speed-option em { position: absolute; left: 24px; font-style: normal; font-size: 13px; }
-[data-new-reader="1"] .nr-audio-note { margin: 12px 0 10px; font: 13px/1.45 var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-speed-peek:focus { outline: none; }
+[data-new-reader="1"] .nr-speed-peek:focus-visible .nr-speed-pill { box-shadow: 0 0 0 2px var(--nr-speed-ink); }
+[data-new-reader="1"] .nr-speed-pill {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  bottom: 2px;
+  width: 56px;
+  margin-left: -28px;
+  border-radius: 9px;
+  background: var(--nr-speed-pill);
+}
+[data-new-reader="1"] .nr-speed-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  transition: transform 180ms cubic-bezier(.2, .8, .2, 1);
+}
+[data-new-reader="1"] .nr-speed-peek.is-dragging .nr-speed-track { transition: none; }
+@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .nr-speed-track { transition: none; } }
+[data-new-reader="1"][data-eink="true"] .nr-speed-track { transition: none; }
+[data-new-reader="1"] .nr-speed-step {
+  width: 56px;
+  flex: none;
+  text-align: center;
+  font: 400 14px var(--nr-font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--nr-speed-meta);
+}
+[data-new-reader="1"] .nr-speed-step.is-on { font-size: 15px; font-weight: 600; color: var(--nr-speed-ink); }
+/* "Audiobook · Original" on one line: the label at the left, the edition at the right before the chevron. */
+[data-new-reader="1"] .nr-audio-settings .nr-audio-row.is-edition .nr-audio-row-text { display: flex; align-items: baseline; flex: 1; }
+[data-new-reader="1"] .nr-audio-settings .nr-audio-row.is-edition .nr-audio-row-value { margin-left: auto; font-size: 14px; }
+[data-new-reader="1"] .nr-audio-settings .nr-audio-row.is-edition .nr-audio-chevron { margin-left: 10px; }
 /* The phone: a tool sheet (measurements.md § 3), as tall as its rows up to the tallest the package draws (F170, top at y 165);
    taller, its body scrolls. */
 [data-new-reader="1"] .nr-panel.is-phone-sheet {
