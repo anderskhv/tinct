@@ -4763,7 +4763,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // A saved highlight is an explicit reader object. Its own controls take
     // precedence over an incidental dictionary/character match at the same
     // words, so tapping it always exposes Delete highlight first.
-    const mode = existing ? 'main' as const : character ? 'character' as const : defaultPopupMode(subject.text)
+    // The new reader: one word opens the bar like any selection; define is in its More list (R-089; F091–F093).
+    const mode = existing ? 'main' as const : character ? 'character' as const : nr ? 'main' as const : defaultPopupMode(subject.text)
     setPopupMode(mode)
     setNoteInput(highlight?.note || '')
     if (mode === 'define') define.begin(clickedWordText)
@@ -4809,7 +4810,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     selectionPopupRef.current = nextSelection
     setSelectionPopup(nextSelection)
-  }, [define, highlightsApi, primaryCharacters, compareCharacters, book, prefs.primaryEdition, prefs.compareEdition, mobileCompareActive, initialResolving, frontispieceVisible, phoneAskOpen])
+  }, [define, highlightsApi, primaryCharacters, compareCharacters, book, prefs.primaryEdition, prefs.compareEdition, mobileCompareActive, initialResolving, frontispieceVisible, phoneAskOpen, nr])
 
   const selectAcrossChapters = (parts: ChapterSelectionPart[], x: number, y: number) => {
     if(parts.length<2)return
@@ -7523,7 +7524,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       // passage's last word ends on its first line ("lath and plaster" ends before "tied": F268's card hangs under it).
       const boxes = list.flatMap((word, i) => {
         const rects = [...word.getClientRects()].filter(rect => rect.width > 0)
-        return i === list.length - 1 && list.length > 1 ? rects.slice(0, 1) : rects
+        return i === list.length - 1 ? rects.slice(0, 1) : rects
       })
       if (!boxes.length) return null
       const top = Math.min(...boxes.map(b => b.top)), bottom = Math.max(...boxes.map(b => b.bottom))
@@ -7543,7 +7544,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         // would name that line instead: F268).
         const r = rows(list)
         const onLast = (word: Element) => { const rects = [...word.getClientRects()].filter(rect => rect.width > 0); return !!r && rects.length > 0 && Math.abs(rects[rects.length - 1].bottom - r.last.bottom) < 4 }
-        const word = side === 'below' ? ([...list].reverse().find(onLast) ?? list[list.length - 1]) : list[0]
+        // A one-word passage broken onto the next line ("reveries—stand", F091): the word before it on its line.
+        const before = (word: Element | undefined) => {
+          const index = Number(word?.getAttribute('data-word-index'))
+          const previous = word && Number.isFinite(index) ? word.closest('[data-testid="nr-paragraph"]')?.querySelector(`[data-testid="lab-word"][data-word-index="${index - 1}"]`) : null
+          return previous && onLast(previous) ? previous : undefined
+        }
+        const word = side === 'below' ? ([...list].reverse().find(onLast) ?? before(list[0]) ?? list[list.length - 1]) : list[0]
         word?.setAttribute('data-anchor-id', id)
       },
     }

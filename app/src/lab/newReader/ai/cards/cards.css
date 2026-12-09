@@ -285,7 +285,7 @@
 
 /* Define (measurements.md "Card: define"): the word, then the senses; the one that fits the passage first. */
 [data-new-reader="1"] .nr-card-head.is-bare { justify-content: flex-end; }
-[data-new-reader="1"] .nr-card-answer.is-define { margin-top: 0; }
+[data-new-reader="1"] .nr-card-answer.is-define { margin-top: 6px; } /* 6px under the × row, as every card (F091–F093) */
 [data-new-reader="1"] .nr-define-word { margin-bottom: 6px; font: 500 19px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
 [data-new-reader="1"] .nr-define-sense { margin-top: 6px; line-height: 1.38; color: #4a443a; }
 [data-new-reader="1"] .nr-define-sense.is-here { color: var(--nr-ink); }
@@ -299,3 +299,5 @@
    under them in the answer's size, 16.5px/1.47). The notes column keeps part c's smaller wait. */
 [data-new-reader="1"] .nr-card:not(.is-column) .nr-wait-dots { height: 33px; }
 [data-new-reader="1"] .nr-card:not(.is-column) .nr-wait-line { margin: 5px 0 0; font-size: 16.5px; line-height: 1.47; }
+/* A question on its way: the dots follow it at once (F110: question, then the dots, no gap). */
+[data-new-reader="1"] .nr-card:not(.is-column) .nr-card-question + .nr-wait { margin-top: 0; }

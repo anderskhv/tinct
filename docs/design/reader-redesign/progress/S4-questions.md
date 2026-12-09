@@ -121,6 +121,24 @@ Entries for `QUESTIONS.md`, to be merged at release. Format as `QUESTIONS.md`. P
 - What I chose: `useNrPanelOpen` (exported from S2's `NrPanelFrame.tsx`, the same root flag) is called by chat and Talk while open on a desktop layout, as "a panel from the icons"; LabApp lights the t while chat or Talk is open (switch on only).
 - Cost to change later: small
 
+## Q-S4-31 — One selected word opens the bar, not production's definition card
+- Slice / frames: S4 · F091–F093 (define), every one-word selection
+- What was unclear: production opens its definition card at once when the selection is one word (`defaultPopupMode`); the design's selection bar is the same for every selection, and define is a row of its More list (R-089; F091–F093 select "reveries", wait for the bar, open More, choose Define).
+- What I chose: with the switch on, a selection of one word opens the bar (`popupMode` "main"); Define from More opens part a's define card. Switch off: unchanged.
+- Cost to change later: small
+
+## Q-S4-32 — S2's and part c's "AI use" row on one class name
+- Slice / frames: S2, S4 · F158 (t menu), F281–F286 (cards and chat)
+- What was unclear: S2's t menu row and part c's allowance row are both `.nr-ai-use`; part c's padding took 10px off the t menu (F158: 419 for 429) and S2's 46px height reached the cards' row.
+- What I chose: part c's rule is scoped to its own row (`.nr-ai-use[data-state]`, which only part c's carries) and sets no minimum height. Nothing else changes.
+- Cost to change later: small
+
+## Q-S4-33 — Does a note card fade the page? F078 says yes, F084 draws no fade
+- Slice / frames: S3, S4 · F077, F078, F083 (judged in S4, assert the .78 fade under a note card on the spread), F084 (judged in S3, a note card on the spread drawn without it)
+- What was unclear: rule 5.6 / M-15 fades the page under "a card"; S3's note card does not fade it, and S3's F084 passes that way.
+- What I chose: unchanged (no fade under a note card), so the S3 frame that passes keeps passing; F077, F078, F083 report the fade check failing. For the owner: say whether a note card fades the page; the change is one selector in `ai/cards/cards.css`.
+- Cost to change later: small
+
 # Part b's questions (from S4b-questions.md)
 
 ## Q-S4b-1 — Owner rulings carried: bundled releases, Danish
