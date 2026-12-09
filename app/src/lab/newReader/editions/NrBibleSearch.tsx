@@ -48,8 +48,10 @@ export function bibleVerses(paragraphs: readonly string[]): string[] {
 
 const SHOWN_VERSES = 3
 
-export function NrBibleSearch({ reference, editionKey, titles, finished, onSelectChapter }: {
+export function NrBibleSearch({ reference, editionKey, titles, finished, loaded, onSelectChapter }: {
   reference: BibleReference
+  /** The chapter's paragraphs when the panel already holds the whole text (S2's search loads it); else loaded here. */
+  loaded?: readonly string[] | null
   editionKey: string
   titles: ReadonlyMap<number, string>
   finished: ReadonlySet<number>
@@ -69,7 +71,7 @@ export function NrBibleSearch({ reference, editionKey, titles, finished, onSelec
     }).catch(() => {})
     return () => { live = false }
   }, [editionKey, target])
-  const verses = text?.chapter === target ? bibleVerses(text.paragraphs) : null
+  const verses = loaded?.length ? bibleVerses(loaded) : text?.chapter === target ? bibleVerses(text.paragraphs) : null
   const name = (chapter: number) => bibleChapterLabel(titles.get(chapter) ?? '')
   const shown = verses ? (reference.verse ? verses.slice(reference.verse - 1, reference.verse - 1 + SHOWN_VERSES) : verses.slice(0, SHOWN_VERSES)) : []
   return <>

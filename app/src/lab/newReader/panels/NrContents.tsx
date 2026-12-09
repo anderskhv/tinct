@@ -172,6 +172,7 @@ export function NrContents(props: NrContentsProps) {
   const searchBody = (): ReactNode => {
     if (!trimmed) return <p className="nr-c-quiet" data-testid="nr-search-status"><i>{t('contents.searchEmpty')}</i></p>
     if (reference) return <NrBibleSearch reference={reference} editionKey={editionKey} titles={new Map(chapters.map(chapter => [chapter.number, chapter.title]))}
+      loaded={data?.chapters.find(chapter => chapter.number === reference.chapters[reference.at])?.paragraphs ?? null}
       finished={props.finished} onSelectChapter={props.onSelectChapter} />
     const lines: ReactNode[] = []
     // R-133: production's history line stands in the Chats scope (F131), not over the book's results (F313).
