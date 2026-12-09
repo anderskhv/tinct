@@ -1,0 +1,377 @@
+{
+ "frame": "F145",
+ "checks": [
+  {
+   "name": "the switch is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, section 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "1 · Loomings ∨",
+   "box": {
+    "x": 119.75,
+    "y": 57.5,
+    "width": 125.5,
+    "height": 27
+   }
+  },
+  {
+   "name": "progress line",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "page 1 of 20 · 0% of chapter",
+   "box": {
+    "x": 0,
+    "y": 801,
+    "width": 390,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 627
+   }
+  },
+  {
+   "name": "chapter head",
+   "selector": "[data-testid=\"nr-chapter-head\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 140.25
+   }
+  },
+  {
+   "name": "drawn initial",
+   "selector": "[data-testid=\"nr-initial\"]",
+   "box": {
+    "x": 26,
+    "y": 282.75,
+    "width": 62,
+    "height": 62
+   }
+  },
+  {
+   "name": "primer line",
+   "selector": "[data-testid=\"nr-primer-line\"]",
+   "text": "⁂ primer · summary",
+   "box": {
+    "width": 338,
+    "height": 21
+   }
+  },
+  {
+   "name": "panel",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "box": {
+    "x": 0,
+    "y": 323.25,
+    "width": 390,
+    "height": 520.75
+   },
+   "attrs": {
+    "data-panel": "reading-now",
+    "role": "dialog"
+   }
+  },
+  {
+   "name": "t in the top bar, with its name (rule 17.2, R-174)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   },
+   "box": {
+    "x": 361.75,
+    "y": 58.5,
+    "width": 6.5,
+    "height": 25
+   }
+  },
+  {
+   "name": "one panel at a time (rule 9.4, R-068)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "count": 1
+  },
+  {
+   "name": "a bottom card: sheet colour, top corners 22px (rule 7.5; measurements § 3)",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "style": {
+    "background-color": "token:nr-sheet",
+    "border-top-left-radius": "token:nr-r-sheet-tool",
+    "border-top-right-radius": "token:nr-r-sheet-tool",
+    "border-bottom-left-radius": "0px"
+   }
+  },
+  {
+   "name": "the card sits on the screen bottom",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "box": {
+    "x": 0,
+    "width": 390
+   }
+  },
+  {
+   "name": "no joins on the phone (rule 9.2b)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "count": 0
+  },
+  {
+   "name": "one scrim dims page and top bar together (rule 7.7, R-081)",
+   "selector": "[data-testid=\"nr-scrim\"]",
+   "count": 1,
+   "style": {
+    "background-color": "token:nr-scrim-sheet"
+   },
+   "box": {
+    "y": 0
+   }
+  },
+  {
+   "name": "the card label",
+   "selector": "[data-testid=\"nr-reading-label\"]",
+   "text": "reading now",
+   "domText": "Reading now",
+   "style": {
+    "font-variant-caps": "small-caps"
+   },
+   "box": {
+    "x": 22,
+    "y": 351.25
+   }
+  },
+  {
+   "name": "× closes the card",
+   "selector": "[data-testid=\"nr-panel-close\"]"
+  },
+  {
+   "name": "4 book row(s)",
+   "selector": "[data-testid=\"nr-reading-row\"]",
+   "count": 4
+  },
+  {
+   "name": "row 1 is Moby-Dick",
+   "selector": "[data-testid=\"nr-reading-row\"]",
+   "index": 0,
+   "attrs": {
+    "data-book": "moby-dick",
+    "aria-current": "true"
+   }
+  },
+  {
+   "name": "row 1: title",
+   "selector": "[data-testid=\"nr-reading-row\"][data-book=\"moby-dick\"] [data-testid=\"nr-reading-row-title\"]",
+   "text": "Moby-Dick",
+   "style": {
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 80,
+    "y": 402.75
+   }
+  },
+  {
+   "name": "row 1: place (ERRATA F144, F145: the open book's own place)",
+   "selector": "[data-testid=\"nr-reading-row\"][data-book=\"moby-dick\"] [data-testid=\"nr-reading-row-place\"]",
+   "text": "Chapter 1 — Loomings",
+   "box": {
+    "x": 80,
+    "y": 430.75
+   }
+  },
+  {
+   "name": "the open book has a check",
+   "selector": "[data-testid=\"nr-reading-row\"][data-book=\"moby-dick\"] [data-testid=\"nr-reading-row-tick\"]",
+   "text": "✓",
+   "style": {
+    "color": "token:nr-accent"
+   }
+  },
+  {
+   "name": "row 2 is The Odyssey",
+   "selector": "[data-testid=\"nr-reading-row\"]",
+   "index": 1,
+   "attrs": {
+    "data-book": "odyssey"
+   }
+  },
+  {
+   "name": "row 2: title",
+   "selector": "[data-testid=\"nr-reading-row\"][data-book=\"odyssey\"] [data-testid=\"nr-reading-row-title\"]",
+   "text": "The Odyssey",
+   "style": {
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 80,
+    "y": 496.75
+   }
+  },
+  {
+   "name": "row 2: place",
+   "selector": "[data-testid=\"nr-reading-row\"][data-book=\"odyssey\"] [data-testid=\"nr-reading-row-place\"]",
+   "text": "Book 9",
+   "box": {
+    "x": 80,
+    "y": 524.75
+   }
+  },
+  {
+   "name": "row 3 is Frankenstein",
+   "selector": "[data-testid=\"nr-reading-row\"]",
+   "index": 2,
+   "attrs": {
+    "data-book": "frankenstein"
+   }
+  },
+  {
+   "name": "row 3: title",
+   "selector": "[data-testid=\"nr-reading-row\"][data-book=\"frankenstein\"] [data-testid=\"nr-reading-row-title\"]",
+   "text": "Frankenstein",
+   "style": {
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 80,
+    "y": 590.75
+   }
+  },
+  {
+   "name": "row 3: place",
+   "selector": "[data-testid=\"nr-reading-row\"][data-book=\"frankenstein\"] [data-testid=\"nr-reading-row-place\"]",
+   "text": "Letter 4",
+   "box": {
+    "x": 80,
+    "y": 618.75
+   }
+  },
+  {
+   "name": "row 4 is Field notes, 2026 (your PDF)",
+   "selector": "[data-testid=\"nr-reading-row\"]",
+   "index": 3,
+   "attrs": {
+    "data-book": "own:field-notes"
+   }
+  },
+  {
+   "name": "row 4: title",
+   "selector": "[data-testid=\"nr-reading-row\"][data-book=\"own:field-notes\"] [data-testid=\"nr-reading-row-title\"]",
+   "text": "Field notes, 2026 (your PDF)",
+   "style": {
+    "font-family~": "EB Garamond"
+   },
+   "box": {
+    "x": 76,
+    "y": 681.75
+   }
+  },
+  {
+   "name": "row 4: place",
+   "selector": "[data-testid=\"nr-reading-row\"][data-book=\"own:field-notes\"] [data-testid=\"nr-reading-row-place\"]",
+   "text": "Chapter 2",
+   "box": {
+    "x": 76,
+    "y": 709.75
+   }
+  },
+  {
+   "name": "the PDF tile in place of a cover",
+   "selector": "[data-testid=\"nr-reading-row\"][data-book=\"own:field-notes\"] [data-testid=\"nr-reading-row-pdf\"]",
+   "text": "PDF"
+  },
+  {
+   "name": "odyssey: not saved on this device, greyed and inert",
+   "selector": "[data-testid=\"nr-reading-row\"][data-book=\"odyssey\"]",
+   "attrs": {
+    "aria-disabled": "true"
+   }
+  },
+  {
+   "name": "own:field-notes: not saved on this device, greyed and inert",
+   "selector": "[data-testid=\"nr-reading-row\"][data-book=\"own:field-notes\"]",
+   "attrs": {
+    "aria-disabled": "true"
+   }
+  },
+  {
+   "name": "the offline line under the list (production wording)",
+   "selector": "[data-testid=\"nr-reading-status\"]",
+   "text": "Showing books saved on this device.",
+   "style": {
+    "font-style": "italic",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 24,
+    "y": 761.25
+   }
+  },
+  {
+   "name": "\"library →\" (teal small caps on the phone)",
+   "selector": "[data-testid=\"nr-reading-library\"] [data-testid=\"nr-row-label\"]",
+   "text": "library",
+   "domText": "Library",
+   "style": {
+    "color": "token:nr-accent",
+    "font-variant-caps": "small-caps"
+   },
+   "box": {
+    "x": 52,
+    "y": 797
+   }
+  }
+ ],
+ "accept": [
+  {
+   "rect": [
+    76,
+    424,
+    200,
+    34
+   ],
+   "reason": "erratum F144, F145 (ERRATA.md; R-063): the open book's row prints the open book's place, \"Chapter 1 — Loomings\", where the picture reads \"Chapter 4 — The Counterpane\""
+  }
+ ]
+}

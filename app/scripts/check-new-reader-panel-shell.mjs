@@ -69,6 +69,8 @@ for (const theme of ['book', 'dark']) {
       const root = document.querySelector('.lab[data-new-reader="1"]')
       document.querySelectorAll('[data-qa-shell]').forEach(node => node.remove())
       const flushRight = x + width >= window.innerWidth - 0.5
+      // An open desktop panel marks the root as NrPanelFrame does (slice S2), which the bar's open colour reads.
+      document.documentElement.setAttribute('data-nr-open', 'desktop')
       const shell = document.createElement('div')
       shell.dataset.qaShell = '1'
       shell.className = `nr-panel is-desktop${flushRight ? ' is-flush-right' : ''}`
