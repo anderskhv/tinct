@@ -355,7 +355,8 @@
   height: 18px;
   color: var(--nr-chrome-2);
 }
-[data-new-reader="1"] .nr-progress:hover { text-decoration: underline dotted 1px; text-underline-offset: 4px; }
+/* The foot stays plain text on hover (owner round 1): the pointer and one step stronger grey say it can be clicked. */
+[data-new-reader="1"] .nr-foot.is-desktop .nr-progress:hover { color: var(--nr-chrome); }
 /* The phone's foot (measurements.md "Phone upright"): box top H − 43, 17 px high. */
 [data-new-reader="1"] .nr-foot.is-phone {
   position: fixed;
