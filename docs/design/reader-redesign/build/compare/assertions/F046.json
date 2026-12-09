@@ -110,6 +110,11 @@
    "name": "one quiet line at a time (R-154)",
    "selector": "[data-testid=\"nr-notice\"]",
    "count": 1
+  },
+  {
+   "name": "the fold lies on the page’s spine side (rule 7.13; owner ruling 9 Dec 2026, owner round 1)",
+   "selector": "[data-testid=\"lab-root\"][data-nr-leaf]",
+   "count": 1
   }
  ],
  "accept": []

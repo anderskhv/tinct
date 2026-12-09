@@ -19,20 +19,20 @@
    "name": "the book",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
-    "x": 64,
-    "y": 90,
-    "width": 1312,
-    "height": 720
+    "x": 44,
+    "y": 53,
+    "width": 1352,
+    "height": 794
    }
   },
   {
    "name": "left page",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
-    "x": 64,
-    "y": 90,
-    "width": 656,
-    "height": 720
+    "x": 44,
+    "y": 53,
+    "width": 676,
+    "height": 794
    }
   },
   {
@@ -40,9 +40,9 @@
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 720,
-    "y": 90,
-    "width": 656,
-    "height": 720
+    "y": 53,
+    "width": 676,
+    "height": 794
    }
   },
   {
@@ -50,9 +50,9 @@
    "selector": "[data-testid=\"nr-running-head-left\"]",
    "text": "introduction",
    "box": {
-    "x": 64,
-    "y": 126,
-    "width": 656,
+    "x": 44,
+    "y": 92.7,
+    "width": 676,
     "height": 17
    }
   },
@@ -62,8 +62,8 @@
    "text": "introduction",
    "box": {
     "x": 720,
-    "y": 126,
-    "width": 656,
+    "y": 92.7,
+    "width": 676,
     "height": 17
    }
   },
@@ -72,9 +72,9 @@
    "selector": "[data-testid=\"nr-folio-left\"]",
    "text": "iv",
    "box": {
-    "x": 64,
-    "y": 765,
-    "width": 656,
+    "x": 44,
+    "y": 799,
+    "width": 676,
     "height": 17
    }
   },
@@ -84,8 +84,8 @@
    "text": "v",
    "box": {
     "x": 720,
-    "y": 765,
-    "width": 656,
+    "y": 799,
+    "width": 676,
     "height": 17
    }
   },
@@ -93,10 +93,10 @@
    "name": "text region 1",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 138,
-    "y": 160,
-    "width": 532,
-    "height": 585
+    "x": 118,
+    "y": 130,
+    "width": 552,
+    "height": 645.5
    }
   },
   {
@@ -105,9 +105,9 @@
    "index": 1,
    "box": {
     "x": 770,
-    "y": 160,
-    "width": 532,
-    "height": 585
+    "y": 130,
+    "width": 552,
+    "height": 645.5
    }
   },
   {
@@ -140,8 +140,8 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 94,
-    "y": 114
+    "x": 74,
+    "y": 79
    }
   },
   {
@@ -159,7 +159,7 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "y": 321.25,
+    "y": 274.7,
     "height": 18
    }
   },
@@ -173,7 +173,7 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "y": 419.75,
+    "y": 415.2,
     "height": 18
    }
   }

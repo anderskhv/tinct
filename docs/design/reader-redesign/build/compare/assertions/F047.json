@@ -41,7 +41,7 @@
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "The Bible",
    "box": {
-    "x": 559.5,
+    "x": 598.8,
     "y": 17,
     "width": 67,
     "height": 22
@@ -73,20 +73,20 @@
    "name": "the book",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
-    "x": 64,
-    "y": 97,
-    "width": 1312,
-    "height": 720
+    "x": 44,
+    "y": 65,
+    "width": 1352,
+    "height": 794
    }
   },
   {
    "name": "left page",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
-    "x": 64,
-    "y": 97,
-    "width": 656,
-    "height": 720
+    "x": 44,
+    "y": 65,
+    "width": 676,
+    "height": 794
    }
   },
   {
@@ -94,9 +94,9 @@
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 720,
-    "y": 97,
-    "width": 656,
-    "height": 720
+    "y": 65,
+    "width": 676,
+    "height": 794
    }
   },
   {
@@ -115,9 +115,9 @@
    "selector": "[data-testid=\"nr-folio-left\"]",
    "text": "709",
    "box": {
-    "x": 64,
-    "y": 772,
-    "width": 656,
+    "x": 44,
+    "y": 811,
+    "width": 676,
     "height": 17
    }
   },
@@ -127,8 +127,8 @@
    "text": "710",
    "box": {
     "x": 720,
-    "y": 772,
-    "width": 656,
+    "y": 811,
+    "width": 676,
     "height": 17
    }
   },
@@ -147,10 +147,10 @@
    "name": "text region 1",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 138,
-    "y": 167,
-    "width": 532,
-    "height": 585
+    "x": 118,
+    "y": 142,
+    "width": 552,
+    "height": 645.5
    }
   },
   {
@@ -159,19 +159,19 @@
    "index": 1,
    "box": {
     "x": 770,
-    "y": 167,
-    "width": 532,
-    "height": 585
+    "y": 142,
+    "width": 552,
+    "height": 645.5
    }
   },
   {
    "name": "chapter head",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
-    "x": 138,
-    "y": 167,
-    "width": 532,
-    "height": 130.25
+    "x": 118,
+    "y": 142,
+    "width": 552,
+    "height": 85.8
    }
   },
   {
@@ -189,7 +189,7 @@
    "selector": "[data-testid=\"nr-primer-line\"]",
    "text": "⁂ primer · summary",
    "box": {
-    "width": 532,
+    "width": 552,
     "height": 21
    }
   },
