@@ -1114,6 +1114,23 @@ describe('the reading card', () => {
     const book = await api(world, '/api/social/card', A, { method: 'POST', body: JSON.stringify({ bookId: 'frankenstein' }) }, { renderCard, ...finished })
     expect(book.headers.get('X-Card-Link')).toBe('https://tinct.app/read/frankenstein')
   })
+
+  it('an added book links to its readable /read/<slug>, on the card and on a profile (Anders, 9 Dec 2026)', async () => {
+    const PD = { id: 'pd-pg-99999', slug: 'the-river-house', title: 'The River House', author: 'Ann Example', wordCount: 1000, art: null, readingStructure: { chapters: [{ number: 1, title: 'One' }, { number: 2, title: 'Two' }] } }
+    const catalogue = async () => new Map<string, unknown>([...CATALOGUE, [PD.id, PD]]) as never
+    const world = everyoneWorld()
+    world.profiles.get(A)!.visibility = 'only_me'
+    world.read(A, -1, 30, PD.id)
+    const renderCard = vi.fn(async () => new Uint8Array([137, 80, 78, 71]))
+    const card = await api(world, '/api/social/card', A, { method: 'POST', body: JSON.stringify({ bookId: PD.id }) }, { renderCard, catalogue })
+    expect(card.headers.get('X-Card-Link')).toBe('https://tinct.app/read/the-river-house')
+    world.read(B, -1, 30, PD.id); world.read(B, -1, 30, 'frankenstein')
+    const page = await serveProfilePage(new Request('https://tinct.app/@bea'), on as never, { ...deps(world), catalogue }, 'bea')
+    const html = await page.text()
+    expect(html).toContain('href="/read/the-river-house"')
+    expect(html).not.toContain(`/read/${PD.id}`)
+    expect(html).toContain('href="/read/frankenstein"')
+  })
 })
 
 describe('the leaderboard answers fast (Anders, 15 Oct 2026: "takes too long to load")', () => {

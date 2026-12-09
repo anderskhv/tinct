@@ -533,3 +533,91 @@ export const PUBLIC_BOOKS_INDEX_URL = '/api/public-books'
  * (QA 2026-10-08, 6 of 10 adds).
  */
 export const PUBLIC_BOOKS_INDEX_FETCH = Object.freeze({ cache: 'no-cache' })
+
+// ---- Readable links (Anders, 9 Dec 2026) ----
+// An added book's link is /read/<slug>, made once from its catalogue title when it is added
+// ("Institutes of the Christian Religion" → /read/institutes-of-the-christian-religion), stored
+// with its catalogue entry and never changed after. /read/<pd-id> redirects there for good.
+// Added books stay out of search: no sitemap, no llms.txt, noindex (the allowlist, docs/cmo-memory.md).
+
+/** A slug's shape: lowercase ASCII words joined by single hyphens. */
+export const PUBLIC_BOOK_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+/** The longest title part of a slug; the author's surname and a suffix may follow it. */
+export const PUBLIC_BOOK_SLUG_TITLE_CHARS = 72
+/** Words a slug never is: other /read/ addresses (/read/shelf/…, the hub). */
+export const RESERVED_READ_SLUGS = Object.freeze(['shelf', 'index'])
+const SLUG_FOLDS = { 'ø': 'o', 'æ': 'ae', 'œ': 'oe', 'ß': 'ss', 'đ': 'd', 'ł': 'l', 'þ': 'th', 'ð': 'd', 'ı': 'i' }
+
+/** Text as slug words: ASCII-folded, lowercase, apostrophes dropped, anything else a hyphen ("A Doll's House" → a-dolls-house). */
+export function slugWords(text) {
+  return String(text ?? '').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
+    .replace(/[øæœßđłþðı]/g, c => SLUG_FOLDS[c])
+    .replace(/&/g, ' and ').replace(/['’‘ʼ`]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+}
+
+/** At most `max` characters, cut between words. */
+function clipSlug(slug, max) {
+  if (slug.length <= max) return slug
+  const cut = slug.slice(0, max + 1)
+  const at = cut.lastIndexOf('-')
+  return (at > 0 ? cut.slice(0, at) : slug.slice(0, max)).replace(/-+$/g, '')
+}
+
+/** The title part of an added book's slug. */
+export function publicBookSlug(title) {
+  return clipSlug(slugWords(title), PUBLIC_BOOK_SLUG_TITLE_CHARS)
+}
+
+/** The first credited author's surname as slug words ("Alexandre Dumas, Auguste Maquet" → dumas). */
+export function authorSurnameSlug(author) {
+  const first = String(author ?? '').split(/[,;&]| and /)[0]
+  const words = slugWords(first).split('-').filter(Boolean)
+  return words[words.length - 1] || ''
+}
+
+/**
+ * The slugs an added book may take, in order: its title; on a collision, the title and the
+ * author's surname; then that with a short suffix (-2, -3 …). A title with no ASCII letters
+ * starts from the surname, and a book with neither from its id.
+ */
+export function publicBookSlugCandidates({ id, title, author }) {
+  const base = publicBookSlug(title)
+  const surname = authorSurnameSlug(author)
+  const first = base || surname || String(id ?? '').replace(/^pd-/, '')
+  const second = base && surname && base !== surname && !base.endsWith(`-${surname}`) ? `${base}-${surname}` : first
+  const out = [first]
+  if (second !== first) out.push(second)
+  for (let n = 2; n <= 20; n++) out.push(`${second}-${n}`)
+  // A title that reads like a book id ("PD PG 1342") is set apart from the ids.
+  return out.map(slug => isPublicBookId(slug) ? `book-${slug}` : slug).filter(slug => PUBLIC_BOOK_SLUG.test(slug))
+}
+
+/** Whether a slug can be an added book's: the right shape, never a book id, never a reserved word. */
+export function usablePublicBookSlug(slug) {
+  return typeof slug === 'string' && slug.length <= 120 && PUBLIC_BOOK_SLUG.test(slug) && !isPublicBookId(slug) && !RESERVED_READ_SLUGS.includes(slug)
+}
+
+/** The first of the book's candidates that `free` accepts, or null. */
+export function choosePublicBookSlug(book, free) {
+  for (const slug of publicBookSlugCandidates(book)) if (usablePublicBookSlug(slug) && free(slug)) return slug
+  return null
+}
+
+/**
+ * Slugs for the added books in `entries` (index entries), oldest first, so the earlier book keeps
+ * the plain title. A book that has a slug keeps it. `taken` maps each slug in use to the book that
+ * holds it ('' for a registry book): the registry's ids and the stored slug pointers. Pure: it writes nothing.
+ */
+export function planPublicBookSlugs(entries, taken) {
+  const holders = new Map(taken)
+  const books = (entries || []).filter(entry => isPublicBookId(entry?.id)).slice().sort((a, b) =>
+    (a.catalogueIndex ?? 0) - (b.catalogueIndex ?? 0) || String(a.public?.addedAt ?? '').localeCompare(String(b.public?.addedAt ?? '')) || a.id.localeCompare(b.id))
+  for (const book of books) if (usablePublicBookSlug(book.slug) && !holders.has(book.slug)) holders.set(book.slug, book.id)
+  return books.map(book => {
+    if (usablePublicBookSlug(book.slug)) return { id: book.id, title: book.title, slug: book.slug, status: 'kept' }
+    const slug = choosePublicBookSlug(book, candidate => !holders.has(candidate) || holders.get(candidate) === book.id)
+    if (slug) holders.set(slug, book.id)
+    return { id: book.id, title: book.title, slug, status: slug ? 'new' : 'none' }
+  })
+}

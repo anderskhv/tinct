@@ -63,6 +63,8 @@ import { dropPrintedContents } from '../../../public/lab/printed-contents.js'
 import type { Book, Edition } from '../../types'
 import { WIKISOURCE_TIMEOUT_MS, WikisourceError, wikisourceEpub, wikisourcePages } from '../lib/wikisourceEpub'
 import { handleModernEdition, modernEditionChapter, serveModernEdition, type ModernDeps, type ModernEnv } from './publicBookModern'
+import { REGISTRY_SLUGS, listSlugPointers, reservePublicBookSlug } from '../lib/publicBookSlugs'
+import { planPublicBookSlugs, usablePublicBookSlug, type PublicBookSlugPlan } from '../../../public/lab/public-books.js'
 
 export const PREFIX = 'public-books/'
 export const INDEX_KEY = PREFIX + 'index.json'
@@ -141,6 +143,8 @@ export interface PublicCatalogueEntry {
   discoveryAvailable: true
   catalogueIndex: number
   public: { workId: string; source: string; sourceName: string; sourceUrl: string | null; licence: string; addedAt: string }
+  /** The book's link, /read/<slug> (lib/publicBookSlugs.ts): set once when it is added (or by the backfill), never changed. */
+  slug?: string
 }
 
 export interface StoredMeta { version: 1; book: Book; entry: PublicCatalogueEntry; editionKey: string; sha256: string; classification: Classification; verification: { checked: number; removed: number; renamed: number } }
@@ -626,6 +630,8 @@ async function commit(request: Request, env: PublicBooksEnv, bucket: R2Bucket, b
   // and an older converter's upload is held to the same rule (public/lab/printed-contents.js).
   const verified = { ...checked, chapters: normalizeChapterTitles(dropPrintedContents(checked.chapters), { language: publicEditionKey(work).slice('original-'.length) }) }
   const { book, entry, editionKey } = publicRecords({ bookId, work: stagedWork(work, stagedObject.customMetadata), chapters: verified.chapters, classification, addedAt, catalogueIndex: 100_000 + (index?.books?.length ?? 0) })
+  // Its readable link, from the catalogue title as added; a book without one is still read by its id (the backfill gives it one).
+  try { entry.slug = await reservePublicBookSlug(bucket, { id: bookId, title: book.title, author: book.author }) } catch { /* /read/<id> still opens it */ }
   const editionData = { chapters: verified.chapters, ...(publicCollection(work, verified.chapters) ? { collection: true } : {}), ...(publicSpeakers(verified.chapters) ? { speakers: true } : {}) }
   await bucket.put(editionObjectKey(bookId, editionKey), JSON.stringify(editionData), { httpMetadata: { contentType: 'application/json' } })
   const meta: StoredMeta = { version: 1, book, entry, editionKey, sha256: stagedObject.customMetadata?.sha256 || '', classification, verification: { checked: verified.checkedParagraphs, removed: verified.removedParagraphs, renamed: verified.renamedChapters } }
@@ -701,6 +707,59 @@ export async function runPublicCoverJobs(
     },
   })
   return { ...result, queued }
+}
+
+// ===== Readable links: the backfill (Anders, 9 Dec 2026) =====
+
+export type SlugBackfillRow = Omit<PublicBookSlugPlan, 'status'> & { status: PublicBookSlugPlan['status'] | 'assigned' | 'failed' }
+export interface SlugBackfillResult { apply: boolean; books: SlugBackfillRow[] }
+
+/** Gives one added book its slug, unless it has one: pointer first, then its record (conditional), then the index. */
+async function assignSlug(bucket: R2Bucket, bookId: string): Promise<SlugBackfillRow> {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const object = await bucket.get(metaKey(bookId))
+    if (!object) return { id: bookId, title: '', slug: null, status: 'failed' }
+    const meta = JSON.parse(await new Response(object.body).text()) as StoredMeta
+    const row = { id: bookId, title: meta.entry.title }
+    // Set before (an import, or an earlier run): never changed; the index is brought in line.
+    if (usablePublicBookSlug(meta.entry.slug)) { await upsertIndexEntry(bucket, meta.entry); return { ...row, slug: meta.entry.slug, status: 'kept' } }
+    const slug = await reservePublicBookSlug(bucket, { id: bookId, title: meta.entry.title, author: meta.entry.author })
+    meta.entry = { ...meta.entry, slug }
+    const put = await bucket.put(metaKey(bookId), JSON.stringify(meta), { httpMetadata: { contentType: 'application/json' }, onlyIf: { etagMatches: object.etag } })
+    if (put) { await upsertIndexEntry(bucket, meta.entry); return { ...row, slug, status: 'assigned' } }
+  }
+  throw new Error('meta update contended')
+}
+
+/**
+ * Gives every added book without a slug its readable link, oldest first (the earlier book keeps
+ * the plain title). `apply: false` is the dry run: it writes nothing and answers what a run would
+ * do. Safe to run twice: a book with a slug keeps it, a run cut short takes its own pointers up
+ * again, and every record write is conditional, so a concurrent import or cover update is kept.
+ */
+export async function backfillPublicBookSlugs(bucket: R2Bucket, options: { apply: boolean }): Promise<SlugBackfillResult> {
+  const index = await readJson<{ books?: PublicCatalogueEntry[] }>(bucket, INDEX_KEY)
+  const taken: Array<[string, string]> = [...REGISTRY_SLUGS].map(slug => [slug, ''])
+  for (const [slug, bookId] of await listSlugPointers(bucket)) taken.push([slug, bookId])
+  const plan = planPublicBookSlugs(index?.books ?? [], taken)
+  if (!options.apply) return { apply: false, books: plan }
+  const books: SlugBackfillRow[] = []
+  for (const row of plan) {
+    if (row.status === 'kept') { books.push(row); continue }
+    books.push(await assignSlug(bucket, row.id).catch((): SlugBackfillRow => ({ ...row, slug: null, status: 'failed' })))
+  }
+  return { apply: true, books }
+}
+
+/** POST /api/admin/public-book-slugs { apply?: true }: the backfill, site admins only; a dry run unless `apply` is true. */
+export async function handleAdminPublicBookSlugs(request: Request, env: PublicBooksEnv, verifySiteAdmin: (env: PublicBooksEnv, request: Request) => Promise<boolean>): Promise<Response> {
+  if (request.method !== 'POST') return reply({ error: 'Method not allowed' }, 405, request)
+  if (!await verifySiteAdmin(env, request).catch(() => false)) return reply({ error: 'Forbidden' }, 403, request)
+  const bucket = bucketOf(env)
+  if (!bucket) return reply({ error: 'Not configured' }, 503, request)
+  let apply = false
+  try { apply = (JSON.parse((await readCappedText(request, 1024)) || '{}') as { apply?: unknown }).apply === true } catch { return reply({ error: 'bad_request' }, 400, request) }
+  return reply(await backfillPublicBookSlugs(bucket, { apply }), 200, request)
 }
 
 /** `/data/editions/pd-…-original-xx.json`: an added book's edition, served like a registry edition. */

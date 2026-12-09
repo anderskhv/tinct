@@ -63,3 +63,15 @@ export function freeRow(work: CatalogueWork): { title: string; author: string; s
 export function mergePublicBooks<C extends { books: Array<{ id: string }>; houses?: unknown[] }>(catalogue: C, entries: Array<{ id: string; shelfIds?: string[]; placement?: PublicPlacement[] }>): C
 export const PUBLIC_BOOKS_INDEX_URL: string
 export const PUBLIC_BOOKS_INDEX_FETCH: RequestInit
+export const PUBLIC_BOOK_SLUG: RegExp
+export const PUBLIC_BOOK_SLUG_TITLE_CHARS: number
+export const RESERVED_READ_SLUGS: readonly string[]
+export function slugWords(text: unknown): string
+export function publicBookSlug(title: string): string
+export function authorSurnameSlug(author: string): string
+export interface SlugBook { id: string; title: string; author?: string }
+export function publicBookSlugCandidates(book: SlugBook): string[]
+export function usablePublicBookSlug(slug: unknown): slug is string
+export function choosePublicBookSlug(book: SlugBook, free: (slug: string) => boolean): string | null
+export interface PublicBookSlugPlan { id: string; title: string; slug: string | null; status: 'kept' | 'new' | 'none' }
+export function planPublicBookSlugs(entries: Array<SlugBook & { slug?: string; catalogueIndex?: number; public?: { addedAt?: string } }>, taken: Iterable<readonly [string, string]>): PublicBookSlugPlan[]

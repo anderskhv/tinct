@@ -21,6 +21,8 @@ export interface ProfileBook {
   progress: string | null
   /** "4 h 10 m", only when the reader shows their reading time. */
   hours: string | null
+  /** The book's link: an added book's readable /read/<slug>; /read/<bookId> when absent. */
+  href?: string
 }
 
 export interface ProfilePicture {
@@ -96,7 +98,8 @@ function bookRowHtml(book: ProfileBook, value: string | null, line: boolean): st
   const inner = `${title}${value ? `<span class="v">${esc(value)}</span>` : ''}`
   // A reader's own book: "a private book", no link.
   if (book.bookId === PRIVATE_BOOK_ID) return `<span class="r${share !== null ? ' bk' : ''}" data-private-book>${inner}</span>`
-  return `<a class="r${share !== null ? ' bk' : ''}" href="/read/${esc(book.bookId)}">${inner}</a>`
+  const href = book.href && /^\/read\/[a-z0-9-]+$/.test(book.href) ? book.href : `/read/${book.bookId}`
+  return `<a class="r${share !== null ? ' bk' : ''}" href="${esc(href)}">${inner}</a>`
 }
 
 function shelfHtml(title: string, books: ProfileBook[], empty: string, testId: string, inProgress: boolean): string {
