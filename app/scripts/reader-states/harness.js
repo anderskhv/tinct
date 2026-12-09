@@ -894,7 +894,8 @@
       fail('the reader showed its load-error state')
       return
     }
-    if (F.layout === 'library' ? document.readyState === 'complete' : root && root.getAttribute('data-reader-ready') === 'true') { finish(); return }
+    // The new reader asks for its marking (slice S3) once the reader is ready; the state is ready when it has come.
+    if (F.layout === 'library' ? document.readyState === 'complete' : root && root.getAttribute('data-reader-ready') === 'true' && html.getAttribute('data-nr-marking') !== 'loading') { finish(); return }
     if (NATIVE.Date.now() - started > 20000) { fail('20 seconds passed without the reader being ready'); return }
     NATIVE.setTimeout(poll, 50)
   }

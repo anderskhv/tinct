@@ -309,7 +309,7 @@ import { contextualLookupPreview } from '../components/reader/contextualLookup'
 import { DefinitionWithHeadword, SavedDefineAnswer, headwordRepeatsSelection } from '../components/reader/DefinitionFallback'
 import './lab.css'
 import { NewReaderSeamContext, newReaderCore, newReaderPanels, newReaderPanelsSettled, onNewReaderPanels } from './newReaderSeam'
-import { newReaderMarking } from './newReaderMarkingSeam'
+import { loadNewReaderMarking, newReaderMarking, newReaderMarkingSettled, onNewReaderMarking } from './newReaderMarkingSeam'
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 
 const PHONE_QUERY = LAB_PHONE_QUERY
@@ -614,6 +614,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrPanelsPending = !!nr && !nrp && !newReaderPanelsSettled()
   const [, setNrPanelsArrived] = useState(0)
   useEffect(() => (nrPanelsPending ? onNewReaderPanels(() => setNrPanelsArrived(n => n + 1)) : undefined), [nrPanelsPending])
+  // The marking (slice S3) is asked for once the first page is ready, so it never holds the reader back (V3): the
+  // reader draws again when it arrives, its passages too (the seam below changes with it). While it is on its way the
+  // root says so (data-nr-marking="loading"), for the state page's ready signal.
+  const nrMarkingPending = !!nr && !newReaderMarking() && !newReaderMarkingSettled()
+  const [nrMarkingArrived, setNrMarkingArrived] = useState(0)
+  useEffect(() => (nrMarkingPending ? onNewReaderMarking(() => setNrMarkingArrived(n => n + 1)) : undefined), [nrMarkingPending])
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    if (nrMarkingPending) root.setAttribute('data-nr-marking', 'loading')
+    else root.removeAttribute('data-nr-marking')
+  }, [nrMarkingPending])
   const [nrSheetOrigin, setNrSheetOrigin] = useState<'menu' | 'aa' | 'edition'>('menu')
   // Back from Checkout without paying: the buyer's own session is ended at once, so the
   // book is not held from other buyers until it lapses (the Worker checks it is theirs).
@@ -6252,6 +6263,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const readerReady = readerLaidOut
     && (continuousReader || !measuredPaging || nativeMeasuredContent === readerParagraphs || nativeHeadContent === readerParagraphs)
     && (!desktopPaging || desktopMeasuredKey === desktopLayoutKey)
+  // The new reader's marking (slice S3) is asked for once the reader is ready (V3; newReaderMarkingSeam.ts).
+  const nrAskMarking = !!nr && readerReady && selectionActions !== 'unknown'
+  useEffect(() => { if (nrAskMarking) void loadNewReaderMarking() }, [nrAskMarking])
   // The account's place, once its chapter is on screen and settled: landed,
   // the watch ends; on another page (a stale map, a reflow), restore it again.
   // The reader acting first ends the watch: their page is the place.
@@ -8025,7 +8039,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     onSummary: chapterNumber => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, chapterNumber, 'pill', 'summary'),
     openMarkId: nrNoteOpen?.id ?? null,
     aiAnchors: nrAiAnchors,
-  } : null, [nrNoteOpen?.id, nrAiAnchorsKey, nr, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
+  } : null, [nrMarkingArrived, nrNoteOpen?.id, nrAiAnchorsKey, nr, nrLayout, book.bookId, nrBookTitle, book.chapters, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
     readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
