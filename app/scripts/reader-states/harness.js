@@ -261,6 +261,17 @@
     hyph.textContent = '[data-testid="nr-text"], [data-testid="nr-text"] * { -webkit-hyphens: manual !important; hyphens: manual !important; }'
     document.head.appendChild(hyph)
   }
+  // The old reader's desktop dock is a composited layer (a backdrop blur, moved by a transform); Chromium rasters it
+  // a little differently from one take to the next under load, and the right edge of its ▶ moved by a few levels in
+  // some takes of O09 (the old-reader baseline, COMPARE.md § 8). The state page draws the old dock flat, in the same
+  // place, so every take is the same; the reader itself is unchanged.
+  if (state.newReader === false && state.audio) {
+    var dock = document.createElement('style')
+    dock.setAttribute('data-state-page', 'old-dock')
+    dock.textContent = '.lab-desktop-audio-dock { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }'
+      + ' .lab[data-chrome-version="v2"][data-desktop-paging="true"] .lab-desktop-audio-dock { transform: none !important; left: calc(50% - min(290px, 50% - 40px)) !important; }'
+    document.head.appendChild(dock)
+  }
 
   // ---- Network (§ 4): one router for fetch, XMLHttpRequest, beacons and sockets -------------------------------------
   var OFFLINE = state.network === 'offline'
