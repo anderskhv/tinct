@@ -7667,7 +7667,7 @@ Caption on the board: Psalms, spread
 | The frame shows | Build | Rule |
 |---|---|---|
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
-| The left page begins with verse 1 ("¹ …"): no chapter head and no initial, although the chapter opens there | The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: the biblical book's name over the tapered rule ("PSALMS"; F123 "PROVERBS"), "PSALM 23." (F123 "CHAPTER 28."), "⁂ primer · summary", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region | rule 5.3, 5.3a, 2.8 |
+| The left page begins with verse 1 ("¹ …"): no chapter head and no initial, although the chapter opens there | The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: "PSALM 23." (F123 "CHAPTER 28.") with the short tapered rule under it (no biblical book's name above it: owner ruling 9 Dec 2026 (owner round 1), rule 5.3a), "⁂ primer · summary", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region | rule 5.3, 5.3a, 2.8 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7779,7 +7779,7 @@ Caption on the board: Proverbs, spread
 | The frame shows | Build | Rule |
 |---|---|---|
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
-| The left page begins with verse 1 ("¹ …"): no chapter head and no initial, although the chapter opens there | The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: the biblical book's name over the tapered rule ("PSALMS"; F123 "PROVERBS"), "PSALM 23." (F123 "CHAPTER 28."), "⁂ primer · summary", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region | rule 5.3, 5.3a, 2.8 |
+| The left page begins with verse 1 ("¹ …"): no chapter head and no initial, although the chapter opens there | The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: "PSALM 23." (F123 "CHAPTER 28.") with the short tapered rule under it (no biblical book's name above it: owner ruling 9 Dec 2026 (owner round 1), rule 5.3a), "⁂ primer · summary", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region | rule 5.3, 5.3a, 2.8 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row

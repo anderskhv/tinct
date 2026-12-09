@@ -55,7 +55,8 @@ export interface NrRibbonProps {
   /** "back to the voice ↓/↑" (N-44): the arrow points to where the voice is. */
   voiceAway?: { direction: 'up' | 'down'; onPress: () => void } | null
   message?: NrRibbonMessage | null
-  /** The spread: where the book stands, so the ribbon lies along its foot (measurements: x 64, y 829, w 1312). */
+  /** The spread: where the book stands, so the ribbon lies along its foot, in the foot line's room (measurements:
+   *  x 44, y 864, w 1352; owner round 1, item 2: the largest book leaves 41 px under the pages). */
   bookBox?: { left: number; width: number; bottom: number } | null
   /** The margin reader: the sheet's left edge and width (the ribbon is 6 px wider on the left). */
   sheetBox?: { left: number; width: number } | null
@@ -128,7 +129,7 @@ export function NrRibbon(props: NrRibbonProps) {
   }, [])
 
   const place: Record<string, string | number> = {}
-  if (props.layout === 'spread' && props.bookBox) { place.left = props.bookBox.left; place.width = props.bookBox.width; place.top = props.bookBox.bottom + 12 }
+  if (props.layout === 'spread' && props.bookBox) { place.left = props.bookBox.left; place.width = props.bookBox.width; place.top = props.bookBox.bottom + 5 }
   if ((props.layout === 'margin' || props.layout === 'sideways') && props.sheetBox) { place.left = props.sheetBox.left - 6; place.width = props.sheetBox.width + 6 }
 
   const label = <span className="nr-ribbon-label" data-testid="nr-ribbon-label">

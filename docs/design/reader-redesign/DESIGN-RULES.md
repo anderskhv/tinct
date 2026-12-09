@@ -28,6 +28,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 2.7 Each book has its own cloth colour, derived from its cover; a book with no entry (an uploaded or reader-added book) has the default cloth of `build/DATA.md` § 2. Moby-Dick's is sea-green `linear-gradient(180deg,#2b392a,#212c21)`. There are no per-book manual overrides. See `build/DATA.md`.
 2.8 Each chapter opens with an engraved initial generated for that chapter (dark square, paper double rule, the letter in paper fill), three lines deep, text wrapping round it. One style, a different drawing per chapter. See `build/DATA.md`.
 2.9 Text size. The frames show each layout at production's default text-size setting for that layout and window: 19.5px on the spread and 21.5px in the margin reader at 1440×900, 19px on the phone upright, 17.5px on the phone sideways. The text-size control keeps production's range, its steps and its window-dependent default. Every other setting scales the frame's size in proportion to production's scale value (size = frame size × setting ÷ default setting for that layout and window). Line height, initial, margins in ems and card text scale with it as production scales them.
+2.9a On the spread and in Compare, a window at least 860px high sets book text 10% larger than the size in 2.9, with everything that scales with it (21.45px at 1440×900 at the default setting); a lower window keeps the 2.9 size. The line keeps about its old length on the larger book of rule 5.2 (owner ruling 9 Dec 2026 (owner round 1), item 2). Frames drawn before this ruling show 19.5px.
 
 ## 3. Themes
 
@@ -52,9 +53,9 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 ## 5. Two-page spread
 
 5.1 An open book in a plain dark room: cloth board showing at the edges, the fold lit "from the left" (left page slightly brighter, the right page's inner edge darker), running heads, folios.
-5.2 Geometry at 1440×900: header 56px high; book at x 64, y 97; each page 656×720; outer margin 74px, inner margin 50px; text block 532px wide; the book's top is at least 28px below the header. Exact values: `tokens/measurements.md`.
+5.2 The largest book (owner ruling 9 Dec 2026 (owner round 1), item 2): only the top bar and the foot line keep their room. Geometry at 1440×900: header 56px high; book at x 44, y 65, 1352×794 (height `H − 106`, width `W − 88`, at most 1712px, centred); each page 676×794; outer margin 74px, inner margin 50px; text block 552px wide. The top and bottom page margins, the running head and the folio follow the page's height. The foot line stands 21px under the book. With no top bar and no foot (full screen, and chapter 1 right after the title page) the same book stands centred in the window, so nothing is laid out again when the bar returns. Exact values and formulas: `tokens/measurements.md`.
 5.3 Where a chapter opens. Chapter 1 of a book opens on a right-hand page. Its left page is blank (no running head, no folio), with one exception: when the introduction's text ends on a left-hand page, chapter 1 opens on the right-hand page facing it and no blank page is added. Every later chapter follows production's rule, unchanged: when the reader reads on (by page turn or narration) through a chapter whose last page stands on a left-hand page, the next chapter opens on the facing right-hand page (F240). In every other case it opens on the left-hand page of a new spread and runs on to the right (F047, F054): when the previous chapter ended on a right-hand page, and whenever the reader arrives at the chapter directly (from contents, a link, another device's place, or by opening the book there). The same holds while the chapter's text is loading. No page other than chapter 1's left page is ever blank.
-5.3a On the spread, in Compare and on the phone every chapter head carries the book's title in spaced capitals over the tapered rule (for the Bible, the biblical book's name). In the margin reader only chapter 1's sheet does (rule 6.3).
+5.3a No chapter head carries the book's title: not on the spread, in Compare, on the phone or in the margin reader, chapter 1 included (owner ruling 9 Dec 2026 (owner round 1), item 3, option A). The book's title stands on the title page and in the left running head. The chapter head is the chapter line at today's size with a short tapered rule under it (rule 8.1).
 5.3b First-visit hint on the spread: one line in the pale AI grey (rule 2.5). On chapter 1's opening it sits directly under the "⁂ primer · summary" line; on any other page it is the quiet line under the book (F054).
 5.4 The header dims while reading; while dimmed it shows only "Book · Chapter" in grey. It returns on pointer movement to the top or on any header focus.
 5.5 Notes are small printed numbers in the outer margin: yours gold `#a67c12`, AI pale `#9fb0b6`. The passage a note belongs to carries a thin underline in the same colour.
@@ -67,7 +68,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 
 6.1 One scrolling column that runs through the whole book. There is no setting for this.
 6.2 Every chapter starts on a new sheet: the paper ends after the chapter-end line, 28px of room, then a new sheet begins with the chapter head.
-6.3 The book title in spaced capitals over the tapered rule appears only on chapter 1's sheet (and on a part opening). Every other sheet starts with "CHAPTER 2." and the chapter name.
+6.3 No sheet carries the book title (rule 5.3a; owner ruling 9 Dec 2026 (owner round 1)). Every sheet starts with its chapter line ("CHAPTER 1.") and the chapter name.
 6.4 The cloth border runs down the spine side (left) and along the top of each sheet.
 6.5 A notes column sits to the right of the text. Each note is level with its passage. When two notes would overlap, the lower one sits 8px below the one above and returns to its own height when there is room.
 6.6 Every passage-anchored AI action lands in the margin as a card beside its passage: Ask, Explain, Simplify, Evaluate, Counterpoint, primer, summary, catch me up. They do not open as header panels in this layout.
@@ -94,7 +95,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 
 ## 8. Chapter start and end
 
-8.1 Chapter head: book title (per 5.3a and 6.3) · "CHAPTER 1." · chapter name in italic · the line "⁂ primer · summary" in small caps · the engraved initial.
+8.1 Chapter head: "CHAPTER 1." · chapter name in italic · a short tapered rule, 34% of the measure and 2px high · the line "⁂ primer · summary" in small caps · the engraved initial. No book title (rule 5.3a; owner ruling 9 Dec 2026 (owner round 1), item 3, option A).
 8.2 There is no "Before you start" label and no "primer for chapter 1" wording. The line is exactly "⁂ primer · summary". Where production has only one of the two for a unit, the line shows that one alone ("⁂ primer"). On the title page the line for the whole book reads "⁂ the whole book · primer · summary"; on a biblical book's half-title it is the ordinary line, and its two links open the primer and the summary of that book's chapter 1.
 8.3 Chapter end: `⁂` tailpiece over "summary · next chapter →", then one quiet account line for signed-out readers: "keep your place on every device · create a free account".
 8.4 On the spread, "next chapter →" is omitted when the next chapter is already on the facing page.
