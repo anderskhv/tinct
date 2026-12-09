@@ -251,7 +251,7 @@
 /* The spread's hanging-panel scrim (measurements.md "Scrim behind a hanging panel (lite)", spread: rgba(10,10,8,.2); no token). */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"]:not([data-theme="dark"]) .nr-scrim.is-menu { background: rgba(10, 10, 8, .2); }
 /* Rule 7.7: a bottom card dims the page and the top bar under one scrim. */
-[data-new-reader="1"] .nr-scrim.is-sheet { position: fixed; inset: 0; z-index: 61; background: var(--nr-scrim-sheet); }
+[data-new-reader="1"] .nr-scrim.is-sheet { position: fixed; inset: 0; z-index: 190; background: var(--nr-scrim-sheet); }
 [data-new-reader="1"] .nr-audio-settings { font: 400 15px/1.4 var(--nr-font-ui); color: var(--nr-ink); }
 [data-new-reader="1"] .nr-audio-settings button {
   appearance: none;
@@ -323,7 +323,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 62;
+  z-index: 191;
   max-height: calc(100% - 165px);
   display: flex;
   flex-direction: column;

@@ -13,7 +13,7 @@ Format as in `../QUESTIONS.md`. Numbered Q-S5-nn so they do not collide with oth
 ## Q-S5-02 — The t menu that leads to Audio settings, before S2 lands
 - Slice / frames: S5 · F168, F169, F170, F250, F251
 - What was unclear: the steps of these frames open the t menu (`nr-panel` `data-panel="t"`) and press its row `nr-menu-row` `data-row="audio-settings"`. The new t menu is S2's (NrTMenu), built in parallel and not on this branch.
-- What the package says: `build/STATE-PAGE.md` § 6; `progress/prep-s2.md` § 3.
+- What the package says: `build/STATE-PAGE.md` § 6; S2's prep plan (on the S2 branch, not this one).
 - What I chose: a stand-in. Production's `LabSuperMenu` takes `nrIds` (true only with the switch on) and then answers to `nr-panel`/`data-panel="t"` and `nr-menu-row`/`data-row`. Nothing changes with the switch off. When S2's NrTMenu is merged in bundle B, drop the `nrIds` prop and its two attributes (S2's menu carries the same ids).
 - Why: README § 5 step 4; the frames judge the Audio settings panel, not the menu.
 - Cost to change later: small
@@ -23,7 +23,7 @@ Format as in `../QUESTIONS.md`. Numbered Q-S5-nn so they do not collide with oth
 - What was unclear: N-45 and R-141 have the voice read the next chapter's number and name after the rest, and the three frames wash the word "The" of "Chapter 2 — The Carpet-Bag". Production's narration (the narration route, `useLabListen` narration clips) never reads a chapter title: `titleClip` exists only for recorded (Kokoro) audio.
 - What the package says: NEW-BEHAVIOUR.md N-45 ("The next chapter's title is already read aloud (`useLabListen.ts:216` `titleClip`)") is true only for recorded audio.
 - What I chose: not built in S5. Reading the title needs a new narration text on the Worker (a title clip per chapter and voice, a paid synthesis on first play), which is a server change outside this slice's files. The rest, the label and time switching to the new chapter and the page turn are built; the three frames fail on the washed title word and are listed as failing in `progress/S5.md`.
-- Why: README § 5 step 3 (production's behaviour stands where the design needs something production cannot do yet); a Worker change belongs to its own assignment.
+- Why: README § 5 step 3 (production's behaviour stands where the design needs something production cannot do yet). A Worker change would also change narration for readers with the switch off, so it is not made in a switched slice. **Waiting for the owner**: whether the narration should read chapter titles for everyone.
 - Cost to change later: medium
 
 ## Q-S5-04 — The ribbon on the phone: the holder, 38 px disc
@@ -44,7 +44,7 @@ Format as in `../QUESTIONS.md`. Numbered Q-S5-nn so they do not collide with oth
 ## Q-S5-06 — Phone Audio settings with eleven speeds
 - Slice / frames: S5 · F170, F251
 - What was unclear: the sheet draws eight speeds and stands at y 165; eleven rows make it 77 px taller, over the top bar.
-- What the package says: measurements § 3 ("height follows the content"), rule 13.2 (eleven rows).
+- What the package says: `tokens/measurements.md` ("height follows the content"), rule 13.2 (eleven rows).
 - What I chose: the sheet is as tall as its rows up to the tallest phone sheet the package draws (F170: top at y 165, `max-height: calc(100% - 165px)`); taller, its body scrolls. The speed list is the eleven rows, fastest first; the list's area is an accepted region (ERRATA F168–F170).
 - Why: README § 5 step 4 (the frame itself is the closest pattern).
 - Cost to change later: small
@@ -134,3 +134,34 @@ Format as in `../QUESTIONS.md`. Numbered Q-S5-nn so they do not collide with oth
 - What I chose: nothing in S5: the voice starts at the page's first word as production does; the pagination is S1's. The two frames fail on that word and time.
 - Why: README § 5 step 3.
 - Cost to change later: small
+
+## Q-S5-19 — Two fixture changes: F237's scroll names the Epilogue; F238's turn stands at 0.66
+- Slice / frames: S5 · F237, F238
+- What was unclear: F237's `scroll` named paragraph 2 with no chapter; the margin reader lays out chapters 134 and 135 above the Epilogue (136), so the scroll matched chapter 134 first and the frame showed chapter 134. F238 draws the same turn as F023 (leaf B about a fifth open) with the motion at progress 0.5, where M-06 has both leaves edge-on.
+- What the package says: `build/STATE-PAGE.md` § 3 (`scroll.chapter`), `build/COMPARE.md` (fixture changes are listed in `states/fixture-changes.json`); Q-S1-05 (F023 moved to 0.66 for the same reason).
+- What I chose: F237's scroll names chapter 136; F238's motion stands at 0.66. Both are listed in `states/fixture-changes.json`, and `STATES.md` is regenerated.
+- Why: the frames' subjects; S1's precedent for the turn.
+- Cost to change later: small
+
+## Q-S5-20 — The speed list: eleven rows, as the package names them
+- Slice / frames: S5 · F168–F170, F228–F232, F250, F251
+- What was unclear: the frames draw eight speeds; the build has eleven, which makes the Audio settings frames fail on picture area.
+- What the package says: `DESIGN-RULES.md` 13.2 and `spec/INTERACTION.md` R-137 name the list: 3× to 0.5× in eleven steps of 0.25, fastest at the top, "the frames draw eight rows; build eleven in the same row style"; ERRATA F168–F170, F228–F232, F250, F251 says the same.
+- What I chose: eleven rows, by the ranking of README § 4 (the rules and the errata rank above the pictures). F228–F232, F169 and F250 pass with the list's area accepted. F168, F170 and F251 cannot: with the head (F168, ERRATA: 84 px, not 40 px) or the phone sheet's foot (F170, F251) the accepted area would pass the 15 % cap. Those three frames stay failing until the package makes them `structural` or redraws them with eleven rows.
+- Why: README § 4.
+- Cost to change later: small
+
+## Q-S5-21 — F221 and F244: the built pages start a few words later than the pictures (S1's paginator)
+- Slice / frames: S5 · F221, F244 (and F243)
+- What was unclear: F221 shows 0:59 where the picture shows 0:58; F244 washes "northward." at 1:51 where the picture washes "Coenties" at 1:49.
+- What I found: both are page breaks, not audio. With no audio at all, the built phone page 3 (F025's and F244's fixture) starts at "northward." and the picture's at "Coenties" (seven words earlier); the built spread page 2 starts at "himself upon his sword" and the picture's at "flourish Cato throws" (three words earlier). Production starts the voice at the first word of the page in view, so the time and the washed word follow the page break: 58 s is the picture's first word, 59 s the built one. The text itself is compared as flow, so S1's frames pass with these breaks.
+- What I chose: nothing in S5; the page breaks are S1's paginator. The two frames are listed as failing with this cause.
+- Why: README § 5 step 3.
+- Cost to change later: small (in S1's paginator)
+
+## Q-S5-22 — F243: the phone's page slide (M-07) is not built
+- Slice / frames: S5 · F243
+- What was unclear: F243 is the phone mid-slide while the voice plays; its fixture names motion M-06, which only the spread has. MOTION.md M-07 (the phone slide, 320 ms) replaces production's phone page change, and S1 kept production's change on the phone, so the phone has no `data-motion` element and nothing to hold.
+- What I chose: nothing in S5; the frame fails on "no running animation". M-07 belongs with the phone page (S1's).
+- Why: README § 5 step 3.
+- Cost to change later: medium

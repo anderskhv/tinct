@@ -15543,7 +15543,7 @@ Caption on the board: End of the book
 **Fixture.**
 
 ```json
-{"id": "F237", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "ended", "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 2, "top": -272}}}
+{"id": "F237", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "ended", "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"chapter": 136, "paragraph": 2, "top": -272}}}
 ```
 - Chapter 136 is the Epilogue, the last chapter of Moby-Dick (135 numbered chapters plus the Epilogue). Check the number against the edition file.
 - The last chapter has ended: the ribbon shows the end-of-book line (../spec/INTERACTION.md R-141).
@@ -15605,7 +15605,7 @@ Caption on the board: The leaf turns
 **Fixture.**
 
 ```json
-{"id": "F238", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.5}, "audio": {"status": "playing", "time": 250, "duration": 852, "speed": 1, "at": {"paragraph": 5, "word": 24}}, "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 4}}}
+{"id": "F238", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.66}, "audio": {"status": "playing", "time": 250, "duration": 852, "speed": 1, "at": {"paragraph": 5, "word": 24}}, "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 4}}}
 ```
 
 <a id="f239"></a>

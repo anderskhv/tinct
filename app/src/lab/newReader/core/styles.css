@@ -499,6 +499,9 @@
   max-width: none;
   border: 0;
 }
+/* The margin reader's sheets after chapter 1 start with "CHAPTER 2." (rule 6.3): with no book title above it, the
+   line keeps no title's gap either (ERRATA F235, F236; their head at the sheet's 84 px pad). */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-chapter-head .lab-passage-headline.nr-head-chapter:first-child { margin-top: 0; }
 [data-new-reader="1"] .nr-head-name {
   margin: calc(10px * var(--u) * var(--nr-scale)) 0 0;
   font: italic 400 calc(21px * var(--u) * var(--nr-scale)) var(--nr-font-book);
