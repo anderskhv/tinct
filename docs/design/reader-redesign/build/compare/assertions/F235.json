@@ -73,12 +73,13 @@
    }
   },
   {
-   "name": "chapter 2’s sheet starts with \"CHAPTER 2.\" (ERRATA, rule 6.3): no book title, so its height is not the frame’s",
-   "selector": "[data-testid=\"nr-chapter-head\"]",
+   "name": "chapter 2’s sheet starts with \"CHAPTER 2.\" (ERRATA, rule 6.3): no book title; the head stands where F019, the frame that defines the margin reader’s chapter 2 head, puts it under the sheet top (102 px high)",
+   "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"2\"]",
    "box": {
     "x": 286,
-    "y": 590.5,
-    "width": 620
+    "y": 622,
+    "width": 620,
+    "height": 102
    }
   },
   {
@@ -275,5 +276,15 @@
    "count": 0
   }
  ],
- "accept": []
+ "accept": [
+  {
+   "rect": [
+    284,
+    540,
+    624,
+    300
+   ],
+   "reason": "ERRATA F235, F236 (rule 6.3, 8.2): chapter 2's sheet starts with \"CHAPTER 2.\" (no book title over it) and reads \"⁂ primer · summary\"; its head is shorter, so its first lines stand where the picture draws the head."
+  }
+ ]
 }

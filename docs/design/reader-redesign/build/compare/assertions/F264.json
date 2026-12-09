@@ -261,5 +261,24 @@
    }
   }
  ],
- "accept": []
+ "accept": [
+  {
+   "rect": [
+    52,
+    84,
+    50,
+    795
+   ],
+   "reason": "ERRATA (tokens/inconsistencies.md row 14): the audio frames draw the cloth sheen from rgba(255,240,210,.06); built from .09 as every other spread (rule 2.3). Only the cloth strip at the book's left edge differs by more than 6 levels."
+  },
+  {
+   "rect": [
+    214,
+    834,
+    290,
+    26
+   ],
+   "reason": "ERRATA F264 (rule 13.9): production's words \"audio couldn’t start · retry\" where the picture draws \"audio could not start · try again\"."
+  }
+ ]
 }

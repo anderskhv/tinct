@@ -488,5 +488,24 @@
    }
   }
  ],
- "accept": []
+ "accept": [
+  {
+   "rect": [
+    1016,
+    412,
+    424,
+    400
+   ],
+   "reason": "ERRATA F168–F170 (rule 13.2): the frame draws eight speeds, slowest first; built eleven, fastest first, so the speed list, the foot line under it and the panel's foot stand lower, with the panel's shadow at its foot."
+  },
+  {
+   "rect": [
+    664,
+    850,
+    112,
+    26
+   ],
+   "reason": "ERRATA F169 (rule 5.8): the line under the book stays while a panel is open (\"14% of chapter\"); the picture draws none."
+  }
+ ]
 }

@@ -52,7 +52,7 @@
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 26,
-    "y": 116,
+    "y": 112,
     "width": 338,
     "height": 140.25
    }
@@ -62,7 +62,7 @@
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 286.75,
+    "y": 282.75,
     "width": 62,
     "height": 62
    }
@@ -81,9 +81,9 @@
    "selector": "[data-testid=\"nr-ribbon\"]",
    "box": {
     "x": 0,
-    "y": 772,
+    "y": 760,
     "width": 390,
-    "height": 44
+    "height": 84
    }
   },
   {
@@ -117,12 +117,12 @@
    "count": 1
   },
   {
-   "name": "the play / pause disc",
+   "name": "the disc while loading: a ring, no fill (measurements \"Leader dots\" .pp.ld; F219)",
    "selector": "[data-testid=\"nr-ribbon-play\"]",
    "style": {
-    "width": "32px",
-    "height": "32px",
-    "background-color": "token:nr-on-cloth",
+    "width": "38px",
+    "height": "38px",
+    "background-color": "rgba(0, 0, 0, 0)",
     "border-radius": "50%"
    }
   },
