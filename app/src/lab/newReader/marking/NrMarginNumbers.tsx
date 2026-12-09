@@ -121,7 +121,7 @@ export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onCho
           data-testid="nr-margin-number" data-kind={item.kind} data-number={item.number}
           data-compare="anchored" data-anchor={item.id}
           aria-label={`${t(item.kind === 'note' ? 'nr.note.label' as ReaderCopyKey : 'card.note')} ${item.number}`}
-          style={{ left: item.left, top: item.top + index * 3, zIndex: group.length - index }}
+          style={{ left: item.left, top: item.top, zIndex: index + 1 }}
           onClick={() => { if (group.length > 1 && onChoose) onChoose([...group].sort((x, y) => x.number - y.number).map(entry => entry.id)); else onOpen(item.id, item.part) }}>
           {item.number}
         </button>

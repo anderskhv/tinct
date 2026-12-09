@@ -107,6 +107,15 @@ export function NrNoteCard(props: NrNoteCardProps) {
     return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); observer?.disconnect() }
   }, [props.markId, props.part, props.paragraphIndex, props.fromWord, props.endParagraphIndex, props.toWord])
 
+  // While a card is open the rest of the spread dims (rule 5.6, M-15; "a card" names your note too). The root says so;
+  // the fade itself is one rule for every card (styles.css here, ai/cards/cards.css for S4's cards).
+  useEffect(() => {
+    const root = document.documentElement
+    root.setAttribute('data-nr-card-open', '')
+    // Unmounted, the card has left the page: the root keeps the mark only while another card is open.
+    return () => { if (!document.querySelector('[data-testid="nr-card"]')) root.removeAttribute('data-nr-card-open') }
+  }, [])
+
   // Escape closes the card back into its number (rule 5.6).
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); props.onClose() } }
