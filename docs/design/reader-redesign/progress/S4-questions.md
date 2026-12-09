@@ -84,6 +84,7 @@ Entries for `QUESTIONS.md`, to be merged at release. Format as `QUESTIONS.md`. P
 - What was unclear: F255 draws "Kept on this device only: it could not be saved to your account. · retry saving · copy" when `commit_user_data` fails. Production shows its save warning only when this device could not store the card and the account has not confirmed it (iPhone, 31 Oct 2026); an account failure alone, with the card safe on the device, says nothing. The chat cloud writer reports only success (`onCloudHolds`), no failure.
 - What I chose: the line is built (part c's `NrKeptOnDeviceLine`) and shown on production's existing condition only. Showing it for an account failure needs a failure signal from the chat cloud writer, which is sync code: not changed in this slice. F255 is reported failing for that check.
 - Cost to change later: small (a failure callback on `createLabChatCloudWriter`, then the same line)
+- **Resolved (part c fixes, 9 Dec 2026)**: `createLabChatCloudWriter` takes an optional `onCommitFailed(bookId, value)`, called where a commit ends untaken (an error, or a conflict whose retry was not applied). It only reports: what is written, when (the 20-second window), the retained copy and the retry on the next push are unchanged, and production passes nothing new to any switch-off surface. `useLabAsk` keeps the cards it stored for a signed-in reader until a commit or sync holds them; one whose commit failed is `cardAccountFailed(id)`. The new reader shows `NrKeptOnDeviceLine` under the answer, above the field (the board's `.cb .ql8`; new `under` slot of `NrPassageCard`), for that or for production's existing condition; "retry saving" sends the same versioned write at once (`retryCardAccountSave`, a `push(..., { now: true })`); a held commit removes the line. Tests: `labChatHistory.commitFailed.test.ts`, `useLabAsk.cardAccountFailed.test.tsx`. Because the failure comes after production's commit window, F255's steps wait for it (Q-S4-34).
 
 ## Q-S4-25 — A card's foot is the book's, not the text block's
 - Slice / frames: S4 · F103, F268 (and F108, F255, which open above)
@@ -137,6 +138,18 @@ Entries for `QUESTIONS.md`, to be merged at release. Format as `QUESTIONS.md`. P
 - Slice / frames: S3, S4 · F077, F078, F083 (judged in S4, assert the .78 fade under a note card on the spread), F084 (judged in S3, a note card on the spread drawn without it)
 - What was unclear: rule 5.6 / M-15 fades the page under "a card"; S3's note card does not fade it, and S3's F084 passes that way.
 - What I chose: unchanged (no fade under a note card), so the S3 frame that passes keeps passing; F077, F078, F083 report the fade check failing. For the owner: say whether a note card fades the page; the change is one selector in `ai/cards/cards.css`.
+- Cost to change later: small
+
+## Q-S4-34 — F255's picture comes after production's commit window
+- Slice / frames: S4 · F255
+- What was unclear: F255 is the explain card after `commit_user_data` failed. Production sends a card to the account only after its 20-second coalescing window (`LAB_CHAT_COMMIT_COALESCE_MS`, the Disk IO fix of 22 Oct 2026), so the failure, and the line, come about 20 seconds after the answer; the fixture's steps took the picture as the card opened.
+- What I chose: production's timing kept (a card is not committed at once to make the line come sooner: that would add a commit per card, which the window exists to avoid). The fixture now waits 15 seconds (three `wait` steps of 5, the most one step may wait) and then for `nr-notice[data-notice="kept-on-device"]`; listed in `states/fixture-changes.json`, as S2 did for production's 4-second follow-request delay (Q-S2-15).
+- Cost to change later: small
+
+## Q-S4-35 — Catch me up's cards follow the catch-up boards, not the other cards' shell
+- Slice / frames: S4 · F181, F182, F186, F187, F191, F192
+- What was unclear: the catch-up boards draw their cards with measures of their own: in the margin reader the round-7 timeline (24px gutter, 10px between entries, "you are here" beside its place, upright in the ink, as the board's `.here` row lays it out); on the spread a panel with no padding, its label row a 46px band over a hairline (`.lb2`), the field in 2px 22px 20px; on the phone the r5 sheet (10px 22px 26px, a small-caps label over a hairline). The shared card shell gave them the other cards' padding and label rows, and the card answer's paragraph margins reached into the timeline.
+- What I chose: the boards' measures, scoped to `.nr-card[data-kind="catch-up"]` and the timeline (`ai/states/states.css`), so no other card moves. The phone sheet keeps the asserted radius token (28px) where the r5 board draws 22px. Not changed: other notes-column cards with ⁂ may share the 7.7px-short gap after the ⁂ that the catch-up card had (part a's shell; their frames were not in this task).
 - Cost to change later: small
 
 # Part b's questions (from S4b-questions.md)

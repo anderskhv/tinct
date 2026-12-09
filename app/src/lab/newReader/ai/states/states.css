@@ -26,6 +26,9 @@
 [data-new-reader="1"] .nr-quiet-text {
   font-style: italic;
 }
+/* In a card the line breaks only inside its words: its last word, " · " and the links hold together (the boards' .ql8
+   has no space before or between its links, so "account. · retry saving · copy" wraps as one, F255). */
+[data-new-reader="1"] .nr-quiet.is-card .nr-quiet-more { white-space: nowrap; }
 /* " · " between the line and each link: the board's separator stands .45em off each side. */
 [data-new-reader="1"] .nr-quiet.is-card .nr-quiet-sep {
   word-spacing: .3em;
@@ -272,6 +275,8 @@
 /* The margin card (F181, F182: the board's .mc7 with round 7's timeline): 6px under the label row (.mc7 .cb), a 24px
    gutter, the rail's foot 18px up, 10px between entries, smaller type. */
 [data-new-reader="1"] .nr-card.is-column .nr-card-answer.is-catch-up { margin-top: 6px; }
+/* The ⁂'s own .55em and the row's 7px gap (.mc7 .lb, .ast): 14.7px to the word. */
+[data-new-reader="1"] .nr-card.is-column[data-kind="catch-up"] .nr-card-label-mark { margin-right: 14.7px; }
 [data-new-reader="1"] .nr-catch-up.is-margin .nr-catch-up-line { padding-left: 24px; }
 [data-new-reader="1"] .nr-catch-up.is-margin .nr-catch-up-line::before { bottom: 18px; }
 [data-new-reader="1"] .nr-catch-up.is-margin .nr-catch-up-entry { margin-bottom: 10px; }
@@ -324,6 +329,7 @@
   letter-spacing: .14em;
   font-variant: small-caps;
 }
-[data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] .nr-card-label-mark { font-size: 14px; }
+/* The ⁂ keeps the row's tracking here (.psheet .lab .ast inherits .14em). */
+[data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] .nr-card-label-mark { font-size: 14px; letter-spacing: .14em; }
 [data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] .nr-ask { margin-top: 14px; }
 [data-new-reader="1"][data-theme="dark"] .nr-card[data-kind="catch-up"] .nr-card-head { border-bottom-color: rgba(255,255,255,.1); }
