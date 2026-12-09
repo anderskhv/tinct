@@ -283,6 +283,7 @@
   position: fixed;
   width: var(--nr-margin-number-w);
   height: var(--nr-type-margin-number-line);
+  min-height: 0;
   margin: 0;
   padding: 0;
   border: 0;
@@ -634,6 +635,7 @@
   display: block;
   box-sizing: border-box;
   margin: 0;
+  min-height: 0;
   padding: 0 0 0 16px;
   border: 0;
   background: none;

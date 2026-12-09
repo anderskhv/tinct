@@ -9491,7 +9491,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       })()}
       {nrMarking && continuousReader && nrMarginNoteItems.length > 0 && (() => {
         const NrMarginNotes = nrMarking.NrMarginNotes
-        return <NrMarginNotes items={nrMarginNoteItems} openId={nrNoteOpen?.id ?? null} onOpen={id => {
+        return <NrMarginNotes items={nrMarginNoteItems} bare={nrLayout === 'sideways'} openId={nrNoteOpen?.id ?? null} onOpen={id => {
           // A note opens its own card (production's), a saved AI card its card in the rail.
           if (nrMarginNoteItems.some(item => item.id === id && item.kind === 'note')) { openNoteRef.current(id); return }
           const conversation = ask.conversations.find(item => item.card?.id === id)

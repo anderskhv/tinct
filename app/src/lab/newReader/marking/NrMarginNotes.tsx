@@ -26,7 +26,7 @@ interface Placed { top: number; left: number; width: number }
 
 const GAP = 8
 
-function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>): Map<string, Placed> {
+function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>, fallback = 40): Map<string, Placed> {
   const out = new Map<string, Placed>()
   let floor = -Infinity
   for (const item of items) {
@@ -41,12 +41,14 @@ function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>)
     const width = Math.max(0, Math.min(300, window.innerWidth - 22 - left))
     const top = Math.max(line.top - 2, floor)
     out.set(item.id, { top, left, width })
-    floor = top + (heights.get(item.id) ?? 40) + GAP
+    floor = top + (heights.get(item.id) ?? fallback) + GAP
   }
   return out
 }
 
-export function NrMarginNotes({ items, onOpen, openId }: { items: readonly NrMarginNoteItem[]; onOpen: (id: string) => void; openId?: string | null }) {
+/** `bare`: the phone held sideways has room for the numbers only (F026, F027): each number level with its passage,
+ * 30px right of the sheet. */
+export function NrMarginNotes({ items, onOpen, openId, bare = false }: { items: readonly NrMarginNoteItem[]; onOpen: (id: string) => void; openId?: string | null; bare?: boolean }) {
   const [placed, setPlaced] = useState<Map<string, Placed>>(new Map())
   const key = items.map(item => `${item.id}:${item.number}:${item.chapterNumber}:${item.paragraphIndex}:${item.fromWord}:${item.text.length}`).join(',')
   useLayoutEffect(() => {
@@ -58,7 +60,7 @@ export function NrMarginNotes({ items, onOpen, openId }: { items: readonly NrMar
         const el = document.querySelector<HTMLElement>(`[data-testid="nr-margin-note"][data-anchor="${CSS.escape(item.id)}"]`)
         if (el) heights.set(item.id, el.offsetHeight)
       }
-      const got = place(items, heights)
+      const got = place(items, heights, bare ? 6 : 40)
       setPlaced(current => {
         if (current.size === got.size && [...got].every(([id, at]) => { const was = current.get(id); return was && was.top === at.top && was.left === at.left && was.width === at.width })) return current
         return got
@@ -95,7 +97,7 @@ export function NrMarginNotes({ items, onOpen, openId }: { items: readonly NrMar
         const el = document.querySelector<HTMLElement>(`[data-testid="nr-margin-note"][data-anchor="${CSS.escape(item.id)}"]`)
         if (el) heights.set(item.id, el.offsetHeight)
       }
-      const got = place(items, heights)
+      const got = place(items, heights, bare ? 6 : 40)
       setPlaced(current => [...got].every(([id, at]) => { const was = current.get(id); return was && was.top === at.top && was.left === at.left && was.width === at.width }) && current.size === got.size ? current : got)
     })
     return () => cancelAnimationFrame(frame)
@@ -104,9 +106,17 @@ export function NrMarginNotes({ items, onOpen, openId }: { items: readonly NrMar
     <div className="nr-margin-notes" data-testid="nr-margin-notes">
       {items.map(item => {
         const at = placed.get(item.id)
+        // A note outside the window is not compared (it has no place a picture could show).
+        const shown = !!at && at.top < window.innerHeight && at.top > -200
+        if (bare) return (
+          <button type="button" key={item.id} className={`nr-margin-number is-right is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}`}
+            data-testid="nr-margin-number" data-number={item.number} data-kind={item.kind} data-compare={shown ? 'anchored' : undefined} data-anchor={item.id}
+            style={at ? { left: at.left, top: at.top + 7 } : { left: 0, top: -9999, visibility: 'hidden' }}
+            onClick={() => onOpen(item.id)}>{item.number}</button>
+        )
         return (
           <button type="button" key={item.id} className={`nr-margin-note is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}`}
-            data-testid="nr-margin-note" data-number={item.number} data-kind={item.kind} data-compare={at ? 'anchored' : undefined} data-anchor={item.id}
+            data-testid="nr-margin-note" data-number={item.number} data-kind={item.kind} data-compare={shown ? 'anchored' : undefined} data-anchor={item.id}
             style={at ? { top: at.top, left: at.left, width: at.width } : { top: -9999, left: 0, width: 300, visibility: 'hidden' }}
             onClick={() => onOpen(item.id)}>
             <span className="nr-margin-note-number" data-testid="nr-margin-number" data-number={item.number} data-kind={item.kind}>{item.number}</span>{' '}
