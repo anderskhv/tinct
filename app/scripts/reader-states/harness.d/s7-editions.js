@@ -74,6 +74,30 @@
   if (own && OWN_HEX[ownName]) {
     var hex = OWN_HEX[ownName]
     H.ownHex = hex
+    // The fixture's marks (F332, F333), seeded by harness.js under the fixture's name `own:<name>`: the reader names
+    // an own book `userbook-<hex>` and its English text `own-en` (userBook/ownTextMarksSync.ts), so its highlights,
+    // notes and AI cards are stored under those names.
+    try {
+      var ownId = 'userbook-' + hex
+      var ownEdition = function (key) { return !key || key === 'text' || key === 'pages' ? 'own-en' : key }
+      var storedMarks = JSON.parse(window.localStorage.getItem('tinct-lab-highlights') || '[]')
+      if (storedMarks.length) {
+        var rekeyed = storedMarks.map(function (row) { return row.bookId === F.book ? Object.assign({}, row, { bookId: ownId, editionKey: ownEdition(row.editionKey) }) : row })
+        window.localStorage.setItem('tinct-lab-highlights', JSON.stringify(rekeyed))
+        // The owner's backup of the book's marks, which production compares with the store before it shows them
+        // (ownTextMarksSync.ts ownTextMarksBelongTo).
+        window.localStorage.setItem('tinct-addbook:text-marks-local:' + OWNER + ':' + hex, JSON.stringify(rekeyed.filter(function (row) { return row.bookId === ownId })))
+      }
+      var storedCards = window.localStorage.getItem('tinct:chat-history:' + F.book)
+      if (storedCards) {
+        var cardList = JSON.parse(storedCards).map(function (card) {
+          var inner = card.card ? Object.assign({}, card.card, { anchor: card.card.anchor ? Object.assign({}, card.card.anchor, { editionKey: ownEdition(card.card.anchor.editionKey) }) : card.card.anchor }) : card.card
+          return Object.assign({}, card, { bookId: ownId, card: inner, messages: (card.messages || []).map(function (message) { return Object.assign({}, message, { bookId: ownId }) }) })
+        })
+        window.localStorage.setItem('tinct:chat-history:' + ownId, JSON.stringify(cardList))
+        window.localStorage.removeItem('tinct:chat-history:' + F.book)
+      }
+    } catch (e) { /* the marks stay where harness.js put them */ }
     try {
       var url = new URL(window.location.href)
       url.searchParams.set('userBook', hex)
