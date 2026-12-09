@@ -114,9 +114,19 @@ export interface CatchUpResponse {
   chapters: number[]
   complete: boolean
   version: string
-  source: 'static' | 'cache' | 'model'
+  /** `store`: the durable shared store (worker/lib/sharedAiCards.ts), the edge cache having missed. */
+  source: 'static' | 'cache' | 'store' | 'model'
   /** The model found nothing to summarise: `summary` is empty, the entry is not shown and nothing is cached. */
   empty?: boolean
+}
+
+/**
+ * The whole book's Summary asks first for the entries already written (`{ stored: true }` to the same route): the
+ * book's file, one read however long the book, filtered by the same guards as one entry. Never generates.
+ */
+export interface CatchUpStoredResponse {
+  entries: Record<string, string>
+  version: string
 }
 
 function slug(value: string): string {
@@ -421,6 +431,21 @@ export function catchUpCacheKey(input: { bookId: string; editionKey: string; uni
   // keys; `reply-<code>` otherwise (companion/replyLanguage.ts replyLanguageKey).
   const language = replyLanguageKeyFor(input.bookId, input.editionKey, input.replyLanguage)
   return `${CATCH_UP_PROMPT_VERSION}/${input.bookId}/${input.editionKey}/${input.unitId}/${input.throughChapter ?? 'end'}${language ? `/${language}` : ''}`
+}
+
+/**
+ * The book's file of written entries (worker/lib/sharedAiCards.ts `catch-up-book`): one per book, edition, language
+ * and prompt version, so a prompt change retires it with the entries. Whole units only.
+ */
+export function catchUpBookKey(input: { bookId: string; editionKey: string; replyLanguage?: ReplyLanguageChoice }): string {
+  const language = replyLanguageKeyFor(input.bookId, input.editionKey, input.replyLanguage)
+  return `${CATCH_UP_PROMPT_VERSION}/${input.bookId}/${input.editionKey}/book${language ? `/${language}` : ''}`
+}
+
+/** What the book's file holds: each written whole unit's entry, by unit id. */
+export interface CatchUpBookFile {
+  version: string
+  entries: Record<string, string>
 }
 
 /** Key inside a pre-written static recap file: the unit id, or `unit@chapter` for a partial unit. */

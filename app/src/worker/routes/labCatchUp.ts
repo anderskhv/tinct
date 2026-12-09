@@ -13,8 +13,10 @@
  *   1. a pre-written static file for the edition (`catchUpStaticPath`), when
  *      one ships — none does yet; a missing file is a quiet miss;
  *   2. the Cloudflare Cache API, keyed by book/edition/unit/through/prompt
- *      version, for 30 days;
- *   3. generation, which alone is rate-limited per IP and reserved against
+ *      version, for 30 days (per datacenter, evictable);
+ *   3. the durable shared store (lib/sharedAiCards.ts, R2) under the same key,
+ *      global and kept: an entry is written once for every reader;
+ *   4. generation, written to both, which alone is rate-limited per IP and reserved against
  *      the signed-out daily AI ceiling, exactly as `/api/lab-recap`.
  */
 import { RECAP_FAST_MODEL } from '../../companionModel'
@@ -32,6 +34,9 @@ import {
   catchUpFindUnit,
   catchUpUnits,
   type CatchUpResponse,
+  type CatchUpStoredResponse,
+  type CatchUpBookFile,
+  catchUpBookKey,
   type CatchUpUnit,
 } from '../../catchUp'
 import type { Section } from '../../types'
@@ -47,6 +52,9 @@ import { describeEntryLimit, entryFits, entrySentences, entryWordCount, trimEntr
 import { sampleCatchUpText } from '../../ownCatchUp'
 import type { RecapCache } from './labRecap'
 import { bookAssets } from './publicBooks'
+import { readSharedCard, sharedCardPath, sharedCardStore, writeSharedCard, type SharedCardStore } from '../lib/sharedAiCards'
+import { loadPremadeSummaries } from '../lib/premadeSummaries'
+import { premadeSummaryEntry } from '../../premadeSummaries'
 import { parseAiRequestPrefs } from '../../aiSettings'
 import { replyLanguageLine, resolveReplyLanguage, type ReplyLanguage, type ReplyLanguageChoice } from '../../companion/replyLanguage'
 
@@ -65,6 +73,8 @@ type CheckRateLimit = (key: string, kv?: KVNamespace, maxRequests?: number) => P
 
 export interface LabCatchUpDeps {
   cache?: RecapCache | null
+  /** The durable shared store (lib/sharedAiCards.ts); defaults to AUDIO_BUCKET. */
+  store?: SharedCardStore | null
   /** Anthropic transport; defaults to fetch. */
   fetchAnthropic?: (payload: Record<string, unknown>, apiKey: string) => Promise<Response>
   createRetrieval?: typeof createBookRetrieval
@@ -246,16 +256,24 @@ type AnthropicMessage = {
  * `{ "version": 1, "units": { "<unitId>" | "<unitId>@<chapter>": { "summary": "…" } } }`.
  * Any failure is a miss.
  */
-async function staticSummary(assets: AssetsBinding, origin: string, parsed: ParsedCatchUpRequest): Promise<string | null> {
+async function staticUnits(assets: AssetsBinding, origin: string, bookId: string, editionKey: string): Promise<Record<string, { summary?: unknown }> | null> {
   try {
-    const response = await assets.fetch(new Request(new URL(catchUpStaticPath(parsed.bookId, parsed.editionKey), origin)))
+    const response = await assets.fetch(new Request(new URL(catchUpStaticPath(bookId, editionKey), origin)))
     if (!response.ok) return null
     const data = await response.json() as { units?: Record<string, { summary?: unknown }> } | null
-    const summary = data?.units?.[catchUpStaticKey(parsed)]?.summary
-    return isUsableRecapSummary(summary) ? summary.trim() : null
+    return data?.units ?? null
   } catch {
     return null
   }
+}
+
+function staticSummaryOf(units: Record<string, { summary?: unknown }> | null, key: string): string | null {
+  const summary = units?.[key]?.summary
+  return isUsableRecapSummary(summary) ? summary.trim() : null
+}
+
+async function staticSummary(assets: AssetsBinding, origin: string, parsed: ParsedCatchUpRequest): Promise<string | null> {
+  return staticSummaryOf(await staticUnits(assets, origin, parsed.bookId, parsed.editionKey), catchUpStaticKey(parsed))
 }
 
 export interface EnforcedEntry {
@@ -320,6 +338,104 @@ export async function enforceCatchUpLength(input: {
   return { summary: trimmed, settled: rewrite.then(result => result.summary), outcome: 'late' }
 }
 
+/** At most this many entries in one book's file of written entries; past it new entries stay in their own objects. */
+export const CATCH_UP_BOOK_FILE_MAX = 4_000
+
+export interface ParsedStoredCatchUpRequest {
+  bookId: string
+  editionKey: string
+  bookTitle: string | null
+  placeChapter: number | null
+  replyLanguage?: Exclude<ReplyLanguageChoice, 'book'>
+}
+
+/** `{ stored: true }` with the book, edition, and optionally the place and Sprog: the entries already written. */
+export function parseStoredCatchUpRequest(raw: unknown): ParsedStoredCatchUpRequest | null {
+  if (!raw || typeof raw !== 'object') return null
+  const value = raw as Record<string, unknown>
+  if (value.stored !== true) return null
+  const single = parseCatchUpRequest({ ...value, unitId: 'ch-1', throughChapter: undefined })
+  if (!single) return null
+  return {
+    bookId: single.bookId, editionKey: single.editionKey, bookTitle: single.bookTitle, placeChapter: single.placeChapter,
+    ...(single.replyLanguage ? { replyLanguage: single.replyLanguage } : {}),
+  }
+}
+
+/** The entries of a book's file (`catch-up-book`), or none. */
+function bookFileEntries(raw: unknown): Record<string, string> {
+  const file = raw as Partial<CatchUpBookFile> | null
+  return file && file.version === CATCH_UP_PROMPT_VERSION && file.entries && typeof file.entries === 'object' ? file.entries : {}
+}
+
+/** Adds one whole unit's entry to the book's file in the background (an etag-checked update, retried). */
+function addToBookFile(store: SharedCardStore | null, ctx: ExecutionContext, path: string, unitId: string, summary: string | Promise<string>): void {
+  if (!store) return
+  ctx.waitUntil(Promise.resolve(summary).then(text => store.update(path, current => {
+    const entries = bookFileEntries(current)
+    if (entries[unitId] === text || (!(unitId in entries) && Object.keys(entries).length >= CATCH_UP_BOOK_FILE_MAX)) return null
+    return { version: CATCH_UP_PROMPT_VERSION, entries: { ...entries, [unitId]: text } } satisfies CatchUpBookFile
+  })).catch(() => {}))
+}
+
+/**
+ * The whole book's Summary asks first for every entry already written (Anders, 9 Dec 2026: "Better store them and
+ * load them"), in ONE request however long the book: the pre-made file shipped with the edition
+ * (premadeSummaries.ts), the older pre-written file, and the book's file in the shared store (`catch-up-book`, one
+ * R2 read). Never the model, never the spend ceiling. The sheet then generates only the missing entries the reader
+ * can see, a few at a time. Each entry found passes the same guards as one entry: a known unit, no group across a
+ * part, nothing at or past the reader's place. Whole units only.
+ */
+export async function handleStoredCatchUp(
+  request: Request,
+  env: LabCatchUpEnv,
+  checkRateLimit: CheckRateLimit,
+  raw: unknown,
+  deps: LabCatchUpDeps = {},
+): Promise<Response> {
+  const parsed = parseStoredCatchUpRequest(raw)
+  if (!parsed) return jsonResponse({ error: 'Invalid catch-up request' }, 400, request)
+  if (!await checkRateLimit(`lab-catch-up:${labGuestIp(request)}`, env.RATE_LIMIT, CATCH_UP_LOOKUP_RATE_LIMIT_PER_MINUTE)) {
+    return jsonResponse({ error: 'Rate limit exceeded. Try again in a minute.' }, 429, request)
+  }
+  const origin = new URL(request.url).origin
+  const retrieval: BookRetrieval = (deps.createRetrieval ?? createBookRetrieval)({
+    assets: bookAssets(env),
+    origin,
+    book: { bookId: parsed.bookId, editionKey: parsed.editionKey },
+  })
+  const index = await retrieval.editionIndex()
+  if (!index || index.chapters.length === 0) return jsonResponse({ error: 'Edition not available' }, 404, request)
+  const units = catchUpUnits({ title: parsed.bookTitle ?? parsed.bookId, chapters: index.chapters, sections: index.sections as Section[] | undefined, bible: parsed.bookId === 'bible' })
+  const reply = resolveReplyLanguage(parsed.bookId, parsed.editionKey, parsed.replyLanguage)
+  const store = deps.store === undefined ? sharedCardStore(env) : deps.store
+  const [premade, prewritten, kept] = await Promise.all([
+    loadPremadeSummaries(env.ASSETS, origin, parsed.bookId, parsed.editionKey, reply),
+    // The older pre-written file is in the edition's language, so it serves only entries in that language.
+    reply.code === reply.edition && env.ASSETS ? staticUnits(env.ASSETS, origin, parsed.bookId, parsed.editionKey) : Promise.resolve(null),
+    readSharedCard(store, sharedCardPath('catch-up-book', catchUpBookKey(parsed))),
+  ])
+  const candidates = new Map<string, string>()
+  for (const [unitId, text] of Object.entries(bookFileEntries(kept))) if (isUsableRecapSummary(text)) candidates.set(unitId, text.trim())
+  for (const unitId of Object.keys(prewritten ?? {})) {
+    const text = staticSummaryOf(prewritten, unitId)
+    if (text && !unitId.includes('@')) candidates.set(unitId, text)
+  }
+  for (const unitId of Object.keys(premade?.summary ?? {})) {
+    const text = premadeSummaryEntry(premade, unitId)
+    if (text) candidates.set(unitId, text)
+  }
+  const entries: Record<string, string> = {}
+  for (const [unitId, text] of candidates) {
+    const unit = catchUpFindUnit(units, index.chapters, unitId)
+    if (!unit) continue
+    if (unit.kind === 'range' && catchUpCrossesParts(units, unit.chapters)) continue
+    if (!catchUpWithinPlace(index.chapters, unit.chapters, parsed.placeChapter)) continue
+    entries[unitId] = text
+  }
+  return jsonResponse({ entries, version: CATCH_UP_PROMPT_VERSION } satisfies CatchUpStoredResponse, 200, request)
+}
+
 export async function handleLabCatchUp(
   request: Request,
   env: LabCatchUpEnv,
@@ -333,12 +449,14 @@ export async function handleLabCatchUp(
   const contentLength = parseInt(request.headers.get('content-length') || '0', 10)
   if (contentLength > MAX_BODY_BYTES) return jsonResponse({ error: 'Request too large' }, 413, request)
 
-  let parsed: ParsedCatchUpRequest | null
+  let raw: unknown
   try {
-    parsed = parseCatchUpRequest(await request.json())
+    raw = await request.json()
   } catch {
     return jsonResponse({ error: 'Invalid JSON' }, 400, request)
   }
+  if (raw && typeof raw === 'object' && (raw as { stored?: unknown }).stored === true) return handleStoredCatchUp(request, env, checkRateLimit, raw, deps)
+  const parsed = parseCatchUpRequest(raw)
   if (!parsed) return jsonResponse({ error: 'Invalid catch-up request' }, 400, request)
 
   const ip = labGuestIp(request)
@@ -374,11 +492,18 @@ export async function handleLabCatchUp(
   // The entry's language: the reader's Sprog, else the edition's on the allowlist. A pre-written file is in the
   // edition's language, so it serves only an entry in that language.
   const reply = resolveReplyLanguage(parsed.bookId, parsed.editionKey, parsed.replyLanguage)
+  // Pre-made with the edition (premadeSummaries.ts), whole units only; then the older pre-written file.
+  const premade = throughChapter === null ? premadeSummaryEntry(await loadPremadeSummaries(env.ASSETS, origin, parsed.bookId, parsed.editionKey, reply), unit.id) : null
+  if (premade) return respond(premade, 'static')
   const prewritten = reply.code === reply.edition ? await staticSummary(env.ASSETS, origin, { ...parsed, throughChapter }) : null
   if (prewritten) return respond(prewritten, 'static')
 
   const cache = deps.cache === undefined ? defaultCache() : deps.cache
-  const cacheKey = new Request(`${origin}/__lab-catch-up/${catchUpCacheKey({ ...parsed, throughChapter })}`)
+  const key = catchUpCacheKey({ ...parsed, throughChapter })
+  const cacheKey = new Request(`${origin}/__lab-catch-up/${key}`)
+  const cacheEntry = (summary: string) => new Response(JSON.stringify({ summary }), {
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CATCH_UP_CACHE_TTL_SECONDS}` },
+  })
   if (cache) {
     try {
       const hit = await cache.match(cacheKey)
@@ -388,6 +513,18 @@ export async function handleLabCatchUp(
         if (isUsableRecapSummary(stored?.summary)) return respond(stored.summary, 'cache')
       }
     } catch { /* a cache failure is never a user-facing failure */ }
+  }
+  // The durable store: an entry any reader's request wrote, in any datacenter, is never written again.
+  const store = deps.store === undefined ? sharedCardStore(env) : deps.store
+  const storePath = sharedCardPath('catch-up', key)
+  // The book's file (whole units): what the whole book's Summary reads in one request.
+  const bookPath = throughChapter === null ? sharedCardPath('catch-up-book', catchUpBookKey(parsed)) : null
+  const kept = await readSharedCard(store, storePath) as { summary?: unknown } | null
+  if (isUsableRecapSummary(kept?.summary)) {
+    if (cache) ctx.waitUntil(cache.put(cacheKey, cacheEntry(kept.summary)).catch(() => {}))
+    // An entry the book's file lost to a concurrent writer goes back in (a no-op when it is there).
+    if (bookPath) addToBookFile(store, ctx, bookPath, unit.id, kept.summary.trim())
+    return respond(kept.summary, 'store')
   }
 
   if (!await checkRateLimit(`lab-catch-up-model:${ip}`, env.RATE_LIMIT, CATCH_UP_GENERATE_RATE_LIMIT_PER_MINUTE)) {
@@ -451,11 +588,9 @@ export async function handleLabCatchUp(
       console.log(JSON.stringify({ event: 'lab_catch_up_shortened', route: CATCH_UP_ROUTE, outcome: enforced.outcome, words: entryWordCount(entry.summary) }))
     }
     const summary = enforced.summary
-    if (cache) {
-      ctx.waitUntil(enforced.settled.then(settled => cache.put(cacheKey, new Response(JSON.stringify({ summary: settled }), {
-        headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CATCH_UP_CACHE_TTL_SECONDS}` },
-      }))).catch(() => {}))
-    }
+    if (cache) ctx.waitUntil(enforced.settled.then(settled => cache.put(cacheKey, cacheEntry(settled))).catch(() => {}))
+    writeSharedCard(store, ctx, storePath, enforced.settled.then(settled => ({ summary: settled })))
+    if (bookPath) addToBookFile(store, ctx, bookPath, unit.id, enforced.settled)
     return respond(summary, 'model')
   } catch {
     return jsonResponse({ error: 'Summary unavailable' }, 502, request)

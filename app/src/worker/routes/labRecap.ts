@@ -10,7 +10,9 @@
  *
  * Summaries are cached in the Cloudflare Cache API for 30 days, keyed by
  * book/edition/chapter/scope/paragraph-bucket (see `recapSummary.ts`), so
- * nearby positions and repeat visits cost nothing. No account is required —
+ * nearby positions and repeat visits cost nothing; under the same key in the
+ * durable shared store (lib/sharedAiCards.ts, R2), so a summary written in one
+ * datacenter, or evicted, is never written again. No account is required —
  * the lab's anonymous free-action rule is enforced by the client, as for
  * `/api/lab-chat` — and each IP is rate-limited like the lab chat.
  */
@@ -37,6 +39,7 @@ import { bookAssets } from './publicBooks'
 import { RECAP_ENTRY_INSTRUCTION, RECAP_ENTRY_TOOL_PAYLOAD, readRecapEntry } from '../lib/recapEntry'
 import { createAiMeter, ledgerGuestKey, type LedgerEnv } from '../lib/aiUsage'
 import { parseAiRequestPrefs } from '../../aiSettings'
+import { readSharedCard, sharedCardPath, sharedCardStore, writeSharedCard, type SharedCardStore } from '../lib/sharedAiCards'
 import { languagePackage } from '../../i18n/languages'
 import { replyLanguageKey, replyLanguageLine, resolveReplyLanguage, type ReplyLanguage, type ReplyLanguageChoice } from '../../companion/replyLanguage'
 
@@ -60,6 +63,8 @@ export interface RecapCache {
 export interface LabRecapDeps {
   prepared?: (request: LabRecapRequest) => Promise<LabRecapResponse | null>
   cache?: RecapCache | null
+  /** The durable shared store (lib/sharedAiCards.ts); defaults to AUDIO_BUCKET. */
+  store?: SharedCardStore | null
   /** Anthropic transport; defaults to fetch. */
   fetchAnthropic?: (payload: Record<string, unknown>, apiKey: string) => Promise<Response>
   createRetrieval?: typeof createBookRetrieval
@@ -291,6 +296,17 @@ export async function handleLabRecap(
       }
     } catch { /* a cache failure is never a user-facing failure */ }
   }
+  const cacheEntry = (payload: LabRecapResponse) => new Response(JSON.stringify(payload), {
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${RECAP_CACHE_TTL_SECONDS}` },
+  })
+  // The durable store: a summary written for any reader, in any datacenter.
+  const store = deps.store === undefined ? sharedCardStore(env) : deps.store
+  const storePath = sharedCardPath('recap', key)
+  const kept = await readSharedCard(store, storePath) as LabRecapResponse | null
+  if (kept && isUsableRecapSummary(kept.summary)) {
+    if (cache) ctx.waitUntil(cache.put(cacheKey, cacheEntry(kept)).catch(() => {}))
+    return jsonResponse({ ...kept, cached: true }, 200, request)
+  }
 
   const passage = buildRecapPassage({ chapter, throughParagraph, previous })
   const content = userMessage({ parsed, chapter, coverage, passage })
@@ -335,12 +351,8 @@ export async function handleLabRecap(
       version: RECAP_PROMPT_VERSION,
       cached: false,
     }
-    if (cache) {
-      const stored = new Response(JSON.stringify(payload), {
-        headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${RECAP_CACHE_TTL_SECONDS}` },
-      })
-      ctx.waitUntil(cache.put(cacheKey, stored).catch(() => {}))
-    }
+    if (cache) ctx.waitUntil(cache.put(cacheKey, cacheEntry(payload)).catch(() => {}))
+    writeSharedCard(store, ctx, storePath, payload)
     return jsonResponse(payload, 200, request)
   } catch {
     return jsonResponse({ error: 'Summary unavailable' }, 502, request)
