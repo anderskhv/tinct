@@ -7989,6 +7989,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   openChapterNotesRef.current = openChapterNotes
   // S6: The End's sheet after the last chapter in the margin reader (set below, read through the seam).
   const nrEndExtraRef = useRef<(chapterNumber: number | undefined) => ReactNode>(() => null)
+  const nrRibbonUpRef = useRef(false)
   const nrSeam = useMemo<NrSeam | null>(() => nr ? {
     layout: nrLayout,
     bookId: book.bookId || 'bible',
@@ -8018,10 +8019,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrRightHasHead = nrChapterOneOnRight || (openingOnRight && !!carriedEndingCurrent) || !!nextChapterOpening
   const nrLeftHasHead = !nrChapterOneOnRight && !(openingOnRight && carriedEndingCurrent) && isChapterFirstReadingPage(readingPage)
   const nrChapterName = (title: string) => nr ? nr.runningHeadName(title) : title
-  // S6: The End stands on the empty right-hand page facing the book's last text page (rule 15.10, N-54).
+  // S6: The End stands on the empty right-hand page facing the book's last text page (rule 15.10, N-54), once the reader
+  // turns on past that page (F301's turn). Before the turn the right-hand page stays empty and the chapter's end line
+  // stands (F242, the narration's end of the book).
   const nrLastChapter = !book.chaptersProvisional && book.chapters.length > 0 && nextLabChapter(book.chapters, book.chapterNumber) == null
-  const nrEndOnRight = !!nr && desktopSpread && !desktopCompareActive && !initialResolving && nrLastChapter && showChapterEnd
+  const nrEndRightReady = !!nr && desktopSpread && !desktopCompareActive && !initialResolving && nrLastChapter && showChapterEnd
     && !openingOnRight && !nextChapterOpening && !readingPages[readingPageIndex + 1]
+  const nrEndOnRight = nrEndRightReady && nrEndOpen
   const nrRightRunningHead = nextChapterOpening || nrEndOnRight ? null : nrChapterName(book.chapterTitle)
   // S6 (N-51, M-04): while the account's place is awaited, the device's own place is painted under a veil.
   const nrFinding = !!nr && initialResolving && book.paragraphs.length > 0 && !readerLoadError && !book.chaptersProvisional
@@ -8085,9 +8089,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Back from chapter 1's first page: the introduction's last page. On past the last page: The End.
   nrTurnBackRef.current = nrLibraryBook && !continuousReader && nrAtBookStart && !nrFrontShown
     ? () => { setNrFront({ mode: 'open', startAtEnd: true }); return true } : null
-  nrTurnPastEndRef.current = nr && showPhoneChrome && !continuousReader && nrLastChapter && !nrEndOnRight
+  nrTurnPastEndRef.current = nr && !continuousReader && nrLastChapter && !nrEndOpen && (showPhoneChrome || nrEndRightReady)
     ? () => { setNrEndOpen(true); return true } : null
-  useEffect(() => { if (nrEndOpen && (!nrLastChapter || continuousReader)) setNrEndOpen(false) }, [nrEndOpen, nrLastChapter, continuousReader])
+  // The End leaves with the last page: another chapter, the margin reader, or (on the spread) a turn back off it.
+  useEffect(() => {
+    if (nrEndOpen && (!nrLastChapter || continuousReader || (desktopSpread && !showPhoneChrome && !nrEndRightReady))) setNrEndOpen(false)
+  }, [nrEndOpen, nrLastChapter, continuousReader, desktopSpread, showPhoneChrome, nrEndRightReady])
   useEffect(() => {
     if (!nrEndOpen) return
     // The End takes the keys while it is in front: back returns to the last page, nothing turns on past it.
@@ -8106,14 +8113,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrSubtitle = nrOpening?.displaySubtitle(privateBook ? null : book.bookId) ?? null
   const nrFullTitle = nrSubtitle ? `${nrBookTitle}; ${nrSubtitle}` : nrBookTitle
   const nrEndPage = nrEndShown && nrOpening ? <nrOpening.NrEndPage
-    surface={showPhoneChrome || nrEndOpen ? 'page' : 'spread'}
+    surface={showPhoneChrome ? 'page' : 'spread'}
     fullTitle={nrFullTitle}
     source={{ bookId: book.bookId || 'bible', privateBook, chapters: book.chapters.length, signedIn, owner: signedIn ? (authUser?.id ?? null) : null }}
     onSummary={() => (showPhoneChrome ? openBookAction : openDesktopBookCard)('summary')}
     share={finishedCard ? { title: nrBookTitle, busy: finishedCard.busy, onShare: finishedCard.onShare } : null}
     onLibrary={nrLeave} /> : null
 
-  nrEndExtraRef.current = chapterNumber => nrEndSheetChapter != null && chapterNumber === nrEndSheetChapter && nrOpening ? <nrOpening.NrEndPage
+  // While the narration's ribbon stands at the book's end it is the end (F237, S5); The End's sheet follows once it is down.
+  nrEndExtraRef.current = chapterNumber => nrEndSheetChapter != null && chapterNumber === nrEndSheetChapter && nrOpening && !nrRibbonUpRef.current ? <nrOpening.NrEndPage
     surface="sheet" fullTitle={nrFullTitle}
     source={{ bookId: book.bookId || 'bible', privateBook, chapters: book.chapters.length, signedIn, owner: signedIn ? (authUser?.id ?? null) : null }}
     onSummary={() => openDesktopBookCard('summary')}
@@ -8218,6 +8226,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrRibbonUp = !!nr && !frontispieceVisible && (showPhoneChrome
     ? audioBarActive || (phoneBarPossible && !phoneAsk && nrRibbonLine)
     : desktopAudioBarActive || nrRibbonLine)
+  nrRibbonUpRef.current = nrRibbonUp
   // Where the ribbon lies: along the book's foot on the spread, under the sheet in the margin reader (measurements.md § 2).
   const [nrBookBox, setNrBookBox] = useState<{ left: number; width: number; bottom: number } | null>(null)
   const [nrSheetBox, setNrSheetBox] = useState<{ left: number; width: number } | null>(null)
