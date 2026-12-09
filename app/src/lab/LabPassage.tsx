@@ -1068,6 +1068,10 @@ export function LabPassage({
     const visibleHighlights = drag.comparison ? compareHighlights : highlights
     const savedHighlight = visibleHighlights.find(mark => mark.id === drag.highlightId && mark.chapterNumber === chapterNumber)
       ?? (drag.start ? highlightAt(visibleHighlights, chapterNumber, drag.start.paragraphIndex, drag.start.wordIndex) : undefined)
+    // New reader: a saved AI card's passage opens its card on a tap, as a saved mark does (R-110; F090), so a tap on it
+    // near the page's edge does not turn the page. Never with the switch off (no new reader, no AI passages).
+    const savedAiPassage = !!nrMarking && !drag.comparison && !!drag.start
+      && (nrAiAt.has(`${drag.start.paragraphIndex}:${drag.start.wordIndex}`) || nrInAi(drag.start.paragraphIndex, drag.start.wordIndex))
     // Precedence, decided once and used by everything below: a click or tap
     // that lands in a live page-turn zone turns the page and does nothing
     // else. It must never also open a word definition — one click cannot both
@@ -1076,6 +1080,7 @@ export function LabPassage({
     // mouse click on a word anywhere on the page still defines it.
     const tap = onPageTurn
       && !savedHighlight
+      && !savedAiPassage
       && labTapTurnAllowed(turnZones, drag.pointerType)
       && !selectingRange
       && !drag.selecting
@@ -1085,7 +1090,7 @@ export function LabPassage({
       && duration <= 500
       ? labTapPageDirection(event.clientX, surfaceRect.left, surfaceRect.width)
       : null
-    if (tap == null && (drag.pointerType === 'mouse' || savedHighlight) && !drag.selecting && drag.start && onSelectRange
+    if (tap == null && (drag.pointerType === 'mouse' || savedHighlight || savedAiPassage) && !drag.selecting && drag.start && onSelectRange
       && Math.abs(deltaX) < 3 && Math.abs(deltaY) < 3) {
       const range = buildHighlightRange(drag.comparison ? compareParagraphs : paragraphs, drag.start, drag.start)
       dragRef.current = null
