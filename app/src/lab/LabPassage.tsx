@@ -663,7 +663,6 @@ export function LabPassage({
   // The new reader (newReaderSeam.ts) names the book's text for its checks and later slices: a column of running
   // text, one paragraph. Null with the switch off: nothing is added.
   const newReader = useNewReaderSeam()
-  const nrText = newReader ? { 'data-testid': 'nr-text', 'data-compare': 'flow' } : null
   // The new reader numbers a poem's lines through the chapter (STATES.md F343): verse lines counted paragraph by
   // paragraph, as production lays them out (presentationLineRanges). Null for prose and with the switch off.
   const nrVerseStarts = useMemo(() => {
@@ -685,6 +684,8 @@ export function LabPassage({
     const index = starts.findIndex((at, k) => at <= start && (k === starts.length - 1 || starts[k + 1] > start))
     return index < 0 ? null : nrVerseStarts.before[paragraphIndex] + index + 1
   } : null
+  // A poem's column says so (`data-nr-line-numbers`), so its rule needs no :has() over every word of the column.
+  const nrText = newReader ? { 'data-testid': 'nr-text', 'data-compare': 'flow', ...(nrVerseStarts ? { 'data-nr-line-numbers': 'true' } : {}) } : null
   // On the phone the head stands inside the page's column, as on the spread: the column is the text block
   // (measurements.md "Phone upright", 338 × 627). The hidden measuring copies keep it above the column; neither the
   // column nor its stage starts a formatting context there (newReader/core/styles.css), so both lay out alike.

@@ -310,7 +310,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"], [data-nr-layout="phone"]) .nr-line-number { left: auto; right: calc(100% + 14px); text-align: right; }
 /* The page clips its text to the leaf; beside a poem it lets the line numbers stand in the margin and still clips above
    and below (the column is a grid item, so it keeps its own formatting context). */
-[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .lab-book-col:has(.nr-line-number) {
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .lab-book-col[data-nr-line-numbers] {
   overflow: visible;
   clip-path: inset(0 -64px);
 }
