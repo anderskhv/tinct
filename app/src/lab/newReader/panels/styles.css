@@ -191,6 +191,7 @@
 [data-new-reader="1"] .nr-c-nn.is-mine { color: var(--nr-ink-note); padding-left: 10px; box-shadow: inset 2px 0 0 var(--nr-note-entry-rule); }
 [data-new-reader="1"] .nr-c-nn.is-ai { color: var(--nr-meta); font-style: normal; font-size: 15px; }
 [data-new-reader="1"] .nr-c-ast { color: var(--nr-accent); margin-right: 6px; }
+[data-new-reader="1"] .nr-c-ast.is-spaced { margin-right: 2px; } /* a space follows it in the text (F134–F136) */
 [data-new-reader="1"] .nr-c-go { position: absolute; right: 28px; top: 10px; font: 400 13.5px var(--nr-font-book); color: var(--nr-meta); font-variant-numeric: oldstyle-nums; }
 
 /* Contents on the phone: the whole page under the bar (rule 7.6; F113) */
