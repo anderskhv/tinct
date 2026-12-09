@@ -710,3 +710,5 @@
   z-index: 232;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-min { font: 400 17px/17px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone { border-top: 3px solid var(--nr-note-mine-rule); padding-top: 10px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone :is(.nr-card-grip, .nr-card-number) { display: none; }

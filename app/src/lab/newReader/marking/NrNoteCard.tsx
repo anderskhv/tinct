@@ -134,12 +134,15 @@ export function NrNoteCard(props: NrNoteCardProps) {
 
   const run = (name: 'bold' | 'italic' | 'bullet') => () => editor.current?.command(name)
   const hold = (event: { preventDefault(): void }) => event.preventDefault()
-  return (
+  return (<>
+    {/* The phone's card dims page and bar under one scrim (rule 7.7); a press on it closes the card. */}
+    {props.layout === 'phone' && <div className="nr-scrim is-more" aria-hidden="true" onPointerDown={event => { event.preventDefault(); props.onClose() }} />}
     <div ref={ref} className={`nr-card nr-note-card is-${props.layout ?? 'spread'}${place?.above ? ' is-above' : ' is-below'}`} data-testid="nr-card" data-kind="note"
       data-compare={props.layout === 'phone' ? undefined : 'anchored'} data-anchor={props.markId} data-anchor-line={props.layout === 'margin' ? undefined : 'last'}
       role="dialog" aria-label={t('nr.note.label' as ReaderCopyKey)}
       style={{ left: place?.left ?? 0, top: place?.top ?? -9999, visibility: place ? undefined : 'hidden', ['--nr-arrow-x' as string]: `${place?.arrow ?? 40}px` }}>
       <i className="nr-card-arrow" aria-hidden="true" />
+      {props.layout === 'phone' && <div className="nr-mark-grab" aria-hidden="true" />}
       <div className="nr-card-head">
         <span className="nr-card-grip" data-testid="nr-card-grip" aria-hidden="true">⠿</span>
         {props.number !== null && <b className="nr-card-number" data-testid="nr-card-number">{props.number}</b>}
@@ -163,5 +166,5 @@ export function NrNoteCard(props: NrNoteCardProps) {
         </button>}
       </div>
     </div>
-  )
+  </>)
 }
