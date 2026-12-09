@@ -985,6 +985,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [nrChoice, setNrChoice] = useState<string[] | null>(null)
   // What opens a margin number's card (set where the numbers are drawn; the chooser's rows open through it).
   const nrOpenNumberRef = useRef<(id: string, part: number) => void>(() => {})
+  const nrOpenAiAtRef = useRef<(chapterNumber: number, paragraphIndex: number, word: number) => boolean>(() => false)
   const [nrUndo, setNrUndo] = useState<{ kind: 'note' | 'highlight'; at: number } | null>(null)
   const nrOpenNoteRef = useRef<(markId: string) => boolean>(() => false)
   const [desktopContinuationId, setDesktopContinuationId] = useState<string | null>(null)
@@ -4720,6 +4721,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (initialResolving || frontispieceVisible || phoneAskOpen) return
     // New reader: a click on a passage that has a note opens its card, like a click on its number (R-026).
     if (nr && intent === 'lookup' && highlightId && nrOpenNoteRef.current(highlightId)) return
+    if (nr && intent === 'lookup' && !highlightId && nrOpenAiAtRef.current(context?.chapterNumber ?? book.chapterNumber, range.paragraphIndex, range.fromWord)) return
     const selectedChapter = context?.chapterNumber ?? book.chapterNumber
     const comparison = side === 'compare' || mobileCompareActive
     const editionKey = comparison ? prefs.compareEdition : prefs.primaryEdition
@@ -6977,18 +6979,25 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return chapters.flatMap(chapter => nrMarking.numberMarks(all.filter(item => item.chapterNumber === chapter)))
   })() : []
   const nrRemoved = (kind: 'note' | 'highlight') => setNrUndo({ kind, at: Date.now() })
-  nrOpenNoteRef.current = markId => {
-    const mark = nrMarking ? highlightsApi.allHighlights.find(item => item.id === markId) : undefined
+  // A note's card opens from its number, its line in the notes column or its passage, in every layout (rule 5.6; R-026,
+  // R-110): the new reader's note card. A saved AI card's opens through the same door (slice S4 adds that branch).
+  const nrOpenMarkAt = (id: string, part: number, toggle = true): boolean => {
+    setNrChoice(null)
+    const mark = nrMarking ? highlightsApi.allHighlights.find(item => item.id === id) : undefined
     if (!mark || !nrMarking?.isNoteMark(mark)) return false
-    if (nrPaged) { setSelectionPopup(null); setNrNoteOpen({ id: mark.id, part: 0 }); return true }
-    if (marginPhone) {
-      const passage: PhonePassage = { text: mark.text || '', paragraphIndex: mark.paragraphIndex, chapterNumber: mark.chapterNumber, chapterLabel: book.chapterLabel, editionKey: mark.editionKey || readerEditionKey, paragraphs: book.paragraphs, ranges: [{ chapterNumber: mark.chapterNumber, range: mark }] }
-      setSelectionPopup(null)
-      setPhoneNote(mark.note || '')
-      openPhoneCard({ kind: 'note', passage, highlightId: mark.id, created: false })
-      return true
-    }
-    return false
+    setSelectionPopup(null)
+    setNrNoteOpen(current => toggle && current?.id === id && current.part === part ? null : { id, part })
+    return true
+  }
+  nrOpenNumberRef.current = (id, part) => { nrOpenMarkAt(id, part) }
+  nrOpenNoteRef.current = markId => nrOpenMarkAt(markId, 0, false)
+  // A click on a saved AI card's passage opens its card, as its number does (R-110).
+  nrOpenAiAtRef.current = (chapterNumber, paragraphIndex, word) => {
+    const anchor = nrAiAnchors.find(item => item.chapterNumber === chapterNumber && (paragraphIndex > item.paragraphIndex || (paragraphIndex === item.paragraphIndex && word >= item.fromWord))
+      && (paragraphIndex < item.endParagraphIndex || (paragraphIndex === item.endParagraphIndex && word < item.toWord)))
+    if (!anchor) return false
+    nrOpenNumberRef.current(anchor.id, 0)
+    return true
   }
   const nrOpenNote = nrNoteOpen ? highlightsApi.allHighlights.find(mark => mark.id === nrNoteOpen.id) : undefined
   // The undo line stands in the foot's place (spread, phone) or at the foot of the margin reader's sheet (R-111).
@@ -9451,16 +9460,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         return <NrMarginNumbers items={nrNumbered} chapterNumber={book.chapterNumber} layoutKey={`${readingPageIndex}:${nrLayout}:${readingFontSize}:${book.paragraphs.length}`}
           openId={nrNoteOpen?.id ?? null}
           onChoose={ids => { setSelectionPopup(null); setNrNoteOpen(null); setNrChoice(current => current && current.join() === ids.join() ? null : ids) }}
-          onOpen={(nrOpenNumberRef.current = (id, part) => {
-            setNrChoice(null)
-            if (nrNoteMarks.some(mark => mark.id === id)) { setSelectionPopup(null); setNrNoteOpen(current => current?.id === id && current.part === part ? null : { id, part }) }
-          })} />
+          onOpen={(id, part) => nrOpenNumberRef.current(id, part)} />
       })()}
-      {nrPaged && nrMarking && nrNoteOpen && nrOpenNote && (() => {
+      {nrMarking && nrNoteOpen && nrOpenNote && (() => {
         const NrNoteCard = nrMarking.NrNoteCard
-        const numbered = nrMarking.numberMarks(nrNumbered)
+        const numbered = continuousReader ? nrMarginNoteItems : nrMarking.numberMarks(nrNumbered)
         const mark = nrOpenNote
         return <NrNoteCard key={mark.id} markId={mark.id} part={nrNoteOpen.part}
+          layout={showPhoneChrome ? 'phone' : continuousReader ? 'margin' : 'spread'}
           number={numbered.find(item => item.id === mark.id)?.number ?? null}
           value={mark.note || ''} paragraphIndex={mark.paragraphIndex} fromWord={mark.fromWord} endParagraphIndex={mark.endParagraphIndex} toWord={mark.toWord}
           chapterNumber={mark.chapterNumber}
@@ -9492,10 +9499,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {nrMarking && continuousReader && nrMarginNoteItems.length > 0 && (() => {
         const NrMarginNotes = nrMarking.NrMarginNotes
         return <NrMarginNotes items={nrMarginNoteItems} bare={nrLayout === 'sideways'} openId={nrNoteOpen?.id ?? null} onOpen={id => {
-          // A note opens its own card (production's), a saved AI card its card in the rail.
-          if (nrMarginNoteItems.some(item => item.id === id && item.kind === 'note')) { openNoteRef.current(id); return }
-          const conversation = ask.conversations.find(item => item.card?.id === id)
-          if (conversation) toggleMarginRef.current(conversation.id)
+          // A note opens its card beside the column; a saved AI card through the same door as its number.
+          if (nrOpenMarkAt(id, 0)) return
+          nrOpenNumberRef.current(id, 0)
         }} />
       })()}
       {continuousReader && nrUndoLine}

@@ -694,3 +694,19 @@
   /* !important: production's word paints its own (empty) background image over every word. */
   background-image: linear-gradient(transparent 90%, var(--nr-note-ai-underline) 90%, var(--nr-note-ai-underline) 96%, transparent 96%) !important;
 }
+
+/* The note card in the margin reader's notes column (F079) and as the phone's bottom card (F081). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin { width: 290px; padding: 13px 16px 12px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin .nr-card-arrow,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone .nr-card-arrow { display: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone {
+  left: 0 !important;
+  right: 0;
+  width: auto;
+  padding: 16px 22px 24px;
+  border-radius: var(--nr-r-sheet-answer) var(--nr-r-sheet-answer) 0 0;
+  background: var(--nr-sheet);
+  box-shadow: var(--nr-sh-sheet);
+  z-index: 232;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-min { font: 400 17px/17px var(--nr-font-ui); color: var(--nr-meta); }

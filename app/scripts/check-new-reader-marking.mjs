@@ -84,7 +84,7 @@ for (const layout of LAYOUTS) {
     await page.click('[data-testid="nr-selection-remove"]')
     await page.waitForTimeout(300)
     ok(`${layout.name}: Remove takes it away at once`, (await stored(page)).length === 0 && await page.locator('[data-testid="nr-mark"]').count() === 0)
-    const line = await page.locator('[data-testid="nr-notice"][data-notice="undo"]').innerText().catch(() => '')
+    const line = await page.locator('[data-testid="nr-notice"][data-notice="removed"]').innerText().catch(() => '')
     ok(`${layout.name}: "highlight removed · undo" shows`, line.replace(/\s+/g, ' ').trim() === 'highlight removed · undo', line)
     await page.click('[data-testid="nr-notice-action"]').catch(() => {})
     await page.waitForTimeout(400)

@@ -14,6 +14,9 @@ import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 
 export interface NrNoteCardProps {
+  /** Where it opens: under its passage on the spread; in the notes column of the margin reader (F079: 14px inside the
+   * column, 290px wide, 15px above the passage's first line); as a bottom card on the phone (F081). */
+  layout?: 'spread' | 'margin' | 'phone'
   markId: string
   number: number | null
   value: string
@@ -84,6 +87,12 @@ export function NrNoteCard(props: NrNoteCardProps) {
       const lines = part.words.flatMap(word => Array.from(word.getClientRects())).filter(rect => rect.width && rect.height)
       if (!lines.length) { setPlace(null); return }
       const first = lines[0], last = lines[lines.length - 1]
+      if (props.layout === 'phone') { setPlace({ left: 0, top: window.innerHeight - card.offsetHeight, above: false, arrow: 40 }); return }
+      if (props.layout === 'margin') {
+        const sheet = (part.words[0].closest('[data-testid="nr-sheet"]') ?? part.column).getBoundingClientRect()
+        setPlace({ left: sheet.right + 30 + 14, top: first.top - 15, above: false, arrow: 40 })
+        return
+      }
       const column = part.column.getBoundingClientRect()
       // The page the passage is on: the leaf under the column (the pages are drawn apart from the text).
       const middle = column.left + column.width / 2
@@ -105,7 +114,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
     const observer = typeof ResizeObserver === 'function' && ref.current ? new ResizeObserver(schedule) : null
     if (ref.current) observer?.observe(ref.current)
     return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); observer?.disconnect() }
-  }, [props.markId, props.part, props.paragraphIndex, props.fromWord, props.endParagraphIndex, props.toWord])
+  }, [props.markId, props.part, props.paragraphIndex, props.fromWord, props.endParagraphIndex, props.toWord, props.layout])
 
   // While a card is open the rest of the spread dims (rule 5.6, M-15; "a card" names your note too). The root says so;
   // the fade itself is one rule for every card (styles.css here, ai/cards/cards.css for S4's cards).
@@ -126,8 +135,9 @@ export function NrNoteCard(props: NrNoteCardProps) {
   const run = (name: 'bold' | 'italic' | 'bullet') => () => editor.current?.command(name)
   const hold = (event: { preventDefault(): void }) => event.preventDefault()
   return (
-    <div ref={ref} className={`nr-card nr-note-card${place?.above ? ' is-above' : ' is-below'}`} data-testid="nr-card" data-kind="note"
-      data-compare="anchored" data-anchor={props.markId} data-anchor-line="last" role="dialog" aria-label={t('nr.note.label' as ReaderCopyKey)}
+    <div ref={ref} className={`nr-card nr-note-card is-${props.layout ?? 'spread'}${place?.above ? ' is-above' : ' is-below'}`} data-testid="nr-card" data-kind="note"
+      data-compare={props.layout === 'phone' ? undefined : 'anchored'} data-anchor={props.markId} data-anchor-line={props.layout === 'margin' ? undefined : 'last'}
+      role="dialog" aria-label={t('nr.note.label' as ReaderCopyKey)}
       style={{ left: place?.left ?? 0, top: place?.top ?? -9999, visibility: place ? undefined : 'hidden', ['--nr-arrow-x' as string]: `${place?.arrow ?? 40}px` }}>
       <i className="nr-card-arrow" aria-hidden="true" />
       <div className="nr-card-head">
@@ -135,9 +145,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
         {props.number !== null && <b className="nr-card-number" data-testid="nr-card-number">{props.number}</b>}
         <span className="nr-card-label" data-testid="nr-card-label">{t('nr.note.label' as ReaderCopyKey)}</span>
         <span className="nr-card-tools">
-          <button type="button" className="nr-card-icon" data-testid="nr-card-minimise" aria-label={t('rail.minimise')} title={t('rail.minimise')} onClick={props.onClose}>
-            <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 9h8" /></svg>
-          </button>
+          <button type="button" className="nr-card-icon nr-card-min" data-testid="nr-card-minimise" aria-label={t('rail.minimise')} title={t('rail.minimise')} onClick={props.onClose}>–</button>
           <button type="button" className="nr-card-icon" data-testid="nr-card-remove" aria-label={t('card.deleteNote')} title={t('card.deleteNote')} onClick={props.onDelete}>
             <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 5h11M7.2 5V3.4h3.6V5M5 5l.8 9.6h6.4L13 5" /></svg>
           </button>
