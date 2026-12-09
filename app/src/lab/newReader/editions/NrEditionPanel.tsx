@@ -83,7 +83,7 @@ export function NrEditionPanel({ bookId, editions, current, onChoose, onSideBySi
   const name = (edition: NrEditionLike) => nrEditionTitle(edition, t, bookId === 'bible')
   if (x == null) return null
   return <>
-    <div className="nr-scrim is-panel" data-testid="nr-scrim" aria-hidden="true" onPointerDown={event => { event.preventDefault(); onClose() }} />
+    <div className="nr-scrim is-edition" data-testid="nr-scrim" aria-hidden="true" onPointerDown={event => { event.preventDefault(); onClose() }} />
     <NrPanelShell panel="edition" x={x} width={PANEL_WIDTH} windowWidth={width} label={t('top.edition')}>
       <div className="nr-edition-panel" ref={panelRef}>
         {shown.map(edition => {

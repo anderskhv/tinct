@@ -2,15 +2,18 @@
    reference search, its translations), loaded after the first page with `./later.ts` (S1's V2 and V3). */
 
 /* ── The edition panel (STATES.md F295; the owner's ruling of 9 Dec 2026, mock C3: sentence case, no dots) ─────────────────────────────────────────── */
-[data-new-reader="1"] .nr-scrim.is-panel {
+/* The edition panel hangs from the bar like the t menu, so its scrim is the hanging panel's (measurements.md "Scrim
+   behind a hanging panel (lite)": F155 on the margin layout, F156 on the spread; F295). */
+[data-new-reader="1"] .nr-scrim.is-edition {
   position: fixed;
   left: 0;
   right: 0;
   top: var(--nr-header-h);
   bottom: 0;
   z-index: 39;
-  background: var(--nr-scrim-panel);
+  background: var(--nr-scrim-menu);
 }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-scrim.is-edition { background: rgba(10,10,8,.2); }
 [data-new-reader="1"] .nr-edition-panel { padding: 6px 24px 8px; font: 400 15px / 1.4 var(--nr-font-ui); }
 [data-new-reader="1"] .lab[data-new-reader="1"] button.nr-edition-row {
   appearance: none;
@@ -176,6 +179,9 @@
 [data-new-reader="1"] .nr-bv-row.is-missing .nr-bv-label { color: var(--nr-meta); opacity: .7; }
 [data-new-reader="1"] .nr-bv-missing { margin-left: auto; font: italic 400 13.5px var(--nr-font-book); color: var(--nr-meta); white-space: nowrap; }
 [data-new-reader="1"] .nr-bv-missing + .nr-s-tick { margin-left: 12px; }
+/* On the phone a long name turns onto a second line rather than losing its end (F294). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-bv-label { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-bv .nr-bv-row { padding-top: 9.25px; padding-bottom: 9.25px; }
 
 /* ── Compare: left page, right page, Cancel and Compare (the owner's ruling of 9 Dec 2026, mock D2) ── */
 [data-new-reader="1"] .nr-cmp { padding: 4px 0 6px; font: 400 15px / 1.4 var(--nr-font-ui); color: var(--nr-ink); }

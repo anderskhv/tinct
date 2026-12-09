@@ -36,7 +36,7 @@ The compare script must not fail a frame for a difference listed here. `build/CO
 | F022 | "∨" after the chapter in the dimmed header | The dimmed header shows only "Moby-Dick · Chapter 1 — Loomings" | 5.4 |
 | F147, F149, F151, F156, F158, F160, F162, F164, F167, F169, F172, F174, F177, F183–F187, F193–F195, F197–F203, F209–F211, F250, F256, F258, F259, F278, F279, F284, F285, F293, F295, F315, F326 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | 5.8 |
 | F117–F123, F132 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | 9.1 |
-| F177, F293, F294 | The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title) | The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294) | `states/STATES.md` (the fixture) |
+| F177, F293, F294 | The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title) | The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294), Tobit's half-title on the spread's left-hand page (N-58). F293 and F294 are compared `structural`, as F177 is: the page differs over most of the picture | `states/STATES.md` (the fixture) |
 | F293, F294 | Rows "World English Bible, Catholic" and "King James Version" | Production's edition labels: "World English Bible, Catholic Edition", "King James Version (1611)" | `README.md` § 4 (production stands) |
 | F258, F260 | Talk heading "Connection lost" | Production's "Disconnected" | 12.1 |
 | F264 | Ribbon "audio could not start · try again" | Production's words: "audio couldn’t start · retry" | 13.9 |

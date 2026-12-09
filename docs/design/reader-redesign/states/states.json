@@ -31903,7 +31903,7 @@
     },
     {
      "shows": "The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title)",
-     "build": "The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294)",
+     "build": "The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294), Tobit's half-title on the spread's left-hand page (N-58). F293 and F294 are compared `structural`, as F177 is: the page differs over most of the picture",
      "rule": "`../states/STATES.md` (the fixture)"
     },
     {
@@ -48449,7 +48449,7 @@
    "fixture": {
     "id": "F290",
     "book": "bible",
-    "chapter": 929,
+    "chapter": 930,
     "edition": "bsb-en",
     "layout": "spread",
     "theme": "book",
@@ -48468,8 +48468,18 @@
       "folio": 1286
      },
      "place": {
-      "paragraph": 3
-     }
+      "paragraph": 0
+     },
+     "steps": [
+      {
+       "do": "key",
+       "key": "ArrowLeft"
+      },
+      {
+       "do": "wait",
+       "ms": 1500
+      }
+     ]
     }
    },
    "component_state": {
@@ -48707,7 +48717,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-bib-missing-d",
    "caption": "Tobit: only some translations",
    "section": "bible",
@@ -48864,7 +48874,7 @@
     },
     {
      "shows": "The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title)",
-     "build": "The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294)",
+     "build": "The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294), Tobit's half-title on the spread's left-hand page (N-58). F293 and F294 are compared `structural`, as F177 is: the page differs over most of the picture",
      "rule": "`../states/STATES.md` (the fixture)"
     },
     {
@@ -48884,7 +48894,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-bib-missing-p",
    "caption": "Phone",
    "section": "bible",
@@ -49032,7 +49042,7 @@
    "errata": [
     {
      "shows": "The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title)",
-     "build": "The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294)",
+     "build": "The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294), Tobit's half-title on the spread's left-hand page (N-58). F293 and F294 are compared `structural`, as F177 is: the page differs over most of the picture",
      "rule": "`../states/STATES.md` (the fixture)"
     },
     {

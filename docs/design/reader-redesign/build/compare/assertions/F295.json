@@ -29,7 +29,7 @@
     {"name": "no promise line (the owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295, rule 15.6), mock C3)", "selector": "[data-testid=\"nr-edition-note\"]", "count": 0},
     {"name": "read both side by side, in the book's ink (the owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295, rule 15.6))", "selector": "[data-testid=\"nr-edition-both\"]", "text": "Read both side by side", "style": {"color": "token:nr-ink"}},
     {"name": "no Danish (owner ruling keeps the Danish interface; no Danish edition here)", "selector": "[data-testid=\"nr-edition-row\"][data-edition=\"modern-da\"]", "count": 0},
-    {"name": "the scrim over the page (rule 9.3)", "selector": "[data-testid=\"nr-scrim\"]", "style": {"background-color": "token:nr-scrim-panel"}},
+    {"name": "the scrim over the page: the hanging panel's on the spread (rule 9.3; measurements.md, F156)", "selector": "[data-testid=\"nr-scrim\"]", "style": {"background-color": "rgba(10, 10, 8, 0.2)"}},
     {"name": "progress stays", "selector": "[data-testid=\"nr-progress\"]", "text": "14% of chapter"},
     {"name": "book text face and size (rule 2.1, 2.9)", "selector": "[data-testid=\"nr-text\"]", "style": {"font-family~": "EB Garamond", "font-size": "token:nr-text-spread-size"}},
     {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
@@ -40,6 +40,8 @@
     {"name": "the bar takes the panel colour while it is open (rule 9.2c)", "selector": "[data-testid=\"nr-header\"]", "style": {"background-color": "token:nr-panel"}}
   ],
   "accept": [
-    {"rect": [690, 72, 301, 230], "reason": "the owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295, rule 15.6): the panel's rows in sentence case without dots or the promise line, and the line Read both side by side; the picture draws the old rows"}
+    {"rect": [690, 72, 301, 230], "reason": "the owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295, rule 15.6): the panel's rows in sentence case without dots or the promise line, and the line Read both side by side; the picture draws the old rows"},
+    {"rect": [756, 8, 176, 44], "reason": "erratum F295 (rule 9.1): the header is F020's with ∧ in place of ∨ while the edition panel is open; the picture draws the edition part in an older setting"},
+    {"rect": [640, 846, 160, 30], "reason": "erratum F295 and the others of rule 5.8: the line under the book stays (\"14% of chapter\") while a panel is open; the picture leaves it out"}
   ]
 }

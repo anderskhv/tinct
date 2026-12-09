@@ -5,8 +5,8 @@
     {"name": "theme", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-theme": "book"}},
     {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 1440, "height": 56}},
     {"name": "back arrow", "selector": "[data-testid=\"nr-header-back\"]", "text": "←", "box": {"x": 30, "y": 16, "width": 19, "height": 24}},
-    {"name": "book title in the top bar", "selector": "[data-testid=\"nr-header-title\"]", "text": "Moby-Dick", "box": {"x": 548.5, "y": 17, "width": 78.75, "height": 22}},
-    {"name": "chapter in the top bar", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Chapter 1 — Loomings", "box": {"x": 650.5, "y": 17.5, "width": 138.5, "height": 21}},
+    {"name": "book title in the top bar", "selector": "[data-testid=\"nr-header-title\"]", "text": "Moby-Dick", "box": {"x": 599.75, "y": 17, "width": 78.75, "height": 22}},
+    {"name": "chapter in the top bar", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Chapter 1 — Loomings", "box": {"x": 701.75, "y": 17.5, "width": 138.5, "height": 21}},
     {"name": "the book", "selector": "[data-testid=\"nr-book\"]", "box": {"x": 64, "y": 97, "width": 1312, "height": 720}},
     {"name": "left page", "selector": "[data-testid=\"nr-page-left\"]", "box": {"x": 64, "y": 97, "width": 656, "height": 720}},
     {"name": "right page", "selector": "[data-testid=\"nr-page-right\"]", "box": {"x": 720, "y": 97, "width": 656, "height": 720}},
@@ -29,11 +29,13 @@
     {"name": "book text face and size (rule 2.1, 2.9)", "selector": "[data-testid=\"nr-text\"]", "style": {"font-family~": "EB Garamond", "font-size": "token:nr-text-spread-size"}},
     {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
     {"name": "the header is as high as the token says", "selector": "[data-testid=\"nr-header\"]", "style": {"height": "token:nr-header-h"}},
-    {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
-    {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"}
+    {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}}
   ],
   "accept": [
     {"rect": [64, 133, 656, 18], "reason": "the owner's ruling of 9 Dec 2026 (Q-S7-22): the main edition stands on the left, and outside Shakespeare the main edition is Modern English: the picture labels the left page original, the build labels it modern english · ai"},
-    {"rect": [720, 133, 656, 18], "reason": "the owner's ruling of 9 Dec 2026 (Q-S7-22): the main edition stands on the left, and outside Shakespeare the main edition is Modern English: the picture labels the right page modern english, the build labels it original · 1851"}
+    {"rect": [720, 133, 656, 18], "reason": "the owner's ruling of 9 Dec 2026 (Q-S7-22): the main edition stands on the left, and outside Shakespeare the main edition is Modern English: the picture labels the right page modern english, the build labels it original · 1851"},
+    {"rect": [530, 8, 380, 44], "reason": "erratum F328 (NEW-BEHAVIOUR N-66): the free-mode header has no edition part and no \"· compare ∨\"; the string that remains is centred as a whole"},
+    {"rect": [1150, 8, 240, 44], "reason": "erratum F328 (NEW-BEHAVIOUR N-66): the free-mode switch \"original · modern · both\" with \"both\" underlined stands before the t"},
+    {"rect": [688, 160, 64, 600], "reason": "the owner's ruling of 9 Dec 2026 (Q-S7-22): with the main edition on the left the pages swap, so the ¶ marks either side of the fold stand at the other edition's paragraph starts"}
   ]
 }

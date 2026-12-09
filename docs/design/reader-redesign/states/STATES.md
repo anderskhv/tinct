@@ -59,8 +59,8 @@ How each frame is compared:
 
 | `compare` | Frames |
 |---|---|
-| `pixel` | 305 |
-| `structural` | 37: F008, F023, F048, F058, F059, F130, F137, F138, F167, F177, F189, F196, F203, F238, F240–F243, F257, F272, F286, F287, F289, F298–F300, F305, F326, F333–F337, F339, F343, F348, F349 |
+| `pixel` | 303 |
+| `structural` | 39: F008, F023, F048, F058, F059, F130, F137, F138, F167, F177, F189, F196, F203, F238, F240–F243, F257, F272, F286, F287, F289, F293, F294, F298–F300, F305, F326, F333–F337, F339, F343, F348, F349 |
 | `manual` | 9: F001, F003, F074–F076, F100, F346, F350, F351 |
 
 The owner's sample (`owner_sample`): twelve frames per slice that the owner looks at on the committed contact sheet ([`../build/COMPARE.md`](../build/COMPARE.md) § 7).
@@ -192,7 +192,7 @@ Every key is defined in STATE-PAGE.md § 3. This table says which frames use it.
 | `reducedMotion` | 1: F305 |
 | `routes` | 6: F131, F210, F255, F272–F274 |
 | `scroll` | 43: F018, F019, F026, F027, F039, F045, F052, F060, F064, F079, F086, F089, F092, F096, F104, F105, F109, F111, F114, F117–F121, F128, F131, F132, F134, F137, F139, F141, F182, F234–F237, F253, F276, F282, F291, F302, F311, F313 |
-| `steps` | 268: F002, F004–F016, F023, F027, F028, F033, F036, F042, F043, F048–F050, F054–F057, F059, F060, F062–F068, F070–F072, F077–F079, F081–F097, F099, F102–F272, F274–F286, F293–F296, F298–F301, F303–F305, F308–F315, F326, F335–F337 |
+| `steps` | 269: F002, F004–F016, F023, F027, F028, F033, F036, F042, F043, F048–F050, F054–F057, F059, F060, F062–F068, F070–F072, F077–F079, F081–F097, F099, F102–F272, F274–F286, F290, F293–F296, F298–F301, F303–F305, F308–F315, F326, F335–F337 |
 | `talk` | 20: F180, F185, F190, F198–F208, F258–F261, F279, F280 |
 | `text` | 5: F332, F333, F335–F337 |
 
@@ -11671,7 +11671,7 @@ Caption on the board: Advanced: verse lines or flowing text
 | The frame shows | Build | Rule |
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
-| The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title) | The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294) | `../states/STATES.md` (the fixture) |
+| The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title) | The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294), Tobit's half-title on the spread's left-hand page (N-58). F293 and F294 are compared `structural`, as F177 is: the page differs over most of the picture | `../states/STATES.md` (the fixture) |
 | Edition part "· original · 1851 ∨" on Hamlet (F177); "· original ∨" on The Brothers Karamazov (F342) and on every small header of the two boards (F350, F351) | Style · year from the registry label (`app/src/data/bookRegistry.ts`). Hamlet: "original" (the label "Original Text" has no year). The Brothers Karamazov: "garnett · 1912". On the boards: Moby-Dick "original · 1851", Frankenstein "original · 1831", Pride and Prejudice "original · 1813", The Odyssey "butler · 1900", Crime and Punishment "garnett · 1914", The Bible "Berean Standard" | rule 15.6a, 9.1 |
 | The page dimmed behind the Advanced panel (F177) and the Appearance panel (F326) | Appearance, Advanced and Font do not dim the page. The frame is compared `structural` | rule 9.3 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
@@ -19024,7 +19024,7 @@ Caption on the board: Malachi ends; Matthew begins
 **Fixture.**
 
 ```json
-{"id": "F290", "book": "bible", "chapter": 929, "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"cloth": {"top": "#4c1a19", "bottom": "#3f1516"}, "pagination": {"chapterPercent": 100, "folio": 1286}, "place": {"paragraph": 3}}}
+{"id": "F290", "book": "bible", "chapter": 930, "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"cloth": {"top": "#4c1a19", "bottom": "#3f1516"}, "pagination": {"chapterPercent": 100, "folio": 1286}, "place": {"paragraph": 0}, "steps": [{"do": "key", "key": "ArrowLeft"}, {"do": "wait", "ms": 1500}]}}
 ```
 - `cloth` is the colour the frame was drawn with; the table in ../build/data/cloth/cloth.json is what the app uses (../build/DATA.md § 2).
 - The place is the last paragraph of the chapter (Revelation 22 has four paragraphs in this edition).
@@ -19165,7 +19165,7 @@ Caption on the board: Psalm 23, phone
 <a id="f293"></a>
 ### F293 — r8-bib-missing-d
 
-[picture](../frames/13-bible/F293-r8-bib-missing-d.png) · desktop 1440x900 · two-page spread · theme Book · edition webc-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/13-bible/F293-r8-bib-missing-d.png) · desktop 1440x900 · two-page spread · theme Book · edition webc-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Tobit: only some translations
 
@@ -19176,7 +19176,7 @@ Caption on the board: Tobit: only some translations
 | The frame shows | Build | Rule |
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
-| The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title) | The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294) | `../states/STATES.md` (the fixture) |
+| The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title) | The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294), Tobit's half-title on the spread's left-hand page (N-58). F293 and F294 are compared `structural`, as F177 is: the page differs over most of the picture | `../states/STATES.md` (the fixture) |
 | Rows "World English Bible, Catholic" and "King James Version" | Production's edition labels: "World English Bible, Catholic Edition", "King James Version (1611)" | `../README.md` § 4 (production stands) |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -19233,7 +19233,7 @@ Caption on the board: Tobit: only some translations
 <a id="f294"></a>
 ### F294 — r8-bib-missing-p
 
-[picture](../frames/13-bible/F294-r8-bib-missing-p.png) · phone 390x844 · phone · theme Book · edition webc-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/13-bible/F294-r8-bib-missing-p.png) · phone 390x844 · phone · theme Book · edition webc-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Phone
 
@@ -19243,7 +19243,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title) | The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294) | `../states/STATES.md` (the fixture) |
+| The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title) | The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294), Tobit's half-title on the spread's left-hand page (N-58). F293 and F294 are compared `structural`, as F177 is: the page differs over most of the picture | `../states/STATES.md` (the fixture) |
 | Rows "World English Bible, Catholic" and "King James Version" | Production's edition labels: "World English Bible, Catholic Edition", "King James Version (1611)" | `../README.md` § 4 (production stands) |
 
 **Code.**
