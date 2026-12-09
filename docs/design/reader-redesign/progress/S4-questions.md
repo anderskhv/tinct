@@ -175,6 +175,14 @@ Entries for `QUESTIONS.md`, to be merged at release. Format as `QUESTIONS.md`. P
 - Why: README § 5; DESIGN-RULES 17.5 and D-142 as written; the frames judged in S4.
 - Cost to change later: small
 
+## Q-S4-39 — A flaky switch-off check that is older than S4 (owner item)
+- Slice / frames: none (CI `reader-panels`, `check-free-mode-t-menu.mjs`)
+- What was unclear: "desktop Both: Summarize this chapter shows its card, counted once" failed once in CI on this PR (a rerun passed), and it tests the switch-off reader.
+- What I found: the failure is not new. Same machine, same build steps, runs interleaved: origin/main 9e001b3b15 failed 3 of 6, this branch 4bee43b856 failed 2 of 6, always this one check. The check reads the card's text as soon as its first beat appears. In failing runs the card read only "Summary · Book 3 ×"; the request count (1) and the free-action count (1) were right every time. One run also failed the phone's "Summarize this chapter shows the chapter's summary on screen" the same way.
+- What I chose: no change on this branch. A separate PR against main, #989 (`ci/free-mode-summary-wait`, not merged), waits for the summary's own words before the unchanged checks. With it the check passed 8 of 8 (4 on main's build, 4 on this branch's build).
+- Owner: merge #989 when convenient (test-only), or say how to treat this check in the meantime.
+- Cost to change later: small
+
 # Part b's questions (from S4b-questions.md)
 
 ## Q-S4b-1 — Owner rulings carried: bundled releases, Danish
