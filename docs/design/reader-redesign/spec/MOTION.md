@@ -517,7 +517,7 @@ Frames: F220 m-A-book-pause-42, F222 s-A-book-pause-50, F224 p-A-book-pause-45 (
 | Pause (ribbon ‖) | Nothing changes on the page: the trail stays grey, the wash stays on the word where the voice stopped. The ribbon's ‖ becomes ▶ in `0 ms` |
 | Resume | The voice continues from that word; no motion |
 | Stop (header ■, or the ribbon closing) | The wash leaves in `160 ms`; all grey text returns to ink in `280 ms` `ease` (the same transitions, M-21); the ribbon leaves (M-23) |
-| The reader taps a word while the voice plays | The voice moves there (**keep production** `seekAudioToWord`, `app/src/lab/LabApp.tsx:3121`); words before it turn grey and words after it turn ink with the same `280 ms` transition |
+| The reader taps a word while the voice plays | The voice moves there (**keep production** `seekAudioToWord`, `app/src/lab/LabApp.tsx:3121`); words before it turn grey and words after it turn ink with the same `280 ms` transition. On the spread the pages do not move: a word on either page keeps the spread exactly as it is (owner ruling 9 Dec 2026 (owner round 1), item 14; DESIGN-RULES 13.5a) |
 | A page turn or a chapter change by the voice | The new page's words start as "not yet read"; no transition on arrival |
 | Seeking with the skip buttons | Trail and wash jump to the new word; the `280 ms` / `160 ms` transitions apply |
 
