@@ -513,3 +513,18 @@
 [data-new-reader="1"] .nr-bs-foot { margin: 14px 0 0; font: italic 400 14px var(--nr-font-book); color: var(--nr-meta); }
 [data-new-reader="1"] .nr-c.is-phone .nr-bs-row { height: 34px; line-height: 34px; font-size: 16.5px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-bs-verse { padding: 8px 0; font-size: 15.5px; }
+
+/* ── S7's rows in S2's settings panels ── */
+/* Compare greyed for two versions that cannot be compared, its reason at the foot (F326). */
+[data-new-reader="1"] .nr-s-row.is-layout.is-off { opacity: .45; cursor: default; }
+[data-new-reader="1"] .nr-s-note { margin: 14px 0 0; font: italic 400 14.5px/1.4 var(--nr-font-book); color: var(--nr-meta); }
+/* A play's layout in Advanced (F177). */
+[data-new-reader="1"] .nr-s-plays .nr-s-row.is-option { min-height: 44px; }
+[data-new-reader="1"] .nr-s-plays .nr-s-row.is-option[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: var(--nr-accent); font-size: 16px; }
+/* The Bible's translations (F293, F294): registry names in small caps, a missing book in one quiet line. */
+[data-new-reader="1"] .nr-bv .nr-bv-row { min-height: 46px; gap: 12px; }
+[data-new-reader="1"] .nr-bv-label { flex: 0 1 auto; min-width: 0; font: 400 15.5px var(--nr-font-book); letter-spacing: .1em; font-variant: small-caps; color: var(--nr-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-new-reader="1"] .nr-bv-row.is-missing { cursor: default; }
+[data-new-reader="1"] .nr-bv-row.is-missing .nr-bv-label { color: var(--nr-meta); opacity: .7; }
+[data-new-reader="1"] .nr-bv-missing { margin-left: auto; font: italic 400 13.5px var(--nr-font-book); color: var(--nr-meta); white-space: nowrap; }
+[data-new-reader="1"] .nr-bv-missing + .nr-s-tick { margin-left: 12px; }
