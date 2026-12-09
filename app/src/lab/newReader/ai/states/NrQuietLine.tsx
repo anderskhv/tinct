@@ -30,14 +30,19 @@ export interface NrQuietLineProps {
 }
 
 export function NrQuietLine({ kind, children, links = [], place = 'card', live = true }: NrQuietLineProps) {
+  const more = links.map((link, index) => <span key={index} className="nr-quiet-more">
+    <span className="nr-quiet-sep" aria-hidden="true"> · </span>
+    {link.href
+      ? <a className="nr-quiet-link" href={link.href} data-testid={link.testId} onClick={link.onPress}>{link.label}</a>
+      : <button type="button" className="nr-quiet-link" data-testid={link.testId} onClick={link.onPress}>{link.label}</button>}
+  </span>)
+  // In a card the line's last word and its links hold together, so they wrap as one ("again. · try again", F254;
+  // "account. · retry saving · copy", F255).
+  const words = place === 'card' && links.length && typeof children === 'string' ? children.match(/^([\s\S]*\s)(\S+)$/) : null
   return <p className={`nr-quiet is-${place}`} data-testid="nr-notice" data-notice={kind} role={live ? 'status' : undefined}>
-    <i className="nr-quiet-text">{children}</i>
-    {links.map((link, index) => <span key={index} className="nr-quiet-more">
-      <span className="nr-quiet-sep" aria-hidden="true"> · </span>
-      {link.href
-        ? <a className="nr-quiet-link" href={link.href} data-testid={link.testId} onClick={link.onPress}>{link.label}</a>
-        : <button type="button" className="nr-quiet-link" data-testid={link.testId} onClick={link.onPress}>{link.label}</button>}
-    </span>)}
+    {words
+      ? <><i className="nr-quiet-text">{words[1]}</i><span className="nr-quiet-hold"><i className="nr-quiet-text">{words[2]}</i>{more}</span></>
+      : <><i className="nr-quiet-text">{children}</i>{more}</>}
   </p>
 }
 

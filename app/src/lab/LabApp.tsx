@@ -10087,7 +10087,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         <LabAudioSpeedPopover speed={listen.speed} onChange={listen.setSpeed} anchorRef={speedButtonRef} desktop={!showPhoneChrome} />
       )}
 
-      {ask.notice && !(showPhoneChrome ? phoneAsk : desktopAskOpen) && !callOpen && (
+      {/* New reader: an open AI card says its failure in place, quietly (rule 12.2; F253, F254), so this bar stays away. */}
+      {ask.notice && !(showPhoneChrome ? phoneAsk : desktopAskOpen) && !callOpen && !(nrAi && (nrSavedCard || nrPassageKindOf(phoneCard))) && (
         <aside className="lab-v2-notice" role="alert" data-testid="lab-voice-notice">
           <p>{askNotice}</p>
           <button type="button" className="lab-v2-notice-dismiss" onClick={ask.dismissNotice} aria-label="Dismiss message">×</button>

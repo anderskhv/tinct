@@ -348,8 +348,10 @@
 }
 /* e-ink: no gradients, no shadows; 1 px black rules replace the cloth and the fold. */
 [data-new-reader="1"][data-eink="true"] .nr-cloth { display: none; }
-[data-new-reader="1"][data-eink="true"] .nr-block { box-shadow: 0 0 0 1.5px #000; }
-[data-new-reader="1"][data-eink="true"] .nr-page.is-right { box-shadow: inset 1px 0 0 #000; }
+/* Production's e-ink sheet clears every shadow with !important (html[data-eink="true"] *): the frame and the gutter are
+   the new reader's own lines, so they hold against it (F320). */
+[data-new-reader="1"][data-eink="true"] .nr-block { box-shadow: 0 0 0 1.5px #000 !important; }
+[data-new-reader="1"][data-eink="true"] .nr-page.is-right { box-shadow: inset 1px 0 0 #000 !important; }
 
 /* The foot under the book (rule 5.8): 35 px under the book, 18 px high, centred. */
 [data-new-reader="1"] .nr-foot.is-desktop {

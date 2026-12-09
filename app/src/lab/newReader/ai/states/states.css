@@ -28,7 +28,7 @@
 }
 /* In a card the line breaks only inside its words: its last word, " · " and the links hold together (the boards' .ql8
    has no space before or between its links, so "account. · retry saving · copy" wraps as one, F255). */
-[data-new-reader="1"] .nr-quiet.is-card .nr-quiet-more { white-space: nowrap; }
+[data-new-reader="1"] .nr-quiet.is-card :is(.nr-quiet-more, .nr-quiet-hold) { white-space: nowrap; }
 /* " · " between the line and each link: the board's separator stands .45em off each side. */
 [data-new-reader="1"] .nr-quiet.is-card .nr-quiet-sep {
   word-spacing: .3em;

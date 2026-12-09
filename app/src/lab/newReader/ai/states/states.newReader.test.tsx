@@ -86,7 +86,8 @@ describe('a failed answer says one quiet line, in production’s words (rule 12.
     const line = screen.getByTestId('nr-notice')
     expect(line.getAttribute('data-notice')).toBe('ai-error')
     expect(text(line)).toBe('The answer could not be loaded. Please try again. · Try again')
-    expect(line.querySelector('i')?.textContent).toBe('The answer could not be loaded. Please try again.')
+    // The words are italic; in a card the last one is held with the link (F254, F255), so read every italic run.
+    expect([...line.querySelectorAll('i')].map(run => run.textContent).join('')).toBe('The answer could not be loaded. Please try again.')
     fireEvent.click(screen.getByTestId('nr-notice-retry'))
     expect(retry).toHaveBeenCalledOnce()
   })
