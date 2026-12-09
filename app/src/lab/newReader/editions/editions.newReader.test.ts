@@ -5,6 +5,7 @@ import { difficultyDots } from './NrEditionPanel'
 import { bibleBookOf, bibleFullTitle, opensBibleBook } from './halfTitle'
 import { ownPhoneTitle } from './NrPdfPages'
 import { nrComparePartners, nrEditionTitle } from './comparePartners'
+import { clauseStarts, narrowByClause } from './crossClause'
 import { isPoetryChapter, poetryLineKind, proseJoins, registerLoadedChapter, setPoetryAsLines } from '../../labPoetry'
 import { readerTextFor } from '../../../i18n/readerCopy'
 
@@ -131,5 +132,22 @@ describe('Compare partners and edition names (the owner\'s rulings of 9 Dec 2026
     expect(nrEditionTitle(kierkegaard[0], en)).toBe('Modern English')
     expect(nrEditionTitle(kierkegaard[1], en)).toBe('Original · 1843')
     expect(nrEditionTitle({ key: 'butler-en', label: 'Butler (Prose, 1900)' }, en)).toBe('Butler · 1900')
+  })
+})
+
+describe('a mark made in another edition, by clause (rule 15.9; F296, F297)', () => {
+  const original = 'But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive. Strange! Nothing will content them but the extremest limit of the land; loitering under the shady lee of yonder warehouses will not suffice.'
+  const modern = 'But look! Here come more crowds, pacing straight for the water, seemingly bound for a dive. Strange! Nothing will satisfy them but the very outermost edge of the land; loitering in the shady lee of those warehouses over there won\'t do.'
+  it('finds where each clause starts', () => {
+    expect(clauseStarts('One. Two words; three').starts).toEqual([0, 1, 3])
+  })
+  it('lays the clause of the original on the same clause of the modern text', () => {
+    const words = original.split(' ')
+    const from = words.indexOf('Nothing'), to = words.indexOf('land;') + 1
+    const modernWords = modern.split(' ')
+    expect(narrowByClause(original, modern, from, to)).toEqual({ fromWord: modernWords.indexOf('Nothing'), toWord: modernWords.indexOf('land;') + 1 })
+  })
+  it('keeps the paragraph when the clauses do not line up', () => {
+    expect(narrowByClause('One. Two.', 'One two three.', 0, 1)).toBeNull()
   })
 })
