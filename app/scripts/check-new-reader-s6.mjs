@@ -166,6 +166,56 @@ const placeWrites = page => page.evaluate(() => (window.__tinctStates?.positionW
   await close()
 }
 
+// 7. A first opening while the account's answer is pending (Q-S6-21): the title page touched, turned into chapter 1
+//    and read there, all before the account answers; nothing is written meanwhile, and when the account's newer place
+//    (chapter 4) arrives it wins: the reader goes there and chapter 1 is never written over it.
+{
+  // The account's record for Moby-Dick at chapter 4, as the state page answers it (F045's account place), made newer
+  // than anything this device writes (read on another device after this one opened the book).
+  const probe = await openHeld('F045', { width: 1440, height: 900 })
+  const record = await probe.page.evaluate(async () => {
+    const descriptor = Object.getOwnPropertyDescriptor(window, 'fetch')
+    const fetchNow = descriptor && descriptor.get ? descriptor.get() : window.fetch
+    window.__s6Release()
+    const response = await fetchNow('/api/lab-position', { method: 'GET' })
+    return response.text()
+  }).catch(() => null)
+  await probe.close()
+  const fresh = (value, key) => /^(updatedAt|lastSettledAt)$/.test(key) ? (typeof value === 'number' ? Date.now() + 60000 : new Date(Date.now() + 60000).toISOString()) : value
+  const newer = record ? JSON.stringify(JSON.parse(record, function (key, value) { return fresh(value, key) })) : null
+  const { page, close } = await openHeld('F002', { width: 1440, height: 900 }, newer)
+  const debug = []
+  page.on('console', message => { if (message.text().startsWith('S6DBG')) debug.push(message.text().slice(0, 220)) })
+  const puts = () => page.evaluate(() => (window.__tinctStates?.requests ?? []).filter(r => r === 'PUT /api/lab-position').length + (window.__tinctStates?.positionWrites ?? []).filter(entry => entry && entry.books && Object.keys(entry.books).length).length)
+  await page.waitForSelector('[data-testid="nr-title-page"]', { timeout: 20000 }).catch(() => {})
+  // On the title page: clicks on both halves, a key forward and back, a wheel turn.
+  await page.mouse.click(1100, 450); await page.waitForTimeout(400)
+  await page.mouse.click(300, 450); await page.waitForTimeout(400)
+  await page.keyboard.press('ArrowRight'); await page.waitForTimeout(400)
+  await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(400)
+  await page.mouse.wheel(0, 400); await page.waitForTimeout(400)
+  // Turn on through the introduction into chapter 1, and read on there, all while the account has not answered.
+  for (let i = 0; i < 40; i++) {
+    const front = await page.evaluate(() => document.querySelector('.lab')?.getAttribute('data-nr-front'))
+    if (!front) break
+    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(300)
+  }
+  await page.keyboard.press('ArrowRight'); await page.waitForTimeout(600)
+  await page.keyboard.press('ArrowRight'); await page.waitForTimeout(600)
+  await hide(page)
+  await page.waitForTimeout(800)
+  const during = await puts()
+  check('first opening, the account not yet answered: turns, keys, a scroll and a page hide write no place', during === 0, `${during} write(s) ${JSON.stringify(debug.slice(-6))}`)
+  await page.evaluate(() => window.__s6Release())
+  await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter') === '4', null, { timeout: 15000 }).catch(() => {})
+  await page.waitForTimeout(1500)
+  await hide(page)
+  await page.waitForTimeout(800)
+  const written = await placeWrites(page)
+  check('first opening, the account\'s newer place arrives late: it wins (chapter 4), chapter 1 is never written over it', !!record && await chapterOf(page) === '4' && written.every(chapters => !chapters.split(',').includes('1')), `record ${!!record} chapter ${await chapterOf(page)} writes ${JSON.stringify(written)} ${JSON.stringify(debug.slice(-8))}`)
+  await close()
+}
+
 await browser.close()
 const failed = results.filter(result => !result.ok).length
 console.log(`${results.length - failed} of ${results.length}`)
