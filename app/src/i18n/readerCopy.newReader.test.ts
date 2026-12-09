@@ -13,22 +13,11 @@ const pkg = resolve(__dirname, '../../../docs/design/reader-redesign')
 
 function packageCopy(): Set<string> {
   const states = JSON.parse(readFileSync(resolve(pkg, 'states/states.json'), 'utf8')) as {
-    frames: Array<{ copy?: Array<{ text: string; status: string }>; content?: string[] }>
+    frames: Array<{ copy?: Array<{ text: string; status: string }> }>
   }
   const strings = new Set<string>()
-  const add = (text: string) => {
-    const lower = text.toLowerCase()
-    strings.add(lower)
-    // A quiet line is one string in the list and two rows here, its statement and its action (slice S6): each part
-    // between " · " is the package's wording too.
-    const parts = lower.split(' · ')
-    for (const part of parts) if (part.trim()) strings.add(part.trim())
-    for (let end = 2; end < parts.length; end++) strings.add(parts.slice(0, end).join(' · '))
-  }
   for (const frame of states.frames) {
-    for (const row of frame.copy ?? []) if (row.status === 'new') add(row.text)
-    // The words a frame shows that its Copy table leaves to the content (the title page's "the author", slice S6).
-    for (const text of frame.content ?? []) add(text)
+    for (const row of frame.copy ?? []) if (row.status === 'new') strings.add(row.text.toLowerCase())
   }
   return strings
 }
@@ -37,13 +26,40 @@ function specText(): string {
   return readdirSync(resolve(pkg, 'spec'))
     .filter(name => name.endsWith('.md'))
     .map(name => readFileSync(resolve(pkg, 'spec', name), 'utf8'))
-    // build/DATA.md words the forms the frames do not draw (The End's singulars, "read on 7 December"; slice S6).
-    .concat(readFileSync(resolve(pkg, 'build/DATA.md'), 'utf8'))
     .join('\n')
     .toLowerCase()
 }
 
 const newRows = Object.entries(READER_COPY).filter(([key]) => key.startsWith('nr.')) as Array<[string, Record<string, string>]>
+
+// Slice S6: rows whose words the package gives outside the copy list. Each names the one file and the exact string,
+// figures and names filled in as that file shows them; nothing else is matched.
+const S6_SOURCES: Record<string, { file: string; text: string; vars?: Record<string, string> }> = {
+  'nr.title.theAuthor': { file: 'states/states.json', text: 'the author' }, // the title page's content (F002, F009)
+  'nr.title.peopleIdeas': { file: 'DESIGN-RULES.md', text: 'people & ideas' }, // rule 15.5
+  'nr.title.accountLine': { file: 'states/states.json', text: 'an account keeps your place on every device' },
+  'nr.title.offline': { file: 'states/states.json', text: 'offline · this book opens when you’re connected' },
+  'nr.place.continueFrom': { file: 'states/states.json', text: 'continue from chapter 5', vars: { place: 'chapter 5' } },
+  'nr.place.chapter': { file: 'states/states.json', text: 'moved to your latest place · chapter 1', vars: { n: '1' } },
+  'nr.end.begun': { file: 'states/states.json', text: 'begun 14 november', vars: { date: '14 november' } },
+  'nr.end.finished': { file: 'states/states.json', text: 'finished 7 december', vars: { date: '7 december' } },
+  'nr.end.readOn': { file: 'build/DATA.md', text: 'read on 7 december', vars: { date: '7 december' } },
+  'nr.end.chapter': { file: 'build/DATA.md', text: '1 chapter' },
+  'nr.end.highlights': { file: 'states/states.json', text: '41 highlights', vars: { n: '41' } },
+  'nr.end.highlight': { file: 'build/DATA.md', text: '1 highlight' },
+  'nr.end.note': { file: 'build/DATA.md', text: '1 note' },
+  'nr.end.hours': { file: 'states/states.json', text: '9 hours listened', vars: { n: '9' } },
+  'nr.end.hour': { file: 'build/DATA.md', text: '1 hour listened' },
+  'nr.end.share': { file: 'build/DATA.md', text: 'share: finished moby-dick', vars: { title: 'moby-dick' } },
+}
+function sourcedExactly(key: string, en: string): boolean {
+  const source = S6_SOURCES[key]
+  if (!source) return false
+  const filled = en.replace(/\{(\w+)\}/g, (whole, name: string) => source.vars?.[name] ?? whole)
+  // 'chapter {n}' is the action of the phone's late line: its source is the whole line, which ends with the row.
+  const fits = filled === source.text || (key === 'nr.place.chapter' && source.text.endsWith(` · ${filled}`))
+  return fits && readFileSync(resolve(pkg, source.file), 'utf8').toLowerCase().includes(source.text)
+}
 
 describe('the new reader’s copy rows', () => {
   it('reads the package’s copy list', () => {
@@ -58,11 +74,8 @@ describe('the new reader’s copy rows', () => {
       const en = row.en.toLowerCase()
       // A row with placeholders ("page {page} of {total} · …") is the form of strings the copy list gives with their
       // figures filled in ("page 1 of 20 · 0% of chapter"): a placeholder stands for any figure (slice S1).
-      // A place, a title or a date (slice S6: "continue from {place}", "share: finished {title}", "begun {date}") stands
-      // for the book's own words: any text.
       const form = /\{\w+\}/.test(en)
-        ? new RegExp(`^${en.split(/(\{\w+\})/).map(part => /^\{(place|title|date)\}$/.test(part) ? '.+'
-          : /^\{\w+\}$/.test(part) ? '[\\d.,  ]+' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('')}$`)
+        ? new RegExp(`^${en.split(/\{\w+\}/).map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\d.,  ]+')}$`)
         : null
       const formListed = (pattern: RegExp | null) => pattern !== null && [...copy].some(text => pattern.test(text))
       // The phone foot's unit word: DESIGN-RULES.md 7.3 gives the one form and names the other units ("of letter",
@@ -70,8 +83,7 @@ describe('the new reader’s copy rows', () => {
       const unit = /% of (\w+)$/.exec(en)?.[1]
       const unitForm = form && unit && unit !== 'chapter' && rules.includes(`"of ${unit}"`)
         ? new RegExp(form.source.replace(new RegExp(`of ${unit}\\$$`), 'of chapter$')) : null
-      // DESIGN-RULES.md names some words itself ("People & ideas", rule 15.5; slice S6).
-      const listed = copy.has(en) || spec.includes(en) || rules.includes(en) || (form !== null && new RegExp(form.source.slice(1, -1).replace(/\.\+/g, "[^`|\\n]+")).test(spec)) || formListed(form) || formListed(unitForm)
+      const listed = copy.has(en) || spec.includes(en) || formListed(form) || formListed(unitForm) || sourcedExactly(key, en)
       expect(listed, `${key}: "${row.en}" is not in the package's copy list`).toBe(true)
     }
   })

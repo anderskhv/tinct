@@ -105,6 +105,86 @@ const visible = (page, selector) => page.evaluate(sel => { const el = document.q
   await close()
 }
 
+// The account's answer held by the test (review of #985): the harness's fetch is wrapped as it is installed, so the
+// GET of /api/lab-position waits for window.__s6Release(); with a body given, that body is the answer.
+const holdAccount = body => `(() => {
+  let inner = null, release = null
+  const held = new Promise(resolve => { release = resolve })
+  window.__s6Release = () => release()
+  const body = ${JSON.stringify(body ?? null)}
+  const wrapped = function (input, init) {
+    let url = null
+    try { url = new URL(typeof input === 'string' ? input : input.url, location.href) } catch {}
+    const method = String((init && init.method) || 'GET').toUpperCase()
+    if (!url || url.pathname !== '/api/lab-position' || method !== 'GET') return inner.apply(this, arguments)
+    const self = this, args = arguments
+    return held.then(() => body ? new Response(body, { status: 200, headers: { 'content-type': 'application/json' } }) : inner.apply(self, args))
+  }
+  Object.defineProperty(window, 'fetch', { configurable: true, get: () => inner ? wrapped : undefined, set: value => { inner = value } })
+})()`
+async function openHeld(id, viewport, body) {
+  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1, serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC' })
+  await context.addInitScript(holdAccount(body))
+  const page = await context.newPage()
+  await page.goto(`${base}?state=${id}`)
+  return { page, close: () => context.close() }
+}
+const chapterOf = page => page.getAttribute('[data-testid="lab-root"]', 'data-chapter').catch(() => null)
+const placeWrites = page => page.evaluate(() => (window.__tinctStates?.positionWrites ?? []).filter(entry => entry && entry.books && Object.keys(entry.books).length)
+  .map(entry => Object.values(entry.books).map(place => place && (place.sequentialChapter ?? place.chapterNumber)).join(',')))
+
+// 6. The margin reader while the place is found: the veiled page scrolls, nothing is written, the account's place wins.
+{
+  const { page, close } = await openHeld('F045', { width: 1440, height: 900 })
+  await page.waitForSelector('[data-testid="nr-notice"][data-notice="finding-place"]', { timeout: 20000 }).catch(() => {})
+  const finding = await visible(page, '[data-testid="nr-notice"][data-notice="finding-place"]')
+  const painted = await visible(page, '[data-testid="nr-text"]')
+  check('margin, finding your place…: the device\'s place painted under the veil', finding && painted, `line ${finding}, text ${painted}`)
+  const before = (await placeWrites(page)).length
+  await page.mouse.move(700, 450)
+  for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 500); await page.waitForTimeout(250) }
+  await hide(page)
+  await page.waitForTimeout(800)
+  const during = await placeWrites(page)
+  check('margin, finding your place…: scrolling writes no place', during.length === before, JSON.stringify(during))
+  await page.evaluate(() => window.__s6Release())
+  await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter') === '4', null, { timeout: 15000 }).catch(() => {})
+  await page.waitForTimeout(1500)
+  await hide(page)
+  await page.waitForTimeout(800)
+  const after = await placeWrites(page)
+  check('margin: the account\'s place wins after a scroll while finding (chapter 4, not the device\'s 5)', await chapterOf(page) === '4' && after.every(chapters => !chapters.split(',').includes('5')), `${await chapterOf(page)} ${JSON.stringify(after)}`)
+  await close()
+}
+
+// 7. The title page is not reading: clicks, a turn and a key there do not stop a late account place from being followed.
+{
+  // The account's record for Moby-Dick at chapter 4, as the state page answers it (F045's account place).
+  const probe = await openHeld('F045', { width: 1440, height: 900 })
+  const record = await probe.page.evaluate(async () => {
+    const descriptor = Object.getOwnPropertyDescriptor(window, 'fetch')
+    const fetchNow = descriptor && descriptor.get ? descriptor.get() : window.fetch
+    window.__s6Release()
+    const response = await fetchNow('/api/lab-position', { method: 'GET' })
+    return response.text()
+  }).catch(() => null)
+  await probe.close()
+  const { page, close } = await openHeld('F002', { width: 1440, height: 900 }, record)
+  await page.waitForSelector('[data-testid="nr-title-page"]', { timeout: 20000 }).catch(() => {})
+  await page.mouse.click(1100, 450); await page.waitForTimeout(400)
+  await page.mouse.click(300, 450); await page.waitForTimeout(400)
+  await page.keyboard.press('ArrowRight'); await page.waitForTimeout(400)
+  await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(3500)
+  await page.evaluate(() => window.__s6Release())
+  await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter') === '4', null, { timeout: 15000 }).catch(() => {})
+  await page.waitForTimeout(1500)
+  await hide(page)
+  await page.waitForTimeout(800)
+  const written = await placeWrites(page)
+  check('title page touched, then a late account place: followed to chapter 4, no chapter-1 place written over it', !!record && await chapterOf(page) === '4' && written.every(chapters => !chapters.split(',').includes('1')), `${await chapterOf(page)} ${JSON.stringify(written)}`)
+  await close()
+}
+
 await browser.close()
 const failed = results.filter(result => !result.ok).length
 console.log(`${results.length - failed} of ${results.length}`)

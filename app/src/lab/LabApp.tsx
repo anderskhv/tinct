@@ -597,6 +597,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // 'tail': chapter 1's first page right after them, still full screen until the next turn (N-48). Null with the switch off.
   const [nrFront, setNrFront] = useState<{ mode: 'open'; startAtEnd: boolean } | { mode: 'tail'; facing: boolean } | null>(
     () => newReader && !source && !userBook && !FREE_MODE && firstOpeningForPage() ? { mode: 'open', startAtEnd: false } : null)
+  const nrFrontOpenRef = useRef(false)
+  nrFrontOpenRef.current = nrFront?.mode === 'open'
   // The account's place as the page's head script asked for it (readerBootEntry.ts): when its answer came, measured
   // against when this reader opened, for the new reader's late-place offer (R-150). Read only; the store consumes it.
   const nrAccountAnswerRef = useRef<{ sentAt: number; openedAt: number; answeredAt: number | null; afterSettle: boolean } | null>(null)
@@ -2444,7 +2446,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useEffect(() => {
     const root = labRootRef.current
     if (!root) return
-    const mark = () => { interactionRef.current = true }
+    // The new reader's title page is not reading (R-048): a click, swipe or key there leaves the account's late place
+    // free to be followed (shouldFollowLateCloudResume), as an untouched page does.
+    const mark = () => { if (nrFrontOpenRef.current) return; interactionRef.current = true }
     const options: AddEventListenerOptions = { capture: true, passive: true }
     root.addEventListener('pointerdown', mark, options)
     root.addEventListener('keydown', mark, options)
