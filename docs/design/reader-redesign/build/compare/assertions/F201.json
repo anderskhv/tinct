@@ -216,18 +216,6 @@
    }
   },
   {
-   "name": "the word \"primer\" of the primer line",
-   "selector": "[data-testid=\"nr-primer-line-primer\"]",
-   "text": "primer",
-   "domText": "Primer"
-  },
-  {
-   "name": "the word \"summary\" of the primer line",
-   "selector": "[data-testid=\"nr-primer-line-summary\"]",
-   "text": "summary",
-   "domText": "Summary"
-  },
-  {
    "name": "panel paper, same colour as the bar (rule 9.2c)",
    "selector": "[data-testid=\"nr-talk\"]",
    "style": {

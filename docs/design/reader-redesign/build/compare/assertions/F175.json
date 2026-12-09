@@ -175,14 +175,14 @@
    "index": 0,
    "text": "Moby-Dick. Anything set here applies to this book only.",
    "style": {
-    "color": "token:nr-hint"
+    "color": "token:nr-meta"
    }
   },
   {
    "name": "setting label",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-label\"]",
    "index": 0,
-   "text": "Reading angle"
+   "domText": "Reading angle"
   },
   {
    "name": "setting hint",
@@ -190,7 +190,7 @@
    "index": 1,
    "text": "Why you are reading this book, or what you want to get out of it. Every Explain, Ask, Primer and Summary in this book is written with it in mind.",
    "style": {
-    "color": "token:nr-hint"
+    "color": "token:nr-meta"
    }
   },
   {

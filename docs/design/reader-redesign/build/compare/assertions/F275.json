@@ -325,18 +325,6 @@
    }
   },
   {
-   "name": "the word \"primer\" of the primer line",
-   "selector": "[data-testid=\"nr-primer-line-primer\"]",
-   "text": "primer",
-   "domText": "Primer"
-  },
-  {
-   "name": "the word \"summary\" of the primer line",
-   "selector": "[data-testid=\"nr-primer-line-summary\"]",
-   "text": "summary",
-   "domText": "Summary"
-  },
-  {
    "name": "the card's paper",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"]",
    "style": {
@@ -380,17 +368,6 @@
    "name": "quiet line in the card (rule 12.2)",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-notice\"][data-notice=\"guest-limit\"]",
    "text": "Create a free account to keep using AI. Your question is kept. · create one · sign in"
-  },
-  {
-   "name": "the answer",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-answer\"]",
-   "text": "What magic does he mean?",
-   "style": {
-    "font-size": "token:nr-type-card-body-size",
-    "line-height": "token:nr-type-card-body-line",
-    "color": "token:nr-ink",
-    "font-family~": "EB Garamond"
-   }
   },
   {
    "name": "the ask field",

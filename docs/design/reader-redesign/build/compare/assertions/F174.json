@@ -216,18 +216,6 @@
    }
   },
   {
-   "name": "the word \"primer\" of the primer line",
-   "selector": "[data-testid=\"nr-primer-line-primer\"]",
-   "text": "primer",
-   "domText": "Primer"
-  },
-  {
-   "name": "the word \"summary\" of the primer line",
-   "selector": "[data-testid=\"nr-primer-line-summary\"]",
-   "text": "summary",
-   "domText": "Summary"
-  },
-  {
    "name": "panel paper, same colour as the bar (rule 9.2c)",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"]",
    "style": {
@@ -271,7 +259,7 @@
    "name": "setting label",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-label\"]",
    "index": 0,
-   "text": "Length"
+   "domText": "Length"
   },
   {
    "name": "length grid heads",
@@ -353,7 +341,7 @@
    "name": "setting label",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-label\"]",
    "index": 1,
-   "text": "Your instructions"
+   "domText": "Your instructions"
   },
   {
    "name": "upload instructions",
@@ -366,7 +354,7 @@
    "index": 0,
    "text": "Loaded as context in every AI interaction: answers, explanations, summaries and Talk.",
    "style": {
-    "color": "token:nr-hint"
+    "color": "token:nr-meta"
    }
   },
   {

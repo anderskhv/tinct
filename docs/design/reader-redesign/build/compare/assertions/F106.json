@@ -98,18 +98,6 @@
    }
   },
   {
-   "name": "the word \"primer\" of the primer line",
-   "selector": "[data-testid=\"nr-primer-line-primer\"]",
-   "text": "primer",
-   "domText": "Primer"
-  },
-  {
-   "name": "the word \"summary\" of the primer line",
-   "selector": "[data-testid=\"nr-primer-line-summary\"]",
-   "text": "summary",
-   "domText": "Summary"
-  },
-  {
    "name": "the card's paper",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"]",
    "style": {

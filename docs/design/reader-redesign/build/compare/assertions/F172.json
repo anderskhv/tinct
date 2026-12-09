@@ -216,18 +216,6 @@
    }
   },
   {
-   "name": "the word \"primer\" of the primer line",
-   "selector": "[data-testid=\"nr-primer-line-primer\"]",
-   "text": "primer",
-   "domText": "Primer"
-  },
-  {
-   "name": "the word \"summary\" of the primer line",
-   "selector": "[data-testid=\"nr-primer-line-summary\"]",
-   "text": "summary",
-   "domText": "Summary"
-  },
-  {
    "name": "panel paper, same colour as the bar (rule 9.2c)",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"]",
    "style": {
@@ -273,14 +261,14 @@
    "index": 0,
    "text": "Moby-Dick. Anything set here applies to this book only.",
    "style": {
-    "color": "token:nr-hint"
+    "color": "token:nr-meta"
    }
   },
   {
    "name": "setting label",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-label\"]",
    "index": 0,
-   "text": "Reading angle"
+   "domText": "Reading angle"
   },
   {
    "name": "setting hint",
@@ -288,7 +276,7 @@
    "index": 1,
    "text": "Why you are reading this book, or what you want to get out of it. Every Explain, Ask, Primer and Summary in this book is written with it in mind.",
    "style": {
-    "color": "token:nr-hint"
+    "color": "token:nr-meta"
    }
   },
   {

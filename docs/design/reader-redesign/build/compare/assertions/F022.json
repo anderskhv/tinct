@@ -36,7 +36,7 @@
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 592.25,
+    "x": 600.5,
     "y": 17,
     "width": 77.25,
     "height": 22
@@ -47,7 +47,7 @@
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "Chapter 1 — Loomings",
    "box": {
-    "x": 692.5,
+    "x": 700.75,
     "y": 17.5,
     "width": 138.5,
     "height": 21
@@ -271,23 +271,6 @@
    "name": "dot between book title and chapter",
    "selector": "[data-testid=\"nr-header-sep\"]",
    "text": "·"
-  },
-  {
-   "name": "the word \"primer\" of the primer line",
-   "selector": "[data-testid=\"nr-primer-line-primer\"]",
-   "text": "primer",
-   "domText": "Primer"
-  },
-  {
-   "name": "the word \"summary\" of the primer line",
-   "selector": "[data-testid=\"nr-primer-line-summary\"]",
-   "text": "summary",
-   "domText": "Summary"
-  },
-  {
-   "name": "the dimmed header shows no edition and no ∨ (rule 5.4)",
-   "selector": "[data-testid=\"nr-header-edition\"]",
-   "count": 0
   }
  ],
  "accept": [

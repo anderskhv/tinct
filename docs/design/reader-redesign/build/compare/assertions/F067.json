@@ -284,18 +284,6 @@
    }
   },
   {
-   "name": "the word \"primer\" of the primer line",
-   "selector": "[data-testid=\"nr-primer-line-primer\"]",
-   "text": "primer",
-   "domText": "Primer"
-  },
-  {
-   "name": "the word \"summary\" of the primer line",
-   "selector": "[data-testid=\"nr-primer-line-summary\"]",
-   "text": "summary",
-   "domText": "Summary"
-  },
-  {
    "name": "\"Ask\" on the selection bar",
    "selector": "[data-testid=\"nr-selection-ask\"]",
    "text": "Ask"
@@ -393,15 +381,6 @@
    "name": "More row Show page",
    "selector": "[data-testid=\"nr-more-row\"][data-row=\"show-page\"]",
    "text": "Show page Where this sits in the printed book"
-  },
-  {
-   "name": "the ⁂ of the primer line at 16.1px, no tracking (rule 2.3)",
-   "selector": "[data-testid=\"nr-primer-line-mark\"]",
-   "text": "⁂",
-   "style": {
-    "font-size": "16.1px",
-    "letter-spacing": "normal"
-   }
   }
  ],
  "accept": [

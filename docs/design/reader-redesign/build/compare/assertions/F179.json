@@ -253,5 +253,24 @@
    }
   }
  ],
- "accept": []
+ "accept": [
+  {
+   "rect": [
+    286,
+    128,
+    620,
+    292
+   ],
+   "reason": "erratum (ERRATA.md, margin reader, rule 2.3): the chapter head stands 84px below the sheet top as built; the picture draws it 40px below, so the head and the drawn initial stand 44px lower in the build"
+  },
+  {
+   "rect": [
+    282,
+    385,
+    88,
+    130
+   ],
+   "reason": "erratum (ERRATA.md, margin reader, rule 2.3): the chapter head stands 84px below the sheet top as built; the picture draws it 40px below, so the head and the drawn initial stand 44px lower in the build"
+  }
+ ]
 }

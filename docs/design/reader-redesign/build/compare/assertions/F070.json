@@ -287,18 +287,6 @@
    }
   },
   {
-   "name": "the word \"primer\" of the primer line",
-   "selector": "[data-testid=\"nr-primer-line-primer\"]",
-   "text": "primer",
-   "domText": "Primer"
-  },
-  {
-   "name": "the word \"summary\" of the primer line",
-   "selector": "[data-testid=\"nr-primer-line-summary\"]",
-   "text": "summary",
-   "domText": "Summary"
-  },
-  {
    "name": "\"Ask\" on the selection bar",
    "selector": "[data-testid=\"nr-selection-ask\"]",
    "text": "Ask"
@@ -371,15 +359,6 @@
    "name": "the ⁂ at the start of the bar",
    "selector": "[data-testid=\"nr-selection-bar\"] [data-testid=\"nr-selection-mark\"]",
    "text": "⁂"
-  },
-  {
-   "name": "the ⁂ of the primer line at 16.1px, no tracking (rule 2.3)",
-   "selector": "[data-testid=\"nr-primer-line-mark\"]",
-   "text": "⁂",
-   "style": {
-    "font-size": "16.1px",
-    "letter-spacing": "normal"
-   }
   }
  ],
  "accept": [

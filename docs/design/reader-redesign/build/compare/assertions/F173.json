@@ -221,7 +221,7 @@
    "name": "setting label",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-label\"]",
    "index": 0,
-   "text": "Length"
+   "domText": "Length"
   },
   {
    "name": "length grid heads",
@@ -303,7 +303,7 @@
    "name": "setting label",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-label\"]",
    "index": 1,
-   "text": "Your instructions"
+   "domText": "Your instructions"
   },
   {
    "name": "upload instructions",
@@ -316,7 +316,7 @@
    "index": 0,
    "text": "Loaded as context in every AI interaction: answers, explanations, summaries and Talk.",
    "style": {
-    "color": "token:nr-hint"
+    "color": "token:nr-meta"
    }
   },
   {
