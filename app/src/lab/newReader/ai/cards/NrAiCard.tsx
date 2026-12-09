@@ -14,6 +14,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { NrPanelFrame } from '../../panels/NrPanelFrame'
+
+/** The cards on a page or panel now open (one, or two while one hands over). */
+const OPEN_CARDS = new Set<object>()
 import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardKind, NrCardPlacement } from '../seam'
@@ -146,6 +149,15 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     anchor?.onPlaced?.(next.side)
     setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - next.arrow) < .25 ? current : next)
   }, [anchor, placement, width])
+
+  // The page under a card on it or a panel card fades (M-15): a flag on the root, not a :has() over the whole reader,
+  // which the browser would re-test on every change to the book's pages (S2 review).
+  useLayoutEffect(() => {
+    if (placement !== 'page' && placement !== 'panel') return
+    OPEN_CARDS.add(close)
+    document.documentElement.setAttribute('data-nr-card-open', '')
+    return () => { OPEN_CARDS.delete(close); if (!OPEN_CARDS.size) document.documentElement.removeAttribute('data-nr-card-open') }
+  }, [placement])
 
   useLayoutEffect(() => {
     measure()
