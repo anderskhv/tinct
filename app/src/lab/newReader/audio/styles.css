@@ -344,9 +344,9 @@
 [data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel[data-panel="audio-settings"]:not(.is-phone-sheet)) .nr-header.is-desktop .nr-header-t { color: var(--nr-chrome-open); }
 /* The phone ■ stands where the ▶'s triangle stood (F231, F249: its centre 3 px right of the glyph box's centre). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-play[data-state="stop"] svg { transform: translateX(3px); }
-/* The end of the book in the margin reader (F237): the last sheet runs on as blank paper 268 px under its end line,
+/* The end of the book in the margin reader (F237): the last sheet runs on as blank paper under its end line to y 682,
    then the desk shows, so the reader can scroll the end up into the window (measured on F237; no rule gives it). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:has(.nr-end[data-book-end="true"]) {
-  padding-bottom: 260px;
-  border-bottom: 220px solid transparent;
+  padding-bottom: 254px;
+  border-bottom: 226px solid transparent;
 }
