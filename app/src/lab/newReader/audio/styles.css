@@ -1,3 +1,357 @@
 /* The new reader, slice S5: the cloth ribbon, the speed tray, the header stop, the word-by-word trail, Audio settings, narration limits and errors.
    Every rule starts with [data-new-reader="1"] and uses nr- class names and --nr- tokens (build/FLAG.md § 5).
-   Only slice S5 edits this file; it arrives with the new reader's lazy chunk (../newReaderStyles.ts). */
+   Only slice S5 edits this file; it arrives with the new reader's lazy chunk (../newReaderStyles.ts).
+   Values: tokens/measurements.md "Audio ribbon and speed tray", "Audio: word by word", "Book, Main version, Audio and AI settings". */
+
+/* ── The word-by-word trail (rule 13.5; M-21, M-22): read words grey, the spoken word washed, the rest in ink ─────── */
+/* Production's own hearing colours (lab.css, paged and margin alike) are overridden for the new reader only. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage:is(.is-hearing, .is-inline-hearing) .lab-hearing-word {
+  border-radius: var(--nr-r-word);
+  transition: color 280ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage:is(.is-hearing, .is-inline-hearing) .lab-hearing-word.is-spoken { color: var(--nr-audio-trail) !important; background: none !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage:is(.is-hearing, .is-inline-hearing) .lab-hearing-word:is(.is-upcoming, .is-line) { color: var(--nr-ink) !important; background: none !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage:is(.is-hearing, .is-inline-hearing) .lab-hearing-word.is-current { color: var(--nr-ink) !important; background: none !important; text-decoration: none !important; box-shadow: none !important; }
+/* The wash lies on the spoken word itself (nr-audio-word), not on the space before it. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage [data-testid="nr-audio-word"] {
+  border-radius: var(--nr-r-word);
+  background-color: var(--nr-audio-word) !important;
+  box-shadow: 0 0 0 2.5px var(--nr-audio-word) !important;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage .lab-hearing-word { transition: none; }
+}
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .lab-passage .lab-hearing-word { transition: none; }
+
+/* ── The ribbon (N-41): the book's cloth, joined to the foot of the sheet, the book or the screen ───────────────────── */
+[data-new-reader="1"] .nr-ribbon {
+  --nr-cloth-mid: color-mix(in srgb, var(--nr-cloth-top), var(--nr-cloth-bottom));
+  position: fixed;
+  z-index: 181; /* over production's bottom chrome (lab.css, 180), which stays empty under the new reader's foot */
+  color: var(--nr-on-cloth);
+  font-family: var(--nr-font-ui);
+  font-size: 16px;
+}
+[data-new-reader="1"] .nr-ribbon :is(button) {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+[data-new-reader="1"] .nr-ribbon-row { position: absolute; display: flex; align-items: center; gap: 14px; }
+/* The margin reader: under the sheet, fixed to the window's foot, 6 px wider than the sheet on the left (F213). */
+[data-new-reader="1"] .nr-ribbon.is-margin,
+[data-new-reader="1"] .nr-ribbon.is-sideways {
+  bottom: 0;
+  height: 58px;
+  background: linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, .08); /* the hairline over the ribbon in F213 (measured; no token) */
+}
+[data-new-reader="1"] .nr-ribbon.is-margin .nr-ribbon-row,
+[data-new-reader="1"] .nr-ribbon.is-sideways .nr-ribbon-row { inset: 0; padding: 0 26px 0 30px; gap: 10px; }
+/* The spread: along the book's foot, on the cloth, which grows under the pages to hold it (F214). */
+[data-new-reader="1"] .nr-ribbon.is-spread,
+[data-new-reader="1"] .nr-ribbon.is-compare { height: 34px; }
+[data-new-reader="1"] .nr-ribbon.is-spread .nr-ribbon-row,
+[data-new-reader="1"] .nr-ribbon.is-compare .nr-ribbon-row { inset: 0; padding: 0 18px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-ribbon="spread"] .nr-cloth,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-ribbon="compare"] .nr-cloth { bottom: -60px; }
+/* The phone: the screen's foot, 84 high, the controls row 44 high at 12 (F215). */
+[data-new-reader="1"] .nr-ribbon.is-phone {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 84px;
+  background: linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
+}
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-row { left: 0; right: 0; top: 12px; height: 44px; padding: 0 16px; gap: 10px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-ribbon:is(.is-margin, .is-sideways, .is-phone) { background: var(--nr-cloth-flat); }
+
+[data-new-reader="1"] .nr-ribbon-skip,
+[data-new-reader="1"] .nr-ribbon-settings { display: inline-grid; place-items: center; flex: none; color: var(--nr-on-cloth); }
+[data-new-reader="1"] .nr-ribbon-skip svg,
+[data-new-reader="1"] .nr-ribbon-settings svg { display: block; }
+[data-new-reader="1"] .nr-ribbon .nr-ribbon-settings { margin-left: 10px; }
+[data-new-reader="1"] .nr-ribbon .nr-ribbon-play {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--nr-on-cloth);
+  color: var(--nr-cloth-mid);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-play { width: 38px; height: 38px; }
+[data-new-reader="1"] .nr-ribbon-play svg { display: block; }
+/* Loading (F219, F221, F223): a ring on the disc, no fill. */
+[data-new-reader="1"] .nr-ribbon .nr-ribbon-play.is-loading { background: transparent; color: var(--nr-on-cloth); box-shadow: inset 0 0 0 1px var(--nr-on-cloth-3); }
+[data-new-reader="1"] .nr-ribbon-spin { display: inline-grid; place-items: center; }
+[data-new-reader="1"] .nr-ribbon-spin svg { transform: rotate(40deg); animation: nr-ribbon-spin 1s linear infinite; }
+@keyframes nr-ribbon-spin { from { transform: rotate(40deg); } to { transform: rotate(400deg); } }
+@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .nr-ribbon-spin svg { animation: none; } }
+[data-new-reader="1"][data-eink="true"] .nr-ribbon-spin svg { animation: none; }
+[data-new-reader="1"] .nr-ribbon .nr-ribbon-cancel {
+  font: 400 13px var(--nr-font-book);
+  letter-spacing: .18em;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  white-space: nowrap;
+  color: var(--nr-on-cloth-2);
+}
+[data-new-reader="1"] .nr-ribbon-sep { width: 1px; height: 18px; background: var(--nr-on-cloth-3); flex: none; }
+
+/* "AI narration · Loomings": small caps; the chapter in the ribbon's ink (measurements: ain8, dt8, ttl). */
+[data-new-reader="1"] .nr-ribbon-label {
+  font: 400 12.5px var(--nr-font-book);
+  letter-spacing: .16em;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  white-space: nowrap;
+  color: var(--nr-on-cloth-2);
+  line-height: 18px;
+}
+/* The spaces round the dot are in the text (its words read "AI narration · Loomings"); the dot's margins draw the gap. */
+[data-new-reader="1"] .nr-ribbon-gap { font-size: 0; line-height: 0; letter-spacing: 0; }
+[data-new-reader="1"] .nr-ribbon-dot { font-style: normal; font-size: 14px; line-height: 1; letter-spacing: .2em; margin: 0 7px; color: var(--nr-on-cloth-2); }
+[data-new-reader="1"] .nr-ribbon-chapter { font-size: 14px; line-height: 1; letter-spacing: .2em; color: var(--nr-on-cloth); }
+[data-new-reader="1"] .nr-ribbon-track { position: relative; height: 1px; flex: 1; min-width: 60px; cursor: pointer; }
+[data-new-reader="1"] .nr-ribbon-track::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: currentColor; opacity: .28; }
+[data-new-reader="1"] .nr-ribbon-fill { position: absolute; left: 0; top: -.5px; height: 2px; background: currentColor; border-radius: 1px; }
+[data-new-reader="1"] .nr-ribbon-knob { position: absolute; top: -3.5px; width: 8px; height: 8px; margin-left: -4px; background: currentColor; transform: rotate(45deg); }
+[data-new-reader="1"] .nr-ribbon-time {
+  font: 400 14px var(--nr-font-book);
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+  color: var(--nr-on-cloth-2);
+}
+
+/* The phone's middle: label over the scrubber over the time, centred (F215). */
+[data-new-reader="1"] .nr-ribbon-mid { flex: 1; display: grid; gap: 7px; min-width: 0; }
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-label { display: block; text-align: center; font-size: 11.5px; letter-spacing: .16em; margin-bottom: -3px; line-height: normal; }
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-gap,
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-dot,
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-chapter { font-size: inherit; letter-spacing: inherit; color: inherit; margin: 0; }
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-time { font-size: 13px; text-align: center; justify-self: center; }
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-cancel { text-align: center; }
+
+/* The speed chip (rule 13.2) and its tray (N-42, M-24). */
+[data-new-reader="1"] .nr-ribbon-chipwrap { position: relative; display: inline-flex; flex: none; }
+[data-new-reader="1"] .nr-ribbon .nr-ribbon-speed {
+  position: relative;
+  z-index: 2;
+  font: 400 15px var(--nr-font-book);
+  font-variant-numeric: lining-nums;
+  padding: 3px 9px;
+  border-radius: var(--nr-r-pill);
+  box-shadow: inset 0 0 0 1px var(--nr-on-cloth-3);
+  white-space: nowrap;
+  color: var(--nr-on-cloth);
+  line-height: normal;
+}
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-speed { padding: 3px 8px; }
+[data-new-reader="1"] .nr-ribbon-chipwrap.is-open .nr-ribbon-speed { box-shadow: none; background: var(--nr-on-cloth-3); }
+[data-new-reader="1"] .nr-speed-tray {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  transform: translateX(-50%);
+  width: 96px;
+  padding: 12px 0 52px;
+  background: var(--nr-cloth-mid);
+  border-radius: 10px 10px 0 0;
+  display: grid;
+  z-index: 1;
+  box-shadow: var(--nr-sh-tray);
+}
+[data-new-reader="1"] .nr-speed-tray.is-phone { bottom: -12px; }
+[data-new-reader="1"] .nr-speed-tray-label {
+  font: 400 12px var(--nr-font-book);
+  letter-spacing: .2em;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  color: var(--nr-on-cloth-2);
+  text-align: center;
+  padding-bottom: 4px;
+}
+[data-new-reader="1"] .nr-ribbon .nr-speed-tray .nr-speed-option {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 0 5px 22px;
+  font: 400 16px var(--nr-font-book);
+  font-variant-numeric: lining-nums;
+  color: var(--nr-on-cloth-2);
+  text-align: left;
+  line-height: normal;
+}
+[data-new-reader="1"] .nr-ribbon .nr-speed-tray .nr-speed-option.is-on { color: var(--nr-on-cloth); }
+/* The tick of the chosen speed is drawn, not written, so the row's words are its speed alone ("1.25×"). */
+[data-new-reader="1"] .nr-speed-option.is-on em::before { content: "✓"; }
+/* The quiet bar on the desktop hides its icons (S1); the ■ in it goes at once, so a still of the quiet bar never holds it half gone (F238). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet .nr-header-play { opacity: 0; transition: none; }
+[data-new-reader="1"] .nr-speed-tray .nr-speed-option em { font-style: normal; width: 12px; margin-left: -16px; font-size: 13px; }
+
+/* One line in the place of label, scrubber and time (N-44, N-46, N-47). */
+[data-new-reader="1"] .nr-ribbon-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  font: 400 14px var(--nr-font-book);
+  letter-spacing: .16em;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  white-space: nowrap;
+  color: var(--nr-on-cloth);
+  line-height: 18px;
+}
+[data-new-reader="1"] .nr-ribbon-action-wrap { display: inline-flex; align-items: center; gap: 10px; }
+[data-new-reader="1"] .nr-ribbon-line-dot { font-style: normal; color: var(--nr-on-cloth-2); }
+[data-new-reader="1"] .nr-ribbon .nr-ribbon-link {
+  letter-spacing: inherit;
+  font-variant: inherit;
+  text-transform: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--nr-on-cloth-3);
+  color: var(--nr-on-cloth);
+}
+[data-new-reader="1"] .nr-ribbon-replay-icon { display: inline-block; vertical-align: -1px; margin-right: 6px; }
+/* "↺ replay": the underline runs under the icon too, as F237, F242 and F247 draw it. */
+[data-new-reader="1"] .nr-ribbon .nr-ribbon-link[data-action="replay"] { text-decoration: none; padding-bottom: 3px; border-bottom: 1px solid var(--nr-on-cloth-3); }
+[data-new-reader="1"] .nr-ribbon-arrow { display: inline-block; vertical-align: -1px; margin-left: 7px; }
+/* The phone: the line centred, wrapping; the end of the book has no skips (F247). */
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-line {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+  font-size: 12.5px;
+  letter-spacing: .08em;
+}
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-line.is-end .nr-ribbon-message { flex-basis: 100%; text-align: center; }
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-line.is-end > .nr-ribbon-message + .nr-ribbon-action-wrap .nr-ribbon-line-dot { display: none; }
+[data-new-reader="1"] .nr-ribbon.is-phone.is-end .nr-ribbon-skip { display: none; }
+[data-new-reader="1"] .nr-ribbon.is-phone.is-end .nr-ribbon-row { gap: 14px; padding-left: 22px; }
+
+/* ── Audio settings (N-22): the panel's body, desktop and phone ──────────────────────────────────────────────────── */
+/* Desktop: S2's panel frame draws the scrim behind the hanging panel (panels/styles.css, the spread's included).
+   Rule 7.7: the phone card dims the page and the top bar under one scrim, over the reader's foot and S2's cards. */
+[data-new-reader="1"] .nr-scrim.is-sheet.is-audio { position: fixed; inset: 0; z-index: 190; background: var(--nr-scrim-sheet); }
+[data-new-reader="1"] .nr-audio-settings { font: 400 15px/1.4 var(--nr-font-ui); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-audio-settings button {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+[data-new-reader="1"] .nr-audio-head { display: flex; align-items: center; gap: 10px; padding: 13px 20px 9px; border-bottom: 1px solid var(--nr-head-line); }
+[data-new-reader="1"] .nr-audio-settings .nr-audio-back { font: 20px/1 var(--nr-font-ui); color: var(--nr-ink); margin-right: 2px; }
+[data-new-reader="1"] .nr-audio-title { margin: 0; font: 500 22px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
+[data-new-reader="1"] .nr-audio-settings .nr-audio-close { margin-left: auto; font: 18px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-audio-body { padding: 6px 20px 18px; }
+[data-new-reader="1"] .nr-audio-settings .nr-audio-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--nr-row-line);
+}
+[data-new-reader="1"] .nr-audio-row-text { display: grid; gap: 1px; }
+[data-new-reader="1"] .nr-audio-row-label { font-size: 15px; color: var(--nr-ink); }
+[data-new-reader="1"] .nr-audio-row-value { font: 13px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-audio-chevron { margin-left: auto; color: var(--nr-meta); font-size: 17px; }
+[data-new-reader="1"] .nr-audio-section {
+  margin: 16px 0 6px;
+  font: 600 11px var(--nr-font-ui);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--nr-meta);
+}
+/* The voice rows set their names 2 px lower than a plain row (F168: "Helios" at y 215.25 in a row from 200). */
+[data-new-reader="1"] .nr-audio-settings .nr-audio-row.nr-voice-row { padding: 8px 0 4px; }
+[data-new-reader="1"] .nr-voice-name { font-size: 15px; color: var(--nr-ink); }
+[data-new-reader="1"] .nr-voice-persona { margin-left: auto; color: var(--nr-meta); font-size: 14px; white-space: nowrap; text-transform: lowercase; }
+[data-new-reader="1"] .nr-voice-tick { margin-left: 12px; width: 18px; text-align: right; color: var(--nr-accent); font-size: 16px; flex: none; }
+[data-new-reader="1"] .nr-audio-settings .nr-voice-row.is-locked .nr-voice-name { opacity: .4; }
+[data-new-reader="1"] .nr-speed-list {
+  display: grid;
+  width: 112px;
+  padding: 8px 0;
+  margin-top: 4px;
+  background: linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
+  border-radius: 10px;
+  color: var(--nr-on-cloth);
+}
+[data-new-reader="1"] .nr-audio-settings .nr-speed-list .nr-speed-option {
+  position: relative;
+  display: block;
+  padding: 2px 0 2px 44px;
+  font: 400 15px/1.45 var(--nr-font-book);
+  color: var(--nr-on-cloth-2);
+  font-variant-numeric: lining-nums;
+}
+[data-new-reader="1"] .nr-audio-settings .nr-speed-list .nr-speed-option.is-on { color: var(--nr-on-cloth); }
+[data-new-reader="1"] .nr-speed-list .nr-speed-option em { position: absolute; left: 24px; font-style: normal; font-size: 13px; }
+[data-new-reader="1"] .nr-audio-note { margin: 12px 0 10px; font: 13px/1.45 var(--nr-font-ui); color: var(--nr-meta); }
+/* The phone: a tool sheet (measurements.md § 3), as tall as its rows up to the tallest the package draws (F170, top at y 165);
+   taller, its body scrolls. */
+[data-new-reader="1"] .nr-panel.is-phone-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 191;
+  max-height: calc(100% - 165px);
+  display: flex;
+  flex-direction: column;
+  background: var(--nr-sheet);
+  border-radius: 22px 22px 0 0;
+  box-shadow: var(--nr-sh-sheet);
+  overflow: hidden;
+  padding-bottom: 26px;
+  color: var(--nr-ink);
+}
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings { display: flex; flex-direction: column; min-height: 0; }
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-body { overflow: auto; min-height: 0; }
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-head { padding: 5px 20px 9px; }
+/* The grab handle is S2's (panels/styles.css); in this flex card it keeps its own height. */
+[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-sheet-grab { flex: none; }
+/* Audio settings is reached from t: while it hangs from the bar, t is its opener, in the opener's ink (F168, F169, F250). */
+[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel[data-panel="audio-settings"]:not(.is-phone-sheet)) .nr-header.is-desktop .nr-header-t { color: var(--nr-chrome-open); }
+/* The phone ■ stands where the ▶'s triangle stood (F231, F249: its centre 3 px right of the glyph box's centre). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-play[data-state="stop"] svg { transform: translateX(3px); }
+/* The end of the book in the margin reader (F237): the last sheet runs on as blank paper under its end line to y 682,
+   then the desk shows, so the reader can scroll the end up into the window (measured on F237; no rule gives it). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:has(.nr-end[data-book-end="true"]) {
+  padding-bottom: 254px;
+  border-bottom: 226px solid transparent;
+}
+
+/* ── The phone's page slide (MOTION.md M-07; F243): two copies over the page area, the screen's width, between the top
+   bar and the foot; fixed so the page wrap's clip does not cut them. ─────────────────────────────────────────────── */
+[data-new-reader="1"] .nr-slide-layer { position: fixed; left: 0; right: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+[data-new-reader="1"] .nr-slide-layer:empty { display: none; }
+[data-new-reader="1"] .nr-slide-page { position: absolute; inset: 0; }

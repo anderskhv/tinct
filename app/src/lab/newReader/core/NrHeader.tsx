@@ -53,7 +53,8 @@ function PauseGlyph({ size }: { size: number }) {
 
 /** The header stop (rule 13.4): a filled square as wide as the ▶ glyph. Drawn by S5; here so the button has one face. */
 function StopGlyph({ size }: { size: number }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 5.5h12v12H7z" /></svg>
+  // measurements.md "Header: stop ■": 11/24 of the icon's box, centred, corner radius 1 px at 16 px (S5).
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5" /></svg>
 }
 
 const QUIET_AFTER_IDLE_MS = 3000
@@ -197,7 +198,7 @@ export function NrHeader(props: NrHeaderProps) {
       {props.extra}
       {props.play && <button type="button" className="nr-header-play" data-testid="nr-header-play"
         aria-label={props.play.label} disabled={props.play.disabled} aria-busy={props.play.busy || undefined}
-        data-icon={props.play.icon} onClick={props.play.onPress}>{playIcon}</button>}
+        data-icon={props.play.icon} data-state={props.play.icon === 'stop' ? 'stop' : 'play'} onClick={props.play.onPress}>{playIcon}</button>}
       {!phone && props.onAa && <button type="button" className="nr-header-aa" data-testid="nr-header-aa"
         aria-label={t('top.appearance')} aria-haspopup="dialog" aria-expanded={props.open?.aa ?? false} onClick={props.onAa}>Aa</button>}
       <button type="button" className={`nr-header-t${props.t.open ? ' is-open' : ''}${props.t.spin ? ' is-spinning' : ''}`} data-testid="nr-header-t"

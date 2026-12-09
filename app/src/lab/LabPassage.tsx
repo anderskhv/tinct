@@ -423,6 +423,8 @@ function renderHearingWords(
   chapterPages?: ChapterHearingPage[],
   onSeekToWord?: (paragraphIndex: number, wordIndex: number) => void,
   usePlans = false,
+  /** The new reader names the spoken word `nr-audio-word` (STATE-PAGE.md § 6); false with the switch off. */
+  nrWord = false,
 ) {
   const fallbackParagraphIndex = paragraph?.index ?? 0
   const lines = readingPage
@@ -448,7 +450,8 @@ function renderHearingWords(
             <span
               key={`${lineIndex}-${wordIndex}`}
               className={`lab-hearing-word is-${role}`}
-              data-testid={role === 'current' ? 'lab-hearing-current' : undefined}
+              data-testid={role === 'current' ? (nrWord ? 'nr-audio-word' : 'lab-hearing-current') : undefined}
+              data-anchor-id={nrWord && role === 'current' ? 'audio' : undefined}
               data-paragraph-index={word.wordIndex != null ? paragraphIndex : undefined}
               data-word-index={word.wordIndex}
               onClick={word.wordIndex != null && onSeekToWord
@@ -1201,7 +1204,10 @@ export function LabPassage({
                           {...(nrMarking && !mark && nrAiRanges.length && nrInAi(paragraphIndex, absoluteWord) ? { 'data-nr-ai': '' } : null)}
                         >
                           {spacing}
-                          {nrMarking && mark && paragraphIndex === mark.paragraphIndex && absoluteWord === mark.fromWord
+                          {newReader && inlineRole === 'current'
+                            // The new reader names the spoken word for its checks and draws the wash on it (STATE-PAGE.md § 6; rule 13.5).
+                            ? <span className="nr-audio-word" data-testid="nr-audio-word" data-anchor-id="audio">{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}</span>
+                            : nrMarking && mark && paragraphIndex === mark.paragraphIndex && absoluteWord === mark.fromWord
                             ? <span {...nrMarking.markAttributes(mark)}>{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}</span>
                             : nrMarking && nrAiAt.has(`${paragraphIndex}:${absoluteWord}`)
                             ? <span data-testid="nr-mark" data-anchor-id={nrAiAt.get(`${paragraphIndex}:${absoluteWord}`)} data-kind="ai" className="nr-ai-first">{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}</span>
@@ -1386,7 +1392,7 @@ export function LabPassage({
           {hearing && followActive ? (
             <div className="lab-hearing" data-testid="lab-hearing">
               <div className="lab-hearing-stage" data-testid="lab-hearing-stage">
-                {renderHearingWords(paragraph, linesFollow, paragraphs, followParagraphs, readingPage, chapterPages, onSeekToWord, plannedHyphens && !compare)}
+                {renderHearingWords(paragraph, linesFollow, paragraphs, followParagraphs, readingPage, chapterPages, onSeekToWord, plannedHyphens && !compare, !!newReader)}
               </div>
             </div>
           ) : hearing && !browseWhileListening ? (

@@ -1,0 +1,80 @@
+{
+ "frame": "F012",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the fixture theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "progress line",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "iv",
+   "box": {
+    "x": 0,
+    "y": 801,
+    "width": 390,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 54,
+    "width": 338,
+    "height": 700
+   }
+  },
+  {
+   "name": "still in the title page sequence (rule 15.3)",
+   "selector": "[data-testid=\"nr-title-page\"]"
+  },
+  {
+   "name": "no top bar on the title page (rule 15.2)",
+   "selector": "[data-testid=\"nr-header\"]",
+   "count": 0
+  },
+  {
+   "name": "no ▶ (rule 15.2)",
+   "selector": "[data-testid=\"nr-header-play\"]",
+   "count": 0
+  },
+  {
+   "name": "no t (rule 15.2)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "count": 0
+  },
+  {
+   "name": "the quiet ← in the page corner (rule 15.2)",
+   "selector": "[data-testid=\"nr-title-back\"]",
+   "text": "←",
+   "attrs": {
+    "aria-label": "Back to library"
+   },
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 20,
+    "y": 18
+   }
+  },
+  {
+   "name": "no \"start reading\" or \"chapter 1 →\" at the end of the introduction (rule 15.2)",
+   "selector": "[data-testid=\"lab-intro-begin\"]",
+   "count": 0
+  }
+ ],
+ "accept": []
+}

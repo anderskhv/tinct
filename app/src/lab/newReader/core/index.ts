@@ -25,6 +25,8 @@ export { nrEditionName, chapterParts, headerChapterLabel, runningHeadName, chapt
 export { displayTitle, displayShortTitle } from '../displayTitles'
 export { nrDisplayPin } from '../nrDisplayPin'
 export type { NrSeam, NrLayout, NrChapterRef } from './seam'
+// Slice S5 (audio): its own folder, loaded with the core.
+export * from '../audio'
 
 /** Everything the core needs before the reader first paints with it: the drawn initials (one request, V9). */
 export async function prepareNewReaderCore(): Promise<void> {

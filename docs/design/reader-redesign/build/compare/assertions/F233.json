@@ -1,0 +1,236 @@
+{
+ "frame": "F233",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "the fixture theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "edition in the top bar",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "· original · 1851 ∨",
+   "box": {
+    "x": 772,
+    "y": 18.5,
+    "width": 146.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the sheet",
+   "selector": "[data-testid=\"nr-sheet\"]",
+   "box": {
+    "x": 104,
+    "width": 984
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 286,
+    "width": 620
+   }
+  },
+  {
+   "name": "audio ribbon",
+   "selector": "[data-testid=\"nr-ribbon\"]",
+   "box": {
+    "x": 98,
+    "y": 842,
+    "width": 990,
+    "height": 58
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 521.75,
+    "y": 17,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Chapter 1 — Loomings",
+   "box": {
+    "x": 623.5,
+    "y": 17.5,
+    "width": 138.5,
+    "height": 21
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "the bar is lit",
+   "selector": "[data-testid=\"nr-header\"]",
+   "attrs": {
+    "data-quiet": "false"
+   }
+  },
+  {
+   "name": "Aa in the header",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa"
+  },
+  {
+   "name": "t in the header, with its name (rule 17.2)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "the header play control draws ■ while the ribbon is up (rule 13.4)",
+   "selector": "[data-testid=\"nr-header-play\"]",
+   "attrs": {
+    "data-state": "stop"
+   }
+  },
+  {
+   "name": "the ribbon carries skip back",
+   "selector": "[data-testid=\"nr-ribbon-back\"]",
+   "count": 1
+  },
+  {
+   "name": "the ribbon carries skip forward",
+   "selector": "[data-testid=\"nr-ribbon-forward\"]",
+   "count": 1
+  },
+  {
+   "name": "the play / pause disc",
+   "selector": "[data-testid=\"nr-ribbon-play\"]",
+   "style": {
+    "width": "32px",
+    "height": "32px",
+    "background-color": "token:nr-on-cloth",
+    "border-radius": "50%"
+   }
+  },
+  {
+   "name": "the speed chip",
+   "selector": "[data-testid=\"nr-ribbon-speed\"]",
+   "text": "1×",
+   "attrs": {
+    "aria-expanded": "false"
+   },
+   "style": {
+    "font-size": "15px",
+    "color": "token:nr-on-cloth",
+    "border-radius": "token:nr-r-pill",
+    "font-family~": "EB Garamond"
+   }
+  },
+  {
+   "name": "the audio-settings icon, named (rule 13.3, 17.2)",
+   "selector": "[data-testid=\"nr-ribbon-settings\"]",
+   "attrs": {
+    "aria-label": "Audio settings"
+   }
+  },
+  {
+   "name": "no Talk icon on the ribbon (N-41)",
+   "selector": "[data-testid=\"lab-audio-talk\"]",
+   "count": 0
+  },
+  {
+   "name": "no paragraph play buttons (rule 13.6)",
+   "selector": "[data-testid=\"lab-paragraph-listen\"]",
+   "count": 0
+  },
+  {
+   "name": "\"back to the voice\" in the ribbon (R-139; the ↓ is an icon)",
+   "selector": "[data-testid=\"nr-ribbon-return\"]",
+   "text": "back to the voice",
+   "domText": "Back to the voice",
+   "style": {
+    "font-size": "14px",
+    "color": "token:nr-on-cloth"
+   },
+   "box": {
+    "x": 249,
+    "y": 862,
+    "height": 18
+   }
+  },
+  {
+   "name": "the label gives way to the link",
+   "selector": "[data-testid=\"nr-ribbon-label\"]",
+   "count": 0
+  },
+  {
+   "name": "the time gives way to the link",
+   "selector": "[data-testid=\"nr-ribbon-time\"]",
+   "count": 0
+  },
+  {
+   "name": "the voice plays on: the disc shows pause",
+   "selector": "[data-testid=\"nr-ribbon-play\"]",
+   "attrs": {
+    "aria-pressed": "true"
+   }
+  },
+  {
+   "name": "no \"Listen from here\" pill (N-44)",
+   "selector": "[data-testid=\"lab-listen-from-here\"]",
+   "count": 0
+  },
+  {
+   "name": "one spoken word",
+   "selector": "[data-testid=\"nr-audio-word\"]",
+   "count": 1
+  },
+  {
+   "name": "the spoken word carries the wash (rule 13.5)",
+   "selector": "[data-testid=\"nr-audio-word\"]",
+   "attrs": {
+    "data-anchor-id": "audio"
+   },
+   "style": {
+    "background-color": "token:nr-audio-word"
+   },
+   "text": "gone?"
+  }
+ ],
+ "accept": []
+}
