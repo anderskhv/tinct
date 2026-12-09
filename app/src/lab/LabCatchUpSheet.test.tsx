@@ -234,6 +234,17 @@ describe('LabCatchUpSheet', () => {
     expect(calls.some(call => call.body.stored === true)).toBe(false)
   })
 
+  it('a guest\'s spent day (cause guest_ceiling) asks them to sign in instead of "AI is resting"', async () => {
+    stubFetch(call => call.body.unitId === 'ch-59'
+      ? { status: 503, body: { type: 'error', error: { type: 'ai_resting', message: 'Free AI for guests is used up for today. Sign in to keep going.', cause: 'guest_ceiling' } } }
+      : { status: 404, body: { error: 'Chapter not available' } })
+    renderSheet()
+    const line = await screen.findByTestId('lab-catch-up-guest', {}, slow)
+    expect(line.textContent).toBe('Free AI for guests is used up for today. Sign in to keep going.')
+    expect(line.querySelector('a')?.getAttribute('href')).toMatch(/^\/sign-in\?returnTo=/)
+    expect(screen.queryByTestId('lab-catch-up-resting')).toBeNull()
+  })
+
   it('the Bible: only the biblical book the reader is in; earlier books are never asked for', async () => {
     const calls = stubFetch(okBodies)
     const bible = [

@@ -8,7 +8,7 @@ import { isUsableRecapSummary } from '../recapSummary'
 import { requestLabRecapSummary } from '../preReader/recapSummaryClient'
 import { internalTrafficHeaders } from '../utils/internalTraffic'
 import { allowanceAuthHeaders, isAllowanceUsedResponse } from './labAiAllowance'
-import { AI_RESTING_ERROR_TYPE, labChatErrorType } from './labCompanion'
+import { aiRefusalOfResponse } from './labCompanion'
 import { replyLanguageAi } from './labAiPrefs'
 import { replyLanguageKeyFor } from '../companion/replyLanguage'
 
@@ -26,10 +26,11 @@ export type CatchUpEntryResult =
   /**
    * `empty`: nothing to summarise there yet; the sheet leaves the entry out instead of offering Retry.
    * `allowanceUsed`: refused because the reader's AI allowance is at zero (only while the switch is on).
-   * `resting`: the daily AI ceiling or a provider limit (503 `ai_resting`); the entry says so above Retry.
+   * `resting`: a provider limit, or a ceiling that could not be checked (503 `ai_resting`); the entry says so above Retry.
+   * `guest`: a guest's free AI is spent for today (503 `ai_resting`, cause `guest_ceiling`); the entry asks them to sign in.
    * `beyond`: the entry, or what came back for it, reaches the reader's place; it is never shown (and never asked for).
    */
-  | { ok: false; status: number; empty?: boolean; allowanceUsed?: true; resting?: true; beyond?: true }
+  | { ok: false; status: number; empty?: boolean; allowanceUsed?: true; resting?: true; guest?: true; beyond?: true }
 
 type FetchLike = (input: string, init: RequestInit) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>
 
@@ -86,7 +87,7 @@ function remember(entry: CatchUpEntry, summary: string, ai: ReturnType<typeof re
 /** Why a refused entry was refused, read from its (still unread) body. */
 async function refusal(response: Awaited<ReturnType<FetchLike>>): Promise<CatchUpEntryResult> {
   if (await isAllowanceUsedResponse(response)) return { ok: false, status: response.status, allowanceUsed: true }
-  if (response.status === 503 && await labChatErrorType(response) === AI_RESTING_ERROR_TYPE) return { ok: false, status: response.status, resting: true }
+  if (response.status === 503) { const refusal = await aiRefusalOfResponse(response); if (refusal) return { ok: false, status: response.status, ...(refusal === 'guest' ? { guest: true as const } : { resting: true as const }) } }
   return { ok: false, status: response.status }
 }
 

@@ -4,6 +4,11 @@ import type { UsageEnv } from './rateLimit'
  * Daily ceiling for signed-out AI, the same reservation pattern narration
  * uses: every provider call reserves its estimated cost first and is refused
  * when the day's budget would be exceeded. Units are micro-dollars.
+ *
+ * Since 9 Dec 2026 it is a safety backstop against abuse only: each guest's
+ * own limit is the device's free AI actions (LAB_FREE_AI_ACTIONS) and the
+ * hashed-IP Talk and Listen trials, and signed-in readers never draw on it
+ * (gateSharedAiGeneration below; their own allowance gates them).
  */
 export type GuestAiSpendEnv = UsageEnv & {
   /** Whole US cents per UTC day for signed-out AI. Unset = the default below. */
@@ -119,6 +124,38 @@ export async function holdOrCause(hold: HoldGuestSpend | undefined, microDollars
   } catch {
     return { cause: 'ceiling_unavailable' }
   }
+}
+
+/** A hold that reserves nothing: what a signed-in reader's generation takes from the guest ceiling. */
+export const NO_GUEST_HOLD: GuestSpendHold = Object.freeze({ release: async () => {}, settle: async () => {} })
+const holdNothing: HoldGuestSpend = async () => NO_GUEST_HOLD
+
+/**
+ * Who pays for one generation on a route that serves signed-in and signed-out readers alike (chapter notes, Catch
+ * me up and Summary entries, recaps). A signed-in reader draws only on their own allowance (`allowsAi`), and the
+ * call is recorded against them: they are never refused by the guest ceiling and take nothing from it (Anders,
+ * 9 Dec 2026: "signed in users shouldn't be blocked"). A signed-out reader takes a hold on the guest ceiling, the
+ * backstop against abuse. `extraHold` is for a follow-up call of the same request (Catch me up's corrective
+ * rewrite): the same rule, so a signed-in reader's rewrite never touches the guest ceiling either.
+ * Call it only once a cached, stored or prepared answer has been ruled out: those are always free.
+ */
+export type SharedAiGate =
+  | { ok: true; userId: string | null; hold: GuestSpendHold; extraHold: HoldGuestSpend | undefined }
+  | { ok: false; allowanceUsed: true }
+  | { ok: false; cause: AiRestingCause }
+
+export async function gateSharedAiGeneration(
+  request: Request,
+  deps: { resolveUser?: (request: Request) => Promise<string | null>; allowsAi?: (request: Request) => Promise<boolean>; holdGuestSpend?: HoldGuestSpend },
+  estimateMicros: number,
+): Promise<SharedAiGate> {
+  // The allowance answers for any request it can name a reader for (production: true for a guest), as before.
+  if (deps.allowsAi && !await deps.allowsAi(request)) return { ok: false, allowanceUsed: true }
+  const userId = deps.resolveUser ? await deps.resolveUser(request).catch(() => null) : null
+  if (userId) return { ok: true, userId, hold: NO_GUEST_HOLD, extraHold: holdNothing }
+  const held = await holdOrCause(deps.holdGuestSpend, estimateMicros)
+  if (!('hold' in held)) return { ok: false, cause: held.cause }
+  return { ok: true, userId: null, hold: held.hold, extraHold: deps.holdGuestSpend }
 }
 
 /** Sums what one request's provider calls really cost (the meter's own prices), in micro-dollars. */

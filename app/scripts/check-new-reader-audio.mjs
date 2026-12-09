@@ -92,6 +92,34 @@ const stubOrigin = `http://127.0.0.1:${server.address().port}`
 const origin = REMOTE_ORIGIN || stubOrigin
 
 let failures = 0
+/**
+ * The ribbon's "AI narration · {chapter}" keeps inside its own room: with the chapter's own name and with a long one
+ * put in its place for the measurement (production's longest names run far past the phone's middle column), the text
+ * is either narrower than the label or cut there with an ellipsis, and the label ends before the speed chip.
+ */
+async function ribbonLabelKept(page) {
+  // While the voice loads the ribbon shows "cancel" in the label's place: wait for the label itself.
+  await page.waitForSelector('[data-testid="nr-ribbon-label"]', { timeout: 15000 }).catch(() => {})
+  return page.evaluate(() => {
+    const label = document.querySelector('[data-testid="nr-ribbon-label"]')
+    const chip = document.querySelector('[data-testid="nr-ribbon-speed"]')
+    const chapter = label?.querySelector('.nr-ribbon-chapter')
+    if (!label || !chip || !chapter) return { found: false, label: !!label, chip: !!chip, chapter: !!chapter, html: label ? label.outerHTML.slice(0, 300) : null }
+    const measure = () => {
+      const style = getComputedStyle(label)
+      const box = label.getBoundingClientRect(), chipBox = chip.getBoundingClientRect()
+      const overflows = label.scrollWidth > label.clientWidth + 0.5
+      const clipped = style.overflowX !== 'visible' && style.textOverflow === 'ellipsis'
+      return { inside: (!overflows || clipped) && box.right <= chipBox.left + 0.5, overflows, clipped, right: Math.round(box.right), chip: Math.round(chipBox.left) }
+    }
+    const own = measure()
+    const name = chapter.textContent
+    chapter.textContent = 'The Spouter-Inn, the Carpet-Bag and the Counterpane of a very long chapter name'
+    const long = measure()
+    chapter.textContent = name
+    return { found: true, own, long }
+  })
+}
 const ok = (label, pass, detail) => { if (!pass) failures++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 700) : ''}`) }
 
 /**
@@ -255,6 +283,8 @@ if (phoneBrowser) try {
     const heard = await listenTo(page, 12, () => page.getByTestId('nr-header-play').click())
     ok('phone: ▶ starts the voice and it reads on by itself', heard.playing && !!heard.voice && heard.voice.p >= 12, heard)
     await page.screenshot({ path: path.join(output, 'phone-1-listening.png') })
+    const phoneLabel = await ribbonLabelKept(page)
+    ok('phone: the ribbon\'s "AI narration · chapter" stays inside its room, a long name cut with an ellipsis before the speed chip', phoneLabel.found && phoneLabel.own.inside && phoneLabel.long.inside, phoneLabel)
     const kept = await savedCatchesUp(page)
     const behind = behindVoice(kept)
     ok('phone: with no tap since Play, the saved place is within a page of the word being read', behind !== null && behind >= 0 && behind <= PAGE_WORDS, { voice: kept.voice, saved: kept.saved, wordsBehind: behind })
@@ -324,6 +354,8 @@ try {
   ok('desktop: with no click since Play, the saved place is within a paragraph or two of the word being read', behind !== null && behind >= 0 && behind <= PAGE_WORDS, { voice: kept.voice, saved: kept.saved, wordsBehind: behind })
   ok('desktop: the ribbon is up while the voice plays', await page.getByTestId('nr-ribbon').isVisible())
   await page.screenshot({ path: path.join(output, 'desktop-ribbon-playing.png') })
+  const desktopLabel = await ribbonLabelKept(page)
+  ok('desktop: the ribbon\'s "AI narration · chapter" stays inside its room, a long name cut with an ellipsis', desktopLabel.found && desktopLabel.own.inside && desktopLabel.long.inside, desktopLabel)
   // P5: with the voice paused, the speed tray and Audio settings open and close; the page and the stored place stay.
   await page.getByTestId('nr-ribbon-play').click()
   await waitFor(page, s => !s.playing, 4000)

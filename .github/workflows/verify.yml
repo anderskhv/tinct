@@ -579,6 +579,14 @@ jobs:
       - name: S2 every panel's joins, one colour with the bar, and closing (rules 9.2b, 9.2c)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-panels.mjs
+      # S5: listening is reading (P10), the ribbon's panels move no page (P5), the guest's five minutes (T1), and the
+      # ribbon's "AI narration · chapter" kept inside its room. The job installs Chromium only: the phone cases run in
+      # Chromium with the iPhone's viewport and touch.
+      - name: S5 audio (P10, P5, T1, the ribbon's label)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        env:
+          TINCT_PHONE_CHROMIUM: '1'
+        run: node scripts/check-new-reader-audio.mjs
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') }}
         working-directory: .
