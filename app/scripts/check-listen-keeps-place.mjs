@@ -53,6 +53,15 @@ const server = createServer(async (req, res) => {
     if (url.pathname === '/api/narration/voices') return json(200, { enabled: true, provider: 'grok', model: 'mock', voices: [{ key: 'f', label: 'Ara', persona: 'female' }, { key: 'm', label: 'Helios', persona: 'male' }] })
     if (url.pathname === '/api/narration/ensure') {
       const body = JSON.parse(await readBody(req) || '{}')
+      // The chapter's spoken title (kind 'chapter-title', owner ruling 9 Dec 2026): a short clip of its own, before the
+      // chapter's first word. It names no paragraph and paints no word, so every place below is the text's.
+      if (body.kind === 'chapter-title') {
+        const item = (body.paragraphs || [])[0] || { index: 0 }
+        const words = ['Chapter', `${body.chapter}.`], duration = words.length / WPS
+        const timed = words.map((word, i) => ({ text: word, start: i / WPS, end: (i + 1) / WPS }))
+        return json(200, { generated: 0, paragraphs: [{ paragraph: 0, status: 'ready', textHash: item.textHash || '', chunkCount: 1, readyChunks: 1, duration, words: timed, timingsUsable: true, source: 'cache',
+          chunks: [{ index: 0, wordFrom: 0, wordTo: words.length, ready: true, hash: `${body.chapter}-title`, url: `/api/audio-file?fixture=${body.chapter}-title-d${duration}.mp3`, duration, words: timed, timingsUsable: true }] }] })
+      }
       const source = await chapterParagraphs(Number(body.chapter))
       return json(200, {
         generated: 0,

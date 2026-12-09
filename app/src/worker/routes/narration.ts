@@ -1,6 +1,8 @@
 import { RateLimitUnavailableError } from '../lib/rateLimit'
 import { CHECK_GUEST_KEY, WARM_GUEST_KEY, ledgerGuestKey, narrationCostUsd, recordAiUsage, requestGuestKey, type AiIdentity, type LedgerEnv } from '../lib/aiUsage'
 import { bibleBookTransition } from '../../narration/bookTransition'
+import { editionChapterTitleCue, spokenChapterTitle } from '../../narration/chapterTitle'
+import { normalizeChapterTitle } from '../../../public/lab/chapter-title.js'
 import { editionHold, TEMPORARY_HOLD_NOTICE } from '../../data/editionAvailability'
 import { isEditionWithheld } from '../../data/withheldEditions'
 import { verifyReleaseWarmRequest } from '../../narration/narrationReleaseAuth'
@@ -16,6 +18,13 @@ import type { UsageEnv } from '../lib/rateLimit'
  *                                signed out: five minutes a day, recorded or made on demand
  *                                (Grok voices Ara and Helios; lib/listenTrial.ts)
  *   POST /api/narration/warm     admin token  same as ensure, for pre-generating chapters
+ *
+ * Spoken cues (Grok, reader requests only) are short recordings of words the
+ * Worker derives itself, kept apart from every paragraph's map:
+ *   kind 'book-transition'  the biblical book boundary (narration/bookTransition.ts)
+ *   kind 'chapter-title'    the chapter's title, read before its first paragraph
+ *                           (narration/chapterTitle.ts; owner, 9 Dec 2026)
+ *   narration/grok/announcements/v1/{book}/{edition}/ch{N}/{voiceKey}/to{M}.json | title.json
  *   GET  /api/narration/usage    admin    generation accounting and ceilings
  *
  * Paragraphs are synthesised as sentence groups ("chunks") of at most 300
@@ -342,14 +351,22 @@ interface ChapterText {
  * come from static assets; added public-domain books (`pd-*`) from the
  * public-books store that `/data/editions/pd-…` serves the reader from.
  */
-async function loadChapterParagraphs(request: Request, env: NarrationEnv, bookId: string, editionKey: string, chapter: number, transitionTo?: number): Promise<ChapterText | null> {
+type SpokenCue = { kind: 'book-transition'; nextChapter: number } | { kind: 'chapter-title' }
+
+async function loadChapterParagraphs(request: Request, env: NarrationEnv, bookId: string, editionKey: string, chapter: number, cue?: SpokenCue): Promise<ChapterText | null> {
   let entry: { paragraphs?: unknown } | null
+  const language = narrationLanguage(bookId, editionKey)
   if (isPublicBookId(bookId)) {
     // Book transitions are biblical-book cues; an added book has none.
-    if (transitionTo !== undefined) return null
+    if (cue?.kind === 'book-transition') return null
     const added = await publicEditionChapter(env, bookId, editionKey, chapter)
     if (!added) return null
     if (added.modernPending) return { paragraphs: [], modernPending: true }
+    if (cue?.kind === 'chapter-title') {
+      // An added book's titles are published in house style already (publicBooks.ts).
+      const spoken = typeof added.title === 'string' ? spokenChapterTitle(normalizeChapterTitle(added.title, { language })) : null
+      return spoken ? { paragraphs: [spoken] } : null
+    }
     entry = added
   } else {
     if (!env.ASSETS) return null
@@ -358,9 +375,13 @@ async function loadChapterParagraphs(request: Request, env: NarrationEnv, bookId
     let data: { chapters?: Array<{ number?: number; title?: string; paragraphs?: string[] }> }
     try { data = await asset.json() as typeof data } catch { return null }
     const chapters = data.chapters || []
-    if (transitionTo !== undefined) {
-      const cue = bibleBookTransition(bookId, chapters, chapter)
-      return cue && cue.nextChapter === transitionTo ? { paragraphs: [cue.text] } : null
+    if (cue?.kind === 'book-transition') {
+      const transition = bibleBookTransition(bookId, chapters, chapter)
+      return transition && transition.nextChapter === cue.nextChapter ? { paragraphs: [transition.text] } : null
+    }
+    if (cue?.kind === 'chapter-title') {
+      const spoken = editionChapterTitleCue(bookId, chapters, chapter, language)
+      return spoken ? { paragraphs: [spoken] } : null
     }
     entry = editionChapter(chapters, chapter)
   }
@@ -1067,7 +1088,7 @@ export async function synthesizeWithGrok(input: {
 // ===== POST /api/narration/ensure (and /warm) =====
 
 interface EnsureRequestBody {
-  kind?: 'book-transition'
+  kind?: 'book-transition' | 'chapter-title'
   nextChapter?: number
   bookId?: string
   editionKey?: string
@@ -1117,10 +1138,17 @@ async function handleEnsure(request: Request, env: NarrationEnv, ctx: ExecutionC
   let body: EnsureRequestBody
   try { body = await request.json() as EnsureRequestBody } catch { return jsonResponse({ error: 'Invalid JSON' }, 400, request) }
   const bookTransition = body.kind === 'book-transition'
-  if (body.kind !== undefined && !bookTransition) return jsonResponse({ error: 'Unknown narration kind' }, 400, request)
+  const chapterTitle = body.kind === 'chapter-title'
+  if (body.kind !== undefined && !bookTransition && !chapterTitle) return jsonResponse({ error: 'Unknown narration kind' }, 400, request)
   if (bookTransition && (caller !== 'reader' || config.provider !== 'grok' || !Number.isInteger(body.nextChapter) || Number(body.nextChapter) < 1)) {
     return jsonResponse({ error: 'Invalid book transition' }, 400, request)
   }
+  // A chapter's spoken title: one short cue per chapter and voice, made when a reader plays it (never warmed in bulk).
+  if (chapterTitle && (caller !== 'reader' || config.provider !== 'grok')) {
+    return jsonResponse({ error: 'Invalid chapter title' }, 400, request)
+  }
+  const cue: SpokenCue | undefined = bookTransition ? { kind: 'book-transition', nextChapter: Number(body.nextChapter) }
+    : chapterTitle ? { kind: 'chapter-title' } : undefined
   const bookId = typeof body.bookId === 'string' ? body.bookId : ''
   const editionKey = typeof body.editionKey === 'string' ? body.editionKey : ''
   const chapter = typeof body.chapter === 'number' ? body.chapter : NaN
@@ -1157,9 +1185,9 @@ async function handleEnsure(request: Request, env: NarrationEnv, ctx: ExecutionC
   }
 
   const textStartedAt = Date.now()
-  const text = await loadChapterParagraphs(request, env, bookId, editionKey, chapter, bookTransition ? body.nextChapter : undefined)
+  const text = await loadChapterParagraphs(request, env, bookId, editionKey, chapter, cue)
   const textMs = Date.now() - textStartedAt
-  if (!text) return jsonResponse({ error: bookTransition ? 'Book transition unavailable' : 'Chapter text unavailable' }, 404, request)
+  if (!text) return jsonResponse({ error: bookTransition ? 'Book transition unavailable' : chapterTitle ? 'Chapter title unavailable' : 'Chapter text unavailable' }, 404, request)
   if (text.modernPending) return modernPendingResponse(request)
 
   const now = deps.now || Date.now
@@ -1206,7 +1234,9 @@ async function handleEnsure(request: Request, env: NarrationEnv, ctx: ExecutionC
     // Announcements must never replace a source paragraph's map or appear in its listing.
     const mapKey = bookTransition
       ? `narration/grok/announcements/v1/${bookId}/${editionKey}/ch${chapter}/${voice.key}/to${body.nextChapter}.json`
-      : narrationMapKey(bookId, editionKey, chapter, voice.key, index, config.provider)
+      : chapterTitle
+        ? `narration/grok/announcements/v1/${bookId}/${editionKey}/ch${chapter}/${voice.key}/title.json`
+        : narrationMapKey(bookId, editionKey, chapter, voice.key, index, config.provider)
     const identities = await chunkIdentities(chunks, config.provider, config.model, voice.id, config.settings, language)
     const state = await readParagraphState(bucket, config.provider, mapKey, textHash, chunks, voice.id, config.model, config.settings, language, identities)
     return { index, chunks, textHash, fromChunk, mapKey, identities, state }

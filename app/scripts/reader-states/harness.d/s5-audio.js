@@ -8,8 +8,10 @@
  * 1. The narration answer, clip by clip. Every sentence group (chunk) of every paragraph gets its own address
  *    (`/__state/audio/silence.wav?nrclip=<n>`) and its own place on one chapter clock, so the media stub knows which
  *    clip an element plays. The words are timed as § 4 says (every word the same length, the chapter's duration over
- *    its words); production's narration does not read the chapter title, so the clock starts at the chapter's first
- *    word, the word at `at` still starts at `time`, and the chapter still lasts `duration`.
+ *    its words, the title's first). Narration reads the chapter's title before its first word (owner, 9 Dec 2026;
+ *    N-45) as its own cue (kind 'chapter-title'), answered here from the Worker's words; the title is on the clock only
+ *    when the voice starts at the chapter's first word, as production counts it. The word at `at` (a paragraph's
+ *    word, or with `at.title` the title's) still starts at `time`, and the chapter still lasts `duration`.
  * 2. The media clock. harness.js gives every element a clock that never moves. Here an element that plays a clip runs
  *    at once to the fixture's moment: a clip that ends before `time` plays to its end (its `ended` fires, so the
  *    reader goes on to the next clip as it does in production), and the clip that holds `time` stops there and stays
@@ -83,56 +85,93 @@
   // ---- 1. One chapter clock, clip by clip --------------------------------------------------------------------------
   var words = R.audioWords
   if (!words || !words.paragraphs || !words.paragraphs.length) return
-  var titleCount = (words.title || []).length
+  // The chapter's title as the voice reads it (fixtures.d/s5-audio.mjs: the Worker's words, owner ruling 9 Dec 2026).
+  var spokenTitle = Array.isArray(words.spokenTitle) ? words.spokenTitle : []
   var paragraphWords = 0
   words.paragraphs.forEach(function (list) { paragraphWords += list.length })
-  var wordCount = titleCount + paragraphWords
   var duration = typeof audio.duration === 'number' ? audio.duration : 60
-  // Before the word at `at` and after it, every word is as long as the others on its side: the word at `at` starts at
-  // `time` and the chapter lasts `duration` (production's narration reads no title). Without `at`, every word of the
-  // chapter is as long (duration over the words with the title's), after a lead as long as the title's words.
-  var lead = 0, lengthBefore = 0, lengthAfter = 0, atIndex = -1
-  if (audio.at && !audio.at.title && typeof audio.time === 'number') {
-    atIndex = 0
-    for (var p = 0; p < audio.at.paragraph && p < words.paragraphs.length; p++) atIndex += words.paragraphs[p].length
-    atIndex += audio.at.word || 0
-    lengthBefore = atIndex > 0 ? audio.time / atIndex : 0
-    lengthAfter = (duration - audio.time) / Math.max(1, paragraphWords - atIndex)
-  } else {
-    lengthBefore = lengthAfter = duration / Math.max(1, paragraphWords)
-    // No title is read (production), so the chapter clock starts at its first word.
-    atIndex = 0
+  // A fixture's `at.title` counts the title as the edition writes it ("Chapter 2 — The Carpet-Bag"); the voice says
+  // "Chapter 2. The Carpet-Bag.", without the dash. The word at `at` is the same word in both.
+  var spokenAt = function (word) {
+    var n = 0
+    ;(words.title || []).slice(0, word || 0).forEach(function (token) { if (/[\p{L}\p{N}]/u.test(token)) n++ })
+    return Math.min(n, Math.max(0, spokenTitle.length - 1))
   }
-  function wordStart(n) { return n < atIndex ? n * lengthBefore : lead + atIndex * lengthBefore + (n - atIndex) * lengthAfter }
-  // `at` with no `time` (F233): the voice is at that word, at the time the even clock gives it.
-  var atWithoutTime = 0
-  if (audio.at && !audio.at.title && typeof audio.time !== 'number') {
-    for (var q = 0; q < audio.at.paragraph && q < words.paragraphs.length; q++) atWithoutTime += words.paragraphs[q].length
-    atWithoutTime = wordStart(atWithoutTime + (audio.at.word || 0)) + lengthAfter / 2
-  }
+  // The clock is laid when the reader first asks for narration of this chapter: the voice reads the title first when it
+  // starts at the chapter's first word (the reader then asks for the title cue, with the first sentence group beside it),
+  // and the title is on the chapter's clock only then, as production counts it (useLabListen chapterTimeline).
+  // Either way the word at `at` starts at `time` and the chapter lasts `duration`.
   var CLIPS = []
   var byChunk = {}
-  var counted = 0
-  words.paragraphs.forEach(function (list, index) {
-    var groups = words.groups && words.groups[index] && words.groups[index].length ? words.groups[index] : [[0, list.length]]
-    groups.forEach(function (group, chunk) {
-      var from = group[0], to = group[1]
-      var base = counted + from
-      var start = CLIPS.length ? CLIPS[CLIPS.length - 1].start + CLIPS[CLIPS.length - 1].duration : 0
-      var timed = []
-      for (var w = from; w < to; w++) timed.push({ text: list[w], start: wordStart(base + w - from) - start, end: wordStart(base + w - from + 1) - start })
-      var end = wordStart(base + (to - from))
-      var clip = { key: CLIPS.length, paragraph: index, chunk: chunk, wordFrom: from, wordTo: to, start: start, duration: Math.max(0.05, end - start), words: timed }
-      CLIPS.push(clip)
-      byChunk[index + ':' + chunk] = clip
+  var titleClip = null
+  var TARGET = 0
+  var built = false
+  function buildClock(withTitle) {
+    if (built) return
+    built = true
+    var titleCount = withTitle ? spokenTitle.length : 0
+    var lead = 0, lengthBefore = 0, lengthAfter = 0, atIndex = -1
+    if (audio.at && typeof audio.time === 'number' && (!audio.at.title || titleCount)) {
+      if (audio.at.title) atIndex = spokenAt(audio.at.word)
+      else {
+        atIndex = titleCount
+        for (var p = 0; p < audio.at.paragraph && p < words.paragraphs.length; p++) atIndex += words.paragraphs[p].length
+        atIndex += audio.at.word || 0
+      }
+      lengthBefore = atIndex > 0 ? audio.time / atIndex : 0
+      lengthAfter = (duration - audio.time) / Math.max(1, titleCount + paragraphWords - atIndex)
+    } else {
+      lengthBefore = lengthAfter = duration / Math.max(1, titleCount + paragraphWords)
+      atIndex = 0
+    }
+    var wordStart = function (n) { return n < atIndex ? n * lengthBefore : lead + atIndex * lengthBefore + (n - atIndex) * lengthAfter }
+    // `at` with no `time` (F233): the voice is at that word, at the time the even clock gives it.
+    var atWithoutTime = 0
+    if (audio.at && !audio.at.title && typeof audio.time !== 'number') {
+      atWithoutTime = titleCount
+      for (var q = 0; q < audio.at.paragraph && q < words.paragraphs.length; q++) atWithoutTime += words.paragraphs[q].length
+      atWithoutTime = wordStart(atWithoutTime + (audio.at.word || 0)) + lengthAfter / 2
+    }
+    if (titleCount) {
+      var titleWords = spokenTitle.map(function (text, w) { return { text: text, start: wordStart(w), end: wordStart(w + 1) } })
+      titleClip = { key: 0, paragraph: -1, chunk: 0, wordFrom: 0, wordTo: titleCount, start: 0, duration: Math.max(0.05, wordStart(titleCount)), words: titleWords }
+      CLIPS.push(titleClip)
+    }
+    var counted = titleCount
+    words.paragraphs.forEach(function (list, index) {
+      var groups = words.groups && words.groups[index] && words.groups[index].length ? words.groups[index] : [[0, list.length]]
+      groups.forEach(function (group, chunk) {
+        var from = group[0], to = group[1]
+        var base = counted + from
+        var start = CLIPS.length ? CLIPS[CLIPS.length - 1].start + CLIPS[CLIPS.length - 1].duration : 0
+        var timed = []
+        for (var w = from; w < to; w++) timed.push({ text: list[w], start: wordStart(base + w - from) - start, end: wordStart(base + w - from + 1) - start })
+        var end = wordStart(base + (to - from))
+        var clip = { key: CLIPS.length, paragraph: index, chunk: chunk, wordFrom: from, wordTo: to, start: start, duration: Math.max(0.05, end - start), words: timed }
+        CLIPS.push(clip)
+        byChunk[index + ':' + chunk] = clip
+      })
+      counted += list.length
     })
-    counted += list.length
-  })
+    TARGET = audio.status === 'ended' ? Infinity : typeof audio.time === 'number' ? audio.time : atWithoutTime
+    if (audio.status === 'playing' && typeof audio.time === 'number' && audio.time >= duration - 0.001) TARGET = Infinity
+  }
+  /** The voice starts at the chapter's first word: the title cue, or the first sentence group asked for from its start. */
+  function startsAtOpening(body, asked) {
+    if (body.kind === 'chapter-title') return true
+    return asked.some(function (para) { return para.index === 0 && !para.fromChunk })
+  }
   // A failure (FAIL): the voice plays to `at` first, and the next request after that fails (reachedAt).
   var reachedAt = false
   var trialUsed = false
-  var TARGET = audio.status === 'ended' ? Infinity : typeof audio.time === 'number' ? audio.time : atWithoutTime
-  if (audio.status === 'playing' && typeof audio.time === 'number' && audio.time >= duration - 0.001) TARGET = Infinity
+
+  function titleAnswer(textHash) {
+    if (!titleClip) return { paragraph: 0, status: 'failed', textHash: textHash || '', reason: 'unavailable' }
+    var chunk = { index: 0, wordFrom: 0, wordTo: titleClip.wordTo, ready: true, hash: 'nr-title', url: '/__state/audio/silence.wav?nrclip=' + titleClip.key,
+      duration: titleClip.duration, words: titleClip.words.map(function (w) { return { text: w.text, start: w.start, end: w.end } }) }
+    return { paragraph: 0, status: 'ready', textHash: textHash || '', chunkCount: 1, readyChunks: 1, chunks: [chunk], duration: titleClip.duration,
+      words: chunk.words, timingsUsable: true, source: 'cache' }
+  }
 
   function clipAnswer(index, textHash) {
     var list = words.paragraphs[index]
@@ -168,6 +207,9 @@
       if (typeof body.chapter === 'number' && words.chapter && body.chapter !== words.chapter) {
         return H.json(200, { paragraphs: asked.map(function (para) { return { paragraph: para.index, status: 'pending', textHash: para.textHash || '', chunkCount: 1, readyChunks: 0, chunks: [] } }) })
       }
+      buildClock(startsAtOpening(body, asked))
+      // The chapter's spoken title: its own cue, answered as paragraph 0 of its own request (labNarration kind 'chapter-title').
+      if (body.kind === 'chapter-title') return H.json(200, { paragraphs: [titleAnswer(asked[0] && asked[0].textHash)] })
       if (FAIL) {
         var failAnswer = function (para) {
           if (FAIL === 'text_mismatch') return { paragraph: para.index, status: 'text_mismatch', textHash: para.textHash || '', reason: 'text_mismatch' }
@@ -286,6 +328,7 @@
   proto.play = function () {
     var el = this
     var st = stateOf(el)
+    buildClock(false)
     st.paused = false
     st.ended = false
     var src = String(el.src || "")

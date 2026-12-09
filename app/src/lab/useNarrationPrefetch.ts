@@ -25,6 +25,11 @@ export interface NarrationPrefetchInput {
   remainingSeconds?: number
   /** Pass warmed metadata to the player instead of throwing it away. */
   onPrepared?: (chapter: number, results: NarrationParagraphResult[]) => void
+  /**
+   * The next chapter's spoken title (kind 'chapter-title', reported as paragraph 0): warmed once
+   * with its opening when set, so a locked phone hears it before the chapter. A failure is ignored.
+   */
+  onPreparedTitle?: (chapter: number, results: NarrationParagraphResult[]) => void
   /** Playback speed: faster listening reaches the end sooner, so the next chapter warms earlier. */
   speed?: number
   authToken?: string | null
@@ -71,6 +76,15 @@ export function useNarrationPrefetch(input: NarrationPrefetchInput): void {
       // Preparation needs a signed-in reader; without a token every round would be a 401.
       if (cancelled || !token) return
       const indexes = Array.from({ length: NARRATION_PREFETCH_PARAGRAPHS }, (_, index) => index)
+      if (current.onPreparedTitle) {
+        // One short request; the opening below never waits on it or fails with it.
+        void Promise.resolve().then(() => (current.ensureImpl ?? ensureNarration)({
+          kind: 'chapter-title', bookId, editionKey, chapter: target, voice: voice as string,
+          paragraphs: [{ index: 0 }], mode: 'next',
+        }, { signal: controller.signal, authToken: token }))
+          .then((results) => { if (!cancelled) current.onPreparedTitle?.(target, results) })
+          .catch(() => { /* the title is read when the chapter starts, or skipped */ })
+      }
       let finished = false
       const downloads = new Set<string>()
       let networkFailures = 0

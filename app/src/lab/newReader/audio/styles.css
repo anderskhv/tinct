@@ -20,8 +20,22 @@
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+/* The chapter's title while the voice reads it (owner, 9 Dec 2026; N-45, F236, F246): its words take the trail and the
+   wash in the head as they are spoken, as the text's words do. */
+[data-new-reader="1"] .nr-chapter-head .nr-title-word {
+  border-radius: var(--nr-r-word);
+  transition: color 280ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+[data-new-reader="1"] .nr-chapter-head .nr-title-word.is-spoken { color: var(--nr-audio-trail); }
+[data-new-reader="1"] .nr-chapter-head [data-testid="nr-audio-word"] {
+  background-color: var(--nr-audio-word);
+  box-shadow: 0 0 0 2.5px var(--nr-audio-word);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 @media (prefers-reduced-motion: reduce) {
   [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage .lab-hearing-word { transition: none; }
+  [data-new-reader="1"] .nr-chapter-head .nr-title-word { transition: none; }
 }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .lab-passage .lab-hearing-word { transition: none; }
 

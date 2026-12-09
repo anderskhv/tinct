@@ -805,6 +805,54 @@ describe('Grok narration rollout', () => {
     expect((await ensure(h, catholic)).status).toBe(200)
     expect(h.fish.calls).toHaveLength(1)
   })
+  // Owner ruling (Anders, 9 Dec 2026: "yes chapters should be read aloud"): each chapter's title is
+  // read before its first paragraph, as its own short cue. Synthesis is the harness's stub; nothing is paid.
+  describe('the chapter title cue', () => {
+    function titleHarness() {
+      const result = grokHarness()
+      result.h.env.ASSETS = { fetch: async (request: Request) => {
+        const path = new URL(request.url).pathname
+        if (path === '/data/editions/moby-dick-original-en.json') {
+          return Response.json({ chapters: [
+            { number: 1, title: 'CHAPTER I—LOOMINGS', paragraphs: ['Call me Ishmael.'] },
+            { number: 3, title: 'CHAPTER III—THE SPOUTER-INN', paragraphs: ['Entering that gable-ended Spouter-Inn.'] },
+          ] })
+        }
+        return new Response('Not found', { status: 404 })
+      } }
+      return result
+    }
+    const titleCue = { bookId: 'moby-dick', editionKey: 'original-en', chapter: 3, voice: 'f', kind: 'chapter-title', paragraphs: [{ index: 0 }], mode: 'next' }
+    it('speaks the title as the reader shows it, cached apart from the chapter\'s paragraphs', async () => {
+      const { h } = titleHarness()
+      await ensure(h, { ...titleCue, kind: undefined })
+      const sourceMap = narrationMapKey('moby-dick', 'original-en', 3, 'f', 0, 'grok')
+      const before = h.env.AUDIO_BUCKET.store.get(sourceMap)!.slice()
+      const spoken = 'Chapter 3. The Spouter-Inn.'
+      const result = await ensure(h, { ...titleCue, text: 'Do not trust client words', paragraphs: [{ index: 0, textHash: await textHashOf(spoken) }] })
+      expect(result.json.paragraphs[0].status).toBe('ready')
+      expect(JSON.parse(h.fish.calls[1].body).text).toBe(spoken)
+      // The chapter's own recording and map are untouched: paragraph 0 keeps its text, hash and words.
+      expect(h.env.AUDIO_BUCKET.store.get(sourceMap)).toEqual(before)
+      expect(h.env.AUDIO_BUCKET.store.has('narration/grok/announcements/v1/moby-dick/original-en/ch3/f/title.json')).toBe(true)
+      // Made once per chapter and voice.
+      await ensure(h, titleCue)
+      expect(h.fish.calls).toHaveLength(2)
+      await ensure(h, { ...titleCue, voice: 'm' })
+      expect(h.fish.calls).toHaveLength(3)
+    })
+    it('refuses stale words, unknown chapters, other callers and other providers before spending', async () => {
+      const { h } = titleHarness()
+      const mismatch = await ensure(h, { ...titleCue, paragraphs: [{ index: 0, textHash: 'stale' }] })
+      expect(mismatch.json.paragraphs[0].status).toBe('text_mismatch')
+      expect((await ensure(h, { ...titleCue, chapter: 9 })).status).toBe(404)
+      expect((await ensure(h, titleCue, { 'x-narration-admin': 'warm-token-0123456789abcdef' }, 'warm')).status).toBe(400)
+      expect(h.fish.calls).toHaveLength(0)
+      const fish = makeHarness()
+      expect((await ensure(fish, { ...titleCue, voice: 'a' })).status).toBe(400)
+      expect(fish.fish.calls).toHaveLength(0)
+    })
+  })
   // Design change (Anders, 2026-11-06, after a Grok sample in Danish): the offered
   // Danish editions are narrated in Danish. Until then they were text-only and
   // the Worker refused them; these pin the new contract instead.

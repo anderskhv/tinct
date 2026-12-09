@@ -165,8 +165,11 @@ export interface NarrationParagraphNotReady {
 export type NarrationParagraphResult = NarrationParagraphState | NarrationParagraphNotReady
 
 export interface NarrationEnsureRequest {
-  /** Trusted book-boundary UI; the server derives its words from edition metadata. */
-  kind?: 'book-transition'
+  /**
+   * A spoken cue, not a paragraph: the biblical book boundary, or the chapter's title read before
+   * its first paragraph. The server derives the words from its own copy of the edition.
+   */
+  kind?: 'book-transition' | 'chapter-title'
   nextChapter?: number
   bookId: string
   editionKey: string

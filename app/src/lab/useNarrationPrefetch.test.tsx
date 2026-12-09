@@ -116,3 +116,33 @@ it('recovers from one interrupted preparation request before the chapter ends', 
  await waitFor(()=>expect(ensure).toHaveBeenCalledTimes(2),{timeout:2000})
  h.unmount()
 })
+
+// The next chapter's spoken title (owner, 9 Dec 2026: "yes chapters should be read aloud"): one cue request
+// beside the opening, handed over for the locked-phone bridge; its failure never stops the opening.
+it('warms the next chapter\'s spoken title once, beside its opening', async () => {
+  type Request = { kind?: string; chapter: number; paragraphs: Array<{ index: number }> }
+  const answer = (request: Request) => request.paragraphs.map(p => ready(p.index, 2)) as NarrationParagraphResult[]
+  const kinds: Array<string | undefined> = []
+  const titles: NarrationParagraphResult[][] = []
+  const refusing = vi.fn(async (request: Request) => {
+    kinds.push(request.kind)
+    if (request.kind === 'chapter-title') throw new TypeError('title refused')
+    return answer(request)
+  })
+  const h = harness({ currentParagraph: 31, ensureImpl: refusing as never, onPreparedTitle: (_chapter, results) => { titles.push(results) } })
+  await waitFor(() => expect(kinds.filter(kind => kind === undefined).length).toBeGreaterThan(0))
+  await new Promise(resolve => setTimeout(resolve, 20))
+  expect(kinds.filter(kind => kind === 'chapter-title')).toHaveLength(1)
+  expect(titles).toHaveLength(0)
+  h.unmount()
+  const warmed: number[] = []
+  const second = harness({ currentParagraph: 31, ensureImpl: vi.fn(async (request: Request) => answer(request)) as never, onPreparedTitle: (chapter) => { warmed.push(chapter) } })
+  await waitFor(() => expect(warmed).toEqual([2]))
+  second.unmount()
+  // Without the option (a reader's own book, another provider) no title is asked for.
+  const plain: Array<string | undefined> = []
+  const none = harness({ currentParagraph: 31, ensureImpl: vi.fn(async (request: Request) => { plain.push(request.kind); return answer(request) }) as never })
+  await waitFor(() => expect(plain.length).toBeGreaterThan(0))
+  expect(plain.includes('chapter-title')).toBe(false)
+  none.unmount()
+})

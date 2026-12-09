@@ -444,6 +444,17 @@
     var request = {}
     try { request = JSON.parse(body || '{}') } catch (e) { request = {} }
     var paragraphs = Array.isArray(request.paragraphs) ? request.paragraphs : []
+    // The chapter's spoken title (kind 'chapter-title', owner ruling 9 Dec 2026): a short clip of its own, which the
+    // media below plays to its end at once, so the moment the state holds is the text's, as before.
+    if (request.kind === 'chapter-title') {
+      var title = timeline ? timeline.all.filter(function (w) { return w.paragraph === -1 && /[\p{L}\p{N}]/u.test(w.text) }) : []
+      var t0 = title.length ? title[0].start : 0
+      var spoken = title.map(function (w) { return { text: w.text, start: w.start - t0, end: w.end - t0 } })
+      var length = Math.max(0.05, spoken.length ? spoken[spoken.length - 1].end : 0.05)
+      return json(200, { paragraphs: [{ paragraph: 0, status: 'ready', textHash: (paragraphs[0] && paragraphs[0].textHash) || '', chunkCount: 1, readyChunks: 1,
+        chunks: [{ index: 0, wordFrom: 0, wordTo: spoken.length, ready: true, hash: 'state-page-title', url: '/__state/audio/silence.wav?title=1', duration: length, words: spoken }],
+        duration: length, words: spoken, timingsUsable: true, source: 'cache' }] })
+    }
     return json(200, { paragraphs: paragraphs.map(function (p) { return paragraphClip(p.index, p.textHash) }) })
   }
 
@@ -796,6 +807,12 @@
       var el = this
       var st = stateOf(el)
       st.paused = false
+      st.ended = false
+      // The spoken chapter title (narrationAnswer) plays to its end at once; the text's first clip then stands at `time`.
+      if (/[?&]title=1/.test(String(el.src || '')) && audio.status !== 'loading') {
+        NATIVE.setTimeout(function () { fire(el, 'play'); fire(el, 'playing'); st.ended = true; st.paused = true; fire(el, 'pause'); fire(el, 'ended') }, 0)
+        return Promise.resolve()
+      }
       // A playing state stands at `time`: the first play of an element starts there, whatever the reader set before
       // (the browser's own media events no longer move it, above), so every take shows the same word and the same
       // progress (O09, the old-reader baseline of COMPARE.md § 8).

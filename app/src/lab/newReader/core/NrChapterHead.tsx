@@ -10,12 +10,32 @@
  * reaches into the first paragraph that follows, three lines deep, and the paragraph's first letter is drawn by it
  * (hidden by CSS, kept in the text for selection, narration and highlights).
  */
-import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNewReaderSeam } from '../../newReaderSeam'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { NrChapterHeadProps } from './seam'
 import { chapterHeadLines } from './text'
 import { initialIsWord, initialLetter, initialMotif, initialSvg, initialsLoaded, loadInitials, printedChapterNumber } from './initials'
+
+const headWords = (line: string | null | undefined): string[] => (line ?? '').trim().split(/\s+/).filter(Boolean)
+
+/**
+ * The head's two lines word by word while the voice reads the chapter's title (N-45, F236): the words said in the trail,
+ * the word being said washed (`nr-audio-word`), the rest as printed. The spoken words map one to one onto the printed
+ * ones ("Chapter 2. The Carpet-Bag." onto "CHAPTER 2." and "The Carpet-Bag."); a title spoken otherwise is not painted.
+ */
+function spokenHead(unit: string, name: string | null, spoken: { text: string; word: number } | null): { unit: ReactNode; name: ReactNode } | null {
+  if (!spoken) return null
+  const printed = [...headWords(unit), ...headWords(name)]
+  if (printed.length === 0 || printed.length !== headWords(spoken.text).length) return null
+  const paint = (line: string, offset: number) => headWords(line).map((word, index) => {
+    const at = offset + index
+    return <Fragment key={index}>{index > 0 ? ' ' : ''}{at === spoken.word
+      ? <span className="nr-title-word" data-testid="nr-audio-word" data-anchor-id="audio">{word}</span>
+      : <span className={`nr-title-word${at < spoken.word ? ' is-spoken' : ''}`}>{word}</span>}</Fragment>
+  })
+  return { unit: paint(unit, 0), name: name ? paint(name, headWords(unit).length) : null }
+}
 
 /** Reads the first paragraph painted after the head, for a chapter whose text the seam does not hold. */
 function paintedFirstParagraph(head: HTMLElement | null): string | undefined {
@@ -44,6 +64,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   const chapter = useMemo(() => seam?.chapters.find(entry => entry.title === title), [seam?.chapters, title])
   const chapterNumber = chapter?.number ?? seam?.liveChapter ?? 1
   const lines = chapterHeadLines(title)
+  const spoken = !measuring && seam?.spokenTitle?.chapter === chapterNumber ? spokenHead(lines.unit, lines.name, seam.spokenTitle) : null
   const layout = seam?.layout ?? 'spread'
   const firstChapter = seam?.chapters[0]?.number === chapterNumber
   // The book's title stands on every head on the spread, in Compare and on the phone; in the margin reader only on
@@ -83,8 +104,8 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
       <div className="nr-head-book" data-testid={measuring ? undefined : 'nr-head-book'}>{seam?.bookTitle ?? ''}</div>
       <div className="nr-head-rule" aria-hidden="true" />
     </>}
-    <h1 className="lab-passage-headline nr-head-chapter" data-testid={measuring ? undefined : 'nr-head-chapter'}>{lines.unit}</h1>
-    {lines.name && <div className="nr-head-name" data-testid={measuring ? undefined : 'nr-head-name'}>{lines.name}</div>}
+    <h1 className="lab-passage-headline nr-head-chapter" data-testid={measuring ? undefined : 'nr-head-chapter'}>{spoken?.unit ?? lines.unit}</h1>
+    {lines.name && <div className="nr-head-name" data-testid={measuring ? undefined : 'nr-head-name'}>{spoken?.name ?? lines.name}</div>}
     {!seam?.freeMode && <div className="nr-primer-line" data-testid={measuring ? undefined : 'nr-primer-line'}>
       <span className="nr-ast" aria-hidden="true">⁂</span>{' '}
       <button type="button" className="nr-head-link" data-testid={measuring ? undefined : 'nr-primer-line-primer'} disabled={busy}

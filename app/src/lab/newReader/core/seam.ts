@@ -41,6 +41,11 @@ export interface NrSeam {
   headExtra?: (chapterNumber: number) => ReactNode
   /** Later slices: anything after a chapter end in the margin reader (S6's The End sheet after the last chapter). */
   endExtra?: (chapterNumber: number | undefined) => ReactNode
+  /**
+   * The chapter's title while the voice reads it (owner, 9 Dec 2026; N-45, F236, F246): the chapter, the words spoken
+   * (narration/chapterTitle.ts) and the index of the one being said. Null when no title is being read.
+   */
+  spokenTitle?: { chapter: number; text: string; word: number } | null
 }
 
 /** The props production's chapter heading takes (LabChapterHeading.tsx); the new head takes the same. */
