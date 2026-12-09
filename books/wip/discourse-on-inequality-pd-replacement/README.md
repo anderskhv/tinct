@@ -1,6 +1,6 @@
 # Discourse on Inequality: public-domain replacement (Dodsley 1761)
 
-**Status: original-en ready for review; modern-en not yet made, so the book cannot return yet. Not integrated, not published.** Book id `discourse-on-inequality`. The book is off the library (`removedBooks`, PR `content/remove-rousseau-books`) until it "actually works" (Anders, 9 Dec 2026). Integration is a separate assigned step.
+**Status: content ready for integration review (original-en and modern-en; both gates pass, see Gates). Not integrated, not published.** Book id `discourse-on-inequality`. The book is off the library (`removedBooks`, PR `content/remove-rousseau-books`) until it "actually works" (Anders, 9 Dec 2026). Integration is a separate assigned step.
 
 Sources, witnesses, rights evidence and method: [SOURCE.md](SOURCE.md).
 
@@ -9,6 +9,7 @@ Sources, witnesses, rights evidence and method: [SOURCE.md](SOURCE.md).
 | File | Contents |
 | --- | --- |
 | `editions/discourse-on-inequality-original-en.json` | The anonymous 1761 London translation (R. and J. Dodsley). 4 chapters, 160 paragraphs, 33,027 words. |
+| `editions/discourse-on-inequality-modern-en.json` | New Tinct Modern English rendering of the 1761 text, written in conversation (no API). 4 chapters, 160 paragraphs, 30,512 words, paragraph-aligned with original-en. sha256 `2c06ab8f3ec79ab81b509596155c2e0d1ba3ef15f4c58179d4bda5e5f1f7eeae`. |
 | `structure-map.json` | Old-to-new paragraph map per chapter (170 old paragraphs to 160 new), for saved places. |
 | `extracts/front-matter-proofread.json` | The proofread dedication, preface, epigraph and advertisement as transcribed from the 1761 scans (input to the edition). |
 | `extracts/notes-1761-ocr-draft.json` | Rousseau's notes (pp. 185-260), machine-normalised OCR, **not proofread** (17 entries, about 14,800 words; numbering partly garbled). Not used in the edition. |
@@ -27,14 +28,28 @@ Sources, witnesses, rights evidence and method: [SOURCE.md](SOURCE.md).
 - Paragraphing follows the 1761 printing (160). The live file has 170 because Cole breaks some long paragraphs.
 - Spelling: as witness C (Harvard Classics) gives it, long s resolved, capitals modernised, period spellings kept ("chuse", "shew", "'tis"). The front matter follows the same convention.
 
-## modern-en: plan (not yet produced)
+## modern-en
 
-Production must be done in conversation (no API spend, never `generate-editions.cjs`), from this original-en only:
+- **Plan (done).** One modern paragraph per 1761 paragraph (160), plain present-day English, every argument, example and name kept; long periodic sentences broken where they defeat a modern reader; no added explanation, no omission. Made in conversation (no API spend, `generate-editions.cjs` not run), from this original-en only. The live Cole-based modern-en was not opened or used.
+- **Produced** in three batches (1: Dedication + Preface; 2: Part 1; 3: Part 2), each gated before the next began, then an independence revision of each batch that rephrased, against the 1761 sentence, every run that happened to coincide with Cole's wording (the check prints only coordinates and the candidate's own words, never Cole's).
+- **Conventions.** Latin quotations translated in place, unattributed where the 1761 text leaves them unattributed (Persius epigraph, Justin, Ovid, Lucan, Tacitus twice; the Latin stays in original-en). "Meum and tuum" rendered "mine" and "yours". Names in their current English spelling: Delphi, Pufendorf, Podalirius and Machaon, the Orinoco, the Caribs, Plinys, Abbé de Condillac, Thesmophoria (1761 misprints "Thesmorphoria"), "life at Persepolis" (1761 "the Persepolites"). The signature reads "Jean-Jacques Rousseau. Chambéry, 12 June 1754." (1761: "John James Rousseau"). Rousseau's period views (on women, on "savages") are rendered as he states them, not softened.
+- **Fidelity checks.** Per-paragraph word ratio modern/original 0.77 (Part 2 ¶19, a list compressed without loss) to 2.15 (above 1.11 only the three short Latin lines, Preface ¶13 and Part 2 ¶30 and ¶55, rendered as English); per chapter 0.907 (Preface, Part 1) to 0.957 (Dedication), whole book 0.924. A paragraph-by-paragraph check of proper names and of question and exclamation marks against 1761: every difference is a restructured sentence or a Latin line in translation; five places where an exclamation or question had been lost were restored. Spot reads of the most-revised paragraphs fixed three grammar slips.
 
-1. One modern paragraph per 1761 paragraph (160), plain present-day English, every argument, example and name kept. The 1761 English is archaic ("chuse", inversions, long periods), so the gap to modern English is larger than for Tozer: expect real restructuring of sentences, not light edits.
-2. Work in three batches (Dedication + Preface; Part 1; Part 2), each about 4,000 to 12,700 words. After each batch run `books/classify-modern-en.py <prefix> --gate --chapters N-M`.
-3. Independence check against the protected Cole texts (live `discourse-on-inequality-original-en.json` and `-modern-en.json`) with `overlap-check.py` from `origin/content/replace-gilgamesh-sonnet`, using the new original-en as `--allow`. Targets, as for The Social Contract: 0 paragraphs at n = 10, under 1% at n = 8. Expect to need a revision pass: two plain renderings of the same French converge (The Social Contract started at 262 of 441 paragraphs at n = 10 before revision).
-4. Notes (optional for parity, recommended): proofread `extracts/notes-1761-ocr-draft.json` against the page images (witnesses A and B, pp. 185-260), cut it into Rousseau's numbered notes, anchor each to its mark in original-en (the 1761 pages carry the note marks, witness C drops them, so anchor positions must be read from the scans; a first OCR pass located 14 of them), then render them in modern-en. Sidecars as in The Social Contract (`labFootnotes.ts` format).
+## Gates (run 9 Dec 2026)
+
+| Gate | Result |
+| --- | --- |
+| `books/classify-modern-en.py <prefix> --gate` (whole book) | **PASS**: weighted similarity 0.416 (gate 0.75); light+mechanical 0/4; identical long paragraphs 0/155; buckets REAL-HEAVY 4; no scaffolding, no truncated quotations. Per chapter: Dedication 0.427, Preface 0.406, Part 1 0.391, Part 2 0.440. |
+| Same, per batch | Batch 1 (ch. 1-2) PASS 0.418 at batch close; batch 2 (ch. 3) PASS 0.391; batch 3 (ch. 4) PASS 0.440. |
+| Overlap with protected Cole text (live original-en + live modern-en), n = 10, runs shared with the 1761 text allowed | **0 / 160** paragraphs. |
+| Same, n = 8 | **0 / 160** paragraphs. |
+| First drafts before the independence revision | Batch 1: 19 / 49 paragraphs at n = 10, 28 / 49 at n = 8. Batch 2: 40 / 51 at n = 8 (n = 10 not counted on the draft). Batch 3: 27 / 60 at n = 10, 43 / 60 at n = 8. Every batch revised to 0 at both n. |
+
+The gate was run with the package as the prefix, from the repo root: `python3 books/classify-modern-en.py ../../../../books/wip/discourse-on-inequality-pd-replacement/editions/discourse-on-inequality --gate` (the script resolves `<prefix>-<edition>.json` under `app/public/data/editions/`). The overlap check is `overlap-check.py` from the Gilgamesh replacement branch (`origin/content/replace-gilgamesh-sonnet`): `overlap-check.py editions/discourse-on-inequality-modern-en.json <live original-en> <live modern-en> --n 10 --allow editions/discourse-on-inequality-original-en.json`, and again with `--n 8`.
+
+## Notes (not yet made)
+
+Optional for parity, recommended: proofread `extracts/notes-1761-ocr-draft.json` against the page images (witnesses A and B, pp. 185-260), cut it into Rousseau's numbered notes, anchor each to its mark in original-en (the 1761 pages carry the note marks, witness C drops them, so anchor positions must be read from the scans; a first OCR pass located 14 of them), then render them in modern-en. Sidecars as in The Social Contract (`labFootnotes.ts` format).
 
 The live `modern-en` is a rendering of Cole and must not be used as a base.
 
@@ -45,7 +60,7 @@ Same as The Social Contract and Gilgamesh: in-place replacement under the same i
 - `structure-map.json`: per chapter, each old paragraph to a new one, monotone, in range, by relative word position. Checked against the live original-en (170 to 160, 4 chapters, no problems). The live modern-en has the same 170-paragraph structure, so the same map serves it.
 - At integration: save the live files as `.before.json`, copy the new editions in, run `python3 app/scripts/build-replacement-migration.py discourse-on-inequality books/wip/discourse-on-inequality-pd-replacement/structure-map.json <dir> text-<date>.discourse-on-inequality.1`, and add a `CONTENT_RELEASES` entry in `app/src/data/editionContentRevisions.ts` with `releasedAt` after the deploy. Live `before` hashes: original-en `d3e7e7975ac634b98f685abcd7f6aae64b3621a74db31e1d229f2b6cfc4ba3bd`, modern-en `78356e4ffdf62ec28c056fe871521967da428d31fafe694cad8b064f7019c62f`. Highlights stay recoverable (`contentRecovery`), as for Gilgamesh.
 
-## Integration steps (once modern-en passes its gates)
+## Integration steps (separate assignment; Anders's go-ahead per release)
 
 1. Copy both new editions over `app/public/data/editions/`; migration maps and `CONTENT_RELEASES` as above; regenerate shards and chapter packs.
 2. Registry (`bookRegistry.ts`, `discourse-on-inequality`): original-en `label: 'Dodsley (1761)'`, no `translator` (anonymous; the registry's translator field stays empty), `year: 1761`; `wordCount` about 33,000.
