@@ -39,6 +39,8 @@ export interface NrSeam {
   onSummary: (chapterNumber: number) => void
   /** Later slices: anything drawn under a chapter head (S6's quiet lines, for example). */
   headExtra?: (chapterNumber: number) => ReactNode
+  /** Later slices: anything after a chapter end in the margin reader (S6's The End sheet after the last chapter). */
+  endExtra?: (chapterNumber: number | undefined) => ReactNode
   /** S3: the saved mark whose card is open (its passage is drawn "on"), or null. */
   openMarkId?: string | null
   /** S3: the passages of the saved AI cards in this edition (named on the page as `nr-mark`, numbered in the margin). */

@@ -11,6 +11,9 @@ import { createContext, useContext } from 'react'
 import type { NrCoreModule, NrSeam } from './newReader/core/seam'
 import type { NrPanelsModule } from './newReader/panels'
 
+/** Slice S6's module (the title page, the quiet lines, The End). */
+export type NrOpeningModule = typeof import('./newReader/opening')
+
 /** The new reader's seam for the open book; `null` whenever the switch is off. */
 export const NewReaderSeamContext = createContext<NrSeam | null>(null)
 
@@ -23,6 +26,19 @@ let loadedPanels: NrPanelsModule | null = null
 let panelsSettled = false
 const panelsListeners = new Set<() => void>()
 let loading: Promise<NrCoreModule | null> | null = null
+let loadedOpening: NrOpeningModule | null = null
+let openingSettled = false
+const openingListeners = new Set<() => void>()
+
+/** The library's first-opening hand-off is waiting for this page (read, not consumed: labReaderHandoff.ts consumes it). */
+function firstOpeningWaiting(): boolean {
+  try {
+    const handoff = JSON.parse(window.sessionStorage.getItem('tinct:lab-reader-handoff') || 'null') as { firstOpening?: unknown } | null
+    return handoff?.firstOpening === true
+  } catch {
+    return false
+  }
+}
 
 /**
  * Loads the new reader's core (its components, styles and data) once. `main.tsx` awaits it before the first render
@@ -39,9 +55,17 @@ export function loadNewReaderCore(): Promise<NrCoreModule | null> {
       panelsSettled = true
       for (const listener of [...panelsListeners]) listener()
     })
-    // The marking (slice S3, newReaderMarkingSeam.ts) is asked for by LabApp once the first page is ready (V3).
+    // Slice S6's module (title page, quiet lines, The End) is asked for beside them and waits the first page only for a
+    // first opening from the library, whose first paint is the title page (V3: the switch-on start stays within 10 %).
+    const opening = import('./newReader/opening').catch(() => null).then(module => {
+      loadedOpening = module
+      openingSettled = true
+      for (const listener of [...openingListeners]) listener()
+      return module
+    })
+    const waitOpening = firstOpeningWaiting()
     loading = import('./newReader/core')
-      .then(async module => { await initials; await module.prepareNewReaderCore(); loadedCore = module; return module })
+      .then(async module => { await initials; if (waitOpening) await opening; await module.prepareNewReaderCore(); loadedCore = module; return module })
       .catch(() => null)
   }
   return loading
@@ -62,6 +86,18 @@ export function onNewReaderPanels(listener: () => void): () => void {
   if (panelsSettled) { listener(); return () => {} }
   panelsListeners.add(listener)
   return () => { panelsListeners.delete(listener) }
+}
+
+/** Slice S6's module, loaded beside the core; `null` until then, if it failed, or with the switch off. */
+export function newReaderOpening(): NrOpeningModule | null {
+  return loadedOpening
+}
+
+/** Calls `listener` once slice S6's module has loaded or failed; returns the unsubscribe. */
+export function onNewReaderOpening(listener: () => void): () => void {
+  if (openingSettled) { listener(); return () => {} }
+  openingListeners.add(listener)
+  return () => { openingListeners.delete(listener) }
 }
 
 /** The loaded core, or `null` (not asked for, still loading, or failed). Read once per render by LabApp. */

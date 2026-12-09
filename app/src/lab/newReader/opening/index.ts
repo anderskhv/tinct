@@ -1,0 +1,10 @@
+/**
+ * Slice S6 (docs/design/reader-redesign/SLICES.md): the title page and introduction, the quiet lines of returning and
+ * of the way back, and The End. Reached through the core module (`../core/index.ts` re-exports this as `opening`),
+ * so it arrives with the new reader's lazy chunk and never with the switch off.
+ */
+export { NrFrontMatter, loadFrontData, frontCoverSrc, type NrFrontEdition, type NrFrontMatterProps } from './NrFrontMatter'
+export { NrQuietLine, NrCased, type NrNotice } from './NrQuietLine'
+export { NrEndPage, useEndFigures, type NrEndSource } from './NrEndPage'
+export { displaySubtitle } from '../displayTitles'
+export { difficultyFilled, difficultyDots, openingLine, romanFolio, pickNotice, endFigures, endDate, type EndFigures, type NrNoticeKind } from './frontMatter'
