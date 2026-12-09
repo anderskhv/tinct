@@ -1,0 +1,7 @@
+# Four Hundred Chapters on Love — source and rights
+
+- **Work:** Maximus the Confessor, *Capita de caritate* (Κεφάλαια περὶ ἀγάπης), Greek, c. 626.
+- **Greek (`original-grc`):** typed text from the nektarios.gr Patristic library (`http://users.uoa.gr/~nektar/orthodoxy/paterikon/uni_agios_maximos_apanta.zip`). It reproduces the Philokalia text of the work (EPE Philokalia vol. 14), which follows the public-domain 1893 Athens Philokalia and Migne PG 90, 960–1080. Raw copy: `books/raw/four-hundred-chapters-on-love/maximus_capita_de_caritate_grc.txt` (sha256 `c90354032b7f30bca19093e84f798c4ffa8e1efb504d3f4056042cd98d097c9b`). Page markers were removed, and chapter III.58, which the file runs into III.57, was split out.
+- **Rights:** the ancient text is public domain. The typed file is a transcription of a traditional (non-critical) text, so the risk is low. Before publication, consider spot-collating it against PG 90 (public domain; OCR in the session scratchpad and on archive.org) and replacing any reading that is specific to EPE.
+- **English (`modern-en`):** a new Tinct translation made directly from the Greek. No public-domain English translation exists; the modern ones (Sherwood 1955, Berthold 1985, Palmer/Sherrard/Ware 1981) are in copyright and were not used. There is therefore no `original-en` edition: Compare shows the Greek.
+- **Structure:** a prologue (2 paragraphs) and four centuries. The Fourth Century ends with a short doxology, so it has 101 paragraphs. Each chapter paragraph begins with its number, `N. `, in both editions.
