@@ -14,16 +14,19 @@ import { isLabChapterNote, type LabHighlight } from '../../labHighlights'
 import { highlightCreatedAt, highlightHasNote } from '../../labHighlightOrder'
 import { isCardTombstone } from '../../labChatHistory'
 import { contentsQuestion, contentsQuote, searchContents, type ContentsPlace } from '../../labContents'
+import { notebookAiItem } from '../../labNotebookItem'
+import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 import { sharedNotebookFilename, sharedNotebookMarkdown } from '../../sharedReader/sharedReaderNotebook'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import { nrDisplayPin } from '../nrDisplayPin'
 import { newReaderMarking } from '../../newReaderMarkingSeam'
 import { NrPanelFrame } from './NrPanelFrame'
+import { NrMarkCounts } from './NrMarkCounts'
 // S7 (DESIGN-RULES.md 10.1, 10.5; STATES.md F117–F127): the Bible's contents, one level per view.
 // They load after the first page (editions/later.ts): this panel asks for them when it opens.
 import { loadNewReaderLater, useNewReaderLater } from '../../newReaderSeam'
 import {
-  NR_SEARCH_PASSAGE_ROWS, NR_SEARCH_TITLE_ROWS, nrContentsFirstRow, nrContentsRows, nrCurrentPercent, nrFrontPageLabel,
+  NR_SEARCH_PASSAGE_ROWS, NR_SEARCH_TITLE_ROWS, nrChapterMarks, nrContentsFirstRow, nrContentsRows, nrCurrentPercent, nrFrontPageLabel,
   nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
 } from './model'
 
@@ -32,6 +35,9 @@ type Scope = 'all' | 'book' | 'chats'
 type NotebookFilter = 'ai' | 'highlights' | 'notes' | 'all'
 const FILTERS: NotebookFilter[] = ['ai', 'highlights', 'notes', 'all']
 const SHOW_STEP = 30
+/** Desktop widths at the menu scale (owner ruling 10 Dec 2026; were 540 and 560). */
+export const NR_CONTENTS_WIDTH = 440
+export const NR_CONTENTS_WIDTH_BIBLE = 456
 
 export interface NrContentsProps {
   phone: boolean
@@ -77,12 +83,6 @@ function SearchGlyph() {
 }
 function CloseGlyph() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
-}
-/** The ochre dash after a read chapter's ✓ that holds marks (DESIGN-RULES.md 10.1; F111). */
-function MarkDash() {
-  return <svg className="nr-c-dash" viewBox="0 0 22 10" fill="none" stroke="currentColor" strokeLinecap="round" aria-hidden="true" focusable="false">
-    <path d="M2 6.5c4-1.6 9-2.4 18-3.2" strokeWidth="1.5" /><path d="M5 7.5c3-1 6-1.4 9-1.8" strokeWidth=".8" opacity=".6" />
-  </svg>
 }
 function Marked({ text, query }: { text: string; query: string }) {
   const at = query ? text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase()) : -1
@@ -151,9 +151,12 @@ export function NrContents(props: NrContentsProps) {
   }, [needsText, data, bookId, editionKey, editionIdentity, retry])
 
   const pin = nrDisplayPin()
-  const marked = useMemo(() => new Set([...highlights, ...chapterNotes].map(h => h.chapterNumber)), [highlights, chapterNotes])
-  const rows = useMemo(() => nrContentsRows({ chapters, current: currentChapter, finished: props.finished, marked, pages: props.chapterPages, pin }),
-    [chapters, currentChapter, props.finished, marked, props.chapterPages, pin])
+  // Only this edition's own marks are counted (not the other edition's ones "show them" adds to the list).
+  const marks = useMemo(() => nrChapterMarks([...props.highlights.filter(h => h.bookId === bookId && h.editionKey === editionKey), ...chapterNotes]
+    .map(h => ({ chapterNumber: h.chapterNumber, isNote: isNotebookNote(h) }))), [props.highlights, bookId, editionKey, chapterNotes])
+  const marked = useMemo(() => new Set(marks.keys()), [marks])
+  const rows = useMemo(() => nrContentsRows({ chapters, current: currentChapter, finished: props.finished, marks, pages: props.chapterPages, pin }),
+    [chapters, currentChapter, props.finished, marks, props.chapterPages, pin])
   const percent = nrCurrentPercent(props.currentPercent, pin)
 
   // R-203: the current row stands sixth from the top (phone: eighth); the list's end comes first when it is near.
@@ -262,7 +265,6 @@ export function NrContents(props: NrContentsProps) {
     return rows.find(row => row.chapter === chapter)?.page ?? ''
   }
   const quote = (h: LabHighlight) => h.text || contentsQuote(h, data)
-  const CARD_LABEL = { explain: 'bar.explain', simplify: 'bar.simplify', ask: 'bar.ask', factcheck: 'more.factcheck', evaluate: 'more.factcheck', counterpoint: 'more.counterpoint', define: 'more.define' } as const
   const entries = useMemo(() => {
     const marks = filter === 'ai' ? [] : [...highlights, ...chapterNotes].filter(h => filter === 'all' || (filter === 'notes') === isNotebookNote(h))
       .map(h => ({ at: highlightCreatedAt(h), chapter: h.chapterNumber, id: 'highlight:' + h.id, kind: isNotebookNote(h) ? 'note' as const : 'highlight' as const, highlight: h, chat: null as ChatConversation | null }))
@@ -299,27 +301,45 @@ export function NrContents(props: NrContentsProps) {
     }
     return out
   }
-  const renderEntry = (entry: (typeof entries)[number]) => <button type="button" key={entry.id} className="nr-c-entry" data-testid="nr-entry" data-kind={entry.kind}
-    onClick={() => {
-      if (entry.chat) props.onContinueConversation(entry.chat)
-      else if (entry.highlight) props.onOpenHighlight ? props.onOpenHighlight(entry.highlight)
-        : props.onOpenPassage({ chapterNumber: entry.highlight.chapterNumber, paragraphIndex: entry.highlight.paragraphIndex, wordIndex: entry.highlight.fromWord })
-    }}>
-    {/* A highlight shows its passage; a note and an AI card quote it (N-18; F134–F136). */}
-    {entry.highlight && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) && <span className="nr-c-nq">{entry.highlight.note?.trim() ? `“${quote(entry.highlight) ?? ''}”` : quote(entry.highlight) ?? ''}</span>}
-    {entry.highlight && isLabChapterNote(entry.highlight) && <span className="nr-c-nq is-label">{t('contents.chapterNote')}</span>}
-    {entry.highlight?.note?.trim() && <span className="nr-c-nn is-mine">{entry.highlight.note.trim()}</span>}
-    {entry.chat && (() => {
-      const card = entry.chat.card
-      const label = card ? CARD_LABEL[card.kind as keyof typeof CARD_LABEL] : undefined
-      const answer = [...entry.chat.messages].reverse().find(message => message.role === 'assistant' && message.content.trim())?.content.trim()
-      // An AI card: its passage quoted, then "⁂ Explain · the answer" (F134–F136); a conversation: its question.
-      return card?.text && label && answer
-        ? <><span className="nr-c-nq">“{card.text}”</span><span className="nr-c-nn is-ai"><span className="nr-c-ast is-spaced" aria-hidden="true">⁂</span>{' '}{t(label)} · {answer}</span></>
-        : <span className="nr-c-nn is-ai"><span className="nr-c-ast" aria-hidden="true">⁂</span>{contentsQuestion(entry.chat)}</span>
-    })()}
-    <span className="nr-c-go" data-testid="nr-entry-page">{t('nr.notes.page', { page: nrMarking ? nrMarking.nrEntryPage(entry.highlight?.id ?? entry.chat?.card?.id, rowPage(entry.chapter)) : rowPage(entry.chapter) })}</span>
-  </button>
+  /**
+   * One entry (owner ruling 10 Dec 2026, option A): a small sentence-case label naming what it is, then its content.
+   * Highlight: the passage. Note: the passage on one line, then the note. An AI item (⁂, every kind): its passage on
+   * one line when it has one, the reader's own question for an Ask or a chat, and the answer's opening. Never a prompt
+   * the app wrote (labNotebookItem).
+   */
+  const entryParts = (entry: (typeof entries)[number]): { type: string; ai: boolean; note: boolean; body: ReactNode } => {
+    const h = entry.highlight
+    if (h) {
+      const passage = !isPointNote(h) && !isLabChapterNote(h) ? quote(h) ?? '' : ''
+      const note = h.note?.trim() ?? ''
+      if (isNotebookNote(h)) return { type: t('nr.notes.type.note'), ai: false, note: true, body: <>
+        {passage && <span className="nr-c-nq is-quote">“{passage}”</span>}
+        {note && <span className="nr-c-nn is-mine">{note}</span>}
+        {!note && isLabChapterNote(h) && <span className="nr-c-nn is-mine">{t('contents.chapterNote')}</span>}
+      </> }
+      return { type: t('nr.notes.type.highlight'), ai: false, note: false, body: <span className="nr-c-nq">{passage}</span> }
+    }
+    const item = notebookAiItem(entry.chat!)
+    return { type: t(`nr.notes.type.${item.kind}` as ReaderCopyKey), ai: true, note: false, body: <>
+      {item.passage && <span className="nr-c-nq is-quote">“{item.passage}”</span>}
+      {item.question && <span className="nr-c-nn is-question">{item.question}</span>}
+      {item.answer && <span className={`nr-c-nn is-ai${item.question ? ' is-after' : ''}`}>{item.answer}</span>}
+    </> }
+  }
+  const renderEntry = (entry: (typeof entries)[number]) => {
+    const parts = entryParts(entry)
+    return <button type="button" key={entry.id} className="nr-c-entry" data-testid="nr-entry" data-kind={entry.kind}
+      onClick={() => {
+        if (entry.chat) props.onContinueConversation(entry.chat)
+        else if (entry.highlight) props.onOpenHighlight ? props.onOpenHighlight(entry.highlight)
+          : props.onOpenPassage({ chapterNumber: entry.highlight.chapterNumber, paragraphIndex: entry.highlight.paragraphIndex, wordIndex: entry.highlight.fromWord })
+      }}>
+      <span className={`nr-c-type${parts.note ? ' is-note' : ''}`} data-testid="nr-entry-type">
+        {parts.ai && <span className="nr-c-ast" aria-hidden="true">⁂</span>}{parts.type}</span>
+      <span className="nr-c-body">{parts.body}</span>
+      <span className="nr-c-go" data-testid="nr-entry-page">{t('nr.notes.page', { page: nrMarking ? nrMarking.nrEntryPage(entry.highlight?.id ?? entry.chat?.card?.id, rowPage(entry.chapter)) : rowPage(entry.chapter) })}</span>
+    </button>
+  }
   const notesBody = (): ReactNode => {
     const groups = groupsOf(entries.slice(0, notesLimit))
     const filterLabel = { ai: t('nr.notes.filterAi'), highlights: t('nr.notes.filterHighlights'), notes: t('nr.notes.filterNotes'), all: t('nr.notes.filterAll') }
@@ -358,18 +378,7 @@ export function NrContents(props: NrContentsProps) {
         <div className="nr-c-nhh"><span className="nr-c-no">{nrRowParts(chapterTitle(group.chapter), group.chapter).number}</span>
           <i>{nrRowParts(chapterTitle(group.chapter), group.chapter).name}</i>
           <span className="nr-c-nhcount">{entries.filter(entry => entry.chapter === group.chapter).length}</span></div>
-        {group.items.map(entry => <button type="button" key={entry.id} className="nr-c-entry" data-testid="nr-entry" data-kind={entry.kind}
-          onClick={() => {
-            if (entry.chat) props.onContinueConversation(entry.chat)
-            else if (entry.highlight) props.onOpenHighlight ? props.onOpenHighlight(entry.highlight)
-              : props.onOpenPassage({ chapterNumber: entry.highlight.chapterNumber, paragraphIndex: entry.highlight.paragraphIndex, wordIndex: entry.highlight.fromWord })
-          }}>
-          {entry.highlight && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) && <span className="nr-c-nq">{quote(entry.highlight) ?? ''}</span>}
-          {entry.highlight && isLabChapterNote(entry.highlight) && <span className="nr-c-nq is-label">{t('contents.chapterNote')}</span>}
-          {entry.highlight?.note?.trim() && <span className="nr-c-nn is-mine">{entry.highlight.note.trim()}</span>}
-          {entry.chat && <span className="nr-c-nn is-ai"><span className="nr-c-ast" aria-hidden="true">⁂</span>{contentsQuestion(entry.chat)}</span>}
-          <span className="nr-c-go" data-testid="nr-entry-page">{t('nr.notes.page', { page: rowPage(entry.chapter) })}</span>
-        </button>)}
+        {group.items.map(entry => renderEntry(entry))}
       </section>)}
       {entries.length > notesLimit && (!nrMarking || entries.length <= nrMarking.NR_NOTES_FOLD) && <button type="button" className="nr-c-smore is-centre" onClick={() => setNotesLimit(limit => limit + SHOW_STEP)}>{t('nr.notes.showMore', { n: entries.length - notesLimit })}</button>}
     </>
@@ -381,14 +390,14 @@ export function NrContents(props: NrContentsProps) {
       onClick={() => { item.onOpen?.(); onClose() }} disabled={!item.onOpen}>
       <span className="nr-c-no" />
       <span className="nr-c-tt"><i data-testid="nr-contents-row-title">{item.label}</i></span>
-      <span className="nr-c-ld" aria-hidden="true" />
       <span className="nr-c-fo"><span data-testid="nr-contents-row-page">{nrFrontPageLabel(item.which, pin)}</span></span>
     </button>)}
   </div>
   const panelName = searching ? 'search' : tab === 'notes' ? 'notes' : 'contents'
   const place = phone ? { kind: 'drop' as const, full: true }
-    : bible ? { kind: 'desktop' as const, x: Math.round((window.innerWidth / 2 - 235) * 4) / 4, width: 560, height: Math.min(744, window.innerHeight - 156) }
-    : { kind: 'desktop' as const, x: Math.round((window.innerWidth / 2 - 219.75) * 4) / 4, width: 540, height: Math.min(744, window.innerHeight - 156) }
+    // At the t menu's scale (owner ruling 10 Dec 2026): 440px (the Bible 456px), on the same centre as before.
+    : bible ? { kind: 'desktop' as const, x: Math.round((window.innerWidth / 2 - 183) * 4) / 4, width: NR_CONTENTS_WIDTH_BIBLE, height: Math.min(744, window.innerHeight - 156) }
+    : { kind: 'desktop' as const, x: Math.round((window.innerWidth / 2 - 169.75) * 4) / 4, width: NR_CONTENTS_WIDTH, height: Math.min(744, window.innerHeight - 156) }
   const topRow = searching
     ? <div className="nr-c-switch is-search">
       <button type="button" className="nr-c-back" data-testid="nr-search-back" aria-label={t('contents.backToContents')}
@@ -415,7 +424,7 @@ export function NrContents(props: NrContentsProps) {
     <div className={`nr-c${phone ? ' is-phone' : ''}`}>
       {topRow}
       {bible && !searching && tab === 'contents' && props.chaptersReady && later ? <later.NrBibleContents phone={phone} editionKey={editionKey} sections={props.sections ?? []}
-        chapters={chapters} current={currentChapter} percent={percent} finished={props.finished} marked={marked} front={frontRows}
+        chapters={chapters} current={currentChapter} percent={percent} finished={props.finished} marked={marked} marks={marks} front={frontRows}
         onSelectChapter={props.onSelectChapter} onWarmChapter={props.onWarmChapter} />
       : <div className="nr-c-lst" ref={listRef}>
         <div className="nr-c-lin">
@@ -437,10 +446,9 @@ export function NrContents(props: NrContentsProps) {
                   <span className="nr-c-no"><span data-testid="nr-contents-row-number">{row.number}</span></span>
                   <span className="nr-c-tt"><span data-testid="nr-contents-row-title">{row.name}</span></span>
                   {row.read && <span className="nr-c-ck" data-testid="nr-contents-row-tick">✓</span>}
-                  {row.read && row.marked && <span className="nr-c-mk"><MarkDash /></span>}
-                  <span className="nr-c-ld" aria-hidden="true" />
+                  <NrMarkCounts marks={row.marks} />
+                  {/* No leader and no progress bar (owner ruling 10 Dec 2026): the current row has its rule and its %. */}
                   <span className="nr-c-fo"><span data-testid="nr-contents-row-page">{row.current ? `${percent}%` : row.page}</span></span>
-                  {row.current && <span className="nr-c-bar" aria-hidden="true"><i style={{ width: `${percent}%` }} /></span>}
                 </button>)}
               </div>
             </>}

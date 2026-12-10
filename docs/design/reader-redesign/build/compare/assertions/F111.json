@@ -88,12 +88,12 @@
    }
   },
   {
-   "name": "panel",
+   "name": "panel [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
-    "x": 500.25,
+    "x": 550.3,
     "y": 56,
-    "width": 540,
+    "width": 440,
     "height": 744
    },
    "attrs": {
@@ -102,21 +102,21 @@
    }
   },
   {
-   "name": "join between the bar and the panel 1",
+   "name": "join between the bar and the panel 1 [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "box": {
-    "x": 484.25,
+    "x": 535.3,
     "y": 56,
     "width": 16,
     "height": 16
    }
   },
   {
-   "name": "join between the bar and the panel 2",
+   "name": "join between the bar and the panel 2 [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "index": 1,
    "box": {
-    "x": 1040.25,
+    "x": 989.3,
     "y": 56,
     "width": 16,
     "height": 16
@@ -265,7 +265,7 @@
    }
   },
   {
-   "name": "tab \"Contents\"",
+   "name": "tab \"Contents\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"contents\"]",
    "text": "Contents",
    "attrs": {
@@ -275,14 +275,14 @@
     "font-family~": "system-ui"
    },
    "box": {
-    "x": 534.25,
-    "y": 69.5,
-    "width": 64,
-    "height": 19
+    "x": 573.3,
+    "y": 55,
+    "width": 51.1,
+    "height": 39
    }
   },
   {
-   "name": "tab \"Notes & highlights\"",
+   "name": "tab \"Notes & highlights\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]",
    "text": "Notes & highlights",
    "attrs": {
@@ -292,10 +292,10 @@
     "font-family~": "system-ui"
    },
    "box": {
-    "x": 624.25,
-    "y": 69.5,
-    "width": 128.5,
-    "height": 19
+    "x": 642.3,
+    "y": 55,
+    "width": 102.7,
+    "height": 39
    }
   },
   {
@@ -307,45 +307,45 @@
    "selector": "[data-testid=\"nr-panel-close\"]"
   },
   {
-   "name": "front-matter row \"Title page\"",
+   "name": "front-matter row \"Title page\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Title page\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Title page",
    "style": {
     "font-style": "italic"
    },
    "box": {
-    "x": 568.25,
-    "y": 120
+    "x": 599.3,
+    "y": 105.8
    }
   },
   {
-   "name": "\"Title page\" page number",
+   "name": "\"Title page\" page number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Title page\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "iii",
    "box": {
-    "x": 993.75,
-    "y": 121
+    "x": 959.3,
+    "y": 109
    }
   },
   {
-   "name": "front-matter row \"Introduction\"",
+   "name": "front-matter row \"Introduction\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Introduction\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Introduction",
    "style": {
     "font-style": "italic"
    },
    "box": {
-    "x": 568.25,
-    "y": 152
+    "x": 599.3,
+    "y": 135.8
    }
   },
   {
-   "name": "\"Introduction\" page number",
+   "name": "\"Introduction\" page number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Introduction\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "iv",
    "box": {
-    "x": 994.75,
-    "y": 153
+    "x": 958.4,
+    "y": 139
    }
   },
   {
@@ -356,49 +356,49 @@
    }
   },
   {
-   "name": "chapter 1 number",
+   "name": "chapter 1 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "1",
    "style": {
-    "color": "token:nr-ink"
+    "color": "rgb(106, 98, 86)"
    },
    "box": {
-    "x": 534.25,
-    "y": 207
+    "x": 573.3,
+    "y": 178.8
    }
   },
   {
-   "name": "chapter 1 title",
+   "name": "chapter 1 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Loomings",
    "style": {
-    "color": "token:nr-ink",
+    "color": "rgb(106, 98, 86)",
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 207
+    "x": 599.3,
+    "y": 178.8
    }
   },
   {
-   "name": "chapter 1 is read: check mark after the title (rule 10.1)",
+   "name": "chapter 1 is read: check mark after the title (rule 10.1) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-tick\"]",
    "text": "✓",
    "style": {
     "color": "token:nr-tick"
    },
    "box": {
-    "x": 646.25,
-    "y": 213
+    "x": 661.6,
+    "y": 183
    }
   },
   {
-   "name": "chapter 1 first page",
+   "name": "chapter 1 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "1",
    "box": {
-    "x": 998.25,
-    "y": 208
+    "x": 960.1,
+    "y": 182
    }
   },
   {
@@ -409,49 +409,49 @@
    }
   },
   {
-   "name": "chapter 2 number",
+   "name": "chapter 2 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "2",
    "style": {
-    "color": "token:nr-ink"
+    "color": "rgb(106, 98, 86)"
    },
    "box": {
-    "x": 534.25,
-    "y": 239
+    "x": 573.3,
+    "y": 208.8
    }
   },
   {
-   "name": "chapter 2 title",
+   "name": "chapter 2 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Carpet-Bag",
    "style": {
-    "color": "token:nr-ink",
+    "color": "rgb(106, 98, 86)",
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 239
+    "x": 599.3,
+    "y": 208.8
    }
   },
   {
-   "name": "chapter 2 is read: check mark after the title (rule 10.1)",
+   "name": "chapter 2 is read: check mark after the title (rule 10.1) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-tick\"]",
    "text": "✓",
    "style": {
     "color": "token:nr-tick"
    },
    "box": {
-    "x": 686.75,
-    "y": 245
+    "x": 694.2,
+    "y": 213
    }
   },
   {
-   "name": "chapter 2 first page",
+   "name": "chapter 2 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "11",
    "box": {
-    "x": 990,
-    "y": 240
+    "x": 953,
+    "y": 212
    }
   },
   {
@@ -462,49 +462,49 @@
    }
   },
   {
-   "name": "chapter 3 number",
+   "name": "chapter 3 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "3",
    "style": {
-    "color": "token:nr-ink"
+    "color": "rgb(106, 98, 86)"
    },
    "box": {
-    "x": 534.25,
-    "y": 271
+    "x": 573.3,
+    "y": 238.8
    }
   },
   {
-   "name": "chapter 3 title",
+   "name": "chapter 3 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Spouter-Inn",
    "style": {
-    "color": "token:nr-ink",
+    "color": "rgb(106, 98, 86)",
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 271
+    "x": 599.3,
+    "y": 238.8
    }
   },
   {
-   "name": "chapter 3 is read: check mark after the title (rule 10.1)",
+   "name": "chapter 3 is read: check mark after the title (rule 10.1) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-tick\"]",
    "text": "✓",
    "style": {
     "color": "token:nr-tick"
    },
    "box": {
-    "x": 693,
-    "y": 277
+    "x": 699.3,
+    "y": 243
    }
   },
   {
-   "name": "chapter 3 first page",
+   "name": "chapter 3 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "17",
    "box": {
-    "x": 990,
-    "y": 272
+    "x": 953,
+    "y": 242
    }
   },
   {
@@ -516,19 +516,19 @@
    }
   },
   {
-   "name": "chapter 4 number",
+   "name": "chapter 4 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"4\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "4",
    "style": {
     "color": "token:nr-accent"
    },
    "box": {
-    "x": 534.25,
-    "y": 303
+    "x": 573.3,
+    "y": 268.8
    }
   },
   {
-   "name": "chapter 4 title",
+   "name": "chapter 4 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"4\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Counterpane",
    "style": {
@@ -536,8 +536,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 303
+    "x": 599.3,
+    "y": 268.8
    }
   },
   {
@@ -546,15 +546,15 @@
    "count": 0
   },
   {
-   "name": "chapter 4 percentage (current chapter) [owner round 1, 9 Dec 2026]",
+   "name": "chapter 4 percentage (current chapter) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"4\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "34%",
    "style": {
     "color": "token:nr-accent"
    },
    "box": {
-    "x": 977,
-    "y": 304
+    "x": 942.1,
+    "y": 272
    }
   },
   {
@@ -565,19 +565,19 @@
    }
   },
   {
-   "name": "chapter 5 number",
+   "name": "chapter 5 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"5\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "5",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 534.25,
-    "y": 335
+    "x": 573.3,
+    "y": 298.8
    }
   },
   {
-   "name": "chapter 5 title",
+   "name": "chapter 5 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"5\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Breakfast",
    "style": {
@@ -585,8 +585,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 335
+    "x": 599.3,
+    "y": 298.8
    }
   },
   {
@@ -595,12 +595,12 @@
    "count": 0
   },
   {
-   "name": "chapter 5 first page",
+   "name": "chapter 5 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"5\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "49",
    "box": {
-    "x": 990,
-    "y": 336
+    "x": 953,
+    "y": 302
    }
   },
   {
@@ -611,19 +611,19 @@
    }
   },
   {
-   "name": "chapter 6 number",
+   "name": "chapter 6 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"6\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "6",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 534.25,
-    "y": 367
+    "x": 573.3,
+    "y": 328.8
    }
   },
   {
-   "name": "chapter 6 title",
+   "name": "chapter 6 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"6\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Street",
    "style": {
@@ -631,8 +631,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 367
+    "x": 599.3,
+    "y": 328.8
    }
   },
   {
@@ -641,12 +641,12 @@
    "count": 0
   },
   {
-   "name": "chapter 6 first page",
+   "name": "chapter 6 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"6\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "53",
    "box": {
-    "x": 990,
-    "y": 368
+    "x": 953,
+    "y": 332
    }
   },
   {
@@ -657,19 +657,19 @@
    }
   },
   {
-   "name": "chapter 7 number",
+   "name": "chapter 7 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"7\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "7",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 534.25,
-    "y": 399
+    "x": 573.3,
+    "y": 358.8
    }
   },
   {
-   "name": "chapter 7 title",
+   "name": "chapter 7 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"7\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Chapel",
    "style": {
@@ -677,8 +677,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 399
+    "x": 599.3,
+    "y": 358.8
    }
   },
   {
@@ -687,12 +687,12 @@
    "count": 0
   },
   {
-   "name": "chapter 7 first page",
+   "name": "chapter 7 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"7\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "57",
    "box": {
-    "x": 990,
-    "y": 400
+    "x": 953,
+    "y": 362
    }
   },
   {
@@ -703,19 +703,19 @@
    }
   },
   {
-   "name": "chapter 8 number",
+   "name": "chapter 8 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"8\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "8",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 534.25,
-    "y": 431
+    "x": 573.3,
+    "y": 388.8
    }
   },
   {
-   "name": "chapter 8 title",
+   "name": "chapter 8 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"8\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Pulpit",
    "style": {
@@ -723,8 +723,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 431
+    "x": 599.3,
+    "y": 388.8
    }
   },
   {
@@ -733,12 +733,12 @@
    "count": 0
   },
   {
-   "name": "chapter 8 first page",
+   "name": "chapter 8 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"8\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "61",
    "box": {
-    "x": 990,
-    "y": 432
+    "x": 953,
+    "y": 392
    }
   },
   {
@@ -749,19 +749,19 @@
    }
   },
   {
-   "name": "chapter 9 number",
+   "name": "chapter 9 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"9\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "9",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 534.25,
-    "y": 463
+    "x": 573.3,
+    "y": 418.8
    }
   },
   {
-   "name": "chapter 9 title",
+   "name": "chapter 9 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"9\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Sermon",
    "style": {
@@ -769,8 +769,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 463
+    "x": 599.3,
+    "y": 418.8
    }
   },
   {
@@ -779,12 +779,12 @@
    "count": 0
   },
   {
-   "name": "chapter 9 first page",
+   "name": "chapter 9 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"9\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "65",
    "box": {
-    "x": 990,
-    "y": 464
+    "x": 953,
+    "y": 422
    }
   },
   {
@@ -795,19 +795,19 @@
    }
   },
   {
-   "name": "chapter 10 number",
+   "name": "chapter 10 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"10\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "10",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 534.25,
-    "y": 495
+    "x": 573.3,
+    "y": 448.8
    }
   },
   {
-   "name": "chapter 10 title",
+   "name": "chapter 10 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"10\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "A Bosom Friend",
    "style": {
@@ -815,8 +815,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 495
+    "x": 599.3,
+    "y": 448.8
    }
   },
   {
@@ -825,12 +825,12 @@
    "count": 0
   },
   {
-   "name": "chapter 10 first page",
+   "name": "chapter 10 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"10\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "81",
    "box": {
-    "x": 990,
-    "y": 496
+    "x": 953,
+    "y": 452
    }
   },
   {
@@ -841,19 +841,19 @@
    }
   },
   {
-   "name": "chapter 11 number",
+   "name": "chapter 11 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"11\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "11",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 534.25,
-    "y": 527
+    "x": 573.3,
+    "y": 478.8
    }
   },
   {
-   "name": "chapter 11 title",
+   "name": "chapter 11 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"11\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Nightgown",
    "style": {
@@ -861,8 +861,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 527
+    "x": 599.3,
+    "y": 478.8
    }
   },
   {
@@ -871,12 +871,12 @@
    "count": 0
   },
   {
-   "name": "chapter 11 first page",
+   "name": "chapter 11 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"11\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "89",
    "box": {
-    "x": 990,
-    "y": 528
+    "x": 953,
+    "y": 482
    }
   },
   {
@@ -887,19 +887,19 @@
    }
   },
   {
-   "name": "chapter 12 number",
+   "name": "chapter 12 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"12\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "12",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 534.25,
-    "y": 559
+    "x": 573.3,
+    "y": 508.8
    }
   },
   {
-   "name": "chapter 12 title",
+   "name": "chapter 12 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"12\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Biographical",
    "style": {
@@ -907,8 +907,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 559
+    "x": 599.3,
+    "y": 508.8
    }
   },
   {
@@ -917,12 +917,12 @@
    "count": 0
   },
   {
-   "name": "chapter 12 first page",
+   "name": "chapter 12 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"12\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "93",
    "box": {
-    "x": 990,
-    "y": 560
+    "x": 953,
+    "y": 512
    }
   },
   {
@@ -933,19 +933,19 @@
    }
   },
   {
-   "name": "chapter 13 number",
+   "name": "chapter 13 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"13\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "13",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 534.25,
-    "y": 591
+    "x": 573.3,
+    "y": 538.8
    }
   },
   {
-   "name": "chapter 13 title",
+   "name": "chapter 13 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"13\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Wheelbarrow",
    "style": {
@@ -953,8 +953,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 591
+    "x": 599.3,
+    "y": 538.8
    }
   },
   {
@@ -963,12 +963,12 @@
    "count": 0
   },
   {
-   "name": "chapter 13 first page",
+   "name": "chapter 13 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"13\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "97",
    "box": {
-    "x": 990,
-    "y": 592
+    "x": 953,
+    "y": 542
    }
   },
   {
@@ -979,19 +979,19 @@
    }
   },
   {
-   "name": "chapter 14 number",
+   "name": "chapter 14 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"14\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "14",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 534.25,
-    "y": 623
+    "x": 573.3,
+    "y": 568.8
    }
   },
   {
-   "name": "chapter 14 title",
+   "name": "chapter 14 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"14\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Nantucket",
    "style": {
@@ -999,8 +999,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 623
+    "x": 599.3,
+    "y": 568.8
    }
   },
   {
@@ -1009,12 +1009,12 @@
    "count": 0
   },
   {
-   "name": "chapter 14 first page",
+   "name": "chapter 14 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"14\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "105",
    "box": {
-    "x": 982,
-    "y": 624
+    "x": 945.8,
+    "y": 572
    }
   },
   {
@@ -1025,19 +1025,19 @@
    }
   },
   {
-   "name": "chapter 15 number",
+   "name": "chapter 15 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"15\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "15",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 534.25,
-    "y": 655
+    "x": 573.3,
+    "y": 598.8
    }
   },
   {
-   "name": "chapter 15 title",
+   "name": "chapter 15 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"15\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Chowder",
    "style": {
@@ -1045,8 +1045,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 655
+    "x": 599.3,
+    "y": 598.8
    }
   },
   {
@@ -1055,12 +1055,12 @@
    "count": 0
   },
   {
-   "name": "chapter 15 first page",
+   "name": "chapter 15 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"15\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "109",
    "box": {
-    "x": 982,
-    "y": 656
+    "x": 945.8,
+    "y": 602
    }
   },
   {
@@ -1071,19 +1071,19 @@
    }
   },
   {
-   "name": "chapter 16 number",
+   "name": "chapter 16 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"16\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "16",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 534.25,
-    "y": 687
+    "x": 573.3,
+    "y": 628.8
    }
   },
   {
-   "name": "chapter 16 title",
+   "name": "chapter 16 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"16\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Ship",
    "style": {
@@ -1091,8 +1091,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 687
+    "x": 599.3,
+    "y": 628.8
    }
   },
   {
@@ -1101,12 +1101,12 @@
    "count": 0
   },
   {
-   "name": "chapter 16 first page",
+   "name": "chapter 16 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"16\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "115",
    "box": {
-    "x": 982,
-    "y": 688
+    "x": 945.8,
+    "y": 632
    }
   },
   {
@@ -1117,19 +1117,19 @@
    }
   },
   {
-   "name": "chapter 17 number",
+   "name": "chapter 17 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"17\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "17",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 534.25,
-    "y": 719
+    "x": 573.3,
+    "y": 658.8
    }
   },
   {
-   "name": "chapter 17 title",
+   "name": "chapter 17 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"17\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Ramadan",
    "style": {
@@ -1137,8 +1137,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 719
+    "x": 599.3,
+    "y": 658.8
    }
   },
   {
@@ -1147,12 +1147,12 @@
    "count": 0
   },
   {
-   "name": "chapter 17 first page",
+   "name": "chapter 17 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"17\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "137",
    "box": {
-    "x": 982,
-    "y": 720
+    "x": 945.8,
+    "y": 662
    }
   },
   {
@@ -1163,19 +1163,19 @@
    }
   },
   {
-   "name": "chapter 18 number",
+   "name": "chapter 18 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"18\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "18",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 534.25,
-    "y": 751
+    "x": 573.3,
+    "y": 688.8
    }
   },
   {
-   "name": "chapter 18 title",
+   "name": "chapter 18 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"18\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "His Mark",
    "style": {
@@ -1183,8 +1183,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 568.25,
-    "y": 751
+    "x": 599.3,
+    "y": 688.8
    }
   },
   {
@@ -1193,12 +1193,12 @@
    "count": 0
   },
   {
-   "name": "chapter 18 first page",
+   "name": "chapter 18 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"18\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "147",
    "box": {
-    "x": 982,
-    "y": 752
+    "x": 945.8,
+    "y": 692
    }
   },
   {

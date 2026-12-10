@@ -120,13 +120,13 @@
    }
   },
   {
-   "name": "panel",
+   "name": "panel [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
-    "x": 1020,
+    "x": 1104,
     "y": 56,
-    "width": 420,
-    "height": 279.25
+    "width": 336,
+    "height": 203.8
    },
    "attrs": {
     "data-panel": "book-settings",
@@ -134,10 +134,10 @@
    }
   },
   {
-   "name": "join between the bar and the panel",
+   "name": "join between the bar and the panel [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "box": {
-    "x": 1004,
+    "x": 1089,
     "y": 56,
     "width": 16,
     "height": 16
@@ -266,16 +266,16 @@
    }
   },
   {
-   "name": "← back one level (rule 9.5, R-074)",
+   "name": "← back one level (rule 9.5, R-074) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-back\"]",
    "text": "←",
    "box": {
-    "x": 1040,
-    "y": 72
+    "x": 1119,
+    "y": 65
    }
   },
   {
-   "name": "panel title \"Book settings\"",
+   "name": "panel title \"Book settings\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-title\"]",
    "text": "Book settings",
    "style": {
@@ -283,8 +283,8 @@
     "font-size": "token:nr-type-panel-title-size"
    },
    "box": {
-    "x": 1071,
-    "y": 69
+    "x": 1143.3,
+    "y": 63.7
    }
   },
   {
@@ -293,55 +293,55 @@
    "count": 0
   },
   {
-   "name": "row \"Edition\" (owner ruling 9 Dec 2026 (owner round 1); the picture reads \"Main version\") [owner round 1, 9 Dec 2026]",
+   "name": "row \"Edition\" (owner ruling 9 Dec 2026 (owner round 1); the picture reads \"Main version\") [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-row\"][data-row=\"main-version\"] [data-testid=\"nr-row-label\"]",
    "text": "Edition",
    "box": {
-    "x": 1040,
-    "y": 126.2
+    "x": 1119,
+    "y": 103.6
    }
   },
   {
-   "name": "main version value in spaced small caps (rule 15.6a)",
+   "name": "main version value in spaced small caps (rule 15.6a) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-row\"][data-row=\"main-version\"] [data-testid=\"nr-row-value\"]",
    "text": "original · 1851",
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 1280.75,
-    "y": 127.25
+    "x": 1325.7,
+    "y": 102.3
    }
   },
   {
-   "name": "row \"Compare version\" [owner round 1, 9 Dec 2026]",
+   "name": "row \"Compare version\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-row\"][data-row=\"compare-version\"] [data-testid=\"nr-row-label\"]",
    "text": "Compare version",
    "box": {
-    "x": 1040,
-    "y": 172.2
+    "x": 1119,
+    "y": 138.6
    }
   },
   {
-   "name": "compare version value (rule 15.6)",
+   "name": "compare version value (rule 15.6) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-row\"][data-row=\"compare-version\"] [data-testid=\"nr-row-value\"]",
    "text": "modern english · ai",
    "style": {
-    "font-variant-caps": "small-caps"
+    "font-variant-caps": "normal"
    },
    "box": {
-    "x": 1247.75,
-    "y": 173.25
+    "x": 1300.9,
+    "y": 137.3
    }
   },
   {
-   "name": "row \"Available offline\" [owner round 1, 9 Dec 2026]",
+   "name": "row \"Available offline\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-row\"][data-row=\"offline\"] [data-testid=\"nr-row-label\"]",
    "text": "Available offline",
    "box": {
-    "x": 1040,
-    "y": 218.2
+    "x": 1119,
+    "y": 173.6
    }
   },
   {
@@ -353,36 +353,36 @@
    }
   },
   {
-   "name": "\"Remove\", underlined [owner round 1, 9 Dec 2026]",
+   "name": "\"Remove\", underlined [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-row\"][data-row=\"offline\"] [data-testid=\"nr-offline-remove\"]",
    "text": "Remove",
    "style": {
     "text-decoration-line": "underline"
    },
    "box": {
-    "x": 1367,
-    "y": 218.9
+    "x": 1384.3,
+    "y": 174.3
    }
   },
   {
-   "name": "row \"Reading angle\" last (rule 9.7) [owner round 1, 9 Dec 2026]",
+   "name": "row \"Reading angle\" last (rule 9.7) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-row\"][data-row=\"reading-angle\"] [data-testid=\"nr-row-label\"]",
    "text": "Reading angle",
    "box": {
-    "x": 1040,
-    "y": 272.2
+    "x": 1119,
+    "y": 211
    }
   },
   {
-   "name": "its hint \"In AI settings\"",
+   "name": "its hint \"In AI settings\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-row\"][data-row=\"reading-angle\"] [data-testid=\"nr-row-value\"]",
    "text": "In AI settings",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 1040,
-    "y": 295.25
+    "x": 1119,
+    "y": 228.8
    }
   },
   {

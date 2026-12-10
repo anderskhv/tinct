@@ -88,13 +88,13 @@
    }
   },
   {
-   "name": "panel [owner round 1, 9 Dec 2026]",
+   "name": "panel [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
     "x": 496.3,
     "y": 56,
     "width": 380,
-    "height": 139
+    "height": 118
    },
    "attrs": {
     "data-panel": "reading-now",
@@ -246,7 +246,7 @@
    }
   },
   {
-   "name": "the panel label [owner round 1, 9 Dec 2026]",
+   "name": "the panel label [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-label\"]",
    "text": "Reading now",
    "domText": "Reading now",
@@ -254,8 +254,8 @@
     "text-transform": "none"
    },
    "box": {
-    "x": 513.3,
-    "y": 71
+    "x": 509.3,
+    "y": 67
    }
   },
   {
@@ -273,24 +273,24 @@
    }
   },
   {
-   "name": "row 1: title [owner round 1, 9 Dec 2026]",
+   "name": "row 1: title [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"moby-dick\"] [data-testid=\"nr-reading-row-title\"]",
    "text": "Moby-Dick",
    "style": {
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 557.3,
-    "y": 100.7
+    "x": 553.3,
+    "y": 94.9
    }
   },
   {
-   "name": "row 1: place [owner round 1, 9 Dec 2026]",
+   "name": "row 1: place [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"moby-dick\"] [data-testid=\"nr-reading-row-place\"]",
    "text": "Chapter 4 — The Counterpane",
    "box": {
-    "x": 557.3,
-    "y": 120.5
+    "x": 553.3,
+    "y": 112.3
    }
   },
   {
@@ -299,12 +299,12 @@
    "text": "✓"
   },
   {
-   "name": "\"Library →\" [owner round 1, 9 Dec 2026]",
+   "name": "\"Library →\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-library\"] [data-testid=\"nr-row-label\"]",
    "text": "Library",
    "box": {
-    "x": 549.3,
-    "y": 161
+    "x": 537.8,
+    "y": 147.5
    }
   }
  ],

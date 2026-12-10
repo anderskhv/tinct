@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import {
-  nrChapterFirstPages, nrChapterPageLabel, nrContentsFirstRow, nrContentsRows, nrCurrentPercent, nrDifficultyDots,
+  nrChapterFirstPages, nrChapterMarks, nrChapterPageLabel, nrContentsFirstRow, nrContentsRows, nrCurrentPercent, nrDifficultyDots,
   nrEditDistance, nrFrontPageLabel, nrRoman, nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
 } from './model'
 import { nrAllowanceMatters } from './NrTMenu'
@@ -20,10 +20,12 @@ import { NR_COPY_S2 } from '../../../i18n/newReaderCopy/s2'
 describe('contents rows (DESIGN-RULES.md 10.1; N-04, N-14)', () => {
   const chapters = [1, 2, 3, 4, 5].map(number => ({ number, title: `Chapter ${number} — Name ${number}`, wordCount: 3000 }))
   it('ticks finished chapters only, never the current one, and marks the current row', () => {
-    const rows = nrContentsRows({ chapters, current: 4, finished: new Set([1, 2, 3, 4]), marked: new Set([2]), pages: new Map(), pin: null })
+    const rows = nrContentsRows({ chapters, current: 4, finished: new Set([1, 2, 3, 4]), marks: nrChapterMarks([{ chapterNumber: 2, isNote: false }, { chapterNumber: 2, isNote: false }, { chapterNumber: 2, isNote: true }]), pages: new Map(), pin: null })
     expect(rows.map(row => row.read)).toEqual([true, true, true, false, false])
     expect(rows.map(row => row.current)).toEqual([false, false, false, true, false])
-    expect(rows[1].marked).toBe(true)
+    // Owner ruling 10 Dec 2026: a row counts its highlights and notes (it was one ochre dash).
+    expect(rows[1].marks).toEqual({ highlights: 2, notes: 1 })
+    expect(rows[0].marks).toEqual({ highlights: 0, notes: 0 })
     expect(rows[3]).toMatchObject({ number: '4', name: 'Name 4' })
   })
   it('numbers each chapter from the words before it, as the folio does', () => {

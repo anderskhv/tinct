@@ -88,12 +88,12 @@
    }
   },
   {
-   "name": "panel",
+   "name": "panel [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
-    "x": 500.25,
+    "x": 550.3,
     "y": 56,
-    "width": 540,
+    "width": 440,
     "height": 744
    },
    "attrs": {
@@ -102,21 +102,21 @@
    }
   },
   {
-   "name": "join between the bar and the panel 1",
+   "name": "join between the bar and the panel 1 [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "box": {
-    "x": 484.25,
+    "x": 535.3,
     "y": 56,
     "width": 16,
     "height": 16
    }
   },
   {
-   "name": "join between the bar and the panel 2",
+   "name": "join between the bar and the panel 2 [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "index": 1,
    "box": {
-    "x": 1040.25,
+    "x": 989.3,
     "y": 56,
     "width": 16,
     "height": 16
@@ -265,12 +265,12 @@
    }
   },
   {
-   "name": "← at the left of the field returns to contents (rule 10.3)",
+   "name": "← at the left of the field returns to contents (rule 10.3) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-back\"]",
    "text": "←",
    "box": {
-    "x": 524.25,
-    "y": 69.5
+    "x": 569.3,
+    "y": 65
    }
   },
   {
@@ -290,7 +290,7 @@
    "count": 0
   },
   {
-   "name": "scope \"All\"",
+   "name": "scope \"All\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"all\"]",
    "text": "All",
    "attrs": {
@@ -301,12 +301,12 @@
     "color": "token:nr-ink"
    },
    "box": {
-    "x": 534.25,
-    "y": 120
+    "x": 573.3,
+    "y": 105
    }
   },
   {
-   "name": "scope \"Book\"",
+   "name": "scope \"Book\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"book\"]",
    "text": "Book",
    "attrs": {
@@ -317,12 +317,12 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 584.25,
-    "y": 120
+    "x": 615,
+    "y": 105
    }
   },
   {
-   "name": "scope \"Chats\"",
+   "name": "scope \"Chats\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]",
    "text": "Chats",
    "attrs": {
@@ -333,12 +333,12 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 645.5,
-    "y": 120
+    "x": 666.8,
+    "y": 105
    }
   },
   {
-   "name": "the no-matches line with the query (F313)",
+   "name": "the no-matches line with the query (F313) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-status\"]",
    "text": "No matches for “whael”. · search for whale",
    "style": {
@@ -346,12 +346,12 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 538.25,
-    "y": 168
+    "x": 577.3,
+    "y": 143
    }
   },
   {
-   "name": "the suggestion link (N-16)",
+   "name": "the suggestion link (N-16) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-suggest\"]",
    "text": "search for whale",
    "domText": "search for whale",
@@ -360,8 +360,8 @@
     "font-variant-caps": "small-caps"
    },
    "box": {
-    "x": 691.75,
-    "y": 169
+    "x": 716.5,
+    "y": 146
    }
   },
   {

@@ -117,7 +117,7 @@
    "count": 0
   },
   {
-   "name": "tab \"Contents\"",
+   "name": "tab \"Contents\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"contents\"]",
    "text": "Contents",
    "attrs": {
@@ -128,13 +128,13 @@
    },
    "box": {
     "x": 22,
-    "y": 104.5,
-    "width": 64,
-    "height": 19
+    "y": 91,
+    "width": 51.1,
+    "height": 45
    }
   },
   {
-   "name": "tab \"Notes & highlights\"",
+   "name": "tab \"Notes & highlights\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]",
    "text": "Notes & highlights",
    "attrs": {
@@ -144,10 +144,10 @@
     "font-family~": "system-ui"
    },
    "box": {
-    "x": 108,
-    "y": 104.5,
-    "width": 128.5,
-    "height": 19
+    "x": 95.1,
+    "y": 91,
+    "width": 102.7,
+    "height": 45
    }
   },
   {
@@ -159,7 +159,7 @@
    "selector": "[data-testid=\"nr-panel-close\"]"
   },
   {
-   "name": "filter \"AI\"",
+   "name": "filter \"AI\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"ai\"]",
    "text": "AI",
    "attrs": {
@@ -167,11 +167,11 @@
    },
    "box": {
     "x": 22,
-    "y": 164
+    "y": 153
    }
   },
   {
-   "name": "filter \"Highlights\"",
+   "name": "filter \"Highlights\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"highlights\"]",
    "text": "Highlights",
    "attrs": {
@@ -179,59 +179,59 @@
    },
    "box": {
     "x": 49,
-    "y": 164
+    "y": 153
    }
   },
   {
-   "name": "filter \"Notes\"",
+   "name": "filter \"Notes\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"notes\"]",
    "text": "Notes",
    "attrs": {
     "aria-pressed": "false"
    },
    "box": {
-    "x": 126.75,
-    "y": 164
+    "x": 118.2,
+    "y": 153
    }
   },
   {
-   "name": "filter \"All\"",
+   "name": "filter \"All\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"all\"]",
    "text": "All",
    "attrs": {
     "aria-pressed": "true"
    },
    "box": {
-    "x": 178.25,
-    "y": 164
+    "x": 165.6,
+    "y": 153
    }
   },
   {
-   "name": "\"Copy all\", greyed while the list is empty",
+   "name": "\"Copy all\", greyed while the list is empty [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-copy-all\"]",
    "text": "Copy all",
    "attrs": {
     "aria-disabled": "true"
    },
    "box": {
-    "x": 235.25,
-    "y": 164
+    "x": 259.8,
+    "y": 154
    }
   },
   {
-   "name": "\"Download\", greyed while the list is empty",
+   "name": "\"Download\", greyed while the list is empty [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-download\"]",
    "text": "Download",
    "attrs": {
     "aria-disabled": "true"
    },
    "box": {
-    "x": 304,
-    "y": 164
+    "x": 315.9,
+    "y": 154
    }
   },
   {
-   "name": "the empty line (production NOTEBOOK_EMPTY.all)",
+   "name": "the empty line (production NOTEBOOK_EMPTY.all) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-empty\"]",
    "text": "Nothing saved in this book yet.",
    "style": {
@@ -240,7 +240,7 @@
    },
    "box": {
     "x": 26,
-    "y": 200
+    "y": 182
    }
   },
   {

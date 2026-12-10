@@ -21,7 +21,8 @@ export function difficultyDots(level: NrDifficulty): string | null {
   return filled ? '●'.repeat(filled) + '○'.repeat(5 - filled) : null
 }
 
-const PANEL_WIDTH = 300
+/** At the t menu's scale (owner ruling 10 Dec 2026; was 300). */
+const PANEL_WIDTH = 240
 
 export function NrEditionPanel({ bookId, editions, current, onChoose, onSideBySide, onClose }: {
   bookId: string
