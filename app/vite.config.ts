@@ -10,7 +10,7 @@ import { serializePreReaderCatalogue } from './src/preReader/catalogue'
 import { addLibraryReadingStructures } from './src/preReader/libraryReadingStructure'
 import { legacyLabPageRedirect } from './src/lab/labRoute'
 import { accountPageRedirect } from './src/cards/cardRoutes'
-import { buildReaderBootScript } from './scripts/readerBootScript'
+import { buildReaderBootScript, buildReaderOpeningScript } from './scripts/readerBootScript'
 import { buildSharedReaderActivation } from './scripts/build-shared-reader-activation.mjs'
 import { buildNewReaderActivation } from './scripts/build-new-reader-activation.mjs'
 
@@ -103,7 +103,9 @@ export default defineConfig(({ mode, command }) => {
 
   let readerBootBuild: ReturnType<typeof buildReaderBootScript> | null = null
   const readerBootDefaults = { sharedReader: env.VITE_SHARED_READER_DEFAULT === '1', newReader: env.VITE_NEW_READER_DEFAULT === '1' }
-  const readerBoot = () => (readerBootBuild ??= buildReaderBootScript(buildVersion, process.cwd(), readerBootDefaults))
+  let readerOpeningBuild: ReturnType<typeof buildReaderOpeningScript> | null = null
+  const readerOpening = () => (readerOpeningBuild ??= buildReaderOpeningScript(process.cwd()))
+  const readerBoot = () => (readerBootBuild ??= buildReaderBootScript(buildVersion, process.cwd(), readerBootDefaults, `/${readerOpening().fileName}`))
 
   return {
   define: {
@@ -199,6 +201,11 @@ export default defineConfig(({ mode, command }) => {
           res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
           res.end(buildReaderBootScript(buildVersion, process.cwd(), readerBootDefaults).source)
         })
+        // The book opening the head script loads when the library hands one over (src/lab/readerOpeningEntry.ts).
+        server.middlewares.use('/lab/reader-opening.js', (_req: IncomingMessage, res: ServerResponse) => {
+          res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
+          res.end(buildReaderOpeningScript(process.cwd()).source)
+        })
       },
       transformIndexHtml: {
         order: 'post',
@@ -228,6 +235,8 @@ export default defineConfig(({ mode, command }) => {
         if (command !== 'build') return
         const boot = readerBoot()
         this.emitFile({ type: 'asset', fileName: boot.fileName, source: boot.source })
+        const opening = readerOpening()
+        this.emitFile({ type: 'asset', fileName: opening.fileName, source: opening.source })
       },
     },
     {

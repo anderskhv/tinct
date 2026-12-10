@@ -268,7 +268,7 @@ async function checkBookOpening(b,engine,w,h,mobile){
 
 // ---- Book links: /library?book=<id> and the shared /read/<id>/ (approved 6 Oct) ----
 async function checkBookLinks(b,engine,w,h,mobile,extended){
- const LINKED='wuthering-heights',TITLE='Wuthering Heights',AUTHOR='Emily Brontë',CHAPTER_3='Chapter III of 34',label=`${engine}-${w}x${h}`,shots=out+'/book-links';
+ const LINKED='wuthering-heights',TITLE='Wuthering Heights',AUTHOR='Emily Brontë',CHAPTER_3='Chapter III',label=`${engine}-${w}x${h}`,shots=out+'/book-links';
  const library=()=>fs.readFileSync(path.join(root,'lab/library_2/index.html'),'utf8');
  // The page after its `<!--tinct:chapter-page N-->` marker in the book's packs (dist/seo/chapter-packs/{book}/*.txt).
  const chapterPage=(id,n)=>{const dir=path.join(root,'seo/chapter-packs',id),marker=`<!--tinct:chapter-page ${n}-->\n`;if(!fs.existsSync(dir))return null;
@@ -365,9 +365,8 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
   await p.waitForURL(url=>url.pathname===`/read/${LINKED}/chapter-3`,{waitUntil:'domcontentloaded'});
   await p.waitForFunction(([book,title,heading])=>{const root=document.querySelector('[data-chapter-page]');
    const h1=document.querySelector('h1'),hidden=h1?.querySelector('.sr-only')?.textContent||'';
-   // The h1 shows the book's title and names the chapter after it, visually hidden (SEO audit, 1 Dec 2026; since
-   // 2 Dec 2026 only the title and author stand above the text, the chapter shows in the top bar).
-   return root?.dataset.bookId===book&&root.dataset.chapter==='3'&&hidden===': '+heading&&h1.textContent===title+': '+heading;},[LINKED,TITLE,CHAPTER_3],{timeout:45000});
+   // The h1 shows the chapter and reads "{book}, {chapter}" whole, the book's title standing above it (Anders, 10 Dec 2026).
+   return root?.dataset.bookId===book&&root.dataset.chapter==='3'&&hidden===title+', '&&h1.textContent===title+', '+heading;},[LINKED,TITLE,CHAPTER_3],{timeout:45000});
   await p.screenshot({path:`${shots}/${label}-chapter-link-reader.png`});
   console.log('BOOK_LINK_CHAPTER '+JSON.stringify({engine,url:p.url()}));
   await c.close();

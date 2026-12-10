@@ -50,24 +50,29 @@ export function romanFolio(n: number): string {
 }
 
 /**
- * Where the front matter's pages stand. The spread's first leaf pair is the cover (left, no folio) facing the title
- * page (right, folio iii, as a printed book's half-title is i and its back ii); every later spread shows two columns of
- * the flow. The phone shows one column a page, the title page as i.
+ * Where the front matter's pages stand. On the spread the title page faces chapter 1's first page, the book's landing
+ * (owner ruling 9 Dec 2026, item 11: the opening lands on [title page | chapter 1], the cover never shown twice); the
+ * author block and the introduction come before it, one page turn back, two columns a spread, each leaf with the
+ * running head and the folio after the title page's iii (as a printed book's half-title is i and its back ii). The phone
+ * shows one column a page, the title page as i.
  */
 export interface FrontLeaf {
-  /** The flow's column shown on this leaf, or null for the cover (spread, first leaf). */
+  /** The flow's column shown on this leaf. */
   column: number | null
   folio: string
   /** The running head "introduction": on every leaf after the title page. */
   runningHead: boolean
 }
 
-export function frontSpread(spread: number): { left: FrontLeaf; right: FrontLeaf } {
-  if (spread <= 0) return { left: { column: null, folio: '', runningHead: false }, right: { column: 0, folio: romanFolio(3), runningHead: false } }
-  const left = 2 * spread - 1
+export function frontSpread(spread: number, withTitle = false): { left: FrontLeaf; right: FrontLeaf } {
+  const left = 2 * Math.max(0, spread)
+  // With the title page in the flow (a layout with no landing spread: the margin reader, Compare), it is the first leaf,
+  // iii, with no running head.
+  const first = withTitle ? 3 : 4
+  const title = withTitle && left === 0
   return {
-    left: { column: left, folio: romanFolio(3 + left), runningHead: true },
-    right: { column: left + 1, folio: romanFolio(4 + left), runningHead: true },
+    left: { column: left, folio: romanFolio(first + left), runningHead: !title },
+    right: { column: left + 1, folio: romanFolio(first + left + 1), runningHead: true },
   }
 }
 
@@ -75,14 +80,9 @@ export function frontPhonePage(page: number): FrontLeaf {
   return { column: page, folio: romanFolio(page + 1), runningHead: false }
 }
 
-/** How many spreads the flow's columns fill: the cover and title page, then two columns a spread. */
+/** How many spreads the introduction's columns fill on the spread: two a spread. */
 export function frontSpreadCount(columns: number): number {
-  return 1 + Math.ceil(Math.max(0, columns - 1) / 2)
-}
-
-/** The introduction's last column stands on a left-hand page: chapter 1 opens on the right page facing it (rule 5.3). */
-export function frontEndsOnLeft(columns: number): boolean {
-  return columns > 1 && (columns - 1) % 2 === 1
+  return Math.max(1, Math.ceil(Math.max(0, columns) / 2))
 }
 
 // ── Quiet lines (INTERACTION.md R-154) ────────────────────────────────────────────────────────────────────────────

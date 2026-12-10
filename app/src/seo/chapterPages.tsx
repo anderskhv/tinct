@@ -27,11 +27,11 @@ import type { Book } from '../types'
 import {
   READER_CSS_PLACEHOLDER, READER_ROOT_STYLE, SCENE_PAGE_ORIGIN, act, askField, escapeHtml, headerHtml,
   positionHtml, renderParagraph, sceneAssetPlaceholder, sceneHandoffHref, viewSwitchHtml, bookShelvesHtml, bookHeadHtml, pageFooterHtml, type Edition, type EditionChapter,
-  type ShelfLink, passageDescription, passageTitle, withPassageSentence, relatedBooksHtml, type RelatedBookLink,
+  type ShelfLink, withPassageSentence, relatedBooksHtml, type RelatedBookLink,
 } from './scenePages'
-import { pagePassage, passageLine, type FamousPassage } from './famousPassages'
+import { pagePassage, passageLine, passageTitleNames, type FamousPassage } from './famousPassages'
 export { bookShelfLinks, SCENE_PAGE_BOOKS } from './scenePages'
-import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, fitTitle, structureFacts, type StructureFacts } from './bookStructure'
+import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, fitTitle, readingPageTitle, structureFacts, textDescription, type StructureFacts } from './bookStructure'
 import { hreflangLinks, type DanishCounterpart } from './hreflang'
 export { besidePhrase, bookPageDescription, bookPageTitle } from './bookStructure'
 
@@ -86,8 +86,8 @@ export function chapterPagePlans(input: {
 
 // ===== Titles =====
 
-const NUMBER = '(?:\\d{1,4}|[IVXLC]{1,8}|One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve|Thirteen|Fourteen|Fifteen)'
-const UNIT = new RegExp(`^(?:(?:Book ${NUMBER}(?: \\(\\d{4}\\))?(?:: [^,—]+)?)|(?:(?:Part|Chapter|Letter|Section|Fitt|Canto|Episode|Tablet|Meditation|Volume|Stave|No\\.) ${NUMBER})|(?:(?:First |Second )?Epilogue|Prologue|Prelude|Finale|Preface|Introduction|Conclusion|Appendix|Inferno|Purgatorio|Paradiso))`)
+const NUMBER = '(?:\\d{1,4}|[IVXLC]{1,8}|One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve|Thirteen|Fourteen|Fifteen)(?![A-Za-z])'
+const UNIT = new RegExp(`^(?:(?:Book ${NUMBER}(?: \\(\\d{4}(?: ?[-–] ?\\d{2,4})?\\))?(?:: [^,—]+)?)|(?:(?:Part|Chapter|Letter|Section|Fitt|Canto|Episode|Tablet|Meditation|Volume|Stave|No\\.) ${NUMBER})|(?:(?:First |Second )?Epilogue(?: \\(\\d{4}(?: ?[-–] ?\\d{2,4})?\\))?|Prologue|Prelude|Finale|Preface|Introduction|Conclusion|Appendix|Inferno|Purgatorio|Paradiso))`)
 
 /**
  * The book's own label for a chapter, when its title starts with one ("Chapter 1 — Loomings" → "Chapter 1",
@@ -122,23 +122,22 @@ export function chapterLabels(chapters: readonly Pick<EditionChapter, 'number' |
 }
 
 /**
- * A chapter page's title, by search intent (Anders, 19 Nov 2026): "Jane Eyre, Chapter 26 of 38: full text in modern
- * English | Tinct", in the longest form that fits MAX_TITLE_CHARS (SEO, 1 Dec 2026): "Jane Eyre, Chapter 26 of 38 in
- * modern English | Tinct", then without "in modern English", then "War and Peace — Ch. 45 | Tinct" (`number`, the
- * chapter's address), the book's title cut short as a last resort.
+ * A chapter page's title (Anders, 10 Dec 2026; bookStructure.ts readingPageTitle): "Odyssey Book 8: Banquet in the
+ * house of Alcinous | Tinct" where the edition gives the chapter a heading, else "Jane Eyre, Chapter 5 in modern English
+ * | Tinct". A famous passage of the chapter (famousPassages.ts; Anders, 2 Dec 2026) takes the heading's place where
+ * it fits whole: "Jane Eyre Chapter 38: “Reader, I married him” | Tinct".
  */
-export function chapterPageTitle(book: ChapterPageBook, label: string, of: number | null = null, number: number | null = null, passage: FamousPassage | null = null): string {
-  // A famous passage leads where it fits (famousPassages.ts): "Jane Eyre, Chapter 38: “Reader, I married him” | Tinct".
-  const withPassage = passage ? passageTitle(book.title, `${book.title}, ${label}`, passage) : null
-  if (withPassage) return withPassage
-  const at = `${book.title}, ${label}${of ? ` of ${of}` : ''}`
-  const tail = number ? ` — Ch. ${number} | Tinct` : `, ${label} | Tinct`
-  return fitTitle([`${at}: full text in modern English | Tinct`, `${at} in modern English | Tinct`, `${at} | Tinct`, `${book.title}${tail}`], { head: book.title, tail })
+export function chapterPageTitle(book: ChapterPageBook, unit: string | null, heading: string | null = null, passage: FamousPassage | null = null): string {
+  for (const name of passage && unit ? passageTitleNames(passage) : []) {
+    const title = readingPageTitle({ book, unit, heading: name, whole: true })
+    if (title.endsWith(`: ${name} | Tinct`)) return title
+  }
+  return readingPageTitle({ book, unit, heading })
 }
 
-/** "Read Chapter 26 of Jane Eyre free, in modern English beside the original. No sign-up." (with a famous passage: passageDescription) */
-export function chapterPageDescription(book: ChapterPageBook, label: string, passage: FamousPassage | null = null): string {
-  return passageDescription(label, book.title, passage)
+/** A chapter page's description: the first words of its Modern English text, as the page shows them. */
+export function chapterPageDescription(paragraphs: readonly string[]): string {
+  return textDescription(paragraphs.filter(text => !isFigure(text)).map(text => curlyQuotes(plain(text))))
 }
 
 export const chapterPagePath = (bookId: string, chapter: number) => `/read/${bookId}/chapter-${chapter}`
@@ -169,6 +168,16 @@ export function renderChapterMinimap(chapters: readonly EditionChapter[], chapte
   const top = Math.min(mapHeight - 8, +(offset / total * mapHeight).toFixed(2))
   const height = Math.max(8, Math.min(mapHeight - top, +(current / total * mapHeight).toFixed(2)))
   return `<svg class="source-minimap" style="height:min(calc(100dvh - 200px), ${mapHeight}px)" viewBox="0 0 34 ${mapHeight}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><pattern id="chapter-map-lines" width="34" height="4" patternUnits="userSpaceOnUse"><line x1="6" x2="25" y1="1.5" y2="1.5" class="source-minimap-line"/></pattern></defs><rect width="34" height="${mapHeight}" fill="url(#chapter-map-lines)"/><rect x=".5" y="${top}" width="33" height="${height}" rx="5" class="source-minimap-window"/><text x="17" y="${mapHeight + 20}" class="source-minimap-progress">${Math.round(offset / total * 100)}%</text></svg>`
+}
+
+/** How many of a book's chapters lead their title with each own label ("Chapter 1": 8 in Anna Karenina, 1 in The Prince). */
+export function ownLabelCounts(chapters: readonly Pick<EditionChapter, 'title'>[]): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const chapter of chapters) {
+    const own = chapterOwnLabel(chapter.title)
+    if (own) counts.set(own, (counts.get(own) ?? 0) + 1)
+  }
+  return counts
 }
 
 /** Replaced at build time by the versioned address of public/read/chapter-page.css (scenePages.tsx readingPageCss()). */
@@ -203,11 +212,68 @@ export interface BookPageFrame {
 /** The chapter's own name when its title says more than its position ("Chapter 1 — Loomings" → "Loomings"). */
 export function chapterName(title: string, label: string): string | null {
   const plainTitle = stripUnderscoreEmphasis(title).text.trim()
-  const flat = plainTitle.replace(/ — /g, ', ')
-  if (flat === label) return null
-  if (flat.startsWith(`${label}, `)) return plainTitle.slice(plainTitle.length - (flat.length - label.length - 2))
-  if (flat.startsWith(`${label}. `)) return plainTitle.slice(label.length + 2)
-  return plainTitle
+  if (plainTitle.replace(/ — /g, ', ') === label) return null
+  // The label's parts lead the title, joined by ", " or " — " ("Book One (1805) — Chapter 1 — Name" under the label
+  // "Book One (1805), Chapter 1"); what follows the last of them is the name.
+  let at = 0
+  for (const part of label.split(', ')) {
+    if (!plainTitle.startsWith(part, at)) return plainTitle
+    at += part.length
+    const joint = [' — ', ', ', '. '].find(mark => plainTitle.startsWith(mark, at))
+    if (!joint) return plainTitle
+    at += joint.length
+  }
+  return plainTitle.slice(at) || null
+}
+
+/**
+ * The unit and heading a chapter's title and h1 name. Where the book's own labels place every chapter (`label` is
+ * one: "Book 8", "No. 47"), the heading is what the chapter's title says after it. Where the pages number the
+ * chapters themselves ("Chapter 2"), a title that leads with its own unit, one no other chapter of the book has, gives
+ * that unit and the heading after it (The Prince's "Chapter 1 — How Many Kinds of Principalities There Are", the
+ * book's second chapter after its dedication), and a chapter of such a book whose title has no unit has none here
+ * either (that dedication; "Chapter 1" is another chapter's). Where the titles' units repeat ("Chapter 19", in each
+ * part of Anna Karenina) the page's number stays the unit for every chapter; any other title is the heading
+ * ("OPERATIONS OF WAR"). `ownLabels` counts the book's own labels (ownLabelCounts).
+ */
+export function chapterUnitAndHeading(title: string, label: string, ownLabels: ReadonlyMap<string, number>): { unit: string | null; heading: string | null } {
+  const name = chapterName(title, label)
+  if (!name) return { unit: label, heading: null }
+  const plainTitle = stripUnderscoreEmphasis(title).text.trim()
+  if (name !== plainTitle) return { unit: label, heading: name }
+  // The titles' own units name the chapters only where none of them repeats.
+  const ownUnits = ownLabels.size > 0 && [...ownLabels.values()].every(count => count === 1)
+  const own = chapterOwnLabel(title)
+  const rest = own ? chapterName(title, own) : plainTitle
+  // A title that only opens with a unit's word ("Preface to the Reader") has no unit.
+  if (!own || rest === plainTitle) return { unit: ownUnits ? null : label, heading: plainTitle }
+  return ownUnits ? { unit: own, heading: rest } : { unit: label, heading: rest }
+}
+
+/**
+ * Every chapter page's title for a book (chapterPageTitle). Where two would share one (two headings cut to the same
+ * words), each is titled by its place in the book instead, "{Book}, Chapter 27 | Tinct", unless that names another
+ * chapter by the book's own count.
+ */
+export function chapterPageTitles(
+  book: ChapterPageBook, chapters: readonly Pick<EditionChapter, 'number' | 'title'>[],
+  positions: ReadonlyMap<number, { label: string; of: number | null }>, ownLabels: ReadonlyMap<string, number> = ownLabelCounts(chapters),
+): Map<number, string> {
+  const first = chapters[0]?.number
+  const titles = new Map<number, string>()
+  const count = new Map<string, number>()
+  for (const chapter of chapters) {
+    const label = positions.get(chapter.number)?.label ?? `Chapter ${chapter.number}`
+    const { unit, heading } = chapterUnitAndHeading(chapter.title, label, ownLabels)
+    const title = chapterPageTitle(book, unit, heading, pagePassage(book.id, chapter.number, first, false))
+    titles.set(chapter.number, title)
+    count.set(title, (count.get(title) ?? 0) + 1)
+  }
+  for (const chapter of chapters) {
+    const label = positions.get(chapter.number)?.label ?? `Chapter ${chapter.number}`
+    if (count.get(titles.get(chapter.number)!)! > 1 && !ownLabels.has(label)) titles.set(chapter.number, readingPageTitle({ book, unit: label }))
+  }
+  return titles
 }
 
 /**
@@ -227,6 +293,10 @@ export function renderChapterPage(input: {
   note: string | null
   indexable: boolean
   positions?: Map<number, { label: string; of: number | null }>
+  /** How many chapters of the book carry each own label (ownLabelCounts), counted once per book. */
+  ownLabels?: Map<string, number>
+  /** Every chapter's page title (chapterPageTitles), made once per book. */
+  titles?: Map<number, string>
   bookPage?: BookPageFrame | null
   /** The book's Danish pages (danishPages.ts), for the hreflang pair; set only where both pages may be indexed. */
   danish?: DanishCounterpart | null
@@ -246,8 +316,11 @@ export function renderChapterPage(input: {
   const canonical = `${CHAPTER_PAGE_ORIGIN}${pathOf(chapter.number)}`
   const danishPath = input.danish ? (bookPage || chapter.number === first.number ? input.danish.book : input.danish.chapter(chapter.number)) : null
   const passage = pagePassage(book.id, chapter.number, first.number, !!bookPage)
-  const title = bookPage ? bookPageTitle(book) : chapterPageTitle(book, position.label, position.of, chapter.number, passage)
-  const description = bookPage ? withPassageSentence(bookPageDescription(book, bookPage.structure.units, bookPage.source), passage) : chapterPageDescription(book, position.label, passage)
+  // What the title and the h1 name: the chapter's own unit and heading (chapterUnitAndHeading).
+  const ownLabels = input.ownLabels ?? ownLabelCounts(chapters)
+  const { unit, heading } = chapterUnitAndHeading(chapter.title, position.label, ownLabels)
+  const title = bookPage ? bookPageTitle(book) : (input.titles ?? chapterPageTitles(book, chapters, positions, ownLabels)).get(chapter.number)!
+  const description = bookPage ? withPassageSentence(bookPageDescription(book, bookPage.structure.units, bookPage.source), passage) : chapterPageDescription(chapter.paragraphs)
   const previous = chapters[index - 1]
   const next = chapters[index + 1]
   const lastParagraph = Math.max(0, chapter.paragraphs.length - 1)
@@ -303,7 +376,7 @@ export function renderChapterPage(input: {
       }
   const bookHead = bookHeadHtml({
     title: book.title, author: book.author, unit: positionLabel(chapter), bookPage: !!bookPage, name, switchHtml: switchPhone,
-    includes: passage ? passageLine(passage) : null,
+    includes: passage ? passageLine(passage) : null, heading: bookPage ? null : { unit, name: heading },
     extra: bookPage ? `${bookShelvesHtml(bookPage.shelves)}\n<a class="book-resume" href="${path}" data-place-resume hidden></a>` : '',
   })
   const chapterList = bookPage ? `<section class="book-chapters" id="chapters" aria-labelledby="chapters-title">
@@ -403,10 +476,12 @@ export function renderChapterPages(input: {
   const originals = new Map((input.original?.chapters ?? []).map(chapter => [chapter.number, chapter]))
   const labels = chapterLabels(modern.chapters)
   const positions = chapterPositions(labels)
+  const ownLabels = ownLabelCounts(modern.chapters)
+  const titles = chapterPageTitles(book, modern.chapters, positions, ownLabels)
   const originalLang = input.originalKey?.split('-').pop() || 'en'
   const render = (chapter: EditionChapter, bookPage: BookPageFrame | null) => renderChapterPage({
     book: { id: book.id, title: book.title, author: book.author },
-    chapters: modern.chapters, labels, positions, chapterNumber: chapter.number,
+    chapters: modern.chapters, labels, positions, ownLabels, titles, chapterNumber: chapter.number,
     original: originals.get(chapter.number) ?? null,
     originalLabel: input.originalKey ? editionLabel(book, input.originalKey) : null,
     originalLang,

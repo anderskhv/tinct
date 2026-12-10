@@ -35,7 +35,8 @@ describe('scene pages', () => {
     const html = await resp.text()
     expect(html).not.toMatch(/name="robots"/)
     // Act 3, Scene 1 names its famous passage in the title (famousPassages.ts).
-    expect(html).toContain('<title>Hamlet, Act 3, Scene 1: “To be, or not to be” | Tinct</title>')
+    expect(html).toContain('<title>Hamlet Act 3, Scene 1: “To be, or not to be” | Tinct</title>')
+    expect(html).toContain('<h1 class="chapter-name"><span class="sr-only">Hamlet, </span>Act 3, Scene 1: A Room in the Castle</h1>')
     expect(html).toContain('<link rel="canonical" href="https://tinct.app/read/hamlet/act-3-scene-1">')
     expect(html).toContain('To be, or not to be — that is the question.')
     expect(html).toContain('<meta property="og:image" content="https://tinct.app/brand/20261201/books/hamlet.jpg">')
@@ -82,7 +83,7 @@ describe('scene pages', () => {
       ['/read/othello/chapter-15', '/read/othello/act-5-scene-2'],
       ['/read/hamlet/chapter-99', '/read/hamlet'],
       ['/read/hamlet/summary', '/read/hamlet'],
-      ['/read/hamlet/cast.html', '/read/hamlet'],
+      ['/read/hamlet/chapters.html', '/read/hamlet'],
       ['/read/king-lear/chapter-2', '/read/king-lear'],
     ]) {
       const resp = await get(path)

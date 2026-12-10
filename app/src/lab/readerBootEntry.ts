@@ -24,10 +24,13 @@ import {
   readerBootUsesDefaultFace,
 } from './readerBoot'
 import { NEW_READER_KEY, NEW_READER_PARAM, newReaderOnFor } from './newReader/newReaderFlag'
+import { OPENING_RECORD_KEY } from './newReader/opening/openingScene'
 import { SHARED_READER_DEFAULT, SHARED_READER_PARAM } from './sharedReader/sharedReaderFlag'
 
 /** Inlined by scripts/readerBootScript.ts: books whose deep-link default is not modern-en. */
 declare const __READER_BOOT_PRIMARY_EXCEPTIONS__: Readonly<Record<string, string>>
+/** Inlined by scripts/readerBootScript.ts: the book opening's own script (readerOpeningEntry.ts). */
+declare const __READER_OPENING_SRC__: string
 
 function read(storage: () => Storage, key: string): string | null {
   try {
@@ -57,10 +60,11 @@ try {
     if (newReaderOnFor(query.get(SHARED_READER_PARAM), null, SHARED_READER_DEFAULT) && newReaderOnFor(query.get(NEW_READER_PARAM), read(() => localStorage, NEW_READER_KEY))) {
       root.setAttribute('data-new-reader', '1')
     }
+    const eink = readerBootEink(location.search, read(() => localStorage, 'tinct:display-profile'), navigator.userAgent)
     const theme = readerBootTheme(
       prefs,
       typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches,
-      readerBootEink(location.search, read(() => localStorage, 'tinct:display-profile'), navigator.userAgent),
+      eink,
       readerBootProfile({
         userAgent: navigator.userAgent,
         innerWidth: window.innerWidth,
@@ -74,6 +78,11 @@ try {
       root.setAttribute('data-theme', theme)
       root.style.colorScheme = theme === 'dark' ? 'dark' : 'light'
       root.style.backgroundColor = LAB_THEME_PAPER[theme]
+    }
+    // The new reader's book opening, handed over by the library (newReader/opening/openingScene.ts): its script is
+    // written into the page here, so it runs before the first paint. Nothing is loaded for any other reader load.
+    if (root.getAttribute('data-new-reader') === '1' && !eink && read(() => sessionStorage, OPENING_RECORD_KEY)) {
+      document.write(`<script src="${__READER_OPENING_SRC__}"></script>`)
     }
     const entries: Array<[string, string | null]> = []
     try {

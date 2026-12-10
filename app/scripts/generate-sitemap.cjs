@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * generate-sitemap.cjs — regenerates app/public/sitemap.xml from the book
- * registry and on-disk SEO pages.
+ * generate-sitemap.cjs — regenerates app/public/sitemap.xml (a sitemap index) and its four child
+ * sitemaps (sitemap-core, -priority, -chapters and -nudansk.xml) from the book registry and on-disk SEO pages.
  *
  * Sources of truth:
  *   - app/src/data/bookRegistry.ts → public book list (BOOKS array)
@@ -24,12 +24,13 @@
 
 const fs = require('fs')
 const path = require('path')
+const { SITEMAP_CHILDREN, SITEMAP_INDEX } = require('./lib/sitemapFiles.cjs')
 
 const APP_DIR = path.resolve(__dirname, '..')
 const REGISTRY = path.join(APP_DIR, 'src/data/bookRegistry.ts')
 const EDITIONS_DIR = path.join(APP_DIR, 'public/data/editions')
 const READ_DIR = path.join(APP_DIR, 'public/read')
-const OUT_SITEMAP = path.join(APP_DIR, 'public/sitemap.xml')
+const OUT_DIR = path.join(APP_DIR, 'public')
 const OUT_META = path.join(APP_DIR, 'src/data/bookMetaGenerated.ts')
 
 const ORIGIN = 'https://tinct.app'
@@ -944,47 +945,66 @@ function listedBooks(books) {
   return books.filter(b => !isCountryRestricted(b) && fs.existsSync(path.join(READ_DIR, b.id, 'book.html')))
 }
 
-function urlEntry(loc, opts = {}) {
-  const { changefreq = 'monthly', priority = 0.5, lastmod = BUILD_DATE } = opts
-  return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority.toFixed(1)}</priority>\n  </url>`
+/** One page of a sitemap: its address and the day its content last changed. No <changefreq> or <priority> (10 Dec 2026). */
+function urlEntry(loc, lastmod = BUILD_DATE) {
+  return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`
 }
 
-function buildSitemap(books, state = loadLastmodState(), next = {}) {
-  const lines = []
-  const entry = (loc, opts, ...files) => lines.push(urlEntry(loc, { ...opts, lastmod: contentLastmod(state, next, loc, ...files) }))
-  lines.push('<?xml version="1.0" encoding="UTF-8"?>')
-  lines.push('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
-  entry(`${ORIGIN}/`, { changefreq: 'weekly', priority: 1.0 }, path.join(APP_DIR, 'public/landing.html'))
-  entry(`${ORIGIN}/about`, { changefreq: 'monthly', priority: 0.8 }, path.join(APP_DIR, 'public/about.html'))
-  entry(`${ORIGIN}/credits`, { changefreq: 'monthly', priority: 0.3 }, path.join(APP_DIR, 'public/credits.html'))
+/**
+ * Books whose chapter and scene pages get a sitemap of their own, sitemap-priority.xml (Anders, 10 Dec 2026: the books
+ * with proven search demand). Only pages the sitemap already lists go there: a book here whose chapter pages are not
+ * indexable (src/data/seoIndexAllowlist.ts) adds none.
+ */
+const PRIORITY_BOOKS = new Set([
+  'odyssey', 'iliad', 'federalist-papers', 'nicomachean-ethics', 'the-republic', 'pride-and-prejudice', 'jane-eyre',
+  'crime-and-punishment', 'hamlet', 'macbeth', 'romeo-and-juliet', 'beowulf', 'divine-comedy', 'war-and-peace',
+  'the-prince', 'the-art-of-war', 'symposium', 'descartes-meditations', 'meditations', 'moby-dick', 'gilgamesh',
+  'oresteia', 'brothers-karamazov', 'jungle-book', 'a-little-princess',
+])
+
+/**
+ * Every page the sitemap lists, by child sitemap (scripts/lib/sitemapFiles.cjs SITEMAP_CHILDREN):
+ *   core      static pages, /read/, the shelf hubs, every /read/{book} and the /nudansk hub
+ *   priority  the chapter and scene pages of PRIORITY_BOOKS
+ *   chapters  every other English chapter and scene page
+ *   nudansk   every /nudansk/{book} page and its chapters and scenes
+ * Each entry is { loc, lastmod }; `next` collects the content hashes for sitemap-lastmod.json.
+ */
+function sitemapEntries(books, state = loadLastmodState(), next = {}) {
+  const groups = { core: [], priority: [], chapters: [], nudansk: [] }
+  const entry = (loc, ...files) => groups.core.push({ loc, lastmod: contentLastmod(state, next, loc, ...files) })
+  entry(`${ORIGIN}/`, path.join(APP_DIR, 'public/landing.html'))
+  entry(`${ORIGIN}/about`, path.join(APP_DIR, 'public/about.html'))
+  entry(`${ORIGIN}/credits`, path.join(APP_DIR, 'public/credits.html'))
   // /byob: reading your own PDFs and EPUBs (listed 1 Dec 2026).
-  entry(`${ORIGIN}/byob`, { changefreq: 'monthly', priority: 0.6 }, path.join(APP_DIR, 'public/byob.html'))
-  entry(`${ORIGIN}/privacy`, { changefreq: 'yearly', priority: 0.3 }, path.join(APP_DIR, 'public/privacy.html'))
-  entry(`${ORIGIN}/terms`, { changefreq: 'yearly', priority: 0.3 }, path.join(APP_DIR, 'public/terms.html'))
-  entry(`${ORIGIN}/copyright`, { changefreq: 'yearly', priority: 0.3 }, path.join(APP_DIR, 'public/copyright.html'))
-  entry(`${ORIGIN}/read/`, { changefreq: 'weekly', priority: 0.8 }, path.join(READ_DIR, 'index.html'))
+  entry(`${ORIGIN}/byob`, path.join(APP_DIR, 'public/byob.html'))
+  entry(`${ORIGIN}/privacy`, path.join(APP_DIR, 'public/privacy.html'))
+  entry(`${ORIGIN}/terms`, path.join(APP_DIR, 'public/terms.html'))
+  entry(`${ORIGIN}/copyright`, path.join(APP_DIR, 'public/copyright.html'))
+  entry(`${ORIGIN}/read/`, path.join(READ_DIR, 'index.html'))
   // /modern-english: every book in Modern English (listed 23 Nov 2026). The page is generated after the sitemap in
   // prebuild, so its lastmod follows what it is built from: the registry and the page's own source.
-  entry(`${ORIGIN}/modern-english`, { changefreq: 'weekly', priority: 0.8 }, path.join(APP_DIR, 'src/data/bookRegistry.ts'), path.join(APP_DIR, 'src/seo/modernEnglishPage.ts'), path.join(APP_DIR, 'public/lab/modern-english/modern-english.css'))
+  entry(`${ORIGIN}/modern-english`, path.join(APP_DIR, 'src/data/bookRegistry.ts'), path.join(APP_DIR, 'src/seo/modernEnglishPage.ts'), path.join(APP_DIR, 'public/lab/modern-english/modern-english.css'))
   // /nudansk: its Danish sibling, the books offered in modern Danish (listed 26 Nov 2026), from the same generator.
-  entry(`${ORIGIN}/nudansk`, { changefreq: 'weekly', priority: 0.7 }, path.join(APP_DIR, 'src/data/bookRegistry.ts'), path.join(APP_DIR, 'src/data/editionAvailability.ts'), path.join(APP_DIR, 'src/data/danishTitles.ts'), path.join(APP_DIR, 'src/seo/modernEnglishPage.ts'), path.join(APP_DIR, 'public/lab/modern-english/modern-english.css'))
+  entry(`${ORIGIN}/nudansk`, path.join(APP_DIR, 'src/data/bookRegistry.ts'), path.join(APP_DIR, 'src/data/editionAvailability.ts'), path.join(APP_DIR, 'src/data/danishTitles.ts'), path.join(APP_DIR, 'src/seo/modernEnglishPage.ts'), path.join(APP_DIR, 'public/lab/modern-english/modern-english.css'))
   // /shakespeare: every Shakespeare play in the original and in modern English (listed 27 Nov 2026). Generated after
   // the sitemap too, so its lastmod follows the registry, the page's own source, the passage it shows and the About
   // page, whose Questions it carries.
-  entry(`${ORIGIN}/shakespeare`, { changefreq: 'weekly', priority: 0.8 }, path.join(APP_DIR, 'src/data/bookRegistry.ts'), path.join(APP_DIR, 'src/seo/shakespearePage.ts'), path.join(APP_DIR, 'public/lab/shakespeare/shakespeare.css'), path.join(APP_DIR, 'public/data/editions/hamlet-original-en.json'), path.join(APP_DIR, 'public/data/editions/hamlet-modern-en.json'), path.join(APP_DIR, 'public/about.html'))
+  entry(`${ORIGIN}/shakespeare`, path.join(APP_DIR, 'src/data/bookRegistry.ts'), path.join(APP_DIR, 'src/seo/shakespearePage.ts'), path.join(APP_DIR, 'public/lab/shakespeare/shakespeare.css'), path.join(APP_DIR, 'public/data/editions/hamlet-original-en.json'), path.join(APP_DIR, 'public/data/editions/hamlet-modern-en.json'), path.join(APP_DIR, 'public/about.html'))
   const listed = listedBooks(books)
   for (const b of listed) {
     const page = path.join(READ_DIR, b.id, 'book.html')
     // The book page: the reading page (first chapter or scene) when the build wrote one, else the library page.
     const reading = readingBookPage(b.id)
     const bookLoc = `${ORIGIN}/read/${b.id}`
-    if (reading) lines.push(urlEntry(bookLoc, { changefreq: 'monthly', priority: 0.9, lastmod: textLastmod(state, next, bookLoc, reading) }))
-    else entry(bookLoc, { changefreq: 'monthly', priority: 0.9 }, page)
+    if (reading) groups.core.push({ loc: bookLoc, lastmod: textLastmod(state, next, bookLoc, reading) })
+    else entry(bookLoc, page)
+    const inner = PRIORITY_BOOKS.has(b.id) ? groups.priority : groups.chapters
     // The book's scene pages, each only once the build has written it (and the Worker serves it, 200). The first
     // scene is the book page (its canonical), so it is not listed.
     for (const scene of scenePagesOf(b.id).slice(reading ? 1 : 0)) {
       const loc = `${ORIGIN}/read/${b.id}/${scene.slug}`
-      lines.push(urlEntry(loc, { changefreq: 'monthly', priority: 0.7, lastmod: sceneLastmod(state, next, loc, path.join(READ_DIR, b.id, `${scene.slug}.html`)) }))
+      inner.push({ loc, lastmod: sceneLastmod(state, next, loc, path.join(READ_DIR, b.id, `${scene.slug}.html`)) })
     }
     // Chapter pages: only an indexable (allowlisted) book's, and only those the build wrote.
     const chapters = chapterPagesOf(b.id)
@@ -993,7 +1013,7 @@ function buildSitemap(books, state = loadLastmodState(), next = {}) {
       // The first chapter is the book page (its canonical), so it is not listed.
       for (const [number, html] of pages.slice(chapters.bookPage ? 1 : 0)) {
         const loc = `${ORIGIN}/read/${b.id}/chapter-${number}`
-        lines.push(urlEntry(loc, { changefreq: 'monthly', priority: 0.6, lastmod: textLastmod(state, next, loc, html) }))
+        inner.push({ loc, lastmod: textLastmod(state, next, loc, html) })
       }
     }
   }
@@ -1006,22 +1026,38 @@ function buildSitemap(books, state = loadLastmodState(), next = {}) {
     const bookPage = pages.find(([number]) => number === 0)
     if (!bookPage) continue
     const base = `${ORIGIN}/nudansk/${danish.slug}`
-    lines.push(urlEntry(base, { changefreq: 'monthly', priority: 0.7, lastmod: textLastmod(state, next, base, bookPage[1]) }))
+    groups.nudansk.push({ loc: base, lastmod: textLastmod(state, next, base, bookPage[1]) })
     if (!danish.indexable) continue
     const unitOf = Object.fromEntries(Object.entries(danish.units || {}).map(([unit, number]) => [number, unit]))
     for (const [number, html] of pages.filter(([number]) => number > 0).slice(1)) {
       const loc = `${base}/${unitOf[number] || `kapitel-${number}`}`
-      lines.push(urlEntry(loc, { changefreq: 'monthly', priority: 0.5, lastmod: textLastmod(state, next, loc, html) }))
+      groups.nudansk.push({ loc, lastmod: textLastmod(state, next, loc, html) })
     }
   }
   // Shelf hubs that list an indexable book.
   for (const [shelf, indexable] of Object.entries(loadChapterManifest().hubs)) {
     const file = path.join(READ_DIR, 'shelf', `${shelf}.html`)
-    if (indexable && fs.existsSync(file)) entry(`${ORIGIN}/read/shelf/${shelf}`, { changefreq: 'monthly', priority: 0.5 }, file)
+    if (indexable && fs.existsSync(file)) entry(`${ORIGIN}/read/shelf/${shelf}`, file)
   }
-  lines.push('</urlset>')
-  lines.push('')
-  return lines.join('\n')
+  return groups
+}
+
+/**
+ * The sitemap files, { name: xml }: sitemap.xml, a <sitemapindex> of the four child sitemaps (each child's <lastmod>
+ * is its newest page's), and the children. Every page is in exactly one child.
+ */
+function buildSitemaps(books, state = loadLastmodState(), next = {}) {
+  const groups = sitemapEntries(books, state, next)
+  const files = {}
+  const index = ['<?xml version="1.0" encoding="UTF-8"?>', '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+  for (const name of SITEMAP_CHILDREN) {
+    const entries = groups[name.slice('sitemap-'.length, -'.xml'.length)]
+    files[name] = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...entries.map(item => urlEntry(item.loc, item.lastmod)), '</urlset>', ''].join('\n')
+    const newest = entries.map(item => item.lastmod).sort().pop()
+    index.push(`  <sitemap>\n    <loc>${ORIGIN}/${name}</loc>${newest ? `\n    <lastmod>${newest}</lastmod>` : ''}\n  </sitemap>`)
+  }
+  index.push('</sitemapindex>', '')
+  return { [SITEMAP_INDEX]: index.join('\n'), ...files }
 }
 
 /**
@@ -1060,6 +1096,22 @@ function buildBookMeta(books) {
   }
   lines.push('}')
   lines.push('')
+  // The home page's crawlable links (SEO Week 1, 10 Dec 2026): its covers are drawn by the library's script, so the
+  // Worker adds plain links to the indexable shelf hubs and to every listed book's page to the page's footer.
+  const { shelves, houses } = libraryTaxonomy()
+  const hubs = loadChapterManifest().hubs
+  const shelfLinks = houses.flatMap(house => house.shelves)
+    .filter((id, at, all) => all.indexOf(id) === at && hubs[id] === true && shelves[id] && fs.existsSync(path.join(READ_DIR, 'shelf', `${id}.html`)))
+    .map(id => [id, shelves[id].title])
+  const bookLinks = listedBooks(books).filter(b => b.title)
+    .map(b => [b.id, b.title])
+    .sort((a, b) => a[1].replace(/^(?:The|A|An) /, '').localeCompare(b[1].replace(/^(?:The|A|An) /, ''), 'en'))
+  lines.push('/** The indexable shelf hubs, in the library\'s order: [shelf id, shelf title]. */')
+  lines.push(`export const HOME_SHELF_LINKS: ReadonlyArray<readonly [string, string]> = ${JSON.stringify(shelfLinks)}`)
+  lines.push('')
+  lines.push('/** Every listed book\'s page (/read/{id}), by title: [book id, title]. */')
+  lines.push(`export const HOME_BOOK_LINKS: ReadonlyArray<readonly [string, string]> = ${JSON.stringify(bookLinks)}`)
+  lines.push('')
   return lines.join('\n')
 }
 
@@ -1071,11 +1123,11 @@ function main() {
   console.log(`[sitemap] Wrote ${generated.indexes} book pages under public/read/`)
 
   const lastmods = {}
-  const xml = buildSitemap(books, loadLastmodState(), lastmods)
-  fs.writeFileSync(OUT_SITEMAP, xml)
+  const files = buildSitemaps(books, loadLastmodState(), lastmods)
+  for (const [name, xml] of Object.entries(files)) fs.writeFileSync(path.join(OUT_DIR, name), xml)
   fs.writeFileSync(LASTMOD_STATE, JSON.stringify(lastmods, null, 1) + '\n')
-  const total = (xml.match(/<url>/g) || []).length
-  console.log(`[sitemap] Wrote ${total} URLs to ${path.relative(APP_DIR, OUT_SITEMAP)} (${books.length} books)`)
+  const counts = SITEMAP_CHILDREN.map(name => `${name} ${(files[name].match(/<url>/g) || []).length}`)
+  console.log(`[sitemap] Wrote ${Object.keys(lastmods).length} URLs to public/${SITEMAP_INDEX} and its children (${counts.join(', ')}; ${books.length} books)`)
 
   const meta = buildBookMeta(books)
   fs.writeFileSync(OUT_META, meta)
@@ -1098,7 +1150,9 @@ module.exports = {
   hasModernEdition,
   MACHINE_MADE_ORIGINALS,
   scenePagesOf,
-  buildSitemap,
+  buildSitemaps,
+  sitemapEntries,
+  PRIORITY_BOOKS,
   buildBookMeta,
   chapterCount,
   generateReaderSeoPages,

@@ -52,7 +52,7 @@ const get = async (path, expectedStatus = 200) => {
    results.push({identity,sha256,discovery:false,directLink:true})
  }
  const hub=await (await get('/read/')).text()
- const sitemap=await (await get('/sitemap.xml')).text()
+ const sitemap=await require('./lib/sitemapFiles.cjs').fetchSitemapXml('',async address=>(await get(address)).text())
  for(const id of manifest.wholeBooks){
    assert.ok(!hub.includes('/read/'+id),id+' absent from static discovery hub')
    assert.ok(!sitemap.includes('/read/'+id),id+' absent from sitemap')

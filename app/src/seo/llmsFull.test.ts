@@ -38,7 +38,8 @@ describe('llms-full.txt (src/seo/llmsFull.ts)', () => {
   it('names exactly the book pages the sitemap lists, once each, in a stable order', () => {
     const urls = bookUrls(full)
     expect(new Set(urls).size).toBe(urls.length)
-    const sitemap = readFileSync('public/sitemap.xml', 'utf8')
+    // The book pages are in sitemap-core.xml, the Danish pages in sitemap-nudansk.xml (the sitemap index's children).
+    const sitemap = readFileSync('public/sitemap-core.xml', 'utf8') + readFileSync('public/sitemap-nudansk.xml', 'utf8')
     const listed = [...sitemap.matchAll(/<loc>(https:\/\/tinct\.app\/read\/[a-z0-9-]+)<\/loc>/g)].map(match => match[1])
     expect([...urls].sort()).toEqual([...new Set(listed)].sort())
     for (const url of urls) expect(BOOKS.some(book => url.endsWith(`/read/${book.id}`))).toBe(true)
