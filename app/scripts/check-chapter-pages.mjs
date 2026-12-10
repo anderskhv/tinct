@@ -201,7 +201,8 @@ try {
     const chapterBooks = new Set([...sitemap.matchAll(/<loc>https:\/\/tinct\.app\/read\/([a-z0-9-]+)\/chapter-\d+<\/loc>/g)].map(match => match[1]))
     const allowlist = fs.readFileSync(path.join(ROOT, 'src/data/seoIndexAllowlist.ts'), 'utf8').match(/'([a-z0-9-]+)',/g).map(id => id.slice(1, -2))
     assert.ok([...chapterBooks].every(id => allowlist.includes(id)), 'only allowlisted books')
-    assert.equal(chapterBooks.size, 27)
+    assert.equal(chapterBooks.size, 35)
+    for (const id of ['iliad', 'the-republic', 'divine-comedy', 'symposium', 'meditations', 'jungle-book', 'a-little-princess', 'the-manual']) assert.ok(chapterBooks.has(id), `Wave 4: ${id} chapter pages listed`)
     assert.ok(!chapterBooks.has('the-histories') && sitemap.includes('<loc>https://tinct.app/read/the-histories</loc>'), 'the Histories: book page listed, chapter pages not')
     assert.ok(!sitemap.includes('<loc>https://tinct.app/read/jane-eyre/chapter-1</loc>') && sitemap.includes('<loc>https://tinct.app/read/jane-eyre</loc>'), 'chapter 1 is the book page')
     assert.ok(!sitemap.includes('<loc>https://tinct.app/read/hamlet/act-1-scene-1</loc>'), 'the first scene is the book page')
@@ -216,9 +217,13 @@ try {
     const hub = await crawl('/read/shelf/russian-novels')
     assert.equal(hub.status, 200)
     assert.equal(hub.headers.get('x-robots-tag'), null)
-    const other = await crawl('/read/shelf/stoics')
+    // Wave 4 (10 Dec 2026) made the Stoics indexable (Meditations, The Manual); the Nordic novels have no indexed book.
+    const stoics = await crawl('/read/shelf/stoics')
+    assert.equal(stoics.headers.get('x-robots-tag'), null)
+    const other = await crawl('/read/shelf/nordic-novels')
+    assert.equal(other.status, 200)
     assert.equal(other.headers.get('x-robots-tag'), 'noindex, follow')
-    ok('hubs: /read/shelf/russian-novels indexable, /read/shelf/stoics noindex, follow')
+    ok('hubs: /read/shelf/russian-novels and /read/shelf/stoics indexable, /read/shelf/nordic-novels noindex, follow')
   }
   {
     // The crawl graph (SEO, 1 Dec 2026): one address per page, the hub reaching every indexable shelf hub.

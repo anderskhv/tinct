@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { resetBookRetrievalCache } from './worker/lib/bookRetrieval'
 import { editionLicence } from './data/editionLicences'
-import { editionCredit, handleShareApi, handleSharePage, parseShareInput, type ShareEnv } from './worker/routes/share'
+import { editionCredit, handleShareApi, handleSharePage, parseShareInput, publicPassageHref, type ShareEnv } from './worker/routes/share'
 import { readShareFlags, shareFlags, type ShareRecord, type ShareRecordInput } from './worker/shareRecord'
 import { getBook } from './data/bookRegistry'
 
@@ -157,6 +157,16 @@ describe('share links', () => {
   })
 })
 
+describe('publicPassageHref', () => {
+  it('names the public chapter or scene page, the book page for the first, and nothing for a book without pages', () => {
+    expect(publicPassageHref('frankenstein', 9)).toBe('/read/frankenstein/chapter-9')
+    expect(publicPassageHref('frankenstein', 1)).toBe('/read/frankenstein')
+    expect(publicPassageHref('hamlet', 5)).toBe('/read/hamlet/act-1-scene-5')
+    expect(publicPassageHref('hamlet', 1)).toBe('/read/hamlet')
+    expect(publicPassageHref('no-such-book', 3)).toBeNull()
+  })
+})
+
 describe('/q/{id}', () => {
   it('unfurls with the quote image and opens the passage, with no identity', async () => {
     const { env, deps, ctx } = setup({ user: { id: 'user-3', email: 'secret@example.com' } })
@@ -169,6 +179,9 @@ describe('/q/{id}', () => {
     expect(html).toContain('<meta property="og:title" content="“The different accidents of life are not so changeable as the feelings of human nature. I…”">')
     expect(html).toContain('<meta property="og:description" content="Frankenstein, Mary Shelley · Chapter 5">')
     expect(html).toContain(`data-reader="/reader?book=frankenstein&amp;edition=original-en&amp;chapter=9&amp;paragraph=1&amp;word=0&amp;share=${id}"`)
+    // The link crawlers follow is the passage's public page, not /reader (robots-blocked; Anders, 10 Dec 2026).
+    expect(html).toContain('<a href="/read/frankenstein/chapter-9">Frankenstein</a>')
+    expect(html).not.toContain('<a href="/reader')
     expect(html).not.toContain('user-3')
     expect(html).not.toContain('secret@example.com')
     expect(html).toContain('width="1080" height="1350"')

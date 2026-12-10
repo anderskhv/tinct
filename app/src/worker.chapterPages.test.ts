@@ -34,7 +34,7 @@ function packsOf(id: string): Map<string, string> {
 }
 const packs = new Map([...packsOf('moby-dick'), ...packsOf('odyssey'), ...packsOf('imitation-of-christ')])
 const hubs = renderShelfHubs({
-  books: [{ id: 'crime-and-punishment', title: 'Crime and Punishment', modern: true, cover: null }, { id: 'meditations', title: 'Meditations', modern: true, cover: null }],
+  books: [{ id: 'crime-and-punishment', title: 'Crime and Punishment', modern: true, cover: null }, { id: 'niels-lyhne', title: 'Niels Lyhne', modern: true, cover: null }],
   indexableBooks: new Set(['crime-and-punishment']),
 })
 const library = readFileSync('public/lab/library_2/index.html', 'utf8')
@@ -211,7 +211,8 @@ describe('shelf hubs', () => {
     expect(indexable.status).toBe(200)
     expect(indexable.headers.get('X-Robots-Tag')).toBeNull()
     expect(await indexable.text()).toContain('<h1>The Russians in modern English</h1>')
-    const other = await get('/read/shelf/stoics')
+    // Wave 4 (10 Dec 2026) made the Stoics indexable (Meditations, The Manual); the Nordic novels have no indexed book.
+    const other = await get('/read/shelf/nordic-novels')
     expect(other.status).toBe(200)
     expect(other.headers.get('X-Robots-Tag')).toBe('noindex, follow')
     expect((await get('/read/shelf/no-such-shelf')).status).toBe(404)
@@ -269,7 +270,9 @@ describe('the sitemap', () => {
     const indexable = Object.entries(books).filter(([, entry]) => entry.indexable).map(([id]) => id)
     expect([...listed].sort()).toEqual(indexable.sort())
     expect(indexable.every(id => SEO_INDEX_ALLOWLIST.includes(id))).toBe(true)
-    expect(listed.size).toBe(27)
+    expect(listed.size).toBe(35)
+    // 10 Dec 2026: Wave 4.
+    for (const id of ['iliad', 'the-republic', 'divine-comedy', 'symposium', 'meditations', 'jungle-book', 'a-little-princess', 'the-manual']) expect(listed.has(id), id).toBe(true)
     // 1 Dec 2026: Ivan Ilyich and Wave 3 listed, the Histories' 1,524 chapter pages not (its book page is).
     expect(listed.has('ivan-ilyich')).toBe(true)
     expect(listed.has('the-prince')).toBe(true)
