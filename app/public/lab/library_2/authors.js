@@ -1,8 +1,3 @@
-// The author flap's portrait, name and years, occupation and biography on the cover's back. Off for now (owner ruling,
-// Anders, 10 Dec 2026: "Let's skip the about author content for now"): the flap keeps only "Your edition" (and, on a
-// narrow screen, Continue), and the author images are not read for it. Set to true to bring the author back.
-export const SHOW_AUTHOR_FLAP = false;
-
 // Historical images, served locally. Sources and licences: assets/ATTRIBUTION.md.
 // Match the author rather than the book so other works share the same portrait.
 const portraits = [
