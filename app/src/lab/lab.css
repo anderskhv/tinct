@@ -6,6 +6,10 @@
 /* Audio preparation stays inside the existing Play button. */
 .lab-audio-spinner { flex: none; animation: lab-narration-spin .9s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .lab-audio-spinner { animation: none; } }
+/* A press on Play/Pause lands on the button, never on its icon. The icon swaps (Play, Pause, the ring) as the voice
+   loads, stalls and recovers; swapped between press and release, the pressed node is gone and the browser sends no
+   click, so the press is lost (WebKit, 10 Dec 2026: Pause pressed as the ring appeared, and the voice played on). */
+.lab .lab-v2-play > *, .lab .lab-phone-fat > *, .lab .lab-desktop-audio-dock button.is-primary > * { pointer-events: none; }
 /* The one wait indicator (LabWait.tsx): the Play button's ring, in the area that is loading. It holds
    the ring's box from the start so nothing jumps when the ring appears after its delay. */
 .lab-wait { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; min-width: var(--lab-wait-size, 21px); min-height: max(var(--lab-wait-size, 21px), 1.4em); color: inherit; }

@@ -102,6 +102,8 @@
 }
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-play { width: 38px; height: 38px; }
 [data-new-reader="1"] .nr-ribbon-play svg { display: block; }
+/* The press lands on the disc, never its icon: the icon swaps as the voice loads or stalls, and a press whose node is replaced before release is no click (lab.css, .lab-v2-play). */
+[data-new-reader="1"] .nr-ribbon-play > * { pointer-events: none; }
 /* Loading (F219, F221, F223): a ring on the disc, no fill. */
 [data-new-reader="1"] .nr-ribbon .nr-ribbon-play.is-loading { background: transparent; color: var(--nr-on-cloth); box-shadow: inset 0 0 0 1px var(--nr-on-cloth-3); }
 [data-new-reader="1"] .nr-ribbon-spin { display: inline-grid; place-items: center; }
