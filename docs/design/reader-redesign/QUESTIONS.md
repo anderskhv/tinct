@@ -352,3 +352,14 @@ Format — one entry per question, newest last:
 - Why: the owner's words; measured on a throttled phone profile (PR notes).
 - Cost to change later: small (one constant)
 
+
+
+## Q-ACC-01 — The whole-project compare: pixel frames whose pictures the rulings changed
+- Slice / frames: whole-project acceptance, item 2 · F039, F040, F041, F043, F045, F046, F050, F052, F053, F054, F101, F223, F226, F227, F234, F237, F244, F245, F247, F266, F302, F303; F233, F236
+- What was unclear: these frames are `pixel` and their pictures predate the rulings of 9 and 10 Dec 2026 (the phone bar and page, the margin reader's wider text, the book margins, sentence case, the book made real). Updates 3, 5, 6 and 7 redrew such regions from the built reader; these were never redrawn. F054 is the one spread frame still `pixel` (every other spread frame became `structural` with #1006), and the rulings changed nearly all of its picture. F233 and F236 stopped in their fixture steps; their fixtures are corrected in `UPDATES.md` update 9 and they now fail on pixels only.
+- What the package says: `build/COMPARE.md` § 5 (a ruling that changes more than 15% of a picture makes the frame `structural`; a change of kind is a question) and `UPDATES.md` update 3 (redraw only the ruling's regions).
+- What I chose: checks corrected (update 8); pictures, kinds and the two fixtures left as they are. Redrawing the reading area of these frames from the built reader, or making F054 `structural`, was not allowed to this agent.
+- Why: a redraw this large, or a change of kind, needs the owner's or the coordinator's go-ahead.
+- Cost to change later: small (per frame: the region and a rerun)
+- **Answered, 10 Dec 2026: owner approval** (Anders, relayed by the coordinator after side-by-side sheets): the 21 pictures replaced by today's build, F054 `structural`; F233 and F236 replaced under the same approval (`UPDATES.md` update 10).
+

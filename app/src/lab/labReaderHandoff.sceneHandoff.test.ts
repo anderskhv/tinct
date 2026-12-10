@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest'
+import { NEW_READER_KEY } from './newReader/newReaderFlag'
 import { consumeLabReaderHandoffForPage, releaseLabReaderHandoffForPage, sceneHandoffForPage } from './labReaderHandoff'
 
 // A static scene page (/read/{bookId}/{scene}) hands over with a deep link and its action in the hash.
@@ -24,6 +25,25 @@ it('reads a Danish page\'s selection in modern Danish, the edition its words cou
   expect(sceneHandoffForPage()).toEqual({ bookId: 'frankenstein', chapterNumber: 1, editionKey: 'modern-da', action: 'explain', selection: { paragraphIndex: 2, wordIndex: 3, endParagraphIndex: 2, endWordIndex: 9 } })
   expect(window.location.search + window.location.hash).toBe('')
   releaseLabReaderHandoffForPage(handoff)
+})
+
+// A link into the original (reader redesign F054: /reader?…&edition=original-en#scene=explain&sel=…) counts its words in
+// the original, the edition the reader shows; every other edition is read as a scene page's.
+it('reads a link\'s selection in the original when the link names the original, with the new reader on', () => {
+  window.history.replaceState(null, '', '/reader?book=moby-dick&chapter=4&edition=original-en#scene=explain&sel=0.30-0.33')
+  const old = consumeLabReaderHandoffForPage()
+  expect(sceneHandoffForPage()).toMatchObject({ editionKey: 'modern-en' })
+  releaseLabReaderHandoffForPage(old)
+  window.localStorage.setItem(NEW_READER_KEY, '1')
+  window.history.replaceState(null, '', '/reader?book=moby-dick&chapter=4&edition=original-en#scene=explain&sel=0.30-0.33')
+  const handoff = consumeLabReaderHandoffForPage()
+  expect(sceneHandoffForPage()).toEqual({ bookId: 'moby-dick', chapterNumber: 4, editionKey: 'original-en', action: 'explain', selection: { paragraphIndex: 0, wordIndex: 30, endParagraphIndex: 0, endWordIndex: 33 } })
+  releaseLabReaderHandoffForPage(handoff)
+  window.history.replaceState(null, '', '/reader?book=moby-dick&chapter=4&edition=web-en#scene=explain&sel=0.30-0.33')
+  const other = consumeLabReaderHandoffForPage()
+  expect(sceneHandoffForPage()).toMatchObject({ editionKey: 'modern-en' })
+  releaseLabReaderHandoffForPage(other)
+  window.localStorage.removeItem(NEW_READER_KEY)
 })
 
 it('carries a typed question in the hash only', () => {

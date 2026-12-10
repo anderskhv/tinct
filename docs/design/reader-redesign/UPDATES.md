@@ -14,6 +14,44 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
+## Update 10 — 10 December 2026 — owner approval: 23 pictures from today's build, F054 structural
+
+**What changed.** Owner approval, Anders, 10 Dec 2026, relayed by the coordinator after Anders reviewed side-by-side sheets of the 21 frames of `QUESTIONS.md` Q-ACC-01 (design beside build): "Yes. ... anything related to new design just go". The reference pictures of F039, F040, F041, F043, F045, F046, F050, F052, F053, F054, F101, F223, F226, F227, F234, F237, F245, F247, F266, F302 and F303 are replaced whole by `compare.cjs --snapshot` of the built reader (round 2 on main, `b7e8c4b6cd`, with updates 8 and 9), and F054 becomes `structural`, as every other spread frame has been since #1006 (`build/COMPARE.md` § 5, the structural table). F233 and F236, the two margin-reader frames whose fixtures update 9 corrected and which were not on the sheets, fail on pixels for the same rulings (the margin reader's wider text, the bar of owner round 1) and are replaced under the same approval ("anything related to new design"); the owner may want to look at those two.
+
+**The run.** Full compare over all 351 frames on a fresh state page, concurrency 2: **342 pass, 0 fail, 9 manual** (`kinds: 106 pixel, 236 structural, 9 manual`). `progress/acceptance/` holds its `results.json`, `index.html` (the built and diff pictures, 117 MB, are not committed; the report's design pictures link to `frames/`) and `contact-sheet.jpg`.
+
+**What this means.** These pictures now hold the build of 10 Dec 2026: from here on a pixel difference in them is a change from that build, not from the designer's drawing. Their assertions are unchanged and still come from the package and the rulings (updates 8 and 9).
+
+---
+
+## Update 9 — 10 December 2026 — F233 and F236: their steps reach their frames again
+
+**What changed.** Two margin-reader fixtures, each listed in `states/fixture-changes.json`.
+- F233: the step's scroll put paragraph 0 at -129px. With the margin reader's text 744px wide (owner ruling 10 Dec 2026), the paragraphs are shorter and the spoken word "gone?" then stood whole above the ribbon (top 806px, ribbon 842px), so the voice was not away and "back to the voice" never came (R-139: the whole word must be in view). The scroll now puts paragraph 0 at 30px: the word stands half under the ribbon's edge, as the picture draws it, and the link comes.
+- F236: `state.scroll` named paragraph 0 without a chapter, which matched chapter 1's paragraph 0, laid out above chapter 2 and already at the top of the scroll (352px), so the wheel could not bring it to 470px. The scroll names chapter 2, as F039, F052 and F291 do. Its checks of chapter 2's head, initial and primer line read the second head on the page (`index` 1, `build/COMPARE.md` § 6), and the head stands where production's follow puts the spoken title when play starts.
+
+Both frames' checks take the built values the rulings moved (update 8's marks). Every assertion of both passes; both still fail on pixels only, like the other pixel frames of `QUESTIONS.md` Q-ACC-01, until their changed regions are redrawn.
+
+---
+
+## Update 8 — 10 December 2026 — the whole-project compare: S5 and S6 checks catch up with the rulings
+
+**What changed.** No new ruling. The full compare over all 351 frames (`SLICES.md`, "Acceptance — the whole project", item 2; `progress/acceptance/`) found the frames judged in S5 and S6, and S6's title-page spreads, still asserting the geometry and case from before the owner's rulings of 9 and 10 Dec 2026: updates 3 to 7 had corrected S1, S2, S3, S4 and S7 only. Their checks now take the built values where a ruling moved or recased a part, each marked with the ruling: "[book margins, 10 Dec 2026]" (update 4: the book `W − 128` × `H − 145`, 1312 × 755 at x 64, y 89, or y 72 on the title page; text 532px; foot line y 870; ribbon y 849), "[owner ruling 10 Dec 2026: notes closer to the text]" (the margin reader's 744px text at x 200 on a 936px sheet, `progress/S7.md`), "[phone page, owner ruling 10 Dec 2026]" (update 7: the text block from y 102, 684 high), "[owner round 1, 9 Dec 2026]" (update 3: the centred title, the edition part beside the icons, the bar and every panel one surface `--nr-bar`, no × in a panel head) and "[no all caps, owner ruling 10 Dec 2026]" (sentence case: "Primer · Summary", "AI narration · Loomings", "Original · 1851", "Replay", "Back to the library"). Three ERRATA rows name the spread's and the margin reader's new geometry for frames drawn before it, and F054's hint.
+
+Frames: F002, F005, F006, F008, F013, F014, F271 (title page); F037–F053, F098, F101 (S6); F168–F170, F213–F251, F262–F267, F270 (S5); F301–F303 (The End). Where a ruling moved the text, a number the pagination gives moved with it: F221's time is 1:02 (page 1 starts later on the smaller column), F243 and F244 play from "some" at 2:04 (the phone page holds two more lines). F047 takes the Bible's head without the biblical book's name and the larger initial (rule 5.3a, owner round 1).
+
+**Build and state page.**
+- Rule 5.3b: on the spread the first-visit hint stands under the primer line only on the book's first chapter; on any other chapter it is the quiet line under the book (`NrFootHint`). F054 opens on chapter 4 and its Explain answers, so by the owner's ruling of 16 Nov 2026 ("after the first successful Ask, Explain or Simplify the hint never returns") it shows no hint; its check says so (ERRATA F054).
+- A reader link that names the original (`edition=original-en`) with a scene hash keeps its selection in the original (`labReaderHandoff.ts`), so F054's link opens its Explain card, as `states/STATES.md` F054 "Reach it" says. Scene pages still hand over in Modern English.
+- The state page keys the Bible's places by biblical book (`harness.js`, as `labPosition.ts` writes them), so F047 lands on the account's Psalm 22 and offers "continue from Psalms 23".
+- F054 checks the lit number of its saved answer (erratum F054, rule 5.5a) and the answer by S4's id `nr-card-answer`.
+
+**The pictures.** None redrawn in this update. The pixel frames whose pictures the rulings changed (listed in `QUESTIONS.md` Q-ACC-01) still fail on pixels until their changed regions are redrawn by update 3's method.
+
+**The run** (`progress/acceptance/`: `results.json`, `index.html` with the failing frames' pictures, `contact-sheet.jpg`; concurrency 2 on a shared 4-core machine). Before update 8: 263 pass, 79 fail, 9 manual. After: **319 pass, 23 fail, 9 manual**; every assertion of every frame passes. The 23: 21 `pixel` frames that fail on pixels only (F039, F040, F041, F043, F045, F046, F050, F052, F053, F054, F101, F223, F226, F227, F234, F237, F245, F247, F266, F302, F303) and two whose fixture steps stop (F233, F236). F093 failed once under load (its streamed answer cut short), then passed alone and in the second full run.
+
+---
+
 ## Update 7 — 10 December 2026 — owner rulings on the phone: the bar, the landing, more lines per page
 
 **What changed.** Owner rulings of 10 Dec 2026, from a real iPhone (after updates 4 and 5). (1) The phone's top bar is the page's own paper, no band, no hairline, and greys out after the first page turn as production's phone bar does (`DESIGN-RULES.md` 9.2a-phone, `spec/MOTION.md` M-09). (2) The phone's first opening lands on the title page and pages forward through the front matter into chapter 1 (`DESIGN-RULES.md` 15.2, `spec/MOTION.md` M-02). (3) The phone page holds about two more lines: the text block starts at `T + 52` (was `T + 62`) and runs to 12 px above the progress line (`tokens/measurements.md` "Phone upright": 338 × 684 at 390 × 844, was 338 × 627). (4) Rule 15.1a: once the cover motion has started, the closed book waits for the reader up to 4 s after the tap.

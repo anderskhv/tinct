@@ -600,6 +600,8 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   top: calc(100% + 4px);
   font-size: 14px;
 }
+[data-new-reader="1"] .nr-foot:has(> .nr-first-hint.is-foot) { font-style: italic; color: var(--nr-hint); }
+[data-new-reader="1"] .nr-first-hint.is-foot { font-size: 14px; }
 [data-new-reader="1"] .nr-first-hint.is-sheet {
   position: absolute;
   left: 0;

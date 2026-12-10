@@ -16,63 +16,63 @@
    }
   },
   {
-   "name": "the book",
+   "name": "the book [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
-    "x": 44,
-    "y": 53,
-    "width": 1352,
-    "height": 794
+    "x": 64,
+    "y": 72,
+    "width": 1312,
+    "height": 755
    }
   },
   {
-   "name": "left page",
+   "name": "left page [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
-    "x": 44,
-    "y": 53,
-    "width": 676,
-    "height": 794
+    "x": 64,
+    "y": 72,
+    "width": 656,
+    "height": 755
    }
   },
   {
-   "name": "right page",
+   "name": "right page [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 720,
-    "y": 53,
-    "width": 676,
-    "height": 794
+    "y": 72,
+    "width": 656,
+    "height": 755
    }
   },
   {
-   "name": "right folio",
+   "name": "right folio [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-right\"]",
    "text": "1",
    "box": {
     "x": 720,
-    "y": 799,
-    "width": 676,
+    "y": 790,
+    "width": 656,
     "height": 17
    }
   },
   {
-   "name": "text region: chapter 1's first page on the right (owner ruling 9 Dec 2026, item 11)",
+   "name": "text region: chapter 1's first page on the right (owner ruling 9 Dec 2026, item 11) [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 770,
     "y": 130,
-    "width": 552,
+    "width": 532,
     "height": 645.5
    }
   },
   {
-   "name": "chapter head",
+   "name": "chapter head [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 770,
     "y": 130,
-    "width": 552,
+    "width": 532,
     "height": 114.5
    }
   },
@@ -87,11 +87,11 @@
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [book margins, 10 Dec 2026] [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "⁂ Primer · Summary",
    "box": {
-    "width": 552,
+    "width": 532,
     "height": 21
    }
   },
@@ -101,12 +101,12 @@
    "count": 0
   },
   {
-   "name": "the quiet ← stays in its corner (ERRATA F008)",
+   "name": "the quiet ← stays in its corner (ERRATA F008) [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-title-back\"]",
    "text": "←",
    "box": {
-    "x": 74,
-    "y": 79
+    "x": 94,
+    "y": 98
    }
   }
  ],
