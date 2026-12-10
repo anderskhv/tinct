@@ -80,11 +80,11 @@ Reference frame: F017, F018, F019. Device scale of the pictures: 1x.
 | Header height | 56px; the header background is the room colour #e4ddcd | box of .hdr |
 | Scroll area | y 56px to 886px, full width | box of .mrs |
 | Room above the first sheet | 36px | sheet y - header height |
-| Sheet | x 104px, width 984px (right edge 1088px) | box of .mpage |
-| Sheet padding | top 84px, sides 182px, bottom 56px (64px when the sheet ends with the chapter-end line) | computed padding of .mpage |
-| Text measure | 620px, from x 286px | box of .op |
+| Sheet | x 104px, width 936px (right edge 1040px): the measure plus 96px either side (owner rulings 10 Dec 2026: the notes closer to the text, the text 20% wider; was 984px); at 1280 the sheet takes the room the window leaves (896px) | box of .mpage |
+| Sheet padding | top 84px, sides 96px (owner ruling 10 Dec 2026; was 182px), bottom 56px (64px when the sheet ends with the chapter-end line) | computed padding of .mpage |
+| Text measure | 744px (620px × 1.2; owner ruling 10 Dec 2026), from x 200px; where the window is narrower, what it allows beside 96px of paper, never under 620px (704px at 1280) | box of .op |
 | Room between two chapter sheets | 28px | F019: next sheet y - previous sheet bottom |
-| Notes column | x 1118px, width 300px (30px right of the sheet, 22px from the window edge) | box of .mnotes |
+| Notes column | x 1070px, width 300px (30px right of the sheet; 126px from the text, was 212px); 240px wide at 1280, as before | box of .mnotes |
 | Closed note | text block starts 16px inside the column; its number hangs 24px left of the column (number box x 1094px, 16px wide). Note top = top of the passage's first line box - 2px. | boxes of .mn and .mn > .k |
 | Open card | x 1114px, width 304px | box of .mc7 |
 | Columns | 1; the page scrolls |  |

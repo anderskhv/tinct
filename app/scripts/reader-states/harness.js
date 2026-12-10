@@ -501,7 +501,8 @@
       return json(200, { usedFraction: a.usedFraction, monthUsedFraction: a.usedFraction, topUpLeftFraction: a.hasTopUp ? 0.5 : null, state: a.state,
         resetsAt: a.resetsAt || '2027-01-01T00:00:00Z', hasTopUp: Boolean(a.hasTopUp), hasAllowance: ACCOUNT !== 'guest', topUps: ['chat_pack_200', 'top_up_10'] })
     }
-    if (p === '/api/user-books' || p.indexOf('/api/user-books/') === 0) return json(200, p === '/api/user-books/places' ? { places: [] } : { books: [] })
+    // An add-on may list the reader's own books on the account (H.accountBooks; the S7 add-on lists its own PDF).
+    if (p === '/api/user-books' || p.indexOf('/api/user-books/') === 0) return json(200, p === '/api/user-books/places' ? { places: [] } : { books: p === '/api/user-books' && H.accountBooks ? H.accountBooks : [] })
     if (p === '/api/edition-patches') return json(200, [])
     if (ADDED && p === '/api/public-books/' + ADDED) return json(200, R.added ? { book: R.added.record, entry: R.added.entry } : { book: addedRecord() })
     if (ADDED && p === '/api/public-books/' + ADDED + '/modern-en') return json(200, modernStatus())

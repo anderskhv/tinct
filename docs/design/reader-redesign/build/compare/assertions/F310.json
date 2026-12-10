@@ -10,7 +10,7 @@
     {"name": "card [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]", "box": {"x": 0, "y": 680, "width": 390, "height": 164}},
     {"name": "the sheet sits on the keyboard: radius 14px (rule 17.5, erratum F309) [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]", "style": {"border-top-left-radius": "28px"}},
     {"name": "label", "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-label\"]", "text": "your note", "domText": "your note"},
-    {"name": "the quoted line stays visible (rule 17.5)", "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-quote\"]", "text": "“There is magic in it.”", "style": {"font-style": "italic"}},
+    {"name": "a note: no quoted line, the note field only (owner ruling 10 Dec 2026: \"no need to show the line there, just have a note field\"; rule 17.5)", "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-quote\"]", "count": 0},
     {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
     {"name": "no Aa on the phone (rule 7.2)", "selector": "[data-testid=\"nr-header-aa\"]", "count": 0}
   ],

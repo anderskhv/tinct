@@ -341,13 +341,6 @@
   width: min(798px, calc(100% - 444px));
   margin-left: clamp(0px, calc(100% - 1226px), 142px);
 }
-/* "← back to the tinct book": teal small caps at the top left of the room; the arrow is drawn, not read. */
-[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-back {
-  position: fixed; z-index: 4; top: 98px; left: 24px; width: 120px; margin: 0;
-  font: 400 12px / 18px var(--nr-font-book); letter-spacing: .16em;
-}
-[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-back-link { text-align: left; line-height: inherit; }
-[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-back-link::before { content: "← "; }
 /* A phone held upright: no pages, a phone on its side (96 × 54) and one italic grey line (F334). */
 [data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-rotate-room {
   position: fixed; left: 26px; right: 26px; top: 112px; height: 627px;

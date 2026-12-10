@@ -188,7 +188,7 @@ For every frame the script prints three shares of the frame's area, on the conso
 
 | Share | What it counts | Cap |
 |---|---|---|
-| `flow` | Book-text regions (difference 2), less the pieces under a part that lies over the page | By the fixture's layout: `spread` 50 %, `compare` 50 %, `margin` 42 %, `one-pane` 33 %, `tablet-upright` 42 %, `tablet-flat` 55 %, `phone` 66 %, `phone-sideways` 63 %, any other 66 %. Each cap is the share the design's text block takes at the frames' window (`../tokens/measurements.md`, "Geometry as formulas of the window"), with 1 to 3 points of room. |
+| `flow` | Book-text regions (difference 2), less the pieces under a part that lies over the page | By the fixture's layout: `spread` 50 %, `compare` 50 %, `margin` 50 % (42 % until the owner's ruling of 10 Dec 2026 made the margin reader's text block 20 % wider), `one-pane` 33 %, `tablet-upright` 42 %, `tablet-flat` 55 %, `phone` 66 %, `phone-sideways` 63 %, any other 66 %. Each cap is the share the design's text block takes at the frames' window (`../tokens/measurements.md`, "Geometry as formulas of the window"), with 1 to 3 points of room. |
 | `accepted` | Ignored regions and accepted regions (differences 4 and 5) | 15 % |
 | `anchored` | The two rectangles of each anchored part that moved (difference 3) | 30 % |
 

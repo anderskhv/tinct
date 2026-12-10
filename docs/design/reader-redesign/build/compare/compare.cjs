@@ -54,7 +54,8 @@ const T = {
   anchorTolerancePx: 2,     // an anchored part "moved" when its box is further than this from the design's box
   // Book-text regions (data-compare="flow") may cover at most this share of a frame, by fixture layout. The figures
   // are the text blocks of the design at the frames' windows (tokens/measurements.md) plus 2 points.
-  flowMaxAreaPct: { spread: 50, compare: 50, margin: 42, 'one-pane': 33, 'tablet-upright': 42, 'tablet-flat': 55, phone: 66, 'phone-sideways': 63 },
+  // margin: 50 since the owner's ruling of 10 Dec 2026 made the margin reader's text block 20 % wider (744 px; was 42).
+  flowMaxAreaPct: { spread: 50, compare: 50, margin: 50, 'one-pane': 33, 'tablet-upright': 42, 'tablet-flat': 55, phone: 66, 'phone-sideways': 63 },
   flowMaxAreaPctOther: 66,
 }
 const STRICT = { ...T, pixelDelta: 0.02, neighbour: 0, strictMaxPct: 0, cellDelta: 1, coarseMaxPct: 0, clusterMaxCells: 0, flowMeanDelta: 0.5 }

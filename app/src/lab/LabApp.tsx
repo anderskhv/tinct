@@ -8654,7 +8654,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const width = window.innerWidth
     const side = nrLayout === 'phone' ? 62 : nrLayout === 'margin' || nrLayout === 'sideways' ? 79 : 71
     const block = nrLayout === 'phone' ? width - 52
-      : nrLayout === 'margin' ? 620
+      // The margin reader's measure (core/styles.css; owner ruling 10 Dec 2026): 744 px, less where the window is narrow.
+      : nrLayout === 'margin' ? Math.min(744, Math.max(620, width - Math.min(112, Math.max(64, width * 104 / 1440)) - 30 - Math.min(300, Math.max(240, 300 - (1440 - width))) - 22 - 192))
       : nrLayout === 'sideways' ? width - 324
       : nrPane === 'one' ? Math.min(656, width - 48) * 532 / 656
       : nrPane === 'tall' ? Math.min(532, Math.min(788, width - 48) - 96)
