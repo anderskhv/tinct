@@ -20092,7 +20092,7 @@ Caption on the board: Reduced motion: pages cross-fade
 **Fixture.**
 
 ```json
-{"id": "F305", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 3}, "reducedMotion": true, "motion": {"id": "M-06", "progress": 0.5}, "steps": [{"do": "key", "key": "ArrowRight"}], "marks": "moby-ch1-b", "pagination": {"chapterPercent": 17, "folio": 4}}}
+{"id": "F305", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "reducedMotion": true, "motion": {"id": "M-06", "progress": 0.5}, "steps": [{"do": "key", "key": "ArrowRight"}], "marks": "moby-ch1-b", "pagination": {"chapterPercent": 17, "folio": 4}}}
 ```
 
 <a id="f306"></a>
