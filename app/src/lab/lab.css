@@ -287,6 +287,16 @@
   display: block;
 }
 
+/* The new reader only: between measurements the hidden stage (up to ~4,000
+   words on a phone) is skipped by every restyle and layout, so a theme or text
+   size change restyles the page alone. LabNativePaginator adds is-measuring
+   for each measurement and removes it after, so the stage is laid out exactly
+   as before whenever a page map is taken from it (and never while hidden,
+   for Safari's sake). */
+:root[data-new-reader="1"] .lab-native-page-measure:not(.is-measuring) {
+  content-visibility: hidden;
+}
+
 .lab-native-page-surface {
   display: block;
 }
