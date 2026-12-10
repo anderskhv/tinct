@@ -191,7 +191,8 @@
 [data-new-reader="1"] .nr-head-chapter.is-twin {
   position: relative;
   top: -.14em;
-  margin: calc(32px * var(--u) * var(--nr-scale)) 0 -.28em;
+  /* The head's room above its chapter line is padding (core/styles.css), which an absolute twin does not inherit. */
+  margin: calc(18px * var(--u) * var(--nr-scale)) 0 -.28em;
   padding: .14em 0 .14em .09em;
   font: 600 calc(30px * var(--u) * var(--nr-scale)) / 1 var(--nr-font-book);
   letter-spacing: .09em;

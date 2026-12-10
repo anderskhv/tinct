@@ -6523,6 +6523,20 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }, 1000)
     return () => { window.clearTimeout(id); if (idle && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle) }
   }, [nr, readerReady, selectionActions])
+  // The book's finest drawings (its leaf edges, the board's weave and its deep shadows, newReader/realism) wait until
+  // the reader has first been ready and the page is idle, so they add no work before it (TESTS.md V3); once drawn they
+  // stay. A styling flag only: set on the root itself, so nothing renders again for it.
+  useEffect(() => {
+    const root = labRootRef.current
+    if (!newReader || !root || root.dataset.nrSettled === 'true' || !(readerReady || nrFindingReady)) return
+    const settle = () => { root.dataset.nrSettled = 'true' }
+    if (typeof window.requestIdleCallback === 'function') {
+      const idle = window.requestIdleCallback(settle, { timeout: 300 })
+      return () => window.cancelIdleCallback(idle)
+    }
+    const timer = window.setTimeout(settle, 200)
+    return () => window.clearTimeout(timer)
+  }, [newReader, readerReady, nrFindingReady])
   // The new reader's marking (slice S3) is asked for once the reader is ready (V3; newReaderMarkingSeam.ts).
   const nrAskMarking = !!nr && (readerReady || nrFindingReady) && selectionActions !== 'unknown'
   // It waits a moment past the first page and then for an idle main thread, so its parse and the redraw it causes do
@@ -8302,7 +8316,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrDefaultFontSize = labReadingFontSize({ fontSize: readingFontSize, fontSizeExplicit: false }, appearanceProfile, desktopDefaultFontSize)
   const nrCloth = nr ? nr.clothFor(privateBook ? null : book.bookId || 'bible') : null
   const nrRootStyle: Record<string, string> = nrCloth ? {
-    '--nr-scale': String(readingFontSize / Math.max(.1, nrDefaultFontSize)),
+    '--nr-setting-scale': String(readingFontSize / Math.max(.1, nrDefaultFontSize)),
     '--nr-book-cloth-top': nrCloth.top,
     '--nr-book-cloth-bottom': nrCloth.bottom,
   } : {}
@@ -8357,16 +8371,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       : Math.min(1312, width - 128) / 2 - 124
     return side * readingFontSize / Math.max(.1, nrDefaultFontSize) > block / 3 ? 2 : 3
   })()
-  // S7b (F338, F341, F342): a long book title on the head steps down a size, then sets on two balanced lines.
-  const nrTitleFit = (() => {
-    if (!nr || typeof window === 'undefined') return null
-    const width = window.innerWidth
-    const u = nrLayout === 'phone' ? .62 : nrLayout === 'margin' || nrLayout === 'sideways' ? 1 : .7083
-    const measure = nrLayout === 'phone' ? width - 52 : nrLayout === 'margin' ? 620 : nrLayout === 'sideways' ? width - 324
-      : nrPane === 'one' ? Math.min(656, width - 48) * 532 / 656 : nrPane === 'tall' ? Math.min(532, Math.min(788, width - 48) - 96)
-      : nrPane === 'flat' ? (width - 86) / 2 - 108 : Math.min(1312, width - 128) / 2 - 124
-    return nr.nrTitleFit(nrBookTitle, measure, u * readingFontSize / Math.max(.1, nrDefaultFontSize))
-  })()
   // S6: The End's sheet after the last chapter in the margin reader (set below, read through the seam).
   const nrEndExtraRef = useRef<(chapterNumber: number | undefined) => ReactNode>(() => null)
   const nrRibbonUpRef = useRef(false)
@@ -8394,7 +8398,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       : privateBook ? (title, chapterNumber) => nr.ownHeadLines(title, chapterNumber, nrBookTitle, ui)
       // S7b: a chapter titled "I. Name" or by its name alone gets its unit line (F341, F342).
       : (title, chapterNumber) => nr.edgeHeadLines(title, chapterNumber, nrBookTitle),
-    titleFit: nrTitleFit,
     // S7 (N-58): on the phone and in the margin reader a biblical book's half-title is the top of its first page or
     // sheet, above chapter 1's head; on the spread it stands on a leaf of its own (below).
     headBefore: (nrLayout === 'phone' || nrLayout === 'margin' || nrLayout === 'sideways') && !privateBook && (book.bookId || 'bible') === 'bible'
@@ -8412,7 +8415,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     endExtra: chapterNumber => nrEndExtraRef.current(chapterNumber),
     openMarkId: nrNoteOpen?.id ?? null,
     aiAnchors: nrAiAnchors,
-  } : null, [nrMarkingArrived, nrNoteOpen?.id, nrAiAnchorsKey, nr, nrLayout, nrPane, nrInitialLines, nrTitleFit, book.bookId, nrBookTitle, book.chapters, book.sections, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening, !!nrHalfTitleNext,
+  } : null, [nrMarkingArrived, nrNoteOpen?.id, nrAiAnchorsKey, nr, nrLayout, nrPane, nrInitialLines, book.bookId, nrBookTitle, book.chapters, book.sections, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening, !!nrHalfTitleNext,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
     readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
@@ -8855,8 +8858,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-nr-address-lines={nr && nrAddressLines(book.chapterNumber) ? nrAddressLines(book.chapterNumber) : undefined}
       data-nr-front={nrFrontShown ? 'open' : nrFrontTail ? 'tail' : undefined}
       data-nr-end={nrEndOnRight ? 'right' : undefined}
-      data-nr-veil={nrFindingShown ? 'true' : undefined}
-      // The tokens' theme blocks match this root too (it carries data-new-reader and data-theme), so e-ink is named here
+      // The phone's page is a right-hand page (the chapter's 1st, 3rd, …) or a left-hand one: its fold lies on the spine side.
+      data-nr-leaf={nr && nrLayout === 'phone' ? (readingPageIndex % 2 === 0 ? 'right' : 'left') : undefined}
+      data-nr-veil={nrFindingShown ? 'true' : undefined}      // The tokens' theme blocks match this root too (it carries data-new-reader and data-theme), so e-ink is named here
       // as on <html> (main.tsx), or the root's theme block would win over the e-ink block.
       data-eink={nr && typeof document !== 'undefined' && document.documentElement.dataset.eink === 'true' ? 'true' : undefined}
       data-build={newReader && typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : undefined}
@@ -9453,8 +9457,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         >
           {nrSpreadLeaves && nr && (nrSingle
             // One page (S7b): the page the reader is on, with the right-hand page's running head (the chapter's name).
-            ? <nr.NrPaneBook motion={nrBookMotion} leaf={{ runningHead: nrSpreadLeaves.left.runningHead == null ? null : nrChapterName(nrLoadingChapter?.title || book.chapterTitle), folio: nrSpreadLeaves.left.folio }} />
-            : <nr.NrSpreadBook motion={nrBookMotion} left={nrSpreadLeaves.left} right={nrSpreadLeaves.right} />)}
+            ? <nr.NrPaneBook motion={nrBookMotion} progress={nr.bookStackProgress(bookPageEstimate.page, bookPageEstimate.totalPages)}
+              leaf={{ runningHead: nrSpreadLeaves.left.runningHead == null ? null : nrChapterName(nrLoadingChapter?.title || book.chapterTitle), folio: nrSpreadLeaves.left.folio }} />
+            : <nr.NrSpreadBook motion={nrBookMotion} left={nrSpreadLeaves.left} right={nrSpreadLeaves.right}
+              progress={nr.bookStackProgress(bookPageEstimate.page, bookPageEstimate.totalPages)} />)}
           {/* Compare (S7): the two pages' text blocks, named as the book's text for the checks (STATE-PAGE.md § 6): the
               aligned rows themselves lie in one grid across both pages (production's is-aligned-compare). */}
           {nrSpreadLeaves && nr && nrLayout === 'compare' && <nr.NrCompareRegions />}

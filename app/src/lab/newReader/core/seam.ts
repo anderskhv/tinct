@@ -42,12 +42,11 @@ export interface NrSeam {
   pane?: 'one' | 'tall' | 'flat' | null
   /** S7b: how many lines deep the engraved initial is (rule 17.4; measurements.md "Two-line initial"). Absent: 3. */
   initialLines?: 2 | 3
-  /** S7b: how the book title fits the head: a size down (`long`) or two balanced lines (`long2`) (F338, F341, F342). */
-  titleFit?: 'long' | 'long2' | null
   /** Later slices: anything drawn under a chapter head (S6's quiet lines, for example). */
   headExtra?: (chapterNumber: number) => ReactNode
-  /** S7: a book that sets its head's lines its own way (the Bible: "JOHN" over the rule, then "CHAPTER 3."). `book`
-   * stands where the book's title stands. Null or absent: the head is built from the title as for every book. */
+  /** S7: a book that sets its head's lines its own way (the Bible: "CHAPTER 3." from "John 3"). `book` names the
+   * biblical book; no head draws it (rule 5.3a, owner round 1). Null or absent: the head is built from the title as for
+   * every book. */
   headLines?: (title: string, chapterNumber: number) => { book: string; unit: string; name: string | null } | null
   /** S7: a reader's own PDF names its source in the primer line's place: "from your pdf · Plato, Symposium" (N-63). */
   headSource?: string | null

@@ -13,8 +13,9 @@
    so it takes those two from <html> again. */
 [data-new-reader="1"] .lab[data-new-reader="1"] {
   --nr-safe-top: inherit;
-  /* Text size: the frame's size × the reader's setting ÷ the default setting for this window (DESIGN-RULES.md 2.9). */
-  --nr-scale: 1;
+  /* Text size: the frame's size × the reader's setting ÷ the default setting for this window (DESIGN-RULES.md 2.9;
+     LabApp sets --nr-setting-scale), × 1.1 on a spread window at least 860 px high (--nr-window-scale, below). */
+  --nr-scale: calc(var(--nr-setting-scale, 1) * var(--nr-window-scale, 1));
   --nr-line: calc(1.5 * var(--lab-line-height, 1.48) / 1.48);
   --nr-gap: max(0px, calc(var(--lab-paragraph-gap, .28em) - .28em));
   color: var(--nr-ink);
@@ -222,17 +223,38 @@
 
 /* ── The spread (measurements.md "Two-page spread"; "Geometry as formulas of the window") ──────────────────────── */
 
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) {
-  --nr-book-w: min(1312px, calc(100vw - 128px));
-  --nr-book-h: calc(100vh - 180px);
+/* The largest book (owner ruling 9 Dec 2026, owner round 1, item 2): only the top bar and the foot line keep their
+   room. The book is H − 106 high and W − 88 wide (at most 1712 px, so a line stays readable on a very wide window),
+   centred, 9 px under the bar; the page margins at head and foot, the running head and the folio follow the page's
+   height. The title page (.nr-front.is-spread, opening/styles.css) lays its book out by the same formulas, so its
+   leaves stand exactly where the reader's do. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]),
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread {
+  --nr-book-h: calc(100vh - 106px);
+  --nr-book-w: min(1712px, calc(100vw - 88px));
   --nr-book-x: calc((100vw - var(--nr-book-w)) / 2);
-  --nr-book-y: 97px;
+  --nr-book-y: 65px;
+  --nr-page-pad-top: clamp(40px, calc(var(--nr-book-h) * .097), 78px);
+  --nr-page-pad-bottom: clamp(38px, calc(var(--nr-book-h) * .09), 72px);
+  --nr-running-head-y: clamp(18px, calc(var(--nr-book-h) * .05), 40px);
+  --nr-folio-y: clamp(14px, calc(var(--nr-book-h) * .039), 31px);
+  --nr-foot-gap: 21px;
+  /* Book text 10 % larger on a window at least 860 px high (the line keeps about its old length). */
+  --nr-window-scale: 1;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"])[data-fullscreen="true"] { --nr-book-y: 90px; }
+@media (min-height: 860px) {
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]),
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread { --nr-window-scale: 1.1; }
+}
+/* No top bar and no foot (full screen, and chapter 1 right after the title page): the same book, centred in the
+   window, so nothing is laid out again when the bar returns. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"])[data-fullscreen="true"],
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="tail"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]),
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread { --nr-book-y: calc((100vh - var(--nr-book-h)) / 2); }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap[data-nr-surface] {
   --desktop-pad-x: calc(var(--nr-margin-outer) * var(--lab-reader-margin-scale, 1));
-  --desktop-pad-top: var(--nr-text-top);
-  --desktop-pad-bottom: 65px;
+  --desktop-pad-top: var(--nr-page-pad-top);
+  --desktop-pad-bottom: var(--nr-page-pad-bottom);
   --desktop-gutter: calc(2 * var(--nr-margin-inner) * var(--lab-reader-margin-scale, 1));
   position: fixed;
   left: var(--nr-book-x);
@@ -278,21 +300,10 @@
   z-index: 0;
   pointer-events: none;
 }
-[data-new-reader="1"] .nr-cloth {
-  position: absolute;
-  top: calc(-1 * var(--nr-cloth-out));
-  bottom: -13px;
-  left: calc(-1 * var(--nr-cloth-out));
-  right: calc(-1 * var(--nr-cloth-out));
-  border-radius: var(--nr-r-cloth);
-  background: var(--nr-cloth-sheen), linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
-  box-shadow: var(--nr-sh-book);
-}
-[data-new-reader="1"] .nr-block {
-  position: absolute;
-  inset: 0;
-  box-shadow: -3px 2px 0 -1px var(--nr-paper), -5px 3px 0 -1px var(--nr-page-edge), 3px 2px 0 -1px var(--nr-paper), 5px 3px 0 -1px var(--nr-page-edge);
-}
+/* The board (.nr-cloth), the page block with its stacks (.nr-block) and the fold (.nr-page-shade) are drawn in
+   ../realism/styles.css, the book's look in every theme; here they only stand in place. */
+[data-new-reader="1"] .nr-cloth { position: absolute; inset: 0; }
+[data-new-reader="1"] .nr-block { position: absolute; inset: 0; }
 [data-new-reader="1"] .nr-page {
   position: absolute;
   top: 0;
@@ -305,11 +316,9 @@
 [data-new-reader="1"] .nr-page.is-left { left: 0; }
 [data-new-reader="1"] .nr-page.is-right { left: 50%; }
 [data-new-reader="1"] .nr-page-shade { position: absolute; inset: 0; z-index: 0; }
-[data-new-reader="1"] .nr-page.is-left .nr-page-shade { background: var(--nr-page-shade-left); }
-[data-new-reader="1"] .nr-page.is-right .nr-page-shade { background: var(--nr-page-shade-right); }
 [data-new-reader="1"] .nr-running-head {
   position: absolute;
-  top: var(--nr-running-head-top);
+  top: var(--nr-running-head-y, var(--nr-running-head-top));
   left: 0;
   right: 0;
   z-index: 1;
@@ -330,7 +339,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: var(--nr-folio-bottom);
+  bottom: var(--nr-folio-y, var(--nr-folio-bottom));
   z-index: 1;
   text-align: center;
   font: 400 var(--nr-type-folio-size) var(--nr-font-book);
@@ -339,36 +348,12 @@
   font-variant-numeric: oldstyle-nums;
 }
 
-/* Light: the room is paper-coloured; the cloth shows only as its edge (5 px, 6 px at the foot). */
-[data-new-reader="1"][data-theme="light"]:not([data-eink="true"]) .nr-cloth {
-  top: -5px; bottom: -6px; left: -5px; right: -5px;
-  border-radius: 3px;
-  box-shadow: 0 18px 40px rgba(60,50,30,.25);
-}
-[data-new-reader="1"][data-theme="light"]:not([data-eink="true"]) .nr-page.is-right .nr-page-shade {
-  background: linear-gradient(90deg, rgba(38,26,10,.28) 0, rgba(38,26,10,.13) 12px, rgba(38,26,10,.06) 38px, rgba(38,26,10,.02) 90px, rgba(38,26,10,0) 150px), linear-gradient(rgba(38,26,10,.035), rgba(38,26,10,.035));
-}
-/* White: white pages, no cloth. */
-[data-new-reader="1"][data-theme="white"]:not([data-eink="true"]) .nr-cloth { display: none; }
-[data-new-reader="1"][data-theme="white"]:not([data-eink="true"]) .nr-block { box-shadow: 0 0 0 1px #d4d4d0, 0 12px 30px rgba(0,0,0,.07); }
-[data-new-reader="1"][data-theme="white"]:not([data-eink="true"]) .nr-page.is-right .nr-page-shade {
-  background: linear-gradient(90deg, rgba(0,0,0,.2) 0, rgba(0,0,0,.09) 12px, rgba(0,0,0,.04) 38px, rgba(0,0,0,.015) 90px, rgba(0,0,0,0) 150px), linear-gradient(rgba(0,0,0,.02), rgba(0,0,0,.02));
-}
-/* Dark: the cloth is the charcoal board. */
-[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-block {
-  box-shadow: -3px 2px 0 -1px var(--nr-paper), -5px 3px 0 -1px #2c2e31, 3px 2px 0 -1px var(--nr-paper), 5px 3px 0 -1px #2c2e31;
-}
-/* e-ink: no gradients, no shadows; 1 px black rules replace the cloth and the fold. */
-[data-new-reader="1"][data-eink="true"] .nr-cloth { display: none; }
-[data-new-reader="1"][data-eink="true"] .nr-block { box-shadow: 0 0 0 1.5px #000; }
-[data-new-reader="1"][data-eink="true"] .nr-page.is-right { box-shadow: inset 1px 0 0 #000; }
-
-/* The foot under the book (rule 5.8): 35 px under the book, 18 px high, centred. */
+/* The foot under the book (rule 5.8): 21 px under the book (8.5 px under the board), 18 px high, centred. */
 [data-new-reader="1"] .nr-foot.is-desktop {
   position: fixed;
   left: 0;
   right: 0;
-  top: calc(var(--nr-book-y, 97px) + var(--nr-book-h, 720px) + 35px);
+  top: calc(var(--nr-book-y, 65px) + var(--nr-book-h, 794px) + var(--nr-foot-gap, 21px));
   z-index: 3;
   height: 18px;
   display: flex;
@@ -382,7 +367,8 @@
   height: 18px;
   color: var(--nr-chrome-2);
 }
-[data-new-reader="1"] .nr-progress:hover { text-decoration: underline dotted 1px; text-underline-offset: 4px; }
+/* The foot stays plain text on hover (owner round 1): the pointer and one step stronger grey say it can be clicked. */
+[data-new-reader="1"] .nr-foot.is-desktop .nr-progress:hover { color: var(--nr-chrome); }
 /* The phone's foot (measurements.md "Phone upright"): box top H − 43, 17 px high. */
 [data-new-reader="1"] .nr-foot.is-phone {
   position: fixed;
@@ -408,6 +394,12 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-turn .lab-page-turn-btn { color: var(--nr-chrome-2); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-turn { background: none; border: 0; box-shadow: none; }
+/* e-ink: the profile paints the buttons white (public/lab/display-profile.css); on the new spread they stand on the
+   board's outline, so they stay clear there and never cut it (owner round 1, item 1). */
+html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) :is(.lab-page-prev, .lab-page-next) {
+  background: transparent !important;
+  border-color: transparent !important;
+}
 
 /* ── Book text on a page (measurements.md "Rules that hold in every layout") ────────────────────────────────────── */
 
@@ -466,7 +458,9 @@
   position: relative;
   display: block;
   margin: 0 0 calc(38px * var(--u) * var(--nr-scale));
-  padding: 0;
+  /* The room above the chapter line, as padding: a margin there would run out through the phone page's column and move
+     the whole page down (LabNativePaginator measures the column, not the head). */
+  padding: calc(18px * var(--u) * var(--nr-scale)) 0 0;
   max-width: none;
   border: 0;
   background: none;
@@ -477,32 +471,13 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage-header.nr-chapter-head[hidden] { display: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-chapter-head { --u: 1; --dc: 79px; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-chapter-head { --u: .62; --dc: 62px; --dt: 7px; }
-/* The title and the chapter line are set solid (line-height 1) as the frames set them; their boxes are the frames'
-   boxes, 1.28 em high, with the glyphs where a solid line puts them: .14 em of padding above and below, taken back by
-   a relative shift and a negative margin, so nothing moves. */
-[data-new-reader="1"] .nr-head-book {
-  position: relative;
-  top: -.14em;
-  margin-bottom: -.28em;
-  padding: .14em 0 .14em .13em;
-  font: 500 calc(48px * var(--u) * var(--nr-scale)) / 1 var(--nr-font-book);
-  letter-spacing: .13em;
-  text-transform: uppercase;
-}
-[data-new-reader="1"] .nr-head-rule {
-  width: 62%;
-  height: 3px;
-  margin: calc(26px * var(--u) * var(--nr-scale)) auto 0;
-  background: radial-gradient(50% 50% at 50% 50%, var(--nr-ink) 0, var(--nr-ink) 55%, rgba(26,23,18,.55) 85%, transparent 100%);
-}
-[data-new-reader="1"][data-theme="dark"] .nr-head-rule {
-  background: radial-gradient(50% 50% at 50% 50%, #cfcac0 0, #cfcac0 45%, rgba(207,202,192,.4) 80%, transparent 100%);
-}
-[data-new-reader="1"][data-eink="true"] .nr-head-rule { background: #000; height: 1px; width: 40%; }
+/* The chapter line is set solid (line-height 1) as the frames set it; its box is the frames' box, 1.28 em high, with
+   the glyphs where a solid line puts them: .14 em of padding above and below, taken back by a relative shift and a
+   negative margin, so nothing moves. No book title above it (owner ruling 9 Dec 2026, owner round 1, item 3, option A). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head .lab-passage-headline.nr-head-chapter {
   position: relative;
   top: -.14em;
-  margin: calc(32px * var(--u) * var(--nr-scale)) 0 -.28em;
+  margin: 0 0 -.28em;
   padding: .14em 0 .14em .09em;
   font: 600 calc(30px * var(--u) * var(--nr-scale)) / 1 var(--nr-font-book);
   letter-spacing: .09em;
@@ -517,8 +492,16 @@
   line-height: normal;
   color: var(--nr-meta);
 }
+/* A short tapered rule under the title (and its name), over the primer line: 34 % of the measure, 2 px. */
+[data-new-reader="1"] .nr-head-rule {
+  width: 34%;
+  height: 2px;
+  margin: calc(14px * var(--u) * var(--nr-scale)) auto 0;
+  background: radial-gradient(50% 50% at 50% 50%, var(--nr-ink) 0, var(--nr-ink) 50%, color-mix(in srgb, var(--nr-ink) 45%, transparent) 85%, transparent 100%);
+}
+[data-new-reader="1"][data-eink="true"] .nr-head-rule { background: #000; height: 1px; }
 [data-new-reader="1"] .nr-primer-line {
-  margin: calc(14px * var(--u) * var(--nr-scale)) 0 0;
+  margin: calc(16px * var(--u) * var(--nr-scale)) 0 0;
   font: 400 calc(14px * var(--nr-scale)) var(--nr-font-book);
   line-height: normal;
   letter-spacing: .16em;
@@ -894,6 +877,8 @@
 [data-new-reader="1"] .nr-leaf-layer:empty { display: none; }
 [data-new-reader="1"] .nr-leaf-spread { position: absolute; inset: 0; }
 [data-new-reader="1"] .nr-leaf { position: absolute; overflow: hidden; }
+[data-new-reader="1"] .nr-leaf.is-left { clip-path: var(--nr-page-clip-left, none); }
+[data-new-reader="1"] .nr-leaf.is-right { clip-path: var(--nr-page-clip-right, none); }
 [data-new-reader="1"] .nr-leaf-inner { position: absolute; }
 [data-new-reader="1"] .nr-leaf-shade { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; }
 

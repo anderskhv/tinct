@@ -78,50 +78,6 @@ export function edgeChapterLabel(title: string, chapterNumber: number, part?: st
   return `${unit} — ${parts.name}`
 }
 
-/** How a book title fits one line of the head: as it is, a size down (`long`), or two balanced lines (`long2`). */
-export type NrTitleFit = 'long' | 'long2' | null
-
-let canvas: HTMLCanvasElement | null = null
-
-/** Widths already measured: LabApp asks on every render, a page turn included (V4). */
-const widths = new Map<string, number>()
-
-function textWidth(text: string, font: string): number | null {
-  if (typeof document === 'undefined') return null
-  const key = `${font}|${text}`
-  const known = widths.get(key)
-  if (known != null) return known
-  const measured = measureWidth(text, font)
-  // Measured before the face has loaded, a width is the fallback face's: kept only once the fonts are ready.
-  if (measured != null && document.fonts?.status === 'loaded') widths.set(key, measured)
-  return measured
-}
-
-function measureWidth(text: string, font: string): number | null {
-  canvas = canvas ?? document.createElement('canvas')
-  const context = canvas.getContext('2d')
-  if (!context) return null
-  context.font = font
-  return context.measureText(text).width
-}
-
-/**
- * Whether the head's book title (capitals, 48 px × u, tracking .13 em) fits the measure; else whether it fits at the
- * reference's long size (38 px × u, tracking .1 em); else two lines (36 px × u, tracking .08 em). `scale` is the head's
- * scale (u × the text size factor).
- */
-export function nrTitleFit(title: string, measure: number, scale: number): NrTitleFit {
-  const text = title.toUpperCase()
-  const width = (size: number, tracking: number) => {
-    const plain = textWidth(text, `500 ${size}px "EB Garamond"`)
-    return plain == null ? null : plain + (text.length + 1) * tracking * size
-  }
-  const normal = width(48 * scale, .13)
-  if (normal == null || normal <= measure) return null
-  const long = width(38 * scale, .1)
-  return long != null && long <= measure ? 'long' : 'long2'
-}
-
 /**
  * A part's reading time, from its words at 250 words a minute (STATES.md F342 Data, designer default). Only the form
  * the package words, "{n} chapters · about 1 hour", has a copy row; any other length shows the chapter count alone

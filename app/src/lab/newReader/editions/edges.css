@@ -251,22 +251,6 @@
 
 /* ── Edge cases (rule 16.3, 7.1; N-60, N-61; F338–F345; the reference's `.op` variants) ──────────────────────────── */
 
-/* A long book title: a size down to stay on one line (`bt long`), else two balanced lines (`bt long2`). */
-[data-new-reader="1"] .nr-chapter-head .nr-head-book.is-long {
-  font-size: calc(38px * var(--u) * var(--nr-scale));
-  letter-spacing: .1em;
-  padding-left: .1em;
-}
-[data-new-reader="1"] .nr-chapter-head .nr-head-book.is-long2 {
-  font-size: calc(36px * var(--u) * var(--nr-scale));
-  line-height: 1.25;
-  letter-spacing: .08em;
-  padding-left: .08em;
-  text-wrap: balance;
-  max-width: 94%;
-  margin-left: auto;
-  margin-right: auto;
-}
 /* A chapter with a number and no name: no name line, and the primer line a little lower (the reference's `.ai.nn`). */
 [data-new-reader="1"] .nr-chapter-head:not(:has(.nr-head-name, .nr-chapter-argument)) .nr-primer-line {
   margin-top: calc(16px * var(--u) * var(--nr-scale));
