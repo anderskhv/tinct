@@ -4695,9 +4695,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const bookWordCount = getBook(book.bookId || 'bible')?.wordCount
   // The new reader's contents: the first page of every chapter (NEW-BEHAVIOUR.md N-04), with the folio's own
   // arithmetic, computed while contents is open and never stored. The margin reader counts 300 words to a page (D-043).
-  const nrChapterPages = useMemo(() => nrp && tocOpen
-    ? nrp.nrChapterFirstPages(book.chapters, continuousReader ? 300 : measuredWordsPerPage, bookWordCount)
-    : new Map<number, number>(), [nrp, tocOpen, book.chapters, continuousReader, measuredWordsPerPage, bookWordCount])
+  // On the spread, a chapter whose first page has a folio this visit (newReader/core/folios.ts) shows that folio, so
+  // contents and the page agree (N-04).
+  const nrChapterPages = useMemo(() => {
+    if (!nrp || !tocOpen) return new Map<number, number>()
+    const pages = nrp.nrChapterFirstPages(book.chapters, continuousReader ? 300 : measuredWordsPerPage, bookWordCount)
+    const chain = nrFolioChainRef.current
+    if (desktopSpread && !desktopCompareActive && chain?.key.startsWith(`${book.bookId || 'bible'}|`)) for (const [chapter, start] of chain.starts) pages.set(chapter, start)
+    return pages
+  }, [nrp, tocOpen, book.chapters, book.bookId, continuousReader, measuredWordsPerPage, bookWordCount, desktopSpread, desktopCompareActive])
   const progressInput = {
     mode: readerProgressMode,
     currentPage: chapterProgress.currentPage,
