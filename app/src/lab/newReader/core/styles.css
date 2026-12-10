@@ -180,6 +180,17 @@
   opacity: 0;
   transition: transform 240ms ease, opacity 240ms ease;
 }
+/* Hidden, the bar leaves only a very thin blurred line at the top, the same as the foot's: the sheet's window rises to
+   14 px under the window's top and fades out over its top 30 px, as it does at its foot (the owner's ruling of 10 Dec
+   2026, item 6). Only the window's top edge moves: the text keeps its place in the window, so the reader's place,
+   which is read from the window, is the same lit and hidden. The window rises with the bar's slide and is back under
+   the bar at once when the bar returns, so nothing the bar's panels open over is mid-way. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"]:has(.nr-header.is-desktop.is-quiet) .lab-page-wrap[data-nr-surface] {
+  top: var(--nr-foot-room, 14px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%);
+  transition: top 240ms ease;
+}
 
 /* The phone's top bar: T + 42 px, padding T 22px 0 (measurements.md "Phone upright"). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone {

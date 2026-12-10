@@ -28,6 +28,8 @@
     {"name": "the current edition", "selector": "[data-testid=\"nr-edition-row\"]", "index": 0, "attrs": {"aria-current": "true"}},
     {"name": "no promise line (the owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295, rule 15.6), mock C3)", "selector": "[data-testid=\"nr-edition-note\"]", "count": 0},
     {"name": "read both side by side, in the book's ink (the owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295, rule 15.6))", "selector": "[data-testid=\"nr-edition-both\"]", "text": "Read both side by side", "style": {"color": "token:nr-ink"}},
+    {"name": "read both side by side in the edition rows' own type (owner ruling 10 Dec 2026, item 1)", "selector": "[data-testid=\"nr-edition-both\"] .nr-edition-label", "style": {"font-family~": "EB Garamond", "font-size": "17px", "font-style": "normal", "font-weight": "400"}},
+    {"name": "read both side by side has no icon (owner ruling 10 Dec 2026, item 1)", "selector": "[data-testid=\"nr-edition-both\"] svg", "count": 0},
     {"name": "no Danish (owner ruling keeps the Danish interface; no Danish edition here)", "selector": "[data-testid=\"nr-edition-row\"][data-edition=\"modern-da\"]", "count": 0},
     {"name": "the scrim over the page: the hanging panel's on the spread (rule 9.3; measurements.md, F156)", "selector": "[data-testid=\"nr-scrim\"]", "style": {"background-color": "rgba(10, 10, 8, 0.2)"}},
     {"name": "progress stays", "selector": "[data-testid=\"nr-progress\"]", "text": "14% of chapter"},

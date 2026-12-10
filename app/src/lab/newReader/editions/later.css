@@ -35,25 +35,9 @@
 }
 [data-new-reader="1"] .nr-edition-label { font: 400 17px var(--nr-font-book); color: var(--nr-ink); }
 [data-new-reader="1"] .nr-edition-tick { margin-left: auto; width: 18px; flex: none; text-align: right; color: var(--nr-accent); font-size: 16px; }
-/* "Read both side by side" (desktop): the book's ink, not the accent; a small two-page drawing before it. */
-[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-edition-both {
-  appearance: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 48px;
-  margin: 0;
-  padding: 6px 0;
-  border: 0;
-  background: none;
-  color: var(--nr-ink);
-  font: 400 15px var(--nr-font-ui);
-  text-align: left;
-  cursor: pointer;
-}
-[data-new-reader="1"] .nr-edition-both-icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; }
-[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-edition-both:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: -2px; }
+/* "Read both side by side" (desktop), and "Read one edition" in Compare: a row in the rows' own type, in the book's ink, not
+   the accent, with no icon and no line under it (the owner's ruling of 10 Dec 2026, item 1). */
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-edition-row.is-both { border-bottom: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] button.nr-edition-row:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: -2px; }
 /* While a desktop panel is open the bar is the panel's paper: its controls read #4a443a at .55, the open one in ink
    (measurements.md "Desktop header", F112/F111). Written here for the edition panel; S2's panels share it. */

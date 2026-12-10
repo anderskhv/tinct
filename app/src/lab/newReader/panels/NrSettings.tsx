@@ -116,7 +116,8 @@ export function NrSettings(props: NrSettingsProps) {
     if (current === 'advanced') return 'reading'
     if (current === 'font') return 'advanced'
     if (current === 'mainEdition') return props.fromHeader ? null : 'editions'
-    if (current === 'compareEdition') return compareFromLayout ? 'reading' : 'editions'
+    // Compare's chooser opened from the edition panel's "Read both side by side" is opened directly: × only (rule 9.5).
+    if (current === 'compareEdition') return props.fromHeader ? null : compareFromLayout ? 'reading' : 'editions'
     if (current === 'audioEdition') return 'audio'
     return props.fromMenu ? 'menu' : null
   }
@@ -377,12 +378,15 @@ export function NrSettings(props: NrSettingsProps) {
   // Rule 9.3: Appearance, Advanced and Font leave the page live, at true colour; every other settings panel dims it.
   const live = layer === 'reading' || layer === 'advanced' || layer === 'font'
   const width = layer === 'mainEdition' && bookId === 'bible' ? 440 : WIDTH[layer] ?? 420
-  const editionPanel = layer === 'mainEdition' && props.fromHeader && !phone
+  // Main version, and Compare's chooser, opened from the bar's edition part hang centred under it (F295; the owner's
+  // ruling of 10 Dec 2026, item 2), inside the window.
+  const editionPanel = (layer === 'mainEdition' || layer === 'compareEdition') && props.fromHeader && !phone
+  const hangWidth = layer === 'compareEdition' ? width : 300
   const anchor = editionPanel ? document.querySelector<HTMLElement>('[data-testid="nr-header-edition"]') : null
   const x = editionPanel && anchor
-    ? Math.round((anchor.getBoundingClientRect().left + anchor.getBoundingClientRect().width / 2 - 150) * 8) / 8
+    ? Math.max(0, Math.min(window.innerWidth - hangWidth, Math.round((anchor.getBoundingClientRect().left + anchor.getBoundingClientRect().width / 2 - hangWidth / 2) * 8) / 8))
     : window.innerWidth - width
-  const place = phone ? { kind: 'sheet' as const } : { kind: 'desktop' as const, x, width: editionPanel ? 300 : width }
+  const place = phone ? { kind: 'sheet' as const } : { kind: 'desktop' as const, x, width: editionPanel ? hangWidth : width }
   return <NrPanelFrame key={layer} panel={PANEL[layer] ?? layer} place={place} scrim={live ? null : phone ? 'sheet' : props.fromMenu ? 'menu' : 'panel'}
     from={editionPanel ? 'line' : 'icons'} label={title} onClose={onClose} className={`nr-s is-${PANEL[layer] ?? layer}${phone ? ' is-phone' : ''}`}>
     <NrPanelHead title={title} onBack={back} backLabel={t('nr.panel.back')} onClose={onClose} closeLabel={t('sheet.close')} />

@@ -69,6 +69,11 @@ const TOP_ZONE_PX = 56
 /** A scroll this soon after the reader's own wheel, touch or key is the reader's (smooth scrolling runs on after it). */
 const SCROLL_INPUT_MS = 900
 
+/** Focus the reader sees (`:focus-visible`): the keyboard's, not a click's or a panel handing focus back. */
+function keyboardFocus(target: EventTarget | null): boolean {
+  try { return target instanceof HTMLElement && target.matches(':focus-visible') } catch { return true }
+}
+
 export function NrHeader(props: NrHeaderProps) {
   const t = useReaderText()
   const { layout } = props
@@ -87,6 +92,14 @@ export function NrHeader(props: NrHeaderProps) {
 
   // A panel open, or focus in the bar: lit (R-061).
   useEffect(() => { if (panelOpen) setQuiet(false) }, [panelOpen])
+  // A new layout opens with its bar as it opens (lit; sideways reads without it): Compare's quiet state is not carried
+  // into the margin reader or the spread.
+  const layoutBefore = useRef(layout)
+  useEffect(() => {
+    if (layoutBefore.current === layout) return
+    layoutBefore.current = layout
+    setQuiet(layout === 'sideways')
+  }, [layout])
 
   // The spread: a page turn quiets the bar (production's quietDesktopAfterTurn, M-09).
 
@@ -203,7 +216,10 @@ export function NrHeader(props: NrHeaderProps) {
     onPointerDownCapture={() => { if (!phone) pressing.current = true }}
     onPointerUpCapture={() => { if (pressing.current) { pressing.current = false; setQuiet(false) } }}
     onPointerCancelCapture={() => { if (pressing.current) { pressing.current = false; setQuiet(false) } }}
-    onFocusCapture={() => { focusInside.current = true; if (!pressing.current) setQuiet(false) }}
+    // Only keyboard focus keeps the bar lit. A panel hands focus back to its trigger when it closes (R-071); counted as
+    // the reader's focus, that kept the margin reader's bar from ever hiding on scroll after the edition panel (or
+    // Compare left through it) until the page was clicked (the owner's report of 10 Dec 2026, item 5).
+    onFocusCapture={event => { focusInside.current = keyboardFocus(event.target); if (!pressing.current) setQuiet(false) }}
     onBlurCapture={event => { if (!ref.current?.contains(event.relatedTarget as Node | null)) focusInside.current = false }}
   >
     {!phone && props.onBack && <button type="button" className="nr-header-back" data-testid="nr-header-back"

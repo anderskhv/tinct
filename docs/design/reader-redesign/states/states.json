@@ -6150,7 +6150,7 @@
    "errata": [
     {
      "shows": "The margin reader's top bar fully lit while reading",
-     "build": "The top bar hides (slides up and fades, band and hairline with it) on a downward scroll and returns on an upward scroll (Owner ruling 9 Dec 2026 (owner round 1))",
+     "build": "The top bar hides (slides up and fades, band and hairline with it) on a downward scroll and returns on an upward scroll (Owner ruling 9 Dec 2026 (owner round 1)); hidden, it leaves only a thin blurred line at the top like the foot's: the reading window rises to 14px under the top and fades in over 30px (owner ruling 10 Dec 2026, item 6)",
      "rule": "rule 6.8, MOTION M-09"
     }
    ]
@@ -49740,7 +49740,7 @@
     },
     {
      "shows": "The edition panel's rows in spaced small caps (\"original · 1851\", \"modern english · ai\"), each with \"difficulty\" and dots, in registry order, and the promise \"You stay on this paragraph.\" at the foot",
-     "build": "The owner's ruling of 9 Dec 2026 (owner round 1, item 10, mock C3): rows in sentence case, the edition read first with its check (\"Original · 1851 ✓\", \"Modern English\"), no title, no small caps, no difficulty dots, no promise line; on desktop, when the book has a Compare partner, a last line \"Read both side by side\" in the book's ink, which opens Compare",
+     "build": "The owner's ruling of 9 Dec 2026 (owner round 1, item 10, mock C3): rows in sentence case, the edition read first with its check (\"Original · 1851 ✓\", \"Modern English\"), no title, no small caps, no difficulty dots, no promise line; on desktop, when the book has a Compare partner, a last line \"Read both side by side\" in the book's ink and the rows' own type, with no icon, which opens Compare's picker (owner ruling 10 Dec 2026, items 1 and 2); in Compare the last line is \"Read one edition\" (item 3)",
      "rule": "rule 15.6, 15.6a"
     },
     {

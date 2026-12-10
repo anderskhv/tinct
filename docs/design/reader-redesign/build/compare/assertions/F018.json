@@ -162,6 +162,13 @@
     "data-quiet": "true"
    },
    "visible": false
+  },
+  {
+   "name": "the hidden bar leaves the thin line: the reading window rises to 14 px under the top, faded as at the foot (owner ruling 10 Dec 2026, item 6; rule 6.8)",
+   "selector": ".lab-page-wrap[data-nr-surface]",
+   "box": {
+    "y": 14
+   }
   }
  ],
  "accept": [
@@ -173,6 +180,15 @@
     56
    ],
    "reason": "ERRATA F018, rule 6.8, M-09: the top bar is quiet while reading; the picture draws it lit"
+  },
+  {
+   "rect": [
+    0,
+    0,
+    1440,
+    76
+   ],
+   "reason": "owner ruling 10 Dec 2026, item 6 (rule 6.8): with the bar hidden the margin reader's window rises to 14 px under the top and fades in as at its foot, so the text shows in the band the picture leaves empty under the hidden bar"
   }
  ]
 }

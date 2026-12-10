@@ -2233,12 +2233,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!(prefs.compareOpen && prefs.compareEdition === editionKey)) sheetPrefs({ ...prefs, compareEdition: editionKey, compareOpen: true, compareChosen: true })
     setNrCompareAsked(n => n + 1)
   }
-  // "Read both side by side" (mock C3): straight into Compare with the stored partner, or the only one; else the picker.
+  // "Read both side by side" always opens Compare's chooser, hanging from the edition part, so the reader picks the
+  // pair; with one partner it opens with that partner chosen, so one press on Compare confirms (the owner's ruling of
+  // 10 Dec 2026, item 2: it was straight into Compare with the stored partner).
   const nrSideBySide = () => {
-    const stored = nrComparePartnerKeys.includes(prefs.compareEdition) ? prefs.compareEdition : null
-    const only = nrComparePartnerKeys.length === 1 ? nrComparePartnerKeys[0] : null
-    if (stored || only) nrOpenCompare((stored || only)!)
-    else { setSuperMenuOpen(false); setCompareFromLayout(true); setSuperSheet('compareEdition') }
+    setSuperMenuOpen(false); setNrEditionOpen(false); setCompareFromLayout(false); setNrSheetOrigin('edition'); setSuperSheet('compareEdition')
+  }
+  // The single layout the reader came to Compare from, so leaving Compare returns to it (the owner's ruling of 10 Dec
+  // 2026, item 3). A book opened straight in Compare leaves it for the margin reader.
+  const nrBeforeCompareRef = useRef<'margin' | 'two-page'>('margin')
+  if (!desktopCompareActive) nrBeforeCompareRef.current = privateDesktopClassic ? 'two-page' : 'margin'
+  // In Compare the edition panel's rows read one edition: Compare closes at the reader's place (the layout switch
+  // carries it) and the chosen edition is read alone, as production's Main version choice keeps the paragraph.
+  const nrReadOneEdition = (key: string) => {
+    chooseSharedDesktopLayoutRef.current(nrBeforeCompareRef.current)
+    if (key !== prefs.primaryEdition) sheetPrefs(labPrefsForMainEdition(prefs, key, book.bookId || 'bible', bookEditions, getBook(book.bookId || 'bible')?.year))
   }
   const chooseSharedDesktopLayout = (layout: 'margin' | 'two-page' | 'compare') => {
     if (layout === 'compare' && !desktopCompareEnabled) {
@@ -2344,7 +2353,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       ? { has: key => bibleEditionHasChapter(key, book.chapterNumber), corresponds: key => bibleVerseNumbersCorrespond(prefs.primaryEdition, key, book.chapterNumber) }
       : null, uiLang === 'da').partners.map(edition => edition.key)
     : []
-  const desktopCompareChoiceAvailable = nr ? nrComparePartnerKeys.length > 0 : desktopCompareChoiceAvailableOff
+  // Aa › Layout offers Compare whenever the book has two editions that line up, whichever is read (the owner's ruling
+  // of 10 Dec 2026, item 4); its chooser then names the partners of the edition read, or says none lines up with it.
+  const desktopCompareChoiceAvailable = nr
+    ? nrComparePartnerKeys.length > 0 || (!showPhoneChrome && !privateBook && (book.bookId || 'bible') !== 'bible' && nr.nrBookHasComparePair(bookEditions, uiLang === 'da'))
+    : desktopCompareChoiceAvailableOff
   // The new reader (S7; Q-S7-43, from the owner's ruling of 9 Dec 2026, item 11): Compare never pairs editions whose
   // paragraphs do not line up, so a stored choice of such a pair (made before the ruling) silently becomes None, as
   // choosing None does; there is no greyed Compare row. Desktop only, where Compare is chosen. The Bible's
@@ -9377,10 +9390,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           setReaderControlsVisible(true); setTocOpen(true)
         }}
         // The bar's edition part opens the edition panel (S7, rule 15.9; F295); Main version stays in Book settings (S2).
-        onEdition={() => { setSuperMenuOpen(false); setSuperSheet(null); setTocOpen(false); void loadNewReaderLater(); setNrEditionOpen(open => !open) }}
+        onEdition={() => {
+          setSuperMenuOpen(false); setTocOpen(false); void loadNewReaderLater()
+          // The trigger closes its own panel (R-069): Compare's chooser opened from here closes too.
+          if (superSheet === 'compareEdition' && nrSheetOrigin === 'edition') { setSuperSheet(null); return }
+          setSuperSheet(null); setNrEditionOpen(open => !open)
+        }}
         // Which panel is open, for aria-expanded and the open control's ink (A2; rule 9.2): a settings panel says so on
         // the control that opened it (Aa, the edition control, or t for every panel chosen in the t menu).
-        open={{ chapter: tocOpen, edition: nrEditionOpen,
+        open={{ chapter: tocOpen, edition: nrEditionOpen || (superSheet === 'compareEdition' && nrSheetOrigin === 'edition'),
           aa: nrSheetOrigin === 'aa' && (superSheet === 'reading' || superSheet === 'advanced' || superSheet === 'font' || superSheet === 'compareEdition') }}
         // While the ribbon is up the ▶ is ■ and closes it (rule 13.4, N-43); at the end of the book ▶ again, as "replay" (N-46).
         play={FREE_MODE || (privateBook && !ownNarration) ? null : nrBookEnded ? { label: ui('nr.ribbon.replay'), icon: 'play', onPress: nrReplay }
@@ -9418,8 +9436,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         bookId={book.bookId || 'bible'}
         editions={bookEditions}
         current={prefs.primaryEdition}
-        onChoose={key => sheetPrefs(labPrefsForMainEdition(prefs, key, book.bookId || 'bible', bookEditions, getBook(book.bookId || 'bible')?.year))}
+        onChoose={key => desktopCompareActive && !FREE_MODE ? nrReadOneEdition(key)
+          : sheetPrefs(labPrefsForMainEdition(prefs, key, book.bookId || 'bible', bookEditions, getBook(book.bookId || 'bible')?.year))}
         onSideBySide={!desktopCompareActive && !FREE_MODE && nrComparePartnerKeys.length > 0 ? nrSideBySide : null}
+        comparing={desktopCompareActive && !FREE_MODE}
         onClose={() => setNrEditionOpen(false)}
       />}
       {!frontispieceVisible && !nr && <header
