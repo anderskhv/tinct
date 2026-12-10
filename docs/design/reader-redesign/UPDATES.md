@@ -14,6 +14,14 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
+## Update 10 — 10 December 2026 — owner approval: 23 pictures from today's build, F054 structural
+
+**What changed.** Owner approval, Anders, 10 Dec 2026, relayed by the coordinator after Anders reviewed side-by-side sheets of the 21 frames of `QUESTIONS.md` Q-ACC-01 (design beside build): "Yes. ... anything related to new design just go". The reference pictures of F039, F040, F041, F043, F045, F046, F050, F052, F053, F054, F101, F223, F226, F227, F234, F237, F245, F247, F266, F302 and F303 are replaced whole by `compare.cjs --snapshot` of the built reader (round 2 on main, `b7e8c4b6cd`, with updates 8 and 9), and F054 becomes `structural`, as every other spread frame has been since #1006 (`build/COMPARE.md` § 5, the structural table). F233 and F236, the two margin-reader frames whose fixtures update 9 corrected and which were not on the sheets, fail on pixels for the same rulings (the margin reader's wider text, the bar of owner round 1) and are replaced under the same approval ("anything related to new design"); the owner may want to look at those two.
+
+**What this means.** These pictures now hold the build of 10 Dec 2026: from here on a pixel difference in them is a change from that build, not from the designer's drawing. Their assertions are unchanged and still come from the package and the rulings (updates 8 and 9).
+
+---
+
 ## Update 9 — 10 December 2026 — F233 and F236: their steps reach their frames again
 
 **What changed.** Two margin-reader fixtures, each listed in `states/fixture-changes.json`.

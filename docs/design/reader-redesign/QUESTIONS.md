@@ -361,4 +361,5 @@ Format — one entry per question, newest last:
 - What I chose: checks corrected (update 8); pictures, kinds and the two fixtures left as they are. Redrawing the reading area of these frames from the built reader, or making F054 `structural`, was not allowed to this agent.
 - Why: a redraw this large, or a change of kind, needs the owner's or the coordinator's go-ahead.
 - Cost to change later: small (per frame: the region and a rerun)
+- **Answered, 10 Dec 2026: owner approval** (Anders, relayed by the coordinator after side-by-side sheets): the 21 pictures replaced by today's build, F054 `structural`; F233 and F236 replaced under the same approval (`UPDATES.md` update 10).
 
