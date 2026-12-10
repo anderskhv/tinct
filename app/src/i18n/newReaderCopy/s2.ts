@@ -48,6 +48,9 @@ export const NR_COPY_S2 = {
   'nr.reading.pdf': { en: 'PDF', da: 'PDF' },
   // The t menu (R-075; N-20; F155–F160).
   'nr.menu.followRequest': { en: '{n} follow request', da: '{n} venneanmodning' },
+  // The AI use row: "62% ›", a button to Profile › AI credits (owner ruling 9 Dec 2026, owner round 1, item 9).
+  'nr.menu.aiUsePercent': { en: '{percent}%', da: '{percent} %' },
+  'nr.menu.aiUseOpen': { en: 'AI use: {percent}% used. Open AI credits in Profile', da: 'AI-forbrug: {percent} % brugt. Åbn AI-saldoen i Profil' },
   // Book settings and Main version (rules 9.7, 15.6, 15.6b; N-21; F161–F167).
   'nr.sheet.offline': { en: 'Available offline', da: 'Tilgængelig offline' },
   'nr.sheet.theme': { en: 'Theme', da: 'Tema' },

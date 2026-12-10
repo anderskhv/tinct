@@ -37,35 +37,35 @@
    }
   },
   {
-   "name": "book title in the top bar",
+   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 521.75,
+    "x": 599.9,
     "y": 17,
     "width": 78.75,
     "height": 22
    }
   },
   {
-   "name": "chapter in the top bar",
+   "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "Chapter 1 — Loomings",
    "box": {
-    "x": 623.5,
+    "x": 701.7,
     "y": 17.5,
     "width": 138.5,
     "height": 21
    }
   },
   {
-   "name": "edition in the top bar",
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-edition\"]",
-   "text": "· original · 1851 ∨",
+   "text": "Original · 1851 ∨",
    "box": {
-    "x": 772,
+    "x": 1159.1,
     "y": 18.5,
-    "width": 146.5,
+    "width": 104.5,
     "height": 19
    }
   },
@@ -165,7 +165,7 @@
    }
   },
   {
-   "name": "the Audio settings panel",
+   "name": "the Audio settings panel [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"]",
    "box": {
     "x": 1040,
@@ -173,7 +173,7 @@
     "width": 400
    },
    "style": {
-    "background-color": "token:nr-panel"
+    "background-color": "token:nr-bar"
    }
   },
   {
@@ -228,10 +228,10 @@
    }
   },
   {
-   "name": "the bar takes the panel colour while the panel is open (rule 9.2c)",
+   "name": "the bar takes the panel colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header\"]",
    "style": {
-    "background-color": "token:nr-panel"
+    "background-color": "token:nr-bar"
    }
   },
   {
@@ -254,12 +254,9 @@
    }
   },
   {
-   "name": "× closes the panel",
+   "name": "one control in the head: ← back, no × (owner ruling 9 Dec 2026, owner round 1; R-074)",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-panel-close\"]",
-   "text": "×",
-   "attrs": {
-    "aria-label": "Close"
-   }
+   "count": 0
   },
   {
    "name": "the Audiobook row (owner ruling 9 Dec 2026 (owner round 1): \"Audiobook · Original\")",
@@ -288,13 +285,13 @@
    }
   },
   {
-   "name": "the section \"VOICE\"",
+   "name": "the section \"VOICE\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-panel-section\"][data-section=\"voice\"]",
-   "text": "VOICE",
+   "text": "Voice",
    "domText": "Voice",
    "box": {
     "x": 1060,
-    "y": 177.25
+    "y": 175
    }
   },
   {

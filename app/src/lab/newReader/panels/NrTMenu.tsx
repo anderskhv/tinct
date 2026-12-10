@@ -1,13 +1,18 @@
 /**
  * The t menu (slice S2; DESIGN-RULES.md 10.4, 8.6; INTERACTION.md R-075, R-076; NEW-BEHAVIOUR.md N-20; F155–F160):
  * ⁂ Chat · Talk, ⁂ Catch me up, Appearance, Book settings, Audio settings, AI settings, [phone: Library], Profile; a due
- * follow request as a red detail on Profile; "AI use" at the foot when the allowance matters. Production's row model
- * (labSuperMenuRows) is filtered and reordered, never forked: every row calls production's handler with its id.
+ * follow request as a red detail on Profile; "AI use ▬▬ 62% ›" at the foot when the allowance matters, a button to
+ * Profile › AI credits. Production's row model (labSuperMenuRows) is filtered and reordered, never forked: every row
+ * calls production's handler with its id.
+ *
+ * Owner ruling 9 Dec 2026 (owner round 1): about 20% smaller (232 px wide, 35 px rows, 12 px type); on the phone 232 px
+ * flush right under the t with one curved join (W1). The last allowance answer is kept outside the menu, so a menu
+ * mounted again (going back from a sub-panel) draws its AI use row at once instead of growing when the answer comes.
  */
 import { useEffect, useState, type ReactNode } from 'react'
 import type { LabSuperMenuId } from '../../labSuperMenu'
 import { fetchAiAllowance, type AiAllowance } from '../../labAiAllowance'
-import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
+import { useReaderText } from '../../../i18n/useReaderCopy'
 import { NrPanelFrame } from './NrPanelFrame'
 
 export interface NrTMenuProps {
@@ -22,8 +27,21 @@ export interface NrTMenuProps {
   /** The account's token, for the allowance (production's fetchAiAllowance); null for a guest. */
   getToken: (() => Promise<string | null>) | null
   onSelect: (id: LabSuperMenuId) => void
+  /** The AI use row: Profile › AI credits, where Top up is offered (item 9 option B). */
+  onAiUse?: () => void
   onClose: () => void
 }
+
+/** The desktop menu's width (owner ruling 9 Dec 2026: about 20% smaller than the package's 290 px). */
+export const NR_TMENU_WIDTH = 232
+
+/**
+ * The last allowance answer of this page, kept outside the menu (feedback diagnosis 4): a new menu draws its AI use row
+ * from it at once and refreshes it in the background; the row changes only when the answer does. Cleared for a guest.
+ */
+let lastAllowance: AiAllowance | null = null
+/** For tests: forget the kept answer. */
+export function forgetNrMenuAllowance() { lastAllowance = null }
 
 type Row = { id: string; menu: LabSuperMenuId; label: string; icon: ReactNode; chevron: boolean; ai?: boolean }
 
@@ -44,22 +62,27 @@ export function nrAllowanceMatters(allowance: AiAllowance | null): boolean {
   return !!allowance && allowance.hasAllowance && (allowance.usedFraction >= .5 || allowance.state !== 'ok' || allowance.hasTopUp)
 }
 
-/** "1 January" (Danish "1. januar"): the reset date of the AI use line. */
-function resetDate(iso: string | null, lang: string): string | null {
-  if (!iso) return null
-  const date = new Date(iso)
-  if (!Number.isFinite(date.getTime())) return null
-  return date.toLocaleDateString(lang === 'da' ? 'da-DK' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+/** The share used, as the row shows it: 0–100, whole. */
+export function nrAllowancePercent(allowance: AiAllowance): number {
+  return Math.max(0, Math.min(100, Math.round(allowance.usedFraction * 100)))
 }
 
-export function NrTMenu({ phone, privateBook, ownPdf, libraryLabel, followRequests, getToken, onSelect, onClose }: NrTMenuProps) {
+function sameAllowance(a: AiAllowance | null, b: AiAllowance | null): boolean {
+  if (a === b) return true
+  if (!a || !b) return false
+  return nrAllowanceMatters(a) === nrAllowanceMatters(b) && nrAllowancePercent(a) === nrAllowancePercent(b)
+}
+
+export function NrTMenu({ phone, privateBook, ownPdf, libraryLabel, followRequests, getToken, onSelect, onAiUse, onClose }: NrTMenuProps) {
   const t = useReaderText()
-  const lang = useReaderLanguage()
-  const [allowance, setAllowance] = useState<AiAllowance | null>(null)
+  const [allowance, setAllowance] = useState<AiAllowance | null>(() => (getToken ? lastAllowance : null))
   useEffect(() => {
-    if (!getToken) return
+    if (!getToken) { lastAllowance = null; return }
     let live = true
-    void getToken().then(token => token ? fetchAiAllowance(token) : null).then(value => { if (live) setAllowance(value) }, () => {})
+    void getToken().then(token => token ? fetchAiAllowance(token) : null).then(value => {
+      lastAllowance = value
+      if (live) setAllowance(previous => (sameAllowance(previous, value) ? previous : value))
+    }, () => {})
     return () => { live = false }
     // Read once when the menu opens: the getter is a new function on every render of the reader.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -90,8 +113,8 @@ export function NrTMenu({ phone, privateBook, ownPdf, libraryLabel, followReques
     {item.chevron && <span className="nr-tm-chevron" aria-hidden="true">›</span>}
   </button>
   const shown = nrAllowanceMatters(allowance)
-  const date = shown ? resetDate(allowance!.resetsAt, lang) : null
-  const place = phone ? { kind: 'drop' as const, full: false } : { kind: 'desktop' as const, x: window.innerWidth - 290, width: 290 }
+  const percent = shown ? nrAllowancePercent(allowance!) : 0
+  const place = phone ? { kind: 'drop' as const, full: false } : { kind: 'desktop' as const, x: window.innerWidth - NR_TMENU_WIDTH, width: NR_TMENU_WIDTH }
   return <NrPanelFrame panel="t" place={place} scrim="menu" from="icons" label={t('nr.menuName')} onClose={onClose}>
     <nav className={`nr-tm${phone ? ' is-phone' : ''}`} aria-label={t('nr.menuName')}>
       <div className="nr-tm-group">
@@ -101,13 +124,13 @@ export function NrTMenu({ phone, privateBook, ownPdf, libraryLabel, followReques
       <div className="nr-tm-group">{settings.map(row)}</div>
       <div className="nr-tm-group">{account.map(row)}</div>
       {shown && <div className="nr-tm-group is-use">
-        <div className="nr-ai-use" data-testid="nr-ai-use">
-          <span className="nr-ai-use-label" data-testid="nr-ai-use-label">{t('menu.aiUse')}</span>
-          <span className="nr-ai-use-bar" data-testid="nr-ai-use-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(allowance!.usedFraction * 100)}>
-            <i style={{ width: `${Math.round(allowance!.usedFraction * 100)}%` }} />
-          </span>
-          {date && <span className="nr-ai-use-resets" data-testid="nr-ai-use-resets">{t('menu.aiResets', { date })}</span>}
-        </div>
+        <button type="button" className="nr-ai-use" data-testid="nr-ai-use" aria-label={t('nr.menu.aiUseOpen', { percent })}
+          onClick={() => (onAiUse ? onAiUse() : onSelect('account'))}>
+          <span className="nr-ai-use-label" data-testid="nr-ai-use-label" aria-hidden="true">{t('menu.aiUse')}</span>
+          <span className="nr-ai-use-bar" data-testid="nr-ai-use-bar" aria-hidden="true"><i style={{ width: `${percent}%` }} /></span>
+          <span className="nr-ai-use-value" data-testid="nr-ai-use-value" aria-hidden="true">{t('nr.menu.aiUsePercent', { percent })}</span>
+          <span className="nr-tm-chevron" aria-hidden="true">›</span>
+        </button>
       </div>}
     </nav>
   </NrPanelFrame>

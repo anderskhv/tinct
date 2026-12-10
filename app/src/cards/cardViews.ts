@@ -542,8 +542,12 @@ function fileField(): HTMLInputElement {
   return el('input', { type: 'file', accept: photoAccept(), className: 'tc-file', 'aria-hidden': 'true', tabindex: '-1' }) as HTMLInputElement
 }
 
-/** At or above this share of the month's credits used, the Top up (or Get Premium) row shows (Anders, 14 Oct 2026). */
-export const TOP_UP_ROW_FROM_PERCENT = 90
+/** At or above this share of the month's credits used, a Premium reader's Top up row ($5, $10) shows: 50% (Anders,
+ * 9 Dec 2026, owner round 1; it was 90% from 14 Oct 2026). The new reader's t menu shows its AI use row from the same
+ * point (NrTMenu nrAllowanceMatters), so the row that opens these cards always finds Top up there. */
+export const TOP_UP_ROW_FROM_PERCENT = 50
+/** At or above this share used, a free reader's Get Premium row shows (Anders, 14 Oct 2026; unchanged). */
+export const GET_PREMIUM_ROW_FROM_PERCENT = 90
 
 function creditsGroup(env: CardsEnv, card: CardHandle, open: { resets: boolean; buying: boolean; status: string }): HTMLElement {
   const allowance = env.data.allowance!
@@ -584,12 +588,14 @@ function creditsGroup(env: CardsEnv, card: CardHandle, open: { resets: boolean; 
   // for a reader who bought none, never 0 of 0 shown as 100% (15 Oct 2026).
   const topUpLeft = allowance.hasTopUp ? allowance.topUpLeftFraction : null
   const packs = allowance.topUps
-  // Top up only when the month's credits are nearly gone (at least 90% used).
+  // Top up from half the month's credits used (Anders, 9 Dec 2026; 90% before).
   // Top-ups are for Premium readers; a free reader is offered Premium, on the
-  // Account card where Settings → Account offers it (Anders, 14 Oct 2026),
-  // and always once the trial's allowance is over.
-  const nearlyGone = !noAllowance && used >= TOP_UP_ROW_FROM_PERCENT
-  const topUpRow = nearlyGone && env.data.plan === 'premium' && packs.length ? row({
+  // Account card where Settings → Account offers it, when the credits are
+  // nearly gone (at least 90% used; Anders, 14 Oct 2026), and always once the
+  // trial's allowance is over.
+  const topUpOffered = !noAllowance && used >= TOP_UP_ROW_FROM_PERCENT
+  const nearlyGone = !noAllowance && used >= GET_PREMIUM_ROW_FROM_PERCENT
+  const topUpRow = topUpOffered && env.data.plan === 'premium' && packs.length ? row({
     label: open.buying ? 'Opening checkout…' : CARDS_COPY.topUp,
     value: resets ? CARDS_COPY.orWaitUntil(resets) : null,
     chevron: true,
