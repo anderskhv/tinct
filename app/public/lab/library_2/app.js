@@ -483,8 +483,11 @@ async function openNewReaderBook(book,canvas){
  // No cross-document view transition: the library dims to the reader's room (the paper on the phone) under the cover,
  // which stays where it is, then goes; the reader's first frame is that same picture.
  const spread=W>=900&&!matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches,colours=NEW_OPENING_ROOM[theme]||NEW_OPENING_ROOM.light;
+ // The margin reader and Compare open onto the margin reader's room (owner ruling 10 Dec 2026); the reader's opening reads
+ // the same stored layout (newReader/opening/openingScene.ts openingDesktopLayout).
+ let twoPage=false;try{twoPage=JSON.parse(localStorage.getItem('tinct:reader-desktop-layout')||'{}')?.[book.id]==='two-page';}catch{}
  const layer=el('div','nr-opening');layer.setAttribute('aria-hidden','true');layer.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:none;';
- const room=el('div');room.style.cssText=`position:absolute;inset:0;background:${spread?[colours.lamp,colours.room].filter(Boolean).join(','):colours.paper};opacity:0;`;layer.append(room);
+ const room=el('div');room.style.cssText=`position:absolute;inset:0;background:${spread?(twoPage?[colours.lamp,colours.room].filter(Boolean).join(','):colours.margin):colours.paper};opacity:0;`;layer.append(room);
  const copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;try{copy.getContext('2d').drawImage(canvas,0,0);}catch{}
  copy.style.cssText=`position:absolute;left:${source.x}px;top:${source.y}px;width:${source.w}px;height:${source.h}px;`;layer.append(copy);
  document.body.append(layer);undo.push(()=>layer.remove());

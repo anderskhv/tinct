@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
-  OPENING_BOOK, OPENING_PAGE, OPENING_ROOM, OPENING_SPREAD, pageGroundStart, pageOpening, pageStart, pageSwing, parseOpeningRecord,
+  OPENING_BOOK, OPENING_PAGE, OPENING_ROOM, OPENING_SPREAD, openingDesktopLayout, pageGroundStart, pageOpening, sheetBox, sheetOpening, pageStart, pageSwing, parseOpeningRecord,
   spreadOpening, spreadStart, spreadSwing, swingProgress, type OpeningRecord,
 } from './openingScene'
 import { GROUND_SIZE, NEW_OPENING_ROOM, coverGround } from '../../../../public/lab/library_2/motion.js'
@@ -97,6 +97,32 @@ describe('one geometry for the closed book, the still frame and the landing', ()
     // A window wider than 2 : 3 (a one-pane tablet upright): the art takes the full height instead, centred.
     expect(pageOpening(768, 1024).art).toEqual({ x: (768 - 1024 * 2 / 3) / 2, y: 0, w: 1024 * 2 / 3, h: 1024 })
   })
+
+  it('opens the margin reader onto its title page\'s sheet (owner ruling 10 Dec 2026)', () => {
+    // core/styles.css "The margin reader" at 1440 × 900: the sheet at x 104, 984 wide, its paper from 56 + 36 px down.
+    expect(sheetBox(1440, 900)).toEqual({ x: 104, y: 92, w: 984, h: 900 - 14 - 92 })
+    // Narrower: the notes column gives way first (240 px at least), then the sheet.
+    expect(sheetBox(1280, 720)).toEqual({ x: 1280 * 104 / 1440, y: 92, w: 1280 - 1280 * 104 / 1440 - 30 - 240 - 22, h: 720 - 14 - 92 })
+    const geo = sheetOpening(1440, 900)
+    expect(geo.book).toEqual(sheetBox(1440, 900))
+    expect(geo.art.h).toBeCloseTo(geo.book.h, 5)
+    expect(geo.art.w).toBeCloseTo(geo.book.h * 2 / 3, 5)
+    expect(geo.art.x).toBeCloseTo((geo.book.w - geo.art.w) / 2, 5)
+    const shelf = { x: 935.27, y: 331.22, w: 237.34, h: 356.01 }
+    const [, tx, ty, k] = /translate\((.+)px,(.+)px\) scale\((.+)\)/.exec(pageStart(geo, shelf))!.map(Number)
+    expect(geo.book.x + tx + geo.art.x * k).toBeCloseTo(shelf.x, 5)
+    expect(geo.book.y + ty + geo.art.y * k).toBeCloseTo(shelf.y, 5)
+    expect(geo.art.w * k).toBeCloseTo(shelf.w, 5)
+  })
+
+  it('guesses the layout the reader opens the book in, as labDesktopLayout.ts decides it', () => {
+    expect(openingDesktopLayout(null, '', false)).toBe('margin')
+    expect(openingDesktopLayout(null, '', true)).toBe('two-page')
+    expect(openingDesktopLayout('two-page', '', false)).toBe('two-page')
+    expect(openingDesktopLayout('compare', '', true)).toBe('compare')
+    expect(openingDesktopLayout('margin', '?view=two-page', false)).toBe('two-page')
+    expect(openingDesktopLayout('nonsense', '?view=nonsense', false)).toBe('margin')
+  })
 })
 
 describe('the room it lands in', () => {
@@ -109,6 +135,7 @@ describe('the room it lands in', () => {
       expect(text).toContain(`--nr-room-spread: ${room.room};`)
       expect(text).toContain(`--nr-lamp: ${room.lamp ?? 'none'};`)
       expect(text).toContain(`--nr-paper: ${room.paper};`)
+      expect(text).toContain(`--nr-room-margin: ${room.margin};`)
     }
     expect(NEW_OPENING_ROOM).toEqual(OPENING_ROOM)
   })

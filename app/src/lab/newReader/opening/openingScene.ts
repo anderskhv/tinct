@@ -14,6 +14,8 @@ export const OPENING_RECORD_KEY = 'tinct:opening'
 export const OPENING_RECORD_FRESH_MS = 10_000
 
 export type OpeningTheme = 'light' | 'book' | 'white' | 'dark'
+/** What the board opens onto: the two-page spread, the phone's page, or the margin reader's (and Compare's) sheet. */
+export type OpeningView = 'spread' | 'page' | 'sheet'
 export interface OpeningRect { x: number; y: number; w: number; h: number }
 
 export interface OpeningRecord {
@@ -179,22 +181,25 @@ export function swingProgress(t: number): number {
 
 // ── The room of each theme (tokens.css --nr-room-spread, --nr-lamp, --nr-paper) ────────────────────────────────
 
-export const OPENING_ROOM: Record<OpeningTheme, { room: string; lamp: string | null; paper: string }> = {
+export const OPENING_ROOM: Record<OpeningTheme, { room: string; lamp: string | null; paper: string; margin: string }> = {
   book: {
     room: 'radial-gradient(120% 90% at 50% 35%, #25281f, #111310)',
     lamp: 'radial-gradient(60% 70% at 18% 30%, rgba(255,220,160,.1), rgba(255,220,160,0) 70%)',
     paper: '#ede8dc',
+    margin: '#e4ddcd',
   },
   light: {
     room: '#d6cfbf',
     lamp: 'radial-gradient(60% 70% at 18% 30%, rgba(255,236,200,.18), rgba(0,0,0,0) 70%)',
     paper: '#f6f3ec',
+    margin: '#d6cfbf',
   },
-  white: { room: '#e9e9e6', lamp: null, paper: '#ffffff' },
+  white: { room: '#e9e9e6', lamp: null, paper: '#ffffff', margin: '#e9e9e6' },
   dark: {
     room: 'radial-gradient(90% 80% at 46% 44%, #1a1b1e, #111214 70%, #0d0e10)',
     lamp: 'radial-gradient(60% 70% at 18% 30%, rgba(235,235,235,.02), rgba(0,0,0,0) 70%)',
     paper: '#1e1f22',
+    margin: '#151618',
   },
 }
 
@@ -257,10 +262,17 @@ export function spreadOpening(width: number, height: number, theme: OpeningTheme
 }
 
 export interface PageOpening {
-  /** The cover's board: the whole screen, edge to edge. */
+  /** The cover's board: the whole screen on the phone, edge to edge; the title page's sheet in the margin reader. */
   book: OpeningRect
-  /** The cover's art on it, in the board's pixels: its full width (its full height on a window wider than 2 : 3), centred. */
+  /** The cover's art on it, in the board's pixels: as large as the board holds at 2 : 3, uncropped, centred. */
   art: OpeningRect
+}
+
+/** A board standing at `book`, its art the largest 2 : 3 it holds, centred, on the cover's own ground round it. */
+export function boardOpening(book: OpeningRect): PageOpening {
+  const artW = Math.min(book.w, book.h * 2 / 3)
+  const artH = artW * 1.5
+  return { book, art: { x: (book.w - artW) / 2, y: (book.h - artH) / 2, w: artW, h: artH } }
 }
 
 /**
@@ -269,9 +281,46 @@ export interface PageOpening {
  * cover's own ground, which fills the rest of the screen, as the spread's board widens the ground round the art.
  */
 export function pageOpening(width: number, height: number): PageOpening {
-  const artW = Math.min(width, height * 2 / 3)
-  const artH = artW * 1.5
-  return { book: { x: 0, y: 0, w: width, h: height }, art: { x: (width - artW) / 2, y: (height - artH) / 2, w: artW, h: artH } }
+  return boardOpening({ x: 0, y: 0, w: width, h: height })
+}
+
+/**
+ * The margin reader's sheet at the window's width (core/styles.css "The margin reader": the notes column narrows first,
+ * then the sheet) and the part of its first sheet a reader sees: from the room above it (the bar, then 36 px) to the foot
+ * of the scrolling window (14 px from the bottom). Compare's front matter stands on the same sheet.
+ */
+export const OPENING_SHEET = { header: 56, topGap: 36, foot: 14 } as const
+export function sheetBox(width: number, height: number): OpeningRect {
+  const notes = Math.min(300, Math.max(240, 300 - (1440 - width)))
+  const left = Math.min(112, Math.max(64, width * 104 / 1440))
+  const w = Math.min(984, width - left - 30 - notes - 22)
+  const y = OPENING_SHEET.header + OPENING_SHEET.topGap
+  return { x: left, y, w, h: height - OPENING_SHEET.foot - y }
+}
+
+/**
+ * The margin reader and Compare (owner ruling 10 Dec 2026 on item 11: "the margin reader should open the margin reader
+ * not the two page spread - and show it as two 'pages'", two pages one under the other): the cover grows onto the title
+ * page's sheet and swings away about the sheet's spine, onto the margin reader's own front matter.
+ */
+export function sheetOpening(width: number, height: number): PageOpening {
+  return boardOpening(sheetBox(width, height))
+}
+
+export type OpeningDesktopLayout = 'two-page' | 'margin' | 'compare'
+
+/**
+ * The layout the reader will open this book in on a desktop window, as the reader decides it (labDesktopLayout.ts
+ * `initialDesktopReaderLayout`), from what the head of the page can read without the app: a `view=` link, the book's
+ * stored layout, else the default (two-page on an iPad lying flat, the margin reader everywhere else). A guess the
+ * reader does not confirm ends the motion in (c), never on the wrong layout.
+ */
+export function openingDesktopLayout(stored: unknown, search: string, ipadLandscape: boolean): OpeningDesktopLayout {
+  const known = (value: unknown): value is OpeningDesktopLayout => value === 'two-page' || value === 'margin' || value === 'compare'
+  const linked = new URLSearchParams(search).get('view')
+  if (known(linked)) return linked
+  if (known(stored)) return stored
+  return ipadLandscape ? 'two-page' : 'margin'
 }
 
 /**

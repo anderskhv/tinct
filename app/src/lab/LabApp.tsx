@@ -8288,17 +8288,22 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrAtBookStart = book.chapters.length > 0 && book.chapterNumber === book.chapters[0].number
   const nrFrontShown = nrLibraryBook && nrFront?.mode === 'open'
   const nrFrontLand = nrLibraryBook && nrFront?.mode === 'land'
-  // The title page, the landing and chapter 1's first page are full screen: no top bar, no foot (rule 15.2; N-48).
-  const nrBarHidden = nrFrontShown || nrFrontLand
-  const nrFrontSurface: 'spread' | 'page' = showPhoneChrome || (typeof window !== 'undefined' && window.innerWidth < 900) ? 'page' : 'spread'
-  // On the spread the landing's left page is the title page (no cover; owner ruling 9 Dec 2026, item 11). A desktop
-  // layout with no spread (the margin reader, Compare) has no left page to land on: its first opening lands on the front
-  // matter's first spread, the title page on the left, as before the landing (`first`).
+  // The front matter's surface: one page at a time on the phone and one pane; the two-page spread; and in the margin
+  // reader and Compare (and e-ink there) the reader's own layout, the title page's sheet over the next page's, scrolling
+  // under the reader's bar (owner ruling 10 Dec 2026 on item 11: "the margin reader should open the margin reader not
+  // the two page spread - and show it as two 'pages'", two pages one under the other).
+  const nrFrontSurface: 'spread' | 'page' | 'sheet' = showPhoneChrome || (typeof window !== 'undefined' && window.innerWidth < 900) ? 'page'
+    : nrLayout === 'spread' ? 'spread' : 'sheet'
+  // The title page, the landing and chapter 1's first page are full screen: no top bar, no foot (rule 15.2; N-48). The
+  // margin reader's and Compare's front matter keeps the reader's bar.
+  const nrBarHidden = (nrFrontShown && nrFrontSurface !== 'sheet') || nrFrontLand
+  // On the spread the landing's left page is the title page (no cover; owner ruling 9 Dec 2026, item 11). The margin
+  // reader and Compare have no left page to land on: their first opening lands on the front matter's sheets (`first`).
   const nrLandingLeaf = nrFrontLand && nrFrontSurface === 'spread' && nrLayout === 'spread'
   const nrTitleInFront = nrFrontSurface === 'page' || nrLayout !== 'spread'
   useEffect(() => {
-    if (nrFront?.mode === 'land' && nrFront.fresh && nrFrontSurface === 'spread' && nrLayout !== 'spread') setNrFront({ mode: 'open', startAtEnd: false, first: true })
-  }, [nrFront, nrFrontSurface, nrLayout])
+    if (nrFront?.mode === 'land' && nrFront.fresh && nrFrontSurface === 'sheet') setNrFront({ mode: 'open', startAtEnd: false, first: true })
+  }, [nrFront, nrFrontSurface])
   useEffect(() => {
     // The top bar returns on the first turn inside chapter 1, or on any move away from its first page.
     if (nrFront?.mode === 'land' && (!nrAtBookStart || readingPageIndex !== 0)) setNrFront(null)
@@ -8760,7 +8765,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onChoose={key => { if (key !== prefs.primaryEdition) updatePrefs({ ...prefs, primaryEdition: key, compareOpen: prefs.compareOpen && prefs.compareEdition !== key }) }}
         onBack={nrLeave}
         onLayout={onNrFrontLayout}
-        onFinish={() => setNrFront({ mode: 'land', fresh: false })}
+        // Past the margin reader's front matter: the margin reader itself at chapter 1, as it opens with no front matter.
+        onFinish={() => setNrFront(nrFrontSurface === 'sheet' ? null : { mode: 'land', fresh: false })}
       />}
       {nrLandingLeaf && nrOpening && <nrOpening.NrFrontMatter
         surface="spread" landing bookId={book.bookId || 'bible'} title={nrBookTitle} subtitle={nrSubtitle} editions={nrFrontEditions}

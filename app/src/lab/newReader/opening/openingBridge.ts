@@ -6,6 +6,7 @@
  * With no opening running (a direct link, a return, the switch off) these do nothing.
  */
 import type { OpeningBridge } from './openingRun'
+import type { OpeningView } from './openingScene'
 
 function bridge(): OpeningBridge | null {
   if (typeof window === 'undefined') return null
@@ -17,7 +18,7 @@ export function openingRunning(): boolean {
   return !!bridge()
 }
 
-export function openingReady(surface: 'spread' | 'page'): void {
+export function openingReady(surface: OpeningView): void {
   const api = bridge()
   if (!api) return
   const fonts = typeof document !== 'undefined' ? document.fonts : undefined

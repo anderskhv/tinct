@@ -78,11 +78,18 @@ Source: `opening-r2`, with the owner's one change (owner ruling 9 Dec 2026, owne
 | | S+600 – S+680 (1000 – 1080) | The reader's table round the left board (its shadow) | the room over it `opacity 1 → 0` | `ease-out` |
 | Land | S+680 (1080) | The opening | leaves in the next frame: the reader is all there is | — |
 
-End state: the landing (F002 as the ruling draws it): the title page on the left page, with no cover, facing chapter 1's first page on the right; no top bar, no foot; the ← in the page's corner. On a layout with no spread (the margin reader, Compare) the board lands on the first spread of the title page and introduction instead (DESIGN-RULES 15.2).
+End state: the landing (F002 as the ruling draws it): the title page on the left page, with no cover, facing chapter 1's first page on the right; no top bar, no foot; the ← in the page's corner. The margin reader and Compare do not take M-01: they take M-02a.
 Interrupt: a key, click, wheel or touch finishes every part at once: a ready reader is simply there; one not ready yet keeps the closed book until it is, then is there.
 (c) Settle, where the cover cannot open truly (DESIGN-RULES 15.1a): the library's picture fades into the room, `opacity 1 → 0`, `360 ms`, `ease-out`; when the reader is ready the open book fades in and rises: `opacity 0 → 1`, `translateY(10px) → none`, `360 ms`, `grow` (and so does a book opened at its start by a direct link, in place of M-03's first fade).
 Reduced motion: no lift, no swing. The library's picture holds until the reader is ready, then cross-fades to the landing, `200 ms` `linear`. E-ink: `0 ms`.
 Where it runs: the library draws none of it. At the tap it stops its scene, writes the hand-off (`tinct:opening`: the cover's rectangle, file and ground, the theme) and navigates at once, with a cross-document view transition that keeps its picture on top in the reader. The reader's head script draws the motion before the app runs (`app/src/lab/newReader/opening/openingRun.ts`); the app says when its landing is laid out (`openingBridge.ts`). Only `transform` and `opacity` animate. Nothing is written as a place while it runs (R-048).
+
+### M-02a — First opening in the margin reader and Compare
+
+Source: M-02, with the owner ruling 10 Dec 2026 on item 11: "No the margin reader should open the margin reader not the two page spread - and show it as two 'pages'", the two pages one under the other.
+Applies to: a desktop window whose layout for the book is the margin reader or Compare (the reader's choice for the book, else the default: the margin reader, two-page on an iPad lying flat).
+The same steps and timings as M-02 below, on the title page's sheet instead of the screen: the board is the visible part of the margin reader's first sheet (`x` the sheet's left edge, `y` 56 + 36 px, the sheet's width, down to 14 px above the window's foot); the cover's art stands as large as the board holds at 2 : 3, centred, on the cover's own ground; the board swings off about the sheet's spine, perspective `2400px`; under it the margin reader's room (`--nr-room-margin`) stands for the paper and goes as the phone's paper does, showing the reader's bar and its front matter (DESIGN-RULES 15.2). No two-page spread appears at any moment.
+End state: the reader's bar, the title page's sheet (iii) with the next page's (iv) under it. Interrupt, (c), reduced motion and e-ink: as M-01.
 
 ### M-02 — First opening on the phone and the one-pane layouts
 

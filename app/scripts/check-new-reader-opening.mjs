@@ -11,6 +11,8 @@
  *      phone chapter 1. Nothing is written as a place while the overlay is up. On the phone the first frame is the
  *      shelf's cover in its place, and the cover takes the full screen, edge to edge, before it swings away (owner ruling
  *      10 Dec 2026).
+ *      In the margin reader and Compare (owner ruling 10 Dec 2026) the board opens onto the reader's own layout, its bar
+ *      above, the title page's sheet over the next page's, and never onto a two-page spread.
  *   2. A book already begun opens at its place: no opening, no title page at any moment, the saved chapter on screen.
  *   3. The switch off: the library writes no opening and the reader draws none.
  *   4. Reduced motion: a cross-fade, no cover motion.
@@ -37,17 +39,18 @@ const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] }
 
 /** A fresh browser profile with the new reader on, the spread chosen for the book, a theme, and optionally a place. */
 async function open({ view, theme = 'light', hold = null, reduced = false, switchOn = true, place = null }) {
-  const desk = view === 'desk'
+  const desk = view !== 'phone'
+  const layout = view === 'margin' ? 'margin' : view === 'compare' ? 'compare' : 'two-page'
   const context = await browser.newContext({
     viewport: desk ? { width: 1440, height: 900 } : { width: 390, height: 844 }, deviceScaleFactor: desk ? 1 : 2,
     hasTouch: !desk, isMobile: !desk, serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC', reducedMotion: reduced ? 'reduce' : 'no-preference',
   })
-  await context.addInitScript(([book, theme, hold, switchOn, place]) => {
+  await context.addInitScript(([book, theme, hold, switchOn, place, layout]) => {
     try {
       if (location.pathname === '/library' && !sessionStorage.getItem('check-opening')) {
         sessionStorage.setItem('check-opening', '1')
         if (switchOn) localStorage.setItem('tinct:new-reader', '1')
-        localStorage.setItem('tinct:reader-desktop-layout', JSON.stringify({ [book]: 'two-page' }))
+        localStorage.setItem('tinct:reader-desktop-layout', JSON.stringify({ [book]: layout }))
         if (theme !== 'light') localStorage.setItem('tinct-lab-prefs', JSON.stringify({ theme, darkMode: theme === 'dark' }))
         if (place) localStorage.setItem('tinct-lab-position', JSON.stringify(place))
       }
@@ -62,7 +65,7 @@ async function open({ view, theme = 'light', hold = null, reduced = false, switc
         new MutationObserver(seen).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-nr-front'] })
       }
     } catch { /* storage is optional */ }
-  }, [BOOK, theme, hold, switchOn, place])
+  }, [BOOK, theme, hold, switchOn, place, layout])
   const page = await context.newPage()
   await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, route => route.abort())
   await page.goto(`${BASE}/library?sharedReader=1${switchOn ? '&newReader=1' : ''}`, { waitUntil: 'domcontentloaded' })
@@ -106,7 +109,9 @@ async function differ(a, b, levels = [16, 96]) {
 }
 
 // 1. The hand-off, held and let go.
-for (const [view, theme] of [['desk', 'light'], ['desk', 'dark'], ['phone', 'light'], ['phone', 'dark']]) {
+// The margin reader and Compare (owner ruling 10 Dec 2026): the board opens onto the reader's own layout, the title
+// page's sheet over the next page's, under the reader's bar; never a two-page spread.
+for (const [view, theme] of [['desk', 'light'], ['desk', 'dark'], ['phone', 'light'], ['phone', 'dark'], ['margin', 'light'], ['margin', 'dark'], ['compare', 'light']]) {
   const name = `${view} ${theme}`
   // The phone's reader is taken as ready at 400 ms, after its lift (380 ms), so the full-screen cover stands still once.
   const { page, desk, close } = await open({ view, theme, hold: 400 })
@@ -118,7 +123,7 @@ for (const [view, theme] of [['desk', 'light'], ['desk', 'dark'], ['phone', 'lig
     check(`${name}: the library hands over with a view transition`, trace.viewTransition === true)
     if (trace.landsAt == null) { await close(); continue }
     const placeDuring = await placeOf(page)
-    if (!desk) {
+    if (view === 'phone') {
       // Owner ruling 10 Dec 2026 (item 11): on the phone the cover takes the full screen, edge to edge, then swings away.
       const boxes = () => page.evaluate(() => Object.fromEntries(['ground', 'art'].map(part => {
         const node = document.querySelector(`[data-nr-opening-${part}]`), r = node?.getBoundingClientRect()
@@ -151,13 +156,25 @@ for (const [view, theme] of [['desk', 'light'], ['desk', 'dark'], ['phone', 'lig
     check(`${name}: the last frame of the motion is the reader (≤ 3 % of pixels differ at all, ≤ 0.3 % by more than 96 levels)`, faint <= 0.03 && moved <= 0.003,
       `${(faint * 100).toFixed(2)} % / ${(moved * 100).toFixed(2)} %`)
     check(`${name}: the overlay has gone`, !(await page.evaluate(() => !!document.getElementById('nr-opening') || document.documentElement.hasAttribute('data-nr-book-opening'))))
-    if (desk) {
+    if (view === 'margin' || view === 'compare') {
+      const state = await page.evaluate(() => {
+        const box = el => { const r = el?.getBoundingClientRect(); return r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null }
+        const sheets = [...document.querySelectorAll('[data-front-surface="sheet"] [data-testid="nr-front-sheet"]')]
+        return { layout: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-layout'), sheets: sheets.map(s => ({ kind: s.dataset.sheet, ...box(s) })),
+          title: !!document.querySelector('[data-front-surface="sheet"] [data-testid="nr-title-page"]'), next: !!document.querySelector('[data-front-surface="sheet"] [data-testid="nr-intro-flow"]'),
+          spread: !!document.querySelector('.nr-front.is-spread, [data-testid="nr-front-landing"]') }
+      })
+      check(`${name}: lands in the reader's own layout (${view}), no two-page spread`, state.layout === view && !state.spread, JSON.stringify(state))
+      check(`${name}: the title page's sheet, the next page's under it (owner ruling 10 Dec 2026)`, state.title && state.next && state.sheets.length === 2
+        && state.sheets[0].kind === 'title' && state.sheets[1].kind === 'next' && state.sheets[1].y >= state.sheets[0].y + state.sheets[0].h && Math.abs(state.sheets[1].x - state.sheets[0].x) < 1, JSON.stringify(state.sheets))
+      check(`${name}: the reader's bar stands above the front matter`, await visible(page, '[data-testid="nr-header"]'))
+    } else if (desk) {
       check(`${name}: lands on the title page facing chapter 1, no cover`, await visible(page, '[data-testid="nr-front-landing"] [data-testid="nr-title-page"]')
         && await visible(page, '[data-testid="nr-chapter-head"]') && !(await visible(page, '.nr-front-cover, .nr-front img')))
     } else {
       check(`${name}: lands on chapter 1, no title page`, await visible(page, '[data-testid="nr-chapter-head"]') && !(await visible(page, '[data-testid="nr-title-page"]')))
     }
-    check(`${name}: no top bar on the landing`, !(await visible(page, '[data-testid="nr-header"]')))
+    if (view === 'desk' || view === 'phone') check(`${name}: no top bar on the landing`, !(await visible(page, '[data-testid="nr-header"]')))
     check(`${name}: no place written while the opening was up`, placeDuring === null && (await placeOf(page)) === null, JSON.stringify(await placeOf(page)))
   } catch (error) {
     check(`${name}: ran`, false, String(error).slice(0, 300))

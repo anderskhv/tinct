@@ -15,6 +15,8 @@
  *     carries the reader's own left half, so the last frame is the reader; the overlay leaves the frame after.
  *   - The phone: the cover grows to the whole screen, edge to edge (owner ruling 10 Dec 2026), and swings off about the
  *     left edge to −100°.
+ *   - The margin reader and Compare (owner ruling 10 Dec 2026): the cover grows onto the title page's sheet and swings
+ *     off about the sheet's spine the same way, onto the reader's own front matter, its bar above; no spread.
  *   - (c) settle when the reader is slow (over 1.5 s from the tap) or the cover cannot open truly; a 200 ms cross-fade
  *     with reduced motion. E-ink never gets here.
  *
@@ -24,19 +26,22 @@
 import { clothFor } from '../core/cloth'
 import {
   OPENING_EASE, OPENING_FADE_MS, OPENING_GIVE_UP_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SETTLE_MS, OPENING_SLOW_MS,
-  OPENING_SPREAD, OPENING_BOOK, openingFitsWindow, pageGroundStart, pageOpening, pageStart, pageSwing, roomBackground, spreadOpening, spreadStart, spreadSwing,
-  type OpeningRecord, type OpeningTheme, type SpreadOpening,
+  OPENING_SPREAD, OPENING_BOOK, openingDesktopLayout, openingFitsWindow, pageGroundStart, pageOpening, pageStart, pageSwing, roomBackground, sheetOpening,
+  spreadOpening, spreadStart, spreadSwing, type OpeningRecord, type OpeningTheme, type OpeningView, type PageOpening, type SpreadOpening,
 } from './openingScene'
 
 export interface OpeningReadyInfo {
-  /** 'spread': the title page faces chapter 1 on the two-page book; 'page': chapter 1's first page alone. */
-  surface: 'spread' | 'page'
+  /**
+   * 'spread': the title page faces chapter 1 on the two-page book; 'page': chapter 1's first page alone; 'sheet': the
+   * margin reader's (or Compare's) front matter, the title page's sheet over the next (owner ruling 10 Dec 2026).
+   */
+  surface: OpeningView
 }
 
 /** What the reader page calls (openingBridge.ts reads it from `window.__tinctOpening`). */
 export interface OpeningBridge {
   bookId: string
-  view: 'spread' | 'page'
+  view: OpeningView
   ready(info: OpeningReadyInfo): void
   abort(): void
 }
@@ -46,7 +51,7 @@ export interface OpeningBridge {
  * (scripts/check-new-reader-opening.mjs): times in ms from the page's time origin.
  */
 export interface OpeningTrace {
-  view: 'spread' | 'page'
+  view: OpeningView
   mode: string
   viewTransition: boolean
   /** The first frame of the motion. */
@@ -89,6 +94,16 @@ function el(css: string, parent: HTMLElement | null, tag = 'div'): HTMLElement {
 }
 
 const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+
+/** The desktop layout the reader will open the book in (openingScene.ts `openingDesktopLayout`), read without the app. */
+function desktopLayout(bookId: string): ReturnType<typeof openingDesktopLayout> {
+  let stored: unknown = null
+  try { stored = (JSON.parse(localStorage.getItem('tinct:reader-desktop-layout') || '{}') as Record<string, unknown>)?.[bookId] ?? null } catch { stored = null }
+  // An iPad lying flat (labDesktopLayout.ts isIpadLandscape): iPadOS reports a Mac with touch points.
+  const ua = navigator.userAgent || ''
+  const ipad = /\biPad\b/.test(ua) || ((navigator.platform === 'MacIntel' || /\bMacintosh\b/.test(ua)) && navigator.maxTouchPoints > 1)
+  return openingDesktopLayout(stored, location.search, ipad && window.innerWidth > window.innerHeight)
+}
 
 /** The cloth of a board, as realism/styles.css draws it (without the weave SVG, which waits for the reader). */
 function clothBackground(top: string, bottom: string): string {
@@ -154,7 +169,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   const style = reveal.style
   const W = window.innerWidth
   const H = window.innerHeight
-  const view: 'spread' | 'page' = W >= 900 && !window.matchMedia(options.phoneQuery).matches ? 'spread' : 'page'
+  const view: OpeningView = W >= 900 && !window.matchMedia(options.phoneQuery).matches ? (desktopLayout(record.bookId) === 'two-page' ? 'spread' : 'sheet') : 'page'
   const slow = () => Date.now() - record.at > OPENING_SLOW_MS
   let mode: Mode = options.reduced ? 'fade' : record.motion === 'cover' && !slow() ? 'cover' : 'settle'
   const theme = record.theme
@@ -166,7 +181,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   const stage = el(`position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:2147483000;overflow:hidden;contain:strict;pointer-events:auto;`, null)
   stage.id = STAGE_ID
   stage.setAttribute('aria-hidden', 'true')
-  stage.dataset.motion = view === 'spread' ? 'M-01' : 'M-02'
+  stage.dataset.motion = view === 'spread' ? 'M-01' : view === 'sheet' ? 'M-02a' : 'M-02'
   html.append(stage)
   const roomLayer = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;`, stage)
   // Hidden until the motion's first frame (the cover decoded): until then the library's picture shows the cover.
@@ -279,13 +294,13 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   let swing: (readyAt: number) => void = () => { settle() }
 
   if (mode !== 'cover') {
-    el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;${view === 'spread' ? roomBackground(theme, W, H) : `background:${room.paper};`}`, roomLayer)
+    el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;${view === 'spread' ? roomBackground(theme, W, H) : `background:${view === 'sheet' ? room.margin : room.paper};`}`, roomLayer)
     startScene = () => { if (mode === 'settle') fadeLibrary(OPENING_SETTLE_MS, 'ease-out') }
   } else if (view === 'spread') {
     const geo = spreadOpening(W, H, theme)
     ;({ startScene, swing } = spreadScene(geo))
   } else {
-    ;({ startScene, swing } = pageScene())
+    ;({ startScene, swing } = pageScene(view === 'sheet' ? sheetOpening(W, H) : pageOpening(W, H)))
   }
 
   function frontBoard(parent: HTMLElement, geo: SpreadOpening, cloth: { top: string; bottom: string }) {
@@ -401,16 +416,16 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     return { startScene: start, swing: (readyAt: number) => { void prepare(readyAt) } }
   }
 
-  function pageScene() {
-    // The board is the whole screen, edge to edge (owner ruling 10 Dec 2026): the art uncropped and centred on the
-    // cover's own ground, which is drawn down to the art at the first frame and grows with the lift to fill the screen.
-    const geo = pageOpening(W, H)
+  function pageScene(geo: PageOpening) {
+    // The phone: the board is the whole screen, edge to edge (owner ruling 10 Dec 2026). The margin reader and Compare:
+    // the board is the title page's sheet. The art stands uncropped and centred on the cover's own ground, which is drawn
+    // down to the art at the first frame and grows with the lift to fill the board.
     const { book: b, art } = geo
     const artMiddle = `${art.x + art.w / 2}px ${art.y + art.h / 2}px`
-    // Under the paper: the reader's page, shaded until the board has swung away.
-    const shade = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;will-change:opacity;background:linear-gradient(90deg,rgba(20,14,6,.28),rgba(20,14,6,.1));`, roomLayer)
-    const paper = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;background:${room.paper};will-change:opacity;`, roomLayer)
-    const persp = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;perspective:1100px;perspective-origin:${W / 2}px ${H / 2}px;`, bookLayer)
+    // Under the paper (the margin reader's room, bar included): the reader's page, shaded until the board has swung away.
+    const shade = el(`position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;will-change:opacity;background:linear-gradient(90deg,rgba(20,14,6,.28),rgba(20,14,6,.1));`, roomLayer)
+    const paper = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;background:${view === 'sheet' ? room.margin : room.paper};will-change:opacity;`, roomLayer)
+    const persp = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;perspective:${view === 'sheet' ? 2400 : 1100}px;perspective-origin:${b.x + b.w / 2}px ${b.y + b.h / 2}px;`, bookLayer)
     const book = el(`position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;transform-origin:0 0;transform-style:preserve-3d;will-change:transform;`, persp)
     const lifted = el(`position:absolute;left:0;top:0;width:${b.w}px;height:${b.h}px;opacity:0;transform-origin:${artMiddle};will-change:transform,opacity;box-shadow:0 10px 24px rgba(8,4,2,.24),0 28px 56px -10px rgba(8,4,2,.3);`, book)
     const turning = el(`position:absolute;left:0;top:0;width:${b.w}px;height:${b.h}px;transform-style:preserve-3d;transform-origin:0 50%;will-change:transform;`, book)

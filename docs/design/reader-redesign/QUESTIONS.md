@@ -319,6 +319,7 @@ Format — one entry per question, newest last:
 - What the package says: rule 15.2 (as rewritten) and MOTION M-01 describe the spread; nothing for a layout with no left page.
 - What I chose: in the margin reader and in Compare the first opening lands on the first spread of the title page and introduction (the title page on its left page, no cover), as before the ruling but without the cover, and the board swings onto it; chapter 1 follows by the page turn. In the two-page layout it lands on [title page | chapter 1].
 - Why: README § 5 step 4 (the closest pattern: the front matter's own spread has the same geometry as the reader's). **Needs the owner's decision** if the margin reader should land differently.
+- **Answered** (owner ruling 10 Dec 2026 on item 11: "No the margin reader should open the margin reader not the two page spread - and show it as two 'pages'", the two pages one under the other; 10 Dec 2026): the margin reader and Compare land in their own layout, with the bar, the title page's sheet over the next page's, scrolling; never a spread (DESIGN-RULES 15.2, MOTION M-02a). Compare has no sheet of its own, so its front matter stands on the margin reader's sheet geometry; chapter 1 then opens in Compare.
 - Cost to change later: small
 
 ## Q-OR1-14 — The landing's title page leaves out the opening line
