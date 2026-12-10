@@ -26,11 +26,11 @@
   },
   "flowMaxAreaPctOther": 66
  },
- "generated": "2026-12-10T18:31:35.657Z",
+ "generated": "2026-12-10T18:58:21.772Z",
  "totals": {
   "frames": 351,
-  "pass": 319,
-  "fail": 23,
+  "pass": 342,
+  "fail": 0,
   "manual": 9
  },
  "fixtureChanges": [
@@ -215,6 +215,10 @@
    "reason": "The frame is catch me up in the margin reader, in chapter 4. Its scroll named paragraph 0 without a chapter; production's whole-book scroll keeps the neighbouring chapters on the sheet, so the first paragraph 0 on the page is chapter 2's and the reader scrolled there, to chapter 2. As S2's F111 (Q-S2-01): the scroll now names chapter 4, the fixture's own chapter (STATE-PAGE.md § 3). QUESTIONS.md Q-S4-16. Also: Owner ruling 9 Dec 2026 (owner round 1, item 5): the margin reader's top bar now hides on a downward scroll (DESIGN-RULES 6.8, MOTION M-09). The fixture scrolls with the wheel first, so the bar is out of the window when the step reaches for its control; a focus step on that control brings the bar back first, as keyboard focus does for a reader (R-061). Nothing else in the fixture changes."
   },
   {
+   "frame": "F233",
+   "reason": "The frame is the margin reader scrolled away from the voice, the spoken word (\"gone?\", paragraph 2) washed half under the ribbon so the ribbon offers \"back to the voice\". Since the owner's ruling of 10 Dec 2026 made the margin reader's text 744px wide (was 620px), the paragraphs are shorter, and the step's scroll (paragraph 0 at -129px) left the word whole in view (its top at 711px, the ribbon at 842px), so the link never came. The step now puts paragraph 0 at 30px, which stands the word (top 838px) half under the ribbon's top edge, where the picture draws it, so the ribbon offers the link after its 500 ms (R-139). UPDATES.md update 9."
+  },
+  {
    "frame": "F234",
    "reason": "Owner ruling 9 Dec 2026 (owner round 1, item 5): the margin reader's top bar now hides on a downward scroll (DESIGN-RULES 6.8, MOTION M-09). The fixture scrolls with the wheel first, so the bar is out of the window when the step reaches for its control; a focus step on that control brings the bar back first, as keyboard focus does for a reader (R-061). Nothing else in the fixture changes."
   },
@@ -224,7 +228,7 @@
   },
   {
    "frame": "F236",
-   "reason": "Owner ruling 9 Dec 2026 (owner round 1, item 5): the margin reader's top bar now hides on a downward scroll (DESIGN-RULES 6.8, MOTION M-09). The fixture scrolls with the wheel first, so the bar is out of the window when the step reaches for its control; a focus step on that control brings the bar back first, as keyboard focus does for a reader (R-061). Nothing else in the fixture changes."
+   "reason": "The frame is the margin reader at the top of chapter 2 with the narration on its title. state.scroll named paragraph 0 without a chapter; the margin reader lays out chapter 1 above chapter 2, so the first paragraph 0 on the page was chapter 1's, already at the scroll's top (352px), and the wheel could not bring it to 470px. The scroll now names chapter 2 (STATE-PAGE.md § 3), as F039, F052 and F291 do. UPDATES.md update 9."
   },
   {
    "frame": "F237",
@@ -343,11 +347,11 @@
      2480,
      1484
     ],
-    "strictPct": 50.838432527606294,
-    "strictDiff": 1871017,
+    "strictPct": 50.8378890966003,
+    "strictDiff": 1870997,
     "strictTotal": 3680320,
-    "coarsePct": 93.17377731529658,
-    "cellsBad": 13431,
+    "coarsePct": 93.15990287894554,
+    "cellsBad": 13429,
     "cells": 14415,
     "largestCluster": 13214,
     "flow": [],
@@ -356,7 +360,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 4753
+   "ms": 7894
   },
   {
    "id": "F002",
@@ -581,7 +585,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 5633
+   "ms": 9203
   },
   {
    "id": "F003",
@@ -625,8 +629,8 @@
      780,
      1688
     ],
-    "strictPct": 80.56707788353552,
-    "strictDiff": 943372,
+    "strictPct": 80.56724869012695,
+    "strictDiff": 943374,
     "strictTotal": 1170915,
     "coarsePct": 98.61819727891157,
     "cellsBad": 4639,
@@ -638,7 +642,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2762
+   "ms": 4745
   },
   {
    "id": "F004",
@@ -836,7 +840,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3018
+   "ms": 5890
   },
   {
    "id": "F005",
@@ -1061,7 +1065,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2715
+   "ms": 4385
   },
   {
    "id": "F006",
@@ -1286,7 +1290,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2870
+   "ms": 4680
   },
   {
    "id": "F007",
@@ -1487,7 +1491,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3006
+   "ms": 4648
   },
   {
    "id": "F008",
@@ -1633,7 +1637,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2713,
+   "ms": 4231,
    "frontPresses": 0
   },
   {
@@ -1832,7 +1836,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2559
+   "ms": 3712
   },
   {
    "id": "F010",
@@ -1965,7 +1969,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2304
+   "ms": 3694
   },
   {
    "id": "F011",
@@ -2098,7 +2102,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2584
+   "ms": 3493
   },
   {
    "id": "F012",
@@ -2231,7 +2235,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2396
+   "ms": 3822
   },
   {
    "id": "F013",
@@ -2471,7 +2475,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2432
+   "ms": 3761
   },
   {
    "id": "F014",
@@ -2711,7 +2715,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2724
+   "ms": 3397
   },
   {
    "id": "F015",
@@ -2925,7 +2929,7 @@
     "anchoredPct": 0,
     "overTextPct": 1.9700857865475756
    },
-   "ms": 3346,
+   "ms": 3664,
    "frontPresses": 4
   },
   {
@@ -3140,7 +3144,7 @@
     "anchoredPct": 0,
     "overTextPct": 3.878013767525671
    },
-   "ms": 3493,
+   "ms": 3597,
    "frontPresses": 4
   },
   {
@@ -3310,7 +3314,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3301
+   "ms": 3114
   },
   {
    "id": "F018",
@@ -3490,7 +3494,7 @@
     "anchoredPct": 7.453703703703704,
     "overTextPct": 0
    },
-   "ms": 4442
+   "ms": 4438
   },
   {
    "id": "F019",
@@ -3699,7 +3703,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 4054
+   "ms": 4349
   },
   {
    "id": "F020",
@@ -3922,7 +3926,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3550
+   "ms": 4142
   },
   {
    "id": "F021",
@@ -4150,7 +4154,7 @@
     "anchoredPct": 0.3171296296296296,
     "overTextPct": 0
    },
-   "ms": 4042
+   "ms": 4640
   },
   {
    "id": "F022",
@@ -4369,7 +4373,7 @@
     "anchoredPct": 0.3171296296296296,
     "overTextPct": 0
    },
-   "ms": 7484
+   "ms": 7414
   },
   {
    "id": "F023",
@@ -4610,7 +4614,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2745
+   "ms": 3639
   },
   {
    "id": "F024",
@@ -4771,7 +4775,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3594
+   "ms": 3834
   },
   {
    "id": "F025",
@@ -4902,7 +4906,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3566
+   "ms": 4163
   },
   {
    "id": "F026",
@@ -5011,7 +5015,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2742
+   "ms": 3951
   },
   {
    "id": "F027",
@@ -5152,7 +5156,7 @@
     "anchoredPct": 0,
     "overTextPct": 7.26348888078746
    },
-   "ms": 3277
+   "ms": 4156
   },
   {
    "id": "F028",
@@ -5382,7 +5386,7 @@
     "anchoredPct": 0.3171296296296296,
     "overTextPct": 0
    },
-   "ms": 3933
+   "ms": 4090
   },
   {
    "id": "F029",
@@ -5612,7 +5616,7 @@
     "anchoredPct": 0.3171296296296296,
     "overTextPct": 0
    },
-   "ms": 4164
+   "ms": 3906
   },
   {
    "id": "F030",
@@ -5748,7 +5752,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3929
+   "ms": 3760
   },
   {
    "id": "F031",
@@ -5884,7 +5888,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3654
+   "ms": 3157
   },
   {
    "id": "F032",
@@ -6073,7 +6077,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3830
+   "ms": 3296
   },
   {
    "id": "F033",
@@ -6306,7 +6310,7 @@
     "anchoredPct": 5.6694957906295755,
     "overTextPct": 4.626518461749634
    },
-   "ms": 4160
+   "ms": 3811
   },
   {
    "id": "F034",
@@ -6530,7 +6534,7 @@
     "anchoredPct": 0.3667471174963397,
     "overTextPct": 0
    },
-   "ms": 3913
+   "ms": 4043
   },
   {
    "id": "F035",
@@ -6719,7 +6723,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2459
+   "ms": 4098
   },
   {
    "id": "F036",
@@ -6907,7 +6911,7 @@
     "anchoredPct": 0.33564814814814814,
     "overTextPct": 0
    },
-   "ms": 3881
+   "ms": 4967
   },
   {
    "id": "F037",
@@ -7135,7 +7139,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 7012
+   "ms": 5613
   },
   {
    "id": "F038",
@@ -7348,7 +7352,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3323
+   "ms": 2776
   },
   {
    "id": "F039",
@@ -7376,11 +7380,8 @@
    "designPng": "../../frames/04-returning/F039-ret-find-mr.png",
    "builtPng": "img/F039-built.webp",
    "diffPng": "img/F039-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "blocks 5.61% > 0.5%",
-    "one differing patch of 594 blocks > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -7488,13 +7489,13 @@
      1440,
      900
     ],
-    "strictPct": 0.1625369268627877,
-    "strictDiff": 1107,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 681076,
-    "coarsePct": 5.610622779128483,
-    "cellsBad": 600,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 10694,
-    "largestCluster": 594,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -7503,7 +7504,7 @@
        744,
        830
       ],
-      "meanDelta": 0.95,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -7512,7 +7513,7 @@
     "anchoredPct": 0,
     "overTextPct": 0.19107711226851853
    },
-   "ms": 4962
+   "ms": 4576
   },
   {
    "id": "F040",
@@ -7538,12 +7539,8 @@
    "designPng": "../../frames/04-returning/F040-ret-find-p.png",
    "builtPng": "img/F040-built.webp",
    "diffPng": "img/F040-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 0.44% > 0.25%",
-    "blocks 34.97% > 0.5%",
-    "one differing patch of 434 blocks > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -7646,13 +7643,13 @@
      780,
      1688
     ],
-    "strictPct": 0.44279219549157034,
-    "strictDiff": 1496,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 337856,
-    "coarsePct": 34.971796937953265,
-    "cellsBad": 434,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 1241,
-    "largestCluster": 434,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -7661,7 +7658,7 @@
        676,
        1368
       ],
-      "meanDelta": 0.67,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -7670,7 +7667,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 5392
+   "ms": 4907
   },
   {
    "id": "F041",
@@ -7696,12 +7693,8 @@
    "designPng": "../../frames/04-returning/F041-ret-place-p.png",
    "builtPng": "img/F041-built.webp",
    "diffPng": "img/F041-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 1.32% > 0.25%",
-    "blocks 42.55% > 0.5%",
-    "one differing patch of 422 blocks > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -7789,13 +7782,13 @@
      780,
      1688
     ],
-    "strictPct": 1.324824777419966,
-    "strictDiff": 4476,
+    "strictPct": 0.007399602197385869,
+    "strictDiff": 25,
     "strictTotal": 337856,
-    "coarsePct": 42.546333601933924,
-    "cellsBad": 528,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 1241,
-    "largestCluster": 422,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -7804,7 +7797,7 @@
        676,
        1368
       ],
-      "meanDelta": 0.64,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -7813,7 +7806,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3732
+   "ms": 2734
   },
   {
    "id": "F042",
@@ -7997,8 +7990,8 @@
      1440,
      900
     ],
-    "strictPct": 13.837260208548912,
-    "strictDiff": 83442,
+    "strictPct": 13.893145214784155,
+    "strictDiff": 83779,
     "strictTotal": 603024,
     "coarsePct": 40.77239290350498,
     "cellsBad": 3769,
@@ -8031,7 +8024,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 5772
+   "ms": 5322
   },
   {
    "id": "F043",
@@ -8057,12 +8050,8 @@
    "designPng": "../../frames/04-returning/F043-ret-late-p.png",
    "builtPng": "img/F043-built.webp",
    "diffPng": "img/F043-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 1.68% > 0.25%",
-    "blocks 43.76% > 0.5%",
-    "one differing patch of 422 blocks > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -8155,13 +8144,13 @@
      780,
      1688
     ],
-    "strictPct": 1.6797096988065923,
-    "strictDiff": 5675,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 337856,
-    "coarsePct": 43.75503626107977,
-    "cellsBad": 543,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 1241,
-    "largestCluster": 422,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -8170,7 +8159,7 @@
        676,
        1368
       ],
-      "meanDelta": 0.64,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -8179,7 +8168,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 6147
+   "ms": 6209
   },
   {
    "id": "F044",
@@ -8397,7 +8386,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3511
+   "ms": 3466
   },
   {
    "id": "F045",
@@ -8425,11 +8414,8 @@
    "designPng": "../../frames/04-returning/F045-cont-mr.png",
    "builtPng": "img/F045-built.webp",
    "diffPng": "img/F045-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "blocks 5.77% > 0.5%",
-    "one differing patch of 594 blocks > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -8527,13 +8513,13 @@
      1440,
      900
     ],
-    "strictPct": 0.20675758549192538,
-    "strictDiff": 1416,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 684860,
-    "coarsePct": 5.773887129819333,
-    "cellsBad": 620,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 10738,
-    "largestCluster": 594,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -8542,7 +8528,7 @@
        744,
        830
       ],
-      "meanDelta": 2.91,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -8551,7 +8537,7 @@
     "anchoredPct": 0,
     "overTextPct": 0.4689706307870371
    },
-   "ms": 5234
+   "ms": 3917
   },
   {
    "id": "F046",
@@ -8577,12 +8563,8 @@
    "designPng": "../../frames/04-returning/F046-cont-p.png",
    "builtPng": "img/F046-built.webp",
    "diffPng": "img/F046-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 1.68% > 0.25%",
-    "blocks 43.92% > 0.5%",
-    "one differing patch of 422 blocks > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -8675,13 +8657,13 @@
      780,
      1688
     ],
-    "strictPct": 1.6800056828944876,
-    "strictDiff": 5676,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 337856,
-    "coarsePct": 43.91619661563255,
-    "cellsBad": 545,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 1241,
-    "largestCluster": 422,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -8690,7 +8672,7 @@
        676,
        1368
       ],
-      "meanDelta": 0.64,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -8699,7 +8681,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 6122
+   "ms": 3408
   },
   {
    "id": "F047",
@@ -8930,7 +8912,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 6506
+   "ms": 5143
   },
   {
    "id": "F048",
@@ -9165,7 +9147,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 6139
+   "ms": 3558
   },
   {
    "id": "F049",
@@ -9319,7 +9301,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 4786
+   "ms": 4525
   },
   {
    "id": "F050",
@@ -9347,13 +9329,8 @@
    "designPng": "../../frames/04-returning/F050-back-nh-mr.png",
    "builtPng": "img/F050-built.webp",
    "diffPng": "img/F050-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 2.87% > 0.25%",
-    "blocks 21.87% > 0.5%",
-    "one differing patch of 1087 blocks > 6",
-    "text region 2 mean colour off by 6.29 > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -9461,13 +9438,13 @@
      1440,
      900
     ],
-    "strictPct": 2.8727289223580645,
-    "strictDiff": 22797,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 793566,
-    "coarsePct": 21.865793780687397,
-    "cellsBad": 2672,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 12220,
-    "largestCluster": 1087,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -9476,7 +9453,7 @@
        744,
        470
       ],
-      "meanDelta": 1.81,
+      "meanDelta": 0,
       "ok": true
      },
      {
@@ -9486,8 +9463,8 @@
        744,
        139
       ],
-      "meanDelta": 6.29,
-      "ok": false
+      "meanDelta": 0,
+      "ok": true
      },
      {
       "rect": [
@@ -9496,7 +9473,7 @@
        744,
        17
       ],
-      "meanDelta": 1.13,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -9505,7 +9482,7 @@
     "anchoredPct": 2.939814814814815,
     "overTextPct": 0.09918408805941357
    },
-   "ms": 6884
+   "ms": 5619
   },
   {
    "id": "F051",
@@ -9723,7 +9700,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 5330
+   "ms": 3488
   },
   {
    "id": "F052",
@@ -9751,12 +9728,8 @@
    "designPng": "../../frames/04-returning/F052-wb-mr.png",
    "builtPng": "img/F052-built.webp",
    "diffPng": "img/F052-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 0.25% > 0.25%",
-    "blocks 5.85% > 0.5%",
-    "one differing patch of 594 blocks > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -9854,13 +9827,13 @@
      1440,
      900
     ],
-    "strictPct": 0.2538004695381325,
-    "strictDiff": 1747,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 688336,
-    "coarsePct": 5.854518463536834,
-    "cellsBad": 631,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 10778,
-    "largestCluster": 594,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -9869,7 +9842,7 @@
        744,
        830
       ],
-      "meanDelta": 2.93,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -9878,7 +9851,7 @@
     "anchoredPct": 0,
     "overTextPct": 0.7252929687499999
    },
-   "ms": 4269
+   "ms": 3725
   },
   {
    "id": "F053",
@@ -9904,12 +9877,8 @@
    "designPng": "../../frames/04-returning/F053-wb-p.png",
    "builtPng": "img/F053-built.webp",
    "diffPng": "img/F053-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 0.91% > 0.25%",
-    "blocks 36.83% > 0.5%",
-    "one differing patch of 434 blocks > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -10002,13 +9971,13 @@
      780,
      1688
     ],
-    "strictPct": 0.9142948475089979,
-    "strictDiff": 3089,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 337856,
-    "coarsePct": 36.82514101531023,
-    "cellsBad": 457,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 1241,
-    "largestCluster": 434,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -10017,7 +9986,7 @@
        676,
        1368
       ],
-      "meanDelta": 1.72,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -10026,7 +9995,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 4054
+   "ms": 3067
   },
   {
    "id": "F054",
@@ -10049,18 +10018,13 @@
    ],
    "overTextAreaPct": 4.6,
    "viewport": "1440×900@1",
-   "kind": "pixel",
+   "kind": "structural",
    "source": "http://127.0.0.1:3411/reader?state=F054",
    "designPng": "../../frames/04-returning/F054-link-sp.png",
    "builtPng": "img/F054-built.webp",
    "diffPng": "img/F054-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 27.20% > 0.25%",
-    "blocks 54.40% > 0.5%",
-    "one differing patch of 3747 blocks > 6",
-    "text region 2 mean colour off by 12.37 > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -10244,6 +10208,7 @@
     }
    ],
    "errata": [
+    "No hint: after the first successful Ask, Explain or Simplify the hint never returns (owner ruling 16 Nov 2026, `../DECISIONS.md`); the foot shows the chapter's progress. Before an answer, on a chapter other than the book's first, the hint is the quiet line under the book (rule 5.3b) (rule 5.3b)",
     "Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) (rule 5.5a, `spec/INTERACTION.md` R-110)"
    ],
    "metrics": {
@@ -10254,13 +10219,13 @@
      1440,
      900
     ],
-    "strictPct": 27.196923342954815,
-    "strictDiff": 163571,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 601432,
-    "coarsePct": 54.40442612280321,
-    "cellsBad": 5015,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 9218,
-    "largestCluster": 3747,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -10269,7 +10234,7 @@
        532,
        646
       ],
-      "meanDelta": 4.78,
+      "meanDelta": 0,
       "ok": true
      },
      {
@@ -10279,8 +10244,8 @@
        532,
        646
       ],
-      "meanDelta": 12.37,
-      "ok": false
+      "meanDelta": 0,
+      "ok": true
      }
     ],
     "maskedPct": 0.4345679012345679,
@@ -10288,7 +10253,7 @@
     "anchoredPct": 6.1419753086419755,
     "overTextPct": 4.55216049382716
    },
-   "ms": 4595
+   "ms": 4056
   },
   {
    "id": "F055",
@@ -10515,8 +10480,8 @@
      1440,
      900
     ],
-    "strictPct": 9.199532491818607,
-    "strictDiff": 98389,
+    "strictPct": 9.199438990182328,
+    "strictDiff": 98388,
     "strictTotal": 1069500,
     "coarsePct": 28.697066441780617,
     "cellsBad": 4764,
@@ -10539,7 +10504,7 @@
     "anchoredPct": 0,
     "overTextPct": 9.613850308641975
    },
-   "ms": 4365
+   "ms": 4126
   },
   {
    "id": "F056",
@@ -10743,7 +10708,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3362
+   "ms": 3419
   },
   {
    "id": "F057",
@@ -10934,7 +10899,7 @@
     "anchoredPct": 0,
     "overTextPct": 33.84774881516588
    },
-   "ms": 3799
+   "ms": 3515
   },
   {
    "id": "F058",
@@ -11134,7 +11099,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3622
+   "ms": 3675
   },
   {
    "id": "F059",
@@ -11423,7 +11388,7 @@
     "anchoredPct": 9.755941358024693,
     "overTextPct": 8.483333333333333
    },
-   "ms": 4431
+   "ms": 4022
   },
   {
    "id": "F060",
@@ -11632,7 +11597,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 4730
+   "ms": 3043
   },
   {
    "id": "F061",
@@ -11793,7 +11758,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3384
+   "ms": 2455
   },
   {
    "id": "F062",
@@ -11990,7 +11955,7 @@
     "anchoredPct": 0,
     "overTextPct": 27.17318325434439
    },
-   "ms": 3009
+   "ms": 2872
   },
   {
    "id": "F063",
@@ -12251,7 +12216,7 @@
     "anchoredPct": 2.3960648148148147,
     "overTextPct": 0.7504340277777778
    },
-   "ms": 2863
+   "ms": 3056
   },
   {
    "id": "F064",
@@ -12481,7 +12446,7 @@
     "anchoredPct": 14.593595679012344,
     "overTextPct": 0.14907407407407408
    },
-   "ms": 2486
+   "ms": 2894
   },
   {
    "id": "F065",
@@ -12727,7 +12692,7 @@
     "anchoredPct": 0,
     "overTextPct": 10.268562401263823
    },
-   "ms": 2263
+   "ms": 2606
   },
   {
    "id": "F066",
@@ -13089,7 +13054,7 @@
     "anchoredPct": 9.51820987654321,
     "overTextPct": 4.359702932098766
    },
-   "ms": 2324
+   "ms": 3191
   },
   {
    "id": "F067",
@@ -13412,7 +13377,7 @@
     "anchoredPct": 8.35270061728395,
     "overTextPct": 7.856119791666667
    },
-   "ms": 2550
+   "ms": 3836
   },
   {
    "id": "F068",
@@ -13689,7 +13654,7 @@
     "anchoredPct": 0,
     "overTextPct": 38.98363447867298
    },
-   "ms": 2660
+   "ms": 4130
   },
   {
    "id": "F069",
@@ -13909,7 +13874,7 @@
     "anchoredPct": 0.2523148148148148,
     "overTextPct": 0
    },
-   "ms": 2862
+   "ms": 4180
   },
   {
    "id": "F070",
@@ -14205,7 +14170,7 @@
     "anchoredPct": 3.3162808641975308,
     "overTextPct": 0.783179012345679
    },
-   "ms": 2847
+   "ms": 3901
   },
   {
    "id": "F071",
@@ -14523,7 +14488,7 @@
     "anchoredPct": 3.000077160493827,
     "overTextPct": 1.8666232638888887
    },
-   "ms": 2485
+   "ms": 3603
   },
   {
    "id": "F072",
@@ -14783,7 +14748,7 @@
     "anchoredPct": 0,
     "overTextPct": 10.268562401263823
    },
-   "ms": 2165
+   "ms": 3566
   },
   {
    "id": "F073",
@@ -14939,7 +14904,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2408
+   "ms": 4222
   },
   {
    "id": "F074",
@@ -15062,7 +15027,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 4325
+   "ms": 6892
   },
   {
    "id": "F075",
@@ -15163,7 +15128,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 4493
+   "ms": 6984
   },
   {
    "id": "F076",
@@ -15264,7 +15229,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2762
+   "ms": 4360
   },
   {
    "id": "F077",
@@ -15617,7 +15582,7 @@
     "anchoredPct": 6.381172839506173,
     "overTextPct": 3.6589313271604937
    },
-   "ms": 2911
+   "ms": 4019
   },
   {
    "id": "F078",
@@ -15954,7 +15919,7 @@
     "anchoredPct": 7.581018518518519,
     "overTextPct": 4.113580246913581
    },
-   "ms": 3667
+   "ms": 4968
   },
   {
    "id": "F079",
@@ -16220,7 +16185,7 @@
     "anchoredPct": 10.908796296296295,
     "overTextPct": 0
    },
-   "ms": 3215
+   "ms": 4658
   },
   {
    "id": "F080",
@@ -16346,7 +16311,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 1911
+   "ms": 3680
   },
   {
    "id": "F081",
@@ -16538,7 +16503,7 @@
     "anchoredPct": 0,
     "overTextPct": 15.19747235387046
    },
-   "ms": 1867
+   "ms": 3451
   },
   {
    "id": "F082",
@@ -16799,7 +16764,7 @@
     "anchoredPct": 0.13194444444444445,
     "overTextPct": 4.733333333333333
    },
-   "ms": 2504
+   "ms": 3655
   },
   {
    "id": "F083",
@@ -17130,7 +17095,7 @@
     "anchoredPct": 13.04783950617284,
     "overTextPct": 11.040123456790123
    },
-   "ms": 2847
+   "ms": 4430
   },
   {
    "id": "F084",
@@ -17415,7 +17380,7 @@
     "anchoredPct": 6.395061728395062,
     "overTextPct": 4.113580246913581
    },
-   "ms": 2773
+   "ms": 3271
   },
   {
    "id": "F085",
@@ -17648,7 +17613,7 @@
     "anchoredPct": 0.3171296296296296,
     "overTextPct": 0
    },
-   "ms": 2889
+   "ms": 3651
   },
   {
    "id": "F086",
@@ -17819,7 +17784,7 @@
     "anchoredPct": 5.37037037037037,
     "overTextPct": 2.2962962962962963
    },
-   "ms": 3191
+   "ms": 3674
   },
   {
    "id": "F087",
@@ -17950,7 +17915,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3275
+   "ms": 3407
   },
   {
    "id": "F088",
@@ -18273,7 +18238,7 @@
     "anchoredPct": 7.152777777777778,
     "overTextPct": 3.818672839506173
    },
-   "ms": 3027
+   "ms": 3827
   },
   {
    "id": "F089",
@@ -18477,7 +18442,7 @@
     "anchoredPct": 10.33179012345679,
     "overTextPct": 0
    },
-   "ms": 2601
+   "ms": 3986
   },
   {
    "id": "F090",
@@ -18647,7 +18612,7 @@
     "anchoredPct": 0,
     "overTextPct": 10.820497630331753
    },
-   "ms": 2340
+   "ms": 3395
   },
   {
    "id": "F091",
@@ -18935,7 +18900,7 @@
     "anchoredPct": 11.63425925925926,
     "overTextPct": 7.472665895061728
    },
-   "ms": 2492
+   "ms": 3446
   },
   {
    "id": "F092",
@@ -19104,7 +19069,7 @@
     "anchoredPct": 7.928395061728395,
     "overTextPct": 0
    },
-   "ms": 2442
+   "ms": 3747
   },
   {
    "id": "F093",
@@ -19269,7 +19234,7 @@
     "anchoredPct": 0,
     "overTextPct": 22.54591232227488
    },
-   "ms": 2401
+   "ms": 4138
   },
   {
    "id": "F094",
@@ -19596,7 +19561,7 @@
     "anchoredPct": 7.690277777777778,
     "overTextPct": 3.810956790123457
    },
-   "ms": 2977
+   "ms": 5468
   },
   {
    "id": "F095",
@@ -19938,7 +19903,7 @@
     "anchoredPct": 14.72638888888889,
     "overTextPct": 9.172935956790123
    },
-   "ms": 3162
+   "ms": 5163
   },
   {
    "id": "F096",
@@ -20119,7 +20084,7 @@
     "anchoredPct": 7.998765432098766,
     "overTextPct": 0
    },
-   "ms": 2571
+   "ms": 3926
   },
   {
    "id": "F097",
@@ -20406,7 +20371,7 @@
     "anchoredPct": 0.2013888888888889,
     "overTextPct": 15.685185185185185
    },
-   "ms": 2514
+   "ms": 4159
   },
   {
    "id": "F098",
@@ -20641,7 +20606,7 @@
     "anchoredPct": 0.2013888888888889,
     "overTextPct": 0
    },
-   "ms": 2155
+   "ms": 3569
   },
   {
    "id": "F099",
@@ -20868,7 +20833,7 @@
     "anchoredPct": 0,
     "overTextPct": 41.84439178515008
    },
-   "ms": 2773
+   "ms": 3958
   },
   {
    "id": "F100",
@@ -20941,7 +20906,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2788
+   "ms": 3347
   },
   {
    "id": "F101",
@@ -20967,10 +20932,8 @@
    "designPng": "../../frames/06-marking/F101-shared-open-phone.png",
    "builtPng": "img/F101-built.webp",
    "diffPng": "img/F101-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "text region 1 mean colour off by 7.91 > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -21074,8 +21037,8 @@
      780,
      1688
     ],
-    "strictPct": 0.001056933483652762,
-    "strictDiff": 3,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 283840,
     "coarsePct": 0,
     "cellsBad": 0,
@@ -21089,8 +21052,8 @@
        676,
        1368
       ],
-      "meanDelta": 7.91,
-      "ok": false
+      "meanDelta": 0,
+      "ok": true
      }
     ],
     "maskedPct": 8.205128205128204,
@@ -21098,7 +21061,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2700
+   "ms": 3052
   },
   {
    "id": "F102",
@@ -21431,7 +21394,7 @@
     "anchoredPct": 7.787037037037036,
     "overTextPct": 3.8456114969135804
    },
-   "ms": 3001
+   "ms": 4922
   },
   {
    "id": "F103",
@@ -21778,7 +21741,7 @@
     "anchoredPct": 12.080246913580247,
     "overTextPct": 7.333333333333333
    },
-   "ms": 3013
+   "ms": 5283
   },
   {
    "id": "F104",
@@ -21997,7 +21960,7 @@
     "anchoredPct": 10.724074074074075,
     "overTextPct": 0
    },
-   "ms": 2944
+   "ms": 5324
   },
   {
    "id": "F105",
@@ -22201,7 +22164,7 @@
     "anchoredPct": 13.60925925925926,
     "overTextPct": 0
    },
-   "ms": 3266
+   "ms": 5433
   },
   {
    "id": "F106",
@@ -22381,7 +22344,7 @@
     "anchoredPct": 0,
     "overTextPct": 10.371248025276461
    },
-   "ms": 2448
+   "ms": 4089
   },
   {
    "id": "F107",
@@ -22561,7 +22524,7 @@
     "anchoredPct": 0,
     "overTextPct": 20.79383886255924
    },
-   "ms": 2346
+   "ms": 3137
   },
   {
    "id": "F108",
@@ -22917,7 +22880,7 @@
     "anchoredPct": 7.347222222222221,
     "overTextPct": 4.083333333333333
    },
-   "ms": 2508
+   "ms": 3408
   },
   {
    "id": "F109",
@@ -23111,7 +23074,7 @@
     "anchoredPct": 11.498148148148148,
     "overTextPct": 0
    },
-   "ms": 2722
+   "ms": 4157
   },
   {
    "id": "F110",
@@ -23281,7 +23244,7 @@
     "anchoredPct": 0,
     "overTextPct": 7.804107424960506
    },
-   "ms": 2234
+   "ms": 3464
   },
   {
    "id": "F111",
@@ -23992,7 +23955,7 @@
     "anchoredPct": 0,
     "overTextPct": 22.57378472222222
    },
-   "ms": 3020
+   "ms": 3524
   },
   {
    "id": "F112",
@@ -24775,7 +24738,7 @@
     "anchoredPct": 0,
     "overTextPct": 16.935643325617285
    },
-   "ms": 2034
+   "ms": 3178
   },
   {
    "id": "F113",
@@ -25341,7 +25304,7 @@
     "anchoredPct": 0,
     "overTextPct": 70.23696682464455
    },
-   "ms": 1999
+   "ms": 3483
   },
   {
    "id": "F114",
@@ -26054,7 +26017,7 @@
     "anchoredPct": 0,
     "overTextPct": 22.57378472222222
    },
-   "ms": 2510
+   "ms": 5121
   },
   {
    "id": "F115",
@@ -26830,7 +26793,7 @@
     "anchoredPct": 0,
     "overTextPct": 16.935643325617285
    },
-   "ms": 2196
+   "ms": 4307
   },
   {
    "id": "F116",
@@ -27404,7 +27367,7 @@
     "anchoredPct": 0,
     "overTextPct": 70.23696682464455
    },
-   "ms": 2190
+   "ms": 3646
   },
   {
    "id": "F117",
@@ -27913,7 +27876,7 @@
     "anchoredPct": 0,
     "overTextPct": 22.140046296296294
    },
-   "ms": 3090
+   "ms": 5147
   },
   {
    "id": "F118",
@@ -28356,7 +28319,7 @@
     "anchoredPct": 0,
     "overTextPct": 22.140046296296294
    },
-   "ms": 3464
+   "ms": 5530
   },
   {
    "id": "F119",
@@ -28694,7 +28657,7 @@
     "anchoredPct": 0,
     "overTextPct": 22.140046296296294
    },
-   "ms": 2857
+   "ms": 5746
   },
   {
    "id": "F120",
@@ -29182,7 +29145,7 @@
     "anchoredPct": 0,
     "overTextPct": 22.140046296296294
    },
-   "ms": 3000
+   "ms": 6045
   },
   {
    "id": "F121",
@@ -29614,7 +29577,7 @@
     "anchoredPct": 0,
     "overTextPct": 22.140046296296294
    },
-   "ms": 3725
+   "ms": 5286
   },
   {
    "id": "F122",
@@ -30128,7 +30091,7 @@
     "anchoredPct": 0,
     "overTextPct": 17.732614776234566
    },
-   "ms": 3901
+   "ms": 4096
   },
   {
    "id": "F123",
@@ -30622,7 +30585,7 @@
     "anchoredPct": 0,
     "overTextPct": 17.732614776234566
    },
-   "ms": 3231
+   "ms": 4072
   },
   {
    "id": "F124",
@@ -30918,7 +30881,7 @@
     "anchoredPct": 0,
     "overTextPct": 70.23696682464455
    },
-   "ms": 2839
+   "ms": 3389
   },
   {
    "id": "F125",
@@ -31154,7 +31117,7 @@
     "anchoredPct": 0,
     "overTextPct": 70.23696682464455
    },
-   "ms": 2819
+   "ms": 3403
   },
   {
    "id": "F126",
@@ -31557,7 +31520,7 @@
     "anchoredPct": 0,
     "overTextPct": 70.23696682464455
    },
-   "ms": 2453
+   "ms": 3183
   },
   {
    "id": "F127",
@@ -31920,7 +31883,7 @@
     "anchoredPct": 0,
     "overTextPct": 70.23696682464455
    },
-   "ms": 2879
+   "ms": 3464
   },
   {
    "id": "F128",
@@ -32339,7 +32302,7 @@
     "anchoredPct": 0,
     "overTextPct": 22.57378472222222
    },
-   "ms": 3669
+   "ms": 4008
   },
   {
    "id": "F129",
@@ -32830,7 +32793,7 @@
     "anchoredPct": 0,
     "overTextPct": 16.935643325617285
    },
-   "ms": 3078
+   "ms": 3045
   },
   {
    "id": "F130",
@@ -33138,7 +33101,7 @@
     "anchoredPct": 0,
     "overTextPct": 70.23696682464455
    },
-   "ms": 3128
+   "ms": 3207
   },
   {
    "id": "F131",
@@ -33404,7 +33367,7 @@
     "anchoredPct": 0,
     "overTextPct": 22.57378472222222
    },
-   "ms": 4255
+   "ms": 3971
   },
   {
    "id": "F132",
@@ -33722,7 +33685,7 @@
     "anchoredPct": 0,
     "overTextPct": 22.140046296296294
    },
-   "ms": 4716
+   "ms": 4250
   },
   {
    "id": "F133",
@@ -33943,7 +33906,7 @@
     "anchoredPct": 0,
     "overTextPct": 70.23696682464455
    },
-   "ms": 3532
+   "ms": 3709
   },
   {
    "id": "F134",
@@ -34204,7 +34167,7 @@
     "anchoredPct": 0,
     "overTextPct": 22.57378472222222
    },
-   "ms": 3431
+   "ms": 3673
   },
   {
    "id": "F135",
@@ -34537,7 +34500,7 @@
     "anchoredPct": 0,
     "overTextPct": 16.935643325617285
    },
-   "ms": 2613
+   "ms": 2955
   },
   {
    "id": "F136",
@@ -34758,7 +34721,7 @@
     "anchoredPct": 0,
     "overTextPct": 70.23696682464455
    },
-   "ms": 2607
+   "ms": 2707
   },
   {
    "id": "F137",
@@ -35032,7 +34995,7 @@
     "anchoredPct": 0,
     "overTextPct": 23.69527844087577
    },
-   "ms": 6825
+   "ms": 4773
   },
   {
    "id": "F138",
@@ -35276,7 +35239,7 @@
     "anchoredPct": 0,
     "overTextPct": 74.262564178515
    },
-   "ms": 4165
+   "ms": 2956
   },
   {
    "id": "F139",
@@ -35499,7 +35462,7 @@
     "anchoredPct": 0,
     "overTextPct": 22.57378472222222
    },
-   "ms": 3982
+   "ms": 4403
   },
   {
    "id": "F140",
@@ -35704,7 +35667,7 @@
     "anchoredPct": 0,
     "overTextPct": 70.23696682464455
    },
-   "ms": 2394
+   "ms": 2929
   },
   {
    "id": "F141",
@@ -35947,7 +35910,7 @@
     "anchoredPct": 0,
     "overTextPct": 3.6064814814814814
    },
-   "ms": 7214
+   "ms": 8289
   },
   {
    "id": "F142",
@@ -36262,7 +36225,7 @@
     "anchoredPct": 0,
     "overTextPct": 0.6886574074074074
    },
-   "ms": 5781
+   "ms": 6759
   },
   {
    "id": "F143",
@@ -36470,7 +36433,7 @@
     "anchoredPct": 0,
     "overTextPct": 10.371248025276461
    },
-   "ms": 6494
+   "ms": 6101
   },
   {
    "id": "F144",
@@ -36738,7 +36701,7 @@
     "anchoredPct": 0,
     "overTextPct": 27.00631911532386
    },
-   "ms": 6654
+   "ms": 6089
   },
   {
    "id": "F145",
@@ -37021,7 +36984,7 @@
     "anchoredPct": 0,
     "overTextPct": 30.26658767772512
    },
-   "ms": 6007
+   "ms": 5951
   },
   {
    "id": "F146",
@@ -37441,7 +37404,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2186
+   "ms": 2181
   },
   {
    "id": "F147",
@@ -37903,7 +37866,7 @@
     "anchoredPct": 0,
     "overTextPct": 4.323553240740741
    },
-   "ms": 2178
+   "ms": 2570
   },
   {
    "id": "F148",
@@ -38213,7 +38176,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3280
+   "ms": 2822
   },
   {
    "id": "F149",
@@ -38565,7 +38528,7 @@
     "anchoredPct": 0,
     "overTextPct": 3.5792631172839506
    },
-   "ms": 3423
+   "ms": 3121
   },
   {
    "id": "F150",
@@ -38905,7 +38868,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 4369
+   "ms": 3595
   },
   {
    "id": "F151",
@@ -39282,7 +39245,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.6383680555555555
    },
-   "ms": 4919
+   "ms": 3587
   },
   {
    "id": "F152",
@@ -39565,7 +39528,7 @@
     "anchoredPct": 0,
     "overTextPct": 25.05529225908373
    },
-   "ms": 3377
+   "ms": 2817
   },
   {
    "id": "F153",
@@ -39813,7 +39776,7 @@
     "anchoredPct": 0,
     "overTextPct": 35.52922590837283
    },
-   "ms": 2792
+   "ms": 2934
   },
   {
    "id": "F154",
@@ -40091,7 +40054,7 @@
     "anchoredPct": 0,
     "overTextPct": 31.4218009478673
    },
-   "ms": 3785
+   "ms": 3960
   },
   {
    "id": "F155",
@@ -40437,7 +40400,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2114
+   "ms": 2407
   },
   {
    "id": "F156",
@@ -40820,7 +40783,7 @@
     "anchoredPct": 0,
     "overTextPct": 1.3046489197530864
    },
-   "ms": 2156
+   "ms": 2786
   },
   {
    "id": "F157",
@@ -41103,7 +41066,7 @@
     "anchoredPct": 0,
     "overTextPct": 23.781747478429942
    },
-   "ms": 2290
+   "ms": 2980
   },
   {
    "id": "F158",
@@ -41501,7 +41464,7 @@
     "anchoredPct": 0,
     "overTextPct": 1.6237847222222224
    },
-   "ms": 2469
+   "ms": 4155
   },
   {
    "id": "F159",
@@ -41721,7 +41684,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 8227
+   "ms": 9411
   },
   {
    "id": "F160",
@@ -42123,7 +42086,7 @@
     "anchoredPct": 0,
     "overTextPct": 1.3046489197530864
    },
-   "ms": 8538
+   "ms": 9134
   },
   {
    "id": "F161",
@@ -42443,7 +42406,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2507
+   "ms": 2378
   },
   {
    "id": "F162",
@@ -42800,7 +42763,7 @@
     "anchoredPct": 0,
     "overTextPct": 1.706098090277778
    },
-   "ms": 3111
+   "ms": 3141
   },
   {
    "id": "F163",
@@ -43095,7 +43058,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3332
+   "ms": 3261
   },
   {
    "id": "F164",
@@ -43427,7 +43390,7 @@
     "anchoredPct": 0,
     "overTextPct": 0.6397569444444444
    },
-   "ms": 3974
+   "ms": 3143
   },
   {
    "id": "F165",
@@ -43674,7 +43637,7 @@
     "anchoredPct": 0,
     "overTextPct": 17.867298578199055
    },
-   "ms": 4082
+   "ms": 3087
   },
   {
    "id": "F166",
@@ -43900,7 +43863,7 @@
     "anchoredPct": 0,
     "overTextPct": 12.527646129541864
    },
-   "ms": 2925
+   "ms": 2719
   },
   {
    "id": "F167",
@@ -44219,7 +44182,7 @@
     "anchoredPct": 0,
     "overTextPct": 0.6244791666666667
    },
-   "ms": 2985
+   "ms": 2656
   },
   {
    "id": "F168",
@@ -44552,7 +44515,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3290
+   "ms": 2273
   },
   {
    "id": "F169",
@@ -44941,7 +44904,7 @@
     "anchoredPct": 0,
     "overTextPct": 6.122935956790124
    },
-   "ms": 3264
+   "ms": 2257
   },
   {
    "id": "F170",
@@ -45245,7 +45208,7 @@
     "anchoredPct": 0,
     "overTextPct": 37.788309636650865
    },
-   "ms": 3199
+   "ms": 2610
   },
   {
    "id": "F171",
@@ -45492,7 +45455,7 @@
     "anchoredPct": 0,
     "overTextPct": 0.4961033950617284
    },
-   "ms": 3202
+   "ms": 2529
   },
   {
    "id": "F172",
@@ -45783,7 +45746,7 @@
     "anchoredPct": 0,
     "overTextPct": 6.606944444444444
    },
-   "ms": 4146
+   "ms": 2630
   },
   {
    "id": "F173",
@@ -46105,7 +46068,7 @@
     "anchoredPct": 0,
     "overTextPct": 1.3643373842592594
    },
-   "ms": 4195
+   "ms": 2783
   },
   {
    "id": "F174",
@@ -46471,7 +46434,7 @@
     "anchoredPct": 0,
     "overTextPct": 14.539445891203703
    },
-   "ms": 3468
+   "ms": 2589
   },
   {
    "id": "F175",
@@ -46672,7 +46635,7 @@
     "anchoredPct": 0,
     "overTextPct": 31.44747235387046
    },
-   "ms": 3634
+   "ms": 2589
   },
   {
    "id": "F176",
@@ -46948,7 +46911,7 @@
     "anchoredPct": 0,
     "overTextPct": 69.21011058451818
    },
-   "ms": 3639
+   "ms": 2330
   },
   {
    "id": "F177",
@@ -47259,7 +47222,7 @@
     "anchoredPct": 0,
     "overTextPct": 5.236361882716049
    },
-   "ms": 2270
+   "ms": 2375
   },
   {
    "id": "F178",
@@ -47509,7 +47472,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2433
+   "ms": 1924
   },
   {
    "id": "F179",
@@ -47749,7 +47712,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2450
+   "ms": 1869
   },
   {
    "id": "F180",
@@ -47984,7 +47947,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2443
+   "ms": 2200
   },
   {
    "id": "F181",
@@ -48188,7 +48151,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2484
+   "ms": 2318
   },
   {
    "id": "F182",
@@ -48367,7 +48330,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3375
+   "ms": 3168
   },
   {
    "id": "F183",
@@ -48634,7 +48597,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.0647087191358025
    },
-   "ms": 2397
+   "ms": 2105
   },
   {
    "id": "F184",
@@ -48926,7 +48889,7 @@
     "anchoredPct": 0,
     "overTextPct": 30.035861545138886
    },
-   "ms": 2566
+   "ms": 2305
   },
   {
    "id": "F185",
@@ -49203,7 +49166,7 @@
     "anchoredPct": 0,
     "overTextPct": 9.652208719135801
    },
-   "ms": 2808
+   "ms": 2582
   },
   {
    "id": "F186",
@@ -49546,7 +49509,7 @@
     "anchoredPct": 0,
     "overTextPct": 4.196899112654321
    },
-   "ms": 2496
+   "ms": 2625
   },
   {
    "id": "F187",
@@ -49894,7 +49857,7 @@
     "anchoredPct": 0,
     "overTextPct": 17.031439284336418
    },
-   "ms": 2598
+   "ms": 2825
   },
   {
    "id": "F188",
@@ -50070,7 +50033,7 @@
     "anchoredPct": 0,
     "overTextPct": 9.755134281200633
    },
-   "ms": 2675
+   "ms": 2896
   },
   {
    "id": "F189",
@@ -50273,7 +50236,7 @@
     "anchoredPct": 0,
     "overTextPct": 48.053663112164294
    },
-   "ms": 2728
+   "ms": 3180
   },
   {
    "id": "F190",
@@ -50464,7 +50427,7 @@
     "anchoredPct": 0,
     "overTextPct": 45.99995063191153
    },
-   "ms": 2315
+   "ms": 2926
   },
   {
    "id": "F191",
@@ -50650,7 +50613,7 @@
     "anchoredPct": 0,
     "overTextPct": 16.375148104265403
    },
-   "ms": 2484
+   "ms": 2792
   },
   {
    "id": "F192",
@@ -50846,7 +50809,7 @@
     "anchoredPct": 0,
     "overTextPct": 45.268315560821485
    },
-   "ms": 2241
+   "ms": 1969
   },
   {
    "id": "F193",
@@ -51148,7 +51111,7 @@
     "anchoredPct": 0,
     "overTextPct": 30.035861545138886
    },
-   "ms": 2450
+   "ms": 2830
   },
   {
    "id": "F194",
@@ -51450,7 +51413,7 @@
     "anchoredPct": 0,
     "overTextPct": 30.035861545138886
    },
-   "ms": 2999
+   "ms": 2764
   },
   {
    "id": "F195",
@@ -51772,7 +51735,7 @@
     "anchoredPct": 0,
     "overTextPct": 30.035861545138886
    },
-   "ms": 3487
+   "ms": 2460
   },
   {
    "id": "F196",
@@ -51985,7 +51948,7 @@
     "anchoredPct": 0,
     "overTextPct": 48.053663112164294
    },
-   "ms": 4487
+   "ms": 3391
   },
   {
    "id": "F197",
@@ -52302,7 +52265,7 @@
     "anchoredPct": 0,
     "overTextPct": 30.035861545138886
    },
-   "ms": 3821
+   "ms": 2527
   },
   {
    "id": "F198",
@@ -52585,7 +52548,7 @@
     "anchoredPct": 0,
     "overTextPct": 10.955582983699845
    },
-   "ms": 3932
+   "ms": 2743
   },
   {
    "id": "F199",
@@ -52862,7 +52825,7 @@
     "anchoredPct": 0,
     "overTextPct": 9.652208719135801
    },
-   "ms": 4269
+   "ms": 3055
   },
   {
    "id": "F200",
@@ -53139,7 +53102,7 @@
     "anchoredPct": 0,
     "overTextPct": 9.652208719135801
    },
-   "ms": 3861
+   "ms": 3159
   },
   {
    "id": "F201",
@@ -53416,7 +53379,7 @@
     "anchoredPct": 0,
     "overTextPct": 9.652208719135801
    },
-   "ms": 3750
+   "ms": 3001
   },
   {
    "id": "F202",
@@ -53675,7 +53638,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3721
+   "ms": 2449
   },
   {
    "id": "F203",
@@ -53984,7 +53947,7 @@
     "anchoredPct": 0,
     "overTextPct": 11.386372130594136
    },
-   "ms": 4214
+   "ms": 2749
   },
   {
    "id": "F204",
@@ -54181,7 +54144,7 @@
     "anchoredPct": 0,
     "overTextPct": 47.16889914859035
    },
-   "ms": 3952
+   "ms": 2324
   },
   {
    "id": "F205",
@@ -54372,7 +54335,7 @@
     "anchoredPct": 0,
     "overTextPct": 45.99995063191153
    },
-   "ms": 3884
+   "ms": 2428
   },
   {
    "id": "F206",
@@ -54563,7 +54526,7 @@
     "anchoredPct": 0,
     "overTextPct": 45.99995063191153
    },
-   "ms": 3362
+   "ms": 2386
   },
   {
    "id": "F207",
@@ -54754,7 +54717,7 @@
     "anchoredPct": 0,
     "overTextPct": 45.99995063191153
    },
-   "ms": 3072
+   "ms": 2380
   },
   {
    "id": "F208",
@@ -54912,7 +54875,7 @@
     "anchoredPct": 0,
     "overTextPct": 3.080568720379147
    },
-   "ms": 3743
+   "ms": 2405
   },
   {
    "id": "F209",
@@ -55184,7 +55147,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.0647087191358025
    },
-   "ms": 3467
+   "ms": 2439
   },
   {
    "id": "F210",
@@ -55456,7 +55419,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.0647087191358025
    },
-   "ms": 4002
+   "ms": 2945
   },
   {
    "id": "F211",
@@ -55729,7 +55692,7 @@
     "anchoredPct": 0,
     "overTextPct": 4.010194830246914
    },
-   "ms": 3855
+   "ms": 3084
   },
   {
    "id": "F212",
@@ -55910,7 +55873,7 @@
     "anchoredPct": 0,
     "overTextPct": 9.755134281200633
    },
-   "ms": 3377
+   "ms": 3704
   },
   {
    "id": "F213",
@@ -56148,7 +56111,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.525925925925926
    },
-   "ms": 2908
+   "ms": 3135
   },
   {
    "id": "F214",
@@ -56408,7 +56371,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 6132
+   "ms": 6751
   },
   {
    "id": "F215",
@@ -56611,7 +56574,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.669826224328594
    },
-   "ms": 3314
+   "ms": 3258
   },
   {
    "id": "F216",
@@ -56859,7 +56822,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.525925925925926
    },
-   "ms": 2772
+   "ms": 3261
   },
   {
    "id": "F217",
@@ -57128,7 +57091,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 6147
+   "ms": 6142
   },
   {
    "id": "F218",
@@ -57332,7 +57295,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.669826224328594
    },
-   "ms": 3052
+   "ms": 2847
   },
   {
    "id": "F219",
@@ -57570,7 +57533,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.525925925925926
    },
-   "ms": 1940
+   "ms": 2060
   },
   {
    "id": "F220",
@@ -57808,7 +57771,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.525925925925926
    },
-   "ms": 2497
+   "ms": 2679
   },
   {
    "id": "F221",
@@ -58068,7 +58031,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 5794
+   "ms": 5707
   },
   {
    "id": "F222",
@@ -58328,7 +58291,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 5904
+   "ms": 5352
   },
   {
    "id": "F223",
@@ -58356,12 +58319,8 @@
    "designPng": "../../frames/10-audio/F223-p-A-book-load-0.png",
    "builtPng": "img/F223-built.webp",
    "diffPng": "img/F223-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 0.46% > 0.25%",
-    "blocks 32.41% > 0.5%",
-    "one differing patch of 455 blocks > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -58516,13 +58475,13 @@
      780,
      1688
     ],
-    "strictPct": 0.46245656929610085,
-    "strictDiff": 1725,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 373008,
-    "coarsePct": 32.41330502477,
-    "cellsBad": 458,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 1413,
-    "largestCluster": 455,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -58531,7 +58490,7 @@
        676,
        1368
       ],
-      "meanDelta": 1.14,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -58540,7 +58499,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.669826224328594
    },
-   "ms": 3038
+   "ms": 2612
   },
   {
    "id": "F224",
@@ -58743,7 +58702,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.669826224328594
    },
-   "ms": 2901
+   "ms": 2933
   },
   {
    "id": "F225",
@@ -58947,7 +58906,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.669826224328594
    },
-   "ms": 2869
+   "ms": 2735
   },
   {
    "id": "F226",
@@ -58975,12 +58934,8 @@
    "designPng": "../../frames/10-audio/F226-p-A-book-play-27.png",
    "builtPng": "img/F226-built.webp",
    "diffPng": "img/F226-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 0.54% > 0.25%",
-    "blocks 32.34% > 0.5%",
-    "one differing patch of 455 blocks > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -59135,13 +59090,13 @@
      780,
      1688
     ],
-    "strictPct": 0.5415433449148543,
-    "strictDiff": 2020,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 373008,
-    "coarsePct": 32.34253361641897,
-    "cellsBad": 457,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 1413,
-    "largestCluster": 455,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -59150,7 +59105,7 @@
        676,
        1368
       ],
-      "meanDelta": 1.28,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -59159,7 +59114,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.669826224328594
    },
-   "ms": 2865
+   "ms": 2298
   },
   {
    "id": "F227",
@@ -59187,12 +59142,8 @@
    "designPng": "../../frames/10-audio/F227-p-A-book-play-55.png",
    "builtPng": "img/F227-built.webp",
    "diffPng": "img/F227-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 0.54% > 0.25%",
-    "blocks 32.34% > 0.5%",
-    "one differing patch of 455 blocks > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -59347,13 +59298,13 @@
      780,
      1688
     ],
-    "strictPct": 0.5415433449148543,
-    "strictDiff": 2020,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 373008,
-    "coarsePct": 32.34253361641897,
-    "cellsBad": 457,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 1413,
-    "largestCluster": 455,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -59362,7 +59313,7 @@
        676,
        1368
       ],
-      "meanDelta": 1.28,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -59371,7 +59322,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.669826224328594
    },
-   "ms": 3011
+   "ms": 2437
   },
   {
    "id": "F228",
@@ -59679,7 +59630,7 @@
     "anchoredPct": 0,
     "overTextPct": 3.3834394290123457
    },
-   "ms": 3470
+   "ms": 2709
   },
   {
    "id": "F229",
@@ -60008,7 +59959,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 7247
+   "ms": 5835
   },
   {
    "id": "F230",
@@ -60326,7 +60277,7 @@
     "anchoredPct": 0,
     "overTextPct": 3.3834394290123457
    },
-   "ms": 1868
+   "ms": 1734
   },
   {
    "id": "F231",
@@ -60586,7 +60537,7 @@
     "anchoredPct": 0,
     "overTextPct": 7.237019990278284
    },
-   "ms": 2382
+   "ms": 2882
   },
   {
    "id": "F232",
@@ -60847,7 +60798,7 @@
     "anchoredPct": 0,
     "overTextPct": 7.237019990278284
    },
-   "ms": 3041
+   "ms": 2989
   },
   {
    "id": "F233",
@@ -60860,31 +60811,208 @@
    "slice": "S5",
    "judgedIn": "S5",
    "ownerSample": true,
-   "fixtureChanged": null,
-   "flowAreaPct": null,
-   "acceptedAreaPct": null,
-   "anchoredAreaPct": null,
+   "fixtureChanged": "The frame is the margin reader scrolled away from the voice, the spoken word (\"gone?\", paragraph 2) washed half under the ribbon so the ribbon offers \"back to the voice\". Since the owner's ruling of 10 Dec 2026 made the margin reader's text 744px wide (was 620px), the paragraphs are shorter, and the step's scroll (paragraph 0 at -129px) left the word whole in view (its top at 711px, the ribbon at 842px), so the link never came. The step now puts paragraph 0 at 30px, which stands the word (top 838px) half under the ribbon's top edge, where the picture draws it, so the ribbon offers the link after its 500 ms (R-139). UPDATES.md update 9.",
+   "flowAreaPct": 45.1,
+   "acceptedAreaPct": 0,
+   "anchoredAreaPct": 0,
    "anchored": 0,
-   "overText": [],
-   "overTextAreaPct": null,
+   "overText": [
+    "nr-ribbon"
+   ],
+   "overTextAreaPct": 2.5,
    "viewport": "1440×900@1",
    "kind": "pixel",
    "source": "http://127.0.0.1:3411/reader?state=F233",
    "designPng": "../../frames/10-audio/F233-end-m-book-browse.png",
-   "builtPng": "img/F233-built.png",
-   "diffPng": "",
-   "verdict": "fail",
-   "reasons": [
-    "step 4 (wait): page.waitForSelector: Timeout 10000ms exceeded."
+   "builtPng": "img/F233-built.webp",
+   "diffPng": "img/F233-diff.webp",
+   "verdict": "pass",
+   "reasons": [],
+   "assertions": [
+    {
+     "name": "new reader is on",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the fixture theme",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "top bar",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "back arrow",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "edition in the top bar [owner round 1, 9 Dec 2026] [no all caps, owner ruling 10 Dec 2026]",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "text region [owner ruling 10 Dec 2026: notes closer to the text]",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "audio ribbon [owner ruling 10 Dec 2026: notes closer to the text]",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "no notebook button (rule 9.1, § 14)",
+     "ok": true,
+     "message": "absent, as required"
+    },
+    {
+     "name": "the bar is lit",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "Aa in the header",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "t in the header, with its name (rule 17.2)",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the header play control draws ■ while the ribbon is up (rule 13.4)",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the ribbon carries skip back",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the ribbon carries skip forward",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the play / pause disc",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the speed chip",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the audio-settings icon, named (rule 13.3, 17.2)",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "no Talk icon on the ribbon (N-41)",
+     "ok": true,
+     "message": "absent, as required"
+    },
+    {
+     "name": "no paragraph play buttons (rule 13.6)",
+     "ok": true,
+     "message": "absent, as required"
+    },
+    {
+     "name": "\"back to the voice\" in the ribbon (R-139; the ↓ is an icon) [no all caps, owner ruling 10 Dec 2026]",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the label gives way to the link",
+     "ok": true,
+     "message": "absent, as required"
+    },
+    {
+     "name": "the time gives way to the link",
+     "ok": true,
+     "message": "absent, as required"
+    },
+    {
+     "name": "the voice plays on: the disc shows pause",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "no \"Listen from here\" pill (N-44)",
+     "ok": true,
+     "message": "absent, as required"
+    },
+    {
+     "name": "one spoken word",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the spoken word carries the wash (rule 13.5)",
+     "ok": true,
+     "message": "ok"
+    }
    ],
-   "assertions": [],
    "accepted": [],
    "errata": [
     "■ in the header while the ribbon is up, as F219 draws it (phone: F223): a filled square in the colour and place of ▶ (`../tokens/measurements.md`, \"Header: stop ■\"). ■ stops narration and closes the ribbon. Pause is on the ribbon only (rule 13.4)",
     "Opacity 1 (rule 2.3)"
    ],
-   "metrics": null,
-   "ms": 12297
+   "metrics": {
+    "width": 1440,
+    "height": 900,
+    "sizeMismatch": false,
+    "builtSize": [
+     1440,
+     900
+    ],
+    "strictPct": 0,
+    "strictDiff": 0,
+    "strictTotal": 711216,
+    "coarsePct": 0,
+    "cellsBad": 0,
+    "cells": 11133,
+    "largestCluster": 0,
+    "flow": [
+     {
+      "rect": [
+       200,
+       56,
+       744,
+       830
+      ],
+      "meanDelta": 0,
+      "ok": true
+     }
+    ],
+    "maskedPct": 0,
+    "flowPct": 45.12222222222223,
+    "anchoredPct": 0,
+    "overTextPct": 2.525925925925926
+   },
+   "ms": 3400
   },
   {
    "id": "F234",
@@ -60912,12 +61040,8 @@
    "designPng": "../../frames/10-audio/F234-end-m-book-follow.png",
    "builtPng": "img/F234-built.webp",
    "diffPng": "img/F234-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 0.66% > 0.25%",
-    "blocks 5.99% > 0.5%",
-    "one differing patch of 630 blocks > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -61068,13 +61192,13 @@
      1440,
      900
     ],
-    "strictPct": 0.6597151920091786,
-    "strictDiff": 4692,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 711216,
-    "coarsePct": 5.991197341237762,
-    "cellsBad": 667,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 11133,
-    "largestCluster": 630,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -61083,7 +61207,7 @@
        744,
        830
       ],
-      "meanDelta": 3.58,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -61092,7 +61216,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.525925925925926
    },
-   "ms": 2403
+   "ms": 2726
   },
   {
    "id": "F235",
@@ -61358,7 +61482,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.525925925925926
    },
-   "ms": 2795
+   "ms": 3121
   },
   {
    "id": "F236",
@@ -61371,24 +61495,175 @@
    "slice": "S5",
    "judgedIn": "S5",
    "ownerSample": false,
-   "fixtureChanged": "Owner ruling 9 Dec 2026 (owner round 1, item 5): the margin reader's top bar now hides on a downward scroll (DESIGN-RULES 6.8, MOTION M-09). The fixture scrolls with the wheel first, so the bar is out of the window when the step reaches for its control; a focus step on that control brings the bar back first, as keyboard focus does for a reader (R-061). Nothing else in the fixture changes.",
-   "flowAreaPct": null,
-   "acceptedAreaPct": null,
-   "anchoredAreaPct": null,
+   "fixtureChanged": "The frame is the margin reader at the top of chapter 2 with the narration on its title. state.scroll named paragraph 0 without a chapter; the margin reader lays out chapter 1 above chapter 2, so the first paragraph 0 on the page was chapter 1's, already at the scroll's top (352px), and the wheel could not bring it to 470px. The scroll now names chapter 2 (STATE-PAGE.md § 3), as F039, F052 and F291 do. UPDATES.md update 9.",
+   "flowAreaPct": 41.8,
+   "acceptedAreaPct": 0,
+   "anchoredAreaPct": 0,
    "anchored": 0,
-   "overText": [],
-   "overTextAreaPct": null,
+   "overText": [
+    "nr-ribbon"
+   ],
+   "overTextAreaPct": 2.5,
    "viewport": "1440×900@1",
    "kind": "pixel",
    "source": "http://127.0.0.1:3411/reader?state=F236",
    "designPng": "../../frames/10-audio/F236-end-m-book-title.png",
-   "builtPng": "img/F236-built.png",
-   "diffPng": "",
-   "verdict": "fail",
-   "reasons": [
-    "scroll: the page stops with paragraph 0 at 352px, wanted 470px"
+   "builtPng": "img/F236-built.webp",
+   "diffPng": "img/F236-diff.webp",
+   "verdict": "pass",
+   "reasons": [],
+   "assertions": [
+    {
+     "name": "new reader is on",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the fixture theme",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "top bar",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "back arrow",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "edition in the top bar [owner round 1, 9 Dec 2026] [no all caps, owner ruling 10 Dec 2026]",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "text region [owner ruling 10 Dec 2026: notes closer to the text]",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "chapter 2’s sheet starts with \"CHAPTER 2.\" (ERRATA, rule 6.3): no book title, so its height is not the frame’s (index 1: the margin reader lays out chapter 1 above chapter 2, COMPARE.md § 6 \"index\") [owner ruling 10 Dec 2026: notes closer to the text] (y: where production's follow puts the spoken title when play starts, R-139)",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "drawn initial (index 1: the margin reader lays out chapter 1 above chapter 2, COMPARE.md § 6 \"index\") [owner ruling 10 Dec 2026: notes closer to the text] (y: where production's follow puts the spoken title when play starts, R-139)",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "primer line (erratum: \"⁂ primer · summary\", rule 8.2) (index 1: the margin reader lays out chapter 1 above chapter 2, COMPARE.md § 6 \"index\") [no all caps, owner ruling 10 Dec 2026] [owner ruling 10 Dec 2026: notes closer to the text]",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "audio ribbon [owner ruling 10 Dec 2026: notes closer to the text]",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "no notebook button (rule 9.1, § 14)",
+     "ok": true,
+     "message": "absent, as required"
+    },
+    {
+     "name": "the bar is lit",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "Aa in the header",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "t in the header, with its name (rule 17.2)",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the header play control draws ■ while the ribbon is up (rule 13.4)",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the ribbon carries skip back",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the ribbon carries skip forward",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the play / pause disc",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the speed chip",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the audio-settings icon, named (rule 13.3, 17.2)",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "no Talk icon on the ribbon (N-41)",
+     "ok": true,
+     "message": "absent, as required"
+    },
+    {
+     "name": "no paragraph play buttons (rule 13.6)",
+     "ok": true,
+     "message": "absent, as required"
+    },
+    {
+     "name": "\"ai narration · {chapter}\" on the ribbon (rule 13.1) [no all caps, owner ruling 10 Dec 2026]",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the chapter time, elapsed / total (N-41, DATA.md § 4) [owner ruling 10 Dec 2026: notes closer to the text]",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the disc shows pause",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "one spoken word",
+     "ok": true,
+     "message": "ok"
+    },
+    {
+     "name": "the spoken word carries the wash (rule 13.5)",
+     "ok": true,
+     "message": "ok"
+    }
    ],
-   "assertions": [],
    "accepted": [],
    "errata": [
     "■ in the header while the ribbon is up, as F219 draws it (phone: F223): a filled square in the colour and place of ▶ (`../tokens/measurements.md`, \"Header: stop ■\"). ■ stops narration and closes the ribbon. Pause is on the ribbon only (rule 13.4)",
@@ -61396,8 +61671,49 @@
     "Chapter 2's sheet starts with \"CHAPTER 2.\" (rule 6.3)",
     "Opacity 1 (rule 2.3)"
    ],
-   "metrics": null,
-   "ms": 2018
+   "metrics": {
+    "width": 1440,
+    "height": 900,
+    "sizeMismatch": false,
+    "builtSize": [
+     1440,
+     900
+    ],
+    "strictPct": 0,
+    "strictDiff": 0,
+    "strictTotal": 754368,
+    "coarsePct": 0,
+    "cellsBad": 0,
+    "cells": 11691,
+    "largestCluster": 0,
+    "flow": [
+     {
+      "rect": [
+       200,
+       77,
+       744,
+       139
+      ],
+      "meanDelta": 0,
+      "ok": true
+     },
+     {
+      "rect": [
+       200,
+       253,
+       744,
+       633
+      ],
+      "meanDelta": 0,
+      "ok": true
+     }
+    ],
+    "maskedPct": 0,
+    "flowPct": 41.79259259259259,
+    "anchoredPct": 0,
+    "overTextPct": 2.525925925925926
+   },
+   "ms": 3100
   },
   {
    "id": "F237",
@@ -61423,12 +61739,8 @@
    "designPng": "../../frames/10-audio/F237-end-m-book-end.png",
    "builtPng": "img/F237-built.webp",
    "diffPng": "img/F237-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 0.65% > 0.25%",
-    "blocks 5.65% > 0.5%",
-    "one differing patch of 803 blocks > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -61599,13 +61911,13 @@
      1440,
      900
     ],
-    "strictPct": 0.6525915432829449,
-    "strictDiff": 6726,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 1030660,
-    "coarsePct": 5.653950953678474,
-    "cellsBad": 913,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 16148,
-    "largestCluster": 803,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -61614,7 +61926,7 @@
        744,
        350
       ],
-      "meanDelta": 1.99,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -61623,7 +61935,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2036
+   "ms": 2712
   },
   {
    "id": "F238",
@@ -61943,7 +62255,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 6195
+   "ms": 5978
   },
   {
    "id": "F239",
@@ -62203,7 +62515,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 6518
+   "ms": 5847
   },
   {
    "id": "F240",
@@ -62461,7 +62773,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 6551
+   "ms": 6029
   },
   {
    "id": "F241",
@@ -62734,7 +63046,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 6651
+   "ms": 6165
   },
   {
    "id": "F242",
@@ -62992,7 +63304,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 6014
+   "ms": 5570
   },
   {
    "id": "F243",
@@ -63202,7 +63514,7 @@
     "anchoredPct": 0,
     "overTextPct": 5.339652569184747
    },
-   "ms": 2883
+   "ms": 2754
   },
   {
    "id": "F244",
@@ -63406,7 +63718,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.669826224328594
    },
-   "ms": 3315
+   "ms": 2569
   },
   {
    "id": "F245",
@@ -63434,13 +63746,8 @@
    "designPng": "../../frames/10-audio/F245-end-p-book-rest.png",
    "builtPng": "img/F245-built.webp",
    "diffPng": "img/F245-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 0.65% > 0.25%",
-    "blocks 41.61% > 0.5%",
-    "one differing patch of 422 blocks > 6",
-    "text region 1 mean colour off by 8.56 > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -63610,13 +63917,13 @@
      780,
      1688
     ],
-    "strictPct": 0.6472706094138826,
-    "strictDiff": 1956,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 302192,
-    "coarsePct": 41.60942100098136,
-    "cellsBad": 424,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 1019,
-    "largestCluster": 422,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -63625,8 +63932,8 @@
        676,
        1368
       ],
-      "meanDelta": 8.56,
-      "ok": false
+      "meanDelta": 0,
+      "ok": true
      }
     ],
     "maskedPct": 9.481103414752704,
@@ -63634,7 +63941,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.669826224328594
    },
-   "ms": 3012
+   "ms": 2409
   },
   {
    "id": "F246",
@@ -63850,7 +64157,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.669826224328594
    },
-   "ms": 3111
+   "ms": 3037
   },
   {
    "id": "F247",
@@ -63878,12 +64185,8 @@
    "designPng": "../../frames/10-audio/F247-end-p-book-end.png",
    "builtPng": "img/F247-built.webp",
    "diffPng": "img/F247-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 0.63% > 0.25%",
-    "blocks 50.24% > 0.5%",
-    "one differing patch of 426 blocks > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -64057,13 +64360,13 @@
      780,
      1688
     ],
-    "strictPct": 0.6346908132622419,
-    "strictDiff": 1657,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 261072,
-    "coarsePct": 50.235849056603776,
-    "cellsBad": 426,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 848,
-    "largestCluster": 426,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -64072,7 +64375,7 @@
        676,
        1368
       ],
-      "meanDelta": 2.16,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -64081,7 +64384,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.669826224328594
    },
-   "ms": 2486
+   "ms": 2279
   },
   {
    "id": "F248",
@@ -64346,7 +64649,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 6710
+   "ms": 6530
   },
   {
    "id": "F249",
@@ -64554,7 +64857,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.669826224328594
    },
-   "ms": 3122
+   "ms": 2945
   },
   {
    "id": "F250",
@@ -64943,7 +65246,7 @@
     "anchoredPct": 0,
     "overTextPct": 6.122935956790124
    },
-   "ms": 3273
+   "ms": 2212
   },
   {
    "id": "F251",
@@ -65247,7 +65550,7 @@
     "anchoredPct": 0,
     "overTextPct": 37.788309636650865
    },
-   "ms": 3559
+   "ms": 2625
   },
   {
    "id": "F252",
@@ -65603,7 +65906,7 @@
     "anchoredPct": 7.779320987654321,
     "overTextPct": 4.456356095679012
    },
-   "ms": 3524
+   "ms": 2863
   },
   {
    "id": "F253",
@@ -65807,7 +66110,7 @@
     "anchoredPct": 12.108024691358024,
     "overTextPct": 0
    },
-   "ms": 4635
+   "ms": 3064
   },
   {
    "id": "F254",
@@ -65988,7 +66291,7 @@
     "anchoredPct": 0,
     "overTextPct": 15.807168246445496
    },
-   "ms": 4681
+   "ms": 3155
   },
   {
    "id": "F255",
@@ -66315,7 +66618,7 @@
     "anchoredPct": 8.788580246913579,
     "overTextPct": 6.682002314814815
    },
-   "ms": 24679
+   "ms": 23574
   },
   {
    "id": "F256",
@@ -66618,7 +66921,7 @@
     "anchoredPct": 0,
     "overTextPct": 30.507447193287035
    },
-   "ms": 3477
+   "ms": 2820
   },
   {
    "id": "F257",
@@ -66832,7 +67135,7 @@
     "anchoredPct": 0,
     "overTextPct": 50.287075434439174
    },
-   "ms": 2627
+   "ms": 3111
   },
   {
    "id": "F258",
@@ -67120,7 +67423,7 @@
     "anchoredPct": 0,
     "overTextPct": 11.03136604214892
    },
-   "ms": 2705
+   "ms": 1921
   },
   {
    "id": "F259",
@@ -67393,7 +67696,7 @@
     "anchoredPct": 0,
     "overTextPct": 6.381124614197531
    },
-   "ms": 2259
+   "ms": 1839
   },
   {
    "id": "F260",
@@ -67596,7 +67899,7 @@
     "anchoredPct": 0,
     "overTextPct": 47.76565965260056
    },
-   "ms": 2039
+   "ms": 2195
   },
   {
    "id": "F261",
@@ -67783,7 +68086,7 @@
     "anchoredPct": 0,
     "overTextPct": 49.964587890387655
    },
-   "ms": 2136
+   "ms": 2152
   },
   {
    "id": "F262",
@@ -68048,7 +68351,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 5839
+   "ms": 5368
   },
   {
    "id": "F263",
@@ -68308,7 +68611,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 6458
+   "ms": 5745
   },
   {
    "id": "F264",
@@ -68578,7 +68881,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 6733
+   "ms": 6057
   },
   {
    "id": "F265",
@@ -68816,7 +69119,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.525925925925926
    },
-   "ms": 3763
+   "ms": 2456
   },
   {
    "id": "F266",
@@ -68844,12 +69147,8 @@
    "designPng": "../../frames/11-wrong/F266-n8-p-unch.png",
    "builtPng": "img/F266-built.webp",
    "diffPng": "img/F266-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 0.77% > 0.25%",
-    "blocks 33.40% > 0.5%",
-    "one differing patch of 455 blocks > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -69005,13 +69304,13 @@
      780,
      1688
     ],
-    "strictPct": 0.7707609488268349,
-    "strictDiff": 2875,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 373008,
-    "coarsePct": 33.40410474168436,
-    "cellsBad": 472,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 1413,
-    "largestCluster": 455,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -69020,7 +69319,7 @@
        676,
        1368
       ],
-      "meanDelta": 2.54,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -69029,7 +69328,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.669826224328594
    },
-   "ms": 3375
+   "ms": 2755
   },
   {
    "id": "F267",
@@ -69238,7 +69537,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.669826224328594
    },
-   "ms": 3373
+   "ms": 3531
   },
   {
    "id": "F268",
@@ -69584,7 +69883,7 @@
     "anchoredPct": 3.242283950617284,
     "overTextPct": 2.883516589506173
    },
-   "ms": 3316
+   "ms": 2814
   },
   {
    "id": "F269",
@@ -69765,7 +70064,7 @@
     "anchoredPct": 0,
     "overTextPct": 13.015402843601894
    },
-   "ms": 3184
+   "ms": 2587
   },
   {
    "id": "F270",
@@ -69974,7 +70273,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.669826224328594
    },
-   "ms": 2396
+   "ms": 2471
   },
   {
    "id": "F271",
@@ -70195,7 +70494,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2270
+   "ms": 2879
   },
   {
    "id": "F272",
@@ -70420,7 +70719,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3071
+   "ms": 3409
   },
   {
    "id": "F273",
@@ -70628,7 +70927,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 8437
+   "ms": 8264
   },
   {
    "id": "F274",
@@ -70784,7 +71083,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 1913
+   "ms": 2068
   },
   {
    "id": "F275",
@@ -71121,7 +71420,7 @@
     "anchoredPct": 9.162037037037036,
     "overTextPct": 7.265412808641976
    },
-   "ms": 2631
+   "ms": 2555
   },
   {
    "id": "F276",
@@ -71330,7 +71629,7 @@
     "anchoredPct": 12.108024691358024,
     "overTextPct": 0
    },
-   "ms": 3016
+   "ms": 3229
   },
   {
    "id": "F277",
@@ -71516,7 +71815,7 @@
     "anchoredPct": 0,
     "overTextPct": 16.3141785150079
    },
-   "ms": 2482
+   "ms": 2996
   },
   {
    "id": "F278",
@@ -71814,7 +72113,7 @@
     "anchoredPct": 0,
     "overTextPct": 30.039561631944444
    },
-   "ms": 2498
+   "ms": 2745
   },
   {
    "id": "F279",
@@ -72087,7 +72386,7 @@
     "anchoredPct": 0,
     "overTextPct": 6.381124614197531
    },
-   "ms": 2658
+   "ms": 2466
   },
   {
    "id": "F280",
@@ -72274,7 +72573,7 @@
     "anchoredPct": 0,
     "overTextPct": 49.964587890387655
    },
-   "ms": 2800
+   "ms": 2610
   },
   {
    "id": "F281",
@@ -72530,7 +72829,7 @@
     "anchoredPct": 0,
     "overTextPct": 10.42789351851852
    },
-   "ms": 2391
+   "ms": 2642
   },
   {
    "id": "F282",
@@ -72741,7 +73040,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2619
+   "ms": 2725
   },
   {
    "id": "F283",
@@ -72924,7 +73223,7 @@
     "anchoredPct": 0,
     "overTextPct": 20.31891785150079
    },
-   "ms": 2691
+   "ms": 2664
   },
   {
    "id": "F284",
@@ -73221,7 +73520,7 @@
     "anchoredPct": 0,
     "overTextPct": 30.035861545138886
    },
-   "ms": 2658
+   "ms": 2452
   },
   {
    "id": "F285",
@@ -73524,7 +73823,7 @@
     "anchoredPct": 0,
     "overTextPct": 30.749978298611115
    },
-   "ms": 2694
+   "ms": 2681
   },
   {
    "id": "F286",
@@ -73738,7 +74037,7 @@
     "anchoredPct": 0,
     "overTextPct": 54.36722452606635
    },
-   "ms": 3673
+   "ms": 3286
   },
   {
    "id": "F287",
@@ -73975,7 +74274,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3852
+   "ms": 2885
   },
   {
    "id": "F288",
@@ -74191,7 +74490,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3749
+   "ms": 2679
   },
   {
    "id": "F289",
@@ -74437,7 +74736,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3674
+   "ms": 3031
   },
   {
    "id": "F290",
@@ -74678,7 +74977,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 5340
+   "ms": 4817
   },
   {
    "id": "F291",
@@ -74824,7 +75123,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3152
+   "ms": 2266
   },
   {
    "id": "F292",
@@ -75000,7 +75299,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3183
+   "ms": 2345
   },
   {
    "id": "F293",
@@ -75260,7 +75559,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.3922260802469135
    },
-   "ms": 3431
+   "ms": 3108
   },
   {
    "id": "F294",
@@ -75484,7 +75783,7 @@
     "anchoredPct": 0,
     "overTextPct": 21.563981042654028
    },
-   "ms": 3828
+   "ms": 3222
   },
   {
    "id": "F295",
@@ -75806,7 +76105,7 @@
     "anchoredPct": 0,
     "overTextPct": 0.38804358965084873
    },
-   "ms": 3200
+   "ms": 2813
   },
   {
    "id": "F296",
@@ -76075,7 +76374,7 @@
     "anchoredPct": 5.978703703703704,
     "overTextPct": 4.839506172839506
    },
-   "ms": 3444
+   "ms": 2479
   },
   {
    "id": "F297",
@@ -76225,7 +76524,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3171
+   "ms": 2562
   },
   {
    "id": "F298",
@@ -76421,7 +76720,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 32648
+   "ms": 32068
   },
   {
    "id": "F299",
@@ -76579,7 +76878,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 32414
+   "ms": 31979
   },
   {
    "id": "F300",
@@ -76795,7 +77094,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 33972
+   "ms": 33497
   },
   {
    "id": "F301",
@@ -77036,7 +77335,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2146
+   "ms": 2075
   },
   {
    "id": "F302",
@@ -77062,12 +77361,8 @@
    "designPng": "../../frames/15-end/F302-end-mr.png",
    "builtPng": "img/F302-built.webp",
    "diffPng": "img/F302-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 0.93% > 0.25%",
-    "blocks 16.49% > 0.5%",
-    "one differing patch of 965 blocks > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -77198,13 +77493,13 @@
      1440,
      900
     ],
-    "strictPct": 0.9255395414031821,
-    "strictDiff": 6920,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 747672,
-    "coarsePct": 16.491318107946284,
-    "cellsBad": 1928,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 11691,
-    "largestCluster": 965,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -77213,7 +77508,7 @@
        744,
        737
       ],
-      "meanDelta": 2.3,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -77222,7 +77517,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 1905
+   "ms": 2061
   },
   {
    "id": "F303",
@@ -77248,12 +77543,8 @@
    "designPng": "../../frames/15-end/F303-end-p.png",
    "builtPng": "img/F303-built.webp",
    "diffPng": "img/F303-diff.webp",
-   "verdict": "fail",
-   "reasons": [
-    "pixels 1.32% > 0.25%",
-    "blocks 45.21% > 0.5%",
-    "one differing patch of 455 blocks > 6"
-   ],
+   "verdict": "pass",
+   "reasons": [],
    "assertions": [
     {
      "name": "new reader is on",
@@ -77378,13 +77669,13 @@
      780,
      1688
     ],
-    "strictPct": 1.324824777419966,
-    "strictDiff": 4476,
+    "strictPct": 0,
+    "strictDiff": 0,
     "strictTotal": 337856,
-    "coarsePct": 45.20547945205479,
-    "cellsBad": 561,
+    "coarsePct": 0,
+    "cellsBad": 0,
     "cells": 1241,
-    "largestCluster": 455,
+    "largestCluster": 0,
     "flow": [
      {
       "rect": [
@@ -77393,7 +77684,7 @@
        676,
        1368
       ],
-      "meanDelta": 0.19,
+      "meanDelta": 0,
       "ok": true
      }
     ],
@@ -77402,7 +77693,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 1650
+   "ms": 1416
   },
   {
    "id": "F304",
@@ -77661,7 +77952,7 @@
     "anchoredPct": 0.3171296296296296,
     "overTextPct": 0
    },
-   "ms": 2546
+   "ms": 2336
   },
   {
    "id": "F305",
@@ -77904,7 +78195,7 @@
     "anchoredPct": 0.06481481481481481,
     "overTextPct": 0
    },
-   "ms": 2331
+   "ms": 2313
   },
   {
    "id": "F306",
@@ -78041,7 +78332,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2930
+   "ms": 2627
   },
   {
    "id": "F307",
@@ -78207,7 +78498,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2276
+   "ms": 1884
   },
   {
    "id": "F308",
@@ -78364,7 +78655,7 @@
     "anchoredPct": 0,
     "overTextPct": 10.371248025276461
    },
-   "ms": 2616
+   "ms": 2660
   },
   {
    "id": "F309",
@@ -78522,7 +78813,7 @@
     "anchoredPct": 0,
     "overTextPct": 48.053663112164294
    },
-   "ms": 2733
+   "ms": 2615
   },
   {
    "id": "F310",
@@ -78669,7 +78960,7 @@
     "anchoredPct": 0,
     "overTextPct": 10.884676145339652
    },
-   "ms": 2667
+   "ms": 2422
   },
   {
    "id": "F311",
@@ -78950,7 +79241,7 @@
     "anchoredPct": 0,
     "overTextPct": 22.57378472222222
    },
-   "ms": 3377
+   "ms": 2596
   },
   {
    "id": "F312",
@@ -79161,7 +79452,7 @@
     "anchoredPct": 0,
     "overTextPct": 70.23696682464455
    },
-   "ms": 2317
+   "ms": 1945
   },
   {
    "id": "F313",
@@ -79427,7 +79718,7 @@
     "anchoredPct": 0,
     "overTextPct": 22.57378472222222
    },
-   "ms": 4826
+   "ms": 3266
   },
   {
    "id": "F314",
@@ -79623,7 +79914,7 @@
     "anchoredPct": 0,
     "overTextPct": 70.23696682464455
    },
-   "ms": 5115
+   "ms": 2497
   },
   {
    "id": "F315",
@@ -79890,7 +80181,7 @@
     "anchoredPct": 0,
     "overTextPct": 2.0647087191358025
    },
-   "ms": 3037
+   "ms": 2711
   },
   {
    "id": "F316",
@@ -80118,7 +80409,7 @@
     "anchoredPct": 0.3171296296296296,
     "overTextPct": 0
    },
-   "ms": 4544
+   "ms": 3182
   },
   {
    "id": "F317",
@@ -80346,7 +80637,7 @@
     "anchoredPct": 0.3171296296296296,
     "overTextPct": 0
    },
-   "ms": 4443
+   "ms": 2626
   },
   {
    "id": "F318",
@@ -80574,7 +80865,7 @@
     "anchoredPct": 0.3171296296296296,
     "overTextPct": 0
    },
-   "ms": 3459
+   "ms": 2436
   },
   {
    "id": "F319",
@@ -80802,7 +81093,7 @@
     "anchoredPct": 0.3171296296296296,
     "overTextPct": 0
    },
-   "ms": 3599
+   "ms": 2109
   },
   {
    "id": "F320",
@@ -81030,7 +81321,7 @@
     "anchoredPct": 0.3171296296296296,
     "overTextPct": 0
    },
-   "ms": 3469
+   "ms": 2403
   },
   {
    "id": "F321",
@@ -81179,7 +81470,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 4309
+   "ms": 2977
   },
   {
    "id": "F322",
@@ -81333,7 +81624,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3534
+   "ms": 3585
   },
   {
    "id": "F323",
@@ -81553,7 +81844,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3247
+   "ms": 3087
   },
   {
    "id": "F324",
@@ -81803,7 +82094,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3076
+   "ms": 3214
   },
   {
    "id": "F325",
@@ -82023,7 +82314,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3102
+   "ms": 3502
   },
   {
    "id": "F326",
@@ -82374,7 +82665,7 @@
     "anchoredPct": 0,
     "overTextPct": 4.323553240740741
    },
-   "ms": 4196
+   "ms": 3527
   },
   {
    "id": "F327",
@@ -82619,7 +82910,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3520
+   "ms": 2652
   },
   {
    "id": "F328",
@@ -82905,7 +83196,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3310
+   "ms": 3019
   },
   {
    "id": "F329",
@@ -83106,7 +83397,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3237
+   "ms": 2883
   },
   {
    "id": "F330",
@@ -83269,7 +83560,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 1682
+   "ms": 1335
   },
   {
    "id": "F331",
@@ -83427,7 +83718,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 1323
+   "ms": 1082
   },
   {
    "id": "F332",
@@ -83655,7 +83946,7 @@
     "anchoredPct": 3.7037037037037033,
     "overTextPct": 0
    },
-   "ms": 3477
+   "ms": 1620
   },
   {
    "id": "F333",
@@ -83795,7 +84086,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3906
+   "ms": 1770
   },
   {
    "id": "F334",
@@ -83922,7 +84213,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 1835
+   "ms": 1028
   },
   {
    "id": "F335",
@@ -84099,7 +84390,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2650
+   "ms": 2280
   },
   {
    "id": "F336",
@@ -84316,7 +84607,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3139
+   "ms": 2922
   },
   {
    "id": "F337",
@@ -84507,7 +84798,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3016
+   "ms": 2869
   },
   {
    "id": "F338",
@@ -84707,7 +84998,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 2619
+   "ms": 2680
   },
   {
    "id": "F339",
@@ -84929,7 +85220,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3331
+   "ms": 2966
   },
   {
    "id": "F340",
@@ -85100,7 +85391,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3994
+   "ms": 3567
   },
   {
    "id": "F341",
@@ -85263,7 +85554,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 4052
+   "ms": 4123
   },
   {
    "id": "F342",
@@ -85493,7 +85784,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3427
+   "ms": 3576
   },
   {
    "id": "F343",
@@ -85726,7 +86017,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 4549
+   "ms": 4516
   },
   {
    "id": "F344",
@@ -85887,7 +86178,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 4262
+   "ms": 2393
   },
   {
    "id": "F345",
@@ -86045,7 +86336,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3262
+   "ms": 3286
   },
   {
    "id": "F346",
@@ -86097,7 +86388,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 982
+   "ms": 1012
   },
   {
    "id": "F347",
@@ -86297,7 +86588,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3814
+   "ms": 2847
   },
   {
    "id": "F348",
@@ -86533,7 +86824,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3543
+   "ms": 2900
   },
   {
    "id": "F349",
@@ -86759,7 +87050,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 3378
+   "ms": 3291
   },
   {
    "id": "F350",
@@ -86813,7 +87104,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 838
+   "ms": 874
   },
   {
    "id": "F351",
@@ -86867,7 +87158,7 @@
     "anchoredPct": 0,
     "overTextPct": 0
    },
-   "ms": 724
+   "ms": 963
   }
  ]
 }
