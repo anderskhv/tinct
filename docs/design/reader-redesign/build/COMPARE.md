@@ -202,7 +202,7 @@ Console line: `12/41 F113 pass   px 0.02% blk 0.00% flow 21.4% accepted 0.4% anc
 | `structural` | Shown in the report, not judged | Required, and must include a `box` (or `anchored`) for every element the frame shows and a `text` for every string. For a frame that is judged on its subject's parts only (the list below says which), that means every part and string of the subject and of the surroundings that do not depend on it. | A frame whose picture cannot be the test: see the list below |
 | `manual` | Shown, not judged | Not required | A frame that is not an app screen. You open it, compare by eye against what you built, and write one line in `../PROGRESS.md`. |
 
-`states.json` marks 305 frames `pixel`, 37 `structural` and 9 `manual`.
+`states.json` marks 298 frames `pixel`, 44 `structural` and 9 `manual` (seven frames turned `structural` by the owner ruling of 9 Dec 2026, owner round 1; row below).
 
 | Structural frames | Why the picture is not the test |
 |---|---|
@@ -217,6 +217,7 @@ Console line: `12/41 F113 pass   px 0.02% blk 0.00% flow 21.4% accepted 0.4% anc
 | F189, F196, F257, F286 | The picture draws the phone chat thread from its top. The build pins a thread to its newest line, as production does (`../ERRATA.md`). |
 | F167, F298, F299, F300 | The picture draws a library book (Moby-Dick, Great Expectations) in a state only a book a reader added can be in. The fixture opens an added copy (`STATE-PAGE.md` § 3, "A book whose Modern English is sold"): default cloth, no difficulty line for its original. Judged on the subject's parts (`../ERRATA.md`). F298, F299 and F300 wait 30 seconds in their steps, as production does before it offers the original. |
 | F333, F334 | The reader draws the pages of the PDF itself; the picture draws them as set text. |
+| F168, F169, F170, F250, F251, F231, F232 | Owner ruling 9 Dec 2026 (owner round 1; `../DESIGN-RULES.md` 13.2 as amended, `../ERRATA.md`): the speed list becomes one row and the foot line goes, so Audio settings is about 330 px shorter (the phone card's top stands 255 px lower), and on the phone the speed tray is a wide tab on the ribbon instead of a tall column. Each changes more than 15 % of its picture. The assertion files hold every part of Audio settings and of the tray with its box and text. |
 | F335, F336, F337 | The page shows the fixture's own book ("Symposium"); the picture shows Moby-Dick standing in for it (`../ERRATA.md`). |
 
 A structural frame passes when every assertion passes and the page raised no error. Its picture is in the report and in the contact sheet for the eye.

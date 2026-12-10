@@ -57,6 +57,10 @@ Code: labV2Sheet.ts, LabV2Sheet.tsx
 | `sheet.mainVersion` | Main version | Hovedudgave | The sheets: Appearance, Book settings, Audio settings |  |
 | `sheet.compareVersion` | Compare version | Udgave til sammenligning | The sheets: Appearance, Book settings, Audio settings | ? "Udgave til sammenligning"; shorter "Sammenlign med". |
 | `sheet.audiobookVersion` | Audiobook version | Lydbogsudgave | The sheets: Appearance, Book settings, Audio settings |  |
+| `nr.audio.audiobook` | Audiobook | Lydbog | New reader: Audio settings' edition row, Book settings' audio row and the picker's title (owner ruling 9 Dec 2026, owner round 1) | Replaces "Audiobook version" there. |
+| `nr.audio.modernEnglish` | Modern English | Moderne engelsk | New reader: the edition's plain name in the Audiobook row (owner ruling 9 Dec 2026, owner round 1) |  |
+| `nr.audio.sameAsText` | Same as the text | Samme som teksten | New reader: the audiobook picker's follow choice (owner ruling 9 Dec 2026, owner round 1) | Replaces "Follow main version" there. |
+| `nr.speed.valueText` | {speed} times | {speed} gange | New reader: the speed control's value for screen readers (owner ruling 9 Dec 2026, owner round 1) | The figure is written with a decimal comma in Danish ("1,25 gange"). |
 | `sheet.advanced` | Advanced settings | Flere indstillinger | The sheets: Appearance, Book settings, Audio settings | ? "Flere indstillinger" reads more naturally than "Avancerede indstillinger". |
 | `sheet.font` | Font | Skrifttype | The sheets: Appearance, Book settings, Audio settings |  |
 | `sheet.account` | Account | Konto | The sheets: Appearance, Book settings, Audio settings |  |

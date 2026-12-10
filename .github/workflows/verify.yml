@@ -591,9 +591,10 @@ jobs:
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-place-s7b.mjs
       # S5: listening is reading (P10), the ribbon's panels move no page (P5), the guest's five minutes (T1), and the
-      # ribbon's "AI narration · chapter" kept inside its room. The job installs Chromium only: the phone cases run in
-      # Chromium with the iPhone's viewport and touch.
-      - name: S5 audio (P10, P5, T1, the ribbon's label)
+      # ribbon's "AI narration · chapter" kept inside its room, and the voice over saved highlights (H1: no paragraph
+      # backdrop, the deeper pass inside a highlight). The job installs Chromium only: the phone cases run in Chromium
+      # with the iPhone's viewport and touch.
+      - name: S5 audio (P10, P5, T1, the ribbon's label, H1 highlights)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         env:
           TINCT_PHONE_CHROMIUM: '1'
