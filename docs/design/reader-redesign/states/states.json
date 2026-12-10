@@ -54660,7 +54660,14 @@
      "height": 900,
      "scale": 1
     },
-    "state": {}
+    "state": {
+     "steps": [
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-pdf-stage\"][data-stage=\"scanning\"][data-state=\"now\"]"
+      }
+     ]
+    }
    },
    "component_state": {
     "own": {
