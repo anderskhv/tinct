@@ -120,19 +120,19 @@
    "count": 2
   },
   {
-   "name": "the original pill",
+   "name": "the original pill [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-edition-pill\"]",
    "index": 0,
-   "text": "original · 1851",
+   "text": "Original · 1851",
    "attrs": {
     "aria-pressed": "false"
    }
   },
   {
-   "name": "the modern pill (rule 15.6)",
+   "name": "the modern pill (rule 15.6) [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-edition-pill\"]",
    "index": 1,
-   "text": "modern english · ai",
+   "text": "Modern English · AI",
    "attrs": {
     "aria-pressed": "true"
    }
@@ -148,9 +148,9 @@
    }
   },
   {
-   "name": "difficulty as dots only (rule 15.3)",
+   "name": "difficulty as dots only (rule 15.3) [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-difficulty\"]",
-   "text": "difficulty ●●○○○",
+   "text": "Difficulty ●●○○○",
    "style": {
     "font-size": "13.5px",
     "color": "token:nr-meta"
@@ -189,12 +189,12 @@
    "count": 0
   },
   {
-   "name": "the introduction head (no author block above it, owner ruling 10 Dec 2026)",
+   "name": "the introduction head (no author block above it, owner ruling 10 Dec 2026) [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-intro-head\"]",
    "text": "INTRODUCTION",
    "domText": "Introduction",
    "box": {
-    "y": 405.9
+    "y": 383.4
    }
   },
   {
