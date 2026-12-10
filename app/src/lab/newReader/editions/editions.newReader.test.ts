@@ -61,8 +61,8 @@ describe('a reader\'s own PDF (N-63)', () => {
     expect(ownHeadLines('Chapter 3 — The Spouter-Inn', 3, 'X', en)).toBeNull()
   })
   it('names its source in the primer line\'s place, in the reader\'s language', () => {
-    expect(ownPdfSource({ title: 'Symposium', author: 'Plato' }, en)).toBe('from your pdf · Plato, Symposium')
-    expect(ownPdfSource({ title: 'Symposium', author: '' }, da)).toBe('fra din pdf · Symposium')
+    expect(ownPdfSource({ title: 'Symposium', author: 'Plato' }, en)).toBe('From your PDF · Plato, Symposium')
+    expect(ownPdfSource({ title: 'Symposium', author: '' }, da)).toBe('Fra din PDF · Symposium')
     expect(ownPdfSource({ title: '' }, en)).toBeNull()
   })
 })
@@ -108,7 +108,7 @@ describe('an own PDF\'s original pages (F333, F334)', () => {
   })
   it('says the rotate line and the way back in both languages', () => {
     expect(en('nr.pdf.rotate')).toBe('Turn your phone sideways to read the original pages.')
-    expect(da('nr.pdf.backToText')).toBe('tilbage til Tinct-bogen')
+    expect(da('nr.pdf.backToText')).toBe('Tilbage til Tinct-bogen')
   })
 })
 

@@ -98,10 +98,10 @@ describe('a failed answer says one quiet line, in production’s words (rule 12.
     expect(text(screen.getByTestId('nr-notice'))).toBe('Explain needs a connection. You can keep reading.')
   })
 
-  it('kept on this device only: "retry saving · copy" (N-36; F255)', () => {
+  it('kept on this device only: "Retry saving · Copy" (N-36; F255)', () => {
     const save = vi.fn(), copy = vi.fn()
     render(<NrKeptOnDeviceLine onRetrySaving={save} onCopy={copy} />)
-    expect(text(screen.getByTestId('nr-notice'))).toBe('Kept on this device only: it could not be saved to your account. · retry saving · Copy')
+    expect(text(screen.getByTestId('nr-notice'))).toBe('Kept on this device only: it could not be saved to your account. · Retry saving · Copy')
     fireEvent.click(screen.getByTestId('nr-notice-retry-saving'))
     fireEvent.click(screen.getByTestId('nr-notice-copy'))
     expect(save).toHaveBeenCalledOnce()
@@ -169,12 +169,12 @@ describe('the allowance shows only when it matters', () => {
     expect(screen.queryByTestId('nr-notice')).toBeNull()
   })
 
-  it('used up: the full bar, the paused line, "top up $5 $10" (F282, F285)', () => {
+  it('used up: the full bar, the paused line, "Top up $5 $10" (F282, F285)', () => {
     render(<NrAllowanceBlock allowance={allowance({ state: 'used_up', usedFraction: 1 })} />)
     expect(blocks(screen.getByTestId('nr-ai-use'))).toBe('AI use Resets 1 January')
     expect(text(screen.getByTestId('nr-notice'))).toBe('AI features are paused until 1 January. Reading and listening carry on.')
     expect(screen.getByTestId('nr-notice').getAttribute('data-notice')).toBe('allowance')
-    expect(blocks(screen.getByTestId('nr-top-up'))).toBe('top up $5 $10')
+    expect(blocks(screen.getByTestId('nr-top-up'))).toBe('Top up $5 $10')
   })
 
   it('a pill opens production’s checkout with the same request the account cards send, and nothing else', async () => {
