@@ -609,6 +609,11 @@ jobs:
       - name: S3 marking (select, highlight, note, remove, undo, reload; three layouts; a note from the spread's margin)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-marking.mjs
+      # Owner ruling 10 Dec 2026 ("Ask should also land in the margin"): a typed Ask about a passage is saved with its
+      # anchor, numbered beside the passage, kept over a reload and reopened from its number (spread, margin reader).
+      - name: S4 a typed Ask lands in the margin (F103; spread, margin reader)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-ask-margin.mjs
       - name: S4 chat and Talk keep the place (C1-C4; spread, margin reader, phone)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-chat-talk-place.mjs
@@ -616,7 +621,7 @@ jobs:
       # the rest are listed there with what differs.
       - name: Compare S4 (AI cards, chat, Talk, settings, allowance)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
-        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F018,F021,F022,F025,F026,F027,F028,F029,F030,F031,F036,F055,F056,F057,F059,F060,F062,F063,F067,F069,F070,F077,F078,F080,F082,F083,F085,F086,F087,F088,F089,F090,F091,F092,F093,F094,F095,F096,F097,F102,F105,F106,F107,F108,F109,F110,F134,F135,F136,F171,F172,F173,F174,F175,F176,F178,F179,F180,F181,F182,F183,F184,F185,F186,F187,F188,F189,F190,F191,F192,F193,F194,F195,F196,F197,F198,F199,F200,F201,F202,F203,F204,F205,F206,F207,F208,F209,F210,F211,F212,F252,F253,F254,F255,F256,F257,F258,F259,F260,F261,F268,F269,F275,F276,F277,F278,F279,F280,F281,F282,F283,F284,F285,F286,F315,F316,F317,F318,F319,F320 --out artifacts/new-reader/S4
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F018,F021,F022,F025,F026,F027,F028,F029,F030,F031,F036,F055,F056,F057,F059,F060,F062,F063,F067,F069,F070,F077,F078,F080,F082,F083,F085,F086,F087,F088,F089,F090,F091,F092,F093,F094,F095,F096,F097,F102,F103,F105,F106,F107,F108,F109,F110,F134,F135,F136,F171,F172,F173,F174,F175,F176,F178,F179,F180,F181,F182,F183,F184,F185,F186,F187,F188,F189,F190,F191,F192,F193,F194,F195,F196,F197,F198,F199,F200,F201,F202,F203,F204,F205,F206,F207,F208,F209,F210,F211,F212,F252,F253,F254,F255,F256,F257,F258,F259,F260,F261,F268,F269,F275,F276,F277,F278,F279,F280,F281,F282,F283,F284,F285,F286,F315,F316,F317,F318,F319,F320 --out artifacts/new-reader/S4
       # S5: listening is reading (P10), the ribbon's panels move no page (P5), the guest's five minutes (T1), and the
       # ribbon's "AI narration · chapter" kept inside its room, and the voice over saved highlights (H1: no paragraph
       # backdrop, the deeper pass inside a highlight). The job installs Chromium only: the phone cases run in Chromium
