@@ -5,13 +5,9 @@
  * end at ". ! ? ; :", and the editions are paragraph-aligned, so the mark's clauses in its own paragraph stand at the
  * same positions in the other one ("Nothing will content them but the extremest limit of the land" → "Nothing will
  * satisfy them but the very outermost edge of the land"). When the clauses do not line up in number, the mark keeps
- * production's paragraph. Pure; the switch off never calls it.
+ * production's paragraph. Pure; the switch off never calls it (LabApp passes `refine` only with the new reader on).
  */
-import { useEffect, useMemo, useState } from 'react'
-import type { LabHighlight } from '../../labHighlights'
 import { tokenizeHearingWords } from '../../labHearing'
-import { loadEditionWindow } from '../../../data/editionLoader'
-import type { EditionKey } from '../../../types'
 
 /** The word index each clause starts at, and the paragraph's word count. */
 export function clauseStarts(paragraph: string): { starts: number[]; words: number } {
@@ -41,33 +37,22 @@ export function narrowByClause(source: string, target: string, fromWord: number,
   return { fromWord: b.starts[first], toWord: end }
 }
 
+/** A passage as the cross-edition projection names it (crossEditionMarks.ts). */
+export interface CrossRange { paragraphIndex: number; fromWord: number; endParagraphIndex: number; toWord: number }
+
 /**
- * The new reader's cross-edition marks on its pages: each mark production placed on a whole paragraph is narrowed to
- * its clause, once the edition it was made in has this chapter (the loader's cache, which production's own
- * projection has just filled).
+ * The new reader's refinement of a mark or card carried into another edition (crossEditionMarks.ts `refine`, every
+ * layout: spread, margin reader, phone). Production lays it on the same words when the other edition has them, and
+ * only otherwise on the whole matching paragraph. That paragraph, and only that, is narrowed to the mark's clause:
+ * a mark already on its own words keeps them (read-through, 10 Dec 2026, bug 2: a note on "Khan of the plank, and a
+ * king of the" was widened to "For Ahab was a Khan … great lord of Leviathans."). Pure.
  */
-export function useNrClauseMarks(bookId: string, stored: readonly LabHighlight[], moved: readonly LabHighlight[], targetParagraphs: readonly string[]): LabHighlight[] {
-  // The editions the marks were made in, as one string, so a render that changes nothing loads nothing.
-  const wanted = [...new Set(moved.map(mark => stored.find(item => item.id === mark.id)?.editionKey).filter((key): key is string => !!key))].sort().join('|')
-  const chapter = moved[0]?.chapterNumber
-  const [sources, setSources] = useState<Map<string, string[]>>(() => new Map())
-  useEffect(() => {
-    if (chapter == null || !wanted) return
-    let live = true
-    for (const key of wanted.split('|')) {
-      const id = `${key}:${chapter}`
-      void loadEditionWindow(bookId, key as EditionKey, chapter).then(data => {
-        const paragraphs = data.chapters.find(item => item.number === chapter)?.paragraphs
-        if (live && paragraphs) setSources(current => current.has(id) ? current : new Map(current).set(id, paragraphs))
-      }).catch(() => {})
-    }
-    return () => { live = false }
-  }, [bookId, chapter, wanted])
-  return useMemo(() => moved.map(mark => {
-    const original = stored.find(item => item.id === mark.id)
-    const source = original?.editionKey ? sources.get(`${original.editionKey}:${mark.chapterNumber}`) : undefined
-    if (!original || !source || original.paragraphIndex !== original.endParagraphIndex || mark.paragraphIndex !== mark.endParagraphIndex) return mark
-    const narrowed = narrowByClause(source[original.paragraphIndex] ?? '', targetParagraphs[mark.paragraphIndex] ?? '', original.fromWord, original.toWord)
-    return narrowed ? { ...mark, ...narrowed } : mark
-  }), [moved, stored, sources, targetParagraphs])
+export function refineCrossEditionRange(original: CrossRange, moved: CrossRange, source: readonly string[], target: readonly string[]): CrossRange {
+  if (original.paragraphIndex !== original.endParagraphIndex || moved.paragraphIndex !== moved.endParagraphIndex) return moved
+  const paragraph = target[moved.paragraphIndex]
+  if (paragraph === undefined) return moved
+  // The paragraph fallback covers its paragraph whole: anything less is the mark's own words.
+  if (moved.fromWord !== 0 || moved.toWord < tokenizeHearingWords(paragraph).length) return moved
+  const narrowed = narrowByClause(source[original.paragraphIndex] ?? '', paragraph, original.fromWord, original.toWord)
+  return narrowed ? { ...moved, ...narrowed } : moved
 }

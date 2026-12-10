@@ -239,7 +239,20 @@ export function NrHeader(props: NrHeaderProps) {
     window.addEventListener('resize', resize)
     return () => window.removeEventListener('resize', resize)
   }, [phone])
+  // A font arriving can widen the name without any render here: look again then (the measurement below runs only when
+  // something that sets the pill's room or its text changes).
+  const [pillFonts, setPillFonts] = useState(0)
+  useEffect(() => {
+    const fonts = phone && typeof document !== 'undefined' ? document.fonts : undefined
+    if (!fonts?.addEventListener) return
+    const loaded = () => setPillFonts(n => n + 1)
+    fonts.addEventListener('loadingdone', loaded)
+    return () => fonts.removeEventListener('loadingdone', loaded)
+  }, [phone])
   useLayoutEffect(() => { setPillCut(null) }, [pill?.name, pillRoom])
+  // Measured only when the name, its cut, the window or the bar's other contents change (speed pass, 10 Dec 2026): run
+  // after every render, its read of the pill's widths forced a layout on each of the reader's renders (about 330 ms of a
+  // throttled phone's open, and part of every page turn and panel).
   useLayoutEffect(() => {
     const element = pillNameRef.current
     if (!element || !pill?.name || element.scrollWidth <= element.clientWidth + .5) return
@@ -247,7 +260,7 @@ export function NrHeader(props: NrHeaderProps) {
     const shown = pillCut && pillCut.name === pill.name ? pillCut.words : words.length
     if (shown <= 1) return
     setPillCut({ name: pill.name, words: shown - 1 })
-  })
+  }, [pill?.name, pill?.number, pillCut, pillRoom, pillFonts, props.title, !!props.play, props.play?.icon, !!props.t.dot, !!props.extra, shownQuiet])
   const pillName = pill && pillCut && pillCut.name === pill.name
     ? `${pill.name.split(/\s+/).slice(0, pillCut.words).join(' ').replace(/[\s,;:.—–-]+$/, '')}…`
     : pill?.name ?? ''

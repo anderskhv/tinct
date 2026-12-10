@@ -488,6 +488,8 @@ export async function loadLabSource(
     const supporting = editions?.readingFirst
       ? { followParagraphs: paragraphs.map((text, index) => ({ index, text })), cast: [] }
       : await supplement()
+    // An edition switch carries the place from the text on screen by verse (labVersePlace.ts): which edition that is.
+    noteChapterEdition(paragraphs, primary)
     return { ...sourceFromChapter({
       chapterNumber: entry.number,
       chapterTitle: entry.title,

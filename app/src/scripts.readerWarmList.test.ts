@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readerWarmList, type WarmChunk } from '../scripts/readerWarmList'
+import { newReaderFirstPageFiles, readerWarmList, type WarmChunk } from '../scripts/readerWarmList'
 
 const chunk = (fileName: string, extra: Partial<WarmChunk> = {}): WarmChunk => ({ fileName, type: 'chunk', imports: [], dynamicImports: [], moduleIds: [], ...extra })
 
@@ -22,5 +22,18 @@ describe('the reader files the library warms (scripts/readerWarmList.ts)', () =>
   })
   it('fails the build without the reader entry', () => {
     expect(() => readerWarmList({ 'lab/x.js': bundle['lab/x.js'] }, html)).toThrow(/no reader entry/)
+  })
+  it('names the new reader\'s first-page bundles the head script asks for: core, initials and panels with their imports, never the first load\'s own files or later parts', () => {
+    const withFirstPage = {
+      ...bundle,
+      'assets/nr-C.js': chunk('assets/nr-C.js', { facadeModuleId: '/app/src/lab/newReader/core/index.ts', moduleIds: ['/app/src/lab/newReader/core/index.ts'], imports: ['assets/shared-E.js', 'assets/shared-B.js'], dynamicImports: ['assets/later-F.js'], viteMetadata: { importedCss: new Set(['assets/nr-C.css']) } }),
+      'assets/initials-G.js': chunk('assets/initials-G.js', { facadeModuleId: '/app/src/lab/newReader/initials/initials.json', moduleIds: ['/app/src/lab/newReader/initials/initials.json'] }),
+      'assets/panels-H.js': chunk('assets/panels-H.js', { facadeModuleId: '/app/src/lab/newReader/panels/index.ts', moduleIds: ['/app/src/lab/newReader/panels/index.ts'], imports: ['assets/shared-E.js'] }),
+    }
+    withFirstPage['assets/index-A.js'] = { ...withFirstPage['assets/index-A.js'], dynamicImports: ['assets/nr-C.js', 'assets/initials-G.js', 'assets/panels-H.js', 'assets/pdf-D.js'] }
+    expect(newReaderFirstPageFiles(withFirstPage, html)).toEqual(['/assets/nr-C.js', '/assets/nr-C.css', '/assets/shared-E.js', '/assets/initials-G.js', '/assets/panels-H.js'])
+  })
+  it('fails the build when a first-page bundle is missing', () => {
+    expect(() => newReaderFirstPageFiles(bundle, html)).toThrow(/first-page bundles are missing/)
   })
 })
