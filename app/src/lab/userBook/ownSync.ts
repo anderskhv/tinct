@@ -29,7 +29,7 @@
  * to the shared position stores (lab-position, reading memory).
  */
 import { accountBookKey, fetchAccountPlaceSets, listAccountBooks, ownBookToken, putAccountPagePlace, putAccountPlace, type AccountBook, type AccountPagePlace, type AccountPlace, type FetchLike } from './ownAccount'
-import { PDF_PLACE_PREFIX, forgetRemovedOwnBooks, ownReading, ownReadingNow, pdfReading, placePercent, readOwnShelf, type OwnShelfBook, type OwnShelfReading } from './ownShelf'
+import { PDF_PLACE_PREFIX, forgetRemovedOwnBooks, ownContinueReading, ownReading, pdfReading, placePercent, readOwnShelf, type OwnShelfBook, type OwnShelfReading } from './ownShelf'
 import { ownBookHref } from './userBookId'
 import { epubViewHere, readEpubPlace } from './epubView'
 import type { UserBookChapter, UserBookEdition } from './userEdition'
@@ -37,6 +37,7 @@ import { sendMissingCovers, storedCovers, type CoverCache, type CoverShrinker } 
 import { keepPdfTextPlace, pdfEditionChoice } from './pdfEditions'
 import { ownEpubEdition, userBookOwner } from './userBookStore'
 import { syncOwnShelfMembership } from './ownShelfMembership'
+import { readContinueGate } from '../../preReader/continueGate'
 
 const PLACE_PREFIX = 'tinct-addbook:place:'
 
@@ -437,12 +438,13 @@ export async function ownShelfWithAccount(owner: string | null | undefined, opti
  * The reader's own books being read, as every "Reading now" lists them (the
  * library's reading table, My shelf, the reader's book switcher): this
  * device's and the account's (a book added or read on another device), most
- * recently read first. Without the account, this device's.
+ * recently read first, once read enough to be listed (continueGate.ts).
+ * Without the account, this device's.
  */
 export async function ownReadingNowWithAccount(owner: string | null | undefined, options: { token?: string | null; fetchImpl?: FetchLike; timeoutMs?: number; shrink?: CoverShrinker; cache?: CoverCache } = {}): Promise<Array<OwnShelfBook & { reading: OwnShelfReading }>> {
   if (!owner) return []
   const books = await ownShelfWithAccount(owner, options).catch(() => readOwnShelf(owner).catch(() => [] as OwnShelfBook[]))
-  return ownReadingNow(books)
+  return ownContinueReading(books, readContinueGate(owner))
 }
 
 /**

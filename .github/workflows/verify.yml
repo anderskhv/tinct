@@ -165,6 +165,11 @@ jobs:
         run: node scripts/check-library-shelf-remove.mjs
         env:
           SHELF_REMOVE_ARTIFACTS: artifacts/shelf-remove
+      - name: Verify Continue lists a book only after three page turns (spread, Margin reader, phone)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && needs.changes.outputs.library == 'true' }}
+        run: node scripts/check-continue-after-turns.mjs
+        env:
+          CONTINUE_TURNS_SHOTS: artifacts/continue-after-turns
       - name: Verify Compare keeps its two editions out of the book and back in (Continue and the book page)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && needs.changes.outputs.library == 'true' }}
         run: node scripts/check-compare-pair-kept.mjs
@@ -193,6 +198,7 @@ jobs:
             app/artifacts/profile-flow
             app/artifacts/library-public
             app/artifacts/shelf-remove
+            app/artifacts/continue-after-turns
             app/artifacts/paste
             app/artifacts/compare-pair-kept
 

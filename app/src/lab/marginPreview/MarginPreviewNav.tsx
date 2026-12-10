@@ -33,7 +33,8 @@ import { accountLabPositionRecord, finishedChaptersFor } from '../labPosition'
 import { readLabPositionLocal } from '../labPositionStore'
 import { labLibraryIntroductionUrl } from '../labPrefs'
 import { LAB_READER_HANDOFF_KEY } from '../labReaderHandoff'
-import { ownReadingNow, readOwnShelf } from '../userBook/ownShelf'
+import { ownContinueReading, readOwnShelf } from '../userBook/ownShelf'
+import { readContinueGate } from '../../preReader/continueGate'
 import { isUserBookId } from '../userBook/userBookId'
 import { ownReadingNowWithAccount } from '../userBook/ownSync'
 import type { MarginFramePlace } from './marginPreviewMenu'
@@ -139,6 +140,7 @@ export function MarginPreviewNav({ model, request, onDone }: { model: MarginNavB
           completedBookIds: quickBookCompletedIds(localStorage),
           added,
           membership: readShelfMembership(viewer),
+          continued: readContinueGate(viewer),
         })
       } catch { return [] }
     }
@@ -155,7 +157,7 @@ export function MarginPreviewNav({ model, request, onDone }: { model: MarginNavB
     setError('')
     setLoading(true)
     let ownSettled = false
-    void readOwnShelf(viewer).then(books => { if (!ownSettled) { ownRows = ownQuickBookRows(ownReadingNow(books)); paint() } }, () => {})
+    void readOwnShelf(viewer).then(books => { if (!ownSettled) { ownRows = ownQuickBookRows(ownContinueReading(books, readContinueGate(viewer))); paint() } }, () => {})
     const ownReady = readSupabaseAccessToken().catch(() => null)
       .then(token => ownReadingNowWithAccount(viewer, { token: token ?? undefined }))
       .then(books => { ownSettled = true; ownRows = ownQuickBookRows(books); paint() }, () => {})

@@ -91,6 +91,9 @@ try {
   await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.compareActive === 'true')
   await page.keyboard.press('Escape')
   await page.waitForTimeout(1500)
+  // Read it: Continue lists a book after three page turns in it (Anders, 10 Dec 2026), there and back again.
+  for (const key of ['ArrowRight', 'ArrowRight', 'ArrowLeft']) { await page.keyboard.press(key); await page.waitForTimeout(700) }
+  await page.waitForTimeout(800)
   const chosen = await editions(page)
   ok('reader: Original English with Moderne Dansk beside it, as chosen', kept(chosen), chosen)
   await page.screenshot({ path: path.join(output, '1-chosen.png') })
