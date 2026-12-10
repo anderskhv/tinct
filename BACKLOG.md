@@ -6,6 +6,18 @@
 
 ---
 
+## Now — Google Ads results from our own analytics (added 2026-12-10)
+
+**Google Ads results readable from our own analytics (no Google tag, no new cookies).** Campaign "nofear-shakespeare-2026-12" went live 10 Dec 2026 (US, UK, IE, CA; DKK 100/day; ends 18 Dec, restarts 4 Jan). It lands on `/read/{play}/act-X-scene-Y`, `/read/{play}` and `/shakespeare` with `utm_source=google&utm_medium=cpc&utm_campaign=nofear-shakespeare&utm_term={keyword}&utm_content={adgroupid}-{creative}` plus `gclid`. The brief forbids a Google tag, so first-party `analytics_events` (attribution.ts, analytics.ts) is the only measure. Branch `analytics/ads-nofear-attribution`; queued behind the round-2 reader release; no merge or deploy without Anders's go.
+
+1. **Landing is recorded** (most important): a pageview with attribution fires on the static scene pages and `/shakespeare`, not only once the reader app opens; confirm a row with `payload.attribution.last_touch.utm_term` set.
+2. **Events carry attribution:** `scene_view` (second scene in the same `session_id`); `ai_action` per explain/ask with a guest flag; `guest_limit_hit` at the 11th guest action (limit 10 per device, labAccountPrompt.ts); `signup` with utm_* and gclid on the new account (`attr_*` metadata); `trial_started` if Premium starts.
+3. **Report** `ads_nofear` (saved SQL view or admin metric), grouped by `utm_term` and by `utm_content`, date-filterable: landings, % of sessions with a second scene, ai_actions per landing, % hitting the guest limit, signups, trials. Targets: ≥40% open a second scene; ≥2 signups per 100 clicks.
+4. **Guest-limit prompt:** confirm what the 11th-action prompt offers; if it pushes a free account (which /about says has no AI companion), propose leading with "First month of Premium free, no card" (wording for Anders to approve).
+5. **Copy fixes for Anders to approve:** /about lists Explain only under Premium though guests get 10 free actions (suggest "Try 10 explanations free, no sign-up"); the reader meta description says "in modern English beside the original" but phones open in modern English with a toggle.
+
+Privacy: keep withholdAnalytics and no third-party scripts; check privacy.html stays true.
+
 ## Now — margin reader launch (updated 2026-10-20)
 
 In order. Decisions are in DECISIONS.md (20 Oct rows).
