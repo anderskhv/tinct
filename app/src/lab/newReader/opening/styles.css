@@ -360,7 +360,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-foot .nr-notice-action { color: var(--nr-quiet-link-room); }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot .nr-notice { font-size: 14px; line-height: 20.25px; }
 /* In the foot, the line's own height (15 px italic at 1.45; 14 px on the phone) stands on the progress text's baseline. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-foot.is-desktop:has(> .nr-notice) { top: calc(var(--nr-book-y, 65px) + var(--nr-book-h, 794px) + var(--nr-foot-gap, 21px) - 3.75px); height: 21.75px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-foot.is-desktop:has(> .nr-notice) { top: calc(var(--nr-book-y, 89px) + var(--nr-book-h, 755px) + var(--nr-foot-gap, 26px) - 3.75px); height: 21.75px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-foot.is-phone:has(> .nr-notice) { top: calc(100vh - 46.25px); height: 20.25px; }
 /* The margin reader: alone at the foot of the window, centred on the sheet. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notice {

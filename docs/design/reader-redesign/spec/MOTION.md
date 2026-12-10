@@ -174,6 +174,8 @@ Forward turn, total `600 ms`:
 
 Backward turn: the mirror image (designer default; `audio` only turns forward). Hold the old right page. Leaf A is the old left page folding to the spine (`transform-origin: 100% 50%`, shade `270deg`). Leaf B is the new right page unfolding from it (`transform-origin: 0 50%`, shade `90deg`).
 
+Into another chapter (owner ruling 10 Dec 2026; DESIGN-RULES 5.7): the same turn. The next chapter's text arrives a moment after the press and settles over a few renders, so at the press the old spread is copied and held, still, over the book; once the chapter has arrived and its pages and place have settled (at most 1200 ms), the turn above runs from those copies. Nothing of the arriving chapter shows before the turn. When the chapter is slow enough for its loading leaf (N-11) or fails (N-64), the held copies are lifted without a turn. A biblical book's half-title and a part title turn with their page.
+
 Not animated: the cloth, the room, the header, the foot, margin numbers outside the leaves. Running heads and folios are part of their page and turn with it.
 Cards: an open card closes at once (`0 ms`) when a turn starts.
 Interrupt: a new turn while one is running finishes the first at once and starts the next, so holding an arrow key turns at the key-repeat rate without queueing.
