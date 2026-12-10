@@ -7251,8 +7251,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return <NrUndoLine key={nrUndo.at} kind={nrUndo.kind} layout={showPhoneChrome ? 'phone' : continuousReader ? 'margin' : 'spread'}
       onUndo={() => { highlightsApi.restore(nrUndo.marks); setNrUndo(null) }} onDone={() => setNrUndo(current => current?.at === nrUndo.at ? null : current)} />
   })() : null
-  // The pencil on a new selection (desktop): the passage gets its note card, empty, the cursor in it (R-094).
-  const nrNewNote = nrPaged ? () => {
+  // The pencil on a new selection: the passage gets its note card, empty, the cursor in it (R-094), in every layout:
+  // beside the passage on the spread, in the notes column of the margin reader (F079), at the foot on the phone (F081).
+  const nrNewNote = nrMarking ? () => {
     const selection = selectionPopup
     if (!selection) return
     // Whether the pencil made the mark: only a mark the note made goes again when the note is closed empty (production's
@@ -10439,7 +10440,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             : undefined}
           onHighlight={() => phoneBarHighlight(lastHighlightColor())}
           onSwatch={color => { try { localStorage.setItem('tinct-highlight-color', color) } catch { /* private mode */ } phoneBarHighlight(color) }}
-          onNote={phoneBarNote}
+          onNote={nrNewNote ?? phoneBarNote}
           onRemove={() => { if (selectionPopup.existingHighlightId) { const marks = nrMarksOf(selectionPopup.existingHighlightId); highlightsApi.remove(selectionPopup.existingHighlightId); nrRemoved(saved?.note?.trim() ? 'note' : 'highlight', marks) } dismissSelectionPopup() }}
           onDismiss={dismissSelectionPopup}
         />

@@ -237,7 +237,7 @@ export function useTextRangeHighlights(ref: RefObject<HTMLElement | null>, layou
         runId = id
         runSelecting = selecting
         range.setEnd(word, word.childNodes.length)
-        signature.push(`${name}:${id ?? ''}:${word.getAttribute('data-paragraph-index') ?? word.getAttribute('data-fragment-paragraph')}:${word.getAttribute('data-word-index') ?? word.getAttribute('data-fragment-word')}${word.hasAttribute('data-nr-open') ? ':o' : ''}`)
+        signature.push(`${name}:${id ?? ''}:${word.getAttribute('data-paragraph-index') ?? word.getAttribute('data-fragment-paragraph')}:${word.getAttribute('data-word-index') ?? word.getAttribute('data-fragment-word')}${word.hasAttribute('data-nr-open') ? ':o' : ''}${word.hasAttribute('data-nr-note') ? ':n' : ''}`)
         color = next
       }
     }
