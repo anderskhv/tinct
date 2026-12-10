@@ -456,25 +456,32 @@ for(const type of ['pointerover','focusin','pointerdown'])document.addEventListe
 // own files (its bundles, styles and fonts, listed by the build: scripts/readerWarmList.ts) and the 2× covers in view are
 // fetched into the browser's cache, a few at a time and at low priority, so a tap on a cover pays only evaluation and
 // layout (10 Dec 2026: on a throttled phone the reader fetched them after the tap and was ready about 5 s later).
-let readerWarmed=false;
+let readerWarmed=false,readerWarmStop=null;
 function warmReader(){
  // New reader only: with the switch off the old library behaves as before (owner ruling 10 Dec 2026: the old design is not changed).
  if(readerWarmed||!newReaderOn())return;readerWarmed=true;
  const net=navigator.connection;if(net&&(net.saveData||/(^|-)2g$/.test(net.effectiveType||'')))return;
  const covers=[];
  for(const c of all('canvas[data-book]')){const r=c.getBoundingClientRect();if(r.width<20||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)continue;const book=bookById(c.dataset.book);if(book&&!book.paper)covers.push(coverSource(book,COVER_OPEN_PX).src);}
- const take=url=>fetch(url,{priority:'low'}).then(res=>res.ok?res.arrayBuffer():null).catch(()=>null);
- fetch('/lab/reader-warm.json').then(res=>res.ok?res.json():null).then(async list=>{
-  const urls=[...new Set([...covers.slice(0,12),...(list?.files||[]),...(newReaderOn()?list?.newReader||[]:[])])];
-  for(let i=0;i<urls.length;i+=4)await Promise.all(urls.slice(i,i+4).map(take));
+ // Stopped at the tap (stopReaderWarm): no batch starts after it and the covers still on their way are dropped; the
+ // reader's own files already on their way finish, since the reader is about to ask for them.
+ const stop=new AbortController();readerWarmStop=stop;const coverSet=new Set(covers);
+ const take=url=>stop.signal.aborted?null:fetch(url,{priority:'low',...(coverSet.has(url)?{signal:stop.signal}:{})}).then(res=>res.ok?res.arrayBuffer():null).catch(()=>null);
+ fetch('/lab/reader-warm.json',{signal:stop.signal}).then(res=>res.ok?res.json():null).then(async list=>{
+  // The reader's code and styles first, the covers in view after them: a tap waits for the code, not for the covers.
+  const urls=[...new Set([...(list?.files||[]),...(newReaderOn()?list?.newReader||[]:[]),...covers.slice(0,12)])];
+  for(let i=0;i<urls.length&&!stop.signal.aborted;i+=4)await Promise.all(urls.slice(i,i+4).map(take));
  }).catch(()=>{});
 }
+function stopReaderWarm(){readerWarmStop?.abort();}
 (window.requestIdleCallback||(fn=>setTimeout(fn,1500)))(()=>{warmNewOpening(featured?.id);warmReader();});
 // The library's scene stands still while the reader takes over: its frames would only take the main thread from the tap.
 let sceneHeld=false;
 function holdScene(held){sceneHeld=held;if(held){cancelAnimationFrame(ambientFrame);ambientFrame=0;for(const video of document.querySelectorAll('#hero video'))try{video.pause();}catch{}}else refreshAmbient();}
 async function openNewReaderBook(book,canvas){
  if(newOpening||leaving)return;newOpening={};leaving=true;
+ // The tap has the connection: the reader's warm-up stops sending (its covers are dropped).
+ stopReaderWarm();
  const done=()=>{newOpening=null;leaving=false;};
  let href;try{href=await readerDestination(book,null);if(!opensReader(href))throw new Error('Reader unavailable');}catch{done();notice('This book could not open. Please try again.');return;}
  href=newReaderHref(href);
