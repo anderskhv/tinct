@@ -430,3 +430,14 @@
   cursor: pointer;
 }
 [data-new-reader="1"] .nr-quiz-actions .nr-sep { color: var(--nr-meta); }
+
+/* ── An own book's line for the whole book, above its first chapter's head (NrOwnWholeBook; Anders, 10 Dec 2026) ──
+   The title page's line (opening/styles.css .nr-tp-whole) in the head's place: centred, the head's small caps. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head .nr-own-whole {
+  margin: 0 0 calc(30px * var(--u, 1) * var(--nr-scale, 1));
+  text-align: center;
+  letter-spacing: .14em;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-own-whole .nr-ast { font-size: 1em; margin-right: .5em; letter-spacing: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-own-whole-label { text-transform: lowercase; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="phone"]) .nr-own-whole.is-on .nr-own-whole-run { box-shadow: inset 0 -1.5px 0 0 var(--nr-accent); }
