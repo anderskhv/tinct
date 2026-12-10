@@ -391,3 +391,25 @@ Every new string has English and Danish (your ruling, Q-001). The lists, slice b
 - **Assertion edits refused at 21:20 UTC.** The permission system refused edits to prepared assertion files. They were not worked around: those frames are reported as failing, and the corrections wait for you (section 5, item 14).
 - **One builder ran a broad stop of other builds.** During the night the S7 builder stopped every vite build on the machine, which may have interrupted other builders' runs.
 - **No paid AI or narration calls.** The records report none. The checks used canned answers and a stand-in voice. Production checks deleted their test accounts.
+
+### 9. Audit marks (`build/COMPARE.md` § 9)
+
+The audit counts a part with a test id as a problem when its container cuts it, and two text boxes in one container as a problem when they lie on each other. Where that is the design, the part carries a mark. Every use:
+
+`data-audit="clip-ok"` (the clipping is designed):
+
+1. **Front matter's column window** (`opening/NrFrontMatter.tsx`, `.nr-front-clip`, phone page and spread). The title page and introduction are one flow in columns; the window shows one page, and the pages either side are cut by design.
+2. **Margin notes column** (`marking/NrMarginNotes.tsx`, `nr-margin-notes`; also the sideways phone's bare numbers). The column moves with the text, so a note at the window's edge is cut there as its line is. F018 draws note 5 cut at the foot.
+3. **Speed control** (`audio/NrSpeedControl.tsx`, `nr-speed-control`). This is a window on the track: the steps beyond the neighbours are cut by design.
+4. **The More card's quote** (`marking/NrMoreList.tsx`, `nr-more-quote`). Two lines, then "…" (F068).
+5. **Contents row titles** (`panels/NrContents.tsx` `.nr-c-tt`, `editions/NrBibleContents.tsx` `.nr-bc-tt`) **and Bible search results** (`editions/NrBibleSearch.tsx`). A long title ends in "…" on one line (F113, F126, F127, F132, F133).
+6. **The ribbon's label** (`audio/NrRibbon.tsx`, `nr-ribbon-label`). A chapter name too long for the phone's ribbon ends in "…" (#988; F246 shows "The Car…").
+7. **Compare's one folio** (`core/NrSpreadBook.tsx`, compare only). It is centred under the gutter and the left page cuts it at the fold, as F323–F325 and F328 draw it. You may want it whole: say so and it moves out of the page.
+
+`data-audit="over-ok"` (a text box designed to lie on another):
+
+1. **Stacked margin numbers** (`marking/NrMarginNumbers.tsx`). Notes that start on one line share one place (F082). Every number after the first is marked.
+2. **The quiz verdict** (`editions/NrQuizCard.tsx`). "Nearly." runs in at the head of the feedback's first line, so the feedback's wrapped box lies around it (F336, F337).
+3. **The Bible contents' cut ✓** (`editions/NrBibleContents.tsx`). Where the phone's "…" cuts the ✓, the ✓'s box lies on the line's end (F127).
+
+Fixed rather than marked: the title page's title box no longer lies on the subtitle (F002 and others; line height 1.2 with margins that keep the glyphs in place). Reading now's Library row no longer reaches past the phone card's padding (F143–F145). A Bible version name wraps on the desktop instead of losing its end (F293). The margin reader's and the sideways phone's slid-away bar has every part transparent (F018, F026, F027).
