@@ -157,7 +157,8 @@
 }
 /* Set at the font's own line height, the box is the glyphs' (measurements.md: top 195 on the spread); the margins
    take back the half-leading, so the title stands where a 58 px line of 1 puts it (22 px under the author). */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-title { font: 500 58px var(--nr-font-book); line-height: normal; margin: calc(22px - .15em) 0 calc(6px - .15em); color: var(--nr-ink); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-title { font: 500 58px var(--nr-font-book); line-height: 1.2; margin: calc(22px - .0927em) 0 calc(6px - .1082em); color: var(--nr-ink); }
+/* Line height 1.2, not normal (1.305): the title's box no longer lies on the subtitle's (COMPARE.md § 9). The margins move the glyphs back to where normal put them. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-subtitle { font: italic 400 22px var(--nr-font-book); line-height: normal; color: var(--nr-meta); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-pills {
   display: flex;
@@ -305,7 +306,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-intro-name { font-variant: small-caps; letter-spacing: .06em; font-size: 1.04em; break-inside: avoid; }
 
 /* The phone's title page (measurements.md, phone rows). */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-title { font-size: 46px; margin: calc(18px - .15em) 0 calc(6px - .15em); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-title { font-size: 46px; margin: calc(18px - .0927em) 0 calc(6px - .1082em); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-subtitle { font-size: 19px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-opening { font-size: 16.5px; max-width: 17em; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page .nr-tp-pill { font-size: 12.5px; padding: 4px 11px; }

@@ -83,7 +83,7 @@ export function NrBibleSearch({ reference, editionKey, titles, finished, loaded,
         return <button type="button" key={chapter} className={`nr-bs-row${chosen ? ' is-chosen' : ''}${finished.has(chapter) ? ' is-read' : ''}`}
           data-testid="nr-search-result" aria-selected={chosen ? 'true' : 'false'} onClick={() => onSelectChapter(chapter)}>
           <span className="nr-bc-no">{bibleTitleParts(titles.get(chapter) ?? '')?.number ?? ''}</span>
-          <span className="nr-bc-tt" data-testid="nr-search-result-label">{chosen ? <b>{name(chapter)}</b> : name(chapter)}{first ? ` — ${first}` : ''}</span>
+          <span className="nr-bc-tt" data-testid="nr-search-result-label" data-audit="clip-ok">{chosen ? <b>{name(chapter)}</b> : name(chapter)}{first ? ` — ${first}` : ''}</span>
           {!chosen && finished.has(chapter) && <span className="nr-bc-tick">✓</span>}
           <span className="nr-bc-fo">{chosen && <span data-testid="nr-search-enter" aria-hidden="true">↵</span>}</span>
         </button>

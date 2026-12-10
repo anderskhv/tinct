@@ -87,7 +87,8 @@ export function NrSpeedControl({ speed, onSpeed, tone = 'panel', autoFocus = fal
   return <div className={`nr-speed-row is-${tone}`} data-testid="nr-speed-row">
     <span className="nr-speed-row-label" data-testid="nr-speed-row-label" aria-hidden="true">{t('sheet.speed')}</span>
     <span ref={node => { ref.current = node; if (node && autoFocus && document.activeElement !== node) node.focus({ preventScroll: true }) }}
-      className={`nr-speed-peek${dx != null ? ' is-dragging' : ''}`} data-testid="nr-speed-control" data-speed={String(STEPS[shown])}
+      // A window on the track: the steps beyond the neighbours are clipped by design (COMPARE.md § 9, data-audit).
+      className={`nr-speed-peek${dx != null ? ' is-dragging' : ''}`} data-testid="nr-speed-control" data-speed={String(STEPS[shown])} data-audit="clip-ok"
       role="slider" tabIndex={0} aria-label={t('sheet.speed')} aria-orientation="horizontal"
       aria-valuemin={STEPS[0]} aria-valuemax={STEPS[STEPS.length - 1]} aria-valuenow={STEPS[shown]}
       aria-valuetext={t('nr.speed.valueText', { speed: figure(STEPS[shown]) })}

@@ -210,7 +210,7 @@ export function NrBibleContents(props: NrBibleContentsProps) {
         data-testid="nr-contents-row" data-chapter={number} data-label={label} aria-current={isCurrent ? 'true' : undefined}
         onPointerEnter={() => props.onWarmChapter(number)} onClick={() => props.onSelectChapter(number)}>
         <span className="nr-bc-no" data-testid="nr-contents-row-number">{local}</span>
-        <span className="nr-bc-tt"><span data-testid="nr-contents-row-title">{cuts[String(number)] ?? label}</span>{isRead && <span className="nr-bc-tick" data-testid="nr-contents-row-tick">✓</span>}</span>
+        <span className="nr-bc-tt" data-audit="clip-ok"><span data-testid="nr-contents-row-title">{cuts[String(number)] ?? label}</span>{isRead && <span className="nr-bc-tick" data-testid="nr-contents-row-tick">✓</span>}</span>
         <NrMarkCounts marks={marksOf([number])} />
         <span className="nr-bc-fo">{isCurrent && <span data-testid="nr-contents-row-percent">{props.percent}%</span>}</span>
       </button>

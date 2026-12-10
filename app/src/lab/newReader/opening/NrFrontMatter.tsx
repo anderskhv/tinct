@@ -389,7 +389,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
     const leafWindow = (side: 'left' | 'right', column: number | null, ids: boolean, measured: boolean) => <div className={`nr-front-win is-${side}`} data-testid="nr-text"
       // Only the introduction's running prose is book text; the title page is judged to the pixel (COMPARE.md § 5).
       data-compare={column != null && !(withTitle && column === 0) ? 'flow' : undefined}>
-      {column != null && <div className="nr-front-clip" aria-hidden={ids ? undefined : true}>
+      {column != null && <div className="nr-front-clip" data-audit="clip-ok" aria-hidden={ids ? undefined : true}>
         <div className="nr-front-columns" ref={measured ? flowRef : undefined} style={{ transform: `translateX(calc(${-column} * (100% + var(--nr-front-gap))))` }}>{flow(ids, withTitle)}</div>
       </div>}
     </div>
@@ -409,7 +409,8 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   const leaf = frontPhonePage(page)
   return <div className="nr-front is-page" data-testid="nr-front" data-front-page={page} onClick={onClick} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
     <div className="nr-front-win is-page" data-testid="nr-text">
-      <div className="nr-front-clip">
+      {/* A window on paginated columns: the pages to either side are clipped by design (COMPARE.md § 9, data-audit). */}
+      <div className="nr-front-clip" data-audit="clip-ok">
         <div className="nr-front-columns" ref={flowRef} style={{ transform: `translateX(calc(${-(leaf.column ?? 0)} * (100% + var(--nr-front-gap))))` }}>{flow(true, true)}</div>
       </div>
     </div>

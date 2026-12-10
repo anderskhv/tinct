@@ -174,11 +174,14 @@
 /* The title keeps its weight, so "Book · Chapter" stays exactly where it stood (owner ruling 9 Dec 2026 (owner round 1)). */
 /* The margin reader: the whole bar (band, hairline and words) slides up by its own height and fades on a downward
    scroll, and comes back exactly as it was on an upward one (rule 6.8, M-09; owner ruling 9 Dec 2026 (owner round 1), option i). */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop { transition: transform 140ms ease, opacity 140ms ease; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop { transition: transform 140ms ease, opacity 140ms ease, visibility 0s; }
+/* Once it has slid away it is hidden as well (visibility, after the 240 ms): it is gone, so nothing in it can be reached
+   with the keyboard or counted as cut by the window (COMPARE.md § 9). It shows again at once on the way back. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop.is-quiet {
   transform: translateY(-100%);
   opacity: 0;
-  transition: transform 240ms ease, opacity 240ms ease;
+  visibility: hidden;
+  transition: transform 240ms ease, opacity 240ms ease, visibility 0s linear 240ms;
 }
 /* Hidden, the bar leaves only a very thin blurred line at the top, the same as the foot's: the sheet's window rises to
    14 px under the window's top and fades out over its top 30 px, as it does at its foot (the owner's ruling of 10 Dec
@@ -873,11 +876,12 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] .lab-hearing-line {
   font-size: calc(17.5px * var(--nr-scale));
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-header { z-index: 30; transition: transform 140ms ease, opacity 140ms ease; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-header { z-index: 30; transition: transform 140ms ease, opacity 140ms ease, visibility 0s; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-header.is-quiet {
   transform: translateY(-100%);
   opacity: 0;
-  transition: transform 240ms ease, opacity 240ms ease;
+  visibility: hidden;
+  transition: transform 240ms ease, opacity 240ms ease, visibility 0s linear 240ms;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-foot { display: none; }
 /* The left minimap bars are gone (rule 6.9). */
