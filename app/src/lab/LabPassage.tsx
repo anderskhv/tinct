@@ -8,6 +8,7 @@ import { figureFor, figureLabel, isFigureToken, type LabFigure } from './labFigu
 import { LabFigureView } from './LabFigure'
 import { LabChapterHeading } from './LabChapterHeading'
 import { useNewReaderSeam } from './newReaderSeam'
+import { newReaderMarking } from './newReaderMarkingSeam'
 import { paintsTextRanges, useTextRangeHighlights } from './useTextRangeHighlights'
 import { comparisonSegment } from './LabDesktopPaginator'
 import { buildVerseAlignment, needsVerseAlignment, verseGroups } from './labVerseAlignment'
@@ -651,9 +652,31 @@ export function LabPassage({
   // (measurements.md "Phone upright", 338 × 627). The hidden measuring copies keep it above the column; neither the
   // column nor its stage starts a formatting context there (newReader/core/styles.css), so both lay out alike.
   const headInColumn = desktopSpread || newReader?.layout === 'phone'
+  // The new reader's marks (newReader/marking, slice S3): a saved mark's first word on a page names the mark
+  // (`nr-mark`), a note's words are drawn with its underline, and a browser selection opens the bar. Null when off.
+  const nrMarking = newReader ? newReaderMarking() : null
+  const nrOpenMark = newReader?.openMarkId ?? null
+  const nrAiAt = useMemo(() => {
+    const at = new Map<string, string>()
+    for (const anchor of newReader?.aiAnchors ?? []) if (anchor.chapterNumber === chapterNumber) at.set(`${anchor.paragraphIndex}:${anchor.fromWord}`, anchor.id)
+    return at
+  }, [newReader?.aiAnchors, chapterNumber])
+  // The words of a saved AI card's passage carry its thin underline (rule 5.5; F018, F021): the first word's mark
+  // draws it under its text, every later word under its space and text, so the line runs on between the words.
+  const nrAiRanges = useMemo(() => (newReader?.aiAnchors ?? []).filter(anchor => anchor.chapterNumber === chapterNumber), [newReader?.aiAnchors, chapterNumber])
+  const nrInAi = (paragraph: number, word: number) => nrAiRanges.some(range => (paragraph > range.paragraphIndex || (paragraph === range.paragraphIndex && word > range.fromWord))
+    && (paragraph < range.endParagraphIndex || (paragraph === range.endParagraphIndex && word < range.toWord)))
+  const nrAiIn = useMemo(() => {
+    const by = new Map<number, string>()
+    for (const anchor of newReader?.aiAnchors ?? []) if (anchor.chapterNumber === chapterNumber) by.set(anchor.paragraphIndex, `${by.get(anchor.paragraphIndex) ?? ''}${anchor.id}:${anchor.fromWord};`)
+    return by
+  }, [newReader?.aiAnchors, chapterNumber])
+  // The paragraphs of the mark whose card is open: they stay at full strength while the rest of the spread dims (rule 5.6).
+  const nrOnMark = newReader?.openMarkId ? highlights.find(mark => mark.id === newReader.openMarkId && mark.chapterNumber === chapterNumber) : undefined
   const nrParagraph = (paragraphIndex: number, resumed: boolean) => newReader
     ? { 'data-testid': 'nr-paragraph', 'data-paragraph': paragraphIndex, 'data-chapter': chapterNumber, 'data-anchor-id': `${chapterNumber}:${paragraphIndex}`,
-      'data-nr-resumed': resumed ? 'true' : undefined }
+      'data-nr-resumed': resumed ? 'true' : undefined,
+      'data-nr-on': nrOnMark && paragraphIndex >= nrOnMark.paragraphIndex && paragraphIndex <= nrOnMark.endParagraphIndex ? '' : undefined }
     : null
   const [endOverflow, setEndOverflow] = useState(false)
   // Up/down turns only on a paginated single page that turns at all.
@@ -670,7 +693,33 @@ export function LabPassage({
   // role) paint the same ranges, so the passage's words are not scanned again.
   const marksKey = useMemo(() => highlightsKey(highlights), [highlights])
   const compareMarksKey = useMemo(() => highlightsKey(compareHighlights), [compareHighlights])
-  useTextRangeHighlights(articleRef, layoutKey, [paragraphs, compareParagraphs, readingPage, marksKey, compareMarksKey, selectionPaintKey, appliedSelection], appliedSelection)
+  // New reader: which marks are notes (drawn with an underline, not the marker) also decides the paint. A note added
+  // to a mark (the pencil) or the marking module arriving after the first page changes it, with the same ranges.
+  const nrNotesKey = nrMarking ? highlights.map(mark => nrMarking.markSignature(mark, nrOpenMark)).join(',') : ''
+  useTextRangeHighlights(articleRef, layoutKey, [paragraphs, compareParagraphs, readingPage, marksKey, compareMarksKey, selectionPaintKey, appliedSelection, nrOpenMark, !!nrMarking, nrNotesKey], appliedSelection)
+  // New reader: a selection the system made (a touch screen's own handles, assistive technology) opens the same bar
+  // as the reader's own drag (INTERACTION.md R-088). Production's drag is still in hand when this runs (dragRef).
+  const nativeSelectRef = useRef<(() => void) | null>(null)
+  nativeSelectRef.current = nrMarking && onSelectRange && !hearing ? () => {
+    const article = articleRef.current
+    if (!article || dragRef.current) return
+    const words = nrMarking.nativeSelectionWords(article)
+    if (!words) return
+    const focus = window.getSelection()?.focusNode
+    const focusElement = focus instanceof Element ? focus : focus?.parentElement
+    const comparison = !!focusElement?.closest('.lab-book-col-compare')
+    const range = buildHighlightRange(comparison ? compareParagraphs : paragraphs, words.start, words.end)
+    if (!range) return
+    const rect = focusElement?.getBoundingClientRect()
+    onSelectRange(range, rect?.left ?? 0, rect?.bottom ?? 0, comparison ? 'compare' : undefined)
+  } : null
+  useEffect(() => {
+    const article = articleRef.current
+    if (!article || !nrMarking) return
+    const onUp = () => nativeSelectRef.current?.()
+    article.addEventListener('pointerup', onUp)
+    return () => article.removeEventListener('pointerup', onUp)
+  }, [!!nrMarking])
   // A tint never moves a word. Wrapping the space between two marked words in
   // its own span (to carry the mark's background) makes Chromium rebreak and
   // rehyphenate a justified `hyphens: auto` paragraph: selecting, asking about
@@ -1157,11 +1206,17 @@ export function LabPassage({
                           data-word-index={absoluteWord}
                           data-highlight-id={mark?.id}
                           data-selection-word={selecting ? activeSelecting?.lookupWord : undefined}
+                          {...(nrMarking && mark ? nrMarking.wordAttributes(mark, nrOpenMark) : null)}
+                          {...(nrMarking && !mark && nrAiRanges.length && nrInAi(paragraphIndex, absoluteWord) ? { 'data-nr-ai': '' } : null)}
                         >
                           {spacing}
                           {newReader && inlineRole === 'current'
                             // The new reader names the spoken word for its checks and draws the wash on it (STATE-PAGE.md § 6; rule 13.5).
                             ? <span className="nr-audio-word" data-testid="nr-audio-word" data-anchor-id="audio">{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}</span>
+                            : nrMarking && mark && paragraphIndex === mark.paragraphIndex && absoluteWord === mark.fromWord
+                            ? <span {...nrMarking.markAttributes(mark)}>{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}</span>
+                            : nrMarking && nrAiAt.has(`${paragraphIndex}:${absoluteWord}`)
+                            ? <span data-testid="nr-mark" data-anchor-id={nrAiAt.get(`${paragraphIndex}:${absoluteWord}`)} data-kind="ai" className="nr-ai-first">{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}</span>
                             : renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}
                         </span>
                         {ownChapter && footnotesAt.get(`${paragraphIndex}:${absoluteWord}`)?.map(note => (
@@ -1193,7 +1248,7 @@ export function LabPassage({
       for (const mark of highlights) {
         if (mark.chapterNumber !== chapterNumber) continue
         for (let index = mark.paragraphIndex; index <= mark.endParagraphIndex; index++) {
-          marksIn.set(index, `${marksIn.get(index) ?? ''}${mark.id}:${mark.color}:${mark.paragraphIndex}:${mark.fromWord}:${mark.endParagraphIndex}:${mark.toWord};`)
+          marksIn.set(index, `${marksIn.get(index) ?? ''}${mark.id}:${mark.color}:${mark.paragraphIndex}:${mark.fromWord}:${mark.endParagraphIndex}:${mark.toWord}${nrMarking ? `:${nrMarking.markSignature(mark, nrOpenMark)}` : ''};`)
         }
       }
       const onPrimary = !((localSelecting && dragRef.current?.comparison) || (!localSelecting && selectingComparison))
@@ -1203,7 +1258,7 @@ export function LabPassage({
       body = (lineIndex: number) => {
         const paragraphIndex = lineParagraph(lineIndex)
         const inSelection = selected && paragraphIndex >= selected.paragraphIndex && paragraphIndex <= selected.endParagraphIndex
-        const signature = `${stableLinesKey}|${lineIndex}|${paragraphIndex}|${marksIn.get(paragraphIndex) ?? ''}|${inSelection ? selectedKey : ''}|${spoken}|${ownChapter ? footnotesInParagraph.get(paragraphIndex) ?? '' : ''}`
+        const signature = `${stableLinesKey}|${lineIndex}|${paragraphIndex}|${marksIn.get(paragraphIndex) ?? ''}${nrMarking ? nrAiIn.get(paragraphIndex) ?? '' : ''}|${inSelection ? selectedKey : ''}|${spoken}|${ownChapter ? footnotesInParagraph.get(paragraphIndex) ?? '' : ''}`
         return <StableLine signature={signature} render={() => lineBody(lineIndex)} />
       }
     }
@@ -1229,6 +1284,9 @@ export function LabPassage({
                     data-follow-granularity={inlineHearingPaint ? followGranularityAttr(followParagraphs, paragraphIndex) : undefined}
                     {...(nrParagraph(paragraphIndex, (pageLines[lineIndex].from ?? readingPage?.from ?? 0) > 0) ?? {})}
                   >
+                    {nrMarking && (pageLines[lineIndex].from ?? readingPage?.from ?? 0) > 0
+                      ? nrMarking.paragraphPrefix(paragraphs[paragraphIndex] ?? '', pageLines[lineIndex].from ?? readingPage?.from ?? 0)
+                      : null}
                     {joinedLines(run, body, index => ({
                       id: secondary ? undefined : `lab-p-${lineParagraph(index)}`,
                       'data-follow-granularity': inlineHearingPaint ? followGranularityAttr(followParagraphs, lineParagraph(index)) : undefined,

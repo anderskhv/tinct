@@ -80,7 +80,7 @@
     "x": 26,
     "y": 112,
     "width": 338,
-    "height": 140.25
+    "height": 94.5
    }
   },
   {
@@ -88,7 +88,7 @@
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 282.75,
+    "y": 237,
     "width": 62,
     "height": 62
    }
@@ -103,13 +103,13 @@
    }
   },
   {
-   "name": "panel",
+   "name": "panel [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
     "x": 0,
-    "y": 334.75,
+    "y": 326.8,
     "width": 390,
-    "height": 509.25
+    "height": 517.2
    },
    "attrs": {
     "data-panel": "advanced",
@@ -164,16 +164,16 @@
    "count": 0
   },
   {
-   "name": "← back one level (rule 9.5, R-074)",
+   "name": "← back one level (rule 9.5, R-074) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-back\"]",
    "text": "←",
    "box": {
     "x": 20,
-    "y": 357
+    "y": 348.9
    }
   },
   {
-   "name": "panel title \"Advanced settings\"",
+   "name": "panel title \"Advanced settings\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-title\"]",
    "text": "Advanced settings",
    "style": {
@@ -182,39 +182,39 @@
    },
    "box": {
     "x": 51,
-    "y": 353.75
+    "y": 345.8
    }
   },
   {
-   "name": "× closes everything (R-074)",
+   "name": "one control in the head: ← back, no × (owner ruling 9 Dec 2026, owner round 1; R-074)",
    "selector": "[data-testid=\"nr-panel-close\"]",
-   "text": "×"
+   "count": 0
   },
   {
-   "name": "label \"TEXT\"",
+   "name": "label \"TEXT\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"text\"]",
-   "text": "TEXT",
+   "text": "Text",
    "domText": "Text",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
     "x": 20,
-    "y": 416
+    "y": 408
    }
   },
   {
-   "name": "row \"Font\"",
+   "name": "row \"Font\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-aa-row\"][data-row=\"font\"] [data-testid=\"nr-row-label\"]",
    "text": "Font",
    "box": {
     "x": 20,
-    "y": 449
+    "y": 442
    }
   },
   {
-   "name": "row \"Font\": value (ink, as the reference draws the name)",
+   "name": "row \"Font\": value (ink, as the reference draws the name) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-aa-row\"][data-row=\"font\"] [data-testid=\"nr-row-value\"]",
    "text": "EB Garamond",
    "style": {
@@ -222,20 +222,20 @@
    },
    "box": {
     "x": 253.75,
-    "y": 447.5
+    "y": 441.5
    }
   },
   {
-   "name": "row \"Alignment\"",
+   "name": "row \"Alignment\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-aa-row\"][data-row=\"alignment\"] [data-testid=\"nr-row-label\"]",
    "text": "Alignment",
    "box": {
     "x": 20,
-    "y": 495
+    "y": 488
    }
   },
   {
-   "name": "row \"Alignment\": value",
+   "name": "row \"Alignment\": value [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-aa-row\"][data-row=\"alignment\"] [data-testid=\"nr-row-value\"]",
    "text": "Justified",
    "style": {
@@ -243,25 +243,25 @@
    },
    "box": {
     "x": 290.5,
-    "y": 495.75
+    "y": 488.7
    }
   },
   {
-   "name": "label \"LINE SPACING\"",
+   "name": "label \"LINE SPACING\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"line-spacing\"]",
-   "text": "LINE SPACING",
+   "text": "Line spacing",
    "domText": "Line spacing",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
     "x": 20,
-    "y": 544
+    "y": 538
    }
   },
   {
-   "name": "line spacing: the value",
+   "name": "line spacing: the value [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-slider\"][data-setting=\"line-spacing\"] [data-testid=\"nr-slider-value\"]",
    "text": "1.48",
    "style": {
@@ -269,21 +269,21 @@
    },
    "box": {
     "x": 339,
-    "y": 577.5
+    "y": 573.5
    }
   },
   {
-   "name": "label \"PARAGRAPH SPACING\"",
+   "name": "label \"PARAGRAPH SPACING\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"paragraph-spacing\"]",
-   "text": "PARAGRAPH SPACING",
+   "text": "Paragraph spacing",
    "domText": "Paragraph spacing",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
     "x": 20,
-    "y": 624
+    "y": 620
    }
   },
   {
@@ -299,12 +299,12 @@
    }
   },
   {
-   "name": "label \"MARGINS\"",
+   "name": "label \"MARGINS\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"margins\"]",
-   "text": "MARGINS",
+   "text": "Margins",
    "domText": "Margins",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {

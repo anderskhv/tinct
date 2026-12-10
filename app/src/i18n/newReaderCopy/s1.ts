@@ -12,6 +12,8 @@ import type { ReaderCopyRow } from '../readerCopy'
 export const NR_COPY_S1 = {
   // The edition part of the header for Tinct's Modern English (DESIGN-RULES.md 15.6).
   'nr.editionModern': { en: 'modern english · ai', da: 'moderne engelsk · ai' },
+  // The header's edition part in sentence case, beside the icons (owner ruling 9 Dec 2026, owner round 1).
+  'nr.header.editionModern': { en: 'Modern English', da: 'Moderne engelsk' },
   // The t's accessible name (DESIGN-RULES.md 17.2).
   'nr.menuName': { en: 'Tinct menu: chat, talk, settings', da: 'Tinct-menu: chat, tal, indstillinger' },
   // The phone's first-visit hint under the primer line (DESIGN-RULES.md 7.8; F024).

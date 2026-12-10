@@ -213,9 +213,47 @@ Found on production, outside this project (as in S0, switch on and off alike): a
 
 **S1 questions, by how much they are likely to matter to you:** Q-S1-05 (the page turn's still now stands at 0.66 of M-06, where leaf B is a fifth open as the picture draws it; a fixture change); Q-S1-02 (chapter 1 opens on the right-hand page); Q-S1-10 (a chapter name over 64 characters is an argument: "Book 17" alone in the bar); Q-S1-08 (a phone held sideways reads the margin reader on the state page too); Q-S1-04, Q-S1-07 (two more fixture changes); Q-S1-16 (F272's bars and square follow the picture where STATES.md's words differ); Q-S1-13 (the copy test asks for real Danish, your ruling); Q-S1-01, Q-S1-03, Q-S1-06, Q-S1-09, Q-S1-11, Q-S1-12, Q-S1-14, Q-S1-15 (build details).
 
+## Owner round 1 (9 Dec 2026) — the book made real, the largest book, the chapter head
+
+Built on `nr/owner-book` from your rulings of 9 Dec 2026 (items 1–3); the switch stays off. What was built, the evidence (compare, the switch-off baseline, V2–V4, contrast under the text, 2× crops) and every package file this round changed: `progress/owner-round-1.md`. Questions: Q-OR1-01 to Q-OR1-10 in `QUESTIONS.md`.
+
+### Owner round 1 for the owner
+
+- The book is the largest the window allows: 20 lines a page at 1440 × 900, 17 at 1280 × 720, 11 at 1000 × 520 (was 7); book text 10 % larger on a window at least 860 px high.
+- Chapter heads carry no book title; a short tapered rule stands under the chapter line.
+- The book looks real (your round 3.1, without the headband): cloth board in Book, Light and White, paper block in Dark, lines in e-ink, a faint fold on the phone. Under the text the page keeps its colour: contrast moves by at most 0.9 % (today up to 18.6 %).
+- The finest drawings (leaf edges, the cloth's weave, the deep shadows) appear a moment after the page, so opening the reader is not slower; the deep shadows fade in.
+- The foot line keeps no underline on hover; it turns one step stronger grey.
+- 193 frames still draw the old book or the old head, so they are now judged by their measured parts, not by the picture (Q-OR1-06). Redrawing those pictures would bring the picture test back.
+- Pictures: `progress/owner-round-1-desktop.jpg`, `progress/owner-round-1-phone.jpg`, `progress/owner-round-1-crops.jpg`.
+
+## Owner round 1, item 8: speed S5 and Audio settings (owner ruling 9 Dec 2026, owner round 1)
+
+Branch `nr/owner-audio-speed`. Built behind the switch only (`?newReader=1`); the old reader is unchanged.
+
+- **One speed control** (`app/src/lab/newReader/audio/NrSpeedControl.tsx`): one row, "Speed" and the chosen speed in a soft pill with its neighbours peeking (0.75× [1×] 1.25×), figures in the system UI font with tabular figures. A tap on a neighbour steps to it, a swipe scrubs through the eleven speeds, ← ↓ / → ↑ step, Home and End go to the ends; screen readers meet one slider with its value as text ("1.25 times"). Light and Dark from the panel's tokens; in the ribbon from the cloth's.
+- **The ribbon's speed tray** (`NrSpeedTray.tsx`) holds the same row on a tab of the cloth standing on the ribbon's top edge (its right side 14 px inside the ribbon's right end, clear of the spread's folio). It stays open while the reader steps; Escape (focus back on the chip), a press outside or the chip closes it. The chip now toggles the tray closed too (production's outside-press handler in `LabApp.tsx` closed it on the chip's own press and the click reopened it).
+- **Audio settings**: "Audiobook · Original" (the edition the narration reads, named plainly; "Modern English" for Tinct's) in place of "Audiobook version / Follow main version"; the speed row in place of the "SPEED" list; no "Every voice is AI narration." (the ribbon's "AI narration" stays). Book settings' row "Main version" reads "Edition"; the audiobook picker's title is "Audiobook" and its follow choice "Same as the text". The Main version picker's own title is item 10's and is left as it is.
+- **Package edits** (owner approval in the ruling): `DESIGN-RULES.md` 13.2 amended; `ERRATA.md` rows for F168–F170, F228–F232, F250, F251 and F161, F162, F165; `spec/INTERACTION.md` R-137, R-158; `spec/MOTION.md` M-24; `states/NEW-BEHAVIOUR.md` N-22, N-42; `tokens/measurements.md` (two notes); `states/states.json` copy, changes and errata of those frames, and `compare` `structural` for F168, F169, F170, F250, F251, F231, F232 (each changes more than 15 % of its picture; `build/COMPARE.md` structural table); `states/STATES.md` regenerated; the assertion files of all thirteen frames.
+
+**Danish strings added** (`app/src/i18n/newReaderCopy/s5.ts`):
+
+| Key | English | Danish |
+|---|---|---|
+| nr.audio.audiobook | Audiobook | Lydbog |
+| nr.audio.modernEnglish | Modern English | Moderne engelsk |
+| nr.audio.sameAsText | Same as the text | Samme som teksten |
+| nr.speed.valueText | {speed} times | {speed} gange |
+
+Removed: `nr.audio.everyVoiceAi` ("Every voice is AI narration." / "Alle stemmer er AI-oplæsning."). Reused: `top.edition` (Edition / Udgave), `edition.original` (Original), `sheet.speed` (Speed / Hastighed).
+
+**Accepted differences added**: F228, F229, F230: the picture's column tray and the built tab, each with its shadow (5.8 %, 8.9 %, 7.3 % of the frame with the earlier regions); F161, F162, F165: the row word "Edition" where the picture has "Main version" (one 100 × 29 px region).
+
 ## For the owner
 
 Written on the morning of 9 Dec 2026, for Anders. Where things stand after the night, what you can try, and what only you can decide. The detail behind each line is in the slice records named below. Records on a branch that is not merged yet are read with `git show <branch>:docs/design/reader-redesign/progress/<file>`.
+
+*Since then (10 Dec 2026):* S3 (#986) and its fixes after release (#1010), and owner round 1 (#997, #999, #1000, #1005 chrome, #1006 book) are merged to `main`. Their records are `progress/S3.md`, `progress/owner-round-1.md` and the owner-round-1 sections above. The rest of this section is as written on 9 Dec.
 
 **In one paragraph.** S0, S1, S2, S5 and S6 are live with the switch off, and so is S5's ribbon fix (#988). Nobody sees the new reader unless they turn it on. S3 (selecting, highlights, notes) is ready and reviewed. It waits only for your go-ahead, because the permission system stopped agents from merging. S4 (AI) and S7 (editions, Bible, edges) are built in part and not ready. The project is not done. The full 351-frame compare, the audit at every theme and size, and the read-through on production (`SLICES.md`, "Acceptance — the whole project", items 1–4) have not been run.
 

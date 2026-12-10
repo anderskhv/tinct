@@ -8,8 +8,11 @@
  *     over the panel that hold no text or icon, are identical (difference 0 in every channel)
  *   - the computed background colours of the bar, the panel and each nr-panel-join are equal
  *   - desktop: one 16 x 16 nr-panel-join against each side that is not the window's edge, its top at the bar's
- *     bottom edge, none on a side that is the window's edge; the pixel 4px outside the side and 4px below the bar
- *     has the panel's colour, the pixel 14px outside and 14px below does not
+ *     bottom edge, none on a side that is the window's edge; the pixel 2px outside the side and 2px below the bar's
+ *     hairline has the panel's colour, the pixel 14px outside and 14px below does not
+ * Owner ruling 9 Dec 2026 (owner round 1, scenario 5): bar and panel are --nr-bar, the bar has a 1px hairline under it,
+ * and a panel starts 1px up, over that hairline (its top edge is the bar's bottom edge less 1px); the hairline runs
+ * along the joins' curve, so a join's inner pixel is read 2px out.
  *   - it closes on Escape, on a click outside it and on its own control, and focus returns to the control
  * Built dist, every /api/ and every other host stubbed; headless. Run: npm run build && node scripts/check-new-reader-panels.mjs
  * With TINCT_ORIGIN=https://tinct.app it runs against the site (RELEASE.md § 4, R6): AI, Talk and narration stubbed.
@@ -186,7 +189,7 @@ for (const layout of LAYOUTS) {
       await page.waitForTimeout(500)
       const m = await measure(page)
       if (!panel.sheet) {
-        ok(`${label}: the panel's top edge is the bar's bottom edge`, Math.abs(m.panel.y - m.bar.bottom) < 0.5, { panel: m.panel.y, bar: m.bar.bottom })
+        ok(`${label}: the panel's top edge is the bar's bottom edge, over its 1px hairline`, Math.abs(m.panel.y - (m.bar.bottom - 1)) < 0.5, { panel: m.panel.y, bar: m.bar.bottom })
         ok(`${label}: three clear columns over the panel`, m.columns.length === 3, m.columns)
         const top = Math.round(m.panel.y)
         const probes = m.columns.flatMap(x => (m.reach === 20 ? [-20, -8, -2, 2, 8] : [-8, -2, 2, 8]).map(dy => [x, top + dy]))
@@ -200,15 +203,15 @@ for (const layout of LAYOUTS) {
           const want = (leftEdge ? 0 : 1) + (rightEdge ? 0 : 1)
           ok(`${label}: one join on each side that is not the window's edge, none on an edge`, m.joins.length === want
             && (leftEdge || m.joins.some(join => join.side === 'left')) && (rightEdge || m.joins.some(join => join.side === 'right')), m.joins)
-          ok(`${label}: each join is 16 x 16 with its top at the bar's bottom edge`, m.joins.every(join => join.w === 16 && join.h === 16 && Math.abs(join.y - m.bar.bottom) < 0.5), m.joins)
+          ok(`${label}: each join is 16 x 16 with its top at the panel's top edge`, m.joins.every(join => join.w === 16 && join.h === 16 && Math.abs(join.y - m.panel.y) < 0.5), m.joins)
           const sides = []
-          if (!leftEdge) sides.push([m.panel.x - 4, m.panel.x - 14])
-          if (!rightEdge) sides.push([m.panel.x + m.panel.w + 4, m.panel.x + m.panel.w + 14])
+          if (!leftEdge) sides.push([m.panel.x - 2, m.panel.x - 14])
+          if (!rightEdge) sides.push([m.panel.x + m.panel.w + 2, m.panel.x + m.panel.w + 14])
           const paperAt = [m.columns[1] ?? m.panel.x + m.panel.w / 2, top + 20]
-          const curve = await pixels(page, [paperAt, ...sides.flatMap(([inX, outX]) => [[inX, m.bar.bottom + 4], [outX, m.bar.bottom + 14]])])
+          const curve = await pixels(page, [paperAt, ...sides.flatMap(([inX, outX]) => [[inX, m.panel.y + 3], [outX, m.panel.y + 15]])])
           const paper = curve[0]
           for (let i = 0; i < sides.length; i++) {
-            ok(`${label}: join ${i + 1} is the panel's colour 4px out and 4px down, and not 14px out and 14px down (rule 9.2b)`,
+            ok(`${label}: join ${i + 1} is the panel's colour 2px out and 3px down, and not 14px out and 15px down (rule 9.2b)`,
               same(curve[1 + i * 2], paper) && !same(curve[2 + i * 2], paper), { inside: curve[1 + i * 2], outside: curve[2 + i * 2], paper })
           }
         }

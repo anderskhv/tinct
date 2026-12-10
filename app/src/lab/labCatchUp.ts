@@ -3,12 +3,12 @@
  * which entries are fetched, and a per-tab memory of what came back so
  * reopening the sheet costs nothing. Nothing here touches the DOM.
  */
-import { CATCH_UP_BLOCK_LIMIT, CATCH_UP_CHAPTER_LIMIT, CATCH_UP_PROMPT_VERSION, CATCH_UP_ROUTE, catchUpBeforePlace, type CatchUpEntry, type CatchUpResponse } from '../catchUp'
+import { CATCH_UP_BLOCK_LIMIT, CATCH_UP_CHAPTER_LIMIT, CATCH_UP_PROMPT_VERSION, CATCH_UP_ROUTE, catchUpBeforePlace, type CatchUpEntry, type CatchUpResponse, type CatchUpStoredResponse } from '../catchUp'
 import { isUsableRecapSummary } from '../recapSummary'
 import { requestLabRecapSummary } from '../preReader/recapSummaryClient'
 import { internalTrafficHeaders } from '../utils/internalTraffic'
 import { allowanceAuthHeaders, isAllowanceUsedResponse } from './labAiAllowance'
-import { AI_RESTING_ERROR_TYPE, labChatErrorType } from './labCompanion'
+import { aiRefusalOfResponse } from './labCompanion'
 import { replyLanguageAi } from './labAiPrefs'
 import { replyLanguageKeyFor } from '../companion/replyLanguage'
 
@@ -26,10 +26,11 @@ export type CatchUpEntryResult =
   /**
    * `empty`: nothing to summarise there yet; the sheet leaves the entry out instead of offering Retry.
    * `allowanceUsed`: refused because the reader's AI allowance is at zero (only while the switch is on).
-   * `resting`: the daily AI ceiling or a provider limit (503 `ai_resting`); the entry says so above Retry.
+   * `resting`: a provider limit, or a ceiling that could not be checked (503 `ai_resting`); the entry says so above Retry.
+   * `guest`: a guest's free AI is spent for today (503 `ai_resting`, cause `guest_ceiling`); the entry asks them to sign in.
    * `beyond`: the entry, or what came back for it, reaches the reader's place; it is never shown (and never asked for).
    */
-  | { ok: false; status: number; empty?: boolean; allowanceUsed?: true; resting?: true; beyond?: true }
+  | { ok: false; status: number; empty?: boolean; allowanceUsed?: true; resting?: true; guest?: true; beyond?: true }
 
 type FetchLike = (input: string, init: RequestInit) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>
 
@@ -86,7 +87,7 @@ function remember(entry: CatchUpEntry, summary: string, ai: ReturnType<typeof re
 /** Why a refused entry was refused, read from its (still unread) body. */
 async function refusal(response: Awaited<ReturnType<FetchLike>>): Promise<CatchUpEntryResult> {
   if (await isAllowanceUsedResponse(response)) return { ok: false, status: response.status, allowanceUsed: true }
-  if (response.status === 503 && await labChatErrorType(response) === AI_RESTING_ERROR_TYPE) return { ok: false, status: response.status, resting: true }
+  if (response.status === 503) { const refusal = await aiRefusalOfResponse(response); if (refusal) return { ok: false, status: response.status, ...(refusal === 'guest' ? { guest: true as const } : { resting: true as const }) } }
   return { ok: false, status: response.status }
 }
 
@@ -136,6 +137,43 @@ export async function fetchCatchUpEntry(entry: CatchUpEntry, options: { token?: 
   } catch {
     return { ok: false, status: 0 }
   }
+}
+
+/** The longest the whole book's Summary waits for its stored lookup before asking for entries one by one. */
+export const CATCH_UP_STORED_WAIT_MS = 4_000
+
+/**
+ * The whole book's Summary, first: every entry already written, in ONE request however long the book (the Worker
+ * reads the edition's pre-made file and the book's file in its shared store). Nothing is generated or charged.
+ * Returns what was found by entry key; a failure is an empty answer, and the entries are then asked for one by one.
+ */
+export async function fetchStoredCatchUpEntries(entries: readonly CatchUpEntry[], options: { fetchImpl?: FetchLike } = {}): Promise<Record<string, string>> {
+  const fetchImpl = options.fetchImpl ?? (typeof fetch === 'function' ? (url: string, init: RequestInit) => fetch(url, init) : null)
+  const units = entries.filter((entry): entry is Extract<CatchUpEntry, { kind: 'unit' }> => entry.kind === 'unit' && entry.request.throughChapter == null)
+  if (!fetchImpl || !units.length) return {}
+  const ai = replyLanguageAi()
+  const found: Record<string, string> = {}
+  const { bookId, editionKey, bookTitle, placeChapter } = units[0].request
+  try {
+    const response = await fetchImpl(CATCH_UP_ROUTE, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...internalTrafficHeaders() },
+      body: JSON.stringify({
+        bookId, editionKey, ...(bookTitle ? { bookTitle } : {}), ...(typeof placeChapter === 'number' ? { placeChapter } : {}),
+        stored: true, ...(ai ? { ai } : {}),
+      }),
+    })
+    if (!response.ok) return found
+    const data = await response.json() as Partial<CatchUpStoredResponse> | null
+    if (!data?.entries || typeof data.entries !== 'object') return found
+    for (const entry of units) {
+      const summary = data.entries[entry.request.unitId]
+      if (typeof summary !== 'string' || !isUsableRecapSummary(summary.trim())) continue
+      found[entry.key] = summary.trim()
+      remember(entry, summary.trim(), ai)
+    }
+  } catch { /* the entries are asked for one by one instead */ }
+  return found
 }
 
 /** A status that says "not now" rather than "this entry is broken". */

@@ -154,12 +154,28 @@ describe('accepted structural releases (Jane Eyre, Pride and Prejudice 2026-09-2
   })
 
   it('leaves a held edition\'s places and highlights alone until the hold lifts', () => {
+    // Social Contract (Cole) is held whole and has no release of its own, so a
+    // stand-in release is added for this test only: without the hold, these
+    // records would move.
+    const old = 'held-text-before-release'
+    CONTENT_RELEASES['social-contract'] = { revision: 'test-hold', releasedAt: Date.now(), editions: { 'modern-en': { before: old, after: 'held-text-after-release' } } }
+    try {
+      const held = place({ bookId: 'social-contract', headerBook: 'social-contract', primaryEditionKey: 'modern-en', contentRevision: old })
+      expect(placeNeedsMigration(held)).toBe(false)
+      const mark = { id: 'hold-note', bookId: 'social-contract', editionKey: 'modern-en', chapterNumber: 1, paragraphIndex: 2, fromWord: 0, endParagraphIndex: 2, toWord: 2, color: 'yellow', contentRevision: old } as MigratableHighlight
+      expect(highlightNeedsMigration(mark)).toBe(false)
+      // Still kept off the current text, as it was written against the old one.
+      expect(highlightOffCurrentText(mark)).toBe(true)
+    } finally {
+      delete CONTENT_RELEASES['social-contract']
+    }
+  })
+
+  it('moves Second Treatise places and highlights now that its hold is lifted', () => {
     const old = CONTENT_RELEASES['second-treatise'].editions['modern-en'].before
-    const held = place({ bookId: 'second-treatise', headerBook: 'second-treatise', primaryEditionKey: 'modern-en', contentRevision: old })
-    expect(placeNeedsMigration(held)).toBe(false)
-    const mark = { id: 'hold-note', bookId: 'second-treatise', editionKey: 'modern-en', chapterNumber: 1, paragraphIndex: 2, fromWord: 0, endParagraphIndex: 2, toWord: 2, color: 'yellow', contentRevision: old } as MigratableHighlight
-    expect(highlightNeedsMigration(mark)).toBe(false)
-    // Still kept off the current text, as it was written against the old one.
-    expect(highlightOffCurrentText(mark)).toBe(true)
+    const saved = place({ bookId: 'second-treatise', headerBook: 'second-treatise', primaryEditionKey: 'modern-en', contentRevision: old })
+    expect(placeNeedsMigration(saved)).toBe(true)
+    const mark = { id: 'lifted-note', bookId: 'second-treatise', editionKey: 'modern-en', chapterNumber: 1, paragraphIndex: 2, fromWord: 0, endParagraphIndex: 2, toWord: 2, color: 'yellow', contentRevision: old } as MigratableHighlight
+    expect(highlightNeedsMigration(mark)).toBe(true)
   })
 })

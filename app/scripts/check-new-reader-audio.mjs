@@ -1,8 +1,14 @@
 // The new reader's audio (docs/design/reader-redesign/build/TESTS.md § 3 and § 6, slice S5), with the switch on:
 // a copy of check-listen-keeps-place.mjs (P10: listening is reading) re-targeted at the new reader, plus
 //   P5   the ribbon's speed tray and Audio settings open and close without moving the page or writing a place;
+//   S5   the one speed control (owner round 1): tap, arrow keys and swipe step the speed in the tray, the same control
+//        in Audio settings, "Audiobook" and no foot line;
 //   T1   a guest's five minutes run out while the voice plays: the ribbon says so, and no account sheet opens
-//        by itself (N-47, F248).
+//        by itself (N-47, F248);
+//   H1   saved highlights while the voice plays, Light and Dark (owner ruling 9 Dec 2026, owner round 1, items 12 and
+//        13; DESIGN-RULES 11.3a and 13.5b, MOTION M-21): no paragraph behind a highlight carries a backdrop (computed
+//        style, and in the pixels the paragraph is the page's own colour), the spoken word inside a highlight is the
+//        deeper pass (--nr-audio-word-in-highlight, no rim), and outside highlights it keeps M-21's wash and rim.
 // On a built app (dist/), The Master and Margarita in Danish, chapter 4, a place saved on its first pages:
 // - phone (WebKit, iPhone 13), nobody touches the screen after ▶:
 //   1. the saved place follows the voice page by page, so a page that dies with no warning reopens within a page of
@@ -10,6 +16,10 @@
 //   2. a pause that never passes through the reader's own button (the lock screen) saves the word heard;
 //   3. the page going out of sight while the voice plays saves the word heard, at once.
 // - desktop Margin reader (Chromium 1440×900): the saved place follows the voice paragraph by paragraph; P5; T1.
+// - desktop spread (Chromium 1440×900), owner round 1 item 14 (9 Dec 2026), "a right page never turns into a left page
+//   because you're selecting audio": a tap on a word on the right page, playing and paused, starts the voice at that
+//   word and keeps both pages of the spread; the voice running off the right page turns one whole spread; chapter 1
+//   opening alone on the right (DESIGN-RULES 5.3) keeps its opening, and the voice turns from it to the spread [1, 2].
 // Nothing reaches production: narration is answered here from the chapter text in dist/ (even word timings), and the
 // player is a silent stand-in whose clock runs on a timer (no media is fetched or played).
 //   cd app && npm run build && node scripts/check-new-reader-audio.mjs   (TINCT_DIST=<dir> for another build)
@@ -127,7 +137,7 @@ const ok = (label, pass, detail) => { if (!pass) failures++; console.log(`${pass
  * to; the lock screen's handlers are kept in window.__media so a check can press them. The reading place is seeded
  * once for the context: a second page in it opens from whatever the first one saved.
  */
-function initScript({ book, start, edition, trialSeconds }) {
+function initScript({ book, start, edition, trialSeconds, theme = 'light', highlights = [] }) {
   class SilentAudio extends EventTarget {
     constructor() {
       super()
@@ -180,13 +190,16 @@ function initScript({ book, start, edition, trialSeconds }) {
   if (trialSeconds) localStorage.setItem('tinct:lab-listen-trial', JSON.stringify({ day: new Date().toISOString().slice(0, 10), seconds: trialSeconds }))
   const now = Date.now() - 60000
   localStorage.setItem('tinct:wipe-v1-done', '1')
-  localStorage.setItem('tinct-lab-prefs', JSON.stringify({ theme: 'light', compareOpen: false, primaryEdition: edition, voicePersona: 'female', voicePersonaChosen: true, audioSpeed: 1 }))
+  // H1: saved highlights in this chapter, stored as the reader stores them (app/src/lab/labHighlights.ts).
+  if (highlights.length) localStorage.setItem('tinct-lab-highlights', JSON.stringify(highlights.map((mark, i) => ({ id: `h1-${i}`, bookId: book, editionKey: edition, chapterNumber: start.chapterNumber, updatedAt: now + i, ...mark }))))
+  localStorage.setItem('tinct-lab-prefs', JSON.stringify({ theme, compareOpen: false, primaryEdition: edition, voicePersona: 'female', voicePersonaChosen: true, audioSpeed: 1 }))
   localStorage.setItem('tinct-lab-position', JSON.stringify({ books: { [book]: { bookId: book, headerBook: book, sequentialChapter: start.chapterNumber, ...start, primaryEditionKey: edition, readerMode: 'read', updatedAt: now, deviceId: 'qa', rev: 1 } }, finished: {}, hidden: {}, lastSettledBookId: book, lastSettledAt: now, updatedAt: now, deviceId: 'qa' }))
 }
 
 const external = []
 const START = { chapterNumber: CHAPTER, paragraphIndex: 0, wordIndex: 40 }
-async function newContext(browser, name, contextOptions, trialSeconds = 0) {
+// seed: initScript overrides ({ start, theme, highlights }); start defaults to START.
+async function newContext(browser, name, contextOptions, trialSeconds = 0, seed = {}) {
   const context = await browser.newContext({ serviceWorkers: 'block', ...contextOptions })
   await context.route('**/*', route => {
     const u = new URL(route.request().url())
@@ -201,7 +214,7 @@ async function newContext(browser, name, contextOptions, trialSeconds = 0) {
     external.push(`${name}: ${u.hostname}${u.pathname}`)
     return route.abort()
   })
-  await context.addInitScript(initScript, { book: BOOK, start: START, edition: EDITION, trialSeconds })
+  await context.addInitScript(initScript, { book: BOOK, start: START, edition: EDITION, trialSeconds, ...seed })
   return context
 }
 async function openReader(context, query = '') {
@@ -238,7 +251,8 @@ const waitFor = async (page, test, timeout = 4000) => {
 }
 /** Words from `from` on to `to` in chapter 4 (negative when `to` is earlier). */
 const tokens = (await chapterParagraphs(CHAPTER)).map(text => core.narrationTokens(text))
-const ordinal = at => tokens.slice(0, at.p).reduce((sum, list) => sum + list.length, 0) + at.w
+const ordinalIn = list => at => list.slice(0, at.p).reduce((sum, words) => sum + words.length, 0) + at.w
+const ordinal = ordinalIn(tokens)
 const wordsBetween = (from, to) => ordinal(to) - ordinal(from)
 /** A phone page of this chapter holds well under 160 words. */
 const PAGE_WORDS = 160
@@ -376,8 +390,152 @@ try {
   ok('desktop P5: the speed tray and Audio settings open from the ribbon', tray && settings, { tray, settings })
   ok('desktop P5: opening and closing them moves no page and writes no place', before.place === after.place && before.stored === after.stored && before.scroll === after.scroll,
     { place: [before.place, after.place], scroll: [before.scroll, after.scroll], storedSame: before.stored === after.stored })
+  // The one speed control (DESIGN-RULES.md 13.2 as amended by the owner ruling of 9 Dec 2026, owner round 1): in the
+  // ribbon's tray and in Audio settings, one slider; a tap on a neighbour steps, the arrow keys step, a swipe scrubs,
+  // and each step reaches the voice (the chip) while the tray stays open.
+  {
+    const control = page.locator('[data-testid="nr-speed-tray"] [data-testid="nr-speed-control"]')
+    const now = () => control.getAttribute('aria-valuenow')
+    const chip = () => page.getByTestId('nr-ribbon-speed').textContent()
+    await page.getByTestId('nr-ribbon-speed').click()
+    const opened = { role: await control.getAttribute('role'), now: await now(), text: await control.getAttribute('aria-valuetext'),
+      focused: await control.evaluate(node => document.activeElement === node).catch(() => false) }
+    ok('desktop: the speed tray holds one slider with its value as text, and takes focus', opened.role === 'slider' && opened.now === '1' && /^1 (times|gange)$/.test(opened.text || '') && opened.focused, opened)
+    const box = await control.boundingBox()
+    await page.mouse.click(box.x + box.width / 2 + 56, box.y + box.height / 2)
+    await page.waitForTimeout(250)
+    const tapped = { now: await now(), chip: await chip(), open: await page.getByTestId('nr-speed-tray').isVisible() }
+    ok('desktop: a tap on the faster neighbour steps to 1.25×, the chip follows and the tray stays', tapped.now === '1.25' && tapped.chip === '1.25×' && tapped.open, tapped)
+    await page.keyboard.press('ArrowLeft')
+    await page.keyboard.press('ArrowLeft')
+    const keyed = { now: await now(), chip: await chip() }
+    ok('desktop: ← steps slower (0.75×)', keyed.now === '0.75' && keyed.chip === '0.75×', keyed)
+    const y = box.y + box.height / 2
+    await page.mouse.move(box.x + box.width / 2, y)
+    await page.mouse.down()
+    for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + box.width / 2 - i * 14, y)
+    await page.mouse.up()
+    await page.waitForTimeout(250)
+    const swiped = { now: await now(), chip: await chip() }
+    ok('desktop: a swipe of two slots to the left scrubs two steps faster (1.25×)', swiped.now === '1.25' && swiped.chip === '1.25×', swiped)
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(250)
+    ok('desktop: Escape closes the tray', !(await page.getByTestId('nr-speed-tray').isVisible().catch(() => false)))
+    await page.getByTestId('nr-ribbon-settings').click()
+    const panel = page.locator('[data-testid="nr-panel"][data-panel="audio-settings"]')
+    const inSettings = { now: await panel.locator('[data-testid="nr-speed-control"]').getAttribute('aria-valuenow').catch(() => null),
+      note: await panel.locator('[data-testid="nr-panel-note"]').count(), row: await panel.locator('[data-testid="nr-settings-row-label"]').first().textContent().catch(() => null) }
+    ok('desktop: Audio settings shows the same control at the same speed, "Audiobook" and no foot line', inSettings.now === '1.25' && inSettings.note === 0 && /^(Audiobook|Lydbog)$/.test(inSettings.row || ''), inSettings)
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(300)
+  }
   ok('desktop: no page errors', errors.length === 0, errors)
   await context.close()
+
+  // ── Desktop spread (Chromium 1440×900): a tap never re-pairs the pages (owner round 1, item 14) ──────────────────
+  {
+    /** The first and last word of each page in view, the voice's word, whether the chapter opens on the right, the place saved. */
+    const spread = page => page.evaluate(book => {
+      const seen = el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth }
+      const key = w => w ? { p: Number(w.dataset.paragraphIndex), w: Number(w.dataset.wordIndex) } : null
+      const words = [...document.querySelectorAll('[data-testid="lab-word"]')].filter(seen)
+      const left = words.filter(w => w.getBoundingClientRect().left < innerWidth / 2), right = words.filter(w => w.getBoundingClientRect().left >= innerWidth / 2)
+      const saved = JSON.parse(localStorage.getItem('tinct-lab-position') || 'null')?.books?.[book]
+      return {
+        left: left.length ? { first: key(left[0]), last: key(left.at(-1)) } : null,
+        right: right.length ? { first: key(right[0]), last: key(right.at(-1)) } : null,
+        voice: key([...document.querySelectorAll('[data-testid="lab-word"].is-current')].find(seen)),
+        playing: document.querySelector('[data-testid="lab-root"]')?.dataset.playing === 'true',
+        opening: document.querySelector('[data-nr-opening]')?.dataset.nrOpening ?? null,
+        saved: saved ? { ch: saved.sequentialChapter, p: saved.paragraphIndex, w: saved.wordIndex } : null,
+      }
+    }, BOOK)
+    const pair = s => JSON.stringify([s.left?.first ?? null, s.right?.first ?? null])
+    const same = (a, b) => !!a && !!b && a.p === b.p && a.w === b.w
+    /** A word on the right page, `at` of the way through its words: four letters or more on one line (a word broken over two lines has no single point to tap). */
+    const rightWord = (page, at) => page.evaluate(at => {
+      const seen = el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.width > 0 && r.top > 0 && r.bottom < innerHeight }
+      const words = [...document.querySelectorAll('[data-testid="lab-word"]')].filter(w => seen(w) && w.getBoundingClientRect().left > innerWidth / 2 + 20 && w.getClientRects().length === 1 && /\p{L}{4,}/u.test(w.textContent))
+      const w = words[Math.min(words.length - 1, Math.floor(words.length * at))]
+      if (!w) return null
+      const r = w.getBoundingClientRect()
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, p: Number(w.dataset.paragraphIndex), w: Number(w.dataset.wordIndex), text: w.textContent }
+    }, at)
+    const settle = async (page, test, timeout = 6000) => { const t = Date.now(); let s; while (Date.now() - t < timeout) { s = await spread(page); if (test(s)) return s; await page.waitForTimeout(100) } return s }
+    const playSpread = async page => {
+      await page.getByTestId('nr-header-play').click()
+      await settle(page, s => s.playing && !!s.voice, 20000)
+      // The transport and the page map settle before the first tap; then the voice reads slowly.
+      await page.waitForTimeout(1500)
+      await page.evaluate(() => { window.__audioRate = 0.1 })
+    }
+    /** Lets the voice run (fast) until the spread in view changes, then slows it again. */
+    const runOffSpread = async (page, from) => {
+      await page.evaluate(() => { window.__audioRate = 8 })
+      const s = await settle(page, now => pair(now) !== pair(from), 60000)
+      await page.evaluate(() => { window.__audioRate = 0.1 })
+      await page.waitForTimeout(600)
+      return { ...await spread(page), moved: pair(s) !== pair(from) }
+    }
+
+    const context = await newContext(browser, 'desktop-spread', { viewport: { width: 1440, height: 900 } })
+    const { page, errors } = await openReader(context, '&layout=desktop&view=two-page')
+    await playSpread(page)
+    const before = await spread(page)
+    ok('desktop spread: two pages in view and the voice reads', !!before.left && !!before.right && before.playing && !!before.voice, before)
+    // 1. Playing: a tap on the right page.
+    const tap = await rightWord(page, 0.5)
+    await page.mouse.click(tap.x, tap.y)
+    const tapped = await settle(page, s => same(s.voice, tap))
+    await page.screenshot({ path: path.join(output, 'desktop-spread-1-tap-playing.png') })
+    ok('desktop spread: a tap on the right page while playing keeps both pages of the spread', pair(tapped) === pair(before), { before: [before.left?.first, before.right?.first], after: [tapped.left?.first, tapped.right?.first] })
+    ok('desktop spread: the voice goes on from the tapped word, and that word is the place saved', tapped.playing && same(tapped.voice, tap) && tapped.saved?.ch === CHAPTER && same(tapped.saved, tap), { tap, voice: tapped.voice, saved: tapped.saved })
+    // 2. Paused: a tap on the right page moves the voice's cursor there; Play goes on from its sentence, the spread kept.
+    await page.getByTestId('nr-ribbon-play').click()
+    await settle(page, s => !s.playing)
+    await page.waitForTimeout(500)
+    const tap2 = await rightWord(page, 0.75)
+    await page.mouse.click(tap2.x, tap2.y)
+    const pausedTap = await settle(page, s => same(s.voice, tap2))
+    ok('desktop spread: a tap on the right page while paused keeps the spread and moves the voice there', !pausedTap.playing && pair(pausedTap) === pair(before) && same(pausedTap.voice, tap2) && same(pausedTap.saved, tap2), { tap: tap2, voice: pausedTap.voice, saved: pausedTap.saved, spread: [pausedTap.left?.first, pausedTap.right?.first] })
+    await page.getByTestId('nr-ribbon-play').click()
+    const resumed = await settle(page, s => s.playing && !!s.voice)
+    await page.waitForTimeout(400)
+    const resumedNow = await spread(page)
+    const fromSentence = resumedNow.voice ? wordsBetween(resumedNow.voice, tap2) : null
+    await page.screenshot({ path: path.join(output, 'desktop-spread-2-play-after-paused-tap.png') })
+    ok('desktop spread: Play then reads from the tapped word\'s sentence, the spread still as it was', resumed.playing && pair(resumedNow) === pair(before) && fromSentence !== null && fromSentence >= -2 && fromSentence <= 80, { tap: tap2, voice: resumedNow.voice, wordsBeforeTap: fromSentence })
+    // 3. The voice runs off the right page: one whole spread turns, the right page's next page now on the left.
+    const tap3 = await rightWord(page, 0.97)
+    await page.mouse.click(tap3.x, tap3.y)
+    const nearEnd = await settle(page, s => !!s.voice && wordsBetween(tap3, s.voice) >= 0 && wordsBetween(tap3, s.voice) < 4)
+    const turned = await runOffSpread(page, nearEnd)
+    const step = turned.left && nearEnd.right ? wordsBetween(nearEnd.right.last, turned.left.first) : null
+    await page.screenshot({ path: path.join(output, 'desktop-spread-3-voice-turns-spread.png') })
+    ok('desktop spread: the voice running off the right page turns one whole spread', pair(nearEnd) === pair(before) && turned.moved && step !== null && step >= 0 && step <= 1, { before: [nearEnd.left?.first, nearEnd.right?.first, nearEnd.right?.last], after: [turned.left?.first, turned.right?.first], voice: turned.voice })
+    ok('desktop spread: no page errors', errors.length === 0, errors)
+    await context.close()
+
+    // 4. Chapter 1 opens alone on the right (DESIGN-RULES 5.3): a tap there keeps the opening; the voice turns to [1, 2].
+    const first = { chapterNumber: 1, paragraphIndex: 0, wordIndex: 0 }
+    const openingOrdinal = ordinalIn((await chapterParagraphs(1)).map(text => core.narrationTokens(text)))
+    const openingContext = await newContext(browser, 'desktop-spread-opening', { viewport: { width: 1440, height: 900 } }, 0, { start: first })
+    const opened = await openReader(openingContext, '&layout=desktop&view=two-page')
+    const shut = await spread(opened.page)
+    ok('desktop spread: chapter 1 opens on the right-hand page, the left page blank', shut.opening === 'right' && !shut.left && !!shut.right, { opening: shut.opening, left: shut.left, right: shut.right })
+    await playSpread(opened.page)
+    const openTap = await rightWord(opened.page, 0.6)
+    await opened.page.mouse.click(openTap.x, openTap.y)
+    const openTapped = await settle(opened.page, s => same(s.voice, openTap))
+    await opened.page.screenshot({ path: path.join(output, 'desktop-spread-4-opening-tap.png') })
+    ok('desktop spread: a tap on the opening page keeps it alone on the right, the voice at the tapped word', openTapped.opening === 'right' && !openTapped.left && pair(openTapped) === pair(shut) && same(openTapped.voice, openTap), { tap: openTap, voice: openTapped.voice, opening: openTapped.opening })
+    const nextSpread = await runOffSpread(opened.page, openTapped)
+    const openingStep = nextSpread.left && openTapped.right ? openingOrdinal(nextSpread.left.first) - openingOrdinal(openTapped.right.last) : null
+    await opened.page.screenshot({ path: path.join(output, 'desktop-spread-5-opening-turns.png') })
+    ok('desktop spread: the voice runs off the opening onto the spread of its next two pages', nextSpread.moved && nextSpread.opening !== 'right' && !!nextSpread.right && openingStep !== null && openingStep >= 0 && openingStep <= 1, { opening: [openTapped.right?.first, openTapped.right?.last], after: [nextSpread.left?.first, nextSpread.right?.first], voice: nextSpread.voice })
+    ok('desktop spread (opening): no page errors', opened.errors.length === 0, opened.errors)
+    await openingContext.close()
+  }
 
   // T1: a guest with 296 of today's 300 seconds used presses ▶; the five minutes run out while the voice plays.
   {
@@ -419,6 +577,88 @@ try {
     ok('desktop (trial): no page errors', opened.errors.length === 0, opened.errors)
     await opened.page.screenshot({ path: path.join(output, 'desktop-trial.png') })
     await guest.close()
+  }
+
+  // H1: the voice inside and outside a saved highlight (owner ruling 9 Dec 2026, owner round 1, items 12 and 13).
+  // Paragraphs 0–2 hold one sage highlight; the voice starts inside it (the saved place, 0:40), then runs past it.
+  const IN_HIGHLIGHT = { light: 'rgba(70, 55, 25, 0.24)', dark: 'rgba(207, 202, 192, 0.12)' }
+  const M21_WASH = { light: 'rgba(204, 160, 80, 0.27)', dark: 'rgba(207, 202, 192, 0.14)' }
+  for (const theme of ['light', 'dark']) {
+    const marked = await newContext(browser, `desktop-highlight-${theme}`, { viewport: { width: 1440, height: 900 } }, 0,
+      { theme, highlights: [{ paragraphIndex: 0, fromWord: 0, endParagraphIndex: 2, toWord: 100000, color: 'sage' }] })
+    const { page, errors } = await openReader(marked)
+    /** The spoken word, its wash, and every paragraph that holds a highlight stroke, as painted now. */
+    const marks = () => page.evaluate(() => {
+      const shown = el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight }
+      const current = [...document.querySelectorAll('[data-testid="lab-word"].is-current')].find(shown)
+      const wash = current?.querySelector('[data-testid="nr-audio-word"]')
+      const style = wash ? getComputedStyle(wash) : null
+      const paragraphs = [...document.querySelectorAll('.lab-hearing-line')].filter(line => line.querySelector(':scope > .lab-highlight-stroke'))
+      return {
+        theme: document.documentElement.dataset.theme,
+        voice: current ? `${current.dataset.paragraphIndex}:${current.dataset.wordIndex}` : null,
+        inHighlight: !!current && /\bis-hl-/.test(current.className),
+        wash: style ? { background: style.backgroundColor, shadow: style.boxShadow, radius: style.borderRadius } : null,
+        strokes: document.querySelectorAll('.lab-highlight-stroke').length,
+        paragraphs: paragraphs.map(line => ({ background: getComputedStyle(line).backgroundColor, isolation: getComputedStyle(line).isolation })),
+      }
+    })
+    await page.getByTestId('nr-header-play').click()
+    await waitFor(page, s => s.playing && !!s.voice, 8000)
+    // The stand-in's clock all but stops (0 would read as 1×): the voice stays on its word while the page is measured.
+    await page.evaluate(() => { window.__audioRate = 0.0001 })
+    await page.waitForTimeout(800)
+    const inside = await marks()
+    ok(`desktop H1 ${theme}: the voice plays inside the saved highlight, whose strokes are drawn`, inside.theme === theme && inside.inHighlight && inside.strokes > 0 && inside.paragraphs.length > 0, { voice: inside.voice, inHighlight: inside.inHighlight, strokes: inside.strokes })
+    ok(`desktop H1 ${theme}: no paragraph behind a highlight carries a backdrop (rule 11.3a)`,
+      inside.paragraphs.length > 0 && inside.paragraphs.every(p => p.background === 'rgba(0, 0, 0, 0)' && (theme === 'dark' || p.isolation === 'auto')), inside.paragraphs.slice(0, 4))
+    // In the pixels: with the spoken paragraph's own contents hidden, what is left inside it is the page beside it.
+    const probe = await page.evaluate(() => {
+      const current = [...document.querySelectorAll('[data-testid="lab-word"].is-current')].find(word => word.getBoundingClientRect().height > 0)
+      const line = current?.closest('.lab-hearing-line')
+      if (!line) return null
+      line.classList.add('h1-probe')
+      const hide = document.createElement('style')
+      hide.id = 'h1-probe-style'
+      hide.textContent = '.h1-probe * { visibility: hidden !important; }'
+      document.head.append(hide)
+      const r = line.getBoundingClientRect()
+      const top = Math.max(r.top, 120), bottom = Math.min(r.bottom, innerHeight - 140)
+      const y = Math.round((top + bottom) / 2)
+      return { y, inside: [0.25, 0.5, 0.75].map(f => Math.round(r.left + r.width * f)), outside: Math.round(r.right + 30), visible: bottom - top }
+    })
+    let pixels = null
+    if (probe && probe.visible > 20) {
+      await page.waitForTimeout(150)
+      const shot = (await page.screenshot()).toString('base64')
+      pixels = await page.evaluate(async ({ shot, probe }) => {
+        const bitmap = new Image()
+        await new Promise((resolve, reject) => { bitmap.onload = resolve; bitmap.onerror = reject; bitmap.src = `data:image/png;base64,${shot}` })
+        const canvas = document.createElement('canvas')
+        canvas.width = bitmap.width; canvas.height = bitmap.height
+        const context = canvas.getContext('2d')
+        context.drawImage(bitmap, 0, 0)
+        const scale = bitmap.width / innerWidth
+        const at = x => [...context.getImageData(Math.round(x * scale), Math.round(probe.y * scale), 1, 1).data].slice(0, 3)
+        return { inside: probe.inside.map(at), outside: at(probe.outside) }
+      }, { shot, probe })
+    }
+    await page.evaluate(() => { document.getElementById('h1-probe-style')?.remove(); document.querySelector('.h1-probe')?.classList.remove('h1-probe') })
+    const apart = pixels ? Math.max(...pixels.inside.flatMap(colour => colour.map((v, i) => Math.abs(v - pixels.outside[i])))) : null
+    ok(`desktop H1 ${theme}: in the pixels the highlighted paragraph is the page's own colour, no block`, apart !== null && apart <= 3, { probe, pixels, apart })
+    ok(`desktop H1 ${theme}: the spoken word inside the highlight is a deeper pass of it, no rim (rule 13.5b)`,
+      inside.wash?.background === IN_HIGHLIGHT[theme] && inside.wash?.shadow === 'none', inside.wash)
+    await page.screenshot({ path: path.join(output, `desktop-highlight-${theme}.png`) })
+    // Past the highlight the spoken word is M-21 unchanged: the wash with its 2.5px rim.
+    await page.evaluate(() => { window.__audioRate = 30 })
+    await waitFor(page, s => !!s.voice && s.voice.p >= 3, 60000)
+    await page.evaluate(() => { window.__audioRate = 0.0001 })
+    await page.waitForTimeout(800)
+    const outside = await marks()
+    ok(`desktop H1 ${theme}: outside highlights the spoken word keeps M-21's wash and rim`,
+      !outside.inHighlight && outside.wash?.background === M21_WASH[theme] && outside.wash?.shadow === `${M21_WASH[theme]} 0px 0px 0px 2.5px`, { voice: outside.voice, wash: outside.wash })
+    ok(`desktop (highlight ${theme}): no page errors`, errors.length === 0, errors)
+    await marked.close()
   }
 } finally { await browser.close() }
 

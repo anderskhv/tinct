@@ -111,6 +111,9 @@ export default defineConfig(({ mode, command }) => {
   },
   base: isCapacitor ? './' : '/',
   build: {
+    // The new reader's book drawings (src/lab/newReader/realism/*.svg) stay separate files, fetched when a spread is
+    // drawn, so they never add to the stylesheet read before the reader is ready (owner round 1, item 1).
+    assetsInlineLimit: (file: string) => (/[\\/]newReader[\\/]realism[\\/][^\\/]+\.svg$/.test(file) ? false : undefined),
     rollupOptions: {
       input: {
         index: path.resolve(process.cwd(), 'index.html'),

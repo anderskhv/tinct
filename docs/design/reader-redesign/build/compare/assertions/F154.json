@@ -80,7 +80,7 @@
     "x": 26,
     "y": 112,
     "width": 338,
-    "height": 140.25
+    "height": 94.5
    }
   },
   {
@@ -88,7 +88,7 @@
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 282.75,
+    "y": 237,
     "width": 62,
     "height": 62
    }
@@ -103,13 +103,13 @@
    }
   },
   {
-   "name": "panel",
+   "name": "panel [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
     "x": 0,
-    "y": 432.75,
+    "y": 428.8,
     "width": 390,
-    "height": 411.25
+    "height": 415.2
    },
    "attrs": {
     "data-panel": "font",
@@ -164,16 +164,16 @@
    "count": 0
   },
   {
-   "name": "← back one level (rule 9.5, R-074)",
+   "name": "← back one level (rule 9.5, R-074) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-back\"]",
    "text": "←",
    "box": {
     "x": 20,
-    "y": 455
+    "y": 450.9
    }
   },
   {
-   "name": "panel title \"Font\"",
+   "name": "panel title \"Font\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-title\"]",
    "text": "Font",
    "style": {
@@ -182,26 +182,26 @@
    },
    "box": {
     "x": 51,
-    "y": 451.75
+    "y": 447.8
    }
   },
   {
-   "name": "× closes everything (R-074)",
+   "name": "one control in the head: ← back, no × (owner ruling 9 Dec 2026, owner round 1; R-074)",
    "selector": "[data-testid=\"nr-panel-close\"]",
-   "text": "×"
+   "count": 0
   },
   {
-   "name": "label \"READING FONT\"",
+   "name": "label \"READING FONT\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"reading-font\"]",
-   "text": "READING FONT",
+   "text": "Reading font",
    "domText": "Reading font",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
     "x": 20,
-    "y": 514
+    "y": 510
    }
   },
   {
@@ -244,7 +244,7 @@
    }
   },
   {
-   "name": "font \"EB Garamond\": its name, set in that font",
+   "name": "font \"EB Garamond\": its name, set in that font [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"garamond\"] [data-testid=\"nr-option-name\"]",
    "text": "EB Garamond",
    "style": {
@@ -252,11 +252,11 @@
    },
    "box": {
     "x": 20,
-    "y": 589.5
+    "y": 586.8
    }
   },
   {
-   "name": "font \"EB Garamond\": the sample (D-065)",
+   "name": "font \"EB Garamond\": the sample (D-065) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"garamond\"] [data-testid=\"nr-option-hint\"]",
    "text": "Call me Ishmael.",
    "style": {
@@ -265,7 +265,7 @@
    },
    "box": {
     "x": 224.75,
-    "y": 591.5
+    "y": 589
    }
   },
   {
@@ -281,7 +281,7 @@
    }
   },
   {
-   "name": "font \"Libre Baskerville\": its name, set in that font",
+   "name": "font \"Libre Baskerville\": its name, set in that font [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"baskerville\"] [data-testid=\"nr-option-name\"]",
    "text": "Libre Baskerville",
    "style": {
@@ -289,11 +289,11 @@
    },
    "box": {
     "x": 20,
-    "y": 638.5
+    "y": 635
    }
   },
   {
-   "name": "font \"Libre Baskerville\": the sample (D-065)",
+   "name": "font \"Libre Baskerville\": the sample (D-065) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"baskerville\"] [data-testid=\"nr-option-hint\"]",
    "text": "Call me Ishmael.",
    "style": {
@@ -302,7 +302,7 @@
    },
    "box": {
     "x": 214.25,
-    "y": 640
+    "y": 637
    }
   },
   {
@@ -338,12 +338,12 @@
    }
   },
   {
-   "name": "label \"ACCESSIBILITY\"",
+   "name": "label \"ACCESSIBILITY\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"accessibility\"]",
-   "text": "ACCESSIBILITY",
+   "text": "Accessibility",
    "domText": "Accessibility",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {

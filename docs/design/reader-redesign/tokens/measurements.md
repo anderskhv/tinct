@@ -28,24 +28,27 @@ How it was made: Chromium measured the pages in `../reference/` (which match the
 
 Reference frame: F021. Device scale of the pictures: 1x.
 
+**Owner ruling 9 Dec 2026 (owner round 1), item 2: the largest book.** Only the top bar and the foot line keep their room; the page margins at head and foot, the running head and the folio follow the page height; book text is 10% larger on a window at least 860px high (`../DESIGN-RULES.md` 2.9a, 5.2). The values below are the built values at 1440 x 900; the frames drawn before the ruling show the old book (x 64, y 97, 1312 x 720, text 19.5px). The board's own look (how far the cloth shows, the page stacks) is in `app/src/lab/newReader/realism/styles.css` (item 1).
+
 | Measure | Value | Measured from |
 |---|---|---|
 | Header height | 56px | box of .hdr |
-| Room left of the book | 64px | book x |
-| Room right of the book | 64px | window width - book right edge |
-| Book top | 97px (41px under the header) | book y |
-| Room under the book | 83px | window height - book bottom |
-| Book size | 1312 x 720px | box of .book |
-| Cloth showing | left 11px, top 11px, right 11px, bottom 13px | cloth box - book box |
-| Page size | 656 x 720px | box of .pg |
-| Text block | 532 x 585px | box of .win |
-| Text top / bottom margin | 70px / 65px | window box inside page box |
+| Room left of the book | 44px | book x |
+| Room right of the book | 44px | window width - book right edge |
+| Book top | 65px (9px under the header: the board's top edge meets the header's bottom edge) | book y |
+| Room under the book | 41px | window height - book bottom |
+| Book size | 1352 x 794px | box of .book |
+| Cloth showing | the board: `app/src/lab/newReader/realism/styles.css` | cloth box - book box |
+| Page size | 676 x 794px | box of .pg |
+| Text block | 552 x 645.52px (20 lines of 32.175px) | box of .win |
+| Text top / bottom margin | 77.02px / 71.46px (page height × .097 / × .09) | window box inside page box |
 | Left page: outer / inner margin | 74px / 50px | window box inside page box |
 | Right page: inner / outer margin | 50px / 74px | window box inside page box |
 | Fold | x = 720px; text blocks are 100px apart across it | right page x |
-| Running head | 36px below the page top, box 17px high, centred on the page | box of .rh |
-| Folio | box bottom 28px above the page bottom, box 17px high, centred on the page | box of .fol |
-| Foot line | box top y = 852px (35px under the book), 18px high, centred | box of .foot |
+| Running head | 39.7px below the page top (page height × .05), box 17px high, centred on the page | box of .rh |
+| Folio | box bottom 30.97px above the page bottom (page height × .039), box 17px high, centred on the page | box of .fol |
+| Book text | 21.45px / 32.175px (19.5px × 1.1: the window is at least 860px high) | the text's computed size |
+| Foot line | box top y = 880px (21px under the book), 18px high, centred | box of .foot |
 | Columns | 1 per page; the next page shows the next column | CSS columns on .flow: column-width = text block width |
 | Margin numbers | box 30px wide. Left page: box right edge 10px left of the text, figures right-aligned. Right page: box left edge 16px right of the text, figures left-aligned. Box top = top of the passage's first line box + 5px (line box = 26px high for 19.5px text). | boxes of .mk |
 
@@ -55,20 +58,18 @@ Reference frame: F021. Device scale of the pictures: 1x.
 | Back arrow | `.hdr > .back` | F021 | 30 | 16 | 19.09 | 24 |
 | Book title . chapter | `.hdr > .trig` | F021 | 521.64 | 0 | 396.72 | 56 |
 | Header icons | `.hdr > .hicons` | F021 | 1307.64 | 14.5 | 102.36 | 27 |
-| Book (the paper) | `.book` | F021 | 64 | 97 | 1312 | 720 |
-| Cloth | `.book > .cloth` | F021 | 53 | 86 | 1334 | 744 |
-| Left page | `.pg.L` | F021 | 64 | 97 | 656 | 720 |
-| Left text window | `.pg.L > .win` | F021 | 138 | 167 | 532 | 585 |
-| Left running head | `.pg.L > .rh` | F021 | 64 | 133 | 656 | 17 |
-| Left folio | `.pg.L > .fol` | F021 | 64 | 772 | 656 | 17 |
-| Right page | `.pg.R` | F021 | 720 | 97 | 656 | 720 |
-| Right text window | `.pg.R > .win` | F021 | 770 | 167 | 532 | 585 |
-| Right running head | `.pg.R > .rh` | F021 | 720 | 133 | 656 | 17 |
-| Folio | `.pg.R > .fol` | F021 | 720 | 772 | 656 | 17 |
-| Foot line | `.foot` | F021 | 0 | 852 | 1440 | 18 |
-| Margin number, left page (AI) | `.pg.L > .mk` | F021 | 98 | 290 | 30 | 13.5 |
-| Margin number, left page (yours) | `.pg.L > .mk.mine` | F021 | 98 | 553.25 | 30 | 13.5 |
-| Margin number, right page (AI) | `.pg.R > .mk` | F021 | 1318 | 377.75 | 30 | 13.5 |
+| Book (the paper) | `.book` | built | 44 | 65 | 1352 | 794 |
+| Left page | `.pg.L` | built | 44 | 65 | 676 | 794 |
+| Left text window | `.pg.L > .win` | built | 118 | 142.02 | 552 | 645.52 |
+| Left running head | `.pg.L > .rh` | built | 44 | 104.7 | 676 | 17 |
+| Left folio | `.pg.L > .fol` | built | 44 | 811.03 | 676 | 17 |
+| Right page | `.pg.R` | built | 720 | 65 | 676 | 794 |
+| Right text window | `.pg.R > .win` | built | 770 | 142.02 | 552 | 645.52 |
+| Right running head | `.pg.R > .rh` | built | 720 | 104.7 | 676 | 17 |
+| Folio | `.pg.R > .fol` | built | 720 | 811.03 | 676 | 17 |
+| Foot line | `.foot` | built | 0 | 880 | 1440 | 18 |
+| Margin number, left page | `.pg.L > .mk` | built | 78 | its line | 30 | 13.5 |
+| Margin number, right page | `.pg.R > .mk` | built | 1338 | its line | 30 | 13.5 |
 
 ### Margin reader: 1440 x 900
 
@@ -264,25 +265,25 @@ Reference frame: F323. Device scale of the pictures: 1x.
 
 | Measure | Value | Measured from |
 |---|---|---|
-| Geometry | same book, pages, margins and text blocks as the two-page spread | boxes equal F021 |
-| Edition labels | in place of the running heads: 14px small caps, box 18px high, 36px below the page top | box of .rh.edl |
+| Geometry | same book, pages, margins and text blocks as the two-page spread (the largest book, owner ruling 9 Dec 2026 (owner round 1)) | boxes equal the spread's |
+| Edition labels | in place of the running heads: 14px small caps, box 18px high, where the running head stands (39.7px below the page top at 1440 x 900) | box of .rh.edl |
 | Paragraph marks | 34px wide boxes each side of the fold (x 676 and 730), 13px figures; one pair at the top of each aligned paragraph | boxes of .cmpmk |
 | Alignment | paragraph n starts at the same y on both pages; the left page sets the height | F323, F325 |
 
 | Element | Selector | Frame | x | y | width | height |
 |---|---|---|---|---|---|---|
 | Header | `.hdr` | F323 | 0 | 0 | 1440 | 56 |
-| Book (the paper) | `.book` | F323 | 64 | 97 | 1312 | 720 |
-| Left page | `.pg.L` | F323 | 64 | 97 | 656 | 720 |
-| Left edition label | `.pg.L > .rh.edl` | F323 | 64 | 133 | 656 | 18 |
-| Left text window | `.pg.L > .win` | F323 | 138 | 167 | 532 | 585 |
-| Right page | `.pg.R` | F323 | 720 | 97 | 656 | 720 |
-| Right edition label | `.pg.R > .rh.edl` | F323 | 720 | 133 | 656 | 18 |
-| Right text window | `.pg.R > .win` | F323 | 770 | 167 | 532 | 585 |
+| Book (the paper) | `.book` | built | 44 | 65 | 1352 | 794 |
+| Left page | `.pg.L` | built | 44 | 65 | 676 | 794 |
+| Left edition label | `.pg.L > .rh.edl` | built | 44 | 104.7 | 676 | 18 |
+| Left text window | `.pg.L > .win` | built | 118 | 142.02 | 552 | 645.52 |
+| Right page | `.pg.R` | built | 720 | 65 | 676 | 794 |
+| Right edition label | `.pg.R > .rh.edl` | built | 720 | 104.7 | 676 | 18 |
+| Right text window | `.pg.R > .win` | built | 770 | 142.02 | 552 | 645.52 |
 | Paragraph mark, left of the fold | `.book > .cmpmk.pn.L` | F323 | 676 | 176 | 34 | 13 |
 | Paragraph mark, right of the fold | `.book > .cmpmk.pn.R` | F323 | 730 | 176 | 34 | 13 |
-| Folio (one, centred on the fold) | `.pg.L > .fol` | F323 | 392 | 772 | 656 | 17 |
-| Foot line | `.foot` | F323 | 0 | 852 | 1440 | 18 |
+| Folio (one, centred on the fold) | `.pg.L > .fol` | built | 382 | 811.03 | 676 | 17 |
+| Foot line | `.foot` | built | 0 | 880 | 1440 | 18 |
 
 ### Text size: production scale value → px
 
@@ -297,8 +298,8 @@ The table gives the px for every setting at the window of the layout's frame. Co
 
 | Layout | Surface | Frame window | Frame | `d` | 0.8 | 0.9 | 1.0 | 1.1 | 1.2 | 1.3 | 1.4 | 1.5 | 1.6 | 1.7 | 1.8 | 1.9 | 2.0 | 2.1 | 2.2 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Two-page spread | desktop | 1440 x 900 | F021 | 1.1 | 14.18 | 15.95 | 17.73 | **19.5** | 21.27 | 23.05 | 24.82 | 26.59 | 28.36 | 30.14 | 31.91 | 33.68 | 35.45 | 37.23 | 39 |
-| Compare | desktop | 1440 x 900 | F323 | 1.1 | 14.18 | 15.95 | 17.73 | **19.5** | 21.27 | 23.05 | 24.82 | 26.59 | 28.36 | 30.14 | 31.91 | 33.68 | 35.45 | 37.23 | 39 |
+| Two-page spread (× 1.1 when the window is at least 860px high: 21.45px at `d`) | desktop | 1440 x 900 | F021 | 1.1 | 14.18 | 15.95 | 17.73 | **19.5** | 21.27 | 23.05 | 24.82 | 26.59 | 28.36 | 30.14 | 31.91 | 33.68 | 35.45 | 37.23 | 39 |
+| Compare (× 1.1 as the spread) | desktop | 1440 x 900 | F323 | 1.1 | 14.18 | 15.95 | 17.73 | **19.5** | 21.27 | 23.05 | 24.82 | 26.59 | 28.36 | 30.14 | 31.91 | 33.68 | 35.45 | 37.23 | 39 |
 | Margin reader | desktop | 1440 x 900 | F017 | 1.1 | 15.64 | 17.59 | 19.55 | **21.5** | 23.45 | 25.41 | 27.36 | 29.32 | 31.27 | 33.23 | 35.18 | 37.14 | 39.09 | 41.05 | 43 |
 | Narrow window, one pane | desktop | 1100 x 760 | F035 | 1.0 | 15.6 | 17.55 | **19.5** | 21.45 | 23.4 | 25.35 | 27.3 | 29.25 | 31.2 | 33.15 | 35.1 | 37.05 | 39 | 40.95 | 42.9 |
 | Tablet flat (the spread) | desktop | 1366 x 1024 | F034 | 1.1 | 14.18 | 15.95 | 17.73 | **19.5** | 21.27 | 23.05 | 24.82 | 26.59 | 28.36 | 30.14 | 31.91 | 33.68 | 35.45 | 37.23 | 39 |
@@ -317,16 +318,21 @@ Default setting at other desktop window widths: 1.0 up to 1363px; 1.1 from 1364p
 | Measure | Formula | At 1440 x 900 (F021) |
 |---|---|---|
 | Header | 56px high, full width | 56 |
-| Book width | `W − 128`, at most 1312px; the book is centred | 1312 |
-| Room left and right of the book | `(W − book width) ÷ 2` | 64 |
-| Book top | 97px | 97 |
-| Book height | `H − 180` | 720 |
-| Page width | book width ÷ 2 | 656 |
-| Page margins | outer 74px, inner 50px, top 70px, bottom 65px | 74, 50, 70, 65 |
-| Text block | `page width − 124` wide, `H − 315` high. It holds as many whole lines as fit | 532 x 585 (20 lines of 29.25px) |
-| Foot line | box top = book bottom + 35px | 852 |
+| Book width | `W − 88`, at most 1712px; the book is centred | 1352 |
+| Room left and right of the book | `(W − book width) ÷ 2` | 44 |
+| Book top | 65px; with no top bar and no foot (full screen, chapter 1 after the title page, the title page) `(H − book height) ÷ 2` | 65 |
+| Book height | `H − 106` | 794 |
+| Page width | book width ÷ 2 | 676 |
+| Page margins | outer 74px, inner 50px; top `clamp(40px, book height × .097, 78px)`, bottom `clamp(38px, book height × .09, 72px)` | 74, 50, 77.02, 71.46 |
+| Running head, folio | running head `clamp(18px, book height × .05, 40px)` below the page top; folio box bottom `clamp(14px, book height × .039, 31px)` above the page bottom | 39.7, 30.97 |
+| Book text | the size of "Text size" × 1.1 when `H` ≥ 860px | 21.45px |
+| Text block | `page width − 124` wide, book height less the two page margins high. It holds as many whole lines as fit | 552 x 645.52 (20 lines of 32.175px) |
+| Foot line | box top = book bottom + 21px | 880 |
+| Audio ribbon (in the foot line's place) | top = book bottom + 5px, 34px high, the book's width; the board reaches 41px under the pages to hold it | 864 |
 
-Production's spread has no room and no board: the two leaves fill the window. Under the switch these production values are replaced (`app/src/lab/lab.css:7119-7122`): `--desktop-pad-x` `clamp(28px, 3vw, 64px)` becomes the outer margin 74px; `--desktop-gutter` 56px becomes 100px (two inner margins); `--desktop-pad-top` 12px becomes 70px; `--desktop-pad-bottom` 30px becomes 65px. The room round the book (64px, 41px above, 83px below) is new. Production's narrower values for windows up to 1100px (`lab.css:7358-7362`) are not used: such a window shows the one pane.
+Owner ruling 9 Dec 2026 (owner round 1), item 2: the largest book. At 1280 x 720 the page holds 17 lines (was 13), at 1000 x 520 11 lines (was 7).
+
+Production's spread has no room and no board: the two leaves fill the window. Under the switch these production values are replaced (`app/src/lab/lab.css:7119-7122`): `--desktop-pad-x` `clamp(28px, 3vw, 64px)` becomes the outer margin 74px; `--desktop-gutter` 56px becomes 100px (two inner margins); `--desktop-pad-top` 12px and `--desktop-pad-bottom` 30px become the page margins above. The room round the book (44px at the sides, 9px above, 41px below at 1440 x 900) is new. Production's narrower values for windows up to 1100px (`lab.css:7358-7362`) are not used: such a window shows the one pane.
 
 **Narrow window, one pane, desktop, `W` up to 1100px**
 
@@ -415,7 +421,7 @@ The frames draw no bottom inset. On a device with a bottom safe-area inset the f
 | Paragraphs | justified; no space between paragraphs; first-line indent 1em on spread and phone, 1.2em in the margin reader and phone sideways; none on the first paragraph of a chapter |
 | Hyphenation | as production does it today (`../DESIGN-RULES.md` 2.4). No word is hyphenated in any picture, because the frames set `hyphens:auto` but name no language. The state page therefore turns hyphenation off unless a fixture sets `hyphenation: true`, so that the compared screenshot breaks lines as the picture does (`../build/STATE-PAGE.md` § 3, key `hyphenation`; `inconsistencies.md` § 1, row 15). |
 | Initial (drop cap) | square: 71px on the spread, 79px in the margin reader and phone sideways, 62px on the phone; floats left; margin-top 8px (phone 7px), margin-right 0.15 x its size (10.65px, 11.85px, 9.3px) |
-| Chapter head rule | 62% of the measure wide, 3px high, centred, radial gradient from ink to transparent |
+| Chapter head rule | 34% of the measure wide, 2px high, centred, under the chapter line and name, over the primer line; radial gradient from ink to transparent (owner ruling 9 Dec 2026 (owner round 1), item 3) |
 | Window sizes other than the frames' | "Geometry as formulas of the window" above |
 | Text sizes other than the frames' | "Text size: production scale value → px" above |
 | Two-line initial | The initial is three lines deep. It is two lines deep when the three-line initial would be wider than a third of the text block: `three-line side × setting ÷ d > text block width ÷ 3` (`../DESIGN-RULES.md` 17.4). Two-line side = three-line side − one line of text, at the same text size: 41.75px on the spread (71 − 29.25), 46.75px in the margin reader (79 − 32.25), 33.5px on the phone upright (62 − 28.5), 52.75px on the phone sideways (79 − 26.25), each × setting ÷ `d`. Its margins stay: top 8px (phone 7px), right 0.15 × its side. At the frames' windows the test gives: phone upright, two lines from setting 1.9 (text 36.1px); phone sideways, two lines at setting 2.2 (text 38.5px); spread, Compare, margin reader, one pane and both tablet layouts, never within the range. In a narrower window apply the same test to that window's text block (designer default for the two-line side). |
@@ -423,6 +429,15 @@ The frames draw no bottom inset. On a device with a bottom safe-area inset the f
 ## 2. Panels, cards and the audio ribbon
 
 Desktop panels hang from the header: top edge at y 56, no gap, no top radius, the header above them takes the panel colour. Widths are fixed; heights follow the content unless noted.
+
+**Owner ruling 9 Dec 2026 (owner round 1): these values win over every row of this file that disagrees.**
+
+- **The bar and its panels, scenario 5 (`../DESIGN-RULES.md` 9.2a, 9.2c; tokens `--nr-bar`, `--nr-bar-line`, `--nr-bar-shadow`).** The top bar, closed and open, in the margin reader, the spread, Compare and on the phone: background `--nr-bar` (Book #e9e3d5, Light #e2dccf, White #f2f2ef, Dark #222327, e-ink #ffffff), `box-shadow: inset 0 -1px 0 var(--nr-bar-line)` (rgba(32,26,19,.16); Dark rgba(255,255,255,.10); e-ink #000000). The bar never takes `--nr-panel` and casts no `--nr-sh-header-open`. A desktop panel: `top: 55px` (the header's height less 1px, over the bar's hairline), background `--nr-bar`, `border: 1px solid var(--nr-bar-line)` on its left, foot and right (none on a side flush with the window), `box-shadow: var(--nr-bar-shadow)` (`0 14px 32px rgba(30,24,14,.14)`; Dark `0 14px 32px rgba(0,0,0,.45)`; e-ink none), cut at the bar's bottom edge as below. Inside the panel `--nr-panel` is `--nr-bar`. Measured on screen: the bar `rgb(233,227,213)` (Book) and `rgb(34,35,39)` (Dark), identical closed and open; the pixels 2px above and 2px below a panel's top edge are identical.
+- **The join, with the hairline.** For a panel at x, width w, a left join fills x − 16 … x by y 55 … 71 (the right join x + w … x + w + 16), in `--nr-bar` (its `background-color`), shaped by `mask-image: radial-gradient(circle at 0 100%, transparent 15.25px, #000 15.5px)`, with the hairline drawn along the curve: `radial-gradient(circle at 0 100%, transparent 15.25px, var(--nr-bar-line) 15.5px, var(--nr-bar-line) 16.25px, transparent 16.75px)`; `circle at 100% 100%` for a right join. The joins are placed from the panel's padding box (`left: -16px`), so the curve meets the panel's 1px side line and, at its top, the bar's hairline. Checks at 1440 wide: the t menu x 1208, w 232: one join at x 1193, y 55.
+- **The t menu, about 20% smaller.** Desktop: x = window width − 232, w 232, rows 35px high, padding 0 14px, gap 10px, type 12px/1.4 system UI, icons 14.5px in a 16.5px box, ⁂ 14px, Aa 11.5px, chevron 14px, group padding 4px 0. Phone (W1): w 232, flush right, top `safe top + 41px`, background `--nr-bar`, `border-left` and `border-bottom` 1px `--nr-bar-line`, radius `0 0 0 16px`, one join on its left, `box-shadow: var(--nr-bar-shadow)`; rows 44px high (tap area), the same type; padding 4px 4px 8px. While it is open the phone bar's hairline stops 232 + 16px from the right edge, where the join begins; the open t has no ring and is set at weight 700 in `--nr-ink` (T1). The phone's full-page contents keeps `--nr-paper` and the bar's full hairline.
+- **AI use row.** One button, 35px high (phone 44px), padding 0 14px, gap 10px, type 11px system UI in `--nr-meta`: "AI use", the 4px bar (radius 2px), the share used ("62%", tabular figures), "›". It opens Profile; it replaces "Resets 10 December".
+- **The desktop header.** "Book · Chapter" is centred on the window and never moves; the quiet title keeps weight 600. The edition part stands in the icons row, before ▶, with 14px more space after it: 400 16px EB Garamond, sentence case, no letter-spacing, opacity .85, the ∨ 12px at opacity .7. In the margin reader the hidden bar is `transform: translateY(-100%)`, `opacity 0`.
+- **Panel heads.** A panel shows ← or ×, never both (`../DESIGN-RULES.md` 9.5). Section labels ("Layout", "Theme", "Text size", "Voice", "Speed") are sentence case: 500 13px system UI, no letter-spacing, `--nr-meta`.
 
 **One colour for bar and panel (`../DESIGN-RULES.md` 9.2c).** While a panel is open the bar's background, the panel's background and the joins are the same value: #f3efe6 (dark theme #26282b) on desktop, #ede8dc (dark theme #1e1f22) on the phone. The panel's shadow (`0 22px 44px rgba(30,24,14,.22)` on desktop) must not reach the bar: a shadow drawn on the panel alone reaches 22px up into the bar and darkens it by up to 8 levels just above the panel. Draw the shadow so that it is cut at the bar's bottom edge, for example `clip-path: inset(0 -140px -140px -140px)` on the panel as the reference pages do, or cast it from one element that has the outline of bar plus panel and lies under both. Measured in the frames after update 2: the pixel 2px above the panel's top edge and the pixel 2px below it are identical in all 79 frames with a panel under a bar.
 
@@ -454,7 +469,7 @@ Desktop panels hang from the header: top edge at y 56, no gap, no top radius, th
 | Card in the notes column | margin | F089 | 1114 | 530.2 | 304 | 124 | 12px |  |
 | Card, tablet upright | tablet upright | F033 | 356 | 418.4 | 430 | 150.5 | 12px |  |
 | Card, phone sideways | phone sideways | F027 | 384 | 171 | 300 | 110.7 | 12px |  |
-| Audio ribbon, spread | spread | F214 | 64 | 829 | 1312 | 34 | 0px | The lower cloth edge grows to hold it: full book width, under the pages. |
+| Audio ribbon, spread | spread | built | 44 | 864 | 1352 | 34 | 0px | The lower cloth edge grows to hold it: full book width, under the pages, 5px under them; the board reaches the window's foot (owner ruling 9 Dec 2026 (owner round 1), item 2). F214 draws the old book (y 829). |
 | Audio ribbon, margin reader | margin | F213 | 98 | 842 | 990 | 58 | 0px | Fixed to the window bottom, under the sheet: 6px wider than the sheet on the left. |
 | Audio ribbon, phone (holder) | phone | F215 | 0 | 760 | 390 | 84 | 0px | Fixed to the screen bottom; the controls row is 44px high at y 772. |
 | Speed tray | margin | F228 | 948 | 565.5 | 96 | 332 | 10px 10px 0px 0px | Rises from the speed chip; 96px wide; same on phone. The frame draws eight rows of 31px. Build eleven rows (`../DESIGN-RULES.md` 13.2): the tray is then 425px high and its top is at y 472.5. |
@@ -593,37 +608,30 @@ Frames: F025, F113, F157, F321. F113 = chapter pill open (contents). F157 = t op
 
 ### Chapter head, primer line and initial
 
-Frames: F008, F017, F024, F026, F338, F339, F340, F341, F327, F287. The rule is 62% of the measure wide and 3px high. F338-F341 are the long-title cases. F327 carries the Modern English credit.
+Frames: F008, F017, F024, F026, F338, F339, F340, F341, F327, F287. F338-F341 are the long-title cases. F327 carries the Modern English credit.
+
+**Owner ruling 9 Dec 2026 (owner round 1), item 3, option A.** No chapter head carries the book's title (`../DESIGN-RULES.md` 5.3a, 6.3, 8.1); the frames above still draw it, and the rows for it and for the 62% rule under it are gone from this table. The head starts with the chapter line, `18px × u` below the top of the text block (as padding of the head, so it never moves the page: `u` = .7083 on the spread, 1 in the margin reader, .62 on the phone; × the text-size factor). The chapter line, the chapter name and the primer line keep today's sizes. Between the name (or the chapter line, when there is no name) and the primer line stands a short tapered rule: 34% of the measure wide, 2px high, centred, `14px × u` under the name and `16px × u` over the primer line; `radial-gradient(50% 50% at 50% 50%, ink 0, ink 50%, ink at 45% 85%, transparent 100%)`, in e-ink a 1px black line. At 1440×900: 187.7px wide on the spread (measure 552px), 210.8px in the margin reader, 114.9px on the phone.
 
 | Part | Selector | Where | Width x height | Type | Colour | Fill | Border | Radius | Shadow | Padding | Text in the frame |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Small-caps opening words | `.first.op1 > span.sc` | spread: F008 | 179 x 26 | book 400 19.5px/29.25px, tracking 0.78px, small caps | #1a1712 | none | none | 0px | none | 0px | Ishmael goes to sea |
-| Book title in spaced capitals | `.op > div.bt` | spread: F008, F339, F287 | 532 x 34 | book 500 34px/34px, tracking 4.42px | #1a1712 | none | none | 0px | none | 0px 0px 0px 4.42px | MOBY-DICK |
-| Tapered rule under the book title | `.op > div.rule` | spread: F008, F338, F339, F287 | 329.8 x 3 | book 400 19.5px/29.25px | #1a1712 | none + radial-gradient(50% 50%, #1a1712 0px, #1a1712 55%, rgba(26,23,18,0.55) 85%, rgba(0,0,0,0) 100%) | none | 0px | none | 0px |  |
 | "CHAPTER 1." line | `.op > div.ch` | spread: F008, F338, F339, F287 | 532 x 21.2 | book 600 21.25px/21.25px, tracking 1.91px | #1a1712 | none | none | 0px | none | 0px 0px 0px 1.91px | CHAPTER 1. |
 | Chapter name in italic | `.op > div.cn` | spread: F008, F287 | 532 x 19 | book 400 14.87px/normal italic | #6a6256 | none | none | 0px | none | 0px | Loomings. |
 | The primer line under the chapter name ("⁂ primer  | `.op > div.ai` | spread: F008, F339, F287; margin: F017; phone: F024, F340, F341; phone sideways: F026 | 532 x 21 | book 400 14px/normal, tracking 2.24px, small caps | #1f4a5c | none | none | 0px | none | 0px | primer · summary |
 | The ⁂ sign | `.ai > span.ast` | spread: F008, F339, F287; margin: F017; phone: F024, F340, F341; phone sideways: F026 | 11.6 x 21 | book 400 16.1px/normal | #1f4a5c | none | none | 0px | none | 0px | ⁂ |
 | Icon | `.dc > svg` | spread: F008, F338, F339, F287 | 71 x 71 | book 400 19.5px/29.25px | #1a1712 | none | none | 0px | none | 0px |  |
-| Book title in spaced capitals | `.op > div.bt` | margin: F017, F327; phone sideways: F026 | 620 x 48 | book 500 48px/48px, tracking 6.24px | #1a1712 | none | none | 0px | none | 0px 0px 0px 6.24px | MOBY-DICK |
-| Tapered rule under the book title | `.op > div.rule` | margin: F017, F327 | 384.4 x 3 | book 400 21.5px/32.25px | #1a1712 | none + radial-gradient(50% 50%, #1a1712 0px, #1a1712 55%, rgba(26,23,18,0.55) 85%, rgba(0,0,0,0) 100%) | none | 0px | none | 0px |  |
 | "CHAPTER 1." line | `.op > div.ch` | margin: F017, F327; phone sideways: F026 | 620 x 30 | book 600 30px/30px, tracking 2.7px | #1a1712 | none | none | 0px | none | 0px 0px 0px 2.7px | CHAPTER 1. |
 | Chapter name in italic | `.op > div.cn` | margin: F017, F327; phone sideways: F026 | 620 x 27 | book 400 21px/normal italic | #6a6256 | none | none | 0px | none | 0px | Loomings. |
 | Icon | `.dc > svg` | margin: F017, F327 | 79 x 79 | book 400 21.5px/32.25px | #1a1712 | none | none | 0px | none | 0px |  |
-| Book title in spaced capitals | `.op > div.bt` | phone: F024, F340 | 338 x 29.8 | book 500 29.76px/29.76px, tracking 3.87px | #1a1712 | none | none | 0px | none | 0px 0px 0px 3.87px | MOBY-DICK |
-| Tapered rule under the book title | `.op > div.rule` | phone: F024, F340, F341 | 209.6 x 3 | book 400 19px/28.5px | #1a1712 | none + radial-gradient(50% 50%, #1a1712 0px, #1a1712 55%, rgba(26,23,18,0.55) 85%, rgba(0,0,0,0) 100%) | none | 0px | none | 0px |  |
 | "CHAPTER 1." line | `.op > div.ch` | phone: F024, F340, F341 | 338 x 18.6 | book 600 18.6px/18.6px, tracking 1.67px | #1a1712 | none | none | 0px | none | 0px 0px 0px 1.67px | CHAPTER 1. |
 | Chapter name in italic | `.op > div.cn` | phone: F024, F341 | 338 x 17 | book 400 13.02px/normal italic | #6a6256 | none | none | 0px | none | 0px | Loomings. |
 | Element .phint | `.ai > div.phint` | phone: F024 | 338 x 19 | book 400 14.5px/normal italic | #6a6256 opacity 0.9 | none | none | 0px | none | 0px | hold any passage to highlight or ask |
 | Icon | `.dc > svg` | phone: F024, F340, F341 | 62 x 62 | book 400 19px/28.5px | #1a1712 | none | none | 0px | none | 0px |  |
-| Tapered rule under the book title | `.op > div.rule` | phone sideways: F026 | 322.4 x 3 | book 400 17.5px/26.25px | #1a1712 | none + radial-gradient(50% 50%, #1a1712 0px, #1a1712 55%, rgba(26,23,18,0.55) 85%, rgba(0,0,0,0) 100%) | none | 0px | none | 0px |  |
 | Icon | `.dc > svg` | phone sideways: F026 | 79 x 79 | book 400 17.5px/26.25px | #1a1712 | none | none | 0px | none | 0px |  |
-| Book title in spaced capitals (long) | `.op > div.bt.long` | spread: F338 | 532 x 26.9 | book 500 26.92px/26.92px, tracking 2.69px | #1a1712 | none | none | 0px | none | 0px 0px 0px 3.5px | PRIDE AND PREJUDICE |
 | Note text of an entry | `.op > div.ai.nn` | spread: F338 | 532 x 21 | book 400 14px/normal, tracking 2.24px, small caps | #1f4a5c | none | none | 0px | none | 0px | primer · summary |
 | The ⁂ sign | `.ai.nn > span.ast` | spread: F338 | 11.6 x 21 | book 400 16.1px/normal | #1f4a5c | none | none | 0px | none | 0px | ⁂ |
 | A long chapter name set whole ("argument") | `.op > div.cn.arg` | spread: F339 | 489.4 x 60.2 | book 400 14.87px/20.08px italic | #6a6256 | none | none | 0px | none | 0px | Telemachus and his mother meet—Ulysses a |
 | A long chapter name set whole ("argument") | `.op > div.cn.arg` | phone: F340 | 310.9 x 87.8 | book 400 13.02px/17.58px italic | #6a6256 | none | none | 0px | none | 0px | Telemachus and his mother meet—Ulysses a |
-| Book title in spaced capitals | `.op > div.bt.long2` | phone: F341 | 317.7 x 55.8 | book 500 22.32px/27.9px, tracking 1.79px | #1a1712 | none | none | 0px | none | 0px 0px 0px 2.9px | THE ADVENTURES OF SHERLOCK HOLMES |
 | "Modern English made by AI" credit under the chapter head | `.op > div.credit` | margin: F327 | 620 x 19 | book 400 15px/normal italic | #6a6256 | none | none | 0px | none | 0px | Modern English made with AI from Herman  |
 
 ### Primer (card from the primer line)
@@ -1222,6 +1230,8 @@ Frames: F155, F156, F157, F158, F160.
 
 Frames: F161, F163, F165, F166, F167, F168, F170, F171, F174, F175, F176.
 
+**Owner ruling 9 Dec 2026 (owner round 1):** in Audio settings the rows "Speed list in Audio settings", "Chosen speed" and the hint text "Every voice is AI narration." below are superseded. Build the speed row (`NrSpeedControl`): one row, min-height 50px in Audio settings (44px in the tray), "Speed" in ui 400 15px (14px in the tray); at its right a window 196 x 36 whose ends fade (mask: transparent → black at 30% and 70% → transparent), the figures in slots 56px wide, ui 400 14px with tabular figures in the secondary colour, the chosen one ui 600 15px in ink; behind it a pill 56 x 32, radius 9px, fill ink at 8% (on the cloth: the cloth's ink at 14%). The track slides 180ms `cubic-bezier(.2,.8,.2,1)` to the chosen figure; none while dragging, with reduced motion or on e-ink. The Audiobook row is one line: "Audiobook" at the left, the edition's plain name at the right in ui 14px, the secondary colour, then › 10px after it. Book settings' row "Main version" reads "Edition".
+
 | Part | Selector | Where | Width x height | Type | Colour | Fill | Border | Radius | Shadow | Padding | Text in the frame |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Edition name | `.val > span.edn` | margin: F161; phone: F165 | 116.8 x 21 | book 400 15.5px/normal, tracking 1.55px, small caps | #6a6256 | none | none | 0px | none | 0px | original · 1851 |
@@ -1339,6 +1349,8 @@ Frames: F181, F182, F186, F187, F191, F192.
 
 Frames: F213, F214, F215, F216, F219, F220, F228, F231, F233, F237, F248, F262. The ribbon is the book cloth. F219 = loading. F220 = paused. F228/F231 = speed tray. F233 = "back to the voice". F248/F262 = messages.
 
+**Owner ruling 9 Dec 2026 (owner round 1):** the rows "Speed tray", "\"speed\" label of the tray" and "Chosen speed in the tray" below are superseded. The tray is a tab of the cloth (the fill the tray had, #263225 on Moby-Dick's cloth; radius 10px 10px 0 0, the tray shadow) whose foot stands on the ribbon's top edge and whose right side stands 14px inside the ribbon's right end (clear of the spread's folio); padding 6px 14px 6px 18px; it holds the speed row (`NrSpeedControl`): one row, min-height 50px in Audio settings (44px in the tray), "Speed" in ui 400 15px (14px in the tray); at its right a window 196 x 36 whose ends fade (mask: transparent → black at 30% and 70% → transparent), the figures in slots 56px wide, ui 400 14px with tabular figures in the secondary colour, the chosen one ui 600 15px in ink; behind it a pill 56 x 32, radius 9px, fill ink at 8% (on the cloth: the cloth's ink at 14%). The track slides 180ms `cubic-bezier(.2,.8,.2,1)` to the chosen figure; none while dragging, with reduced motion or on e-ink.
+
 | Part | Selector | Where | Width x height | Type | Colour | Fill | Border | Radius | Shadow | Padding | Text in the frame |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Ribbon holder, margin reader | `.cv.mr.t-book > div.ribM` | margin: F213, F219, F220, F228… | 990 x 58 | ui 400 16px/normal | #eee7d0 | none + linear-gradient(#2b392a, #212c21) | none | 0px | rgba(0,0,0,0.08) 0px -1px 0px 0px | 0px |  |
@@ -1391,6 +1403,7 @@ Frames: F213, F214, F215, F216, F219, F220, F228, F231, F233, F237, F248, F262. 
 ### Audio: word by word
 
 Frames: F225, F217. Read words take the trail colour; the current word has the wash. Colour changes over 280ms.
+Inside a saved highlight (no frame; owner ruling 9 Dec 2026, owner round 1, DESIGN-RULES 13.5b) the current word's fill is `--nr-audio-word-in-highlight` with no shadow and radius `--nr-r-word-in-highlight` (1px).
 
 | Part | Selector | Where | Width x height | Type | Colour | Fill | Border | Radius | Shadow | Padding | Text in the frame |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -1522,8 +1535,6 @@ Frames: F323, F324, F326, F327, F329. Compare is desktop only. F327/F329 = free 
 | Edition label over a page | `.pg.R > div.rh.edl` | compare: F323, F324 | 656 x 18 | book 400 14px/normal, tracking 2.52px, small caps | #1f4a5c | none | none | 0px | none | 0px | modern english · ai |
 | Paragraph number (L) | `.book > div.cmpmk.pn.L` | compare: F323, F324 | 34 x 13 | book 400 13px/13px, tracking 0.26px | #8a8273 | none | none | 0px | none | 0px | ¶2 |
 | Paragraph number (R) | `.book > div.cmpmk.pn.R` | compare: F323, F324 | 34 x 13 | book 400 13px/13px, tracking 0.26px | #8a8273 | none | none | 0px | none | 0px | ¶2 |
-| Book title in spaced capitals | `.op > div.bt` | compare: F324 | 532 x 34 | book 500 34px/34px, tracking 4.42px | #1a1712 | none | none | 0px | none | 0px 0px 0px 4.42px | MOBY-DICK |
-| Tapered rule under the book title | `.op > div.rule` | compare: F324 | 329.8 x 3 | book 400 19.5px/29.25px | #1a1712 | none + radial-gradient(50% 50%, #1a1712 0px, #1a1712 55%, rgba(26,23,18,0.55) 85%, rgba(0,0,0,0) 100%) | none | 0px | none | 0px |  |
 | "CHAPTER 1." line | `.op > div.ch` | compare: F324 | 532 x 21.2 | book 600 21.25px/21.25px, tracking 1.91px | #1a1712 | none | none | 0px | none | 0px 0px 0px 1.91px | CHAPTER 1. |
 | Chapter name in italic | `.op > div.cn` | compare: F324 | 532 x 19 | book 400 14.87px/normal italic | #6a6256 | none | none | 0px | none | 0px | Loomings. |
 | The primer line under the chapter name ("⁂ primer  | `.op > div.ai` | compare: F324 | 532 x 21 | book 400 14px/normal, tracking 2.24px, small caps | #1f4a5c | none | none | 0px | none | 0px | primer · summary |

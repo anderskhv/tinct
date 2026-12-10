@@ -1,0 +1,200 @@
+#!/usr/bin/env node
+/**
+ * Slice S3's marking check (docs/design/reader-redesign/build/TESTS.md, S3 row): with the switch on, in the spread, the
+ * margin reader and the phone page: select a passage → the new bar → highlight it → the mark is stored in production's
+ * format and survives a reload → its bar → Remove → "highlight removed · undo" → undo brings it back. On the spread a
+ * note too: the pencil → the note card → type → close → the passage is a note with its margin number. Built dist
+ * served on 127.0.0.1; every other host stubbed; headless.
+ */
+import { chromium } from '@playwright/test'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { markInternal } from './lib/internalTraffic.cjs'
+import { handoffAt, readerContext, readerReady, serveDist } from './lib/newReaderDist.mjs'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const dist = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
+const { origin, close } = await serveDist(dist)
+const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'] }))
+const results = []
+// Ready, and the marking module in (it loads after the first page, V3; the root says data-nr-marking="loading" until
+// then, as the state page waits for it).
+const markingReady = async page => {
+  await readerReady(page)
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-nr-marking') !== 'loading', null, { timeout: 20000 })
+}
+const ok = (label, pass, detail) => { results.push(!!pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 300) : ''}`) }
+
+const LAYOUTS = [
+  { name: 'spread', phone: false, query: 'layout=desktop&view=two-page' },
+  { name: 'margin', phone: false, query: 'layout=desktop&view=margin' },
+  { name: 'phone', phone: true, query: 'layout=phone' },
+]
+const stored = page => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('tinct-lab-highlights') || '[]') } catch { return [] } })
+
+/** Select words of the first visible paragraph of the book text: a mouse drag on desktop, the system's selection on the phone. */
+async function select(page, phone, first = 4, last = 9) {
+  const at = await page.evaluate(({ first, last }) => {
+    const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')]
+      .filter(word => { const r = word.getBoundingClientRect(); return r.width && r.top > 120 && r.bottom < innerHeight - 140 })
+    const from = words[first], to = words[last]
+    if (!from || !to) return null
+    const a = from.getBoundingClientRect(), b = to.getBoundingClientRect()
+    return { x0: a.left + 2, y0: a.top + a.height / 2, x1: b.right - 2, y1: b.top + b.height / 2 }
+  }, { first, last })
+  if (!at) return false
+  if (phone) {
+    await page.evaluate(() => {
+      const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')]
+        .filter(word => { const r = word.getBoundingClientRect(); return r.width && r.top > 120 && r.bottom < innerHeight - 140 })
+      const range = document.createRange(); range.setStart(words[4], 0); range.setEnd(words[9], words[9].childNodes.length)
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range)
+      words[9].dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+    })
+  } else {
+    await page.mouse.move(at.x0, at.y0); await page.mouse.down()
+    await page.mouse.move((at.x0 + at.x1) / 2, at.y1, { steps: 4 }); await page.mouse.move(at.x1, at.y1, { steps: 4 }); await page.mouse.up()
+  }
+  return page.waitForSelector('[data-testid="nr-selection-bar"]', { timeout: 5000 }).then(() => true, () => false)
+}
+
+for (const layout of LAYOUTS) {
+  const context = await readerContext(browser, origin, { phone: layout.phone, init: { handoff: handoffAt('moby-dick', 1, 2) } })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto(`${origin}/reader?${layout.query}&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+  await markingReady(page)
+  await page.waitForTimeout(1500)
+  const place = await page.evaluate(() => localStorage.getItem('tinct-lab-position'))
+
+  ok(`${layout.name}: a selection opens the new bar`, await select(page, layout.phone))
+  if (layout.phone) await page.click('[data-testid="nr-selection-color-sage"]')
+  else await page.click('[data-testid="nr-selection-highlight"]')
+  await page.waitForTimeout(400)
+  let marks = await stored(page)
+  ok(`${layout.name}: the highlight is stored in production's format`, marks.length === 1 && typeof marks[0].color === 'string' && Number.isInteger(marks[0].fromWord) && !('noteOnly' in marks[0]), marks)
+  ok(`${layout.name}: the mark is drawn and named`, await page.locator('[data-testid="nr-mark"]').count() === 1)
+  await page.keyboard.press('Escape')
+  await page.mouse.click(5, 300)
+
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await markingReady(page)
+  await page.waitForTimeout(1500)
+  ok(`${layout.name}: the highlight survives a reload`, await page.locator('[data-testid="nr-mark"]').count() === 1)
+
+  await page.locator('[data-testid="nr-mark"]').first().click()
+  const bar = await page.waitForSelector('[data-testid="nr-selection-remove"]', { timeout: 5000 }).then(() => true, () => false)
+  ok(`${layout.name}: a click on the highlight opens its bar with Remove`, bar)
+  if (bar) {
+    await page.click('[data-testid="nr-selection-remove"]')
+    await page.waitForTimeout(300)
+    ok(`${layout.name}: Remove takes it away at once`, (await stored(page)).length === 0 && await page.locator('[data-testid="nr-mark"]').count() === 0)
+    const line = await page.locator('[data-testid="nr-notice"][data-notice="removed"]').innerText().catch(() => '')
+    ok(`${layout.name}: "highlight removed · undo" shows`, line.replace(/\s+/g, ' ').trim() === 'highlight removed · undo', line)
+    await page.click('[data-testid="nr-notice-action"]').catch(() => {})
+    await page.waitForTimeout(400)
+    ok(`${layout.name}: undo brings it back`, (await stored(page)).length === 1)
+  }
+
+  if (layout.name === 'spread') {
+    await page.mouse.click(5, 300)
+    ok('spread: a second selection opens the bar', await select(page, false))
+    // The words just highlighted are part of it; pick the pencil.
+    await page.click('[data-testid="nr-selection-note"]')
+    const card = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
+    ok('spread: the pencil opens "your note" with the cursor in it', card && await page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-card-input'))
+    await page.keyboard.type('Needles point north')
+    await page.waitForTimeout(300)
+    await page.click('[data-testid="nr-card-minimise"]')
+    await page.waitForTimeout(500)
+    marks = await stored(page)
+    ok('spread: the note is saved as production saves it', marks.some(mark => mark.note === 'Needles point north'), marks.map(mark => mark.note))
+    ok('spread: the note has its gold number', await page.locator('[data-testid="nr-margin-number"][data-kind="note"]').count() >= 1)
+
+    // A highlight the reader had is never lost to a note card closed empty (production removes only the marks a note
+    // made: closePhoneCard `created && !note`). 1: the note's text cleared, the card minimised.
+    const before = (await stored(page)).length
+    await page.locator('[data-testid="nr-mark"]').first().click()
+    const opened = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
+    await page.click('[data-testid="nr-card-input"]'); await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace')
+    await page.waitForTimeout(300)
+    await page.click('[data-testid="nr-card-minimise"]'); await page.waitForTimeout(500)
+    marks = await stored(page)
+    ok('spread: a note emptied and closed leaves its highlight', opened && marks.length === before && marks.every(mark => !mark.note?.trim()), marks.map(mark => ({ id: mark.id, note: mark.note })))
+    // 2: the pencil on a saved highlight, then Escape.
+    await page.mouse.click(5, 300)
+    await page.locator('[data-testid="nr-mark"]').first().click()
+    const pencil = await page.waitForSelector('[data-testid="nr-selection-note"]', { timeout: 5000 }).then(() => true, () => false)
+    if (pencil) await page.click('[data-testid="nr-selection-note"]')
+    await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).catch(() => {})
+    await page.keyboard.press('Escape'); await page.waitForTimeout(500)
+    ok('spread: the pencil on a saved highlight, closed empty, leaves the highlight', pencil && (await stored(page)).length === before, (await stored(page)).length)
+    await page.reload({ waitUntil: 'domcontentloaded' }); await markingReady(page); await page.waitForTimeout(1500)
+    ok('spread: and it is still there after a reload', (await stored(page)).length === before && await page.locator('[data-testid="nr-mark"]').count() === before)
+
+    // The undo line brings back what it removed, even after another change (R-111).
+    await page.locator('[data-testid="nr-mark"]').first().click()
+    await page.waitForSelector('[data-testid="nr-selection-remove"]', { timeout: 5000 }).catch(() => {})
+    await page.click('[data-testid="nr-selection-remove"]').catch(() => {})
+    await page.waitForTimeout(300)
+    const removedWords = before === 1 && marks[0] ? `${marks[0].paragraphIndex}:${marks[0].fromWord}:${marks[0].toWord}` : null
+    await page.mouse.click(5, 300)
+    const other = await select(page, false, 12, 15)
+    if (other) await page.click('[data-testid="nr-selection-highlight"]').catch(() => {})
+    await page.waitForTimeout(400)
+    // The new highlight's bar is still open; Escape closes it (a click outside would only close it).
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200)
+    await page.click('[data-testid="nr-notice-action"]').catch(() => {})
+    await page.waitForTimeout(400)
+    marks = await stored(page)
+    // Restored marks may come back under a new id (useLabHighlights restore, after a tombstone): compare the words.
+    ok('spread: undo brings back the removed highlight after another highlight was made', other && marks.length === before + 1 && (!removedWords || marks.some(mark => `${mark.paragraphIndex}:${mark.fromWord}:${mark.toWord}` === removedWords)), marks.map(mark => mark.id))
+  }
+  ok(`${layout.name}: the reading place is still stored`, !!(await page.evaluate(() => localStorage.getItem('tinct-lab-position'))) || !place)
+  ok(`${layout.name}: no page error`, errors.length === 0, errors)
+  await context.close()
+}
+
+// A new note in every layout (R-094; rule 5.5): the pencil on a fresh selection opens S3's note card (beside the
+// passage on the spread, in the notes column of the margin reader, at the foot on the phone), and once it holds text the
+// passage is drawn with the note's underline, not the marker, at once (no resize or other repaint) and after a reload.
+const noteDrawing = (page, id) => page.evaluate(id => ({
+  underline: document.querySelectorAll(`.nr-note-underline[data-highlight-id="${CSS.escape(id)}"]`).length,
+  stroke: document.querySelectorAll(`.lab-highlight-stroke[data-highlight-id="${CSS.escape(id)}"]`).length,
+}), id)
+for (const layout of LAYOUTS) {
+  const context = await readerContext(browser, origin, { phone: layout.phone, init: { handoff: handoffAt('moby-dick', 1, 2) } })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto(`${origin}/reader?${layout.query}&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+  await markingReady(page)
+  await page.waitForTimeout(1500)
+  const viewport = page.viewportSize()
+  ok(`${layout.name}: a fresh selection opens the bar (new note)`, await select(page, layout.phone, 20, 26))
+  await page.click('[data-testid="nr-selection-note"]')
+  const card = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
+  ok(`${layout.name}: the pencil opens S3's "your note" card with the cursor in it`, card && await page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-card-input'))
+  await page.keyboard.type('A note of my own')
+  await page.waitForTimeout(400)
+  await page.click('[data-testid="nr-card-minimise"]').catch(() => {})
+  await page.waitForTimeout(800)
+  const marks = await stored(page)
+  const note = marks.find(mark => mark.note === 'A note of my own')
+  ok(`${layout.name}: the new note is saved as production saves it`, !!note && marks.length === 1, marks.map(mark => ({ note: mark.note, color: mark.color })))
+  const drawn = note ? await noteDrawing(page, note.id) : null
+  ok(`${layout.name}: the new note is drawn with its underline at once, not the marker`, !!drawn && drawn.underline > 0 && drawn.stroke === 0, drawn)
+  ok(`${layout.name}: (nothing resized the window)`, JSON.stringify(page.viewportSize()) === JSON.stringify(viewport))
+  await page.reload({ waitUntil: 'domcontentloaded' }); await markingReady(page); await page.waitForTimeout(1500)
+  const reloaded = note ? await noteDrawing(page, note.id) : null
+  ok(`${layout.name}: after a reload the note is still drawn with its underline`, !!reloaded && reloaded.underline > 0 && reloaded.stroke === 0, reloaded)
+  ok(`${layout.name}: no page error (new note)`, errors.length === 0, errors)
+  await context.close()
+}
+
+await browser.close()
+await close()
+const passed = results.filter(Boolean).length
+console.log(`${passed} of ${results.length} checks passed`)
+process.exit(passed === results.length ? 0 : 1)

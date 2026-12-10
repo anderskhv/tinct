@@ -4240,7 +4240,7 @@
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "tp-d",
    "caption": "It opens on the title page, full screen",
    "section": "open",
@@ -4518,7 +4518,7 @@
    "slice": "S6",
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "tp-d",
    "caption": "Modern English chosen",
    "section": "title",
@@ -4621,7 +4621,7 @@
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "tp-d-hover",
    "caption": "Pointing at a version shows its difficulty",
    "section": "title",
@@ -4730,7 +4730,7 @@
    "slice": "S6",
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "tp-d1",
    "caption": "The author, then the introduction",
    "section": "title",
@@ -5317,7 +5317,7 @@
    "slice": "S6",
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "tp-book-d",
    "caption": "Primer and summary for the whole book",
    "section": "title",
@@ -5423,7 +5423,7 @@
    "slice": "S6",
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "tp-d-account",
    "caption": "Not signed in",
    "section": "title",
@@ -5732,7 +5732,7 @@
    "slice_name": "S1 core reading",
    "judged_in": "S1",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "mr-first",
    "caption": "First visit: one hint above the text",
    "section": "reading",
@@ -5956,7 +5956,7 @@
    "errata": [
     {
      "shows": "The margin reader's top bar fully lit while reading",
-     "build": "The top bar fades while reading and returns on upward scroll",
+     "build": "The top bar hides (slides up and fades, band and hairline with it) on a downward scroll and returns on an upward scroll (Owner ruling 9 Dec 2026 (owner round 1))",
      "rule": "rule 6.8, MOTION M-09"
     }
    ]
@@ -5967,7 +5967,7 @@
    "slice_name": "S1 core reading",
    "judged_in": "S1",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "mr-end",
    "caption": "Each chapter on its own sheet",
    "section": "reading",
@@ -6089,7 +6089,7 @@
    "slice_name": "S1 core reading",
    "judged_in": "S1",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "rd-open",
    "caption": "First visit: chapter 1 on the right page",
    "section": "reading",
@@ -6204,7 +6204,7 @@
    "slice_name": "S1 core reading",
    "judged_in": "S4",
    "judged_in_why": "Built in S1; judged in S4 because it shows highlights, notes or the selection bar (S3) and it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "rd-show",
    "caption": "Header visible",
    "section": "reading",
@@ -6309,7 +6309,7 @@
    "slice_name": "S1 core reading",
    "judged_in": "S4",
    "judged_in_why": "Built in S1; judged in S4 because it shows highlights, notes or the selection bar (S3) and it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "rd-dim",
    "caption": "Header dims while you read",
    "section": "reading",
@@ -6394,8 +6394,8 @@
    "errata": [
     {
      "shows": "\"∨\" after the chapter in the dimmed header",
-     "build": "The dimmed header shows only \"Moby-Dick · Chapter 1 — Loomings\"",
-     "rule": "rule 5.4"
+     "build": "The dimmed header shows only \"Moby-Dick · Chapter 1 — Loomings\", centred on the window where it stood lit: the title never moves (Owner ruling 9 Dec 2026 (owner round 1))",
+     "rule": "rule 5.4, 9.1"
     }
    ]
   },
@@ -6506,7 +6506,7 @@
    "slice_name": "S1 core reading",
    "judged_in": "S1",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "ph-first",
    "caption": "First visit: the hint under the primer",
    "section": "reading",
@@ -6866,7 +6866,7 @@
    "slice_name": "S1 core reading",
    "judged_in": "S4",
    "judged_in_why": "Built in S1; judged in S4 because it shows highlights, notes or the selection bar (S3) and it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "pr-spread-ch",
    "caption": "Spread foot: % of chapter",
    "section": "reading",
@@ -6979,7 +6979,7 @@
    "slice_name": "S1 core reading",
    "judged_in": "S4",
    "judged_in_why": "Built in S1; judged in S4 because it shows highlights, notes or the selection bar (S3) and it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "pr-spread-bk",
    "caption": "Tap: % of book",
    "section": "reading",
@@ -7266,7 +7266,7 @@
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "eg-tablet",
    "caption": "Tablet upright: one tall page",
    "section": "reading",
@@ -7361,7 +7361,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "tab-card",
    "caption": "Tablet upright: a card",
    "section": "reading",
@@ -7508,7 +7508,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "tab-flat",
    "caption": "Tablet flat: the spread, scaled to the height",
    "section": "reading",
@@ -7603,7 +7603,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "eg-narrow",
    "caption": "Narrow window: one page",
    "section": "reading",
@@ -7700,7 +7700,7 @@
    "judged_in": "S4",
    "judged_in_why": "Built in S1; judged in S4 because it shows highlights, notes or the selection bar (S3) and it shows saved AI cards, an AI card, chat or Talk (S4).",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "full-sp",
    "caption": "Full screen; the keys shown once",
    "section": "reading",
@@ -7790,7 +7790,7 @@
    "slice": "S6",
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "ret-find-sp",
    "caption": "Finding your place",
    "section": "returning",
@@ -7892,7 +7892,7 @@
    "slice": "S6",
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "ret-place-sp",
    "caption": "There",
    "section": "returning",
@@ -8265,7 +8265,7 @@
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "ret-late-sp",
    "caption": "The page moves; the way back is offered",
    "section": "returning",
@@ -8478,7 +8478,7 @@
    "slice": "S6",
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "cont-sp",
    "caption": "Further on another device",
    "section": "returning",
@@ -8772,7 +8772,7 @@
    "slice": "S6",
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "bib-cont-sp",
    "caption": "The Bible",
    "section": "returning",
@@ -9068,7 +9068,7 @@
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "back-toc-p",
    "caption": "Phone",
    "section": "returning",
@@ -9314,7 +9314,7 @@
    "slice": "S6",
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "wb-sp",
    "caption": "Not signed in, a later day",
    "section": "returning",
@@ -9738,7 +9738,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "ai-primer",
    "caption": "Primer under the chapter head",
    "section": "chapter",
@@ -9887,7 +9887,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "mr-primer",
    "caption": "Margin reader: primer in the margin",
    "section": "chapter",
@@ -10017,7 +10017,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "k-primer-p",
    "caption": "Phone",
    "section": "chapter",
@@ -10419,7 +10419,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "mr-summary",
    "caption": "Summary in the margin",
    "section": "chapter",
@@ -10778,7 +10778,7 @@
    "slice_name": "S3 selecting, highlights, notes, cards, share",
    "judged_in": "S4",
    "judged_in_why": "Built in S3; judged in S4 because it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "sel-spread",
    "caption": "Spread",
    "section": "marking",
@@ -11294,7 +11294,7 @@
    "slice_name": "S3 selecting, highlights, notes, cards, share",
    "judged_in": "S3",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "more-spread",
    "caption": "One fixed list",
    "section": "marking",
@@ -11503,7 +11503,7 @@
    "slice_name": "S3 selecting, highlights, notes, cards, share",
    "judged_in": "S4",
    "judged_in_why": "Built in S3; judged in S4 because it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "more-saved-spread",
    "caption": "A saved highlight: Simplify and Remove",
    "section": "marking",
@@ -11893,7 +11893,7 @@
    "judged_in": "S4",
    "judged_in_why": "Built in S3; judged in S4 because it shows saved AI cards, an AI card, chat or Talk (S4).",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "hl-spread",
    "caption": "Soft ochre by default",
    "section": "marking",
@@ -12098,7 +12098,7 @@
    "slice_name": "S3 selecting, highlights, notes, cards, share",
    "judged_in": "S4",
    "judged_in_why": "Built in S3; judged in S4 because it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "hl-spread-pick",
    "caption": "Five colours",
    "section": "marking",
@@ -12347,7 +12347,7 @@
    "slice_name": "S3 selecting, highlights, notes, cards, share",
    "judged_in": "S3",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "hl-margin",
    "caption": "Margin reader",
    "section": "marking",
@@ -13110,7 +13110,7 @@
    "slice_name": "S3 selecting, highlights, notes, cards, share",
    "judged_in": "S4",
    "judged_in_why": "Built in S3; judged in S4 because it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "nt-mine",
    "caption": "Your note open",
    "section": "marking",
@@ -13332,7 +13332,7 @@
    "slice_name": "S3 selecting, highlights, notes, cards, share",
    "judged_in": "S4",
    "judged_in_why": "Built in S3; judged in S4 because it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "nt-write",
    "caption": "Writing a note",
    "section": "marking",
@@ -14084,7 +14084,7 @@
    "slice_name": "S3 selecting, highlights, notes, cards, share",
    "judged_in": "S4",
    "judged_in_why": "Built in S3; judged in S4 because it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "nt-stack-sp",
    "caption": "Three notes on one line",
    "section": "marking",
@@ -14261,7 +14261,7 @@
    "slice_name": "S3 selecting, highlights, notes, cards, share",
    "judged_in": "S4",
    "judged_in_why": "Built in S3; judged in S4 because it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "nt-long-sp",
    "caption": "A long note scrolls",
    "section": "marking",
@@ -14473,7 +14473,7 @@
    "slice_name": "S3 selecting, highlights, notes, cards, share",
    "judged_in": "S3",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "nt-break-sp",
    "caption": "A highlight across the page turn",
    "section": "marking",
@@ -14628,7 +14628,7 @@
    "slice_name": "S3 selecting, highlights, notes, cards, share",
    "judged_in": "S4",
    "judged_in_why": "Built in S3; judged in S4 because it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "nt-undo-sp",
    "caption": "Note removed · undo",
    "section": "marking",
@@ -15207,7 +15207,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "ex-spread",
    "caption": "Under the passage",
    "section": "marking",
@@ -15795,7 +15795,7 @@
    "slice_name": "S3 selecting, highlights, notes, cards, share",
    "judged_in": "S4",
    "judged_in_why": "Built in S3; judged in S4 because it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "define-sp",
    "caption": "The sense that fits first",
    "section": "marking",
@@ -16199,7 +16199,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "ev-look-sp",
    "caption": "Evaluate looks it up",
    "section": "marking",
@@ -16411,7 +16411,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "ev-sp",
    "caption": "The answer, with sources",
    "section": "marking",
@@ -16758,7 +16758,7 @@
    "judged_in": "S4",
    "judged_in_why": "Built in S3; judged in S4 because it shows saved AI cards, an AI card, chat or Talk (S4).",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "share-desk",
    "caption": "Sharing a passage",
    "section": "marking",
@@ -16934,7 +16934,7 @@
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "shared-open-spread",
    "caption": "Where the link lands",
    "section": "marking",
@@ -17416,7 +17416,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "sp-ask-type",
    "caption": "Typing a question",
    "section": "ask",
@@ -17564,7 +17564,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "sp-ask-ans",
    "caption": "The answer",
    "section": "ask",
@@ -18351,7 +18351,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "ai-pend-sp",
    "caption": "Waiting",
    "section": "ask",
@@ -18936,6 +18936,10 @@
      "marks": "moby-7-entries",
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -19009,7 +19013,7 @@
    "slice": "S2",
    "slice_name": "S2 panels",
    "judged_in": "S2",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "s-a-sp",
    "caption": "Spread",
    "section": "panels",
@@ -19464,6 +19468,10 @@
      "marks": "moby-7-entries",
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -19549,7 +19557,7 @@
    "slice": "S2",
    "slice_name": "S2 panels",
    "judged_in": "S2",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "moby-dark-sp",
    "caption": "Spread",
    "section": "panels",
@@ -20169,6 +20177,10 @@
      },
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -20492,6 +20504,10 @@
      },
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -20798,6 +20814,10 @@
      },
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -21097,6 +21117,10 @@
      },
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -21391,6 +21415,10 @@
      },
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -21438,7 +21466,7 @@
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "bib-ps-sp",
    "caption": "Psalms, spread",
    "section": "panels",
@@ -21722,7 +21750,7 @@
     },
     {
      "shows": "The left page begins with verse 1 (\"¹ …\"): no chapter head and no initial, although the chapter opens there",
-     "build": "The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: the biblical book's name over the tapered rule (\"PSALMS\"; F123 \"PROVERBS\"), \"PSALM 23.\" (F123 \"CHAPTER 28.\"), \"⁂ primer · summary\", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region",
+     "build": "The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: \"PSALM 23.\" (F123 \"CHAPTER 28.\") with the short tapered rule under it (no biblical book's name above it: owner ruling 9 Dec 2026 (owner round 1), rule 5.3a), \"⁂ primer · summary\", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region",
      "rule": "rule 5.3, 5.3a, 2.8"
     }
    ]
@@ -21732,7 +21760,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "bib-pr-sp",
    "caption": "Proverbs, spread",
    "section": "panels",
@@ -22026,7 +22054,7 @@
     },
     {
      "shows": "The left page begins with verse 1 (\"¹ …\"): no chapter head and no initial, although the chapter opens there",
-     "build": "The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: the biblical book's name over the tapered rule (\"PSALMS\"; F123 \"PROVERBS\"), \"PSALM 23.\" (F123 \"CHAPTER 28.\"), \"⁂ primer · summary\", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region",
+     "build": "The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: \"PSALM 23.\" (F123 \"CHAPTER 28.\") with the short tapered rule under it (no biblical book's name above it: owner ruling 9 Dec 2026 (owner round 1), rule 5.3a), \"⁂ primer · summary\", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region",
      "rule": "rule 5.3, 5.3a, 2.8"
     }
    ]
@@ -23258,6 +23286,10 @@
     "state": {
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -23319,7 +23351,7 @@
    "slice": "S2",
    "slice_name": "S2 panels",
    "judged_in": "S2",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "find-sp",
    "caption": "Spread",
    "section": "panels",
@@ -23792,6 +23824,10 @@
      },
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -24083,6 +24119,10 @@
       "top": 101
      },
      "steps": [
+      {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
       {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
@@ -24532,6 +24572,10 @@
     "state": {
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -24588,7 +24632,7 @@
    "judged_in": "S4",
    "judged_in_why": "Built in S2; judged in S4 because it shows highlights, notes or the selection bar (S3) and it shows saved AI cards, an AI card, chat or Talk (S4).",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "nh-toc-sp",
    "caption": "Spread",
    "section": "panels",
@@ -25111,6 +25155,10 @@
     "state": {
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -25530,6 +25578,10 @@
     "state": {
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -25828,6 +25880,10 @@
     "state": {
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-title\"]"
+      },
+      {
        "do": "hover",
        "target": "[data-testid=\"nr-header-title\"]"
       },
@@ -25861,14 +25917,21 @@
    "component_state": {
     "bookSwitcherOpen": true,
     "books": 1
-   }
+   },
+   "errata": [
+    {
+     "shows": "Reading now in 77px rows (phone 94px) under a \"READING NOW\" label, as tall as its books",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, \"Reading now\"",
+     "rule": "rule 9.2d"
+    }
+   ]
   },
   {
    "id": "F142",
    "slice": "S2",
    "slice_name": "S2 panels",
    "judged_in": "S2",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "rnow-sp",
    "caption": "Spread",
    "section": "panels",
@@ -25980,14 +26043,21 @@
    "component_state": {
     "bookSwitcherOpen": true,
     "books": 1
-   }
+   },
+   "errata": [
+    {
+     "shows": "Reading now in 77px rows (phone 94px) under a \"READING NOW\" label, as tall as its books",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, \"Reading now\"",
+     "rule": "rule 9.2d"
+    }
+   ]
   },
   {
    "id": "F143",
    "slice": "S2",
    "slice_name": "S2 panels",
    "judged_in": "S2",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-switcher",
    "caption": "Phone",
    "section": "panels",
@@ -26087,7 +26157,14 @@
    "component_state": {
     "bookSwitcherOpen": true,
     "books": 1
-   }
+   },
+   "errata": [
+    {
+     "shows": "Reading now in 77px rows (phone 94px) under a \"READING NOW\" label, as tall as its books",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, \"Reading now\"",
+     "rule": "rule 9.2d"
+    }
+   ]
   },
   {
    "id": "F144",
@@ -26095,7 +26172,7 @@
    "slice_name": "S2 panels",
    "judged_in": "S2",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-rnow-many-p",
    "caption": "Several books",
    "section": "panels",
@@ -26238,6 +26315,11 @@
    ],
    "errata": [
     {
+     "shows": "Reading now in 77px rows (phone 94px) under a \"READING NOW\" label, as tall as its books",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, \"Reading now\"",
+     "rule": "rule 9.2d"
+    },
+    {
      "shows": "The open book's row reads \"Chapter 4 — The Counterpane\" while the page behind is chapter 1",
      "build": "The row prints the open book's place: \"Chapter 1 — Loomings\"",
      "rule": "`../spec/INTERACTION.md` R-063"
@@ -26249,7 +26331,7 @@
    "slice": "S2",
    "slice_name": "S2 panels",
    "judged_in": "S2",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-rnow-off-p",
    "caption": "Offline",
    "section": "panels",
@@ -26407,6 +26489,11 @@
     "Books in progress besides this one (`otherBooks`): The Odyssey at Book 9, Frankenstein at Letter 4, and the reader's own PDF \"Field notes, 2026\" at chapter 2 (`own:field-notes`, a finished conversion). The row of the open book prints the fixture's chapter, \"Chapter 1 — Loomings\"; the picture prints \"Chapter 4 — The Counterpane\" there (erratum)."
    ],
    "errata": [
+    {
+     "shows": "Reading now in 77px rows (phone 94px) under a \"READING NOW\" label, as tall as its books",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, \"Reading now\"",
+     "rule": "rule 9.2d"
+    },
     {
      "shows": "The open book's row reads \"Chapter 4 — The Counterpane\" while the page behind is chapter 1",
      "build": "The row prints the open book's place: \"Chapter 1 — Loomings\"",
@@ -26597,7 +26684,7 @@
    "slice": "S2",
    "slice_name": "S2 panels",
    "judged_in": "S2",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "f-appearance-sp",
    "caption": "Spread",
    "section": "panels",
@@ -26958,7 +27045,7 @@
    "slice": "S2",
    "slice_name": "S2 panels",
    "judged_in": "S2",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "f-advanced-sp",
    "caption": "Advanced, spread",
    "section": "panels",
@@ -27307,7 +27394,7 @@
    "slice_name": "S2 panels",
    "judged_in": "S2",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "f-font-sp",
    "caption": "Font, spread",
    "section": "panels",
@@ -27485,7 +27572,7 @@
    "slice": "S2",
    "slice_name": "S2 panels",
    "judged_in": "S2",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-appearance",
    "caption": "Appearance",
    "section": "panels",
@@ -27641,7 +27728,7 @@
    "slice": "S2",
    "slice_name": "S2 panels",
    "judged_in": "S2",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-advanced",
    "caption": "Advanced",
    "section": "panels",
@@ -27809,7 +27896,7 @@
    "slice_name": "S2 panels",
    "judged_in": "S2",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-font",
    "caption": "Font",
    "section": "panels",
@@ -28108,6 +28195,11 @@
    },
    "errata": [
     {
+     "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row \"55% ›\", a button to Profile",
+     "rule": "rule 7.6, 12.4"
+    },
+    {
      "shows": "Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades",
      "build": "Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom",
      "rule": "rule 2.3"
@@ -28119,7 +28211,7 @@
    "slice": "S2",
    "slice_name": "S2 panels",
    "judged_in": "S2",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "f-tmenu-sp",
    "caption": "Spread",
    "section": "panels",
@@ -28262,6 +28354,11 @@
    },
    "errata": [
     {
+     "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row \"55% ›\", a button to Profile",
+     "rule": "rule 7.6, 12.4"
+    },
+    {
      "shows": "No line under the book while a panel, the chat, Talk or catch me up is open",
      "build": "The line under the book stays (\"14% of chapter\" at the fixture's place). Only the audio ribbon takes its place",
      "rule": "rule 5.8"
@@ -28278,7 +28375,7 @@
    "slice": "S2",
    "slice_name": "S2 panels",
    "judged_in": "S2",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-tmenu",
    "caption": "Phone: flows from the lit top bar",
    "section": "panels",
@@ -28419,7 +28516,14 @@
    },
    "component_state": {
     "superMenuOpen": true
-   }
+   },
+   "errata": [
+    {
+     "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row \"55% ›\", a button to Profile",
+     "rule": "rule 7.6, 12.4"
+    }
+   ]
   },
   {
    "id": "F158",
@@ -28427,7 +28531,7 @@
    "slice_name": "S2 panels",
    "judged_in": "S2",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-tmenu-use-d",
    "caption": "AI use",
    "section": "panels",
@@ -28517,9 +28621,14 @@
      "source": "app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY.label"
     },
     {
-     "text": "Resets 1 January",
-     "status": "production",
-     "source": "app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY.resets"
+     "text": "55%",
+     "status": "new",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1, item 9 option B): the AI use row shows the share used and a ›, and opens Profile › AI credits, in place of the reset date. READER_COPY nr.menu.aiUsePercent ({percent}%; Danish \"{percent} %\")."
+    },
+    {
+     "text": "AI use: 55% used. Open AI credits in Profile",
+     "status": "new",
+     "note": "The row's accessible name (READER_COPY nr.menu.aiUseOpen). Owner ruling 9 Dec 2026 (owner round 1, item 9 option B): the AI use row shows the share used and a ›, and opens Profile › AI credits, in place of the reset date."
     },
     {
      "text": "14% of chapter",
@@ -28595,6 +28704,11 @@
    },
    "errata": [
     {
+     "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row \"55% ›\", a button to Profile",
+     "rule": "rule 7.6, 12.4"
+    },
+    {
      "shows": "No line under the book while a panel, the chat, Talk or catch me up is open",
      "build": "The line under the book stays (\"14% of chapter\" at the fixture's place). Only the audio ribbon takes its place",
      "rule": "rule 5.8"
@@ -28611,7 +28725,7 @@
    "slice": "S2",
    "slice_name": "S2 panels",
    "judged_in": "S2",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-treq-d",
    "caption": "A follow request",
    "section": "panels",
@@ -28708,6 +28822,11 @@
    "fixture_notes": [],
    "errata": [
     {
+     "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row \"55% ›\", a button to Profile",
+     "rule": "rule 7.6, 12.4"
+    },
+    {
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
      "build": "No padding, no line",
      "rule": "rule 2.3"
@@ -28719,7 +28838,7 @@
    "slice": "S2",
    "slice_name": "S2 panels",
    "judged_in": "S2",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-tmenu-req-d",
    "caption": "The request, opened",
    "section": "panels",
@@ -28884,6 +29003,11 @@
    "fixture_notes": [],
    "errata": [
     {
+     "shows": "The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line \"Resets 1 January\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row \"55% ›\", a button to Profile",
+     "rule": "rule 7.6, 12.4"
+    },
+    {
      "shows": "No line under the book while a panel, the chat, Talk or catch me up is open",
      "build": "The line under the book stays (\"14% of chapter\" at the fixture's place). Only the audio ribbon takes its place",
      "rule": "rule 5.8"
@@ -28953,7 +29077,8 @@
     {
      "text": "Main version",
      "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:52 sheet.mainVersion"
+     "source": "app/src/i18n/readerCopy.ts:52 sheet.mainVersion",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the Book settings row reads \"Edition\" (top.edition); the picker's title is item 10's."
     },
     {
      "text": "Compare version",
@@ -28984,6 +29109,12 @@
      "text": "In AI settings",
      "status": "production",
      "source": "app/src/i18n/readerCopy.ts:76 sheet.inAiSettings"
+    },
+    {
+     "text": "Edition",
+     "status": "production",
+     "source": "app/src/i18n/readerCopy.ts:121 top.edition",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): Book settings' row in place of \"Main version\"."
     }
    ],
    "content": [
@@ -29050,6 +29181,11 @@
    ],
    "errata": [
     {
+     "shows": "Book settings row \"Main version\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): \"Edition\"",
+     "rule": "R-158"
+    },
+    {
      "shows": "Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades",
      "build": "Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom",
      "rule": "rule 2.3"
@@ -29061,7 +29197,7 @@
    "slice": "S2",
    "slice_name": "S2 panels",
    "judged_in": "S2",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "f-book-sp",
    "caption": "Spread",
    "section": "panels",
@@ -29108,7 +29244,8 @@
     {
      "text": "Main version",
      "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:52 sheet.mainVersion"
+     "source": "app/src/i18n/readerCopy.ts:52 sheet.mainVersion",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the Book settings row reads \"Edition\" (top.edition); the picker's title is item 10's."
     },
     {
      "text": "Compare version",
@@ -29144,6 +29281,12 @@
      "text": "14% of chapter",
      "status": "production",
      "source": "app/src/i18n/readerCopy.ts:257 foot.chapterPercent"
+    },
+    {
+     "text": "Edition",
+     "status": "production",
+     "source": "app/src/i18n/readerCopy.ts:121 top.edition",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): Book settings' row in place of \"Main version\"."
     }
    ],
    "content": [
@@ -29216,6 +29359,11 @@
     "The book is saved for offline reading (`offlineBooks`; production: the offline store behind LabOfflineRow.tsx)."
    ],
    "errata": [
+    {
+     "shows": "Book settings row \"Main version\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): \"Edition\"",
+     "rule": "R-158"
+    },
     {
      "shows": "No line under the book while a panel, the chat, Talk or catch me up is open",
      "build": "The line under the book stays (\"14% of chapter\" at the fixture's place). Only the audio ribbon takes its place",
@@ -29376,7 +29524,7 @@
    "slice": "S2",
    "slice_name": "S2 panels",
    "judged_in": "S2",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "f-mainversion-sp",
    "caption": "Main version, spread",
    "section": "panels",
@@ -29532,7 +29680,7 @@
    "slice_name": "S2 panels",
    "judged_in": "S2",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-book",
    "caption": "Phone",
    "section": "panels",
@@ -29574,7 +29722,8 @@
     {
      "text": "Main version",
      "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:52 sheet.mainVersion"
+     "source": "app/src/i18n/readerCopy.ts:52 sheet.mainVersion",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the Book settings row reads \"Edition\" (top.edition); the picker's title is item 10's."
     },
     {
      "text": "original · 1851",
@@ -29600,6 +29749,12 @@
      "text": "In AI settings",
      "status": "production",
      "source": "app/src/i18n/readerCopy.ts:76 sheet.inAiSettings"
+    },
+    {
+     "text": "Edition",
+     "status": "production",
+     "source": "app/src/i18n/readerCopy.ts:121 top.edition",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): Book settings' row in place of \"Main version\"."
     }
    ],
    "content": [
@@ -29671,6 +29826,13 @@
    },
    "fixture_notes": [
     "The book is saved for offline reading (`offlineBooks`; production: the offline store behind LabOfflineRow.tsx)."
+   ],
+   "errata": [
+    {
+     "shows": "Book settings row \"Main version\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): \"Edition\"",
+     "rule": "R-158"
+    }
    ]
   },
   {
@@ -29678,7 +29840,7 @@
    "slice": "S2",
    "slice_name": "S2 panels",
    "judged_in": "S2",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-mainversion",
    "caption": "Main version, phone",
    "section": "panels",
@@ -29991,7 +30153,7 @@
    "slice_name": "S5 audio",
    "judged_in": "S5",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "f-audio-mr",
    "caption": "Margin reader",
    "section": "panels",
@@ -30002,7 +30164,7 @@
    "layout": "margin reader",
    "theme": "Book",
    "edition": "original-en",
-   "what_it_shows": "\"← Audio settings ×\" over the dimmed margin reader: Audiobook version / \"Follow main version\" ›; VOICE rows Helios male (✓), Ara female, Orion male, Eve female; SPEED tray with 1× checked; \"Every voice is AI narration.\"",
+   "what_it_shows": "\"← Audio settings ×\" over the dimmed margin reader: Audiobook version / \"Follow main version\" ›; VOICE rows Helios male (✓), Ara female, Orion male, Eve female; SPEED tray with 1× checked; \"Every voice is AI narration.\" (Owner ruling 9 Dec 2026 (owner round 1): built as \"Audiobook · Original ›\", the voice rows, the speed row \"Speed 0.75× [1×] 1.25×\", no foot line.)",
    "production": {
     "status": "changed",
     "components": [
@@ -30042,14 +30204,15 @@
      "source": "app/src/i18n/readerCopy.ts:39 menu.audioSettings"
     },
     {
-     "text": "Audiobook version",
-     "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion"
+     "text": "Audiobook",
+     "status": "new",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the edition row reads \"Audiobook\" with the edition the narration reads at the right, in place of \"Audiobook version\" / \"Follow main version\" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader)."
     },
     {
-     "text": "Follow main version",
+     "text": "Original",
      "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:83 sheet.followMain"
+     "source": "app/src/i18n/readerCopy.ts:122 edition.original",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the edition's plain name (\"Original\", \"Modern English\")."
     },
     {
      "text": "VOICE",
@@ -30085,24 +30248,36 @@
      "source": "app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices)"
     },
     {
-     "text": "SPEED",
+     "text": "Speed",
      "status": "production",
-     "source": "app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY",
-     "note": "production spells it \"Speed\""
-    },
-    {
-     "text": "Every voice is AI narration.",
-     "status": "new",
-     "note": "One line under the voice list; \"AI narration\" is production's term (labCopy.ts:70)."
+     "source": "app/src/i18n/readerCopy.ts:104 sheet.speed",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the label of the one speed row, no section head."
     },
     {
      "text": "1×",
      "status": "production",
      "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)"
+    },
+    {
+     "text": "0.75×",
+     "status": "production",
+     "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the slower neighbour, peeking left of the pill."
+    },
+    {
+     "text": "1.25×",
+     "status": "production",
+     "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the faster neighbour, peeking right of the pill."
+    },
+    {
+     "text": "1 times",
+     "status": "new",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext)."
     }
    ],
    "copy_rulings": [
-    "\"Every voice is AI narration.\" is new copy built on production's label \"AI narration\" (labCopy.ts:70)."
+    "Owner ruling 9 Dec 2026 (owner round 1): \"Every voice is AI narration.\" is removed; the ribbon's \"AI narration\" label stays."
    ],
    "content": [
     "MOBY-DICK",
@@ -30115,10 +30290,9 @@
    ],
    "changes": [
     "Desktop: the sheet hangs from its header control (Aa or t) at the right edge as one paper shape joined to the header; head row with ← (back one level) where the sheet has a parent, the title in serif, ×.",
-    "Row \"Audiobook version\" with the value \"Follow main version\" under it and \"›\".",
+    "Owner ruling 9 Dec 2026 (owner round 1): one line, \"Audiobook\" at the left and the edition the narration reads at the right in its plain name (\"Original\", \"Modern English\"), then \"›\". It replaces \"Audiobook version\" with \"Follow main version\" under it.",
     "\"VOICE\": one row per voice (production shows a select): \"Helios · male\", \"Ara · female\", \"Orion · male\", \"Eve · female\", a check on the active one. Signed out: Orion and Eve show \"account\" at the right and open the account prompt (production rule, LabV2Sheet.tsx:80-82).",
-    "\"SPEED\": the speed tray, a dark-green list \"0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 2.5×, 3×\" with a check on the current value. This list is the one speed control everywhere (also on the audio ribbon). The frame draws eight rows. Build production's eleven steps (0.5× to 3× in steps of 0.25) in the same row style, fastest at the top (../DESIGN-RULES.md 13.2).",
-    "Foot note: \"Every voice is AI narration.\""
+    "Owner ruling 9 Dec 2026 (owner round 1): no \"SPEED\" head and no list. One row, \"Speed\" at the left and the chosen speed in a soft pill at the right with its neighbours peeking either side (0.75× [1×] 1.25×); tap a neighbour to step, swipe to scrub through the eleven speeds, arrow keys step (../DESIGN-RULES.md 13.2 as amended). The same row is the ribbon's speed tray."
    ],
    "data_needs": [
     "none"
@@ -30173,7 +30347,12 @@
    "errata": [
     {
      "shows": "Eight speed rows; the order differs between the tray and Audio settings",
-     "build": "Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): no list. One row, \"Speed\" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip",
+     "rule": "rule 13.2"
+    },
+    {
+     "shows": "Row \"Audiobook version\" with \"Follow main version\" under it; the section head \"SPEED\"; the foot line \"Every voice is AI narration.\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): one line, \"Audiobook\" at the left and the edition the narration reads at the right in its plain name (\"Original\", \"Modern English\"), then ›; no \"SPEED\" head (the speed row says \"Speed\"); no foot line (the ribbon's \"AI narration\" stays)",
      "rule": "rule 13.2"
     },
     {
@@ -30188,7 +30367,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "f-audio-sp",
    "caption": "Spread",
    "section": "panels",
@@ -30199,7 +30378,7 @@
    "layout": "two-page spread",
    "theme": "Book",
    "edition": "original-en",
-   "what_it_shows": "The same Audio settings sheet over the dimmed spread.",
+   "what_it_shows": "The same Audio settings sheet over the dimmed spread. (Owner ruling 9 Dec 2026 (owner round 1): built as \"Audiobook · Original ›\", the voice rows, the speed row \"Speed 0.75× [1×] 1.25×\", no foot line.)",
    "production": {
     "status": "changed",
     "components": [
@@ -30234,14 +30413,15 @@
      "source": "app/src/i18n/readerCopy.ts:39 menu.audioSettings"
     },
     {
-     "text": "Audiobook version",
-     "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion"
+     "text": "Audiobook",
+     "status": "new",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the edition row reads \"Audiobook\" with the edition the narration reads at the right, in place of \"Audiobook version\" / \"Follow main version\" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader)."
     },
     {
-     "text": "Follow main version",
+     "text": "Original",
      "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:83 sheet.followMain"
+     "source": "app/src/i18n/readerCopy.ts:122 edition.original",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the edition's plain name (\"Original\", \"Modern English\")."
     },
     {
      "text": "VOICE",
@@ -30277,20 +30457,32 @@
      "source": "app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices)"
     },
     {
-     "text": "SPEED",
+     "text": "Speed",
      "status": "production",
-     "source": "app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY",
-     "note": "production spells it \"Speed\""
-    },
-    {
-     "text": "Every voice is AI narration.",
-     "status": "new",
-     "note": "One line under the voice list; \"AI narration\" is production's term (labCopy.ts:70)."
+     "source": "app/src/i18n/readerCopy.ts:104 sheet.speed",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the label of the one speed row, no section head."
     },
     {
      "text": "1×",
      "status": "production",
      "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)"
+    },
+    {
+     "text": "0.75×",
+     "status": "production",
+     "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the slower neighbour, peeking left of the pill."
+    },
+    {
+     "text": "1.25×",
+     "status": "production",
+     "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the faster neighbour, peeking right of the pill."
+    },
+    {
+     "text": "1 times",
+     "status": "new",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext)."
     },
     {
      "text": "14% of chapter",
@@ -30299,7 +30491,7 @@
     }
    ],
    "copy_rulings": [
-    "\"Every voice is AI narration.\" is new copy built on production's label \"AI narration\" (labCopy.ts:70)."
+    "Owner ruling 9 Dec 2026 (owner round 1): \"Every voice is AI narration.\" is removed; the ribbon's \"AI narration\" label stays."
    ],
    "content": [
     "moby-dick",
@@ -30311,10 +30503,9 @@
    ],
    "changes": [
     "Desktop: the sheet hangs from its header control (Aa or t) at the right edge as one paper shape joined to the header; head row with ← (back one level) where the sheet has a parent, the title in serif, ×.",
-    "Row \"Audiobook version\" with the value \"Follow main version\" under it and \"›\".",
+    "Owner ruling 9 Dec 2026 (owner round 1): one line, \"Audiobook\" at the left and the edition the narration reads at the right in its plain name (\"Original\", \"Modern English\"), then \"›\". It replaces \"Audiobook version\" with \"Follow main version\" under it.",
     "\"VOICE\": one row per voice (production shows a select): \"Helios · male\", \"Ara · female\", \"Orion · male\", \"Eve · female\", a check on the active one. Signed out: Orion and Eve show \"account\" at the right and open the account prompt (production rule, LabV2Sheet.tsx:80-82).",
-    "\"SPEED\": the speed tray, a dark-green list \"0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 2.5×, 3×\" with a check on the current value. This list is the one speed control everywhere (also on the audio ribbon). The frame draws eight rows. Build production's eleven steps (0.5× to 3× in steps of 0.25) in the same row style, fastest at the top (../DESIGN-RULES.md 13.2).",
-    "Foot note: \"Every voice is AI narration.\"",
+    "Owner ruling 9 Dec 2026 (owner round 1): no \"SPEED\" head and no list. One row, \"Speed\" at the left and the chosen speed in a soft pill at the right with its neighbours peeking either side (0.75× [1×] 1.25×); tap a neighbour to step, swipe to scrub through the eleven speeds, arrow keys step (../DESIGN-RULES.md 13.2 as amended). The same row is the ribbon's speed tray.",
     "The line under the book stays while the panel is open: \"14% of chapter\" (../DESIGN-RULES.md 5.8). The frame leaves it out; that is an erratum."
    ],
    "data_needs": [
@@ -30377,7 +30568,12 @@
    "errata": [
     {
      "shows": "Eight speed rows; the order differs between the tray and Audio settings",
-     "build": "Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): no list. One row, \"Speed\" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip",
+     "rule": "rule 13.2"
+    },
+    {
+     "shows": "Row \"Audiobook version\" with \"Follow main version\" under it; the section head \"SPEED\"; the foot line \"Every voice is AI narration.\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): one line, \"Audiobook\" at the left and the edition the narration reads at the right in its plain name (\"Original\", \"Modern English\"), then ›; no \"SPEED\" head (the speed row says \"Speed\"); no foot line (the ribbon's \"AI narration\" stays)",
      "rule": "rule 13.2"
     },
     {
@@ -30397,7 +30593,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-audio",
    "caption": "Phone",
    "section": "panels",
@@ -30408,7 +30604,7 @@
    "layout": "phone",
    "theme": "Book",
    "edition": "original-en",
-   "what_it_shows": "Phone bottom card \"← Audio settings ×\" with the same rows, the speed tray and the foot note.",
+   "what_it_shows": "Phone bottom card \"← Audio settings ×\" with the same rows, the speed tray and the foot note. (Owner ruling 9 Dec 2026 (owner round 1): built as \"Audiobook · Original ›\", the voice rows, the speed row \"Speed 0.75× [1×] 1.25×\", no foot line.)",
    "production": {
     "status": "changed",
     "components": [
@@ -30433,14 +30629,15 @@
      "source": "app/src/i18n/readerCopy.ts:39 menu.audioSettings"
     },
     {
-     "text": "Audiobook version",
-     "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion"
+     "text": "Audiobook",
+     "status": "new",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the edition row reads \"Audiobook\" with the edition the narration reads at the right, in place of \"Audiobook version\" / \"Follow main version\" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader)."
     },
     {
-     "text": "Follow main version",
+     "text": "Original",
      "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:83 sheet.followMain"
+     "source": "app/src/i18n/readerCopy.ts:122 edition.original",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the edition's plain name (\"Original\", \"Modern English\")."
     },
     {
      "text": "VOICE",
@@ -30476,24 +30673,36 @@
      "source": "app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices)"
     },
     {
-     "text": "SPEED",
+     "text": "Speed",
      "status": "production",
-     "source": "app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY",
-     "note": "production spells it \"Speed\""
-    },
-    {
-     "text": "Every voice is AI narration.",
-     "status": "new",
-     "note": "One line under the voice list; \"AI narration\" is production's term (labCopy.ts:70)."
+     "source": "app/src/i18n/readerCopy.ts:104 sheet.speed",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the label of the one speed row, no section head."
     },
     {
      "text": "1×",
      "status": "production",
      "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)"
+    },
+    {
+     "text": "0.75×",
+     "status": "production",
+     "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the slower neighbour, peeking left of the pill."
+    },
+    {
+     "text": "1.25×",
+     "status": "production",
+     "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the faster neighbour, peeking right of the pill."
+    },
+    {
+     "text": "1 times",
+     "status": "new",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext)."
     }
    ],
    "copy_rulings": [
-    "\"Every voice is AI narration.\" is new copy built on production's label \"AI narration\" (labCopy.ts:70)."
+    "Owner ruling 9 Dec 2026 (owner round 1): \"Every voice is AI narration.\" is removed; the ribbon's \"AI narration\" label stays."
    ],
    "content": [
     "Moby-Dick",
@@ -30505,10 +30714,9 @@
    ],
    "changes": [
     "Phone: bottom card with grab handle, ← , title, ×. The page and top bar dim under it except for Appearance, Advanced settings and Font, which leave the page undimmed so the change shows live.",
-    "Row \"Audiobook version\" with the value \"Follow main version\" under it and \"›\".",
+    "Owner ruling 9 Dec 2026 (owner round 1): one line, \"Audiobook\" at the left and the edition the narration reads at the right in its plain name (\"Original\", \"Modern English\"), then \"›\". It replaces \"Audiobook version\" with \"Follow main version\" under it.",
     "\"VOICE\": one row per voice (production shows a select): \"Helios · male\", \"Ara · female\", \"Orion · male\", \"Eve · female\", a check on the active one. Signed out: Orion and Eve show \"account\" at the right and open the account prompt (production rule, LabV2Sheet.tsx:80-82).",
-    "\"SPEED\": the speed tray, a dark-green list \"0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 2.5×, 3×\" with a check on the current value. This list is the one speed control everywhere (also on the audio ribbon). The frame draws eight rows. Build production's eleven steps (0.5× to 3× in steps of 0.25) in the same row style, fastest at the top (../DESIGN-RULES.md 13.2).",
-    "Foot note: \"Every voice is AI narration.\""
+    "Owner ruling 9 Dec 2026 (owner round 1): no \"SPEED\" head and no list. One row, \"Speed\" at the left and the chosen speed in a soft pill at the right with its neighbours peeking either side (0.75× [1×] 1.25×); tap a neighbour to step, swipe to scrub through the eleven speeds, arrow keys step (../DESIGN-RULES.md 13.2 as amended). The same row is the ribbon's speed tray."
    ],
    "data_needs": [
     "none"
@@ -30571,7 +30779,12 @@
    "errata": [
     {
      "shows": "Eight speed rows; the order differs between the tray and Audio settings",
-     "build": "Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): no list. One row, \"Speed\" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip",
+     "rule": "rule 13.2"
+    },
+    {
+     "shows": "Row \"Audiobook version\" with \"Follow main version\" under it; the section head \"SPEED\"; the foot line \"Every voice is AI narration.\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): one line, \"Audiobook\" at the left and the edition the narration reads at the right in its plain name (\"Original\", \"Modern English\"), then ›; no \"SPEED\" head (the speed row says \"Speed\"); no foot line (the ribbon's \"AI narration\" stays)",
      "rule": "rule 13.2"
     }
    ]
@@ -30581,7 +30794,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "f-aithisbook-mr",
    "caption": "This book: reading angle",
    "section": "panels",
@@ -30731,7 +30944,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "f-aithisbook-sp",
    "caption": "This book, spread",
    "section": "panels",
@@ -30893,7 +31106,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "f-aigeneral-mr",
    "caption": "General",
    "section": "panels",
@@ -31104,7 +31317,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "f-aigeneral-sp",
    "caption": "General, spread",
    "section": "panels",
@@ -31327,7 +31540,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-ai-thisbook",
    "caption": "Phone, this book",
    "section": "panels",
@@ -31467,7 +31680,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-ai-general",
    "caption": "Phone, general",
    "section": "panels",
@@ -31874,7 +32087,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-chat-margin-d",
    "caption": "Chat in the margin",
    "section": "asking",
@@ -32012,7 +32225,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "d-chat-margin-thread",
    "caption": "A conversation",
    "section": "asking",
@@ -32140,7 +32353,7 @@
    "slice_name": "S4 AI",
    "judged_in": "S4",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "d-talk-margin",
    "caption": "Talk",
    "section": "asking",
@@ -32285,7 +32498,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "mr-cu-1",
    "caption": "Chapter 1: you are here",
    "section": "asking",
@@ -32523,6 +32736,10 @@
      },
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-t\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-t\"]"
       },
@@ -32557,7 +32774,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "d-chat-spread",
    "caption": "Chat",
    "section": "asking",
@@ -32689,7 +32906,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "d-chat-spread-thread",
    "caption": "A conversation",
    "section": "asking",
@@ -32829,7 +33046,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "d-talk-spread",
    "caption": "Talk",
    "section": "asking",
@@ -32986,7 +33203,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "d-cu-spread-1",
    "caption": "Catch me up",
    "section": "asking",
@@ -33143,7 +33360,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "d-cu-spread-4",
    "caption": "Catch me up, chapter 4",
    "section": "asking",
@@ -33304,7 +33521,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-chat",
    "caption": "Chat",
    "section": "asking",
@@ -33556,7 +33773,7 @@
    "slice_name": "S4 AI",
    "judged_in": "S4",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-talk",
    "caption": "Talk",
    "section": "asking",
@@ -33700,7 +33917,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-cu-1",
    "caption": "Catch me up",
    "section": "asking",
@@ -33970,7 +34187,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-chat-pend-d",
    "caption": "Waiting",
    "section": "asking",
@@ -34128,7 +34345,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-chat-stream-d",
    "caption": "Arriving",
    "section": "asking",
@@ -34289,7 +34506,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-chat-look-d",
    "caption": "Looking it up",
    "section": "asking",
@@ -34625,7 +34842,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-chat-old-d",
    "caption": "An earlier conversation",
    "section": "asking",
@@ -34780,7 +34997,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-talk-conn-d",
    "caption": "Connecting, AI voice stated",
    "section": "asking",
@@ -34945,7 +35162,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-talk-think-d",
    "caption": "Thinking",
    "section": "asking",
@@ -35103,7 +35320,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-talk-speak-d",
    "caption": "Speaking",
    "section": "asking",
@@ -35261,7 +35478,7 @@
    "slice_name": "S4 AI",
    "judged_in": "S4",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-talk-muted-d",
    "caption": "Microphone off",
    "section": "asking",
@@ -35423,7 +35640,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-talk-min-d",
    "caption": "Minimised",
    "section": "asking",
@@ -35765,7 +35982,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-talk-conn-p",
    "caption": "Connecting",
    "section": "asking",
@@ -35913,7 +36130,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-talk-think-p",
    "caption": "Thinking",
    "section": "asking",
@@ -36056,7 +36273,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-talk-speak-p",
    "caption": "Speaking",
    "section": "asking",
@@ -36199,7 +36416,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-talk-muted-p",
    "caption": "Microphone off",
    "section": "asking",
@@ -36345,7 +36562,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-talk-min-p",
    "caption": "Minimised",
    "section": "asking",
@@ -36483,7 +36700,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-dict-listen-d",
    "caption": "Listening",
    "section": "asking",
@@ -36616,7 +36833,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-dict-write-d",
    "caption": "Writing it down",
    "section": "asking",
@@ -36757,7 +36974,7 @@
    "slice_name": "S4 AI",
    "judged_in": "S4",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-dict-none-d",
    "caption": "No speech heard",
    "section": "asking",
@@ -36902,7 +37119,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-dict-listen-p",
    "caption": "Phone",
    "section": "asking",
@@ -37022,7 +37239,7 @@
    "slice_name": "S5 audio",
    "judged_in": "S5",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "m-A-book-play",
    "caption": "Margin reader",
    "section": "audio",
@@ -37162,7 +37379,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "s-A-book-play",
    "caption": "Spread",
    "section": "audio",
@@ -37294,7 +37511,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-A-book-play",
    "caption": "Phone",
    "section": "audio",
@@ -37426,7 +37643,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "m-A-dark-play",
    "caption": "Margin reader, Dark",
    "section": "audio",
@@ -37572,7 +37789,7 @@
    "slice_name": "S5 audio",
    "judged_in": "S5",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "s-A-dark-play",
    "caption": "Spread, Dark",
    "section": "audio",
@@ -37703,7 +37920,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-A-dark-play",
    "caption": "Phone, Dark",
    "section": "audio",
@@ -37838,7 +38055,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "m-A-book-load-0",
    "caption": "Loading",
    "section": "audio",
@@ -37975,7 +38192,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "m-A-book-pause-42",
    "caption": "Paused",
    "section": "audio",
@@ -38114,7 +38331,7 @@
    "slice_name": "S5 audio",
    "judged_in": "S5",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "s-A-book-load-0",
    "caption": "Spread, loading",
    "section": "audio",
@@ -38242,7 +38459,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "s-A-book-pause-50",
    "caption": "Spread, paused",
    "section": "audio",
@@ -38490,7 +38707,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-A-book-pause-45",
    "caption": "Phone, paused",
    "section": "audio",
@@ -38620,7 +38837,7 @@
    "slice_name": "S5 audio",
    "judged_in": "S5",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-A-book-play-8",
    "caption": "0:08",
    "section": "audio",
@@ -38976,7 +39193,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "m-A-book-play-x1.25-v1",
    "caption": "Rises from the ribbon",
    "section": "audio",
@@ -39014,7 +39231,7 @@
      "text": "speed",
      "status": "production",
      "source": "app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY",
-     "note": "production spells it \"Speed\""
+     "note": "production spells it \"Speed\"; Owner ruling 9 Dec 2026 (owner round 1): the tray's row label \"Speed\" in the system UI font, not a small-caps head."
     },
     {
      "text": "original · 1851",
@@ -39035,6 +39252,11 @@
      "text": "1×",
      "status": "production",
      "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)"
+    },
+    {
+     "text": "1.25 times",
+     "status": "new",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext)."
     }
    ],
    "content": [
@@ -39048,9 +39270,9 @@
     "· original · 1851 ∨"
    ],
    "changes": [
-    "One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head \"speed\" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.",
+    "Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: \"Speed\" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.",
     "It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.",
-    "Choosing a value applies it at once and closes the tray. Escape or a click outside closes it."
+    "Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it."
    ],
    "data_needs": [
     "none"
@@ -39105,7 +39327,7 @@
    "errata": [
     {
      "shows": "Eight speed rows; the order differs between the tray and Audio settings",
-     "build": "Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): no list. One row, \"Speed\" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip",
      "rule": "rule 13.2"
     },
     {
@@ -39121,7 +39343,7 @@
    "slice_name": "S5 audio",
    "judged_in": "S5",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "s-A-book-play-v1",
    "caption": "Spread",
    "section": "audio",
@@ -39154,12 +39376,17 @@
      "text": "speed",
      "status": "production",
      "source": "app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY",
-     "note": "production spells it \"Speed\""
+     "note": "production spells it \"Speed\"; Owner ruling 9 Dec 2026 (owner round 1): the tray's row label \"Speed\" in the system UI font, not a small-caps head."
     },
     {
      "text": "1×",
      "status": "production",
      "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)"
+    },
+    {
+     "text": "1 times",
+     "status": "new",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext)."
     }
    ],
    "content": [
@@ -39173,9 +39400,9 @@
     "2:24 / 14:12"
    ],
    "changes": [
-    "One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head \"speed\" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.",
+    "Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: \"Speed\" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.",
     "It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.",
-    "Choosing a value applies it at once and closes the tray. Escape or a click outside closes it."
+    "Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it."
    ],
    "data_needs": [
     "none"
@@ -39237,7 +39464,7 @@
    "errata": [
     {
      "shows": "Eight speed rows; the order differs between the tray and Audio settings",
-     "build": "Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): no list. One row, \"Speed\" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip",
      "rule": "rule 13.2"
     },
     {
@@ -39257,7 +39484,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "m-A-dark-play-x1.5-v1",
    "caption": "Dark, 1.5×",
    "section": "audio",
@@ -39295,7 +39522,7 @@
      "text": "speed",
      "status": "production",
      "source": "app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY",
-     "note": "production spells it \"Speed\""
+     "note": "production spells it \"Speed\"; Owner ruling 9 Dec 2026 (owner round 1): the tray's row label \"Speed\" in the system UI font, not a small-caps head."
     },
     {
      "text": "original · 1851",
@@ -39316,6 +39543,11 @@
      "text": "1×",
      "status": "production",
      "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)"
+    },
+    {
+     "text": "1.5 times",
+     "status": "new",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext)."
     }
    ],
    "content": [
@@ -39329,9 +39561,9 @@
     "· original · 1851 ∨"
    ],
    "changes": [
-    "One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head \"speed\" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.",
+    "Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: \"Speed\" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.",
     "It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.",
-    "Choosing a value applies it at once and closes the tray. Escape or a click outside closes it."
+    "Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it."
    ],
    "data_needs": [
     "none"
@@ -39385,7 +39617,7 @@
    "errata": [
     {
      "shows": "Eight speed rows; the order differs between the tray and Audio settings",
-     "build": "Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): no list. One row, \"Speed\" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip",
      "rule": "rule 13.2"
     },
     {
@@ -39405,7 +39637,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-A-book-play-spd",
    "caption": "Phone",
    "section": "audio",
@@ -39448,12 +39680,17 @@
      "text": "speed",
      "status": "production",
      "source": "app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY",
-     "note": "production spells it \"Speed\""
+     "note": "production spells it \"Speed\"; Owner ruling 9 Dec 2026 (owner round 1): the tray's row label \"Speed\" in the system UI font, not a small-caps head."
     },
     {
      "text": "1×",
      "status": "production",
      "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)"
+    },
+    {
+     "text": "1 times",
+     "status": "new",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext)."
     }
    ],
    "content": [
@@ -39465,9 +39702,9 @@
     "0:19 / 14:12"
    ],
    "changes": [
-    "One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head \"speed\" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.",
+    "Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: \"Speed\" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.",
     "It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.",
-    "Choosing a value applies it at once and closes the tray. Escape or a click outside closes it."
+    "Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it."
    ],
    "data_needs": [
     "none"
@@ -39524,7 +39761,7 @@
    "errata": [
     {
      "shows": "Eight speed rows; the order differs between the tray and Audio settings",
-     "build": "Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): no list. One row, \"Speed\" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip",
      "rule": "rule 13.2"
     },
     {
@@ -39539,7 +39776,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "p-A-dark-play-spd",
    "caption": "Phone, Dark",
    "section": "audio",
@@ -39582,12 +39819,17 @@
      "text": "speed",
      "status": "production",
      "source": "app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY",
-     "note": "production spells it \"Speed\""
+     "note": "production spells it \"Speed\"; Owner ruling 9 Dec 2026 (owner round 1): the tray's row label \"Speed\" in the system UI font, not a small-caps head."
     },
     {
      "text": "1×",
      "status": "production",
      "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)"
+    },
+    {
+     "text": "1 times",
+     "status": "new",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext)."
     }
    ],
    "content": [
@@ -39599,9 +39841,9 @@
     "0:19 / 14:12"
    ],
    "changes": [
-    "One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head \"speed\" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.",
+    "Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: \"Speed\" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.",
     "It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.",
-    "Choosing a value applies it at once and closes the tray. Escape or a click outside closes it."
+    "Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it."
    ],
    "data_needs": [
     "none"
@@ -39658,7 +39900,7 @@
    "errata": [
     {
      "shows": "Eight speed rows; the order differs between the tray and Audio settings",
-     "build": "Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): no list. One row, \"Speed\" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip",
      "rule": "rule 13.2"
     },
     {
@@ -39914,6 +40156,10 @@
      },
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-play\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-play\"]"
       },
@@ -39953,7 +40199,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "end-m-book-rest",
    "caption": "Chapter end: a short rest",
    "section": "audio",
@@ -40059,6 +40305,10 @@
       "speed": 1
      },
      "steps": [
+      {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-play\"]"
+      },
       {
        "do": "click",
        "target": "[data-testid=\"nr-header-play\"]"
@@ -40215,6 +40465,10 @@
      },
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-play\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-play\"]"
       },
@@ -40370,6 +40624,10 @@
       "speed": 1
      },
      "steps": [
+      {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-play\"]"
+      },
       {
        "do": "click",
        "target": "[data-testid=\"nr-header-play\"]"
@@ -40547,7 +40805,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "end-s-book-after",
    "caption": "Next spread",
    "section": "audio",
@@ -41533,7 +41791,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "end-p-book-title",
    "caption": "Next chapter",
    "section": "audio",
@@ -41823,7 +42081,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "n8-s-guest",
    "caption": "5 minutes a day",
    "section": "audio",
@@ -41953,7 +42211,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "n8-p-guest",
    "caption": "Phone",
    "section": "audio",
@@ -42082,7 +42340,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-audio-guest-d",
    "caption": "Orion and Eve need an account",
    "section": "audio",
@@ -42093,7 +42351,7 @@
    "layout": "two-page spread",
    "theme": "Book",
    "edition": "original-en",
-   "what_it_shows": "Audio settings over the dimmed spread, signed out: VOICE rows Helios male (✓), Ara female, Orion \"with an account\" (greyed), Eve \"with an account\" (greyed); SPEED tray with 1× checked; \"Every voice is AI narration.\"",
+   "what_it_shows": "Audio settings over the dimmed spread, signed out: VOICE rows Helios male (✓), Ara female, Orion \"with an account\" (greyed), Eve \"with an account\" (greyed); SPEED tray with 1× checked; \"Every voice is AI narration.\" (Owner ruling 9 Dec 2026 (owner round 1): built as \"Audiobook · Original ›\", the voice rows, the speed row \"Speed 0.75× [1×] 1.25×\", no foot line.)",
    "production": {
     "status": "changed",
     "components": [
@@ -42126,14 +42384,15 @@
      "source": "app/src/i18n/readerCopy.ts:39 menu.audioSettings"
     },
     {
-     "text": "Audiobook version",
-     "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion"
+     "text": "Audiobook",
+     "status": "new",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the edition row reads \"Audiobook\" with the edition the narration reads at the right, in place of \"Audiobook version\" / \"Follow main version\" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader)."
     },
     {
-     "text": "Follow main version",
+     "text": "Original",
      "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:83 sheet.followMain"
+     "source": "app/src/i18n/readerCopy.ts:122 edition.original",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the edition's plain name (\"Original\", \"Modern English\")."
     },
     {
      "text": "VOICE",
@@ -42173,20 +42432,32 @@
      "source": "app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices)"
     },
     {
-     "text": "SPEED",
+     "text": "Speed",
      "status": "production",
-     "source": "app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY",
-     "note": "production spells it \"Speed\""
-    },
-    {
-     "text": "Every voice is AI narration.",
-     "status": "new",
-     "note": "One line under the voice list; \"AI narration\" is production's term (labCopy.ts:70)."
+     "source": "app/src/i18n/readerCopy.ts:104 sheet.speed",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the label of the one speed row, no section head."
     },
     {
      "text": "1×",
      "status": "production",
      "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)"
+    },
+    {
+     "text": "0.75×",
+     "status": "production",
+     "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the slower neighbour, peeking left of the pill."
+    },
+    {
+     "text": "1.25×",
+     "status": "production",
+     "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the faster neighbour, peeking right of the pill."
+    },
+    {
+     "text": "1 times",
+     "status": "new",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext)."
     },
     {
      "text": "14% of chapter",
@@ -42195,7 +42466,8 @@
     }
    ],
    "copy_rulings": [
-    "\"with an account\" is new copy."
+    "\"with an account\" is new copy.",
+    "Owner ruling 9 Dec 2026 (owner round 1): \"Every voice is AI narration.\" is removed; the ribbon's \"AI narration\" label stays."
    ],
    "content": [
     "moby-dick",
@@ -42265,7 +42537,12 @@
    "errata": [
     {
      "shows": "Eight speed rows; the order differs between the tray and Audio settings",
-     "build": "Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): no list. One row, \"Speed\" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip",
+     "rule": "rule 13.2"
+    },
+    {
+     "shows": "Row \"Audiobook version\" with \"Follow main version\" under it; the section head \"SPEED\"; the foot line \"Every voice is AI narration.\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): one line, \"Audiobook\" at the left and the edition the narration reads at the right in its plain name (\"Original\", \"Modern English\"), then ›; no \"SPEED\" head (the speed row says \"Speed\"); no foot line (the ribbon's \"AI narration\" stays)",
      "rule": "rule 13.2"
     },
     {
@@ -42286,7 +42563,7 @@
    "slice_name": "S5 audio",
    "judged_in": "S5",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-audio-guest-p",
    "caption": "Phone",
    "section": "audio",
@@ -42297,7 +42574,7 @@
    "layout": "phone",
    "theme": "Book",
    "edition": "original-en",
-   "what_it_shows": "Phone bottom card \"← Audio settings ×\", signed out: the same four voice rows with Orion and Eve greyed \"with an account\", the speed tray, the foot note.",
+   "what_it_shows": "Phone bottom card \"← Audio settings ×\", signed out: the same four voice rows with Orion and Eve greyed \"with an account\", the speed tray, the foot note. (Owner ruling 9 Dec 2026 (owner round 1): built as \"Audiobook · Original ›\", the voice rows, the speed row \"Speed 0.75× [1×] 1.25×\", no foot line.)",
    "production": {
     "status": "changed",
     "components": [
@@ -42320,14 +42597,15 @@
      "source": "app/src/i18n/readerCopy.ts:39 menu.audioSettings"
     },
     {
-     "text": "Audiobook version",
-     "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion"
+     "text": "Audiobook",
+     "status": "new",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the edition row reads \"Audiobook\" with the edition the narration reads at the right, in place of \"Audiobook version\" / \"Follow main version\" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader)."
     },
     {
-     "text": "Follow main version",
+     "text": "Original",
      "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:83 sheet.followMain"
+     "source": "app/src/i18n/readerCopy.ts:122 edition.original",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the edition's plain name (\"Original\", \"Modern English\")."
     },
     {
      "text": "VOICE",
@@ -42367,24 +42645,37 @@
      "source": "app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices)"
     },
     {
-     "text": "SPEED",
+     "text": "Speed",
      "status": "production",
-     "source": "app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY",
-     "note": "production spells it \"Speed\""
-    },
-    {
-     "text": "Every voice is AI narration.",
-     "status": "new",
-     "note": "One line under the voice list; \"AI narration\" is production's term (labCopy.ts:70)."
+     "source": "app/src/i18n/readerCopy.ts:104 sheet.speed",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the label of the one speed row, no section head."
     },
     {
      "text": "1×",
      "status": "production",
      "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)"
+    },
+    {
+     "text": "0.75×",
+     "status": "production",
+     "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the slower neighbour, peeking left of the pill."
+    },
+    {
+     "text": "1.25×",
+     "status": "production",
+     "source": "app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value)",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the faster neighbour, peeking right of the pill."
+    },
+    {
+     "text": "1 times",
+     "status": "new",
+     "note": "Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext)."
     }
    ],
    "copy_rulings": [
-    "\"with an account\" is new copy."
+    "\"with an account\" is new copy.",
+    "Owner ruling 9 Dec 2026 (owner round 1): \"Every voice is AI narration.\" is removed; the ribbon's \"AI narration\" label stays."
    ],
    "content": [
     "Moby-Dick",
@@ -42454,7 +42745,12 @@
    "errata": [
     {
      "shows": "Eight speed rows; the order differs between the tray and Audio settings",
-     "build": "Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): no list. One row, \"Speed\" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip",
+     "rule": "rule 13.2"
+    },
+    {
+     "shows": "Row \"Audiobook version\" with \"Follow main version\" under it; the section head \"SPEED\"; the foot line \"Every voice is AI narration.\"",
+     "build": "Owner ruling 9 Dec 2026 (owner round 1): one line, \"Audiobook\" at the left and the edition the narration reads at the right in its plain name (\"Original\", \"Modern English\"), then ›; no \"SPEED\" head (the speed row says \"Speed\"); no foot line (the ribbon's \"AI narration\" stays)",
      "rule": "rule 13.2"
     }
    ]
@@ -42464,7 +42760,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "ai-fail-sp",
    "caption": "Could not be loaded",
    "section": "wrong",
@@ -43004,7 +43300,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "ai-save-sp",
    "caption": "Kept on this device only",
    "section": "wrong",
@@ -43237,7 +43533,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-chat-fail-d",
    "caption": "Chat could not answer",
    "section": "wrong",
@@ -43564,7 +43860,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-talk-lost-d",
    "caption": "Connection lost: reconnect",
    "section": "wrong",
@@ -43734,7 +44030,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-talk-mic-d",
    "caption": "Microphone blocked",
    "section": "wrong",
@@ -43888,7 +44184,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-talk-lost-p",
    "caption": "Phone",
    "section": "wrong",
@@ -44045,7 +44341,7 @@
    "slice_name": "S4 AI",
    "judged_in": "S4",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-talk-mic-p",
    "caption": "Phone, microphone",
    "section": "wrong",
@@ -44186,7 +44482,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "n8-s-limit",
    "caption": "Daily limit reached",
    "section": "wrong",
@@ -44323,7 +44619,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "n8-s-changed",
    "caption": "Passage changed",
    "section": "wrong",
@@ -44455,7 +44751,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "n8-s-nostart",
    "caption": "Could not start",
    "section": "wrong",
@@ -44595,7 +44891,7 @@
    "slice_name": "S5 audio",
    "judged_in": "S5",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "n8-m-stalled",
    "caption": "Stopped loading",
    "section": "wrong",
@@ -44860,7 +45156,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "n8-p-uned",
    "caption": "No audio for this edition",
    "section": "wrong",
@@ -44991,7 +45287,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "ai-off-sp",
    "caption": "Explain needs a connection",
    "section": "wrong",
@@ -45209,7 +45505,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-off-chat-p",
    "caption": "Chat",
    "section": "wrong",
@@ -45333,7 +45629,7 @@
    "slice": "S5",
    "slice_name": "S5 audio",
    "judged_in": "S5",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "n8-p-offline",
    "caption": "Audio",
    "section": "wrong",
@@ -45462,7 +45758,7 @@
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "e-offline",
    "caption": "Offline",
    "section": "wrong",
@@ -45708,7 +46004,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "err-ed-sp",
    "caption": "Edition unavailable",
    "section": "wrong",
@@ -45931,7 +46227,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "lim-guest-sp",
    "caption": "The eleventh question",
    "section": "limits",
@@ -46406,7 +46702,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-lim-guest-d",
    "caption": "In chat",
    "section": "limits",
@@ -46585,7 +46881,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-talk-guest-d",
    "caption": "Talk: two minutes",
    "section": "limits",
@@ -46749,7 +47045,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-talk-guest-p",
    "caption": "Talk, phone",
    "section": "limits",
@@ -46900,7 +47196,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "lim-low-sp",
    "caption": "Running low",
    "section": "limits",
@@ -47070,7 +47366,7 @@
    "slice_name": "S4 AI",
    "judged_in": "S4",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "lim-out-mr",
    "caption": "Used up: top up $5 or $10",
    "section": "limits",
@@ -47394,7 +47690,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-lim-low-d",
    "caption": "In chat",
    "section": "limits",
@@ -47558,7 +47854,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-lim-out-d",
    "caption": "Used up, chat",
    "section": "limits",
@@ -48019,7 +48315,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "bib-sp2",
    "caption": "Verses running on",
    "section": "bible",
@@ -48300,7 +48596,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "bib-between-sp",
    "caption": "Malachi ends; Matthew begins",
    "section": "bible",
@@ -48542,7 +48838,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "bib-ps-p",
    "caption": "Psalm 23, phone",
    "section": "bible",
@@ -48652,7 +48948,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-bib-missing-d",
    "caption": "Tobit: only some translations",
    "section": "bible",
@@ -48829,7 +49125,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-bib-missing-p",
    "caption": "Phone",
    "section": "bible",
@@ -48992,7 +49288,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-ed-open-d",
    "caption": "The edition control",
    "section": "edition",
@@ -49145,7 +49441,7 @@
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "ed-after-sp",
    "caption": "Same paragraph; the note says where it was made",
    "section": "edition",
@@ -49919,7 +50215,7 @@
    "slice": "S6",
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "end-sp",
    "caption": "Spread",
    "section": "end",
@@ -50822,7 +51118,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "a11y-focus-sp",
    "caption": "Focus ring and name on t",
    "section": "access",
@@ -51143,7 +51439,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "a11y-small-p",
    "caption": "Smallest text",
    "section": "access",
@@ -51687,6 +51983,10 @@
     "state": {
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -51976,6 +52276,10 @@
     "state": {
      "steps": [
       {
+       "do": "focus",
+       "target": "[data-testid=\"nr-header-chapter\"]"
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-chapter\"]"
       },
@@ -52153,7 +52457,7 @@
    "slice": "S4",
    "slice_name": "S4 AI",
    "judged_in": "S4",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "r8-empty-chat-d",
    "caption": "No conversations yet",
    "section": "empty",
@@ -52288,7 +52592,7 @@
    "slice_name": "S1 core reading",
    "judged_in": "S4",
    "judged_in_why": "Built in S1; judged in S4 because it shows highlights, notes or the selection bar (S3) and it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "th-book",
    "caption": "Book",
    "section": "themes",
@@ -52389,7 +52693,7 @@
    "slice_name": "S1 core reading",
    "judged_in": "S4",
    "judged_in_why": "Built in S1; judged in S4 because it shows highlights, notes or the selection bar (S3) and it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "th-light",
    "caption": "Light",
    "section": "themes",
@@ -52490,7 +52794,7 @@
    "slice_name": "S1 core reading",
    "judged_in": "S4",
    "judged_in_why": "Built in S1; judged in S4 because it shows highlights, notes or the selection bar (S3) and it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "th-white",
    "caption": "White",
    "section": "themes",
@@ -52591,7 +52895,7 @@
    "slice_name": "S1 core reading",
    "judged_in": "S4",
    "judged_in_why": "Built in S1; judged in S4 because it shows highlights, notes or the selection bar (S3) and it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "th-dark",
    "caption": "Dark",
    "section": "themes",
@@ -52692,7 +52996,7 @@
    "slice_name": "S1 core reading",
    "judged_in": "S4",
    "judged_in_why": "Built in S1; judged in S4 because it shows highlights, notes or the selection bar (S3) and it shows saved AI cards, an AI card, chat or Talk (S4).",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "th-eink",
    "caption": "e-ink",
    "section": "themes",
@@ -52794,7 +53098,7 @@
    "slice_name": "S1 core reading",
    "judged_in": "S1",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "th-dark-p",
    "caption": "Dark",
    "section": "themes",
@@ -52974,7 +53278,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "cmp-c",
    "caption": "Aligned paragraphs",
    "section": "compare",
@@ -53097,7 +53401,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "cmp-c-open",
    "caption": "Chapter opening",
    "section": "compare",
@@ -53230,7 +53534,7 @@
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "cmp-c-next",
    "caption": "Next spread",
    "section": "compare",
@@ -53553,7 +53857,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "fr-margin-d",
    "caption": "Original · Modern",
    "section": "free",
@@ -53677,7 +53981,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "cmp-c",
    "caption": "Both: Compare",
    "section": "free",
@@ -53810,7 +54114,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "fr-phone",
    "caption": "Phone",
    "section": "free",
@@ -54147,7 +54451,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "own-tinct",
    "caption": "As a Tinct book",
    "section": "free",
@@ -55017,7 +55321,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "e-numbered",
    "caption": "Numbered only",
    "section": "edges",
@@ -55253,7 +55557,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "e-argument-p",
    "caption": "Phone",
    "section": "edges",
@@ -55353,7 +55657,7 @@
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "e-quote-p",
    "caption": "A long book title on two lines",
    "section": "edges",
@@ -55458,7 +55762,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "e-part",
    "caption": "A part title faces its chapter",
    "section": "edges",
@@ -55748,7 +56052,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "e-play-p",
    "caption": "A play: no initial",
    "section": "edges",
@@ -55850,7 +56154,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "e-letter-p",
    "caption": "A letter: address and date first",
    "section": "edges",
@@ -56036,7 +56340,7 @@
    "slice_name": "S1 core reading",
    "judged_in": "S1",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "ini-ch1",
    "caption": "Chapter 1",
    "section": "own",

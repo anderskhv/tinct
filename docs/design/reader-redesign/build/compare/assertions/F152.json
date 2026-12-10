@@ -80,7 +80,7 @@
     "x": 26,
     "y": 112,
     "width": 338,
-    "height": 140.25
+    "height": 94.5
    }
   },
   {
@@ -88,7 +88,7 @@
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 282.75,
+    "y": 237,
     "width": 62,
     "height": 62
    }
@@ -103,13 +103,13 @@
    }
   },
   {
-   "name": "panel",
+   "name": "panel [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
     "x": 0,
-    "y": 461.75,
+    "y": 457.8,
     "width": 390,
-    "height": 382.25
+    "height": 386.2
    },
    "attrs": {
     "data-panel": "aa",
@@ -164,16 +164,16 @@
    "count": 0
   },
   {
-   "name": "← back one level (rule 9.5, R-074)",
+   "name": "← back one level (rule 9.5, R-074) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-back\"]",
    "text": "←",
    "box": {
     "x": 20,
-    "y": 484
+    "y": 479.9
    }
   },
   {
-   "name": "panel title \"Appearance\"",
+   "name": "panel title \"Appearance\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-title\"]",
    "text": "Appearance",
    "style": {
@@ -182,13 +182,13 @@
    },
    "box": {
     "x": 51,
-    "y": 480.75
+    "y": 476.8
    }
   },
   {
-   "name": "× closes everything (R-074)",
+   "name": "one control in the head: ← back, no × (owner ruling 9 Dec 2026, owner round 1; R-074)",
    "selector": "[data-testid=\"nr-panel-close\"]",
-   "text": "×"
+   "count": 0
   },
   {
    "name": "no LAYOUT group on the phone",
@@ -196,17 +196,17 @@
    "count": 0
   },
   {
-   "name": "label \"THEME\"",
+   "name": "label \"THEME\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"theme\"]",
-   "text": "THEME",
+   "text": "Theme",
    "domText": "Theme",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
     "x": 20,
-    "y": 543
+    "y": 539
    }
   },
   {
@@ -327,12 +327,12 @@
    "count": 0
   },
   {
-   "name": "label \"TEXT SIZE\"",
+   "name": "label \"TEXT SIZE\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"text-size\"]",
-   "text": "TEXT SIZE",
+   "text": "Text size",
    "domText": "Text size",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {

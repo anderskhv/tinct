@@ -6,9 +6,8 @@
  */
 import { CHAPTER_NOTES_ROUTE, chapterNotesCacheKey, parseChapterNotesBeats, type ChapterNotesBeat, type ChapterNotesRequest } from '../chapterNotes'
 import { internalTrafficHeaders } from '../utils/internalTraffic'
-import { AI_ALLOWANCE_ENFORCED } from '../aiAllowanceSwitch'
 import { allowanceAuthHeaders, isAllowanceUsedResponse } from './labAiAllowance'
-import { AI_RESTING_ERROR_TYPE, labChatErrorType } from './labCompanion'
+import { aiRefusalOfResponse } from './labCompanion'
 import type { LanguageCode } from '../i18n/languages'
 import { readerText } from '../i18n/readerCopy'
 
@@ -38,9 +37,10 @@ export function storedChapterNotes(request: ChapterNotesRequest): ChapterNotesBe
 
 /**
  * `allowanceUsed`: refused because the reader's AI allowance is at zero (only while the switch is on).
- * `resting`: the daily AI ceiling or a provider limit (503 `ai_resting`); the card says so above Retry.
+ * `resting`: a provider limit, or a ceiling that could not be checked (503 `ai_resting`); the card says so above Retry.
+ * `guest`: a guest's free AI is spent for today (503 `ai_resting`, cause `guest_ceiling`); the card asks them to sign in.
  */
-export type ChapterNotesResult = { ok: true; beats: ChapterNotesBeat[] } | { ok: false; status: number; allowanceUsed?: true; resting?: true }
+export type ChapterNotesResult = { ok: true; beats: ChapterNotesBeat[] } | { ok: false; status: number; allowanceUsed?: true; resting?: true; guest?: true }
 
 export async function fetchChapterNotes(request: ChapterNotesRequest, options: { fetchImpl?: FetchLike; readToken?: () => Promise<string | null> } = {}): Promise<ChapterNotesResult> {
   const stored = storedChapterNotes(request)
@@ -48,12 +48,12 @@ export async function fetchChapterNotes(request: ChapterNotesRequest, options: {
   const fetchImpl = options.fetchImpl ?? (typeof fetch === 'function' ? (url: string, init: RequestInit) => fetch(url, init) : null)
   if (!fetchImpl) return { ok: false, status: 0 }
   try {
-    // The session goes along only while the AI allowance is on (labAiAllowance.ts).
-    const token = AI_ALLOWANCE_ENFORCED && options.readToken ? await options.readToken().catch(() => null) : null
+    // The session goes along so a signed-in reader's card draws on their own allowance, never the guest ceiling.
+    const token = options.readToken ? await options.readToken().catch(() => null) : null
     const response = await fetchImpl(CHAPTER_NOTES_ROUTE, { method: 'POST', headers: { 'Content-Type': 'application/json', ...allowanceAuthHeaders(token), ...internalTrafficHeaders() }, body: JSON.stringify(request) })
     if (!response.ok) {
       if (await isAllowanceUsedResponse(response)) return { ok: false, status: response.status, allowanceUsed: true }
-      if (response.status === 503 && await labChatErrorType(response) === AI_RESTING_ERROR_TYPE) return { ok: false, status: response.status, resting: true }
+      if (response.status === 503) { const refusal = await aiRefusalOfResponse(response); if (refusal) return { ok: false, status: response.status, ...(refusal === 'guest' ? { guest: true as const } : { resting: true as const }) } }
       return { ok: false, status: response.status }
     }
     const beats = parseChapterNotesBeats(await response.json())

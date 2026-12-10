@@ -92,7 +92,7 @@
     "x": 286,
     "y": 176,
     "width": 620,
-    "height": 211
+    "height": 138
    }
   },
   {
@@ -100,7 +100,7 @@
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 286,
-    "y": 433,
+    "y": 360,
     "width": 79,
     "height": 79
    }
@@ -212,18 +212,30 @@
    }
   },
   {
-   "name": "Audiobook version row",
+   "name": "the Audiobook row (owner ruling 9 Dec 2026 (owner round 1): \"Audiobook · Original\")",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-settings-row\"][data-row=\"audiobook-version\"] [data-testid=\"nr-settings-row-label\"]",
-   "text": "Audiobook version",
+   "text": "Audiobook",
    "style": {
     "font-size": "15px",
     "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 1060,
+    "y": 126
    }
   },
   {
-   "name": "its value",
+   "name": "its value: the edition the narration reads, named plainly",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-settings-row\"][data-row=\"audiobook-version\"] [data-testid=\"nr-settings-row-value\"]",
-   "text": "Follow main version"
+   "text": "Original",
+   "style": {
+    "font-size": "14px",
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 1342.36,
+    "y": 128
+   }
   },
   {
    "name": "the section \"VOICE\"",
@@ -232,14 +244,8 @@
    "domText": "Voice",
    "box": {
     "x": 1060,
-    "y": 182.25
+    "y": 177.25
    }
-  },
-  {
-   "name": "the section \"SPEED\"",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-panel-section\"][data-section=\"speed\"]",
-   "text": "SPEED",
-   "domText": "Speed"
   },
   {
    "name": "four voices as rows (N-22)",
@@ -265,7 +271,7 @@
    },
    "box": {
     "x": 1060,
-    "y": 215.25
+    "y": 210.25
    }
   },
   {
@@ -297,7 +303,7 @@
    },
    "box": {
     "x": 1060,
-    "y": 261.25
+    "y": 256.25
    }
   },
   {
@@ -329,7 +335,7 @@
    },
    "box": {
     "x": 1060,
-    "y": 307.25
+    "y": 302.25
    }
   },
   {
@@ -361,7 +367,7 @@
    },
    "box": {
     "x": 1060,
-    "y": 353.25
+    "y": 348.25
    }
   },
   {
@@ -387,55 +393,117 @@
    "count": 1
   },
   {
-   "name": "the same eleven speeds as the tray (rule 13.2)",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-speed-option\"]",
-   "count": 11
-  },
-  {
-   "name": "fastest at the top (ERRATA)",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-speed-option\"]",
-   "index": 0,
-   "text": "3×",
-   "attrs": {
-    "data-speed": "3"
+   "name": "the speed row: \"Speed\" at the left (owner ruling 9 Dec 2026 (owner round 1), rule 13.2 as amended)",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-speed-row-label\"]",
+   "text": "Speed",
+   "style": {
+    "font-size": "15px",
+    "color": "token:nr-ink",
+    "font-family~": "system-ui"
+   },
+   "box": {
+    "x": 1060,
+    "y": 395
    }
   },
   {
-   "name": "slowest at the foot",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-speed-option\"]",
-   "index": 10,
+   "name": "one slider over the eleven speeds, its value as text (owner ruling 9 Dec 2026 (owner round 1), R-137)",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-speed-control\"]",
+   "attrs": {
+    "role": "slider",
+    "aria-valuemin": "0.5",
+    "aria-valuemax": "3",
+    "aria-valuenow": "1",
+    "aria-valuetext": "1 times",
+    "tabindex": "0"
+   },
+   "box": {
+    "x": 1224,
+    "y": 386.5,
+    "width": 196,
+    "height": 36
+   }
+  },
+  {
+   "name": "eleven speeds, 0.5× to 3×, slowest at the left",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-speed-step\"]",
+   "count": 11
+  },
+  {
+   "name": "the slowest at the left end",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-speed-step\"]",
+   "index": 0,
    "text": "0.5×",
    "attrs": {
     "data-speed": "0.5"
    }
   },
   {
-   "name": "1× ticked",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-speed-option\"][aria-checked=\"true\"]",
-   "text": "1×",
+   "name": "the fastest at the right end",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-speed-step\"]",
+   "index": 10,
+   "text": "3×",
    "attrs": {
-    "data-speed": "1"
+    "data-speed": "3"
    }
   },
   {
-   "name": "the foot line",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-panel-note\"]",
-   "text": "Every voice is AI narration.",
+   "name": "the chosen speed in the pill, system UI with tabular figures (owner ruling 9 Dec 2026 (owner round 1))",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-speed-step\"]",
+   "index": 2,
+   "text": "1×",
    "style": {
-    "font-size": "13px",
-    "color": "token:nr-meta"
+    "font-size": "15px",
+    "font-weight": "600",
+    "color": "token:nr-ink",
+    "font-variant-numeric": "tabular-nums"
+   },
+   "box": {
+    "x": 1294,
+    "y": 395,
+    "width": 56,
+    "height": 19
    }
+  },
+  {
+   "name": "the slower neighbour peeks at the left",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-speed-step\"]",
+   "index": 1,
+   "text": "0.75×",
+   "style": {
+    "font-size": "14px",
+    "color": "token:nr-meta",
+    "font-variant-numeric": "tabular-nums"
+   },
+   "box": {
+    "x": 1238,
+    "y": 396,
+    "width": 56,
+    "height": 17
+   }
+  },
+  {
+   "name": "the faster neighbour peeks at the right",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-speed-step\"]",
+   "index": 3,
+   "text": "1.25×",
+   "style": {
+    "font-size": "14px",
+    "color": "token:nr-meta",
+    "font-variant-numeric": "tabular-nums"
+   },
+   "box": {
+    "x": 1350,
+    "y": 396,
+    "width": 56,
+    "height": 17
+   }
+  },
+  {
+   "name": "no foot line: \"Every voice is AI narration.\" is gone (owner ruling 9 Dec 2026 (owner round 1))",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"audio-settings\"] [data-testid=\"nr-panel-note\"]",
+   "count": 0
   }
  ],
- "accept": [
-  {
-   "rect": [
-    1016,
-    412,
-    424,
-    400
-   ],
-   "reason": "ERRATA F168–F170 (rule 13.2): the frame draws eight speeds, slowest first; built eleven, fastest first, so the speed list, the foot line under it and the panel's foot stand lower, with the panel's shadow at its foot."
-  }
- ]
+ "accept": []
 }

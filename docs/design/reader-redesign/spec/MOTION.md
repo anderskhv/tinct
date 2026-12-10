@@ -187,15 +187,24 @@ Reduced motion: key scrolling is instant (`app/src/lab/sharedReader/readerScroll
 
 ### M-09 — The header going quiet while reading, and returning
 
-Frames: F021 rd-show (lit), F022 rd-dim (dimmed), F018 mr-read (see `../ERRATA.md`: the frame is drawn lit; the rule is that it fades). Demo: "M-09".
+Frames: F021 rd-show (lit), F022 rd-dim (dimmed), F018 mr-read (see `../ERRATA.md`: the frame is drawn lit; the rule is that it hides). Demo: "M-09".
+
+Owner ruling 9 Dec 2026 (owner round 1), item 5: the margin reader's bar **hides** (option i) and the title **never moves** (option iii). On the spread the bar goes quiet as below; in the margin reader "quiet" is the hidden bar of the second table. In both, "Book · Chapter" is centred on the window lit and quiet alike: the line no longer slides to its centre when the edition part fades (it slid 98px), because the edition part now stands beside the icons (DESIGN-RULES 9.1).
 
 One behaviour for the desktop header in both desktop layouts. The header is lit when the reader opens (`production` `app/src/lab/LabApp.tsx:985`). It stays lit until a row of "What makes it quiet" applies. A fixture sets the state with its `header` key (`"lit"` or `"quiet"`, `../build/STATE-PAGE.md`); the reader exposes the quiet state as `data-quiet` on `nr-header`.
 
 | | Lit | Quiet |
 |---|---|---|
-| ←, the edition part ("· original · 1851 ∨"), ▶ or ■, Aa, t | `opacity 1` | `opacity 0`; still clickable and focusable |
-| "Moby-Dick · Chapter 1 — Loomings" | header ink | dim grey. Spread: `--nr-chrome-dim` (Book `#6f6a5c`). Margin reader: `--nr-chrome-paper-dim` (Book `#a59c88`). The other themes' values are in `../tokens/tokens.css` |
+| ←, the edition part ("Original · 1851 ∨", beside the icons), ▶ or ■, Aa, t | `opacity 1` | `opacity 0`; still clickable and focusable |
+| "Moby-Dick · Chapter 1 — Loomings" | header ink | dim grey `--nr-chrome-paper-dim` (Book `#a59c88`), in place: it keeps its weight and position. The other themes' values are in `../tokens/tokens.css` |
 | The ∨ after the chapter | `opacity 1` | `opacity 0` |
+| The band and its hairline (DESIGN-RULES 9.2a) | `--nr-bar` | unchanged: the spread's quiet bar keeps its band |
+
+Margin reader (Owner ruling 9 Dec 2026 (owner round 1), option i): the whole bar, band, hairline and words together, slides up by its own height and fades. Nothing of it is left on the page.
+
+| | Shown | Hidden |
+|---|---|---|
+| The bar (`nr-header`) | `transform: none`, `opacity 1` | `transform: translateY(-100%)`, `opacity 0` |
 
 | Change | Duration | Easing | Source |
 |---|---|---|---|
@@ -209,7 +218,8 @@ What makes it quiet:
 | Spread | a page turn | `production` `app/src/lab/LabApp.tsx:5240-5246` |
 | Spread | the pointer has not moved for `3000 ms` and no panel is open | (designer default) |
 | Margin reader | the reader has scrolled down `24px` or more since the bar last returned | (designer default; rule: DESIGN-RULES 6.8) |
-| Margin reader | the pointer has not moved for `3000 ms` and no panel is open | (designer default) |
+
+A resting pointer no longer hides the margin reader's bar; only scrolling down does (Owner ruling 9 Dec 2026 (owner round 1)).
 
 What brings it back:
 
@@ -223,7 +233,7 @@ What brings it back:
 | Both | the reader reaches a chapter end line or the top of the book | (designer default) |
 
 Audio does not change this: the header goes quiet during narration like at any other time (F214, F222). While the ribbon is up the lit header shows ■ where ▶ stands (DESIGN-RULES 13.4); ■ fades and returns with the other controls.
-Phone: **keep production**. The top bar's quiet state is `opacity var(--lab-quiet-chrome-opacity, .58)`, `160 ms` `ease` (`app/src/lab/lab.css:3269-3273`); a page turn quiets it (`app/src/lab/LabApp.tsx:8509`); a tap in the centre of the page toggles it (`app/src/lab/LabApp.tsx:8287`, `:8515`).
+Phone: **keep production**. The top bar's quiet state is `opacity var(--lab-quiet-chrome-opacity, .58)`, `160 ms` `ease` (`app/src/lab/lab.css:3269-3273`); a page turn quiets it (`app/src/lab/LabApp.tsx:8509`); a tap in the centre of the page toggles it (`app/src/lab/LabApp.tsx:8287`, `:8515`). Since the Owner ruling 9 Dec 2026 (owner round 1) the .58 applies to the bar's words and controls, not to its band: the band keeps its one colour (DESIGN-RULES 9.2a). Rule 6.8's hiding is the margin reader's only; the phone does not hide its bar.
 Reduced motion and e-ink: the same states, changed in `0 ms`.
 
 ### M-10 — A panel flowing out of the top bar (the paper strip), and closing
@@ -231,7 +241,7 @@ Reduced motion and e-ink: the same states, changed in `0 ms`.
 Frames: F111 s-a-mr, F112 s-a-sp (contents), F141 rnow-d, F146 f-appearance-mr, F155 f-tmenu-mr, F156 f-tmenu-sp, F295 r8-ed-open-d. Demo: "M-10".
 Applies to: every desktop header control (chapter line, book title, edition, Aa, t) in the margin reader, spread, Compare, tablet upright, tablet flat and narrow window. All values (designer default); the easings are the card easings from `notes`, so panels and cards move alike.
 
-The bar (DESIGN-RULES 9.2a). While any panel is open, the whole bar, from the window's left edge to its right edge, has the panel's paper colour `--nr-panel`, and every word and control in it is ink (`../tokens/measurements.md`, row "Desktop header bar (56 px)"). On the spread, in Compare, tablet upright, tablet flat and the narrow window the bar changes from dark to paper (F112, F156, F295). In the margin reader the bar changes from the light room colour `--nr-room-margin` to the panel's paper (F111, F146, F155). The bar returns to its own colour when the last panel closes.
+The bar (DESIGN-RULES 9.2a, 9.2c; Owner ruling 9 Dec 2026 (owner round 1), item 4, scenario 5). The bar does not change colour when a panel opens or closes: it is `--nr-bar`, with its 1px hairline `--nr-bar-line`, before, during and after. The panel is the same `--nr-bar` surface; it starts 1px up, over the bar's hairline, and the hairline runs on down its open sides, along its foot and around the curved joins. Its shadow `--nr-bar-shadow` falls on the page only. Only the words and controls in the bar change: the open control in ink, the others stepping back (`../tokens/measurements.md`, row "Desktop header bar (56 px)"). It was: the whole bar turned from dark (spread) or the room colour (margin reader) to the panel's paper `--nr-panel` and back.
 
 The scrim (DESIGN-RULES 9.3). These panels put no scrim over the page: Appearance, Advanced, Font, the desktop chat panel, the Talk panel, catch me up. Every other panel does. INTERACTION R-072 and R-073 list them.
 
@@ -239,7 +249,7 @@ Opening, total `220 ms`:
 
 | Time (ms) | What moves | From → to | Easing |
 |---|---|---|---|
-| 0 – 120 | The whole bar, edge to edge | its own colour → `--nr-panel`; its text and controls → ink | `ease` |
+| 0 – 120 | The bar's words and controls | the open control → ink, the others step back (the band does not change) | `ease` |
 | 0 – 220 | The panel, hanging from the header's bottom edge | `clip-path: inset(0 0 100% 0)` → `inset(0)` (it unrolls downward; it does not slide or scale) | `card-out` |
 | 80 – 200 | The panel's content | `opacity 0 → 1` | `ease-out` |
 | 0 – 220 | The scrim over the page (only for a panel that has one) | `opacity 0 → 1` | `ease-out` |
@@ -251,7 +261,7 @@ Closing, total `160 ms` (+ the bar):
 |---|---|---|---|
 | 0 – 160 | The panel | `clip-path: inset(0)` → `inset(0 0 100% 0)` | `card-in` |
 | 0 – 160 | The content and the scrim | `opacity 1 → 0` | `ease-in` |
-| 120 – 240 | The whole bar | `--nr-panel` → its own colour; its text and controls → header ink | `ease` |
+| 120 – 240 | The bar's words and controls | → header ink (the band does not change) | `ease` |
 
 The panel's shadow is clipped with it; let the clip extend `60px` below the panel at the end state so the shadow shows.
 
@@ -259,7 +269,7 @@ The joins (DESIGN-RULES 9.2b) are part of the panel's shape. They are clipped by
 
 | Case | Motion |
 |---|---|
-| Opening another header panel while one is open | The old panel is removed in `0 ms`. The bar stays paper. The new panel opens with the table above. The scrim stays when both panels have one (no flicker). |
+| Opening another header panel while one is open | The old panel is removed in `0 ms`. The bar stays as it is. The new panel opens with the table above. The scrim stays when both panels have one (no flicker). |
 | From a panel with a scrim to a panel without one, or back | The scrim fades out or in over `160 ms` `ease-out` |
 | Into a sub-panel (t menu → Book settings; Appearance → Advanced → Font) and back with ← | The panel's height changes over `150 ms` `ease` (the value production uses for its popup's height, `app/src/lab/lab.css:717`); the old content goes in `0 ms`; the new content fades in `120 ms` `ease-out` |
 | Contents ↔ notes & highlights tab; the search field replacing the top row | The content cross-fades: out `0 ms`, in `120 ms` `ease-out`. The panel's height changes over `150 ms` `ease` |
@@ -299,7 +309,7 @@ Frames: F157 p-tmenu (t menu), F113 moby-p, F124 bib-top-p, F130 find-p, F136 nh
 
 | | t menu | Contents |
 |---|---|---|
-| Origin | the top bar's bottom edge (y `92px`), full width | the top bar's bottom edge, full width, under the chapter pill |
+| Origin | the top bar's bottom edge (y `91px`, 1px up over the bar's hairline), `232px` wide, flush right under the t, with its one curved join (owner ruling 9 Dec 2026, owner round 1, W1; it was full width) | the top bar's bottom edge, full width, under the chapter pill |
 | Open | `clip-path: inset(0 0 100% 0)` → `inset(0)`, `220 ms`, `card-out` | the same unroll to the bottom of the screen, `260 ms`, `card-out` |
 | Content | `opacity 0 → 1`, `120 ms`, after `80 ms` | `opacity 0 → 1`, `120 ms`, after `100 ms` |
 | Scrim | over the page only, from y `92px` down; the bar stays lit; `opacity 0 → 1`, `220 ms`, `ease-out` | none (the page is covered) |
@@ -501,7 +511,10 @@ Trigger: narration reaches a word (production's word timings).
 |---|---|---|
 | Not yet read | ink | none |
 | Being spoken | ink | wash `rgba(204,160,80,.27)` with `box-shadow: 0 0 0 2.5px` of the same colour, `border-radius: 3px` (Dark: `rgba(207,202,192,.14)`) |
+| Being spoken, inside a saved highlight | ink | a deeper pass of the same highlighter: `--nr-audio-word-in-highlight` (`rgba(70,55,25,.24)`, multiplied under the stroke; Dark `rgba(207,202,192,.12)`, over the stroke), no `box-shadow`, `border-radius: 1px` (DESIGN-RULES 13.5b) |
 | Read | grey `#6a6256` (Dark: `#8e8b85`) | none |
+
+The row "inside a saved highlight" is an owner ruling (9 Dec 2026, owner round 1, item 13: option iv). The package drew no frame of the voice inside a highlight; the tan wash and its rim mixed with the highlight to olive and spilled past its edge. No line, paragraph or page behind a highlight carries a backdrop, whether the voice plays or not (DESIGN-RULES 11.3a).
 
 Transitions on every word: `color 280 ms ease`, `background-color 160 ms ease`, `box-shadow 160 ms ease`. The wash leaves the previous word and arrives on the next in the same `160 ms` (a short cross-fade; it does not slide).
 The text does not reflow: no weight change, no size change, the same justified lines (DESIGN-RULES 2.4).
@@ -517,7 +530,7 @@ Frames: F220 m-A-book-pause-42, F222 s-A-book-pause-50, F224 p-A-book-pause-45 (
 | Pause (ribbon ‖) | Nothing changes on the page: the trail stays grey, the wash stays on the word where the voice stopped. The ribbon's ‖ becomes ▶ in `0 ms` |
 | Resume | The voice continues from that word; no motion |
 | Stop (header ■, or the ribbon closing) | The wash leaves in `160 ms`; all grey text returns to ink in `280 ms` `ease` (the same transitions, M-21); the ribbon leaves (M-23) |
-| The reader taps a word while the voice plays | The voice moves there (**keep production** `seekAudioToWord`, `app/src/lab/LabApp.tsx:3121`); words before it turn grey and words after it turn ink with the same `280 ms` transition |
+| The reader taps a word while the voice plays | The voice moves there (**keep production** `seekAudioToWord`, `app/src/lab/LabApp.tsx:3121`); words before it turn grey and words after it turn ink with the same `280 ms` transition. On the spread the pages do not move: a word on either page keeps the spread exactly as it is (owner ruling 9 Dec 2026 (owner round 1), item 14; DESIGN-RULES 13.5a) |
 | A page turn or a chapter change by the voice | The new page's words start as "not yet read"; no transition on arrival |
 | Seeking with the skip buttons | Trail and wash jump to the new word; the `280 ms` / `160 ms` transitions apply |
 
@@ -553,7 +566,8 @@ Trigger: a tap on the speed chip.
 | What | From → to | Duration | Easing | Source |
 |---|---|---|---|---|
 | The tray, rising from behind the chip | `opacity 0`, `translateY(.35rem) scale(.985)` → `opacity 1`, `translateY(0) scale(1)` | `170 ms` | `tray` | **keep production** `app/src/lab/lab.css:3487`, `:3567-3570` |
-| Closing (a speed chosen, tap outside, Escape, the chip again) | removed in `0 ms` | — | — | **keep production** |
+| Closing (tap outside, Escape, the chip again; owner ruling 9 Dec 2026 (owner round 1): choosing a speed no longer closes it) | removed in `0 ms` | — | — | **keep production** |
+| The figures under the pill (owner ruling 9 Dec 2026 (owner round 1)) | slide to the chosen speed | `180 ms` | `cubic-bezier(.2,.8,.2,1)` | — |
 | The chip's number | changes in `0 ms` | — | — | — |
 | The voice | changes speed at once, without restarting | — | — | **keep production** |
 
@@ -736,7 +750,7 @@ Reduced motion and e-ink: every mark is still; states are told by the label alon
 | M-06 | the backward turn (mirror image) |
 | M-07 | plays on release, no finger-follow; a vertical swipe slides horizontally |
 | M-08 | jumps are instant |
-| M-09 | lit → quiet `240 ms`; `3000 ms` pointer idle; margin reader thresholds `24px` down / `8px` up; lit while a panel is open; lit at a chapter end |
+| M-09 | lit → quiet `240 ms`; `3000 ms` pointer idle (spread); margin reader hides on `24px` down, returns on `8px` up (Owner ruling 9 Dec 2026 (owner round 1)); lit while a panel is open; lit at a chapter end |
 | M-10 | all panel timings: bar `120 ms`, unroll `220 ms`, content `120 ms` after `80 ms`, scrim `220 ms`, close `160 ms`, panel switching, content swaps |
 | M-11 | dismiss `160 ms` `card-in`; scrim out `160 ms` |
 | M-12 | phone t menu and full-page contents timings |
