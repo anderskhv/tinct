@@ -1,0 +1,153 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { bibleChapterLabel, bibleHeadLines, bibleTitleParts, BIBLE_SHORT_NAMES } from './bible'
+import { ownHeadLines, ownPdfSource } from './own'
+import { difficultyDots } from './NrEditionPanel'
+import { bibleBookOf, bibleFullTitle, opensBibleBook } from './halfTitle'
+import { ownPhoneTitle } from './NrPdfPages'
+import { nrComparePartners, nrEditionTitle } from './comparePartners'
+import { clauseStarts, narrowByClause } from './crossClause'
+import { isPoetryChapter, poetryLineKind, proseJoins, registerLoadedChapter, setPoetryAsLines } from '../../labPoetry'
+import { readerTextFor } from '../../../i18n/readerCopy'
+
+const en = readerTextFor('en')
+const da = readerTextFor('da')
+
+describe('the Bible in the new reader (N-57)', () => {
+  it('splits a chapter title at its last space', () => {
+    expect(bibleTitleParts('John 3')).toEqual({ book: 'John', number: 3 })
+    expect(bibleTitleParts('1 Kings 3')).toEqual({ book: '1 Kings', number: 3 })
+    expect(bibleTitleParts('Song of Songs 2')).toEqual({ book: 'Song of Songs', number: 2 })
+    expect(bibleTitleParts('Preface')).toBeNull()
+  })
+  it('names a psalm in the singular in the bar and the pill, every other chapter as the edition titles it', () => {
+    expect(bibleChapterLabel('Psalms 23', en)).toBe('Psalm 23')
+    expect(bibleChapterLabel('John 3', en)).toBe('John 3')
+  })
+  it('heads a chapter with the biblical book over "Chapter n." ("Psalm n." in Psalms), the book\'s own words in any interface', () => {
+    expect(bibleHeadLines('John 3', en)).toEqual({ book: 'John', unit: 'Chapter 3.', name: null })
+    expect(bibleHeadLines('Psalms 23', da)).toEqual({ book: 'Psalms', unit: 'Psalm 23.', name: null })
+  })
+  it('has a short name for each translation the header shows', () => {
+    expect(BIBLE_SHORT_NAMES['bsb-en']).toBe('Berean Standard')
+    expect(Object.keys(BIBLE_SHORT_NAMES).sort()).toEqual(['bsb-en', 'kjv-en', 'web-en', 'webc-en'])
+  })
+})
+
+describe('poetry set as lines (rule 16.2)', () => {
+  afterEach(() => setPoetryAsLines(false))
+  const psalm = ['¹ A Psalm of David.', 'The LORD is my shepherd;', 'I shall not want.', '² He makes me lie down in green pastures;', 'He leads me beside quiet waters.']
+  const prose = ['¹ In the beginning God created the heavens and the earth.', '² Now the earth was formless and void, and darkness was over the surface of the deep.']
+  it('tells a poetry chapter from prose by its continuation lines', () => {
+    registerLoadedChapter('bsb-en', psalm)
+    registerLoadedChapter('bsb-en', prose)
+    expect(isPoetryChapter(psalm)).toBe(true)
+    expect(isPoetryChapter(prose)).toBe(false)
+  })
+  it('joins nothing in a poetry chapter with the switch on, and joins as production does with it off', () => {
+    const lines = [...psalm]
+    registerLoadedChapter('bsb-en', lines)
+    setPoetryAsLines(false)
+    expect(proseJoins(lines).some(Boolean)).toBe(true)
+    expect(poetryLineKind(lines, 1)).toBeNull()
+    setPoetryAsLines(true)
+    expect(proseJoins(lines).some(Boolean)).toBe(false)
+    expect(lines.map((_, i) => poetryLineKind(lines, i))).toEqual(['start', 'line', 'line', 'start', 'line'])
+  })
+})
+
+describe('a reader\'s own PDF (N-63)', () => {
+  it('heads a named section "Chapter n." over its name, and leaves a numbered title as it is', () => {
+    expect(ownHeadLines('The Gathering', 1, 'Symposium', en)).toEqual({ book: 'Symposium', unit: 'Chapter 1.', name: 'The Gathering.' })
+    expect(ownHeadLines('Chapter 3 — The Spouter-Inn', 3, 'X', en)).toBeNull()
+  })
+  it('names its source in the primer line\'s place, in the reader\'s language', () => {
+    expect(ownPdfSource({ title: 'Symposium', author: 'Plato' }, en)).toBe('from your pdf · Plato, Symposium')
+    expect(ownPdfSource({ title: 'Symposium', author: '' }, da)).toBe('fra din pdf · Symposium')
+    expect(ownPdfSource({ title: '' }, en)).toBeNull()
+  })
+})
+
+describe('the edition panel (F295; rule 15.3)', () => {
+  it('draws production\'s three levels as dots', () => {
+    expect(difficultyDots('Easy')).toBe('●●○○○')
+    expect(difficultyDots('Medium')).toBe('●●●○○')
+    expect(difficultyDots('Hard')).toBe('●●●●○')
+    expect(difficultyDots(undefined)).toBeNull()
+  })
+})
+
+describe('a biblical book\'s half-title (N-58)', () => {
+  const sections = [
+    { title: 'Old Testament', sections: [{ title: 'The Prophets', sections: [{ title: 'Malachi', chapters: [926, 927, 928, 929] }] }] },
+    { title: 'New Testament', sections: [{ title: 'The Gospels', sections: [{ title: 'Matthew', chapters: [930, 931, 932] }, { title: 'Mark', chapters: [958, 959] }] }] },
+  ]
+  it('finds the book, its chapter 1 and its chapter count in the sections tree', () => {
+    expect(bibleBookOf(sections, 931)).toEqual({ name: 'Matthew', testament: 'The New Testament', chapters: 3, first: 930 })
+    expect(bibleBookOf(sections, 959)).toEqual({ name: 'Mark', testament: null, chapters: 2, first: 958 })
+    expect(bibleBookOf(sections, 5000)).toBeNull()
+    expect(bibleBookOf(undefined, 930)).toBeNull()
+  })
+  it('opens only at the book\'s chapter 1', () => {
+    expect(opensBibleBook(bibleBookOf(sections, 930), 930)).toBe(true)
+    expect(opensBibleBook(bibleBookOf(sections, 931), 931)).toBe(false)
+  })
+  it('names a book in full, and no other', () => {
+    expect(bibleFullTitle('Matthew')).toBe('The Gospel according to Matthew')
+    expect(bibleFullTitle('Not a book')).toBeNull()
+  })
+  it('counts the chapters in both languages', () => {
+    expect(en('nr.halfTitle.chapters', { n: 28 })).toBe('28 chapters')
+    expect(da('nr.halfTitle.chapters', { n: 28 })).toBe('28 kapitler')
+  })
+})
+
+describe('an own PDF\'s original pages (F333, F334)', () => {
+  it('names a scan without its "(scan)" in the phone\'s bar', () => {
+    expect(ownPhoneTitle('Survey 1911 (scan)')).toBe('Survey 1911')
+    expect(ownPhoneTitle('Symposium')).toBe('Symposium')
+  })
+  it('says the rotate line and the way back in both languages', () => {
+    expect(en('nr.pdf.rotate')).toBe('Turn your phone sideways to read the original pages.')
+    expect(da('nr.pdf.backToText')).toBe('tilbage til Tinct-bogen')
+  })
+})
+
+describe('Compare partners and edition names (the owner\'s rulings of 9 Dec 2026, items 10 and 11)', () => {
+  const kierkegaard = [
+    { key: 'modern-en', label: 'Modern English', style: 'modern', language: 'en', aligned: true },
+    { key: 'original-da', label: 'Original (1843)', style: 'original', language: 'da', aligned: true },
+    { key: 'modern-da', label: 'Moderne dansk', style: 'modern', language: 'da', aligned: true },
+    { key: 'original-en', label: 'Original (English)', style: 'original', language: 'en', aligned: false },
+  ]
+  it('offers the Danish original to an English reader, keeps other Danish editions out, and leaves out what does not line up', () => {
+    const { partners, unaligned } = nrComparePartners(kierkegaard, 'modern-en', null)
+    expect(partners.map(edition => edition.key)).toEqual(['original-da'])
+    expect(unaligned.map(edition => edition.key)).toEqual(['original-en'])
+    expect(nrComparePartners(kierkegaard, 'modern-en', null, true).partners.map(edition => edition.key)).toEqual(['original-da', 'modern-da'])
+  })
+  it('offers nothing when the edition read does not line up', () => {
+    expect(nrComparePartners(kierkegaard, 'original-en', null).partners).toEqual([])
+  })
+  it('names editions in sentence case', () => {
+    expect(nrEditionTitle(kierkegaard[0], en)).toBe('Modern English')
+    expect(nrEditionTitle(kierkegaard[1], en)).toBe('Original · 1843')
+    expect(nrEditionTitle({ key: 'butler-en', label: 'Butler (Prose, 1900)' }, en)).toBe('Butler · 1900')
+  })
+})
+
+describe('a mark made in another edition, by clause (rule 15.9; F296, F297)', () => {
+  const original = 'But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive. Strange! Nothing will content them but the extremest limit of the land; loitering under the shady lee of yonder warehouses will not suffice.'
+  const modern = 'But look! Here come more crowds, pacing straight for the water, seemingly bound for a dive. Strange! Nothing will satisfy them but the very outermost edge of the land; loitering in the shady lee of those warehouses over there won\'t do.'
+  it('finds where each clause starts', () => {
+    expect(clauseStarts('One. Two words; three').starts).toEqual([0, 1, 3])
+  })
+  it('lays the clause of the original on the same clause of the modern text', () => {
+    const words = original.split(' ')
+    const from = words.indexOf('Nothing'), to = words.indexOf('land;') + 1
+    const modernWords = modern.split(' ')
+    expect(narrowByClause(original, modern, from, to)).toEqual({ fromWord: modernWords.indexOf('Nothing'), toWord: modernWords.indexOf('land;') + 1 })
+  })
+  it('keeps the paragraph when the clauses do not line up', () => {
+    expect(narrowByClause('One. Two.', 'One two three.', 0, 1)).toBeNull()
+  })
+})

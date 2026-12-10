@@ -1,0 +1,303 @@
+{
+ "frame": "F079",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 599.9,
+    "y": 17,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Chapter 1 — Loomings",
+   "box": {
+    "x": 701.7,
+    "y": 17.5,
+    "width": 138.5,
+    "height": 21
+   }
+  },
+  {
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "Original · 1851 ∨",
+   "box": {
+    "x": 1159.1,
+    "y": 18.5,
+    "width": 104.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the sheet",
+   "selector": "[data-testid=\"nr-sheet\"]",
+   "box": {
+    "x": 104,
+    "width": 984
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 286,
+    "width": 620
+   }
+  },
+  {
+   "name": "margin note 1",
+   "selector": "[data-testid=\"nr-margin-note\"][data-number=\"1\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {
+    "dy": -2
+   },
+   "box": {
+    "x": 1118,
+    "y": 118,
+    "width": 300,
+    "height": 38.75
+   },
+   "text": "1 explain Manhattan, given an old, slightly Dutch name, as if it were a foreign island."
+  },
+  {
+   "name": "margin note 2",
+   "selector": "[data-testid=\"nr-margin-note\"][data-number=\"2\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "note"
+   },
+   "anchored": {
+    "dy": -2
+   },
+   "box": {
+    "x": 1118,
+    "y": 408.25,
+    "width": 300,
+    "height": 63.25
+   },
+   "text": "2 your note Everyone ends up at the edge, staring. Still true at any beach."
+  },
+  {
+   "name": "margin note 3",
+   "selector": "[data-testid=\"nr-margin-note\"][data-number=\"3\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {
+    "dy": -2
+   },
+   "box": {
+    "x": 1118,
+    "y": 537.25,
+    "width": 300,
+    "height": 38.75
+   },
+   "text": "3 explain The stuff of indoor walls: people shut in all week."
+  },
+  {
+   "name": "margin note 4",
+   "selector": "[data-testid=\"nr-margin-note\"][data-number=\"4\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {
+    "dy": -2
+   },
+   "box": {
+    "x": 1118,
+    "y": 859.75,
+    "width": 300,
+    "height": 38.75
+   },
+   "text": "4 ask Half-joking: the ships’ compasses pulling landsmen to the shore."
+  },
+  {
+   "name": "note card",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]",
+   "attrs": {
+    "data-compare": "anchored"
+   },
+   "anchored": {
+    "dy": -15
+   },
+   "box": {
+    "x": 1132,
+    "y": 398.25,
+    "width": 290,
+    "height": 156
+   }
+  },
+  {
+   "name": "dot between book title and chapter",
+   "selector": "[data-testid=\"nr-header-sep\"]",
+   "text": "·"
+  },
+  {
+   "name": "Aa in the top bar",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa"
+  },
+  {
+   "name": "the t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "the word \"primer\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-primer\"]",
+   "text": "primer",
+   "domText": "Primer"
+  },
+  {
+   "name": "the word \"summary\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-summary\"]",
+   "text": "summary",
+   "domText": "Summary"
+  },
+  {
+   "name": "margin note 5",
+   "selector": "[data-testid=\"nr-margin-note\"][data-number=\"5\"]",
+   "text": "5 your note The line of the chapter."
+  },
+  {
+   "name": "margin note 6",
+   "selector": "[data-testid=\"nr-margin-note\"][data-number=\"6\"]",
+   "text": "6 explain The youth who drowned reaching for his own reflection."
+  },
+  {
+   "name": "the card's paper",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]",
+   "style": {
+    "background-color": "token:nr-card",
+    "border-top-left-radius": "token:nr-r-card"
+   }
+  },
+  {
+   "name": "card label",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-label\"]",
+   "text": "your note",
+   "style": {
+    "font-size": "token:nr-type-label-size",
+    "color": "token:nr-meta",
+    "font-family~": "EB Garamond",
+    "font-variant-caps": "small-caps"
+   }
+  },
+  {
+   "name": "note tools: bold, italic, list, ask",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-note-tools\"]",
+   "text": "B I • ⁂ ask"
+  },
+  {
+   "name": "note card padding (rule 2.3, as F077)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"]",
+   "style": {
+    "padding-top": "13px",
+    "padding-left": "16px",
+    "padding-bottom": "12px"
+   }
+  },
+  {
+   "name": "drag grip",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-grip\"]",
+   "text": "⠿"
+  },
+  {
+   "name": "gold number",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-number\"]",
+   "text": "2",
+   "style": {
+    "color": "token:nr-note-mine"
+   }
+  },
+  {
+   "name": "card label \"your note\"",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-label\"]",
+   "text": "your note"
+  },
+  {
+   "name": "minimise the note card",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-minimise\"]",
+   "text": "–"
+  },
+  {
+   "name": "delete the note",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-remove\"]",
+   "count": 1
+  },
+  {
+   "name": "note tools in system UI 700 13.5px (rule 2.3)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-note-tools\"]",
+   "style": {
+    "font-family~": "system-ui",
+    "font-size": "13.5px"
+   }
+  }
+ ],
+ "accept": [
+  {
+   "rect": [
+    1114,
+    390,
+    326,
+    200
+   ],
+   "reason": "ERRATA F079 (rule 11.6, 2.3): the note card of F077 with all its tools; the picture draws × only"
+  }
+ ]
+}

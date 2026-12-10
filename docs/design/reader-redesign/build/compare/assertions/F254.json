@@ -1,0 +1,165 @@
+{
+ "frame": "F254",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "1 · Loomings ∨",
+   "box": {
+    "x": 119.75,
+    "y": 57.5,
+    "width": 125.5,
+    "height": 27
+   }
+  },
+  {
+   "name": "progress line",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "page 4 of 20 · 16% of chapter",
+   "box": {
+    "x": 0,
+    "y": 801,
+    "width": 390,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 627
+   }
+  },
+  {
+   "name": "ask card",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"]",
+   "box": {
+    "x": 0,
+    "y": 631,
+    "width": 390,
+    "height": 213
+   }
+  },
+  {
+   "name": "dot between book title and chapter pill",
+   "selector": "[data-testid=\"nr-header-sep\"]",
+   "text": "·"
+  },
+  {
+   "name": "the t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "the card's paper",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"]",
+   "style": {
+    "background-color": "token:nr-sheet",
+    "border-top-left-radius": "token:nr-r-sheet-answer",
+    "border-bottom-left-radius": "0px",
+    "box-shadow": "token:nr-sh-sheet"
+   }
+  },
+  {
+   "name": "card label",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-label\"]",
+   "text": "⁂ ask",
+   "domText": "⁂ Ask"
+  },
+  {
+   "name": "the ⁂ of the card label",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-label-mark\"]",
+   "text": "⁂",
+   "style": {
+    "color": "token:nr-accent"
+   }
+  },
+  {
+   "name": "close (×), production's name \"Close card\" (readerCopy card.close)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-close\"]",
+   "text": "×",
+   "attrs": {
+    "aria-label": "Close card"
+   }
+  },
+  {
+   "name": "your question above the answer",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-question\"]",
+   "text": "What magic does he mean?",
+   "style": {
+    "font-style": "italic",
+    "color": "token:nr-meta"
+   }
+  },
+  {
+   "name": "quiet line in the card (rule 12.2)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-notice\"][data-notice=\"ai-interrupted\"]",
+   "text": "The answer was interrupted. Please try again. · try again"
+  },
+  {
+   "name": "the ask field",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-input\"]",
+   "style": {
+    "border-top-color": "token:nr-field-line",
+    "background-color": "token:nr-field-fill",
+    "border-top-left-radius": "18px"
+   },
+   "attrs": {
+    "placeholder": "Ask a follow-up"
+   }
+  },
+  {
+   "name": "microphone, talk and send in the ask field (rule 11.10)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-input-button\"]",
+   "count": 3
+  }
+ ],
+ "accept": []
+}

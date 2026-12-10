@@ -43,6 +43,21 @@ function writeOpen() {
   else document.documentElement.removeAttribute('data-nr-open')
 }
 
+/**
+ * Marks a panel as open on the root for as long as it is drawn (`data-nr-open`), for panels drawn in S1's shell
+ * outside this frame (S4's chat and Talk): the bar then takes its open look (--nr-sh-header-open, the dimmed line).
+ * `null` while the panel is not open (a phone card, a minimised tab).
+ */
+export function useNrPanelOpen(openKey: string | null) {
+  useLayoutEffect(() => {
+    if (!openKey) return
+    const token = { key: openKey }
+    OPEN.add(token)
+    writeOpen()
+    return () => { OPEN.delete(token); writeOpen() }
+  }, [openKey])
+}
+
 const FOCUSABLE ='button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
 
 export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from = 'icons', className, children }: NrPanelFrameProps) {
@@ -62,12 +77,7 @@ export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from 
   // (`data-nr-open`: desktop | drop | sheet, line | icons, full), not from a :has() over the whole reader, which the
   // browser would re-test on every change to the book's pages.
   const openKey = [place.kind, from, place.kind === 'drop' && place.full ? 'full' : ''].filter(Boolean).join(' ')
-  useLayoutEffect(() => {
-    const token = { key: openKey }
-    OPEN.add(token)
-    writeOpen()
-    return () => { OPEN.delete(token); writeOpen() }
-  }, [openKey])
+  useNrPanelOpen(openKey)
 
   // Focus moves in on open (R-071, R-175) and returns to the opener on close (R-070).
   const opener = useRef<HTMLElement | null>(null)

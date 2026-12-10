@@ -1,0 +1,76 @@
+{
+ "frame": "F026",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 80,
+    "width": 520
+   }
+  },
+  {
+   "name": "margin number 2",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"2\"]",
+   "text": "2",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "note"
+   },
+   "anchored": {}
+  },
+  {
+   "name": "margin number 3",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]",
+   "text": "3",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {}
+  },
+  {
+   "name": "margin number 4",
+   "selector": "[data-testid=\"nr-margin-number\"][data-number=\"4\"]",
+   "text": "4",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {}
+  },
+  {
+   "name": "the word \"primer\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-primer\"]",
+   "text": "primer",
+   "domText": "Primer"
+  },
+  {
+   "name": "the word \"summary\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-summary\"]",
+   "text": "summary",
+   "domText": "Summary"
+  }
+ ],
+ "accept": []
+}

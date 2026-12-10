@@ -411,6 +411,10 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   margin: 0 0 var(--nr-gap);
   color: var(--nr-ink);
   letter-spacing: 0;
+  /* The page draws its text at 400 (production's .lab-passage.is-reading); the pagers' measuring boxes sit outside the
+     passage and took e-ink's body weight (500), so e-ink pages were measured in wider words and held a line fewer
+     (F320: 19 lines where the page draws 20). Measured and drawn text now share one weight. */
+  font-weight: 400;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure) .lab-hearing-line {
   font-size: calc(var(--nr-text-spread-size) * var(--nr-scale));
@@ -792,16 +796,33 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   --nr-sheet-left: 30px;
   --nr-sheet-width: calc(100vw - 234px);
 }
+/* No fade at the top (there is no header to read under); the sheet fades out over its last 50px, which run 10px past
+   the window's foot (F026: reference .spg, top and bottom -10px, mask #000 to calc(100% - 50px), then transparent):
+   from 40px above the foot to a fifth of its strength at the foot. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] {
   top: 0;
   bottom: 0;
-  -webkit-mask-image: none;
-  mask-image: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 40px), rgba(0,0,0,.2) 100%);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 40px), rgba(0,0,0,.2) 100%);
+}
+/* Sideways the sheet is plain paper: no spine shading beside the cloth strip (F026: reference .spg). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::after {
+  background: var(--nr-paper);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter,
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] .continuous-reader[data-book-scroll="true"] .book-scroll-chapter + .book-scroll-chapter {
   padding-left: 50px;
   padding-right: 40px;
+}
+/* Sideways the cloth is a 6px strip inside the sheet's left edge, x 30 to 36, with no edge along the top (F026:
+   reference .spg::before; S1 review, the edge stood outside at x 24). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::before {
+  top: var(--nr-sheet-room);
+  left: 0;
+  right: auto;
+  width: 6px;
+  border-radius: 0;
+  z-index: 0;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] .lab-hearing-line {
   font-size: calc(17.5px * var(--nr-scale));
@@ -935,3 +956,8 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-header, .nr-header *) { transition: none !important; }
 }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] :is(.nr-header, .nr-header *) { transition: none !important; }
+
+/* Full screen (F036, R-010): the picture draws no exit control; production's corner hotspot stays where a pointer or a
+   tab finds it and shows on hover or keyboard focus. Leaving is `f` or Escape, as the key hint says (morning review). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-fullscreen-exit-hotspot { opacity: 0; transition: opacity 150ms ease-out; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-fullscreen-exit-hotspot:is(:hover, :focus-visible) { opacity: 1; }

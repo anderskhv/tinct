@@ -1,0 +1,246 @@
+{
+ "frame": "F064",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 599.9,
+    "y": 17,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Chapter 1 — Loomings",
+   "box": {
+    "x": 701.7,
+    "y": 17.5,
+    "width": 138.5,
+    "height": 21
+   }
+  },
+  {
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "Original · 1851 ∨",
+   "box": {
+    "x": 1159.1,
+    "y": 18.5,
+    "width": 104.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the sheet",
+   "selector": "[data-testid=\"nr-sheet\"]",
+   "box": {
+    "x": 104,
+    "width": 984
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 286,
+    "width": 620
+   }
+  },
+  {
+   "name": "selection bar",
+   "selector": "[data-testid=\"nr-selection-bar\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-anchor": "selection"
+   },
+   "anchored": {},
+   "box": {
+    "x": 474,
+    "y": 167.25,
+    "width": 331.5,
+    "height": 42
+   }
+  },
+  {
+   "name": "the More list",
+   "selector": "[data-testid=\"nr-more\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-anchor": "selection"
+   },
+   "anchored": {},
+   "box": {
+    "x": 678.5,
+    "y": 217.25,
+    "width": 300,
+    "height": 317.25
+   }
+  },
+  {
+   "name": "dot between book title and chapter",
+   "selector": "[data-testid=\"nr-header-sep\"]",
+   "text": "·"
+  },
+  {
+   "name": "Aa in the top bar",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa"
+  },
+  {
+   "name": "the t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "the word \"primer\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-primer\"]",
+   "text": "primer",
+   "domText": "Primer"
+  },
+  {
+   "name": "the word \"summary\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-summary\"]",
+   "text": "summary",
+   "domText": "Summary"
+  },
+  {
+   "name": "margin note 1",
+   "selector": "[data-testid=\"nr-margin-note\"][data-number=\"1\"]",
+   "text": "1 explain hypos: an old word for low spirits",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {
+    "dy": -2
+   }
+  },
+  {
+   "name": "\"Ask\" on the selection bar",
+   "selector": "[data-testid=\"nr-selection-ask\"]",
+   "text": "Ask"
+  },
+  {
+   "name": "\"Explain\" on the selection bar",
+   "selector": "[data-testid=\"nr-selection-explain\"]",
+   "text": "Explain"
+  },
+  {
+   "name": "\"Simplify\" on the selection bar",
+   "selector": "[data-testid=\"nr-selection-simplify\"]",
+   "text": "Simplify"
+  },
+  {
+   "name": "More, drawn as ···",
+   "selector": "[data-testid=\"nr-selection-more\"]",
+   "text": "···",
+   "attrs": {
+    "aria-label": "More",
+    "aria-expanded": "true"
+   }
+  },
+  {
+   "name": "the ⁂ at the start of the bar",
+   "selector": "[data-testid=\"nr-selection-bar\"] [data-testid=\"nr-selection-mark\"]",
+   "text": "⁂"
+  },
+  {
+   "name": "More row Evaluate",
+   "selector": "[data-testid=\"nr-more-row\"][data-row=\"evaluate\"]",
+   "text": "⁂ Evaluate Does it still hold? Searches the web"
+  },
+  {
+   "name": "More row Counterpoint",
+   "selector": "[data-testid=\"nr-more-row\"][data-row=\"counterpoint\"]",
+   "text": "⁂ Counterpoint The strongest objection to it"
+  },
+  {
+   "name": "More row Copy",
+   "selector": "[data-testid=\"nr-more-row\"][data-row=\"copy\"]",
+   "text": "Copy The passage, to paste elsewhere"
+  },
+  {
+   "name": "More row Share as image",
+   "selector": "[data-testid=\"nr-more-row\"][data-row=\"share-image\"]",
+   "text": "Share as image A card with the passage and the book"
+  },
+  {
+   "name": "More row Define",
+   "selector": "[data-testid=\"nr-more-row\"][data-row=\"define\"]",
+   "text": "Define One word at a time"
+  },
+  {
+   "name": "More row Show page",
+   "selector": "[data-testid=\"nr-more-row\"][data-row=\"show-page\"]",
+   "text": "Show page Where this sits in the printed book"
+  },
+  {
+   "name": "the ⁂ of the primer line at 16.1px, no tracking (rule 2.3)",
+   "selector": "[data-testid=\"nr-primer-line-mark\"]",
+   "text": "⁂",
+   "style": {
+    "font-size": "16.1px",
+    "letter-spacing": "normal"
+   }
+  }
+ ],
+ "accept": [
+  {
+   "rect": [
+    483,
+    176.75,
+    18.75,
+    23
+   ],
+   "reason": "ERRATA F028–F031, F063–F073, F097: the ⁂ of the primer line at 16.1px, rule 2.3"
+  }
+ ]
+}

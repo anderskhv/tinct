@@ -1,3 +1,432 @@
 /* The new reader, slice S7: tablet, narrow window, Bible, Compare, edition change, free mode, PDFs, accessibility, edge cases.
    Every rule starts with [data-new-reader="1"] and uses nr- class names and --nr- tokens (build/FLAG.md § 5).
    Only slice S7 edits this file; it arrives with the new reader's lazy chunk (../newReaderStyles.ts). */
+
+/* ── Book text's size on its container (measurements.md "Text size"): the paragraphs set their own size; the
+   container carries the same, so the text block reads as the layout's size. ─────────────────────────────────────── */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) [data-testid="nr-text"] { font-size: calc(var(--nr-text-spread-size) * var(--nr-scale)); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] [data-testid="nr-text"] { font-size: calc(var(--nr-text-phone-size) * var(--nr-scale)); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] [data-testid="nr-text"] { font-size: calc(var(--nr-text-margin-size) * var(--nr-scale)); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] [data-testid="nr-text"] { font-size: calc(var(--nr-text-sideways-size) * var(--nr-scale)); }
+
+/* ── The Bible (measurements.md "Bible: verse and poetry setting"; NEW-BEHAVIOUR.md N-57) ───────────────────────── */
+/* Verse numbers: small raised figures in the line, UI face 600, the accent. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-verse-mark {
+  font-family: var(--nr-font-ui);
+  font-weight: 600;
+  font-size: .58em;
+  line-height: 0;
+  vertical-align: .62em;
+  color: var(--nr-accent);
+  letter-spacing: 0;
+}
+/* Verse 1 is not printed: the initial opens the chapter. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-verse-mark.nr-verse-first { display: none; }
+/* Poetry: one line per stored paragraph, flush with its number, its following lines indented; no justification. A
+   line too long for the measure turns over with a further 1.2em (designer default). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line[data-nr-poetry] {
+  text-align: left;
+  text-indent: -1.2em;
+  hyphens: manual;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line[data-nr-poetry="start"] { padding-left: calc(1.4em + 1.2em); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line[data-nr-poetry="line"] { padding-left: calc(2.6em + 1.2em); }
+/* The chapter's opening line stands beside the initial, flush. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line[data-nr-poetry]:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line[data-nr-poetry]:first-child { padding-left: 0; text-indent: 0; }
+
+/* ── A long chapter argument (DESIGN-RULES.md 16.3) — handed to S7b (progress/S7.md) ───────────────────────────── */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-argument {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: calc(10px * var(--u) * var(--nr-scale)) 0 0;
+  font: italic 400 calc(15px * var(--nr-scale)) / 1.4 var(--nr-font-book);
+  color: var(--nr-meta);
+  text-align: center;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-argument-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-argument.is-open .nr-chapter-argument-text {
+  -webkit-line-clamp: unset;
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 3;
+  background: var(--nr-paper);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-argument:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }
+
+/* ── Modern English being written (measurements.md "Edition control and Modern English waiting"; N-53) ──────────── */
+/* The wait stands on the right-hand page's text block (spread), or the phone page's; the left page stays blank. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-wait {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--nr-ink);
+  font-family: var(--nr-font-book);
+  pointer-events: auto;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-wait.is-page {
+  top: var(--nr-text-top);
+  bottom: 65px;
+  left: calc(50% + var(--nr-margin-inner));
+  right: var(--nr-margin-outer);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-wait.is-phone {
+  position: fixed;
+  top: calc(var(--nr-safe-top) + 62px);
+  bottom: 60px;
+  left: 26px;
+  right: 26px;
+  background: var(--nr-paper);
+}
+/* The page under the wait carries no text of its own while it waits. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface]:has(> .nr-modern-wait) > .lab-passage { visibility: hidden; }
+[data-new-reader="1"] .nr-modern-wait-inner { width: 100%; }
+[data-new-reader="1"] .nr-modern-wait-label {
+  margin: 0;
+  font: 400 13px var(--nr-font-book);
+  letter-spacing: 3.12px;
+  text-transform: lowercase;
+  font-variant: small-caps;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-modern-wait-book { margin: 22px 0 0; font: 500 38px / 1.1 var(--nr-font-book); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-modern-wait-chapter { margin: 4px 0 0; font: italic 400 20px var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-modern-wait-title { margin: 40px 0 0; font: italic 400 18px var(--nr-font-book); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-modern-wait-bar { width: 240px; height: 2px; margin: 12px auto 0; background: #d8cfbd; }
+[data-new-reader="1"] .nr-modern-wait-bar > span { display: block; height: 100%; background: var(--nr-ink); }
+[data-new-reader="1"] .nr-modern-wait-count { margin: 10px 0 0; font: 400 13px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-wait button.nr-modern-original {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 46px 0 0;
+  cursor: pointer;
+  font: 400 15px var(--nr-font-book);
+  letter-spacing: 2.4px;
+  text-transform: lowercase;
+  font-variant: small-caps;
+  color: var(--nr-accent);
+}
+[data-new-reader="1"] .nr-modern-wait-note { margin: 6px 0 0; font: italic 400 15px var(--nr-font-book); color: var(--nr-meta); }
+/* "modern english is ready · switch" in the progress line's place (F300). */
+[data-new-reader="1"] .nr-modern-ready {
+  font: 400 15px var(--nr-font-book);
+  letter-spacing: .12em;
+  text-transform: lowercase;
+  font-variant: small-caps;
+  color: var(--nr-chrome-2, var(--nr-meta));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-ready button.nr-modern-switch {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: lowercase;
+  font-variant: small-caps;
+  color: var(--nr-accent);
+}
+[data-new-reader="1"] :is(.nr-modern-original, .nr-modern-switch):focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }
+/* The ready line is a little taller than the progress figures it replaces: 21.75px, centred where they stand (F300). */
+[data-new-reader="1"] .nr-foot.is-desktop:has(.nr-modern-ready) { height: 21.75px; margin-top: -3.75px; align-items: center; }
+
+/* ── A reader's own PDF (N-63; F332): the source line in the primer line's place ──────────────────────────────── */
+[data-new-reader="1"] .nr-pdf-source {
+  margin: calc(14px * var(--u) * var(--nr-scale)) 0 0;
+  font: 400 calc(13px * var(--nr-scale)) var(--nr-font-book);
+  line-height: normal;
+  letter-spacing: .16em;
+  text-transform: lowercase;
+  font-variant: small-caps;
+  color: var(--nr-meta);
+}
+/* Its bar: "Symposium · The Gathering ∨" with no edition part; the ∨ hangs after the name, outside its box (F332). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-book-id^="userbook-"] .nr-header.is-desktop .nr-header-chapter { position: relative; margin-right: 19px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-book-id^="userbook-"] .nr-header.is-desktop .nr-header-chapter .nr-header-chevron { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: 6px; }
+
+/* ── Compare as an aligned spread (DESIGN-RULES.md 16.1; NEW-BEHAVIOUR.md N-59; measurements.md "Compare") ─────── */
+/* Production's aligned rows: the stage of the original column lays its paragraphs into the shared grid, row by row,
+   beside their modern partners (lab.css .is-aligned-compare); the core's block stage would make it one tall cell. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-page-wrap[data-nr-surface] .lab-book.is-aligned-compare .lab-hearing-stage { display: contents; }
+/* The head stands over the original page only; its twin over the modern page (F324). The initial does not float
+   into the aligned rows (a grid lays them out): it stands at the first line, and each column's first paragraph keeps
+   its room with a float of the initial's size. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-passage-header.nr-chapter-head {
+  max-width: calc((100% - var(--desktop-gutter, 100px)) / 2);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head > .nr-initial,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-head-twin > .nr-initial {
+  position: absolute;
+  float: none;
+  left: 0;
+  top: calc(100% + 38px * var(--u) * var(--nr-scale) + var(--dt) * var(--nr-scale));
+  margin: 0;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-head-twin {
+  position: absolute;
+  top: 0;
+  left: calc(100% + var(--desktop-gutter, 100px));
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+[data-new-reader="1"] .nr-head-chapter.is-twin {
+  position: relative;
+  top: -.14em;
+  /* The head's room above its chapter line is padding (core/styles.css), which an absolute twin does not inherit. */
+  margin: calc(18px * var(--u) * var(--nr-scale)) 0 -.28em;
+  padding: .14em 0 .14em .09em;
+  font: 600 calc(30px * var(--u) * var(--nr-scale)) / 1 var(--nr-font-book);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--nr-ink);
+}
+[data-new-reader="1"] .nr-head-twin .nr-primer-line .nr-head-link { text-transform: lowercase; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child .lab-hearing-line:first-child::before,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child::before {
+  content: '';
+  float: left;
+  width: calc(var(--nr-dc-spread, 71px) * 1.15 * var(--nr-scale));
+  height: calc((71px + 8px) * var(--nr-scale));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child { text-indent: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child::first-letter { font-size: 0; }
+/* The measuring copy keeps the same room beside the initial, so the pages it measures are the pages painted. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > * > .lab-hearing-line:first-child::before,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line::before {
+  content: '';
+  float: left;
+  width: calc(71px * 1.15 * var(--nr-scale));
+  height: calc((71px + 8px) * var(--nr-scale));
+}
+/* The two text blocks (NrCompareRegions): exactly the spread's. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-compare-region {
+  position: absolute;
+  top: var(--desktop-pad-top);
+  bottom: var(--desktop-pad-bottom);
+  width: calc(50% - var(--desktop-pad-x) - var(--desktop-gutter) / 2);
+  pointer-events: none;
+  z-index: 0;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-compare-region.is-left { left: var(--desktop-pad-x); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-compare-region.is-right { left: calc(50% + var(--desktop-gutter) / 2); }
+/* Page labels in the running heads' place: 14px small caps, 18px high (measurements.md "Compare"). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-running-head { font-size: 14px; height: 18px; line-height: 18px; }
+/* One folio, centred under the gutter. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-page.is-left .nr-folio { transform: translateX(50%); }
+/* The paragraph marks: "¶n" at the top of each paragraph that opens on the spread, either side of the fold
+   (boxes 34px wide at x 676 and 730 on a 1440 window), 13px figures. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-hearing-line[data-nr-number]:not([data-nr-resumed]),
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-book-col-compare > .lab-hearing-line[data-nr-number] { position: relative; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-book-col:first-child .lab-hearing-line[data-nr-number]:not([data-nr-resumed])::after,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-book-col-compare > .lab-hearing-line[data-nr-number][data-compare-from="0"]::after {
+  content: '¶' attr(data-nr-number);
+  position: absolute;
+  top: 9px;
+  width: 34px;
+  height: 13px;
+  font: 400 13px / 13px var(--nr-font-book);
+  font-variant-numeric: oldstyle-nums;
+  letter-spacing: 0;
+  text-indent: 0;
+  color: var(--nr-meta);
+  opacity: .7;
+  pointer-events: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-book-col:first-child .lab-hearing-line[data-nr-number]:not([data-nr-resumed])::after { right: -40px; text-align: right; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-book-col-compare > .lab-hearing-line[data-nr-number][data-compare-from="0"]::after { left: -40px; text-align: left; }
+
+/* ── A PDF converting, or a scan that cannot become a Tinct book (F330, F331; the reference's .prep8) ─────────── */
+[data-new-reader="1"] .lab.nr-pdf-status-root { min-height: 100vh; }
+[data-new-reader="1"] .nr-pdf-sheet {
+  position: relative;
+  box-sizing: border-box;
+  width: var(--nr-sheet-width, 984px);
+  margin: calc(var(--nr-header-h) + 36px) 0 40px var(--nr-sheet-left, 104px);
+  padding: 84px 40px 56px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-pdf-sheet { --nr-sheet-left: clamp(64px, calc(100vw * 104 / 1440), 112px); --nr-sheet-width: min(984px, calc(100vw - var(--nr-sheet-left) - 30px - 300px - 22px)); }
+[data-new-reader="1"] .nr-pdf-sheet::before,
+[data-new-reader="1"] .nr-pdf-sheet::after { content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: -1; pointer-events: none; }
+[data-new-reader="1"] .nr-pdf-sheet::before { top: -5px; left: -6px; border-radius: 3px 0 0 0; background: linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom)); }
+[data-new-reader="1"] .nr-pdf-sheet::after { background: var(--nr-sheet-spine), var(--nr-paper); box-shadow: 0 0 0 1px rgba(32,26,19,.08); }
+[data-new-reader="1"] .nr-pdf-sheet { isolation: isolate; }
+[data-new-reader="1"] .nr-pdf-status { max-width: 440px; margin: 40px auto; font-family: var(--nr-font-book); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-pdf-title { margin: 0; font: 400 32px var(--nr-font-book); line-height: normal; text-align: center; letter-spacing: 0; }
+[data-new-reader="1"] .nr-pdf-status-head { margin: 4px 0 30px; text-align: center; font: italic 400 16px var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-pdf-stages { list-style: none; margin: 0; padding: 0; }
+[data-new-reader="1"] .nr-pdf-stage { position: relative; padding-left: 24px; font: 400 16px / 1.9 var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-pdf-stage::before { content: ''; position: absolute; left: 4px; top: 12px; width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--nr-meta); }
+[data-new-reader="1"] .nr-pdf-stage.is-done { color: var(--nr-ink); }
+[data-new-reader="1"] .nr-pdf-stage.is-done::before { background: var(--nr-accent); box-shadow: none; }
+[data-new-reader="1"] .nr-pdf-stage.is-now { color: var(--nr-ink); font-style: italic; }
+[data-new-reader="1"] .nr-pdf-stage.is-now::before { box-shadow: inset 0 0 0 2px var(--nr-accent); }
+[data-new-reader="1"] .nr-pdf-bar-track { height: 3px; margin: 22px 0 14px; border-radius: 2px; background: rgba(106,98,86,.18); overflow: hidden; }
+[data-new-reader="1"] .nr-pdf-bar-track > i { display: block; height: 100%; border-radius: 2px; background: var(--nr-accent); }
+[data-new-reader="1"] .nr-pdf-status-note { margin: 0; font: italic 400 15px / 1.45 var(--nr-font-book); color: var(--nr-meta); text-align: center; }
+[data-new-reader="1"] .nr-pdf-status-line { margin: 0; font: italic 400 17px / 25.5px var(--nr-font-book); color: var(--nr-ink); text-align: justify; }
+[data-new-reader="1"] .nr-pdf-actions { margin: 18px 0 0; text-align: center; font: 400 14px var(--nr-font-book); letter-spacing: .16em; font-variant: small-caps; color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-pdf-action { appearance: none; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; font: inherit; letter-spacing: inherit; font-variant: small-caps; text-transform: lowercase; color: var(--nr-accent); text-decoration: none; }
+[data-new-reader="1"] .nr-pdf-action:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }
+/* The bar over the sheet: the title and the state, quiet (the reference's dim chrome: #6f6a5c, the title at 500). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-pdf-bar { color: #6f6a5c; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-pdf-bar .nr-header-title { font-weight: 500; }
+
+/* ── A poem's line numbers (STATES.md F343): every tenth line, small grey figures beside the fold, out of the flow ── */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-verse-line[data-line] { position: relative; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-line-number {
+  position: absolute;
+  top: .45em;
+  width: 32px;
+  font: 400 12px / 1 var(--nr-font-book);
+  font-variant-numeric: oldstyle-nums;
+  letter-spacing: 0;
+  text-indent: 0;
+  font-style: normal;
+  color: var(--nr-meta);
+  opacity: .75;
+  pointer-events: none;
+  user-select: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-book-col:first-child .nr-line-number { left: calc(100% + 22px); text-align: left; }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-book-col-next, [data-nr-opening="right"] .lab-book-col:first-child) .nr-line-number { left: auto; right: calc(100% + 28px); text-align: right; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"], [data-nr-layout="phone"]) .nr-line-number { left: auto; right: calc(100% + 14px); text-align: right; }
+/* The page clips its text to the leaf; beside a poem it lets the line numbers stand in the margin and still clips above
+   and below (the column is a grid item, so it keeps its own formatting context). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .lab-book-col[data-nr-line-numbers] {
+  overflow: visible;
+  clip-path: inset(0 -64px);
+}
+/* A poem's first lines beside the drawn initial: no hanging indent, so the words clear the initial (F343). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child > .lab-verse-line:nth-child(-n+3),
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child > .lab-verse-line:nth-child(-n+3),
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line > .lab-verse-line:nth-child(-n+3) {
+  text-indent: 0;
+}
+
+/* ── A reader's own PDF as its original pages (STATES.md F333, F334; rules 4.4, 4.8) ── */
+/* Production's pages under the new bar: the room's colour, the bar's height kept clear. */
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] { background: var(--nr-room-margin); }
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"][data-nr-layout="phone"] { background: var(--nr-paper); }
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] > .lab-body { padding-top: var(--nr-header-h); }
+/* Each page a sheet with the cloth at its left and top edge (F333 change 1), as the PDF sheet of F330/F331. The edge is a
+   shadow, so the page box (and the text layer and marks laid on it) keeps production's size. */
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .pdf-original__page {
+  background: var(--nr-sheet);
+  box-shadow: -6px -5px 0 0 var(--nr-cloth-top), 0 1px 3px rgba(40, 32, 20, .12);
+}
+/* Production's page overview strip stands where the room's link stands; the new reader leaves it out (Q-S7-24). */
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .pdf-original__minimap { display: none; }
+/* The sheets stand in the room as F333 lays them (a 766 px sheet from x 210 at 1440 wide, the notes column at the right),
+   moving left as the window narrows; production sizes the page to this column. */
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .pdf-original--desktop .pdf-original__pages {
+  width: min(798px, calc(100% - 444px));
+  margin-left: clamp(0px, calc(100% - 1226px), 142px);
+}
+/* "← back to the tinct book": teal small caps at the top left of the room; the arrow is drawn, not read. */
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-back {
+  position: fixed; z-index: 4; top: 98px; left: 24px; width: 120px; margin: 0;
+  font: 400 12px / 18px var(--nr-font-book); letter-spacing: .16em;
+}
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-back-link { text-align: left; line-height: inherit; }
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-back-link::before { content: "← "; }
+/* A phone held upright: no pages, a phone on its side (96 × 54) and one italic grey line (F334). */
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-rotate-room {
+  position: fixed; left: 26px; right: 26px; top: 112px; height: 627px;
+  display: flex; align-items: center; justify-content: center;
+}
+[data-new-reader="1"] .nr-pdf-rotate { display: flex; flex-direction: column; align-items: center; gap: 44px; transform: translateY(10px); }
+[data-new-reader="1"] .nr-pdf-rotate-phone { display: block; width: 96px; height: 54px; box-sizing: border-box; border: 2px solid var(--nr-meta); border-radius: 10px; }
+[data-new-reader="1"] .nr-pdf-rotate-line { margin: 0; max-width: 272px; text-align: center; font: italic 400 15px / 22.5px var(--nr-font-book); color: var(--nr-meta); }
+
+/* ── A biblical book's half-title (NEW-BEHAVIOUR.md N-58; STATES.md F290; the reference's `.half`) ── */
+[data-new-reader="1"] .nr-half-title {
+  position: absolute;
+  z-index: 2;
+  width: calc(50% - var(--desktop-pad-x) - var(--desktop-gutter) / 2);
+  top: calc(var(--desktop-pad-top) + 157px);
+  text-align: center;
+  color: var(--nr-ink);
+}
+[data-new-reader="1"] .nr-half-title.is-left { left: var(--desktop-pad-x); }
+/* On the phone and the margin reader's sheet: the top of the book's first page, above chapter 1's head (N-58). */
+[data-new-reader="1"] .nr-half-title.is-top { position: static; width: auto; margin: 0 0 72px; padding-top: 24px; }
+[data-new-reader="1"] .nr-half-title.is-right { left: calc(50% + var(--desktop-gutter) / 2); }
+[data-new-reader="1"] .nr-half-title-testament { font: 400 14px var(--nr-font-book); line-height: normal; letter-spacing: .26em; padding-left: .26em; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-half-title-name { margin: 18px 0 0; font: 400 44px var(--nr-font-book); line-height: normal; letter-spacing: 0; color: var(--nr-ink); }
+[data-new-reader="1"] .nr-half-title-rule { width: 60px; height: 1px; margin: 18px auto 0; background: var(--nr-meta); opacity: .6; }
+[data-new-reader="1"] .nr-half-title-full { margin-top: 20px; font: italic 400 19px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
+[data-new-reader="1"] .nr-half-title-count { margin-top: 8px; font: 400 14px var(--nr-font-book); line-height: normal; letter-spacing: .1em; font-variant: small-caps; text-transform: lowercase; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-half-title .nr-half-title-primer { margin-top: 36px; }
+[data-new-reader="1"] .nr-half-title .nr-half-title-primer .nr-ast { display: block; margin: 0 0 16px; font-size: 1.5em; }
+
+
+/* ── S7's rows in S2's settings panels ── */
+/* Compare greyed for two versions that cannot be compared, its reason at the foot (F326). */
+[data-new-reader="1"] .nr-s-row.is-layout.is-off { opacity: .45; cursor: default; }
+[data-new-reader="1"] .nr-s-note { margin: 14px 0 0; font: italic 400 14.5px/1.4 var(--nr-font-book); color: var(--nr-meta); }
+/* A play's layout in Advanced (F177). */
+[data-new-reader="1"] .nr-s-plays .nr-s-row.is-option { min-height: 46px; } /* as the Font and Alignment rows (F177) */
+[data-new-reader="1"] .nr-s-plays .nr-s-row.is-option[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: var(--nr-accent); font-size: 16px; }
+
+/* A note shown in another edition (F296). */
+[data-new-reader="1"] .nr-card-made-in { margin: 6px 0 0; font: italic 400 13.5px var(--nr-font-book); color: var(--nr-meta); }
+
+/* ── Quiz me for an own PDF (rule 8.5; F335–F337): in S4's card, the count in small caps, the question bold, the
+   reader's answer in italic beside a grey rule, the verdict in the accent, the links in small caps. ─────────── */
+[data-new-reader="1"] .nr-quiz { font-family: var(--nr-font-book); color: var(--nr-ink); }
+[data-new-reader="1"] .nr-quiz-count {
+  margin: 0 0 14px;
+  font-size: var(--nr-type-label-size);
+  letter-spacing: var(--nr-type-label-track);
+  font-variant: small-caps;
+  text-transform: lowercase;
+  color: var(--nr-meta);
+  font-variant-numeric: tabular-nums;
+}
+[data-new-reader="1"] .nr-quiz-question { margin: 0 0 12px; font-size: 15px; line-height: 1.35; font-weight: 600; }
+[data-new-reader="1"] .nr-quiz-answer {
+  margin: 0 0 12px;
+  padding-left: 9px;
+  border-left: 1px solid var(--nr-hairline, rgba(0, 0, 0, .18));
+  font-size: 14px;
+  font-style: italic;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-quiz-reply { margin: 0 0 14px; font-size: 14px; line-height: 1.45; color: var(--nr-ink-soft, var(--nr-ink)); }
+[data-new-reader="1"] .nr-quiz-verdict { font-weight: 600; color: var(--nr-accent); }
+[data-new-reader="1"] .nr-quiz-actions { margin: 0; font-size: var(--nr-type-label-size); letter-spacing: var(--nr-type-label-track); }
+[data-new-reader="1"] .nr-quiz-quiet { margin: 0 0 10px; font-size: 14px; font-style: italic; color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-quiz-link {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  letter-spacing: inherit;
+  color: var(--nr-accent);
+  cursor: pointer;
+}
+[data-new-reader="1"] .nr-quiz-actions .nr-sep { color: var(--nr-meta); }

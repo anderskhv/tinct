@@ -12,7 +12,7 @@
  * pointer comes to the top 56 px, on focus, on a press, on an upward scroll of 8 px and while a panel is open. On the
  * phone production decides (its controls state): the bar's words and controls drawn at opacity .58, the band unchanged.
  */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { NrLayout } from './seam'
 import { phonePillLabel } from './text'
@@ -41,6 +41,8 @@ export interface NrHeaderProps {
   play?: { label: string; disabled?: boolean; busy?: boolean; icon: 'play' | 'pause' | 'stop' | 'wait'; onPress: () => void } | null
   onAa?: (() => void) | null
   t: { open: boolean; spin: boolean; onSpinEnd?: () => void; onToggle: () => void; dot?: boolean }
+  /** S7b: the desktop chapter part carries no ∨ (free mode: the switch names the edition, F327). Default true. */
+  chapterChevron?: boolean
   /** Anything a later slice lays into the bar (the free-mode switch, S7). */
   extra?: ReactNode
 }
@@ -169,6 +171,29 @@ export function NrHeader(props: NrHeaderProps) {
   // The centre holds only "Book · Chapter", centred lit and quiet alike, so it never moves (F022, F023). The edition
   // part stands beside the icons and fades with them.
   const pill = phone ? phonePillLabel(props.chapter) : null
+  // A long name in the pill is cut at a word, with "…", in the text itself, never the number (rule 7.1; F341): the
+  // name loses a word at a time until it fits the pill's room. A new name or a new window starts again from the whole.
+  const pillNameRef = useRef<HTMLSpanElement>(null)
+  const [pillCut, setPillCut] = useState<{ name: string; words: number } | null>(null)
+  const [pillRoom, setPillRoom] = useState(0)
+  useEffect(() => {
+    if (!phone) return
+    const resize = () => setPillRoom(room => room + 1)
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [phone])
+  useLayoutEffect(() => { setPillCut(null) }, [pill?.name, pillRoom])
+  useLayoutEffect(() => {
+    const element = pillNameRef.current
+    if (!element || !pill?.name || element.scrollWidth <= element.clientWidth + .5) return
+    const words = pill.name.split(/\s+/)
+    const shown = pillCut && pillCut.name === pill.name ? pillCut.words : words.length
+    if (shown <= 1) return
+    setPillCut({ name: pill.name, words: shown - 1 })
+  })
+  const pillName = pill && pillCut && pillCut.name === pill.name
+    ? `${pill.name.split(/\s+/).slice(0, pillCut.words).join(' ').replace(/[\s,;:.—–-]+$/, '')}…`
+    : pill?.name ?? ''
   const playIcon = props.play?.icon === 'pause' ? <PauseGlyph size={phone ? 15 : 16} /> : props.play?.icon === 'stop' ? <StopGlyph size={phone ? 15 : 16} /> : <PlayGlyph size={phone ? 15 : 16} />
   return <header
     ref={ref}
@@ -187,20 +212,20 @@ export function NrHeader(props: NrHeaderProps) {
       <button type="button" className="nr-header-title" data-testid="nr-header-title"
         aria-label={t('top.switchBooks', { title: props.title })} aria-haspopup="dialog" aria-expanded={props.titleExpanded ?? false}
         onClick={props.onTitle}>{props.title}</button>
-      <span className="nr-header-dot" aria-hidden="true">·</span>
+      <span className="nr-header-dot" data-testid="nr-header-sep" aria-hidden="true">·</span>
       {phone ? (
         <button type="button" className="nr-header-pill" data-testid="nr-header-chapter"
           aria-label={props.chapter ? t('top.contentsAt', { chapter: props.chapter }) : t('top.contents')} aria-haspopup="dialog" aria-expanded={props.open?.chapter ?? false} onClick={props.onChapter}>
           <span className="nr-pill-label">
             {pill?.number && <span className="nr-pill-number">{pill.number} · </span>}
-            <span className="nr-pill-name">{pill?.name ?? ''}</span>
+            <span className="nr-pill-name" ref={pillNameRef}>{pillName}</span>
           </span>
           <span className="nr-pill-chevron" aria-hidden="true">{props.open?.chapter ? ' ∧' : ' ∨'}</span>
         </button>
       ) : (
         <button type="button" className="nr-header-chapter" data-testid="nr-header-chapter"
           aria-label={props.chapter ? t('top.contentsAt', { chapter: props.chapter }) : t('top.contents')} aria-haspopup="dialog" aria-expanded={props.open?.chapter ?? false} onClick={props.onChapter}>
-          {props.chapter}{!editionPart && <span className="nr-header-chevron" aria-hidden="true"> ∨</span>}
+          {props.chapter}{!editionPart && props.chapterChevron !== false && <span className="nr-header-chevron" aria-hidden="true"> ∨</span>}
         </button>
       )}
     </div>

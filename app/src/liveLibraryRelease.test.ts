@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { liveLibraryRelease } from '../scripts/lib/liveLibraryRelease.mjs'
+import { emittedOverPublic, liveLibraryRelease } from '../scripts/lib/liveLibraryRelease.mjs'
 
 // The post-deploy reviewed-introductions check compares production with what
 // this checkout builds and the Worker serves (scripts/lib/liveLibraryRelease.mjs).
 // Production is faked: each built entry is a tiny module, the reading engine
-// imports one hashed bundle.
+// imports one hashed bundle, /reader names the build's bundle.
 const origin = 'https://tinct.app'
 const sha10 = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 10)
 const entrySource = (path: string) => path === '/lab/library-2-reading.js'
@@ -19,6 +19,7 @@ function fakeProduction() {
     const path = new URL(input).pathname
     if (/^\/lab\/[^/]+\.js$/.test(path)) return new Response(entrySource(path), { status: 200 })
     if (path === '/assets/engine-abc123.js') return new Response('export{}', { status: 200 })
+    if (path === '/reader') return new Response('<script type="module" src="/assets/index-Build123.js"></script>', { status: 200 })
     return new Response('Not found', { status: 404 })
   })
 }
@@ -37,6 +38,20 @@ describe('live library release', () => {
     expect(release.files['lab/library_2/boot.js']).toContain('["/assets/engine-abc123.js"]')
     // A file with no chain to a built entry is served as committed.
     expect(release.files['lab/library_2/reviewed-introductions.js']).toBe(readFileSync('public/lab/library_2/reviewed-introductions.js', 'utf8'))
+  }, 60_000)
+
+  it('reads the modules the build emits over a public bridge, and the build stamp, from production', async () => {
+    // The activation switches are compiled over their development bridges (vite.config.ts):
+    // tagging the bridge's text made app.js differ from every release since #604.
+    expect(emittedOverPublic(process.cwd())).toEqual(['lab/new-reader-activation.js', 'lab/shared-reader-activation.js'])
+    fakeProduction()
+    const release = await liveLibraryRelease({ appRoot: process.cwd(), origin })
+    for (const name of emittedOverPublic(process.cwd())) expect(release.files[name]).toBe(entrySource('/' + name))
+    expect(release.files['lab/library_2/app.js']).toContain(`/lab/new-reader-activation.js?v=${sha10(entrySource('/lab/new-reader-activation.js'))}'`)
+    // Add a book's files carry the deploy's stamp, so the search worker's tag follows it (#742).
+    const worker = release.files['lab/addbook/js/search-worker.js']
+    expect(worker).toContain('search.js?v=Build123')
+    expect(release.files['lab/library_2/add-to-tinct.js']).toContain(`/lab/addbook/js/search-worker.js?v=${sha10(worker)}'`)
   }, 60_000)
 
   it('composes /library through the Worker from the stamped index.html', async () => {

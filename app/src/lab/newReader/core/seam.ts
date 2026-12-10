@@ -37,14 +37,39 @@ export interface NrSeam {
   /** Production's handlers: the chapter's primer and summary (LabApp `openChapterNotes`). */
   onPrimer: (chapterNumber: number) => void
   onSummary: (chapterNumber: number) => void
+  /** S7b: one page instead of the spread (a narrow window, a tablet upright), or the flat tablet's spread
+   * (editions/edges/pane.ts). */
+  pane?: 'one' | 'tall' | 'flat' | null
+  /** S7b: how many lines deep the engraved initial is (rule 17.4; measurements.md "Two-line initial"). Absent: 3. */
+  initialLines?: 2 | 3
   /** Later slices: anything drawn under a chapter head (S6's quiet lines, for example). */
   headExtra?: (chapterNumber: number) => ReactNode
+  /** S7: a book that sets its head's lines its own way (the Bible: "CHAPTER 3." from "John 3"). `book` names the
+   * biblical book; no head draws it (rule 5.3a, owner round 1). Null or absent: the head is built from the title as for
+   * every book. */
+  headLines?: (title: string, chapterNumber: number) => { book: string; unit: string; name: string | null } | null
+  /** S7: a reader's own PDF names its source in the primer line's place: "from your pdf · Plato, Symposium" (N-63). */
+  headSource?: string | null
+  /** S7: Quiz me at the chapter end, for a reader's own PDF only (DESIGN-RULES.md 8.5; N-63): "quiz me · summary". */
+  quizAtEnd?: boolean
+  /** S7: a block drawn before the chapter head (a part's title, a biblical book's half-title). */
+  headBefore?: (chapterNumber: number, measuring: boolean) => ReactNode
   /** Later slices: anything after a chapter end in the margin reader (S6's The End sheet after the last chapter). */
   endExtra?: (chapterNumber: number | undefined) => ReactNode
+  /** S4: the primer or summary card open from a chapter head or a chapter end, so its link shows it is open. */
+  chapterCard?: { kind: 'primer' | 'summary'; chapterNumber: number; at: 'head' | 'end' } | null
   /** S3: the saved mark whose card is open (its passage is drawn "on"), or null. */
   openMarkId?: string | null
+  /** S4: the paragraphs of the open AI card's passage (a new card's or one opened again), drawn "on" as an open
+   * mark's are while the rest of the spread dims (rule 5.6); null with no AI card open. */
+  openAiPassage?: ReadonlyArray<{ chapterNumber: number; paragraphIndex: number; endParagraphIndex: number }> | null
+  /** S4: the saved AI card opened again (from its number or its passage), by its `aiAnchors` id: its words are drawn
+   * open, a light wash of the accent with the accent's underline (F027, F088, F089), as an open note's are. */
+  openAiId?: string | null
   /** S3: the passages of the saved AI cards in this edition (named on the page as `nr-mark`, numbered in the margin). */
   aiAnchors?: ReadonlyArray<NrAiAnchor>
+  /** Later slices: anything after a chapter end in the margin reader (S6's The End sheet after the last chapter). */
+  endExtra?: (chapterNumber: number | undefined) => ReactNode
 }
 
 /** A saved AI card's passage (its card id names the mark). */

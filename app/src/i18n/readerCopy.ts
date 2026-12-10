@@ -19,6 +19,7 @@
  */
 import type { LanguageCode } from './languages'
 import { NEW_READER_COPY } from './newReaderCopy'
+import { READER_COPY_AI } from './readerCopyAi'
 
 /** English always; every other language may leave a row out (English is shown). */
 export type ReaderCopyRow = { en: string } & Partial<Record<Exclude<LanguageCode, 'en'>, string>>
@@ -310,6 +311,8 @@ export const READER_COPY = {
   'menu.aiUse': { en: 'AI use', da: 'AI-forbrug' },
   'menu.aiResets': { en: 'Resets {date}', da: 'Nulstilles {date}' },
   'sheet.offlineSavingCount': { en: 'Saving… {done} of {total}', da: 'Gemmer… {done} af {total}' },
+  // ── The AI surfaces' production words outside this table, for the new reader (readerCopyAi.ts) ──
+  ...READER_COPY_AI,
   // ── The new reader (docs/design/reader-redesign/), one file per slice: newReaderCopy/ ──
   ...NEW_READER_COPY,
 } as const satisfies Record<string, ReaderCopyRow>

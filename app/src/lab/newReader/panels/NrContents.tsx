@@ -19,6 +19,9 @@ import { useReaderText } from '../../../i18n/useReaderCopy'
 import { nrDisplayPin } from '../nrDisplayPin'
 import { newReaderMarking } from '../../newReaderMarkingSeam'
 import { NrPanelFrame } from './NrPanelFrame'
+// S7 (DESIGN-RULES.md 10.1, 10.5; STATES.md F117–F127): the Bible's contents, one level per view.
+// They load after the first page (editions/later.ts): this panel asks for them when it opens.
+import { loadNewReaderLater, useNewReaderLater } from '../../newReaderSeam'
 import {
   NR_SEARCH_PASSAGE_ROWS, NR_SEARCH_TITLE_ROWS, nrContentsFirstRow, nrContentsRows, nrCurrentPercent, nrFrontPageLabel,
   nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
@@ -92,6 +95,9 @@ const isNotebookNote = (h: LabHighlight) => isLabChapterNote(h) || highlightHasN
 export function NrContents(props: NrContentsProps) {
   const t = useReaderText()
   const { open, phone, bookId, editionKey, chapters, currentChapter, onClose } = props
+  const bible = bookId === 'bible' && !!props.sections?.length
+  const later = useNewReaderLater()
+  useEffect(() => { if (bible && open) void loadNewReaderLater() }, [bible, open])
   const [tab, setTab] = useState<Tab>(props.notebook ? 'notes' : 'contents')
   const [searching, setSearching] = useState(!!props.search && !props.notebook)
   const [query, setQuery] = useState('')
@@ -175,8 +181,13 @@ export function NrContents(props: NrContentsProps) {
   const placeName = (title: string) => title.replace(/\s+[—–]\s+/, ' · ')
   const trimmed = query.trim()
   const historyLine = props.historyStatus === 'loading' ? t('contents.historyLoading') : props.historyStatus === 'unavailable' ? t('contents.historyLocal') : null
+  // S7 (F132, F133): in the Bible a reference ("Prov 28") goes to its chapter.
+  const reference = bible && scope !== 'chats' ? later?.parseBibleReference(trimmed, props.sections) ?? null : null
   const searchBody = (): ReactNode => {
     if (!trimmed) return <p className="nr-c-quiet" data-testid="nr-search-status"><i>{t('contents.searchEmpty')}</i></p>
+    if (reference && later) return <later.NrBibleSearch reference={reference} editionKey={editionKey} titles={new Map(chapters.map(chapter => [chapter.number, chapter.title]))}
+      loaded={data?.chapters.find(chapter => chapter.number === reference.chapters[reference.at])?.paragraphs ?? null}
+      finished={props.finished} onSelectChapter={props.onSelectChapter} />
     const lines: ReactNode[] = []
     // R-133: production's history line stands in the Chats scope (F131), not over the book's results (F313).
     if (scope === 'chats' && historyLine) lines.push(<p key="history" className="nr-c-quiet" data-testid="nr-search-status"><i>{historyLine}</i></p>)
@@ -251,6 +262,7 @@ export function NrContents(props: NrContentsProps) {
     return rows.find(row => row.chapter === chapter)?.page ?? ''
   }
   const quote = (h: LabHighlight) => h.text || contentsQuote(h, data)
+  const CARD_LABEL = { explain: 'bar.explain', simplify: 'bar.simplify', ask: 'bar.ask', factcheck: 'more.factcheck', evaluate: 'more.factcheck', counterpoint: 'more.counterpoint', define: 'more.define' } as const
   const entries = useMemo(() => {
     const marks = filter === 'ai' ? [] : [...highlights, ...chapterNotes].filter(h => filter === 'all' || (filter === 'notes') === isNotebookNote(h))
       .map(h => ({ at: highlightCreatedAt(h), chapter: h.chapterNumber, id: 'highlight:' + h.id, kind: isNotebookNote(h) ? 'note' as const : 'highlight' as const, highlight: h, chat: null as ChatConversation | null }))
@@ -293,11 +305,20 @@ export function NrContents(props: NrContentsProps) {
       else if (entry.highlight) props.onOpenHighlight ? props.onOpenHighlight(entry.highlight)
         : props.onOpenPassage({ chapterNumber: entry.highlight.chapterNumber, paragraphIndex: entry.highlight.paragraphIndex, wordIndex: entry.highlight.fromWord })
     }}>
-    {entry.highlight && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) && <span className="nr-c-nq">{quote(entry.highlight) ?? ''}</span>}
+    {/* A highlight shows its passage; a note and an AI card quote it (N-18; F134–F136). */}
+    {entry.highlight && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) && <span className="nr-c-nq">{entry.highlight.note?.trim() ? `“${quote(entry.highlight) ?? ''}”` : quote(entry.highlight) ?? ''}</span>}
     {entry.highlight && isLabChapterNote(entry.highlight) && <span className="nr-c-nq is-label">{t('contents.chapterNote')}</span>}
     {entry.highlight?.note?.trim() && <span className="nr-c-nn is-mine">{entry.highlight.note.trim()}</span>}
-    {entry.chat && <span className="nr-c-nn is-ai"><span className="nr-c-ast" aria-hidden="true">⁂</span>{contentsQuestion(entry.chat)}</span>}
-    <span className="nr-c-go" data-testid="nr-entry-page">{t('nr.notes.page', { page: nrMarking ? nrMarking.nrEntryPage(entry.highlight?.id, rowPage(entry.chapter)) : rowPage(entry.chapter) })}</span>
+    {entry.chat && (() => {
+      const card = entry.chat.card
+      const label = card ? CARD_LABEL[card.kind as keyof typeof CARD_LABEL] : undefined
+      const answer = [...entry.chat.messages].reverse().find(message => message.role === 'assistant' && message.content.trim())?.content.trim()
+      // An AI card: its passage quoted, then "⁂ Explain · the answer" (F134–F136); a conversation: its question.
+      return card?.text && label && answer
+        ? <><span className="nr-c-nq">“{card.text}”</span><span className="nr-c-nn is-ai"><span className="nr-c-ast is-spaced" aria-hidden="true">⁂</span>{' '}{t(label)} · {answer}</span></>
+        : <span className="nr-c-nn is-ai"><span className="nr-c-ast" aria-hidden="true">⁂</span>{contentsQuestion(entry.chat)}</span>
+    })()}
+    <span className="nr-c-go" data-testid="nr-entry-page">{t('nr.notes.page', { page: nrMarking ? nrMarking.nrEntryPage(entry.highlight?.id ?? entry.chat?.card?.id, rowPage(entry.chapter)) : rowPage(entry.chapter) })}</span>
   </button>
   const notesBody = (): ReactNode => {
     const groups = groupsOf(entries.slice(0, notesLimit))
@@ -325,16 +346,17 @@ export function NrContents(props: NrContentsProps) {
         chapterParts={n => { const parts = nrRowParts(chapterTitle(n), n); return { number: String(parts.number ?? ''), name: String(parts.name ?? '') } }}
         renderEntry={entry => renderEntry(entry)}
         onRemove={props.onRemoveHighlight ? entry => entry.highlight ? props.onRemoveHighlight!(entry.highlight) : null : undefined}
-        renderFlat={decorate => groupsOf(entries.slice(0, notesLimit)).map(group => <section key={group.chapter} className="nr-c-nhgroup" data-testid="nr-notes-chapter" data-chapter={group.chapter}>
-          <div className="nr-c-nhh"><span className="nr-c-no">{nrRowParts(chapterTitle(group.chapter), group.chapter).number}</span>
-            <span>{nrRowParts(chapterTitle(group.chapter), group.chapter).name}</span>
+        // The chapter's row is its own line, the entries after it (F134–F136 read the row alone: "1 Loomings 4").
+        renderFlat={decorate => groupsOf(entries.slice(0, notesLimit)).map(group => <section key={group.chapter} className="nr-c-nhgroup">
+          <div className="nr-c-nhh" data-testid="nr-notes-chapter" data-chapter={group.chapter}><span className="nr-c-no">{nrRowParts(chapterTitle(group.chapter), group.chapter).number}</span>
+            <i>{nrRowParts(chapterTitle(group.chapter), group.chapter).name}</i>
             <span className="nr-c-nhcount">{entries.filter(entry => entry.chapter === group.chapter).length}</span></div>
           {group.items.map(entry => <div key={entry.id}>{decorate({ ...entry, markId: entry.highlight?.id ?? null,
             color: entry.highlight && entry.kind === 'highlight' && !entry.highlight.note?.trim() && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) ? entry.highlight.color : null })}</div>)}
         </section>)} />
       : groups.map(group => <section key={group.chapter} className="nr-c-nhgroup" data-testid="nr-notes-chapter" data-chapter={group.chapter}>
         <div className="nr-c-nhh"><span className="nr-c-no">{nrRowParts(chapterTitle(group.chapter), group.chapter).number}</span>
-          <span>{nrRowParts(chapterTitle(group.chapter), group.chapter).name}</span>
+          <i>{nrRowParts(chapterTitle(group.chapter), group.chapter).name}</i>
           <span className="nr-c-nhcount">{entries.filter(entry => entry.chapter === group.chapter).length}</span></div>
         {group.items.map(entry => <button type="button" key={entry.id} className="nr-c-entry" data-testid="nr-entry" data-kind={entry.kind}
           onClick={() => {
@@ -354,18 +376,29 @@ export function NrContents(props: NrContentsProps) {
   }
 
   if (!open) return null
+  const frontRows = <div className="nr-c-fm">
+    {front.map(item => <button type="button" key={item.which} className="nr-c-row is-front" data-testid="nr-contents-row" data-label={item.label}
+      onClick={() => { item.onOpen?.(); onClose() }} disabled={!item.onOpen}>
+      <span className="nr-c-no" />
+      <span className="nr-c-tt"><i data-testid="nr-contents-row-title">{item.label}</i></span>
+      <span className="nr-c-ld" aria-hidden="true" />
+      <span className="nr-c-fo"><span data-testid="nr-contents-row-page">{nrFrontPageLabel(item.which, pin)}</span></span>
+    </button>)}
+  </div>
   const panelName = searching ? 'search' : tab === 'notes' ? 'notes' : 'contents'
   const place = phone ? { kind: 'drop' as const, full: true }
+    : bible ? { kind: 'desktop' as const, x: Math.round((window.innerWidth / 2 - 235) * 4) / 4, width: 560, height: Math.min(744, window.innerHeight - 156) }
     : { kind: 'desktop' as const, x: Math.round((window.innerWidth / 2 - 219.75) * 4) / 4, width: 540, height: Math.min(744, window.innerHeight - 156) }
   const topRow = searching
     ? <div className="nr-c-switch is-search">
       <button type="button" className="nr-c-back" data-testid="nr-search-back" aria-label={t('contents.backToContents')}
         onClick={() => { setSearching(false); setQuery('') }}>←</button>
       <label className="nr-c-field"><SearchGlyph />
-        <input ref={inputRef} type="search" data-testid="nr-search-input" aria-label={t('contents.searchField', { title: props.title })}
+        <input ref={inputRef} type="search" data-testid="nr-search-input" aria-label={bible ? t('nr.contents.search') : t('contents.searchField', { title: props.title })}
+          onKeyDown={event => { if (event.key === 'Enter' && reference) { event.preventDefault(); props.onSelectChapter(reference.chapters[reference.at]) } }}
           placeholder={t('contents.searchPlaceholder')} value={query} onChange={event => { setQuery(event.target.value); setPassageLimit(NR_SEARCH_PASSAGE_ROWS); setAllTitles(false) }} />
       </label>
-      <button type="button" className="nr-c-icon is-close" data-testid="nr-panel-close" aria-label={t('nr.contents.close')} onClick={onClose}><CloseGlyph /></button>
+      <button type="button" className="nr-c-icon is-close" data-testid={bible ? 'nr-close' : 'nr-panel-close'} aria-label={t('nr.contents.close')} onClick={onClose}><CloseGlyph /></button>
     </div>
     : <div className="nr-c-switch" role="tablist">
       {(['contents', 'notes'] as const).map(value => <button type="button" key={value} role="tab" className={`nr-c-tab${tab === value ? ' is-on' : ''}`}
@@ -381,7 +414,10 @@ export function NrContents(props: NrContentsProps) {
     focus={searching ? '[data-testid="nr-search-input"]' : tab === 'contents' ? '[data-testid="nr-contents-row"][aria-current="true"]' : undefined}>
     <div className={`nr-c${phone ? ' is-phone' : ''}`}>
       {topRow}
-      <div className="nr-c-lst" ref={listRef}>
+      {bible && !searching && tab === 'contents' && props.chaptersReady && later ? <later.NrBibleContents phone={phone} editionKey={editionKey} sections={props.sections ?? []}
+        chapters={chapters} current={currentChapter} percent={percent} finished={props.finished} marked={marked} front={frontRows}
+        onSelectChapter={props.onSelectChapter} onWarmChapter={props.onWarmChapter} />
+      : <div className="nr-c-lst" ref={listRef}>
         <div className="nr-c-lin">
           {searching ? <>
             <div className="nr-c-scope" role="group">
@@ -393,15 +429,7 @@ export function NrContents(props: NrContentsProps) {
           </> : tab === 'notes' ? notesBody() : !props.chaptersReady
             ? <p className="nr-c-quiet"><i>{t('contents.loading')}</i></p>
             : <>
-              <div className="nr-c-fm">
-                {front.map(item => <button type="button" key={item.which} className="nr-c-row is-front" data-testid="nr-contents-row" data-label={item.label}
-                  onClick={() => { item.onOpen?.(); onClose() }} disabled={!item.onOpen}>
-                  <span className="nr-c-no" />
-                  <span className="nr-c-tt"><i data-testid="nr-contents-row-title">{item.label}</i></span>
-                  <span className="nr-c-ld" aria-hidden="true" />
-                  <span className="nr-c-fo"><span data-testid="nr-contents-row-page">{nrFrontPageLabel(item.which, pin)}</span></span>
-                </button>)}
-              </div>
+              {frontRows}
               <div className="nr-c-chs">
                 {rows.map(row => <button type="button" key={row.chapter} className={`nr-c-row${row.read ? ' is-read' : ''}${row.current ? ' is-current' : ''}`}
                   data-testid="nr-contents-row" data-chapter={row.chapter} data-label={row.name} aria-current={row.current ? 'true' : undefined}
@@ -417,7 +445,7 @@ export function NrContents(props: NrContentsProps) {
               </div>
             </>}
         </div>
-      </div>
+      </div>}
     </div>
   </NrPanelFrame>
 }

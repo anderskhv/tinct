@@ -1,0 +1,31 @@
+{
+  "frame": "F323",
+  "checks": [
+    {"name": "new reader is on", "selector": "html", "attrs": {"data-new-reader": "1"}},
+    {"name": "theme", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-theme": "book"}},
+    {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 1440, "height": 56}},
+    {"name": "back arrow", "selector": "[data-testid=\"nr-header-back\"]", "text": "←", "box": {"x": 30, "y": 16, "width": 19, "height": 24}},
+    {"name": "book title in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-title\"]", "text": "Moby-Dick", "box": {"x": 600.0, "y": 17, "width": 78.75, "height": 22}},
+    {"name": "chapter in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Chapter 1 — Loomings", "box": {"x": 701.75, "y": 17.5, "width": 138.5, "height": 21}},
+    {"name": "edition in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-edition\"]", "text": "Compare ∨", "box": {"x": 1192.75, "y": 18.5, "width": 71.0, "height": 19}},
+    {"name": "the book [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-book\"]", "box": {"x": 44, "y": 65, "width": 1352, "height": 794}},
+    {"name": "left page [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-page-left\"]", "box": {"x": 44, "y": 65, "width": 676, "height": 794}},
+    {"name": "right page [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-page-right\"]", "box": {"x": 720, "y": 65, "width": 676, "height": 794}},
+    {"name": "left running head [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-running-head-left\"]", "text": "original · 1851", "box": {"x": 44, "y": 104.7, "width": 676, "height": 18}},
+    {"name": "right running head [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-running-head-right\"]", "text": "modern english · ai", "box": {"x": 720, "y": 104.7, "width": 676, "height": 18}},
+    {"name": "left folio [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-folio-left\"]", "text": "2", "box": {"x": 382, "width": 676}},
+    {"name": "progress line [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-progress\"]", "text": "7% of chapter", "box": {"x": 0, "y": 880, "width": 1440, "height": 18}},
+    {"name": "text region 1 [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 118, "y": 142, "width": 552, "height": 645.5}, "attrs": {"data-compare": "flow"}},
+    {"name": "text region 2 [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-text\"]", "index": 1, "box": {"x": 770, "y": 142, "width": 552, "height": 645.5}, "attrs": {"data-compare": "flow"}},
+    {"name": "Compare names the edition part [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-edition\"]", "text": "Compare ∨"},
+    {"name": "page label: original", "selector": "[data-testid=\"nr-running-head-left\"]", "text": "original · 1851"},
+    {"name": "page label: modern", "selector": "[data-testid=\"nr-running-head-right\"]", "text": "modern english · ai"},
+    {"name": "one folio, under the gutter (rule 16.1)", "selector": "[data-testid=\"nr-folio-right\"]", "count": 0},
+    {"name": "book text face and size (rule 2.1, 2.9) [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-text\"]", "style": {"font-family~": "EB Garamond", "font-size": "21.45px"}},
+    {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
+    {"name": "the header is as high as the token says", "selector": "[data-testid=\"nr-header\"]", "style": {"height": "token:nr-header-h"}},
+    {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
+    {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"}
+  ],
+  "accept": []
+}

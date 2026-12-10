@@ -17,6 +17,9 @@ function packageCopy(): Set<string> {
   }
   const strings = new Set<string>()
   for (const frame of states.frames) {
+    // A production string the new reader shows in a language production does not yet speak (Danish for a string
+    // production hard-codes in English: the owner's Danish rule of 8 Dec 2026) is an nr. row too: its English is the
+    // copy list's production string (slice S7).
     // Slice S5: a production string the package lists (status "production") that production writes inline, with no
     // copy row of its own (LabApp's narration errors), is routed through an nr. row too, so a Danish reader reads it.
     for (const row of frame.copy ?? []) if (row.status === 'new' || row.status === 'production') strings.add(row.text.toLowerCase())
@@ -72,6 +75,7 @@ describe('the new reader’s copy rows', () => {
     const copy = packageCopy()
     const spec = specText()
     const rules = readFileSync(resolve(pkg, 'DESIGN-RULES.md'), 'utf8').toLowerCase()
+    const missing: string[] = []
     for (const [key, row] of newRows) {
       const en = row.en.toLowerCase()
       // A row with placeholders ("page {page} of {total} · …") is the form of strings the copy list gives with their
@@ -79,7 +83,7 @@ describe('the new reader’s copy rows', () => {
       // A placeholder for words ("No matches for “{query}”.", slice S2) stands for any words the copy list fills in.
       const form = /\{\w+\}/.test(en)
         ? new RegExp(`^${en.split(/(\{\w+\})/).map((part, index) => index % 2
-          ? (/^\{(query|word|title)\}$/.test(part) ? '.+' : '[\\d.,  ]+')
+          ? (/^\{(query|word|title)\}$/.test(part) ? '.+' : '[\\d.,  ●○]+')
           : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('')}$`)
         : null
       const formListed = (pattern: RegExp | null) => pattern !== null && [...copy].some(text => pattern.test(text))
@@ -89,8 +93,9 @@ describe('the new reader’s copy rows', () => {
       const unitForm = form && unit && unit !== 'chapter' && rules.includes(`"of ${unit}"`)
         ? new RegExp(form.source.replace(new RegExp(`of ${unit}\\$$`), 'of chapter$')) : null
       const listed = copy.has(en) || spec.includes(en) || formListed(form) || formListed(unitForm) || sourcedExactly(key, en)
-      expect(listed, `${key}: "${row.en}" is not in the package's copy list`).toBe(true)
+      if (!listed) missing.push(`${key}: "${row.en}"`)
     }
+    expect(missing, 'nr. rows whose English is not in the copy list').toEqual([])
   })
 
   it('gives every nr. row a Danish entry (owner ruling, 8 Dec 2026)', () => {

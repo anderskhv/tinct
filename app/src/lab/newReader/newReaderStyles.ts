@@ -16,5 +16,6 @@ import './ai/styles.css'
 import './audio/styles.css'
 import './opening/styles.css'
 import './editions/styles.css'
+import './editions/edges.css'
 
 export const NEW_READER_STYLES_LOADED = true

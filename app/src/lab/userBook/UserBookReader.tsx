@@ -36,6 +36,7 @@ import { PdfOriginalReaderShell } from '../sharedReader/pdf/PdfOriginalReaderShe
 import { discoverOriginalPdfHeadings } from './pdfOriginalHeadings'
 import { pdfReaderViewUrl } from './pdfReaderHandoff'
 import { usePdfOriginalServices } from './usePdfOriginalServices'
+import { newReaderCore } from '../newReaderSeam'
 
 // The margin reader's frame and its shell, loaded only for a book that opens there.
 const MarginOwnBook = lazy(() => import('../marginPreview/MarginPreview').then(module => ({ default: module.MarginOwnBook })))
@@ -152,6 +153,10 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   const [unclaimedEpubMarks, setUnclaimedEpubMarks] = useState(0)
   const [legacyEpubItems, setLegacyEpubItems] = useState<LegacyOwnEpubItem[]>([])
   const [pdfPages, setPdfPages] = useState<number | undefined>()
+  // The new reader draws a conversion, and a PDF that cannot become a Tinct book, as a sheet (S7; F330, F331) until
+  // the reader opens the pages. Null with the switch off: today's viewer draws them.
+  const [pdfSheetClosed, setPdfSheetClosed] = useState(false)
+  const NrPdfStatus = newReader ? newReaderCore()?.NrPdfStatus : undefined
   const identity: ReaderIdentity = { hex, owner: owner ?? null, sharedReader }
   const matches = state.status !== 'opening' && state.hex === hex && state.owner === identity.owner && state.sharedReader === sharedReader
   const [pdfServiceStatus, setPdfServiceStatus] = useState('')
@@ -392,7 +397,12 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
       <button type="button" onClick={() => { if (adoptUnassignedOwnTextMarks(hex, owner)) window.location.reload() }}>Attach older highlights</button>
     </div>}
   </details> : null} />
-  if (matches && state.status === 'original' && owner && sharedReader) return <PdfOriginalReaderShell key={`${owner}:${hex}`} bookId={`userbook-${hex}`} owner={owner} title={state.title} services={pdfServices ?? undefined} serviceStatus={pdfServiceStatus} onRetryServices={() => setPdfServiceRetry(n => n + 1)} scanOutline={state.scanOutline}
+  if (matches && state.status === 'original' && owner && sharedReader && NrPdfStatus && !pdfSheetClosed && (textBusy || textError)) return <NrPdfStatus
+    title={state.title} pages={state.scanOutline?.pages ?? pdfPages ?? null}
+    stage={textBusy ? textProgress?.stage ?? 'loading' : null} error={textBusy ? null : textError ?? null}
+    theme={document.documentElement.dataset.theme || 'book'}
+    onOpenPages={() => setPdfSheetClosed(true)} booksHref={USER_BOOKS_SHELF_URL} />
+  if (matches && state.status === 'original' && owner && sharedReader) return <PdfOriginalReaderShell key={`${owner}:${hex}`} bookId={`userbook-${hex}`} owner={owner} title={state.title} services={pdfServices ?? undefined} serviceStatus={pdfServiceStatus} onRetryServices={() => setPdfServiceRetry(n => n + 1)} scanOutline={state.scanOutline} newReader={newReader}
     bytes={() => loadOwnedPdfBytes(hex, owner)} initialPlace={state.place} initialZoom={readPdfOriginalZoom(hex, owner)} onZoom={zoom => notePdfOriginalZoom(hex, owner, zoom)}
     onBeforeLeave={place => { notePdfOriginalPlace(hex, owner, place, pdfPages, true) }}
     onDocument={setPdfPages} onVisiblePlace={place => notePdfOriginalPlace(hex, owner, place, pdfPages)}

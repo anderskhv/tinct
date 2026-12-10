@@ -4,7 +4,7 @@ import path from 'node:path'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import { markInternal } from './lib/internalTraffic.cjs'
-import { liveLibraryRelease } from './lib/liveLibraryRelease.mjs'
+import { liveLibraryRelease, distReader } from './lib/liveLibraryRelease.mjs'
 const live=process.env.LIBRARY_LIVE==='1',origin='https://tinct.app',out='artifacts/reviewed-introductions'
 fs.mkdirSync(out,{recursive:true})
 const firstSource=JSON.parse(fs.readFileSync('../books/wip/featured-content-20260929/featured-copy.json'))
@@ -23,10 +23,20 @@ assert.equal(source.books.length,101)
 assert.equal(new Set(source.books.map(book=>book.id)).size,101)
 console.log('RETAINED_PUBLICATION_HOLDS '+JSON.stringify(retainedHolds))
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex')
+const reviewedFiles=['app.js','styles.css','authors.js','intro-review.css','reviewed-introductions.js','author-images.json',...source.books.map(b=>'intro-data/'+b.id+'.json'),...manifest.images.map(i=>i.publicPath.replace('/lab/library_2/',''))]
+if(!live){
+ // The release the post-deploy run expects, derived from this pull request's build the same way: a change
+ // the derivation does not follow (a bridged module, a new stamp) fails here, before it ships (#604, #742, #985).
+ const release=await liveLibraryRelease({appRoot:process.cwd(),origin,read:distReader('dist')})
+ for(const file of [...reviewedFiles,'index.html']){
+  const stamped=release.files['lab/library_2/'+file],expected=stamped==null?fs.readFileSync('public/lab/library_2/'+file):Buffer.from(stamped)
+  assert.equal(hash(fs.readFileSync('dist/lab/library_2/'+file)),hash(expected),file+' in dist matches the release the post-deploy check derives')
+ }
+}
 if(live){
  // Production serves the build's stamped copies and the Worker's /library page, not public/ byte for byte (scripts/lib/liveLibraryRelease.mjs).
  const release=await liveLibraryRelease({appRoot:process.cwd(),origin})
- const files=['app.js','styles.css','authors.js','intro-review.css','reviewed-introductions.js','author-images.json',...source.books.map(b=>'intro-data/'+b.id+'.json'),...manifest.images.map(i=>i.publicPath.replace('/lab/library_2/',''))]
+ const files=reviewedFiles
  for(const file of files){
   const stamped=release.files['lab/library_2/'+file],expected=stamped==null?fs.readFileSync('public/lab/library_2/'+file):Buffer.from(stamped)
   const response=await fetch(origin+'/lab/library_2/'+file+'?verified='+hash(expected))

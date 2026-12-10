@@ -1,0 +1,338 @@
+/* The new reader, slice S4 part c: the states every AI surface shares — the quiet line (rule 12.2), waiting and
+   streaming (M-28, M-29), the allowance row and top-ups (N-35), and catch me up's timeline (N-33).
+   Values: the reference boards (reference/css/reader.css .ql8, .ql8f, .ql8a, .aiuse8, .tops8, .cu, .tl, .e, .w, .s)
+   and tokens/tokens.css. Every rule starts with [data-new-reader="1"]. */
+
+/* ── The quiet line ────────────────────────────────────────────────────────────────────────────────────────────── */
+[data-new-reader="1"] .nr-quiet {
+  display: block;
+  margin: 8px 0 0;
+  font: italic 400 15.5px/1.45 var(--nr-font-book);
+  color: var(--nr-meta);
+  text-align: left;
+  text-indent: 0;
+}
+[data-new-reader="1"] .nr-quiet.is-chat,
+[data-new-reader="1"] .nr-quiet.is-talk {
+  margin: 10px 2px 0;
+  font-size: 15px;
+}
+[data-new-reader="1"] .nr-quiet.is-talk {
+  text-align: center;
+  max-width: 300px;
+  margin-left: auto;
+  margin-right: auto;
+}
+[data-new-reader="1"] .nr-quiet-text {
+  font-style: italic;
+}
+/* In a card the line breaks only inside its words: its last word, " · " and the links hold together (the boards' .ql8
+   has no space before or between its links, so "account. · retry saving · copy" wraps as one, F255). */
+[data-new-reader="1"] .nr-quiet.is-card :is(.nr-quiet-more, .nr-quiet-hold) { white-space: nowrap; }
+/* " · " between the line and each link: the board's separator stands .45em off each side. */
+[data-new-reader="1"] .nr-quiet.is-card .nr-quiet-sep {
+  word-spacing: .3em;
+}
+[data-new-reader="1"] .nr-quiet .nr-quiet-link {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  cursor: pointer;
+  font: inherit;
+  font-style: normal;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  letter-spacing: .12em;
+  color: var(--nr-accent);
+  text-decoration: none;
+  white-space: nowrap;
+  line-height: inherit;
+}
+[data-new-reader="1"] .nr-quiet:is(.is-chat, .is-talk) .nr-quiet-link {
+  font-size: 14.5px;
+}
+[data-new-reader="1"] .nr-quiet .nr-quiet-link:focus-visible {
+  outline: 2px solid var(--nr-focus-ring);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* ── Waiting and streaming (M-28, M-29) ────────────────────────────────────────────────────────────────────────── */
+[data-new-reader="1"] .nr-wait {
+  margin: 6px 0 0;
+}
+[data-new-reader="1"] .nr-wait-dots {
+  display: flex;
+  gap: 5px;
+  height: 18px;
+  align-items: center;
+}
+[data-new-reader="1"] .nr-wait-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--nr-meta);
+  animation: nr-wait-breathe 1400ms ease-in-out infinite;
+}
+[data-new-reader="1"] .nr-wait-dots i:nth-child(2) { animation-delay: 200ms; }
+[data-new-reader="1"] .nr-wait-dots i:nth-child(3) { animation-delay: 400ms; }
+@keyframes nr-wait-breathe { 50% { opacity: .25; } }
+[data-new-reader="1"] .nr-wait-line {
+  margin: 4px 0 0;
+  font: italic 400 15.5px/1.45 var(--nr-font-book);
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-wait.is-chat .nr-wait-line {
+  font-size: 16.5px;
+}
+[data-new-reader="1"] .nr-stream-caret {
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -.15em;
+  background: var(--nr-ink);
+  animation: nr-caret-blink 1000ms steps(1) infinite;
+}
+@keyframes nr-caret-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"] :is(.nr-wait-dots i, .nr-stream-caret) { animation: none; }
+}
+[data-new-reader="1"][data-eink="true"] :is(.nr-wait-dots i, .nr-stream-caret) { animation: none; }
+
+/* ── The allowance (N-35): "AI use", the bar, the note; at zero the paused line and the top-ups ─────────────────── */
+[data-new-reader="1"] .nr-allowance {
+  margin: 10px 0 0;
+}
+/* Part c's row only (it carries data-state): S2's t menu draws its own .nr-ai-use (panels/styles.css; F158). */
+[data-new-reader="1"] .nr-ai-use[data-state] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* Padding 6px 0, the t menu's (ERRATA F281–F283); not the t menu row's 46px height. */
+  min-height: 0;
+  padding: 6px 0;
+  margin: 0 2px;
+  font: 12.5px var(--nr-font-ui);
+  color: var(--nr-meta);
+}
+/* In a card the row keeps its 6px padding (ERRATA F281–F283) inside the same room: its line at y 575.5 and the field
+   at 600.5 in F281, so the block and the field each come 6px closer. */
+[data-new-reader="1"] .nr-allowance.is-card { margin-top: -3px; } /* with the answer's last 7px margin it collapses to 4px */
+[data-new-reader="1"] .nr-allowance.is-card + .nr-ask { margin-top: 4px; }
+[data-new-reader="1"] .nr-card.is-column .nr-allowance.is-card + .nr-ask { margin-top: 6px; } /* F282 */
+[data-new-reader="1"] .nr-card.is-column .nr-allowance.is-card { margin-top: 4px; } /* F282: the summary ends without a margin */
+/* F283: the row 23px under the question's line, the paused line where it was (the row keeps the erratum's 6px padding). */
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-question + .nr-allowance.is-card { margin-top: 4px; }
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-question + .nr-allowance.is-card .nr-quiet { margin-top: 2px; }
+[data-new-reader="1"] .nr-ai-use-track {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(106,98,86,.18);
+  overflow: hidden;
+}
+[data-new-reader="1"] .nr-ai-use-track i {
+  display: block;
+  height: 100%;
+  background: #8a8070;
+}
+[data-new-reader="1"][data-theme="dark"] .nr-ai-use-track { background: rgba(255,255,255,.12); }
+[data-new-reader="1"][data-theme="dark"] .nr-ai-use-track i { background: var(--nr-meta); }
+[data-new-reader="1"] .nr-allowance .nr-quiet {
+  margin-top: 4px;
+}
+[data-new-reader="1"] .nr-top-up {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 8px;
+  font: italic 15px var(--nr-font-book);
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-top-up .nr-top-up-pill {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  cursor: pointer;
+  font: 14px var(--nr-font-ui);
+  font-style: normal;
+  line-height: normal;
+  color: var(--nr-accent);
+  padding: 4px 12px;
+  border-radius: var(--nr-r-pill);
+  box-shadow: inset 0 0 0 1px rgba(31,74,92,.45);
+}
+[data-new-reader="1"][data-theme="dark"] .nr-top-up .nr-top-up-pill { box-shadow: inset 0 0 0 1px var(--nr-accent); }
+[data-new-reader="1"] .nr-top-up .nr-top-up-pill:disabled { cursor: default; opacity: .6; }
+[data-new-reader="1"] .nr-top-up .nr-top-up-pill:focus-visible {
+  outline: 2px solid var(--nr-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ── Catch me up (N-33): the rail, grey dots, the open ring at "you are here" ──────────────────────────────────── */
+[data-new-reader="1"] .nr-catch-up {
+  font-family: var(--nr-font-book);
+  padding: 14px 22px 0;
+}
+[data-new-reader="1"] .nr-catch-up.is-panel { padding-top: 16px; }
+[data-new-reader="1"] .nr-catch-up.is-margin { padding: 6px 0 0; }
+[data-new-reader="1"] .nr-catch-up.is-phone { padding: 14px 0 6px; }
+[data-new-reader="1"] .nr-catch-up-line {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 26px;
+}
+[data-new-reader="1"] .nr-catch-up-line::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  bottom: 22px;
+  width: 1px;
+  background: rgba(106,98,86,.3);
+}
+[data-new-reader="1"] .nr-catch-up-entry {
+  position: relative;
+  margin: 0 0 12px;
+}
+[data-new-reader="1"] .nr-catch-up-entry::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #b9b09e;
+}
+[data-new-reader="1"] .nr-catch-up-entry.is-here::before {
+  left: -25px;
+  top: 4px;
+  width: 11px;
+  height: 11px;
+  background: var(--nr-panel);
+  box-shadow: 0 0 0 1.5px var(--nr-accent);
+}
+[data-new-reader="1"] .nr-catch-up.is-margin .nr-catch-up-entry.is-here::before { background: var(--nr-card); }
+[data-new-reader="1"] .nr-catch-up.is-phone .nr-catch-up-entry.is-here::before { background: var(--nr-sheet); }
+[data-new-reader="1"] .nr-catch-up-label {
+  display: block;
+  font: 400 12.5px var(--nr-font-book);
+  letter-spacing: .14em;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-catch-up .nr-catch-up-label.is-fold {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  text-align: left;
+  cursor: pointer;
+  line-height: normal;
+}
+[data-new-reader="1"] .nr-catch-up-entry.is-here .nr-catch-up-label { color: var(--nr-accent); }
+[data-new-reader="1"] .nr-catch-up-text {
+  margin: 1px 0 0;
+  font: 400 16.5px/1.45 var(--nr-font-book);
+  color: var(--nr-ink);
+  text-indent: 0;
+  text-align: left;
+}
+[data-new-reader="1"] .nr-catch-up-text.is-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--nr-chrome-open);
+  cursor: pointer;
+}
+[data-new-reader="1"] .nr-catch-up-text.is-reserved {
+  min-height: 2.9em;
+}
+[data-new-reader="1"] .nr-catch-up-entry.is-here .nr-catch-up-text {
+  font-style: italic;
+  font-size: 15.5px;
+  color: var(--nr-meta);
+}
+/* The timeline's lines keep their own margins: the card answer's paragraph margins (cards.css) are for prose answers. */
+[data-new-reader="1"] .nr-card-answer .nr-catch-up p.nr-catch-up-text { margin: 1px 0 0; }
+
+/* The margin card (F181, F182: the board's .mc7 with round 7's timeline): 6px under the label row (.mc7 .cb), a 24px
+   gutter, the rail's foot 18px up, 10px between entries, smaller type. */
+[data-new-reader="1"] .nr-card.is-column .nr-card-answer.is-catch-up { margin-top: 6px; }
+/* The ⁂'s own .55em and the row's 7px gap (.mc7 .lb, .ast): 14.7px to the word. */
+[data-new-reader="1"] .nr-card.is-column[data-kind="catch-up"] .nr-card-label-mark { margin-right: 14.7px; }
+[data-new-reader="1"] .nr-catch-up.is-margin .nr-catch-up-line { padding-left: 24px; }
+[data-new-reader="1"] .nr-catch-up.is-margin .nr-catch-up-line::before { bottom: 18px; }
+[data-new-reader="1"] .nr-catch-up.is-margin .nr-catch-up-entry { margin-bottom: 10px; }
+[data-new-reader="1"] .nr-catch-up.is-margin .nr-catch-up-entry::before { left: -22px; }
+[data-new-reader="1"] .nr-catch-up.is-margin .nr-catch-up-entry.is-here::before { left: -23px; }
+[data-new-reader="1"] .nr-catch-up.is-margin .nr-catch-up-label { font-size: 12px; }
+[data-new-reader="1"] .nr-catch-up.is-margin .nr-catch-up-text { font-size: 15px; line-height: 1.42; }
+/* "you are here" beside its place, the place upright in the ink (the board's .here row: inline-flex, centred, 6px). */
+[data-new-reader="1"] .nr-catch-up.is-margin .nr-catch-up-entry.is-here {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+[data-new-reader="1"] .nr-card-answer .nr-catch-up.is-margin .is-here p.nr-catch-up-text {
+  font-style: normal;
+  font-size: 15px;
+  line-height: 1.42;
+  color: var(--nr-ink);
+}
+
+/* The spread's panel (F186, F187: .hang): no padding on the paper; the label row is a band of its own over a hairline
+   (.lb2: 15px 20px 10px, 13px, the ⁂ 15px); the field sits in 2px 22px 20px under the timeline. */
+[data-new-reader="1"] .nr-card.is-panel[data-kind="catch-up"] { padding: 0 0 20px; }
+[data-new-reader="1"] .nr-card.is-panel.is-folded[data-kind="catch-up"] { padding-bottom: 0; }
+[data-new-reader="1"] .nr-card.is-panel[data-kind="catch-up"] .nr-card-head {
+  padding: 15px 20px 10px;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(106,98,86,.14);
+}
+[data-new-reader="1"] .nr-card.is-panel[data-kind="catch-up"] .nr-card-label-mark { font-size: 15px; margin-right: .55em; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-panel[data-kind="catch-up"] :is(button.nr-card-minimise, button.nr-card-close) {
+  font-size: 16px;
+  color: var(--nr-placeholder);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-panel[data-kind="catch-up"] button.nr-card-minimise { margin-right: 9px; }
+[data-new-reader="1"] .nr-card.is-panel[data-kind="catch-up"] .nr-ask { margin: 24px 22px 0; }
+
+/* The phone's card (F191, F192: .psheet.r5): 10px 22px 26px, the grab 10px over a small-caps label row on a hairline,
+   the field 4px further down. */
+[data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] {
+  padding-top: 10px;
+  padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+}
+[data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] .nr-card-grab { margin-bottom: 10px; }
+[data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] .nr-card-head {
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(106,98,86,.14);
+  font: 400 14px var(--nr-font-book);
+  line-height: normal;
+  letter-spacing: .14em;
+  font-variant: small-caps;
+}
+/* The ⁂ keeps the row's tracking here (.psheet .lab .ast inherits .14em). */
+[data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] .nr-card-label-mark { font-size: 14px; letter-spacing: .14em; }
+[data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] .nr-ask { margin-top: 14px; }
+[data-new-reader="1"][data-theme="dark"] .nr-card[data-kind="catch-up"] .nr-card-head { border-bottom-color: rgba(255,255,255,.1); }

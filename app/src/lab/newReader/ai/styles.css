@@ -1,3 +1,8 @@
 /* The new reader, slice S4: explain, ask, primer, summary, catch me up, chat, Talk, dictation, AI settings, limits.
    Every rule starts with [data-new-reader="1"] and uses nr- class names and --nr- tokens (build/FLAG.md § 5).
-   Only slice S4 edits this file; it arrives with the new reader's lazy chunk (../newReaderStyles.ts). */
+   Only slice S4 edits this file; it arrives with the new reader's lazy chunk (../newReaderStyles.ts).
+   One file per part, so the three parts of S4 never edit the same lines: cards (a), chat (b), settings and states (c). */
+@import './cards/cards.css';
+/* Part c: AI settings, and the states every AI surface shares (quiet line, waiting, allowance, catch me up). */
+@import './settings/settings.css';
+@import './states/states.css';

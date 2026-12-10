@@ -18,13 +18,15 @@ export interface NrLeaf {
   folio?: string | null
 }
 
-export function NrSpreadBook({ left, right, progress = 0 }: {
+export function NrSpreadBook({ left, right, progress = 0, motion }: {
   left: NrLeaf
   right: NrLeaf
   /** How far into the book, 0…1 (bookStackProgress): the left stack is the pages read, the right the pages to come. */
   progress?: number
+  /** How the pages change (S7b, rule 17.3): "fade" under reduced motion, "none" in e-ink; absent for the turn. */
+  motion?: 'fade' | 'none'
 }) {
-  return <div className="nr-book" data-testid="nr-book" aria-hidden="true"
+  return <div className="nr-book" data-testid="nr-book" data-motion={motion} aria-hidden="true"
     style={{ '--nr-book-progress': String(progress) } as CSSProperties}>
     <div className="nr-cloth" />
     <div className="nr-block" />

@@ -60,6 +60,10 @@ const PLACEHOLDER = '__TINCT_TAG__'
 // Add a book's one build stamp (public/lab/addbook), replaced in dist by stampBuild.
 const BUILD_PLACEHOLDER = '__TINCT_BUILD__'
 const BUILD_STAMPED = /^lab\/addbook\/.+\.(?:html|js)$/
+// Built entries with a public development/Vitest bridge at the same URL. The
+// emitted production module overwrites that bridge and must still receive a
+// content-derived tag through the Library's static import chain.
+const BRIDGED_ENTRIES = ['lab/shared-reader-activation.js']
 
 function sha10(text) {
   return crypto.createHash('sha256').update(text).digest('hex').slice(0, 10)
@@ -209,11 +213,8 @@ function readDist(dist, publicDir) {
   const files = {}
   for (const name of all) if (TEXT_FILE.test(name) && !name.startsWith('assets/')) files[name] = fs.readFileSync(path.join(dist, name), 'utf8')
   // A fixed-name lab/*.js with no file in public/ is one of Vite's entries (vite.config.ts entryFileNames).
-  // This entry has a public development/Vitest bridge at the same URL. The
-  // emitted production module overwrites that bridge and must still receive a
-  // content-derived tag through the Library's static import chain.
   const entries = all.filter(name => /^lab\/[^/]+\.js$/.test(name)
-    && (name === 'lab/shared-reader-activation.js' || !fs.existsSync(path.join(publicDir, name)))).sort()
+    && (BRIDGED_ENTRIES.includes(name) || !fs.existsSync(path.join(publicDir, name)))).sort()
   return { files, entries, stamp: bundleHash(files['app.html']) }
 }
 
@@ -259,6 +260,6 @@ function main() {
   console.log(`[lab tags] build stamp ${stamp} in ${build.stamped.length} Add a book files; ${entries.length} built entries and ${derived.length} static files tagged from content, ${changed} files rewritten`)
 }
 
-module.exports = { stampTags, staleTags, taggedRefs, readDist, sha10, stampBuild, bundleHash, BUILD_PLACEHOLDER }
+module.exports = { stampTags, staleTags, taggedRefs, readDist, sha10, stampBuild, bundleHash, BUILD_PLACEHOLDER, BRIDGED_ENTRIES }
 
 if (require.main === module) main()
