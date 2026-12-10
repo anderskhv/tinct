@@ -293,9 +293,9 @@
    "count": 0
   },
   {
-   "name": "row \"Main version\" [owner round 1, 9 Dec 2026]",
+   "name": "row \"Edition\" (owner ruling 9 Dec 2026 (owner round 1); the picture reads \"Main version\") [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-row\"][data-row=\"main-version\"] [data-testid=\"nr-row-label\"]",
-   "text": "Main version",
+   "text": "Edition",
    "box": {
     "x": 1040,
     "y": 126.2
@@ -417,6 +417,15 @@
     130
    ],
    "reason": "erratum (ERRATA.md, margin reader, rule 2.3): the chapter head stands 84px below the sheet top as built; the picture draws it 40px below, so the head and the drawn initial stand 44px lower in the build"
+  },
+  {
+   "rect": [
+    1036,
+    123,
+    100,
+    29
+   ],
+   "reason": "ERRATA F161, F162, F165, owner ruling 9 Dec 2026 (owner round 1) (R-158): the Book settings row reads \"Edition\" where the picture reads \"Main version\"."
   }
  ]
 }

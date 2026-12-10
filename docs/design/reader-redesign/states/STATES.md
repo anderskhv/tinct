@@ -59,8 +59,8 @@ How each frame is compared:
 
 | `compare` | Frames |
 |---|---|
-| `pixel` | 305 |
-| `structural` | 37: F008, F023, F048, F058, F059, F130, F137, F138, F167, F177, F189, F196, F203, F238, F240–F243, F257, F272, F286, F287, F289, F298–F300, F305, F326, F333–F337, F339, F343, F348, F349 |
+| `pixel` | 298 |
+| `structural` | 44: F008, F023, F048, F058, F059, F130, F137, F138, F167–F170, F177, F189, F196, F203, F231, F232, F238, F240–F243, F250, F251, F257, F272, F286, F287, F289, F298–F300, F305, F326, F333–F337, F339, F343, F348, F349 |
 | `manual` | 9: F001, F003, F074–F076, F100, F346, F350, F351 |
 
 The owner's sample (`owner_sample`): twelve frames per slice that the owner looks at on the committed contact sheet ([`../build/COMPARE.md`](../build/COMPARE.md) § 7).
@@ -10618,6 +10618,7 @@ Caption on the board: Reading angle last
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Book settings row "Main version" | Owner ruling 9 Dec 2026 (owner round 1): "Edition" | R-158 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -10651,6 +10652,7 @@ Caption on the board: Reading angle last
 | Remove | new | Production removes a highlight with a bare bin icon (aria label "Remove highlight"); the design uses the word (../DESIGN-RULES.md 11.5). |
 | Reading angle | production | app/src/lab/LabAiSettings.tsx:38 |
 | In AI settings | production | app/src/i18n/readerCopy.ts:76 sheet.inAiSettings |
+| Edition | production | app/src/i18n/readerCopy.ts:121 top.edition |
 
 **Sample text.**
 - MOBY-DICK
@@ -10683,6 +10685,7 @@ Caption on the board: Spread
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Book settings row "Main version" | Owner ruling 9 Dec 2026 (owner round 1): "Edition" | R-158 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -10718,6 +10721,7 @@ Caption on the board: Spread
 | Reading angle | production | app/src/lab/LabAiSettings.tsx:38 |
 | In AI settings | production | app/src/i18n/readerCopy.ts:76 sheet.inAiSettings |
 | 14% of chapter | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
+| Edition | production | app/src/i18n/readerCopy.ts:121 top.edition |
 
 **Sample text.**
 - moby-dick
@@ -10868,6 +10872,12 @@ Caption on the board: Phone
 
 **Shows.** Phone bottom card "← Book settings ×": Main version "original · 1851 ›", Available offline (✓, "Remove"), Reading angle / "In AI settings" ›. No Compare version row on the phone.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Book settings row "Main version" | Owner ruling 9 Dec 2026 (owner round 1): "Edition" | R-158 |
+
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:451-497 layer "editions" (rows Main version lab-v2-main-edition, Compare version, offline row, reading angle)
 - app/src/lab/LabOfflineRow.tsx:70-72 "Available offline", "Remove" (lab-v2-offline-remove)
@@ -10897,6 +10907,7 @@ Caption on the board: Phone
 | Remove | new | Production removes a highlight with a bare bin icon (aria label "Remove highlight"); the design uses the word (../DESIGN-RULES.md 11.5). |
 | Reading angle | production | app/src/lab/LabAiSettings.tsx:38 |
 | In AI settings | production | app/src/i18n/readerCopy.ts:76 sheet.inAiSettings |
+| Edition | production | app/src/i18n/readerCopy.ts:121 top.edition |
 
 **Sample text.**
 - Moby-Dick
@@ -11041,17 +11052,18 @@ Caption on the board: Modern English, with its price
 <a id="f168"></a>
 ### F168 — f-audio-mr
 
-[picture](../frames/08-panels/F168-f-audio-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F168-f-audio-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural · owner's sample
 
 Caption on the board: Margin reader
 
-**Shows.** "← Audio settings ×" over the dimmed margin reader: Audiobook version / "Follow main version" ›; VOICE rows Helios male (✓), Ara female, Orion male, Eve female; SPEED tray with 1× checked; "Every voice is AI narration."
+**Shows.** "← Audio settings ×" over the dimmed margin reader: Audiobook version / "Follow main version" ›; VOICE rows Helios male (✓), Ara female, Orion male, Eve female; SPEED tray with 1× checked; "Every voice is AI narration." (Owner ruling 9 Dec 2026 (owner round 1): built as "Audiobook · Original ›", the voice rows, the speed row "Speed 0.75× [1×] 1.25×", no foot line.)
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
+| Row "Audiobook version" with "Follow main version" under it; the section head "SPEED"; the foot line "Every voice is AI narration." | Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then ›; no "SPEED" head (the speed row says "Speed"); no foot line (the ribbon's "AI narration" stays) | rule 13.2 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -11067,10 +11079,9 @@ Caption on the board: Margin reader
 
 **Change.**
 1. Desktop: the sheet hangs from its header control (Aa or t) at the right edge as one paper shape joined to the header; head row with ← (back one level) where the sheet has a parent, the title in serif, ×.
-2. Row "Audiobook version" with the value "Follow main version" under it and "›".
+2. Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then "›". It replaces "Audiobook version" with "Follow main version" under it.
 3. "VOICE": one row per voice (production shows a select): "Helios · male", "Ara · female", "Orion · male", "Eve · female", a check on the active one. Signed out: Orion and Eve show "account" at the right and open the account prompt (production rule, LabV2Sheet.tsx:80-82).
-4. "SPEED": the speed tray, a dark-green list "0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 2.5×, 3×" with a check on the current value. This list is the one speed control everywhere (also on the audio ribbon). The frame draws eight rows. Build production's eleven steps (0.5× to 3× in steps of 0.25) in the same row style, fastest at the top (../DESIGN-RULES.md 13.2).
-5. Foot note: "Every voice is AI narration."
+4. Owner ruling 9 Dec 2026 (owner round 1): no "SPEED" head and no list. One row, "Speed" at the left and the chosen speed in a soft pill at the right with its neighbours peeking either side (0.75× [1×] 1.25×); tap a neighbour to step, swipe to scrub through the eleven speeds, arrow keys step (../DESIGN-RULES.md 13.2 as amended). The same row is the ribbon's speed tray.
 
 **Copy.**
 
@@ -11081,20 +11092,22 @@ Caption on the board: Margin reader
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Audio settings | production | app/src/i18n/readerCopy.ts:39 menu.audioSettings |
-| Audiobook version | production | app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion |
-| Follow main version | production | app/src/i18n/readerCopy.ts:83 sheet.followMain |
+| Audiobook | new | Owner ruling 9 Dec 2026 (owner round 1): the edition row reads "Audiobook" with the edition the narration reads at the right, in place of "Audiobook version" / "Follow main version" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader). |
+| Original | production | app/src/i18n/readerCopy.ts:122 edition.original |
 | VOICE | production | app/src/i18n/readerCopy.ts:100 sheet.voice |
 | Helios | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | male | production | app/src/i18n/readerCopy.ts:102 sheet.male |
 | Ara | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | female | production | app/src/i18n/readerCopy.ts:101 sheet.female |
 | Eve | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
-| SPEED | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
-| Every voice is AI narration. | new | One line under the voice list; "AI narration" is production's term (labCopy.ts:70). |
+| Speed | production | app/src/i18n/readerCopy.ts:104 sheet.speed |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 0.75× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Wording rulings.**
-- "Every voice is AI narration." is new copy built on production's label "AI narration" (labCopy.ts:70).
+- Owner ruling 9 Dec 2026 (owner round 1): "Every voice is AI narration." is removed; the ribbon's "AI narration" label stays.
 
 **Sample text.**
 - MOBY-DICK
@@ -11118,17 +11131,18 @@ Caption on the board: Margin reader
 <a id="f169"></a>
 ### F169 — f-audio-sp
 
-[picture](../frames/08-panels/F169-f-audio-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/08-panels/F169-f-audio-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Spread
 
-**Shows.** The same Audio settings sheet over the dimmed spread.
+**Shows.** The same Audio settings sheet over the dimmed spread. (Owner ruling 9 Dec 2026 (owner round 1): built as "Audiobook · Original ›", the voice rows, the speed row "Speed 0.75× [1×] 1.25×", no foot line.)
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
+| Row "Audiobook version" with "Follow main version" under it; the section head "SPEED"; the foot line "Every voice is AI narration." | Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then ›; no "SPEED" head (the speed row says "Speed"); no foot line (the ribbon's "AI narration" stays) | rule 13.2 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -11145,11 +11159,10 @@ Caption on the board: Spread
 
 **Change.**
 1. Desktop: the sheet hangs from its header control (Aa or t) at the right edge as one paper shape joined to the header; head row with ← (back one level) where the sheet has a parent, the title in serif, ×.
-2. Row "Audiobook version" with the value "Follow main version" under it and "›".
+2. Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then "›". It replaces "Audiobook version" with "Follow main version" under it.
 3. "VOICE": one row per voice (production shows a select): "Helios · male", "Ara · female", "Orion · male", "Eve · female", a check on the active one. Signed out: Orion and Eve show "account" at the right and open the account prompt (production rule, LabV2Sheet.tsx:80-82).
-4. "SPEED": the speed tray, a dark-green list "0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 2.5×, 3×" with a check on the current value. This list is the one speed control everywhere (also on the audio ribbon). The frame draws eight rows. Build production's eleven steps (0.5× to 3× in steps of 0.25) in the same row style, fastest at the top (../DESIGN-RULES.md 13.2).
-5. Foot note: "Every voice is AI narration."
-6. The line under the book stays while the panel is open: "14% of chapter" (../DESIGN-RULES.md 5.8). The frame leaves it out; that is an erratum.
+4. Owner ruling 9 Dec 2026 (owner round 1): no "SPEED" head and no list. One row, "Speed" at the left and the chosen speed in a soft pill at the right with its neighbours peeking either side (0.75× [1×] 1.25×); tap a neighbour to step, swipe to scrub through the eleven speeds, arrow keys step (../DESIGN-RULES.md 13.2 as amended). The same row is the ribbon's speed tray.
+5. The line under the book stays while the panel is open: "14% of chapter" (../DESIGN-RULES.md 5.8). The frame leaves it out; that is an erratum.
 
 **Copy.**
 
@@ -11159,21 +11172,23 @@ Caption on the board: Spread
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Audio settings | production | app/src/i18n/readerCopy.ts:39 menu.audioSettings |
-| Audiobook version | production | app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion |
-| Follow main version | production | app/src/i18n/readerCopy.ts:83 sheet.followMain |
+| Audiobook | new | Owner ruling 9 Dec 2026 (owner round 1): the edition row reads "Audiobook" with the edition the narration reads at the right, in place of "Audiobook version" / "Follow main version" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader). |
+| Original | production | app/src/i18n/readerCopy.ts:122 edition.original |
 | VOICE | production | app/src/i18n/readerCopy.ts:100 sheet.voice |
 | Helios | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | male | production | app/src/i18n/readerCopy.ts:102 sheet.male |
 | Ara | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | female | production | app/src/i18n/readerCopy.ts:101 sheet.female |
 | Eve | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
-| SPEED | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
-| Every voice is AI narration. | new | One line under the voice list; "AI narration" is production's term (labCopy.ts:70). |
+| Speed | production | app/src/i18n/readerCopy.ts:104 sheet.speed |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 0.75× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 | 14% of chapter | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
 
 **Wording rulings.**
-- "Every voice is AI narration." is new copy built on production's label "AI narration" (labCopy.ts:70).
+- Owner ruling 9 Dec 2026 (owner round 1): "Every voice is AI narration." is removed; the ribbon's "AI narration" label stays.
 
 **Sample text.**
 - moby-dick
@@ -11196,17 +11211,18 @@ Caption on the board: Spread
 <a id="f170"></a>
 ### F170 — p-audio
 
-[picture](../frames/08-panels/F170-p-audio.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/08-panels/F170-p-audio.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Phone
 
-**Shows.** Phone bottom card "← Audio settings ×" with the same rows, the speed tray and the foot note.
+**Shows.** Phone bottom card "← Audio settings ×" with the same rows, the speed tray and the foot note. (Owner ruling 9 Dec 2026 (owner round 1): built as "Audiobook · Original ›", the voice rows, the speed row "Speed 0.75× [1×] 1.25×", no foot line.)
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
+| Row "Audiobook version" with "Follow main version" under it; the section head "SPEED"; the foot line "Every voice is AI narration." | Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then ›; no "SPEED" head (the speed row says "Speed"); no foot line (the ribbon's "AI narration" stays) | rule 13.2 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:284-312 voiceRows (lab-v2-narration-voice select; Ara, Helios, Orion, Eve; lab-v2-audio-speed select), :513-521 layer "audio" (Audiobook version row lab-v2-audio-edition)
@@ -11221,10 +11237,9 @@ Caption on the board: Phone
 
 **Change.**
 1. Phone: bottom card with grab handle, ← , title, ×. The page and top bar dim under it except for Appearance, Advanced settings and Font, which leave the page undimmed so the change shows live.
-2. Row "Audiobook version" with the value "Follow main version" under it and "›".
+2. Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then "›". It replaces "Audiobook version" with "Follow main version" under it.
 3. "VOICE": one row per voice (production shows a select): "Helios · male", "Ara · female", "Orion · male", "Eve · female", a check on the active one. Signed out: Orion and Eve show "account" at the right and open the account prompt (production rule, LabV2Sheet.tsx:80-82).
-4. "SPEED": the speed tray, a dark-green list "0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 2.5×, 3×" with a check on the current value. This list is the one speed control everywhere (also on the audio ribbon). The frame draws eight rows. Build production's eleven steps (0.5× to 3× in steps of 0.25) in the same row style, fastest at the top (../DESIGN-RULES.md 13.2).
-5. Foot note: "Every voice is AI narration."
+4. Owner ruling 9 Dec 2026 (owner round 1): no "SPEED" head and no list. One row, "Speed" at the left and the chosen speed in a soft pill at the right with its neighbours peeking either side (0.75× [1×] 1.25×); tap a neighbour to step, swipe to scrub through the eleven speeds, arrow keys step (../DESIGN-RULES.md 13.2 as amended). The same row is the ribbon's speed tray.
 
 **Copy.**
 
@@ -11232,20 +11247,22 @@ Caption on the board: Phone
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Audio settings | production | app/src/i18n/readerCopy.ts:39 menu.audioSettings |
-| Audiobook version | production | app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion |
-| Follow main version | production | app/src/i18n/readerCopy.ts:83 sheet.followMain |
+| Audiobook | new | Owner ruling 9 Dec 2026 (owner round 1): the edition row reads "Audiobook" with the edition the narration reads at the right, in place of "Audiobook version" / "Follow main version" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader). |
+| Original | production | app/src/i18n/readerCopy.ts:122 edition.original |
 | VOICE | production | app/src/i18n/readerCopy.ts:100 sheet.voice |
 | Helios | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | male | production | app/src/i18n/readerCopy.ts:102 sheet.male |
 | Ara | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | female | production | app/src/i18n/readerCopy.ts:101 sheet.female |
 | Eve | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
-| SPEED | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
-| Every voice is AI narration. | new | One line under the voice list; "AI narration" is production's term (labCopy.ts:70). |
+| Speed | production | app/src/i18n/readerCopy.ts:104 sheet.speed |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 0.75× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Wording rulings.**
-- "Every voice is AI narration." is new copy built on production's label "AI narration" (labCopy.ts:70).
+- Owner ruling 9 Dec 2026 (owner round 1): "Every voice is AI narration." is removed; the ribbon's "AI narration" label stays.
 
 **Sample text.**
 - Moby-Dick
@@ -14975,7 +14992,7 @@ Caption on the board: Rises from the ribbon
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
 **Code.**
@@ -14988,9 +15005,9 @@ Caption on the board: Rises from the ribbon
 **Reach it.** While audio plays, click the speed pill.
 
 **Change.**
-1. One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head "speed" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.
+1. Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: "Speed" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.
 2. It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.
-3. Choosing a value applies it at once and closes the tray. Escape or a click outside closes it.
+3. Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it.
 
 **Copy.**
 
@@ -15003,6 +15020,7 @@ Caption on the board: Rises from the ribbon
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Sample text.**
 - MOBY-DICK
@@ -15036,7 +15054,7 @@ Caption on the board: Spread
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 | Book shadow `rgba(0,0,0,.5)` and cloth sheen from `rgba(255,240,210,.06)` in the audio frames | Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` | rule 2.3 |
 
@@ -15050,9 +15068,9 @@ Caption on the board: Spread
 **Reach it.** While audio plays, click the speed pill.
 
 **Change.**
-1. One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head "speed" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.
+1. Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: "Speed" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.
 2. It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.
-3. Choosing a value applies it at once and closes the tray. Escape or a click outside closes it.
+3. Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it.
 
 **Copy.**
 
@@ -15061,6 +15079,7 @@ Caption on the board: Spread
 | ai narration | production | app/src/lab/labCopy.ts:70 aiNarration |
 | speed | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Sample text.**
 - moby-dick
@@ -15094,7 +15113,7 @@ Caption on the board: Dark, 1.5×
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
 | Dark theme in slightly different greys (`#202124`, `#8e8b85`, `#a19d95`) | The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) | rule 3.2 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
@@ -15108,9 +15127,9 @@ Caption on the board: Dark, 1.5×
 **Reach it.** While audio plays, click the speed pill.
 
 **Change.**
-1. One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head "speed" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.
+1. Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: "Speed" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.
 2. It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.
-3. Choosing a value applies it at once and closes the tray. Escape or a click outside closes it.
+3. Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it.
 
 **Copy.**
 
@@ -15123,6 +15142,7 @@ Caption on the board: Dark, 1.5×
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.5 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Sample text.**
 - MOBY-DICK
@@ -15146,7 +15166,7 @@ Caption on the board: Dark, 1.5×
 <a id="f231"></a>
 ### F231 — p-A-book-play-spd
 
-[picture](../frames/10-audio/F231-p-A-book-play-spd.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F231-p-A-book-play-spd.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Phone
 
@@ -15156,7 +15176,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
 **Code.**
@@ -15169,9 +15189,9 @@ Caption on the board: Phone
 **Reach it.** While audio plays, click the speed pill.
 
 **Change.**
-1. One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head "speed" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.
+1. Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: "Speed" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.
 2. It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.
-3. Choosing a value applies it at once and closes the tray. Escape or a click outside closes it.
+3. Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it.
 
 **Copy.**
 
@@ -15182,6 +15202,7 @@ Caption on the board: Phone
 | ai narration · loomings | production | app/src/lab/labCopy.ts:70 aiNarration |
 | speed | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Sample text.**
 - Moby-Dick
@@ -15203,7 +15224,7 @@ Caption on the board: Phone
 <a id="f232"></a>
 ### F232 — p-A-dark-play-spd
 
-[picture](../frames/10-audio/F232-p-A-dark-play-spd.png) · phone 390x844 · phone · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F232-p-A-dark-play-spd.png) · phone 390x844 · phone · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Phone, Dark
 
@@ -15213,7 +15234,7 @@ Caption on the board: Phone, Dark
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
 | Dark theme in slightly different greys (`#202124`, `#8e8b85`, `#a19d95`) | The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) | rule 3.2 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
@@ -15227,9 +15248,9 @@ Caption on the board: Phone, Dark
 **Reach it.** While audio plays, click the speed pill.
 
 **Change.**
-1. One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head "speed" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.
+1. Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: "Speed" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.
 2. It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.
-3. Choosing a value applies it at once and closes the tray. Escape or a click outside closes it.
+3. Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it.
 
 **Copy.**
 
@@ -15240,6 +15261,7 @@ Caption on the board: Phone, Dark
 | ai narration · loomings | production | app/src/lab/labCopy.ts:70 aiNarration |
 | speed | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Sample text.**
 - Moby-Dick
@@ -16328,17 +16350,18 @@ Caption on the board: Phone
 <a id="f250"></a>
 ### F250 — r8-audio-guest-d
 
-[picture](../frames/10-audio/F250-r8-audio-guest-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F250-r8-audio-guest-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Orion and Eve need an account
 
-**Shows.** Audio settings over the dimmed spread, signed out: VOICE rows Helios male (✓), Ara female, Orion "with an account" (greyed), Eve "with an account" (greyed); SPEED tray with 1× checked; "Every voice is AI narration."
+**Shows.** Audio settings over the dimmed spread, signed out: VOICE rows Helios male (✓), Ara female, Orion "with an account" (greyed), Eve "with an account" (greyed); SPEED tray with 1× checked; "Every voice is AI narration." (Owner ruling 9 Dec 2026 (owner round 1): built as "Audiobook · Original ›", the voice rows, the speed row "Speed 0.75× [1×] 1.25×", no foot line.)
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
+| Row "Audiobook version" with "Follow main version" under it; the section head "SPEED"; the foot line "Every voice is AI narration." | Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then ›; no "SPEED" head (the speed row says "Speed"); no foot line (the ribbon's "AI narration" stays) | rule 13.2 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -16364,8 +16387,8 @@ Caption on the board: Orion and Eve need an account
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Audio settings | production | app/src/i18n/readerCopy.ts:39 menu.audioSettings |
-| Audiobook version | production | app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion |
-| Follow main version | production | app/src/i18n/readerCopy.ts:83 sheet.followMain |
+| Audiobook | new | Owner ruling 9 Dec 2026 (owner round 1): the edition row reads "Audiobook" with the edition the narration reads at the right, in place of "Audiobook version" / "Follow main version" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader). |
+| Original | production | app/src/i18n/readerCopy.ts:122 edition.original |
 | VOICE | production | app/src/i18n/readerCopy.ts:100 sheet.voice |
 | Helios | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | male | production | app/src/i18n/readerCopy.ts:102 sheet.male |
@@ -16373,13 +16396,16 @@ Caption on the board: Orion and Eve need an account
 | female | production | app/src/i18n/readerCopy.ts:101 sheet.female |
 | with an account | new |  |
 | Eve | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
-| SPEED | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
-| Every voice is AI narration. | new | One line under the voice list; "AI narration" is production's term (labCopy.ts:70). |
+| Speed | production | app/src/i18n/readerCopy.ts:104 sheet.speed |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 0.75× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 | 14% of chapter | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
 
 **Wording rulings.**
 - "with an account" is new copy.
+- Owner ruling 9 Dec 2026 (owner round 1): "Every voice is AI narration." is removed; the ribbon's "AI narration" label stays.
 
 **Sample text.**
 - moby-dick
@@ -16401,17 +16427,18 @@ Caption on the board: Orion and Eve need an account
 <a id="f251"></a>
 ### F251 — r8-audio-guest-p
 
-[picture](../frames/10-audio/F251-r8-audio-guest-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel · owner's sample
+[picture](../frames/10-audio/F251-r8-audio-guest-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural · owner's sample
 
 Caption on the board: Phone
 
-**Shows.** Phone bottom card "← Audio settings ×", signed out: the same four voice rows with Orion and Eve greyed "with an account", the speed tray, the foot note.
+**Shows.** Phone bottom card "← Audio settings ×", signed out: the same four voice rows with Orion and Eve greyed "with an account", the speed tray, the foot note. (Owner ruling 9 Dec 2026 (owner round 1): built as "Audiobook · Original ›", the voice rows, the speed row "Speed 0.75× [1×] 1.25×", no foot line.)
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
+| Row "Audiobook version" with "Follow main version" under it; the section head "SPEED"; the foot line "Every voice is AI narration." | Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then ›; no "SPEED" head (the speed row says "Speed"); no foot line (the ribbon's "AI narration" stays) | rule 13.2 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:80-82 (signed out: Orion and Eve need an account), :284-312 voiceRows
@@ -16432,8 +16459,8 @@ Caption on the board: Phone
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Audio settings | production | app/src/i18n/readerCopy.ts:39 menu.audioSettings |
-| Audiobook version | production | app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion |
-| Follow main version | production | app/src/i18n/readerCopy.ts:83 sheet.followMain |
+| Audiobook | new | Owner ruling 9 Dec 2026 (owner round 1): the edition row reads "Audiobook" with the edition the narration reads at the right, in place of "Audiobook version" / "Follow main version" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader). |
+| Original | production | app/src/i18n/readerCopy.ts:122 edition.original |
 | VOICE | production | app/src/i18n/readerCopy.ts:100 sheet.voice |
 | Helios | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | male | production | app/src/i18n/readerCopy.ts:102 sheet.male |
@@ -16441,12 +16468,15 @@ Caption on the board: Phone
 | female | production | app/src/i18n/readerCopy.ts:101 sheet.female |
 | with an account | new |  |
 | Eve | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
-| SPEED | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
-| Every voice is AI narration. | new | One line under the voice list; "AI narration" is production's term (labCopy.ts:70). |
+| Speed | production | app/src/i18n/readerCopy.ts:104 sheet.speed |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 0.75× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Wording rulings.**
 - "with an account" is new copy.
+- Owner ruling 9 Dec 2026 (owner round 1): "Every voice is AI narration." is removed; the ribbon's "AI narration" label stays.
 
 **Sample text.**
 - Moby-Dick

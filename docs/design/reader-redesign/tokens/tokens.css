@@ -86,6 +86,7 @@
   /* Colour: audio */
   --nr-audio-trail: #6a6256;
   --nr-audio-word: rgba(204,160,80,.27);
+  --nr-audio-word-in-highlight: rgba(70,55,25,.24);  /* the spoken word inside a saved highlight: a deeper pass of the same highlighter, no rim (owner ruling 9 Dec 2026, owner round 1) */
 
   /* Colour: controls */
   --nr-field-line: #cfc6b4;
@@ -232,6 +233,7 @@
   --nr-r-bubble: 12px 12px 4px 12px;
   --nr-r-cloth: 6px;
   --nr-r-word: 3px;
+  --nr-r-word-in-highlight: 1px;
 
   /* Shadow */
   --nr-sh-book: 0 30px 60px rgba(0,0,0,.55);
@@ -367,6 +369,7 @@
   --nr-initial-line: #d6d1c7;
   --nr-audio-trail: #8e8b85;
   --nr-audio-word: rgba(207,202,192,.14);
+  --nr-audio-word-in-highlight: rgba(207,202,192,.12);
   --nr-field-line: rgba(255,255,255,.14);  /* (designer default) */
   --nr-field-fill: rgba(255,255,255,.04);  /* (designer default) */
   --nr-bubble: rgba(207,202,192,.08);  /* (designer default) */
@@ -446,6 +449,7 @@
   --nr-initial-line: #ffffff;
   --nr-audio-trail: #6b6b6b;  /* (designer default) */
   --nr-audio-word: #dcdcdc;  /* (designer default) */
+  --nr-audio-word-in-highlight: rgba(0,0,0,.16);  /* (designer default) */
   --nr-field-line: #000000;  /* (designer default) */
   --nr-field-fill: #ffffff;  /* (designer default) */
   --nr-bubble: #ffffff;  /* (designer default) */
