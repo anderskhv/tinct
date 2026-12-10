@@ -15,7 +15,10 @@ export function sharedChapterMap(layout: string, paragraphs: string[]): ChapterH
 }
 export function sharedChapterEntry(layout: string, paragraphs: string[]): { pages: ChapterHearingPage[]; extra?: unknown } | null {
   const entry = sharedMaps.get(layout)
-  return entry && sameText(entry.paragraphs, paragraphs) ? entry : null
+  const hit = entry && sameText(entry.paragraphs, paragraphs) ? entry : null
+  // For the browser checks (scripts/check-new-reader-chapter-ahead.mjs): a map taken, not measured.
+  if (hit) try { performance.mark('tinct:chapter-map-reused') } catch { /* user timing is optional */ }
+  return hit
 }
 export { sameText as sameChapterText }
 export function rememberChapterMap(layout: string, paragraphs: string[], pages: ChapterHearingPage[], extra?: unknown): void {
@@ -23,9 +26,14 @@ export function rememberChapterMap(layout: string, paragraphs: string[], pages: 
   sharedMaps.set(layout, { paragraphs, pages, extra })
   while (sharedMaps.size > SHARED_LAYOUTS) sharedMaps.delete(sharedMaps.keys().next().value!)
 }
-/** The heading and end as the measuring copy draws them (their hidden state aside): part of what a map depends on. */
+/**
+ * The heading and end as the measuring copy draws them: part of what a map depends on. Their hidden state and the
+ * per-instance ids a drawing carries (an initial's clip path) are set aside: they do not move a line.
+ */
 export function measuredChrome(...elements: Array<Element | null>): string {
-  return elements.map(element => element ? element.outerHTML.replace(/ hidden=""/g, '') : '').join('|')
+  return elements.map(element => element
+    ? element.outerHTML.replace(/ hidden=""/g, '').replace(/ id="[^"]*"/g, '').replace(/url\(#[^)]*\)/g, 'url()')
+    : '').join('|')
 }
 
 /** How many font files have loaded: any that arrives can change a measured line. */

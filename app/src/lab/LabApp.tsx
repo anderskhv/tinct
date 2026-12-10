@@ -8812,6 +8812,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ? (book.paragraphs.length ? readerParagraphs[nrAddressLines(chapterNumber)] : undefined)
     : nextChapterOpening?.chapterNumber === chapterNumber ? nextChapterOpening.paragraphs[nrAddressLines(chapterNumber)]
     : carriedEndingCurrent?.chapterNumber === chapterNumber ? carriedEndingCurrent.paragraphs[nrAddressLines(chapterNumber)]
+    // The next chapter laid out ahead (speed pass): its measuring copy draws the initial its page will have.
+    : aheadCurrent && aheadChapterNumber === chapterNumber ? aheadCurrent.paragraphs[nrAddressLines(chapterNumber)]
     : bookScrollTexts.texts.get(chapterNumber)?.paragraphs[nrAddressLines(chapterNumber)]
   // DATA.md § 1 "When there is no initial": a play, or a chapter that opens with a line set apart (verse set as lines,
   // a letter's address, a heading, a label, a list).
@@ -8820,6 +8822,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const paragraphs = chapterNumber === book.chapterNumber ? (book.paragraphs.length ? readerParagraphs : null)
       : nextChapterOpening?.chapterNumber === chapterNumber ? nextChapterOpening.paragraphs
       : carriedEndingCurrent?.chapterNumber === chapterNumber ? carriedEndingCurrent.paragraphs
+      : aheadCurrent && aheadChapterNumber === chapterNumber ? aheadCurrent.paragraphs
       : bookScrollTexts.texts.get(chapterNumber)?.paragraphs ?? null
     if (!paragraphs?.length) return false
     let plain = nrPlainOpenings.current.get(paragraphs)
@@ -8945,7 +8948,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     aiAnchors: nrAiAnchors,
   } : null, [nrMarkingArrived, nrNoteOpen?.id, nrOpenAiPassageKey, nrSavedCard, nrAiAnchorsKey, nr, nrChapterCard, nrLayout, nrPane, nrInitialLines, book.bookId, nrBookTitle, book.chapters, book.sections, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening, !!nrHalfTitleNext,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
-    readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook, !!ownWholeBookChapters])
+    readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, aheadCurrent?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook, !!ownWholeBookChapters])
+  // The next chapter laid out ahead is measured as it will be drawn once it is the live chapter (its head's first-visit
+  // line, its initial): the same seam with that chapter live. Anything else that differs only misses the shared map.
+  const nrAheadSeam = useMemo(() => nrSeam && aheadChapterNumber != null ? { ...nrSeam, liveChapter: aheadChapterNumber } : null, [nrSeam, aheadChapterNumber])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
   // page (STATE-PAGE.md § 2); the right-hand page prints the next number.
   const nrLeftFolio = (() => {
@@ -10470,6 +10476,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           {/* The new reader's next chapter, laid out ahead while the reader is still near this chapter's end (speed pass,
               10 Dec 2026): the same props the chapter's own paginator will have after the crossing, pages kept only in
               the paginators' shared map. Not in Compare (its pairs are measured per pane). */}
+          {nrAheadSeam && <NewReaderSeamContext.Provider value={nrAheadSeam}>
           {!chapterCoverTitle && aheadCurrent && measuredPaging && !desktopPaging && !mobileCompareActive && <LabNativePaginator
             fillPages
             chapterActions hasNextChapter={nextLabChapter(book.chapters, aheadChapterNumber!) != null}
@@ -10486,6 +10493,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             layoutKey={`${layoutKeyFor(readerEditionKey, aheadChapterNumber!)}:${desktopCompareActive}:${book.bookId}${nrPane ? `:nr-${nrPane}` : ''}`}
             onPages={ignoreAheadPages}
           />}
+          </NewReaderSeamContext.Provider>}
           {/* The next chapter's first leaf, measured only near this chapter's end. */}
           {!chapterCoverTitle && nextOpeningCurrent && readingPages.length > 0 && readingPageIndex >= readingPages.length - 4 && <LabDesktopPaginator
             chapterActions hasNextChapter pageLimit={2}
