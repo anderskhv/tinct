@@ -41,9 +41,18 @@ export interface OpeningRecord {
 const THEMES: readonly OpeningTheme[] = ['light', 'book', 'white', 'dark']
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
 
-/** Whether the record was taken in a window of this size (the shelf's rectangle means nothing in another). */
+/** How much taller or shorter the reader's window may be than the library's: a phone browser's toolbars (10 Dec 2026). */
+export const OPENING_HEIGHT_DRIFT = 0.3
+
+/**
+ * Whether the record was taken in a window of this size (the shelf's rectangle means nothing in another): the same
+ * width, and a height that differs by no more than a phone browser's toolbars make it. Safari on the iPhone shows the
+ * library with its toolbar shrunk once the page has moved and opens the next page with it full, so the reader's window
+ * is up to about 90 px shorter than the library's; an exact height refused every opening there and the owner saw none
+ * (10 Dec 2026). The rectangle is measured from the window's top left, which those toolbars do not move.
+ */
 export function openingFitsWindow(record: Pick<OpeningRecord, 'vw' | 'vh'>, width: number, height: number): boolean {
-  return Math.abs(record.vw - width) <= 2 && Math.abs(record.vh - height) <= 2
+  return Math.abs(record.vw - width) <= 2 && Math.abs(record.vh - height) <= Math.max(2, Math.min(record.vh, height) * OPENING_HEIGHT_DRIFT)
 }
 
 /**
@@ -124,8 +133,25 @@ export const OPENING_SETTLE_MS = 360
 export const OPENING_SETTLE_RISE = 10
 /** Reduced motion: one linear cross-fade (MOTION.md 0.4). */
 export const OPENING_FADE_MS = 200
-/** A reader not ready this long after the tap opens with (c), not with the cover. */
+/** A cover motion that cannot start this long after the tap (the reader's page was that slow to draw its first frame)
+ * opens with (c), not with the cover. */
 export const OPENING_SLOW_MS = 1500
+/**
+ * Once the cover motion has started, the closed book waits for the reader, and the board still swings, until this long
+ * after the tap; a reader later than that settles in with (c) when it is ready. Change to DESIGN-RULES 15.1a
+ * (10 Dec 2026: proposed at 2.8 s, raised to 4 s on the lead's recommendation and confirmed by the owner, Anders, 10 Dec 2026; it was: a
+ * reader not ready 1.5 s after the tap settles in). On the
+ * owner's iPhone the reader was never ready within 1.5 s, so he never saw the cover open.
+ */
+export const OPENING_LATE_MS = 4000
+
+/**
+ * Whether the cover motion gives way to (c) settle, `sinceTap` ms after the tap: before the motion has started, past
+ * 1.5 s (it never starts); once it has started, only past 4 s (the closed book waits for the reader until then).
+ */
+export function openingTooLate(sinceTap: number, started: boolean): boolean {
+  return sinceTap > (started ? OPENING_LATE_MS : OPENING_SLOW_MS)
+}
 /** A reader that never says it is ready: the still frame leaves anyway. */
 export const OPENING_GIVE_UP_MS = 6000
 

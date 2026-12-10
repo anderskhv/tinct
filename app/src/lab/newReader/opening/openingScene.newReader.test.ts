@@ -2,13 +2,28 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
-  OPENING_BOOK, OPENING_PAGE, OPENING_ROOM, OPENING_SPREAD, OPENING_STACK, openingDesktopLayout, stackAngles, stackSwing, pageGroundStart, pageOpening, sheetBox, sheetOpening, pageStart, pageSwing, parseOpeningRecord,
+  OPENING_BOOK, OPENING_LATE_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SLOW_MS, OPENING_SPREAD, OPENING_STACK, openingDesktopLayout, openingTooLate, stackAngles, stackSwing, pageGroundStart, pageOpening, sheetBox, sheetOpening, pageStart, pageSwing, parseOpeningRecord,
   spreadOpening, spreadStart, spreadSwing, swingProgress, type OpeningRecord,
 } from './openingScene'
 import { GROUND_SIZE, NEW_OPENING_ROOM, coverGround } from '../../../../public/lab/library_2/motion.js'
 
 const here = path.dirname(new URL(import.meta.url).pathname)
 const css = (file: string) => readFileSync(path.join(here, '..', file), 'utf8')
+
+describe('a late reader (rule 15.1a; proposed change of 10 Dec 2026, pending the owner)', () => {
+  it('does not start the cover motion past 1.5 s after the tap', () => {
+    expect(OPENING_SLOW_MS).toBe(1500)
+    expect(openingTooLate(1500, false)).toBe(false)
+    expect(openingTooLate(1501, false)).toBe(true)
+  })
+  it('once the motion has started, lets the closed book wait for the reader until 4 s after the tap, then settles', () => {
+    expect(OPENING_LATE_MS).toBe(4000)
+    // A reader ready 3 s after the tap: the board still swings (it settled in before, on the owner's iPhone every time).
+    expect(openingTooLate(3000, true)).toBe(false)
+    expect(openingTooLate(OPENING_LATE_MS, true)).toBe(false)
+    expect(openingTooLate(OPENING_LATE_MS + 1, true)).toBe(true)
+  })
+})
 
 describe('the book opening\'s timing (owner ruling 9 Dec 2026, item 11 option A, round 2)', () => {
   it('keeps the prototype\'s swing: 400 → 1080 ms, upright at 643 ms', () => {
@@ -177,6 +192,15 @@ describe('the hand-off record', () => {
     expect(parseOpeningRecord(JSON.stringify({ ...record, cover: 'https://example.com/x.webp' }), now, 1440, 900)).toBeNull()
     expect(parseOpeningRecord('{', now, 1440, 900)).toBeNull()
     expect(parseOpeningRecord(null, now, 1440, 900)).toBeNull()
+  })
+  it('opens in a phone window whose browser toolbar grew or shrank between the library and the reader (10 Dec 2026)', () => {
+    const phone = { ...record, rect: { x: 120, y: 300, w: 150, h: 225 }, vw: 390, vh: 750 }
+    // Safari on the iPhone: the library's toolbar shrunk (750 px), the reader's full (664 px), or the other way round.
+    expect(parseOpeningRecord(JSON.stringify(phone), now, 390, 664)).toEqual(phone)
+    expect(parseOpeningRecord(JSON.stringify({ ...phone, vh: 664 }), now, 390, 750)).toEqual({ ...phone, vh: 664 })
+    // A turned phone or a window half as tall is another window.
+    expect(parseOpeningRecord(JSON.stringify(phone), now, 750, 390)).toBeNull()
+    expect(parseOpeningRecord(JSON.stringify(phone), now, 390, 420)).toBeNull()
   })
   it('settles a cover with no plain ground (art to the edges)', () => {
     expect(parseOpeningRecord(JSON.stringify({ ...record, ground: null }), now, 1440, 900)?.motion).toBe('settle')

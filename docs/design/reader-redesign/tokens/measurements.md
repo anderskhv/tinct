@@ -112,7 +112,7 @@ Reference frame: F025. Device scale of the pictures: 2x.
 | Measure | Value | Measured from |
 |---|---|---|
 | Top bar | 92px high: 50px top safe-area inset + 42px bar; padding 50px 22px 0. The 50px is `env(safe-area-inset-top, 0px)`, 0 on a device with no inset ("Geometry as formulas of the window", Phone upright) | box and padding of .ptop |
-| Text block | x 26px, y 112px, 338 x 627px (22 lines of 28.5px) | box of .pbody |
+| Text block | x 26px, y 102px, 338 x 684px (24 lines of 28.5px) (owner ruling 10 Dec 2026: "looks like there could be a few more lines on each page"; it was y 112, 338 x 627, 22 lines) | box of .pbody |
 | Side margins | 26px / 26px |  |
 | Top bar to text | 20px |  |
 | Foot line | box top y = 801px, 17px high, centred; 62px under the text block; 26px above the screen bottom | box of .pfoot |
@@ -125,7 +125,7 @@ Reference frame: F025. Device scale of the pictures: 2x.
 | Top bar | `.ptop` | F025 | 0 | 0 | 390 | 92 |
 | Chapter pill | `.ptop > .pill` | F025 | 119.83 | 57.5 | 125.45 | 27 |
 | Top-bar icons | `.ptop > .ic` | F025 | 320.63 | 58.5 | 47.38 | 25 |
-| Text block | `.pbody` | F025 | 26 | 112 | 338 | 627 |
+| Text block | `.pbody` | F025 | 26 | 102 | 338 | 684 |
 | Foot line | `.pfoot` | F025 | 0 | 801 | 390 | 17 |
 
 ### Phone sideways: 844 x 390
@@ -408,8 +408,8 @@ Under the switch these production values are replaced (`app/src/lab/sharedReader
 | Measure | Formula | At 390 x 844, `T` = 50 (F025) |
 |---|---|---|
 | Top bar | `T + 42` high; its padding is `T` 22px 0 | 92 |
-| Text block | x 26px, y `T + 62`, `W − 52` wide | x 26, y 112, 338 wide |
-| Text block height | the largest whole number of lines that fits in `H − T − 167` | 627 (22 lines of 28.5px) |
+| Text block | x 26px, y `T + 52`, `W − 52` wide (owner ruling 10 Dec 2026: "looks like there could be a few more lines on each page"; it was y 112, 338 x 627, 22 lines) | x 26, y 102, 338 wide |
+| Text block height | the largest whole number of lines that fits in `H − T − 107` (12 px above the progress line at `H − 43`) | 684 (24 lines of 28.5px) |
 | Foot line | box top = `H − 43`, 17px high | 801 |
 | Bottom sheets and the audio ribbon | joined to the foot of the window | § 3 |
 

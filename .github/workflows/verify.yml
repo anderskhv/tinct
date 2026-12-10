@@ -645,6 +645,12 @@ jobs:
         env:
           TINCT_PHONE_CHROMIUM: '1'
         run: node scripts/check-new-reader-audio.mjs
+      # Owner, 10 Dec 2026, on a real iPhone: the phone's page turn lost its last line for a moment and the text jumped.
+      # The slide's first and last frames against the page before and after, the copy's words against the page's, and
+      # the page standing still after the turn (Chromium with the iPhone's viewport and touch, 390 × 844 and 390 × 664).
+      - name: The phone's page turn shows the page complete and still (M-07)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-phone-turn.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/phone-turn
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') }}
         working-directory: .

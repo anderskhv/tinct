@@ -2,7 +2,9 @@ import { createRequire } from 'node:module'
 import { describe, expect, it } from 'vitest'
 
 const require = createRequire(import.meta.url)
-const { bridgeDependencies, stampBoot, staticImports, MARKER } = require('../scripts/stamp-library-bridge-preloads.cjs') as {
+const { bridgeDependencies, stampBoot, stampOpeningScript, staticImports, MARKER, OPENING_MARKER } = require('../scripts/stamp-library-bridge-preloads.cjs') as {
+  stampOpeningScript: (app: string, assetNames: string[]) => string
+  OPENING_MARKER: string
   bridgeDependencies: (read: (url: string) => string | null, entry?: string) => string[]
   stampBoot: (boot: string, deps: string[]) => string
   staticImports: (source: string, url: string) => string[]
@@ -48,5 +50,16 @@ describe('stamp-library-bridge-preloads', () => {
     const { readFileSync } = await import('node:fs')
     const boot = readFileSync(new URL('../public/lab/library_2/boot.js', import.meta.url), 'utf8')
     expect(boot.split(MARKER).length).toBe(2)
+  })
+  it('names the reader\'s opening script in the library, so the library warms it before the tap (10 Dec 2026)', async () => {
+    const { readFileSync } = await import('node:fs')
+    const app = readFileSync(new URL('../public/lab/library_2/app.js', import.meta.url), 'utf8')
+    expect(app).toContain(OPENING_MARKER)
+    const stamped = stampOpeningScript(app, ['index-CXbO7Orb.js', 'reader-boot-995a94b800.js', 'reader-opening-d895763156.js'])
+    expect(stamped).toContain(`const NEW_OPENING_SCRIPT="/assets/reader-opening-d895763156.js";`)
+    expect(stamped).not.toContain(OPENING_MARKER)
+    expect(() => stampOpeningScript(app, ['reader-boot-995a94b800.js'])).toThrow(/found 0/)
+    expect(() => stampOpeningScript(app, ['reader-opening-d895763156.js', 'reader-opening-0000000000.js'])).toThrow(/found 2/)
+    expect(() => stampOpeningScript('const x=1', ['reader-opening-d895763156.js'])).toThrow(/marker/)
   })
 })

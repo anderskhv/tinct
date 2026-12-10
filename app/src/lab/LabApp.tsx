@@ -604,7 +604,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // a book's first opening from the library (the hand-off's `firstOpening`) lands on chapter 1's first page, full screen,
   // with the title page facing it on the spread ('land'; `fresh` until the first turn: no place is written, R-048).
   // 'open': the title page (phone) and the introduction in front, one turn back from there; on a layout with no landing
-  // spread (the margin reader, Compare) the first opening lands on them instead (`first`). Null with the switch off.
+  // spread (the margin reader, Compare, and since the owner ruling of 10 Dec 2026 the phone and one pane) the first
+  // opening lands on them instead (`first`). Null with the switch off.
   const [nrFront, setNrFront] = useState<{ mode: 'open'; startAtEnd: boolean; first?: boolean } | { mode: 'land'; fresh: boolean } | null>(
     () => newReader && !source && !userBook && !FREE_MODE && firstOpeningForPage() ? { mode: 'land', fresh: true } : null)
   const nrFrontOpenRef = useRef(false)
@@ -9053,7 +9054,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrLandingLeaf = nrFrontLand && nrFrontSurface === 'spread' && nrLayout === 'spread'
   const nrTitleInFront = nrFrontSurface === 'page' || nrLayout !== 'spread'
   useEffect(() => {
-    if (nrFront?.mode === 'land' && nrFront.fresh && nrFrontSurface === 'sheet') setNrFront({ mode: 'open', startAtEnd: false, first: true })
+    // The phone and one pane land on the title page too (owner ruling 10 Dec 2026: "Phone opening is missing the pages
+    // where you select edition, people and ideas etc"): the reader pages forward through the front matter into chapter 1.
+    if (nrFront?.mode === 'land' && nrFront.fresh && (nrFrontSurface === 'sheet' || nrFrontSurface === 'page')) setNrFront({ mode: 'open', startAtEnd: false, first: true })
   }, [nrFront, nrFrontSurface])
   useEffect(() => {
     // The top bar returns on the first turn inside chapter 1, or on any move away from its first page.
@@ -9554,6 +9557,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         // from its number, the bar away).
         panelOpen={tocOpen || bookSwitcherOpen || superSheet != null || nrEditionOpen || !!nrChapterCard || !!nrAiSettings || !!(nrAi && nrLayout !== 'sideways' && (nrSavedCard || nrPassageKindOf(phoneCard)))}
         phoneLit={phoneReaderControlsVisible}
+        onPhoneReveal={() => setReaderControlsVisible(true)}
         onBack={TRY_DEMO ? undefined : () => {
           if (FREE_MODE) { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
           handleSuperMenuSelect('library')

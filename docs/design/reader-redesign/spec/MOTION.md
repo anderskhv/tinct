@@ -121,8 +121,8 @@ Source: `opening-r2`, with the owner's changes: the library fades into the paper
 | | S+100 – max(780, S+480) | The reader's page (chapter 1's first) | the paper over it `opacity 1 → 0` | `room` |
 | | S – S+560 | Shade over the page | `opacity 1 → 0` | `ease-in` |
 
-End state: chapter 1's first page, full screen, the ← in its corner; the title page, the author block and the introduction one swipe back (DESIGN-RULES 15.2).
-Interrupt, (c), reduced motion and e-ink: as M-01.
+End state: the title page, full screen, the ← in its corner; the author block, Structure, People & ideas and the introduction follow page by page, then chapter 1's first page (owner ruling 10 Dec 2026; DESIGN-RULES 15.2).
+Interrupt, (c), reduced motion and e-ink: as M-01. A reader late past S: the cover stands full screen and waits; it swings when the reader is ready, up to 4 s after the tap (DESIGN-RULES 15.1a as changed on 10 Dec 2026), and settles in (c) after that.
 
 ### M-03 — Returning: straight to the place
 
@@ -270,7 +270,7 @@ What brings it back:
 | Both | the reader reaches a chapter end line or the top of the book | (designer default) |
 
 Audio does not change this: the header goes quiet during narration like at any other time (F214, F222). While the ribbon is up the lit header shows ■ where ▶ stands (DESIGN-RULES 13.4); ■ fades and returns with the other controls.
-Phone: **keep production**. The top bar's quiet state is `opacity var(--lab-quiet-chrome-opacity, .58)`, `160 ms` `ease` (`app/src/lab/lab.css:3269-3273`); a page turn quiets it (`app/src/lab/LabApp.tsx:8509`); a tap in the centre of the page toggles it (`app/src/lab/LabApp.tsx:8287`, `:8515`). Since the Owner ruling 9 Dec 2026 (owner round 1) the .58 applies to the bar's words and controls, not to its band: the band keeps its one colour (DESIGN-RULES 9.2a). Rule 6.8's hiding is the margin reader's only; the phone does not hide its bar.
+Phone: **keep production**, mirrored exactly (owner ruling 10 Dec 2026, DESIGN-RULES 9.2a-phone). The bar is the page's own paper, no band, no hairline. Its quiet state is production's (`app/src/lab/lab.css`, "Passive reading" and "Hidden chrome"): book title and chapter at `opacity var(--lab-quiet-chrome-opacity, .58)`, `160 ms` `ease`; the pill's bubble goes (`160 ms` `ease`) and its ∨ goes; ▶ and t fade out over `160 ms` and are then hidden (production does not draw them). A page turn quiets it; a tap in the centre of the page toggles it; a press on the quiet bar lights it and does nothing else. Rule 6.8's hiding is the margin reader's only; the phone does not hide its bar.
 Reduced motion and e-ink: the same states, changed in `0 ms`.
 
 ### M-10 — A panel flowing out of the top bar (the paper strip), and closing

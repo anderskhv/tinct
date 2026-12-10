@@ -197,14 +197,30 @@
   justify-content: flex-start;
   gap: 8px;
   color: var(--nr-ink);
-  /* Scenario 5 (owner ruling 9 Dec 2026 (owner round 1)): the phone's bar is the same band as the desktop's, with its hairline. */
-  background: var(--nr-bar);
-  box-shadow: inset 0 -1px 0 var(--nr-bar-line);
+  /* Owner ruling 10 Dec 2026 (on a real iPhone): "the top bar on phone should have the same logic as in prod.. it should
+     be same color as the reader itself and grey out after first page turn". The phone's bar is the page's own paper, with
+     no band and no hairline, as production's phone bar is (lab.css `.lab[data-chrome-version="v2"]:is(.is-phone,
+     .has-phone-chrome) .lab-header`). It overrides rule 9.2a on the phone; desktop keeps its band. While a panel drops
+     from the bar, bar and panel still share --nr-bar (rule 9.2c; panels/styles.css). */
+  background: var(--nr-paper);
+  box-shadow: none;
 }
-/* Production's quiet bar after a page turn (opacity .58, M-09) dims the bar's words and controls, not its band: the band
-   keeps one colour (owner ruling 9 Dec 2026 (owner round 1)). */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone > * { transition: opacity 160ms ease; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet > * { opacity: var(--lab-quiet-chrome-opacity, .58); }
+/* Production's quiet bar after a page turn, mirrored (owner ruling 10 Dec 2026; lab.css "Passive reading", "Hidden chrome";
+   MOTION M-09 "Phone: keep production"): the title and the chapter grey to .58 over 160 ms, the pill loses its bubble and
+   its ∨, and ▶ and t go (production does not draw them). A press anywhere on the quiet bar brings it back and does nothing
+   else (NrHeader). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-line { transition: opacity 160ms ease; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill { transition: background-color 160ms ease; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-icons { transition: opacity 160ms ease, visibility 0s linear 0s; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet { pointer-events: auto; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-line { opacity: var(--lab-quiet-chrome-opacity, .58); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-pill { background-color: transparent; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-pill-chevron { opacity: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-icons {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 160ms ease, visibility 0s linear 160ms;
+}
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-line { height: 42px; gap: 8px; min-width: 0; flex: 0 1 auto; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title { font: 600 17px var(--nr-font-book); line-height: normal; flex: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-dot { color: var(--nr-meta); font: 400 16px var(--nr-font-book); }
@@ -870,16 +886,21 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 /* ── The phone page (measurements.md "Phone upright") ──────────────────────────────────────────────────────────── */
 
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
-  /* The text block: x 26, y T + 62, W − 52 wide, as many whole lines as fit in H − T − 167. The page holds 24 px
-     more below them: production's clearance the paginators keep at a page's foot (LAB_OVERFLOW_CLEAR_PX). */
+  /* The text block: x 26, y T + 52, W − 52 wide, as many whole lines as fit in H − T − 107. The page holds 24 px
+     more below them: production's clearance the paginators keep at a page's foot (LAB_OVERFLOW_CLEAR_PX).
+     Owner ruling 10 Dec 2026 ("looks like there could be a few more lines on each page - we want to use the screen real
+     estate we have"): the block starts 10 px under the bar (it was 20) and runs to 12 px above the progress line (which
+     stands at H − 43; it was 62 px above it), so a page holds about two lines more at the same type size. */
+  --nr-phone-top: 52px;
+  --nr-phone-bottom: 55px;
   --nr-phone-line: calc(var(--nr-text-phone-line) * var(--nr-scale) * var(--lab-line-height, 1.48) / 1.48);
-  --nr-phone-block: round(down, calc(100vh - var(--nr-safe-top) - 167px), var(--nr-phone-line));
+  --nr-phone-block: round(down, calc(100vh - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom)), var(--nr-phone-line));
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] {
   position: fixed;
   left: var(--nr-phone-side);
   width: calc(100vw - 2 * var(--nr-phone-side));
-  top: calc(var(--nr-safe-top) + 62px);
+  top: calc(var(--nr-safe-top) + var(--nr-phone-top));
   height: calc(var(--nr-phone-block) + 24px);
   margin: 0;
   padding: 0;

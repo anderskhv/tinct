@@ -86,7 +86,7 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-wait.is-phone {
   position: fixed;
-  top: calc(var(--nr-safe-top) + 62px);
+  top: calc(var(--nr-safe-top) + var(--nr-phone-top, 62px));
   bottom: 60px;
   left: 26px;
   right: 26px;

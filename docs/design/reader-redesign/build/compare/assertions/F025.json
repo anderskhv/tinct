@@ -69,9 +69,9 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 684
    }
   },
   {
@@ -85,6 +85,14 @@
    "text": "t",
    "attrs": {
     "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "the phone's bar is the page's own paper, no band and no hairline (owner ruling 10 Dec 2026, rule 9.2a as amended for the phone)",
+   "selector": "[data-testid=\"nr-header\"]",
+   "style": {
+    "background-color": "token:nr-paper",
+    "box-shadow": "none"
    }
   }
  ],

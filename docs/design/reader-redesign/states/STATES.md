@@ -184,7 +184,7 @@ Every key is defined in STATE-PAGE.md § 3. This table says which frames use it.
 | `open` | 178: F027, F033, F054–F057, F059, F060, F062, F077–F079, F081, F083, F084, F088–F097, F099, F102–F158, F160–F212, F250–F261, F268, F269, F275–F286, F293–F296, F308–F315, F326, F335–F337 |
 | `otherBooks` | 2: F144, F145 |
 | `pagination` | 228: F008, F020–F025, F028–F038, F041, F042, F044, F047, F048, F051, F054, F055, F057–F059, F061–F063, F065–F070, F072, F073, F077, F078, F080–F085, F088, F090, F091, F093–F095, F097–F099, F101–F103, F106–F108, F110–F118, F120–F124, F126–F130, F134–F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F182–F212, F214, F217, F221, F222, F229, F238–F242, F248, F250–F252, F254–F264, F268, F269, F272, F275, F277–F281, F283–F290, F292–F301, F304–F307, F315–F326, F328, F329, F338–F345, F347–F351 |
-| `place` | 254: F004, F008–F012, F015, F016, F019–F025, F028–F038, F040–F044, F046, F048–F051, F053, F055, F057–F063, F065–F070, F072–F078, F080–F085, F087, F088, F090, F091, F093–F095, F097, F099, F102, F103, F106–F108, F110, F112, F115, F129, F135, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F183–F212, F214, F215, F217, F218, F221–F227, F229, F231, F232, F235, F238–F252, F254–F264, F266–F270, F272, F274, F275, F277–F290, F292–F310, F312, F314–F326, F328, F329, F333–F345, F347–F349 |
+| `place` | 249: F008, F015, F016, F019–F025, F028–F038, F040–F044, F046, F048–F051, F053, F055, F057–F063, F065–F070, F072–F078, F080–F085, F087, F088, F090, F091, F093–F095, F097, F099, F102, F103, F106–F108, F110, F112, F115, F129, F135, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F183–F212, F214, F215, F217, F218, F221–F227, F229, F231, F232, F235, F238–F252, F254–F264, F266–F270, F272, F274, F275, F277–F290, F292–F310, F312, F314–F326, F328, F329, F333–F345, F347–F349 |
 | `prefs` | 6: F168–F170, F177, F306, F307 |
 | `progressMode` | 5: F028–F031, F301 |
 | `quiz` | 3: F335–F337 |
@@ -450,7 +450,7 @@ Caption on the board: Then the title page, full screen
 **Fixture.**
 
 ```json
-{"id": "F004", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}], "place": {"front": "last"}}}
+{"id": "F004", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
 ```
 
 <a id="title"></a>
@@ -785,7 +785,7 @@ Caption on the board: Title page
 **Fixture.**
 
 ```json
-{"id": "F009", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}], "place": {"front": "last"}}}
+{"id": "F009", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
 ```
 
 <a id="f010"></a>
@@ -843,7 +843,7 @@ Caption on the board: Structure
 **Fixture.**
 
 ```json
-{"id": "F010", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}], "place": {"front": "last"}}}
+{"id": "F010", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}]}}
 ```
 - A first opening: the book starts on the title page, and one page turn forward brings the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.
 - Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it.
@@ -901,7 +901,7 @@ Caption on the board: People and ideas
 **Fixture.**
 
 ```json
-{"id": "F011", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}], "place": {"front": "last"}}}
+{"id": "F011", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}]}}
 ```
 - A first opening: the book starts on the title page, and two page turns forward bring the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.
 - Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it.
@@ -955,7 +955,7 @@ Caption on the board: People and ideas, continued
 **Fixture.**
 
 ```json
-{"id": "F012", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}], "place": {"front": "last"}}}
+{"id": "F012", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}, {"do": "key", "key": "ArrowRight"}]}}
 ```
 - A first opening: the book starts on the title page, and three page turns forward bring the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.
 - Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it.
@@ -4503,7 +4503,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F072", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}], "marks": [{"paragraph": 2, "from": 249, "to": 272, "kind": "highlight", "anchor": "fixed in ocean reveries", "color": "gold", "id": "m1"}, {"paragraph": 2, "from": 274, "to": 305, "kind": "highlight", "anchor": "Some leaning against the spiles", "color": "rose", "id": "m2"}, {"paragraph": 2, "from": 475, "to": 599, "kind": "highlight", "anchor": "But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks.", "color": "sage", "id": "m3"}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}}}
+{"id": "F072", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}], "marks": [{"paragraph": 2, "from": 618, "to": 644, "kind": "highlight", "anchor": "Are the green fields gone?", "color": "gold", "id": "m1"}, {"paragraph": 2, "from": 645, "to": 663, "kind": "highlight", "anchor": "What do they here?", "color": "rose", "id": "m2"}, {"paragraph": 2, "from": 475, "to": 599, "kind": "highlight", "anchor": "But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks.", "color": "sage", "id": "m3"}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}}}
 ```
 
 <a id="f073"></a>
@@ -4555,7 +4555,7 @@ Caption on the board: Phone, Dark
 **Fixture.**
 
 ```json
-{"id": "F073", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "dark", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": [{"paragraph": 2, "from": 249, "to": 272, "kind": "highlight", "anchor": "fixed in ocean reveries", "color": "gold", "id": "m1"}, {"paragraph": 2, "from": 274, "to": 305, "kind": "highlight", "anchor": "Some leaning against the spiles", "color": "rose", "id": "m2"}, {"paragraph": 2, "from": 475, "to": 599, "kind": "highlight", "anchor": "But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks.", "color": "sage", "id": "m3"}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}}}
+{"id": "F073", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "dark", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": [{"paragraph": 2, "from": 618, "to": 644, "kind": "highlight", "anchor": "Are the green fields gone?", "color": "gold", "id": "m1"}, {"paragraph": 2, "from": 645, "to": 663, "kind": "highlight", "anchor": "What do they here?", "color": "rose", "id": "m2"}, {"paragraph": 2, "from": 475, "to": 599, "kind": "highlight", "anchor": "But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks.", "color": "sage", "id": "m3"}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}}}
 ```
 
 <a id="f074"></a>
