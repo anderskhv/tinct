@@ -192,6 +192,9 @@ export default defineConfig(({ mode, command }) => {
       generateBundle(_options, bundle) {
         if (command !== 'build') return
         const list = readerWarmList(bundle as unknown as Record<string, WarmChunk>, fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8'))
+        // The reader's head script first: it blocks the reader's first frame (the book opening's too), and it is not in
+        // the bundle's graph (speed pass, 10 Dec 2026: a cold fetch of it cost a round trip after the tap).
+        list.files.unshift(`/${readerBoot().fileName}`)
         this.emitFile({ type: 'asset', fileName: 'lab/reader-warm.json', source: JSON.stringify(list) })
       },
     },
