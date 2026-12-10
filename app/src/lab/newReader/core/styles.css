@@ -901,12 +901,16 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 [data-new-reader="1"] .nr-leaf.is-left { clip-path: var(--nr-page-clip-left, none); }
 [data-new-reader="1"] .nr-leaf.is-right { clip-path: var(--nr-page-clip-right, none); }
 [data-new-reader="1"] .nr-leaf-inner { position: absolute; }
-[data-new-reader="1"] .nr-leaf-shade { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; }
-/* PROTOTYPE (nr/page-turn-realism): the curled leaf of NrLeafCurl, variants A, B, C. */
-[data-new-reader="1"] .nr-strip-dark,
+/* The turning leaf (NrLeafCurl): strips of the leaf, each its own clip of the page copy, with its light and shade. A
+   strip is contained (its copy lays out nothing outside it) and hides its back, so the old page shows on the front
+   and the new page on the back. */
+[data-new-reader="1"] .nr-strip { backface-visibility: hidden; contain: strict; clip-path: none; }
 [data-new-reader="1"] .nr-strip-light { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; }
-[data-new-reader="1"] .nr-strip-dark { background: #000; }
-[data-new-reader="1"] .nr-strip-light { background: #fffaf0; }
+/* The soft shadow on the page beneath the leaf, cut to that page. */
+[data-new-reader="1"] .nr-curl-shadow-clip { position: absolute; overflow: hidden; pointer-events: none; }
+[data-new-reader="1"] .nr-curl-shadow { position: absolute; top: 0; height: 100%; width: 360px; opacity: 0; }
+[data-new-reader="1"] .nr-curl-shadow.is-right { left: 0; transform-origin: 0 50%; background: linear-gradient(90deg, rgba(0,0,0,.9) 0, rgba(0,0,0,.42) 22%, rgba(0,0,0,.12) 55%, rgba(0,0,0,0) 100%); }
+[data-new-reader="1"] .nr-curl-shadow.is-left { right: 0; transform-origin: 100% 50%; background: linear-gradient(270deg, rgba(0,0,0,.9) 0, rgba(0,0,0,.42) 22%, rgba(0,0,0,.12) 55%, rgba(0,0,0,0) 100%); }
 
 /* ── The desktop panel shell (NrPanelShell; rules 9.2, 9.2b; measurements.md § 2 "The join") ───────────────────── */
 

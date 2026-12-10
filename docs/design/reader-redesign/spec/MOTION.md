@@ -144,22 +144,28 @@ Reduced motion: no veil (`app/src/lab/labLeaveForLibrary.ts:28-29`).
 
 ### M-06 — The page turn on the spread
 
-Frames: F023 turn-plain (ordinary turn, mid-way), F238 end-s-book-turn (the same turn during audio), F305 a11y-motion-sp (reduced motion). Demo: "M-06".
+Frames: F023 turn-plain (ordinary turn, mid-way; drawn with the earlier flat turn, its leaf box follows the ruling below), F238 end-s-book-turn (the same turn during audio), F305 a11y-motion-sp (reduced motion). Demo: "M-06".
 Applies to: two-page spread on desktop, tablet lying flat, and Compare. There is **one** turn. Audio, keyboard, click and swipe all play this same motion (DESIGN-RULES 5.7).
 Trigger: next / previous page (INTERACTION R-011 to R-031). Source: `audio`.
 
-Forward turn, total `600 ms`:
+Owner ruling 10 Dec 2026 ("also wonder if we could make page turns slightly more realistic?"; he chose variant C of the review, branch `nr/page-turn-realism`). It was: two flat halves of `300 ms` each, leaf A (the old page) `scaleX(1 → 0)` to the spine, then leaf B (the new page) `scaleX(0 → 1)` from it, each with a flat shade. Implementation: `app/src/lab/newReader/core/NrLeafCurl.ts`.
+
+Forward turn, total `620 ms`. One leaf turns over the spine through 180°: its front is a copy of the old right page, its back a copy of the new left page (`backface-visibility: hidden`). The layer has `perspective: 8000px`, its origin on the spine at the page's mid-height.
 
 | Time (ms) | What moves | From → to | Easing |
 |---|---|---|---|
 | 0 | The new spread is put in place underneath. A copy of the old left page is held on top of the new left page | — | — |
-| 0 – 300 | Leaf A: a copy of the old right page, `transform-origin: 0 50%` (the spine) | `scaleX(1)` → `scaleX(0)` | `turn` |
-| 0 – 300 | Shade on leaf A, `linear-gradient(90deg, rgba(0,0,0,.35), rgba(0,0,0,.12))` | `opacity 0` → `1` | `turn` |
-| 300 – 600 | Leaf B: a copy of the new left page, `transform-origin: 100% 50%` (the spine) | `scaleX(0)` → `scaleX(1)` | `turn` |
-| 300 – 600 | Shade on leaf B, `linear-gradient(270deg, rgba(0,0,0,.35), rgba(0,0,0,.10))` | `opacity 1` → `0` | `turn` |
-| 600 | The held copy and both leaves are removed | — | — |
+| 0 – 558 | The text panel (the page between its inner and outer margin, one rigid strip; it holds the only copy of the text) | `rotateY(0)` → `rotateY(-180deg)` about the spine, lands at 90 % | `lift` `cubic-bezier(.52,0,.36,1)` over 0 – 558 |
+| 0 – 558 | The margin strips: the inner margin (50/676 of the page) and the outer margin in two halves (74/676) | turn with the panel, each joined to the strip before it, rotated by `bend × c` more: `c` is −0.35 (inner margin), 0.55 and 1 (outer halves). `bend` = `26° × sin(2π u^0.82)`, `u` = time / 558: the fore-edge leads while the leaf lifts and trails as it falls; the root rises out of the gutter on a curve | as the panel |
+| 558 – 620 | The fore-edge (the outer strips) | settles: `bend` = `−4° × sin(π (t − 558)/62)`, it rises a hair once and lands | linear |
+| 0 – 620 | Light and shade on each strip (black and warm white `#fffaf0` overlays, `opacity` only) | from each strip's angle to the lamp at the upper left (rule 5.1): up to `.24` shade, `.10` light; at each joint the two strips agree, so the curve shades without bands | follows the geometry |
+| 0 – ~300 | The shadow on the page the leaf leaves (the new right page), a band `360px` wide beside the leaf's far edge | `opacity 0 → .20 → 0` while the panel goes 0° → 95°, spreading as the leaf rises | follows the geometry |
+| ~330 – 558 | The shadow on the page it comes down on (the held left page), beside the leaf's edge | `opacity 0 → .17 → 0` while the panel goes 100° → 180°, gone as it lands | follows the geometry |
+| 620 | The held copy and the leaf are removed | — | — |
 
-Backward turn: the mirror image (designer default; `audio` only turns forward). Hold the old right page. Leaf A is the old left page folding to the spine (`transform-origin: 100% 50%`, shade `270deg`). Leaf B is the new right page unfolding from it (`transform-origin: 0 50%`, shade `90deg`).
+Every part is a Web Animation of `transform` or `opacity`, sampled from one geometry (21 keyframes, linear between them), all the same length, so a still can be taken at any share of it. A shade or light that never shows is not made. While it stands up the leaf reaches up to about `30px` beyond the book's head and tail (perspective); the owner accepted it ("didnt notice that bothering moment").
+
+Backward turn: the mirror image. Hold the old right page; the leaf is the old left page with the new right page on its back, turning over the spine to the right. The light still comes from the upper left, so the leaf darkens as it lifts and brightens as it falls.
 
 Not animated: the cloth, the room, the header, the foot, margin numbers outside the leaves. Running heads and folios are part of their page and turn with it.
 Cards: an open card closes at once (`0 ms`) when a turn starts.

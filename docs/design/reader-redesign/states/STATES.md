@@ -1626,7 +1626,7 @@ Caption on the board: The leaf turns (audio uses the same turn)
 **Fixture.**
 
 ```json
-{"id": "F023", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.66}, "steps": [{"do": "key", "key": "ArrowRight"}], "header": "quiet", "pagination": {"folio": 4}}}
+{"id": "F023", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.432}, "steps": [{"do": "key", "key": "ArrowRight"}], "header": "quiet", "pagination": {"folio": 4}}}
 ```
 
 <a id="f024"></a>
@@ -15750,7 +15750,7 @@ Caption on the board: The leaf turns
 **Fixture.**
 
 ```json
-{"id": "F238", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.66}, "audio": {"status": "playing", "time": 250, "duration": 852, "speed": 1, "at": {"paragraph": 5, "word": 24}}, "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 4}}}
+{"id": "F238", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.432}, "audio": {"status": "playing", "time": 250, "duration": 852, "speed": 1, "at": {"paragraph": 5, "word": 24}}, "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 4}}}
 ```
 
 <a id="f239"></a>
