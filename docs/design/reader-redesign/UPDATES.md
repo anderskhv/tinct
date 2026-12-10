@@ -14,6 +14,18 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
+## Update 11 — 10 December 2026 — read-through fixes: the margin cards, Dark notes, sentence case
+
+**What changed.** Fixes from the production read-through (READ-THROUGH.md in progress/acceptance on the branch nr/acceptance-readthrough, PR #1037, bugs 1, 3, 12, 13, 16 and 18). No frame's picture is redrawn; the assertions below follow the build.
+- Rule 2.6 and 11.6: the note card's Ask reads "⁂ Ask", in sentence case as the selection bar has it (it was kept in lower case after F079). Assertions: F077, F078, F079, F081, F083, F084, F296 (the tool and the tools row).
+- Rule 2.6: contents search sets its labels in sentence case with no letter-spacing ("All", "Book", "Chats", "Chapter titles", "In the text", "Go to", "Verses in Proverbs 28", the place line, "Show more"). Assertions: F128–F133, F313, F314 (`text`, `font-variant-caps: normal`, `text-transform: none`).
+- Tokens: `--nr-note-mine-label` is #7a5c17 (Light #6e5315; was #8a6a1f), so "Note" in the notes column meets WCAG AA on the margin room in Book, Light and White. The notes column's colours are the theme tokens (`--nr-note-margin`, `--nr-note-label`, `--nr-note-ai`, `--nr-ink-note`, `--nr-note-mine`, `--nr-note-mine-label`): in Dark the reader's own note was drawn in Book's ink on the dark room.
+- The AI card in the notes column stands above production's margin rail, and a note it covers steps aside (bug 1). The ribbon's chapter name gives way last (bug 16). On a chapter turn on the spread the bar and the foot keep the spread on screen until the leaf comes down (bug 18).
+
+**Check.** `app/scripts/check-new-reader-margin-cards.mjs` (in the `new-reader` job).
+
+---
+
 ## Update 10 — 10 December 2026 — owner approval: 23 pictures from today's build, F054 structural
 
 **What changed.** Owner approval, Anders, 10 Dec 2026, relayed by the coordinator after Anders reviewed side-by-side sheets of the 21 frames of `QUESTIONS.md` Q-ACC-01 (design beside build): "Yes. ... anything related to new design just go". The reference pictures of F039, F040, F041, F043, F045, F046, F050, F052, F053, F054, F101, F223, F226, F227, F234, F237, F245, F247, F266, F302 and F303 are replaced whole by `compare.cjs --snapshot` of the built reader (round 2 on main, `b7e8c4b6cd`, with updates 8 and 9), and F054 becomes `structural`, as every other spread frame has been since #1006 (`build/COMPARE.md` § 5, the structural table). F233 and F236, the two margin-reader frames whose fixtures update 9 corrected and which were not on the sheets, fail on pixels for the same rulings (the margin reader's wider text, the bar of owner round 1) and are replaced under the same approval ("anything related to new design"); the owner may want to look at those two.

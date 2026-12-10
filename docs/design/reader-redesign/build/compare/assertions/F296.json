@@ -25,7 +25,7 @@
     {"name": "tool B", "selector": "[data-testid=\"nr-note-tool\"][data-tool=\"bold\"]", "text": "B"},
     {"name": "tool I", "selector": "[data-testid=\"nr-note-tool\"][data-tool=\"italic\"]", "text": "I"},
     {"name": "tool list", "selector": "[data-testid=\"nr-note-tool\"][data-tool=\"list\"]", "text": "•"},
-    {"name": "tool ask", "selector": "[data-testid=\"nr-note-tool\"][data-tool=\"ask\"]", "text": "⁂ ask", "domText": "⁂ Ask"},
+    {"name": "tool ask", "selector": "[data-testid=\"nr-note-tool\"][data-tool=\"ask\"]", "text": "⁂ Ask", "domText": "⁂ Ask"},
     {"name": "book text face and size (rule 2.1, 2.9) [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-text\"]", "style": {"font-family~": "EB Garamond", "font-size": "21.45px"}},
     {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
     {"name": "the header is as high as the token says", "selector": "[data-testid=\"nr-header\"]", "style": {"height": "token:nr-header-h"}},

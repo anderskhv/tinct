@@ -46,7 +46,7 @@
   /* Colour: notes */
   --nr-note-ai: #9fb0b6;
   --nr-note-mine: #a67c12;
-  --nr-note-mine-label: #8a6a1f;
+  --nr-note-mine-label: #7a5c17;  /* WCAG AA on the margin room (read-through 10 Dec 2026, bug 3; was #8a6a1f) */
   --nr-note-mine-rule: #e0b437;
   --nr-note-entry-rule: #c9a64a;
   --nr-note-ai-underline: rgba(122,146,154,.45);
@@ -289,6 +289,7 @@
   /* The top bar and every panel it opens: one tinted surface with a drawn edge (owner ruling 9 Dec 2026, owner round 1; DESIGN-RULES.md 9.2a, 9.2c) */
   --nr-bar: #e2dccf;
   --nr-ink: #14110d;
+  --nr-note-mine-label: #6e5315;  /* WCAG AA on this theme's darker margin room (read-through 10 Dec 2026, bug 3) */
   --nr-meta: #635b50;
   --nr-chrome: #4a443a;
   --nr-chrome-dim: #a59c88;  /* (designer default) */

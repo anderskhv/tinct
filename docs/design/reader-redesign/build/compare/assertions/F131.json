@@ -262,7 +262,7 @@
     "aria-pressed": "false"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
@@ -271,34 +271,34 @@
    }
   },
   {
-   "name": "scope \"Book\" [owner ruling 10 Dec 2026]",
+   "name": "scope \"Book\" [owner ruling 10 Dec 2026] [read-through 10 Dec 2026, bug 18: sentence case, rule 2.6]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"book\"]",
    "text": "Book",
    "attrs": {
     "aria-pressed": "false"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 615,
+    "x": 604.5,
     "y": 105
    }
   },
   {
-   "name": "scope \"Chats\" [owner ruling 10 Dec 2026]",
+   "name": "scope \"Chats\" [owner ruling 10 Dec 2026] [read-through 10 Dec 2026, bug 18: sentence case, rule 2.6]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]",
    "text": "Chats",
    "attrs": {
     "aria-pressed": "true"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-ink"
    },
    "box": {
-    "x": 666.8,
+    "x": 646.9,
     "y": 105
    }
   },
@@ -379,6 +379,15 @@
     40
    ],
    "reason": "rule 9.1: one header in every state; the play, Aa and t controls stand where F017 puts them (S1), the panel frames draw them up to 13.5px further left (QUESTIONS Q-S2-03)"
+  },
+  {
+   "rect": [
+    562,
+    96,
+    180,
+    30
+   ],
+   "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): contents search labels in sentence case with no letter-spacing; the picture draws them in small capitals"
   }
  ]
 }

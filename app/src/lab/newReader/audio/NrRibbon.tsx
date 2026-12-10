@@ -133,7 +133,7 @@ export function NrRibbon(props: NrRibbonProps) {
   if ((props.layout === 'margin' || props.layout === 'sideways') && props.sheetBox) { place.left = props.sheetBox.left - 6; place.width = props.sheetBox.width + 6 }
 
   const label = <span className="nr-ribbon-label" data-testid="nr-ribbon-label">
-    {props.narration}<span className="nr-ribbon-gap"> </span><i className="nr-ribbon-dot">·</i><span className="nr-ribbon-gap"> </span><span className="nr-ribbon-chapter">{props.chapter}</span>
+    <span className="nr-ribbon-kind">{props.narration}<span className="nr-ribbon-gap"> </span><i className="nr-ribbon-dot">·</i></span><span className="nr-ribbon-gap"> </span><span className="nr-ribbon-chapter">{props.chapter}</span>
   </span>
   const track = <span className="nr-ribbon-track" role="slider" tabIndex={0}
     aria-label={t('foot.chapterPosition')} aria-valuemin={props.slider.min} aria-valuemax={props.slider.max} aria-valuenow={props.slider.now}

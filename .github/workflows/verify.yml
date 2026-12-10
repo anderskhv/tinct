@@ -625,6 +625,11 @@ jobs:
       - name: S4 a typed Ask lands in the margin (F103; spread, margin reader)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-ask-margin.mjs
+      # Production read-through, 10 Dec 2026 (bugs 1 and 3): the Explain card's × in the notes column takes its click,
+      # no empty note is ever saved by a margin click, and every text in the margin meets WCAG AA in all four themes.
+      - name: Margin reader cards (the card's ×, empty notes, a covered note, contrast in four themes)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-margin-cards.mjs
       - name: Own books' whole-book primer (EPUB, pasted text, PDF; made through the stubbed primer route, kept, reopened)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-own-book-primer.mjs
