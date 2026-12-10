@@ -625,15 +625,13 @@ html.keyboard-nav .conj :is(.conj-big,.conj-th):focus-visible{outline:2px solid 
 }
 @media(prefers-reduced-motion:reduce){.conj-big,.conj-th{transition:none}.conj-big:hover{transform:none}}
 html[data-eink="true"] .conj-big img{box-shadow:none}
-/* The page's crawlable footer (SEO, 1 Dec 2026): three quiet link groups at the very bottom, below the shelves. */
+/* The page's footer: one quiet row of five links at the very bottom, below the shelves (Anders, 10 Dec 2026). */
 .site-footer{display:flex;flex-wrap:wrap;gap:20px 56px;border-top:1px solid var(--line);margin-top:24px;padding:28px max(28px,2.5vw) max(40px,env(safe-area-inset-bottom));font:var(--tui-text-sm,13px)/1.4 var(--tui-font-ui,system-ui,sans-serif);color:var(--muted)}
-.site-footer nav{display:block}.site-footer ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.site-footer nav{display:block}.site-footer ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 28px}
 .site-footer a{display:inline-block;padding:5px 0;color:inherit;text-decoration:none}.site-footer a:hover,.site-footer a:focus-visible{color:var(--cream);text-decoration:underline;text-underline-offset:3px}
-@media(max-width:699px){.site-footer{padding-left:20px;padding-right:20px;gap:16px 32px}.site-footer nav{flex:1 1 140px}}
+@media(max-width:699px){.site-footer{padding-left:20px;padding-right:20px}.site-footer ul{gap:2px 20px}}
 
-/* SEO Week 1 (10 Dec 2026): the home page's h1 over the featured book, shelf covers as links, the footer's book list. */
+/* SEO Week 1 (10 Dec 2026): the home page's h1 over the featured book, and shelf covers as links. */
 .hero-copy .home-h1{margin:0 0 14px;font:500 15px/1.35 var(--tui-font-ui,system-ui,-apple-system,'Segoe UI',sans-serif);color:var(--muted);letter-spacing:0}
 @media(max-width:699px){.hero-copy .home-h1{font-size:13px;margin-bottom:8px}}
 a.book-card.cover-button{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.site-footer-books{flex:1 1 100%}.site-footer-books summary{cursor:pointer;padding:5px 0;width:max-content}
-.site-footer-books ul{display:block;columns:4 180px;column-gap:32px;margin-top:8px}.site-footer-books li{break-inside:avoid}

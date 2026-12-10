@@ -1096,22 +1096,6 @@ function buildBookMeta(books) {
   }
   lines.push('}')
   lines.push('')
-  // The home page's crawlable links (SEO Week 1, 10 Dec 2026): its covers are drawn by the library's script, so the
-  // Worker adds plain links to the indexable shelf hubs and to every listed book's page to the page's footer.
-  const { shelves, houses } = libraryTaxonomy()
-  const hubs = loadChapterManifest().hubs
-  const shelfLinks = houses.flatMap(house => house.shelves)
-    .filter((id, at, all) => all.indexOf(id) === at && hubs[id] === true && shelves[id] && fs.existsSync(path.join(READ_DIR, 'shelf', `${id}.html`)))
-    .map(id => [id, shelves[id].title])
-  const bookLinks = listedBooks(books).filter(b => b.title)
-    .map(b => [b.id, b.title])
-    .sort((a, b) => a[1].replace(/^(?:The|A|An) /, '').localeCompare(b[1].replace(/^(?:The|A|An) /, ''), 'en'))
-  lines.push('/** The indexable shelf hubs, in the library\'s order: [shelf id, shelf title]. */')
-  lines.push(`export const HOME_SHELF_LINKS: ReadonlyArray<readonly [string, string]> = ${JSON.stringify(shelfLinks)}`)
-  lines.push('')
-  lines.push('/** Every listed book\'s page (/read/{id}), by title: [book id, title]. */')
-  lines.push(`export const HOME_BOOK_LINKS: ReadonlyArray<readonly [string, string]> = ${JSON.stringify(bookLinks)}`)
-  lines.push('')
   return lines.join('\n')
 }
 

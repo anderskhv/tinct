@@ -1,6 +1,6 @@
 import { LIBRARY_ENTRY_PATH } from './libraryTwoRelease'
 import { TEMPORARY_EDITION_HOLDS, editionHold, isBookTemporarilyHeld, TEMPORARY_HOLD_NOTICE } from '../../data/editionAvailability'
-import { GENERATED_BOOK_META, HOME_BOOK_LINKS, HOME_SHELF_LINKS, type BookMetaEntry } from '../../data/bookMetaGenerated'
+import { GENERATED_BOOK_META, type BookMetaEntry } from '../../data/bookMetaGenerated'
 import { isLabPath, legacyLabPageRedirect } from '../../lab/labRoute'
 import { htmlEscape } from '../lib/html'
 import { jsonLd } from '../../seo/structuredData'
@@ -94,14 +94,6 @@ export const HOME_JSON_LD = jsonLd({
     },
   ],
 })
-
-/**
- * Plain links on the home page (SEO Week 1, 10 Dec 2026): its covers are drawn by the library's script, so a crawler
- * reading the HTML finds no book there. The footer lists the indexable shelf hubs and, folded, every book's page
- * (bookMetaGenerated.ts, from scripts/generate-sitemap.cjs).
- */
-export const HOME_LINKS_HTML = `<nav aria-label="Shelves"><ul>${HOME_SHELF_LINKS.map(([id, title]) => `<li><a href="/read/shelf/${id}">${htmlEscape(title)}</a></li>`).join('')}</ul></nav>`
-  + `<nav class="site-footer-books" aria-label="All books"><details><summary>All books</summary><ul>${HOME_BOOK_LINKS.map(([id, title]) => `<li><a href="/read/${id}">${htmlEscape(title)}</a></li>`).join('')}</ul></details></nav>`
 
 // The shared link preview for every page that is not a book (option 6, Anders 25 Nov 2026); made by scripts/seo/generate-og-image.cjs.
 const BRAND_IMAGE = 'https://tinct.app/brand/20261125/share-tinct-1200x630.jpg'
@@ -734,7 +726,6 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
           .replace(/<h1 id="hero-title">([^<]*)<\/h1>/, '<h2 id="hero-title">$1</h2>')
           .replace('<div class="hero-copy">', `<div class="hero-copy"><h1 class="home-h1">${HOME_H1}</h1>`)
           // Plain links to the shelf hubs and every book's page, at the end of the footer.
-          .replace('</footer></main>', `${HOME_LINKS_HTML}</footer></main>`)
           .replace('</head>', `<script type="application/ld+json">${HOME_JSON_LD}</script><meta name="description" content="${homeDescription}"><link rel="canonical" href="https://tinct.app/"><meta property="og:title" content="${homeTitle}"><meta property="og:description" content="${homeDescription}"><meta property="og:url" content="https://tinct.app/"><meta property="og:type" content="website"><meta property="og:site_name" content="Tinct"><meta property="og:image" content="https://tinct.app/brand/20261125/share-tinct-1200x630.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${homeTitle}"><meta name="twitter:description" content="${homeDescription}"><meta name="twitter:image" content="https://tinct.app/brand/20261125/share-tinct-1200x630.jpg"></head>`)
         const response = new Response(html == null ? null : brandedHtml(html, url.searchParams.get('book') || undefined, true), home)
         response.headers.delete('X-Robots-Tag')

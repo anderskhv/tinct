@@ -22,17 +22,14 @@ describe('the home page (/, the library)', () => {
     expect(read('public/lab/library_2/add-to-tinct.js')).toMatch(/export function syncSearchAddFile\(link\)\{\s*if\(!link\)return;\s*link\.href=ADD_FILE_PAGE;/)
   })
 
-  it('ends with a footer of absolute links, below the shelves', () => {
+  it('ends with a footer of five absolute links, below the shelves', () => {
     const footer = home.match(/<footer class="site-footer"[\s\S]*?<\/footer>/)![0]
     expect(home.indexOf('<div id="shelves"></div>')).toBeLessThan(home.indexOf(footer))
     expect(home.indexOf(footer)).toBeLessThan(home.indexOf('</main>'))
-    expect(hrefs(footer)).toEqual([
-      '/read/', '/modern-english', '/shakespeare', '/nudansk', '/byob', '/about',
-      '/read/hamlet', '/read/odyssey', '/read/pride-and-prejudice', '/read/crime-and-punishment', '/read/meditations', '/read/frankenstein', '/read/moby-dick', '/read/the-prince',
-      '/credits', '/privacy', '/terms', '/copyright', 'mailto:contact@tinct.app',
-    ])
+    // Five links only (Anders, 10 Dec 2026).
+    expect(hrefs(footer)).toEqual(['/credits', '/privacy', '/terms', '/copyright', '/about'])
     // Under <base href="/lab/library_2/">, a relative link would point into the asset folder.
-    for (const href of hrefs(footer)) expect(href, href).toMatch(/^(?:\/|mailto:)/)
+    for (const href of hrefs(footer)) expect(href, href).toMatch(/^\//)
     expect(read('public/lab/library_2/styles.css')).toContain('.site-footer{')
   })
 })
