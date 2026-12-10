@@ -6,14 +6,14 @@ Design only. Nothing here changes production code. When the owner approves it, t
 
 | Item | State |
 |---|---|
-| iPhone Duo side rail, before vs after (`mockups/rail-before-after.png`) | Waiting for the owner's decision |
+| iPhone Duo side rail, before vs after (`mockups/rail-before-after.png`) | Approved 10 December 2026 with one rail on both screens: ← library, edition, Aa, ⁂ chat, ▶, t |
 | Everything else in the brief | Not started; plan agreed 10 December 2026 |
 
 ## Owner rulings so far (10 December 2026)
 
 - Layouts are chosen by available space, not by device. This is design only for now.
 - Sleep timer: native apps only; not added to the web reader for now.
-- Side rail on iPhone Duo: decided after the before/after mock-up.
+- Side rail on iPhone Duo: yes, the same rail on the closed and the opened screen, carrying ← library, edition (closed-book icon), Aa, ⁂ chat, ▶ and t. Chat stays in the t menu too. The chapter running head opens contents.
 
 ## Sources
 

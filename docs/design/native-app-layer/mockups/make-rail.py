@@ -14,6 +14,14 @@ PLAY = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><pat
 BACK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'
 T = '<span class="tt">t</span>'
 AA = '<span class="aa">Aa</span>'
+BOOK = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 4.5h11.5v15H6a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 6 4.5z"/><path d="M4.5 16.5A1.5 1.5 0 0 1 6 15h11.5M8.5 4.5v10.5"/></svg>'
+CHAT = '<span class="ast">⁂</span>'
+def rail_items(dark):
+    return (f'<div class="rail{" dk" if dark else ""}">'
+            f'<span class="ri" title="Back to the library">{BACK}</span><i class="gap"></i>'
+            f'<span class="ri" title="Edition">{BOOK}</span><span class="ri" title="Appearance">{AA}</span><i class="gap"></i>'
+            f'<span class="ri" title="Chat">{CHAT}</span><span class="ri" title="Listen">{PLAY}</span><i class="gap"></i>'
+            f'<span class="ri" title="Tinct menu">{T}</span></div>')
 BATT = '<svg width="22" height="11" viewBox="0 0 22 11"><rect x=".5" y=".5" width="18" height="10" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="13" height="7" rx="1.6" fill="currentColor"/><rect x="19.6" y="3.5" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".5"/></svg>'
 
 def sysstrip(x, w, h, dark=False):
@@ -34,7 +42,7 @@ def outer(after):
     else:
         RW = 56
         s.append(sysstrip(OW - RW, RW, OH))
-        s.append(f'<div class="rail" style="left:{OW - RW}px;width:{RW}px;top:150px">{PLAY}{T}</div>')
+        s.append(f'<div class="railbox" style="left:{OW - RW}px;width:{RW}px;top:104px">{rail_items(False)}</div>')
         cw = OW - RW
         s.append(f'<div class="rhd" style="left:0;width:{cw}px;top:20px">Moby-Dick · 1 · Loomings <span class="cv">∨</span></div>')
         top, lines = 48, 20
@@ -60,11 +68,11 @@ def spread(after):
     else:
         RW = 56
         s.append(sysstrip(IW - RW, RW, IH, dark=True))
-        s.append(f'<div class="rail dk" style="left:{IW - RW}px;width:{RW}px;top:120px">{BACK}{PLAY}{AA}{T}</div>')
+        s.append(f'<div class="railbox" style="left:{IW - RW}px;width:{RW}px;top:104px">{rail_items(True)}</div>')
         pw, ph, top = 405, 604, 18
         cx = FOLD
         lines = 18
-        rhl, rhr = 'MOBY-DICK · ORIGINAL 1851 <span class="cv">∨</span>', '1 · LOOMINGS <span class="cv">∨</span>'
+        rhl, rhr = 'MOBY-DICK', '1 · LOOMINGS <span class="cv">∨</span>'
     bx = cx - pw
     s.append(f'<div class="cloth" style="left:{bx - 7}px;top:{top - 7}px;width:{2 * pw + 14}px;height:{ph + 14}px"></div>')
     out, inn = 44, 32
@@ -111,7 +119,12 @@ h1{{font:500 30px 'EB Garamond',serif;margin:0 0 6px;color:#f2ecdb}}
 .room{{background:#1c1d19}}
 .sys{{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:16px;font:600 12px var(--ui);z-index:3}}
 .sys .cam{{width:13px;height:13px;border-radius:50%;background:#0c0c0b;box-shadow:0 0 0 2px #26261f;margin-bottom:6px}}
-.rail{{position:absolute;display:flex;flex-direction:column;align-items:center;gap:30px;color:var(--ink);z-index:3}}
+.railbox{{position:absolute;z-index:3}}
+.rail{{display:flex;flex-direction:column;align-items:center;gap:22px;color:var(--ink)}}
+.rail .ri{{display:flex;height:22px;align-items:center;justify-content:center}}
+.rail .gap{{display:block;width:14px;height:1px;background:currentColor;opacity:.18;margin:-6px 0}}
+.rail .ast{{font:500 21px var(--serif);color:var(--acc);line-height:1}}
+.rail.dk .ast{{color:#8fb3c2}}
 .rail.dk{{color:#e8e2d2}}
 .tt{{font:500 21px var(--serif);line-height:1}}
 .aa{{font:600 16px var(--ui);line-height:1}}
@@ -153,13 +166,13 @@ h1{{font:500 30px 'EB Garamond',serif;margin:0 0 6px;color:#f2ecdb}}
 .legend i{{display:inline-block;width:18px;height:12px;border-left:1px dashed #d6bd7d;border-right:1px dashed #d6bd7d;vertical-align:-1px;margin-right:6px}}
 </style></head><body>
 <h1>iPhone Duo: Tinct's controls move to the side rail</h1>
-<p class="lede">Apple's rule for iPhone Duo is that toolbars sit on a vertical rail at the side, together with the clock, the camera and the Dynamic Island. This happens on the closed outer display and on the open inner display in landscape. Left: the redesign as its current rules would lay it out on this device. Right: the proposal. The controls and their order stay the same; only where they sit changes. iPhone Duo sizes are from Apple's screenshot specifications (outer 466×678 pt, inner 951×669 pt). The rail's width and side are assumed until we can test on the device.</p>
+<p class="lede">Apple's rule for iPhone Duo is that toolbars sit on a vertical rail at the side, together with the clock, the camera and the Dynamic Island. This happens on the closed outer display and on the open inner display in landscape. Left: the redesign as its current rules would lay it out on this device. Right: the proposal. Both screens get the same rail: ← library, edition, Aa, ⁂ chat, ▶ and the t menu. iPhone Duo sizes are from Apple's screenshot specifications (outer 466×678 pt, inner 951×669 pt). The rail's width and side are assumed until we can test on the device.</p>
 
 <div class="row">
   <div class="col"><div class="k">Closed · outer display · before</div>{dev(outer(False), OW, OH)}</div>
   {note('What happens today', ['The system already puts the clock and camera on the side. Tinct\'s own bar still takes a row at the top: title, chapter pill, ▶, t.', 'Controls sit in two places: system on the side, Tinct on top.', '<b>19 lines</b> on the page.'])}
   <div class="col"><div class="k after">Closed · outer display · after</div>{dev(outer(True), OW, OH)}</div>
-  {note('Proposal', ['▶ and t join the clock on the rail, in the bar\'s order, within thumb reach.', 'Book and chapter become a quiet running head. A tap opens contents, as the pill does today.', 'Same foot. <b>20 lines</b>: one more line, a few characters narrower.', 'The gain here is small. The real reason is the next row: the controls stay in the same place when the phone opens.'])}
+  {note('Proposal', ['<b>One rail, the same on both screens</b>, top to bottom: ← library · edition, Aa · ⁂ chat, ▶ · t.', 'Book and chapter become a quiet running head. A tap opens contents, as the pill does today.', 'Same foot. <b>20 lines</b>: one more line, a few characters narrower.', 'New on a phone-sized screen: ←, edition, Aa and chat. The phone keeps its top bar; only iPhone Duo gets the rail.'])}
 </div>
 
 <div class="row">
@@ -169,7 +182,7 @@ h1{{font:500 30px 'EB Garamond',serif;margin:0 0 6px;color:#f2ecdb}}
 <p class="legend"><i></i>where the screen folds (its width is assumed)</p>
 <div class="row">
   {note('What happens today', ['At 951 pt wide the current rules choose the desktop layout. The dark header takes 56 pt across the top.', 'The book is centred in the space left of the system strip, so <b>its spine sits 22 pt left of the real fold</b>: the printed gutter and the screen\'s crease don\'t line up. The first letters of every line on the right page sit in the fold (red mark: spine to fold), and the header\'s title runs across it.', '<b>16 lines</b> a page.'])}
-  {note('Proposal', ['←, ▶, Aa and t move to the rail, in the header\'s order. The header\'s words become the running heads: the edition with ∨ on the left page, the chapter with ∨ on the right. Each opens the panel it opens today.', 'The book is centred on the fold, so <b>the spine is the crease</b>. Nothing tappable sits in the fold.', 'No header row, so the pages are taller: <b>18 lines</b> a page, slightly narrower.'])}
+  {note('Proposal', ['<b>The same rail as the closed screen.</b> The header\'s controls move onto it: ← library, edition, Aa, ▶, t. ⁂ chat is new as a direct button; it stays in the t menu too.', 'The book title is the left running head. The chapter with ∨ is the right running head and opens contents, as the header\'s chapter line does today.', 'The book is centred on the fold, so <b>the spine is the crease</b>. Nothing tappable sits in the fold.', 'No header row, so the pages are taller: <b>18 lines</b> a page, slightly narrower.'])}
   {note('What stays the same', ['Every control, panel and gesture. The page turn, cards, ribbon and foot are unchanged.', 'iPad, desktop and ordinary phones are not affected. The rail appears only where the system puts its own controls on the side.', 'Opening the phone keeps the reader\'s place and the rail on the same edge.'])}
 </div>
 </body></html>'''
