@@ -12,7 +12,7 @@ const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:5197'
 let server
 if (!process.env.TEST_ORIGIN) {
   const hub=fs.readFileSync('dist/read/index.html','utf8')
-  const sitemap=fs.readFileSync('dist/sitemap.xml','utf8')
+  const sitemap=require('./lib/sitemapFiles.cjs').readSitemapXml('dist/sitemap.xml')
   for(const id of manifest.wholeBooks){
     assert.ok(!hub.includes('/read/'+id),id+' absent from static discovery')
     assert.ok(!sitemap.includes('/read/'+id),id+' absent from sitemap')

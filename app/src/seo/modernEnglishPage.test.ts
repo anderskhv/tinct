@@ -132,7 +132,7 @@ describe('the page', () => {
       expect(moved.status).toBe(301)
       expect(moved.headers.get('Location')).toBe('/modern-english')
     }
-    expect(readFileSync('public/sitemap.xml', 'utf8')).toContain('<loc>https://tinct.app/modern-english</loc>')
+    expect(readFileSync('public/sitemap-core.xml', 'utf8')).toContain('<loc>https://tinct.app/modern-english</loc>')
     expect(readFileSync('public/llms.txt', 'utf8')).toContain('https://tinct.app/modern-english')
     // robots.txt neither names nor blocks it.
     expect(readFileSync('public/robots.txt', 'utf8')).not.toContain('modern-english')
@@ -232,7 +232,7 @@ describe('the Danish page', () => {
       expect(moved.status).toBe(301)
       expect(moved.headers.get('Location')).toBe('/nudansk')
     }
-    expect(readFileSync('public/sitemap.xml', 'utf8')).toContain('<loc>https://tinct.app/nudansk</loc>')
+    expect(readFileSync('public/sitemap-core.xml', 'utf8')).toContain('<loc>https://tinct.app/nudansk</loc>')
     expect(readFileSync('scripts/generate-sitemap.cjs', 'utf8')).toContain('${ORIGIN}/nudansk')
     expect(readFileSync('public/llms.txt', 'utf8')).toContain('https://tinct.app/nudansk')
   })

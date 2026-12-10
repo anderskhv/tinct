@@ -11,7 +11,7 @@ async function bytes(path) {
 }
 let removed = 0
 // lab/addbook: the unlinked Add-a-book test page (about 9 MB of catalogue and PDF reader).
-for (const name of ['read', 'sitemap.xml', 'robots.txt', 'lab/addbook']) {
+for (const name of ['read', 'sitemap.xml', 'sitemap-core.xml', 'sitemap-priority.xml', 'sitemap-chapters.xml', 'sitemap-nudansk.xml', 'robots.txt', 'lab/addbook']) {
   const path = join(root, name)
   removed += await bytes(path)
   await rm(path, { recursive: true, force: true })
