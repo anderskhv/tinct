@@ -731,6 +731,8 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine .nr-margin-note-number { color: #a67c12; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine .nr-margin-note-label { color: #8a6a1f; font-style: normal; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine .nr-margin-note-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; }
+/* Dark: the reader's own note in the dark theme's ink; the Book theme's #2a251e all but vanished on the dark room. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-margin-note.is-mine { color: var(--nr-ink); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }
 [data-new-reader="1"][data-nr-margin-notes="1"] .lab[data-new-reader="1"] .source-margin-item.is-folded,
 [data-new-reader="1"][data-nr-margin-notes="1"] .lab[data-new-reader="1"] .source-margin-leaders { display: none; }

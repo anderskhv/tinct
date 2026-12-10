@@ -8989,7 +8989,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   } : nr && nrLayout === 'compare' && (!initialResolving || nrFinding) ? {
     // Compare (S7, rule 16.1; F323-F325): each page labelled with its edition in the running head's place, on every
     // page, and one folio, centred under the gutter.
-    left: { runningHead: nrCompareLabel(readerEditionKey), folio: labPageFolio(nrLeftFolio) },
+    left: { runningHead: nrCompareLabel(readerEditionKey), folio: labPageFolio(nrLeftFolio), folioAtGutter: true },
     right: { runningHead: nrCompareLabel(prefs.compareEdition), folio: null },
   } : nr && nrLayout === 'spread' && (!initialResolving || nrFinding) ? {
     left: { blank: nrChapterOneOnRight, runningHead: nrLeftHasHead ? null : nrBookTitle, folio: labPageFolio(nrLeftFolio) },

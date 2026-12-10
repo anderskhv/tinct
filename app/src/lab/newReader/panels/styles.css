@@ -148,6 +148,9 @@
 }
 [data-new-reader="1"] .nr-c-no { flex: 0 0 34px; font-variant-numeric: oldstyle-nums tabular-nums; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-c-tt { flex: 0 1 auto; min-width: 0; max-width: 74%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A long title ends in "…" on one line (F113, F126): the clipping is designed (data-audit="clip-ok" on .nr-c-tt and
+   .nr-bc-tt, COMPARE.md § 9). The title's own box is held to the row's room, so it never lies under the folio. */
+[data-new-reader="1"] .nr-c-tt > [data-testid="nr-contents-row-title"] { display: block; line-height: normal; overflow: hidden; text-overflow: ellipsis; }
 [data-new-reader="1"] .nr-c-fo { flex: 0 0 auto; font-size: .94em; font-variant-numeric: oldstyle-nums tabular-nums; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-c-ck { margin-left: 8px; font: 500 12.5px var(--nr-font-ui); color: var(--nr-tick); flex: none; }
 [data-new-reader="1"] .nr-c-row.is-read .nr-c-no { color: var(--nr-ink); }
@@ -276,7 +279,7 @@
 [data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-place { margin-top: 1px; font: 400 13.5px/1.3 var(--nr-font-ui); }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-tick { font-size: 17px; }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-library {
-  width: calc(100% + 44px); min-height: 52px; margin: 0 -22px; padding: 0 22px calc(env(safe-area-inset-bottom, 0px)); border-top-color: var(--nr-head-line);
+  width: 100%; min-height: 52px; margin: 0; padding: 0 0 calc(env(safe-area-inset-bottom, 0px)); border-top-color: var(--nr-head-line);
   font: 400 15.5px var(--nr-font-ui); color: var(--nr-ink);
 }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-arrow { letter-spacing: 0; opacity: 1; }
@@ -480,7 +483,9 @@
 [data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-title { font-size: 15px; }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-place { font-size: var(--nr-menu-type-small); }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-label { font-size: var(--nr-menu-type-small); }
-[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-library { width: calc(100% + 44px); min-height: var(--nr-menu-row-phone); margin: 0 -22px; padding: 0 22px env(safe-area-inset-bottom, 0px); font-size: var(--nr-menu-type); }
+/* Within the card's padding, not across it: the card's inner box cut the 22 px the row reached into each side, so its
+   line and words stand where they stood (COMPARE.md § 9). */
+[data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-library { width: 100%; min-height: var(--nr-menu-row-phone); margin: 0; padding: 0 0 env(safe-area-inset-bottom, 0px); font-size: var(--nr-menu-type); }
 
 /* Contents: its top row and its rows. No leader and no progress bar (owner ruling 10 Dec 2026, "remove both"): the
    current chapter has its teal rule, its title in bold and its %; a read chapter's title is greyed and keeps its ✓;

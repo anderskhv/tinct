@@ -158,8 +158,9 @@
 [data-new-reader="1"] .nr-bv-row.is-missing .nr-bv-label { color: var(--nr-meta); opacity: .7; }
 [data-new-reader="1"] .nr-bv-missing { margin-left: auto; font: italic 400 13.5px var(--nr-font-book); color: var(--nr-meta); white-space: nowrap; }
 [data-new-reader="1"] .nr-bv-missing + .nr-s-tick { margin-left: 12px; }
-/* On the phone a long name turns onto a second line rather than losing its end (F294). */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-bv-label { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+/* A long name turns onto a second line rather than losing its end: on the phone (F294), and on the desktop where a
+   missing-book line leaves it too little room ("King James Version (1611)" beside "Doesn't include this book", F293). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-bv-label { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-bv .nr-bv-row { padding-top: 9.25px; padding-bottom: 9.25px; }
 
 /* ── Compare: left page, right page, Cancel and Compare (the owner's ruling of 9 Dec 2026, mock D2) ── */

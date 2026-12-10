@@ -109,7 +109,8 @@ export function NrMoreList(props: NrMoreListProps) {
           <span className="nr-more-title" data-testid="nr-more-title">{t('bar.more')}</span>
           <button type="button" className="nr-close" data-testid="nr-close" aria-label={t('sheet.close')} onClick={props.onClose}>×</button>
         </div>
-        <div className="nr-more-quote" data-testid="nr-more-quote">“{quote.replace(/^[“"]+|[”"]+$/g, '')}”</div>
+        {/* Two lines, then "…" (F068): the clamp is designed (COMPARE.md § 9, data-audit). */}
+        <div className="nr-more-quote" data-testid="nr-more-quote" data-audit="clip-ok">“{quote.replace(/^[“"]+|[”"]+$/g, '')}”</div>
         <div role="menu" aria-label={t('bar.more')}>{groups}</div>
       </div>
     </>,
