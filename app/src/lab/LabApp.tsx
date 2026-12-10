@@ -1046,6 +1046,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const desktopUnitAnchorsRef = useRef(new Map<string, MarginSourceAnchor>())
   const desktopDraftsRef = useRef<Record<string, string>>({})
   const desktopNoteConversionRef = useRef(new Map<number, { highlightId?: string; created?: boolean; chapterNumber?: number; text: string }>())
+  // The new reader's Ask cards of this chapter (newReader/ai, R-101): a typed Ask about a passage is saved with its
+  // passage, as the margin's Ask is, once its answer is complete (Anders, 10 Dec 2026: "Ask should also land in the margin").
+  const nrAskCardsRef = useRef<Extract<PhoneCard, { kind: 'ask' }>[]>([])
   const [desktopOpenId, setDesktopOpenId] = useState<string | null>(null)
   // The new reader (newReader/marking, slice S3): the note card open on the spread (its mark and the page part it
   // opened from), and the quiet undo line after a removal (R-111).
@@ -7111,6 +7114,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       setDesktopOpenId(id); setDesktopContinuationId(id.startsWith('mc_') ? id : null)
       setDesktopLiveCards(current => [...current.filter(item => desktopCardId(item) !== id), card])
     }
+    if (nrAi && card.kind === 'ask') nrAskCardsRef.current = [...nrAskCardsRef.current.filter(item => item.openedAt !== card.openedAt), card]
     if (phoneCardRef.current) closePhoneCard()
     setChapterNotes(null)
     setSuperSheet(current => (current === 'catchup' ? null : current))
@@ -7162,7 +7166,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [marginPhone, chapterNotes, superSheet])
   // A new book or chapter closes the card, as it does a selection.
   useLayoutEffect(() => {
-    desktopDraftsRef.current = {}; desktopNoteConversionRef.current.clear(); desktopUnitAnchorsRef.current.clear(); desktopUnitPositionsRef.current.clear()
+    desktopDraftsRef.current = {}; desktopNoteConversionRef.current.clear(); nrAskCardsRef.current = []; desktopUnitAnchorsRef.current.clear(); desktopUnitPositionsRef.current.clear()
     setMarginUndo(null); setNotebookCard(null); setNotebookFlash(null); setDraft(''); setPhoneNote(''); setPhoneCard(null); setDesktopLiveCards([]); setDesktopOpenId(null); setDesktopContinuationId(null); setDesktopChapterCards([]); setDesktopCatchup(false); setChapterNotes(null)
   }, [book.bookId, book.chapterNumber, authUser?.id, signedIn, authUser?.id ? undefined : authToken])
   // The card's passage stays underlined on the page while the card is open (the card does not quote it).
@@ -8045,7 +8049,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const turns = card.kind === 'ask' ? cardTurns : liveCardFollowupTurns(cardTurns, card.openedAt)
     const keep = (answer: string) => {
       phoneAnswerRef.current = { card, answer, kept: false }
-      // Define is never saved (R-120); Ask is saved by its turns (production).
+      // Define is never saved (R-120); Ask is saved with its turns once they are complete (the promotion below).
       if (!sharedReader || card.kind === 'ask' || card.kind === 'define' || !answer.trim()) return
       const range = passage.ranges?.find(part => part.chapterNumber === passage.chapterNumber)?.range
       const saved = ask.saveCard({
@@ -8163,10 +8167,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [continuousReader, chapterNotes])
   // Ask starts without an AI answer. Promote it into the same source-card store
   // only when a complete response exists, retaining its source and full thread.
+  // The new reader's Ask card (every layout) is promoted the same way, but only when it was asked about a passage: an
+  // Ask about the chapter or the book (no words chosen) stays a conversation, as before.
   useEffect(() => {
-    if (!continuousReader || ask.typedLoading) return
-    for (const card of desktopLiveCards) {
+    if (!(continuousReader || nrAi) || ask.typedLoading) return
+    const nrAsks = nrAi ? nrAskCardsRef.current.filter(card => card.passage.chapterNumber === book.chapterNumber) : []
+    for (const card of [...(continuousReader ? desktopLiveCards : []), ...nrAsks]) {
       if (card.kind !== 'ask') continue
+      const nrCard = nrAsks.includes(card)
       const turns = ask.turns.filter(turn => !turn.shownExplanation && !turn.cancelled && turn.conversationId === `mc_react_${card.openedAt}`)
       if (!turns.some(turn => turn.role === 'assistant' && turn.content.trim())) continue
       const id = `mc_react_${card.openedAt}`
@@ -8175,15 +8183,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const savedTurns = withConvertedNote(turns.map(turn => ({id:turn.id,role:turn.role,content:turn.content,at:turn.timestamp})), convertedNote ? {text:convertedNote.text,at:card.openedAt} : undefined)
       if (existing?.card && existing.messages.map(message => message.content).join('\n') === savedTurns.map(turn => turn.content).join('\n')) continue
       const range = card.passage.ranges?.find(part => part.chapterNumber === card.passage.chapterNumber)?.range
+      const source = askCardSource(range, card.passage.editionKey, card.passage.chapterNumber)
+      if (nrCard && !source.anchor) continue
       const saved = ask.saveCard({ source: userBook ? { kind:'own-text', bookId:userBook.bookId, ownHex:userBook.hex, converter:userBook.edition.converter, editionKey:ownSourceEditionKey(userBook.edition) as 'own'|'own-en'|'own-da' } : { kind:'catalogue', bookId:book.bookId || 'bible' },
         id:`react_${card.openedAt}`, kind:'ask', chapterNumber:card.passage.chapterNumber, text:card.passage.text,
-        ...askCardSource(range, card.passage.editionKey, card.passage.chapterNumber),
+        ...source,
         turns:savedTurns, at:card.openedAt, u:Date.now() })
       if (saved && convertedNote) { if (convertedNote.highlightId) { if (convertedNote.created) highlightsApi.remove(convertedNote.highlightId, { undoable: false }); else highlightsApi.setNote(convertedNote.highlightId, '', { undoable: false }); setDesktopLiveCards(cards => cards.filter(item => !(item.kind === 'note' && item.highlightId === convertedNote.highlightId))) }; if (convertedNote.chapterNumber != null) { highlightsApi.setChapterNote(convertedNote.chapterNumber, '', { undoable: false }); setDesktopLiveCards(cards => cards.filter(item => !(item.kind === 'chapter-note' && item.chapterNumber === convertedNote.chapterNumber))) } }
     }
   // The store mutation is guarded by completed content equality.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [continuousReader, desktopLiveCards, ask.turns, ask.typedLoading])
+  }, [continuousReader, desktopLiveCards, ask.turns, ask.typedLoading, book.chapterNumber])
   const chapterBoundaryAnchors = useMemo(() => ({start:marginChapterBoundary(readerParagraphs),end:marginChapterBoundary(readerParagraphs,true)}), [readerParagraphs])
   const sourceForFreeUnit = (id:string) => () => {
     const y=desktopUnitPositionsRef.current.get(id)
