@@ -66,6 +66,8 @@ const QUIET_AFTER_IDLE_MS = 3000
 const SCROLL_QUIET_PX = 24
 const SCROLL_LIT_PX = 8
 const TOP_ZONE_PX = 56
+/** The margin reader's window top while the bar is hidden: the thin line, as at the foot (core/styles.css). */
+const THIN_TOP_PX = 14
 /** A scroll this soon after the reader's own wheel, touch or key is the reader's (smooth scrolling runs on after it). */
 const SCROLL_INPUT_MS = 900
 
@@ -87,6 +89,10 @@ export function NrHeader(props: NrHeaderProps) {
   // (--nr-quiet-shift), and moving it under a pressed pointer sent the release, and so the click, to the line instead
   // of the control that was pressed (a quiet header's chapter or title did nothing on the first click).
   const pressing = useRef(false)
+  /** The last scroll position the bar's scroll tracking saw, per scroller (the thin line's own scroll is entered here). */
+  const scrollSeen = useRef(new WeakMap<EventTarget, number>())
+  const [thinTry, setThinTry] = useState(0)
+  const thinRoot = useRef<HTMLElement | null>(null)
   const panelOpen = props.panelOpen || props.t.open
   const canQuiet = useCallback(() => !panelOpen && !focusInside.current && !pointerTop.current, [panelOpen])
 
@@ -145,7 +151,7 @@ export function NrHeader(props: NrHeaderProps) {
   // following the voice scroll the page too, and must not take the bar away (the bar is lit when the reader opens).
   useEffect(() => {
     if (layout !== 'margin' && layout !== 'sideways') return
-    const last = new WeakMap<EventTarget, number>()
+    const last = scrollSeen.current
     let travelled = 0
     let inputAt = -Infinity
     let pressed = false
@@ -169,6 +175,9 @@ export function NrHeader(props: NrHeaderProps) {
       if (Math.sign(delta) !== Math.sign(travelled)) travelled = 0
       travelled += delta
       if (travelled >= SCROLL_QUIET_PX && canQuiet()) setQuiet(true)
+      // Hidden near the top, the window waited under the bar's room until its scroll could take the thin line's move.
+      if (delta > 0 && layout === 'margin' && top >= TOP_ZONE_PX && ref.current?.classList.contains('is-quiet')
+        && ref.current.closest('.lab')?.getAttribute('data-nr-thin') !== '1') setThinTry(n => n + 1)
       if (travelled <= -SCROLL_LIT_PX || top <= 0) setQuiet(false)
     }
     document.addEventListener('scroll', scroll, { capture: true, passive: true })
@@ -180,6 +189,34 @@ export function NrHeader(props: NrHeaderProps) {
   }, [layout, canQuiet])
 
   const shownQuiet = phone ? !props.phoneLit : quiet && !panelOpen
+
+  // The margin reader's thin line (the owner's ruling of 10 Dec 2026, item 6): while the bar is hidden the reading
+  // window rises to 14 px under the top (`data-nr-thin` on the reader root; core/styles.css). The text must not move on
+  // screen: in the same frame the window's scroll takes the window's move, so every line stays exactly where it was,
+  // as the bar hides and as it returns. The window rises only when its scroll can take the whole move (at the very top
+  // of the book it stays under the bar's room). That scroll is not the reader's: the bar's own scroll tracking is told
+  // of it, so it neither hides nor brings back the bar.
+  const thin = layout === 'margin' && shownQuiet
+  useLayoutEffect(() => {
+    const lab = ref.current?.closest<HTMLElement>('.lab')
+    if (!lab) return
+    thinRoot.current = lab
+    const isThin = lab.getAttribute('data-nr-thin') === '1'
+    if (thin === isThin) return
+    const surface = lab.querySelector<HTMLElement>('.lab-page-wrap[data-nr-surface]')
+    const scroller = surface?.querySelector<HTMLElement>('[data-testid="continuous-reader"]') ?? null
+    if (!surface || !scroller || layout !== 'margin') { lab.removeAttribute('data-nr-thin'); return }
+    const before = surface.getBoundingClientRect().top
+    if (thin && scroller.scrollTop < before - THIN_TOP_PX) return
+    if (thin) lab.setAttribute('data-nr-thin', '1')
+    else lab.removeAttribute('data-nr-thin')
+    const move = surface.getBoundingClientRect().top - before
+    if (!move) return
+    scroller.scrollTop += move
+    scrollSeen.current.set(scroller, scroller.scrollTop)
+  }, [thin, layout, thinTry])
+  // The bar leaving the screen (full screen, a landing without a bar) leaves the window under the bar's room.
+  useEffect(() => () => { thinRoot.current?.removeAttribute('data-nr-thin') }, [])
   const editionPart = props.edition && !phone ? props.edition : null
   // The centre holds only "Book · Chapter", centred lit and quiet alike, so it never moves (F022, F023). The edition
   // part stands beside the icons and fades with them.
