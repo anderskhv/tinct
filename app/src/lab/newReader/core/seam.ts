@@ -57,7 +57,14 @@ export interface NrSeam {
   headBefore?: (chapterNumber: number, measuring: boolean) => ReactNode
   /** Later slices: anything after a chapter end in the margin reader (S6's The End sheet after the last chapter). */
   endExtra?: (chapterNumber: number | undefined) => ReactNode
+  /** S3: the saved mark whose card is open (its passage is drawn "on"), or null. */
+  openMarkId?: string | null
+  /** S3: the passages of the saved AI cards in this edition (named on the page as `nr-mark`, numbered in the margin). */
+  aiAnchors?: ReadonlyArray<NrAiAnchor>
 }
+
+/** A saved AI card's passage (its card id names the mark). */
+export interface NrAiAnchor { id: string; kind: string; chapterNumber: number; paragraphIndex: number; fromWord: number; endParagraphIndex: number; toWord: number }
 
 /** The props production's chapter heading takes (LabChapterHeading.tsx); the new head takes the same. */
 export interface NrChapterHeadProps {

@@ -1,0 +1,40 @@
+{
+  "frame": "F072",
+  "checks": [
+    {"name": "new reader is on", "selector": "html", "attrs": {"data-new-reader": "1"}},
+    {"name": "theme", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-theme": "book"}},
+    {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 390, "height": 92}},
+    {"name": "book title in the top bar", "selector": "[data-testid=\"nr-header-title\"]", "text": "Moby-Dick", "box": {"x": 22, "y": 60, "width": 78.75, "height": 22}},
+    {"name": "chapter in the top bar", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "1 · Loomings ∨", "box": {"x": 119.75, "y": 57.5, "width": 125.5, "height": 27}},
+    {"name": "progress line", "selector": "[data-testid=\"nr-progress\"]", "text": "page 3 of 20 · 11% of chapter", "box": {"x": 0, "y": 801, "width": 390, "height": 17}},
+    {"name": "text region", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 26, "y": 112, "width": 338, "height": 627}, "attrs": {"data-compare": "flow"}},
+    {"name": "selection bar", "selector": "[data-testid=\"nr-selection-bar\"]", "attrs": {"data-compare": "anchored", "data-anchor": "selection"}, "anchored": {}, "box": {"x": 12, "y": 281, "width": 366, "height": 100}},
+    {"name": "selection bar is a paper card (rule 11.1)", "selector": "[data-testid=\"nr-selection-bar\"]", "style": {"background-color": "token:nr-card", "border-top-left-radius": "14px", "font-family~": "system-ui"}},
+    {"name": "Ask", "selector": "[data-testid=\"nr-selection-ask\"]", "text": "Ask", "style": {"font-size": "15px"}},
+    {"name": "Explain", "selector": "[data-testid=\"nr-selection-explain\"]", "text": "Explain"},
+    {"name": "Simplify", "selector": "[data-testid=\"nr-selection-simplify\"]", "text": "Simplify"},
+    {"name": "More, drawn ··· (rule 11.1, R-089)", "selector": "[data-testid=\"nr-selection-more\"]", "text": "···", "attrs": {"aria-label": "More"}},
+    {"name": "the note pencil", "selector": "[data-testid=\"nr-selection-note\"]", "count": 1},
+    {"name": "no Listen button in the bar (F063 changes)", "selector": "[data-testid=\"lab-selection-listen\"]", "count": 0},
+    {"name": "colour dot 1: soft ochre", "selector": "[data-testid=\"nr-selection-color-gold\"]", "box": {"width": 28, "height": 28}, "style": {"background-color": "token:nr-swatch-ochre"}, "attrs": {"aria-pressed": "false"}},
+    {"name": "colour dot 2: rose", "selector": "[data-testid=\"nr-selection-color-rose\"]", "box": {"width": 28, "height": 28}, "style": {"background-color": "token:nr-swatch-rose"}, "attrs": {"aria-pressed": "false"}},
+    {"name": "colour dot 3: sage", "selector": "[data-testid=\"nr-selection-color-sage\"]", "box": {"width": 28, "height": 28}, "style": {"background-color": "token:nr-swatch-sage"}, "attrs": {"aria-pressed": "true"}},
+    {"name": "colour dot 4: sky", "selector": "[data-testid=\"nr-selection-color-sky\"]", "box": {"width": 28, "height": 28}, "style": {"background-color": "token:nr-swatch-sky"}, "attrs": {"aria-pressed": "false"}},
+    {"name": "colour dot 5: lavender", "selector": "[data-testid=\"nr-selection-color-lavender\"]", "box": {"width": 28, "height": 28}, "style": {"background-color": "token:nr-swatch-lavender"}, "attrs": {"aria-pressed": "false"}},
+    {"name": "soft ochre is the first dot of the second row, 28 x 28 (rule 11.4, 7.10; its place moves with the bar, which is anchored: QUESTIONS.md Q-S3-03)", "selector": "[data-testid=\"nr-selection-color-gold\"]:first-child", "box": {"width": 28, "height": 28}},
+    {"name": "Remove, a word (rule 11.5)", "selector": "[data-testid=\"nr-selection-remove\"]", "text": "Remove"},
+    {"name": "the highlight m1 on \"fixed in ocean reveries\"", "selector": "[data-testid=\"nr-mark\"][data-anchor-id=\"m1\"]", "attrs": {"data-kind": "highlight", "data-color": "gold"}},
+    {"name": "the highlight m2 on \"Some leaning against the spiles\"", "selector": "[data-testid=\"nr-mark\"][data-anchor-id=\"m2\"]", "attrs": {"data-kind": "highlight", "data-color": "rose"}},
+    {"name": "the highlight m3 on \"But these are all landsmen; of week days\"", "selector": "[data-testid=\"nr-mark\"][data-anchor-id=\"m3\"]", "attrs": {"data-kind": "highlight", "data-color": "sage"}},
+    {"name": "no margin numbers on the phone (rule 7.4)", "selector": "[data-testid=\"nr-margin-number\"]", "count": 0},
+    {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
+    {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
+    {"name": "no Aa on the phone (rule 7.2)", "selector": "[data-testid=\"nr-header-aa\"]", "count": 0}
+  ],
+  "accept": [
+    {"rect": [0, 270, 26, 130], "reason": "R-088 (D-208): production's placement stands the bar below the selection where the picture draws it above; the halo of its shadow around both places"},
+    {"rect": [364, 270, 26, 130], "reason": "R-088 (D-208): production's placement stands the bar below the selection where the picture draws it above; the halo of its shadow around both places"},
+    {"rect": [0, 425, 26, 160], "reason": "R-088 (D-208): production's placement stands the bar below the selection where the picture draws it above; the halo of its shadow around both places"},
+    {"rect": [364, 425, 26, 160], "reason": "R-088 (D-208): production's placement stands the bar below the selection where the picture draws it above; the halo of its shadow around both places"}
+  ]
+}
