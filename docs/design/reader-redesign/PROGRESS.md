@@ -404,7 +404,8 @@ The audit counts a part with a test id as a problem when its container cuts it, 
 4. **The More card's quote** (`marking/NrMoreList.tsx`, `nr-more-quote`). Two lines, then "…" (F068).
 5. **Contents row titles** (`panels/NrContents.tsx` `.nr-c-tt`, `editions/NrBibleContents.tsx` `.nr-bc-tt`) **and Bible search results** (`editions/NrBibleSearch.tsx`). A long title ends in "…" on one line (F113, F126, F127, F132, F133).
 6. **The ribbon's label** (`audio/NrRibbon.tsx`, `nr-ribbon-label`). A chapter name too long for the phone's ribbon ends in "…" (#988; F246 shows "The Car…").
-7. **Compare's one folio** (`core/NrSpreadBook.tsx`, compare only). It is centred under the gutter and the left page cuts it at the fold, as F323–F325 and F328 draw it. You may want it whole: say so and it moves out of the page.
+7. **The slid-away bar** (`core/NrHeader.tsx`, margin reader and sideways phone, only while quiet). The bar slides up out of the window by design (rule 6.8, M-09, ERRATA F018), so its parts lie above the window. F018's assertions still count its words as present.
+8. **Compare's one folio** (`core/NrSpreadBook.tsx`, compare only). It is centred under the gutter and the left page cuts it at the fold, as F323–F325 and F328 draw it. You may want it whole: say so and it moves out of the page.
 
 `data-audit="over-ok"` (a text box designed to lie on another):
 
@@ -412,4 +413,4 @@ The audit counts a part with a test id as a problem when its container cuts it, 
 2. **The quiz verdict** (`editions/NrQuizCard.tsx`). "Nearly." runs in at the head of the feedback's first line, so the feedback's wrapped box lies around it (F336, F337).
 3. **The Bible contents' cut ✓** (`editions/NrBibleContents.tsx`). Where the phone's "…" cuts the ✓, the ✓'s box lies on the line's end (F127).
 
-Fixed rather than marked: the title page's title box no longer lies on the subtitle (F002 and others; line height 1.2 with margins that keep the glyphs in place). Reading now's Library row no longer reaches past the phone card's padding (F143–F145). A Bible version name wraps on the desktop instead of losing its end (F293). The margin reader's and the sideways phone's slid-away bar has every part transparent (F018, F026, F027).
+Fixed rather than marked: the title page's title box no longer lies on the subtitle (F002 and others; line height 1.2 with margins that keep the glyphs in place). Reading now's Library row no longer reaches past the phone card's padding (F143–F145). A Bible version name wraps on the desktop instead of losing its end (F293). On the phone, the load error and the Modern English wait are no taller than the page at the largest type (F274, F299). A card in the notes column stays below the window's top while its line is in view (F089 at the smallest type). In Dark, the reader's own margin note uses the dark ink; it was the Book theme's near-black and could hardly be seen (F018 by eye).

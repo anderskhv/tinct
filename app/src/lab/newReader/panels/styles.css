@@ -145,7 +145,7 @@
 [data-new-reader="1"] .nr-c-tt { flex: 0 1 auto; min-width: 0; max-width: 74%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* A long title ends in "…" on one line (F113, F126): the clipping is designed (data-audit="clip-ok" on .nr-c-tt and
    .nr-bc-tt, COMPARE.md § 9). The title's own box is held to the row's room, so it never lies under the folio. */
-[data-new-reader="1"] .nr-c-tt > [data-testid="nr-contents-row-title"] { display: block; overflow: hidden; text-overflow: ellipsis; }
+[data-new-reader="1"] .nr-c-tt > [data-testid="nr-contents-row-title"] { display: block; line-height: normal; overflow: hidden; text-overflow: ellipsis; }
 [data-new-reader="1"] .nr-c-fo { flex: 0 0 auto; font-size: .94em; font-variant-numeric: oldstyle-nums tabular-nums; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-c-ck { margin-left: 8px; font: 500 12.5px var(--nr-font-ui); color: var(--nr-tick); flex: none; }
 [data-new-reader="1"] .nr-c-row.is-read .nr-c-no { color: var(--nr-ink); }

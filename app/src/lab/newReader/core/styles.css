@@ -180,9 +180,6 @@
   opacity: 0;
   transition: transform 240ms ease, opacity 240ms ease;
 }
-/* Slid away, every part of the bar is transparent too, not only the bar: nothing of it shows above the window, so
-   nothing is cut there (COMPARE.md § 9). Its controls keep their focus, which brings the bar back (R-061). */
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-header.is-quiet * { opacity: 0; transition: opacity 240ms ease; }
 /* Hidden, the bar leaves only a very thin blurred line at the top, the same as the foot's: the sheet's window rises to
    14 px under the window's top and fades out over its top 30 px, as it does at its foot (the owner's ruling of 10 Dec
    2026, item 6). NrHeader sets `data-nr-thin` and, in the same frame, moves the window's scroll by the window's move,
