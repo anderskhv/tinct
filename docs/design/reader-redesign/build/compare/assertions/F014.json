@@ -19,20 +19,20 @@
    "name": "the book",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
-    "x": 64,
-    "y": 90,
-    "width": 1312,
-    "height": 720
+    "x": 44,
+    "y": 53,
+    "width": 1352,
+    "height": 794
    }
   },
   {
    "name": "left page",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
-    "x": 64,
-    "y": 90,
-    "width": 656,
-    "height": 720
+    "x": 44,
+    "y": 53,
+    "width": 676,
+    "height": 794
    }
   },
   {
@@ -40,9 +40,9 @@
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 720,
-    "y": 90,
-    "width": 656,
-    "height": 720
+    "y": 53,
+    "width": 676,
+    "height": 794
    }
   },
   {
@@ -51,8 +51,8 @@
    "text": "iii",
    "box": {
     "x": 720,
-    "y": 765,
-    "width": 656,
+    "y": 799,
+    "width": 676,
     "height": 17
    }
   },
@@ -60,10 +60,10 @@
    "name": "text region 1",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 138,
-    "y": 160,
-    "width": 532,
-    "height": 585
+    "x": 118,
+    "y": 130,
+    "width": 552,
+    "height": 645.5
    }
   },
   {
@@ -72,9 +72,9 @@
    "index": 1,
    "box": {
     "x": 770,
-    "y": 160,
-    "width": 532,
-    "height": 585
+    "y": 130,
+    "width": 552,
+    "height": 645.5
    }
   },
   {
@@ -110,8 +110,8 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 94,
-    "y": 114
+    "x": 74,
+    "y": 79
    }
   },
   {
@@ -130,7 +130,7 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "y": 164,
+    "y": 134,
     "height": 18
    }
   },
@@ -144,7 +144,7 @@
     "font-weight": "500"
    },
    "box": {
-    "y": 195
+    "y": 165.3
    }
   },
   {
@@ -157,7 +157,7 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "y": 268
+    "y": 237.6
    }
   },
   {
@@ -202,7 +202,7 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "y": 356,
+    "y": 325.6,
     "height": 18
    }
   },
@@ -216,7 +216,7 @@
     "color": "token:nr-ink"
    },
    "box": {
-    "y": 387
+    "y": 355.6
    }
   },
   {
@@ -242,7 +242,7 @@
    },
    "box": {
     "x": 842,
-    "y": 507.25
+    "y": 477.8
    }
   },
   {
@@ -254,7 +254,7 @@
    },
    "box": {
     "x": 842,
-    "y": 524.25
+    "y": 493.8
    }
   },
   {
@@ -272,7 +272,7 @@
    },
    "box": {
     "x": 842,
-    "y": 549
+    "y": 519.5
    }
   },
   {
@@ -289,7 +289,7 @@
    "text": "INTRODUCTION",
    "domText": "Introduction",
    "box": {
-    "y": 642.75
+    "y": 613.3
    }
   },
   {

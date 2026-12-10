@@ -1,0 +1,408 @@
+/* The book's look: board, page stacks, fold and shadows, in every theme (owner round 1, item 1; round 3.1 locked by
+   the owner on 9 Dec 2026, with the headband removed). Book, Light and White: the book lies on its cloth board ("ii+").
+   Dark: the paper block lies on the table in a dim room, with no board ("i+"). E-ink: the same book drawn as lines.
+   Phone: a faint fold on the spine side only. The light comes from one lamp at the upper left (rule 5.1). The pages
+   are flat: the only shape at their edge is a gentle 3 px dip into the gutter at the head. Under the text the page is
+   the flat paper colour (rule 2.10: no effect moves ink/paper contrast by more than 2 %).
+   Mock-up and reasons: the owner-round review folder item1-realism-r31 (README.md, css/final-ii-plus-r31.css,
+   css/final-i-plus-r31.css).
+
+   This file and the SVG files beside it alone draw the look; they can be replaced as a whole. The SVGs (leaf edges,
+   the tail's taper, the board's weave) are separate files, fetched only when a spread is drawn, never inlined into the
+   stylesheet (vite.config.ts keeps them out of the inline limit). What this file relies on from the rest of the reader:
+   - .nr-book carries --nr-book-progress (0…1, how far into the book the reader is; NrSpreadBook, from the book's
+     page estimate, in steps of 1/26 so the board changes size at most 26 times in a book).
+   - .nr-book is a stacking context (z-index 0): the board (z -2) and the tail (z -1) lie under the block and pages.
+   - .nr-cloth, .nr-block and .nr-page-shade stand in place (core/styles.css) with no look of their own.
+   - --nr-page-clip-left / --nr-page-clip-right clip the pages and the turning leaves alike (core/styles.css,
+     .nr-leaf), so the head dip never flashes during a turn.
+   - .lab[data-nr-leaf="left|right"] on the phone says which hand the page is: the fold lies on its spine side.
+   - --nr-board-ribbon (audio/styles.css): while the audio ribbon lies along the spread's foot, how far under the pages
+     the board reaches to hold it.
+   - .lab[data-nr-settled="true"] (LabApp): set one frame after the reader is first ready, and kept. The SVG
+     drawings (the leaves at the fore-edges and tail, the tail's taper, the board's weave with its fine warp and weft)
+     and the two deep, soft table shadows wait for it, so they add no raster or main-thread work before the reader is
+     ready (TESTS.md V3; measured as CPU time to the ready mark, the warp and weft alone cost about 0.12 s of raster). Until then the stacks, tail and board show their plain gradients and the book its contact shadows; the deep
+     shadows then fade in (.nr-book::after).
+   Names in the mock-up → here: --fb-p → --nr-book-progress; --fb-tl/--fb-tr/--fb-tb → --nr-stack-read/-to-come/-tail;
+   --fb-sq → --nr-board-square; --fb-paper-edge(-2, -3) → --nr-stack-edge(-2, -3); --fb-sh/--fb-k → --nr-fold-rgb/
+   --nr-fold-k; --fb-warm/--fb-lift → --nr-fold-warm/--nr-fold-lift; --fb-table/--fb-tk → --nr-table-rgb/--nr-table-k;
+   --fb-phone-fold → --nr-phone-fold.
+
+   Cost: gradients, borders, box-shadows, a few small SVG files and pseudo-elements on the furniture behind the text;
+   the board and the deep shadows are their own compositing layer, the paper and the text are not (below).
+   The text layer gets no filter, transform, opacity or background, and its colour is unchanged. */
+
+/* ── Tokens ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+[data-new-reader="1"] .lab[data-new-reader="1"] {
+  --nr-stack-edge: #e4dac6;
+  --nr-stack-edge-2: #cbbfa6;
+  --nr-stack-edge-3: #d6ccb6;
+  --nr-fold-rgb: 38,26,10;
+  --nr-fold-k: 1;
+  --nr-fold-warm: rgba(150,105,40,.03);
+  --nr-fold-lift: rgba(255,251,240,.10);
+  --nr-table-rgb: 0,0,0;
+  --nr-table-k: 1;
+  --nr-board-square: 9px;
+  /* The pages dip gently into the gutter at the head (a smooth 3 px curve over the last 12 % of each page). */
+  --nr-page-clip-left: polygon(0 0, 88% 0, 93% .3px, 96% .9px, 98% 1.7px, 99.3% 2.5px, 100% 3px, 100% 100%, 0 100%);
+  --nr-page-clip-right: polygon(0 3px, .7% 2.5px, 2% 1.7px, 4% .9px, 7% .3px, 12% 0, 100% 0, 100% 100%, 0 100%);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="light"] {
+  --nr-stack-edge: #ebe4d5;
+  --nr-stack-edge-2: #d3c8b1;
+  --nr-stack-edge-3: #ddd4c2;
+  --nr-table-rgb: 60,45,20;
+  --nr-table-k: .5;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="white"] {
+  --nr-stack-edge: #f1f1ee;
+  --nr-stack-edge-2: #d6d6d1;
+  --nr-stack-edge-3: #e3e3df;
+  --nr-fold-rgb: 0,0,0;
+  --nr-fold-k: .8;
+  --nr-fold-warm: rgba(0,0,0,0);
+  --nr-fold-lift: rgba(255,255,255,0);
+  --nr-table-k: .4;
+}
+/* E-ink: lines only, no dip. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-eink="true"] { --nr-page-clip-left: none; --nr-page-clip-right: none; }
+
+/* Readability first: the book's background (the board, or Dark's shadow caster, and the deep table shadows) is
+   its own compositing layer, so a page turn does not paint those large shadows again; the paper stays with the text.
+   Promoting the paper as well (the whole .nr-book) put the text in a layer of its own with no opaque paper under it,
+   where Chromium cannot draw subpixel (LCD) text. Checked with the layer tree (CDP LayerTree, each layer's command
+   log): with this rule the text and its paper share one layer, as they do with nothing promoted. Measured over three
+   turns at 1440 x 900 on a quiet machine, raster time: Book 912 ms with no layer, 300 ms with the whole book,
+   321 ms with this; Dark 378, 310, 314 ms. */
+[data-new-reader="1"] .nr-book > .nr-cloth,
+[data-new-reader="1"] .nr-book::after { will-change: transform; }
+
+/* Stack thickness from the book's progress: the left fore-edge is the pages read, the right one the pages to come. */
+[data-new-reader="1"] .nr-book {
+  --nr-stack-read: calc(1.5px + 8.5px * var(--nr-book-progress, 0));
+  --nr-stack-to-come: calc(1.5px + 8.5px * (1 - var(--nr-book-progress, 0)));
+  --nr-stack-tail: 5px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-eink="true"] .nr-book {
+  --nr-stack-read: 3px;
+  --nr-stack-to-come: 6px;
+  --nr-stack-tail: 3px;
+  --nr-board-square: 8px;
+}
+
+[data-new-reader="1"] .nr-page.is-left { clip-path: var(--nr-page-clip-left, none); }
+[data-new-reader="1"] .nr-page.is-right { clip-path: var(--nr-page-clip-right, none); }
+
+/* ── Book, Light, White: the cloth board ───────────────────────────────────────────────────────────────────────── */
+
+/* The board: the book's cloth, 9 px beyond the block and its stacks; a woven cloth, edge light, its front edge, a
+   contact shadow and three table shadows. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-cloth {
+  inset: auto;
+  z-index: -2;
+  top: calc(-1 * var(--nr-board-square));
+  left: calc(-1 * (var(--nr-board-square) + var(--nr-stack-read)));
+  right: calc(-1 * (var(--nr-board-square) + var(--nr-stack-to-come)));
+  bottom: calc(-1 * max(var(--nr-board-square) + var(--nr-stack-tail), var(--nr-board-ribbon, 0px)));
+  border-radius: 4px;
+  background:
+    linear-gradient(100deg, rgba(255,240,210,.08), rgba(255,240,210,0) 45%),
+    var(--nr-board-weave, none),
+    linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.16), inset 1px 0 0 rgba(255,255,255,.07),
+    inset -1px 0 0 rgba(0,0,0,.22), inset 0 -1px 0 rgba(0,0,0,.3), inset 0 2px 3px -1px rgba(255,255,255,.07),
+    0 1.5px 0 color-mix(in oklab, var(--nr-cloth-bottom) 70%, #000),
+    0 2px 1px -.5px rgba(var(--nr-table-rgb), calc(.45 * var(--nr-table-k))),
+    1px 3px 3px rgba(var(--nr-table-rgb), calc(.30 * var(--nr-table-k)));
+}
+/* The board's two deep table shadows, under it, faded in once the reader is ready. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-book::after {
+  content: '';
+  position: absolute;
+  z-index: -3;
+  pointer-events: none;
+  top: calc(-1 * var(--nr-board-square));
+  left: calc(-1 * (var(--nr-board-square) + var(--nr-stack-read)));
+  right: calc(-1 * (var(--nr-board-square) + var(--nr-stack-to-come)));
+  bottom: calc(-1 * max(var(--nr-board-square) + var(--nr-stack-tail), var(--nr-board-ribbon, 0px)));
+  border-radius: 4px;
+  box-shadow:
+    4px 10px 18px -3px rgba(var(--nr-table-rgb), calc(.32 * var(--nr-table-k))),
+    10px 34px 64px -14px rgba(var(--nr-table-rgb), calc(.55 * var(--nr-table-k)));
+}
+/* The weave: two crossed noise slubs (the SVG) over a fine warp and weft. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"] {
+  --nr-board-weave:
+    url('./board-weave.svg'),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 .5px, rgba(0,0,0,0) .5px 1.5px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 .5px, rgba(0,0,0,0) .5px 1.5px);
+}
+/* The block stands on the board with plain corners: its shadow falls right and down. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-cloth::after {
+  content: '';
+  position: absolute;
+  inset: var(--nr-board-square);
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.3), 1px 1.5px 1.5px rgba(0,0,0,.35), 3px 4px 6px rgba(0,0,0,.24);
+}
+
+/* The spine hollow shows in the dip at the head. No headband (owner, round 3.1: it looked artificial). */
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-block {
+  background: radial-gradient(26px 5px at 50% 0, rgba(0,0,0,.5), rgba(0,0,0,0)) no-repeat;
+}
+
+/* Fore-edges: the leaves you are not on, plain rectangles with square corners. One SVG strip of individual leaf edges
+   (random pitch .75–1.45 px, a dark gap between leaves, each face a slightly different white, uneven along its
+   length), lit side lighter, deeper leaves darker. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-block::before,
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-block::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: calc(-1 * var(--nr-stack-tail));
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 14px 100%, 100% 100%, 100% 100%;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-block::before {
+  left: calc(-1 * var(--nr-stack-read));
+  width: var(--nr-stack-read);
+  background-position: 0 0, 100% 0, 0 0, 0 0;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-block::after {
+  right: calc(-1 * var(--nr-stack-to-come));
+  width: var(--nr-stack-to-come);
+  background-position: 0 0, 0 0, 0 0, 0 0;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-block::before {
+  background-image:
+    linear-gradient(90deg, rgba(0,0,0,0) 40%, var(--nr-stack-edge)),
+    var(--nr-leaves-read, none),
+    linear-gradient(90deg, rgba(var(--nr-fold-rgb), .1), rgba(var(--nr-fold-rgb), 0) 70%),
+    linear-gradient(180deg, var(--nr-stack-edge), var(--nr-stack-edge-2));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-block::after {
+  background-image:
+    linear-gradient(270deg, rgba(0,0,0,0) 40%, var(--nr-stack-edge)),
+    var(--nr-leaves-to-come, none),
+    linear-gradient(270deg, rgba(var(--nr-fold-rgb), .16), rgba(var(--nr-fold-rgb), 0) 70%),
+    linear-gradient(180deg, var(--nr-stack-edge-3), var(--nr-stack-edge-2));
+}
+
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:not([data-theme="dark"]) {
+  --nr-leaves-read: url('./leaves-read.svg');
+  --nr-leaves-to-come: url('./leaves-to-come.svg');
+  --nr-leaves-tail: url('./leaves-tail.svg');
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"][data-theme="dark"] {
+  --nr-leaves-read: url('./leaves-read-dark.svg');
+  --nr-leaves-to-come: url('./leaves-to-come-dark.svg');
+  --nr-leaves-tail: url('./leaves-tail-dark.svg');
+}
+
+/* Leaves at the tail, facing the reader: straight leaves of uneven thickness, full width, thinning into the spine. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  left: 0;
+  right: 0;
+  top: calc(100% - 6px);
+  height: 14px;
+  background-size: 100% 100%;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:not([data-eink="true"]) .nr-book::before {
+  -webkit-mask: url('./tail-taper.svg') 0 0 / 100% 100% no-repeat;
+  mask: url('./tail-taper.svg') 0 0 / 100% 100% no-repeat;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-book::before {
+  background-color: var(--nr-stack-edge-2);
+  background-image:
+    var(--nr-leaves-tail, none),
+    linear-gradient(0deg, rgba(var(--nr-fold-rgb), .12), rgba(var(--nr-fold-rgb), 0) 6px),
+    radial-gradient(14px 5px at 50% 6px, rgba(0,0,0,.4), rgba(0,0,0,0));
+}
+
+/* The fold and the page surface: the left page turns away from the lamp into the gutter (soft); the right page's slope
+   out of the gutter faces the lamp, with a deeper crease. Head, foot and fore-edge darken only in the margins. Each
+   layer is sized to the strip it shades (the same pixels as a full-page layer, a fraction of the painting). */
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-page.is-left .nr-page-shade {
+  background:
+    linear-gradient(270deg, rgba(var(--nr-fold-rgb), .3) 0, rgba(var(--nr-fold-rgb), .13) 2px, rgba(var(--nr-fold-rgb), .05) 7px, rgba(var(--nr-fold-rgb), 0) 16px),
+    linear-gradient(270deg, rgba(var(--nr-fold-rgb), .1) 0, rgba(var(--nr-fold-rgb), .07) 12px, rgba(var(--nr-fold-rgb), .035) 26px, rgba(var(--nr-fold-rgb), .012) 40px, rgba(var(--nr-fold-rgb), .004) 52px, rgba(var(--nr-fold-rgb), 0) 70px),
+    linear-gradient(270deg, var(--nr-fold-warm), rgba(0,0,0,0) 60px),
+    linear-gradient(90deg, var(--nr-fold-lift), rgba(255,255,255,0) 70px),
+    linear-gradient(90deg, rgba(var(--nr-fold-rgb), .06) 0, rgba(var(--nr-fold-rgb), .02) 6px, rgba(var(--nr-fold-rgb), 0) 22px),
+    linear-gradient(180deg, rgba(var(--nr-fold-rgb), .03) 0, rgba(var(--nr-fold-rgb), 0) 14px),
+    linear-gradient(0deg, rgba(var(--nr-fold-rgb), .04) 0, rgba(var(--nr-fold-rgb), 0) 18px);
+  background-repeat: no-repeat;
+  background-size: 16px 100%, 70px 100%, 60px 100%, 70px 100%, 22px 100%, 100% 14px, 100% 18px;
+  background-position: right top, right top, right top, left top, left top, left top, left bottom;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-page.is-right .nr-page-shade {
+  background:
+    linear-gradient(90deg, rgba(var(--nr-fold-rgb), .42) 0, rgba(var(--nr-fold-rgb), .18) 2px, rgba(var(--nr-fold-rgb), .05) 6px, rgba(var(--nr-fold-rgb), 0) 10px),
+    linear-gradient(90deg, rgba(255,255,255,0) 6px, var(--nr-fold-lift) 14px, rgba(255,255,255,0) 40px),
+    linear-gradient(90deg, rgba(var(--nr-fold-rgb), .06) 0, rgba(var(--nr-fold-rgb), .03) 10px, rgba(var(--nr-fold-rgb), .008) 40px, rgba(var(--nr-fold-rgb), 0) 56px),
+    linear-gradient(90deg, var(--nr-fold-warm), rgba(0,0,0,0) 60px),
+    linear-gradient(270deg, rgba(var(--nr-fold-rgb), .08) 0, rgba(var(--nr-fold-rgb), .025) 6px, rgba(var(--nr-fold-rgb), 0) 24px),
+    linear-gradient(180deg, rgba(var(--nr-fold-rgb), .03) 0, rgba(var(--nr-fold-rgb), 0) 14px),
+    linear-gradient(0deg, rgba(var(--nr-fold-rgb), .05) 0, rgba(var(--nr-fold-rgb), 0) 18px);
+  background-repeat: no-repeat;
+  background-size: 10px 100%, 40px 100%, 56px 100%, 60px 100%, 24px 100%, 100% 14px, 100% 18px;
+  background-position: left top, left top, left top, left top, right top, left top, left bottom;
+}
+
+/* ── Dark: the paper block in a dim room, no board ──────────────────────────────────────────────────────────────── */
+
+/* The cloth element only casts the block's shadow on the table (contact, then deep and soft, away from the lamp). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-cloth {
+  inset: auto;
+  z-index: -2;
+  top: 0;
+  left: calc(-1 * var(--nr-stack-read));
+  right: calc(-1 * var(--nr-stack-to-come));
+  bottom: calc(-1 * var(--nr-stack-tail));
+  background: none;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.6), 0 2px 1px rgba(0,0,0,.6), 1px 3px 4px rgba(0,0,0,.5);
+}
+/* The block's two deep shadows on the table, faded in once the reader is ready. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-book::after {
+  content: '';
+  position: absolute;
+  z-index: -3;
+  pointer-events: none;
+  top: 0;
+  left: calc(-1 * var(--nr-stack-read));
+  right: calc(-1 * var(--nr-stack-to-come));
+  bottom: calc(-1 * var(--nr-stack-tail));
+  box-shadow: 5px 12px 20px -2px rgba(0,0,0,.55), 12px 38px 76px -10px rgba(0,0,0,.75);
+}
+/* With no board, the audio ribbon along the book's foot is a strip of the charcoal cloth of its own. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-ribbon:is(.is-spread, .is-compare) {
+  background: var(--nr-cloth-flat);
+  border-radius: 3px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-block {
+  background: radial-gradient(26px 5px at 50% 0, rgba(0,0,0,.7), rgba(0,0,0,0)) no-repeat;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-block::before {
+  background-image:
+    linear-gradient(90deg, rgba(0,0,0,0) 40%, #1b1c1f),
+    var(--nr-leaves-read, none),
+    linear-gradient(90deg, rgba(0,0,0,.1), rgba(0,0,0,0) 70%),
+    linear-gradient(180deg, #1b1c1f, #121315);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-block::after {
+  background-image:
+    linear-gradient(270deg, rgba(0,0,0,0) 40%, #1b1c1f),
+    var(--nr-leaves-to-come, none),
+    linear-gradient(270deg, rgba(0,0,0,.16), rgba(0,0,0,0) 70%),
+    linear-gradient(180deg, #17181b, #121315);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-book::before {
+  background-color: #121315;
+  background-image:
+    var(--nr-leaves-tail, none),
+    linear-gradient(0deg, rgba(0,0,0,.12), rgba(0,0,0,0) 6px),
+    radial-gradient(14px 5px at 50% 6px, rgba(0,0,0,.5), rgba(0,0,0,0));
+}
+/* The fold in the dark: black needs about 1.7× the alpha to read; a faint warm lift from the lamp. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-page.is-left .nr-page-shade {
+  background:
+    linear-gradient(270deg, rgba(0,0,0,.51) 0, rgba(0,0,0,.221) 2px, rgba(0,0,0,.085) 7px, rgba(0,0,0,0) 16px),
+    linear-gradient(270deg, rgba(0,0,0,.17) 0, rgba(0,0,0,.119) 12px, rgba(0,0,0,.06) 26px, rgba(0,0,0,.02) 40px, rgba(0,0,0,.007) 52px, rgba(0,0,0,0) 70px),
+    linear-gradient(90deg, rgba(255,236,210,.018), rgba(255,255,255,0) 70px),
+    linear-gradient(90deg, rgba(0,0,0,.102) 0, rgba(0,0,0,.034) 6px, rgba(0,0,0,0) 22px),
+    linear-gradient(180deg, rgba(0,0,0,.051) 0, rgba(0,0,0,0) 14px),
+    linear-gradient(0deg, rgba(0,0,0,.068) 0, rgba(0,0,0,0) 18px);
+  background-repeat: no-repeat;
+  background-size: 16px 100%, 70px 100%, 70px 100%, 22px 100%, 100% 14px, 100% 18px;
+  background-position: right top, right top, left top, left top, left top, left bottom;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-page.is-right .nr-page-shade {
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.714) 0, rgba(0,0,0,.306) 2px, rgba(0,0,0,.085) 6px, rgba(0,0,0,0) 10px),
+    linear-gradient(90deg, rgba(255,255,255,0) 6px, rgba(255,236,210,.018) 14px, rgba(255,255,255,0) 40px),
+    linear-gradient(90deg, rgba(0,0,0,.102) 0, rgba(0,0,0,.051) 10px, rgba(0,0,0,.014) 40px, rgba(0,0,0,0) 56px),
+    linear-gradient(270deg, rgba(0,0,0,.136) 0, rgba(0,0,0,.043) 6px, rgba(0,0,0,0) 24px),
+    linear-gradient(180deg, rgba(0,0,0,.051) 0, rgba(0,0,0,0) 14px),
+    linear-gradient(0deg, rgba(0,0,0,.085) 0, rgba(0,0,0,0) 18px);
+  background-repeat: no-repeat;
+  background-size: 10px 100%, 40px 100%, 56px 100%, 24px 100%, 100% 14px, 100% 18px;
+  background-position: left top, left top, left top, right top, left top, left bottom;
+}
+
+/* The deep shadows wait for the reader to be ready, then fade in (no fade with reduced motion). */
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]) .nr-book::after { opacity: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:not([data-eink="true"]) .nr-book::after {
+  opacity: 1;
+  transition: opacity 240ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:not([data-eink="true"]) .nr-book::after { transition: none; }
+}
+
+/* ── E-ink: the same book as clean lines (borders survive the e-ink profile; box-shadows do not) ────────────────── */
+
+[data-new-reader="1"] .lab[data-new-reader="1"][data-eink="true"] .nr-cloth {
+  inset: auto;
+  top: calc(-1 * var(--nr-board-square));
+  left: calc(-1 * (var(--nr-board-square) + var(--nr-stack-read)));
+  right: calc(-1 * (var(--nr-board-square) + var(--nr-stack-to-come)));
+  bottom: calc(-1 * max(var(--nr-board-square) + var(--nr-stack-tail), var(--nr-board-ribbon, 0px)));
+  border: 1.5px solid #000;
+  border-radius: 4px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-eink="true"] .nr-book::after { content: ''; position: absolute; inset: 0; border: 1px solid #000; pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-eink="true"] .nr-page.is-right .nr-page-shade { border-left: 1px solid #000; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-eink="true"] .nr-block::before,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-eink="true"] .nr-block::after { content: ''; position: absolute; top: 2px; bottom: calc(-1 * var(--nr-stack-tail)); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-eink="true"] .nr-block::before {
+  left: calc(-1 * var(--nr-stack-read));
+  width: calc(50% + var(--nr-stack-read));
+  border-left: 1px solid #000;
+  border-bottom: 1px solid #000;
+  border-bottom-left-radius: 2px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-eink="true"] .nr-block::after {
+  right: calc(-1 * var(--nr-stack-to-come));
+  width: calc(50% + var(--nr-stack-to-come));
+  border-right: 3px double #000;
+  border-bottom: 1px solid #000;
+  border-bottom-right-radius: 2px;
+}
+
+/* ── Phone: one page held open. No board, no stack: only the fold, inside the 26 px margin. ─────────────────────── */
+/* A right-hand page (the chapter's 1st, 3rd, … page) has its spine on the left; a left-hand page on the right. */
+
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] { --nr-fold-to: 90deg; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-leaf="left"] { --nr-fold-to: 270deg; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"]:not([data-theme="dark"]):not([data-eink="true"]) {
+  --nr-phone-fold:
+    linear-gradient(var(--nr-fold-to), rgba(var(--nr-fold-rgb), calc(.12 * var(--nr-fold-k))) 0, rgba(var(--nr-fold-rgb), calc(.04 * var(--nr-fold-k))) 3px, rgba(var(--nr-fold-rgb), 0) 10px),
+    linear-gradient(var(--nr-fold-to), rgba(var(--nr-fold-rgb), calc(.04 * var(--nr-fold-k))) 0, rgba(var(--nr-fold-rgb), calc(.012 * var(--nr-fold-k))) 14px, rgba(var(--nr-fold-rgb), 0) 24px),
+    linear-gradient(var(--nr-fold-to), rgba(255,255,255,0) 3px, var(--nr-fold-lift) 8px, rgba(255,255,255,0) 22px),
+    linear-gradient(calc(var(--nr-fold-to) + 180deg), rgba(var(--nr-fold-rgb), calc(.035 * var(--nr-fold-k))) 0, rgba(var(--nr-fold-rgb), 0) 8px);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-theme="dark"]:not([data-eink="true"]) {
+  --nr-phone-fold:
+    linear-gradient(var(--nr-fold-to), rgba(0,0,0,.34) 0, rgba(0,0,0,.12) 3px, rgba(0,0,0,0) 10px),
+    linear-gradient(var(--nr-fold-to), rgba(0,0,0,.10) 0, rgba(0,0,0,.03) 14px, rgba(0,0,0,0) 24px),
+    linear-gradient(calc(var(--nr-fold-to) + 180deg), rgba(0,0,0,.09) 0, rgba(0,0,0,0) 8px);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"]:not([data-eink="true"]) .nr-room::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--nr-phone-fold);
+}
+/* The fold runs on under the top bar, except while a panel hangs from the bar: then bar and panel are one colour
+   (rule 9.2c). Under the fold the bar keeps its own band, --nr-bar, and its hairline (rule 9.2a, owner ruling 9 Dec
+   2026 (owner round 1), item 4, scenario 5): only the fold is laid over it, never the page's paper. */
+[data-new-reader="1"]:not([data-nr-open]) .lab[data-new-reader="1"][data-nr-layout="phone"]:not([data-eink="true"]) .nr-header.is-phone {
+  background: var(--nr-phone-fold), var(--nr-bar);
+}

@@ -54,7 +54,7 @@
     "x": 26,
     "y": 112,
     "width": 338,
-    "height": 140.25
+    "height": 94.5
    }
   },
   {
@@ -62,7 +62,7 @@
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 282.75,
+    "y": 237,
     "width": 62,
     "height": 62
    }
@@ -345,6 +345,11 @@
   {
    "name": "opening the tray puts focus on the speed control (R-137)",
    "selector": "[data-testid=\"nr-speed-tray\"] [data-testid=\"nr-speed-control\"]:focus",
+   "count": 1
+  },
+  {
+   "name": "the fold lies on the page’s spine side (rule 7.13; owner ruling 9 Dec 2026, owner round 1)",
+   "selector": "[data-testid=\"lab-root\"][data-nr-leaf]",
    "count": 1
   }
  ],

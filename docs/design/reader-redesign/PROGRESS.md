@@ -139,6 +139,10 @@ F018, F021, F022, F025, F028–F031, F316–F319: the page, bar, foot and themes
 - Phone panels and every panel body: S2, mounted in `NrPanelShell` on desktop.
 - The release: after the review.
 
+## Owner round 1 (9 Dec 2026) — the book made real, the largest book, the chapter head
+
+Built on `nr/owner-book` from your rulings of 9 Dec 2026 (items 1–3); the switch stays off. What was built, the evidence (compare, the switch-off baseline, V2–V4, contrast under the text, 2× crops) and every package file this round changed: `progress/owner-round-1.md`. Questions: Q-OR1-01 to Q-OR1-10 in `QUESTIONS.md`.
+
 ## Owner round 1, item 8: speed S5 and Audio settings (owner ruling 9 Dec 2026, owner round 1)
 
 Branch `nr/owner-audio-speed`. Built behind the switch only (`?newReader=1`); the old reader is unchanged.
@@ -225,3 +229,12 @@ None in S0 (`states/fixture-changes.json` has no entry).
 
 **S1 questions, by how much they are likely to matter to you:** Q-S1-05 (the page turn's still now stands at 0.66 of M-06, where leaf B is a fifth open as the picture draws it; a fixture change); Q-S1-02 (chapter 1 opens on the right-hand page); Q-S1-10 (a chapter name over 64 characters is an argument: "Book 17" alone in the bar); Q-S1-08 (a phone held sideways reads the margin reader on the state page too); Q-S1-04, Q-S1-07 (two more fixture changes); Q-S1-16 (F272's bars and square follow the picture where STATES.md's words differ); Q-S1-13 (the copy test asks for real Danish, your ruling); Q-S1-01, Q-S1-03, Q-S1-06, Q-S1-09, Q-S1-11, Q-S1-12, Q-S1-14, Q-S1-15 (build details).
 
+### Owner round 1 for the owner
+
+- The book is the largest the window allows: 20 lines a page at 1440 × 900, 17 at 1280 × 720, 11 at 1000 × 520 (was 7); book text 10 % larger on a window at least 860 px high.
+- Chapter heads carry no book title; a short tapered rule stands under the chapter line.
+- The book looks real (your round 3.1, without the headband): cloth board in Book, Light and White, paper block in Dark, lines in e-ink, a faint fold on the phone. Under the text the page keeps its colour: contrast moves by at most 0.9 % (today up to 18.6 %).
+- The finest drawings (leaf edges, the cloth's weave, the deep shadows) appear a moment after the page, so opening the reader is not slower; the deep shadows fade in.
+- The foot line keeps no underline on hover; it turns one step stronger grey.
+- 193 frames still draw the old book or the old head, so they are now judged by their measured parts, not by the picture (Q-OR1-06). Redrawing those pictures would bring the picture test back.
+- Pictures: `progress/owner-round-1-desktop.jpg`, `progress/owner-round-1-phone.jpg`, `progress/owner-round-1-crops.jpg`.

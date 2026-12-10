@@ -80,7 +80,7 @@
     "x": 26,
     "y": 112,
     "width": 338,
-    "height": 140.25
+    "height": 94.5
    }
   },
   {
@@ -88,7 +88,7 @@
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 282.75,
+    "y": 237,
     "width": 62,
     "height": 62
    }
@@ -114,20 +114,16 @@
    }
   },
   {
-   "name": "book title on the chapter head",
+   "name": "no book title on the chapter head (rule 5.3a; owner ruling 9 Dec 2026 (owner round 1))",
    "selector": "[data-testid=\"nr-head-book\"]",
-   "text": "MOBY-DICK",
-   "box": {
-    "y": 107,
-    "height": 39
-   }
+   "count": 0
   },
   {
    "name": "chapter 1 on its head",
    "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"1\"] [data-testid=\"nr-head-chapter\"]",
    "text": "CHAPTER 1.",
    "box": {
-    "y": 176.75,
+    "y": 120.6,
     "height": 25
    }
   },
@@ -136,7 +132,7 @@
    "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"1\"] [data-testid=\"nr-head-name\"]",
    "text": "Loomings.",
    "box": {
-    "y": 205.5,
+    "y": 147.9,
     "height": 17
    }
   }
