@@ -100,10 +100,13 @@ describe('one geometry for the closed book, the still frame and the landing', ()
   })
 
   it('opens the margin reader onto its title page\'s sheet (owner ruling 10 Dec 2026)', () => {
-    // core/styles.css "The margin reader" at 1440 × 900: the sheet at x 104, 984 wide, its paper from 56 + 36 px down.
-    expect(sheetBox(1440, 900)).toEqual({ x: 104, y: 92, w: 984, h: 900 - 14 - 92 })
-    // Narrower: the notes column gives way first (240 px at least), then the sheet.
+    // core/styles.css "The margin reader" at 1440 × 900: the sheet at x 104, its paper from 56 + 36 px down, 936 wide:
+    // the 744 px text with 96 px of paper either side (owner rulings 10 Dec 2026, #1027; was 984).
+    expect(sheetBox(1440, 900)).toEqual({ x: 104, y: 92, w: 936, h: 900 - 14 - 92 })
+    // Narrower: the notes column gives way first (240 px at least), then the text and the sheet.
     expect(sheetBox(1280, 720)).toEqual({ x: 1280 * 104 / 1440, y: 92, w: 1280 - 1280 * 104 / 1440 - 30 - 240 - 22, h: 720 - 14 - 92 })
+    // Compare's front matter keeps its 984 px sheet (opening/styles.css .nr-front.is-sheet).
+    expect(sheetBox(1440, 900, 'compare')).toEqual({ x: 104, y: 92, w: 984, h: 900 - 14 - 92 })
     const geo = sheetOpening(1440, 900)
     expect(geo.book).toEqual(sheetBox(1440, 900))
     expect(geo.art.h).toBeCloseTo(geo.book.h, 5)

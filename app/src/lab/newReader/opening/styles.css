@@ -531,7 +531,8 @@
    The reader's own layout: its bar above (not hidden), its room, and the front matter on the margin reader's sheet
    (core/styles.css "The margin reader": the same left edge, width, cloth along the spine and the top, room between
    sheets): the title page's sheet first, as tall as the window shows, and the next page's under it, scrolling. */
-/* Compare has no sheet geometry of its own: it takes the margin reader's (a phone held sideways keeps its own). */
+/* Compare has no sheet geometry of its own: it keeps the margin reader's sheet as it was before the owner rulings of 10 Dec
+   2026 that widened the margin reader's text (984 px at 1440; a phone held sideways keeps its own). */
 [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-front.is-sheet {
   --nr-notes-col: clamp(240px, calc(300px - (1440px - 100vw)), 300px);
   --nr-sheet-left: clamp(64px, calc(100vw * 104 / 1440), 112px);

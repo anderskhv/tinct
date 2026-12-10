@@ -290,10 +290,14 @@ export function pageOpening(width: number, height: number): PageOpening {
  * of the scrolling window (14 px from the bottom). Compare's front matter stands on the same sheet.
  */
 export const OPENING_SHEET = { header: 56, topGap: 36, foot: 14 } as const
-export function sheetBox(width: number, height: number): OpeningRect {
+export function sheetBox(width: number, height: number, layout: 'margin' | 'compare' = 'margin'): OpeningRect {
   const notes = Math.min(300, Math.max(240, 300 - (1440 - width)))
   const left = Math.min(112, Math.max(64, width * 104 / 1440))
-  const w = Math.min(984, width - left - 30 - notes - 22)
+  const avail = width - left - 30 - notes - 22
+  // The margin reader: its text 20 % wider (744 px, never under 620) with 96 px of paper either side (owner rulings
+  // 10 Dec 2026, #1027). Compare's front matter keeps the sheet it had (opening/styles.css .nr-front.is-sheet): 984 px.
+  const measure = Math.min(744, Math.max(620, avail - 192))
+  const w = layout === 'margin' ? Math.min(measure + 192, avail) : Math.min(984, avail)
   const y = OPENING_SHEET.header + OPENING_SHEET.topGap
   return { x: left, y, w, h: height - OPENING_SHEET.foot - y }
 }
@@ -303,8 +307,8 @@ export function sheetBox(width: number, height: number): OpeningRect {
  * not the two page spread - and show it as two 'pages'", two pages one under the other): the cover grows onto the title
  * page's sheet and swings away about the sheet's spine, onto the margin reader's own front matter.
  */
-export function sheetOpening(width: number, height: number): PageOpening {
-  return boardOpening(sheetBox(width, height))
+export function sheetOpening(width: number, height: number, layout: 'margin' | 'compare' = 'margin'): PageOpening {
+  return boardOpening(sheetBox(width, height, layout))
 }
 
 export type OpeningDesktopLayout = 'two-page' | 'margin' | 'compare'
