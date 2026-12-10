@@ -7,14 +7,6 @@
 // Kept free of imports so the browser acceptance script can run the exact
 // composition against a local build (scripts/check-library-public.mjs).
 
-/**
- * The author's portrait on the library flap of a book page. Off for now (owner ruling, Anders, 10 Dec 2026: "Let's
- * skip the about author content for now"; the library's own switch is SHOW_AUTHOR_FLAP in
- * public/lab/library_2/authors.js): the page then carries no portrait at all. Set to true with that switch to bring
- * the author back.
- */
-export const SHOW_AUTHOR_PORTRAIT = false
-
 export interface LibraryBookHero {
   id: string
   title: string
@@ -93,9 +85,8 @@ export function prefillLibraryHero(html: string, hero: LibraryBookHero): string 
     .replace(/(<button id="hero-book"[^>]*aria-label=")[^"]*(")/, `$1Open ${title}$2`)
     .replace(/<img id="hero-cover-preview"([^>]*)>/, (_tag, attributes: string) => `<img id="hero-cover-preview"${attributes.replace(/\ssrc="[^"]*"/, '')}${hero.cover ? ` src="${escape(hero.cover)}"` : ''}>`)
     .replace(/(<canvas class="cover" data-book=")[^"]*(")/, `$1${escape(hero.id)}$2`)
-    // The flap's first-paint portrait is this book's author (an absolute address), or none at all (none while
-    // SHOW_AUTHOR_PORTRAIT is off).
-    .replace(/<img id="slip-portrait"[^>]*>/, SHOW_AUTHOR_PORTRAIT && hero.portrait ? `<img id="slip-portrait" src="${escape(hero.portrait.src)}" alt="${escape(hero.portrait.alt)}">` : '')
+    // The flap's first-paint portrait is this book's author (an absolute address), or none at all.
+    .replace(/<img id="slip-portrait"[^>]*>/, hero.portrait ? `<img id="slip-portrait" src="${escape(hero.portrait.src)}" alt="${escape(hero.portrait.alt)}">` : '')
 }
 
 /**
