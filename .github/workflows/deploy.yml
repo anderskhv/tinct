@@ -865,11 +865,14 @@ jobs:
 
   # ---- IndexNow (Bing, and the AI search that reads Bing's index) --------------------------------------
   # Only once production is confirmed good: the new build went live (a direct deploy, or a promotion whose production
-  # checks passed), every acceptance group passed and no rollback ran. It submits the deployed sitemap's URLs. It can
-  # never roll back or turn the run red: no job needs it, the rollback job does not wait for it, and it is
-  # continue-on-error. Without the INDEXNOW_KEY Actions secret it skips with a notice. The key must equal the Worker
-  # secret INDEXNOW_KEY, which serves https://tinct.app/{key}.txt (src/worker/routes/seo.ts); the submitter checks that
-  # file before it posts.
+  # checks passed), every acceptance group passed and no rollback ran. It submits only the pages that changed (10 Dec
+  # 2026; it submitted the whole sitemap on every deploy): the deployed sitemap's <lastmod>, which moves only when a
+  # page's content does, compared with the record of the last submission (artifact 'indexnow-state', written here
+  # after a submission that IndexNow accepted). Without a record (the first run, or one older than its 90 days) every
+  # URL is submitted once. It can never roll back or turn the run red: no job needs it, the rollback job does not wait
+  # for it, and it is continue-on-error. Without the INDEXNOW_KEY Actions secret it skips with a notice. The key file
+  # must answer at https://tinct.app/{key}.txt (a static file in app/public/, or the Worker secret INDEXNOW_KEY;
+  # src/worker/routes/seo.ts): the submitter checks that file before it posts.
   indexnow:
     needs: [deploy, checks, production-checks, rollback]
     if: ${{ always() && needs.deploy.result == 'success' && needs.checks.result == 'success' && needs.rollback.result == 'skipped' && ((needs.deploy.outputs.staged != 'true' && needs.deploy.outputs.live == 'true') || (needs.deploy.outputs.staged == 'true' && needs.production-checks.result == 'success')) }}
@@ -888,7 +891,7 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           if [ -z "$INDEXNOW_KEY" ]; then
-            echo '::notice::IndexNow skipped: the INDEXNOW_KEY Actions secret is not set (it must equal the Worker secret of the same name).'
+            echo '::notice::IndexNow skipped: the INDEXNOW_KEY Actions secret is not set (its key file must answer at https://tinct.app/{key}.txt).'
             echo 'set=false' >> "$GITHUB_OUTPUT"
           else
             echo 'set=true' >> "$GITHUB_OUTPUT"
@@ -904,13 +907,38 @@ jobs:
         with:
           name: deployed-dist
           path: ${{ runner.temp }}
+      # What the last accepted submission covered: { url: lastmod }. Missing or unreadable means "submit everything".
+      - name: Read the last submission's record
+        if: ${{ steps.key.outputs.set == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          url=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=indexnow-state&per_page=20" --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .archive_download_url // empty')
+          if [ -n "$url" ] && gh api "$url" > "$RUNNER_TEMP/indexnow-state.zip" && unzip -p "$RUNNER_TEMP/indexnow-state.zip" indexnow-state.json > "$RUNNER_TEMP/indexnow-previous.json" && node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$RUNNER_TEMP/indexnow-previous.json"; then
+            echo 'Found the record of the last submission.'
+          else
+            rm -f "$RUNNER_TEMP/indexnow-previous.json"
+            echo '::notice::IndexNow: no record of an earlier submission, so every sitemap URL is submitted once.'
+          fi
+          exit 0
       # The sitemap that is live: the one in the deployed build, not the committed copy.
-      - name: Submit the deployed sitemap to IndexNow
+      - name: Submit the changed pages to IndexNow
+        id: submit
         if: ${{ steps.key.outputs.set == 'true' }}
         continue-on-error: true
         run: |
-          tar -I zstd -xf "$RUNNER_TEMP/deployed-dist.tar.zst" dist/sitemap.xml
-          INDEXNOW_KEY="$INDEXNOW_KEY" npm run indexnow -- --sitemap=dist/sitemap.xml
+          tar -I zstd -xf "$RUNNER_TEMP/deployed-dist.tar.zst" --wildcards 'dist/sitemap*.xml'
+          INDEXNOW_KEY="$INDEXNOW_KEY" npm run indexnow -- --sitemap=dist/sitemap.xml --previous="$RUNNER_TEMP/indexnow-previous.json" --write-state="$RUNNER_TEMP/indexnow-state.json" | tee "$RUNNER_TEMP/indexnow.log"
+          status=${PIPESTATUS[0]}
+          grep -E '^\[indexnow\] ([0-9]+ URL|submitted|nothing)' "$RUNNER_TEMP/indexnow.log" >> "$GITHUB_STEP_SUMMARY" || true
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: ${{ steps.key.outputs.set == 'true' && steps.submit.outcome == 'success' }}
+        with:
+          name: indexnow-state
+          path: ${{ runner.temp }}/indexnow-state.json
+          retention-days: 90
 
   # A repair release that passed every acceptance group without rollback: its version is the accepted reader the
   # next repair release may build on (read in the deploy job above).

@@ -62,8 +62,8 @@ describe('/about is the Try page, and /try redirects to it', () => {
   })
 
   it('/about is in the sitemap; /try is not in the sitemap, robots.txt or the llms files', () => {
-    expect(readFileSync('public/sitemap.xml', 'utf8')).toContain('<loc>https://tinct.app/about</loc>')
-    for (const file of ['public/sitemap.xml', 'public/robots.txt', 'public/llms.txt', 'public/llms-full.txt']) {
+    expect(readFileSync('public/sitemap-core.xml', 'utf8')).toContain('<loc>https://tinct.app/about</loc>')
+    for (const file of ['public/sitemap.xml', 'public/sitemap-core.xml', 'public/sitemap-priority.xml', 'public/sitemap-chapters.xml', 'public/sitemap-nudansk.xml', 'public/robots.txt', 'public/llms.txt', 'public/llms-full.txt']) {
       expect(readFileSync(file, 'utf8'), file).not.toMatch(/tinct\.app\/try\b|["'(\s]\/try\b/)
     }
   })

@@ -1,6 +1,6 @@
 import { LIBRARY_ENTRY_PATH } from './libraryTwoRelease'
 import { TEMPORARY_EDITION_HOLDS, editionHold, isBookTemporarilyHeld, TEMPORARY_HOLD_NOTICE } from '../../data/editionAvailability'
-import { GENERATED_BOOK_META, type BookMetaEntry } from '../../data/bookMetaGenerated'
+import { GENERATED_BOOK_META, HOME_BOOK_LINKS, HOME_SHELF_LINKS, type BookMetaEntry } from '../../data/bookMetaGenerated'
 import { isLabPath, legacyLabPageRedirect } from '../../lab/labRoute'
 import { htmlEscape } from '../lib/html'
 import { jsonLd } from '../../seo/structuredData'
@@ -66,12 +66,16 @@ export function isBlockedBot(request: Request): boolean {
 // removed, so it is titled like every other book.
 const BOOK_META: Record<string, BookMetaEntry & { image?: string }> = {}
 
-// The home page (/): its title and its one h1, read by screen readers and search engines (SEO audit, 1 Dec 2026).
-export const HOME_TITLE = 'Read Classics in Modern English with an AI Companion | Tinct'
-export const HOME_H1 = 'Tinct — Read classic books in modern English'
+// The home page (/): its title and its one h1 (SEO audit, 1 Dec 2026). Since 10 Dec 2026 (SEO Week 1, Anders) the
+// title is "Tinct: classics in modern English beside the original" and the h1 shows above the featured book.
+export const HOME_TITLE = 'Tinct: classics in modern English beside the original'
+export const HOME_H1 = 'Read classic books in modern English'
+/** Tinct's own profiles (Anders's brand channels, confirmed 10 Dec 2026), as the Organization's sameAs. */
+export const HOME_SAME_AS = ['https://www.instagram.com/tinctapp/', 'https://www.tiktok.com/@tinct.app', 'https://www.youtube.com/@Tinct']
 /**
  * Who runs Tinct and the site itself, as schema.org data on the home page. Every fact is on the site already: the
- * operator, Copenhagen, Denmark and contact@tinct.app in terms.html §1; the logo is the brand's touch icon. No sameAs.
+ * operator, Copenhagen, Denmark and contact@tinct.app in terms.html §1; the logo is the brand's touch icon; sameAs,
+ * Tinct's own confirmed profiles.
  */
 export const HOME_JSON_LD = jsonLd({
   '@context': 'https://schema.org',
@@ -82,6 +86,7 @@ export const HOME_JSON_LD = jsonLd({
       legalName: 'Tinct ApS',
       founder: { '@type': 'Person', name: 'Anders K. Hvelplund' },
       address: { '@type': 'PostalAddress', addressLocality: 'Copenhagen', addressCountry: 'DK' },
+      sameAs: HOME_SAME_AS,
     },
     {
       '@type': 'WebSite', '@id': 'https://tinct.app/#website', name: 'Tinct', url: 'https://tinct.app/', inLanguage: 'en',
@@ -89,6 +94,14 @@ export const HOME_JSON_LD = jsonLd({
     },
   ],
 })
+
+/**
+ * Plain links on the home page (SEO Week 1, 10 Dec 2026): its covers are drawn by the library's script, so a crawler
+ * reading the HTML finds no book there. The footer lists the indexable shelf hubs and, folded, every book's page
+ * (bookMetaGenerated.ts, from scripts/generate-sitemap.cjs).
+ */
+export const HOME_LINKS_HTML = `<nav aria-label="Shelves"><ul>${HOME_SHELF_LINKS.map(([id, title]) => `<li><a href="/read/shelf/${id}">${htmlEscape(title)}</a></li>`).join('')}</ul></nav>`
+  + `<nav class="site-footer-books" aria-label="All books"><details><summary>All books</summary><ul>${HOME_BOOK_LINKS.map(([id, title]) => `<li><a href="/read/${id}">${htmlEscape(title)}</a></li>`).join('')}</ul></details></nav>`
 
 // The shared link preview for every page that is not a book (option 6, Anders 25 Nov 2026); made by scripts/seo/generate-og-image.cjs.
 const BRAND_IMAGE = 'https://tinct.app/brand/20261125/share-tinct-1200x630.jpg'
@@ -212,6 +225,7 @@ async function serveNotFound(
   requestMethod: string,
   url: URL,
   env: SeoEnv,
+  status = 404,
 ): Promise<Response> {
   let html = INLINE_NOT_FOUND_HTML
   try {
@@ -224,7 +238,7 @@ async function serveNotFound(
     // fall back to the inline page
   }
   const resp = new Response(requestMethod === 'HEAD' ? null : html, {
-    status: 404,
+    status,
     headers: { 'Content-Type': 'text/html; charset=utf-8' },
   })
   resp.headers.set('Cache-Control', 'no-store')
@@ -306,6 +320,12 @@ async function serveConjecturePage(requestMethod: string, url: URL, env: SeoEnv)
 }
 export const serveConjecturePageForTest = serveConjecturePage
 
+/** The canonical of /library?book={id}: the book's page where it has one, else the library's (/read/). */
+export function libraryCanonical(bookId: string | undefined): string {
+  const id = bookId?.toLowerCase()
+  return id && PUBLIC_BOOK_IDS.has(id) && !isBookTemporarilyHeld(id) ? `https://tinct.app/read/${id}` : 'https://tinct.app/read/'
+}
+
 async function serveLabPreReader(
   requestMethod: string,
   url: URL,
@@ -326,6 +346,11 @@ async function serveLabPreReader(
   let html = requestMethod === 'HEAD' ? '' : await labResp.text()
   const linked = assetPath === LIBRARY_ENTRY_PATH && bookId && requestMethod !== 'HEAD' ? await loadGeneratedBookPage(url, env, bookId) : null
   if (linked) html = prefillLibraryHero(html, linked.hero)
+  // /library?book={id} is a share and app address, never indexed: it names the book's public page as its canonical,
+  // and the bare /library names the library's (SEO Week 1, 10 Dec 2026).
+  if (/^\/library\/?$/.test(url.pathname) && html) {
+    html = html.replace(/<link rel="canonical"[^>]*>/i, '').replace('</head>', `<link rel="canonical" href="${libraryCanonical(bookId)}"></head>`)
+  }
   const newResp = new Response(requestMethod === 'HEAD' ? null : brandedHtml(html, bookId, true), labResp)
   for (const header of ['Content-Length','Content-Encoding','ETag']) newResp.headers.delete(header)
   newResp.headers.set('Cache-Control', 'no-store')
@@ -705,9 +730,11 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
         const html = request.method === 'HEAD' ? null : (await home.text())
           .replace(/<meta\s+name="robots"[^>]*>/i, '')
           .replace(/<title>[^<]*<\/title>/i, `<title>${homeTitle}</title>`)
-          // One <h1>, about Tinct. The featured book's title is a section heading here.
+          // One <h1>, about Tinct, shown above the featured book (10 Dec 2026). The book's title is a section heading.
           .replace(/<h1 id="hero-title">([^<]*)<\/h1>/, '<h2 id="hero-title">$1</h2>')
-          .replace('<main id="library">', `<main id="library"><h1 class="sr-only">${HOME_H1}</h1>`)
+          .replace('<div class="hero-copy">', `<div class="hero-copy"><h1 class="home-h1">${HOME_H1}</h1>`)
+          // Plain links to the shelf hubs and every book's page, at the end of the footer.
+          .replace('</footer></main>', `${HOME_LINKS_HTML}</footer></main>`)
           .replace('</head>', `<script type="application/ld+json">${HOME_JSON_LD}</script><meta name="description" content="${homeDescription}"><link rel="canonical" href="https://tinct.app/"><meta property="og:title" content="${homeTitle}"><meta property="og:description" content="${homeDescription}"><meta property="og:url" content="https://tinct.app/"><meta property="og:type" content="website"><meta property="og:site_name" content="Tinct"><meta property="og:image" content="https://tinct.app/brand/20261125/share-tinct-1200x630.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${homeTitle}"><meta name="twitter:description" content="${homeDescription}"><meta name="twitter:image" content="https://tinct.app/brand/20261125/share-tinct-1200x630.jpg"></head>`)
         const response = new Response(html == null ? null : brandedHtml(html, url.searchParams.get('book') || undefined, true), home)
         response.headers.delete('X-Robots-Tag')
@@ -876,6 +903,13 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
     // scene page of that chapter (the same scene, now its own text) instead.
     // Since 16 Nov 2026 a book with chapter pages answers chapter-N above; the
     // redirect remains for books without them (the other plays, the Bible).
+    // Since 10 Dec 2026 (SEO Week 1) themes and cast are gone: 410 with the
+    // not-found page, so search engines drop them rather than fold them into
+    // the book page. Summary and chapters keep their redirect.
+    const goneMatch = url.pathname.match(/^\/read\/([a-z0-9-]+)\/(?:cast|themes)(?:\.html|\/)?$/i)
+    if ((request.method === 'GET' || request.method === 'HEAD') && goneMatch) {
+      return serveNotFound(request.method, url, env, 410)
+    }
     const retiredMatch = url.pathname.match(/^\/read\/([a-z0-9-]+)\/(?:summary|chapters|cast|themes|chapter-(\d{1,5}))(?:\.html|\/)?$/i)
     if ((request.method === 'GET' || request.method === 'HEAD') && retiredMatch) {
       const retiredBook = retiredMatch[1].toLowerCase()

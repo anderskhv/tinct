@@ -7,10 +7,10 @@ import notes from '../data/editionNotes.generated.json'
 import { SEO_INDEX_ALLOWLIST } from '../data/seoIndexAllowlist'
 import { editionNoteText, editionSource } from '../data/editionSources'
 import {
-  chapterLabels, chapterOwnLabel, chapterPagePlans, chapterPageTitle, renderChapterPages, renderShelfHubs, shelfHubDescription,
+  chapterLabels, chapterOwnLabel, chapterPagePlans, chapterPageTitle, chapterPageTitles, chapterUnitAndHeading, ownLabelCounts, renderChapterPages, renderShelfHubs, shelfHubDescription,
 } from './chapterPages'
 import { paragraphPlainText } from './scenePages'
-import { curlyQuotes } from './bookStructure'
+import { chapterPositions, curlyQuotes } from './bookStructure'
 import { JSDOM } from 'jsdom'
 
 const edition = (id: string, key: string) => JSON.parse(readFileSync(`public/data/editions/${id}-${key}.json`, 'utf8'))
@@ -108,14 +108,68 @@ describe('chapter titles', () => {
     expect(chapterLabels(edition('moby-dick', 'modern-en').chapters).get(136)).toBe('Epilogue')
     // Anna Karenina numbers its chapters within each part: "Chapter 19" twice.
     expect(chapterLabels(edition('anna-karenina', 'modern-en').chapters).get(239)).toBe('Chapter 239')
-    // At most 60 characters since 1 Dec 2026 (SEO audit): the longest form that fits, then "Ch. N", then a cut title.
-    expect(chapterPageTitle({ id: 'war-and-peace', title: 'War and Peace', author: 'Leo Tolstoy' }, 'Book One (1805), Chapter 1')).toBe('War and Peace, Book One (1805), Chapter 1 | Tinct')
-    expect(chapterPageTitle({ id: 'jane-eyre', title: 'Jane Eyre', author: 'Charlotte Brontë' }, 'Chapter 26', 38)).toBe('Jane Eyre, Chapter 26 of 38 in modern English | Tinct')
-    expect(chapterPageTitle({ id: 'walden', title: 'Walden', author: 'Henry David Thoreau' }, 'Chapter 2', 18)).toBe('Walden, Chapter 2 of 18: full text in modern English | Tinct')
-    expect(chapterPageTitle({ id: 'war-and-peace', title: 'War and Peace', author: 'Leo Tolstoy' }, 'Book Fifteen (1812), Chapter 120', 130, 300)).toBe('War and Peace — Ch. 300 | Tinct')
-    const long = chapterPageTitle({ id: 'x', title: 'The Story of King Arthur and His Knights of the Round Table Retold', author: 'A' }, 'Part 1, Chapter 3', 9, 12)
-    expect(long).toBe('The Story of King Arthur and His Knights… — Ch. 12 | Tinct')
+    // War and Peace's books carry their years, some a span ("Book Five (1806 - 07)"), and "Fourteen" is not "Four".
+    const warAndPeace = chapterLabels(edition('war-and-peace', 'modern-en').chapters)
+    expect(warAndPeace.get(1)).toBe('Book One (1805), Chapter 1')
+    expect(new Set(warAndPeace.values()).size).toBe(365)
+    expect([...warAndPeace.values()].filter(label => label.startsWith('Book Fourteen (1812), '))).toHaveLength(19)
+    expect(warAndPeace.get(365)).toBe('Second Epilogue, Chapter 12')
+  })
+
+  // Anders, 10 Dec 2026: the book, its own unit and number, then the edition's heading; at most 60 characters.
+  it('titles a chapter by its unit and the edition\'s heading, cutting the heading and never the unit', () => {
+    const odyssey = { id: 'odyssey', title: 'The Odyssey', author: 'Homer' }
+    expect(chapterPageTitle(odyssey, 'Book 8', 'Banquet in the house of Alcinous—the games')).toBe('Odyssey Book 8: Banquet in the house of Alcinous | Tinct')
+    const federalist = { id: 'federalist-papers', title: 'The Federalist Papers', author: 'Hamilton, Madison and Jay' }
+    expect(chapterPageTitle(federalist, 'No. 47', 'The Particular Structure of the New Government and the Distribution of Power Among Its Different Parts. (Madison)')).toBe('Federalist No. 47: The Particular Structure… | Tinct')
+    expect(chapterPageTitle({ id: 'divine-comedy', title: 'The Divine Comedy', author: 'Dante Alighieri' }, 'Inferno, Canto 27')).toBe('Inferno Canto 27 in modern English | Tinct')
+    expect(chapterPageTitle({ id: 'moby-dick', title: 'Moby Dick', author: 'Herman Melville' }, 'Chapter 1', 'Loomings')).toBe('Moby Dick Chapter 1: Loomings | Tinct')
+    // No heading in the edition: none is made.
+    expect(chapterPageTitle({ id: 'jane-eyre', title: 'Jane Eyre', author: 'Charlotte Brontë' }, 'Chapter 5')).toBe('Jane Eyre, Chapter 5 in modern English | Tinct')
+    const warAndPeace = { id: 'war-and-peace', title: 'War and Peace', author: 'Leo Tolstoy' }
+    expect(chapterPageTitle(warAndPeace, 'Book One (1805), Chapter 1')).toBe('War and Peace, Book 1, Chapter 1 in modern English | Tinct')
+    expect(chapterPageTitle(warAndPeace, 'Book Fifteen (1812 - 13), Chapter 20')).toBe('War and Peace, Book 15, Chapter 20 in modern English | Tinct')
+    expect(chapterPageTitle(warAndPeace, 'First Epilogue (1813 - 20), Chapter 16')).toBe('War and Peace, First Epilogue, Chapter 16 | Tinct')
+    // A heading too long to leave 16 characters of itself is left out; a chapter with no unit is named by its heading.
+    expect(chapterPageTitle({ id: 'brothers-karamazov', title: 'The Brothers Karamazov', author: 'Fyodor Dostoevsky' }, 'Chapter 36', 'V. The Grand Inquisitor')).toBe('The Brothers Karamazov, Chapter 36 in modern English | Tinct')
+    expect(chapterPageTitle({ id: 'the-prince', title: 'The Prince', author: 'Niccolò Machiavelli' }, null, "Dedication: To Lorenzo de' Medici")).toBe("The Prince, Dedication: To Lorenzo de' Medici | Tinct")
+    expect(chapterPageTitle({ id: 'antigone', title: 'Antigone', author: 'Sophocles' }, null, 'Parodos')).toBe('Antigone, Parodos in modern English | Tinct')
+    const long = chapterPageTitle({ id: 'x', title: 'The Story of King Arthur and His Knights of the Round Table Retold', author: 'A' }, 'Part 1, Chapter 3')
     expect(long.length).toBeLessThanOrEqual(60)
+    expect(long.endsWith(', Part 1, Chapter 3 | Tinct')).toBe(true)
+  })
+
+  it('takes the unit and the heading from the chapter\'s own title', () => {
+    const of = (id: string, number: number) => {
+      const chapters = edition(id, 'modern-en').chapters
+      const label = chapterPositions(chapterLabels(chapters)).get(number)!.label
+      return chapterUnitAndHeading(chapters.find((chapter: { number: number }) => chapter.number === number).title, label, ownLabelCounts(chapters))
+    }
+    expect(of('odyssey', 8)).toEqual({ unit: 'Book 8', heading: 'Banquet in the house of Alcinous—the games' })
+    expect(of('beowulf', 2)).toEqual({ unit: 'Fitt II', heading: "Scyld's Successors — Hrothgar's Great Mead-hall" })
+    expect(of('jane-eyre', 5)).toEqual({ unit: 'Chapter 5', heading: null })
+    expect(of('jane-eyre', 38)).toEqual({ unit: 'Chapter 38', heading: 'Conclusion' })
+    // The Prince opens with its dedication, so its "Chapter 1" is the edition's second chapter.
+    expect(of('the-prince', 1)).toEqual({ unit: null, heading: "Dedication: To Lorenzo de' Medici" })
+    expect(of('the-prince', 2)).toEqual({ unit: 'Chapter 1', heading: 'How Many Kinds of Principalities There Are' })
+    // Anna Karenina's "Chapter 1" opens each of its eight parts: the page's own number stays the unit.
+    expect(of('anna-karenina', 35)).toEqual({ unit: 'Chapter 35', heading: null })
+    expect(of('the-art-of-war', 2)).toEqual({ unit: 'Chapter 2', heading: 'OPERATIONS OF WAR' })
+    expect(of('descartes-meditations', 2)).toEqual({ unit: null, heading: 'Preface to the Reader' })
+    expect(of('descartes-meditations', 5)).toEqual({ unit: 'Meditation 2', heading: 'Of the Nature of the Human Mind, And That It Is More Easily Known Than the Body' })
+  })
+
+  it('gives every page of every book its own title, within 60 characters', () => {
+    for (const id of Object.keys((manifest as { books: Record<string, unknown> }).books)) {
+      const chapters = edition(id, 'modern-en').chapters
+      const titles = [...chapterPageTitles(book(id), chapters, chapterPositions(chapterLabels(chapters))).values()]
+      expect(titles).toHaveLength(chapters.length)
+      expect(new Set(titles).size, id).toBe(titles.length)
+      for (const title of titles) {
+        expect(title.length, title).toBeLessThanOrEqual(60)
+        expect(title.endsWith(' | Tinct'), title).toBe(true)
+      }
+    }
   })
 })
 
@@ -129,7 +183,7 @@ describe('a chapter page', () => {
   it('is the whole chapter in both versions as HTML, indexable, the first chapter pointing at the book page', () => {
     const page = moby[0].html
     expect(moby).toHaveLength(136)
-    expect(page).toContain('<title>Moby Dick, Chapter 1 of 135 in modern English | Tinct</title>')
+    expect(page).toContain('<title>Moby Dick Chapter 1: Loomings | Tinct</title>')
     expect(page).toContain('<link rel="canonical" href="https://tinct.app/read/moby-dick">')
     expect(moby[1].html).toContain('<link rel="canonical" href="https://tinct.app/read/moby-dick/chapter-2">')
     expect(page).toContain('data-view="modern"')
@@ -255,19 +309,34 @@ describe('the book page', () => {
 
   it('counts chapter 26 of 38', () => {
     const page = new JSDOM(pages[26].html).window.document
-    expect(page.title).toBe('Jane Eyre, Chapter 26 of 38 in modern English | Tinct')
-    // The book's title and author above the text; the chapter follows the title in the h1, hidden, so every chapter
-    // page's h1 is its own (SEO audit, 1 Dec 2026) while the chapter shows in the top bar (Anders, 2 Dec 2026).
+    expect(page.title).toBe('Jane Eyre, Chapter 26 in modern English | Tinct')
+    // The book's title and author above the text, then the page's own h1 (Anders, 10 Dec 2026): it shows the chapter
+    // and reads "Jane Eyre, Chapter 26" whole, the book's title standing above it.
     expect(page.querySelectorAll('h1')).toHaveLength(1)
-    expect(page.querySelector('h1')!.textContent).toBe('Jane Eyre: Chapter 26 of 38')
-    expect(page.querySelector('h1')!.innerHTML).toBe('Jane Eyre<span class="sr-only">: Chapter 26 of 38</span>')
+    expect(page.querySelector('h1')!.textContent).toBe('Jane Eyre, Chapter 26')
+    expect(page.querySelector('h1')!.outerHTML).toBe('<h1 class="chapter-name"><span class="sr-only">Jane Eyre, </span>Chapter 26</h1>')
+    expect(page.querySelector('.book-head')!.firstElementChild!.outerHTML).toBe('<p class="book-head-title">Jane Eyre</p>')
     expect(page.querySelector('.book-head-author')!.textContent).toBe('Charlotte Brontë')
+    // A chapter the edition gives a heading shows it after the unit, whole.
+    const last = new JSDOM(pages[38].html).window.document
+    expect(last.title).toBe('Jane Eyre Chapter 38: “Reader, I married him” | Tinct')
+    expect(last.querySelector('h1')!.textContent).toBe('Jane Eyre, Chapter 38: Conclusion')
     expect(page.querySelector('.book-head .chapter-view-switch.is-phone')).not.toBeNull()
     expect(page.querySelector('#book-structure, .book-head-facts, .lab-passage-headline')).toBeNull()
     // The shared footer, at the very bottom.
     expect([...page.querySelectorAll('footer.site-foot a')].map(a => a.getAttribute('href'))).toEqual(['/about', '/read/', '/modern-english', '/shakespeare', '/privacy', '/terms', '/credits', '/copyright', 'mailto:contact@tinct.app'])
     expect(page.querySelector('.lab-header-chapter-label')!.textContent).toBe('Chapter 26 of 38')
-    expect(page.querySelector('meta[name="description"]')!.getAttribute('content')).toBe('Read Chapter 26 of Jane Eyre free, in modern English beside the original. No sign-up.')
+    // The description is the chapter's own first words in Modern English, cut at a word within 150 characters.
+    const description = page.querySelector('meta[name="description"]')!.getAttribute('content')!
+    const text = curlyQuotes((edition('jane-eyre', 'modern-en').chapters[25].paragraphs as string[]).join(' '))
+    expect(description.endsWith('…')).toBe(true)
+    expect(description.length).toBeLessThanOrEqual(151)
+    expect(description.length).toBeGreaterThan(120)
+    expect(text.startsWith(description.slice(0, -1))).toBe(true)
+    expect(text[description.length - 1]).toMatch(/[\s,;:—–-]/)
+    expect(page.querySelector('meta[property="og:description"]')!.getAttribute('content')).toBe(description)
+    expect(page.querySelector('meta[property="og:title"]')!.getAttribute('content')).toBe('Jane Eyre, Chapter 26 in modern English')
+    expect(JSON.parse(page.querySelector('script[type="application/ld+json"]')!.textContent!)['@graph'][0]).toMatchObject({ '@type': 'WebPage', name: 'Jane Eyre, Chapter 26 in modern English', description })
   })
 
   it('names related books on the book page only, after the text and the chapter list (2 Dec 2026)', () => {

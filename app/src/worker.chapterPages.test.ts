@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { describe, expect, it } from 'vitest'
 import worker from './worker'
 import { BOOKS } from './data/bookRegistry'
@@ -6,6 +7,8 @@ import manifest from './data/chapterPages.generated.json'
 import notes from './data/editionNotes.generated.json'
 import { SEO_INDEX_ALLOWLIST } from './data/seoIndexAllowlist'
 import { chapterPageMarker, renderChapterPages, renderShelfHubs } from './seo/chapterPages'
+
+const require = createRequire(import.meta.url)
 
 // Chapter pages and shelf hubs (Anders, 16 Nov 2026): /read/{bookId}/chapter-N and /read/shelf/{shelf}, served
 // as static HTML to everyone. The packs are rendered here from the editions, as the build writes them.
@@ -67,7 +70,9 @@ describe('chapter pages', () => {
     expect(resp.headers.get('Cache-Control')).toBe('public, max-age=300, stale-while-revalidate=86400')
     const html = await resp.text()
     expect(html).not.toMatch(/name="robots"/)
-    expect(html).toContain('<title>Moby Dick, Chapter 2 of 135 in modern English | Tinct</title>')
+    expect(html).toContain('<title>Moby Dick Chapter 2: The Carpet-Bag | Tinct</title>')
+    expect(html).toContain('<h1 class="chapter-name"><span class="sr-only">Moby Dick, </span>Chapter 2: The Carpet-Bag</h1>')
+    expect(html).toContain('<meta name="description" content="I stuffed a shirt or two into my old carpet-bag')
     expect(html).toContain('<link rel="canonical" href="https://tinct.app/read/moby-dick/chapter-2">')
     expect(text(html)).toContain('I stuffed a shirt or two into my old carpet-bag')
     expect(html).toContain('class="chapter-col chapter-col-original"')
@@ -215,8 +220,48 @@ describe('shelf hubs', () => {
 })
 
 describe('the sitemap', () => {
-  const sitemap = readFileSync('public/sitemap.xml', 'utf8')
-  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1])
+  // /sitemap.xml is an index of four child sitemaps (10 Dec 2026); the pages are in the children.
+  const CHILDREN = ['sitemap-core.xml', 'sitemap-priority.xml', 'sitemap-chapters.xml', 'sitemap-nudansk.xml']
+  const child = Object.fromEntries(CHILDREN.map(name => [name, readFileSync(`public/${name}`, 'utf8')]))
+  const locsOf = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1])
+  const sitemap = CHILDREN.map(name => child[name]).join('\n')
+  const locs = locsOf(sitemap)
+
+  it('is an index of four child sitemaps that together list every page once, with lastmod only', () => {
+    const index = readFileSync('public/sitemap.xml', 'utf8')
+    expect(index).toContain('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
+    expect(locsOf(index)).toEqual(CHILDREN.map(name => `https://tinct.app/${name}`))
+    expect(new Set(locs).size).toBe(locs.length)
+    expect(sitemap).not.toMatch(/<changefreq>|<priority>/)
+    expect((sitemap.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g) || []).length).toBe(locs.length)
+    // Every page keeps its content-hash lastmod record (scripts/seo/sitemap-lastmod.json).
+    expect(Object.keys(JSON.parse(readFileSync('scripts/seo/sitemap-lastmod.json', 'utf8'))).sort()).toEqual([...locs].sort())
+    expect(readFileSync('public/robots.txt', 'utf8')).toMatch(/^Sitemap: https:\/\/tinct\.app\/sitemap\.xml$/m)
+  })
+
+  it('puts each page in the right child', () => {
+    const core = locsOf(child['sitemap-core.xml'])
+    const priority = locsOf(child['sitemap-priority.xml'])
+    const chapters = locsOf(child['sitemap-chapters.xml'])
+    const nudansk = locsOf(child['sitemap-nudansk.xml'])
+    // Core: static pages, the hub, the shelf hubs, every book page and the /nudansk hub; no chapter or scene page.
+    for (const loc of ['https://tinct.app/', 'https://tinct.app/about', 'https://tinct.app/read/', 'https://tinct.app/nudansk', 'https://tinct.app/read/odyssey', 'https://tinct.app/read/shelf/shakespeare-tragedy']) expect(core, loc).toContain(loc)
+    expect(core.filter(loc => /^https:\/\/tinct\.app\/read\/[a-z0-9-]+\/[^/]+$/.test(loc) && !loc.includes('/read/shelf/'))).toEqual([])
+    expect(core.filter(loc => loc.startsWith('https://tinct.app/nudansk/'))).toEqual([])
+    // Priority: the chapter and scene pages of the books with proven demand; chapters: every other English one.
+    const { PRIORITY_BOOKS } = require('../scripts/generate-sitemap.cjs') as { PRIORITY_BOOKS: Set<string> }
+    const bookOf = (loc: string) => loc.match(/^https:\/\/tinct\.app\/read\/([a-z0-9-]+)\/[^/]+$/)?.[1]
+    expect(priority.length).toBeGreaterThan(500)
+    for (const loc of priority) expect(PRIORITY_BOOKS.has(bookOf(loc)!), loc).toBe(true)
+    expect(chapters.length).toBeGreaterThan(100)
+    for (const loc of chapters) expect(bookOf(loc) && !PRIORITY_BOOKS.has(bookOf(loc)!), loc).toBe(true)
+    expect(priority).toContain('https://tinct.app/read/odyssey/chapter-8')
+    expect(priority).toContain('https://tinct.app/read/hamlet/act-1-scene-5')
+    expect(chapters).toContain('https://tinct.app/read/anna-karenina/chapter-2')
+    // Nudansk: every /nudansk/{book} page, and nothing else.
+    expect(nudansk.length).toBeGreaterThan(80)
+    for (const loc of nudansk) expect(loc.startsWith('https://tinct.app/nudansk/'), loc).toBe(true)
+  })
 
   it('lists chapter pages only for the allowlisted books with a known source, every chapter of each', () => {
     const chapterLocs = locs.filter(loc => /\/chapter-\d+$/.test(loc))

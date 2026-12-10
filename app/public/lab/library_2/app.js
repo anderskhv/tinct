@@ -171,7 +171,10 @@ function bookOpenMemory(open){if(!openShelfMemory||!shelfMemory)return;const she
 function releaseTexture(id){if(!id||id===featured?.id||id===activeBook?.id||!textures.has(id)||!coverReady.has(id))return;if(all('canvas[data-book]').some(c=>c.dataset.book===id&&!c.dataset.released))return;const texture=textures.get(id);textures.delete(id);coverReady.delete(id);textureWidths.delete(id);if(typeof texture?.close==='function')texture.close();}
 /** A search row's small cover: painted like the shelf covers; the opening book flies from it. */
 function rowCover(book){const c=el('canvas','cover');c.dataset.book=book.id;observeCover(c,book);return c;}
-function coverButton(book,cls='book-card cover-button'){const b=el('button',cls);b.setAttribute('aria-label',`Open ${book.title}, by ${book.author}`);const c=el('canvas','cover');c.dataset.book=book.id;b.append(c);b.addEventListener('click',()=>openBook(book,c));observeCover(c,book);if(cls!=='book-card cover-button'){b.append(coverMetadata(book));return b;}
+// A library book's shelf cover is a link to its page (/read/{id}; SEO Week 1, 10 Dec 2026): a plain click opens the
+// book here as before, a new-tab click or a crawler follows the link.
+const plainClick=e=>!(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button);
+function coverButton(book,cls='book-card cover-button'){const link=cls==='book-card cover-button'&&!book.paper&&/^[a-z0-9-]+$/.test(book.id||'');const b=el(link?'a':'button',cls);if(link)b.href='/read/'+book.id;b.setAttribute('aria-label',`Open ${book.title}, by ${book.author}`);const c=el('canvas','cover');c.dataset.book=book.id;b.append(c);b.addEventListener('click',e=>{if(link){if(!plainClick(e))return;e.preventDefault();}openBook(book,c);});observeCover(c,book);if(cls!=='book-card cover-button'){b.append(coverMetadata(book));return b;}
  // Shelf covers carry a + for Want to read, beside (not inside) the cover button.
  const wrap=el('div','card-wrap');const save=el('button','save-toggle');save.dataset.book=book.id;save.dataset.title=book.title;paintSaveToggle(save);save.onclick=e=>{e.stopPropagation();toggleSaved(book.id);};wrap.append(b,save,coverMetadata(book));return wrap;}
 // A home row's cover with the book's title and author written under it (Anders, 27 Nov 2026: several covers cannot be
@@ -971,8 +974,8 @@ function drawMyBooks(){
    // after Read later under Currently reading (2026-10-21).
    open.querySelector('.save-toggle')?.replaceWith(tinctShelfMenu(book.id,book.title,kind==='reading'));
    if(kind==='reading'){
-    const b=open.querySelector?.('button.cover-button')||open;b.onclick=null;
-    b.addEventListener('click',e=>{if(e.target.closest('.save-toggle'))return;e.stopImmediatePropagation();void openInReader(book);},{capture:true});
+    const b=open.querySelector?.('.cover-button')||open;b.onclick=null;
+    b.addEventListener('click',e=>{if(e.target.closest('.save-toggle'))return;if(b.href&&!plainClick(e))return;e.preventDefault();e.stopImmediatePropagation();void openInReader(book);},{capture:true});
    }
    card.append(open,el('h2','',shortTitle(book.title)),el('p','',book.author));grid.append(card);
   });
