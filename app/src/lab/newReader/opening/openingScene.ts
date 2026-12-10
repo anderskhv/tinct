@@ -220,7 +220,7 @@ export function roomBackground(theme: OpeningTheme, width: number, height: numbe
 export const OPENING_BOOK = { square: 9, read: 1.5, toCome: 10, tail: 5 } as const
 
 export interface SpreadOpening {
-  /** The open book's pages (core/styles.css: H − 106 high, W − 88 wide at most 1712, centred; no bar on the landing). */
+  /** The open book's pages (core/styles.css: H − 145 high, W − 128 wide at most 1712, centred; no bar on the landing; book margins, 10 Dec 2026). */
   book: OpeningRect
   spine: number
   /** Whether a cloth board lies under the pages (Book, Light, White) or the paper block lies alone (Dark). */
@@ -236,8 +236,8 @@ export interface SpreadOpening {
 }
 
 export function spreadOpening(width: number, height: number, theme: OpeningTheme): SpreadOpening {
-  const w = Math.min(1712, width - 88)
-  const h = height - 106
+  const w = Math.min(1712, width - 128)
+  const h = height - 145
   const x = (width - w) / 2
   const y = (height - h) / 2
   const board = theme !== 'dark'

@@ -39,13 +39,13 @@ describe('the book opening\'s timing (owner ruling 9 Dec 2026, item 11 option A,
 describe('one geometry for the closed book, the still frame and the landing', () => {
   it('is the reader\'s largest book, centred with no bar (core/styles.css)', () => {
     const core = css('core/styles.css')
-    expect(core).toContain('--nr-book-h: calc(100vh - 106px);')
-    expect(core).toContain('--nr-book-w: min(1712px, calc(100vw - 88px));')
+    expect(core).toContain('--nr-book-h: calc(100vh - 145px);')
+    expect(core).toContain('--nr-book-w: min(1712px, calc(100vw - 128px));')
     expect(core).toContain('--nr-book-x: calc((100vw - var(--nr-book-w)) / 2);')
     expect(core).toMatch(/\[data-nr-front="tail"\][^{]*,[\s\S]*?\{ --nr-book-y: calc\(\(100vh - var\(--nr-book-h\)\) \/ 2\); \}/)
     for (const [W, H] of [[1440, 900], [1280, 720], [1000, 640], [1920, 1080], [2560, 1440]]) {
       const geo = spreadOpening(W, H, 'light')
-      const w = Math.min(1712, W - 88), h = H - 106
+      const w = Math.min(1712, W - 128), h = H - 145
       expect(geo.book).toEqual({ x: (W - w) / 2, y: (H - h) / 2, w, h })
       expect(geo.spine).toBe(W / 2)
       expect(geo.front.w).toBe(w / 2)
@@ -62,15 +62,16 @@ describe('one geometry for the closed book, the still frame and the landing', ()
   })
   it('matches the prototype at 1440 × 900 (its book stood 14 px lower, under a hidden bar)', () => {
     const light = spreadOpening(1440, 900, 'light')
-    expect(light.closed).toEqual({ x: 720, y: 44, w: 695, h: 817 })
-    expect(light.front).toEqual({ w: 676, h: 803 })
-    expect(light.leaf.x).toBeCloseTo(33.5, 5)
-    expect(light.art.w).toBeCloseTo(803 * 2 / 3, 5)
+    // Book margins (owner ruling 10 Dec 2026, #1019): the book is H − 145 high and W − 128 wide.
+    expect(light.closed).toEqual({ x: 720, y: 63.5, w: 675, h: 778 })
+    expect(light.front).toEqual({ w: 656, h: 764 })
+    expect(light.leaf.x).toBeCloseTo(53.5, 5)
+    expect(light.art.w).toBeCloseTo(764 * 2 / 3, 5)
     const dark = spreadOpening(1440, 900, 'dark')
     expect(dark.board).toBe(false)
-    expect(dark.closed).toEqual({ x: 720, y: 53, w: 686, h: 799 })
-    expect(dark.front).toEqual({ w: 676, h: 794 })
-    expect(dark.leaf.x).toBeCloseTo(42.5, 5)
+    expect(dark.closed).toEqual({ x: 720, y: 72.5, w: 666, h: 760 })
+    expect(dark.front).toEqual({ w: 656, h: 755 })
+    expect(dark.leaf.x).toBeCloseTo(62.5, 5)
   })
   it('starts on the shelf\'s cover exactly, with one uniform scale', () => {
     const geo = spreadOpening(1440, 900, 'light')
