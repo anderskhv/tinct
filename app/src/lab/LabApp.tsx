@@ -594,6 +594,9 @@ function privateLibraryDestination(destination: string, enabled: boolean): strin
 
 /** How far the reader scrolls on before the highlight menu goes (LabApp's selection menu). */
 
+/** The new reader: the longest its companion edition waits for an idle moment after the first page (ms). */
+const NR_COMPARE_IDLE_TIMEOUT_MS = 2000
+
 /** The new reader: how long a ribbon line with no link stays (NEW-BEHAVIOUR.md N-47, designer default). */
 const NR_LINE_LEAVES_MS = 6000
 
@@ -2850,13 +2853,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const hyphensSettled = hyphenLang
       ? Promise.race([loadHyphenator(hyphenLang), new Promise<void>(resolve => window.setTimeout(resolve, LAB_HYPHENATION_WAIT_MS))])
       : null
+    const compareAfterFirstPage = !firstPageShownRef.current && !compareOnScreenRef.current
+    // The new reader: the companion edition waits for the first page and an idle moment, or for the edition menu or
+    // Compare (the release effect below); today's reader asks for it as soon as the main text is in.
+    const compareWhen = newReader && compareAfterFirstPage && compareEditionKey ? nrCompareGate() : undefined
     withTextRetries(() => loadLabBookSource({
         readingFirst: true,
       bookId: activeBookId,
       chapterNumber: wanted,
       primaryEditionKey,
       compareEditionKey,
-      compareAfterFirstPage: !firstPageShownRef.current && !compareOnScreenRef.current,
+      compareAfterFirstPage,
+      compareWhen,
       audioEditionKey: bookEditions.some(edition => edition.key === audioEditionKey && edition.hasAudio) ? audioEditionKey : undefined,
     }), () => !cancelled && navigation === chapterNavigationRef.current).then(loaded => hyphensSettled ? hyphensSettled.then(() => loaded) : loaded)
     // The book's edition anchors, for a switch between editions whose paragraphs do not line up (cached per book).
@@ -3246,6 +3254,26 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       ? [{ id: item.id, chapterNumber: item.chapterNumber, paragraphIndex: item.card.anchor.paragraphIndex, wordIndex: item.card.anchor.fromWord,
         label: `${item.card.kind.charAt(0).toUpperCase() + item.card.kind.slice(1)} · ${item.card.text || ''}` }] : [])
   }, [bookScrollUnitNow, ask.conversations, crossEdition.cards, book.bookId, book.chapterNumber, readerEditionKey])
+  // The new reader's companion edition (labSource compareWhen): released once the first page is up and the page is
+  // idle (at most NR_COMPARE_IDLE_TIMEOUT_MS later), or at once when the edition menu or Compare opens.
+  const nrCompareRelease = useRef<(() => void) | null>(null)
+  const [nrCompareWaiting, setNrCompareWaiting] = useState(0)
+  const nrCompareGate = useCallback(() => {
+    // A gate an earlier load left waiting stays shut: that load has been replaced.
+    const gate = new Promise<void>(resolve => { nrCompareRelease.current = () => { nrCompareRelease.current = null; resolve() } })
+    setNrCompareWaiting(n => n + 1)
+    return gate
+  }, [])
+  const nrCompareWanted = mobileCompareActive || nrEditionOpen || superSheet === 'mainEdition' || superSheet === 'compareEdition' || superSheet === 'editions'
+  useEffect(() => {
+    if (!nrCompareRelease.current) return
+    if (nrCompareWanted) { nrCompareRelease.current(); return }
+    if (!firstPageShown) return
+    const release = () => nrCompareRelease.current?.()
+    if (typeof window.requestIdleCallback !== 'function') { const timer = window.setTimeout(release, 0); return () => window.clearTimeout(timer) }
+    const idle = window.requestIdleCallback(release, { timeout: NR_COMPARE_IDLE_TIMEOUT_MS })
+    return () => window.cancelIdleCallback(idle)
+  }, [nrCompareWanted, firstPageShown, nrCompareWaiting])
   // The Compare edition of a cold open, once the first page is up. Only the
   // load that asked for it receives it; a newer load has its own.
   useEffect(() => {
