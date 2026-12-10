@@ -80,7 +80,7 @@
     "x": 26,
     "y": 112,
     "width": 338,
-    "height": 140.25
+    "height": 94.5
    }
   },
   {
@@ -88,7 +88,7 @@
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 282.75,
+    "y": 237,
     "width": 62,
     "height": 62
    }
@@ -192,9 +192,9 @@
    }
   },
   {
-   "name": "× closes everything (R-074)",
+   "name": "one control in the head: ← back, no × (owner ruling 9 Dec 2026, owner round 1; R-074)",
    "selector": "[data-testid=\"nr-panel-close\"]",
-   "text": "×"
+   "count": 0
   },
   {
    "name": "edition \"original · 1851\"",

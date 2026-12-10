@@ -1376,7 +1376,8 @@ export const SYMPOSIUM: Book = {
       key: 'original-en',
       language: 'en',
       style: 'original',
-      label: 'Jowett (1871)',
+      // PG #1600 does not say which Jowett edition (1871, 1875 or 1892) it reproduces.
+      label: 'Jowett',
       translator: 'Benjamin Jowett',
       year: 1871,
       aligned: true,

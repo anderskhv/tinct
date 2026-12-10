@@ -102,6 +102,11 @@
    "name": "no margin numbers on the phone (rule 7.4)",
    "selector": "[data-testid=\"nr-margin-number\"]",
    "count": 0
+  },
+  {
+   "name": "the fold lies on the page’s spine side (rule 7.13; owner ruling 9 Dec 2026, owner round 1)",
+   "selector": "[data-testid=\"lab-root\"][data-nr-leaf]",
+   "count": 1
   }
  ],
  "accept": []

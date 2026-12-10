@@ -66,13 +66,14 @@
 }
 [data-new-reader="1"] .nr-ribbon.is-margin .nr-ribbon-row,
 [data-new-reader="1"] .nr-ribbon.is-sideways .nr-ribbon-row { inset: 0; padding: 0 26px 0 30px; gap: 10px; }
-/* The spread: along the book's foot, on the cloth, which grows under the pages to hold it (F214). */
+/* The spread: along the book's foot, on the cloth, which grows under the pages to hold it (F214). The largest book
+   (owner round 1, item 2) leaves the foot line's 41 px under the pages: the ribbon stands 5 px under them and the board
+   reaches down to the window's foot (realism/styles.css reads --nr-board-ribbon). */
 [data-new-reader="1"] .nr-ribbon.is-spread,
 [data-new-reader="1"] .nr-ribbon.is-compare { height: 34px; }
 [data-new-reader="1"] .nr-ribbon.is-spread .nr-ribbon-row,
 [data-new-reader="1"] .nr-ribbon.is-compare .nr-ribbon-row { inset: 0; padding: 0 18px; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-ribbon="spread"] .nr-cloth,
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-ribbon="compare"] .nr-cloth { bottom: -60px; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-ribbon="spread"], [data-nr-ribbon="compare"]) { --nr-board-ribbon: 41px; }
 /* The phone: the screen's foot, 84 high, the controls row 44 high at 12 (F215). */
 [data-new-reader="1"] .nr-ribbon.is-phone {
   left: 0;
@@ -271,11 +272,12 @@
 [data-new-reader="1"] .nr-audio-row-label { font-size: 15px; color: var(--nr-ink); }
 [data-new-reader="1"] .nr-audio-row-value { font: 13px var(--nr-font-ui); color: var(--nr-meta); }
 [data-new-reader="1"] .nr-audio-chevron { margin-left: auto; color: var(--nr-meta); font-size: 17px; }
+/* Section labels in sentence case: "Voice", "Speed" (design-system rule 4; owner ruling 9 Dec 2026 (owner round 1)). */
 [data-new-reader="1"] .nr-audio-section {
   margin: 16px 0 6px;
-  font: 600 11px var(--nr-font-ui);
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  font: 500 13px var(--nr-font-ui);
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--nr-meta);
 }
 /* The voice rows set their names 2 px lower than a plain row (F168: "Helios" at y 215.25 in a row from 200). */

@@ -1038,8 +1038,10 @@ describe('AI credits (Anders, 14 October 2026)', () => {
     return { env, stack }
   }
 
-  it('below 90% used: only AI credits, its percentage and bar; no Top up row', () => {
-    for (const used of [0, 0.5, 0.89]) {
+  // Top up from 50% used (Anders, 9 Dec 2026, owner round 1; 90% before): the new reader's t menu row "62% ›" opens
+  // these cards, which must then offer it.
+  it('below 50% used: only AI credits, its percentage and bar; no Top up row', () => {
+    for (const used of [0, 0.3, 0.49]) {
       const { stack } = youOnly({ allowance: allowance(used) })
       expect(byTest('you-ai-credits')?.textContent).toContain(`${Math.round(used * 100)}% ${CARDS_COPY.usedThisMonth}`)
       expect(byTest('you-top-up')).toBeNull()
@@ -1049,8 +1051,8 @@ describe('AI credits (Anders, 14 October 2026)', () => {
     }
   })
 
-  it('at 90% and at 100%: Top up, "or wait until" the reset date, and the existing top-up menu', () => {
-    for (const used of [0.9, 1]) {
+  it('from 50% to 100%: Top up, "or wait until" the reset date, and the existing top-up menu', () => {
+    for (const used of [0.5, 0.62, 0.9, 1]) {
       const { stack } = youOnly({ allowance: allowance(used) })
       const topUp = byTest('you-top-up')!
       expect(topUp.textContent).toBe(`${CARDS_COPY.topUp}${CARDS_COPY.orWaitUntil('13 Nov')}`)
@@ -1110,11 +1112,11 @@ describe('AI credits (Anders, 14 October 2026)', () => {
     stack.closeAll()
   })
 
-  it('Premium for life sees what Premium sees: Top up near the end of the month, never Get Premium', () => {
-    for (const used of [0.5, 0.95]) {
+  it('Premium for life sees what Premium sees: Top up from half the month used, never Get Premium', () => {
+    for (const used of [0.3, 0.62, 0.95]) {
       const premium = youOnly({ plan: 'premium', allowance: allowance(used) })
       const premiumRows = [byTest('you-top-up')?.textContent ?? null, byTest('you-get-premium')]
-      expect(Boolean(premiumRows[0])).toBe(used >= 0.9)
+      expect(Boolean(premiumRows[0])).toBe(used >= 0.5)
       premium.stack.closeAll()
       const life = youOnly({ plan: 'premium', lifetime: true, allowance: allowance(used) })
       expect([byTest('you-top-up')?.textContent ?? null, byTest('you-get-premium')]).toEqual(premiumRows)
@@ -1122,6 +1124,13 @@ describe('AI credits (Anders, 14 October 2026)', () => {
       expect(top().textContent).toContain('Free Premium')
       life.stack.closeAll()
     }
+  })
+
+  it('a free reader between 50% and 90% used is offered neither Top up nor Get Premium (Get Premium stays at 90%)', () => {
+    const { stack } = youOnly({ plan: 'free', intervals: ['month', 'year'], allowance: allowance(0.62) })
+    expect(byTest('you-top-up')).toBeNull()
+    expect(byTest('you-get-premium')).toBeNull()
+    stack.closeAll()
   })
 
   it('a free reader, who cannot top up, gets Get Premium instead, which opens the Premium offer on Account', () => {

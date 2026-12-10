@@ -96,10 +96,10 @@
    "count": 1
   },
   {
-   "name": "contents takes the full page under the top bar, in paper (rules 7.6, 9.2c)",
+   "name": "contents takes the full page under the top bar, in paper (rules 7.6, 9.2c) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "style": {
-    "background-color": "token:nr-paper",
+    "background-color": "token:nr-bar",
     "border-top-left-radius": "0px",
     "border-top-right-radius": "0px"
    }
@@ -220,6 +220,11 @@
    "name": "no result groups",
    "selector": "[data-testid=\"nr-search-group\"]",
    "count": 0
+  },
+  {
+   "name": "the fold lies on the page’s spine side (rule 7.13; owner ruling 9 Dec 2026, owner round 1)",
+   "selector": "[data-testid=\"lab-root\"][data-nr-leaf]",
+   "count": 1
   }
  ],
  "accept": []

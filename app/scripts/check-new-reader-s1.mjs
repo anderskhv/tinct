@@ -235,9 +235,11 @@ for (const layout of LAYOUTS) {
   const box = await page.evaluate(() => {
     const initial = document.querySelector('[data-testid="nr-initial"]')
     const r = initial?.getBoundingClientRect()
-    return r ? { width: r.width, height: r.height, drawn: !!initial.querySelector('svg') } : null
+    // 71 px, × 1.1 on a window at least 860 px high (DESIGN-RULES 2.9a; owner ruling 9 Dec 2026, owner round 1).
+    const side = 71 * (window.innerHeight >= 860 ? 1.1 : 1)
+    return r ? { width: r.width, height: r.height, side, drawn: !!initial.querySelector('svg') } : null
   })
-  ok('V9: the initial stands in a 71 px square on the spread, drawn', !!box && Math.abs(box.width - 71) < 1 && Math.abs(box.height - 71) < 1 && box.drawn, box)
+  ok('V9: the initial stands in its square on the spread (71 px, × 1.1 on a window at least 860 px high), drawn', !!box && Math.abs(box.width - box.side) < 1 && Math.abs(box.height - box.side) < 1 && box.drawn, box)
   await context.close()
 }
 

@@ -42,24 +42,24 @@
    }
   },
   {
-   "name": "book title in the top bar",
+   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 499,
+    "x": 577.1,
     "y": 17,
     "width": 78.75,
     "height": 22
    }
   },
   {
-   "name": "edition in the top bar",
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-edition\"]",
-   "text": "· original · 1851 ∨",
+   "text": "Original · 1851 ∨",
    "box": {
-    "x": 794.75,
+    "x": 1159.1,
     "y": 18.5,
-    "width": 146.5,
+    "width": 104.5,
     "height": 19
    }
   },
@@ -67,20 +67,20 @@
    "name": "the book",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
-    "x": 64,
-    "y": 97,
-    "width": 1312,
-    "height": 720
+    "x": 44,
+    "y": 65,
+    "width": 1352,
+    "height": 794
    }
   },
   {
    "name": "left page",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
-    "x": 64,
-    "y": 97,
-    "width": 656,
-    "height": 720
+    "x": 44,
+    "y": 65,
+    "width": 676,
+    "height": 794
    }
   },
   {
@@ -88,9 +88,9 @@
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 720,
-    "y": 97,
-    "width": 656,
-    "height": 720
+    "y": 65,
+    "width": 676,
+    "height": 794
    }
   },
   {
@@ -98,9 +98,9 @@
    "selector": "[data-testid=\"nr-running-head-left\"]",
    "text": "moby-dick",
    "box": {
-    "x": 64,
-    "y": 133,
-    "width": 656,
+    "x": 44,
+    "y": 104.7,
+    "width": 676,
     "height": 17
    }
   },
@@ -110,8 +110,8 @@
    "text": "the counterpane",
    "box": {
     "x": 720,
-    "y": 133,
-    "width": 656,
+    "y": 104.7,
+    "width": 676,
     "height": 17
    }
   },
@@ -120,9 +120,9 @@
    "selector": "[data-testid=\"nr-folio-left\"]",
    "text": "42",
    "box": {
-    "x": 64,
-    "y": 772,
-    "width": 656,
+    "x": 44,
+    "y": 811,
+    "width": 676,
     "height": 17
    }
   },
@@ -132,8 +132,8 @@
    "text": "43",
    "box": {
     "x": 720,
-    "y": 772,
-    "width": 656,
+    "y": 811,
+    "width": 676,
     "height": 17
    }
   },
@@ -143,7 +143,7 @@
    "text": "34% of chapter",
    "box": {
     "x": 0,
-    "y": 852,
+    "y": 880,
     "width": 1440,
     "height": 18
    }
@@ -152,10 +152,10 @@
    "name": "text region 1",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 138,
-    "y": 167,
-    "width": 532,
-    "height": 585
+    "x": 118,
+    "y": 142,
+    "width": 552,
+    "height": 645.5
    }
   },
   {
@@ -164,9 +164,9 @@
    "index": 1,
    "box": {
     "x": 770,
-    "y": 167,
-    "width": 532,
-    "height": 585
+    "y": 142,
+    "width": 552,
+    "height": 645.5
    }
   },
   {
@@ -205,11 +205,11 @@
    }
   },
   {
-   "name": "chapter in the top bar",
+   "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "Chapter 4 — The Counterpane",
    "box": {
-    "x": 600.75,
+    "x": 679,
     "y": 17.5,
     "width": 184,
     "height": 21
@@ -246,10 +246,10 @@
    "count": 1
   },
   {
-   "name": "the whole bar has the panel colour while the panel is open (rules 9.2a, 9.2c; R-067)",
+   "name": "the whole bar has the panel colour while the panel is open (rules 9.2a, 9.2c; R-067) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header\"]",
    "style": {
-    "background-color": "token:nr-panel"
+    "background-color": "token:nr-bar"
    },
    "box": {
     "x": 0,
@@ -259,10 +259,10 @@
    }
   },
   {
-   "name": "the panel is the same colour as the bar; top edge on the bar, no top radius; foot radius 16px (rules 9.2b, 9.2c)",
+   "name": "the panel is the same colour as the bar; top edge on the bar, no top radius; foot radius 16px (rules 9.2b, 9.2c) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "style": {
-    "background-color": "token:nr-panel",
+    "background-color": "token:nr-bar",
     "border-top-left-radius": "0px",
     "border-top-right-radius": "0px",
     "border-bottom-left-radius": "token:nr-r-panel",
@@ -276,11 +276,11 @@
    "count": 2
   },
   {
-   "name": "join 1 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2)",
+   "name": "join 1 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "index": 0,
    "style": {
-    "background-color": "token:nr-panel"
+    "background-color": "token:nr-bar"
    },
    "box": {
     "y": 56,
@@ -289,11 +289,11 @@
    }
   },
   {
-   "name": "join 2 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2)",
+   "name": "join 2 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "index": 1,
    "style": {
-    "background-color": "token:nr-panel"
+    "background-color": "token:nr-bar"
    },
    "box": {
     "y": 56,
@@ -625,14 +625,14 @@
    "count": 0
   },
   {
-   "name": "chapter 4 percentage (current chapter)",
+   "name": "chapter 4 percentage (current chapter) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"4\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "34%",
    "style": {
     "color": "token:nr-accent"
    },
    "box": {
-    "x": 979.25,
+    "x": 977,
     "y": 304
    }
   },
