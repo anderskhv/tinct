@@ -7408,6 +7408,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     dismissSelectionPopup()
     setNrNoteOpen({ id, part: 0, created: !before.has(id) })
   } : undefined
+  // A click in the spread's outer margin beside a line (newReader/marking NrSpreadMarginNote; owner request 10 Dec 2026,
+  // as the margin reader's blank margin starts a note): the line's words get the pencil's note card, made exactly as the
+  // pencil makes it on a selection of those words (the same row, the same `created` rule when it is closed empty).
+  const nrMarginLineNote = (line: { paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number }) => {
+    const range = buildHighlightRange(readerParagraphs, { paragraphIndex: line.paragraphIndex, wordIndex: line.fromWord }, { paragraphIndex: line.endParagraphIndex, wordIndex: line.endWord })
+    if (!range) return
+    const before = new Set(highlightsApi.allHighlights.map(mark => mark.id))
+    const mark = highlightsApi.addOrReuse(range, lastHighlightColor(), readerEditionKey, book.chapterNumber)
+    setSelectionPopup(null)
+    setNrChoice(null)
+    setNrNoteOpen({ id: mark.id, part: 0, created: !before.has(mark.id) })
+  }
   const marginCatchUp = catchUpAvailable(book.chapters, book.chapterNumber)
   // The start actions (approved mockup, Anders 9 Nov 2026). The whole book: Primer (a Tinct book's introduction),
   // Summary (every chapter, through the catch-up timeline). The reading angle (AI settings, the field focused) is the
@@ -10817,6 +10829,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {phoneCard && nrQuizNew(phoneCard) && renderNrQuizCard(phoneCard)}
       {nrAi && phoneCard && nrPassageKindOf(phoneCard) && renderNrPassageCard(phoneCard)}
       {nrAi && nrSavedCard && renderNrSavedCard()}
+      {/* A new note from the spread's outer margin: the wide desktop spread only (not Compare, one pane, a tablet or the
+          phone), and only where a mouse click is no page turn (production's tap zones are then for touch alone). */}
+      {nrPaged && nrMarking && nrLayout === 'spread' && !nrPane && pageTurnAffordance.tapZones !== 'all' && !chapterCoverTitle && (() => {
+        const NrSpreadMarginNote = nrMarking.NrSpreadMarginNote
+        return <NrSpreadMarginNote chapterNumber={book.chapterNumber} onNote={nrMarginLineNote}
+          enabled={!selectionPopup && !nrNoteOpen && !nrChoice && !nrSavedCard && !phoneCard && !shareTarget && !notebookCard} />
+      })()}
       {nrPaged && nrMarking && (() => {
         const NrMarginNumbers = nrMarking.NrMarginNumbers
         return <NrMarginNumbers items={nrNumbered} chapterNumber={book.chapterNumber} layoutKey={`${readingPageIndex}:${nrLayout}:${readingFontSize}:${book.paragraphs.length}`}
