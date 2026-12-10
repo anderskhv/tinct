@@ -13,6 +13,7 @@ export { NrChapterArgument, isArgument } from './NrChapterArgument'
 export { NrModernWait, NrModernReady } from './NrModernWait'
 // The edition panel and the Bible's panels load after the first page: ./later.ts.
 export { ownHeadLines, ownPdfSource } from './own'
+export { NrOwnWholeBook } from './NrOwnWholeBook'
 export { NrHeadTwin } from './NrHeadTwin'
 export { NrPdfStatus } from './NrPdfStatus'
 export { NrHalfTitle } from './NrHalfTitle'
