@@ -257,10 +257,12 @@
   [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread { --nr-window-scale: 1.1; }
 }
 /* No top bar and no foot (full screen, and chapter 1 right after the title page): the same book, centred in the
-   window, so nothing is laid out again when the bar returns. */
+   window, so nothing is laid out again when the bar returns. Centred on a whole pixel: the book is H − 145 high, so
+   on an even window height its centre falls on a half pixel, and the opening's copy of the title page (drawn in a 3D
+   layer) and the reader's own page would then rasterise their text and edges half a pixel apart at the hand-off. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"])[data-fullscreen="true"],
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="tail"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]),
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread { --nr-book-y: calc((100vh - var(--nr-book-h)) / 2); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread { --nr-book-y: round(down, calc((100vh - var(--nr-book-h)) / 2), 1px); }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap[data-nr-surface] {
   --desktop-pad-x: calc(var(--nr-margin-outer) * var(--lab-reader-margin-scale, 1));
   --desktop-pad-top: var(--nr-page-pad-top);

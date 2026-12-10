@@ -239,7 +239,7 @@ export function spreadOpening(width: number, height: number, theme: OpeningTheme
   const w = Math.min(1712, width - 128)
   const h = height - 145
   const x = (width - w) / 2
-  const y = (height - h) / 2
+  const y = Math.floor((height - h) / 2) // core/styles.css centres the book on a whole pixel: round(down, …, 1px)
   const board = theme !== 'dark'
   const { square, read, toCome, tail } = OPENING_BOOK
   const spine = x + w / 2
