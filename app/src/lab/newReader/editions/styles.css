@@ -24,16 +24,29 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-verse-mark.nr-verse-first { display: none; }
 /* Poetry: one line per stored paragraph, flush with its number, its following lines indented; no justification. A
    line too long for the measure turns over with a further 1.2em (designer default). */
-[data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line[data-nr-poetry] {
+/* Scoped as the page's book text (core/styles.css "Book text on a page"), whose paragraph indent and justification
+   it replaces: under that rule's weight the lines stood 1em further in and were justified with wide gaps (read-through
+   bug 11). The measuring copies carry the same attribute, so pages are laid out as they are drawn. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line[data-nr-poetry],
+html[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure, .lab-native-page-measure, [data-testid="nr-text"]) .lab-hearing-line[data-nr-poetry] {
   text-align: left;
+  text-align-last: auto;
   text-indent: -1.2em;
   hyphens: manual;
 }
+/* A verse line carried over from the page before starts as its turned-over lines do. */
+html[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure, .lab-native-page-measure) .lab-hearing-line[data-nr-poetry]:is([data-nr-resumed="true"], .is-kind-resumed) { text-indent: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line[data-nr-poetry="start"] { padding-left: calc(1.4em + 1.2em); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-hearing-line[data-nr-poetry="line"] { padding-left: calc(2.6em + 1.2em); }
 /* The chapter's opening line stands beside the initial, flush. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line[data-nr-poetry]:first-child,
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line[data-nr-poetry]:first-child { padding-left: 0; text-indent: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line[data-nr-poetry]:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line[data-nr-poetry] { padding-left: 0; text-indent: 0; }
+/* The lines after it that stand beside the initial too start at its edge (F289, F292): no hanging indent there, which
+   would pull them under the initial; below it they keep their indents. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line[data-nr-poetry]:nth-child(-n+3),
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line[data-nr-poetry]:nth-child(-n+3),
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(-n+3) > .lab-hearing-line[data-nr-poetry] { text-indent: 0; }
 
 /* ── A long chapter argument (DESIGN-RULES.md 16.3) — handed to S7b (progress/S7.md) ───────────────────────────── */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-argument {
@@ -201,13 +214,21 @@
 }
 [data-new-reader="1"] .nr-head-twin .nr-primer-line .nr-head-link { text-transform: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child .lab-hearing-line:first-child::before,
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child::before {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child::before,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-compare-cell:first-child > .lab-hearing-line:first-child::before {
   content: '';
   float: left;
   width: calc(var(--nr-dc-spread, 71px) * 1.15 * var(--nr-scale));
   height: calc((71px + 8px) * var(--nr-scale));
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child { text-indent: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-compare-cell:first-child > .lab-hearing-line:first-child { text-indent: 0; }
+/* A psalm's first line beside the initial's room keeps no verse indent in Compare either (bug 11). */
+html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child .lab-hearing-line[data-nr-poetry]:first-child { padding-left: 0; text-indent: 0; }
+/* The Bible's first word after verse 1 (LabPassage nr-first-letter): its first letter is the initial's (bugs 5, 10). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child .nr-first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-compare-cell:first-child > .lab-hearing-line:first-child .nr-first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child .lab-hearing-line:first-child .nr-first-letter { font-size: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child::first-letter { font-size: 0; }
 /* The measuring copy keeps the same room beside the initial, so the pages it measures are the pages painted. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > * > .lab-hearing-line:first-child::before,
@@ -232,6 +253,13 @@
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-running-head { font-size: 14px; height: 18px; line-height: 18px; }
 /* One folio, centred under the gutter. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-page.is-left .nr-folio { transform: translateX(50%); }
+/* The left page's shape (its dip into the gutter, realism/styles.css) clipped the folio at the fold ("1,(", read-through
+   bug 10): in Compare the left page's clip runs on past the fold in the folio's band, and the page stands over the
+   right-hand page so the folio's right half is drawn. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"]:not([data-eink="true"]) .nr-page.is-left {
+  clip-path: polygon(0 0, 88% 0, 93% .3px, 96% .9px, 98% 1.7px, 99.3% 2.5px, 100% 3px, 100% calc(100% - var(--nr-folio-y, 20px) - 24px), 150% calc(100% - var(--nr-folio-y, 20px) - 24px), 150% 100%, 0 100%);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-page.is-left { z-index: 1; overflow: visible; }
 /* The paragraph marks: "¶n" at the top of each paragraph that opens on the spread, either side of the fold
    (boxes 34px wide at x 676 and 730 on a 1440 window), 13px figures. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .lab-book.is-aligned-compare .lab-hearing-line[data-nr-number]:not([data-nr-resumed]),

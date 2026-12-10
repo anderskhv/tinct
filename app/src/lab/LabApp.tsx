@@ -1258,6 +1258,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const wordsPerPageRef = useRef<{ wordsPerPage: number; leafHeight: number; stored?: boolean } | null>(null)
   const storedCapacityRef = useRef('')
   const progressTotalRef = useRef<{ key: string; total: number } | null>(null)
+  /** The new reader: words per leaf first measured for each leaf geometry this visit, so a layout round trip (spread →
+   *  margin → spread) comes back to the same figure, and with it the same folios (read-through bug 6). */
+  const nrLeafCapacityMemoRef = useRef(new Map<string, number>())
+  /** The new reader's spread folios (newReader/core/folios.ts). */
+  const nrFolioChainRef = useRef<ReturnType<NonNullable<typeof nr>['nrFolioChain']> | null>(null)
   /** Words one desktop leaf holds, measured from the layout by the paginator. */
   const [desktopLeafCapacity, setDesktopLeafCapacity] = useState<LabLeafCapacity | null>(null)
   const playbackInterruptedRef = useRef<() => boolean>(() => false)
@@ -1637,6 +1642,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // How the desktop spread pairs its pages, for the voice's jumps (spreadIndexForPlace): set each render once the
   // chapter's opening side is known (below, next to openingOnRight).
   const spreadPairingRef = useRef<{ spread: boolean; firstPageOnRight: boolean }>({ spread: false, firstPageOnRight: false })
+  /** The new reader's spread: the first page index on a left-hand page in the chapter shown (null elsewhere). */
+  const nrSpreadFirstLeftRef = useRef<number | null>(null)
+  /** The new reader's spread: for each chapter of the book open, whether its first page stands on the right this visit. */
+  const nrPageZeroSideRef = useRef<{ book: string; right: Map<number, boolean> }>({ book: '', right: new Map() })
   /**
    * The page index to show a place the voice jumps to (a tapped word, Back to the voice, Play from a word chosen
    * while paused): on the desktop spread the pairing of pages is kept, so a right page never becomes a left page
@@ -3398,6 +3407,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     if (landing === 'end') {
       nextIndex = next.length - 1
+      // The new reader's spread keeps the chapter's pairing: its last spread, the last page on the right-hand page
+      // when that is its side (read-through bug 7).
+      const firstLeft = nrSpreadFirstLeftRef.current
+      if (firstLeft != null && nr) nextIndex = nr.nrSpreadLeftIndex(nextIndex, next.length, firstLeft)
       const page = next[nextIndex]
       const anchor = pageAnchorOf(page)
       if (anchor) {
@@ -3413,7 +3426,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // rendered-page verification now that the font-settled preflight is the
     // authority; refs alone do not trigger that verification effect.
     setNativePagesRevision(revision => revision + 1)
-  }, [measuredPaging, withComparePassage, voiceJumpIndex])
+  }, [measuredPaging, withComparePassage, voiceJumpIndex, nr])
 
   /**
    * The standby map, off the critical path entirely: a ref write, no state,
@@ -3970,7 +3983,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         return
       }
       if (readingPages.length === 0) return
-      const last = readingPages.length - 1
+      // The new reader's spread lands on the chapter's last spread, its pairing kept (read-through bug 7).
+      const firstLeft = nrSpreadFirstLeftRef.current
+      const last = firstLeft != null && nr ? nr.nrSpreadLeftIndex(readingPages.length - 1, readingPages.length, firstLeft) : readingPages.length - 1
       const page = readingPages[last]
       readingPageIndexRef.current = last
       setReadingPageIndex(last)
@@ -4013,7 +4028,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       readingPageIndexRef.current = next
       return next === current ? current : next
     })
-  }, [readingPages, openAtEnd, book.chapterNumber, measuredPaging, continuousReader])
+  }, [readingPages, openAtEnd, book.chapterNumber, measuredPaging, continuousReader, nr])
 
   const chromeRef = useRef(chrome)
   chromeRef.current = chrome
@@ -4458,6 +4473,38 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     firstPageOnRight: Boolean(carriedEndingCurrent) || (!!nr && desktopSpread && !desktopCompareActive
       && book.chapters.length > 0 && book.chapterNumber === book.chapters[0].number && !book.chaptersProvisional),
   }
+  // The new reader: the chapter read on into from a facing opening (its first page stood on the right-hand page of
+  // the spread before): its spreads begin at the page after the opening (goPrev's firstAfterOpening).
+  const nrConsumed = consumedOpeningRef.current
+  const nrFacingFirstLeft = nr && desktopSpread && nrConsumed?.bookId === (book.bookId || 'bible') && nrConsumed.editionKey === readerEditionKey
+    && nrConsumed.chapterNumber === book.chapterNumber && readingPages.length > 0
+    ? pageIndexForPlace(readingPages, nrConsumed.anchor.paragraphIndex, nrConsumed.anchor.wordIndex) : null
+  // Which side the chapter's first page stands on, for this visit (read-through bugs 6 and 7). It is taken from the first
+  // settled spread of the chapter: its first page alone on the right (chapter 1, a carried ending), or the pairing the
+  // chapter opened in (at its start, at its last page, or at a saved place, whose page production shows on the left).
+  // From then on every new map keeps that pairing (a layout, type or edition change, a jump), and the folios follow it:
+  // a left-hand page even, a right-hand page odd. Showing the chapter's first page on the left puts it there again.
+  const nrSides = nrPageZeroSideRef.current
+  if (nrSides.book !== (book.bookId || 'bible')) { nrSides.book = book.bookId || 'bible'; nrSides.right.clear() }
+  const nrSpreadSettled = !!nr && desktopSpread && !desktopCompareActive && !initialResolving && !nrLoadingChapter && settleIndex === null
+    && readingPages.length > 0 && desktopMeasuredKey === desktopLayoutKey && nativeMeasuredContent === readerParagraphs && !book.chaptersProvisional
+  // Not while a landing on the chapter's last page is still to be made (a retreat): the landing sets the pairing.
+  if (nrSpreadSettled && !openAtEnd && chapterLandingRef.current !== 'end') {
+    // Kept as "the left-hand pages are the odd page indexes": the same as "the first page stands on the right", and for a
+    // facing opening's chapter the parity of the page its spreads begin at.
+    if (nrFacingFirstLeft != null) nrSides.right.set(book.chapterNumber, nrFacingFirstLeft % 2 === 1)
+    else if (openingOnRight) nrSides.right.set(book.chapterNumber, true)
+    else if (readingPageIndex === 0 || !nrSides.right.has(book.chapterNumber)) nrSides.right.set(book.chapterNumber, readingPageIndex % 2 === 1)
+  }
+  const nrPageZeroOnRight = nrSides.right.get(book.chapterNumber)
+    ?? (!!carriedEndingCurrent || (book.chapters.length > 0 && !book.chaptersProvisional && (book.chapterNumber === book.chapters[0].number || nrOpensPart || nrOpensBibleBook)))
+  // The chapter's first page stands on a right-hand page (a facing opening's chapter too: its opening stood there), and
+  // the first page index that stands on a left-hand page (newReader/core/folios.ts nrSpreadLeftIndex).
+  const nrChapterFirstOnRight = !!nr && desktopSpread && !desktopCompareActive && (nrFacingFirstLeft != null || nrPageZeroOnRight)
+  const nrSpreadFirstLeft = nrFacingFirstLeft ?? (nrChapterFirstOnRight ? 1 : 0)
+  // Landing on a chapter's last page keeps a pairing already seen this visit; a chapter not seen yet lands as production
+  // lands it (its last page on the left), and that pairing is the chapter's from then on.
+  nrSpreadFirstLeftRef.current = nr && desktopSpread && !desktopCompareActive && (nrFacingFirstLeft != null || nrSides.right.has(book.chapterNumber)) ? nrSpreadFirstLeft : null
   // The paragraphs on the page (or spread) in view, for an added book's Modern
   // English edition still being written (labModernEdition.ts).
   const modernSpreadPage = desktopSpread && !openingOnRight ? readingPages[readingPageIndex + 1] : undefined
@@ -4498,12 +4545,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     canNextChapter,
   }))
   const markedIndexes = useMemo(() => new Set(marks.map(mark => mark.paragraphIndex)), [marks])
+  // The new reader's spread: on a chapter's last spread "% of chapter" counts its right-hand page too, so it reads 100 %
+  // whichever page the chapter ends on (read-through bug 8: 95 %, 78 %, 59 % on a chapter ending on the right page).
+  // Every other spread keeps production's figure, the left-hand page's.
+  const nrRightPageTail = nr && desktopSpread && !openingOnRight && readingPageIndex + 1 === readingPages.length - 1
+    ? chapterPageTail(readingPages[readingPageIndex + 1]) : null
+  const shownTail = nrRightPageTail ?? readingTail
   const rawChapterProgress = labChapterProgress({
     paragraphs: readerParagraphs,
     pages: readingPages,
     pageIndex: readingPageIndex,
-    paragraphIndex: showHearing && listen.follow.kind === 'word' ? listen.follow.paragraphIndex : readingTail?.paragraphIndex,
-    wordIndex: showHearing && listen.follow.kind === 'word' ? listen.follow.wordIndex : readingTail?.to,
+    paragraphIndex: showHearing && listen.follow.kind === 'word' ? listen.follow.paragraphIndex : shownTail?.paragraphIndex,
+    wordIndex: showHearing && listen.follow.kind === 'word' ? listen.follow.wordIndex : shownTail?.to,
   })
   const chapterProgress = clampedChapterProgress(rawChapterProgress)
   askPageRef.current = { pageNumber: chapterProgress.currentPage, totalPages: chapterProgress.totalPages }
@@ -4611,13 +4664,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // A head-first map's pages after its first are stand-ins: words per page waits for the full map.
   const headFirstOnScreen = measuredPaging && nativeHeadContent === readerParagraphs && nativeMeasuredContent !== readerParagraphs
   const phoneMedian = fullPageWordCounts.length > 0 && proseChapter(book.paragraphs) && !headFirstOnScreen ? fullPageWordCounts[Math.floor(fullPageWordCounts.length / 2)] : 0
+  const capacityKey = `${readerLayoutKey}|${typeof window !== 'undefined' ? `${window.innerWidth}x${window.innerHeight}` : ''}`
+  const nrLeafMemoKey = nr && desktopPaging && desktopLeafCapacity !== null ? `${book.bookId}|${capacityKey}|${desktopLeafCapacity.leafHeight}` : null
+  if (nrLeafMemoKey !== null && !nrLeafCapacityMemoRef.current.has(nrLeafMemoKey)) nrLeafCapacityMemoRef.current.set(nrLeafMemoKey, desktopLeafCapacity!.wordsPerPage)
   const freshCapacity: { wordsPerPage: number; leafHeight: number } | null = desktopPaging && desktopLeafCapacity !== null
-    ? desktopLeafCapacity
+    ? (nrLeafMemoKey !== null ? { wordsPerPage: nrLeafCapacityMemoRef.current.get(nrLeafMemoKey)!, leafHeight: desktopLeafCapacity.leafHeight } : desktopLeafCapacity)
     : phoneMedian >= MIN_WORDS_PER_PAGE
       ? { wordsPerPage: phoneMedian, leafHeight: 0 }
       : null
   const held = wordsPerPageRef.current
-  const capacityKey = `${readerLayoutKey}|${typeof window !== 'undefined' ? `${window.innerWidth}x${window.innerHeight}` : ''}`
   if (freshCapacity !== null && (held === null || held.leafHeight !== freshCapacity.leafHeight || (held.stored && !desktopPaging))) {
     // A figure kept from an earlier visit in this layout, once shown, stays for this visit: the
     // page count never moves under the reader. The new measurement is kept for the next visit.
@@ -8921,9 +8976,45 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook, !!ownWholeBookChapters])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
   // page (STATE-PAGE.md § 2); the right-hand page prints the next number.
+  // On the spread the folios run on by one through the chapters read, even on the left and odd on the right, and a
+  // page keeps its number (newReader/core/folios.ts; read-through bugs 6 and 7). Compare keeps the estimate.
+  const nrSpreadFolio = (() => {
+    if (!nr || !desktopSpread || desktopCompareActive || book.chaptersProvisional || phoneWordsPerPage == null) return null
+    const chain = nrFolioChainRef.current ??= nr.nrFolioChain()
+    const pagesSettled = nrSpreadSettled
+    // Read on from a facing opening, the page holding the next word stands on the left-hand page after the opening's.
+    const offset = nrFacingFirstLeft != null ? 1 - nrFacingFirstLeft : 0
+    const key = `${book.bookId || 'bible'}|${capacityKey}|${phoneWordsPerPage}|${bookWordCount ?? ''}|${book.chapters.length}`
+    const start = nr.nrChapterStartFolio(chain, {
+      key, chapter: book.chapterNumber,
+      previous: prevLabChapter(book.chapters, book.chapterNumber) ?? null, next: nextLabChapter(book.chapters, book.chapterNumber) ?? null,
+      estimate: bookPageEstimate.page - Math.max(0, chapterProgress.currentPage - 1),
+      firstOnRight: nrChapterFirstOnRight, pageCount: pagesSettled ? readingPages.length : null, offset,
+    })
+    if (pagesSettled) {
+      const atStart = openingOnRight || readingPageIndex <= Math.max(0, nrFacingFirstLeft ?? 0)
+      const atEnd = openingOnRight ? readingPages.length === 1 : readingPageIndex >= readingPages.length - 2
+      nr.nrNoteFolioView(chain, { key, chapter: book.chapterNumber, start, pageCount: readingPages.length, offset, atStart, atEnd })
+    }
+    if (openingOnRight) return start - 1
+    // A left-hand page is even, whatever the chapter's opening was (a facing opening read in another edition).
+    return nr.nrFolioOnSide(start + readingPageIndex + (nrFacingFirstLeft != null && readingPageIndex >= nrFacingFirstLeft ? offset : 0), false)
+  })()
+  // The spread keeps its pairing on any new map: a place restored after a layout or edition change, a type change or
+  // a jump stands on the page it stood on, a right-hand page staying a right-hand page (read-through bug 7). Before
+  // paint; the place itself is not moved.
+  const nrPairingSettled = nrSpreadSettled && !continuousReader && !chapterCoverTitle
+  useLayoutEffect(() => {
+    if (!nrPairingSettled || !nr || !pagesStableRef.current) return
+    const want = nr.nrSpreadLeftIndex(readingPageIndex, readingPages.length, nrSpreadFirstLeft)
+    if (want === readingPageIndex) return
+    readingPageIndexRef.current = want
+    setReadingPageIndex(want)
+  }, [nrPairingSettled, nr, readingPageIndex, readingPages, nrSpreadFirstLeft])
   const nrLeftFolio = (() => {
     const pinned = nr?.nrDisplayPin()?.folio
     if (pinned != null) return pinned
+    if (nrSpreadFolio != null) return nrSpreadFolio
     if (openingOnRight && carriedEndingCurrent) return carriedEndingCurrent.folio
     return nrChapterOneOnRight ? bookPageEstimate.page - 1 : bookPageEstimate.page
   })()

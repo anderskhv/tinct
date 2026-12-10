@@ -1,5 +1,5 @@
 import { transcriptTurns } from './labTranscript'
-import { proseRuns, sliceJoinsPrevious } from './labPoetry'
+import { poetryLineKind, proseRuns, sliceJoinsPrevious } from './labPoetry'
 import { measureRowsState, paintRows, type MeasureRow } from './labMeasureRows'
 import { LabChapterHeading } from './LabChapterHeading'
 import { LabChapterEnd } from './LabChapterEnd'
@@ -409,6 +409,12 @@ export function LabDesktopPaginator({ paragraphs, comparison, chapterTitle, layo
           const makeParagraph = (segment: ChapterPageSegment, words: ReturnType<typeof tokenizeHearingWords>[], texts: string[]) => {
             const p = document.createElement('p')
             p.className = 'lab-hearing-line'
+            // The new reader sets a psalm's verse lines as lines (labPoetry): measured with the same indents as drawn.
+            const poetry = poetryLineKind(texts, segment.paragraphIndex)
+            if (poetry) {
+              p.dataset.nrPoetry = poetry
+              if (segment.from > 0) p.dataset.nrResumed = 'true'
+            }
             // The measured and visible desktop pages share dictionary
             // hyphenation and both carry the painted word
             // markup. A plain-text probe measured a verse number as full-size
