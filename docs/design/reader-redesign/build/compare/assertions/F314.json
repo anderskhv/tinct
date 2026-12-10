@@ -236,6 +236,15 @@
     36
    ],
    "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): contents search labels in sentence case with no letter-spacing; the picture draws them in small capitals"
+  },
+  {
+   "rect": [
+    160,
+    186,
+    132,
+    26
+   ],
+   "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): the suggestion \"search for whale\" in sentence case with no letter-spacing; the picture draws it in small capitals"
   }
  ]
 }
