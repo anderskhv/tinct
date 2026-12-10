@@ -458,7 +458,8 @@ for(const type of ['pointerover','focusin','pointerdown'])document.addEventListe
 // layout (10 Dec 2026: on a throttled phone the reader fetched them after the tap and was ready about 5 s later).
 let readerWarmed=false;
 function warmReader(){
- if(readerWarmed)return;readerWarmed=true;
+ // New reader only: with the switch off the old library behaves as before (owner ruling 10 Dec 2026: the old design is not changed).
+ if(readerWarmed||!newReaderOn())return;readerWarmed=true;
  const net=navigator.connection;if(net&&(net.saveData||/(^|-)2g$/.test(net.effectiveType||'')))return;
  const covers=[];
  for(const c of all('canvas[data-book]')){const r=c.getBoundingClientRect();if(r.width<20||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)continue;const book=bookById(c.dataset.book);if(book&&!book.paper)covers.push(coverSource(book,COVER_OPEN_PX).src);}
