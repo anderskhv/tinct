@@ -8034,7 +8034,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const word = card.kind === 'define' ? card.word : undefined
     const wait = nrWaitLine.current?.key === key ? nrWaitLine.current.line : card.kind === 'ask' ? ask.typedStatus : null
     return <nrAi.NrPassageCard key={key} kind={kind} account={nrAiAccount} placement={nrAi.nrCardPlacement(nrLayout)}
-      pane={nrLayout === 'sideways' ? 'sideways' : null}
+      pane={nrLayout === 'sideways' ? 'sideways' : nrPane}
       anchor={nrPassageAnchor(key, passage.ranges ?? [])}
       passage={passage.text}
       request={card.kind === 'ask' ? undefined : onDelta => ask.explainSelection({
@@ -8090,7 +8090,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const numberId = savedCard.id
     if (!anchor.fromNumber) anchor.fromNumber = () => document.querySelector(`.lab[data-new-reader="1"][data-nr-layout="sideways"] [data-testid="nr-margin-number"][data-anchor="${CSS.escape(numberId)}"]`)
     return <nrAi.NrPassageCard key={`saved:${savedCard.id}`} kind={kind} account={nrAiAccount} placement={nrAi.nrCardPlacement(nrLayout)}
-      pane={nrLayout === 'sideways' ? 'sideways' : null}
+      pane={nrLayout === 'sideways' ? 'sideways' : nrPane}
       anchor={anchor}
       passage={savedCard.text ?? ''}
       request={() => Promise.resolve(answer)}
