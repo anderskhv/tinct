@@ -14,6 +14,16 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
+## Update 6 — 10 December 2026 — no author block after the title page, for now
+
+**What changed.** Owner ruling of 10 December 2026: "Let's skip the about author content for now", then "Everywhere". The author block after the title page (portrait, "the author", name and years, occupation, biography) is not drawn while `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx` is off. The title page keeps the author's name. The introduction follows the title page directly on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader. The ruling is in `ERRATA.md` (rule 15.4).
+
+**The pictures.** No designer redrew them. As in update 3, each phone frame whose picture the ruling changed was redrawn by `compare.cjs --snapshot` of the built reader, in the ruling's region only, full width, every other pixel staying the designer's. On the title page (F004, which F009 shares; F015; F016) the region runs from the old hairline over the author block to the foot of the text region (picture y 680–1512 for F004, 780–1512 for F015 and F016). On the introduction's later pages (F010, F011, F012) it is the text region whole (picture y 100–1512), because the introduction now breaks one block earlier. All seven stay `pixel`, with the usual thresholds. F007 (spread) is `structural` already and keeps its picture.
+
+**Assertions.** F004, F009, F015 and F016 assert no author block and no portrait (count 0) where they checked its parts. F004, F009, F015 and F016 take the built place of the introduction's head, and F007, F010 and F011 the built places of the section heads. Each changed check names the owner ruling of 10 Dec 2026.
+
+---
+
 ## Update 5 — 10 December 2026 — the menu scale, Contents without leaders or bar, Notes & highlights labelled
 
 **What changed.** Owner rulings of 10 December 2026 on the live new reader, from screenshot mockups. The rules are `DESIGN-RULES.md` 10.1 (contents), 10.7 (notes & highlights) and 10.8 (the menu scale), the head of the panels section of `tokens/measurements.md`, and thirteen new tokens `--nr-menu-*` in `tokens/tokens.css` and `tokens/tokens.json` (with `--nr-type-panel-title-*` and `--nr-type-contents-row-size` brought to the same scale). In short: every panel and menu takes the t menu's scale ("all menus and fonts should be same size as t-menu in terms of fonts, spacing, etc.. the others are way bigger"); contents has no dotted leaders and no progress bar ("remove both"), the current chapter its rule, a bold title and its %, read chapters greyed with their ✓, and quiet counts of the reader's highlights and notes in place of the ochre dash; each notes & highlights entry carries a sentence-case label (option A of the wireframes), and no prompt the app wrote is ever shown ("we should never state prompts there, but the categories should be clear").

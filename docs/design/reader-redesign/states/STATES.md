@@ -399,6 +399,7 @@ Caption on the board: Then the title page, full screen
 | The frame shows | Build | Rule |
 |---|---|---|
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -604,6 +605,7 @@ Caption on the board: The author, then the introduction
 | The frame shows | Build | Rule |
 |---|---|---|
 | The introduction's first spread reached by a turn forward from the title page | Reached by a turn back from the landing; the author block and the introduction two columns a spread, with the running head on both pages | rule 15.2, 15.3 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -732,6 +734,7 @@ Caption on the board: Title page
 | The frame shows | Build | Rule |
 |---|---|---|
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -799,6 +802,7 @@ Caption on the board: Structure
 | The frame shows | Build | Rule |
 |---|---|---|
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -858,6 +862,7 @@ Caption on the board: People and ideas
 | The frame shows | Build | Rule |
 |---|---|---|
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -915,6 +920,7 @@ Caption on the board: People and ideas, continued
 | The frame shows | Build | Rule |
 |---|---|---|
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -1097,6 +1103,7 @@ Caption on the board: Not signed in, phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
 **Code.**
 - app/src/lab/LabSavePlaceBox.tsx:205-223 (production account lines live at the chapter end and as Welcome back, not on a title page)
@@ -1154,6 +1161,7 @@ Caption on the board: Offline, phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
 **Code.**
 - app/src/lab/LabSavePlaceBox.tsx:205-223 (production account lines live at the chapter end and as Welcome back, not on a title page)
