@@ -4177,8 +4177,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const readingTail = chapterPageTail(readingPage)
   // Typography that reaches the page as root CSS variables; LabPassage
   // re-measures continued page tails only when it changes.
-  const layoutKeyFor = (editionKey: string) => [
-    book.chapterNumber,
+  const layoutKeyFor = (editionKey: string, chapterNumber = book.chapterNumber) => [
+    chapterNumber,
     editionKey,
     readingFont,
     readingFontSize,
@@ -4190,7 +4190,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // What the chapter heading and end draw (the simple first page, 16 Nov 2026): the first visit's line and pills, and
     // the first chapter's "Read with an angle". A change lays the chapter out again, anchored on the reader's word,
     // as a type change is, so the place never moves.
-    marginPhone || sharedReader || nr ? `${firstVisit ? 'first' : 'used'}/${!bookAngle.trim() && book.chapters[0]?.number === book.chapterNumber ? 'angle' : ''}` : '',
+    marginPhone || sharedReader || nr ? `${firstVisit ? 'first' : 'used'}/${!bookAngle.trim() && book.chapters[0]?.number === chapterNumber ? 'angle' : ''}` : '',
     // The one-time language line under the heading (labLanguageNotice.ts): its arrival lays the chapter out again,
     // anchored on the reader's word, as the first visit's line does.
     languageNotice ? `notice-${languageNotice.lang}` : '',
@@ -4421,6 +4421,33 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const applyNextOpeningPages = useCallback((pages: ChapterHearingPage[], content: string[], key: string) => {
     setNextOpeningPage(pages[0] ? { key, paragraphs: content, page: pages[0], continuation: pageAnchorOf(pages[1]) } : null)
   }, [])
+  // The new reader lays the next chapter out ahead (speed pass, 10 Dec 2026): near a chapter's end, once the reader has
+  // been still for a moment, a hidden paginator measures the next chapter as the reader will (same props, its own layout
+  // key), and the paginators' shared map (LabNativePaginator sharedChapterMap; LabDesktopPaginator) hands that map to
+  // the one that lays the chapter out after the crossing, so a crossing no longer waits on a whole-chapter layout. It
+  // writes nothing and changes no state of the reader: its pages go only to that shared map.
+  const aheadChapterNumber = nr && !book.chaptersProvisional && !initialResolving && !userBook ? nextChapterNumber : null
+  const aheadWanted = aheadChapterNumber != null && !!nextChapterTitle && readingPages.length > 0
+    && readingPageIndex >= readingPages.length - (desktopSpread ? 6 : 3)
+  const aheadKey = aheadWanted ? `${book.bookId || 'bible'}:${readerEditionKey}:${aheadChapterNumber}` : null
+  const [ahead, setAhead] = useState<{ key: string; title: string; paragraphs: string[] } | null>(null)
+  useEffect(() => {
+    if (!aheadKey || ahead?.key === aheadKey) return
+    let live = true
+    // After the reader has been still for a moment: the measurement's slices never meet a page turn in progress.
+    const timer = window.setTimeout(() => {
+      void loadChapterText({
+        bookId: book.bookId || 'bible', editionKey: readerEditionKey, chapterNumber: aheadChapterNumber!,
+        version: typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : undefined,
+      }).then(chapter => {
+        if (!live || !chapter?.paragraphs.length) return
+        setAhead({ key: aheadKey, title: nextChapterTitle!, paragraphs: chapter.paragraphs })
+      }).catch(() => {})
+    }, 1200)
+    return () => { live = false; window.clearTimeout(timer) }
+  }, [aheadKey, readingPageIndex])
+  const aheadCurrent = ahead && ahead.key === aheadKey ? ahead : null
+  const ignoreAheadPages = useCallback(() => {}, [])
   const goNextRef = useRef<() => void>(() => {})
   // The new reader's two ends of the book (slice S6): back from chapter 1's first page into the introduction, and on
   // past the last page to The End. Each returns whether it acted; both stay null with the switch off.
@@ -10439,6 +10466,25 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             editionKey={readerEditionKey}
             language={userBook ? userBookLangAttribute(userBook.edition) : undefined}
             layoutKey={desktopLayoutKey} onPages={applyDesktopPages}
+          />}
+          {/* The new reader's next chapter, laid out ahead while the reader is still near this chapter's end (speed pass,
+              10 Dec 2026): the same props the chapter's own paginator will have after the crossing, pages kept only in
+              the paginators' shared map. Not in Compare (its pairs are measured per pane). */}
+          {!chapterCoverTitle && aheadCurrent && measuredPaging && !desktopPaging && !mobileCompareActive && <LabNativePaginator
+            fillPages
+            chapterActions hasNextChapter={nextLabChapter(book.chapters, aheadChapterNumber!) != null}
+            chapterTitle={aheadCurrent.title}
+            paragraphs={aheadCurrent.paragraphs}
+            editionKey={readerEditionKey}
+            layoutKey={layoutKeyFor(readerEditionKey, aheadChapterNumber!)}
+            onPages={ignoreAheadPages}
+          />}
+          {!chapterCoverTitle && aheadCurrent && desktopPaging && !desktopCompareActive && <LabDesktopPaginator
+            chapterActions hasNextChapter={nextLabChapter(book.chapters, aheadChapterNumber!) != null}
+            chapterTitle={aheadCurrent.title} paragraphs={aheadCurrent.paragraphs}
+            editionKey={readerEditionKey}
+            layoutKey={`${layoutKeyFor(readerEditionKey, aheadChapterNumber!)}:${desktopCompareActive}:${book.bookId}${nrPane ? `:nr-${nrPane}` : ''}`}
+            onPages={ignoreAheadPages}
           />}
           {/* The next chapter's first leaf, measured only near this chapter's end. */}
           {!chapterCoverTitle && nextOpeningCurrent && readingPages.length > 0 && readingPageIndex >= readingPages.length - 4 && <LabDesktopPaginator

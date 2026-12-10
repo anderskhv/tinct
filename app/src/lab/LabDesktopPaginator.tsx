@@ -8,6 +8,7 @@ import { buildVerseAlignment, needsVerseAlignment, verseGroups } from './labVers
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { hyphenLangForEdition, hyphenatorReady, loadHyphenator, pageEdgeBreaks } from './labHyphenate'
 import { chapterPageSegments, segmentWordTexts, tokenizeHearingWords, type ChapterHearingPage, type ChapterPageSegment } from './labHearing'
+import { loadedFontFaces, measuredChrome, rememberChapterMap, sameChapterText, sharedChapterEntry } from './labChapterMapCache'
 import { paragraphKeepsWithNext, paragraphSetRagged } from './labParagraphStyle'
 import { isFigureToken, setFigureLayout } from './labFigures'
 import { LAB_CONTINUED_TAIL_MAX_GAP_EM, labMeasureJoinInto, labMeasureParagraphInto, measuredLineStarts, measuredTailGapEm } from './labMeasureParagraph'
@@ -491,6 +492,28 @@ export function LabDesktopPaginator({ paragraphs, comparison, chapterTitle, layo
             const join = (runs[runs.length - 1]?.length ?? 0) > 1 ? block.lastElementChild : null
             return measuredLineStarts(join ?? block, tail.from)
           }
+          // A map measured ahead for this very layout (the next chapter, laid out while the reader was idle; LabApp) is
+          // taken as it is: everything it depends on is in its layout, the heading and end as drawn here included.
+          const probeFace = (() => {
+            const p = document.createElement('p')
+            p.className = 'lab-hearing-line'
+            const row = document.createElement('div')
+            row.className = 'lab-desktop-measure-row'
+            row.append(p)
+            rows.replaceChildren(row)
+            const face = getComputedStyle(p)
+            const key = [face.font, face.lineHeight, face.letterSpacing, face.wordSpacing, face.textAlign, face.textIndent, face.marginBottom, face.hyphens, p.getBoundingClientRect().width].join('|')
+            rows.replaceChildren()
+            return key
+          })()
+          const mapLayout = JSON.stringify(['desktop', layoutKey, chapterTitle, chapterActions, hasNextChapter, pageLimit ?? null, breakLang, size,
+            page.getBoundingClientRect().height, probeFace, loadedFontFaces(), measuredChrome(header, page.querySelector('.lab-chapter-end'))])
+          const known = sharedChapterEntry(mapLayout, paragraphs)
+          const knownComparison = (known?.extra as { comparison?: string[] } | undefined)?.comparison
+          if (known && (comparison ? !!knownComparison && sameChapterText(knownComparison, comparison) : !knownComparison)) {
+            deliver(known.pages, !!(known.extra as { endInFooter?: boolean }).endInFooter)
+            return
+          }
           const steps = measuredDesktopPageSteps(
             source.map(words => words.length),
             fits,
@@ -550,6 +573,15 @@ export function LabDesktopPaginator({ paragraphs, comparison, chapterTitle, layo
             }
             if (end) end.hidden = true
             header.hidden = true
+            rememberChapterMap(mapLayout, paragraphs, pages, { comparison, endInFooter })
+            deliver(pages, endInFooter)
+          }
+          run()
+        }
+        // The map goes to the reader with the leaf's capacity (words per line), measured now.
+        const deliver = (pages: ChapterHearingPage[], endInFooter: boolean) => {
+            const page = host.querySelector<HTMLElement>('.lab-desktop-measure-page')!
+            const rows = host.querySelector<HTMLElement>('.lab-desktop-measure-rows')!
             if (pageLimit != null) {
               rows.replaceChildren()
               callbackRef.current(pages, paragraphs, layoutKey, null, endInFooter)
@@ -570,8 +602,6 @@ export function LabDesktopPaginator({ paragraphs, comparison, chapterTitle, layo
             const capacity = measuredLeafCapacity(page, capacityProbe, sample.length)
             rows.replaceChildren()
             callbackRef.current(pages, paragraphs, layoutKey, capacity, endInFooter)
-          }
-          run()
         }
         frame = requestAnimationFrame(begin)
       })
