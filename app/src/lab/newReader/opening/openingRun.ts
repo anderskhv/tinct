@@ -299,7 +299,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     const geo = spreadOpening(W, H, theme)
     ;({ startScene, swing } = spreadScene(geo))
   } else {
-    ;({ startScene, swing } = view === 'sheet' ? stackScene(sheetOpening(W, H, desktopLayout(record.bookId) === 'compare' ? 'compare' : 'margin')) : pageScene(pageOpening(W, H)))
+    ;({ startScene, swing } = view === 'sheet' ? stackScene(sheetOpening(W, H)) : pageScene(pageOpening(W, H)))
   }
 
   function frontBoard(parent: HTMLElement, geo: SpreadOpening, cloth: { top: string; bottom: string }) {

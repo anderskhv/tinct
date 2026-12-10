@@ -105,8 +105,6 @@ describe('one geometry for the closed book, the still frame and the landing', ()
     expect(sheetBox(1440, 900)).toEqual({ x: 104, y: 92, w: 936, h: 900 - 14 - 92 })
     // Narrower: the notes column gives way first (240 px at least), then the text and the sheet.
     expect(sheetBox(1280, 720)).toEqual({ x: 1280 * 104 / 1440, y: 92, w: 1280 - 1280 * 104 / 1440 - 30 - 240 - 22, h: 720 - 14 - 92 })
-    // Compare's front matter keeps its 984 px sheet (opening/styles.css .nr-front.is-sheet).
-    expect(sheetBox(1440, 900, 'compare')).toEqual({ x: 104, y: 92, w: 984, h: 900 - 14 - 92 })
     const geo = sheetOpening(1440, 900)
     expect(geo.book).toEqual(sheetBox(1440, 900))
     expect(geo.art.h).toBeCloseTo(geo.book.h, 5)
