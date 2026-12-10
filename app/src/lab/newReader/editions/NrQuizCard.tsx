@@ -110,8 +110,10 @@ export function NrQuizCard({ parts, placement, anchor, account, width, onClose, 
     {!done && <p className="nr-quiz-question" data-testid="nr-quiz-question">{questions[at].q}</p>}
     {result?.answer && !done && <p className="nr-quiz-answer" data-testid="nr-quiz-answer">{result.answer}</p>}
     {result && (result.verdict === 'shown'
-      ? <p className="nr-quiz-reply"><strong className="nr-quiz-verdict" data-testid="nr-quiz-verdict" data-number={at + 1}>{questions[at].answer}</strong>{questions[at].why ? <span className="nr-quiz-feedback" data-testid="nr-quiz-feedback"> {questions[at].why}</span> : null}</p>
-      : <p className="nr-quiz-reply"><strong className="nr-quiz-verdict" data-testid="nr-quiz-verdict" data-number={at + 1}>{verdictWord(result.verdict)}</strong>{result.feedback ? <> <span className="nr-quiz-feedback" data-testid="nr-quiz-feedback">{result.feedback}</span></> : null}</p>)}
+      // The verdict runs in at the head of the feedback's first line, so the feedback's wrapped box lies around it by
+      // design (COMPARE.md § 9, data-audit="over-ok").
+      ? <p className="nr-quiz-reply"><strong className="nr-quiz-verdict" data-testid="nr-quiz-verdict" data-number={at + 1} data-audit="over-ok">{questions[at].answer}</strong>{questions[at].why ? <span className="nr-quiz-feedback" data-testid="nr-quiz-feedback"> {questions[at].why}</span> : null}</p>
+      : <p className="nr-quiz-reply"><strong className="nr-quiz-verdict" data-testid="nr-quiz-verdict" data-number={at + 1} data-audit="over-ok">{verdictWord(result.verdict)}</strong>{result.feedback ? <> <span className="nr-quiz-feedback" data-testid="nr-quiz-feedback">{result.feedback}</span></> : null}</p>)}
     {marking && <Wait />}
     {markError && <p className="nr-quiz-quiet" role="status">{t('quiz.checkFailed')}</p>}
     {!marking && <p className="nr-quiz-actions">
