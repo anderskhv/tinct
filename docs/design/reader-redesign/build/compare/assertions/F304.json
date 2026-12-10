@@ -5,9 +5,9 @@
     {"name": "theme", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-theme": "book"}},
     {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 1440, "height": 56}},
     {"name": "back arrow", "selector": "[data-testid=\"nr-header-back\"]", "text": "←", "box": {"x": 30, "y": 16, "width": 19, "height": 24}},
-    {"name": "book title in the top bar", "selector": "[data-testid=\"nr-header-title\"]", "text": "Moby-Dick", "box": {"x": 521.75, "y": 17, "width": 78.75, "height": 22}},
-    {"name": "chapter in the top bar", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Chapter 1 — Loomings", "box": {"x": 623.5, "y": 17.5, "width": 138.5, "height": 21}},
-    {"name": "edition in the top bar", "selector": "[data-testid=\"nr-header-edition\"]", "text": "· original · 1851 ∨", "box": {"x": 772, "y": 18.5, "width": 146.5, "height": 19}},
+    {"name": "book title in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-title\"]", "text": "Moby-Dick", "box": {"x": 600.0, "y": 17, "width": 78.75, "height": 22}},
+    {"name": "chapter in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Chapter 1 — Loomings", "box": {"x": 701.75, "y": 17.5, "width": 138.5, "height": 21}},
+    {"name": "edition in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-edition\"]", "text": "Original · 1851 ∨", "box": {"x": 1159.0, "y": 18.5, "width": 104.5, "height": 19}},
     {"name": "the book", "selector": "[data-testid=\"nr-book\"]", "box": {"x": 64, "y": 97, "width": 1312, "height": 720}},
     {"name": "left page", "selector": "[data-testid=\"nr-page-left\"]", "box": {"x": 64, "y": 97, "width": 656, "height": 720}},
     {"name": "right page", "selector": "[data-testid=\"nr-page-right\"]", "box": {"x": 720, "y": 97, "width": 656, "height": 720}},
@@ -24,7 +24,7 @@
     {"name": "margin number 4", "selector": "[data-testid=\"nr-margin-number\"][data-number=\"4\"]", "attrs": {"data-compare": "anchored"}, "anchored": {"dy": 5}, "box": {"x": 98, "y": 670.25, "width": 30, "height": 13.5}, "style": {"font-size": "token:nr-type-margin-number-size"}},
     {"name": "margin number 5", "selector": "[data-testid=\"nr-margin-number\"][data-number=\"5\"]", "attrs": {"data-compare": "anchored"}, "anchored": {"dy": 5}, "box": {"x": 1318, "y": 377.75, "width": 30, "height": 13.5}, "style": {"font-size": "token:nr-type-margin-number-size"}},
     {"name": "margin number 6", "selector": "[data-testid=\"nr-margin-number\"][data-number=\"6\"]", "attrs": {"data-compare": "anchored"}, "anchored": {"dy": 5}, "box": {"x": 1318, "y": 670.25, "width": 30, "height": 13.5}, "style": {"font-size": "token:nr-type-margin-number-size"}},
-    {"name": "focus ring on t, on the dark bar (rule 17.1, erratum F304)", "selector": "[data-testid=\"nr-header-t\"]", "style": {"outline-style": "solid", "outline": "2px solid #6fa8c4", "outline-offset": "2px", "outline-color": "token:nr-focus-ring-on-dark"}},
+    {"name": "focus ring on t, on the bar's --nr-bar band (rule 17.1, erratum F304; rule 9.2a: since owner round 1, 9 Dec 2026, the spread's bar is no longer dark)", "selector": "[data-testid=\"nr-header-t\"]", "style": {"outline-style": "solid", "outline": "2px solid #1f4a5c", "outline-offset": "2px", "outline-color": "token:nr-focus-ring"}},
     {"name": "the name and key of t (R-174)", "selector": "[data-testid=\"nr-tooltip\"]", "text": "Tinct menu: chat, talk, settings · t", "style": {"background-color": "token:nr-tooltip-fill"}},
     {"name": "t is focused", "selector": "[data-testid=\"nr-header-t\"]:focus-visible", "count": 1},
     {"name": "book text face and size (rule 2.1, 2.9)", "selector": "[data-testid=\"nr-text\"]", "style": {"font-family~": "EB Garamond", "font-size": "token:nr-text-spread-size"}},
@@ -33,5 +33,7 @@
     {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"}
   ],
-  "accept": [{"rect": [1390, 6, 40, 44], "reason": "Erratum F304, rule 17.1: the frame draws the focus ring 5px from the t; the build draws it 2px from it (outline-offset asserted above)."}]
+  "accept": [
+    {"rect": [1390, 6, 40, 44], "reason": "Erratum F304, rule 17.1: the frame draws the focus ring 5px from the t; the build draws it 2px from it (outline-offset asserted above)."}
+  ]
 }
