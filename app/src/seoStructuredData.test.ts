@@ -47,14 +47,10 @@ describe('the home page (/)', () => {
     expect(html).toContain(`<div class="hero-copy"><h1 class="home-h1">${HOME_H1}</h1>`)
   })
 
-  it('links every shelf hub and every book page as plain HTML (SEO Week 1)', async () => {
+  it('keeps the footer to its five links (Anders, 10 Dec 2026)', async () => {
     const html = await home()
-    const books = [...html.matchAll(/<a href="\/read\/([a-z0-9-]+)">/g)].map(match => match[1])
-    expect(new Set(books).size).toBeGreaterThanOrEqual(100)
-    expect(books).toContain('odyssey')
-    const hubs = [...html.matchAll(/<a href="\/read\/shelf\/([a-z0-9-]+)">/g)].map(match => match[1])
-    expect(hubs).toHaveLength(16)
-    expect(html).toContain('<nav class="site-footer-books" aria-label="All books"><details><summary>All books</summary><ul>')
+    const footer = html.match(/<footer class="site-footer"[\s\S]*?<\/footer>/)![0]
+    expect([...footer.matchAll(/href="([^"]*)"/g)].map(match => match[1])).toEqual(['/credits', '/privacy', '/terms', '/copyright', '/about'])
   })
 
   // sameAs: Tinct's own profiles, confirmed by Anders on 10 Dec 2026.
