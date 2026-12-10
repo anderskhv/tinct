@@ -275,16 +275,29 @@
 [data-new-reader="1"] .nr-card-quiet { margin: 6px 0 0; font: italic 400 15px/21.75px var(--nr-font-book); color: var(--nr-meta); }
 
 /* ── The page under an open card (rule 5.6, M-15): furniture and text fade to .78; the card's passage does not ── */
-[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: opacity 200ms ease-out; }
-/* Not in the margin reader, on the phone or on the phone held sideways (F027 draws the page at full strength). */
-[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"], [data-nr-layout="sideways"])) :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]:not([data-nr-on])) { opacity: .78; }
-@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: none; } }
-[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: none; }
+/* One selector per element rather than :is(), as S3's copy of these rules (V3: a rule ending in :is() is tried on every
+   word). Not in the margin reader, on the phone or on the phone held sideways (F027 draws the page at full strength). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-running-head,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-folio,
+[data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-paragraph"] { transition: opacity 200ms ease-out; }
+[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"], [data-nr-layout="sideways"])) .nr-running-head,
+[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"], [data-nr-layout="sideways"])) .nr-folio,
+[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"], [data-nr-layout="sideways"])) [data-testid="nr-paragraph"]:not([data-nr-on]) { opacity: .78; }
+@media (prefers-reduced-motion: reduce) {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-running-head,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-folio,
+[data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-paragraph"] { transition: none; }
+}
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-running-head,
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-folio,
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] [data-testid="nr-paragraph"] { transition: none; }
 
 /* A saved AI card opened again: its passage is drawn open, a wash of the accent at 12% and the accent's underline
    (F027, F088, F089), the way an open note's is (S3's .nr-note-underline.is-open). LabPassage names the words and the
-   spaces between them (data-nr-ai-open); !important as S3's AI underline: production paints every word's background. */
-[data-new-reader="1"] .lab[data-new-reader="1"] :is([data-nr-ai][data-nr-ai-open], [data-nr-ai-open] .nr-ai-first) {
+   spaces between them (data-nr-ai-open); !important as S3's AI underline: production paints every word's background.
+   One selector per element, not :is() (V3). */
+[data-new-reader="1"] .lab[data-new-reader="1"] [data-nr-ai][data-nr-ai-open],
+[data-new-reader="1"] .lab[data-new-reader="1"] [data-nr-ai-open] .nr-ai-first {
   background-image: linear-gradient(transparent 6%, color-mix(in srgb, var(--nr-note-ai-open) 12%, transparent) 6%, color-mix(in srgb, var(--nr-note-ai-open) 12%, transparent) 90%, var(--nr-note-ai-open) 90%, var(--nr-note-ai-open) 96%, transparent 96%) !important;
 }
 

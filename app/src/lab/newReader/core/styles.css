@@ -53,9 +53,6 @@
   outline-offset: 2px;
   border-radius: 3px;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-header button:focus-visible {
-  outline-color: var(--nr-focus-ring-on-dark);
-}
 
 /* The page behind the reader: the room. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) { background: var(--nr-room-spread); }
@@ -96,6 +93,14 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header > * { pointer-events: auto; }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-header { color: var(--nr-chrome-paper); }
+/* Rules 9.2a, 9.2c (owner ruling 9 Dec 2026 (owner round 1), scenario 5): in every layout and theme the bar is one tinted band, a little off the room,
+   with a 1px hairline under it. It is the same colour closed and open; a panel never changes it. On the spread the band
+   lies over the dark room, so its words are the paper chrome's, as in the margin reader. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop {
+  color: var(--nr-chrome-paper);
+  background: var(--nr-bar);
+  box-shadow: inset 0 -1px 0 var(--nr-bar-line);
+}
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-back {
   position: absolute;
   left: 30px;
@@ -114,14 +119,16 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-dot { margin: 0 10px; opacity: .5; font: 400 16px var(--nr-font-book); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-chapter { font: italic 400 16px var(--nr-font-book); line-height: normal; opacity: .85; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-chapter .nr-header-chevron { font-style: normal; font-size: 12px; opacity: .7; margin-left: 8px; }
+/* The edition part stands beside the icons, in sentence case ("Modern English ∨"), and fades with them; the centre holds
+   only "Book · Chapter", so the title is centred and never moves (rules 9.1, 6.8; owner ruling 9 Dec 2026 (owner round 1)). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-edition {
-  margin-left: 10px;
-  font: 400 15px var(--nr-font-book);
+  margin-right: 14px;
+  font: 400 16px var(--nr-font-book);
   line-height: normal;
-  letter-spacing: .12em;
-  font-variant: small-caps;
+  white-space: nowrap;
   opacity: .85;
 }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-edition .nr-header-chevron { margin-left: 2px; font-size: 12px; opacity: .7; white-space: pre; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header-icons {
   position: absolute;
   right: 30px;
@@ -160,16 +167,17 @@
   transition: opacity 240ms ease;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet :is(.nr-header-title, .nr-header-dot, .nr-header-chapter) {
-  color: var(--nr-chrome-dim);
+  color: var(--nr-chrome-paper-dim);
   transition: color 240ms ease;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet .nr-header-title { font-weight: 500; }
-/* The line settles to its centre at once; the parts that go quiet fade (M-09). A still taken mid-turn (F023) sees it centred. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet .nr-header-line {
-  transform: translateX(var(--nr-quiet-shift, 0px));
-}
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-header.is-quiet :is(.nr-header-title, .nr-header-dot, .nr-header-chapter) {
-  color: var(--nr-chrome-paper-dim);
+/* The title keeps its weight, so "Book · Chapter" stays exactly where it stood (owner ruling 9 Dec 2026 (owner round 1)). */
+/* The margin reader: the whole bar (band, hairline and words) slides up by its own height and fades on a downward
+   scroll, and comes back exactly as it was on an upward one (rule 6.8, M-09; owner ruling 9 Dec 2026 (owner round 1), option i). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop { transition: transform 140ms ease, opacity 140ms ease; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop.is-quiet {
+  transform: translateY(-100%);
+  opacity: 0;
+  transition: transform 240ms ease, opacity 240ms ease;
 }
 
 /* The phone's top bar: T + 42 px, padding T 22px 0 (measurements.md "Phone upright"). */
@@ -179,10 +187,14 @@
   justify-content: flex-start;
   gap: 8px;
   color: var(--nr-ink);
-  background: var(--nr-paper);
-  transition: opacity 160ms ease;
+  /* Scenario 5 (owner ruling 9 Dec 2026 (owner round 1)): the phone's bar is the same band as the desktop's, with its hairline. */
+  background: var(--nr-bar);
+  box-shadow: inset 0 -1px 0 var(--nr-bar-line);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet { opacity: var(--lab-quiet-chrome-opacity, .58); }
+/* Production's quiet bar after a page turn (opacity .58, M-09) dims the bar's words and controls, not its band: the band
+   keeps one colour (owner ruling 9 Dec 2026 (owner round 1)). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone > * { transition: opacity 160ms ease; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet > * { opacity: var(--lab-quiet-chrome-opacity, .58); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-line { height: 42px; gap: 8px; min-width: 0; flex: 0 1 auto; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title { font: 600 17px var(--nr-font-book); line-height: normal; flex: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-dot { color: var(--nr-meta); font: 400 16px var(--nr-font-book); }
@@ -908,30 +920,50 @@
 
 /* ── The desktop panel shell (NrPanelShell; rules 9.2, 9.2b; measurements.md § 2 "The join") ───────────────────── */
 
+/* Rules 9.2a, 9.2c (owner ruling 9 Dec 2026 (owner round 1), scenario 5): the panel is the bar's own surface, --nr-bar. It starts 1px up, over the
+   bar's hairline, so the two meet with no line between them; the hairline runs on down its open sides and foot and
+   along the curved joins. Its shadow falls on the page only, cut at the bar's bottom edge. Inside the panel --nr-panel
+   is the bar's colour too, so every header and surface drawn in the panel's paper is the same colour. */
 [data-new-reader="1"] .nr-panel.is-desktop {
+  --nr-panel: var(--nr-bar);
   position: fixed;
-  top: var(--nr-header-h);
+  top: calc(var(--nr-header-h) - 1px);
   z-index: 40;
-  background: var(--nr-panel);
+  box-sizing: border-box;
+  background: var(--nr-bar);
   color: var(--nr-ink);
+  border: 0 solid var(--nr-bar-line);
+  border-width: 0 1px 1px;
   border-radius: 0 0 var(--nr-r-panel) var(--nr-r-panel);
-  box-shadow: var(--nr-sh-panel);
-  /* Rule 9.2c: the shadow falls on the page only, cut at the bar's bottom edge, never upward onto the bar. */
+  box-shadow: var(--nr-bar-shadow);
   clip-path: inset(0 -140px -140px -140px);
 }
-/* Rules 9.2a, 9.2c: while a desktop panel is open the whole bar is the panel's paper, the same token, edge to edge. */
+/* The bar stays as it is while a panel is open: same band, same hairline (the panel covers the hairline where they meet). */
 [data-new-reader="1"][data-nr-open~="desktop"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-desktop {
-  background: var(--nr-panel);
-  box-shadow: none;
+  background: var(--nr-bar);
+  box-shadow: inset 0 -1px 0 var(--nr-bar-line);
   opacity: 1;
+  transform: none;
   filter: none;
   mix-blend-mode: normal;
 }
-[data-new-reader="1"] .nr-panel.is-desktop.is-flush-right { border-bottom-right-radius: 0; }
-[data-new-reader="1"] .nr-panel.is-desktop.is-flush-left { border-bottom-left-radius: 0; }
+[data-new-reader="1"] .nr-panel.is-desktop.is-flush-right { border-bottom-right-radius: 0; border-right-width: 0; }
+[data-new-reader="1"] .nr-panel.is-desktop.is-flush-left { border-bottom-left-radius: 0; border-left-width: 0; }
+/* The joins of update 1 keep their 16px quarter circle in the bar's colour (background-color --nr-bar, shaped by a
+   mask); the hairline is drawn along the curve, in line with the panel's 1px side and the bar's hairline. */
 [data-new-reader="1"] .nr-panel-join { position: absolute; top: 0; width: 16px; height: 16px; pointer-events: none; }
-[data-new-reader="1"] .nr-panel-join.is-left { left: -16px; background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--nr-panel) 16px); }
-[data-new-reader="1"] .nr-panel-join.is-right { right: -16px; background: radial-gradient(circle at 100% 100%, transparent 15.5px, var(--nr-panel) 16px); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-panel-join.is-left, [data-new-reader="1"] .nr-panel-join.is-left {
+  left: -16px;
+  background: radial-gradient(circle at 0 100%, transparent 15.25px, var(--nr-bar-line) 15.5px, var(--nr-bar-line) 16.25px, transparent 16.75px) var(--nr-bar);
+  -webkit-mask-image: radial-gradient(circle at 0 100%, transparent 15.25px, #000 15.5px);
+  mask-image: radial-gradient(circle at 0 100%, transparent 15.25px, #000 15.5px);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-panel-join.is-right, [data-new-reader="1"] .nr-panel-join.is-right {
+  right: -16px;
+  background: radial-gradient(circle at 100% 100%, transparent 15.25px, var(--nr-bar-line) 15.5px, var(--nr-bar-line) 16.25px, transparent 16.75px) var(--nr-bar);
+  -webkit-mask-image: radial-gradient(circle at 100% 100%, transparent 15.25px, #000 15.5px);
+  mask-image: radial-gradient(circle at 100% 100%, transparent 15.25px, #000 15.5px);
+}
 [data-new-reader="1"] .nr-panel-body { position: relative; height: 100%; overflow: auto; border-radius: inherit; }
 
 /* Reduced motion and e-ink: the bar changes state in 0 ms (M-09). */

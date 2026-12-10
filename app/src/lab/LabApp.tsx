@@ -666,7 +666,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [, setNrOpeningArrived] = useState(0)
   const nrOpeningPending = !!nr && !newReaderOpening()
   useEffect(() => (nrOpeningPending ? onNewReaderOpening(() => setNrOpeningArrived(n => n + 1)) : undefined), [nrOpeningPending])
-  const [nrSheetOrigin, setNrSheetOrigin] = useState<'menu' | 'aa' | 'edition'>('menu')
+  // Where the new reader's open settings panel came from: its head shows ← back to the t menu only when it came from
+  // there; opened directly (Aa, the edition part, the ribbon's settings button) it shows × (owner ruling 9 Dec 2026).
+  const [nrSheetOrigin, setNrSheetOrigin] = useState<'menu' | 'aa' | 'edition' | 'ribbon'>('menu')
   // Back from Checkout without paying: the buyer's own session is ended at once, so the
   // book is not held from other buyers until it lapses (the Worker checks it is theirs).
   useEffect(() => {
@@ -903,7 +905,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!speedPopoverOpen) return
     const outside = (event: PointerEvent) => {
       const target = event.target
-      if (target instanceof Element && target.closest('#lab-audio-speed-popover, [data-testid="lab-hearing-speed"]')) return
+      // The new reader's tray stays open while its speed control steps; its chip toggles it (owner round 1, rule 13.2).
+      if (target instanceof Element && target.closest('#lab-audio-speed-popover, [data-testid="lab-hearing-speed"], [data-testid="nr-speed-tray"], [data-testid="nr-ribbon-speed"]')) return
       consumeDismissGesture(event)
       setSpeedPopoverOpen(false)
     }
@@ -6411,10 +6414,20 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     && (continuousReader || !measuredPaging || nativeMeasuredContent === readerParagraphs || nativeHeadContent === readerParagraphs)
     && (!desktopPaging || desktopMeasuredKey === desktopLayoutKey)
   const nrFindingReady = nrPageLaidOut && nrWaited && initialResolving
-  // The new reader's marking (slice S3) is asked for once the reader is ready (V3; newReaderMarkingSeam.ts), the veiled
-  // page of a place still being found included (S6's N-51): that page is the reader at rest too.
+  // The new reader's marking (slice S3) is asked for once the reader is ready (V3; newReaderMarkingSeam.ts).
   const nrAskMarking = !!nr && (readerReady || nrFindingReady) && selectionActions !== 'unknown'
-  useEffect(() => { if (nrAskMarking) void loadNewReaderMarking() }, [nrAskMarking])
+  // It waits a moment past the first page and then for an idle main thread, so its parse and the redraw it causes do
+  // not land on the frames right after the reader says ready. The root says data-nr-marking="loading" meanwhile.
+  useEffect(() => {
+    if (!nrAskMarking || newReaderMarkingSettled()) return
+    let idle = 0
+    const idleWindow = window as Window & { requestIdleCallback?: (run: () => void, options?: { timeout: number }) => number, cancelIdleCallback?: (handle: number) => void }
+    const timer = window.setTimeout(() => {
+      if (idleWindow.requestIdleCallback) idle = idleWindow.requestIdleCallback(() => { idle = 0; void loadNewReaderMarking() }, { timeout: 500 })
+      else void loadNewReaderMarking()
+    }, 200)
+    return () => { window.clearTimeout(timer); if (idle) idleWindow.cancelIdleCallback?.(idle) }
+  }, [nrAskMarking])
   // The account's place, once its chapter is on screen and settled: landed,
   // the watch ends; on another page (a stale map, a reflow), restore it again.
   // The reader acting first ends the watch: their page is the place.
@@ -8550,7 +8563,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     chapterTitle: book.chapterTitle,
   } : null
   const nrEdition = nr && !FREE_MODE && !privateBook
-    ? nr.nrEditionName(bookEditions.find(edition => edition.key === readerEditionKey) ?? null, ui) || null
+    ? nr.nrHeaderEditionName(bookEditions.find(edition => edition.key === readerEditionKey) ?? null, ui) || null
     : null
 
   // ── The new reader's opening, returning and end (newReader/opening, slice S6) ───────────────────────────────────
@@ -8859,7 +8872,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     onCancel={listen.pause}
     onBack={() => listen.seek(showPhoneChrome ? -15 : -30)}
     onForward={() => listen.seek(showPhoneChrome ? 15 : 30)}
-    onSettings={() => { setSpeedPopoverOpen(false); setSuperMenuOpen(false); setSuperSheet('audio') }}
+    onSettings={() => { setSpeedPopoverOpen(false); setSuperMenuOpen(false); setNrSheetOrigin('ribbon'); setSuperSheet('audio') }}
     voiceAway={showVoicePills && !nrRibbonMessage ? { direction: nrVoiceDirection(), onPress: backToVoice } : null}
     message={nrRibbonMessage}
     bookBox={nrLayout === 'spread' ? nrBookBox : null}
@@ -9252,6 +9265,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         followRequests={menuRequestShown ? menuRequestShown.request.others + 1 : 0}
         getToken={signedIn ? async () => authToken ?? await readSupabaseAccessToken() : null}
         onSelect={id => { setNrSheetOrigin('menu'); handleSuperMenuSelect(id) }}
+        // The AI use row opens Profile, whose first card holds AI credits and its Top up (owner ruling 9 Dec 2026).
+        onAiUse={() => { setNrSheetOrigin('menu'); handleSuperMenuSelect('account') }}
         onClose={() => setSuperMenuOpen(false)}
       />}
       {!frontispieceVisible && nrp && nrAi && nrAiSettings && <nrp.NrPanelFrame panel="ai-settings"
@@ -9305,13 +9320,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             else if (!signedIn && !FREE_MODE) { setSuperSheet(null); setAccountPrompt({ action: 'audio' }) }
             else sheetPrefs({ ...displayPrefs, audiobookVoice: chosen, voicePersonaChosen: true })
           }}
+          // Owner ruling 9 Dec 2026 (owner round 1): "Audiobook · Original", the edition the narration reads named plainly.
           audiobookVersion={(!privateBook || ownEditions) && !ownEditions
-            ? prefs.audioFollowsPrimary === false ? (audioEdition ? readerEditionLabel(audioEdition) : prefs.audioEdition) : ui('sheet.followMain')
+            ? (prefs.audioFollowsPrimary === false
+              ? (audioEdition ? nr.nrEditionPlainName(audioEdition, ui) : prefs.audioEdition)
+              : nr.nrEditionPlainName(bookEditions.find(edition => edition.key === prefs.primaryEdition), ui) || ui('nr.audio.sameAsText'))
             : null}
           onAudiobookVersion={() => setSuperSheet('audioEdition')}
           speed={listen.speed}
           onSpeed={speed => { listen.setSpeed(speed) }}
-          onBack={() => { setSuperSheet(null); openSuperMenu() }}
+          // ← only when Audio settings was chosen in the t menu; from the ribbon's settings button it has × only.
+          onBack={nrSheetOrigin === 'menu' ? () => { setSuperSheet(null); openSuperMenu() } : null}
           onClose={() => setSuperSheet(null)}
         />
       })()}

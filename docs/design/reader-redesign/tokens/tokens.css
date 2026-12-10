@@ -16,6 +16,10 @@
   --nr-sheet: #f4f0e8;
   --nr-panel: #f3efe6;
   --nr-panel-line: rgba(32,26,19,.13);
+  /* The top bar and every panel it opens: one tinted surface with a drawn edge (owner ruling 9 Dec 2026, owner round 1; DESIGN-RULES.md 9.2a, 9.2c) */
+  --nr-bar: #e9e3d5;
+  --nr-bar-line: rgba(32,26,19,.16);
+  --nr-bar-shadow: 0 14px 32px rgba(30,24,14,.14);
   --nr-row-line: rgba(106,98,86,.12);
   --nr-head-line: rgba(106,98,86,.16);
   --nr-label-line: rgba(106,98,86,.14);
@@ -82,6 +86,7 @@
   /* Colour: audio */
   --nr-audio-trail: #6a6256;
   --nr-audio-word: rgba(204,160,80,.27);
+  --nr-audio-word-in-highlight: rgba(70,55,25,.24);  /* the spoken word inside a saved highlight: a deeper pass of the same highlighter, no rim (owner ruling 9 Dec 2026, owner round 1) */
 
   /* Colour: controls */
   --nr-field-line: #cfc6b4;
@@ -228,6 +233,7 @@
   --nr-r-bubble: 12px 12px 4px 12px;
   --nr-r-cloth: 6px;
   --nr-r-word: 3px;
+  --nr-r-word-in-highlight: 1px;
 
   /* Shadow */
   --nr-sh-book: 0 30px 60px rgba(0,0,0,.55);
@@ -266,6 +272,8 @@
   --nr-card: #fffdf8;  /* (designer default) */
   --nr-sheet: #fffdf8;  /* (designer default) */
   --nr-panel: #fffdf8;  /* (designer default) */
+  /* The top bar and every panel it opens: one tinted surface with a drawn edge (owner ruling 9 Dec 2026, owner round 1; DESIGN-RULES.md 9.2a, 9.2c) */
+  --nr-bar: #e2dccf;
   --nr-ink: #14110d;
   --nr-meta: #635b50;
   --nr-chrome: #4a443a;
@@ -285,6 +293,8 @@
   --nr-card: #ffffff;  /* (designer default) */
   --nr-sheet: #ffffff;  /* (designer default) */
   --nr-panel: #ffffff;  /* (designer default) */
+  /* The top bar and every panel it opens: one tinted surface with a drawn edge (owner ruling 9 Dec 2026, owner round 1; DESIGN-RULES.md 9.2a, 9.2c) */
+  --nr-bar: #f2f2ef;
   --nr-ink: #1a1a1a;
   --nr-meta: #5c5c5c;
   --nr-chrome: #454545;
@@ -305,6 +315,10 @@
   --nr-card: #27282c;  /* (designer default) */
   --nr-sheet: #27282c;  /* (designer default) */
   --nr-panel: #26282b;
+  /* The top bar and every panel it opens: one tinted surface with a drawn edge (owner ruling 9 Dec 2026, owner round 1; DESIGN-RULES.md 9.2a, 9.2c) */
+  --nr-bar: #222327;
+  --nr-bar-line: rgba(255,255,255,.10);
+  --nr-bar-shadow: 0 14px 32px rgba(0,0,0,.45);
   --nr-panel-line: rgba(255,255,255,.08);
   --nr-row-line: rgba(255,255,255,.08);  /* (designer default) */
   --nr-head-line: rgba(255,255,255,.08);  /* (designer default) */
@@ -355,6 +369,7 @@
   --nr-initial-line: #d6d1c7;
   --nr-audio-trail: #8e8b85;
   --nr-audio-word: rgba(207,202,192,.14);
+  --nr-audio-word-in-highlight: rgba(207,202,192,.12);
   --nr-field-line: rgba(255,255,255,.14);  /* (designer default) */
   --nr-field-fill: rgba(255,255,255,.04);  /* (designer default) */
   --nr-bubble: rgba(207,202,192,.08);  /* (designer default) */
@@ -388,6 +403,10 @@
   --nr-card: #ffffff;  /* (designer default) */
   --nr-sheet: #ffffff;  /* (designer default) */
   --nr-panel: #ffffff;  /* (designer default) */
+  /* The top bar and every panel it opens: one tinted surface with a drawn edge (owner ruling 9 Dec 2026, owner round 1; DESIGN-RULES.md 9.2a, 9.2c) */
+  --nr-bar: #ffffff;
+  --nr-bar-line: #000000;
+  --nr-bar-shadow: none;
   --nr-panel-line: #000000;  /* (designer default) */
   --nr-row-line: #000000;  /* (designer default) */
   --nr-head-line: #000000;  /* (designer default) */
@@ -430,6 +449,7 @@
   --nr-initial-line: #ffffff;
   --nr-audio-trail: #6b6b6b;  /* (designer default) */
   --nr-audio-word: #dcdcdc;  /* (designer default) */
+  --nr-audio-word-in-highlight: rgba(0,0,0,.16);  /* (designer default) */
   --nr-field-line: #000000;  /* (designer default) */
   --nr-field-fill: #ffffff;  /* (designer default) */
   --nr-bubble: #ffffff;  /* (designer default) */

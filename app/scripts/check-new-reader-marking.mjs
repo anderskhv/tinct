@@ -17,6 +17,12 @@ const dist = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', '
 const { origin, close } = await serveDist(dist)
 const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'] }))
 const results = []
+// Ready, and the marking module in (it loads after the first page, V3; the root says data-nr-marking="loading" until
+// then, as the state page waits for it).
+const markingReady = async page => {
+  await readerReady(page)
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-nr-marking') !== 'loading', null, { timeout: 20000 })
+}
 const ok = (label, pass, detail) => { results.push(!!pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 300) : ''}`) }
 
 const LAYOUTS = [
@@ -58,7 +64,7 @@ for (const layout of LAYOUTS) {
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto(`${origin}/reader?${layout.query}&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
-  await readerReady(page)
+  await markingReady(page)
   await page.waitForTimeout(1500)
   const place = await page.evaluate(() => localStorage.getItem('tinct-lab-position'))
 
@@ -73,7 +79,7 @@ for (const layout of LAYOUTS) {
   await page.mouse.click(5, 300)
 
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await readerReady(page)
+  await markingReady(page)
   await page.waitForTimeout(1500)
   ok(`${layout.name}: the highlight survives a reload`, await page.locator('[data-testid="nr-mark"]').count() === 1)
 
@@ -124,7 +130,7 @@ for (const layout of LAYOUTS) {
     await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).catch(() => {})
     await page.keyboard.press('Escape'); await page.waitForTimeout(500)
     ok('spread: the pencil on a saved highlight, closed empty, leaves the highlight', pencil && (await stored(page)).length === before, (await stored(page)).length)
-    await page.reload({ waitUntil: 'domcontentloaded' }); await readerReady(page); await page.waitForTimeout(1500)
+    await page.reload({ waitUntil: 'domcontentloaded' }); await markingReady(page); await page.waitForTimeout(1500)
     ok('spread: and it is still there after a reload', (await stored(page)).length === before && await page.locator('[data-testid="nr-mark"]').count() === before)
 
     // The undo line brings back what it removed, even after another change (R-111).

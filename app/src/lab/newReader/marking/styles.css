@@ -22,10 +22,26 @@
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]::highlight(tinct-mark-sel-warm) { background-color: var(--nr-hl-ochre); color: inherit; }
 [data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-text"] ::selection,
 [data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-text"]::selection { background: transparent; color: inherit; }
-/* Production gives a line with a stroke the paper's colour, so the stroke multiplies into it inside the isolated line.
-   The new reader's pages are not one flat colour (the lit fold, the shade at the gutter, rule 5.1): the line stays
-   clear and the stroke lies over the page in its ink. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage.has-text-range-highlights .lab-hearing-line:has(> .lab-highlight-stroke) { background-color: transparent; }
+/* ── A saved highlight lies on the page itself, with no paragraph backdrop (owner ruling 9 Dec 2026, owner round 1,
+   item 12) ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Production isolates every paragraph (.lab-hearing-line) of a passage with highlights and gives one that holds a
+   careful-hand stroke production's paper (--lab-paper) as the backdrop its multiply needs (lab.css, "The line is
+   isolated"). The new reader draws its page in its own layer (.nr-page, core/styles.css) in --nr-paper with the
+   spine's shading, so that backdrop showed as a block of another paper over the whole paragraph, before and during
+   narration. Here no paragraph gets a backdrop (rule 11.3a). In Light, White and Book a paragraph with strokes is no
+   longer isolated and its strokes stand at z-index auto: they multiply into the real page, shading included, and the
+   ink shows through (rule 11.3). While it also holds a flat fill (a selection being made) it stays isolated, so the
+   fill stays behind the text. In Dark the strokes use the normal blend (lab.css), so the paragraph only loses its
+   backdrop. E-ink draws flat fills and no strokes, so nothing here applies to it. The switch-off reader is unchanged. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage.has-text-range-highlights .lab-hearing-line:has(> .lab-highlight-stroke) {
+  background-color: transparent;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:not(.is-night) .lab-passage.has-text-range-highlights .lab-hearing-line:has(> .lab-highlight-stroke):not(:has(> :is(.lab-highlight-fill, .lab-highlight-seam))) {
+  isolation: auto;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:not(.is-night) .lab-passage.has-text-range-highlights .lab-hearing-line:not(:has(> :is(.lab-highlight-fill, .lab-highlight-seam))) > .lab-highlight-stroke {
+  z-index: auto;
+}
 
 /* ── A note's underline (rule 5.5, R-107; the reference's `.anc.mine`) ─────────────────────────────────────────── */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-underline {
@@ -737,14 +753,27 @@
 
 /* The page under an open card (rule 5.6, M-15; Q-S3-13): running heads, folios and text fade to .78 in 200 ms; the
    noted passage's own paragraphs (data-nr-on, LabPassage) stay at full strength: "the rest of the spread dims". */
-[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: opacity 200ms ease-out; }
-[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"], [data-nr-layout="sideways"])) :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]:not([data-nr-on])) { opacity: .78; }
-@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: none; } }
-[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] :is(.nr-running-head, .nr-folio, [data-testid="nr-paragraph"]) { transition: none; }
+/* One selector per element rather than :is(): a rule whose last part is :is() is tried on every element of the page
+   (every word), one per class or attribute only on its own elements (V3). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-running-head,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-folio,
+[data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-paragraph"] { transition: opacity 200ms ease-out; }
+[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"], [data-nr-layout="sideways"])) .nr-running-head,
+[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"], [data-nr-layout="sideways"])) .nr-folio,
+[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"], [data-nr-layout="sideways"])) [data-testid="nr-paragraph"]:not([data-nr-on]) { opacity: .78; }
+@media (prefers-reduced-motion: reduce) {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-running-head,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-folio,
+[data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-paragraph"] { transition: none; }
+}
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-running-head,
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-folio,
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] [data-testid="nr-paragraph"] { transition: none; }
 
 /* A saved AI card's passage: a thin underline in the AI's ink (rule 5.5; tokens --nr-note-ai-underline; F018, F021). The
    first word's mark draws it under its text; each later word (data-nr-ai) under its space and text. */
-[data-new-reader="1"] .lab[data-new-reader="1"] :is([data-nr-ai], .nr-ai-first) {
+[data-new-reader="1"] .lab[data-new-reader="1"] [data-nr-ai],
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ai-first {
   /* !important: production's word paints its own (empty) background image over every word. */
   background-image: linear-gradient(transparent 90%, var(--nr-note-ai-underline) 90%, var(--nr-note-ai-underline) 96%, transparent 96%) !important;
 }
@@ -765,4 +794,5 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-min { font: 400 17px/17px var(--nr-font-ui); color: var(--nr-meta); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone { border-top: 3px solid var(--nr-note-mine-rule); padding-top: 10px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone :is(.nr-card-grip, .nr-card-number) { display: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone .nr-card-grip,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone .nr-card-number { display: none; }

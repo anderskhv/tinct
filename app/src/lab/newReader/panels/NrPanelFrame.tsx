@@ -130,6 +130,8 @@ export function NrPanelFrame({ panel, place, scrim, label, onClose, focus, from 
     <div className={`nr-panel is-phone is-${place.kind}${place.kind === 'drop' && place.full ? ' is-full' : ''}`}
       data-testid="nr-panel" data-panel={panel} role="dialog" aria-modal="true" aria-label={label}>
       {place.kind === 'sheet' && <SheetGrab onClose={() => closeRef.current()} />}
+      {/* The t menu hangs from the bar flush right, with one curved join on its left (W1; owner ruling 9 Dec 2026). */}
+      {place.kind === 'drop' && !place.full && <span className="nr-panel-join is-left" data-testid="nr-panel-join" aria-hidden="true" />}
       {body}
     </div>
   </div>
@@ -155,7 +157,12 @@ function SheetGrab({ onClose }: { onClose: () => void }) {
   ><span /></div>
 }
 
-/** The head of a panel or card: ← (sub-panels only), the title, × (R-074; measurements.md "Panel head row"). */
+/**
+ * The head of a panel or card (R-074; measurements.md "Panel head row"): exactly one control, which says where it goes
+ * (owner ruling 9 Dec 2026, owner round 1, item 7). A panel reached from the t menu, or from another panel, shows ←
+ * only; a panel opened directly (Aa, the edition part, the ribbon's settings button) shows × only. Either way it also
+ * closes by a click outside, Escape, its trigger, or a downward drag of a phone card.
+ */
 export function NrPanelHead({ title, onBack, backLabel, onClose, closeLabel }: {
   title: ReactNode
   onBack?: (() => void) | null
@@ -166,6 +173,6 @@ export function NrPanelHead({ title, onBack, backLabel, onClose, closeLabel }: {
   return <div className="nr-panel-head">
     {onBack && <button type="button" className="nr-panel-back" aria-label={backLabel} onClick={onBack}><span data-testid="nr-panel-back">←</span></button>}
     <h2 className="nr-panel-title"><span data-testid="nr-panel-title">{title}</span></h2>
-    <button type="button" className="nr-panel-close" data-testid="nr-panel-close" aria-label={closeLabel} onClick={onClose}>×</button>
+    {!onBack && <button type="button" className="nr-panel-close" data-testid="nr-panel-close" aria-label={closeLabel} onClick={onClose}>×</button>}
   </div>
 }
