@@ -1,0 +1,37 @@
+/* REVIEW ONLY, not imported anywhere: the board candidates for the owner's pick (10 Dec 2026, "make the backside of
+   the book look photorealistic"). Once a candidate is chosen this moves into ../styles.css, with the chosen tile
+   loaded after ready through --nr-board-weave (data-nr-settled), like the other drawings, and the rest deleted.
+   Tiles: board-cloth-a/b/c.webp, neutral grey (mean 128) seamless photo tiles at 2x (A 300 px, B 303 px, C 301 px),
+   overlay-blended over the cloth gradient, so each book's cloth colour shows through unchanged on average.
+   Shared by A, B and C: the board's rounded cloth edge, the turn-in at each corner, a soft contact shadow.
+   The candidate file adds the weave (a neutral-grey photo tile, overlay-blended so it takes any cloth colour). */
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-cloth {
+  border-radius: 5px;
+  background:
+    /* the turn-ins: where the cloth folds over the board's corner, the two turn-ins overlap in a faint diagonal ridge */
+    linear-gradient(45deg, rgba(0,0,0,0) calc(50% - 1.25px), rgba(0,0,0,.13) calc(50% - .25px), rgba(255,244,226,.07) calc(50% + .5px), rgba(0,0,0,0) calc(50% + 2px)) left top / 20px 20px no-repeat,
+    linear-gradient(135deg, rgba(0,0,0,0) calc(50% - 2px), rgba(255,244,226,.06) calc(50% - .5px), rgba(0,0,0,.14) calc(50% + .25px), rgba(0,0,0,0) calc(50% + 1.25px)) right top / 20px 20px no-repeat,
+    linear-gradient(135deg, rgba(0,0,0,0) calc(50% - 1.25px), rgba(0,0,0,.13) calc(50% - .25px), rgba(255,244,226,.06) calc(50% + .5px), rgba(0,0,0,0) calc(50% + 2px)) left bottom / 20px 20px no-repeat,
+    linear-gradient(45deg, rgba(0,0,0,0) calc(50% - 2px), rgba(255,244,226,.05) calc(50% - .5px), rgba(0,0,0,.15) calc(50% + .25px), rgba(0,0,0,0) calc(50% + 1.25px)) right bottom / 20px 20px no-repeat,
+    /* the lamp's sheen from the upper left */
+    linear-gradient(100deg, rgba(255,240,210,.07), rgba(255,240,210,0) 45%),
+    /* the weave (candidate file), overlay-blended over the cloth colour */
+    var(--nr-board-weave, linear-gradient(transparent, transparent)) 0 0 / var(--nr-board-weave-size, 150px) var(--nr-board-weave-size, 150px),
+    linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
+  background-blend-mode: normal, normal, normal, normal, normal, overlay, normal;
+  box-shadow:
+    /* the board's edge, rounded where the cloth wraps it: lit on the top and left, turning away on the right and foot */
+    inset 0 1px 0 rgba(255,246,230,.13),
+    inset 0 3px 2.5px -1.5px rgba(255,246,230,.13),
+    inset 1px 0 0 rgba(255,246,230,.07),
+    inset 3px 0 2.5px -1.5px rgba(255,246,230,.07),
+    inset -1px 0 0 rgba(0,0,0,.22),
+    inset -3px 0 2.5px -1.5px rgba(0,0,0,.18),
+    inset 0 -1px 0 rgba(0,0,0,.30),
+    inset 0 -3px 3px -1.5px rgba(0,0,0,.22),
+    /* contact with the table: a thin dark line where the board meets it, softening at once */
+    0 0 0 .5px rgba(var(--nr-table-rgb), calc(.35 * var(--nr-table-k))),
+    .5px 1px 1px rgba(var(--nr-table-rgb), calc(.40 * var(--nr-table-k))),
+    1px 2.5px 3px rgba(var(--nr-table-rgb), calc(.22 * var(--nr-table-k)));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-book::after { border-radius: 5px; }
