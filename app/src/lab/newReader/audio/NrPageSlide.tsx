@@ -89,7 +89,9 @@ export class NrPageSlide extends Component<{ turn: NrSlideTurn | null }> {
     const paper = colour && colour !== 'rgba(0, 0, 0, 0)' ? colour : 'var(--nr-paper)'
     // The page's faint fold on its spine side (rule 7.13; realism/styles.css), read now, as this page has it: the old
     // page's before the turn, the new page's after it. A copy without it showed the fold vanish and come back.
-    const fold = style?.getPropertyValue('--nr-phone-fold').trim() ?? ''
+    // Declared on the room, not the root (realism/styles.css: the root's leaf flip would restyle the whole page).
+    const room = root?.querySelector<HTMLElement>(':scope > .nr-room')
+    const fold = room ? getComputedStyle(room).getPropertyValue('--nr-phone-fold').trim() : ''
     return fold && !/^(none|initial)$/.test(fold) ? `${fold}, ${paper}` : paper
   }
 

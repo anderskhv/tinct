@@ -11,7 +11,7 @@ import { addLibraryReadingStructures } from './src/preReader/libraryReadingStruc
 import { legacyLabPageRedirect } from './src/lab/labRoute'
 import { accountPageRedirect } from './src/cards/cardRoutes'
 import { buildReaderBootScript, buildReaderOpeningScript } from './scripts/readerBootScript'
-import { readerWarmList, type WarmChunk } from './scripts/readerWarmList'
+import { newReaderFirstPageFiles, readerWarmList, type WarmChunk } from './scripts/readerWarmList'
 import { buildSharedReaderActivation } from './scripts/build-shared-reader-activation.mjs'
 import { buildNewReaderActivation } from './scripts/build-new-reader-activation.mjs'
 
@@ -192,6 +192,9 @@ export default defineConfig(({ mode, command }) => {
       generateBundle(_options, bundle) {
         if (command !== 'build') return
         const list = readerWarmList(bundle as unknown as Record<string, WarmChunk>, fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8'))
+        // The reader's head script first: it blocks the reader's first frame (the book opening's too), and it is not in
+        // the bundle's graph (speed pass, 10 Dec 2026: a cold fetch of it cost a round trip after the tap).
+        list.files.unshift(`/${readerBoot().fileName}`)
         this.emitFile({ type: 'asset', fileName: 'lab/reader-warm.json', source: JSON.stringify(list) })
       },
     },
@@ -235,9 +238,15 @@ export default defineConfig(({ mode, command }) => {
           // server only, its fixture and harness go first, as scripts/reader-states/serve.mjs puts them in a built page.
           const stateId = command !== 'build' && /[?&]state=[A-Z]\d+/.test(ctx.originalUrl || '') ? new URL(ctx.originalUrl || '/', 'http://dev').searchParams.get('state') : null
           const statePage = stateId ? await readerStatePage(stateId) : null
+          // The new reader's first-page bundles, named for the head script, which asks for them only with the switch on
+          // (readerBootEntry.ts NEW_READER_PRELOAD_META). Placed before the head script so it can read them.
+          const nrFirstPage = command === 'build' && ctx.bundle
+            ? newReaderFirstPageFiles(ctx.bundle as unknown as Record<string, WarmChunk>, fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8'))
+            : []
           return [
             ...(statePage ?? []),
             ...(tryDemo ? [{ tag: 'script', attrs: { src: '/lab/try/reader-demo.js' }, injectTo: 'head-prepend' as const }] : []),
+            ...(nrFirstPage.length ? [{ tag: 'meta', attrs: { name: 'tinct-new-reader-preload', content: nrFirstPage.join(' ') }, injectTo: 'head-prepend' as const }] : []),
             { tag: 'script', attrs: { src }, injectTo: 'head-prepend' },
             ...hyphenation.map(chunk => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${chunk.fileName}` }, injectTo: 'head' as const })),
           ]

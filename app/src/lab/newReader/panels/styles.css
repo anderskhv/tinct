@@ -39,16 +39,18 @@
 
 /* ── The bar while a panel is open (measurements.md "Desktop header": F111, F112, F146, F155) ───────────────────── */
 
+/* The icons' children are named (NrHeader.tsx: the free-mode switch, edition, play, Aa, t; keep in step), never `> *`: any
+   bare universal under the root's data-nr-open restyles the whole page on every panel open and close (speed pass, 10 Dec 2026). */
 [data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop { color: var(--nr-chrome-open); }
-[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > *) { color: var(--nr-chrome-open); }
+[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > :where(.nr-free-switch, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t)) { color: var(--nr-chrome-open); }
 /* A panel from the title line (contents, search, notes, reading now, the edition panel): the rest steps back to .55. */
-[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="line"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > *):not([aria-expanded="true"]) { opacity: .55; }
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="line"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-title, .nr-header-edition, .nr-header-chapter, .nr-header-icons > :where(.nr-free-switch, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t)):not([aria-expanded="true"]) { opacity: .55; }
 /* A panel from the icons (Aa, t, and every panel under them): the line keeps .85, the icons step back to .55. */
 /* The line as a whole steps back to .55 (the reference draws .trig at .55: F146, F147), its parts keep their own. */
 [data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-line { opacity: .55; }
 [data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-title { opacity: 1; }
 [data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-chapter, .nr-header-edition) { opacity: .85; }
-[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-icons > *):not([aria-expanded="true"]) { opacity: .55; }
+[data-new-reader="1"][data-nr-open~="desktop"][data-nr-open~="icons"] .lab.lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-icons > :where(.nr-free-switch, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t)):not([aria-expanded="true"]) { opacity: .55; }
 /* The open bar keeps its band and hairline (owner ruling 9 Dec 2026 (owner round 1)): it casts no shadow of its own (core/styles.css). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-panel.is-desktop { z-index: 61; }
 /* The control whose panel is open: ink. */
@@ -61,7 +63,10 @@
 [data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t[aria-expanded="true"] { font-weight: 700; color: var(--nr-ink); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t { z-index: 0; }
 [data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.is-phone { opacity: 1; background: var(--nr-bar); }
-[data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.is-phone > * { opacity: 1; }
+/* The bar's own children (NrHeader.tsx), named rather than `> *`: a bare universal after the root's data-nr-open made the
+   browser restyle the whole page on every panel open and close (about 70 ms on a throttled phone; speed pass, 10 Dec 2026).
+   :where() keeps the universal's zero specificity, so the cascade is unchanged. */
+[data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.is-phone > :where(.nr-header-back, .nr-header-line, .nr-header-icons) { opacity: 1; }
 /* The t menu hangs from the bar as one surface (W1, owner ruling 9 Dec 2026 (owner round 1)): the bar's hairline stops where the menu's curved join
    begins, 232 + 16 px from the right edge. */
 [data-new-reader="1"][data-nr-open~="drop"]:not([data-nr-open~="full"]) .lab.lab[data-new-reader="1"] .nr-header.is-phone {

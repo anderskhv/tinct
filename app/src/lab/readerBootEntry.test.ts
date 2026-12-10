@@ -47,10 +47,38 @@ describe('reader boot script', () => {
     // Chapter packs (2 Dec 2026): the boot reads the manifest, then preloads the pack it names (+about 430).
     // The new reader's book opening (9 Dec 2026, owner round 1 item 11): the head script writes the opening's own
     // script into the page when the library has handed one over (+about 160; the opening itself is a separate file).
-    expect(script.length).toBeLessThan(10250)
+    // The new reader's first-page bundles, asked for beside the app bundle when the switch is on, and no patches for the new
+    // reader only (speed pass, 10 Dec 2026: +about 460).
+    expect(script.length).toBeLessThan(10800)
   })
 
-  it('preloads the handoff’s opening text and leaves the handoff for the app', () => {
+  it('asks for the new reader\'s first-page bundles the build names only when the switch is on', () => {
+    const meta = '<meta name="tinct-new-reader-preload" content="/assets/nr-core-A.js /assets/edges-B.css https://evil.test/x.js">'
+    const modules = () => [...document.head.querySelectorAll<HTMLLinkElement>('link[rel="modulepreload"], link[rel="preload"][as="style"]')].map(link => [link.rel, link.getAttribute('href'), link.crossOrigin])
+    page('/reader?sharedReader=1&newReader=1')
+    document.head.innerHTML = meta
+    runBootScript()
+    expect(modules()).toEqual([['modulepreload', '/assets/nr-core-A.js', ''], ['preload', '/assets/edges-B.css', '']])
+    page('/reader?sharedReader=1&newReader=0')
+    document.head.innerHTML = meta
+    runBootScript()
+    expect(modules()).toEqual([])
+  })
+
+  it('the new reader\'s boot asks for the opening text without patches; the old reader\'s keeps them', () => {
+    page('/reader?sharedReader=1&newReader=1')
+    sessionStorage.setItem('tinct:lab-reader-handoff', HANDOFF)
+    runBootScript()
+    const on = preloads().filter(link => link.as === 'fetch').map(link => link.getAttribute('href'))
+    expect(on).toEqual(readerBootPreloads(readerBootHandoff(HANDOFF)!, { version: 'v-test', shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS, noPatches: true }))
+    expect(on.some(href => href?.includes('edition-patches'))).toBe(false)
+    page('/reader?sharedReader=1&newReader=0')
+    sessionStorage.setItem('tinct:lab-reader-handoff', HANDOFF)
+    runBootScript()
+    expect(preloads().filter(link => link.as === 'fetch').some(link => link.getAttribute('href')?.includes('edition-patches'))).toBe(true)
+  })
+
+    it('preloads the handoff’s opening text and leaves the handoff for the app', () => {
     sessionStorage.setItem('tinct:lab-reader-handoff', HANDOFF)
     runBootScript()
     const expected = readerBootPreloads(readerBootHandoff(HANDOFF)!, { version: 'v-test', shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS })
@@ -91,6 +119,12 @@ describe('reader boot script', () => {
     runBootScript()
     expect(preloads().filter(link => link.as === 'fetch').map(link => link.getAttribute('href'))).toEqual([
       '/data/editions/war-and-peace-modern-en.json?v=v-test', '/api/edition-patches?bookId=war-and-peace&editionKey=modern-en',
+    ])
+    // The new reader asks for no patches (live corrections retired; speed pass, 10 Dec 2026). The old reader keeps them.
+    page('/reader?book=war-and-peace&margin=1&sharedReader=1&newReader=1')
+    runBootScript()
+    expect(preloads().filter(link => link.as === 'fetch').map(link => link.getAttribute('href'))).toEqual([
+      '/data/editions/war-and-peace-modern-en.json?v=v-test',
     ])
     page('/reader?book=war-and-peace')
     runBootScript()

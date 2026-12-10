@@ -126,6 +126,21 @@ describe('readerBootPreloads matches the loader byte for byte', () => {
     expect((await loaderRequests('the-awakening', 'modern-en', 3)).sort()).toEqual([...expected].sort())
   })
 
+  it('the new reader (switch on): no patches request, in the boot or the loader (speed pass, 10 Dec 2026)', async () => {
+    vi.stubGlobal('document', { documentElement: { getAttribute: (name: string) => (name === 'data-new-reader' ? '1' : null) } })
+    {
+      const options = { version: VERSION, shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS, noPatches: true }
+      const whole = readerBootPreloads(readerBootHandoff(handoff('the-awakening', 'modern-en', 3))!, options)
+      expect(whole).toHaveLength(1)
+      expect((await loaderRequests('the-awakening', 'modern-en', 3)).sort()).toEqual([...whole].sort())
+      const plan = readerBootHandoff(handoff('moby-dick', 'modern-en', 12))!
+      const sharded = [...readerBootPreloads(plan, options), ...readerBootChapterPreloads(plan, fakeManifest('moby-dick', 'modern-en', true), options)]
+      const requested = await loaderRequests('moby-dick', 'modern-en', 12)
+      expect(requested.some(url => url.includes('edition-patches'))).toBe(false)
+      expect(requested.filter(url => !sharded.includes(url))).toHaveLength(0)
+    }
+  })
+
   it('a chapter-sharded edition: the manifest and patches, then the pack holding the chapter window', async () => {
     expect(CHAPTER_SHARDED_EDITION_IDS).toContain('moby-dick-modern-en')
     // Manifest and patches at once; the manifest names the file for chapters 12 and 11.

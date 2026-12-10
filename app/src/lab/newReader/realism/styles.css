@@ -401,16 +401,19 @@
 /* ── Phone: one page held open. No board, no stack: only the fold, inside the 26 px margin. ─────────────────────── */
 /* A right-hand page (the chapter's 1st, 3rd, … page) has its spine on the left; a left-hand page on the right. */
 
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] { --nr-fold-to: 90deg; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-leaf="left"] { --nr-fold-to: 270deg; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"]:not([data-theme="dark"]):not([data-eink="true"]) {
+/* Declared on the two things that draw the fold (the room and the bar), not on the reader's root: the root's data-nr-leaf
+   flips on every phone page turn, and an inherited property changed there restyled the whole page each turn (about 90 ms
+   on a throttled phone; speed pass, 10 Dec 2026). NrPageSlide reads the fold from the room. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] :is(.nr-room, .nr-header.is-phone) { --nr-fold-to: 90deg; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-leaf="left"] :is(.nr-room, .nr-header.is-phone) { --nr-fold-to: 270deg; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"]:not([data-theme="dark"]):not([data-eink="true"]) :is(.nr-room, .nr-header.is-phone) {
   --nr-phone-fold:
     linear-gradient(var(--nr-fold-to), rgba(var(--nr-fold-rgb), calc(.12 * var(--nr-fold-k))) 0, rgba(var(--nr-fold-rgb), calc(.04 * var(--nr-fold-k))) 3px, rgba(var(--nr-fold-rgb), 0) 10px),
     linear-gradient(var(--nr-fold-to), rgba(var(--nr-fold-rgb), calc(.04 * var(--nr-fold-k))) 0, rgba(var(--nr-fold-rgb), calc(.012 * var(--nr-fold-k))) 14px, rgba(var(--nr-fold-rgb), 0) 24px),
     linear-gradient(var(--nr-fold-to), rgba(255,255,255,0) 3px, var(--nr-fold-lift) 8px, rgba(255,255,255,0) 22px),
     linear-gradient(calc(var(--nr-fold-to) + 180deg), rgba(var(--nr-fold-rgb), calc(.035 * var(--nr-fold-k))) 0, rgba(var(--nr-fold-rgb), 0) 8px);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-theme="dark"]:not([data-eink="true"]) {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-theme="dark"]:not([data-eink="true"]) :is(.nr-room, .nr-header.is-phone) {
   --nr-phone-fold:
     linear-gradient(var(--nr-fold-to), rgba(0,0,0,.34) 0, rgba(0,0,0,.12) 3px, rgba(0,0,0,0) 10px),
     linear-gradient(var(--nr-fold-to), rgba(0,0,0,.10) 0, rgba(0,0,0,.03) 14px, rgba(0,0,0,0) 24px),
