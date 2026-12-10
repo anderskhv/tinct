@@ -13,6 +13,8 @@
  *   CF4  Aa › Layout offers Compare from the original as from the modern edition
  *   CF5  after Compare, the margin reader's bar hides on a downward scroll to the thin line at the top (the window
  *        rises to 14 px under the top and fades in over 30 px, as at the foot) and comes back on an upward scroll
+ *   CF6  the text stays still on screen as the bar hides and returns: every visible line's screen y moves by the
+ *        reader's own scroll and by 0 px more
  * Every /api/ and every other host stubbed; headless, muted. Exit 1 on any failure.
  */
 import { chromium } from '@playwright/test'
@@ -179,7 +181,52 @@ async function wheel(page, dy, times = 6) {
   await wheel(page, -60, 2)
   const back = await read(page)
   ok('CF5: an upward scroll brings the bar back, the window under it again', back.quiet === 'false' && back.headerBottom === 56 && back.surfaceTop === 56, back)
-  ok('CF1-5: no page error', errors.length === 0, errors)
+
+  // CF6: the text stays still on screen as the bar hides and returns. The reader's own scroll is made a known amount
+  // (a wheel event marks it as the reader's, then the scroller moves exactly that far), so whatever else a line moves
+  // is the bar's doing, and that must be 0 px: hiding on a 30 px scroll down moves every line by exactly -30 px,
+  // returning at the pointer moves none, returning on a 10 px scroll up moves every line by exactly +10 px.
+  await page.mouse.move(720, 520)
+  await page.waitForTimeout(400)
+  const lines = () => page.evaluate(() => {
+    const scroller = document.querySelector('.lab-page-wrap[data-nr-surface] [data-testid="continuous-reader"]')
+    const out = []
+    for (const p of scroller ? scroller.querySelectorAll('p') : []) {
+      const box = p.getBoundingClientRect()
+      if (box.height > 0 && box.bottom > 80 && box.top < 820) out.push(box.top)
+      if (out.length >= 8) break
+    }
+    return { ys: out, thin: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-thin') ?? null, quiet: document.querySelector('[data-testid="nr-header"]')?.getAttribute('data-quiet') }
+  })
+  const readerScroll = dy => page.evaluate(dy => {
+    window.dispatchEvent(new WheelEvent('wheel', { deltaY: dy }))
+    const scroller = document.querySelector('.lab-page-wrap[data-nr-surface] [data-testid="continuous-reader"]')
+    scroller.scrollTop += dy
+  }, dy)
+  const moved = (a, b, expected) => a.ys.length > 0 && a.ys.length === b.ys.length
+    ? Math.max(...a.ys.map((y, i) => Math.abs(b.ys[i] - y - expected))) : Infinity
+  const lit = await lines()
+  await readerScroll(30)
+  await page.waitForTimeout(700)
+  const hid = await lines()
+  const hideMove = moved(lit, hid, -30)
+  ok('CF6: hiding the bar moves no line (lines moved by the 30 px scroll only, 0 px by the bar)', hid.quiet === 'true' && hid.thin === '1' && hideMove < 0.01, { bar: hideMove, lit: lit.ys.slice(0, 3), hidden: hid.ys.slice(0, 3), thin: hid.thin })
+  await page.mouse.move(720, 20)
+  await page.waitForTimeout(700)
+  const shown = await lines()
+  const showMove = moved(hid, shown, 0)
+  ok('CF6: the bar returning at the pointer moves no line (0 px)', shown.quiet === 'false' && shown.thin === null && showMove < 0.01, { bar: showMove, hidden: hid.ys.slice(0, 3), shown: shown.ys.slice(0, 3) })
+  await page.mouse.move(720, 520)
+  await page.waitForTimeout(300)
+  await readerScroll(30)
+  await page.waitForTimeout(700)
+  const hid2 = await lines()
+  await readerScroll(-10)
+  await page.waitForTimeout(700)
+  const back2 = await lines()
+  const upMove = moved(hid2, back2, 10)
+  ok('CF6: the bar returning on a 10 px scroll up moves no line beyond the scroll (0 px)', hid2.thin === '1' && back2.quiet === 'false' && back2.thin === null && upMove < 0.01, { bar: upMove, hidden: hid2.ys.slice(0, 3), shown: back2.ys.slice(0, 3) })
+  ok('CF1-6: no page error', errors.length === 0, errors)
   await context.close()
 }
 
