@@ -9878,7 +9878,7 @@
    "slice": "S6",
    "slice_name": "S6 title page, opening, returning, continue-from, The End",
    "judged_in": "S6",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "link-sp",
    "caption": "Mid-book, the shared passage explained",
    "section": "returning",
@@ -10010,6 +10010,11 @@
     "Two things the frame needs from the build (`../spec/INTERACTION.md` R-153, R-100; designer defaults): the hand-over is taken in the edition the link names (production takes it only in Modern English), and a card opened by a link does not end the first visit, so the hint stays under the book while the card shows its answer."
    ],
    "errata": [
+    {
+     "shows": "The first-visit hint under the book while the link's Explain card shows its answer",
+     "build": "No hint: after the first successful Ask, Explain or Simplify the hint never returns (owner ruling 16 Nov 2026, `../DECISIONS.md`); the foot shows the chapter's progress. Before an answer, on a chapter other than the book's first, the hint is the quiet line under the book (rule 5.3b)",
+     "rule": "rule 5.3b"
+    },
     {
      "shows": "A card whose answer has arrived, with no margin number on its passage",
      "build": "Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105)",
@@ -40402,7 +40407,7 @@
       {
        "do": "scroll",
        "paragraph": 0,
-       "top": -129
+       "top": 30
       },
       {
        "do": "wait",
@@ -40860,6 +40865,7 @@
       }
      ],
      "scroll": {
+      "chapter": 2,
       "paragraph": 0,
       "top": 470
      }

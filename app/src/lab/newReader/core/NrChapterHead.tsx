@@ -72,7 +72,11 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   const motif = initialMotif(seam?.bookId ?? '', printedChapterNumber(title, chapterNumber))
   const drawing = letter ? initialSvg(letter, motif, uid) : null
   // Free mode keeps the first-visit hint, without the primer line (production's free mode; STATES.md F327 change 5).
+  // On the spread the hint stands under the primer line only on the book's first chapter; on any other chapter it is
+  // the quiet line under the book (rule 5.3b, F054; LabApp puts NrFootHint in the foot).
+  const firstChapter = seam?.chapters?.[0]?.number
   const firstVisitHint = !!seam?.firstVisit && chapterNumber === seam.liveChapter
+    && !(layout === 'spread' && firstChapter !== undefined && chapterNumber !== firstChapter)
   const hint = firstVisitHint && (layout === 'phone' ? t('nr.hintPhone') : t('start.firstHintDesktop'))
   // S4: the card this line opened is open (its line underlined, its link expanded).
   const card = !measuring && seam?.chapterCard?.at === 'head' && seam.chapterCard.chapterNumber === chapterNumber ? seam.chapterCard.kind : null

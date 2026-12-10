@@ -48,13 +48,13 @@
    }
   },
   {
-   "name": "text region",
+   "name": "text region [phone page, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 684
    }
   },
   {
@@ -93,7 +93,7 @@
    "count": 0
   },
   {
-   "name": "\"THE END\" in spaced capitals",
+   "name": "\"THE END\" in spaced capitals [phone page, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-end-page\"] [data-testid=\"nr-end-heading\"]",
    "text": "THE END",
    "domText": "The end",
@@ -103,18 +103,18 @@
     "color": "token:nr-ink"
    },
    "box": {
-    "y": 265.75
+    "y": 274.8
    }
   },
   {
-   "name": "the full title in italic",
+   "name": "the full title in italic [phone page, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-end-page\"] [data-testid=\"nr-end-book\"]",
    "text": "Moby-Dick; or, The Whale",
    "style": {
     "font-style": "italic"
    },
    "box": {
-    "y": 332.75
+    "y": 340.8
    }
   },
   {
@@ -137,9 +137,9 @@
    }
   },
   {
-   "name": "\"summary of the book\"",
+   "name": "\"summary of the book\" [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-end-page\"] [data-testid=\"nr-end-action\"][data-action=\"summary\"]",
-   "text": "summary of the book",
+   "text": "Summary of the book",
    "domText": "Summary of the book",
    "style": {
     "color": "token:nr-accent"
@@ -155,9 +155,9 @@
    }
   },
   {
-   "name": "\"back to the library\"",
+   "name": "\"back to the library\" [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-end-page\"] [data-testid=\"nr-end-action\"][data-action=\"library\"]",
-   "text": "back to the library",
+   "text": "Back to the library",
    "domText": "Back to the library",
    "style": {
     "color": "token:nr-accent"

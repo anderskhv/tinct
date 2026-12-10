@@ -48,57 +48,57 @@
    }
   },
   {
-   "name": "the sheet",
+   "name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-sheet\"]",
    "box": {
     "x": 104,
-    "width": 984
+    "width": 936
    }
   },
   {
-   "name": "text region",
+   "name": "text region [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 286,
-    "width": 620
+    "x": 200,
+    "width": 744
    }
   },
   {
-   "name": "chapter head",
+   "name": "chapter head [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
-    "x": 286,
+    "x": 200,
     "y": 176,
-    "width": 620,
+    "width": 744,
     "height": 138
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
-    "x": 286,
+    "x": 200,
     "y": 360,
     "width": 79,
     "height": 79
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [no all caps, owner ruling 10 Dec 2026] [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "⁂ Primer · Summary",
    "box": {
-    "width": 620,
+    "width": 744,
     "height": 21
    }
   },
   {
-   "name": "audio ribbon",
+   "name": "audio ribbon [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-ribbon\"]",
    "box": {
     "x": 98,
     "y": 842,
-    "width": 990,
+    "width": 942,
     "height": 58
    }
   },
@@ -218,9 +218,9 @@
    "count": 0
   },
   {
-   "name": "the message line (N-47)",
+   "name": "the message line (N-47) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-message\"]",
-   "text": "audio stopped loading",
+   "text": "Audio stopped loading",
    "domText": "Audio stopped loading",
    "style": {
     "color": "token:nr-on-cloth",
@@ -233,9 +233,9 @@
    "count": 1
   },
   {
-   "name": "the link \"retry\"",
+   "name": "the link \"retry\" [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-action\"][data-action=\"retry\"]",
-   "text": "retry",
+   "text": "Retry",
    "domText": "Retry",
    "style": {
     "color": "token:nr-on-cloth"
