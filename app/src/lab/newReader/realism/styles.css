@@ -401,7 +401,8 @@
   background: var(--nr-phone-fold);
 }
 /* The fold runs on under the top bar, except while a panel hangs from the bar: then bar and panel are one colour
-   (rule 9.2c). */
+   (rule 9.2c). Under the fold the bar keeps its own band, --nr-bar, and its hairline (rule 9.2a, owner ruling 9 Dec
+   2026 (owner round 1), item 4, scenario 5): only the fold is laid over it, never the page's paper. */
 [data-new-reader="1"]:not([data-nr-open]) .lab[data-new-reader="1"][data-nr-layout="phone"]:not([data-eink="true"]) .nr-header.is-phone {
-  background: var(--nr-phone-fold), var(--nr-paper);
+  background: var(--nr-phone-fold), var(--nr-bar);
 }

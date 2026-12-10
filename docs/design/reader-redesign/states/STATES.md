@@ -59,8 +59,8 @@ How each frame is compared:
 
 | `compare` | Frames |
 |---|---|
-| `pixel` | 112 |
-| `structural` | 230: F002, F005–F008, F013, F014, F017, F019–F024, F028, F029, F032–F038, F042, F044, F047–F049, F051, F055–F060, F063, F066, F067, F069–F071, F077, F078, F082–F085, F088, F091, F094, F095, F097, F098, F102, F103, F108, F112, F115, F122, F123, F129, F130, F135, F137, F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F181, F183–F191, F193–F222, F224, F225, F228–F230, F235, F238–F243, F246, F248–F252, F255–F265, F267–F273, F275, F278–F282, F284–F290, F292–F296, F298–F301, F304, F305, F307, F315–F321, F323–F329, F332–F345, F347–F349 |
+| `pixel` | 110 |
+| `structural` | 232: F002, F005–F008, F013, F014, F017, F019–F024, F028, F029, F032–F038, F042, F044, F047–F049, F051, F055–F060, F063, F066, F067, F069–F071, F077, F078, F082–F085, F088, F091, F094, F095, F097, F098, F102, F103, F108, F112, F115, F122, F123, F129, F130, F135, F137, F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F181, F183–F191, F193–F222, F224, F225, F228–F232, F235, F238–F243, F246, F248–F252, F255–F265, F267–F273, F275, F278–F282, F284–F290, F292–F296, F298–F301, F304, F305, F307, F315–F321, F323–F329, F332–F345, F347–F349 |
 | `manual` | 9: F001, F003, F074–F076, F100, F346, F350, F351 |
 
 The owner's sample (`owner_sample`): twelve frames per slice that the owner looks at on the committed contact sheet ([`../build/COMPARE.md`](../build/COMPARE.md) § 7).
@@ -1275,7 +1275,7 @@ Caption on the board: Reading: the top bar fades
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| The margin reader's top bar fully lit while reading | The top bar fades while reading and returns on upward scroll | rule 6.8, MOTION M-09 |
+| The margin reader's top bar fully lit while reading | The top bar hides (slides up and fades, band and hairline with it) on a downward scroll and returns on an upward scroll (Owner ruling 9 Dec 2026 (owner round 1)) | rule 6.8, MOTION M-09 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1187 continuousReader, :1200 bookScroll, :8290 <BookScrollReader>
@@ -1528,7 +1528,7 @@ Caption on the board: Header dims while you read
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| "∨" after the chapter in the dimmed header | The dimmed header shows only "Moby-Dick · Chapter 1 — Loomings" | rule 5.4 |
+| "∨" after the chapter in the dimmed header | The dimmed header shows only "Moby-Dick · Chapter 1 — Loomings", centred on the window where it stood lit: the title never moves (Owner ruling 9 Dec 2026 (owner round 1)) | rule 5.4, 9.1 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1214-1215 desktopPaging / desktopSpread, :8540 <LabDesktopPaginator>
@@ -6785,7 +6785,7 @@ Caption on the board: Read chapters ticked
 **Fixture.**
 
 ```json
-{"id": "F111", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"chapterPercent": 34, "chapterPages": {"1": 1, "2": 11, "3": 17, "5": 49, "6": 53, "7": 57, "8": 61, "9": 65, "10": 81, "11": 89, "12": 93, "13": 97, "14": 105, "15": 109, "16": 115, "17": 137, "18": 147, "19": 153, "20": 159, "21": 163, "22": 169, "23": 177, "24": 179}, "frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
+{"id": "F111", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"chapterPercent": 34, "chapterPages": {"1": 1, "2": 11, "3": 17, "5": 49, "6": 53, "7": 57, "8": 61, "9": 65, "10": 81, "11": 89, "12": 93, "13": 97, "14": 105, "15": 109, "16": 115, "17": 137, "18": 147, "19": 153, "20": 159, "21": 163, "22": 169, "23": 177, "24": 179}, "frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
 ```
 - The ochre dash on chapters 1 to 3 comes from the mark set `moby-7-entries`, which has entries in those chapters and none in chapter 4, so the page behind the panel shows no mark. The page numbers of the rows are pinned (`pagination.chapterPages`, `pagination.frontPages`).
 
@@ -7014,7 +7014,7 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F114", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"chapterPercent": 34, "chapterPages": {"1": 1, "2": 11, "3": 17, "5": 49, "6": 53, "7": 57, "8": 61, "9": 65, "10": 81, "11": 89, "12": 93, "13": 97, "14": 105, "15": 109, "16": 115, "17": 137, "18": 147, "19": 153, "20": 159, "21": 163, "22": 169, "23": 177, "24": 179}, "frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
+{"id": "F114", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"chapterPercent": 34, "chapterPages": {"1": 1, "2": 11, "3": 17, "5": 49, "6": 53, "7": 57, "8": 61, "9": 65, "10": 81, "11": 89, "12": 93, "13": 97, "14": 105, "15": 109, "16": 115, "17": 137, "18": 147, "19": 153, "20": 159, "21": 163, "22": 169, "23": 177, "24": 179}, "frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
 ```
 - The ochre dash on chapters 1 to 3 comes from the mark set `moby-7-entries`, which has entries in those chapters and none in chapter 4, so the page behind the panel shows no mark. The page numbers of the rows are pinned (`pagination.chapterPages`, `pagination.frontPages`).
 
@@ -7287,7 +7287,7 @@ Caption on the board: The Bible
 **Fixture.**
 
 ```json
-{"id": "F117", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
+{"id": "F117", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
 ```
 - `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
 - No drill-in steps: contents opens in the biblical book the reader is in, at their chapter's row (rule 10.5; `../spec/INTERACTION.md` R-127, R-203).
@@ -7409,7 +7409,7 @@ Caption on the board: Top level
 **Fixture.**
 
 ```json
-{"id": "F118", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Bible\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}], "pagination": {"frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
+{"id": "F118", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Bible\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}], "pagination": {"frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
 ```
 - Contents opens in the Psalms (rule 10.5). The steps then click the first breadcrumb, "Bible", which opens the top view; the last step waits for a row of that view.
 - `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
@@ -7514,7 +7514,7 @@ Caption on the board: A group
 **Fixture.**
 
 ```json
-{"id": "F119", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "open": {"panel": "contents"}}}
+{"id": "F119", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "open": {"panel": "contents"}}}
 ```
 - Contents opens in the Psalms (rule 10.5). The steps then click the breadcrumb "Wisdom & Poetry", which opens that group's view; the last step waits for a row of that view. On the phone the crumb prints "Wisdom"; its `data-label` is the full name.
 - `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
@@ -7627,7 +7627,7 @@ Caption on the board: Psalms, at your place
 **Fixture.**
 
 ```json
-{"id": "F120", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
+{"id": "F120", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
 ```
 - `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
 - No drill-in steps: contents opens in the biblical book the reader is in, at their chapter's row (rule 10.5; `../spec/INTERACTION.md` R-127, R-203).
@@ -7739,7 +7739,7 @@ Caption on the board: Proverbs 28
 **Fixture.**
 
 ```json
-{"id": "F121", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [629, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
+{"id": "F121", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [629, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
 ```
 - `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
 - No drill-in steps: contents opens in the biblical book the reader is in, at their chapter's row (rule 10.5; `../spec/INTERACTION.md` R-127, R-203).
@@ -8447,7 +8447,7 @@ Caption on the board: ← left of the field
 **Fixture.**
 
 ```json
-{"id": "F128", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whale"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"chapterPages": {"42": 313, "55": 445, "56": 453, "57": 461}}, "open": {"panel": "search"}}}
+{"id": "F128", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whale"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"chapterPages": {"42": 313, "55": 445, "56": 453, "57": 461}}, "open": {"panel": "search"}}}
 ```
 - The rows are the ones production's search finds in the edition's text, not all the rows of the picture (see the erratum). The page numbers of the four title rows are pinned by chapter number (`pagination.chapterPages`).
 
@@ -8658,7 +8658,7 @@ Caption on the board: Chats
 **Fixture.**
 
 ```json
-{"id": "F131", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"routes": {"/api/lab-chat-history": 500}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "harpooneer"}, {"do": "click", "target": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "search"}}}
+{"id": "F131", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"routes": {"/api/lab-chat-history": 500}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "harpooneer"}, {"do": "click", "target": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "search"}}}
 ```
 - The last step chooses the scope "Chats". The canned `/api/lab-chat-history` fails (`routes`), so only conversations saved on this device are searched, and none matches.
 
@@ -8753,7 +8753,7 @@ Caption on the board: The Bible: go to a chapter
 **Fixture.**
 
 ```json
-{"id": "F132", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "Prov 28"}], "open": {"panel": "search"}}}
+{"id": "F132", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "Prov 28"}], "open": {"panel": "search"}}}
 ```
 - `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
 
@@ -8914,7 +8914,7 @@ Caption on the board: The tab in contents
 **Fixture.**
 
 ```json
-{"id": "F134", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "marks": "moby-7-entries", "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"markPages": {"m1": 2, "m2": 2, "m3": 2, "m4": 3, "m5": 11, "m6": 11, "m7": 17}}, "open": {"panel": "notes"}}}
+{"id": "F134", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "marks": "moby-7-entries", "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"markPages": {"m1": 2, "m2": 2, "m3": 2, "m4": 3, "m5": 11, "m6": 11, "m7": 17}}, "open": {"panel": "notes"}}}
 ```
 - Seven entries over chapters 1 to 4: canned marks file `moby-7-entries`.
 - The page number of each entry ("p. 2") is pinned by mark id (`pagination.markPages`).
@@ -9165,7 +9165,7 @@ Caption on the board: 300 entries, grouped by chapter
 **Fixture.**
 
 ```json
-{"id": "F137", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-notes-chapter\"][data-chapter=\"3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-entry\"]"}, {"do": "click", "target": "[data-testid=\"nr-entry-remove\"]", "index": 1}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}], "marks": "moby-301-entries", "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "notes"}, "pagination": {"markPages": {"m21": 21, "m23": 23}}}}
+{"id": "F137", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-notes-chapter\"][data-chapter=\"3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-entry\"]"}, {"do": "click", "target": "[data-testid=\"nr-entry-remove\"]", "index": 1}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}], "marks": "moby-301-entries", "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "notes"}, "pagination": {"markPages": {"m21": 21, "m23": 23}}}}
 ```
 - 301 entries over 10 chapters: canned marks file `moby-301-entries`. With more than 30 entries the chapters start folded, so the steps open chapter 3 (22 entries) and remove its second entry.
 - After the removal 300 entries remain, 21 of them in chapter 3. The open chapter shows its first entry, the line "removed · undo" where the second was, the next entry, and "19 more in this chapter". The list is in reading order and quotes the edition's text, so its rows are not the picture's rows; the frame is compared `structural`.
@@ -9324,7 +9324,7 @@ Caption on the board: Made in the other edition
 **Fixture.**
 
 ```json
-{"id": "F139", "book": "moby-dick", "chapter": 4, "edition": "modern-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-notes-filter\"][data-filter=\"highlights\"]"}], "marks": "moby-original-only-5", "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "notes"}}}
+{"id": "F139", "book": "moby-dick", "chapter": 4, "edition": "modern-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-notes-filter\"][data-filter=\"highlights\"]"}], "marks": "moby-original-only-5", "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "notes"}}}
 ```
 - Canned marks file `moby-original-only-5`: three highlights and two notes, all with `edition: "original-en"`, none in modern-en.
 - The last step chooses the filter "Highlights".
@@ -9402,6 +9402,12 @@ Caption on the board: From the book title
 
 **Shows.** Margin reader: the reading-now panel hangs from the book title: "READING NOW", one row (cover, "Moby-Dick", "Chapter 4 — The Counterpane", check), "Library →".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Reading now in 77px rows (phone 94px) under a "READING NOW" label, as tall as its books | Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, "Reading now" | rule 9.2d |
+
 **Code.**
 - app/src/lab/LabBookSwitcher.tsx:60-104 (head "Reading now", rows with cover, short title, chapter label, ✓, "Library →"), :68-98
 - app/src/lab/LabApp.tsx:814 bookSwitcherOpen, :7951 book title button, :8033 <LabBookSwitcher>
@@ -9437,7 +9443,7 @@ Caption on the board: From the book title
 **Fixture.**
 
 ```json
-{"id": "F141", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "hover", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-header\"][data-quiet=\"false\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}, {"do": "wait", "ms": 3000}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "reading-now"}}}
+{"id": "F141", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "focus", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "hover", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-header\"][data-quiet=\"false\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}, {"do": "wait", "ms": 3000}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "reading-now"}}}
 ```
 
 <a id="f142"></a>
@@ -9448,6 +9454,12 @@ Caption on the board: From the book title
 Caption on the board: Spread
 
 **Shows.** The same panel over the two-page spread, hanging from "Moby-Dick" at the left of the centred header group.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Reading now in 77px rows (phone 94px) under a "READING NOW" label, as tall as its books | Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, "Reading now" | rule 9.2d |
 
 **Code.**
 - app/src/lab/LabBookSwitcher.tsx:60-104 (head "Reading now", rows with cover, short title, chapter label, ✓, "Library →"), :68-98
@@ -9500,6 +9512,12 @@ Caption on the board: Spread
 Caption on the board: Phone
 
 **Shows.** Phone, chapter 1 opening: page and top bar dimmed; bottom card with grab handle, "READING NOW", ×, one row (cover, "Moby-Dick", "Chapter 1 — Loomings", check) and "LIBRARY →".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Reading now in 77px rows (phone 94px) under a "READING NOW" label, as tall as its books | Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, "Reading now" | rule 9.2d |
 
 **Code.**
 - app/src/lab/LabBookSwitcher.tsx:60-104 (head "Reading now", rows with cover, short title, chapter label, ✓, "Library →"), :68-98
@@ -9554,6 +9572,7 @@ Caption on the board: Several books
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Reading now in 77px rows (phone 94px) under a "READING NOW" label, as tall as its books | Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, "Reading now" | rule 9.2d |
 | The open book's row reads "Chapter 4 — The Counterpane" while the page behind is chapter 1 | The row prints the open book's place: "Chapter 1 — Loomings" | `../spec/INTERACTION.md` R-063 |
 
 **Code.**
@@ -9618,6 +9637,7 @@ Caption on the board: Offline
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Reading now in 77px rows (phone 94px) under a "READING NOW" label, as tall as its books | Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, "Reading now" | rule 9.2d |
 | The open book's row reads "Chapter 4 — The Counterpane" while the page behind is chapter 1 | The row prints the open book's place: "Chapter 1 — Loomings" | `../spec/INTERACTION.md` R-063 |
 
 **Code.**
@@ -10283,6 +10303,7 @@ Caption on the board: From the t
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -10349,6 +10370,7 @@ Caption on the board: Spread
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -10411,6 +10433,12 @@ Caption on the board: Spread
 Caption on the board: Phone: flows from the lit top bar
 
 **Shows.** Phone: the top bar turns to paper and the menu flows down from it as one shape (the "t" ringed): "⁂ Chat | Talk", "⁂ Catch me up", Appearance, Book settings, Audio settings, AI settings, then "Library" and "Profile ›". The page below is dimmed.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 
 **Code.**
 - app/src/lab/LabSuperMenu.tsx:159-225 (lab-super-layer, lab-super-scrim, lab-super-menu, rows lab-super-row-{id}, detail, request dot)
@@ -10476,6 +10504,7 @@ Caption on the board: AI use
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -10517,7 +10546,8 @@ Caption on the board: AI use
 | AI settings | production | app/src/i18n/readerCopy.ts:40 menu.aiSettings |
 | Profile | production | app/src/i18n/readerCopy.ts:45 menu.profile |
 | AI use | production | app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY.label |
-| Resets 1 January | production | app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY.resets |
+| 55% | new | Owner ruling 9 Dec 2026 (owner round 1, item 9 option B): the AI use row shows the share used and a ›, and opens Profile › AI credits, in place of the reset date. READER_COPY nr.menu.aiUsePercent ({percent}%; Danish "{percent} %"). |
+| AI use: 55% used. Open AI credits in Profile | new | The row's accessible name (READER_COPY nr.menu.aiUseOpen). Owner ruling 9 Dec 2026 (owner round 1, item 9 option B): the AI use row shows the share used and a ›, and opens Profile › AI credits, in place of the reset date. |
 | 14% of chapter | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
 
 **Sample text.**
@@ -10550,6 +10580,7 @@ Caption on the board: A follow request
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
 **Code.**
@@ -10603,6 +10634,7 @@ Caption on the board: The request, opened
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -10677,6 +10709,7 @@ Caption on the board: Reading angle last
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Book settings row "Main version" | Owner ruling 9 Dec 2026 (owner round 1): "Edition" | R-158 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -10710,6 +10743,7 @@ Caption on the board: Reading angle last
 | Remove | new | Production removes a highlight with a bare bin icon (aria label "Remove highlight"); the design uses the word (../DESIGN-RULES.md 11.5). |
 | Reading angle | production | app/src/lab/LabAiSettings.tsx:38 |
 | In AI settings | production | app/src/i18n/readerCopy.ts:76 sheet.inAiSettings |
+| Edition | production | app/src/i18n/readerCopy.ts:121 top.edition |
 
 **Sample text.**
 - MOBY-DICK
@@ -10742,6 +10776,7 @@ Caption on the board: Spread
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Book settings row "Main version" | Owner ruling 9 Dec 2026 (owner round 1): "Edition" | R-158 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -10777,6 +10812,7 @@ Caption on the board: Spread
 | Reading angle | production | app/src/lab/LabAiSettings.tsx:38 |
 | In AI settings | production | app/src/i18n/readerCopy.ts:76 sheet.inAiSettings |
 | 14% of chapter | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
+| Edition | production | app/src/i18n/readerCopy.ts:121 top.edition |
 
 **Sample text.**
 - moby-dick
@@ -10927,6 +10963,12 @@ Caption on the board: Phone
 
 **Shows.** Phone bottom card "← Book settings ×": Main version "original · 1851 ›", Available offline (✓, "Remove"), Reading angle / "In AI settings" ›. No Compare version row on the phone.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Book settings row "Main version" | Owner ruling 9 Dec 2026 (owner round 1): "Edition" | R-158 |
+
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:451-497 layer "editions" (rows Main version lab-v2-main-edition, Compare version, offline row, reading angle)
 - app/src/lab/LabOfflineRow.tsx:70-72 "Available offline", "Remove" (lab-v2-offline-remove)
@@ -10956,6 +10998,7 @@ Caption on the board: Phone
 | Remove | new | Production removes a highlight with a bare bin icon (aria label "Remove highlight"); the design uses the word (../DESIGN-RULES.md 11.5). |
 | Reading angle | production | app/src/lab/LabAiSettings.tsx:38 |
 | In AI settings | production | app/src/i18n/readerCopy.ts:76 sheet.inAiSettings |
+| Edition | production | app/src/i18n/readerCopy.ts:121 top.edition |
 
 **Sample text.**
 - Moby-Dick
@@ -11104,13 +11147,14 @@ Caption on the board: Modern English, with its price
 
 Caption on the board: Margin reader
 
-**Shows.** "← Audio settings ×" over the dimmed margin reader: Audiobook version / "Follow main version" ›; VOICE rows Helios male (✓), Ara female, Orion male, Eve female; SPEED tray with 1× checked; "Every voice is AI narration."
+**Shows.** "← Audio settings ×" over the dimmed margin reader: Audiobook version / "Follow main version" ›; VOICE rows Helios male (✓), Ara female, Orion male, Eve female; SPEED tray with 1× checked; "Every voice is AI narration." (Owner ruling 9 Dec 2026 (owner round 1): built as "Audiobook · Original ›", the voice rows, the speed row "Speed 0.75× [1×] 1.25×", no foot line.)
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
+| Row "Audiobook version" with "Follow main version" under it; the section head "SPEED"; the foot line "Every voice is AI narration." | Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then ›; no "SPEED" head (the speed row says "Speed"); no foot line (the ribbon's "AI narration" stays) | rule 13.2 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -11126,10 +11170,9 @@ Caption on the board: Margin reader
 
 **Change.**
 1. Desktop: the sheet hangs from its header control (Aa or t) at the right edge as one paper shape joined to the header; head row with ← (back one level) where the sheet has a parent, the title in serif, ×.
-2. Row "Audiobook version" with the value "Follow main version" under it and "›".
+2. Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then "›". It replaces "Audiobook version" with "Follow main version" under it.
 3. "VOICE": one row per voice (production shows a select): "Helios · male", "Ara · female", "Orion · male", "Eve · female", a check on the active one. Signed out: Orion and Eve show "account" at the right and open the account prompt (production rule, LabV2Sheet.tsx:80-82).
-4. "SPEED": the speed tray, a dark-green list "0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 2.5×, 3×" with a check on the current value. This list is the one speed control everywhere (also on the audio ribbon). The frame draws eight rows. Build production's eleven steps (0.5× to 3× in steps of 0.25) in the same row style, fastest at the top (../DESIGN-RULES.md 13.2).
-5. Foot note: "Every voice is AI narration."
+4. Owner ruling 9 Dec 2026 (owner round 1): no "SPEED" head and no list. One row, "Speed" at the left and the chosen speed in a soft pill at the right with its neighbours peeking either side (0.75× [1×] 1.25×); tap a neighbour to step, swipe to scrub through the eleven speeds, arrow keys step (../DESIGN-RULES.md 13.2 as amended). The same row is the ribbon's speed tray.
 
 **Copy.**
 
@@ -11140,20 +11183,22 @@ Caption on the board: Margin reader
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Audio settings | production | app/src/i18n/readerCopy.ts:39 menu.audioSettings |
-| Audiobook version | production | app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion |
-| Follow main version | production | app/src/i18n/readerCopy.ts:83 sheet.followMain |
+| Audiobook | new | Owner ruling 9 Dec 2026 (owner round 1): the edition row reads "Audiobook" with the edition the narration reads at the right, in place of "Audiobook version" / "Follow main version" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader). |
+| Original | production | app/src/i18n/readerCopy.ts:122 edition.original |
 | VOICE | production | app/src/i18n/readerCopy.ts:100 sheet.voice |
 | Helios | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | male | production | app/src/i18n/readerCopy.ts:102 sheet.male |
 | Ara | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | female | production | app/src/i18n/readerCopy.ts:101 sheet.female |
 | Eve | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
-| SPEED | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
-| Every voice is AI narration. | new | One line under the voice list; "AI narration" is production's term (labCopy.ts:70). |
+| Speed | production | app/src/i18n/readerCopy.ts:104 sheet.speed |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 0.75× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Wording rulings.**
-- "Every voice is AI narration." is new copy built on production's label "AI narration" (labCopy.ts:70).
+- Owner ruling 9 Dec 2026 (owner round 1): "Every voice is AI narration." is removed; the ribbon's "AI narration" label stays.
 
 **Sample text.**
 - MOBY-DICK
@@ -11181,13 +11226,14 @@ Caption on the board: Margin reader
 
 Caption on the board: Spread
 
-**Shows.** The same Audio settings sheet over the dimmed spread.
+**Shows.** The same Audio settings sheet over the dimmed spread. (Owner ruling 9 Dec 2026 (owner round 1): built as "Audiobook · Original ›", the voice rows, the speed row "Speed 0.75× [1×] 1.25×", no foot line.)
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
+| Row "Audiobook version" with "Follow main version" under it; the section head "SPEED"; the foot line "Every voice is AI narration." | Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then ›; no "SPEED" head (the speed row says "Speed"); no foot line (the ribbon's "AI narration" stays) | rule 13.2 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -11204,11 +11250,10 @@ Caption on the board: Spread
 
 **Change.**
 1. Desktop: the sheet hangs from its header control (Aa or t) at the right edge as one paper shape joined to the header; head row with ← (back one level) where the sheet has a parent, the title in serif, ×.
-2. Row "Audiobook version" with the value "Follow main version" under it and "›".
+2. Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then "›". It replaces "Audiobook version" with "Follow main version" under it.
 3. "VOICE": one row per voice (production shows a select): "Helios · male", "Ara · female", "Orion · male", "Eve · female", a check on the active one. Signed out: Orion and Eve show "account" at the right and open the account prompt (production rule, LabV2Sheet.tsx:80-82).
-4. "SPEED": the speed tray, a dark-green list "0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 2.5×, 3×" with a check on the current value. This list is the one speed control everywhere (also on the audio ribbon). The frame draws eight rows. Build production's eleven steps (0.5× to 3× in steps of 0.25) in the same row style, fastest at the top (../DESIGN-RULES.md 13.2).
-5. Foot note: "Every voice is AI narration."
-6. The line under the book stays while the panel is open: "14% of chapter" (../DESIGN-RULES.md 5.8). The frame leaves it out; that is an erratum.
+4. Owner ruling 9 Dec 2026 (owner round 1): no "SPEED" head and no list. One row, "Speed" at the left and the chosen speed in a soft pill at the right with its neighbours peeking either side (0.75× [1×] 1.25×); tap a neighbour to step, swipe to scrub through the eleven speeds, arrow keys step (../DESIGN-RULES.md 13.2 as amended). The same row is the ribbon's speed tray.
+5. The line under the book stays while the panel is open: "14% of chapter" (../DESIGN-RULES.md 5.8). The frame leaves it out; that is an erratum.
 
 **Copy.**
 
@@ -11218,21 +11263,23 @@ Caption on the board: Spread
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Audio settings | production | app/src/i18n/readerCopy.ts:39 menu.audioSettings |
-| Audiobook version | production | app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion |
-| Follow main version | production | app/src/i18n/readerCopy.ts:83 sheet.followMain |
+| Audiobook | new | Owner ruling 9 Dec 2026 (owner round 1): the edition row reads "Audiobook" with the edition the narration reads at the right, in place of "Audiobook version" / "Follow main version" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader). |
+| Original | production | app/src/i18n/readerCopy.ts:122 edition.original |
 | VOICE | production | app/src/i18n/readerCopy.ts:100 sheet.voice |
 | Helios | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | male | production | app/src/i18n/readerCopy.ts:102 sheet.male |
 | Ara | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | female | production | app/src/i18n/readerCopy.ts:101 sheet.female |
 | Eve | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
-| SPEED | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
-| Every voice is AI narration. | new | One line under the voice list; "AI narration" is production's term (labCopy.ts:70). |
+| Speed | production | app/src/i18n/readerCopy.ts:104 sheet.speed |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 0.75× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 | 14% of chapter | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
 
 **Wording rulings.**
-- "Every voice is AI narration." is new copy built on production's label "AI narration" (labCopy.ts:70).
+- Owner ruling 9 Dec 2026 (owner round 1): "Every voice is AI narration." is removed; the ribbon's "AI narration" label stays.
 
 **Sample text.**
 - moby-dick
@@ -11259,13 +11306,14 @@ Caption on the board: Spread
 
 Caption on the board: Phone
 
-**Shows.** Phone bottom card "← Audio settings ×" with the same rows, the speed tray and the foot note.
+**Shows.** Phone bottom card "← Audio settings ×" with the same rows, the speed tray and the foot note. (Owner ruling 9 Dec 2026 (owner round 1): built as "Audiobook · Original ›", the voice rows, the speed row "Speed 0.75× [1×] 1.25×", no foot line.)
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
+| Row "Audiobook version" with "Follow main version" under it; the section head "SPEED"; the foot line "Every voice is AI narration." | Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then ›; no "SPEED" head (the speed row says "Speed"); no foot line (the ribbon's "AI narration" stays) | rule 13.2 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:284-312 voiceRows (lab-v2-narration-voice select; Ara, Helios, Orion, Eve; lab-v2-audio-speed select), :513-521 layer "audio" (Audiobook version row lab-v2-audio-edition)
@@ -11280,10 +11328,9 @@ Caption on the board: Phone
 
 **Change.**
 1. Phone: bottom card with grab handle, ← , title, ×. The page and top bar dim under it except for Appearance, Advanced settings and Font, which leave the page undimmed so the change shows live.
-2. Row "Audiobook version" with the value "Follow main version" under it and "›".
+2. Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then "›". It replaces "Audiobook version" with "Follow main version" under it.
 3. "VOICE": one row per voice (production shows a select): "Helios · male", "Ara · female", "Orion · male", "Eve · female", a check on the active one. Signed out: Orion and Eve show "account" at the right and open the account prompt (production rule, LabV2Sheet.tsx:80-82).
-4. "SPEED": the speed tray, a dark-green list "0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 2.5×, 3×" with a check on the current value. This list is the one speed control everywhere (also on the audio ribbon). The frame draws eight rows. Build production's eleven steps (0.5× to 3× in steps of 0.25) in the same row style, fastest at the top (../DESIGN-RULES.md 13.2).
-5. Foot note: "Every voice is AI narration."
+4. Owner ruling 9 Dec 2026 (owner round 1): no "SPEED" head and no list. One row, "Speed" at the left and the chosen speed in a soft pill at the right with its neighbours peeking either side (0.75× [1×] 1.25×); tap a neighbour to step, swipe to scrub through the eleven speeds, arrow keys step (../DESIGN-RULES.md 13.2 as amended). The same row is the ribbon's speed tray.
 
 **Copy.**
 
@@ -11291,20 +11338,22 @@ Caption on the board: Phone
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Audio settings | production | app/src/i18n/readerCopy.ts:39 menu.audioSettings |
-| Audiobook version | production | app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion |
-| Follow main version | production | app/src/i18n/readerCopy.ts:83 sheet.followMain |
+| Audiobook | new | Owner ruling 9 Dec 2026 (owner round 1): the edition row reads "Audiobook" with the edition the narration reads at the right, in place of "Audiobook version" / "Follow main version" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader). |
+| Original | production | app/src/i18n/readerCopy.ts:122 edition.original |
 | VOICE | production | app/src/i18n/readerCopy.ts:100 sheet.voice |
 | Helios | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | male | production | app/src/i18n/readerCopy.ts:102 sheet.male |
 | Ara | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | female | production | app/src/i18n/readerCopy.ts:101 sheet.female |
 | Eve | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
-| SPEED | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
-| Every voice is AI narration. | new | One line under the voice list; "AI narration" is production's term (labCopy.ts:70). |
+| Speed | production | app/src/i18n/readerCopy.ts:104 sheet.speed |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 0.75× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Wording rulings.**
-- "Every voice is AI narration." is new copy built on production's label "AI narration" (labCopy.ts:70).
+- Owner ruling 9 Dec 2026 (owner round 1): "Every voice is AI narration." is removed; the ribbon's "AI narration" label stays.
 
 **Sample text.**
 - Moby-Dick
@@ -12145,7 +12194,7 @@ Caption on the board: Chapter 4: the story so far
 **Fixture.**
 
 ```json
-{"id": "F182", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "catch-up", "mode": "done", "text": "catch-up-ch4-short"}, "scroll": {"paragraph": 0, "top": -212}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "open": {"card": "catch-up"}, "pagination": {"chapterPercent": 34}}}
+{"id": "F182", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "catch-up", "mode": "done", "text": "catch-up-ch4-short"}, "scroll": {"paragraph": 0, "top": -212}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "open": {"card": "catch-up"}, "pagination": {"chapterPercent": 34}}}
 ```
 
 <a id="f183"></a>
@@ -15034,7 +15083,7 @@ Caption on the board: Rises from the ribbon
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
 **Code.**
@@ -15047,9 +15096,9 @@ Caption on the board: Rises from the ribbon
 **Reach it.** While audio plays, click the speed pill.
 
 **Change.**
-1. One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head "speed" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.
+1. Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: "Speed" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.
 2. It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.
-3. Choosing a value applies it at once and closes the tray. Escape or a click outside closes it.
+3. Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it.
 
 **Copy.**
 
@@ -15062,6 +15111,7 @@ Caption on the board: Rises from the ribbon
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Sample text.**
 - MOBY-DICK
@@ -15095,7 +15145,7 @@ Caption on the board: Spread
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 | Book shadow `rgba(0,0,0,.5)` and cloth sheen from `rgba(255,240,210,.06)` in the audio frames | Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` | rule 2.3 |
 
@@ -15109,9 +15159,9 @@ Caption on the board: Spread
 **Reach it.** While audio plays, click the speed pill.
 
 **Change.**
-1. One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head "speed" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.
+1. Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: "Speed" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.
 2. It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.
-3. Choosing a value applies it at once and closes the tray. Escape or a click outside closes it.
+3. Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it.
 
 **Copy.**
 
@@ -15120,6 +15170,7 @@ Caption on the board: Spread
 | ai narration | production | app/src/lab/labCopy.ts:70 aiNarration |
 | speed | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Sample text.**
 - moby-dick
@@ -15153,7 +15204,7 @@ Caption on the board: Dark, 1.5×
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
 | Dark theme in slightly different greys (`#202124`, `#8e8b85`, `#a19d95`) | The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) | rule 3.2 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
@@ -15167,9 +15218,9 @@ Caption on the board: Dark, 1.5×
 **Reach it.** While audio plays, click the speed pill.
 
 **Change.**
-1. One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head "speed" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.
+1. Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: "Speed" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.
 2. It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.
-3. Choosing a value applies it at once and closes the tray. Escape or a click outside closes it.
+3. Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it.
 
 **Copy.**
 
@@ -15182,6 +15233,7 @@ Caption on the board: Dark, 1.5×
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.5 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Sample text.**
 - MOBY-DICK
@@ -15205,7 +15257,7 @@ Caption on the board: Dark, 1.5×
 <a id="f231"></a>
 ### F231 — p-A-book-play-spd
 
-[picture](../frames/10-audio/F231-p-A-book-play-spd.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F231-p-A-book-play-spd.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Phone
 
@@ -15215,7 +15267,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
 **Code.**
@@ -15228,9 +15280,9 @@ Caption on the board: Phone
 **Reach it.** While audio plays, click the speed pill.
 
 **Change.**
-1. One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head "speed" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.
+1. Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: "Speed" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.
 2. It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.
-3. Choosing a value applies it at once and closes the tray. Escape or a click outside closes it.
+3. Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it.
 
 **Copy.**
 
@@ -15241,6 +15293,7 @@ Caption on the board: Phone
 | ai narration · loomings | production | app/src/lab/labCopy.ts:70 aiNarration |
 | speed | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Sample text.**
 - Moby-Dick
@@ -15262,7 +15315,7 @@ Caption on the board: Phone
 <a id="f232"></a>
 ### F232 — p-A-dark-play-spd
 
-[picture](../frames/10-audio/F232-p-A-dark-play-spd.png) · phone 390x844 · phone · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F232-p-A-dark-play-spd.png) · phone 390x844 · phone · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Phone, Dark
 
@@ -15272,7 +15325,7 @@ Caption on the board: Phone, Dark
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
 | Dark theme in slightly different greys (`#202124`, `#8e8b85`, `#a19d95`) | The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) | rule 3.2 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
@@ -15286,9 +15339,9 @@ Caption on the board: Phone, Dark
 **Reach it.** While audio plays, click the speed pill.
 
 **Change.**
-1. One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head "speed" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.
+1. Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: "Speed" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.
 2. It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.
-3. Choosing a value applies it at once and closes the tray. Escape or a click outside closes it.
+3. Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it.
 
 **Copy.**
 
@@ -15299,6 +15352,7 @@ Caption on the board: Phone, Dark
 | ai narration · loomings | production | app/src/lab/labCopy.ts:70 aiNarration |
 | speed | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Sample text.**
 - Moby-Dick
@@ -15438,7 +15492,7 @@ Caption on the board: The text follows the voice
 **Fixture.**
 
 ```json
-{"id": "F234", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 148, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 108}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 1, "top": -83}}}
+{"id": "F234", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 148, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 108}}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 1, "top": -83}}}
 ```
 
 <a id="f235"></a>
@@ -15505,7 +15559,7 @@ Caption on the board: Chapter end: a short rest
 **Fixture.**
 
 ```json
-{"id": "F235", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 14}, "audio": {"status": "playing", "time": 852, "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 13, "top": -176}}}
+{"id": "F235", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 14}, "audio": {"status": "playing", "time": 852, "duration": 852, "speed": 1}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 13, "top": -176}}}
 ```
 - The voice has reached the chapter's end and is in its 2000 ms rest (../DESIGN-RULES.md 13.8): `time` equals `duration`.
 
@@ -15570,7 +15624,7 @@ Caption on the board: Next chapter: title read
 **Fixture.**
 
 ```json
-{"id": "F236", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 1, "duration": 544, "speed": 1, "at": {"title": true, "word": 3}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 0, "top": 470}}}
+{"id": "F236", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 1, "duration": 544, "speed": 1, "at": {"title": true, "word": 3}}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 0, "top": 470}}}
 ```
 - The voice is reading the chapter title of the next chapter (first clip).
 
@@ -15634,7 +15688,7 @@ Caption on the board: End of the book
 **Fixture.**
 
 ```json
-{"id": "F237", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "ended", "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"chapter": 136, "paragraph": 2, "top": -272}}}
+{"id": "F237", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "ended", "duration": 852, "speed": 1}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"chapter": 136, "paragraph": 2, "top": -272}}}
 ```
 - Chapter 136 is the Epilogue, the last chapter of Moby-Dick (135 numbered chapters plus the Epilogue). Check the number against the edition file.
 - The last chapter has ended: the ribbon shows the end-of-book line (../spec/INTERACTION.md R-141).
@@ -16391,13 +16445,14 @@ Caption on the board: Phone
 
 Caption on the board: Orion and Eve need an account
 
-**Shows.** Audio settings over the dimmed spread, signed out: VOICE rows Helios male (✓), Ara female, Orion "with an account" (greyed), Eve "with an account" (greyed); SPEED tray with 1× checked; "Every voice is AI narration."
+**Shows.** Audio settings over the dimmed spread, signed out: VOICE rows Helios male (✓), Ara female, Orion "with an account" (greyed), Eve "with an account" (greyed); SPEED tray with 1× checked; "Every voice is AI narration." (Owner ruling 9 Dec 2026 (owner round 1): built as "Audiobook · Original ›", the voice rows, the speed row "Speed 0.75× [1×] 1.25×", no foot line.)
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
+| Row "Audiobook version" with "Follow main version" under it; the section head "SPEED"; the foot line "Every voice is AI narration." | Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then ›; no "SPEED" head (the speed row says "Speed"); no foot line (the ribbon's "AI narration" stays) | rule 13.2 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -16423,8 +16478,8 @@ Caption on the board: Orion and Eve need an account
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Audio settings | production | app/src/i18n/readerCopy.ts:39 menu.audioSettings |
-| Audiobook version | production | app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion |
-| Follow main version | production | app/src/i18n/readerCopy.ts:83 sheet.followMain |
+| Audiobook | new | Owner ruling 9 Dec 2026 (owner round 1): the edition row reads "Audiobook" with the edition the narration reads at the right, in place of "Audiobook version" / "Follow main version" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader). |
+| Original | production | app/src/i18n/readerCopy.ts:122 edition.original |
 | VOICE | production | app/src/i18n/readerCopy.ts:100 sheet.voice |
 | Helios | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | male | production | app/src/i18n/readerCopy.ts:102 sheet.male |
@@ -16432,13 +16487,16 @@ Caption on the board: Orion and Eve need an account
 | female | production | app/src/i18n/readerCopy.ts:101 sheet.female |
 | with an account | new |  |
 | Eve | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
-| SPEED | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
-| Every voice is AI narration. | new | One line under the voice list; "AI narration" is production's term (labCopy.ts:70). |
+| Speed | production | app/src/i18n/readerCopy.ts:104 sheet.speed |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 0.75× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 | 14% of chapter | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
 
 **Wording rulings.**
 - "with an account" is new copy.
+- Owner ruling 9 Dec 2026 (owner round 1): "Every voice is AI narration." is removed; the ribbon's "AI narration" label stays.
 
 **Sample text.**
 - moby-dick
@@ -16464,13 +16522,14 @@ Caption on the board: Orion and Eve need an account
 
 Caption on the board: Phone
 
-**Shows.** Phone bottom card "← Audio settings ×", signed out: the same four voice rows with Orion and Eve greyed "with an account", the speed tray, the foot note.
+**Shows.** Phone bottom card "← Audio settings ×", signed out: the same four voice rows with Orion and Eve greyed "with an account", the speed tray, the foot note. (Owner ruling 9 Dec 2026 (owner round 1): built as "Audiobook · Original ›", the voice rows, the speed row "Speed 0.75× [1×] 1.25×", no foot line.)
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
+| Row "Audiobook version" with "Follow main version" under it; the section head "SPEED"; the foot line "Every voice is AI narration." | Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then ›; no "SPEED" head (the speed row says "Speed"); no foot line (the ribbon's "AI narration" stays) | rule 13.2 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:80-82 (signed out: Orion and Eve need an account), :284-312 voiceRows
@@ -16491,8 +16550,8 @@ Caption on the board: Phone
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Audio settings | production | app/src/i18n/readerCopy.ts:39 menu.audioSettings |
-| Audiobook version | production | app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion |
-| Follow main version | production | app/src/i18n/readerCopy.ts:83 sheet.followMain |
+| Audiobook | new | Owner ruling 9 Dec 2026 (owner round 1): the edition row reads "Audiobook" with the edition the narration reads at the right, in place of "Audiobook version" / "Follow main version" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader). |
+| Original | production | app/src/i18n/readerCopy.ts:122 edition.original |
 | VOICE | production | app/src/i18n/readerCopy.ts:100 sheet.voice |
 | Helios | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | male | production | app/src/i18n/readerCopy.ts:102 sheet.male |
@@ -16500,12 +16559,15 @@ Caption on the board: Phone
 | female | production | app/src/i18n/readerCopy.ts:101 sheet.female |
 | with an account | new |  |
 | Eve | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
-| SPEED | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
-| Every voice is AI narration. | new | One line under the voice list; "AI narration" is production's term (labCopy.ts:70). |
+| Speed | production | app/src/i18n/readerCopy.ts:104 sheet.speed |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 0.75× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Wording rulings.**
 - "with an account" is new copy.
+- Owner ruling 9 Dec 2026 (owner round 1): "Every voice is AI narration." is removed; the ribbon's "AI narration" label stays.
 
 **Sample text.**
 - Moby-Dick
@@ -20436,7 +20498,7 @@ Caption on the board: Nothing saved yet
 **Fixture.**
 
 ```json
-{"id": "F311", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "notes"}}}
+{"id": "F311", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "notes"}}}
 ```
 
 <a id="f312"></a>
@@ -20551,7 +20613,7 @@ Caption on the board: No matches
 **Fixture.**
 
 ```json
-{"id": "F313", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whael"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "search"}}}
+{"id": "F313", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whael"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "search"}}}
 ```
 
 <a id="f314"></a>

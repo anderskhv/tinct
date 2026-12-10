@@ -165,7 +165,7 @@ export function NrRibbon(props: NrRibbonProps) {
 
   const chip = <span className={`nr-ribbon-chipwrap${props.trayOpen ? ' is-open' : ''}`}>
     {props.trayOpen && <NrSpeedTray speed={props.speed} phone={phone} onChoose={props.onChooseSpeed} onClose={props.onCloseTray} />}
-    <button type="button" className="nr-ribbon-speed" data-testid="nr-ribbon-speed" aria-expanded={props.trayOpen} aria-haspopup="listbox"
+    <button type="button" className="nr-ribbon-speed" data-testid="nr-ribbon-speed" aria-expanded={props.trayOpen} aria-haspopup="dialog"
       aria-label={`${t('sheet.speed')} ${speedLabel(props.speed)}`} onClick={props.onSpeed}>{speedLabel(props.speed)}</button>
   </span>
 

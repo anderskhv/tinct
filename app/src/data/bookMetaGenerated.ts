@@ -148,6 +148,12 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     bookName: 'Apology',
     author: 'Plato',
   },
+  'symposium': {
+    title: 'Read Symposium online free, in modern English | Tinct',
+    description: 'Symposium has 8 chapters. Read the full text free online in modern English beside Benjamin Jowett\'s translation. No sign-up, no ads.',
+    bookName: 'Symposium',
+    author: 'Plato',
+  },
   'phaedo': {
     title: 'Read Phaedo online free, in modern English | Tinct',
     description: 'Phaedo has 9 chapters. Read the full text free online in modern English beside Benjamin Jowett\'s translation. No sign-up, no ads.',
@@ -339,6 +345,12 @@ export const GENERATED_BOOK_META: Record<string, BookMetaEntry> = {
     description: 'The Communist Manifesto has 5 chapters. Read the full text free online in modern English beside Samuel Moore (edited by Engels)\'s translation. No sign-up, no ads.',
     bookName: 'The Communist Manifesto',
     author: 'Karl Marx & Friedrich Engels',
+  },
+  'second-treatise': {
+    title: 'Second Treatise of Government in modern English | Tinct',
+    description: 'Second Treatise of Government has 19 chapters. Read the full text free online in modern English beside the original. No sign-up, no ads.',
+    bookName: 'Second Treatise of Government',
+    author: 'John Locke',
   },
   'hume-enquiry': {
     title: 'An Enquiry Concerning Human Understanding | Tinct',

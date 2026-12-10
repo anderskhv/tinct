@@ -143,6 +143,28 @@ F018, F021, F022, F025, F028–F031, F316–F319: the page, bar, foot and themes
 
 Built on `nr/owner-book` from your rulings of 9 Dec 2026 (items 1–3); the switch stays off. What was built, the evidence (compare, the switch-off baseline, V2–V4, contrast under the text, 2× crops) and every package file this round changed: `progress/owner-round-1.md`. Questions: Q-OR1-01 to Q-OR1-10 in `QUESTIONS.md`.
 
+## Owner round 1, item 8: speed S5 and Audio settings (owner ruling 9 Dec 2026, owner round 1)
+
+Branch `nr/owner-audio-speed`. Built behind the switch only (`?newReader=1`); the old reader is unchanged.
+
+- **One speed control** (`app/src/lab/newReader/audio/NrSpeedControl.tsx`): one row, "Speed" and the chosen speed in a soft pill with its neighbours peeking (0.75× [1×] 1.25×), figures in the system UI font with tabular figures. A tap on a neighbour steps to it, a swipe scrubs through the eleven speeds, ← ↓ / → ↑ step, Home and End go to the ends; screen readers meet one slider with its value as text ("1.25 times"). Light and Dark from the panel's tokens; in the ribbon from the cloth's.
+- **The ribbon's speed tray** (`NrSpeedTray.tsx`) holds the same row on a tab of the cloth standing on the ribbon's top edge (its right side 14 px inside the ribbon's right end, clear of the spread's folio). It stays open while the reader steps; Escape (focus back on the chip), a press outside or the chip closes it. The chip now toggles the tray closed too (production's outside-press handler in `LabApp.tsx` closed it on the chip's own press and the click reopened it).
+- **Audio settings**: "Audiobook · Original" (the edition the narration reads, named plainly; "Modern English" for Tinct's) in place of "Audiobook version / Follow main version"; the speed row in place of the "SPEED" list; no "Every voice is AI narration." (the ribbon's "AI narration" stays). Book settings' row "Main version" reads "Edition"; the audiobook picker's title is "Audiobook" and its follow choice "Same as the text". The Main version picker's own title is item 10's and is left as it is.
+- **Package edits** (owner approval in the ruling): `DESIGN-RULES.md` 13.2 amended; `ERRATA.md` rows for F168–F170, F228–F232, F250, F251 and F161, F162, F165; `spec/INTERACTION.md` R-137, R-158; `spec/MOTION.md` M-24; `states/NEW-BEHAVIOUR.md` N-22, N-42; `tokens/measurements.md` (two notes); `states/states.json` copy, changes and errata of those frames, and `compare` `structural` for F168, F169, F170, F250, F251, F231, F232 (each changes more than 15 % of its picture; `build/COMPARE.md` structural table); `states/STATES.md` regenerated; the assertion files of all thirteen frames.
+
+**Danish strings added** (`app/src/i18n/newReaderCopy/s5.ts`):
+
+| Key | English | Danish |
+|---|---|---|
+| nr.audio.audiobook | Audiobook | Lydbog |
+| nr.audio.modernEnglish | Modern English | Moderne engelsk |
+| nr.audio.sameAsText | Same as the text | Samme som teksten |
+| nr.speed.valueText | {speed} times | {speed} gange |
+
+Removed: `nr.audio.everyVoiceAi` ("Every voice is AI narration." / "Alle stemmer er AI-oplæsning."). Reused: `top.edition` (Edition / Udgave), `edition.original` (Original), `sheet.speed` (Speed / Hastighed).
+
+**Accepted differences added**: F228, F229, F230: the picture's column tray and the built tab, each with its shadow (5.8 %, 8.9 %, 7.3 % of the frame with the earlier regions); F161, F162, F165: the row word "Edition" where the picture has "Main version" (one 100 × 29 px region).
+
 ## For the owner
 
 ### How to turn the switch on (per device)

@@ -16,7 +16,7 @@ check, then the build. Written by Claude without any translation service.
 - **How to check:** read the Danish column; a "?" in Notes marks a choice I was unsure of, with the alternative. Reply
   with the row's key and your word.
 
-221 strings, 41 marked "?".
+224 strings, 42 marked "?".
 
 ### The t menu
 
@@ -45,6 +45,8 @@ Code: labSuperMenu.ts, LabSuperMenu.tsx, freeMode.ts
 | `menu.profile` | Profile | Profil | The t menu |  |
 | `menu.createProfile` | Create profile | Opret profil | Free mode t menu |  |
 | `menu.explainFigure` | Explain a figure | Forklar en figur | t menu (an own PDF; not wired yet) |  |
+| `nr.menu.aiUsePercent` | {percent}% | {percent} % | New reader's t menu: the AI use row ("62% ›"; owner round 1, 9 Dec 2026) | New |
+| `nr.menu.aiUseOpen` | AI use: {percent}% used. Open AI credits in Profile | AI-forbrug: {percent} % brugt. Åbn AI-saldoen i Profil | New reader's t menu: the AI use row (screen reader) | New. ? "AI-saldo" as in the cards' notice "Din AI-saldo er brugt"; the Profile cards themselves are English only. |
 
 ### The sheets: Appearance, Book settings, Audio settings
 
@@ -57,6 +59,10 @@ Code: labV2Sheet.ts, LabV2Sheet.tsx
 | `sheet.mainVersion` | Main version | Hovedudgave | The sheets: Appearance, Book settings, Audio settings |  |
 | `sheet.compareVersion` | Compare version | Udgave til sammenligning | The sheets: Appearance, Book settings, Audio settings | ? "Udgave til sammenligning"; shorter "Sammenlign med". |
 | `sheet.audiobookVersion` | Audiobook version | Lydbogsudgave | The sheets: Appearance, Book settings, Audio settings |  |
+| `nr.audio.audiobook` | Audiobook | Lydbog | New reader: Audio settings' edition row, Book settings' audio row and the picker's title (owner ruling 9 Dec 2026, owner round 1) | Replaces "Audiobook version" there. |
+| `nr.audio.modernEnglish` | Modern English | Moderne engelsk | New reader: the edition's plain name in the Audiobook row (owner ruling 9 Dec 2026, owner round 1) |  |
+| `nr.audio.sameAsText` | Same as the text | Samme som teksten | New reader: the audiobook picker's follow choice (owner ruling 9 Dec 2026, owner round 1) | Replaces "Follow main version" there. |
+| `nr.speed.valueText` | {speed} times | {speed} gange | New reader: the speed control's value for screen readers (owner ruling 9 Dec 2026, owner round 1) | The figure is written with a decimal comma in Danish ("1,25 gange"). |
 | `sheet.advanced` | Advanced settings | Flere indstillinger | The sheets: Appearance, Book settings, Audio settings | ? "Flere indstillinger" reads more naturally than "Avancerede indstillinger". |
 | `sheet.font` | Font | Skrifttype | The sheets: Appearance, Book settings, Audio settings |  |
 | `sheet.account` | Account | Konto | The sheets: Appearance, Book settings, Audio settings |  |
@@ -128,6 +134,7 @@ Code: LabApp.tsx header, LabFreeMode.tsx
 | `top.pause` | Pause | Pause | The top bar and the edition switch |  |
 | `top.appearance` | Reading appearance | Udseende | Desktop top bar: Aa |  |
 | `top.edition` | Edition | Udgave | Free mode edition switch (screen reader) |  |
+| `nr.header.editionModern` | Modern English | Moderne engelsk | New reader's top bar: the edition part beside the icons ("Modern English ∨"; owner round 1, 9 Dec 2026) | New |
 | `edition.original` | Original | Original | Free mode edition switch |  |
 | `edition.modern` | Modern | Moderne | Free mode edition switch (Modern English) | ? only shown when Sprog is Dansk on a Modern English free-mode page. |
 | `edition.both` | Both | Begge | Free mode edition switch (desktop) |  |
