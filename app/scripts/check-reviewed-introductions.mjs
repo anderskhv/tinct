@@ -4,6 +4,7 @@ import path from 'node:path'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import { markInternal } from './lib/internalTraffic.cjs'
+import { SHOW_AUTHOR_FLAP } from '../public/lab/library_2/authors.js'
 import { liveLibraryRelease, distReader } from './lib/liveLibraryRelease.mjs'
 const live=process.env.LIBRARY_LIVE==='1',origin='https://tinct.app',out='artifacts/reviewed-introductions'
 fs.mkdirSync(out,{recursive:true})
@@ -88,7 +89,8 @@ for(const [engine,width,height,reducedMotion] of [[chromium,1440,900,'reduce'],[
   await page.locator('#page-back').waitFor()
   assert.equal(await page.locator('.hero-dots button').count(),6,'reviewed copy must not add hero selections (six featured books since the Bible joined, 10 Nov 2026)')
   const images=manifest.books.find(book=>book.bookId===id).imageIds.map(imageId=>manifest.images.find(image=>image.id===imageId))
-  assert.equal(await page.locator('#slip-images img').count(),images.length,id+' complete author attribution')
+  // Owner ruling 10 Dec 2026 ("skip the about author content for now", SHOW_AUTHOR_FLAP in authors.js): no portraits.
+  assert.equal(await page.locator('#slip-images img').count(),SHOW_AUTHOR_FLAP?images.length:0,id+(SHOW_AUTHOR_FLAP?' complete author attribution':' shows no author portrait'))
   await page.waitForFunction(()=>[...document.querySelectorAll('#slip-images img')].every(image=>image.complete&&image.naturalWidth>0))
   assert.equal(await page.locator('#slip-images figcaption').count(),0,'author portraits carry no caption')
   await page.evaluate(()=>document.fonts.ready)
@@ -103,9 +105,10 @@ for(const [engine,width,height,reducedMotion] of [[chromium,1440,900,'reduce'],[
   // Flaps carry no question and no credits; attributions live on the Image credits page.
   assert.equal(await page.locator('#slip-image-credits, #slip-invitation').count(),0,'flap has no credits or question: '+id)
   const accepted=source.books.find(book=>book.id===id)
-  if(accepted){
+  if(accepted&&SHOW_AUTHOR_FLAP){
    assert.equal(await page.locator('#slip-copy').textContent(),accepted.author.biography.replace(/\*([^*]+)\*/g,'$1'))
   }
+  if(!SHOW_AUTHOR_FLAP)assert.deepEqual(await page.evaluate(()=>['slip-caption','slip-copy'].map(id=>document.getElementById(id).textContent)),['',''],id+' shows no author name, years or biography on the flap')
   if(['frankenstein','bible','federalist-papers','to-the-lighthouse','ulysses'].includes(id)){
    await page.screenshot({path:out+'/'+engine.name()+'-'+reducedMotion+'-'+id+'-flap.png'})
    const b64=(await page.screenshot({type:'jpeg',quality:65})).toString('base64')

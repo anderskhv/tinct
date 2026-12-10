@@ -150,7 +150,7 @@
    "count": 0
   },
   {
-   "name": "the section head \"STRUCTURE\" (rule 15.5)",
+   "name": "the section head \"STRUCTURE\" (rule 15.5) (no author block above it, owner ruling 10 Dec 2026)",
    "selector": "[data-testid=\"nr-intro-section\"][data-section=\"structure\"]",
    "text": "STRUCTURE",
    "domText": "Structure",
@@ -159,12 +159,12 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "y": 620.4,
+    "y": 468.1,
     "height": 18
    }
   },
   {
-   "name": "the section head \"PEOPLE & IDEAS\" (rule 15.5)",
+   "name": "the section head \"PEOPLE & IDEAS\" (rule 15.5) (no author block above it, owner ruling 10 Dec 2026)",
    "selector": "[data-testid=\"nr-intro-section\"][data-section=\"people\"]",
    "text": "PEOPLE & IDEAS",
    "domText": "People & ideas",
@@ -173,7 +173,7 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "y": 130.0,
+    "y": 588,
     "height": 18
    }
   }

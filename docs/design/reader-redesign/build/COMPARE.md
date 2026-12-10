@@ -219,6 +219,7 @@ Console line: `12/41 F113 pass   px 0.02% blk 0.00% flow 21.4% accepted 0.4% anc
 | F333, F334 | The reader draws the pages of the PDF itself; the picture draws them as set text. |
 | F168, F169, F170, F250, F251, F231, F232 | Owner ruling 9 Dec 2026 (owner round 1; `../DESIGN-RULES.md` 13.2 as amended, `../ERRATA.md`): the speed list becomes one row and the foot line goes, so Audio settings is about 330 px shorter (the phone card's top stands 255 px lower), and on the phone the speed tray is a wide tab on the ribbon instead of a tall column. Each changes more than 15 % of its picture. The assertion files hold every part of Audio settings and of the tray with its box and text. |
 | F335, F336, F337 | The page shows the fixture's own book ("Symposium"); the picture shows Moby-Dick standing in for it (`../ERRATA.md`). |
+| F004, F009–F012, F015, F016 | Owner ruling 10 Dec 2026 ("Let's skip the about author content for now"; `../ERRATA.md`): the author block after the title page is gone for now (`SHOW_AUTHOR_BLOCK`), so on the phone the introduction stands about 190 px higher and every later page breaks elsewhere; more than 15 % of each picture changes. The assertion files assert no author block and the introduction's and its section heads' new places. |
 
 A structural frame passes when every assertion passes and the page raised no error. Its picture is in the report and in the contact sheet for the eye.
 

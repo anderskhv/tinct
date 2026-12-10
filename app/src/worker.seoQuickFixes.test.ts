@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import worker from './worker'
 import { GENERATED_BOOK_META } from './data/bookMetaGenerated'
+import { SHOW_AUTHOR_PORTRAIT } from './worker/lib/bookLibraryPage'
 
 // SEO quick fixes (Anders, 16 Nov 2026): crawlable /lab scripts and styles, the right author portrait, the
 // Odyssey's title, Gutenberg underscores as <em>, and Related books on every book page.
@@ -74,9 +75,15 @@ describe('robots.txt and /lab', () => {
 describe('book pages', () => {
   it('give the flap this book\'s author, or no portrait, never a relative Mary Shelley', async () => {
     const moby = await (await get('/read/moby-dick')).text()
-    expect(moby).toContain('<img id="slip-portrait" src="/lab/library_2/assets/author-flaps/herman-melville.jpg" alt="Herman Melville, historical portrait">')
     const frankenstein = await (await get('/read/frankenstein')).text()
-    expect(frankenstein).toContain('<img id="slip-portrait" src="/lab/library_2/assets/author-flaps/mary-shelley.jpg"')
+    if (SHOW_AUTHOR_PORTRAIT) {
+      expect(moby).toContain('<img id="slip-portrait" src="/lab/library_2/assets/author-flaps/herman-melville.jpg" alt="Herman Melville, historical portrait">')
+      expect(frankenstein).toContain('<img id="slip-portrait" src="/lab/library_2/assets/author-flaps/mary-shelley.jpg"')
+    } else {
+      // Owner ruling 10 Dec 2026 ("skip the about author content for now"): no portrait on any book page.
+      expect(moby).not.toContain('id="slip-portrait"')
+      expect(frankenstein).not.toContain('id="slip-portrait"')
+    }
     const unlisted = bookIds.find(id => !/"portrait":\{/.test(bookPage(id)))!
     expect(unlisted).toBeTruthy()
     const none = await (await get(`/read/${unlisted}`)).text()
