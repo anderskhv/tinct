@@ -7,7 +7,7 @@ import { bookCoverSrc } from '../book-cover.js?v=20261009owncover';
 import { deskWithLink, addressWithoutLink } from './desk-link.js?v=20261106deskgone';
 import { restrictedBookIdsNow } from '../restricted-books.js?v=20261117geo';
 
-export function mountBookshelf({hero,enabled,openBook,prepareCover,onSaved,notice}) {
+export function mountBookshelf({hero,enabled,openBook,prepareCover,onSaved,notice,readerHref=href=>href}) {
  // A saved book not served in this visitor's country is not shown; the saved list itself is never changed.
  const shownSaved=ids=>{const restricted=restrictedBookIdsNow();return Array.isArray(ids)&&restricted.size?ids.filter(id=>!restricted.has(id)):ids;};
  const params=new URLSearchParams(location.search),sample=params.get('demo')==='reading';
@@ -65,7 +65,7 @@ export function mountBookshelf({hero,enabled,openBook,prepareCover,onSaved,notic
     // The tap is answered at once: the page fades to the reader's paper (body.leaving, as every way into
     // the reader does) while the account's places finish arriving and the hand-off is written. It waited
     // unseen for those before (2026-10-21, scripts/check-library-speed.mjs), and a second tap opened it twice.
-    if(shelf==='reading'&&!sample){document.body.classList.add('leaving');addEventListener('pageshow',e=>{if(e.persisted)document.body.classList.remove('leaving');},{once:true});try{await resumeReady;const href=await api.readerDestination(id,null);if(href!=='/reader'&&!href.startsWith('/reader?userBook=')&&!(deskNow()&&href.startsWith('/lab/addbook/?userBook=')))throw new Error('Reader unavailable');rememberVisit({mode:'shelf'});location.assign(href);}catch(error){document.body.classList.remove('leaving');throw error;}}
+    if(shelf==='reading'&&!sample){document.body.classList.add('leaving');addEventListener('pageshow',e=>{if(e.persisted)document.body.classList.remove('leaving');},{once:true});try{await resumeReady;const href=await api.readerDestination(id,null);if(href!=='/reader'&&!href.startsWith('/reader?userBook=')&&!(deskNow()&&href.startsWith('/lab/addbook/?userBook=')))throw new Error('Reader unavailable');rememberVisit({mode:'shelf'});location.assign(readerHref(href));}catch(error){document.body.classList.remove('leaving');throw error;}}
     else await openBook(id,img);
    }});
   else if(enabled())view.update(desk(),shownSaved(saved),catalogue);else pendingUpdate=true;
