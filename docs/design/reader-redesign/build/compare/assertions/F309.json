@@ -9,7 +9,7 @@
     {"name": "text region", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 26, "y": 112, "width": 338, "height": 627}, "attrs": {"data-compare": "flow"}},
     {"name": "chat [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-chat\"]", "box": {"x": 0, "y": 318, "width": 390, "height": 526}},
     {"name": "the sheet sits on the keyboard: radius 14px (rule 17.5, erratum F309) [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-chat\"]", "style": {"border-top-left-radius": "22px"}},
-    {"name": "label [S4 merged, 10 Dec 2026]", "selector": "[data-testid=\"nr-chat\"] [data-testid=\"nr-chat-label\"]", "text": "⁂ chat", "domText": "⁂ Chat"},
+    {"name": "label [S4 merged, 10 Dec 2026] [owner ruling 10 Dec 2026]", "selector": "[data-testid=\"nr-chat\"] [data-testid=\"nr-chat-label\"]", "text": "⁂ Chat", "domText": "⁂ Chat"},
     {"name": "the last question stays above the field", "selector": "[data-testid=\"nr-chat-question\"]", "index": 1, "text": "Who are the Manhattoes?"},
     {"name": "the chat field", "selector": "[data-testid=\"nr-chat-input\"]", "count": 1},
     {"name": "the dictation microphone", "selector": "[data-testid=\"nr-chat-mic\"]", "count": 1},

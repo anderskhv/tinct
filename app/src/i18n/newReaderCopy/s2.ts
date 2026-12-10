@@ -73,6 +73,6 @@ export const NR_COPY_S2 = {
   'nr.sheet.offline': { en: 'Available offline', da: 'Tilgængelig offline' },
   'nr.sheet.theme': { en: 'Theme', da: 'Tema' },
   'nr.sheet.remove': { en: 'Remove', da: 'Fjern' },
-  'nr.edition.difficulty': { en: 'difficulty', da: 'sværhedsgrad' },
+  'nr.edition.difficulty': { en: 'Difficulty', da: 'Sværhedsgrad' },
   'nr.panel.back': { en: 'Back', da: 'Tilbage' },
 } as const satisfies Record<string, ReaderCopyRow>

@@ -47,6 +47,9 @@ export interface NrSelectionBarProps {
   onDefine: () => void
   /** Absent where the book has no printed-page data for the passage: the row is greyed (R-092). */
   onShowPage?: () => void
+  /** The book is the reader's own PDF. Show page is in More only then; a library book has no such row (owner ruling
+   * 10 Dec 2026, F064: an exception to rule 11.2's "greyed, never removed"). */
+  ownPdf?: boolean
   /** Desktop, a new selection: the highlighter saves in `color` (R-093). */
   onHighlight: () => void
   /** A dot: a new selection is highlighted in it, a saved one recoloured (R-093, R-099). */
@@ -334,6 +337,7 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
       }}
       shareable={!!props.onShare}
       showPage={!!props.onShowPage}
+      pageRow={!!props.ownPdf}
       place={deskMorePlace}
       frame={deskFrame}
     />

@@ -58,8 +58,8 @@
   display: block;
   margin: 16px 0 6px;
   font: 600 var(--nr-type-label-section-size) var(--nr-font-ui);
-  letter-spacing: var(--nr-type-label-section-track);
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--nr-meta);
 }
 [data-new-reader="1"] .nr-settings-hint {

@@ -13,7 +13,7 @@
     {"name": "text region [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 200, "width": 744}},
     {"name": "chapter head (ERRATA: chapter head 84px below the sheet top) [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-chapter-head\"]", "box": {"x": 200, "y": 176, "width": 744, "height": 138}},
     {"name": "drawn initial (ERRATA: chapter head 84px below the sheet top) [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-initial\"]", "box": {"x": 200, "y": 360, "width": 79, "height": 79}},
-    {"name": "primer line [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-primer-line\"]", "text": "⁂ primer · summary", "box": {"width": 744, "height": 21}},
+    {"name": "primer line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings]", "selector": "[data-testid=\"nr-primer-line\"]", "text": "⁂ Primer · Summary", "box": {"width": 744, "height": 21}},
     {"name": "panel [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-panel\"]", "box": {"x": 1208, "y": 56, "width": 232, "height": 272}, "attrs": {"data-panel": "t", "role": "dialog"}},
     {"name": "join between the bar and the panel [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-panel-join\"]", "box": {"x": 1193, "y": 56, "width": 16, "height": 16}},
     {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa", "box": {"x": 1353.75, "y": 17, "width": 19.25, "height": 22}},
@@ -52,8 +52,5 @@
     {"name": "no Summarize row", "selector": "[data-testid=\"nr-menu-row\"][data-row=\"summarize\"]", "count": 0},
     {"name": "no AI use line while the allowance does not matter (R-075)", "selector": "[data-testid=\"nr-ai-use\"]", "count": 0}
   ],
-  "accept": [
-    {"rect": [286, 128, 620, 292], "reason": "erratum (ERRATA.md, margin reader, rule 2.3): the chapter head stands 84px below the sheet top as built; the picture draws it 40px below, so the head and the drawn initial stand 44px lower in the build"},
-    {"rect": [282, 385, 88, 130], "reason": "erratum (ERRATA.md, margin reader, rule 2.3): the chapter head stands 84px below the sheet top as built; the picture draws it 40px below, so the head and the drawn initial stand 44px lower in the build"}
-  ]
+  "accept": [{"rect": [286, 128, 620, 292], "reason": "erratum (ERRATA.md, margin reader, rule 2.3): the chapter head stands 84px below the sheet top as built; the picture draws it 40px below, so the head and the drawn initial stand 44px lower in the build"}, {"rect": [282, 385, 88, 130], "reason": "erratum (ERRATA.md, margin reader, rule 2.3): the chapter head stands 84px below the sheet top as built; the picture draws it 40px below, so the head and the drawn initial stand 44px lower in the build"}]
 }

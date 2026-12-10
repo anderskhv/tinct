@@ -23,7 +23,7 @@ import {
 import { isUserBookId } from '../../userBook/userBookId'
 import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
-import { nrEditionName } from '../core/text'
+import { nrEditionLabel } from '../core/text'
 import { nrEditionPlainName } from '../audio/editionPlainName'
 import { NrPanelFrame, NrPanelHead } from './NrPanelFrame'
 import { nrDifficultyDots } from './model'
@@ -113,7 +113,7 @@ export function NrSettings(props: NrSettingsProps) {
   if (!layer || layer === 'catchup' || layer === 'account') return null
 
   const font = (prefs.fontFamily ?? 'garamond') as LabFontFamily
-  const editionLabel = (edition: Edition | undefined, key: string) => edition ? nrEditionName(edition, t) : key
+  const editionLabel = (edition: Edition | undefined, key: string) => edition ? nrEditionLabel(edition, t) : key
   const editionName = (key: string) => editionLabel(editions.find(edition => edition.key === key), key)
   const picker = layer === 'mainEdition' || layer === 'audioEdition' || layer === 'compareEdition'
   const parentOf = (current: LabV2SheetLayer): LabV2SheetLayer | 'menu' | null => {

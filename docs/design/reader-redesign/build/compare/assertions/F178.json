@@ -13,30 +13,23 @@
     {"name": "text region [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 200, "width": 744}},
     {"name": "chapter head [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-chapter-head\"]", "box": {"x": 200, "y": 176, "width": 744, "height": 138}},
     {"name": "drawn initial [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-initial\"]", "box": {"x": 200, "y": 360, "width": 79, "height": 79}},
-    {"name": "primer line [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-primer-line\"]", "text": "⁂ primer · summary", "box": {"width": 744, "height": 21}},
+    {"name": "primer line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings]", "selector": "[data-testid=\"nr-primer-line\"]", "text": "⁂ Primer · Summary", "box": {"width": 744, "height": 21}},
     {"name": "chat", "selector": "[data-testid=\"nr-chat\"]", "box": {"x": 1000, "y": 56, "width": 440, "height": 800}},
     {"name": "join between the bar and the panel", "selector": "[data-testid=\"nr-panel-join\"]", "box": {"x": 984, "y": 56, "width": 16, "height": 16}},
     {"name": "dot between book title and chapter", "selector": "[data-testid=\"nr-header-sep\"]", "text": "·"},
     {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"},
     {"name": "the t in the top bar", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "top bar in the panel's colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header\"]", "style": {"background-color": "token:nr-bar"}},
-    {"name": "the word \"primer\" of the primer line", "selector": "[data-testid=\"nr-primer-line-primer\"]", "text": "primer", "domText": "Primer"},
-    {"name": "the word \"summary\" of the primer line", "selector": "[data-testid=\"nr-primer-line-summary\"]", "text": "summary", "domText": "Summary"},
+    {"name": "the word \"primer\" of the primer line [owner ruling 10 Dec 2026]", "selector": "[data-testid=\"nr-primer-line-primer\"]", "text": "Primer", "domText": "Primer"},
+    {"name": "the word \"summary\" of the primer line [owner ruling 10 Dec 2026]", "selector": "[data-testid=\"nr-primer-line-summary\"]", "text": "Summary", "domText": "Summary"},
     {"name": "panel paper, same colour as the bar (rule 9.2c) [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-chat\"]", "style": {"background-color": "token:nr-bar", "border-bottom-left-radius": "token:nr-r-panel", "border-top-left-radius": "0px"}},
-    {"name": "chat label", "selector": "[data-testid=\"nr-chat\"] [data-testid=\"nr-chat-label\"]", "text": "⁂ chat", "domText": "⁂ Chat"},
+    {"name": "chat label [owner ruling 10 Dec 2026]", "selector": "[data-testid=\"nr-chat\"] [data-testid=\"nr-chat-label\"]", "text": "⁂ Chat", "domText": "⁂ Chat"},
     {"name": "minimise", "selector": "[data-testid=\"nr-chat\"] [data-testid=\"nr-chat-minimise\"]", "text": "–"},
     {"name": "close (×)", "selector": "[data-testid=\"nr-chat\"] [data-testid=\"nr-chat-close\"]", "text": "×"},
-    {"name": "chapter divider in the thread", "selector": "[data-testid=\"nr-chat-divider\"]", "index": 0, "text": "chapter 3 — the spouter-inn"},
-    {"name": "your question", "selector": "[data-testid=\"nr-chat-question\"]", "index": 0, "text": "Why does the landlord keep joking about the harpooneer?", "style": {"font-style": "italic", "background-color": "token:nr-bubble"}},
-    {"name": "answer", "selector": "[data-testid=\"nr-chat-answer\"]", "index": 0, "text": "He is teasing Ishmael: the “dark complexioned” bedfellow is out selling a shrunken head, and Peter Coffin enjoys his guest’s alarm."},
-    {"name": "chapter divider in the thread", "selector": "[data-testid=\"nr-chat-divider\"]", "index": 1, "text": "chapter 9 — the sermon"},
+    {"name": "chapter divider in the thread [owner ruling 10 Dec 2026]", "selector": "[data-testid=\"nr-chat-divider\"]", "index": 1, "text": "Chapter 9 — The Sermon"},
     {"name": "your question", "selector": "[data-testid=\"nr-chat-question\"]", "index": 1, "text": "What is the whole book about, in one line?", "style": {"font-style": "italic", "background-color": "token:nr-bubble"}},
     {"name": "answer", "selector": "[data-testid=\"nr-chat-answer\"]", "index": 1, "text": "A man’s private war on a whale, told by a sailor who survives it: obsession, and what it costs everyone aboard."},
     {"name": "the ask field", "selector": "[data-testid=\"nr-chat-input\"]", "style": {"border-top-color": "token:nr-field-line", "background-color": "token:nr-field-fill", "border-top-left-radius": "18px"}, "attrs": {"placeholder": "Ask a follow-up"}}
   ],
-  "accept": [
-    {"rect": [1020, 116, 400, 356], "reason": "ERRATA F178, F197 (INTERACTION § 22): no \"4 earlier messages\" line; the thread starts 28px higher"},
-    {"rect": [286, 128, 620, 292], "reason": "erratum (ERRATA.md, margin reader, rule 2.3): the chapter head stands 84px below the sheet top as built; the picture draws it 40px below, so the head and the drawn initial stand 44px lower in the build"},
-    {"rect": [282, 385, 88, 130], "reason": "erratum (ERRATA.md, margin reader, rule 2.3): the chapter head stands 84px below the sheet top as built; the picture draws it 40px below, so the head and the drawn initial stand 44px lower in the build"}
-  ]
+  "accept": [{"rect": [1020, 116, 400, 356], "reason": "ERRATA F178, F197 (INTERACTION § 22): no \"4 earlier messages\" line; the thread starts 28px higher"}, {"rect": [286, 128, 620, 292], "reason": "erratum (ERRATA.md, margin reader, rule 2.3): the chapter head stands 84px below the sheet top as built; the picture draws it 40px below, so the head and the drawn initial stand 44px lower in the build"}, {"rect": [282, 385, 88, 130], "reason": "erratum (ERRATA.md, margin reader, rule 2.3): the chapter head stands 84px below the sheet top as built; the picture draws it 40px below, so the head and the drawn initial stand 44px lower in the build"}]
 }

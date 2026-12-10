@@ -11413,6 +11413,11 @@
      "shows": "Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades",
      "build": "Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "\"Show page\" greyed in More",
+     "build": "Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026)",
+     "rule": "rule 11.2"
     }
    ]
   },
@@ -11745,6 +11750,11 @@
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "\"Show page\" greyed in More",
+     "build": "Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026)",
+     "rule": "rule 11.2"
     }
    ]
   },
@@ -11959,6 +11969,11 @@
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "\"Show page\" greyed in More",
+     "build": "Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026)",
+     "rule": "rule 11.2"
     }
    ]
   },
@@ -12134,6 +12149,11 @@
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "\"Show page\" greyed in More",
+     "build": "Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026)",
+     "rule": "rule 11.2"
     }
    ]
   },
@@ -14026,9 +14046,9 @@
    },
    "errata": [
     {
-     "shows": "Note card with × only; padding 14px 16px 12px, outline `rgba(32,26,19,.06)`, tools in the book face",
-     "build": "The note card of F077: drag handle, gold number, \"YOUR NOTE\", minimise, delete, then \"B\", \"I\", \"•\" and \"⁂ ASK\". Padding 13px 16px 12px, outline `rgba(32,26,19,.07)`, tools in system UI 700 13.5px",
-     "rule": "rule 11.6, 2.3"
+     "shows": "\"YOUR NOTE\" and \"EXPLAIN\" in small capitals; no delete",
+     "build": "The card as drawn (owner ruling 10 Dec 2026, \"design is correct here over prod\"), with \"Note\" and \"Explain\" in sentence case and delete in the foot before \"⁂ ask\". Tools in system UI 700 13.5px",
+     "rule": "rule 11.6, 2.6"
     }
    ]
   },
@@ -14324,8 +14344,8 @@
    ],
    "errata": [
     {
-     "shows": "Label \"your note · loomings\"",
-     "build": "\"your note\"",
+     "shows": "Label \"your note · loomings\"; minimise and delete in the head; \"⁂ ASK\"",
+     "build": "\"Note\" and × in the head; delete in the foot before \"⁂ ask\" (owner ruling 10 Dec 2026)",
      "rule": "rule 11.6"
     }
    ]
@@ -17001,7 +17021,14 @@
       "anchor": "Narcissus"
      }
     ]
-   }
+   },
+   "errata": [
+    {
+     "shows": "\"Show page\" greyed in More",
+     "build": "Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026)",
+     "rule": "rule 11.2"
+    }
+   ]
   },
   {
    "id": "F097",
@@ -52078,7 +52105,7 @@
     },
     {
      "shows": "Phone chat sheet label in italic 16px",
-     "build": "Small caps 14px with the 1px rule under it; top radius 22px, 14px only while the sheet sits on the keyboard",
+     "build": "Sentence case 14px (rule 2.6) with the 1px rule under it; top radius 22px, 14px only while the sheet sits on the keyboard",
      "rule": "rule 2.3"
     }
    ]

@@ -13,7 +13,7 @@
     {"name": "text region [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 200, "width": 744}},
     {"name": "chapter head [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-chapter-head\"]", "box": {"x": 200, "y": 176, "width": 744, "height": 138}},
     {"name": "drawn initial [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-initial\"]", "box": {"x": 200, "y": 360, "width": 79, "height": 79}},
-    {"name": "primer line [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-primer-line\"]", "text": "⁂ primer · summary", "box": {"width": 744, "height": 21}},
+    {"name": "primer line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings]", "selector": "[data-testid=\"nr-primer-line\"]", "text": "⁂ Primer · Summary", "box": {"width": 744, "height": 21}},
     {"name": "the first-visit hint", "selector": "[data-testid=\"nr-first-hint\"]", "text": "Highlight any passage to have it explained, simplified, or to ask about it.", "box": {"y": 122, "height": 19}},
     {"name": "no book title on the chapter head (rule 5.3a; owner ruling 9 Dec 2026 (owner round 1))", "selector": "[data-testid=\"nr-head-book\"]", "count": 0},
     {"name": "chapter 1 on its head", "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"1\"] [data-testid=\"nr-head-chapter\"]", "text": "CHAPTER 1.", "box": {"y": 189.8, "height": 39}},

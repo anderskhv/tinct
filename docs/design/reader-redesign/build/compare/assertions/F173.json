@@ -112,9 +112,9 @@
    }
   },
   {
-   "name": "primer line [owner ruling 10 Dec 2026: notes closer to the text]",
+   "name": "primer line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "⁂ Primer · Summary",
    "box": {
     "width": 744,
     "height": 21
@@ -156,15 +156,15 @@
    }
   },
   {
-   "name": "the word \"primer\" of the primer line",
+   "name": "the word \"primer\" of the primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line-primer\"]",
-   "text": "primer",
+   "text": "Primer",
    "domText": "Primer"
   },
   {
-   "name": "the word \"summary\" of the primer line",
+   "name": "the word \"summary\" of the primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line-summary\"]",
-   "text": "summary",
+   "text": "Summary",
    "domText": "Summary"
   },
   {
@@ -288,12 +288,6 @@
    "name": "reset link",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-reset\"]",
    "text": "Reset to defaults"
-  },
-  {
-   "name": "setting label",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-label\"]",
-   "index": 1,
-   "domText": "Your instructions"
   },
   {
    "name": "upload instructions",

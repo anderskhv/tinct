@@ -319,14 +319,14 @@
    }
   },
   {
-   "name": "card label",
+   "name": "card label [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-label\"]",
-   "text": "explain",
+   "text": "Explain",
    "style": {
     "font-size": "token:nr-type-label-size",
     "color": "token:nr-meta",
     "font-family~": "EB Garamond",
-    "font-variant-caps": "small-caps"
+    "font-variant-caps": "normal"
    },
    "domText": "Explain"
   },
@@ -339,9 +339,9 @@
    }
   },
   {
-   "name": "quiet line in the card (rule 12.2)",
+   "name": "quiet line in the card (rule 12.2) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-notice\"][data-notice=\"kept-on-device\"]",
-   "text": "Kept on this device only: it could not be saved to your account. · retry saving · copy"
+   "text": "Kept on this device only: it could not be saved to your account. · Retry saving · Copy"
   },
   {
    "name": "the answer",

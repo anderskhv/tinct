@@ -150,8 +150,8 @@
 [data-new-reader="1"] .nr-load-error-actions {
   margin-top: 14px;
   font: normal 400 14px var(--nr-font-book);
-  letter-spacing: .14em;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   color: var(--nr-accent);
 }
 [data-new-reader="1"] .nr-load-error .nr-load-error-action {
@@ -161,9 +161,9 @@
   padding: 0;
   margin: 0;
   font: inherit;
-  letter-spacing: inherit;
+  letter-spacing: 0;
   font-variant: inherit;
-  text-transform: lowercase;
+  text-transform: none;
   color: var(--nr-accent);
   text-decoration: none;
   cursor: pointer;
@@ -198,8 +198,8 @@
   align-items: baseline;
   font: 400 15px var(--nr-font-book);
   line-height: normal;
-  letter-spacing: .14em;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   white-space: nowrap;
 }
 [data-new-reader="1"] .nr-free-switch.is-desktop { color: inherit; opacity: .85; }
@@ -220,9 +220,9 @@
   margin: 0;
   padding: 0 0 1px;
   font: inherit;
-  letter-spacing: inherit;
+  letter-spacing: 0;
   font-variant: inherit;
-  text-transform: lowercase;
+  text-transform: none;
   color: inherit;
   cursor: pointer;
 }
@@ -283,9 +283,9 @@
   margin-top: 16px;
   font: 400 14px var(--nr-font-book);
   line-height: normal;
-  letter-spacing: .14em;
-  font-variant: small-caps;
-  text-transform: lowercase;
+  letter-spacing: 0;
+  font-variant-caps: normal;
+  text-transform: none;
   color: var(--nr-meta);
 }
 

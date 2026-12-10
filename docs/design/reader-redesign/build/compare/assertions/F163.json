@@ -111,9 +111,9 @@
    }
   },
   {
-   "name": "primer line [owner ruling 10 Dec 2026: notes closer to the text]",
+   "name": "primer line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "⁂ Primer · Summary",
    "box": {
     "width": 744,
     "height": 21
@@ -276,9 +276,9 @@
    }
   },
   {
-   "name": "edition \"original · 1851\": name in spaced small caps (rule 15.6a) [owner ruling 10 Dec 2026]",
+   "name": "edition \"original · 1851\": name in sentence case (rule 15.6a) [owner ruling 10 Dec 2026] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"original-en\"] [data-testid=\"nr-option-name\"]",
-   "text": "original · 1851",
+   "text": "Original · 1851",
    "style": {
     "font-variant-caps": "normal",
     "font-family~": "EB Garamond"
@@ -289,9 +289,9 @@
    }
   },
   {
-   "name": "edition \"original · 1851\": difficulty as dots (D-066) [owner ruling 10 Dec 2026]",
+   "name": "edition \"original · 1851\": difficulty as dots (D-066) [owner ruling 10 Dec 2026] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"original-en\"] [data-testid=\"nr-option-difficulty\"]",
-   "text": "difficulty ●●●●○",
+   "text": "Difficulty ●●●●○",
    "style": {
     "color": "token:nr-meta"
    },
@@ -313,9 +313,9 @@
    }
   },
   {
-   "name": "edition \"modern english · ai\": name in spaced small caps (rule 15.6a) [owner ruling 10 Dec 2026]",
+   "name": "edition \"modern english · ai\": name in sentence case (rule 15.6a) [owner ruling 10 Dec 2026] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"modern-en\"] [data-testid=\"nr-option-name\"]",
-   "text": "modern english · ai",
+   "text": "Modern English · AI",
    "style": {
     "font-variant-caps": "normal",
     "font-family~": "EB Garamond"
@@ -326,9 +326,9 @@
    }
   },
   {
-   "name": "edition \"modern english · ai\": difficulty as dots (D-066) [owner ruling 10 Dec 2026]",
+   "name": "edition \"modern english · ai\": difficulty as dots (D-066) [owner ruling 10 Dec 2026] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"modern-en\"] [data-testid=\"nr-option-difficulty\"]",
-   "text": "difficulty ●●○○○",
+   "text": "Difficulty ●●○○○",
    "style": {
     "color": "token:nr-meta"
    },

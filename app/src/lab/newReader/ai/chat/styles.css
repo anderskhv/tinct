@@ -22,11 +22,11 @@
   padding: 15px 20px 10px;
   border-bottom: 1px solid var(--nr-label-line);
   font: 400 var(--nr-type-label-panel-size) var(--nr-font-book);
-  letter-spacing: var(--nr-type-label-panel-track);
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   color: var(--nr-meta);
 }
-[data-new-reader="1"] .nr-chat-label-text { text-transform: lowercase; white-space: nowrap; }
+[data-new-reader="1"] .nr-chat-label-text { white-space: nowrap; }
 [data-new-reader="1"] .nr-chat-label-mark {
   color: var(--nr-accent);
   letter-spacing: 0;
@@ -86,9 +86,9 @@
   margin: 2px 0 12px;
   text-align: center;
   font: 400 var(--nr-type-label-size) var(--nr-font-book);
-  letter-spacing: .16em;
-  font-variant: small-caps;
-  text-transform: lowercase;
+  letter-spacing: 0;
+  font-variant-caps: normal;
+  text-transform: none;
   color: var(--nr-meta);
 }
 [data-new-reader="1"] .nr-chat-turn.is-question { margin: 0 0 8px 34px; }
@@ -151,9 +151,9 @@
   padding: 0;
   font: 400 14.5px var(--nr-font-book);
   font-style: normal;
-  font-variant: small-caps;
-  text-transform: lowercase;
-  letter-spacing: .12em;
+  font-variant-caps: normal;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--nr-accent);
   text-decoration: none;
   white-space: nowrap;

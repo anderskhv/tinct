@@ -150,9 +150,9 @@
    }
   },
   {
-   "name": "progress line [book margins, 10 Dec 2026]",
+   "name": "progress line [book margins, 10 Dec 2026] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-progress\"]",
-   "text": "note removed · undo",
+   "text": "note removed · Undo",
    "box": {
     "x": 0,
     "y": 866.3,
@@ -295,9 +295,9 @@
    }
   },
   {
-   "name": "quiet line (rule 12.2)",
+   "name": "quiet line (rule 12.2) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]",
-   "text": "note removed · undo",
+   "text": "note removed · Undo",
    "style": {
     "font-style": "italic",
     "color": "token:nr-chrome",

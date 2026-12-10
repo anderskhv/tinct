@@ -225,9 +225,9 @@
    }
   },
   {
-   "name": "talk label",
+   "name": "talk label [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-talk\"] [data-testid=\"nr-talk-label\"]",
-   "text": "⁂ talk",
+   "text": "⁂ Talk",
    "domText": "⁂ Talk"
   },
   {
@@ -236,9 +236,9 @@
    "text": "–"
   },
   {
-   "name": "quiet line (rule 12.2)",
+   "name": "quiet line (rule 12.2) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notice\"][data-notice=\"guest-limit\"]",
-   "text": "create a free account to keep talking · create one · sign in",
+   "text": "create a free account to keep talking · Create one · Sign in",
    "style": {
     "font-style": "italic",
     "color": "token:nr-meta",

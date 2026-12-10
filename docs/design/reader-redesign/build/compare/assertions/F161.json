@@ -111,9 +111,9 @@
    }
   },
   {
-   "name": "primer line [owner ruling 10 Dec 2026: notes closer to the text]",
+   "name": "primer line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "⁂ Primer · Summary",
    "box": {
     "width": 744,
     "height": 21
@@ -278,15 +278,15 @@
    }
   },
   {
-   "name": "main version value in spaced small caps (rule 15.6a) [owner ruling 10 Dec 2026]",
+   "name": "main version value in spaced small caps (rule 15.6a) [owner ruling 10 Dec 2026] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-settings-row\"][data-row=\"main-version\"] [data-testid=\"nr-row-value\"]",
-   "text": "original · 1851",
+   "text": "Original · 1851",
    "style": {
     "font-variant-caps": "normal",
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 1325.7,
+    "x": 1321.8,
     "y": 102.3
    }
   },
@@ -300,14 +300,14 @@
    }
   },
   {
-   "name": "compare version value (rule 15.6) [owner ruling 10 Dec 2026]",
+   "name": "compare version value (rule 15.6) [owner ruling 10 Dec 2026] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-settings-row\"][data-row=\"compare-version\"] [data-testid=\"nr-row-value\"]",
-   "text": "modern english · ai",
+   "text": "Modern English · AI",
    "style": {
     "font-variant-caps": "normal"
    },
    "box": {
-    "x": 1300.9,
+    "x": 1291.3,
     "y": 137.3
    }
   },

@@ -77,9 +77,9 @@ describe('search (DESIGN-RULES.md 10.3; N-16; D-047, D-211)', () => {
 })
 
 describe('editions (DESIGN-RULES.md 15.3, 15.6, 15.6a; D-059, D-066)', () => {
-  it('names an edition style · year, and Modern English as "modern english · ai"', () => {
+  it('names an edition style · year, and Modern English as "Modern English · AI"', () => {
     expect(nrEditionName({ key: 'original-en', label: 'Original (1851)', style: 'original' } as never)).toBe('original · 1851')
-    expect(nrEditionName({ key: 'modern-en', label: 'Modern English', style: 'modern' } as never)).toBe('modern english · ai')
+    expect(nrEditionName({ key: 'modern-en', label: 'Modern English', style: 'modern' } as never)).toBe('Modern English · AI')
   })
   it('draws difficulty as five dots from production’s three levels', () => {
     expect(nrDifficultyDots('Easy')).toBe('●●○○○')

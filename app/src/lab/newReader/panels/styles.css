@@ -388,10 +388,10 @@
   letter-spacing: .14em; font-variant: small-caps; text-transform: lowercase; color: var(--nr-meta);
 }
 [data-new-reader="1"] .nr-s-face { color: var(--nr-ink); }
-[data-new-reader="1"] .nr-s-edn { font: 400 15.5px var(--nr-font-book); letter-spacing: .1em; font-variant: small-caps; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-s-edn { font: 400 15.5px var(--nr-font-book); letter-spacing: 0; font-variant-caps: normal; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-s-row.is-edition { min-height: 62px; }
 [data-new-reader="1"] .nr-s-row.is-edition .nr-s-edn { font-size: 17px; color: var(--nr-ink); }
-[data-new-reader="1"] .nr-s-dots { font: 400 13px var(--nr-font-book); letter-spacing: .12em; font-variant: small-caps; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-s-dots { font: 400 13px var(--nr-font-book); letter-spacing: 0; font-variant-caps: normal; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-s-price { margin-left: auto; font: 15px var(--nr-font-book); color: var(--nr-meta); }
 [data-new-reader="1"] .nr-s-price + .nr-s-tick { margin-left: 12px; }
 [data-new-reader="1"] .nr-s.is-main-version .nr-s-body { padding-top: 6px; }

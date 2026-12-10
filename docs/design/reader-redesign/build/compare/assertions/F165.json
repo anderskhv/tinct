@@ -94,9 +94,9 @@
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "⁂ Primer · Summary",
    "box": {
     "width": 338,
     "height": 21
@@ -206,15 +206,15 @@
    }
   },
   {
-   "name": "main version value in spaced small caps (rule 15.6a) [owner ruling 10 Dec 2026]",
+   "name": "main version value in spaced small caps (rule 15.6a) [owner ruling 10 Dec 2026] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-settings-row\"][data-row=\"main-version\"] [data-testid=\"nr-row-value\"]",
-   "text": "original · 1851",
+   "text": "Original · 1851",
    "style": {
     "font-variant-caps": "normal",
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 275.7,
+    "x": 271.8,
     "y": 677.8
    }
   },

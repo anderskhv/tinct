@@ -3859,6 +3859,7 @@ Caption on the board: Margin reader
 |---|---|---|
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
+| "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
 
 **Code.**
 - app/src/components/reader/SelectionPopup.tsx:460-481 (desktop bar state and More rows), :464-468 moreRows
@@ -3996,6 +3997,7 @@ Caption on the board: One fixed list
 | The frame shows | Build | Rule |
 |---|---|---|
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
 
 **Code.**
 - app/src/components/reader/SelectionPopup.tsx:460-481 (desktop bar state and More rows), :464-468 moreRows
@@ -4080,6 +4082,7 @@ Caption on the board: A saved highlight: Simplify and Remove
 | The frame shows | Build | Rule |
 |---|---|---|
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
 
 **Code.**
 - app/src/components/reader/SelectionPopup.tsx:460-481 (desktop bar state and More rows), :464-468 moreRows
@@ -4168,6 +4171,7 @@ Caption on the board: Phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneBar.tsx:170 lab-phone-bar, :180-205 buttons (lab-pbar-*), :209-212 More menu (lab-phone-more, lab-pmore-{id})
@@ -4835,7 +4839,7 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Note card with × only; padding 14px 16px 12px, outline `rgba(32,26,19,.06)`, tools in the book face | The note card of F077: drag handle, gold number, "YOUR NOTE", minimise, delete, then "B", "I", "•" and "⁂ ASK". Padding 13px 16px 12px, outline `rgba(32,26,19,.07)`, tools in system UI 700 13.5px | rule 11.6, 2.3 |
+| "YOUR NOTE" and "EXPLAIN" in small capitals; no delete | The card as drawn (owner ruling 10 Dec 2026, "design is correct here over prod"), with "Note" and "Explain" in sentence case and delete in the foot before "⁂ ask". Tools in system UI 700 13.5px | rule 11.6, 2.6 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7214-7229 note / chapter-note card body (PhoneNoteBody), :6614-6663 note save and close, :6678 desktopCardId
@@ -4955,7 +4959,7 @@ Caption on the board: Phone, note open
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Label "your note · loomings" | "your note" | rule 11.6 |
+| Label "your note · loomings"; minimise and delete in the head; "⁂ ASK" | "Note" and × in the head; delete in the foot before "⁂ ask" (owner ruling 10 Dec 2026) | rule 11.6 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7214-7229 note / chapter-note card body (PhoneNoteBody), :6614-6663 note save and close, :6678 desktopCardId
@@ -5871,6 +5875,12 @@ Caption on the board: The answer, with sources
 Caption on the board: Counterpoint in the margin
 
 **Shows.** Margin reader: an open "⁂ counterpoint" card in the notes column, anchored at "Narcissus" in the text, with a three-sentence objection and the ask field.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7195 ResponseCard (LabDesktopCard on desktop, LabPhoneCard on phone), :7456 margin card content, :8985 <LabPhoneCard>, :9043
@@ -20358,7 +20368,7 @@ Caption on the board: Chat
 | The frame shows | Build | Rule |
 |---|---|---|
 | The phone's keyboard drawn under the sheet | The keyboard is the phone's own, which no web page draws and the state page cannot show (the sheet stands at the foot of the window). The three frames are compared `structural`: their checks judge the sheet, its corners and its parts | `../README.md` § 4 (production stands) |
-| Phone chat sheet label in italic 16px | Small caps 14px with the 1px rule under it; top radius 22px, 14px only while the sheet sits on the keyboard | rule 2.3 |
+| Phone chat sheet label in italic 16px | Sentence case 14px (rule 2.6) with the 1px rule under it; top radius 22px, 14px only while the sheet sits on the keyboard | rule 2.3 |
 
 **Code.**
 - app/src/lab/labChrome.ts:309-312, :453, :488, :549-629 (visible viewport from `window.visualViewport`; sheets sit on the keyboard)

@@ -225,9 +225,9 @@
    }
   },
   {
-   "name": "chat label",
+   "name": "chat label [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-chat\"] [data-testid=\"nr-chat-label\"]",
-   "text": "⁂ chat",
+   "text": "⁂ Chat",
    "domText": "⁂ Chat"
   },
   {
@@ -241,10 +241,10 @@
    "text": "×"
   },
   {
-   "name": "chapter divider in the thread",
+   "name": "chapter divider in the thread [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-chat-divider\"]",
    "index": 0,
-   "text": "chapter 1 — loomings"
+   "text": "Chapter 1 — Loomings"
   },
   {
    "name": "your question",
@@ -289,9 +289,9 @@
    }
   },
   {
-   "name": "quiet line in the thread (rule 12.2)",
+   "name": "quiet line in the thread (rule 12.2) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notice\"][data-notice=\"ai-interrupted\"]",
-   "text": "The answer was interrupted. Please try again. · try again",
+   "text": "The answer was interrupted. Please try again. · Try again",
    "style": {
     "font-style": "italic",
     "color": "token:nr-meta",

@@ -107,14 +107,14 @@
    }
   },
   {
-   "name": "card label",
+   "name": "card label [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-label\"]",
-   "text": "your note"
+   "text": "Note"
   },
   {
-   "name": "minimise the note card",
-   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-minimise\"]",
-   "text": "–"
+   "name": "the note card closes with ×, not minimise (rule 11.6) [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-close\"]",
+   "text": "×"
   },
   {
    "name": "delete the note",
@@ -134,6 +134,30 @@
    "name": "note tools: bold, italic, list, ask",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-note-tools\"]",
    "text": "B I • ⁂ ask"
+  },
+  {
+   "name": "the note card's head closes with × (rule 11.6) [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] .nr-card-head [data-testid=\"nr-card-close\"]",
+   "text": "×"
+  },
+  {
+   "name": "delete is in the note card's foot, before ask (rule 11.6) [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-note-tools\"] [data-testid=\"nr-card-remove\"]",
+   "count": 1
+  },
+  {
+   "name": "no drag grip, number or minimise in the note card's head (rule 11.6) [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] :is([data-testid=\"nr-card-grip\"], [data-testid=\"nr-card-number\"], [data-testid=\"nr-card-minimise\"])",
+   "count": 0
+  },
+  {
+   "name": "the note card's label is \"Note\", sentence case (rules 2.6, 11.6) [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-label\"]",
+   "text": "Note",
+   "style": {
+    "font-variant-caps": "normal",
+    "text-transform": "none"
+   }
   }
  ],
  "accept": [

@@ -61,8 +61,8 @@ describe('a reader\'s own PDF (N-63)', () => {
     expect(ownHeadLines('Chapter 3 — The Spouter-Inn', 3, 'X', en)).toBeNull()
   })
   it('names its source in the primer line\'s place, in the reader\'s language', () => {
-    expect(ownPdfSource({ title: 'Symposium', author: 'Plato' }, en)).toBe('from your pdf · Plato, Symposium')
-    expect(ownPdfSource({ title: 'Symposium', author: '' }, da)).toBe('fra din pdf · Symposium')
+    expect(ownPdfSource({ title: 'Symposium', author: 'Plato' }, en)).toBe('From your PDF · Plato, Symposium')
+    expect(ownPdfSource({ title: 'Symposium', author: '' }, da)).toBe('Fra din PDF · Symposium')
     expect(ownPdfSource({ title: '' }, en)).toBeNull()
   })
 })

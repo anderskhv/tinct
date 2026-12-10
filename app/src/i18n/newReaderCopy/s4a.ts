@@ -12,5 +12,5 @@ export const NR_COPY_S4A = {
   'nr.ai.defineAsk': { en: 'Ask about this word', da: 'Spørg om ordet' },
   'nr.ai.defineHere': { en: 'here', da: 'her' },
   // An Evaluate answer's source line (F095; QUESTIONS.md Q-S4-8): "source · {title}" in the text, so Danish reads "kilde · ".
-  'nr.ai.source': { en: 'source', da: 'kilde' },
+  'nr.ai.source': { en: 'Source', da: 'Kilde' },
 } as const satisfies Record<string, ReaderCopyRow>

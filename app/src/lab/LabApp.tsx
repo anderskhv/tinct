@@ -7376,12 +7376,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const raw = conversation?.messages.find(message => message.role === 'assistant')?.content ?? ''
     return raw ? answerLead(raw) : ''
   }
+  // An AI card's kind as the margin names it, in sentence case and the reader's language (owner ruling 10 Dec 2026: no
+  // all caps; the label was the kind's id drawn in small capitals).
+  const nrKindLabel = (kind: string) => {
+    const known: Record<string, ReaderCopyKey> = { explain: 'card.explain', simplify: 'card.simplify', factcheck: 'card.factcheck', counterpoint: 'card.counterpoint', define: 'card.define', ask: 'card.ask', primer: 'card.primer', summary: 'card.summary' }
+    return known[kind] ? ui(known[kind]) : kind.charAt(0).toUpperCase() + kind.slice(1)
+  }
   const nrMarginNoteItems = nrMarking && continuousReader ? (() => {
     const notes = highlightsApi.allHighlights.filter(mark => mark.bookId === (book.bookId || 'bible') && (!mark.editionKey || mark.editionKey === readerEditionKey)
       && mark.kind !== 'chapter' && nrMarking.isNoteMark(mark))
     const all = [
       ...notes.map(mark => ({ id: mark.id, kind: 'note' as const, label: ui('nr.note.label' as ReaderCopyKey), text: (mark.note ?? '').trim(), chapterNumber: mark.chapterNumber, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord })),
-      ...nrAiAnchors.map(item => ({ id: item.id, kind: 'ai' as const, label: item.kind, text: nrAnswerOf(item.id), chapterNumber: item.chapterNumber, paragraphIndex: item.paragraphIndex, fromWord: item.fromWord })),
+      ...nrAiAnchors.map(item => ({ id: item.id, kind: 'ai' as const, label: nrKindLabel(item.kind), text: nrAnswerOf(item.id), chapterNumber: item.chapterNumber, paragraphIndex: item.paragraphIndex, fromWord: item.fromWord })),
     ]
     const chapters = [...new Set(all.map(item => item.chapterNumber))].sort((a, b) => a - b)
     return chapters.flatMap(chapter => nrMarking.numberMarks(all.filter(item => item.chapterNumber === chapter)))
@@ -8901,7 +8907,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrChapterName = (title: string) => nr ? nr.runningHeadName(nrBibleLabel(title)) : title
   const nrCompareLabel = (key: string) => {
     const edition = allBookEditions.find(item => item.key === key) ?? bookEditions.find(item => item.key === key) ?? null
-    return nr ? ((book.bookId || 'bible') === 'bible' ? nr.BIBLE_SHORT_NAMES[key] : undefined) ?? (nr.nrEditionName(edition, ui) || null) : null
+    return nr ? ((book.bookId || 'bible') === 'bible' ? nr.BIBLE_SHORT_NAMES[key] : undefined) ?? (nr.nrEditionLabel(edition, ui) || null) : null
   }
   // S6: The End stands on the empty right-hand page facing the book's last text page (rule 15.10, N-54), once the reader
   // turns on past that page (F301's turn). Before the turn the right-hand page stays empty and the chapter's end line
@@ -9047,7 +9053,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrFrontEditions = useMemo(() => !nrOpening || !nr ? [] : bookEditions
     // The Danish edition never appears on the title page (N-48).
     .filter(edition => edition.language !== 'da')
-    .map(edition => ({ key: edition.key, name: nr.nrEditionName(edition, ui), dots: nrOpening.difficultyFilled(editionDifficulty(book.bookId || 'bible', edition)) })),
+    .map(edition => ({ key: edition.key, name: nr.nrEditionLabel(edition, ui), dots: nrOpening.difficultyFilled(editionDifficulty(book.bookId || 'bible', edition)) })),
   [nrOpening, nr, bookEditions, ui, book.bookId])
   const nrOpeningLine = useMemo(() => nrOpening && nrAtBookStart && !book.chaptersProvisional ? nrOpening.openingLine(book.paragraphs) : null,
     [nrOpening, nrAtBookStart, book.chaptersProvisional, book.paragraphs])
@@ -10934,6 +10940,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const saved = selectionPopup.existingHighlightId ? highlightsApi.allHighlights.find(highlight => highlight.id === selectionPopup.existingHighlightId) : undefined
         return <NrSelectionBar
           variant="phone"
+          ownPdf={ownPdf}
           saved={!!saved}
           color={saved?.color ?? lastHighlightColor()}
           marked={!!saved}
@@ -11023,7 +11030,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const numbered = nrMarking.numberMarks(nrNumbered)
         const choices = nrChoice.map(id => numbered.find(item => item.id === id)).filter((item): item is (typeof numbered)[number] => !!item)
           .map(item => ({ id: item.id, number: item.number, kind: item.kind, chapterNumber: item.chapterNumber, paragraphIndex: item.paragraphIndex, fromWord: item.fromWord,
-            label: item.kind === 'note' ? ui('nr.note.label' as ReaderCopyKey) : (nrAiAnchors.find(anchor => anchor.id === item.id)?.kind ?? 'ask'),
+            label: item.kind === 'note' ? ui('nr.note.label' as ReaderCopyKey) : nrKindLabel(nrAiAnchors.find(anchor => anchor.id === item.id)?.kind ?? 'ask'),
             text: item.kind === 'note' ? (nrNoteMarks.find(mark => mark.id === item.id)?.note ?? '').trim() : nrAnswerOf(item.id) }))
         return <NrChooser choices={choices} onClose={() => setNrChoice(null)} onPick={id => { setNrChoice(null); nrOpenNumberRef.current(id, 0) }} />
       })()}
@@ -11274,7 +11281,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           lab
           keyboardDock={isPhone || showPhoneChrome}
           darkBar={!(isPhone || showPhoneChrome)}
-          newReaderBar={nrMarking ? { onShare: nrShareSelection, onNote: nrNewNote } : undefined}
+          newReaderBar={nrMarking ? { onShare: nrShareSelection, onNote: nrNewNote, ownPdf } : undefined}
         />
       )}
       {chapterNoteEditor && (

@@ -284,12 +284,12 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
             onClick={() => { if (edition.key !== chosen) onChoose(edition.key) }}>{edition.name}</button>)}
         </div>}
         {dots != null && <div className="nr-tp-difficulty" data-testid={id('nr-difficulty')} aria-label={`${t('nr.title.difficulty')} ${dots}/5`}>
-          <span className="nr-lc">{t('nr.title.difficulty')}</span> <span className="nr-tp-dots" aria-hidden="true">{difficultyDots(dots)}</span>
+          <span>{t('nr.title.difficulty')}</span> <span className="nr-tp-dots" aria-hidden="true">{difficultyDots(dots)}</span>
         </div>}
         {withOpening && opening && <div className="nr-tp-opening" data-testid={id('nr-title-opening')}>{opening}</div>}
         {wholeBook && <div className="nr-primer-line nr-tp-whole" data-testid={id('nr-whole-book-line')}>
           <span className="nr-ast" aria-hidden="true">⁂</span>{' '}
-          <span className="nr-lc">{t('start.wholeBook')}</span>
+          <span>{t('start.wholeBook')}</span>
           {wholeBook.primer && <><span className="nr-sep" aria-hidden="true"> · </span>
             <button type="button" className="nr-head-link" data-testid={id('nr-primer-line-primer')} tabIndex={ids ? 0 : -1} onClick={wholeBook.onPrimer}>{t('card.primer')}</button></>}
           <span className="nr-sep" aria-hidden="true"> · </span>
@@ -311,7 +311,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
       {author?.name && <div className="nr-author" data-testid={id('nr-author-block')}>
         {data?.portrait && <img className="nr-author-portrait" data-testid={id('nr-author-portrait')} src={data.portrait} alt="" />}
         <div className="nr-author-text">
-          <div className="nr-author-label nr-lc" data-testid={id('nr-author-label')}>{t('nr.title.theAuthor')}</div>
+          <div className="nr-author-label" data-testid={id('nr-author-label')}>{t('nr.title.theAuthor')}</div>
           <div className="nr-author-line"><span className="nr-author-name" data-testid={id('nr-author-name')}>{author.name}</span>{author.years && <> <span className="nr-author-years" data-testid={id('nr-author-years')}>{author.years}</span></>}</div>
           {author.occupation && <div className="nr-author-note" data-testid={id('nr-author-note')}>{author.occupation}</div>}
           {author.biography && <p className="nr-author-bio">{withItalics(author.biography)}</p>}

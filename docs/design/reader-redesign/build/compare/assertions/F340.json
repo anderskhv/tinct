@@ -10,7 +10,7 @@
     {"name": "text region", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 26, "y": 112, "width": 338, "height": 627}, "attrs": {"data-compare": "flow"}},
     {"name": "chapter head [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-chapter-head\"]", "box": {"x": 26, "y": 112, "width": 338, "height": 119.5}},
     {"name": "drawn initial [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-initial\"]", "box": {"x": 26, "y": 262, "width": 62, "height": 62}},
-    {"name": "primer line", "selector": "[data-testid=\"nr-primer-line\"]", "text": "⁂ primer · summary", "box": {"width": 338, "height": 21}},
+    {"name": "primer line [owner ruling 10 Dec 2026]", "selector": "[data-testid=\"nr-primer-line\"]", "text": "⁂ Primer · Summary", "box": {"width": 338, "height": 21}},
     {"name": "no book title on the chapter head (rule 5.3a; owner ruling 9 Dec 2026 (owner round 1))", "selector": "[data-testid=\"nr-head-book\"]", "count": 0},
     {"name": "chapter head: BOOK 17.", "selector": "[data-testid=\"nr-chapter-head\"]", "contains": "BOOK 17."},
     {"name": "the argument: two lines, then … (rule 16.3)", "selector": "[data-testid=\"nr-chapter-argument\"]", "attrs": {"aria-expanded": "false"}},
@@ -19,7 +19,5 @@
     {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "no Aa on the phone (rule 7.2)", "selector": "[data-testid=\"nr-header-aa\"]", "count": 0}
   ],
-  "accept": [
-    {"rect": [180, 54, 84, 36], "reason": "rule 16.3 (Q-S7b-14): the pill holds the unit alone, \"Book 17 ∨\", when the chapter's name is a long argument; the picture's pill is drawn longer"}
-  ]
+  "accept": [{"rect": [180, 54, 84, 36], "reason": "rule 16.3 (Q-S7b-14): the pill holds the unit alone, \"Book 17 ∨\", when the chapter's name is a long argument; the picture's pill is drawn longer"}]
 }

@@ -17,10 +17,10 @@
     {"name": "chapter head: CHAPTER 1.", "selector": "[data-testid=\"nr-chapter-head\"]", "contains": "CHAPTER 1."},
     {"name": "chapter head: The Gathering.", "selector": "[data-testid=\"nr-chapter-head\"]", "contains": "The Gathering."},
     {"name": "no edition part in the header (rule 4.8)", "selector": "[data-testid=\"nr-header-edition\"]", "count": 0},
-    {"name": "the source line (N-63 \"from your pdf · {author}, {title}\")", "selector": "[data-testid=\"nr-pdf-source\"]", "text": "from your pdf · plato, symposium", "domText": "from your pdf · Plato, Symposium"},
-    {"name": "margin note 1 label", "selector": "[data-testid=\"nr-margin-note\"][data-number=\"1\"] .nr-margin-note-label", "text": "explain"},
+    {"name": "the source line (N-63 \"from your pdf · {author}, {title}\") [owner ruling 10 Dec 2026]", "selector": "[data-testid=\"nr-pdf-source\"]", "text": "From your PDF · Plato, Symposium", "domText": "From your PDF · Plato, Symposium"},
+    {"name": "margin note 1 label [owner ruling 10 Dec 2026]", "selector": "[data-testid=\"nr-margin-note\"][data-number=\"1\"] .nr-margin-note-label", "text": "Explain"},
     {"name": "margin note 1 text", "selector": "[data-testid=\"nr-margin-note\"][data-number=\"1\"] .nr-margin-note-text", "text": "The old harbour of Athens, a few miles from the city walls."},
-    {"name": "margin note 2 label", "selector": "[data-testid=\"nr-margin-note\"][data-number=\"2\"] .nr-margin-note-label", "text": "your note", "style": {"color": "token:nr-note-mine-label"}},
+    {"name": "margin note 2 label [owner ruling 10 Dec 2026]", "selector": "[data-testid=\"nr-margin-note\"][data-number=\"2\"] .nr-margin-note-label", "text": "Note", "style": {"color": "token:nr-note-mine-label"}},
     {"name": "margin note 2 text", "selector": "[data-testid=\"nr-margin-note\"][data-number=\"2\"] .nr-margin-note-text", "text": "So the whole book is a report of a report."},
     {"name": "no quiz at the chapter start (rule 8.5)", "selector": "[data-testid=\"lab-margin-start-quiz\"]", "count": 0},
     {"name": "book text face and size (rule 2.1, 2.9)", "selector": "[data-testid=\"nr-text\"]", "style": {"font-family~": "EB Garamond", "font-size": "token:nr-text-margin-size"}},
@@ -29,8 +29,5 @@
     {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"}
   ],
-  "accept": [
-    {"rect": [96, 85, 994, 8], "reason": "rule 2.7, build/DATA.md § 2 step 3: a reader's own book takes the default cloth #3b3329 → #2d271f; the picture draws another book's cloth"},
-    {"rect": [96, 85, 9, 815], "reason": "rule 2.7, build/DATA.md § 2 step 3: a reader's own book takes the default cloth #3b3329 → #2d271f; the picture draws another book's cloth"}
-  ]
+  "accept": [{"rect": [96, 85, 994, 8], "reason": "rule 2.7, build/DATA.md § 2 step 3: a reader's own book takes the default cloth #3b3329 → #2d271f; the picture draws another book's cloth"}, {"rect": [96, 85, 9, 815], "reason": "rule 2.7, build/DATA.md § 2 step 3: a reader's own book takes the default cloth #3b3329 → #2d271f; the picture draws another book's cloth"}]
 }
