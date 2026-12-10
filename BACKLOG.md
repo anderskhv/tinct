@@ -18,6 +18,12 @@
 
 Privacy: keep withholdAnalytics and no third-party scripts; check privacy.html stays true.
 
+**Paid-traffic plan (agreed 10 Dec 2026, via Anders's Aside agent).** Each builds on its own branch/PR after the design release; no merge or deploy without Anders's go.
+
+- **A. Referral codes (Now).** Every signed-in user gets a personal invite link (e.g. `tinct.app/?ref=CODE`). A new user signing up through it gives both 3 months of Premium; a paying inviter gets their paid period extended or a 3-month credit. Store the referrer on the new account; log `referral_signup` with attribution (trackEvent pipeline). Link in the account menu with a one-line explainer (wording: Anders approves; no AI-written public copy). Abuse guards: one reward per new account, no self-referral (same device or email), cap of about 10 rewarded referrals per inviter per month. *Needs a schema change (referrer + reward ledger) and touches billing: Anders approves the design before build; privacy.html updated.*
+- **B. Guest AI limit: check first, then maybe A/B (Now).** (1) From Supabase, aggregate only: the distribution of AI actions per guest device since launch (0, 1, 2, 3, 4–9, 10+), how many hit the 11th-action prompt, and how many of those then signed up. Delivered as read-only SQL for Anders to run (per CLAUDE.md "SQL for Anders"). (2) Report the numbers to Anders with a recommendation; if most guests stop before 3, skip the test. (3) Only with Anders's approval: a sticky per-device 50/50 A/B of 3 vs 10 free guest actions, arm logged on analytics events; compare sign-up rate, day-7 return and second-scene reads per arm.
+- **C. Annual-first offer with card, adult pages only (LATER: Feb, waiting for first paid-cohort data; don't start without Anders's go).** On adult landing pages (Stoics, philosophy, novels; not Shakespeare student pages), lead with $50/year, first month free with a card.
+
 ## Now — margin reader launch (updated 2026-10-20)
 
 In order. Decisions are in DECISIONS.md (20 Oct rows).
