@@ -74,6 +74,11 @@
    "name": "no \"start reading\" or \"chapter 1 →\" at the end of the introduction (rule 15.2)",
    "selector": "[data-testid=\"lab-intro-begin\"]",
    "count": 0
+  },
+  {
+   "name": "the fold lies on the page’s spine side (rule 7.13; owner ruling 9 Dec 2026, owner round 1)",
+   "selector": "[data-testid=\"lab-root\"][data-nr-leaf]",
+   "count": 1
   }
  ],
  "accept": []
