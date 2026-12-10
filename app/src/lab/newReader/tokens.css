@@ -185,19 +185,19 @@
   /* Layout: two-page spread (1440 x 900; the largest book, owner ruling 9 Dec 2026, owner round 1, item 2) */
   --nr-header-h: 56px;
   --nr-safe-top: env(safe-area-inset-top, 0px);  /* the top safe-area inset; 50px in every phone frame (DESIGN-RULES.md 4.10) */
-  --nr-desk: 44px;
-  --nr-book-top: 65px;
-  --nr-page-w: 676px;
-  --nr-page-h: 794px;
+  --nr-desk: 64px;
+  --nr-book-top: 89px;
+  --nr-page-w: 656px;
+  --nr-page-h: 755px;
   --nr-margin-outer: 74px;
   --nr-margin-inner: 50px;
-  --nr-text-w: 552px;
-  --nr-text-top: 77.02px;
-  --nr-text-h: 645.52px;
-  --nr-running-head-top: 39.7px;
-  --nr-folio-bottom: 30.97px;
+  --nr-text-w: 532px;
+  --nr-text-top: 58.14px;
+  --nr-text-h: 645.53px;
+  --nr-running-head-top: 26.79px;
+  --nr-folio-bottom: 20px;
   --nr-cloth-radius: 6px;
-  --nr-foot-top: 880px;
+  --nr-foot-top: 870px;
   --nr-margin-number-w: 30px;
 
   /* Layout: margin reader (1440 x 900) */

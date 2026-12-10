@@ -56,7 +56,7 @@ export interface NrRibbonProps {
   voiceAway?: { direction: 'up' | 'down'; onPress: () => void } | null
   message?: NrRibbonMessage | null
   /** The spread: where the book stands, so the ribbon lies along its foot, in the foot line's room (measurements:
-   *  x 44, y 864, w 1352; owner round 1, item 2: the largest book leaves 41 px under the pages). */
+   *  x 64, y 849, w 1312 at 1440 x 900; the board reaches 41 px under the pages to hold it). */
   bookBox?: { left: number; width: number; bottom: number } | null
   /** The margin reader: the sheet's left edge and width (the ribbon is 6 px wider on the left). */
   sheetBox?: { left: number; width: number } | null

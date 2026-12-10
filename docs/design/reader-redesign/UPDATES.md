@@ -14,6 +14,27 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
+## Update 4 — 10 December 2026 — the spread's book margins, one more line, and the turn into another chapter
+
+**What changed.** Owner rulings of 10 December 2026 on the live new reader (two-page spread, the Bible at Galatians 1):
+
+1. "We need a little more space / margin for the book … both on the top and the sides": the board now stands 24px (`--tui-space-6`) under the bar and the book 64px (`--tui-space-8` + `--tui-space-4`) from the window's sides, so the page-turn arrows at the window's edges stay clear of the board.
+2. "The bottom (incl the footer) should have same space as top": under the board, the band down to the window's foot is 42px, the foot line's 18px with the top's 24px shared round it (12px above, 12px below). The book is `H − 145` high and `W − 128` wide (at most 1712px), at y 89; the foot line stands 26px under the pages.
+3. "We shud prolly fit one more line here": the page's head and foot margins are tighter (`clamp(36px, book height × .077, 66px)` and `clamp(34px, book height × .068, 60px)`), and the running head and the folio stand a furniture gap of `clamp(10px, book height × .019, 16px)` from the text. Per page: 20 lines at 1440 × 900, 16 at 1280 × 720 (was 17), 26 at 1792 × 1120, 30 at 2000 × 1250. The tablet lying flat keeps its own geometry.
+4. "When you turn the page to a new chapter in 2 page spread it jumps instead of turning the page": a turn into the next chapter, or back into the one before, now runs the ordinary page turn (M-06) and lands where rule 5.3 says.
+
+The rules are in `DESIGN-RULES.md` 5.2 and 5.7 and `spec/MOTION.md` M-06; the values are in `tokens/measurements.md` (two-page spread, Compare, the formulas, the audio ribbon) and `tokens/tokens.css` / `tokens.json` (the spread's layout tokens at 1440 × 900).
+
+**The pictures.** None redrawn. Every frame the ruling moved is `structural` (since #1006), so the pictures are judged by its regions; the boxes are the assertion files' job.
+
+**Assertions and fixtures.** Assertion files of 108 frames (S1, S2, S3, S4, S7) take the built values where the ruling moved a part: the book, pages, running heads, folios, text regions, foot line, margin numbers, cards and panels. Each changed check is marked "[book margins, 10 Dec 2026]". Some passages now fall on another spread, because the text column is 532px wide where it was 552px. In 22 frames, "meditation and water are wedded for ever" (paragraph 4, 585–625) now opens the next spread, so their check for that note's number is a count-0 check whose name says why. F058's chapter now ends on a left-hand page, so its end line is "summary" (rule 8.4). The cards of F091, F268 and F275 open above their line, because there is no room under it (rule 5.6). Four fixtures change, each listed in `states/fixture-changes.json`:
+- F084's note starts at "tied to counters", so it still crosses the fold.
+- F070, F094 and F095 open on page 3, where their passage now stands; their numbers 1–4, now on the spread before, are count-0 checks.
+
+`app/scripts/check-new-reader-chapter-turn.mjs` checks item 4, and runs in `verify.yml`.
+
+---
+
 ## Update 3 — 9 December 2026 — owner round 1: the bar, the margin bar, the t menu, panel heads, AI use, Reading now
 
 **What changed.** Owner ruling 9 Dec 2026 (owner round 1), from screenshot mockups. The rules are in `DESIGN-RULES.md` 6.8, 7.6, 9.1, 9.2a, 9.2c, 9.2d, 9.5, 12.4 and 15.6, `spec/MOTION.md` M-09, M-10 and M-12, `spec/INTERACTION.md` R-057, R-060, R-063, R-074, R-075 and R-187, the head of the panels section of `tokens/measurements.md`, and three new tokens (`--nr-bar`, `--nr-bar-line`, `--nr-bar-shadow`) in `tokens/tokens.css` and `tokens/tokens.json`. In short: the bar is one tinted band with a hairline, the same colour open or closed, and every panel is the same surface; the margin reader's bar hides on scroll; the title is centred and still, the edition part beside the icons in sentence case; the t menu about 20% smaller (phone: 232px flush right with one join, a bold t); one control per panel head; sentence-case section labels; the AI use row "62% ›" opens Profile; Reading now in compact rows whose list scrolls under a fixed head and Library.

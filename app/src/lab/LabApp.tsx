@@ -1155,6 +1155,22 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     direction: 'next' | 'previous'
     nonce: number
   } | null>(null)
+  // The new reader's spread: a page turn into another chapter (goNext, goPrev) holds the old spread over the book
+  // (`nrTurnHold`, NrLeafTurn) until the chapter it goes to has arrived and settled, then turns it like any other page
+  // (owner, 10 Dec 2026). The ref names the chapter awaited; nothing here touches the place. Null with the switch off.
+  const [nrTurnHold, setNrTurnHold] = useState<{ direction: 'next' | 'previous'; nonce: number } | null>(null)
+  const nrChapterTurnRef = useRef<{ chapter: number; direction: 'next' | 'previous' } | null>(null)
+  const nrChapterTurnOnRef = useRef(false)
+  const cancelNrChapterTurn = useCallback(() => {
+    if (!nrChapterTurnRef.current) return
+    nrChapterTurnRef.current = null
+    setNrTurnHold(null)
+  }, [])
+  const requestNrChapterTurn = useCallback((chapter: number, direction: 'next' | 'previous') => {
+    if (!nrChapterTurnOnRef.current) return
+    nrChapterTurnRef.current = { chapter, direction }
+    setNrTurnHold(current => ({ direction, nonce: (current?.nonce ?? 0) + 1 }))
+  }, [])
   // The new reader: a chapter whose text is still on its way after 400 ms (N-11; NrLoadingLeaf). Null with the switch off.
   const [nrLoadingChapter, setNrLoadingChapter] = useState<{ number: number; title: string } | null>(null)
   // The new reader's edition panel under the bar's edition part (S7, rule 15.9; F295). Null with the switch off.
@@ -5131,6 +5147,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   const goToPage = useCallback((index: number) => {
     cancelHeadFirstTurn()
+    cancelNrChapterTurn()
     setRecentChapterReturn(null)
     mobileCompareReturnPlaceRef.current = null
     chapterNavigationRef.current += 1
@@ -5170,7 +5187,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       placeRef.current = primaryAnchor
       notePlace('page-turn', primaryAnchor)
     }
-  }, [cancelHeadFirstTurn, commitUnsettledNav, listen, mobileCompareActive, notePlace, primaryAnchorFor])
+  }, [cancelHeadFirstTurn, cancelNrChapterTurn, commitUnsettledNav, listen, mobileCompareActive, notePlace, primaryAnchorFor])
 
   const handleMobileCompare = useCallback(() => {
     if (!mobileCompareEnabled) return
@@ -5290,6 +5307,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The new reader's "try again" on a chapter that failed to load (S7b, N-64): the chapter asked for, and where.
   const nrFailedChapterRef = useRef<{ number: number; landing: 'start' | 'end' } | null>(null)
   const browseToChapter = useCallback(async (number: number, landing: 'start' | 'end', continuation?: { paragraphIndex: number; wordIndex: number }) => {
+    cancelNrChapterTurn()
     setRecentChapterReturn(null)
     setNotebookReturn(null)
     const navigation = ++chapterNavigationRef.current
@@ -5359,9 +5377,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     setBook(loaded)
     setOpenAtEnd(landing === 'end')
-  }, [book.bookId, bookEditions, listen.playing, notePlace, prefs.compareEdition, prefs.compareOpen, prefs.primaryEdition, audioEditionKey])
+  }, [book.bookId, bookEditions, cancelNrChapterTurn, listen.playing, notePlace, prefs.compareEdition, prefs.compareOpen, prefs.primaryEdition, audioEditionKey])
 
   const goToChapter = useCallback(async (number: number, landing: 'start' | 'end', preserveAudioSession = false, continuation?: { paragraphIndex: number; wordIndex: number }, scrolledInto = false) => {
+    cancelNrChapterTurn()
     setRecentChapterReturn(null)
     // A chapter adopted from the book scroll's reading line is not a choice;
     // the scroll that reached it already dismissed the offer (onUserBrowse).
@@ -5475,7 +5494,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     setBook(loaded)
     setOpenAtEnd(landing === 'end')
-  }, [book.bookId, bookEditions, listen, notePlace, prefs.compareEdition, prefs.compareOpen, prefs.primaryEdition, audioEditionKey])
+  }, [book.bookId, bookEditions, cancelNrChapterTurn, listen, notePlace, prefs.compareEdition, prefs.compareOpen, prefs.primaryEdition, audioEditionKey])
 
   nextChapterAudioRef.current = () => {
     // Only where the chapter-complete handler below continues: the chapter
@@ -5662,8 +5681,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       if (nrHalfTitleFacingRef.current) nrHalfTitleRef.current.faced = target
       if (listen.playing) void browseToChapter(target, 'start', continuation)
       else void goToChapter(target, 'start', false, continuation)
+      // The new spread turns into the next chapter as it turns any page (NrLeafTurn).
+      if (desktopSpread) requestNrChapterTurn(target, 'next')
     } else nrTurnPastEndRef.current?.()
-  }, [book.chapterNumber, book.chapters, book.paragraphs.length, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, markChapterFinished, temporaryHold, desktopSpread, quietDesktopAfterTurn, nextChapterOpening, nextOpeningPage, openingOnRight, continuousReader])
+  }, [book.chapterNumber, book.chapters, book.paragraphs.length, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, markChapterFinished, temporaryHold, desktopSpread, quietDesktopAfterTurn, nextChapterOpening, nextOpeningPage, openingOnRight, continuousReader, requestNrChapterTurn])
 
   goNextRef.current = goNext
 
@@ -5716,6 +5737,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           : goToChapter(target, previousAnchor ? 'start' : 'end', false, previousAnchor ?? undefined)
         // This is a backward landing, not an opening consumed on the next leaf.
         void move.then(() => { consumedOpeningRef.current = null })
+        requestNrChapterTurn(target, 'previous')
       }
       return
     }
@@ -5725,8 +5747,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (prev != null) {
       if (listen.playing) void browseToChapter(prev, 'end')
       else void goToChapter(prev, 'end')
+      // The new spread turns back into the chapter before as it turns any page (NrLeafTurn).
+      if (desktopSpread) requestNrChapterTurn(prev, 'previous')
     }
-  }, [book.bookId, book.chapterNumber, book.chapters, readerEditionKey, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, desktopSpread, quietDesktopAfterTurn, openingOnRight, carriedEndingCurrent, continuousReader, cancelHeadFirstTurn])
+  }, [book.bookId, book.chapterNumber, book.chapters, readerEditionKey, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, desktopSpread, quietDesktopAfterTurn, openingOnRight, carriedEndingCurrent, continuousReader, cancelHeadFirstTurn, requestNrChapterTurn])
 
   // Keyboard page turns, matching the classic Reader: ArrowRight / PageDown /
   // Space turn forward, ArrowLeft / PageUp turn back. Typing surfaces and open
@@ -8788,6 +8812,30 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     right: { runningHead: nrRightHasHead || nrHalfTitleNext ? null : nrRightRunningHead,
       folio: openingOnRight || (desktopSpread && readingPages[readingPageIndex + 1]) || nextChapterOpening ? labPageFolio(nrLeftFolio + 1) : null },
   } : null
+  // A page turn into another chapter (requestNrChapterTurn): only on the new spread, where NrLeafTurn stands.
+  nrChapterTurnOnRef.current = !!nrSpreadLeaves && desktopSpread && !nrLoadingChapter
+  // The chapter's text is late (its loading leaf shows, N-11) or failed (N-64): lift the held spread, no turn.
+  useEffect(() => {
+    if (nrLoadingChapter || readerLoadError) cancelNrChapterTurn()
+  }, [nrLoadingChapter, readerLoadError, cancelNrChapterTurn])
+  // The chapter turned to has arrived: once its pages have settled (the measured map, and the place it opens at:
+  // a continuation's word or the last spread), the held spread turns over it like any other page. The arriving
+  // chapter's own settling stays under the held copies, so none of it shows.
+  useEffect(() => {
+    const pending = nrChapterTurnRef.current
+    if (!pending || pending.chapter !== book.chapterNumber) return
+    const start = performance.now()
+    let frame = 0
+    const tick = () => {
+      if (nrChapterTurnRef.current !== pending) return
+      if (!pagesStableRef.current && performance.now() - start < 1200) { frame = requestAnimationFrame(tick); return }
+      nrChapterTurnRef.current = null
+      setNrTurnHold(null)
+      setPageTurn(current => ({ direction: pending.direction, nonce: (current?.nonce ?? 0) + 1 }))
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [book.chapterNumber, readingPages, readingPageIndex])
   const nrFootNumbers = nr ? {
     mode: readerProgressMode,
     page: chapterProgress.currentPage,
@@ -10221,7 +10269,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           {nrSpreadLeaves && nr && nrHalfTitleNext && !nrSingle && <nr.NrHalfTitle book={nrHalfTitleNext} side="right"
             onPrimer={number => openChapterNotesRef.current('primer', number, 'pill')} onSummary={number => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary')} />}
           {nrSpreadLeaves && nr && nrPartHere && nrOpensPart && nrChapterOneOnRight && !nrSingle && <nr.NrPartTitle part={nrPartHere} bookId={book.bookId || 'bible'} editionKey={readerEditionKey} />}
-          {nrSpreadLeaves && nr && <nr.NrLeafTurn turn={pageTurn} />}
+          {nrSpreadLeaves && nr && <nr.NrLeafTurn turn={pageTurn} hold={nrTurnHold} />}
           {nr && nrFailKind && <nr.NrLoadError kind={nrFailKind} backChapter={book.chapterNumber} ownBook={privateBook}
             libraryHref={privateBook ? USER_BOOKS_SHELF_URL : '/library'}
             onChooseEdition={privateBook ? undefined : () => { setSuperMenuOpen(false); setSuperSheet('mainEdition') }}

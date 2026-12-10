@@ -223,22 +223,32 @@
 
 /* ── The spread (measurements.md "Two-page spread"; "Geometry as formulas of the window") ──────────────────────── */
 
-/* The largest book (owner ruling 9 Dec 2026, owner round 1, item 2): only the top bar and the foot line keep their
-   room. The book is H − 106 high and W − 88 wide (at most 1712 px, so a line stays readable on a very wide window),
-   centred, 9 px under the bar; the page margins at head and foot, the running head and the folio follow the page's
-   height. The title page (.nr-front.is-spread, opening/styles.css) lays its book out by the same formulas, so its
-   leaves stand exactly where the reader's do. */
+/* The largest book (owner ruling 9 Dec 2026, owner round 1, item 2), with room round its board (owner ruling 10 Dec
+   2026, book margins): the board stands 24 px (--tui-space-6) under the bar and the book 64 px (--tui-space-8 +
+   --tui-space-4) from the window's sides, so the board's edge stays clear of the page-turn arrows at the window's edge
+   (6–34 px) at the fullest stacks. Under the board the band to the window's foot looks the same as the room above it
+   (owner, 10 Dec 2026: "the bottom (incl the footer) should have same space as top"): the foot line's 18 px with the
+   top's 24 px of room shared round it, 12 px above and 12 px below, so the band is 42 px and the foot line stands 26
+   px under the pages (board 9 + stack tail 5 + 12). The book is H − 145 high (bar 56 + room 24 + board 9 above, 56
+   below) and W − 128 wide (at most 1712 px, so a line stays readable on a very wide window), centred, 89 px down. The
+   page margins at head and foot, the running head and the folio follow the page's height. The title page
+   (.nr-front.is-spread, opening/styles.css) lays its book out by the same formulas, so its leaves stand exactly where
+   the reader's do. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]),
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread {
-  --nr-book-h: calc(100vh - 106px);
-  --nr-book-w: min(1712px, calc(100vw - 88px));
+  --nr-book-h: calc(100vh - 145px);
+  --nr-book-w: min(1712px, calc(100vw - 128px));
   --nr-book-x: calc((100vw - var(--nr-book-w)) / 2);
-  --nr-book-y: 65px;
-  --nr-page-pad-top: clamp(40px, calc(var(--nr-book-h) * .097), 78px);
-  --nr-page-pad-bottom: clamp(38px, calc(var(--nr-book-h) * .09), 72px);
-  --nr-running-head-y: clamp(18px, calc(var(--nr-book-h) * .05), 40px);
-  --nr-folio-y: clamp(14px, calc(var(--nr-book-h) * .039), 31px);
-  --nr-foot-gap: 21px;
+  --nr-book-y: 89px;
+  /* One more line on every page (owner, 10 Dec 2026: "we shud prolly fit one more line here"): the page's head and
+     foot margins are tighter (were .097 / .09 of the page height, at most 78 / 72 px), and the running head and the
+     folio stand a furniture gap (10–16 px, about one line's leading) from the text block, nearer the page's edge. */
+  --nr-page-pad-top: clamp(36px, calc(var(--nr-book-h) * .077), 66px);
+  --nr-page-pad-bottom: clamp(34px, calc(var(--nr-book-h) * .068), 60px);
+  --nr-page-furniture-gap: clamp(10px, calc(var(--nr-book-h) * .019), 16px);
+  --nr-running-head-y: calc(var(--nr-page-pad-top) - 17px - var(--nr-page-furniture-gap));
+  --nr-folio-y: calc(var(--nr-page-pad-bottom) - 17px - var(--nr-page-furniture-gap));
+  --nr-foot-gap: 26px;
   /* Book text 10 % larger on a window at least 860 px high (the line keeps about its old length). */
   --nr-window-scale: 1;
 }
@@ -348,12 +358,12 @@
   font-variant-numeric: oldstyle-nums;
 }
 
-/* The foot under the book (rule 5.8): 21 px under the book (8.5 px under the board), 18 px high, centred. */
+/* The foot under the book (rule 5.8): 26 px under the pages, 12 px under the board, centred in the 42 px band to the window's foot (owner ruling 10 Dec 2026), 18 px high, centred. */
 [data-new-reader="1"] .nr-foot.is-desktop {
   position: fixed;
   left: 0;
   right: 0;
-  top: calc(var(--nr-book-y, 65px) + var(--nr-book-h, 794px) + var(--nr-foot-gap, 21px));
+  top: calc(var(--nr-book-y, 89px) + var(--nr-book-h, 755px) + var(--nr-foot-gap, 26px));
   z-index: 3;
   height: 18px;
   display: flex;

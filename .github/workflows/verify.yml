@@ -570,6 +570,9 @@ jobs:
       - name: S1 accessibility and speed (A1, A2, A4, A6, A9, A10, V2, V3, V4, V9)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-s1.mjs
+      - name: A page turn into another chapter turns like any other page on the spread (rules 5.3, 5.7)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-chapter-turn.mjs
       - name: The desktop panel shell's joins and one colour (rules 9.2b, 9.2c)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-panel-shell.mjs
