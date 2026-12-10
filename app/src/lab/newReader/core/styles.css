@@ -902,6 +902,11 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 [data-new-reader="1"] .nr-leaf.is-right { clip-path: var(--nr-page-clip-right, none); }
 [data-new-reader="1"] .nr-leaf-inner { position: absolute; }
 [data-new-reader="1"] .nr-leaf-shade { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; }
+/* PROTOTYPE (nr/page-turn-realism): the curled leaf of NrLeafCurl, variants A, B, C. */
+[data-new-reader="1"] .nr-strip-dark,
+[data-new-reader="1"] .nr-strip-light { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; }
+[data-new-reader="1"] .nr-strip-dark { background: #000; }
+[data-new-reader="1"] .nr-strip-light { background: #fffaf0; }
 
 /* ── The desktop panel shell (NrPanelShell; rules 9.2, 9.2b; measurements.md § 2 "The join") ───────────────────── */
 

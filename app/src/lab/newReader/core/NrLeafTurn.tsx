@@ -1,4 +1,5 @@
 import { Component } from 'react'
+import { curlVariant, runCurl } from './NrLeafCurl'
 
 /**
  * The page turn on the spread (spec/MOTION.md M-06; DESIGN-RULES.md 5.7). One turn for every source: key, click,
@@ -151,6 +152,14 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null }> {
     const held = snapshot.old[heldSide]
     const unfolding = copyPage(wrap, heldSide)
     if (!folding || !held || !unfolding) return
+    // PROTOTYPE: the build's main-thread cost, for the variants' measurements (User Timing, read by the probe).
+    performance.mark('nr-turn-build-start')
+    const variant = curlVariant()
+    if (variant) {
+      this.run(runCurl(layer, variant, { folding, held, unfolding, forward }))
+      performance.measure('nr-turn-build', 'nr-turn-build-start')
+      return
+    }
     held.classList.add('is-held')
     folding.style.transformOrigin = forward ? '0 50%' : '100% 50%'
     unfolding.style.transformOrigin = forward ? '100% 50%' : '0 50%'
@@ -174,6 +183,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null }> {
       // The held page stays for the whole turn: an animation of the same length keeps it a part of the motion.
       held.animate([{ opacity: 1 }, { opacity: 1 }], timing),
     ])
+    performance.measure('nr-turn-build', 'nr-turn-build-start')
   }
 
   componentWillUnmount() { this.clear() }
@@ -189,6 +199,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null }> {
     this.running = []
     for (const animation of running) animation.cancel()
     this.layer?.replaceChildren()
+    if (this.layer) { this.layer.style.perspective = ''; this.layer.style.perspectiveOrigin = ''; this.layer.style.contain = '' }
   }
 
   render() {
