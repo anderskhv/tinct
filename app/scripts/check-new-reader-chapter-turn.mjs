@@ -66,8 +66,10 @@ async function watchWhile(page, press) {
       const layer = document.querySelector('.nr-leaf-layer')
       const animations = layer ? layer.getAnimations({ subtree: true }) : []
       const scales = animations.filter(a => a.effect?.target?.classList?.contains('nr-leaf')).map(a => {
+        // A flat leaf folds by scaleX (matrix(sx, …)); the curled leaf (owner ruling 10 Dec 2026, #1026) turns its strips
+        // in perspective (matrix3d(cos θ, …)). Either way the first value is how open the leaf stands, 1 flat to 0 edge-on.
         const m = getComputedStyle(a.effect.target).transform
-        return m === 'none' ? 1 : Number(m.match(/matrix\(([^,]+)/)?.[1] ?? 1)
+        return m === 'none' ? 1 : Math.abs(Number(m.match(/matrix(?:3d)?\(([^,]+)/)?.[1] ?? 1))
       })
       frames.push({
         t: performance.now() - t0, chapter: Number(document.querySelector('[data-testid="lab-root"]')?.dataset.chapter),

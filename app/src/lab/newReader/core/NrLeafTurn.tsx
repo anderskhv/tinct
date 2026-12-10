@@ -1,4 +1,5 @@
 import { Component } from 'react'
+import { runCurl } from './NrLeafCurl'
 
 /**
  * The page turn on the spread (spec/MOTION.md M-06; DESIGN-RULES.md 5.7). One turn for every source: key, click,
@@ -6,13 +7,14 @@ import { Component } from 'react'
  *
  * The new spread is put in place underneath at once (production's own render). This layer, the last child of the page
  * wrap, holds copies of the old pages over it while they turn: getSnapshotBeforeUpdate copies the old spread before
- * React changes it, componentDidUpdate copies the new page that unfolds. Copies are inert and carry no test ids except
- * `nr-text` on their book text (build/COMPARE.md § 5: a copy of book text is book text).
+ * React changes it, componentDidUpdate copies the new page that comes down. Copies are inert and carry no test ids
+ * except `nr-text` on their book text (build/COMPARE.md § 5: a copy of book text is book text).
  *
- * Forward, 600 ms: leaf A (the old right page) folds to the spine over 0–300 ms with its shade darkening; leaf B (the
- * new left page) unfolds from the spine over 300–600 ms, its shade lifting; the old left page is held under leaf B
- * until the end. Backward is the mirror image. Reduced motion: the old spread fades out over 200 ms. E-ink: no motion.
- * Every part is a Web Animation of the same length, so a still can be taken at any share of it (STATE-PAGE.md § 3).
+ * Forward, 620 ms: one leaf, the old right page on its front and the new left page on its back, turns over the spine
+ * with a gentle curl in its paper margins, lifting slowly and settling (NrLeafCurl; owner ruling 10 Dec 2026). The old
+ * left page is held under it until the end. Backward is the mirror image. Reduced motion: the old spread fades out
+ * over 200 ms. E-ink: no motion. Every part is a Web Animation of the same length, so a still can be taken at any
+ * share of it (STATE-PAGE.md § 3).
  *
  * A turn into another chapter is the same turn in two steps (owner, 10 Dec 2026: "when you turn the page to a new
  * chapter in 2 page spread it jumps instead of turning the page"). The next chapter's text arrives a moment after the
@@ -23,9 +25,7 @@ import { Component } from 'react'
  */
 export interface NrTurn { direction: 'next' | 'previous'; nonce: number }
 
-const TURN_MS = 600
 const FADE_MS = 200
-const TURN_EASE = 'cubic-bezier(.45,0,.55,1)'
 /** The longest a held spread waits for its chapter (the reader gives up waiting for the chapter to settle after 1200 ms). */
 const HOLD_MS = 2000
 
@@ -116,9 +116,7 @@ function copyPage(wrap: HTMLElement, side: Side): HTMLElement | null {
     const middle = box.left + box.width / 2
     if (box.width > 0 && middle >= pageBox.left && middle <= pageBox.right) inner.append(quiet(title.cloneNode(true) as HTMLElement))
   }
-  const shade = document.createElement('div')
-  shade.className = 'nr-leaf-shade'
-  leaf.append(inner, shade)
+  leaf.append(inner)
   return leaf
 }
 
@@ -188,36 +186,14 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
       return
     }
     const forward = snapshot.direction === 'next'
-    // Forward: the old right page folds (A), the new left page unfolds (B), the old left page is held. Backward: mirrored.
+    // Forward: the old right page turns over, the new left page is its back, the old left page is held. Backward: mirrored.
     const foldSide: Side = forward ? 'right' : 'left'
     const heldSide: Side = forward ? 'left' : 'right'
     const folding = snapshot.old[foldSide]
     const held = snapshot.old[heldSide]
     const unfolding = copyPage(wrap, heldSide)
     if (!folding || !held || !unfolding) return
-    held.classList.add('is-held')
-    folding.style.transformOrigin = forward ? '0 50%' : '100% 50%'
-    unfolding.style.transformOrigin = forward ? '100% 50%' : '0 50%'
-    const foldShade = folding.querySelector<HTMLElement>('.nr-leaf-shade')!
-    const unfoldShade = unfolding.querySelector<HTMLElement>('.nr-leaf-shade')!
-    foldShade.style.background = `linear-gradient(${forward ? 90 : 270}deg, rgba(0,0,0,.35), rgba(0,0,0,.12))`
-    unfoldShade.style.background = `linear-gradient(${forward ? 270 : 90}deg, rgba(0,0,0,.35), rgba(0,0,0,.10))`
-    // Leaf B before leaf A: while one turns the other has no width, so neither covers the other, and the leaves'
-    // text keeps the frame's order (the held page, then leaf B: F023's fourth text region).
-    layer.append(held, unfolding, folding)
-    const timing: KeyframeAnimationOptions = { duration: TURN_MS, fill: 'both' }
-    this.run([
-      folding.animate([
-        { transform: 'scaleX(1)', offset: 0, easing: TURN_EASE }, { transform: 'scaleX(0)', offset: 0.5 }, { transform: 'scaleX(0)', offset: 1 },
-      ], timing),
-      foldShade.animate([{ opacity: 0, offset: 0, easing: TURN_EASE }, { opacity: 1, offset: 0.5 }, { opacity: 1, offset: 1 }], timing),
-      unfolding.animate([
-        { transform: 'scaleX(0)', offset: 0 }, { transform: 'scaleX(0)', offset: 0.5, easing: TURN_EASE }, { transform: 'scaleX(1)', offset: 1 },
-      ], timing),
-      unfoldShade.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.5, easing: TURN_EASE }, { opacity: 0, offset: 1 }], timing),
-      // The held page stays for the whole turn: an animation of the same length keeps it a part of the motion.
-      held.animate([{ opacity: 1 }, { opacity: 1 }], timing),
-    ])
+    this.run(runCurl(layer, { folding, held, unfolding, forward }))
   }
 
   componentWillUnmount() { this.clear() }
@@ -236,6 +212,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     this.heldTimer = null
     this.held = null
     this.layer?.replaceChildren()
+    if (this.layer) { this.layer.style.perspective = ''; this.layer.style.perspectiveOrigin = ''; this.layer.style.contain = '' }
   }
 
   render() {
