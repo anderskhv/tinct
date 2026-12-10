@@ -144,8 +144,11 @@ export default defineConfig(({ mode, command }) => {
             ? 'lab/sign-in-runtime.js'
             : chunk.name === 'libraryTwoAssistant'
                 ? 'lab/library-2-assistant.js'
+              // Named by content, so the reader's bundle imports it from a file kept a year instead of revalidating a
+              // fixed name on every load (10 Dec 2026); the library's catalogue.js is told its name after the build
+              // (scripts/stamp-library-bridge-preloads.cjs stampNativeBooks).
               : chunk.name === 'nativeBooks'
-                ? 'lab/native-books.js'
+                ? 'assets/native-books-[hash].js'
               : chunk.name === 'libraryTwoReading'
                 ? 'lab/library-2-reading.js'
               : chunk.name === 'libraryAdd'

@@ -25,6 +25,6 @@ describe('the opening cover', () => {
     expect(paintedCoverAt('candide', 960)).toBeNull()
     const sources = coverSources('candide', labCoverArt('candide'))
     expect(sources).toEqual([{ src: coverArtSrc('candide'), width: 540 }, { src: coverArtSrc('candide', { twoX: true }), width: 1080 }])
-    expect(sources.find((source: { width: number }) => source.width >= 960)?.src).toBe('/covers/v2/candide@2x.webp?v=' + COVER_ART_TAG)
+    expect(sources.find((source: { width: number }) => source.width >= 960)?.src).toBe('/covers/v2/candide%402x.webp?v=' + COVER_ART_TAG)
   })
 })

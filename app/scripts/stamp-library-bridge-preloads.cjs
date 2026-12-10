@@ -78,6 +78,21 @@ function stampOpeningScript(appSource, assetNames) {
   return appSource.replace(OPENING_MARKER, JSON.stringify(`/assets/${found[0]}`))
 }
 
+const NATIVE_BOOKS_MARKER = "/*__NATIVE_BOOKS__*/'/lab/native-books.js'"
+const NATIVE_BOOKS_SCRIPT = /^native-books-[\w-]{8}\.js$/
+
+/**
+ * The library's catalogue.js learns the native app's book module by name: it is built content-hashed
+ * (vite.config.ts), so the reader's bundle, which imports it, keeps it a year instead of revalidating a fixed name on
+ * every load (10 Dec 2026). The library imports it only inside the native app.
+ */
+function stampNativeBooks(catalogueSource, assetNames) {
+  if (!catalogueSource.includes(NATIVE_BOOKS_MARKER)) throw new Error('library_2/catalogue.js has no native-books marker')
+  const found = assetNames.filter(name => NATIVE_BOOKS_SCRIPT.test(name))
+  if (found.length !== 1) throw new Error(`Expected one native-books module in dist/assets, found ${found.length}`)
+  return catalogueSource.replace(NATIVE_BOOKS_MARKER, JSON.stringify(`/assets/${found[0]}`))
+}
+
 function main() {
   const dist = path.resolve(__dirname, '..', 'dist')
   const read = url => {
@@ -92,8 +107,11 @@ function main() {
   const appPath = path.join(dist, 'lab', 'library_2', 'app.js')
   fs.writeFileSync(appPath, stampOpeningScript(fs.readFileSync(appPath, 'utf8'), fs.readdirSync(path.join(dist, 'assets'))))
   console.log('Stamped the reader\'s opening script into lab/library_2/app.js')
+  const cataloguePath = path.join(dist, 'lab', 'library_2', 'catalogue.js')
+  fs.writeFileSync(cataloguePath, stampNativeBooks(fs.readFileSync(cataloguePath, 'utf8'), fs.readdirSync(path.join(dist, 'assets'))))
+  console.log('Stamped the native books module into lab/library_2/catalogue.js')
 }
 
-module.exports = { BRIDGE_URL, MARKER, OPENING_MARKER, staticImports, bridgeDependencies, stampBoot, stampOpeningScript }
+module.exports = { BRIDGE_URL, MARKER, OPENING_MARKER, NATIVE_BOOKS_MARKER, staticImports, bridgeDependencies, stampBoot, stampOpeningScript, stampNativeBooks }
 
 if (require.main === module) main()
