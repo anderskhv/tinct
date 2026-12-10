@@ -3,7 +3,7 @@
  * cut, the roman folios and the front matter's leaves, the quiet lines' priority and The End's figures.
  */
 import { describe, expect, it } from 'vitest'
-import { difficultyDots, difficultyFilled, endDate, endFigures, frontEndsOnLeft, frontPhonePage, frontSpread, frontSpreadCount, openingLine, pickNotice, romanFolio } from './frontMatter'
+import { difficultyDots, difficultyFilled, endDate, endFigures, frontPhonePage, frontSpread, frontSpreadCount, openingLine, pickNotice, romanFolio } from './frontMatter'
 import { displaySubtitle } from '../displayTitles'
 import { NR_COPY_S6 } from '../../../i18n/newReaderCopy/s6'
 import type { LabHighlight } from '../../labHighlights'
@@ -49,18 +49,19 @@ describe('the front matter\'s leaves', () => {
   it('prints roman folios', () => {
     expect(['i', 'ii', 'iii', 'iv', 'ix', 'x', 'xiv'].map((_, i) => romanFolio([1, 2, 3, 4, 9, 10, 14][i]))).toEqual(['i', 'ii', 'iii', 'iv', 'ix', 'x', 'xiv'])
   })
-  it('sets the cover facing the title page (iii), then two columns a spread with the running head', () => {
-    expect(frontSpread(0)).toEqual({ left: { column: null, folio: '', runningHead: false }, right: { column: 0, folio: 'iii', runningHead: false } })
-    expect(frontSpread(1)).toEqual({ left: { column: 1, folio: 'iv', runningHead: true }, right: { column: 2, folio: 'v', runningHead: true } })
+  it('sets the introduction two columns a spread after the title page (iii), with the running head (owner ruling, item 11)', () => {
+    expect(frontSpread(0)).toEqual({ left: { column: 0, folio: 'iv', runningHead: true }, right: { column: 1, folio: 'v', runningHead: true } })
+    expect(frontSpread(1)).toEqual({ left: { column: 2, folio: 'vi', runningHead: true }, right: { column: 3, folio: 'vii', runningHead: true } })
+    // A layout with no landing spread (the margin reader, Compare): the title page is the first leaf, iii.
+    expect(frontSpread(0, true)).toEqual({ left: { column: 0, folio: 'iii', runningHead: false }, right: { column: 1, folio: 'iv', runningHead: true } })
     expect(frontPhonePage(0).folio).toBe('i')
     expect(frontPhonePage(3).folio).toBe('iv')
   })
-  it('knows when the introduction ends on a left-hand page (rule 5.3)', () => {
+  it('counts the introduction\'s spreads, two columns each', () => {
+    expect(frontSpreadCount(0)).toBe(1)
     expect(frontSpreadCount(1)).toBe(1)
-    expect(frontSpreadCount(4)).toBe(3)
-    expect(frontEndsOnLeft(4)).toBe(true)
-    expect(frontEndsOnLeft(5)).toBe(false)
-    expect(frontEndsOnLeft(1)).toBe(false)
+    expect(frontSpreadCount(4)).toBe(2)
+    expect(frontSpreadCount(5)).toBe(3)
   })
 })
 

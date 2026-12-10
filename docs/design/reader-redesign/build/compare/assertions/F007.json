@@ -111,8 +111,8 @@
    }
   },
   {
-   "name": "still in the title page sequence (rule 15.3)",
-   "selector": "[data-testid=\"nr-title-page\"]"
+   "name": "the introduction's first spread, one page turn back from the landing (rule 15.2, owner ruling 9 Dec 2026, item 11)",
+   "selector": "[data-testid=\"nr-intro-flow\"]"
   },
   {
    "name": "no top bar on the title page (rule 15.2)",
@@ -159,7 +159,7 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "y": 274.7,
+    "y": 620.4,
     "height": 18
    }
   },
@@ -173,7 +173,7 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "y": 415.2,
+    "y": 130.0,
     "height": 18
    }
   }

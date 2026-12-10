@@ -4232,6 +4232,13 @@
     "Opening motion still. `progress` is a placeholder: the board picture shows several stills side by side. Compare by eye against ../spec/MOTION.md M-01.",
     "Address: /library -> /reader?book=moby-dick.",
     "Starts on the library page; the motion runs from the cover to the open book."
+   ],
+   "errata": [
+    {
+     "shows": "The first opening as the book coming forward with a frontispiece cover, and the phone's cover filling the screen",
+     "build": "The cover lifts into the closed book and opens in place (owner ruling 9 Dec 2026 (owner round 1), item 11, option A); timings in MOTION M-01, M-02",
+     "rule": "rule 15.1, 15.1a"
+    }
    ]
   },
   {
@@ -4337,7 +4344,14 @@
     },
     "firstOpening": true,
     "primaryEdition": "modern-en"
-   }
+   },
+   "errata": [
+    {
+     "shows": "The title page on the right-hand page facing the cover on the left",
+     "build": "The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back",
+     "rule": "rule 15.2, 15.3, 5.3"
+    }
+   ]
   },
   {
    "id": "F003",
@@ -4408,6 +4422,13 @@
     "Opening motion still. `progress` is a placeholder: the board picture shows several stills side by side. Compare by eye against ../spec/MOTION.md M-02.",
     "Address: /library -> /reader?book=moby-dick.",
     "Starts on the library page; the motion runs from the cover to the open book."
+   ],
+   "errata": [
+    {
+     "shows": "The first opening as the book coming forward with a frontispiece cover, and the phone's cover filling the screen",
+     "build": "The cover lifts into the closed book and opens in place (owner ruling 9 Dec 2026 (owner round 1), item 11, option A); timings in MOTION M-01, M-02",
+     "rule": "rule 15.1, 15.1a"
+    }
    ]
   },
   {
@@ -4500,9 +4521,20 @@
      "steps": [
       {
        "do": "wait",
+       "for": "[data-testid=\"nr-chapter-head\"]"
+      },
+      {
+       "do": "key",
+       "key": "ArrowLeft"
+      },
+      {
+       "do": "wait",
        "for": "[data-testid=\"nr-title-page\"]"
       }
-     ]
+     ],
+     "place": {
+      "front": "last"
+     }
     }
    },
    "component_state": {
@@ -4511,7 +4543,14 @@
     },
     "firstOpening": true,
     "primaryEdition": "modern-en"
-   }
+   },
+   "errata": [
+    {
+     "shows": "The phone opening onto the title page",
+     "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
+     "rule": "rule 15.2"
+    }
+   ]
   },
   {
    "id": "F005",
@@ -4613,7 +4652,14 @@
      "page": "title"
     },
     "primaryEdition": "modern-en"
-   }
+   },
+   "errata": [
+    {
+     "shows": "The title page on the right-hand page facing the cover on the left",
+     "build": "The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back",
+     "rule": "rule 15.2, 15.3, 5.3"
+    }
+   ]
   },
   {
    "id": "F006",
@@ -4723,7 +4769,14 @@
     },
     "primaryEdition": "modern-en",
     "hoverEdition": "original-en"
-   }
+   },
+   "errata": [
+    {
+     "shows": "The title page on the right-hand page facing the cover on the left",
+     "build": "The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back",
+     "rule": "rule 15.2, 15.3, 5.3"
+    }
+   ]
   },
   {
    "id": "F007",
@@ -4814,7 +4867,7 @@
       },
       {
        "do": "key",
-       "key": "ArrowRight"
+       "key": "ArrowLeft"
       }
      ]
     }
@@ -4828,6 +4881,13 @@
    "fixture_notes": [
     "A first opening: the book starts on the title page, and one page turn forward brings the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.",
     "Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it."
+   ],
+   "errata": [
+    {
+     "shows": "The introduction's first spread reached by a turn forward from the title page",
+     "build": "Reached by a turn back from the landing; the author block and the introduction two columns a spread, with the running head on both pages",
+     "rule": "rule 15.2, 15.3"
+    }
    ]
   },
   {
@@ -4923,6 +4983,11 @@
     "The picture holds only when the introduction ends on a right-hand page, so that chapter 1 has a blank left page before it (`../states/NEW-BEHAVIOUR.md` N-48). When the built introduction ends on a left-hand page, chapter 1 faces its last lines and the frame shows that."
    ],
    "errata": [
+    {
+     "shows": "Chapter 1 facing the introduction's last leaf",
+     "build": "Chapter 1 faces the title page; the introduction never faces chapter 1",
+     "rule": "rule 5.3, 15.2"
+    },
     {
      "shows": "The left page before chapter 1 carries the running head \"INTRODUCTION\" and the folio \"x\"",
      "build": "When the introduction ends on a right-hand page, the page facing chapter 1 is blank: no running head, no folio. When it ends on a left-hand page, chapter 1 faces the introduction's last page and no blank page is added. The ← stays in its corner. Which case the build gives depends on its pagination, so the frame is `structural`",
@@ -5021,9 +5086,20 @@
      "steps": [
       {
        "do": "wait",
+       "for": "[data-testid=\"nr-chapter-head\"]"
+      },
+      {
+       "do": "key",
+       "key": "ArrowLeft"
+      },
+      {
+       "do": "wait",
        "for": "[data-testid=\"nr-title-page\"]"
       }
-     ]
+     ],
+     "place": {
+      "front": "last"
+     }
     }
    },
    "component_state": {
@@ -5031,7 +5107,14 @@
      "page": "title"
     },
     "primaryEdition": "modern-en"
-   }
+   },
+   "errata": [
+    {
+     "shows": "The phone opening onto the title page",
+     "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
+     "rule": "rule 15.2"
+    }
+   ]
   },
   {
    "id": "F010",
@@ -5104,13 +5187,24 @@
      "steps": [
       {
        "do": "wait",
+       "for": "[data-testid=\"nr-chapter-head\"]"
+      },
+      {
+       "do": "key",
+       "key": "ArrowLeft"
+      },
+      {
+       "do": "wait",
        "for": "[data-testid=\"nr-title-page\"]"
       },
       {
        "do": "key",
        "key": "ArrowRight"
       }
-     ]
+     ],
+     "place": {
+      "front": "last"
+     }
     }
    },
    "component_state": {
@@ -5122,6 +5216,13 @@
    "fixture_notes": [
     "A first opening: the book starts on the title page, and one page turn forward brings the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.",
     "Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it."
+   ],
+   "errata": [
+    {
+     "shows": "The phone opening onto the title page",
+     "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
+     "rule": "rule 15.2"
+    }
    ]
   },
   {
@@ -5194,6 +5295,14 @@
      "steps": [
       {
        "do": "wait",
+       "for": "[data-testid=\"nr-chapter-head\"]"
+      },
+      {
+       "do": "key",
+       "key": "ArrowLeft"
+      },
+      {
+       "do": "wait",
        "for": "[data-testid=\"nr-title-page\"]"
       },
       {
@@ -5204,7 +5313,10 @@
        "do": "key",
        "key": "ArrowRight"
       }
-     ]
+     ],
+     "place": {
+      "front": "last"
+     }
     }
    },
    "component_state": {
@@ -5216,6 +5328,13 @@
    "fixture_notes": [
     "A first opening: the book starts on the title page, and two page turns forward bring the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.",
     "Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it."
+   ],
+   "errata": [
+    {
+     "shows": "The phone opening onto the title page",
+     "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
+     "rule": "rule 15.2"
+    }
    ]
   },
   {
@@ -5284,6 +5403,14 @@
      "steps": [
       {
        "do": "wait",
+       "for": "[data-testid=\"nr-chapter-head\"]"
+      },
+      {
+       "do": "key",
+       "key": "ArrowLeft"
+      },
+      {
+       "do": "wait",
        "for": "[data-testid=\"nr-title-page\"]"
       },
       {
@@ -5298,7 +5425,10 @@
        "do": "key",
        "key": "ArrowRight"
       }
-     ]
+     ],
+     "place": {
+      "front": "last"
+     }
     }
    },
    "component_state": {
@@ -5310,6 +5440,13 @@
    "fixture_notes": [
     "A first opening: the book starts on the title page, and three page turns forward bring the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.",
     "Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it."
+   ],
+   "errata": [
+    {
+     "shows": "The phone opening onto the title page",
+     "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
+     "rule": "rule 15.2"
+    }
    ]
   },
   {
@@ -5416,7 +5553,14 @@
     },
     "selectionActions": "used",
     "bookPrimer": true
-   }
+   },
+   "errata": [
+    {
+     "shows": "The title page on the right-hand page facing the cover on the left",
+     "build": "The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back",
+     "rule": "rule 15.2, 15.3, 5.3"
+    }
+   ]
   },
   {
    "id": "F014",
@@ -5516,7 +5660,14 @@
      "page": "title"
     },
     "signedIn": false
-   }
+   },
+   "errata": [
+    {
+     "shows": "The title page on the right-hand page facing the cover on the left",
+     "build": "The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back",
+     "rule": "rule 15.2, 15.3, 5.3"
+    }
+   ]
   },
   {
    "id": "F015",
@@ -5605,9 +5756,20 @@
      "steps": [
       {
        "do": "wait",
+       "for": "[data-testid=\"nr-chapter-head\"]"
+      },
+      {
+       "do": "key",
+       "key": "ArrowLeft"
+      },
+      {
+       "do": "wait",
        "for": "[data-testid=\"nr-title-page\"]"
       }
-     ]
+     ],
+     "place": {
+      "front": "last"
+     }
     }
    },
    "component_state": {
@@ -5615,7 +5777,14 @@
      "page": "title"
     },
     "signedIn": false
-   }
+   },
+   "errata": [
+    {
+     "shows": "The phone opening onto the title page",
+     "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
+     "rule": "rule 15.2"
+    }
+   ]
   },
   {
    "id": "F016",
@@ -5710,9 +5879,20 @@
      "steps": [
       {
        "do": "wait",
+       "for": "[data-testid=\"nr-chapter-head\"]"
+      },
+      {
+       "do": "key",
+       "key": "ArrowLeft"
+      },
+      {
+       "do": "wait",
        "for": "[data-testid=\"nr-title-page\"]"
       }
-     ]
+     ],
+     "place": {
+      "front": "last"
+     }
     }
    },
    "component_state": {
@@ -5724,6 +5904,13 @@
    },
    "fixture_notes": [
     "The book's text is not stored on the device and the device is offline: the edition file request fails."
+   ],
+   "errata": [
+    {
+     "shows": "The phone opening onto the title page",
+     "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
+     "rule": "rule 15.2"
+    }
    ]
   },
   {
@@ -45949,6 +46136,11 @@
     "The book's text is not stored on the device and the device is offline: the edition file request fails."
    ],
    "errata": [
+    {
+     "shows": "The title page on the right-hand page facing the cover on the left",
+     "build": "The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back",
+     "rule": "rule 15.2, 15.3, 5.3"
+    },
     {
      "shows": "The lit header \"Moby-Dick · Title page ∨ ▶ Aa t\" and the foot \"Title page\" on the offline title page",
      "build": "No header and no foot on the title page. The quiet ← stays in the page's corner",

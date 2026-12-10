@@ -389,6 +389,9 @@ function route(fx) {
   const parse = sel => { const p = [...String(sel).matchAll(/\[([a-z-]+)="([^"]*)"\]/g)]; const a = {}; for (const [, k, v] of p.slice(1)) a[k.replace(/^data-/, '')] = v; return { id: p[0] ? p[0][2] : '', a } }
   const open = new Set(['reader'])                       // what is on the screen
   const firstOpening = !('place' in st) && steps[0] && /nr-title-page/.test(steps[0].for || '')
+  // A first opening at its landing (place.front): the title page and introduction are one page turn back from chapter 1's
+  // first page (owner ruling 9 Dec 2026, item 11), so they are on the screen once a step turns back.
+  const landing = isObj(st.place) && 'front' in st.place
   if (firstOpening) open.add('front')
   if (st.link && st.link.scene) { open.add('card'); open.add('card:' + st.link.scene); open.add('sent:' + st.link.scene) }
   let cardsMade = 0                                      // cards and notes the steps made: each may add a margin number
@@ -396,6 +399,7 @@ function route(fx) {
   const PANEL_OPENER = { notes: 'tab:notes', search: 'search-icon', advanced: 'aa-row:advanced', font: 'aa-row:font', 'main-version': 'settings-row:main-version', share: 'more-row:share-image' }
   steps.forEach((step, i) => {
     const sel = step.target || step.for
+    if (landing && step.do === 'key' && /^(ArrowLeft|PageUp|k)$/.test(step.key || '')) open.add('front')
     const t = sel ? parse(sel) : null
     if (t && !(step.do === 'wait' && step.gone)) {
       const { id, a } = t

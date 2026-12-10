@@ -47,10 +47,26 @@
 /* While the title pages are in front, the chapter behind them is laid out but not shown, and its page buttons rest. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="open"] :is(.lab-page-wrap, .lab-page-turn, .lab-bottom-chrome),
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="open"] .lab-page-wrap * { visibility: hidden !important; }
-/* Chapter 1 facing the introduction's last leaf: only that leaf stands over the reader's blank left page. */
+/* The landing (owner ruling 9 Dec 2026, item 11): the title page on chapter 1's blank left page, with no cover. Only that
+   leaf stands over the reader; the page turns and clicks are the reader's own, the pills and links answer. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-facing { background: none; pointer-events: none; z-index: 3; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-facing::before { display: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="tail"] .nr-front.is-facing .nr-front-book { top: var(--nr-book-y); }
+/* Centred on the left page, a little above the middle (the prototype's title page: padding 40 px at the foot). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing .nr-front-title {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 var(--nr-margin-outer) 40px;
+  box-sizing: border-box;
+  font: 400 calc(var(--nr-text-spread-size) * var(--nr-window-scale, 1)) / 1.5 var(--nr-font-book);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing :is(button, a) { pointer-events: auto; }
 
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-book {
   position: absolute;
@@ -92,26 +108,6 @@
   -webkit-hyphens: auto;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-leaf { z-index: 0; }
-
-/* The cover in a 1 px paper frame (measurements.md: 390 × 585, rings 1 px, 10 px paper, 1 px). */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-cover {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 40px 20px;
-}
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-cover img {
-  display: block;
-  /* 390 × 585 (measurements.md, "Title page cover"); only a window too short for it (under about 805 px) draws it
-     smaller, keeping its shape, so it never leaves the book. */
-  height: min(585px, calc(100vh - 220px));
-  width: auto;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
-  box-shadow: 0 0 0 1px var(--nr-front-ring), 0 0 0 10px var(--nr-paper), 0 0 0 11px var(--nr-front-ring);
-}
 
 /* The quiet ← in the page's corner (rule 15.2; measurements.md "Back arrow on the title page"). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-title-back {
@@ -505,3 +501,106 @@
   [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] :is([data-testid="nr-text"], .lab-book-columns) { transition: none; }
 }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-notice { animation: none; }
+
+/* ── The book opening over the reader (newReader/opening/openingRun.ts; MOTION.md M-01, M-02) ───────────────────────── */
+
+/* While the opening's overlay is up (<html data-nr-book-opening>), the reader underneath is drawn once and finished: the
+   deep shadows' fade-in would play unseen under the closed book and be caught mid-way by the swing. (Its first fade does
+   not play at all under the opening: LabApp `nrOpenedByMotion`.) */
+[data-new-reader="1"][data-nr-book-opening] .lab[data-new-reader="1"] .nr-book::after { transition: none; }
+
+/* (c) settle: the open book fades in and rises 10 px, 360 ms (a load over 1.5 s, a cover that cannot open truly; from
+   the opening's overlay on <html>), and the same for a book opened at its start with no opening (a direct link, an own
+   book; data-nr-arrive on the reader's root, LabApp). Opacity and transform only. */
+@keyframes nr-settle {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+[data-new-reader="1"][data-nr-arrive="settle"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .nr-front.is-landing, .nr-front.is-sheet, .nr-title-back),
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-arrive="settle"] .lab-page-wrap.is-first-reveal[data-nr-surface] {
+  animation: nr-settle 360ms cubic-bezier(.2,.8,.25,1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"][data-nr-arrive="settle"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .nr-front.is-landing, .nr-front.is-sheet, .nr-title-back),
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-arrive="settle"] .lab-page-wrap.is-first-reveal[data-nr-surface] { animation: none; }
+}
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .nr-front.is-landing, .nr-front.is-sheet, .nr-title-back) { animation: none; }
+
+/* ── The front matter in the margin reader and Compare (owner ruling 10 Dec 2026 on item 11: "the margin reader should
+   open the margin reader not the two page spread - and show it as two 'pages'", two pages one under the other) ──────
+   The reader's own layout: its bar above (not hidden), its room, and the front matter on the margin reader's sheet
+   (core/styles.css "The margin reader": the same left edge, width, cloth along the spine and the top, room between
+   sheets): the title page's sheet first, as tall as the window shows, and the next page's under it, scrolling. */
+/* Compare has no sheet geometry of its own: it takes the margin reader's (a phone held sideways keeps its own). */
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-front.is-sheet {
+  --nr-notes-col: clamp(240px, calc(300px - (1440px - 100vw)), 300px);
+  --nr-sheet-left: clamp(64px, calc(100vw * 104 / 1440), 112px);
+  --nr-sheet-width: min(984px, calc(100vw - var(--nr-sheet-left) - 30px - var(--nr-notes-col) - 22px));
+  --nr-sheet-side: calc((var(--nr-sheet-width) - var(--nr-measure)) / 2);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-sheet {
+  inset: var(--nr-header-h) 0 14px 0;
+  z-index: 40;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background: none;
+  font: 400 calc(var(--nr-text-margin-size) * var(--nr-scale, 1)) / 1.5 var(--nr-font-book);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 30px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 30px), transparent 100%);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-sheet::-webkit-scrollbar { display: none; }
+/* Compare has no margin room of its own: while its front matter is in front, the room is the margin reader's. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="open"]:has(> .nr-front.is-sheet) { background: var(--nr-room-margin); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-sheets {
+  width: var(--nr-sheet-width);
+  margin: 0 0 0 var(--nr-sheet-left);
+  padding: var(--nr-sheet-top-gap) 0 0;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-sheet {
+  position: relative;
+  z-index: 0;
+  box-sizing: border-box;
+  padding: var(--nr-sheet-pad-top) var(--nr-sheet-side) var(--nr-sheet-pad-bottom);
+  margin: 0 0 var(--nr-sheet-gap);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-sheet::before,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-sheet::before {
+  top: -5px;
+  left: -6px;
+  border-radius: 3px 0 0 0;
+  background: linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-sheet::after {
+  background: var(--nr-sheet-spine), var(--nr-paper);
+  box-shadow: 0 0 0 1px rgba(32,26,19,.08);
+}
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-front-sheet::before { background: #000; top: -1px; left: -1px; }
+/* The title page fills the sheet the window shows (where the cover lay), its block a little above the middle. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-sheet.is-title {
+  min-height: calc(100vh - var(--nr-header-h) - var(--nr-sheet-top-gap) - 14px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 40px;
+  padding-bottom: 80px;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-sheet .nr-front-flow { max-width: var(--nr-measure); margin: 0 auto; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-sheet.is-next .nr-author { margin-top: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-sheet.is-next .nr-intro-p + .nr-intro-p { margin-top: .6em; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-sheet-folio {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  text-align: center;
+  font: 400 13px var(--nr-font-book);
+  color: var(--nr-meta);
+}
