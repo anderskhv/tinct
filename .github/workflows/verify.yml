@@ -619,6 +619,9 @@ jobs:
       - name: S4 a typed Ask lands in the margin (F103; spread, margin reader)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-ask-margin.mjs
+      - name: Own books' whole-book primer (EPUB, pasted text, PDF; made through the stubbed primer route, kept, reopened)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-own-book-primer.mjs
       - name: S4 chat and Talk keep the place (C1-C4; spread, margin reader, phone)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-chat-talk-place.mjs

@@ -6759,6 +6759,7 @@ Caption on the board: Read chapters ticked
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Contents | production | app/src/lab/LabContentsV2.tsx:401-427 (tab) |
 | Notes & highlights | new | Production calls the view "Highlights & notes" (LabContentsV2.tsx:429) and the phone list "Notebook". The design's tab name wins; the word "Notebook" leaves the UI. |
+| 2 highlights | new | The name a screen reader hears for a chapter row's highlight count (the marker stroke and its figure; DESIGN-RULES 10.1, owner ruling 10 Dec 2026); "{n} highlights" in newReaderCopy s2.ts nr.contents.highlightCount. |
 
 **Sample text.**
 - Moby-Dick

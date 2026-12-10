@@ -150,7 +150,7 @@ import { LabFigureCard } from './LabFigure'
 import { figureReadingText, type LabFigure } from './labFigures'
 import { figureImageBlock } from './labFigureImage'
 import { LabShareSheet, type LabShareTarget } from './LabShareSheet'
-import type { OwnChapterNotesSource } from './userBook/ownChapterNotes'
+import { OWN_BOOK_PRIMER_CHAPTER, type OwnChapterNotesSource } from './userBook/ownChapterNotes'
 import { LabChapterNotesSheet } from './LabChapterNotesSheet'
 import { CHAPTER_SUMMARY_KIND, chapterNotesText, chapterNotesTitle, saveExplanation, storedChapterNotes } from './labChapterNotes'
 import type { ChapterNotesBeat, ChapterNotesKind, ChapterNotesRequest } from '../chapterNotes'
@@ -6817,7 +6817,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const continueChapterNotes = useCallback((mode: 'chat' | 'talk', title: string, beats: ChapterNotesBeat[] | null) => {
     const notes = chapterNotes
     setChapterNotes(null)
-    if (notes && beats) ask.keepExplanation(title, chapterNotesText(title, beats), Math.max(0, placeRef.current.paragraphIndex), { bookId: notes.request.bookId, chapterNumber: notes.request.chapterNumber })
+    if (notes && beats) ask.keepExplanation(title, chapterNotesText(title, beats), Math.max(0, placeRef.current.paragraphIndex), { bookId: notes.request.bookId, chapterNumber: notes.request.chapterNumber || book.chapterNumber })
     if (mode === 'chat') handleChat()
     else { ask.primeVoice(); requestAnimationFrame(() => handleTalk()) }
   }, [ask, chapterNotes, handleChat, handleTalk])
@@ -7494,6 +7494,32 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const id = `mc_book_${kind}_${book.bookId || 'bible'}`
     setDesktopOpenId(id); setDesktopContinuationId(id)
   }
+  // The new reader's whole-book links (the title page, The End, an own book's first chapter): the margin reader keeps
+  // the whole book's cards in its margin; every other layout (the spread, Compare, the phone) opens them over the
+  // page as the start actions do. The spread had opened margin cards it never draws, so nothing opened there.
+  const nrOpenBookCard = (kind: 'primer' | 'summary') => (continuousReader && !showPhoneChrome ? openDesktopBookCard : openBookAction)(kind)
+  const nrOpenBookCardRef = useRef(nrOpenBookCard)
+  nrOpenBookCardRef.current = nrOpenBookCard
+  // An own book's whole-book Primer in the new reader (Anders, 10 Dec 2026: "book-level primers are missing from your
+  // own books"). A library book's is its authored introduction (LabBookPrimerSheet); an own book's is made as its
+  // chapters' primers are (userBook/ownChapterNotes.ts): from this device's text, every chapter of it, with no book id,
+  // shown in the same card and kept on this device under the same key as chapter "0" (labChapterNotes.ts).
+  const ownWholeBookChapters = nr && privateBook && userBook && userBook.edition.chapters.filter(chapter => chapter.paragraphs.length > 0).length >= 2
+    ? userBook.edition.chapters : null
+  const openOwnBookPrimer = () => {
+    if (!ownWholeBookChapters || initialResolving || book.chaptersProvisional) return
+    const bookTitle = book.bookTitle || 'Your book'
+    dictation.stop()
+    setSuperMenuOpen(false); setBookAction(null)
+    setChapterNotes({
+      title: chapterNotesTitle('primer', bookTitle),
+      request: { bookId: book.bookId || 'bible', editionKey: readerEditionKey, chapterNumber: OWN_BOOK_PRIMER_CHAPTER, kind: 'primer', bookTitle: book.bookTitle },
+      own: { bookTitle, bookAuthor: book.bookAuthor || '', chapterNumber: OWN_BOOK_PRIMER_CHAPTER, chapterTitle: bookTitle, paragraphs: [],
+        book: ownWholeBookChapters.map(chapter => ({ number: chapter.number, title: chapter.title, paragraphs: chapter.paragraphs })) },
+    })
+  }
+  const openOwnBookPrimerRef = useRef(openOwnBookPrimer)
+  openOwnBookPrimerRef.current = openOwnBookPrimer
   const openReadingAngle = () => { closePhoneCard(); setChapterNotes(null); setBookAction(null); setSuperSheet(null); openAiSettings(true) }
   const openReadingAngleRef = useRef(openReadingAngle)
   openReadingAngleRef.current = openReadingAngle
@@ -8779,9 +8805,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!anchor) {
       const onScreen = (selector: string) => [...document.querySelectorAll(selector)].find(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight }) ?? null
       const head = `[data-testid="nr-chapter-head"][data-chapter="${card.chapterNumber}"]`
-      const link = card.at === 'end' ? '[data-testid="nr-chapter-end-summary"]' : `${head} [data-testid="nr-primer-line-${card.kind}"]`
+      // An own book's whole-book Primer hangs on its line above the first chapter's head (NrOwnWholeBook).
+      const whole = privateBook && card.chapterNumber === OWN_BOOK_PRIMER_CHAPTER ? '[data-testid="nr-whole-book-line"]' : null
+      const link = whole ? `${whole} [data-testid="nr-primer-line-${card.kind}"]`
+        : card.at === 'end' ? '[data-testid="nr-chapter-end-summary"]' : `${head} [data-testid="nr-primer-line"] [data-testid="nr-primer-line-${card.kind}"]`
       const centre = () => { const el = onScreen(link); if (!el) return null; const r = el.getBoundingClientRect(); return (r.left + r.right) / 2 }
-      anchor = card.at === 'head'
+      anchor = whole ? { element: () => onScreen(`${whole} .nr-own-whole-run`), pointAt: centre }
+        : card.at === 'head'
         ? { element: () => onScreen(`${head} .nr-primer-run`), pointAt: centre }
         : { element: () => onScreen(link), pointAt: centre, prefer: 'above', columnLead: 13.4, ...(nrLayout === 'margin' ? {} : { id: `end:${card.chapterNumber}` }) }
       nrChapterCardAnchors.current.set(key, anchor)
@@ -8837,7 +8867,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               onSummary={number => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary')} />
             : null
         }
-      : undefined,
+      // An own book of two or more chapters: "⁂ the whole book · primer · summary" above its first chapter's head, in the
+      // title page's place (NrOwnWholeBook; Anders, 10 Dec 2026).
+      : ownWholeBookChapters
+        ? (chapterNumber, measuring) => chapterNumber === book.chapters[0]?.number
+          ? <nr.NrOwnWholeBook measuring={measuring} open={nrChapterCard?.chapterNumber === OWN_BOOK_PRIMER_CHAPTER ? nrChapterCard.kind : null}
+            onPrimer={() => openOwnBookPrimerRef.current()} onSummary={() => nrOpenBookCardRef.current('summary')} />
+          : null
+        : undefined,
     headSource: ownPdf && userBook ? nr.ownPdfSource(userBook.edition, ui) : null,
     quizAtEnd: ownPdf,
     endExtra: chapterNumber => nrEndExtraRef.current(chapterNumber),
@@ -8848,7 +8885,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     aiAnchors: nrAiAnchors,
   } : null, [nrMarkingArrived, nrNoteOpen?.id, nrOpenAiPassageKey, nrSavedCard, nrAiAnchorsKey, nr, nrChapterCard, nrLayout, nrPane, nrInitialLines, book.bookId, nrBookTitle, book.chapters, book.sections, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening, !!nrHalfTitleNext,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
-    readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook])
+    readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook, !!ownWholeBookChapters])
   // The spread's leaves: running heads and folios (rule 5.1, 5.3; N-04). The display pin holds the folio on the state
   // page (STATE-PAGE.md § 2); the right-hand page prints the next number.
   const nrLeftFolio = (() => {
@@ -9058,7 +9095,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     surface={showPhoneChrome ? 'page' : 'spread'}
     fullTitle={nrFullTitle}
     source={{ bookId: book.bookId || 'bible', privateBook, chapters: book.chapters.length, signedIn, owner: signedIn ? (authUser?.id ?? null) : null }}
-    onSummary={() => (showPhoneChrome ? openBookAction : openDesktopBookCard)('summary')}
+    onSummary={() => nrOpenBookCard('summary')}
     share={finishedCard ? { title: nrBookTitle, busy: finishedCard.busy, onShare: finishedCard.onShare } : null}
     onLibrary={nrLeave} /> : null
 
@@ -9440,8 +9477,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         opening={nrOpeningLine}
         wholeBook={selectionActions !== 'used' || !isOnline ? null : {
           primer: bookPrimer,
-          onPrimer: () => { setNrFront(null); (showPhoneChrome ? openBookAction : openDesktopBookCard)('primer') },
-          onSummary: () => { setNrFront(null); (showPhoneChrome ? openBookAction : openDesktopBookCard)('summary') },
+          onPrimer: () => { setNrFront(null); nrOpenBookCard('primer') },
+          onSummary: () => { setNrFront(null); nrOpenBookCard('summary') },
         }}
         notice={nrTitleNotice}
         offline={!isOnline}
@@ -9458,8 +9495,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         chosen={prefs.primaryEdition} opening={null}
         wholeBook={selectionActions !== 'used' || !isOnline ? null : {
           primer: bookPrimer,
-          onPrimer: () => { setNrFront(null); openDesktopBookCard('primer') },
-          onSummary: () => { setNrFront(null); openDesktopBookCard('summary') },
+          onPrimer: () => { setNrFront(null); nrOpenBookCard('primer') },
+          onSummary: () => { setNrFront(null); nrOpenBookCard('summary') },
         }}
         notice={nrTitleNotice} offline={!isOnline}
         onChoose={key => { if (key !== prefs.primaryEdition) updatePrefs({ ...prefs, primaryEdition: key, compareOpen: prefs.compareOpen && prefs.compareEdition !== key }) }}
@@ -9969,7 +10006,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           card={marginPhone}
           {...(showPhoneChrome ? {
             follow: (beats: ChapterNotesBeat[] | null) => pillCardFollow(`notes:${notesOpenedAt}`,
-              () => { if (!beats) return false; ask.keepExplanation(chapterNotes.title, chapterNotesText(chapterNotes.title, beats), Math.max(0, placeRef.current.paragraphIndex), { bookId: chapterNotes.request.bookId, chapterNumber: chapterNotes.request.chapterNumber }); return true },
+              () => { if (!beats) return false; ask.keepExplanation(chapterNotes.title, chapterNotesText(chapterNotes.title, beats), Math.max(0, placeRef.current.paragraphIndex), { bookId: chapterNotes.request.bookId, chapterNumber: chapterNotes.request.chapterNumber || book.chapterNumber }); return true },
               () => continueChapterNotes('talk', chapterNotes.title, beats)),
             thread: pillCardThread(notesOpenedAt),
           } : {})}
@@ -9989,7 +10026,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onSend={question => {
             const key = `notes:${notesOpenedAt}`
             if (pillCardKeptRef.current !== key && beats) {
-              ask.keepExplanation(chapterNotes.title, chapterNotesText(chapterNotes.title, beats), Math.max(0, placeRef.current.paragraphIndex), { bookId: chapterNotes.request.bookId, chapterNumber: chapterNotes.request.chapterNumber })
+              ask.keepExplanation(chapterNotes.title, chapterNotesText(chapterNotes.title, beats), Math.max(0, placeRef.current.paragraphIndex), { bookId: chapterNotes.request.bookId, chapterNumber: chapterNotes.request.chapterNumber || book.chapterNumber })
               pillCardKeptRef.current = key
             }
             dictation.stop()

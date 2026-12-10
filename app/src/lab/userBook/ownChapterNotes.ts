@@ -30,7 +30,19 @@ export interface OwnChapterNotesSource {
   paragraphs: readonly string[]
   /** The book's chapters in order (number and title), for the Primer's first part: where this chapter sits. Titles only are sent. */
   chapters?: ReadonlyArray<{ number: number; title: string }>
+  /**
+   * The whole book's Primer (the new reader, Anders 10 Dec 2026: "book-level primers are missing from your own
+   * books"): every chapter in order with its text, sent as one page each (ownBookPages). `chapterNumber` is then
+   * OWN_BOOK_PRIMER_CHAPTER and `paragraphs` is not read.
+   */
+  book?: ReadonlyArray<{ number: number; title: string; paragraphs: readonly string[] }>
 }
+
+/**
+ * The chapter number that names the whole book in an own book's chapter-notes request (its cache key): the book's
+ * Primer is kept on this device with its chapters' cards, under the same local key, as chapter "0".
+ */
+export const OWN_BOOK_PRIMER_CHAPTER = 0
 
 /** The kinds made this way: Primer (the heading's pill) and Recap (the chapter end's). */
 export type OwnChapterNotesKind = Extract<ChapterNotesKind, 'primer' | 'end'>
@@ -60,6 +72,34 @@ export function ownChapterPages(paragraphs: readonly string[]): Array<{ n: numbe
   return pages
 }
 
+/** At least this much of each chapter's opening goes with the whole book's Primer; past it, chapters are sampled. */
+const BOOK_PAGE_MIN = 600
+
+/**
+ * The whole book as the companion's pages: one page per chapter with text, its title first, each cut to its opening
+ * so that the book fits the Worker's bounds (CONTEXT_CHARS in all). A book with more chapters than fit at
+ * BOOK_PAGE_MIN each sends evenly spaced chapters, always the first and the last (as the Worker samples a long unit,
+ * primerPrompt.ts primerExcerpt). Pages are numbered in order.
+ */
+export function ownBookPages(book: ReadonlyArray<{ title: string; paragraphs: readonly string[] }>): Array<{ n: number; text: string }> {
+  const parts = book.map(chapter => {
+    const text = chapter.paragraphs.map(raw => readableParagraph(String(raw || '')).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n\n')
+    const title = String(chapter.title || '').replace(/\s+/g, ' ').trim()
+    return text ? (title && !text.startsWith(title) ? `${title}\n\n${text}` : text) : ''
+  }).filter(Boolean)
+  if (!parts.length) return []
+  const fit = Math.max(2, Math.floor(CONTEXT_CHARS / BOOK_PAGE_MIN))
+  const chosen = parts.length <= fit ? parts
+    : [...new Set(Array.from({ length: fit }, (_, i) => Math.round(i * (parts.length - 1) / (fit - 1))))].map(index => parts[index])
+  const share = Math.min(PAGE_CHARS, Math.floor(CONTEXT_CHARS / chosen.length))
+  return chosen.map((text, index) => {
+    if (text.length <= share) return { n: index + 1, text }
+    const cut = text.slice(0, share)
+    const space = cut.lastIndexOf(' ')
+    return { n: index + 1, text: `${(space > share * .8 ? cut.slice(0, space) : cut).trimEnd()} …` }
+  })
+}
+
 /** The margin reader's Recap instruction (reader.js pillRules), for an own book's chapter. */
 export function ownRecapInstruction(source: OwnChapterNotesSource): string {
   const by = source.bookAuthor ? ` by ${source.bookAuthor}` : ''
@@ -79,6 +119,16 @@ export function ownChapterNotesBody(kind: OwnChapterNotesKind, source: OwnChapte
     pages: ownChapterPages(source.paragraphs),
     paragraphIndex: 0,
     lookups: false,
+  }
+  if (kind === 'primer' && source.book) {
+    // The whole book: the unit the margin reader's own-EPUB Before you start names `book` (reader.js BOOK_UNIT), which
+    // the Worker reads as a whole document (primerPrompt.ts wholeUnit): its first part says what the book is.
+    const bookContext = { ...context, chapterLabel: context.bookTitle, pages: ownBookPages(source.book) }
+    return {
+      stream: false, max_tokens: 1600,
+      messages: [{ role: 'user', content: 'Please answer.' }],
+      companion: withAiPrefs({ intent: 'chapter', context: bookContext, chapter: { action: { kind: 'primer', unitKey: 'book', unitTitle: context.bookTitle, unitKind: 'book' } } }),
+    }
   }
   if (kind === 'primer') {
     // The book's contents nearest the chapter, titles only (the Primer's first part; 11 Nov 2026).
