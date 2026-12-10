@@ -142,7 +142,7 @@
    "count": 0
   },
   {
-   "name": "scope \"All\"",
+   "name": "scope \"All\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"all\"]",
    "text": "All",
    "attrs": {
@@ -154,11 +154,11 @@
    },
    "box": {
     "x": 22,
-    "y": 154
+    "y": 147
    }
   },
   {
-   "name": "scope \"Book\"",
+   "name": "scope \"Book\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"book\"]",
    "text": "Book",
    "attrs": {
@@ -169,12 +169,12 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 72,
-    "y": 154
+    "x": 63.8,
+    "y": 147
    }
   },
   {
-   "name": "scope \"Chats\"",
+   "name": "scope \"Chats\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]",
    "text": "Chats",
    "attrs": {
@@ -185,12 +185,12 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 133.25,
-    "y": 154
+    "x": 115.6,
+    "y": 147
    }
   },
   {
-   "name": "the no-matches line with the query (F313)",
+   "name": "the no-matches line with the query (F313) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-status\"]",
    "text": "No matches for “whael”. · search for whale",
    "style": {
@@ -199,11 +199,11 @@
    },
    "box": {
     "x": 26,
-    "y": 202
+    "y": 185
    }
   },
   {
-   "name": "the suggestion link (N-16)",
+   "name": "the suggestion link (N-16) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-suggest\"]",
    "text": "search for whale",
    "domText": "search for whale",
@@ -212,8 +212,8 @@
     "font-variant-caps": "small-caps"
    },
    "box": {
-    "x": 179.5,
-    "y": 203
+    "x": 165.2,
+    "y": 188
    }
   },
   {

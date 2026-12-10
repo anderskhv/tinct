@@ -3,6 +3,7 @@ import type { LabChapter } from './labSource'
 import type { LabHighlight } from './labHighlights'
 import { buildLabBibleTree, type LabTreeNode } from './labBibleTree'
 import { tokenizeHearingWords } from './labHearing'
+import { isAppWrittenTurn, notebookAiLine } from './labNotebookItem'
 
 export interface ContentsBook { key: string; title: string; group: string; chapters: LabChapter[] }
 export interface ContentsPlace { chapterNumber: number; paragraphIndex: number; wordIndex: number }
@@ -45,8 +46,13 @@ export function contentsQuote(highlight: LabHighlight, data: EditionData | null)
   return parts.join(' ')
 }
 
+/**
+ * The one line a contents list shows for a saved conversation: the reader's own question, else the answer's opening.
+ * Never the first user turn as such: for a card, a chapter action or an older recap that turn is the app's own prompt
+ * (owner ruling 10 Dec 2026; labNotebookItem).
+ */
 export function contentsQuestion(chat: ChatConversation): string {
-  return chat.messages.find(message => message.role === 'user')?.content || chat.preview || 'Conversation'
+  return notebookAiLine(chat) || 'Conversation'
 }
 export function contentsExcerpt(text: string, query = '', max = 180): string {
   const at = query ? text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase()) : 0
@@ -75,7 +81,8 @@ export function searchContents(query: string, chapters: LabChapter[], data: Edit
       found.passages.push({ chapterNumber: ch.number, paragraphIndex, wordIndex, title: ch.title, text: contentsExcerpt(text, query) })
     })
   }
-  found.chats = chats.filter(chat => chat.messages.some(message => matches(message.content)))
+  // Only what the list may show is searched: the answers and the reader's own words, never the app's prompts.
+  found.chats = chats.filter(chat => chat.messages.some(message => (message.role !== 'user' || !isAppWrittenTurn(message.content)) && matches(message.content)))
   found.highlights = highlights.flatMap(highlight => {
     const text = contentsQuote(highlight, data)
     return (text && matches(text)) || matches(highlight.note || '') ? [{ highlight, text: text || '' }] : []

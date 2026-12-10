@@ -103,13 +103,13 @@
    }
   },
   {
-   "name": "panel [owner round 1, 9 Dec 2026]",
+   "name": "panel [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
     "x": 0,
-    "y": 515,
+    "y": 523,
     "width": 390,
-    "height": 329
+    "height": 321
    },
    "attrs": {
     "data-panel": "reading-now",
@@ -170,7 +170,7 @@
    }
   },
   {
-   "name": "the card label [owner round 1, 9 Dec 2026]",
+   "name": "the card label [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-label\"]",
    "text": "Reading now",
    "domText": "Reading now",
@@ -179,7 +179,7 @@
    },
    "box": {
     "x": 22,
-    "y": 543.5
+    "y": 553
    }
   },
   {
@@ -201,7 +201,7 @@
    }
   },
   {
-   "name": "row 1: title [owner round 1, 9 Dec 2026]",
+   "name": "row 1: title [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"moby-dick\"] [data-testid=\"nr-reading-row-title\"]",
    "text": "Moby-Dick",
    "style": {
@@ -209,16 +209,16 @@
    },
    "box": {
     "x": 64,
-    "y": 583.7
+    "y": 594.7
    }
   },
   {
-   "name": "row 1: place (ERRATA F144, F145: the open book's own place) [owner round 1, 9 Dec 2026]",
+   "name": "row 1: place (ERRATA F144, F145: the open book's own place) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"moby-dick\"] [data-testid=\"nr-reading-row-place\"]",
    "text": "Chapter 1 — Loomings",
    "box": {
     "x": 64,
-    "y": 604.8
+    "y": 613
    }
   },
   {
@@ -238,7 +238,7 @@
    }
   },
   {
-   "name": "row 2: title [owner round 1, 9 Dec 2026]",
+   "name": "row 2: title [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"odyssey\"] [data-testid=\"nr-reading-row-title\"]",
    "text": "The Odyssey",
    "style": {
@@ -246,16 +246,16 @@
    },
    "box": {
     "x": 64,
-    "y": 637.7
+    "y": 648.7
    }
   },
   {
-   "name": "row 2: place [owner round 1, 9 Dec 2026]",
+   "name": "row 2: place [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"odyssey\"] [data-testid=\"nr-reading-row-place\"]",
    "text": "Book 9",
    "box": {
     "x": 64,
-    "y": 658.8
+    "y": 667
    }
   },
   {
@@ -267,7 +267,7 @@
    }
   },
   {
-   "name": "row 3: title [owner round 1, 9 Dec 2026]",
+   "name": "row 3: title [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"frankenstein\"] [data-testid=\"nr-reading-row-title\"]",
    "text": "Frankenstein",
    "style": {
@@ -275,16 +275,16 @@
    },
    "box": {
     "x": 64,
-    "y": 691.7
+    "y": 702.7
    }
   },
   {
-   "name": "row 3: place [owner round 1, 9 Dec 2026]",
+   "name": "row 3: place [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"frankenstein\"] [data-testid=\"nr-reading-row-place\"]",
    "text": "Letter 4",
    "box": {
     "x": 64,
-    "y": 712.8
+    "y": 721
    }
   },
   {
@@ -296,7 +296,7 @@
    }
   },
   {
-   "name": "row 4: title [owner round 1, 9 Dec 2026]",
+   "name": "row 4: title [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"own:field-notes\"] [data-testid=\"nr-reading-row-title\"]",
    "text": "Field notes, 2026 (your PDF)",
    "style": {
@@ -304,16 +304,16 @@
    },
    "box": {
     "x": 64,
-    "y": 745.7
+    "y": 756.7
    }
   },
   {
-   "name": "row 4: place [owner round 1, 9 Dec 2026]",
+   "name": "row 4: place [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"own:field-notes\"] [data-testid=\"nr-reading-row-place\"]",
    "text": "Chapter 2",
    "box": {
     "x": 64,
-    "y": 766.8
+    "y": 775
    }
   },
   {
@@ -322,7 +322,7 @@
    "text": "PDF"
   },
   {
-   "name": "\"library →\" (teal small caps on the phone) [owner round 1, 9 Dec 2026]",
+   "name": "\"library →\" (teal small caps on the phone) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-reading-library\"] [data-testid=\"nr-row-label\"]",
    "text": "Library",
    "domText": "Library",
@@ -331,8 +331,8 @@
     "font-variant-caps": "normal"
    },
    "box": {
-    "x": 52,
-    "y": 809
+    "x": 48.5,
+    "y": 815
    }
   }
  ],

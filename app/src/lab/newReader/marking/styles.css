@@ -827,3 +827,25 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-new-hint { animation: none; }
 }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-margin-new-hint { animation: none; opacity: 1; }
+
+/* ── Notes & highlights at the menu scale (owner ruling 10 Dec 2026, option A) ─────────────────────────────────────
+   The bin stays tidy: on a pointer screen it shows only while the entry is hovered or holds focus, and the page steps
+   left for it; on a touch screen it always shows. A highlight's passage is cut after three lines. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-bin { top: 8px; width: 14px; height: 14px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-bin svg { width: 14px; height: 14px; }
+@media (hover: hover) and (pointer: fine) {
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-c:not(.is-phone) .nr-notes-bin { opacity: 0; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-c:not(.is-phone) .nr-notes-entry:is(:hover, :focus-within) .nr-notes-bin { opacity: 1; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-c:not(.is-phone) .nr-notes-entry:is(:hover, :focus-within) .nr-c-go { right: 24px; }
+}
+@media not ((hover: hover) and (pointer: fine)) {
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry .nr-c-go { right: 24px; }
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-c.is-phone .nr-notes-entry .nr-c-go { right: 24px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color] .nr-c-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-row { font-size: var(--nr-menu-type-book); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-no { flex-basis: 26px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-chapter-count { font-size: var(--nr-menu-type-small); }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-notes-removed, .nr-notes-other) { padding: 2px 56px 8px 86px; font: italic 400 var(--nr-menu-type-book)/1.4 var(--nr-font-book); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-removed { padding-top: 7px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-other { padding: 10px 4px 0; }

@@ -1,56 +1,384 @@
 {
-  "frame": "F326",
-  "checks": [
-    {"name": "new reader is on", "selector": "html", "attrs": {"data-new-reader": "1"}},
-    {"name": "theme", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-theme": "book"}},
-    {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 1440, "height": 56}},
-    {"name": "back arrow", "selector": "[data-testid=\"nr-header-back\"]", "text": "←", "box": {"x": 30, "y": 16, "width": 19, "height": 24}},
-    {"name": "book title in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-title\"]", "text": "The Odyssey", "box": {"x": 644.75, "y": 17, "width": 88.25, "height": 22}},
-    {"name": "chapter in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Book 1", "box": {"x": 756.0, "y": 17.5, "width": 39.25, "height": 21}},
-    {"name": "edition in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-edition\"]", "text": "Butler · 1900 ∨", "box": {"x": 1172.0, "y": 18.5, "width": 91.75, "height": 19}},
-    {"name": "the book [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-book\"]", "box": {"x": 64, "y": 89, "width": 1312, "height": 755}},
-    {"name": "left page [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-page-left\"]", "box": {"x": 64, "y": 89, "width": 656, "height": 755}},
-    {"name": "right page [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-page-right\"]", "box": {"x": 720, "y": 89, "width": 656, "height": 755}},
-    {"name": "left running head [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-running-head-left\"]", "box": {"x": 64, "y": 115.8, "width": 656, "height": 17}},
-    {"name": "right running head [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-running-head-right\"]", "box": {"x": 720, "y": 115.8, "width": 656, "height": 17}},
-    {"name": "left folio [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-folio-left\"]", "text": "2", "box": {"x": 64, "y": 807, "width": 656, "height": 17}},
-    {"name": "right folio [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-folio-right\"]", "text": "3", "box": {"x": 720, "y": 807, "width": 656, "height": 17}},
-    {"name": "text region 1 [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 138, "y": 147.1, "width": 532, "height": 645.5}, "attrs": {"data-compare": "flow"}},
-    {"name": "text region 2 [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]", "selector": "[data-testid=\"nr-text\"]", "index": 1, "box": {"x": 770, "y": 147.1, "width": 532, "height": 645.5}, "attrs": {"data-compare": "flow"}},
-    {"name": "panel [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]", "box": {"x": 1040, "y": 56, "width": 400, "height": 555.25}, "style": {"background-color": "rgb(233, 227, 213)"}},
-    {"name": "join between the bar and the panel", "selector": "[data-testid=\"nr-panel-join\"]", "box": {"x": 1024, "y": 56, "width": 16, "height": 16}},
-    {"name": "title", "selector": "[data-testid=\"nr-panel\"][data-panel=\"aa\"] [data-testid=\"nr-panel-title\"]", "text": "Appearance"},
-    {"name": "section Layout [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-settings-label\"][data-label=\"layout\"]", "text": "Layout", "domText": "Layout"},
-    {"name": "Layout lists Two-page first [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa]", "selector": "[data-testid=\"nr-settings-label\"][data-label=\"layout\"] + [role=\"radiogroup\"] [data-testid=\"nr-option\"]", "index": 0, "attrs": {"data-option": "two-page"}},
-    {"name": "then Margin [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa]", "selector": "[data-testid=\"nr-settings-label\"][data-label=\"layout\"] + [role=\"radiogroup\"] [data-testid=\"nr-option\"]", "index": 1, "attrs": {"data-option": "margin"}},
-    {"name": "then Compare [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa]", "selector": "[data-testid=\"nr-settings-label\"][data-label=\"layout\"] + [role=\"radiogroup\"] [data-testid=\"nr-option\"]", "index": 2, "attrs": {"data-option": "compare"}},
-    {"name": "Margin", "selector": "[data-testid=\"nr-option\"][data-option=\"margin\"] [data-testid=\"nr-option-name\"]", "text": "Margin"},
-    {"name": "Margin hint", "selector": "[data-testid=\"nr-option\"][data-option=\"margin\"] [data-testid=\"nr-option-hint\"]", "text": "Flowing text with room for passage cards."},
-    {"name": "Two-page, chosen", "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"]", "attrs": {"aria-checked": "true"}},
-    {"name": "Two-page", "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"] [data-testid=\"nr-option-name\"]", "text": "Two-page"},
-    {"name": "Two-page hint", "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"] [data-testid=\"nr-option-hint\"]", "text": "Turn through two facing pages."},
-    {"name": "Compare offered and not greyed: a pair that does not line up is never offered (Q-S7-43, owner ruling 9 Dec 2026, item 11)", "selector": "[data-testid=\"nr-option\"][data-option=\"compare\"]", "attrs": {"aria-checked": "false"}},
-    {"name": "Compare", "selector": "[data-testid=\"nr-option\"][data-option=\"compare\"] [data-testid=\"nr-option-name\"]", "text": "Compare"},
-    {"name": "Compare hint", "selector": "[data-testid=\"nr-option\"][data-option=\"compare\"] [data-testid=\"nr-option-hint\"]", "text": "Read compatible versions side by side."},
-    {"name": "no reason line: a stored pair that does not line up falls back to None (Q-S7-43)", "selector": "[data-testid=\"nr-setting-note\"]", "count": 0},
-    {"name": "section Theme [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-settings-label\"][data-label=\"theme\"]", "text": "Theme", "domText": "Theme"},
-    {"name": "theme Book", "selector": "[data-testid=\"nr-option\"][data-option=\"book\"] [data-testid=\"nr-option-name\"]", "text": "Book"},
-    {"name": "theme Book, chosen", "selector": "[data-testid=\"nr-option\"][data-option=\"book\"]", "attrs": {"aria-checked": "true"}},
-    {"name": "theme Light", "selector": "[data-testid=\"nr-option\"][data-option=\"light\"] [data-testid=\"nr-option-name\"]", "text": "Light"},
-    {"name": "theme White", "selector": "[data-testid=\"nr-option\"][data-option=\"white\"] [data-testid=\"nr-option-name\"]", "text": "White"},
-    {"name": "theme Dark", "selector": "[data-testid=\"nr-option\"][data-option=\"dark\"] [data-testid=\"nr-option-name\"]", "text": "Dark"},
-    {"name": "section Text size [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-settings-label\"][data-label=\"text-size\"]", "text": "Text size", "domText": "Text size"},
-    {"name": "Advanced settings row", "selector": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"] [data-testid=\"nr-row-label\"]", "text": "Advanced settings"},
-    {"name": "restore defaults", "selector": "[data-testid=\"nr-restore-defaults\"]", "text": "restore defaults"},
-    {"name": "Appearance does not dim the page (rule 9.3)", "selector": "[data-testid=\"nr-scrim\"]", "count": 0},
-    {"name": "the line under the book stays (rule 5.8)", "selector": "[data-testid=\"nr-progress\"]", "text": "14% of chapter"},
-    {"name": "book text face and size (rule 2.1, 2.9) [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-text\"]", "style": {"font-family~": "EB Garamond", "font-size": "21.45px"}},
-    {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
-    {"name": "the header is as high as the token says", "selector": "[data-testid=\"nr-header\"]", "style": {"height": "token:nr-header-h"}},
-    {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
-    {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"},
-    {"name": "the joins of the open panel (rule 9.2b)", "selector": "[data-testid=\"nr-panel-join\"]", "count": 1},
-    {"name": "the bar takes the panel colour while it is open (rule 9.2c) [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header\"]", "style": {"background-color": "rgb(233, 227, 213)"}}
-  ],
-  "accept": []
+ "frame": "F326",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "The Odyssey",
+   "box": {
+    "x": 644.75,
+    "y": 17,
+    "width": 88.25,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Book 1",
+   "box": {
+    "x": 756.0,
+    "y": 17.5,
+    "width": 39.25,
+    "height": 21
+   }
+  },
+  {
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "Butler · 1900 ∨",
+   "box": {
+    "x": 1172.0,
+    "y": 18.5,
+    "width": 91.75,
+    "height": 19
+   }
+  },
+  {
+   "name": "the book [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-book\"]",
+   "box": {
+    "x": 64,
+    "y": 89,
+    "width": 1312,
+    "height": 755
+   }
+  },
+  {
+   "name": "left page [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-page-left\"]",
+   "box": {
+    "x": 64,
+    "y": 89,
+    "width": 656,
+    "height": 755
+   }
+  },
+  {
+   "name": "right page [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-page-right\"]",
+   "box": {
+    "x": 720,
+    "y": 89,
+    "width": 656,
+    "height": 755
+   }
+  },
+  {
+   "name": "left running head [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-running-head-left\"]",
+   "box": {
+    "x": 64,
+    "y": 115.8,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "right running head [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-running-head-right\"]",
+   "box": {
+    "x": 720,
+    "y": 115.8,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "left folio [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-folio-left\"]",
+   "text": "2",
+   "box": {
+    "x": 64,
+    "y": 807,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "right folio [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-folio-right\"]",
+   "text": "3",
+   "box": {
+    "x": 720,
+    "y": 807,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region 1 [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 138,
+    "y": 147.1,
+    "width": 532,
+    "height": 645.5
+   },
+   "attrs": {
+    "data-compare": "flow"
+   }
+  },
+  {
+   "name": "text region 2 [owner round 1, 9 Dec 2026] [book margins, 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-text\"]",
+   "index": 1,
+   "box": {
+    "x": 770,
+    "y": 147.1,
+    "width": 532,
+    "height": 645.5
+   },
+   "attrs": {
+    "data-compare": "flow"
+   }
+  },
+  {
+   "name": "title",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"aa\"] [data-testid=\"nr-panel-title\"]",
+   "text": "Appearance"
+  },
+  {
+   "name": "section Layout [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"layout\"]",
+   "text": "Layout",
+   "domText": "Layout"
+  },
+  {
+   "name": "Layout lists Two-page first [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa]",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"layout\"] + [role=\"radiogroup\"] [data-testid=\"nr-option\"]",
+   "index": 0,
+   "attrs": {
+    "data-option": "two-page"
+   }
+  },
+  {
+   "name": "then Margin [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa]",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"layout\"] + [role=\"radiogroup\"] [data-testid=\"nr-option\"]",
+   "index": 1,
+   "attrs": {
+    "data-option": "margin"
+   }
+  },
+  {
+   "name": "then Compare [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa]",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"layout\"] + [role=\"radiogroup\"] [data-testid=\"nr-option\"]",
+   "index": 2,
+   "attrs": {
+    "data-option": "compare"
+   }
+  },
+  {
+   "name": "Margin",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"margin\"] [data-testid=\"nr-option-name\"]",
+   "text": "Margin"
+  },
+  {
+   "name": "Margin hint",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"margin\"] [data-testid=\"nr-option-hint\"]",
+   "text": "Flowing text with room for passage cards."
+  },
+  {
+   "name": "Two-page, chosen",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"]",
+   "attrs": {
+    "aria-checked": "true"
+   }
+  },
+  {
+   "name": "Two-page",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"] [data-testid=\"nr-option-name\"]",
+   "text": "Two-page"
+  },
+  {
+   "name": "Two-page hint",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"] [data-testid=\"nr-option-hint\"]",
+   "text": "Turn through two facing pages."
+  },
+  {
+   "name": "Compare offered and not greyed: a pair that does not line up is never offered (Q-S7-43, owner ruling 9 Dec 2026, item 11)",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"compare\"]",
+   "attrs": {
+    "aria-checked": "false"
+   }
+  },
+  {
+   "name": "Compare",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"compare\"] [data-testid=\"nr-option-name\"]",
+   "text": "Compare"
+  },
+  {
+   "name": "Compare hint",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"compare\"] [data-testid=\"nr-option-hint\"]",
+   "text": "Read compatible versions side by side."
+  },
+  {
+   "name": "no reason line: a stored pair that does not line up falls back to None (Q-S7-43)",
+   "selector": "[data-testid=\"nr-setting-note\"]",
+   "count": 0
+  },
+  {
+   "name": "section Theme [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"theme\"]",
+   "text": "Theme",
+   "domText": "Theme"
+  },
+  {
+   "name": "theme Book",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"book\"] [data-testid=\"nr-option-name\"]",
+   "text": "Book"
+  },
+  {
+   "name": "theme Book, chosen",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"book\"]",
+   "attrs": {
+    "aria-checked": "true"
+   }
+  },
+  {
+   "name": "theme Light",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"light\"] [data-testid=\"nr-option-name\"]",
+   "text": "Light"
+  },
+  {
+   "name": "theme White",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"white\"] [data-testid=\"nr-option-name\"]",
+   "text": "White"
+  },
+  {
+   "name": "theme Dark",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"dark\"] [data-testid=\"nr-option-name\"]",
+   "text": "Dark"
+  },
+  {
+   "name": "section Text size [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"text-size\"]",
+   "text": "Text size",
+   "domText": "Text size"
+  },
+  {
+   "name": "Advanced settings row",
+   "selector": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"] [data-testid=\"nr-row-label\"]",
+   "text": "Advanced settings"
+  },
+  {
+   "name": "restore defaults [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-restore-defaults\"]",
+   "text": "Restore defaults"
+  },
+  {
+   "name": "Appearance does not dim the page (rule 9.3)",
+   "selector": "[data-testid=\"nr-scrim\"]",
+   "count": 0
+  },
+  {
+   "name": "the line under the book stays (rule 5.8)",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "14% of chapter"
+  },
+  {
+   "name": "book text face and size (rule 2.1, 2.9) [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-text\"]",
+   "style": {
+    "font-family~": "EB Garamond",
+    "font-size": "21.45px"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "the header is as high as the token says",
+   "selector": "[data-testid=\"nr-header\"]",
+   "style": {
+    "height": "token:nr-header-h"
+   }
+  },
+  {
+   "name": "t in the top bar, with its name (rule 17.2)",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "Aa in the top bar",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa"
+  },
+  {
+   "name": "the joins of the open panel (rule 9.2b)",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "count": 1
+  },
+  {
+   "name": "the bar takes the panel colour while it is open (rule 9.2c) [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header\"]",
+   "style": {
+    "background-color": "rgb(233, 227, 213)"
+   }
+  },
+  {
+   "name": "panel [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"aa\"]",
+   "box": {
+    "x": 1120,
+    "y": 56,
+    "width": 320,
+    "height": 400
+   },
+   "style": {
+    "background-color": "rgb(233, 227, 213)"
+   }
+  },
+  {
+   "name": "join between the bar and the panel [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "box": {
+    "x": 1105,
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  }
+ ],
+ "accept": []
 }

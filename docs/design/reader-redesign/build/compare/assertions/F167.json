@@ -175,13 +175,13 @@
    }
   },
   {
-   "name": "panel",
+   "name": "panel [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
-    "x": 1020,
+    "x": 1104,
     "y": 56,
-    "width": 420,
-    "height": 201.25
+    "width": 336,
+    "height": 133
    },
    "attrs": {
     "data-panel": "main-version",
@@ -189,10 +189,10 @@
    }
   },
   {
-   "name": "join between the bar and the panel",
+   "name": "join between the bar and the panel [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "box": {
-    "x": 1004,
+    "x": 1089,
     "y": 56,
     "width": 16,
     "height": 16
@@ -331,16 +331,16 @@
    }
   },
   {
-   "name": "← back one level (rule 9.5, R-074)",
+   "name": "← back one level (rule 9.5, R-074) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-back\"]",
    "text": "←",
    "box": {
-    "x": 1040,
-    "y": 72
+    "x": 1119,
+    "y": 65
    }
   },
   {
-   "name": "panel title \"Main version\"",
+   "name": "panel title \"Main version\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-title\"]",
    "text": "Main version",
    "style": {
@@ -348,8 +348,8 @@
     "font-size": "token:nr-type-panel-title-size"
    },
    "box": {
-    "x": 1071,
-    "y": 69
+    "x": 1143.3,
+    "y": 63.7
    }
   },
   {
@@ -375,24 +375,24 @@
    }
   },
   {
-   "name": "edition \"modern english · ai\": name in spaced small caps (rule 15.6a)",
+   "name": "edition \"modern english · ai\": name in spaced small caps (rule 15.6a) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"modern-en\"] [data-testid=\"nr-option-name\"]",
    "text": "modern english · ai",
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "font-family~": "EB Garamond"
    }
   },
   {
-   "name": "the price on the modern row, right-aligned, meta grey (rule 15.6b)",
+   "name": "the price on the modern row, right-aligned, meta grey (rule 15.6b) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"modern-en\"] [data-testid=\"nr-option-price\"]",
    "text": "$2.99",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 1348.25,
-    "y": 198.75
+    "x": 1362.5,
+    "y": 146.5
    }
   },
   {

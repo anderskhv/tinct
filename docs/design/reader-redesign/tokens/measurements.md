@@ -430,6 +430,8 @@ The frames draw no bottom inset. On a device with a bottom safe-area inset the f
 
 ## 2. Panels, cards and the audio ribbon
 
+**The menu scale (owner ruling 10 Dec 2026; `DESIGN-RULES.md` 10.1, 10.7, 10.8).** Every panel and menu now takes the t menu's scale, the `--nr-menu-*` tokens of `tokens.css`: 12px UI rows, tabs and filters; 11px hints, values, labels and figures; 14.5px book-face list text (13px for a quoted passage); a 16px panel title; 35px rows (contents 30px; phone tap areas 44px); 14px side padding; 14.5px icons. Desktop widths: Appearance, Advanced, Font and Audio settings 320px; Book settings and its pickers (Compare's picker included) 336px; contents 440px at x 550.25 (the Bible 456px at x 537); the edition panel 240px. Where a value below in this section is larger, the ruling wins; the frames of `UPDATES.md` update 5 were redrawn from the build.
+
 Desktop panels hang from the header: top edge at y 56, no gap, no top radius, the header above them takes the panel colour. Widths are fixed; heights follow the content unless noted.
 
 **Owner ruling 9 Dec 2026 (owner round 1): these values win over every row of this file that disagrees.**
@@ -447,7 +449,7 @@ Desktop panels hang from the header: top edge at y 56, no gap, no top radius, th
 
 | Item | Layout | Frame | x | y | width | height | Radius | Note |
 |---|---|---|---|---|---|---|---|---|
-| Contents panel | margin | F111 | 500.2 | 56 | 540 | 744 | 0px 0px 16px 16px | Hangs from the header under the book title . chapter control. Fixed place: x 500.25, width 540. The Bible (F118): x 485.09, width 560. |
+| Contents panel | margin | F111 | 500.2 | 56 | 540 | 744 | 0px 0px 16px 16px | Hangs from the header under the book title . chapter control. Fixed place: x 500.25, width 540. The Bible (F118): x 485.09, width 560. Since the owner ruling of 10 Dec 2026 (menu scale): x 550.25, width 440; the Bible x 537, width 456. |
 | Contents panel, phone | phone | F113 | 0 | 92 | 390 | 752 | 0px | Drops from the chapter pill; covers the page from y 92 to the bottom. |
 | Aa: Appearance | margin | F146 | 1040 | 56 | 400 | 548.2 | 0px 0px 0px 16px | Hangs from the right end of the header, right edge on the window edge. |
 | Aa: Advanced | margin | F148 | 1040 | 56 | 400 | 477.2 | 0px 0px 0px 16px |  |

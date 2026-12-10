@@ -156,8 +156,8 @@
   --nr-type-card-body-size: 16.5px;
   --nr-type-card-body-line: 24.255px;
   --nr-type-card-body-track: 0;
-  --nr-type-panel-title-size: 22px;
-  --nr-type-panel-title-line: 24.2px;
+  --nr-type-panel-title-size: 16px;
+  --nr-type-panel-title-line: 17.6px;
   --nr-type-panel-title-track: 0;
   --nr-type-row-size: 15px;
   --nr-type-row-line: 21px;
@@ -165,9 +165,26 @@
   --nr-type-button-size: 14px;
   --nr-type-button-line: 14px;
   --nr-type-button-track: 0;
-  --nr-type-contents-row-size: 18px;
+  --nr-type-contents-row-size: 14.5px;
   --nr-type-contents-row-line: normal;
   --nr-type-contents-row-track: 0;
+
+  /* The menu scale: the t menu's own values, shared by every panel and menu (owner ruling 10 Dec 2026: "all menus and
+     fonts should be same size as t-menu in terms of fonts, spacing, etc."). Appearance and every settings panel,
+     contents, notes & highlights, the edition panel and Compare's picker use these and nothing larger. */
+  --nr-menu-type: 12px;
+  --nr-menu-type-small: 11px;
+  --nr-menu-type-book: 14.5px;
+  --nr-menu-type-book-small: 13px;
+  --nr-menu-title: 16px;
+  --nr-menu-row: 35px;
+  --nr-menu-row-list: 30px;
+  --nr-menu-row-phone: 44px;
+  --nr-menu-head: 40px;
+  --nr-menu-pad-x: 14px;
+  --nr-menu-gap: 10px;
+  --nr-menu-icon: 14.5px;
+  --nr-menu-group-pad: 4px;
   --nr-type-quiet-size: 15px;
   --nr-type-quiet-line: 21.75px;
   --nr-type-quiet-track: 0;

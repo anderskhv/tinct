@@ -51,12 +51,16 @@ const PANEL: Partial<Record<LabV2SheetLayer, string>> = {
   compareEdition: 'compare-version', audioEdition: 'audio-version', audio: 'audio-settings', language: 'language',
 }
 /** Desktop width of each panel (measurements.md § 2). */
-const WIDTH: Partial<Record<LabV2SheetLayer, number>> = { reading: 400, advanced: 400, font: 400, audio: 400, editions: 420, mainEdition: 420, compareEdition: 420, audioEdition: 420, language: 420 }
+// At the t menu's scale (owner ruling 10 Dec 2026): 320 and 336 px, 80% of the 400 and 420 drawn before.
+const WIDTH: Partial<Record<LabV2SheetLayer, number>> = { reading: 320, advanced: 320, font: 320, audio: 320, editions: 336, mainEdition: 336, compareEdition: 336, audioEdition: 336, language: 336 }
+/** The edition panel that hangs from the header's edition part (was 300). */
+export const NR_EDITION_PANEL_WIDTH = 240
 
 /** The font sample beside every face (D-065): "Call me Ishmael." at the face's own size. */
 const FONT_FACE_PX: Record<string, { name: number; sample: number }> = {
-  literata: { name: 17.5, sample: 14.5 }, garamond: { name: 19.5, sample: 16.5 }, baskerville: { name: 16.5, sample: 13.5 },
-  sourceserif: { name: 17.5, sample: 14.5 }, atkinson: { name: 16, sample: 13 },
+  // At the menu scale (owner ruling 10 Dec 2026): 80% of the sizes drawn before, each face kept in proportion.
+  literata: { name: 14, sample: 11.5 }, garamond: { name: 15.5, sample: 13 }, baskerville: { name: 13, sample: 11 },
+  sourceserif: { name: 14, sample: 11.5 }, atkinson: { name: 13, sample: 10.5 },
 }
 
 const ICON = (path: ReactNode) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{path}</svg>
@@ -377,13 +381,13 @@ export function NrSettings(props: NrSettingsProps) {
     : picker ? pickerRows : layer === 'audio' ? audioRows : layer === 'language' ? languageRows : null
   // Rule 9.3: Appearance, Advanced and Font leave the page live, at true colour; every other settings panel dims it.
   const live = layer === 'reading' || layer === 'advanced' || layer === 'font'
-  const width = layer === 'mainEdition' && bookId === 'bible' ? 440 : WIDTH[layer] ?? 420
+  const width = layer === 'mainEdition' && bookId === 'bible' ? 352 : WIDTH[layer] ?? 336
   const editionPanel = layer === 'mainEdition' && props.fromHeader && !phone
   const anchor = editionPanel ? document.querySelector<HTMLElement>('[data-testid="nr-header-edition"]') : null
   const x = editionPanel && anchor
-    ? Math.round((anchor.getBoundingClientRect().left + anchor.getBoundingClientRect().width / 2 - 150) * 8) / 8
+    ? Math.round((anchor.getBoundingClientRect().left + anchor.getBoundingClientRect().width / 2 - NR_EDITION_PANEL_WIDTH / 2) * 8) / 8
     : window.innerWidth - width
-  const place = phone ? { kind: 'sheet' as const } : { kind: 'desktop' as const, x, width: editionPanel ? 300 : width }
+  const place = phone ? { kind: 'sheet' as const } : { kind: 'desktop' as const, x, width: editionPanel ? NR_EDITION_PANEL_WIDTH : width }
   return <NrPanelFrame key={layer} panel={PANEL[layer] ?? layer} place={place} scrim={live ? null : phone ? 'sheet' : props.fromMenu ? 'menu' : 'panel'}
     from={editionPanel ? 'line' : 'icons'} label={title} onClose={onClose} className={`nr-s is-${PANEL[layer] ?? layer}${phone ? ' is-phone' : ''}`}>
     <NrPanelHead title={title} onBack={back} backLabel={t('nr.panel.back')} onClose={onClose} closeLabel={t('sheet.close')} />

@@ -14,6 +14,16 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
+## Update 5 — 10 December 2026 — the menu scale, Contents without leaders or bar, Notes & highlights labelled
+
+**What changed.** Owner rulings of 10 December 2026 on the live new reader, from screenshot mockups. The rules are `DESIGN-RULES.md` 10.1 (contents), 10.7 (notes & highlights) and 10.8 (the menu scale), the head of the panels section of `tokens/measurements.md`, and thirteen new tokens `--nr-menu-*` in `tokens/tokens.css` and `tokens/tokens.json` (with `--nr-type-panel-title-*` and `--nr-type-contents-row-size` brought to the same scale). In short: every panel and menu takes the t menu's scale ("all menus and fonts should be same size as t-menu in terms of fonts, spacing, etc.. the others are way bigger"); contents has no dotted leaders and no progress bar ("remove both"), the current chapter its rule, a bold title and its %, read chapters greyed with their ✓, and quiet counts of the reader's highlights and notes in place of the ochre dash; each notes & highlights entry carries a sentence-case label (option A of the wireframes), and no prompt the app wrote is ever shown ("we should never state prompts there, but the categories should be clear").
+
+**The pictures.** No designer redrew them. As in update 3, each frame whose picture the ruling changed was redrawn by `compare.cjs --snapshot` of the built reader in the panel's region only (its old and its new place with 72px round it, from the bar's foot down; a book-text column that region touches taken whole; the phone's full page whole), every other pixel staying the designer's. S2: F111, F113, F114, F116, F128, F131, F141, F146, F148, F150, F161, F163, F311–F314. S7: F117–F121, F124–F127, F132, F133. S4: F134, F136. S3: F139, F140.
+
+**Assertions.** The assertion files of the frames that show a changed panel take the built values where the ruling moved, resized or recoloured a part; each changed check is marked "[owner ruling 10 Dec 2026]". S2: F111–F116, F128–F131, F141–F154, F161–F167, F311–F314. S7: F117–F123, F126, F127, F132, F177, F293–F295, F326. S4: F134–F136, F171–F175. S3: F137, F139. `app/scripts/check-new-reader-panel-shell.mjs` reads the joins of contents at x 550.25 (440px) and of the edition panel at x 720.125 (240px).
+
+---
+
 ## Update 4 — 10 December 2026 — the spread's book margins, one more line, and the turn into another chapter
 
 **What changed.** Owner rulings of 10 December 2026 on the live new reader (two-page spread, the Bible at Galatians 1):
