@@ -5,7 +5,7 @@ import './utils/internalTraffic'
 import { initializeNativeBooks } from './utils/nativeBooks'
 import { READER_HANDOFF_KEY, preparePublicBooksForReader } from './utils/publicBooks'
 import { nativeEntryDestination } from './utils/nativeEntry'
-import { registerReaderOffline } from './utils/registerReaderOffline'
+import { registerReaderOfflineAfterFirstPage } from './utils/registerReaderOffline'
 import { readEinkProfile } from '../public/lab/display-profile.js'
 // "Added to your shelf", once, when a just-added own book opens here (approved paste flow, 5 Nov 2026).
 import '../public/lab/added-toast.js'
@@ -83,7 +83,8 @@ const userBookOwner = userBookHex ? (readCachedSupabaseUser()?.id ?? null) : nul
 // book in the margin reader instead of the book reader; loaded only on that page.
 const MarginPreview = React.lazy(() => import('./lab/marginPreview/MarginPreview').then(module => ({ default: module.MarginPreview })))
 const UserBookReader = React.lazy(() => import('./lab/userBook/UserBookReader').then(module => ({ default: module.UserBookReader })))
-if (Root === LabApp) void registerReaderOffline(isCapacitor)
+// The offline worker installs once the first page is up and the page is idle (registerReaderOffline.ts).
+if (Root === LabApp) void registerReaderOfflineAfterFirstPage(isCapacitor)
 if (pathname === '/reader') {
   startReaderLoadTrace()
   warmLibraryPreview()

@@ -302,6 +302,7 @@ import { keepContinueListing, noteContinueTurn, ownPlaceAt, readContinueGate } f
 import { ownReadingNowWithAccount } from './userBook/ownSync'
 import { loadShelfMembership, readShelfMembership } from '../libraryTwoSaved'
 import { coverArtSrc, resolveBookCover } from '../../public/lab/book-cover.js'
+import { READER_FIRST_PAGE_EVENT } from '../utils/registerReaderOffline'
 import { fetchPublicBooksIndex, mentionsPublicBook, registeredPublicCover, registeredPublicEntries } from '../utils/publicBooks'
 import { useReadingAngle } from './labReadingAngle'
 import { MarginPhoneContext, catchUpAvailable, unitName, type MarginPhonePills } from './marginPhone/marginPhoneContext'
@@ -6878,6 +6879,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!readerReady) return
     firstPageShownRef.current = true
     setFirstPageShown(true)
+    // The offline worker waits for this (registerReaderOffline.ts registerReaderOfflineAfterFirstPage).
+    window.dispatchEvent(new Event(READER_FIRST_PAGE_EVENT))
     const timer = window.setTimeout(() => setFirstRevealDone(true), LAB_FIRST_REVEAL_MS)
     return () => window.clearTimeout(timer)
   }, [readerReady])
