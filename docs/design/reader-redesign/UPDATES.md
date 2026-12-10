@@ -20,7 +20,7 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 **The pictures.** No designer redrew them. As in update 3, each frame whose picture the ruling changed was redrawn by `compare.cjs --snapshot` of the built reader in the panel's region only (its old and its new place with 72px round it, from the bar's foot down; a book-text column that region touches taken whole; the phone's full page whole), every other pixel staying the designer's. S2: F111, F113, F114, F116, F128, F131, F141, F146, F148, F150, F161, F163, F311–F314. S7: F117–F121, F124–F127, F132, F133. S4: F134, F136. S3: F139, F140.
 
-**Assertions.** The assertion files of the frames that show a changed panel take the built values where the ruling moved, resized or recoloured a part; each changed check is marked "[owner ruling 10 Dec 2026]". S2: F111–F116, F128–F131, F141–F154, F161–F167, F311–F314. S7: F117–F123, F126, F127, F132, F177, F295, F326. S4: F134–F136, F171–F175. S3: F137, F139. `app/scripts/check-new-reader-panel-shell.mjs` reads the joins of contents at x 550.25 (440px) and of the edition panel at x 720.125 (240px).
+**Assertions.** The assertion files of the frames that show a changed panel take the built values where the ruling moved, resized or recoloured a part; each changed check is marked "[owner ruling 10 Dec 2026]". S2: F111–F116, F128–F131, F141–F154, F161–F167, F311–F314. S7: F117–F123, F126, F127, F132, F177, F293–F295, F326. S4: F134–F136, F171–F175. S3: F137, F139. `app/scripts/check-new-reader-panel-shell.mjs` reads the joins of contents at x 550.25 (440px) and of the edition panel at x 720.125 (240px).
 
 ---
 
