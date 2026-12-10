@@ -234,7 +234,15 @@
   if (address) {
     var params = address.searchParams
     params.set('sharedReader', '1')
-    if (LAYOUT === 'spread' || LAYOUT === 'one-pane' || LAYOUT === 'tablet-flat') { params.set('layout', 'desktop'); params.set('view', 'two-page') }
+    // `layoutChoice` (§ 3, "Address overrides"): a desktop fixture opened with no `view=` link, as a reader who never
+    // chose a layout (`none`) or who stored one for the book. The reader then decides the layout itself.
+    var CHOICE = overrides.get('layoutChoice')
+    var CHOSEN = /^(none|margin|two-page|compare)$/.test(CHOICE || '') && (LAYOUT === 'spread' || LAYOUT === 'margin' || LAYOUT === 'compare')
+    if (CHOSEN) {
+      params.set('layout', 'desktop')
+      if (CHOICE !== 'none') setJson(local, 'tinct:reader-desktop-layout', (function () { var stored = {}; stored[OPEN_BOOK] = CHOICE; return stored })())
+    }
+    else if (LAYOUT === 'spread' || LAYOUT === 'one-pane' || LAYOUT === 'tablet-flat') { params.set('layout', 'desktop'); params.set('view', 'two-page') }
     else if (LAYOUT === 'margin') { params.set('layout', 'desktop'); params.set('view', 'margin') }
     else if (LAYOUT === 'compare') { params.set('layout', 'desktop'); params.set('view', 'compare') }
     else if (LAYOUT === 'tablet-upright') params.set('layout', 'desktop')

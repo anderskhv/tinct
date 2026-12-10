@@ -598,6 +598,11 @@ jobs:
       - name: S7 place checks of the panes (P2 narrow window and tablet)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-place-s7b.mjs
+      # Owner ruling, Anders, 10 Dec 2026: the desktop default is the spread, an own PDF's the margin reader; a stored
+      # choice wins; Two-page first in Aa; the place is kept.
+      - name: Default desktop layouts (spread; own PDF in the margin reader; stored choice wins; place kept)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-default-layouts.mjs --base http://127.0.0.1:3210
       - name: Compare S3 (selecting, highlights, notes, cards, share)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --slice S3 --out artifacts/new-reader/S3

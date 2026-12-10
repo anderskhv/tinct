@@ -13,6 +13,8 @@
  *      10 Dec 2026).
  *      In the margin reader and Compare (owner ruling 10 Dec 2026) the book settles in onto the reader's own layout, its
  *      bar above, the title page's sheet over the next page's, never a two-page spread; no cover motion there for now.
+ *   1c. A fresh desktop reader (no layout stored) lands with the two-page opening (owner ruling, Anders, 10 Dec 2026:
+ *      "make the standard desktop mode two page spread"); nothing is stored for it.
  *   2. A book already begun opens at its place: no opening, no title page at any moment, the saved chapter on screen.
  *   3. The switch off: the library writes no opening and the reader draws none.
  *   4. Reduced motion: a cross-fade, no cover motion.
@@ -37,10 +39,13 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
 
 const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] })
 
-/** A fresh browser profile with the new reader on, the spread chosen for the book, a theme, and optionally a place. */
-async function open({ view, theme = 'light', hold = null, reduced = false, switchOn = true, place = null }) {
+/**
+ * A fresh browser profile with the new reader on, the spread chosen for the book (or, with `chosen: false`, no layout
+ * stored at all), a theme, and optionally a place.
+ */
+async function open({ view, theme = 'light', hold = null, reduced = false, switchOn = true, place = null, chosen = true }) {
   const desk = view !== 'phone'
-  const layout = view === 'margin' ? 'margin' : view === 'compare' ? 'compare' : 'two-page'
+  const layout = !chosen ? null : view === 'margin' ? 'margin' : view === 'compare' ? 'compare' : 'two-page'
   const context = await browser.newContext({
     viewport: desk ? { width: 1440, height: 900 } : { width: 390, height: 844 }, deviceScaleFactor: desk ? 1 : 2,
     hasTouch: !desk, isMobile: !desk, serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC', reducedMotion: reduced ? 'reduce' : 'no-preference',
@@ -50,7 +55,7 @@ async function open({ view, theme = 'light', hold = null, reduced = false, switc
       if (location.pathname === '/library' && !sessionStorage.getItem('check-opening')) {
         sessionStorage.setItem('check-opening', '1')
         if (switchOn) localStorage.setItem('tinct:new-reader', '1')
-        localStorage.setItem('tinct:reader-desktop-layout', JSON.stringify({ [book]: layout }))
+        if (layout) localStorage.setItem('tinct:reader-desktop-layout', JSON.stringify({ [book]: layout }))
         if (theme !== 'light') localStorage.setItem('tinct-lab-prefs', JSON.stringify({ theme, darkMode: theme === 'dark' }))
         if (place) localStorage.setItem('tinct-lab-position', JSON.stringify(place))
       }
@@ -228,6 +233,39 @@ for (const [view, theme] of [['margin', 'light'], ['margin', 'dark'], ['compare'
     const barChapter = await page.evaluate(() => document.querySelector('[data-testid="nr-header-chapter"]')?.textContent?.trim() ?? null)
     check(`${name}: the bar reads "Introduction" on the front matter, not chapter 1`, barChapter === 'Introduction', JSON.stringify(barChapter))
     check(`${name}: no place written while the opening was up`, placeDuring === null && (await placeOf(page)) === null, JSON.stringify(await placeOf(page)))
+  } catch (error) {
+    check(`${name}: ran`, false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 1c. A fresh desktop reader, no layout stored (owner ruling, Anders, 10 Dec 2026: "make the standard desktop mode two
+//     page spread"): the cover opens onto the spread, the title page facing chapter 1, and no layout is stored for it.
+{
+  const name = 'fresh desk light'
+  const { page, desk, close } = await open({ view: 'desk', hold: 400, chosen: false })
+  try {
+    await tapHero(page, desk)
+    await page.waitForFunction(() => window.__tinctOpeningLast?.landsAt != null || window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+    const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
+    check(`${name}: the cover opens onto the spread (M-01), not settled`, trace.view === 'spread' && trace.mode === 'cover' && !trace.settled && trace.landsAt != null, JSON.stringify(trace))
+    if (trace.landsAt != null) {
+      await page.evaluate(t => window.__tinctOpeningLast.control.seek(t), trace.landsAt)
+      await frames(page)
+      const last = await page.screenshot()
+      await page.evaluate(() => window.__tinctOpeningLast.control.land())
+      await frames(page)
+      const landed = await page.screenshot()
+      fs.writeFileSync(path.join(OUT, 'fresh-desk-light-landed.png'), landed)
+      const [faint, moved] = await differ(last, landed)
+      check(`${name}: the last frame of the motion is the reader`, faint <= 0.03 && moved <= 0.003, `${(faint * 100).toFixed(2)} % / ${(moved * 100).toFixed(2)} %`)
+    }
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 }).catch(() => {})
+    const state = await page.evaluate(book => ({ layout: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-layout'),
+      stored: (() => { try { return JSON.parse(localStorage.getItem('tinct:reader-desktop-layout') || 'null')?.[book] ?? null } catch { return 'damaged' } })() }), BOOK)
+    check(`${name}: lands in the two-page spread, the title page facing chapter 1`, state.layout === 'spread' && await visible(page, '[data-testid="nr-front-landing"] [data-testid="nr-title-page"]')
+      && await visible(page, '[data-testid="nr-chapter-head"]'), JSON.stringify(state))
+    check(`${name}: no layout stored for a reader who never chose`, state.stored === null, JSON.stringify(state))
   } catch (error) {
     check(`${name}: ran`, false, String(error).slice(0, 300))
   }

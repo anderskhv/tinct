@@ -9698,7 +9698,7 @@ Caption on the board: Offline
 
 Caption on the board: Appearance
 
-**Shows.** Margin reader, chapter 1 top, undimmed. The Appearance sheet hangs from "Aa": LAYOUT rows Margin (checked), Two-page, Compare with hints; THEME swatches Book (ringed), Light, White, Dark; TEXT SIZE slider; "Advanced settings ›"; "restore defaults".
+**Shows.** Margin reader, chapter 1 top, undimmed. The Appearance sheet hangs from "Aa": LAYOUT rows Two-page, Margin (checked), Compare with hints (Two-page first: owner ruling, Anders, 10 Dec 2026; the rows redrawn from the built reader); THEME swatches Book (ringed), Light, White, Dark; TEXT SIZE slider; "Advanced settings ›"; "restore defaults".
 
 **Errata.** Build the ruling, not the picture.
 
@@ -9737,8 +9737,8 @@ Caption on the board: Appearance
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Appearance | production | app/src/i18n/readerCopy.ts:37 menu.appearance |
 | LAYOUT | production | app/src/i18n/readerCopy.ts:58 sheet.layout |
-| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Turn through two facing pages. | production | app/src/i18n/readerCopy.ts:63 sheet.layoutTwoPageHint |
+| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Read compatible versions side by side. | production | app/src/i18n/readerCopy.ts:64 sheet.layoutCompareHint |
 | Book | production | app/src/lab/labV2Sheet.ts:43 LAB_V2_THEMES |
 | Light | production | app/src/lab/labV2Sheet.ts:44 LAB_V2_THEMES |
@@ -9776,7 +9776,7 @@ Caption on the board: Appearance
 
 Caption on the board: Spread
 
-**Shows.** The same Appearance sheet over the two-page spread with "Two-page" checked; the spread is not dimmed.
+**Shows.** The same Appearance sheet over the two-page spread with "Two-page" first and checked (owner ruling, Anders, 10 Dec 2026; the rows redrawn from the built reader); the spread is not dimmed.
 
 **Errata.** Build the ruling, not the picture.
 
@@ -9816,8 +9816,8 @@ Caption on the board: Spread
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Appearance | production | app/src/i18n/readerCopy.ts:37 menu.appearance |
 | LAYOUT | production | app/src/i18n/readerCopy.ts:58 sheet.layout |
-| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Turn through two facing pages. | production | app/src/i18n/readerCopy.ts:63 sheet.layoutTwoPageHint |
+| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Read compatible versions side by side. | production | app/src/i18n/readerCopy.ts:64 sheet.layoutCompareHint |
 | Book | production | app/src/lab/labV2Sheet.ts:43 LAB_V2_THEMES |
 | Light | production | app/src/lab/labV2Sheet.ts:44 LAB_V2_THEMES |
@@ -21357,6 +21357,7 @@ Caption on the board: Not available for two versions
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Aa → Layout rows in the order Margin, Two-page, Compare | Two-page first, then Margin, then Compare, on the desktop (owner ruling, Anders, 10 Dec 2026: "also put two page spread as the first option when Aa is opened on desktop"). F146 and F147 are redrawn in those rows from the built reader | rule 4.1 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | Compare greyed for the two versions, with "Compare isn’t available for these two versions: their paragraphs don’t line up." at the foot | No greyed row and no reason line: since the owner's ruling of 9 Dec 2026 (owner round 1, item 11) Compare never offers a pair whose paragraphs do not line up, and a stored one falls back to None. Compare is offered for the book's partner (Q-S7-43) | rule 15.6 |
 | The page dimmed behind the Advanced panel (F177) and the Appearance panel (F326) | Appearance, Advanced and Font do not dim the page. The frame is compared `structural` | rule 9.3 |
@@ -21391,8 +21392,8 @@ Caption on the board: Not available for two versions
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Appearance | production | app/src/i18n/readerCopy.ts:37 menu.appearance |
 | LAYOUT | production | app/src/i18n/readerCopy.ts:58 sheet.layout |
-| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Turn through two facing pages. | production | app/src/i18n/readerCopy.ts:63 sheet.layoutTwoPageHint |
+| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Read compatible versions side by side. | production | app/src/i18n/readerCopy.ts:64 sheet.layoutCompareHint |
 | Book | production | app/src/lab/labV2Sheet.ts:43 LAB_V2_THEMES |
 | Light | production | app/src/lab/labV2Sheet.ts:44 LAB_V2_THEMES |

@@ -68,14 +68,27 @@ export function readerDeviceClass(device: DesktopLayoutDevice): ReaderDeviceClas
   return 'desktop'
 }
 
+/** What the default layout knows of the book and the reader: an own PDF, and whether the new reader is on. */
+export type DefaultLayoutBook = { kind?: string; newReader?: boolean }
+
 /**
  * The layout of a reader who has made no choice (Anders, 4 Nov 2026): the
  * Margin reader on the desktop for every kind of book, on an iPad held upright
  * and on a phone held sideways; Two-page on an iPad in landscape, where the
  * spread is the open book in the hands. A phone upright reads the phone reader.
+ *
+ * The new reader (owner ruling, Anders, 10 Dec 2026: "make the standard desktop
+ * mode two page spread if not already and standard for pdf is margin reader"):
+ * on the desktop, Two-page for a library book and an own EPUB or pasted text,
+ * the Margin reader for an own PDF (which opens as its original pages, with the
+ * notes column beside them). E-ink on the desktop follows the same rule. The
+ * handhelds keep their rules. A stored choice always wins (`chosenDesktopReaderLayout`).
  */
-export function defaultDesktopReaderLayout(device: DesktopLayoutDevice = desktopLayoutDevice()): 'margin' | 'two-page' {
-  return readerDeviceClass(device) === 'ipad-landscape' ? 'two-page' : 'margin'
+export function defaultDesktopReaderLayout(device: DesktopLayoutDevice = desktopLayoutDevice(), book: DefaultLayoutBook = {}): 'margin' | 'two-page' {
+  const deviceClass = readerDeviceClass(device)
+  if (deviceClass === 'ipad-landscape') return 'two-page'
+  if (deviceClass === 'desktop' && book.newReader && book.kind !== 'pdf') return 'two-page'
+  return 'margin'
 }
 
 /**
@@ -103,7 +116,7 @@ export function marginReaderRoom(device: DesktopLayoutDevice, handheldMargin: bo
   return handheldMargin && readerDeviceClass(device) === 'ipad-portrait' ? 'tablet-portrait' : undefined
 }
 
-type DesktopLayoutInput = { bookId: string; search?: string; kind?: string; hex?: string; savedMode?: 'read' | 'compare' | null }
+type DesktopLayoutInput = { bookId: string; search?: string; kind?: string; hex?: string; savedMode?: 'read' | 'compare' | null; newReader?: boolean }
 
 /** The reader's own choice for this book, if any: a `view=` link, the stored layout, or an older explicit choice. */
 export function chosenDesktopReaderLayout({ bookId, search = '', kind, hex, savedMode }: DesktopLayoutInput): DesktopReaderLayout | null {
@@ -125,5 +138,5 @@ export function chosenDesktopReaderLayout({ bookId, search = '', kind, hex, save
 }
 
 export function initialDesktopReaderLayout(input: DesktopLayoutInput & { device?: DesktopLayoutDevice }): DesktopReaderLayout {
-  return chosenDesktopReaderLayout(input) ?? defaultDesktopReaderLayout(input.device)
+  return chosenDesktopReaderLayout(input) ?? defaultDesktopReaderLayout(input.device, { kind: input.kind, newReader: input.newReader })
 }

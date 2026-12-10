@@ -97,12 +97,11 @@ const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => res
 
 /** The desktop layout the reader will open the book in (openingScene.ts `openingDesktopLayout`), read without the app. */
 function desktopLayout(bookId: string): ReturnType<typeof openingDesktopLayout> {
-  let stored: unknown = null
-  try { stored = (JSON.parse(localStorage.getItem('tinct:reader-desktop-layout') || '{}') as Record<string, unknown>)?.[bookId] ?? null } catch { stored = null }
-  // An iPad lying flat (labDesktopLayout.ts isIpadLandscape): iPadOS reports a Mac with touch points.
-  const ua = navigator.userAgent || ''
-  const ipad = /\biPad\b/.test(ua) || ((navigator.platform === 'MacIntel' || /\bMacintosh\b/.test(ua)) && navigator.maxTouchPoints > 1)
-  return openingDesktopLayout(stored, location.search, ipad && window.innerWidth > window.innerHeight)
+  const stored = (key: string, entry: string): unknown => {
+    try { return (JSON.parse(localStorage.getItem(key) || '{}') as Record<string, unknown>)?.[entry] ?? null } catch { return null }
+  }
+  // The stored layout (labDesktopLayout.ts), then the older Compare toggle (labPrefs.ts readStoredCompareView).
+  return openingDesktopLayout(stored('tinct:reader-desktop-layout', bookId), location.search, stored('tinct:reader-compare-view', `desktop:${bookId}`))
 }
 
 /** The cloth of a board, as realism/styles.css draws it (without the weave SVG, which waits for the reader). */

@@ -296,39 +296,27 @@
    }
   },
   {
-   "name": "layout \"Margin\"",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"margin\"]",
+   "name": "Layout lists Two-page first [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa]",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"layout\"] + [role=\"radiogroup\"] [data-testid=\"nr-option\"]",
+   "index": 0,
    "attrs": {
-    "aria-checked": "true"
+    "data-option": "two-page"
    }
   },
   {
-   "name": "layout \"Margin\": name",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"margin\"] [data-testid=\"nr-option-name\"]",
-   "text": "Margin",
-   "box": {
-    "x": 1120,
-    "y": 159.75
+   "name": "then Margin [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa]",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"layout\"] + [role=\"radiogroup\"] [data-testid=\"nr-option\"]",
+   "index": 1,
+   "attrs": {
+    "data-option": "margin"
    }
   },
   {
-   "name": "layout \"Margin\": hint",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"margin\"] [data-testid=\"nr-option-hint\"]",
-   "text": "Flowing text with room for passage cards.",
-   "style": {
-    "color": "token:nr-meta"
-   },
-   "box": {
-    "x": 1120,
-    "y": 180.75
-   }
-  },
-  {
-   "name": "layout \"Margin\" is ticked",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"margin\"] [data-testid=\"nr-option-tick\"]",
-   "text": "✓",
-   "style": {
-    "color": "token:nr-accent"
+   "name": "then Compare [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa]",
+   "selector": "[data-testid=\"nr-settings-label\"][data-label=\"layout\"] + [role=\"radiogroup\"] [data-testid=\"nr-option\"]",
+   "index": 2,
+   "attrs": {
+    "data-option": "compare"
    }
   },
   {
@@ -339,18 +327,51 @@
    }
   },
   {
-   "name": "layout \"Two-page\": name",
+   "name": "layout \"Two-page\": name [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"] [data-testid=\"nr-option-name\"]",
    "text": "Two-page",
+   "box": {
+    "x": 1120,
+    "y": 159.75
+   }
+  },
+  {
+   "name": "layout \"Two-page\": hint [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa]",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"] [data-testid=\"nr-option-hint\"]",
+   "text": "Turn through two facing pages.",
+   "style": {
+    "color": "token:nr-meta"
+   },
+   "box": {
+    "x": 1120,
+    "y": 180.75
+   }
+  },
+  {
+   "name": "layout \"Two-page\" has no tick",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"] [data-testid=\"nr-option-tick\"]",
+   "count": 0
+  },
+  {
+   "name": "layout \"Margin\"",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"margin\"]",
+   "attrs": {
+    "aria-checked": "true"
+   }
+  },
+  {
+   "name": "layout \"Margin\": name [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa]",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"margin\"] [data-testid=\"nr-option-name\"]",
+   "text": "Margin",
    "box": {
     "x": 1120,
     "y": 213.75
    }
   },
   {
-   "name": "layout \"Two-page\": hint",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"] [data-testid=\"nr-option-hint\"]",
-   "text": "Turn through two facing pages.",
+   "name": "layout \"Margin\": hint [owner ruling, Anders, 10 Dec 2026: Two-page first in Aa]",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"margin\"] [data-testid=\"nr-option-hint\"]",
+   "text": "Flowing text with room for passage cards.",
    "style": {
     "color": "token:nr-meta"
    },
@@ -360,9 +381,12 @@
    }
   },
   {
-   "name": "layout \"Two-page\" has no tick",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"two-page\"] [data-testid=\"nr-option-tick\"]",
-   "count": 0
+   "name": "layout \"Margin\" is ticked",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"margin\"] [data-testid=\"nr-option-tick\"]",
+   "text": "✓",
+   "style": {
+    "color": "token:nr-accent"
+   }
   },
   {
    "name": "layout \"Compare\"",

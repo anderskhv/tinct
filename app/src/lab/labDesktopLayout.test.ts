@@ -139,3 +139,47 @@ it('gives the text more room only on an iPad upright in the Margin reader', () =
   expect(marginReaderRoom(devices.phoneLandscape, true)).toBeUndefined()
   expect(marginReaderRoom(devices.desktop, false)).toBeUndefined()
 })
+
+// Owner ruling, Anders, 10 Dec 2026 (new reader): "make the standard desktop mode two page spread if not already and
+// standard for pdf is margin reader". With the switch off, the rules above stand.
+const windowsTouch = { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', platform: 'Win32', maxTouchPoints: 10, landscape: true, screenShortSide: 1080 }
+it('opens a fresh desktop reader in the spread for a library book, an own EPUB and pasted text (new reader)', () => {
+  expect(initialDesktopReaderLayout({ bookId: 'frankenstein', device: desktopMouse, newReader: true })).toBe('two-page')
+  expect(defaultDesktopReaderLayout(devices.desktop, { newReader: true })).toBe('two-page')
+  expect(defaultDesktopReaderLayout(windowsTouch, { newReader: true })).toBe('two-page')
+  for (const kind of ['epub', 'text']) {
+    expect(initialDesktopReaderLayout({ bookId: 'own', hex: 'abc', kind, device: desktopMouse, newReader: true })).toBe('two-page')
+  }
+})
+it('opens a fresh desktop reader in the margin reader for an own PDF (new reader)', () => {
+  expect(initialDesktopReaderLayout({ bookId: 'own', hex: 'abc', kind: 'pdf', device: desktopMouse, newReader: true })).toBe('margin')
+  expect(defaultDesktopReaderLayout(devices.desktop, { kind: 'pdf', newReader: true })).toBe('margin')
+})
+it('keeps a stored choice over the new defaults and migrates nothing (new reader)', () => {
+  for (const layout of ['margin', 'two-page', 'compare'] as const) {
+    storeDesktopReaderLayout('frankenstein', layout)
+    expect(initialDesktopReaderLayout({ bookId: 'frankenstein', device: desktopMouse, newReader: true })).toBe(layout)
+    storeDesktopReaderLayout('own', layout)
+    expect(initialDesktopReaderLayout({ bookId: 'own', hex: 'abc', kind: 'pdf', device: desktopMouse, newReader: true })).toBe(layout)
+    expect(initialDesktopReaderLayout({ bookId: 'own', hex: 'abc', kind: 'epub', device: desktopMouse, newReader: true })).toBe(layout)
+  }
+  expect(JSON.parse(localStorage.getItem('tinct:reader-desktop-layout')!)).toEqual({ frankenstein: 'compare', own: 'compare' })
+  localStorage.clear()
+  // The older explicit choices still win: Compare turned off (the margin reader), an EPUB's Margin view.
+  storeCompareView('desktop', 'frankenstein', false)
+  expect(initialDesktopReaderLayout({ bookId: 'frankenstein', device: desktopMouse, newReader: true })).toBe('margin')
+  localStorage.setItem('tinct-addbook:epub-view:abc', JSON.stringify('margin'))
+  expect(initialDesktopReaderLayout({ bookId: 'own', hex: 'abc', kind: 'epub', device: desktopMouse, newReader: true })).toBe('margin')
+  // Reading the default stores nothing.
+  localStorage.clear()
+  initialDesktopReaderLayout({ bookId: 'frankenstein', device: desktopMouse, newReader: true })
+  expect(localStorage.length).toBe(0)
+})
+it('keeps the handhelds\' rules with the new reader on', () => {
+  expect(defaultDesktopReaderLayout(devices.ipadLandscape, { newReader: true })).toBe('two-page')
+  expect(defaultDesktopReaderLayout(devices.ipadPortrait, { newReader: true })).toBe('margin')
+  expect(defaultDesktopReaderLayout(devices.phoneLandscape, { newReader: true })).toBe('margin')
+  expect(defaultDesktopReaderLayout(devices.phonePortrait, { newReader: true })).toBe('margin')
+  expect(readsMarginOnHandheld(devices.phoneLandscape, initialDesktopReaderLayout({ bookId: 'x', device: devices.phoneLandscape, newReader: true }))).toBe(true)
+  expect(readsMarginOnHandheld(devices.ipadPortrait, initialDesktopReaderLayout({ bookId: 'x', device: devices.ipadPortrait, newReader: true }))).toBe(true)
+})
