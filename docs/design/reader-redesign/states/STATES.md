@@ -192,7 +192,7 @@ Every key is defined in STATE-PAGE.md § 3. This table says which frames use it.
 | `reducedMotion` | 1: F305 |
 | `routes` | 6: F131, F210, F255, F272–F274 |
 | `scroll` | 43: F018, F019, F026, F027, F039, F045, F052, F060, F064, F079, F086, F089, F092, F096, F104, F105, F109, F111, F114, F117–F121, F128, F131, F132, F134, F137, F139, F141, F182, F234–F237, F253, F276, F282, F291, F302, F311, F313 |
-| `steps` | 270: F002, F004–F016, F018, F023, F027, F028, F033, F036, F042, F043, F048–F050, F054–F057, F059, F060, F062–F068, F070–F072, F077–F079, F081–F097, F099, F102–F272, F274–F286, F290, F293–F296, F298–F301, F303–F305, F308–F315, F326, F335–F337 |
+| `steps` | 271: F002, F004–F016, F018, F023, F027, F028, F033, F036, F042, F043, F048–F050, F054–F057, F059, F060, F062–F068, F070–F072, F077–F079, F081–F097, F099, F102–F272, F274–F286, F290, F293–F296, F298–F301, F303–F305, F308–F315, F326, F330, F335–F337 |
 | `talk` | 20: F180, F185, F190, F198–F208, F258–F261, F279, F280 |
 | `text` | 5: F332, F333, F335–F337 |
 
@@ -21688,7 +21688,7 @@ Caption on the board: Preparing it
 **Fixture.**
 
 ```json
-{"id": "F330", "book": "own:field-notes-2026", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {}}
+{"id": "F330", "book": "own:field-notes-2026", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "wait", "for": "[data-testid=\"nr-pdf-stage\"][data-stage=\"scanning\"][data-state=\"now\"]"}]}}
 ```
 - Canned own book `canned/own/field-notes-2026.json`: {"kind": "pdf", "stage": "scanning", "pages": 84}.
 
@@ -22002,7 +22002,7 @@ Caption on the board: Writing questions…
 **Fixture.**
 
 ```json
-{"id": "F335", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "waiting"}, "quiz": {"status": "loading"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
+{"id": "F335", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "waiting"}, "quiz": {"status": "loading"}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
 ```
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
 - Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.
@@ -22072,7 +22072,7 @@ Caption on the board: Nearly. Show answer · next question
 **Fixture.**
 
 ```json
-{"id": "F336", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 2, "of": 3, "verdict": "nearly"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "ms": 4000}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
+{"id": "F336", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 2, "of": 3, "verdict": "nearly"}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-quiz-verdict\"][data-number=\"2\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
 ```
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
 - Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.
@@ -22137,7 +22137,7 @@ Caption on the board: Score · try another quiz
 **Fixture.**
 
 ```json
-{"id": "F337", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 3, "of": 3, "right": 2, "done": true}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "ms": 4000}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
+{"id": "F337", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 3, "of": 3, "right": 2, "done": true}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-quiz-action\"][data-action=\"again\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
 ```
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
 - Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.

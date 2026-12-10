@@ -54655,7 +54655,14 @@
      "height": 900,
      "scale": 1
     },
-    "state": {}
+    "state": {
+     "steps": [
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-pdf-stage\"][data-stage=\"scanning\"][data-state=\"now\"]"
+      }
+     ]
+    }
    },
    "component_state": {
     "own": {
@@ -55281,6 +55288,11 @@
      },
      "steps": [
       {
+       "do": "wait",
+       "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]",
+       "gone": true
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-chapter-end-quiz\"]"
       },
@@ -55451,6 +55463,11 @@
      },
      "steps": [
       {
+       "do": "wait",
+       "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]",
+       "gone": true
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-chapter-end-quiz\"]"
       },
@@ -55460,7 +55477,7 @@
       },
       {
        "do": "wait",
-       "ms": 4000
+       "for": "[data-testid=\"nr-quiz-verdict\"][data-number=\"2\"]"
       }
      ],
      "open": {
@@ -55614,6 +55631,11 @@
      },
      "steps": [
       {
+       "do": "wait",
+       "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]",
+       "gone": true
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-chapter-end-quiz\"]"
       },
@@ -55623,7 +55645,7 @@
       },
       {
        "do": "wait",
-       "ms": 4000
+       "for": "[data-testid=\"nr-quiz-action\"][data-action=\"again\"]"
       }
      ],
      "open": {
