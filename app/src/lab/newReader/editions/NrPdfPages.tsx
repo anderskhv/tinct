@@ -1,20 +1,11 @@
 /**
  * A reader's own PDF read as its original pages, in the new reader (DESIGN-RULES.md 4.4, 4.8; STATES.md F333, F334).
  * Production's original-pages viewer (PdfOriginalReaderShell) keeps the pages, selection and margin cards; with the
- * switch on it lays the new bar over them and draws these two pieces:
- *
- * - "← back to the tinct book" at the top left of the room, for a PDF that has a Tinct text: production's own
- *   "Read as Tinct book" action, which opens the text at the same place (F333 change 2);
- * - on a phone held upright, the pages are not drawn: a phone on its side and one italic line (F334 changes 1-2).
+ * switch on it lays the new bar over them and draws one piece: on a phone held upright, the pages are not drawn, but a
+ * phone on its side and one italic line (F334 changes 1-2). The way back to the Tinct text is production's own "Read as
+ * Tinct book" in Aa and in the t menu's editions; the room keeps no link for it (owner ruling 10 Dec 2026).
  */
 import { useReaderText } from '../../../i18n/useReaderCopy'
-
-export function NrPdfBackToText({ onPress }: { onPress: () => void }) {
-  const t = useReaderText()
-  return <p className="nr-pdf-back">
-    <button type="button" className="nr-pdf-action nr-pdf-back-link" data-testid="nr-pdf-action" data-action="tinct" onClick={onPress}>{t('nr.pdf.backToText')}</button>
-  </p>
-}
 
 export function NrPdfRotate() {
   const t = useReaderText()

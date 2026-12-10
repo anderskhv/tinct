@@ -74,7 +74,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 6.2 Every chapter starts on a new sheet: the paper ends after the chapter-end line, 28px of room, then a new sheet begins with the chapter head.
 6.3 No sheet carries the book title (rule 5.3a; owner ruling 9 Dec 2026 (owner round 1)). Every sheet starts with its chapter line ("CHAPTER 1.") and the chapter name.
 6.4 The cloth border runs down the spine side (left) and along the top of each sheet.
-6.5 A notes column sits to the right of the text. Each note is level with its passage. When two notes would overlap, the lower one sits 8px below the one above and returns to its own height when there is room.
+6.5 A notes column sits to the right of the text, close to it: the sheet keeps 96px of paper beside the measure and the column starts 30px past the sheet (owner ruling 10 Dec 2026: "less space between margin notes/explains and the text itself"). The margin reader's text is 20% wider than the book's measure, 744px, taken from the room right of the notes (owner ruling 10 Dec 2026: "make the text / page 20% wider and the margin on the right gives up that space"); a narrower window narrows the text first, never under 620px. Each note is level with its passage. When two notes would overlap, the lower one sits 8px below the one above and returns to its own height when there is room.
 6.6 Every passage-anchored AI action lands in the margin as a card beside its passage: Ask, Explain, Simplify, Evaluate, Counterpoint, primer, summary, catch me up. They do not open as header panels in this layout.
 6.7 Chat is not a margin card: it opens from the t menu, as in every layout (rule 10.4).
 6.8 The top bar hides while the reader scrolls down: after 24px of downward scroll the whole bar (its band, its hairline and its words) slides up by its own height and fades. It returns exactly as it was on 8px of upward scroll, when the pointer comes to the top 56px, on focus or a press in it, while a panel is open, and at a chapter end. A resting pointer does not hide it. The title in its centre never moves (rule 9.1). Owner ruling 9 Dec 2026 (owner round 1), item 5, option i; it was "fades". The phone keeps production's quiet bar after a page turn, its words and controls at opacity .58, but its band keeps its colour (rule 9.2a; MOTION M-09).
@@ -217,7 +217,7 @@ Frame ids (F001–F351) refer to `frames.json`. Sections are the board sections 
 17.2 Every icon-only control has an accessible name (t: "Tinct menu: chat, talk, settings").
 17.3 Reduced motion: the opening, the page turn and card/panel motions become cross-fades.
 17.4 Largest text size: the initial drops to two lines (from the size at which three lines of the initial would take more than a third of the text block's width; values in `tokens/measurements.md`); long words hyphenate. Smallest and largest sizes must not clip any card, panel or the ribbon.
-17.5 Phone keyboard up: the sheet shrinks to the quoted line plus the field, pinned above the keyboard; the quoted line stays visible.
+17.5 Phone keyboard up: the sheet shrinks to the quoted line plus the field, pinned above the keyboard; the quoted line stays visible. A note is the exception: its sheet is the note field alone, with no quoted line (owner ruling 10 Dec 2026: "no need to show the line there, just have a note field"; F310).
 17.6 Rule 2.5 (pale AI layer) is the one deliberate exception to contrast targets.
 
 ## 18. Reading position — the rule above all

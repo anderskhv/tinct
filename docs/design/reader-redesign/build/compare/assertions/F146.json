@@ -75,47 +75,47 @@
    }
   },
   {
-   "name": "the sheet",
+   "name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-sheet\"]",
    "box": {
     "x": 104,
-    "width": 984
+    "width": 936
    }
   },
   {
-   "name": "text region",
+   "name": "text region [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 286,
-    "width": 620
+    "x": 200,
+    "width": 744
    }
   },
   {
-   "name": "chapter head (ERRATA: chapter head 84px below the sheet top)",
+   "name": "chapter head (ERRATA: chapter head 84px below the sheet top) [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
-    "x": 286,
+    "x": 200,
     "y": 176,
-    "width": 620,
+    "width": 744,
     "height": 138
    }
   },
   {
-   "name": "drawn initial (ERRATA: chapter head 84px below the sheet top)",
+   "name": "drawn initial (ERRATA: chapter head 84px below the sheet top) [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
-    "x": 286,
+    "x": 200,
     "y": 360,
     "width": 79,
     "height": 79
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-primer-line\"]",
    "text": "⁂ primer · summary",
    "box": {
-    "width": 620,
+    "width": 744,
     "height": 21
    }
   },

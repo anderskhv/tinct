@@ -51,7 +51,6 @@ export const NR_COPY_S7 = {
   'nr.pdf.openPages': { en: 'open its pages', da: 'åbn siderne' },
   'nr.pdf.backToBooks': { en: 'back to your books', da: 'tilbage til dine bøger' },
   'nr.pdf.source': { en: 'from your pdf', da: 'fra din pdf' },
-  'nr.pdf.backToText': { en: 'back to the Tinct book', da: 'tilbage til Tinct-bogen' },
   'nr.pdf.rotate': { en: 'Turn your phone sideways to read the original pages.', da: 'Vend telefonen på siden for at læse de originale sider.' },
   // A note shown in another edition (rule 15.9; F296).
   'nr.card.madeIn': { en: 'made in the {title}', da: 'skrevet i {title}' },

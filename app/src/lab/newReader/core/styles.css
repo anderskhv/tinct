@@ -712,8 +712,17 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   /* The notes column narrows first (300 px at 1440 and wider, never under 240 px); then the sheet. */
   --nr-notes-col: clamp(240px, calc(300px - (1440px - 100vw)), 300px);
   --nr-sheet-left: clamp(64px, calc(100vw * 104 / 1440), 112px);
-  --nr-sheet-width: min(984px, calc(100vw - var(--nr-sheet-left) - 30px - var(--nr-notes-col) - 22px));
+  /* The sheet keeps 96 px of paper either side of the measure, so the notes stand close to the text (owner ruling
+     10 Dec 2026: "less space between margin notes/explains and the text itself"; was 182 px, a 984 px sheet). */
+  --nr-sheet-avail: calc(100vw - var(--nr-sheet-left) - 30px - var(--nr-notes-col) - 22px);
+  --nr-sheet-width: min(calc(var(--nr-measure) + 192px), var(--nr-sheet-avail));
   --nr-sheet-side: calc((var(--nr-sheet-width) - var(--nr-measure)) / 2);
+}
+/* The desktop margin reader's text is 20 % wider than the book's measure (744 px), taken from the room right of the notes
+   (owner ruling 10 Dec 2026: "make the text / page 20% wider and the margin on the right gives up that space"). Where
+   the window is too narrow for it and its 96 px of paper, the text gives way first, never under the measure. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] {
+  --nr-measure: min(744px, max(620px, calc(var(--nr-sheet-avail) - 192px)));
 }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .lab-page-wrap[data-nr-surface] {
   position: fixed;

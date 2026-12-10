@@ -1,178 +1,25 @@
 {
- "frame": "F017",
- "checks": [
-  {
-   "name": "the switch is on",
-   "selector": "html",
-   "attrs": {
-    "data-new-reader": "1"
-   }
-  },
-  {
-   "name": "the theme",
-   "selector": "[data-testid=\"lab-root\"]",
-   "attrs": {
-    "data-theme": "book"
-   }
-  },
-  {
-   "name": "no notebook button (rule 9.1)",
-   "selector": "[data-testid=\"lab-header-notebook\"]",
-   "count": 0
-  },
-  {
-   "name": "top bar",
-   "selector": "[data-testid=\"nr-header\"]",
-   "box": {
-    "x": 0,
-    "y": 0,
-    "width": 1440,
-    "height": 56
-   }
-  },
-  {
-   "name": "back arrow",
-   "selector": "[data-testid=\"nr-header-back\"]",
-   "text": "←",
-   "box": {
-    "x": 30,
-    "y": 16,
-    "width": 19,
-    "height": 24
-   }
-  },
-  {
-   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
-   "selector": "[data-testid=\"nr-header-title\"]",
-   "text": "Moby-Dick",
-   "box": {
-    "x": 599.9,
-    "y": 17,
-    "width": 78.75,
-    "height": 22
-   }
-  },
-  {
-   "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
-   "selector": "[data-testid=\"nr-header-chapter\"]",
-   "text": "Chapter 1 — Loomings",
-   "box": {
-    "x": 701.7,
-    "y": 17.5,
-    "width": 138.5,
-    "height": 21
-   }
-  },
-  {
-   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
-   "selector": "[data-testid=\"nr-header-edition\"]",
-   "text": "Original · 1851 ∨",
-   "box": {
-    "x": 1159.1,
-    "y": 18.5,
-    "width": 104.5,
-    "height": 19
-   }
-  },
-  {
-   "name": "the sheet",
-   "selector": "[data-testid=\"nr-sheet\"]",
-   "box": {
-    "x": 104,
-    "width": 984
-   }
-  },
-  {
-   "name": "text region",
-   "selector": "[data-testid=\"nr-text\"]",
-   "box": {
-    "x": 286,
-    "width": 620
-   }
-  },
-  {
-   "name": "chapter head",
-   "selector": "[data-testid=\"nr-chapter-head\"]",
-   "box": {
-    "x": 286,
-    "y": 176,
-    "width": 620,
-    "height": 138
-   }
-  },
-  {
-   "name": "drawn initial",
-   "selector": "[data-testid=\"nr-initial\"]",
-   "box": {
-    "x": 286,
-    "y": 360,
-    "width": 79,
-    "height": 79
-   }
-  },
-  {
-   "name": "primer line",
-   "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
-   "box": {
-    "width": 620,
-    "height": 21
-   }
-  },
-  {
-   "name": "the first-visit hint",
-   "selector": "[data-testid=\"nr-first-hint\"]",
-   "text": "Highlight any passage to have it explained, simplified, or to ask about it.",
-   "box": {
-    "y": 122,
-    "height": 19
-   }
-  },
-  {
-   "name": "no book title on the chapter head (rule 5.3a; owner ruling 9 Dec 2026 (owner round 1))",
-   "selector": "[data-testid=\"nr-head-book\"]",
-   "count": 0
-  },
-  {
-   "name": "chapter 1 on its head",
-   "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"1\"] [data-testid=\"nr-head-chapter\"]",
-   "text": "CHAPTER 1.",
-   "box": {
-    "y": 189.8,
-    "height": 39
-   }
-  },
-  {
-   "name": "chapter name Loomings.",
-   "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"1\"] [data-testid=\"nr-head-name\"]",
-   "text": "Loomings.",
-   "box": {
-    "y": 234,
-    "height": 27
-   }
-  },
-  {
-   "name": "Aa in the top bar",
-   "selector": "[data-testid=\"nr-header-aa\"]",
-   "text": "Aa",
-   "box": {
-    "x": 1353.75,
-    "y": 17,
-    "width": 19.25,
-    "height": 22
-   }
-  },
-  {
-   "name": "t in the top bar",
-   "selector": "[data-testid=\"nr-header-t\"]",
-   "text": "t",
-   "box": {
-    "x": 1403,
-    "y": 14.5,
-    "width": 7,
-    "height": 27
-   }
-  }
- ],
- "accept": []
+  "frame": "F017",
+  "checks": [
+    {"name": "the switch is on", "selector": "html", "attrs": {"data-new-reader": "1"}},
+    {"name": "the theme", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-theme": "book"}},
+    {"name": "no notebook button (rule 9.1)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
+    {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 1440, "height": 56}},
+    {"name": "back arrow", "selector": "[data-testid=\"nr-header-back\"]", "text": "←", "box": {"x": 30, "y": 16, "width": 19, "height": 24}},
+    {"name": "book title in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-title\"]", "text": "Moby-Dick", "box": {"x": 599.9, "y": 17, "width": 78.75, "height": 22}},
+    {"name": "chapter in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Chapter 1 — Loomings", "box": {"x": 701.7, "y": 17.5, "width": 138.5, "height": 21}},
+    {"name": "edition in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-edition\"]", "text": "Original · 1851 ∨", "box": {"x": 1159.1, "y": 18.5, "width": 104.5, "height": 19}},
+    {"name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-sheet\"]", "box": {"x": 104, "width": 936}},
+    {"name": "text region [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 200, "width": 744}},
+    {"name": "chapter head [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-chapter-head\"]", "box": {"x": 200, "y": 176, "width": 744, "height": 138}},
+    {"name": "drawn initial [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-initial\"]", "box": {"x": 200, "y": 360, "width": 79, "height": 79}},
+    {"name": "primer line [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-primer-line\"]", "text": "⁂ primer · summary", "box": {"width": 744, "height": 21}},
+    {"name": "the first-visit hint", "selector": "[data-testid=\"nr-first-hint\"]", "text": "Highlight any passage to have it explained, simplified, or to ask about it.", "box": {"y": 122, "height": 19}},
+    {"name": "no book title on the chapter head (rule 5.3a; owner ruling 9 Dec 2026 (owner round 1))", "selector": "[data-testid=\"nr-head-book\"]", "count": 0},
+    {"name": "chapter 1 on its head", "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"1\"] [data-testid=\"nr-head-chapter\"]", "text": "CHAPTER 1.", "box": {"y": 189.8, "height": 39}},
+    {"name": "chapter name Loomings.", "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"1\"] [data-testid=\"nr-head-name\"]", "text": "Loomings.", "box": {"y": 234, "height": 27}},
+    {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa", "box": {"x": 1353.75, "y": 17, "width": 19.25, "height": 22}},
+    {"name": "t in the top bar", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "box": {"x": 1403, "y": 14.5, "width": 7, "height": 27}}
+  ],
+  "accept": []
 }

@@ -106,9 +106,8 @@ describe('an own PDF\'s original pages (F333, F334)', () => {
     expect(ownPhoneTitle('Survey 1911 (scan)')).toBe('Survey 1911')
     expect(ownPhoneTitle('Symposium')).toBe('Symposium')
   })
-  it('says the rotate line and the way back in both languages', () => {
+  it('says the rotate line in both languages', () => {
     expect(en('nr.pdf.rotate')).toBe('Turn your phone sideways to read the original pages.')
-    expect(da('nr.pdf.backToText')).toBe('tilbage til Tinct-bogen')
   })
 })
 

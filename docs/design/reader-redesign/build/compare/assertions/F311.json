@@ -1,422 +1,49 @@
 {
- "frame": "F311",
- "checks": [
-  {
-   "name": "the switch is on",
-   "selector": "html",
-   "attrs": {
-    "data-new-reader": "1"
-   }
-  },
-  {
-   "name": "the theme",
-   "selector": "[data-testid=\"lab-root\"]",
-   "attrs": {
-    "data-theme": "book"
-   }
-  },
-  {
-   "name": "no notebook button (rule 9.1, section 14)",
-   "selector": "[data-testid=\"lab-header-notebook\"]",
-   "count": 0
-  },
-  {
-   "name": "top bar",
-   "selector": "[data-testid=\"nr-header\"]",
-   "box": {
-    "x": 0,
-    "y": 0,
-    "width": 1440,
-    "height": 56
-   }
-  },
-  {
-   "name": "back arrow",
-   "selector": "[data-testid=\"nr-header-back\"]",
-   "text": "←",
-   "box": {
-    "x": 30,
-    "y": 16,
-    "width": 19,
-    "height": 24
-   }
-  },
-  {
-   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
-   "selector": "[data-testid=\"nr-header-title\"]",
-   "text": "Moby-Dick",
-   "box": {
-    "x": 577.1,
-    "y": 17,
-    "width": 78.75,
-    "height": 22
-   }
-  },
-  {
-   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
-   "selector": "[data-testid=\"nr-header-edition\"]",
-   "text": "Original · 1851 ∨",
-   "box": {
-    "x": 1159.1,
-    "y": 18.5,
-    "width": 104.5,
-    "height": 19
-   }
-  },
-  {
-   "name": "the sheet",
-   "selector": "[data-testid=\"nr-sheet\"]",
-   "box": {
-    "x": 104,
-    "width": 984
-   }
-  },
-  {
-   "name": "text region",
-   "selector": "[data-testid=\"nr-text\"]",
-   "box": {
-    "x": 286,
-    "width": 620
-   }
-  },
-  {
-   "name": "drawn initial",
-   "selector": "[data-testid=\"nr-initial\"]",
-   "box": {
-    "x": 286,
-    "width": 79
-   }
-  },
-  {
-   "name": "panel",
-   "selector": "[data-testid=\"nr-panel\"]",
-   "box": {
-    "x": 500.25,
-    "y": 56,
-    "width": 540,
-    "height": 744
-   },
-   "attrs": {
-    "data-panel": "notes",
-    "role": "dialog"
-   }
-  },
-  {
-   "name": "join between the bar and the panel 1",
-   "selector": "[data-testid=\"nr-panel-join\"]",
-   "box": {
-    "x": 484.25,
-    "y": 56,
-    "width": 16,
-    "height": 16
-   }
-  },
-  {
-   "name": "join between the bar and the panel 2",
-   "selector": "[data-testid=\"nr-panel-join\"]",
-   "index": 1,
-   "box": {
-    "x": 1040.25,
-    "y": 56,
-    "width": 16,
-    "height": 16
-   }
-  },
-  {
-   "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
-   "selector": "[data-testid=\"nr-header-chapter\"]",
-   "text": "Chapter 4 — The Counterpane",
-   "box": {
-    "x": 679,
-    "y": 17.5,
-    "width": 184,
-    "height": 21
-   }
-  },
-  {
-   "name": "Aa in the top bar (header icons: F017 places, QUESTIONS Q-S2-03)",
-   "selector": "[data-testid=\"nr-header-aa\"]",
-   "text": "Aa",
-   "box": {
-    "x": 1353.75,
-    "y": 17,
-    "width": 19.25,
-    "height": 22
-   }
-  },
-  {
-   "name": "t in the top bar, with its name (rule 17.2, R-174) (header icons: F017 places, QUESTIONS Q-S2-03)",
-   "selector": "[data-testid=\"nr-header-t\"]",
-   "text": "t",
-   "attrs": {
-    "aria-label": "Tinct menu: chat, talk, settings"
-   },
-   "box": {
-    "x": 1403,
-    "y": 14.5,
-    "width": 7,
-    "height": 27
-   }
-  },
-  {
-   "name": "one panel at a time (rule 9.4, R-068)",
-   "selector": "[data-testid=\"nr-panel\"]",
-   "count": 1
-  },
-  {
-   "name": "the whole bar has the panel colour while the panel is open (rules 9.2a, 9.2c; R-067) [owner round 1, 9 Dec 2026]",
-   "selector": "[data-testid=\"nr-header\"]",
-   "style": {
-    "background-color": "token:nr-bar"
-   },
-   "box": {
-    "x": 0,
-    "y": 0,
-    "width": 1440,
-    "height": 56
-   }
-  },
-  {
-   "name": "the panel is the same colour as the bar; top edge on the bar, no top radius; foot radius 16px (rules 9.2b, 9.2c) [owner round 1, 9 Dec 2026]",
-   "selector": "[data-testid=\"nr-panel\"]",
-   "style": {
-    "background-color": "token:nr-bar",
-    "border-top-left-radius": "0px",
-    "border-top-right-radius": "0px",
-    "border-bottom-left-radius": "token:nr-r-panel",
-    "border-bottom-right-radius": "token:nr-r-panel",
-    "border-top-width": "0px"
-   }
-  },
-  {
-   "name": "two joins between bar and panel (rule 9.2b)",
-   "selector": "[data-testid=\"nr-panel-join\"]",
-   "count": 2
-  },
-  {
-   "name": "join 1 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2) [owner round 1, 9 Dec 2026]",
-   "selector": "[data-testid=\"nr-panel-join\"]",
-   "index": 0,
-   "style": {
-    "background-color": "token:nr-bar"
-   },
-   "box": {
-    "y": 56,
-    "width": 16,
-    "height": 16
-   }
-  },
-  {
-   "name": "join 2 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2) [owner round 1, 9 Dec 2026]",
-   "selector": "[data-testid=\"nr-panel-join\"]",
-   "index": 1,
-   "style": {
-    "background-color": "token:nr-bar"
-   },
-   "box": {
-    "y": 56,
-    "width": 16,
-    "height": 16
-   }
-  },
-  {
-   "name": "the control whose panel is open says so",
-   "selector": "[data-testid=\"nr-header-chapter\"]",
-   "attrs": {
-    "aria-expanded": "true"
-   }
-  },
-  {
-   "name": "open control in ink (measurements: Desktop header, F111/F112)",
-   "selector": "[data-testid=\"nr-header-chapter\"]",
-   "style": {
-    "color": "token:nr-ink"
-   }
-  },
-  {
-   "name": "book title dimmed while contents is open",
-   "selector": "[data-testid=\"nr-header-title\"]",
-   "style": {
-    "color": "token:nr-chrome-open",
-    "opacity": "0.55"
-   }
-  },
-  {
-   "name": "edition dimmed while contents is open",
-   "selector": "[data-testid=\"nr-header-edition\"]",
-   "style": {
-    "color": "token:nr-chrome-open",
-    "opacity": "0.55"
-   }
-  },
-  {
-   "name": "the scrim over the page, not over the bar (rule 9.3, R-072)",
-   "selector": "[data-testid=\"nr-scrim\"]",
-   "count": 1
-  },
-  {
-   "name": "the scrim starts under the bar (R-072)",
-   "selector": "[data-testid=\"nr-scrim\"]",
-   "style": {
-    "background-color": "token:nr-scrim-panel"
-   },
-   "box": {
-    "y": 56
-   }
-  },
-  {
-   "name": "tab \"Contents\"",
-   "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"contents\"]",
-   "text": "Contents",
-   "attrs": {
-    "aria-selected": "false"
-   },
-   "style": {
-    "font-family~": "system-ui"
-   },
-   "box": {
-    "x": 534.25,
-    "y": 69.5,
-    "width": 64,
-    "height": 19
-   }
-  },
-  {
-   "name": "tab \"Notes & highlights\"",
-   "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]",
-   "text": "Notes & highlights",
-   "attrs": {
-    "aria-selected": "true"
-   },
-   "style": {
-    "font-family~": "system-ui"
-   },
-   "box": {
-    "x": 624.25,
-    "y": 69.5,
-    "width": 128.5,
-    "height": 19
-   }
-  },
-  {
-   "name": "the search icon in the top row (rule 10.2)",
-   "selector": "[data-testid=\"nr-contents-search\"]"
-  },
-  {
-   "name": "× closes the panel",
-   "selector": "[data-testid=\"nr-panel-close\"]"
-  },
-  {
-   "name": "filter \"AI\"",
-   "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"ai\"]",
-   "text": "AI",
-   "attrs": {
-    "aria-pressed": "false"
-   },
-   "box": {
-    "x": 534.25,
-    "y": 130
-   }
-  },
-  {
-   "name": "filter \"Highlights\"",
-   "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"highlights\"]",
-   "text": "Highlights",
-   "attrs": {
-    "aria-pressed": "false"
-   },
-   "box": {
-    "x": 567.75,
-    "y": 130
-   }
-  },
-  {
-   "name": "filter \"Notes\"",
-   "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"notes\"]",
-   "text": "Notes",
-   "attrs": {
-    "aria-pressed": "false"
-   },
-   "box": {
-    "x": 653.75,
-    "y": 130
-   }
-  },
-  {
-   "name": "filter \"All\"",
-   "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"all\"]",
-   "text": "All",
-   "attrs": {
-    "aria-pressed": "true"
-   },
-   "box": {
-    "x": 712.75,
-    "y": 130
-   }
-  },
-  {
-   "name": "\"Copy all\", greyed while the list is empty",
-   "selector": "[data-testid=\"nr-notes-copy-all\"]",
-   "text": "Copy all",
-   "attrs": {
-    "aria-disabled": "true"
-   },
-   "box": {
-    "x": 873.5,
-    "y": 131
-   }
-  },
-  {
-   "name": "\"Download\", greyed while the list is empty",
-   "selector": "[data-testid=\"nr-notes-download\"]",
-   "text": "Download",
-   "attrs": {
-    "aria-disabled": "true"
-   },
-   "box": {
-    "x": 942.25,
-    "y": 131
-   }
-  },
-  {
-   "name": "the empty line (production NOTEBOOK_EMPTY.all)",
-   "selector": "[data-testid=\"nr-notes-empty\"]",
-   "text": "Nothing saved in this book yet.",
-   "style": {
-    "font-style": "italic",
-    "color": "token:nr-meta"
-   },
-   "box": {
-    "x": 538.25,
-    "y": 167
-   }
-  },
-  {
-   "name": "the hint under it (D-080: this wording on a pointer device)",
-   "selector": "[data-testid=\"nr-notes-empty-hint\"]",
-   "text": "select a passage to highlight it, or click the margin to write a note",
-   "style": {
-    "font-style": "italic"
-   },
-   "box": {
-    "x": 538.25
-   }
-  },
-  {
-   "name": "no entries",
-   "selector": "[data-testid=\"nr-entry\"]",
-   "count": 0
-  }
- ],
- "accept": [
-  {
-   "rect": [
-    1280,
-    8,
-    150,
-    40
-   ],
-   "reason": "rule 9.1: one header in every state; the play, Aa and t controls stand where F017 puts them (S1), the panel frames draw them up to 13.5px further left (QUESTIONS Q-S2-03)"
-  }
- ]
+  "frame": "F311",
+  "checks": [
+    {"name": "the switch is on", "selector": "html", "attrs": {"data-new-reader": "1"}},
+    {"name": "the theme", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-theme": "book"}},
+    {"name": "no notebook button (rule 9.1, section 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
+    {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 1440, "height": 56}},
+    {"name": "back arrow", "selector": "[data-testid=\"nr-header-back\"]", "text": "←", "box": {"x": 30, "y": 16, "width": 19, "height": 24}},
+    {"name": "book title in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-title\"]", "text": "Moby-Dick", "box": {"x": 577.1, "y": 17, "width": 78.75, "height": 22}},
+    {"name": "edition in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-edition\"]", "text": "Original · 1851 ∨", "box": {"x": 1159.1, "y": 18.5, "width": 104.5, "height": 19}},
+    {"name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-sheet\"]", "box": {"x": 104, "width": 936}},
+    {"name": "text region [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 200, "width": 744}},
+    {"name": "drawn initial [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-initial\"]", "box": {"x": 200, "width": 79}},
+    {"name": "panel", "selector": "[data-testid=\"nr-panel\"]", "box": {"x": 500.25, "y": 56, "width": 540, "height": 744}, "attrs": {"data-panel": "notes", "role": "dialog"}},
+    {"name": "join between the bar and the panel 1", "selector": "[data-testid=\"nr-panel-join\"]", "box": {"x": 484.25, "y": 56, "width": 16, "height": 16}},
+    {"name": "join between the bar and the panel 2", "selector": "[data-testid=\"nr-panel-join\"]", "index": 1, "box": {"x": 1040.25, "y": 56, "width": 16, "height": 16}},
+    {"name": "chapter in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Chapter 4 — The Counterpane", "box": {"x": 679, "y": 17.5, "width": 184, "height": 21}},
+    {"name": "Aa in the top bar (header icons: F017 places, QUESTIONS Q-S2-03)", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa", "box": {"x": 1353.75, "y": 17, "width": 19.25, "height": 22}},
+    {"name": "t in the top bar, with its name (rule 17.2, R-174) (header icons: F017 places, QUESTIONS Q-S2-03)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}, "box": {"x": 1403, "y": 14.5, "width": 7, "height": 27}},
+    {"name": "one panel at a time (rule 9.4, R-068)", "selector": "[data-testid=\"nr-panel\"]", "count": 1},
+    {"name": "the whole bar has the panel colour while the panel is open (rules 9.2a, 9.2c; R-067) [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header\"]", "style": {"background-color": "token:nr-bar"}, "box": {"x": 0, "y": 0, "width": 1440, "height": 56}},
+    {"name": "the panel is the same colour as the bar; top edge on the bar, no top radius; foot radius 16px (rules 9.2b, 9.2c) [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-panel\"]", "style": {"background-color": "token:nr-bar", "border-top-left-radius": "0px", "border-top-right-radius": "0px", "border-bottom-left-radius": "token:nr-r-panel", "border-bottom-right-radius": "token:nr-r-panel", "border-top-width": "0px"}},
+    {"name": "two joins between bar and panel (rule 9.2b)", "selector": "[data-testid=\"nr-panel-join\"]", "count": 2},
+    {"name": "join 1 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2) [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-panel-join\"]", "index": 0, "style": {"background-color": "token:nr-bar"}, "box": {"y": 56, "width": 16, "height": 16}},
+    {"name": "join 2 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2) [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-panel-join\"]", "index": 1, "style": {"background-color": "token:nr-bar"}, "box": {"y": 56, "width": 16, "height": 16}},
+    {"name": "the control whose panel is open says so", "selector": "[data-testid=\"nr-header-chapter\"]", "attrs": {"aria-expanded": "true"}},
+    {"name": "open control in ink (measurements: Desktop header, F111/F112)", "selector": "[data-testid=\"nr-header-chapter\"]", "style": {"color": "token:nr-ink"}},
+    {"name": "book title dimmed while contents is open", "selector": "[data-testid=\"nr-header-title\"]", "style": {"color": "token:nr-chrome-open", "opacity": "0.55"}},
+    {"name": "edition dimmed while contents is open", "selector": "[data-testid=\"nr-header-edition\"]", "style": {"color": "token:nr-chrome-open", "opacity": "0.55"}},
+    {"name": "the scrim over the page, not over the bar (rule 9.3, R-072)", "selector": "[data-testid=\"nr-scrim\"]", "count": 1},
+    {"name": "the scrim starts under the bar (R-072)", "selector": "[data-testid=\"nr-scrim\"]", "style": {"background-color": "token:nr-scrim-panel"}, "box": {"y": 56}},
+    {"name": "tab \"Contents\"", "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"contents\"]", "text": "Contents", "attrs": {"aria-selected": "false"}, "style": {"font-family~": "system-ui"}, "box": {"x": 534.25, "y": 69.5, "width": 64, "height": 19}},
+    {"name": "tab \"Notes & highlights\"", "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]", "text": "Notes & highlights", "attrs": {"aria-selected": "true"}, "style": {"font-family~": "system-ui"}, "box": {"x": 624.25, "y": 69.5, "width": 128.5, "height": 19}},
+    {"name": "the search icon in the top row (rule 10.2)", "selector": "[data-testid=\"nr-contents-search\"]"},
+    {"name": "× closes the panel", "selector": "[data-testid=\"nr-panel-close\"]"},
+    {"name": "filter \"AI\"", "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"ai\"]", "text": "AI", "attrs": {"aria-pressed": "false"}, "box": {"x": 534.25, "y": 130}},
+    {"name": "filter \"Highlights\"", "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"highlights\"]", "text": "Highlights", "attrs": {"aria-pressed": "false"}, "box": {"x": 567.75, "y": 130}},
+    {"name": "filter \"Notes\"", "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"notes\"]", "text": "Notes", "attrs": {"aria-pressed": "false"}, "box": {"x": 653.75, "y": 130}},
+    {"name": "filter \"All\"", "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"all\"]", "text": "All", "attrs": {"aria-pressed": "true"}, "box": {"x": 712.75, "y": 130}},
+    {"name": "\"Copy all\", greyed while the list is empty", "selector": "[data-testid=\"nr-notes-copy-all\"]", "text": "Copy all", "attrs": {"aria-disabled": "true"}, "box": {"x": 873.5, "y": 131}},
+    {"name": "\"Download\", greyed while the list is empty", "selector": "[data-testid=\"nr-notes-download\"]", "text": "Download", "attrs": {"aria-disabled": "true"}, "box": {"x": 942.25, "y": 131}},
+    {"name": "the empty line (production NOTEBOOK_EMPTY.all)", "selector": "[data-testid=\"nr-notes-empty\"]", "text": "Nothing saved in this book yet.", "style": {"font-style": "italic", "color": "token:nr-meta"}, "box": {"x": 538.25, "y": 167}},
+    {"name": "the hint under it (D-080: this wording on a pointer device)", "selector": "[data-testid=\"nr-notes-empty-hint\"]", "text": "select a passage to highlight it, or click the margin to write a note", "style": {"font-style": "italic"}, "box": {"x": 538.25}},
+    {"name": "no entries", "selector": "[data-testid=\"nr-entry\"]", "count": 0}
+  ],
+  "accept": [
+    {"rect": [1280, 8, 150, 40], "reason": "rule 9.1: one header in every state; the play, Aa and t controls stand where F017 puts them (S1), the panel frames draw them up to 13.5px further left (QUESTIONS Q-S2-03)"}
+  ]
 }
