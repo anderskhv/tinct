@@ -11,7 +11,7 @@
     {"name": "chapter head, with Tobit's half-title at the top of the book's first page (N-58) [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-chapter-head\"]", "box": {"x": 26, "y": 112, "width": 338, "height": 403.2}},
     {"name": "drawn initial [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-initial\"]", "box": {"x": 26, "y": 545.8, "width": 62, "height": 62}},
     {"name": "primer line under the chapter head", "selector": "[data-testid=\"nr-primer-line\"]:not(.nr-half-title-primer)", "text": "⁂ primer · summary", "box": {"width": 338, "height": 21}},
-    {"name": "panel", "selector": "[data-testid=\"nr-panel\"][data-panel=\"main-version\"]", "box": {"x": 0, "y": 524.75, "width": 390, "height": 319.25}},
+    {"name": "panel [owner ruling 10 Dec 2026]", "selector": "[data-testid=\"nr-panel\"][data-panel=\"main-version\"]", "box": {"x": 0, "y": 561.8, "width": 390, "height": 282.3}},
     {"name": "no book title on the chapter head (rule 5.3a; owner ruling 9 Dec 2026 (owner round 1))", "selector": "[data-testid=\"nr-head-book\"]", "count": 0},
     {"name": "chapter head: CHAPTER 1.", "selector": "[data-testid=\"nr-chapter-head\"]", "contains": "CHAPTER 1."},
     {"name": "panel title", "selector": "[data-testid=\"nr-panel\"][data-panel=\"main-version\"] [data-testid=\"nr-panel-title\"]", "text": "Main version"},

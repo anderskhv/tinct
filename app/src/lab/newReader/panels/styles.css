@@ -466,12 +466,11 @@
 [data-new-reader="1"] .nr-s-note { margin: 8px 0 2px; font-size: var(--nr-menu-type-small); }
 
 /* Reading now. */
-[data-new-reader="1"] .nr-rnow { padding: 4px 8px 0; font-size: var(--nr-menu-type); }
-[data-new-reader="1"] .nr-rnow-head { margin: 8px 4px 4px; }
+[data-new-reader="1"] .nr-rnow { font-size: var(--nr-menu-type); }
 [data-new-reader="1"] .nr-rnow-label { font-size: var(--nr-menu-type-small); }
 [data-new-reader="1"] .nr-rnow-title { font-size: var(--nr-menu-type-book); }
 [data-new-reader="1"] .nr-rnow-place { font-size: var(--nr-menu-type-small); }
-[data-new-reader="1"] .nr-rnow-library { width: calc(100% + 16px); min-height: var(--nr-menu-row); margin: 0 -8px; padding: 0 var(--nr-menu-pad-x); font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .nr-rnow-library { min-height: var(--nr-menu-row); font-size: var(--nr-menu-type); }
 [data-new-reader="1"] .nr-rnow-library > svg { width: var(--nr-menu-icon); height: var(--nr-menu-icon); }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-title { font-size: 15px; }
 [data-new-reader="1"] .nr-rnow.is-phone .nr-rnow-place { font-size: var(--nr-menu-type-small); }

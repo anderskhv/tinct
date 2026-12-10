@@ -94,7 +94,7 @@
     "x": 496.3,
     "y": 56,
     "width": 380,
-    "height": 118
+    "height": 124
    },
    "attrs": {
     "data-panel": "reading-now",
@@ -254,8 +254,8 @@
     "text-transform": "none"
    },
    "box": {
-    "x": 509.3,
-    "y": 67
+    "x": 513.3,
+    "y": 71
    }
   },
   {
@@ -280,8 +280,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 553.3,
-    "y": 94.9
+    "x": 557.3,
+    "y": 100.9
    }
   },
   {
@@ -289,8 +289,8 @@
    "selector": "[data-testid=\"nr-reading-row\"][data-book=\"moby-dick\"] [data-testid=\"nr-reading-row-place\"]",
    "text": "Chapter 4 — The Counterpane",
    "box": {
-    "x": 553.3,
-    "y": 112.3
+    "x": 557.3,
+    "y": 118.3
    }
   },
   {
@@ -303,8 +303,8 @@
    "selector": "[data-testid=\"nr-reading-library\"] [data-testid=\"nr-row-label\"]",
    "text": "Library",
    "box": {
-    "x": 537.8,
-    "y": 147.5
+    "x": 545.8,
+    "y": 153.5
    }
   }
  ],
