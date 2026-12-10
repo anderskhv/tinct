@@ -508,12 +508,12 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   margin: calc(16px * var(--u) * var(--nr-scale)) 0 0;
   font: 400 calc(14px * var(--nr-scale)) var(--nr-font-book);
   line-height: normal;
-  letter-spacing: .16em;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   color: var(--nr-accent);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-primer-line .nr-head-link,
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-head-link { text-transform: lowercase; color: inherit; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-head-link { text-transform: none; color: inherit; }
 [data-new-reader="1"] .nr-primer-line .nr-ast {
   font-variant: normal;
   letter-spacing: 0;
@@ -599,8 +599,8 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   margin-top: 8px;
   font: 400 14px var(--nr-font-book);
   line-height: normal;
-  letter-spacing: .16em;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   color: var(--nr-accent);
 }
 /* The markup keeps the spaces of "summary · next chapter →"; they stand for most of the frame's .45 em margins. */
@@ -625,8 +625,8 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 }
 [data-new-reader="1"] .nr-quiet-link {
   font-style: normal;
-  font-variant: small-caps;
-  letter-spacing: .14em;
+  font-variant-caps: normal;
+  letter-spacing: 0;
   color: var(--nr-accent);
   text-decoration: none;
 }

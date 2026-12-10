@@ -174,7 +174,7 @@
 
 /* The Bible's translations (F293, F294): registry names in small caps, a missing book in one quiet line. */
 [data-new-reader="1"] .nr-bv .nr-bv-row { min-height: 46px; gap: 12px; }
-[data-new-reader="1"] .nr-bv-label { flex: 0 1 auto; min-width: 0; font: 400 15.5px var(--nr-font-book); letter-spacing: .1em; font-variant: small-caps; color: var(--nr-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-new-reader="1"] .nr-bv-label { flex: 0 1 auto; min-width: 0; font: 400 15.5px var(--nr-font-book); letter-spacing: 0; font-variant-caps: normal; color: var(--nr-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 [data-new-reader="1"] .nr-bv-row.is-missing { cursor: default; }
 [data-new-reader="1"] .nr-bv-row.is-missing .nr-bv-label { color: var(--nr-meta); opacity: .7; }
 [data-new-reader="1"] .nr-bv-missing { margin-left: auto; font: italic 400 13.5px var(--nr-font-book); color: var(--nr-meta); white-space: nowrap; }

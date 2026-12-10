@@ -225,14 +225,14 @@
    }
   },
   {
-   "name": "card label",
+   "name": "card label [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"explain\"] [data-testid=\"nr-card-label\"]",
-   "text": "explain",
+   "text": "Explain",
    "style": {
     "font-size": "token:nr-type-label-size",
     "color": "token:nr-meta",
     "font-family~": "EB Garamond",
-    "font-variant-caps": "small-caps"
+    "font-variant-caps": "normal"
    },
    "domText": "Explain"
   },

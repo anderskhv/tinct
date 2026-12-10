@@ -12,8 +12,8 @@
     {"name": "one italic line", "selector": "[data-testid=\"nr-chapter-error\"] [data-testid=\"nr-error-line\"]", "text": "Your current reading place has been preserved.", "style": {"font-style": "italic", "color": "token:nr-meta"}},
     {"name": "2 text links", "selector": "[data-testid=\"nr-chapter-error\"] [data-testid=\"nr-error-action\"]", "count": 2},
     {"name": "no filled button (rule 12.2)", "selector": "[data-testid=\"nr-chapter-error\"] button[data-variant=\"filled\"]", "count": 0},
-    {"name": "link: try again", "selector": "[data-testid=\"nr-error-action\"][data-action=\"retry\"]", "text": "try again", "style": {"color": "token:nr-accent"}},
-    {"name": "link: back to chapter 4", "selector": "[data-testid=\"nr-error-action\"][data-action=\"back\"]", "text": "back to chapter 4", "style": {"color": "token:nr-accent"}},
+    {"name": "link: try again [owner ruling 10 Dec 2026]", "selector": "[data-testid=\"nr-error-action\"][data-action=\"retry\"]", "text": "Try again", "style": {"color": "token:nr-accent"}},
+    {"name": "link: back to chapter 4 [owner ruling 10 Dec 2026]", "selector": "[data-testid=\"nr-error-action\"][data-action=\"back\"]", "text": "Back to chapter 4", "style": {"color": "token:nr-accent"}},
     {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
     {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
     {"name": "no Aa on the phone (rule 7.2)", "selector": "[data-testid=\"nr-header-aa\"]", "count": 0}

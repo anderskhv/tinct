@@ -10,8 +10,8 @@
     {"name": "no edition part in the header (rule 4.8)", "selector": "[data-testid=\"nr-header-edition\"]", "count": 0},
     {"name": "the PDF", "selector": "[data-testid=\"nr-pdf-status-head\"]", "text": "your PDF · 212 pages"},
     {"name": "production's sentence (erratum F331)", "selector": "[data-testid=\"nr-pdf-status-line\"]", "text": "This PDF needs recognised text before it can become a Tinct book. You can keep reading its original pages.", "style": {"font-style": "italic"}},
-    {"name": "open its pages", "selector": "[data-testid=\"nr-pdf-action\"][data-action=\"pages\"]", "text": "open its pages", "style": {"color": "token:nr-accent"}},
-    {"name": "back to your books", "selector": "[data-testid=\"nr-pdf-action\"][data-action=\"library\"]", "text": "back to your books"},
+    {"name": "open its pages [owner ruling 10 Dec 2026]", "selector": "[data-testid=\"nr-pdf-action\"][data-action=\"pages\"]", "text": "Open its pages", "style": {"color": "token:nr-accent"}},
+    {"name": "back to your books [owner ruling 10 Dec 2026]", "selector": "[data-testid=\"nr-pdf-action\"][data-action=\"library\"]", "text": "Back to your books"},
     {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
     {"name": "the header is as high as the token says", "selector": "[data-testid=\"nr-header\"]", "style": {"height": "token:nr-header-h"}}
   ],

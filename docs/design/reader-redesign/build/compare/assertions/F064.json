@@ -107,7 +107,7 @@
    }
   },
   {
-   "name": "the More list",
+   "name": "the More list [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-more\"]",
    "attrs": {
     "data-compare": "anchored",
@@ -118,7 +118,7 @@
     "x": 678.5,
     "y": 217.25,
     "width": 300,
-    "height": 317.25
+    "height": 267.9
    }
   },
   {
@@ -140,21 +140,21 @@
    }
   },
   {
-   "name": "the word \"primer\" of the primer line",
+   "name": "the word \"primer\" of the primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line-primer\"]",
-   "text": "primer",
+   "text": "Primer",
    "domText": "Primer"
   },
   {
-   "name": "the word \"summary\" of the primer line",
+   "name": "the word \"summary\" of the primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line-summary\"]",
-   "text": "summary",
+   "text": "Summary",
    "domText": "Summary"
   },
   {
-   "name": "margin note 1",
+   "name": "margin note 1 [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-margin-note\"][data-number=\"1\"]",
-   "text": "1 explain hypos: an old word for low spirits",
+   "text": "1 Explain hypos: an old word for low spirits",
    "attrs": {
     "data-compare": "anchored",
     "data-kind": "ai"
@@ -218,9 +218,9 @@
    "text": "Define One word at a time"
   },
   {
-   "name": "More row Show page",
+   "name": "no Show page in More on a library book (rule 11.2) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-more-row\"][data-row=\"show-page\"]",
-   "text": "Show page Where this sits in the printed book"
+   "count": 0
   },
   {
    "name": "the ⁂ of the primer line at 16.1px, no tracking (rule 2.3)",

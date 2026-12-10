@@ -251,7 +251,7 @@
    }
   },
   {
-   "name": "the More list",
+   "name": "the More list [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-more\"]",
    "attrs": {
     "data-compare": "anchored",
@@ -262,7 +262,7 @@
     "x": 244.5,
     "y": 431.5,
     "width": 300,
-    "height": 317.25
+    "height": 267.9
    }
   },
   {
@@ -378,9 +378,9 @@
    "text": "Define One word at a time"
   },
   {
-   "name": "More row Show page",
+   "name": "no Show page in More on a library book (rule 11.2) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-more-row\"][data-row=\"show-page\"]",
-   "text": "Show page Where this sits in the printed book"
+   "count": 0
   }
  ],
  "accept": [

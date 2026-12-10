@@ -2,7 +2,7 @@
 /**
  * Slice S3's marking check (docs/design/reader-redesign/build/TESTS.md, S3 row): with the switch on, in the spread, the
  * margin reader and the phone page: select a passage → the new bar → highlight it → the mark is stored in production's
- * format and survives a reload → its bar → Remove → "highlight removed · undo" → undo brings it back. On the spread a
+ * format and survives a reload → its bar → Remove → "highlight removed · Undo" → Undo brings it back. On the spread a
  * note too: the pencil → the note card → type → close → the passage is a note with its margin number. Built dist
  * served on 127.0.0.1; every other host stubbed; headless.
  */
@@ -91,7 +91,7 @@ for (const layout of LAYOUTS) {
     await page.waitForTimeout(300)
     ok(`${layout.name}: Remove takes it away at once`, (await stored(page)).length === 0 && await page.locator('[data-testid="nr-mark"]').count() === 0)
     const line = await page.locator('[data-testid="nr-notice"][data-notice="removed"]').innerText().catch(() => '')
-    ok(`${layout.name}: "highlight removed · undo" shows`, line.replace(/\s+/g, ' ').trim() === 'highlight removed · undo', line)
+    ok(`${layout.name}: "highlight removed · Undo" shows`, line.replace(/\s+/g, ' ').trim() === 'highlight removed · Undo', line)
     await page.click('[data-testid="nr-notice-action"]').catch(() => {})
     await page.waitForTimeout(400)
     ok(`${layout.name}: undo brings it back`, (await stored(page)).length === 1)
@@ -103,10 +103,10 @@ for (const layout of LAYOUTS) {
     // The words just highlighted are part of it; pick the pencil.
     await page.click('[data-testid="nr-selection-note"]')
     const card = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
-    ok('spread: the pencil opens "your note" with the cursor in it', card && await page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-card-input'))
+    ok('spread: the pencil opens the note card with the cursor in it', card && await page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-card-input'))
     await page.keyboard.type('Needles point north')
     await page.waitForTimeout(300)
-    await page.click('[data-testid="nr-card-minimise"]')
+    await page.click('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-close"]')
     await page.waitForTimeout(500)
     marks = await stored(page)
     ok('spread: the note is saved as production saves it', marks.some(mark => mark.note === 'Needles point north'), marks.map(mark => mark.note))
@@ -119,7 +119,7 @@ for (const layout of LAYOUTS) {
     const opened = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
     await page.click('[data-testid="nr-card-input"]'); await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace')
     await page.waitForTimeout(300)
-    await page.click('[data-testid="nr-card-minimise"]'); await page.waitForTimeout(500)
+    await page.click('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-close"]'); await page.waitForTimeout(500)
     marks = await stored(page)
     ok('spread: a note emptied and closed leaves its highlight', opened && marks.length === before && marks.every(mark => !mark.note?.trim()), marks.map(mark => ({ id: mark.id, note: mark.note })))
     // 2: the pencil on a saved highlight, then Escape.
@@ -175,10 +175,10 @@ for (const layout of LAYOUTS) {
   ok(`${layout.name}: a fresh selection opens the bar (new note)`, await select(page, layout.phone, 20, 26))
   await page.click('[data-testid="nr-selection-note"]')
   const card = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
-  ok(`${layout.name}: the pencil opens S3's "your note" card with the cursor in it`, card && await page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-card-input'))
+  ok(`${layout.name}: the pencil opens the note card with the cursor in it`, card && await page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-card-input'))
   await page.keyboard.type('A note of my own')
   await page.waitForTimeout(400)
-  await page.click('[data-testid="nr-card-minimise"]').catch(() => {})
+  await page.click('[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-close"]').catch(() => {})
   await page.waitForTimeout(800)
   const marks = await stored(page)
   const note = marks.find(mark => mark.note === 'A note of my own')

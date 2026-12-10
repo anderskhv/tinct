@@ -112,9 +112,9 @@
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "⁂ Primer · Summary",
    "box": {
     "width": 620,
     "height": 21
@@ -149,15 +149,15 @@
    }
   },
   {
-   "name": "the word \"primer\" of the primer line",
+   "name": "the word \"primer\" of the primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line-primer\"]",
-   "text": "primer",
+   "text": "Primer",
    "domText": "Primer"
   },
   {
-   "name": "the word \"summary\" of the primer line",
+   "name": "the word \"summary\" of the primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line-summary\"]",
-   "text": "summary",
+   "text": "Summary",
    "domText": "Summary"
   },
   {
@@ -170,14 +170,14 @@
    }
   },
   {
-   "name": "card label",
+   "name": "card label [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-card-label\"]",
-   "text": "⁂ catch me up",
+   "text": "⁂ Catch me up",
    "style": {
     "font-size": "token:nr-type-label-size",
     "color": "token:nr-meta",
     "font-family~": "EB Garamond",
-    "font-variant-caps": "small-caps"
+    "font-variant-caps": "normal"
    },
    "domText": "⁂ Catch me up"
   },
@@ -198,9 +198,9 @@
    }
   },
   {
-   "name": "the answer",
+   "name": "the answer [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-card-answer\"]",
-   "text": "you are here Chapter 1 — Loomings, at the start",
+   "text": "You are here Chapter 1 — Loomings, at the start",
    "style": {
     "font-size": "15.5px",
     "color": "token:nr-ink-note",

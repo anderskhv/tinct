@@ -130,14 +130,14 @@ describe('a guest’s eleventh AI action keeps the question', () => {
     expect(nrTakeKeptQuestion('card-1')).toBeNull()
   })
 
-  it('reads "Create a free account to keep using AI. Your question is kept. · create one · sign in" (F278)', () => {
+  it('reads "Create a free account to keep using AI. Your question is kept. · Create one · Sign in" (F278)', () => {
     const hrefs = nrGuestLimitHrefs('/reader?book=moby-dick')
     expect(hrefs.create).toBe('/sign-in?mode=create&returnTo=%2Freader%3Fbook%3Dmoby-dick')
     expect(hrefs.signIn).toBe('/sign-in?returnTo=%2Freader%3Fbook%3Dmoby-dick')
     render(<NrGuestLimitLine createHref={hrefs.create} signInHref={hrefs.signIn} place="chat" />)
     const line = screen.getByTestId('nr-notice')
     expect(line.getAttribute('data-notice')).toBe('guest-limit')
-    expect(text(line)).toBe('Create a free account to keep using AI. Your question is kept. · create one · Sign in')
+    expect(text(line)).toBe('Create a free account to keep using AI. Your question is kept. · Create one · Sign in')
     expect(screen.getByTestId('nr-notice-create').getAttribute('href')).toBe(hrefs.create)
   })
 })

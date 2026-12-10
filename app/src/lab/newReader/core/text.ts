@@ -10,16 +10,27 @@ export interface NrEditionLike { key: string; label: string; style?: string; yea
 /**
  * One format for an edition's name, style · year, from the registry label (DESIGN-RULES.md 15.6, 15.6a):
  * "Original (1851)" → "original · 1851", "Butler (Prose, 1900)" → "butler · 1900", "Original Text" → "original".
- * Tinct's Modern English is "modern english · ai". Stored in lower case, as the screen shows it in small caps.
+ * Tinct's Modern English is "Modern English · AI". Stored in lower case for running sentences ("made in the original ·
+ * 1851"); a label shows it in sentence case through nrEditionLabel.
  */
 export function nrEditionName(edition: NrEditionLike | null | undefined, t?: ReaderText): string {
   if (!edition) return ''
-  if (edition.key === 'modern-en') return t ? t('nr.editionModern') : 'modern english · ai'
+  if (edition.key === 'modern-en') return t ? t('nr.editionModern') : 'Modern English · AI'
   const label = edition.label.trim()
   const style = (label.split(/[\s(,]+/)[0] || edition.style || '').toLowerCase()
   const years = label.match(/\b(\d{3,4})\b/g)
   const year = years ? years[years.length - 1] : null
   return year ? `${style} · ${year}` : style
+}
+
+/**
+ * An edition's name as a label, in sentence case: the title page's pills, Compare's page labels, the edition rows of
+ * the settings ("Original · 1851", "Butler · 1900", "Modern English · AI"). Owner ruling 10 Dec 2026: no all caps; these
+ * were the lower-case name drawn in small capitals.
+ */
+export function nrEditionLabel(edition: NrEditionLike | null | undefined, t?: ReaderText): string {
+  const name = nrEditionName(edition, t)
+  return name.charAt(0).toLocaleUpperCase() + name.slice(1)
 }
 
 /**

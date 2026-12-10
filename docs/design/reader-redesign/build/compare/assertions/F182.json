@@ -120,15 +120,15 @@
    }
   },
   {
-   "name": "the word \"primer\" of the primer line",
+   "name": "the word \"primer\" of the primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line-primer\"]",
-   "text": "primer",
+   "text": "Primer",
    "domText": "Primer"
   },
   {
-   "name": "the word \"summary\" of the primer line",
+   "name": "the word \"summary\" of the primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line-summary\"]",
-   "text": "summary",
+   "text": "Summary",
    "domText": "Summary"
   },
   {
@@ -141,14 +141,14 @@
    }
   },
   {
-   "name": "card label",
+   "name": "card label [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-card-label\"]",
-   "text": "⁂ catch me up",
+   "text": "⁂ Catch me up",
    "style": {
     "font-size": "token:nr-type-label-size",
     "color": "token:nr-meta",
     "font-family~": "EB Garamond",
-    "font-variant-caps": "small-caps"
+    "font-variant-caps": "normal"
    },
    "domText": "⁂ Catch me up"
   },
@@ -171,7 +171,7 @@
   {
    "name": "the answer",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-card-answer\"]",
-   "text": "chapter 1 · loomings Ishmael goes to sea whenever he feels grim; this time he signs on for a whaling voyage. chapter 2 · the carpet-bag He reaches New Bedford on a December Saturday, too late for the Nantucket packet, and looks for a cheap bed. chapter 3 · the spouter-inn At the Spouter-Inn he must share a bed with a harpooneer: Queequeg, tattooed, back late from selling an embalmed head. “Better sleep with a sober cannibal than a drunken Christian.” you are here Chapter 4 — The Counterpane, 34% in",
+   "text": "Chapter 1 · Loomings Ishmael goes to sea whenever he feels grim; this time he signs on for a whaling voyage. Chapter 2 · The Carpet-Bag He reaches New Bedford on a December Saturday, too late for the Nantucket packet, and looks for a cheap bed. Chapter 3 · The Spouter-Inn At the Spouter-Inn he must share a bed with a harpooneer: Queequeg, tattooed, back late from selling an embalmed head. “Better sleep with a sober cannibal than a drunken Christian.” You are here Chapter 4 — The Counterpane, 34% in",
    "style": {
     "font-size": "15.5px",
     "color": "token:nr-ink-note",

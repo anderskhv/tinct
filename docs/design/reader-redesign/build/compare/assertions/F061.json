@@ -74,9 +74,9 @@
    }
   },
   {
-   "name": "chapter-end line",
+   "name": "chapter-end line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-end\"]",
-   "text": "summary · next chapter →",
+   "text": "Summary · Next chapter →",
    "box": {
     "width": 338,
     "height": 18
@@ -94,22 +94,22 @@
    }
   },
   {
-   "name": "summary on the chapter-end line",
+   "name": "summary on the chapter-end line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-end-summary\"]",
-   "text": "summary",
+   "text": "Summary",
    "box": {
-    "x": 91,
-    "width": 64.75,
+    "x": 120.7,
+    "width": 52.1,
     "height": 18
    }
   },
   {
-   "name": "next chapter on the chapter-end line",
+   "name": "next chapter on the chapter-end line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-end-next\"]",
-   "text": "next chapter →",
+   "text": "Next chapter →",
    "box": {
-    "x": 173.5,
-    "width": 125.5,
+    "x": 182.6,
+    "width": 86.7,
     "height": 18
    }
   },
@@ -120,13 +120,13 @@
    "box": {}
   },
   {
-   "name": "the account link",
+   "name": "the account link [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-account-link\"]",
    "text": "create a free account",
    "box": {
-    "x": 156.75,
-    "width": 193.75,
-    "height": 46
+    "x": 227.6,
+    "width": 126.7,
+    "height": 22
    }
   },
   {
