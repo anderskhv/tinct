@@ -190,6 +190,9 @@
 }
 [data-new-reader="1"] .nr-card.is-sheet .nr-card-label-mark { margin-right: 7px; font-size: 16px; font-style: normal; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-sheet button.nr-card-close { font-size: 18px; font-style: normal; }
+/* The phone's card keeps the ⁂'s place when a card has none (explain, an Ask before its answer): the label stands 7px in,
+   where it stands after the ⁂ (reference .psheet .lab .ast, empty, margin-right 7px; F090, F106, F277). */
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-label:not(:has(> .nr-card-label-mark)) { padding-left: 7px; }
 
 /* ── The answer ────────────────────────────────────────────────────────────────────────────────────────────── */
 [data-new-reader="1"] .nr-card-answer {

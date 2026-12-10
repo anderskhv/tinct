@@ -79,20 +79,20 @@
    "name": "the book",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
-    "x": 64,
-    "y": 97,
-    "width": 1312,
-    "height": 720
+    "x": 44,
+    "y": 65,
+    "width": 1352,
+    "height": 794
    }
   },
   {
    "name": "left page",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
-    "x": 64,
-    "y": 97,
-    "width": 656,
-    "height": 720
+    "x": 44,
+    "y": 65,
+    "width": 676,
+    "height": 794
    }
   },
   {
@@ -100,9 +100,9 @@
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 720,
-    "y": 97,
-    "width": 656,
-    "height": 720
+    "y": 65,
+    "width": 676,
+    "height": 794
    }
   },
   {
@@ -110,9 +110,9 @@
    "selector": "[data-testid=\"nr-running-head-left\"]",
    "text": "moby-dick",
    "box": {
-    "x": 64,
-    "y": 133,
-    "width": 656,
+    "x": 44,
+    "y": 104.7,
+    "width": 676,
     "height": 17
    }
   },
@@ -122,8 +122,8 @@
    "text": "loomings",
    "box": {
     "x": 720,
-    "y": 133,
-    "width": 656,
+    "y": 104.7,
+    "width": 676,
     "height": 17
    }
   },
@@ -132,9 +132,9 @@
    "selector": "[data-testid=\"nr-folio-left\"]",
    "text": "2",
    "box": {
-    "x": 64,
-    "y": 772,
-    "width": 656,
+    "x": 44,
+    "y": 811,
+    "width": 676,
     "height": 17
    }
   },
@@ -144,8 +144,8 @@
    "text": "3",
    "box": {
     "x": 720,
-    "y": 772,
-    "width": 656,
+    "y": 811,
+    "width": 676,
     "height": 17
    }
   },
@@ -155,7 +155,7 @@
    "text": "14% of chapter",
    "box": {
     "x": 0,
-    "y": 852,
+    "y": 880,
     "width": 1440,
     "height": 18
    }
@@ -164,10 +164,10 @@
    "name": "text region 1",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 138,
-    "y": 167,
-    "width": 532,
-    "height": 585
+    "x": 118,
+    "y": 142,
+    "width": 552,
+    "height": 645.5
    }
   },
   {
@@ -176,9 +176,9 @@
    "index": 1,
    "box": {
     "x": 770,
-    "y": 167,
-    "width": 532,
-    "height": 585
+    "y": 142,
+    "width": 552,
+    "height": 645.5
    }
   },
   {
@@ -192,7 +192,7 @@
     "dy": 5
    },
    "box": {
-    "x": 98,
+    "x": 78,
     "y": 290,
     "width": 30,
     "height": 13.5
@@ -210,7 +210,7 @@
     "dy": 5
    },
    "box": {
-    "x": 98,
+    "x": 78,
     "y": 494.75,
     "width": 30,
     "height": 13.5
@@ -228,7 +228,7 @@
     "dy": 5
    },
    "box": {
-    "x": 98,
+    "x": 78,
     "y": 553.25,
     "width": 30,
     "height": 13.5
@@ -246,7 +246,7 @@
     "dy": 5
    },
    "box": {
-    "x": 98,
+    "x": 78,
     "y": 670.25,
     "width": 30,
     "height": 13.5
@@ -263,7 +263,7 @@
     "dy": -125
    },
    "box": {
-    "x": 786.75,
+    "x": 890,
     "y": 540.25,
     "width": 440,
     "height": 112.5

@@ -411,6 +411,10 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   margin: 0 0 var(--nr-gap);
   color: var(--nr-ink);
   letter-spacing: 0;
+  /* The page draws its text at 400 (production's .lab-passage.is-reading); the pagers' measuring boxes sit outside the
+     passage and took e-ink's body weight (500), so e-ink pages were measured in wider words and held a line fewer
+     (F320: 19 lines where the page draws 20). Measured and drawn text now share one weight. */
+  font-weight: 400;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure) .lab-hearing-line {
   font-size: calc(var(--nr-text-spread-size) * var(--nr-scale));
