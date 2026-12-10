@@ -166,7 +166,9 @@ for(const [engine,w,h]of[[chromium,1512,862],[webkit,393,734]].filter(([e])=>eng
  await p.locator('#collection-back').click();
 
  await p.locator('#read-featured').click();await p.locator('#book-overlay').waitFor();await p.locator('#page-back').waitFor();if(await p.locator('#slip-next').isVisible()){await p.locator('#slip-next').click();await p.locator('#begin-reading').waitFor();await p.locator('#page-back').click();await p.locator('#slip-next').waitFor();}await p.locator('#page-back').click();await p.locator('#book-overlay').waitFor({state:'hidden'});
- await p.evaluate(()=>{sessionStorage.clear();const now=Date.now();localStorage.setItem('tinct-lab-position',JSON.stringify({owner:null,books:{frankenstein:{bookId:'frankenstein',headerBook:'Frankenstein',chapterNumber:7,sequentialChapter:7,paragraphIndex:11,wordIndex:23,pageIndex:4,primaryEditionKey:'original-en',updatedAt:now,deviceId:'public-check',rev:0}},finished:{},hidden:{},lastSettledBookId:'frankenstein',lastSettledAt:now,updatedAt:now,deviceId:'public-check'}));});
+ await p.evaluate(()=>{sessionStorage.clear();const now=Date.now();localStorage.setItem('tinct-lab-position',JSON.stringify({owner:null,books:{frankenstein:{bookId:'frankenstein',headerBook:'Frankenstein',chapterNumber:7,sequentialChapter:7,paragraphIndex:11,wordIndex:23,pageIndex:4,primaryEditionKey:'original-en',updatedAt:now,deviceId:'public-check',rev:0}},finished:{},hidden:{},lastSettledBookId:'frankenstein',lastSettledAt:now,updatedAt:now,deviceId:'public-check'}));
+  // Continue lists a book once the reader has turned three pages in it (owner ruling 10 Dec 2026): this returning reader did.
+  const gateKey='tinct:continue-gate:guest',gate=JSON.parse(localStorage.getItem(gateKey)||'null')||{v:1,since:now,books:{},turns:{}};gate.books.frankenstein=now;localStorage.setItem(gateKey,JSON.stringify(gate));});
  let releaseBridge;const bridgeGate=new Promise(resolve=>{releaseBridge=resolve;});
  const heldBridge=async route=>{await bridgeGate;return route.fallback();};
  await p.route('**/lab/library-2-reading.js?*',heldBridge);
@@ -282,7 +284,8 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
   // frame where the hero's parts (or the book overlay, far below the /read page's text) do not
   // exist yet records nothing but keeps ticking, instead of throwing and recording nothing at all.
   await c.addInitScript(()=>{window.__heroFrames=[];const tick=()=>{const copy=document.querySelector('.hero-copy'),book=document.getElementById('hero-book'),title=document.getElementById('hero-title'),overlay=document.getElementById('book-overlay');if(copy&&book&&title&&overlay){const s=getComputedStyle(copy),cover=getComputedStyle(book),root=document.documentElement;const shown=!root.classList.contains('returning')&&s.display!=='none'&&s.visibility==='visible'&&Number(s.opacity)>0;window.__heroFrames.push({title:title.textContent,cover:document.querySelector('#hero-book canvas')?.dataset.book,shown,coverShown:shown&&cover.visibility==='visible',overlay:!overlay.hidden,desk:document.querySelector('.reading-table:not([hidden]) .rt-b.is-current')?.getAttribute('aria-label')||null});}if(window.__heroFrames.length<2000)requestAnimationFrame(tick);};requestAnimationFrame(tick);});
-  if(state)await c.addInitScript(value=>{if(!localStorage.getItem('tinct-lab-position'))localStorage.setItem('tinct-lab-position',value);},JSON.stringify(state));
+  // These places were read on this device before Continue's three-turn rule began (owner ruling 10 Dec 2026), so they stay listed.
+  if(state)await c.addInitScript(value=>{if(!localStorage.getItem('tinct-lab-position')){localStorage.setItem('tinct-lab-position',value);localStorage.setItem('tinct-lab-device-id','public-check');}},JSON.stringify(state));
   if(!live){
    // The Worker's routing for these pages, against the local build; account APIs answer nothing.
    await p.route('https://tinct.app/**',async r=>{const u=new URL(r.request().url());

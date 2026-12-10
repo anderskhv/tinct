@@ -398,6 +398,7 @@ Caption on the board: Then the title page, full screen
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
 | The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
@@ -733,6 +734,7 @@ Caption on the board: Title page
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
 | The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
@@ -801,6 +803,7 @@ Caption on the board: Structure
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
 | The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
@@ -861,6 +864,7 @@ Caption on the board: People and ideas
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
 | The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
@@ -919,6 +923,7 @@ Caption on the board: People and ideas, continued
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
 | The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
 | The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
 
@@ -1646,6 +1651,12 @@ Caption on the board: First visit: the hint under the primer
 
 **Shows.** Phone, first page of chapter 1 on a first visit: top bar "Moby-Dick · [1 · Loomings ∨]" with ▶ and t; book title in spaced capitals over a rule, "CHAPTER 1.", "Loomings.", "⁂ primer · summary", then one grey italic line "hold any passage to highlight or ask"; engraved initial C and justified text; foot "page 1 of 20 · 0% of chapter".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+
 **Code.**
 - app/src/lab/LabApp.tsx:637-641 isPhone / showPhoneChrome, :8523 <LabNativePaginator>
 - app/src/lab/LabNativePaginator.tsx
@@ -1698,6 +1709,12 @@ Caption on the board: First visit: the hint under the primer
 Caption on the board: A page
 
 **Shows.** Phone page 3 of chapter 1: top bar visible, justified text, three anchored passages with thin underlines (one gold, two pale); no note numbers in the margin; foot "page 3 of 20 · 11% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:637-641 isPhone / showPhoneChrome, :8523 <LabNativePaginator>
@@ -1963,6 +1980,7 @@ Caption on the board: Phone foot: page and chapter
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 
 **Code.**
@@ -2016,6 +2034,7 @@ Caption on the board: Phone foot: book
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 
 **Code.**
@@ -3687,6 +3706,7 @@ Caption on the board: Chapter end
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Body text set ragged-right | Justified, as on every other phone page (F245 shows the same page justified) | rule 2.4 |
 
 **Code.**
@@ -3950,6 +3970,7 @@ Caption on the board: Phone: two rows
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Colour dots in reverse order | Soft ochre first, then production's colours in production's order (as F067, F072) | rule 11.4 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 
@@ -4457,6 +4478,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 
 **Code.**
@@ -4917,6 +4939,12 @@ Caption on the board: Phone
 
 **Shows.** Phone, page 3: no margin numbers. Passages with an AI note carry a thin grey underline; the passage with the reader's note carries a thin gold underline ("fixed in ocean reveries").
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+
 **Code.**
 - app/src/lab/LabPassage.tsx (underlines for saved cards and notes)
 - app/src/lab/lab.css (.lab-card-mark / note underline)
@@ -5333,6 +5361,12 @@ Caption on the board: Margin reader
 Caption on the board: Phone
 
 **Shows.** Phone after a note was deleted: the foot reads "note removed · undo" in place of the progress line.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:335-336 MARGIN_UNDO_MS = 6000, :959-962, :9039 `source-margin-undo` "Deleted. Undo", :9040 `lab-undo-notice`
@@ -10144,6 +10178,12 @@ Caption on the board: Appearance
 
 **Shows.** Phone, chapter 1 top, undimmed: bottom card "← Appearance ×" with THEME swatches (Book ringed, Light, White, Dark), TEXT SIZE slider, "Advanced settings ›", "restore defaults". No LAYOUT group on the phone.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:364-450 layer "reading" (layout choices lab-v2-layout-{layout}, whole-book scroll lab-v2-book-scroll, themes lab-v2-theme-{theme}, size lab-v2-size, lab-v2-advanced)
 - app/src/lab/LabV2Sheet.tsx:323-336 sheet head and back
@@ -10205,6 +10245,12 @@ Caption on the board: Advanced
 
 **Shows.** Phone bottom card "← Advanced settings ×" with Font, Alignment, the three sliders and "restore defaults"; page undimmed.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:336 layer "advanced" head, rows Font, Alignment, sliders (line spacing, paragraph spacing, margins), :315-318 Shakespeare layout select
 - app/src/lab/labPrefs.ts:100 LabTextAlignment, :242 alignment default "justify"
@@ -10261,6 +10307,12 @@ Caption on the board: Advanced
 Caption on the board: Font
 
 **Shows.** Phone bottom card "← Font ×" with the four reading fonts (EB Garamond checked) and Atkinson Hyperlegible; page undimmed.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:334 layer "font"
@@ -13854,6 +13906,12 @@ Caption on the board: Microphone off
 Caption on the board: Minimised
 
 **Shows.** Phone with Talk minimised: a thin strip under the top bar reads "⁂ talk · listening" at the left and "open · end" at the right in teal small caps; the page is fully readable below.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
@@ -18033,6 +18091,12 @@ Caption on the board: Chapter unavailable, phone
 
 **Shows.** Phone with the pill "12 · Biographical ∨" and an empty page: ⁂, "That chapter is temporarily unavailable.", italic "Your current reading place has been preserved.", and "TRY AGAIN · BACK TO CHAPTER 4".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+
 **Code.**
 - app/src/lab/LabApp.tsx:8206-8220 `lab-reader-load-error` (message, `readerLoadAction` button "Read it in the {edition}", link "Return to the library")
 - app/src/lab/LabApp.tsx:2499 setReaderLoadAction(); :2590 "This edition is temporarily unavailable. Choose another edition from settings or return to the library."
@@ -19273,6 +19337,12 @@ Caption on the board: Psalm 23, phone
 
 **Shows.** Phone at Psalm 23: top bar "The Bible · Psalm 23 ∨"; "PSALMS", rule, "PSALM 23.", "⁂ primer · summary", initial A beside "Psalm of David.", the psalm in lines (verses 2-4 numbered, following lines indented, long lines turned over); foot "page 1 of 2 · 0% of chapter".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+
 **Code.**
 - app/src/data/bookRegistry.ts:132-183 BIBLE (editions bsb-en "Berean Standard Bible", kjv-en "King James Version (1611)", web-en "World English Bible", webc-en "World English Bible, Catholic Edition")
 - app/src/data/bibleEditionChapters.ts (one chapter numbering for every edition: Genesis 1 = 1 ... Revelation 22 = 1189; webc-en 1190-1328)
@@ -19623,6 +19693,12 @@ Caption on the board: Phone
 
 **Shows.** Phone in Modern English at the same paragraph: the sentence "Nothing will satisfy them but the very outermost edge of the land" carries the highlight made in the original; top bar "Moby-Dick · 1 · Loomings ∨"; foot "page 4 of 20 · 16% of chapter".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)
 - app/src/lab/editionDifficulty.ts:126 (Easy / Medium / Hard)
@@ -19746,6 +19822,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Edition label "Tinct Modern English · AI" | "modern english · ai" | rule 15.6 |
 | A library book (Moby-Dick, Great Expectations) whose Modern English is sold or still being written, lying on that book's own cloth; in F167 the row "original · 1851" has a difficulty line | Production sells Modern English only for a book a reader added, so the fixture opens the book as an added copy (`../build/STATE-PAGE.md` § 3). An added copy lies on the default cloth and its original has no difficulty line. The frame is `structural`: it is judged on its subject's parts only (the price on the row; the wait page; the line "modern english is ready · switch") | rule 2.7, 15.3, 15.6b |
 
@@ -20219,6 +20296,7 @@ Caption on the board: Largest text: long words break
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | A stretched line ("coral reefs—commerce") at the largest text size | The frame's line breaks are not matched. Long words hyphenate and no line is stretched | rule 17.4 |
 
 **Code.**
@@ -20266,6 +20344,12 @@ Caption on the board: Largest text: long words break
 Caption on the board: Smallest text
 
 **Shows.** Phone at the smallest text size: chapter 1 head ("MOBY-DICK", "CHAPTER 1.", "Loomings.", "⁂ primer · summary"), the initial C three lines deep, 24 lines of small justified text ending the first paragraph; foot "page 1 of 14 · 0% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
 - app/src/lab/labPrefs.ts:40-42 LAB_MIN_FONT_SIZE 0.8, LAB_MAX_FONT_SIZE 2.2, LAB_FONT_SIZES [0.8, 1.0, 1.2, 1.5, 1.8, 2.2]
@@ -21597,6 +21681,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Phone foot "1 / 15" in free mode | "page 1 of 15 · 0% of chapter", at the right of the "ORIGINAL · MODERN" band | rule 7.3 |
 
 **Code.**
@@ -21919,6 +22004,7 @@ Caption on the board: Phone: turn sideways for pages
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | An uploaded PDF's original pages drawn as set text | The reader draws the pages of the PDF itself. The frame is compared `structural` | `../build/COMPARE.md` § 5 |
 
 **Code.**
@@ -22311,6 +22397,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Header and pill "Book 17 — Telemachus and his mother meet…"; F340 sets the argument in five lines | "Book 17" alone (phone pill "Book 17 ∨"); the argument shows two lines, then "…", and opens on a click | rule 16.3 |
 
 **Code.**
@@ -22370,6 +22457,7 @@ Caption on the board: A long book title on two lines
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
 | Phone pill "A Case of Id… ∨" with no number | "3 · A Case of… ∨" | rule 7.1 |
 
@@ -22586,6 +22674,12 @@ Caption on the board: A play: no initial
 
 **Shows.** Hamlet on the phone: top bar "Hamlet · Act 1, Scene 1 ∨"; "HAMLET", rule, "ACT 1, SCENE 1.", italic "Elsinore. A platform before the castle.", "⁂ primer · summary", the stage direction "Enter Francisco and Barnardo, two sentinels." in centred italic, then speeches with the speaker in small caps and turned-over lines indented; no engraved initial; foot "page 1 of 18 · 0% of scene".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+
 **Code.**
 - app/src/lab/LabChapterHeading.tsx:55-152 (heading, book opening, dividers)
 - app/src/lab/LabPassage.tsx:237-262 `.lab-verse-speaker`, `.lab-verse-dialogue`
@@ -22653,6 +22747,7 @@ Caption on the board: A letter: address and date first
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
 | Phone foot "1 / 8 of letter · 0%" | "page 1 of 8 · 0% of letter" | rule 7.3 |
 

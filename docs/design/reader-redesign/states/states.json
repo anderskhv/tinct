@@ -4535,6 +4535,11 @@
    },
    "errata": [
     {
+     "shows": "The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1",
+     "build": "Owner ruling 10 Dec 2026 (\"Phone opening is missing the pages where you select edition, people and ideas etc\"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page",
+     "rule": "rule 15.2, MOTION M-02"
+    },
+    {
      "shows": "The phone opening onto the title page",
      "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
      "rule": "rule 15.2"
@@ -5098,6 +5103,11 @@
    },
    "errata": [
     {
+     "shows": "The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1",
+     "build": "Owner ruling 10 Dec 2026 (\"Phone opening is missing the pages where you select edition, people and ideas etc\"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page",
+     "rule": "rule 15.2, MOTION M-02"
+    },
+    {
      "shows": "The phone opening onto the title page",
      "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
      "rule": "rule 15.2"
@@ -5200,6 +5210,11 @@
     "Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it."
    ],
    "errata": [
+    {
+     "shows": "The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1",
+     "build": "Owner ruling 10 Dec 2026 (\"Phone opening is missing the pages where you select edition, people and ideas etc\"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page",
+     "rule": "rule 15.2, MOTION M-02"
+    },
     {
      "shows": "The phone opening onto the title page",
      "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
@@ -5307,6 +5322,11 @@
    ],
    "errata": [
     {
+     "shows": "The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1",
+     "build": "Owner ruling 10 Dec 2026 (\"Phone opening is missing the pages where you select edition, people and ideas etc\"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page",
+     "rule": "rule 15.2, MOTION M-02"
+    },
+    {
      "shows": "The phone opening onto the title page",
      "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
      "rule": "rule 15.2"
@@ -5412,6 +5432,11 @@
     "Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it."
    ],
    "errata": [
+    {
+     "shows": "The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1",
+     "build": "Owner ruling 10 Dec 2026 (\"Phone opening is missing the pages where you select edition, people and ideas etc\"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page",
+     "rule": "rule 15.2, MOTION M-02"
+    },
     {
      "shows": "The phone opening onto the title page",
      "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
@@ -6771,7 +6796,14 @@
    },
    "component_state": {
     "selectionActions": "new"
-   }
+   },
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F025",
@@ -6867,7 +6899,14 @@
       "kind": "explain"
      }
     ]
-   }
+   },
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F026",
@@ -7399,6 +7438,11 @@
    "fixture_notes": [],
    "errata": [
     {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
      "rule": "rule 2.3"
@@ -7488,6 +7532,11 @@
    },
    "fixture_notes": [],
    "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
     {
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
@@ -10878,6 +10927,11 @@
    },
    "errata": [
     {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
      "shows": "Body text set ragged-right",
      "build": "Justified, as on every other phone page (F245 shows the same page justified)",
      "rule": "rule 2.4"
@@ -11517,6 +11571,11 @@
     "bar": "menu"
    },
    "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
     {
      "shows": "Colour dots in reverse order",
      "build": "Soft ochre first, then production's colours in production's order (as F067, F072)",
@@ -12918,6 +12977,11 @@
    "fixture_notes": [],
    "errata": [
     {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
      "rule": "rule 2.3"
@@ -14129,7 +14193,14 @@
       "anchor": "lath and plaster"
      }
     ]
-   }
+   },
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F081",
@@ -15457,6 +15528,13 @@
    "fixture_notes": [
     "The marks are the set `moby-ch1-b` and one more note, `m9`, on \"Nothing will content them but the extremest limit of the land\". The steps open that note and remove it with the bin in its card; the line \"note removed · undo\" shows.",
     "`m9` has no `number`: the frame is taken after the removal, when the seven marks that are left print 1 to 7. Before the removal `m9` prints 5 and the three marks after it print one more."
+   ],
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
    ]
   },
   {
@@ -27996,7 +28074,14 @@
    "component_state": {
     "superSheet": "reading"
    },
-   "fixture_notes": []
+   "fixture_notes": [],
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F153",
@@ -28163,7 +28248,14 @@
    "component_state": {
     "superSheet": "advanced"
    },
-   "fixture_notes": []
+   "fixture_notes": [],
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F154",
@@ -28327,7 +28419,14 @@
    "component_state": {
     "superSheet": "font"
    },
-   "fixture_notes": []
+   "fixture_notes": [],
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F155",
@@ -36969,6 +37068,13 @@
    },
    "fixture_notes": [
     "Talk is the small bar: `talk.minimised`."
+   ],
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
    ]
   },
   {
@@ -46521,6 +46627,13 @@
    },
    "fixture_notes": [
     "The reader is in chapter 4. Only the file of chapter 12 fails to load; the steps open contents and choose chapter 12, so the jump fails and the place in chapter 4 is the one to go back to."
+   ],
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
    ]
   },
   {
@@ -49253,7 +49366,14 @@
    },
    "component_state": {
     "note": "the ordinary reading state"
-   }
+   },
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F293",
@@ -50025,6 +50145,13 @@
    },
    "fixture_notes": [
     "The note was made in the original (`edition` on the mark); its anchor is the original's wording. The reader shows it on the matching sentence of Modern English."
+   ],
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
    ]
   },
   {
@@ -50364,6 +50491,11 @@
     "The frame is `structural`: the picture draws the library book, with its own cloth; an added copy has the default cloth. Judge the parts of the frame's subject (`../ERRATA.md`). Here: the wait page and every line on it."
    ],
    "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
     {
      "shows": "Edition label \"Tinct Modern English · AI\"",
      "build": "\"modern english · ai\"",
@@ -51760,6 +51892,11 @@
    },
    "errata": [
     {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
      "shows": "A stretched line (\"coral reefs—commerce\") at the largest text size",
      "build": "The frame's line breaks are not matched. Long words hyphenate and no line is stretched",
      "rule": "rule 17.4"
@@ -51854,7 +51991,14 @@
    },
    "component_state": {
     "fontSize": 0.8
-   }
+   },
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F308",
@@ -54582,6 +54726,11 @@
    ],
    "errata": [
     {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
      "shows": "Phone foot \"1 / 15\" in free mode",
      "build": "\"page 1 of 15 · 0% of chapter\", at the right of the \"ORIGINAL · MODERN\" band",
      "rule": "rule 7.3"
@@ -55206,6 +55355,11 @@
     "Canned own book `canned/own/survey-1911.json`: {\"kind\": \"pdf\", \"edition\": \"pages\", \"page\": 3}."
    ],
    "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
     {
      "shows": "An uploaded PDF's original pages drawn as set text",
      "build": "The reader draws the pages of the PDF itself. The frame is compared `structural`",
@@ -56036,6 +56190,11 @@
    },
    "errata": [
     {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
      "shows": "Header and pill \"Book 17 — Telemachus and his mother meet…\"; F340 sets the argument in five lines",
      "build": "\"Book 17\" alone (phone pill \"Book 17 ∨\"); the argument shows two lines, then \"…\", and opens on a click",
      "rule": "rule 16.3"
@@ -56136,6 +56295,11 @@
     "note": "the ordinary reading state"
    },
    "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
     {
      "shows": "A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick",
      "build": "Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1",
@@ -56538,7 +56702,14 @@
    },
    "component_state": {
     "note": "the ordinary reading state"
-   }
+   },
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F345",
@@ -56633,6 +56804,11 @@
     "note": "the ordinary reading state"
    },
    "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
     {
      "shows": "A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick",
      "build": "Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1",
