@@ -227,3 +227,31 @@ it('reveals a committed mark color after applying it, while a fresh drag still p
   expect(paint('warm')).toEqual(['Selected words'])
   expect(paint('lavender')).toEqual([])
 })
+
+it('takes its runs again when the words move to other elements under the same inputs (read-through bug 2, 10 Dec 2026)', () => {
+  // A relayout (a text size change on the phone) re-renders the page's lines with the same inputs: React keeps the word
+  // elements and gives them other words. The ranges were bounded by the old elements and covered whatever they held
+  // now ("were fabricated, saith tradi-|tion, of the tusks of th"), while the note's own words were elsewhere.
+  const registry = new Map<string, { ranges: Range[] }>()
+  vi.stubGlobal('CSS', { highlights: registry })
+  vi.stubGlobal('Highlight', class { ranges: Range[]; constructor(...ranges: Range[]) { this.ranges = ranges } })
+  const inputs = ['same marks', 'same page']
+  function Page({ lead }: { lead: string[] }) {
+    const ref = useRef<HTMLElement>(null)
+    useTextRangeHighlights(ref, 'layout', inputs)
+    const words = [...lead, 'Khan', 'of', 'the', 'plank', 'and', 'more']
+    // Keyed by position, as a laid-out line's words are.
+    return <article ref={ref}><p className="lab-hearing-line">{words.map((word, index) => {
+      const own = index - lead.length
+      const marked = own >= 0 && own < 4
+      return <span key={index}>{index > 0 ? ' ' : ''}<span data-testid="lab-word" data-paragraph-index="1" data-word-index={own}
+        className={marked ? 'is-hl-warm' : undefined} data-highlight-id={marked ? 'note' : undefined}>{word}</span></span>
+    })}</p></article>
+  }
+  const painted = () => [...registry.values()].flatMap(highlight => highlight.ranges).map(range => range.toString())
+  const view = render(<Page lead={['For']} />)
+  expect(painted()).toEqual(['Khan of the plank'])
+  // Laid out again: two more words before the note on this line; the elements that held the note now hold other words.
+  view.rerender(<Page lead={['For', 'Ahab', 'was']} />)
+  expect(painted()).toEqual(['Khan of the plank'])
+})

@@ -620,6 +620,12 @@ jobs:
       - name: S3 marking (select, highlight, note, remove, undo, reload; three layouts; a note from the spread's margin)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-marking.mjs
+      # Production read-through, 10 Dec 2026, bugs 2, 4 and 9: a Bible edition change keeps the verse (and a reload),
+      # an invalid synced place opens at its verse, and marks and cards made in another edition are drawn on their own
+      # words or clause, with "made in the original · 1851", on the spread, in the margin reader and on the phone.
+      - name: Edition changes keep the place and the marks (Bible verse; cross-edition marks; three layouts)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-edition-place-marks.mjs
       # Owner ruling 10 Dec 2026 ("Ask should also land in the margin"): a typed Ask about a passage is saved with its
       # anchor, numbered beside the passage, kept over a reload and reopened from its number (spread, margin reader).
       - name: S4 a typed Ask lands in the margin (F103; spread, margin reader)

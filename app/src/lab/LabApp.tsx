@@ -208,6 +208,8 @@ import { matchingAudioEditions, resolvedAudioIsAvailable } from '../utils/audioE
 import { labLayoutOverride } from './labRoute'
 import { chapterAnchorMap, loadEditionAnchors, mapPlaceThroughAnchors } from './labEditionAnchors'
 import { chapterEditionKey, chapterWordFraction, editionSwitchReturn, leadingPreface, mapPlaceByWords, rememberEditionSwitch } from './labEditionSwitch'
+import { biblePlaceWritable, mapPlaceByVerse, nearestPlace, placeInText } from './labVersePlace'
+import { bibleRestoreRepair } from './labBibleRestore'
 import { nextOpeningCacheKey } from './labNextOpening'
 import { holdPlaceWrite, labRestoreChapterKey, restoreLanded, restoreRetryIndex, restoreTargetFor, restoreTargetIn, type LabRestoreView, type LabRestoreWatch } from './labRestoreTarget'
 import { sameListenPlace, voiceReadingPlace, voiceSaveStep, voiceStep, type ListenPlace, type ListenSaveMark } from './labListenPlace'
@@ -1482,8 +1484,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // preference first and the text a moment later; until that text is on screen the place still counts the outgoing
   // edition's paragraphs, and is saved as that edition's (a coherent tuple), never as the incoming one's.
   const shownEditionKey = chapterEditionKey(book.paragraphs)
-  const placeEditionKey = shownEditionKey && shownEditionKey !== prefs.primaryEdition && (book.bookId || 'bible') !== 'bible'
-    && [shownEditionKey, prefs.primaryEdition].some(key => allBookEditions.find(edition => edition.key === key)?.aligned === false)
+  // Bible editions are all marked aligned, but a Psalm has 20 paragraphs in one and 2 in another: their places are
+  // numbered in the edition on screen too (read-through bug 4, 10 Dec 2026: "psalms 23:9:3" was saved as King James).
+  const placeEditionKey = shownEditionKey && shownEditionKey !== prefs.primaryEdition
+    && ((book.bookId || 'bible') === 'bible' || [shownEditionKey, prefs.primaryEdition].some(key => allBookEditions.find(edition => edition.key === key)?.aligned === false))
     ? shownEditionKey
     : prefs.primaryEdition
   const placeEditionKeyRef = useRef(placeEditionKey)
@@ -2075,22 +2079,38 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ownerId: userBook ? null : authToken !== undefined ? (authToken ? (authUser?.id ?? null) : null) : undefined,
     interactedRef: interactionRef,
     onMovedBack: (further) => { furtherPlaceSeenRef.current = false; nrMovedBackRef.current = true; setFurtherPlace(further) },
-    onResolvedPlace: (place) => {
-      nrNoteLateMove(place.sequentialChapter, place.paragraphIndex)
-      resumedPlaceRef.current = { chapterNumber: place.sequentialChapter, paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
-      restorePlaceRef.current = { paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
-      watchRestore(restorePlaceRef.current, labRestoreChapterKey(book.bookId, book.chapterNumber))
-      placeRef.current = { paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
-      setContinuousAnchor(placeRef.current)
-      restorePageRef.current = null
-      // On a head-first map the full map restores it (applyNativePages).
-      if (pagesStableRef.current && readingPagesRef.current.length > 0 && !headFirstPending(nativeHeadOnlyRef.current)) {
-        const idx = pageIndexForPlace(readingPagesRef.current, place.paragraphIndex, place.wordIndex)
-        restorePlaceRef.current = null
-        pageAnchorRef.current = { paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
-        readingPageIndexRef.current = idx
-        setReadingPageIndex(idx)
+    onResolvedPlace: (resolved) => {
+      const apply = (place: { sequentialChapter: number; paragraphIndex: number; wordIndex: number }) => {
+        nrNoteLateMove(place.sequentialChapter, place.paragraphIndex)
+        resumedPlaceRef.current = { chapterNumber: place.sequentialChapter, paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
+        restorePlaceRef.current = { paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
+        watchRestore(restorePlaceRef.current, labRestoreChapterKey(book.bookId, book.chapterNumber))
+        placeRef.current = { paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
+        setContinuousAnchor(placeRef.current)
+        restorePageRef.current = null
+        // On a head-first map the full map restores it (applyNativePages).
+        if (pagesStableRef.current && readingPagesRef.current.length > 0 && !headFirstPending(nativeHeadOnlyRef.current)) {
+          const idx = pageIndexForPlace(readingPagesRef.current, place.paragraphIndex, place.wordIndex)
+          restorePlaceRef.current = null
+          pageAnchorRef.current = { paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
+          readingPageIndexRef.current = idx
+          setReadingPageIndex(idx)
+        }
       }
+      // A Bible place this edition does not have (read-through bug 4): at once the nearest place there is, then its
+      // verse once the other editions' chapter is read, unless the reader has moved meanwhile.
+      const shown = book
+      if ((shown.bookId || 'bible') === 'bible' && shown.paragraphs.length && !placeInText(shown.paragraphs, resolved)) {
+        const near = { ...nearestPlace(shown.paragraphs, resolved), sequentialChapter: resolved.sequentialChapter }
+        apply(near)
+        void bibleRestoreRepair(shown, resolved).then(repair => {
+          if (!repair || shownBookRef.current.paragraphs !== shown.paragraphs) return
+          if (placeRef.current.paragraphIndex !== near.paragraphIndex || placeRef.current.wordIndex !== near.wordIndex) return
+          apply({ ...repair.place, sequentialChapter: resolved.sequentialChapter })
+        })
+        return
+      }
+      apply(resolved)
     },
     onRemoteResume: (place) => {
       // The place names the book to load: a biblical pin is the Bible, a
@@ -2182,7 +2202,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         wordIndex: at?.wordIndex ?? placeRef.current.wordIndex,
       }
     }
-    if (!userBook) { positionSync.notePlace(reason, at); return }
+    if (!userBook) {
+      // A Bible place that names no word of the text on screen (another edition's numbering: read-through bug 4,
+      // 10 Dec 2026) would sync a place no device can open. It is not written; the next place the reader shows is.
+      const shown = shownBookRef.current
+      if (reason !== 'hide' && (at?.sequentialChapter === undefined || at.sequentialChapter === shown.chapterNumber)
+        && !biblePlaceWritable(shown, { paragraphIndex: at?.paragraphIndex ?? placeRef.current.paragraphIndex, wordIndex: at?.wordIndex ?? placeRef.current.wordIndex })) return
+      positionSync.notePlace(reason, at)
+      return
+    }
     if (reason === 'hide') { flushOwnPlaces(); return }
     if (placeWritesSuspended) return
     const current = userPlaceBookRef.current
@@ -2822,15 +2850,26 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       audioEditionKey: bookEditions.some(edition => edition.key === audioEditionKey && edition.hasAudio) ? audioEditionKey : undefined,
     }), () => !cancelled && navigation === chapterNavigationRef.current).then(loaded => hyphensSettled ? hyphensSettled.then(() => loaded) : loaded)
     // The book's edition anchors, for a switch between editions whose paragraphs do not line up (cached per book).
-    .then(loaded => (activeBookId === 'bible' ? [loaded, null] as const : loadEditionAnchors(activeBookId).then(anchors => [loaded, anchors] as const, () => [loaded, null] as const)))
-    .then(([loaded, anchorFile]) => {
+    // The Bible has none: its editions share verses (labVersePlace.ts). There a saved place this edition does not have
+    // (one synced before edition changes carried places by verse) is read at its verse first (bibleRestoreRepair).
+    .then(loaded => (activeBookId === 'bible'
+      ? bibleRestoreRepair(loaded, restoreTargetFor(restorePlaceRef.current, labRestoreChapterKey(loaded.bookId, loaded.chapterNumber))).then(repair => [loaded, null, repair] as const)
+      : loadEditionAnchors(activeBookId).then(anchors => [loaded, anchors, null] as const, () => [loaded, null, null] as const)))
+    .then(([loaded, anchorFile, bibleRepair]) => {
       if (cancelled || navigation !== chapterNavigationRef.current) return
       // Bible's legacy loader has a Genesis fallback for network failures;
       // never let that replace a requested Bible chapter. Generic books may
       // safely normalize an invalid saved chapter to their own first chapter.
       if (activeBookId === 'bible' && loaded.chapterNumber !== wanted && wanted !== 1) return
-      const loadedTarget = restoreTargetFor(restorePlaceRef.current, labRestoreChapterKey(loaded.bookId, loaded.chapterNumber))
-      if (loadedTarget) {
+      const loadedKey = labRestoreChapterKey(loaded.bookId, loaded.chapterNumber)
+      const loadedTarget = restoreTargetFor(restorePlaceRef.current, loadedKey)
+      if (loadedTarget && activeBookId === 'bible' && !placeInText(loaded.paragraphs, loadedTarget)) {
+        // Never the chapter's top: the verse the place was in, read where it exists (else the nearest place there is).
+        const place = bibleRepair?.target === loadedTarget ? bibleRepair.place : nearestPlace(loaded.paragraphs, loadedTarget)
+        restorePlaceRef.current = restoreTargetIn({ ...place }, loadedKey)
+        placeRef.current = { ...place }
+        if (restoreWatchRef.current?.chapterKey === loadedKey) watchRestore(restorePlaceRef.current, loadedKey)
+      } else if (loadedTarget) {
         const paragraphIndex = loadedTarget.paragraphIndex
         if (paragraphIndex >= loaded.paragraphs.length) {
           restorePlaceRef.current = { paragraphIndex: 0, wordIndex: 0 }
@@ -2849,10 +2888,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const restoring = continuousReader
         ? restoreWatchRef.current?.chapterKey === labRestoreChapterKey(loaded.bookId, loaded.chapterNumber)
         : Boolean(loadedTarget)
-      if (activeBookId !== 'bible' && !restoring && fromEdition && toEdition && fromEdition !== toEdition
+      // Bible editions are all marked aligned but divide a chapter differently (a Psalm in 20 paragraphs or in 2): their
+      // places are carried by verse (labVersePlace.ts; read-through bug 4, 10 Dec 2026).
+      const bible = activeBookId === 'bible'
+      if (!restoring && fromEdition && toEdition && fromEdition !== toEdition
         && shown.bookId === loaded.bookId && shown.chapterNumber === loaded.chapterNumber
         && shown.paragraphs.length > 0 && loaded.paragraphs.length > 0
-        && !(paragraphsAlign(fromEdition) && paragraphsAlign(toEdition))) {
+        && (bible || !(paragraphsAlign(fromEdition) && paragraphsAlign(toEdition)))) {
         const left = { paragraphIndex: placeRef.current.paragraphIndex, wordIndex: placeRef.current.wordIndex }
         const count = (text: string) => tokenizeHearingWords(text).length
         const sourceCounts = shown.paragraphs.map(count)
@@ -2862,15 +2904,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           samePlace: (landed, current) => (landed.paragraphIndex === current.paragraphIndex && landed.wordIndex === current.wordIndex)
             || (pages.length > 0 && pageIndexForPlace(pages, landed.paragraphIndex, landed.wordIndex) === pageIndexForPlace(pages, current.paragraphIndex, current.wordIndex)),
         })
-        const inText = back && back.paragraphIndex < loaded.paragraphs.length ? back : null
+        const inText = back && (bible ? placeInText(loaded.paragraphs, back) : back.paragraphIndex < loaded.paragraphs.length) ? back : null
         const preface = { source: leadingPreface(shown.paragraphs), target: leadingPreface(loaded.paragraphs) }
         const targetCounts = loaded.paragraphs.map(count)
-        const anchors = inText ? null : chapterAnchorMap(anchorFile, {
+        const anchors = inText || bible ? null : chapterAnchorMap(anchorFile, {
           bookId: activeBookId, chapterNumber: loaded.chapterNumber,
           from: { edition: fromEdition, counts: sourceCounts }, to: { edition: toEdition, counts: targetCounts },
           aligned: paragraphsAlign,
         })
-        const place = inText ?? (anchors
+        const byVerse = bible && !inText ? mapPlaceByVerse(shown.paragraphs, loaded.paragraphs, left) : null
+        const place = inText ?? byVerse ?? (bible && placeInText(loaded.paragraphs, left) ? left : null) ?? (anchors
           ? mapPlaceThroughAnchors(anchors, sourceCounts, targetCounts, left)
           : mapPlaceByWords(sourceCounts, targetCounts, left, preface))
         editionSwitchPlaceRef.current = { content: loaded.paragraphs, place }
@@ -3174,6 +3217,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     enabled: continuousReader || !!nr, bookId: book.bookId || 'bible', editionKey: readerEditionKey, editions: allBookEditions,
     chapters: bookScroll && bookScrollUnitNow ? bookScrollUnitNow.chapters.map(chapter => chapter.number) : [book.chapterNumber],
     conversations: ask.conversations, highlights: highlightsApi.allHighlights, target: crossEditionTarget, targetKey: crossEditionTarget,
+    // The new reader narrows a paragraph-wide fallback to its clause, in every layout (crossClause.ts). Not in the
+    // Bible, whose editions are carried by verse and are not divided into the same clauses.
+    refine: nr && (book.bookId || 'bible') !== 'bible' ? nr.refineCrossEditionRange : undefined,
   })
   /** A conversation as the margin shows it: a card of another edition with its anchor in this one. */
   const inReaderEdition = (item: ChatConversation) => crossEdition.cards.get(item.id) ?? item
@@ -7375,12 +7421,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   // The new reader's notes on the spread (newReader/marking): numbers in the margin, the note card, the undo line.
   const nrPaged = !!nrMarking && !showPhoneChrome && !continuousReader
-  // Marks made in another edition, on this chapter's matching words (S7; crossEditionMarks).
-  const nrCrossRaw = useMemo(() => nr && !continuousReader ? crossEdition.highlights.filter(mark => mark.chapterNumber === book.chapterNumber && mark.kind !== 'chapter') : [],
-    [nr, continuousReader, crossEdition.highlights, book.chapterNumber])
-  // Narrowed to the clause they were made on (editions/crossClause.ts). `nr` never changes in a session, so the hook
-  // is called on every render or on none.
-  const nrCrossOnPage = nr ? nr.useNrClauseMarks(book.bookId || 'bible', highlightsApi.allHighlights, nrCrossRaw, readerParagraphs) : nrCrossRaw
+  // Marks made in another edition, on this chapter's matching words (S7; crossEditionMarks), already narrowed to the
+  // clause they were made on where production could only find their paragraph (crossClause.ts). In every layout: the
+  // margin reader drew production's whole paragraph (read-through bug 9, 10 Dec 2026).
+  const nrCrossOnPage = useMemo(() => nr ? crossEdition.highlights.filter(mark => mark.chapterNumber === book.chapterNumber && mark.kind !== 'chapter') : [],
+    [nr, crossEdition.highlights, book.chapterNumber])
   // Production's own projection (useLabHighlights) already lays such a mark over the whole paragraph; the narrowed one
   // takes its place, so a mark is drawn and numbered once.
   const nrCrossIds = new Set(nrCrossOnPage.map(mark => mark.id))
@@ -7388,7 +7433,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrNoteMarks = nrMarking ? nrWithCross(highlightsApi.highlights).filter(mark => mark.chapterNumber === book.chapterNumber && nrMarking.isNoteMark(mark)) : []
   // Every saved AI card of this book and edition has its number and names its passage, with or without its answer
   // yet (a card seeded or saved before its answer keeps its place in the numbering).
-  const nrAiAnchors = nrMarking ? ask.conversations.filter(item => item.bookId === (book.bookId || 'bible') && item.card && !item.card.gone && item.card.anchor && item.card.kind !== 'define'
+  // A card made in another edition stands at its passage in this one (crossEditionMarks; read-through bug 9: on the
+  // spread an Explain made in the original was not drawn at all in Modern English).
+  const nrAiAnchors = nrMarking ? ask.conversations.map(inReaderEdition).filter(item => item.bookId === (book.bookId || 'bible') && item.card && !item.card.gone && item.card.anchor && item.card.kind !== 'define'
     && item.card.anchor.editionKey === readerEditionKey)
     .map(item => ({ id: item.card!.id, kind: item.card!.kind as string, paragraphIndex: item.card!.anchor!.paragraphIndex, fromWord: item.card!.anchor!.fromWord, endParagraphIndex: item.card!.anchor!.endParagraphIndex, toWord: item.card!.anchor!.toWord, chapterNumber: item.card!.anchor!.chapterNumber ?? item.chapterNumber })) : []
   const nrAiAnchorsKey = nrAiAnchors.map(item => `${item.id}:${item.chapterNumber}:${item.paragraphIndex}:${item.fromWord}:${item.endParagraphIndex}:${item.toWord}`).join(',')
@@ -7410,8 +7457,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return known[kind] ? ui(known[kind]) : kind.charAt(0).toUpperCase() + kind.slice(1)
   }
   const nrMarginNoteItems = nrMarking && continuousReader ? (() => {
-    const notes = highlightsApi.allHighlights.filter(mark => mark.bookId === (book.bookId || 'bible') && (!mark.editionKey || mark.editionKey === readerEditionKey)
-      && mark.kind !== 'chapter' && nrMarking.isNoteMark(mark))
+    // Notes made in another edition too, at their passage in this one (crossEditionMarks; read-through bug 9: they fell
+    // back to production's folded rail cards, with no "made in" line).
+    const notes = [...highlightsApi.allHighlights.filter(mark => mark.bookId === (book.bookId || 'bible') && (!mark.editionKey || mark.editionKey === readerEditionKey)),
+      ...crossEdition.highlights].filter(mark => mark.kind !== 'chapter' && nrMarking.isNoteMark(mark))
     const all = [
       ...notes.map(mark => ({ id: mark.id, kind: 'note' as const, label: ui('nr.note.label' as ReaderCopyKey), text: (mark.note ?? '').trim(), chapterNumber: mark.chapterNumber, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord })),
       ...nrAiAnchors.map(item => ({ id: item.id, kind: 'ai' as const, label: nrKindLabel(item.kind), text: nrAnswerOf(item.id), chapterNumber: item.chapterNumber, paragraphIndex: item.paragraphIndex, fromWord: item.fromWord })),
@@ -8225,9 +8274,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The saved AI card whose card is open: one opened again from its number, or a new card once its answer is saved.
   const nrOpenAiCardId = (): string | null => !nrAi ? null : nrSavedCard
     ?? (phoneCard && nrPassageKindOf(phoneCard) ? ask.conversations.find(item => item.id === desktopCardId(phoneCard))?.card?.id ?? null : null)
+  /** "made in the original · 1851": where a note or card shown in another edition was made (rule 15.9; DATA.md § 6). */
+  const nrMadeIn = (editionKey: string) => ui('nr.card.madeIn', { title: nr ? nr.nrEditionName(allBookEditions.find(edition => edition.key === editionKey) ?? null, ui) : editionKey })
   const renderNrSavedCard = () => {
     if (!nrAi || !nrSavedCard) return null
-    const saved = ask.conversations.find(item => item.card?.id === nrSavedCard)
+    const stored = ask.conversations.find(item => item.card?.id === nrSavedCard)
+    // A card made in another edition hangs on its passage in this one, and says where it was made (rule 15.9).
+    const saved = stored ? inReaderEdition(stored) : undefined
+    const madeInKey = stored?.card?.anchor?.editionKey && stored.card.anchor.editionKey !== readerEditionKey ? stored.card.anchor.editionKey : null
     const savedCard = saved?.card
     if (!saved || !savedCard?.anchor) return null
     const kind = savedCard.kind === 'factcheck' ? 'evaluate' : (['explain', 'simplify', 'counterpoint', 'ask'] as const).find(name => name === savedCard.kind)
@@ -8247,6 +8301,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       anchor={anchor}
       passage={savedCard.text ?? ''}
       request={() => Promise.resolve(answer)}
+      under={madeInKey ? <p className="nr-card-made-in" data-testid="nr-card-made-in">{nrMadeIn(madeInKey)}</p> : undefined}
       turns={kind === 'ask' ? messages.map((message, i) => ({ id: `${saved.id}:${i}`, role: message.role as 'user' | 'assistant', content: message.content })) : rest}
       pending={ask.typedLoading}
       onClose={() => setNrSavedCard(null)}
@@ -11046,8 +11101,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           value={mark.note || ''} paragraphIndex={mark.paragraphIndex} fromWord={mark.fromWord} endParagraphIndex={mark.endParagraphIndex} toWord={mark.toWord}
           chapterNumber={mark.chapterNumber}
           // S7 (rule 15.9; F296): a note shown in another edition says where it was made.
-          madeIn={mark.editionKey && mark.editionKey !== readerEditionKey
-            ? ui('nr.card.madeIn', { title: nr ? nr.nrEditionName(allBookEditions.find(edition => edition.key === mark.editionKey) ?? null, ui) : mark.editionKey }) : null}
+          madeIn={mark.editionKey && mark.editionKey !== readerEditionKey ? nrMadeIn(mark.editionKey) : null}
           onChange={note => highlightsApi.setNote(mark.id, note)}
           onClose={nrCloseNote}
           onDelete={() => { const marks = nrMarksOf(mark.id); highlightsApi.remove(mark.id); setNrNoteOpen(null); nrRemoved('note', marks) }}
