@@ -22003,7 +22003,7 @@ Caption on the board: Writing questions…
 **Fixture.**
 
 ```json
-{"id": "F335", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "waiting"}, "quiz": {"status": "loading"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
+{"id": "F335", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "waiting"}, "quiz": {"status": "loading"}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
 ```
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
 - Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.
@@ -22073,7 +22073,7 @@ Caption on the board: Nearly. Show answer · next question
 **Fixture.**
 
 ```json
-{"id": "F336", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 2, "of": 3, "verdict": "nearly"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "ms": 4000}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
+{"id": "F336", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 2, "of": 3, "verdict": "nearly"}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-quiz-verdict\"][data-number=\"2\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
 ```
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
 - Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.
@@ -22138,7 +22138,7 @@ Caption on the board: Score · try another quiz
 **Fixture.**
 
 ```json
-{"id": "F337", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 3, "of": 3, "right": 2, "done": true}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "ms": 4000}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
+{"id": "F337", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 3, "of": 3, "right": 2, "done": true}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-quiz-action\"][data-action=\"again\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
 ```
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
 - Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.
