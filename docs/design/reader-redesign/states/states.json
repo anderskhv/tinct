@@ -4521,20 +4521,9 @@
      "steps": [
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-chapter-head\"]"
-      },
-      {
-       "do": "key",
-       "key": "ArrowLeft"
-      },
-      {
-       "do": "wait",
        "for": "[data-testid=\"nr-title-page\"]"
       }
-     ],
-     "place": {
-      "front": "last"
-     }
+     ]
     }
    },
    "component_state": {
@@ -5086,20 +5075,9 @@
      "steps": [
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-chapter-head\"]"
-      },
-      {
-       "do": "key",
-       "key": "ArrowLeft"
-      },
-      {
-       "do": "wait",
        "for": "[data-testid=\"nr-title-page\"]"
       }
-     ],
-     "place": {
-      "front": "last"
-     }
+     ]
     }
    },
    "component_state": {
@@ -5187,24 +5165,13 @@
      "steps": [
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-chapter-head\"]"
-      },
-      {
-       "do": "key",
-       "key": "ArrowLeft"
-      },
-      {
-       "do": "wait",
        "for": "[data-testid=\"nr-title-page\"]"
       },
       {
        "do": "key",
        "key": "ArrowRight"
       }
-     ],
-     "place": {
-      "front": "last"
-     }
+     ]
     }
    },
    "component_state": {
@@ -5295,14 +5262,6 @@
      "steps": [
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-chapter-head\"]"
-      },
-      {
-       "do": "key",
-       "key": "ArrowLeft"
-      },
-      {
-       "do": "wait",
        "for": "[data-testid=\"nr-title-page\"]"
       },
       {
@@ -5313,10 +5272,7 @@
        "do": "key",
        "key": "ArrowRight"
       }
-     ],
-     "place": {
-      "front": "last"
-     }
+     ]
     }
    },
    "component_state": {
@@ -5403,14 +5359,6 @@
      "steps": [
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-chapter-head\"]"
-      },
-      {
-       "do": "key",
-       "key": "ArrowLeft"
-      },
-      {
-       "do": "wait",
        "for": "[data-testid=\"nr-title-page\"]"
       },
       {
@@ -5425,10 +5373,7 @@
        "do": "key",
        "key": "ArrowRight"
       }
-     ],
-     "place": {
-      "front": "last"
-     }
+     ]
     }
    },
    "component_state": {

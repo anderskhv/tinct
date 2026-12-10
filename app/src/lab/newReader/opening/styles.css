@@ -509,7 +509,7 @@
    not play at all under the opening: LabApp `nrOpenedByMotion`.) */
 [data-new-reader="1"][data-nr-book-opening] .lab[data-new-reader="1"] .nr-book::after { transition: none; }
 
-/* (c) settle: the open book fades in and rises 10 px, 360 ms (a load over 1.5 s, a cover that cannot open truly; from
+/* (c) settle: the open book fades in and rises 10 px, 360 ms (a motion that cannot start within 1.5 s of the tap, a reader not ready 4 s after it, a cover that cannot open truly; from
    the opening's overlay on <html>), and the same for a book opened at its start with no opening (a direct link, an own
    book; data-nr-arrive on the reader's root, LabApp). Opacity and transform only. */
 @keyframes nr-settle {

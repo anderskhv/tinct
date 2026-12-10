@@ -10,7 +10,9 @@
  * own (M-09): on the spread it goes quiet (fades) after a page turn and after the pointer has rested 3 s; in the margin
  * reader it hides (slides up and fades, band and hairline with it) on a downward scroll of 24 px. It returns when the
  * pointer comes to the top 56 px, on focus, on a press, on an upward scroll of 8 px and while a panel is open. On the
- * phone production decides (its controls state): the bar's words and controls drawn at opacity .58, the band unchanged.
+ * phone production decides (its controls state) and the bar mirrors production's phone bar (owner ruling 10 Dec 2026):
+ * the page's own paper, and after a page turn the title and chapter greyed, the pill without its bubble, ▶ and t gone; a
+ * press on the quiet bar brings it back and does nothing else.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
@@ -31,6 +33,9 @@ export interface NrHeaderProps {
   panelOpen: boolean
   /** Phone: production's controls state (a tap in the middle of the page toggles it). */
   phoneLit: boolean
+  /** Phone: bring the quiet bar back (production's `setReaderControlsVisible(true)`). A press on the quiet bar does only
+   * this, as production's does: the click of that press never reaches a control (owner ruling 10 Dec 2026). */
+  onPhoneReveal?: () => void
   onBack?: () => void
   onTitle?: () => void
   titleExpanded?: boolean
@@ -93,6 +98,8 @@ export function NrHeader(props: NrHeaderProps) {
   const scrollSeen = useRef(new WeakMap<EventTarget, number>())
   const [thinTry, setThinTry] = useState(0)
   const thinRoot = useRef<HTMLElement | null>(null)
+  // The phone: the press that brings the quiet bar back is swallowed, and so is the click that follows it.
+  const revealOnly = useRef(false)
   const panelOpen = props.panelOpen || props.t.open
   const canQuiet = useCallback(() => !panelOpen && !focusInside.current && !pointerTop.current, [panelOpen])
 
@@ -250,13 +257,27 @@ export function NrHeader(props: NrHeaderProps) {
     className={`nr-header is-${phone ? 'phone' : 'desktop'}${shownQuiet ? ' is-quiet' : ''}`}
     data-testid="nr-header"
     data-quiet={shownQuiet ? 'true' : 'false'}
-    onPointerDownCapture={() => { if (!phone) pressing.current = true }}
+    onPointerDownCapture={event => {
+      revealOnly.current = false
+      if (!phone) { pressing.current = true; return }
+      if (!shownQuiet) return
+      event.preventDefault()
+      event.stopPropagation()
+      revealOnly.current = true
+      props.onPhoneReveal?.()
+    }}
+    onClickCapture={event => {
+      if (!revealOnly.current) return
+      revealOnly.current = false
+      event.preventDefault()
+      event.stopPropagation()
+    }}
     onPointerUpCapture={() => { if (pressing.current) { pressing.current = false; setQuiet(false) } }}
     onPointerCancelCapture={() => { if (pressing.current) { pressing.current = false; setQuiet(false) } }}
     // Only keyboard focus keeps the bar lit. A panel hands focus back to its trigger when it closes (R-071); counted as
     // the reader's focus, that kept the margin reader's bar from ever hiding on scroll after the edition panel (or
     // Compare left through it) until the page was clicked (the owner's report of 10 Dec 2026, item 5).
-    onFocusCapture={event => { focusInside.current = keyboardFocus(event.target); if (!pressing.current) setQuiet(false) }}
+    onFocusCapture={event => { focusInside.current = keyboardFocus(event.target); if (!pressing.current) setQuiet(false); if (phone && shownQuiet && !revealOnly.current) props.onPhoneReveal?.() }}
     onBlurCapture={event => { if (!ref.current?.contains(event.relatedTarget as Node | null)) focusInside.current = false }}
   >
     {!phone && props.onBack && <button type="button" className="nr-header-back" data-testid="nr-header-back"

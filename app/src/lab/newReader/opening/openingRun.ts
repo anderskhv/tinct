@@ -17,16 +17,18 @@
  *     left edge to −100°.
  *   - The margin reader and Compare (owner, 10 Dec 2026): a bound stack of sheets lands on the table over the title
  *     page's sheet, rests, and its front sheet turns over the spine with a curl, onto the reader's own front matter.
- *   - (c) settle when the reader is slow (over 1.5 s from the tap) or the cover cannot open truly; a 200 ms cross-fade
- *     with reduced motion. E-ink never gets here.
+ *   - (c) settle when the cover motion cannot start within 1.5 s of the tap, when the reader is still not ready 4 s
+ *     after the tap (once started, the motion carries on and the closed book waits until then: a change to rule
+ *     15.1a, 10 Dec 2026), or when the cover cannot open truly; a 200 ms cross-fade with reduced motion. E-ink never
+ *     gets here.
  *
  * Only transform and opacity animate, every moving layer is its own composited layer, and nothing here writes a place
  * or a preference: the reader underneath holds its place while this is up (LabApp `nrHoldsPlace`).
  */
 import { clothFor } from '../core/cloth'
 import {
-  OPENING_EASE, OPENING_FADE_MS, OPENING_GIVE_UP_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SETTLE_MS, OPENING_SLOW_MS,
-  OPENING_SPREAD, OPENING_STACK, OPENING_BOOK, openingDesktopLayout, openingFitsWindow, pageGroundStart, pageOpening, pageStart, pageSwing, roomBackground, sheetOpening,
+  OPENING_EASE, OPENING_FADE_MS, OPENING_GIVE_UP_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SETTLE_MS, OPENING_LATE_MS,
+  OPENING_SPREAD, OPENING_STACK, OPENING_BOOK, openingDesktopLayout, openingTooLate, openingFitsWindow, pageGroundStart, pageOpening, pageStart, pageSwing, roomBackground, sheetOpening,
   spreadOpening, spreadStart, spreadSwing, stackAngles, stackSwing, type OpeningRecord, type OpeningTheme, type OpeningView, type PageOpening, type SpreadOpening,
 } from './openingScene'
 
@@ -169,7 +171,10 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   const W = window.innerWidth
   const H = window.innerHeight
   const view: OpeningView = W >= 900 && !window.matchMedia(options.phoneQuery).matches ? (desktopLayout(record.bookId) === 'two-page' ? 'spread' : 'sheet') : 'page'
-  const slow = () => Date.now() - record.at > OPENING_SLOW_MS
+  // Too slow to start: the motion's first frame could not be drawn within 1.5 s of the tap.
+  const slow = () => openingTooLate(Date.now() - record.at, false)
+  // Too late to open onto: once the motion has started, the closed book waits for the reader until 4 s after the tap.
+  const late = () => openingTooLate(Date.now() - record.at, true)
   let mode: Mode = options.reduced ? 'fade' : record.motion === 'cover' && !slow() ? 'cover' : 'settle'
   const theme = record.theme
   const room = OPENING_ROOM[theme]
@@ -622,7 +627,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     window.clearTimeout(giveUp)
     trace.ready = performance.now()
     if (readyInfo.surface !== view && mode === 'cover') { mode = 'settle'; trace.settled = `the reader landed on a ${readyInfo.surface}` }
-    if (mode === 'cover' && slow()) { mode = 'settle'; trace.settled = 'the reader was not ready 1.5 s after the tap' }
+    if (mode === 'cover' && late()) { mode = 'settle'; trace.settled = `the reader was not ready ${OPENING_LATE_MS / 1000} s after the tap` }
     if (mode === 'fade') { fade(); return }
     if (mode === 'settle') { settle(); return }
     if (hurry) { finish(); return }

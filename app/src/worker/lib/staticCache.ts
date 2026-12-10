@@ -6,7 +6,12 @@
  * module graph alone cost four serial round trips before the desk could show.
  *
  * - Vite's content-hashed bundles (`/assets/name-<hash>.js`) never change
- *   under their name: a year, immutable.
+ *   under their name: a year, immutable. So do the reader's two head scripts,
+ *   `/assets/reader-boot-<hash>.js` and `/assets/reader-opening-<hash>.js`
+ *   (scripts/readerBootScript.ts), whose hash is the first 10 hex of the
+ *   file's sha256, not Vite's 8 characters: they block the reader's <head>,
+ *   so revalidating them cost every reader load serial round trips before the
+ *   first paint (10 Dec 2026).
  * - The library's and the lab's fixed-name scripts and styles carry a cache
  *   tag (`?v=<tag>`) that is bumped when a file changes (code and styles only;
  *   JSON data such as the catalogue keeps revalidating, since it changes with
@@ -15,7 +20,8 @@
  *   is reused for a day and refreshed in the background for a week after
  *   that. An untagged fixed-name module keeps the binding's revalidation.
  * - Cover paintings and scene images change rarely; a day, then a week of
- *   stale-while-revalidate.
+ *   stale-while-revalidate. The 2× covers (`name@2x.webp`, the picture the
+ *   book opening draws) included.
  * - Avatar crops (`/lab/library_2/assets/avatars/<name>-<hash>.webp`,
  *   scripts/build-avatar-crops.mjs) carry their content hash in the name: a
  *   year, immutable, like the bundles.
@@ -25,6 +31,11 @@
  *   and never by hand: a new file always has a new address, so the tagged URL
  *   is kept for a year, immutable. Without that tag they keep revalidating.
  *
+ * - The fonts' stylesheet, linked by every built page as `/fonts/tinct-fonts.css?v=<first 10 hex of its sha256>`
+ *   (scripts/stamp-font-css-tag.cjs): a year, immutable. It blocks the reader's first frame, so its revalidation was a
+ *   round trip on every load (10 Dec 2026). Untagged (the pages the Worker composes) it keeps revalidating.
+ * - The font files (`/fonts/<8 hex>-<name>.woff2`): a day, then a week of stale-while-revalidate, like the covers.
+ *
  * HTML is never touched here (the pages set their own headers), and only a
  * 200 is given a new header: a conditional 304 passes through untouched.
  */
@@ -32,20 +43,27 @@ const ONE_DAY = 'public, max-age=86400, stale-while-revalidate=604800'
 const IMMUTABLE = 'public, max-age=31536000, immutable'
 
 const HASHED_BUNDLE = /^\/assets\/[\w.-]+-[\w-]{8}\.(?:js|css|woff2?|svg|png|jpe?g|webp|avif)$/
+// The reader's head scripts (scripts/readerBootScript.ts): named by 10 hex of their content hash.
+const READER_HEAD_SCRIPT = /^\/assets\/reader-(?:boot|opening)-[0-9a-f]{10}\.js$/
 const AVATAR_CROP = /^\/lab\/library_2\/assets\/avatars\/[a-z0-9-]+-[0-9a-f]{8}\.webp$/
 // Code and styles only: JSON under /lab is data (the catalogue changes with every book release) and keeps revalidating.
 const TAGGED_CODE = /^\/(?:lab|omarchy)\/[\w\-./]+\.(?:js|css)$/
 // The reading pages' assets, tagged by the build with their content hash (never by hand).
 const READING_PAGE_ASSET = /^\/read\/(?:chapter-page\.css|scene-page\.js|scene-layout\.js)$/
 const CONTENT_TAG = /^[0-9a-f]{10}$/
-const IMAGE_DIRS = [/^\/covers\/[\w\-./]+\.(?:webp|jpe?g|png|avif|svg)$/, /^\/lab\/library_2\/(?:assets|shelf-study)\/[\w\-./]+\.(?:webp|jpe?g|png|avif|svg)$/]
+// The fonts' stylesheet, tagged by the build with its content hash (scripts/stamp-font-css-tag.cjs), and the font files.
+const FONT_CSS = '/fonts/tinct-fonts.css'
+const FONT_FILE = /^\/fonts\/[0-9a-f]{8}-[\w-]+\.woff2$/
+const IMAGE_DIRS = [/^\/covers\/[\w\-./@]+\.(?:webp|jpe?g|png|avif|svg)$/, /^\/lab\/library_2\/(?:assets|shelf-study)\/[\w\-./@]+\.(?:webp|jpe?g|png|avif|svg)$/]
 
 export function staticCacheControl(url: URL, status: number, contentType: string | null): string | null {
   if (status !== 200) return null
   if ((contentType || '').includes('text/html')) return null
   const path = url.pathname
-  if (HASHED_BUNDLE.test(path) || AVATAR_CROP.test(path)) return IMMUTABLE
+  if (HASHED_BUNDLE.test(path) || READER_HEAD_SCRIPT.test(path) || AVATAR_CROP.test(path)) return IMMUTABLE
   if (READING_PAGE_ASSET.test(path) && CONTENT_TAG.test(url.searchParams.get('v') || '')) return IMMUTABLE
+  if (path === FONT_CSS && CONTENT_TAG.test(url.searchParams.get('v') || '')) return IMMUTABLE
+  if (FONT_FILE.test(path)) return ONE_DAY
   if (TAGGED_CODE.test(path) && /^[\w.-]+$/.test(url.searchParams.get('v') || '')) return ONE_DAY
   if (IMAGE_DIRS.some(pattern => pattern.test(path))) return ONE_DAY
   return null

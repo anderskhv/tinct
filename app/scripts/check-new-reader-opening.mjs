@@ -8,13 +8,16 @@
  *      same picture, at 1440 × 900 and 390 × 844 (2×), Light and Dark: at most 3 % of pixels differ by more than 16
  *      levels (the board's inside is drawn in a 3D layer, where glyph edges are antialiased a little differently) and
  *      at most 0.3 % by more than 96 (nothing moved or missing; QUESTIONS.md Q-OR1-16). The book lands where the ruling says: on the spread the title page (no cover) facing chapter 1; on the
- *      phone chapter 1. Nothing is written as a place while the overlay is up. On the phone the first frame is the
+ *      phone the title page, its edition pills and difficulty, the front matter after it, then chapter 1 (owner ruling
+ *      10 Dec 2026: "Phone opening is missing the pages where you select edition, people and ideas etc"). Nothing is written as a place while the overlay is up. On the phone the first frame is the
  *      shelf's cover in its place, and the cover takes the full screen, edge to edge, before it swings away (owner ruling
  *      10 Dec 2026).
  *      In the margin reader and Compare (owner ruling 10 Dec 2026) the book settles in onto the reader's own layout, its
  *      bar above, the title page's sheet over the next page's, never a two-page spread; no cover motion there for now.
  *   1c. A fresh desktop reader (no layout stored) lands with the two-page opening (owner ruling, Anders, 10 Dec 2026:
  *      "make the standard desktop mode two page spread"); nothing is stored for it.
+ *   1d. A late reader (proposed change to rule 15.1a, 10 Dec 2026): ready over 1.5 s after the tap, the cover still opens on the
+ *      phone and the spread; ready past 4 s, the book settles in (c).
  *   2. A book already begun opens at its place: no opening, no title page at any moment, the saved chapter on screen.
  *   3. The switch off: the library writes no opening and the reader draws none.
  *   4. Reduced motion: a cross-fade, no cover motion.
@@ -163,7 +166,18 @@ for (const [view, theme] of [['desk', 'light'], ['desk', 'dark'], ['phone', 'lig
       check(`${name}: lands on the title page facing chapter 1, no cover`, await visible(page, '[data-testid="nr-front-landing"] [data-testid="nr-title-page"]')
         && await visible(page, '[data-testid="nr-chapter-head"]') && !(await visible(page, '.nr-front-cover, .nr-front img')))
     } else {
-      check(`${name}: lands on chapter 1, no title page`, await visible(page, '[data-testid="nr-chapter-head"]') && !(await visible(page, '[data-testid="nr-title-page"]')))
+      // Owner ruling 10 Dec 2026: the phone lands on the title page (edition pills, difficulty), not on chapter 1.
+      // The front matter lies over the reader (chapter 1 is laid out under it), so "on screen" is what stands at the page's middle.
+      const front = () => page.evaluate(() => !!document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.nr-front.is-page'))
+      check(`${name}: lands on the title page with its edition pills, not on chapter 1 (owner ruling 10 Dec 2026)`, await visible(page, '[data-testid="nr-title-page"]') && await front())
+      // Paging forward goes through the front matter (the author, Structure, People & ideas, the introduction) into chapter 1.
+      let turns = 0
+      while (turns < 40 && await front()) {
+        await page.touchscreen.tap(360, 422)
+        await page.waitForTimeout(450)
+        turns++
+      }
+      check(`${name}: paging forward from the title page reaches chapter 1 through the front matter (${turns} turns)`, turns > 1 && !(await front()) && await visible(page, '[data-testid="nr-chapter-head"]'))
     }
     check(`${name}: no top bar on the landing`, !(await visible(page, '[data-testid="nr-header"]')))
     check(`${name}: no place written while the opening was up`, placeDuring === null && (await placeOf(page)) === null, JSON.stringify(await placeOf(page)))
@@ -266,6 +280,33 @@ for (const [view, theme] of [['margin', 'light'], ['margin', 'dark'], ['compare'
     check(`${name}: lands in the two-page spread, the title page facing chapter 1`, state.layout === 'spread' && await visible(page, '[data-testid="nr-front-landing"] [data-testid="nr-title-page"]')
       && await visible(page, '[data-testid="nr-chapter-head"]'), JSON.stringify(state))
     check(`${name}: no layout stored for a reader who never chose`, state.stored === null, JSON.stringify(state))
+  } catch (error) {
+    check(`${name}: ran`, false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 1d. A late reader (proposed change to rule 15.1a, 10 Dec 2026, pending the owner): once the cover motion has started,
+//     the closed book waits for the reader and the board still swings, until 4 s after the tap; a reader later still
+//     settles in (c). The reader is made late by holding back its chapter's text.
+for (const [view, delay, expect] of [['phone', 1300, 'cover'], ['desk', 1300, 'cover'], ['phone', 3200, 'settle']]) {
+  const name = `late reader, ${view}, its text ${delay} ms late`
+  const { page, desk, close } = await open({ view })
+  try {
+    await page.context().route(/\/data\/editions-chapters\//, async route => { await new Promise(resolve => setTimeout(resolve, delay)); await route.continue() })
+    const tapAt = await page.evaluate(() => Date.now())
+    await tapHero(page, desk)
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+    const trace = await page.evaluate(() => { const t = window.__tinctOpeningLast; return { ...t, control: undefined, readyEpoch: t.ready == null ? null : performance.timeOrigin + t.ready } })
+    const readyAfter = trace.readyEpoch == null ? null : Math.round(trace.readyEpoch - tapAt)
+    if (expect === 'cover') {
+      check(`${name}: ready ${readyAfter} ms after the tap, over 1.5 s, and the cover still opens`, readyAfter > 1500 && trace.mode === 'cover' && !trace.settled && trace.swing != null,
+        JSON.stringify({ mode: trace.mode, settled: trace.settled, readyAfter }))
+    } else {
+      check(`${name}: ready ${readyAfter} ms after the tap, past the 4 s ceiling, and the book settles in (c)`, readyAfter > 4000 && trace.mode === 'settle' && /4 s/.test(trace.settled || '') && trace.swing == null,
+        JSON.stringify({ mode: trace.mode, settled: trace.settled, readyAfter }))
+    }
+    check(`${name}: the overlay has gone`, !(await page.evaluate(() => !!document.getElementById('nr-opening') || document.documentElement.hasAttribute('data-nr-book-opening'))))
   } catch (error) {
     check(`${name}: ran`, false, String(error).slice(0, 300))
   }
