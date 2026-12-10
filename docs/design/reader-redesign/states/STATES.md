@@ -192,7 +192,7 @@ Every key is defined in STATE-PAGE.md § 3. This table says which frames use it.
 | `reducedMotion` | 1: F305 |
 | `routes` | 6: F131, F210, F255, F272–F274 |
 | `scroll` | 43: F018, F019, F026, F027, F039, F045, F052, F060, F064, F079, F086, F089, F092, F096, F104, F105, F109, F111, F114, F117–F121, F128, F131, F132, F134, F137, F139, F141, F182, F234–F237, F253, F276, F282, F291, F302, F311, F313 |
-| `steps` | 268: F002, F004–F016, F023, F027, F028, F033, F036, F042, F043, F048–F050, F054–F057, F059, F060, F062–F068, F070–F072, F077–F079, F081–F097, F099, F102–F272, F274–F286, F293–F296, F298–F301, F303–F305, F308–F315, F326, F335–F337 |
+| `steps` | 269: F002, F004–F016, F018, F023, F027, F028, F033, F036, F042, F043, F048–F050, F054–F057, F059, F060, F062–F068, F070–F072, F077–F079, F081–F097, F099, F102–F272, F274–F286, F293–F296, F298–F301, F303–F305, F308–F315, F326, F335–F337 |
 | `talk` | 20: F180, F185, F190, F198–F208, F258–F261, F279, F280 |
 | `text` | 5: F332, F333, F335–F337 |
 
@@ -1237,7 +1237,7 @@ Caption on the board: Reading: the top bar fades
 **Fixture.**
 
 ```json
-{"id": "F018", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": "moby-ch1-a", "scroll": {"paragraph": 0, "top": -395}, "header": "quiet"}}
+{"id": "F018", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": "moby-ch1-a", "scroll": {"paragraph": 0, "top": -370}, "steps": [{"do": "scroll", "paragraph": 0, "top": -395}], "header": "quiet"}}
 ```
 - The header has faded after scrolling down (../spec/MOTION.md M-09).
 

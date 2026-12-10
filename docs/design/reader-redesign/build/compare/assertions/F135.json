@@ -43,24 +43,24 @@
    }
   },
   {
-   "name": "book title in the top bar",
+   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 499,
+    "x": 577.1,
     "y": 17,
     "width": 78.75,
     "height": 22
    }
   },
   {
-   "name": "edition in the top bar",
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-edition\"]",
-   "text": "· original · 1851 ∨",
+   "text": "Original · 1851 ∨",
    "box": {
-    "x": 794.75,
+    "x": 1159.1,
     "y": 18.5,
-    "width": 146.5,
+    "width": 104.5,
     "height": 19
    }
   },
@@ -228,10 +228,10 @@
    }
   },
   {
-   "name": "top bar in the panel's colour while the panel is open (rule 9.2c)",
+   "name": "top bar in the panel's colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header\"]",
    "style": {
-    "background-color": "token:nr-panel"
+    "background-color": "token:nr-bar"
    }
   },
   {

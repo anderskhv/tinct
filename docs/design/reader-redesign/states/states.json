@@ -5928,8 +5928,15 @@
      "marks": "moby-ch1-a",
      "scroll": {
       "paragraph": 0,
-      "top": -395
+      "top": -370
      },
+     "steps": [
+      {
+       "do": "scroll",
+       "paragraph": 0,
+       "top": -395
+      }
+     ],
      "header": "quiet"
     }
    },
