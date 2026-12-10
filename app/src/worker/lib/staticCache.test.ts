@@ -10,6 +10,15 @@ describe('static asset caching (worker/lib/staticCache)', () => {
     expect(staticCacheControl(at('/assets/shared-index-DEwtTf7j.js'), 200, js)).toBe('public, max-age=31536000, immutable')
     expect(staticCacheControl(at('/assets/index-kNGlBG-i.css'), 200, 'text/css')).toBe('public, max-age=31536000, immutable')
   })
+  it('keeps the reader\'s boot and opening scripts (10 hex of sha256) for a year, immutable', () => {
+    const year = 'public, max-age=31536000, immutable'
+    expect(staticCacheControl(at('/assets/reader-boot-3f9a01bc2d.js'), 200, js)).toBe(year)
+    expect(staticCacheControl(at('/assets/reader-opening-0123456789.js'), 200, js)).toBe(year)
+    // Not a hash: a fixed name, uppercase "hex" or a 9-character tail keeps revalidating.
+    expect(staticCacheControl(at('/assets/reader-boot.js'), 200, js)).toBeNull()
+    expect(staticCacheControl(at('/assets/reader-boot-3F9A01BC2D.js'), 200, js)).toBeNull()
+    expect(staticCacheControl(at('/assets/reader-boot-3f9a01bc2.js'), 200, js)).toBeNull()
+  })
   it('keeps the reading pages\' content-tagged stylesheet and scripts for a year, immutable', () => {
     const year = 'public, max-age=31536000, immutable'
     expect(staticCacheControl(at('/read/chapter-page.css?v=3f9a01bc2d'), 200, 'text/css')).toBe(year)
@@ -44,6 +53,11 @@ describe('static asset caching (worker/lib/staticCache)', () => {
   it('keeps cover paintings and scene images for a day', () => {
     const day = 'public, max-age=86400, stale-while-revalidate=604800'
     expect(staticCacheControl(at('/covers/v2/frankenstein.webp'), 200, 'image/webp')).toBe(day)
+    // The @2x covers, raw and as Cloudflare's %40 redirect leaves them in the pathname.
+    expect(staticCacheControl(at('/covers/v2/frankenstein@2x.webp'), 200, 'image/webp')).toBe(day)
+    expect(staticCacheControl(at('/covers/v2/frankenstein%402x.webp'), 200, 'image/webp')).toBe(day)
+    expect(at('/covers/v2/frankenstein%402x.webp').pathname).toBe('/covers/v2/frankenstein%402x.webp')
+    expect(staticCacheControl(at('/covers/v2/frankenstein%2F2x.webp'), 200, 'image/webp')).toBeNull()
     expect(staticCacheControl(at('/lab/library_2/assets/table-afternoon-phone.jpg'), 200, 'image/jpeg')).toBe(day)
     expect(staticCacheControl(at('/lab/library_2/assets/spines/spine-green.jpg'), 200, 'image/jpeg')).toBe(day)
     expect(staticCacheControl(at('/lab/library_2/shelf-study/library-wall.jpg'), 200, 'image/jpeg')).toBe(day)
