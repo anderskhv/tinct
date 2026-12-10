@@ -796,3 +796,34 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone { border-top: 3px solid var(--nr-note-mine-rule); padding-top: 10px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone .nr-card-grip,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone .nr-card-number { display: none; }
+
+/* A new note from the spread's outer margin (NrSpreadMarginNote; owner request 10 Dec 2026). Hovering a free line shows
+   a faint pencil in the meta ink where its number would stand: no fill, no blue. The hand shows over the margin beside
+   a line (also beside a line with a number: a click there opens that number's card). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-new { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-new-hint {
+  position: fixed;
+  width: var(--nr-margin-number-w);
+  height: 14px;
+  margin-top: -7px;
+  display: flex;
+  color: var(--nr-meta);
+  opacity: .5;
+  animation: nr-margin-new-in 140ms ease-out;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-new-hint.is-left { justify-content: flex-end; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-new-hint svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+[data-new-reader="1"][data-nr-margin-note] .lab[data-new-reader="1"] .lab-page-wrap { cursor: pointer; }
+@keyframes nr-margin-new-in { from { opacity: 0; } to { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-new-hint { animation: none; }
+}
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-margin-new-hint { animation: none; opacity: 1; }
