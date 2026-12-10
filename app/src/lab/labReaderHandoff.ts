@@ -9,6 +9,7 @@ import { libraryResumePlace, resumePlace, type LabBookPlace, type LabPositionSta
 import { readLabPositionLocal } from './labPositionStore'
 import type { LabSource } from './labSource'
 import { parseSceneHandoff, sceneHandoffEdition, type SceneHandoff } from './labSceneHandoff'
+import { newReaderEnabled } from './newReader/newReaderFlag'
 import { FREE_MODE_PARAM, FREE_MODE_VALUE, freeModeEditionFor, otherFreeModeEdition } from './freeMode/freeMode'
 import { isEditionWithheld } from '../data/withheldEditions'
 
@@ -51,10 +52,12 @@ let pageSceneHandoff: PageSceneHandoff | null = null
 /**
  * The edition a hand-over's words count in. Scene pages hand over in modern-en or modern-da (sceneHandoffEdition); a
  * link that names the original (`edition=original-en`, the reader's own Explain link into the middle of a book,
- * reader redesign F054) counts its words in the original, the edition the reader then shows.
+ * reader redesign F054) counts its words in the original, the edition the reader then shows, with the new reader on.
  */
 function sceneLinkEdition(value: string | null | undefined): string {
-  return value === 'original-en' ? value : sceneHandoffEdition(value)
+  // New reader only: the old design is frozen (Anders, 10 Dec 2026).
+  if (value === 'original-en' && newReaderEnabled((() => { try { return window.localStorage } catch { return null } })())) return value
+  return sceneHandoffEdition(value)
 }
 
 /** The scene page hand-over this page was opened with, read with the deep link before the address is cleaned. */
