@@ -42,35 +42,35 @@
    }
   },
   {
-   "name": "book title in the top bar",
+   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 521.75,
+    "x": 599.9,
     "y": 17,
     "width": 78.75,
     "height": 22
    }
   },
   {
-   "name": "chapter in the top bar",
+   "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "Chapter 1 — Loomings",
    "box": {
-    "x": 623.5,
+    "x": 701.7,
     "y": 17.5,
     "width": 138.5,
     "height": 21
    }
   },
   {
-   "name": "edition in the top bar",
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-edition\"]",
-   "text": "· original · 1851 ∨",
+   "text": "Original · 1851 ∨",
    "box": {
-    "x": 772,
+    "x": 1159.1,
     "y": 18.5,
-    "width": 146.5,
+    "width": 104.5,
     "height": 19
    }
   },
@@ -175,13 +175,13 @@
    }
   },
   {
-   "name": "panel",
+   "name": "panel [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
     "x": 1040,
     "y": 56,
     "width": 400,
-    "height": 548.25
+    "height": 555.2
    },
    "attrs": {
     "data-panel": "aa",
@@ -239,10 +239,10 @@
    "count": 1
   },
   {
-   "name": "the whole bar has the panel colour while the panel is open (rules 9.2a, 9.2c; R-067)",
+   "name": "the whole bar has the panel colour while the panel is open (rules 9.2a, 9.2c; R-067) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header\"]",
    "style": {
-    "background-color": "token:nr-panel"
+    "background-color": "token:nr-bar"
    },
    "box": {
     "x": 0,
@@ -252,10 +252,10 @@
    }
   },
   {
-   "name": "the panel is the same colour as the bar; top edge on the bar, no top radius; foot radius 16px (rules 9.2b, 9.2c)",
+   "name": "the panel is the same colour as the bar; top edge on the bar, no top radius; foot radius 16px (rules 9.2b, 9.2c) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "style": {
-    "background-color": "token:nr-panel",
+    "background-color": "token:nr-bar",
     "border-top-left-radius": "0px",
     "border-top-right-radius": "0px",
     "border-bottom-left-radius": "token:nr-r-panel",
@@ -269,11 +269,11 @@
    "count": 1
   },
   {
-   "name": "join 1 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2)",
+   "name": "join 1 has the panel colour as its background colour (rule 9.2c; TESTS.md § 6, S2) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "index": 0,
    "style": {
-    "background-color": "token:nr-panel"
+    "background-color": "token:nr-bar"
    },
    "box": {
     "y": 56,
@@ -311,11 +311,11 @@
    }
   },
   {
-   "name": "edition in the open bar (F146/F155)",
+   "name": "edition in the open bar (F146/F155) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-header-edition\"]",
    "style": {
     "color": "token:nr-chrome-open",
-    "opacity": "0.85"
+    "opacity": "0.55"
    }
   },
   {
@@ -347,12 +347,12 @@
    "text": "×"
   },
   {
-   "name": "label \"LAYOUT\"",
+   "name": "label \"LAYOUT\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"layout\"]",
-   "text": "LAYOUT",
+   "text": "Layout",
    "domText": "Layout",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
@@ -463,12 +463,12 @@
    "count": 0
   },
   {
-   "name": "label \"THEME\"",
+   "name": "label \"THEME\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"theme\"]",
-   "text": "THEME",
+   "text": "Theme",
    "domText": "Theme",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
@@ -477,7 +477,7 @@
    }
   },
   {
-   "name": "theme \"Book\": its \"Aa\" face",
+   "name": "theme \"Book\": its \"Aa\" face [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"book\"] [data-testid=\"nr-option-face\"]",
    "text": "Aa",
    "style": {
@@ -485,7 +485,7 @@
    },
    "box": {
     "x": 1091,
-    "y": 365.75
+    "y": 368.7
    }
   },
   {
@@ -496,16 +496,16 @@
    }
   },
   {
-   "name": "theme \"Book\": name",
+   "name": "theme \"Book\": name [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"book\"] [data-testid=\"nr-option-name\"]",
    "text": "Book",
    "box": {
     "x": 1086.25,
-    "y": 413.25
+    "y": 416.2
    }
   },
   {
-   "name": "theme \"Light\": its \"Aa\" face",
+   "name": "theme \"Light\": its \"Aa\" face [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"light\"] [data-testid=\"nr-option-face\"]",
    "text": "Aa",
    "style": {
@@ -513,7 +513,7 @@
    },
    "box": {
     "x": 1183.5,
-    "y": 365.75
+    "y": 368.7
    }
   },
   {
@@ -524,16 +524,16 @@
    }
   },
   {
-   "name": "theme \"Light\": name",
+   "name": "theme \"Light\": name [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"light\"] [data-testid=\"nr-option-name\"]",
    "text": "Light",
    "box": {
     "x": 1179.25,
-    "y": 413.25
+    "y": 416.2
    }
   },
   {
-   "name": "theme \"White\": its \"Aa\" face",
+   "name": "theme \"White\": its \"Aa\" face [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"white\"] [data-testid=\"nr-option-face\"]",
    "text": "Aa",
    "style": {
@@ -541,7 +541,7 @@
    },
    "box": {
     "x": 1276,
-    "y": 365.75
+    "y": 368.7
    }
   },
   {
@@ -552,16 +552,16 @@
    }
   },
   {
-   "name": "theme \"White\": name",
+   "name": "theme \"White\": name [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"white\"] [data-testid=\"nr-option-name\"]",
    "text": "White",
    "box": {
     "x": 1269.25,
-    "y": 413.25
+    "y": 416.2
    }
   },
   {
-   "name": "theme \"Dark\": its \"Aa\" face",
+   "name": "theme \"Dark\": its \"Aa\" face [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"dark\"] [data-testid=\"nr-option-face\"]",
    "text": "Aa",
    "style": {
@@ -569,7 +569,7 @@
    },
    "box": {
     "x": 1368.5,
-    "y": 365.75
+    "y": 368.7
    }
   },
   {
@@ -580,12 +580,12 @@
    }
   },
   {
-   "name": "theme \"Dark\": name",
+   "name": "theme \"Dark\": name [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"dark\"] [data-testid=\"nr-option-name\"]",
    "text": "Dark",
    "box": {
     "x": 1364.75,
-    "y": 413.25
+    "y": 416.2
    }
   },
   {
@@ -594,17 +594,17 @@
    "count": 0
   },
   {
-   "name": "label \"TEXT SIZE\"",
+   "name": "label \"TEXT SIZE\" [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"text-size\"]",
-   "text": "TEXT SIZE",
+   "text": "Text size",
    "domText": "Text size",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
     "x": 1060,
-    "y": 444.25
+    "y": 447.2
    }
   },
   {
@@ -612,16 +612,16 @@
    "selector": "[data-testid=\"nr-slider\"][data-setting=\"text-size\"]"
   },
   {
-   "name": "\"Advanced settings ›\" row",
+   "name": "\"Advanced settings ›\" row [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"] [data-testid=\"nr-row-label\"]",
    "text": "Advanced settings",
    "box": {
     "x": 1060,
-    "y": 521.25
+    "y": 525.2
    }
   },
   {
-   "name": "\"restore defaults\" (production sheet.restore, drawn in small caps)",
+   "name": "\"restore defaults\" (production sheet.restore, drawn in small caps) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-restore-defaults\"]",
    "text": "restore defaults",
    "domText": "Restore defaults",
@@ -631,7 +631,7 @@
    },
    "box": {
     "x": 1182,
-    "y": 568.25
+    "y": 573.2
    }
   },
   {

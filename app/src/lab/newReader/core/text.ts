@@ -22,6 +22,17 @@ export function nrEditionName(edition: NrEditionLike | null | undefined, t?: Rea
   return year ? `${style} · ${year}` : style
 }
 
+/**
+ * The header's edition part, in sentence case (owner ruling 9 Dec 2026, owner round 1; DESIGN-RULES.md 9.1):
+ * "Original · 1851", "Butler · 1900", and Tinct's Modern English as "Modern English". The panels keep nrEditionName.
+ */
+export function nrHeaderEditionName(edition: NrEditionLike | null | undefined, t?: ReaderText): string {
+  if (!edition) return ''
+  if (edition.key === 'modern-en') return t ? t('nr.header.editionModern') : 'Modern English'
+  const name = nrEditionName(edition, t)
+  return name.charAt(0).toLocaleUpperCase() + name.slice(1)
+}
+
 /** "Chapter 1 — Loomings" → { unit: "Chapter 1", name: "Loomings" }; a title with no " — " is all unit. */
 export function chapterParts(title: string): { unit: string; name: string | null; number: string | null } {
   const at = title.search(/\s+[—–]\s+/)

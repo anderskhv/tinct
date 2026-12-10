@@ -96,10 +96,10 @@
    "count": 1
   },
   {
-   "name": "contents takes the full page under the top bar, in paper (rules 7.6, 9.2c)",
+   "name": "contents takes the full page under the top bar, in paper (rules 7.6, 9.2c) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "style": {
-    "background-color": "token:nr-paper",
+    "background-color": "token:nr-bar",
     "border-top-left-radius": "0px",
     "border-top-right-radius": "0px"
    }
