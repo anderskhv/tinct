@@ -6,7 +6,7 @@
     {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 390, "height": 92}},
     {"name": "book title in the top bar", "selector": "[data-testid=\"nr-header-title\"]", "text": "The Bible", "box": {"x": 22, "y": 60, "width": 67, "height": 22}},
     {"name": "chapter in the top bar", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Psalm 23 ∧", "box": {"x": 108.25, "y": 57.5, "width": 108, "height": 27}},
-    {"name": "text region", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 26, "y": 112, "width": 338, "height": 627}, "attrs": {"data-compare": "flow"}},
+    {"name": "text region", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 26, "y": 102, "width": 338, "height": 684}, "attrs": {"data-compare": "flow"}},
     {"name": "panel", "selector": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]", "box": {"x": 0, "y": 92, "width": 390, "height": 752}},
     {"name": "tab Contents", "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"contents\"]", "text": "Contents", "attrs": {"aria-selected": "true"}},
     {"name": "tab Notes & highlights", "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]", "text": "Notes & highlights"},

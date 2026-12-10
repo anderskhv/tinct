@@ -289,12 +289,19 @@ for (const [view, theme] of [['margin', 'light'], ['margin', 'dark'], ['compare'
 // 1d. A late reader (proposed change to rule 15.1a, 10 Dec 2026, pending the owner): once the cover motion has started,
 //     the closed book waits for the reader and the board still swings, until 4 s after the tap; a reader later still
 //     settles in (c). The reader is made late by holding back its chapter's text.
-for (const [view, delay, expect] of [['phone', 1300, 'cover'], ['desk', 1300, 'cover'], ['phone', 3200, 'settle']]) {
-  const name = `late reader, ${view}, its text ${delay} ms late`
+for (const [view, delay, expect] of [['phone', 1300, 'cover'], ['desk', 1300, 'cover'], ['phone', 4100, 'settle']]) {
+  const name = expect === 'settle' ? `late reader, ${view}, its text held until ${delay} ms after the tap` : `late reader, ${view}, its text ${delay} ms late`
   const { page, desk, close } = await open({ view })
   try {
-    await page.context().route(/\/data\/editions-chapters\//, async route => { await new Promise(resolve => setTimeout(resolve, delay)); await route.continue() })
-    const tapAt = await page.evaluate(() => Date.now())
+    // The chapter's text is held back: by `delay` ms from its request for the cover cases; for the ceiling case until
+    // `delay` ms after the tap, so the reader is ready past 4 s but before the opening gives up (6 s).
+    let tapAt = Infinity
+    await page.context().route(/\/data\/editions-chapters\//, async route => {
+      const wait = expect === 'settle' ? Math.max(0, tapAt + delay - Date.now()) : delay
+      await new Promise(resolve => setTimeout(resolve, wait))
+      await route.continue()
+    })
+    tapAt = await page.evaluate(() => Date.now())
     await tapHero(page, desk)
     await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
     const trace = await page.evaluate(() => { const t = window.__tinctOpeningLast; return { ...t, control: undefined, readyEpoch: t.ready == null ? null : performance.timeOrigin + t.ready } })
