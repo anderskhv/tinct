@@ -52,7 +52,8 @@ describe('reversible edition discovery availability', () => {
     // 102 with Pinocchio. 103 with Gilgamesh back (Thompson's 1928 text, 2026-11-18).
     // 111 with the eight young-reader books (2026-11-20); 115 with four Shakespeare titles (2026-11-30).
     // 116 with The Adventures of Sherlock Holmes (2026-11-30).
-    expect(listableBooks(PRE_READER_CATALOGUE)).toHaveLength(116)
+    // 118 with the Symposium and Second Treatise holds lifted (2026-12-09).
+    expect(listableBooks(PRE_READER_CATALOGUE)).toHaveLength(118)
     for (const id of manifest.held_books) {
       expect(isBookDiscoverable(id)).toBe(id === 'faust-part-1')
       const book = PRE_READER_CATALOGUE.booksById.get(id)!
