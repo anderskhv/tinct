@@ -1275,7 +1275,7 @@ Caption on the board: Reading: the top bar fades
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| The margin reader's top bar fully lit while reading | The top bar hides (slides up and fades, band and hairline with it) on a downward scroll and returns on an upward scroll (Owner ruling 9 Dec 2026 (owner round 1)) | rule 6.8, MOTION M-09 |
+| The margin reader's top bar fully lit while reading | The top bar hides (slides up and fades, band and hairline with it) on a downward scroll and returns on an upward scroll (Owner ruling 9 Dec 2026 (owner round 1)); hidden, it leaves only a thin blurred line at the top like the foot's: the reading window rises to 14px under the top and fades in over 30px (owner ruling 10 Dec 2026, item 6) | rule 6.8, MOTION M-09 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1187 continuousReader, :1200 bookScroll, :8290 <BookScrollReader>
@@ -19467,7 +19467,7 @@ Caption on the board: The edition control
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | Header "Loomings· ORIGINAL · 1851 ∧" with no space before the dot | The header of F020 with ∧ in place of ∨ while the edition panel is open: "Moby-Dick · Chapter 1 — Loomings · original · 1851 ∧" | rule 9.1 |
-| The edition panel's rows in spaced small caps ("original · 1851", "modern english · ai"), each with "difficulty" and dots, in registry order, and the promise "You stay on this paragraph." at the foot | The owner's ruling of 9 Dec 2026 (owner round 1, item 10, mock C3): rows in sentence case, the edition read first with its check ("Original · 1851 ✓", "Modern English"), no title, no small caps, no difficulty dots, no promise line; on desktop, when the book has a Compare partner, a last line "Read both side by side" in the book's ink, which opens Compare | rule 15.6, 15.6a |
+| The edition panel's rows in spaced small caps ("original · 1851", "modern english · ai"), each with "difficulty" and dots, in registry order, and the promise "You stay on this paragraph." at the foot | The owner's ruling of 9 Dec 2026 (owner round 1, item 10, mock C3): rows in sentence case, the edition read first with its check ("Original · 1851 ✓", "Modern English"), no title, no small caps, no difficulty dots, no promise line; on desktop, when the book has a Compare partner, a last line "Read both side by side" in the book's ink and the rows' own type, with no icon, which opens Compare's picker (owner ruling 10 Dec 2026, items 1 and 2); in Compare the last line is "Read one edition" (item 3) | rule 15.6, 15.6a |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
 **Code.**

@@ -3,9 +3,11 @@
  * ruling of 9 Dec 2026, owner round 1 item 10, mock C3): the header's edition part opens a paper strip under it, in
  * the one desktop panel shell. No title, no small caps, no difficulty dots: one row per edition in sentence case, the
  * edition read first with its check ("Modern English ✓", "Original · 1851"), then, when the book has a Compare
- * partner, "Read both side by side" in the book's ink, which opens Compare. Choosing a row is production's Main
- * version choice (labPrefsForMainEdition), so the place is kept by paragraph as production keeps it. The phone has no
- * edition part (t › Book settings).
+ * partner, "Read both side by side" in the book's ink and in the rows' own type, with no icon, which opens Compare's
+ * chooser (the owner's ruling of 10 Dec 2026). Choosing a row is production's Main version choice
+ * (labPrefsForMainEdition), so the place is kept by paragraph as production keeps it. In Compare the rows read that
+ * edition alone and the last line is "Read one edition", which leaves Compare for the left page's edition at the
+ * reader's place (the owner's ruling of 10 Dec 2026, item 3). The phone has no edition part (t › Book settings).
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
@@ -24,13 +26,15 @@ export function difficultyDots(level: NrDifficulty): string | null {
 /** At the t menu's scale (owner ruling 10 Dec 2026; was 300). */
 const PANEL_WIDTH = 240
 
-export function NrEditionPanel({ bookId, editions, current, onChoose, onSideBySide, onClose }: {
+export function NrEditionPanel({ bookId, editions, current, onChoose, onSideBySide, comparing = false, onClose }: {
   bookId: string
   editions: readonly NrEditionLike[]
   current: string
   onChoose: (key: string) => void
   /** "Read both side by side": present only when the book has a Compare partner for the edition read (desktop). */
   onSideBySide?: (() => void) | null
+  /** Compare is open: every row reads its edition alone, the current one included, and the last line reads one edition. */
+  comparing?: boolean
   onClose: () => void
 }) {
   const t = useReaderText()
@@ -91,14 +95,15 @@ export function NrEditionPanel({ bookId, editions, current, onChoose, onSideBySi
           const chosen = edition.key === current
           return <button type="button" key={edition.key} className="nr-edition-row" data-testid="nr-edition-row" data-edition={edition.key}
             aria-current={chosen ? 'true' : undefined}
-            onClick={() => { if (!chosen) onChoose(edition.key); onClose() }}>
+            onClick={() => { if (!chosen || comparing) onChoose(edition.key); onClose() }}>
             <span className="nr-edition-label" data-testid="nr-edition-label">{name(edition)}</span>
             <span className="nr-edition-tick" aria-hidden="true">{chosen ? '✓' : ''}</span>
           </button>
         })}
-        {onSideBySide && <button type="button" className="nr-edition-both" data-testid="nr-edition-both" onClick={() => { onClose(); onSideBySide() }}>
-          <svg className="nr-edition-both-icon" viewBox="0 0 20 16" width="20" height="16" aria-hidden="true"><rect x="1.5" y="1.5" width="7.5" height="13" rx="1.2" /><rect x="11" y="1.5" width="7.5" height="13" rx="1.2" /></svg>
-          <span>{t('nr.edition.sideBySide')}</span>
+        {comparing ? <button type="button" className="nr-edition-row is-both" data-testid="nr-edition-one" onClick={() => { onClose(); onChoose(current) }}>
+          <span className="nr-edition-label">{t('nr.edition.readOne')}</span>
+        </button> : onSideBySide && <button type="button" className="nr-edition-row is-both" data-testid="nr-edition-both" onClick={() => { onClose(); onSideBySide() }}>
+          <span className="nr-edition-label">{t('nr.edition.sideBySide')}</span>
         </button>}
       </div>
     </NrPanelShell>

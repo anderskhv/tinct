@@ -603,6 +603,11 @@ jobs:
       - name: Default desktop layouts (spread; own PDF in the margin reader; stored choice wins; place kept)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node scripts/check-new-reader-default-layouts.mjs --base http://127.0.0.1:3210
+      # The owner's ruling of 10 Dec 2026: side by side through the chooser, "Read one edition" out of Compare at the
+      # same place, Compare in Aa from the original, and the margin bar hiding to the thin line after Compare.
+      - name: S7 the compare flow and the margin bar's thin line (owner ruling 10 Dec 2026)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-compare-flow.mjs
       - name: Compare S3 (selecting, highlights, notes, cards, share)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --slice S3 --out artifacts/new-reader/S3

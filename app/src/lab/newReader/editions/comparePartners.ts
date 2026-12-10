@@ -35,6 +35,14 @@ export function nrComparePartners<E extends NrCompareEdition>(editions: readonly
 }
 
 /**
+ * Aa › Layout offers Compare whenever the book has two editions whose paragraphs line up, whichever edition is read
+ * (the owner's ruling of 10 Dec 2026, item 4). Outside the Bible; the Bible's offer stays per chapter and per edition.
+ */
+export function nrBookHasComparePair<E extends NrCompareEdition>(editions: readonly E[], danishInterface = false): boolean {
+  return editions.some(edition => nrComparePartners(editions, edition.key, null, danishInterface).partners.length > 0)
+}
+
+/**
  * An edition's name in the edition picker and the Compare picker: sentence case, style · year ("Original · 1851",
  * "Butler · 1900"); Tinct's Modern English is "Modern English"; a Bible translation its short name.
  */

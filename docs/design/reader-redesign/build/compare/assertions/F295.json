@@ -224,6 +224,21 @@
    }
   },
   {
+   "name": "read both side by side in the edition rows' own type (owner ruling 10 Dec 2026, item 1) [owner ruling 10 Dec 2026: menu scale, the rows at 14.5px]",
+   "selector": "[data-testid=\"nr-edition-both\"] .nr-edition-label",
+   "style": {
+    "font-family~": "EB Garamond",
+    "font-size": "14.5px",
+    "font-style": "normal",
+    "font-weight": "400"
+   }
+  },
+  {
+   "name": "read both side by side has no icon (owner ruling 10 Dec 2026, item 1)",
+   "selector": "[data-testid=\"nr-edition-both\"] svg",
+   "count": 0
+  },
+  {
    "name": "no Danish (owner ruling keeps the Danish interface; no Danish edition here)",
    "selector": "[data-testid=\"nr-edition-row\"][data-edition=\"modern-da\"]",
    "count": 0
