@@ -270,6 +270,9 @@ export function NrHeader(props: NrHeaderProps) {
     className={`nr-header is-${phone ? 'phone' : 'desktop'}${shownQuiet ? ' is-quiet' : ''}`}
     data-testid="nr-header"
     data-quiet={shownQuiet ? 'true' : 'false'}
+    // The margin reader's and the sideways phone's quiet bar slides up out of the window by design (rule 6.8, M-09;
+    // ERRATA F018): its parts lie above the window then (COMPARE.md § 9, data-audit).
+    data-audit={shownQuiet && (layout === 'margin' || layout === 'sideways') ? 'clip-ok' : undefined}
     onPointerDownCapture={event => {
       revealOnly.current = false
       if (!phone) { pressing.current = true; return }

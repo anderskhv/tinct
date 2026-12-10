@@ -87,7 +87,8 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-wait.is-phone {
   position: fixed;
   top: calc(var(--nr-safe-top) + var(--nr-phone-top, 62px));
-  bottom: 60px;
+  /* To 60 px above the window's foot, but never past the page it stands on (whole lines plus 24 px; COMPARE.md § 9). */
+  height: min(calc(100vh - var(--nr-safe-top) - var(--nr-phone-top, 62px) - 60px), calc(var(--nr-phone-block, 100vh) + 24px));
   left: 26px;
   right: 26px;
   background: var(--nr-paper);
