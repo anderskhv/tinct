@@ -14,7 +14,8 @@ Related files: [`../DESIGN-RULES.md`](../DESIGN-RULES.md) wins over this file. B
 
 | Short name | Source |
 |---|---|
-| `opening` | [`sources/book-opening-motion-2026-12-04.html`](sources/book-opening-motion-2026-12-04.html) (the opening the owner approved) |
+| `opening` | [`sources/book-opening-motion-2026-12-04.html`](sources/book-opening-motion-2026-12-04.html) (the first opening the owner approved; M-01 and M-02 no longer take values from it) |
+| `opening-r2` | the round 2 prototype of option (a) the owner approved on 9 Dec 2026 (owner round 1, item 11: "Yes option A. Ideally a slightly slower fade of the library background to the reader — but it's good."), in the owner-round review folder item11-opening-r2 (its prototype page, proto.html); its one change by the owner is written into M-01 and M-02 |
 | `audio` | [`sources/audio-v2-2026-12-07.html`](sources/audio-v2-2026-12-07.html) (timings only; the trail colour is `#6a6256`, DESIGN-RULES 13.5) |
 | `notes` | [`sources/notes-on-the-spread-2026-12-07.html`](sources/notes-on-the-spread-2026-12-07.html) (cards and margin numbers) |
 | `production` | the live reader, cited as `app/src/lab/<file>:<line>` on `origin/main` |
@@ -29,11 +30,13 @@ Related files: [`../DESIGN-RULES.md`](../DESIGN-RULES.md) wins over this file. B
 | `turn` | `cubic-bezier(.45,0,.55,1)` | page turn halves, phone page slide | `audio` (its ease function `x<.5 ? 2x² : 1-(-2x+2)²/2`, written as a bezier) |
 | `card-out` | `cubic-bezier(.25,.7,.3,1)` | a card or panel opening | `notes` |
 | `card-in` | `cubic-bezier(.5,0,.75,.35)` | a card, panel or sheet closing | `notes` |
-| `grow` | `cubic-bezier(.2,.8,.25,1)` | a card growing from a selection | `notes` |
+| `grow` | `cubic-bezier(.2,.8,.25,1)` | a card growing from a selection; the opening's lift; (c) settle | `notes`, `opening-r2` |
 | `draw` | `cubic-bezier(.45,.05,.55,.95)` | the note underline drawing itself | `notes` |
 | `sheet` | `cubic-bezier(.2,.8,.2,1)` | phone bottom card, audio ribbon | `production` `app/src/lab/marginPhone/marginPhone.css:109-139` |
-| `fly` | `cubic-bezier(.33,0,.15,1)` | the book coming forward | `opening` |
-| `swing` | `cubic-bezier(.42,0,.2,1)` | the cover opening | `opening` |
+| `fly` | `cubic-bezier(.33,0,.15,1)` | (no longer used: the opening's lift uses `grow`) | `opening` |
+| `swing` | `cubic-bezier(.42,0,.2,1)` | the front board opening | `opening`, `opening-r2` |
+| `room` | `cubic-bezier(.4,0,.5,1)` | the library fading into the reader's room; the reader's page through the phone's paper | `opening-r2` |
+| `shade` | `cubic-bezier(.3,0,.4,1)` | the shade over the right page while the board swings | `opening-r2` |
 | `pop` | `cubic-bezier(.32,.72,0,1)` | a card appearing in the margin reader | `production` `app/src/lab/lab.css:1235-1241` |
 | `tray` | `cubic-bezier(.22,.8,.3,1)` | the speed tray | `production` `app/src/lab/lab.css:3487` |
 
@@ -51,49 +54,62 @@ Related files: [`../DESIGN-RULES.md`](../DESIGN-RULES.md) wins over this file. B
 
 ## 1. Opening and returning
 
-### M-01 — First opening: the book comes forward and opens (spread layouts)
+### M-01 — First opening: the cover lifts and opens in place (spread layouts)
 
-Frames: F001 open-1000 (mid-swing), F002 tp-d (end state).
-Applies to: desktop wide window, tablet lying flat. Trigger: the reader opens a book that has no saved place (production decides; the same test that makes M-03 a "return").
-Total: `1880 ms`. Source: `opening` (first visit). Times are from the start.
+Frames: F001 (the motion), F002 (the landing). Both pictures predate the owner's ruling: `../ERRATA.md`.
+Applies to: desktop wide window in the two-page layout, tablet lying flat. Trigger: the reader opens a book from the library that has no saved place (production decides; the same test that makes M-03 a "return").
+Source: `opening-r2`, with the owner's one change (owner ruling 9 Dec 2026, owner round 1, item 11, option A): the library fades into the reader's room more slowly, finishing at `820 ms` instead of `620 ms`, after the board stands upright (`643 ms`) and before it lies open (`1080 ms`). Times are from the motion's first frame. S is when the front board starts to swing: `400 ms` when the reader's landing is laid out and drawn by then; otherwise the moment it is (the closed book holds until then: DESIGN-RULES 15.1a). The swing is the same either way.
 
 | Step | Time (ms) | What moves | From → to | Easing |
 |---|---|---|---|---|
-| Fly | 0 – 760 | The closed book: one box the size of the title-page spread's right page (designer default; `opening` draws it 624×780 on a 1440-wide canvas) | From the cover's rectangle on the shelf: `translate(dx,dy) scale(sx,sy)`, `transform-origin: 0 0` → `translate(0,0) scale(1)`. The closed book lands one half page-width left of the right page's final place | `fly` |
-| | 0 – 760 | The room | Room colour `opacity 0 → 1` over whatever was behind | `ease-out` |
-| | 0 – 228 | Shadow | Resting on the shelf → lifted (first 30% of the fly) | `ease-out` |
-| | 228 – 760 | Shadow | Lifted → high | `ease-in-out` |
-| | 0 – 608 | The page-block edge at the fore-edge | `translateX(-14px)`, `opacity 0` → `translateX(0)`, `opacity 1` (first 80% of the fly) | `fly` |
-| Open | 760 – 1740 | The cover | `rotateY(0)` → `rotateY(-180deg)`, `transform-origin: 0 50%` (the spine), parent `perspective: 2600px`. It lands as the left page (the frontispiece, F002) | `swing` |
-| | 760 – 1740 | The whole book | `translateX(0)` → `translateX(half a page width)` so the open spread ends centred | `swing` |
-| | 760 – 1250 | Light on the cover's face | white overlay `opacity 0 → .3` | `ease-in` |
-| | 1250 – 1740 | Light on the cover's back | white overlay `opacity .1 → 0` | `ease-out` |
-| | 760 – 1740 | Shade over the title page | `opacity 1 → 0` | `ease-in` |
-| | 760 – 956 | The cloth board round the pages | `opacity 0 → 1` (first 20% of the open) | `ease-out` |
-| | 956 | The flying shadow | gone (`opacity 1 → 0` between 760 and 956) | linear |
-| | 1348 – 1740 | The page-block edge | `opacity 1 → 0` (last 40% of the open) | linear |
-| Settle | 1560 – 1880 | The quiet ← in the page's corner | `opacity 0 → 1` | `ease-out` |
+| Lift | 0 – 460 | The closed book: the open book's right half, its board (Book, Light, White) or its paper block (Dark), with the thickness at the fore-edge and tail | From the shelf: `translate(dx,dy) scale(k)`, one uniform scale that lays the cover's art exactly over the shelf's cover, `transform-origin: 0 0` → `none` | `grow` |
+| | 0 – 460 | The cover's own ground (the colour its design sits on, sampled at its edges) | `scaleX(art width ÷ board width)` about the art's centre → `none`: the ground widens into the front board; the art is never cropped or stretched | `grow` |
+| | 0 – 460 | The cloth spine coming round onto the front board at the hinge (not in Dark) | `translateX(the art's inset)`, `opacity 0` → `none`, `1` | `grow` |
+| | 0 – 460 | The thickness at the fore-edge: the page block's leaves, then the board | `translateX(−the art's inset)`, `opacity 0` → `none`, `1` | `grow` |
+| | 0 – 460 | The thickness at the tail | `scaleX(art width ÷ book width)` about the art's centre, `opacity 0` → `none`, `1` | `grow` |
+| | 0 – 760 | The lifted shadow (static and pre-blurred: never an animated `box-shadow`) | `opacity 0` → `1` at 45 % (widening with the board) → `0` | `ease-in-out` |
+| Room | 0 – 820 | The library's picture (the view transition's old image) | `opacity 1 → 0` over the reader's room | `room` |
+| Open | S – S+680 (400 – 1080) | The front board | `rotateY(0)` → `rotateY(-180deg)` about the spine, perspective `2400px` at the spine and the book's middle. Its inside is the reader's own left half with the title page on it, so it lands as the left half of the open book; the board under it never moves | `swing` |
+| | S – S+243 | Its face darkens until it stands edge-on | black overlay `opacity 0 → .26` | `ease-in` |
+| | S+243 – S+680 | Light on its inside | white overlay `opacity .12 → 0` | `ease-out` |
+| | max(450, ready) | The reader's own right page and thickness under the closed book | shown in one frame, under the board (the closed book has arrived) | step |
+| | from max(450, ready) to S+540 (450 – 940) | Shade over the right page | `opacity 0 → 1` in `10 ms`, then `→ 0` | `shade` |
+| | max(780, S+380), `160 ms` | The reader's right half round the book (the book's shadow on its table) | the room over it `opacity 1 → 0` | `ease-out` |
+| | S+600 – S+680 (1000 – 1080) | The reader's table round the left board (its shadow) | the room over it `opacity 1 → 0` | `ease-out` |
+| Land | S+680 (1080) | The opening | leaves in the next frame: the reader is all there is | — |
 
-Shadow lists (`x y blur spread rgba(8,4,2,alpha)`; divide by the current scale so they keep their size on screen): resting `0 0 0 .5px .6`, `1px 2px 2px 0 .8`, `4px 7px 8px -1px .6`, `14px 24px 36px -6px .55`. Lifted `5px 10px 12px -2px .55`, `16px 28px 30px -6px .55`, `36px 60px 80px -10px .5`. High `0 10px 24px 0 .3`, `0 24px 46px 0 .4`, `0 30px 60px 0 .5`.
+End state: the landing (F002 as the ruling draws it): the title page on the left page, with no cover, facing chapter 1's first page on the right; no top bar, no foot; the ← in the page's corner. The margin reader and Compare do not take M-01: they take M-02a.
+Interrupt: a key, click, wheel or touch finishes every part at once: a ready reader is simply there; one not ready yet keeps the closed book until it is, then is there.
+(c) Settle, where the cover cannot open truly (DESIGN-RULES 15.1a): the library's picture fades into the room, `opacity 1 → 0`, `360 ms`, `ease-out`; when the reader is ready the open book fades in and rises: `opacity 0 → 1`, `translateY(10px) → none`, `360 ms`, `grow` (and so does a book opened at its start by a direct link, in place of M-03's first fade).
+Reduced motion: no lift, no swing. The library's picture holds until the reader is ready, then cross-fades to the landing, `200 ms` `linear`. E-ink: `0 ms`.
+Where it runs: the library draws none of it. At the tap it stops its scene, writes the hand-off (`tinct:opening`: the cover's rectangle, file and ground, the theme) and navigates at once, with a cross-document view transition that keeps its picture on top in the reader. The reader's head script draws the motion before the app runs (`app/src/lab/newReader/opening/openingRun.ts`); the app says when its landing is laid out (`openingBridge.ts`). Only `transform` and `opacity` animate. Nothing is written as a place while it runs (R-048).
 
-End state: the title page, full screen (F002): no top bar, no ▶, no t; only the ←.
-Interrupt: any click, key or scroll finishes every part at once (the open title page is simply there).
-Reduced motion: no fly, no swing. The open title page fades in, `opacity 0 → 1`, `200 ms` `linear`. E-ink: `0 ms`.
-Where it starts: production already opens a book with a cover motion inside the library page (`app/public/lab/library_2/motion.js`, `bookFrame`; `app/public/lab/library_2/app.js`, `openingBook`). This motion replaces production's there (DESIGN-RULES 15.1): come forward first, then open, straight onto the title page. You may change those two files for this motion only; the library's look, layout and every other behaviour stay untouched (DESIGN-RULES 1.2a).
-No rest on the way: the motion is continuous from the shelf to the title page. Nothing is held before it: no closed cover at rest, no flap, no endpaper, no blank page, no loading screen (DESIGN-RULES 15.1a). The title page's data is fetched when the motion starts and must be there before it ends (`../states/NEW-BEHAVIOUR.md` N-49).
+### M-02a — First opening in the margin reader and Compare
+
+Source: M-02, with the owner ruling 10 Dec 2026 on item 11: "No the margin reader should open the margin reader not the two page spread - and show it as two 'pages'", the two pages one under the other.
+Applies to: a desktop window whose layout for the book is the margin reader or Compare (the reader's choice for the book, else the default: the margin reader, two-page on an iPad lying flat).
+**For now (owner, 10 Dec 2026, on the cover motion below: "not a fan of margin reader.. should more like. the book lands on the table (here imagine a set of papers that are connected at the spine), rests and then the front page turns like a real turn"): the margin reader and Compare take M-01's (c) settle onto the stacked front matter, with no cover motion, while that motion is designed for the owner's approval.** The cover motion first built here was: the same steps and timings as M-02 below, on the title page's sheet instead of the screen: the board is the visible part of the margin reader's first sheet (`x` the sheet's left edge, `y` 56 + 36 px, the sheet's width, down to 14 px above the window's foot); the cover's art stands as large as the board holds at 2 : 3, centred, on the cover's own ground; the board swings off about the sheet's spine, perspective `2400px`; under it the margin reader's room (`--nr-room-margin`) stands for the paper and goes as the phone's paper does, showing the reader's bar and its front matter (DESIGN-RULES 15.2). No two-page spread appears at any moment.
+End state: the reader's bar, the title page's sheet (iii) with the next page's (iv) under it. Interrupt, (c), reduced motion and e-ink: as M-01.
 
 ### M-02 — First opening on the phone and the one-pane layouts
 
-Frames: F003 mob-cover, F004 tp-p0.
+Frames: F003 (the motion), F004 (the title page, one swipe back from the landing). Both pictures predate the owner's ruling: `../ERRATA.md`.
 Applies to: phone upright, tablet upright, narrow desktop window.
+Source: `opening-r2`, with the owner's changes: the library fades into the paper by `780 ms` (`620 ms` in the prototype), before the cover has swung away (`860 ms`); the cover takes the full screen, not the page's width (10 Dec 2026). No thickness is drawn: the board runs off every edge. S is `300 ms` when the reader's chapter 1 is laid out by then, otherwise the moment it is.
 
 | Step | Time (ms) | What moves | From → to | Easing |
 |---|---|---|---|---|
-| Grow | 0 – 520 | The cover | From its rectangle on the shelf → filling the screen (`transform-origin: 0 0`, translate + scale). F003 is the last moment of this step. | `fly` |
-| Leave | 520 – 840 | Cover and title page | M-07, forward, starting in the same frame the grow ends: the cover slides off to the left, the title page (F004) slides in from the right | `turn` |
+| Lift | 0 – 380 | The cover, grown to the full screen, edge to edge (owner ruling 10 Dec 2026: "mobile I'd like the cover to take the full screen then switch rather than say 80% of the height"): its art uncropped at the screen's width (at its height on a window wider than 2 : 3), centred | The art: from the shelf's cover → its full-screen place, `transform-origin: 0 0`; one uniform scale | `grow` |
+| | 0 – 380 | The cover's own ground round the art | Drawn down to the art's box (the first frame is the shelf's cover alone) → the whole screen, from the art's centre | `grow` |
+| | 0 – 620 | The lifted shadow | `opacity 0` → `1` (45 %) → `0` | `ease-in-out` |
+| Room | 0 – 780 | The library's picture | `opacity 1 → 0` over the paper | `room` |
+| Open | S – S+560 (300 – 860) | The cover | `rotateY(0)` → `rotateY(-100deg)` about the screen's left edge, perspective `1100px`: it swings away towards the reader | `swing` |
+| | S – S+560 | Its face darkens | black overlay `opacity 0 → .3` | `ease-in` |
+| | S+100 – max(780, S+480) | The reader's page (chapter 1's first) | the paper over it `opacity 1 → 0` | `room` |
+| | S – S+560 | Shade over the page | `opacity 1 → 0` | `ease-in` |
 
-Total `840 ms`. The cover never rests: there is no hold between the two steps (DESIGN-RULES 15.1a). Source: `opening` says only "the cover grows from the shelf to fill the screen, then turns away, onto the title page"; the two durations are (designer default). The leave uses the phone's own page change (M-07) so the phone has one page motion.
-Interrupt: a tap, key or swipe finishes it at once. Reduced motion: the title page fades in, `200 ms` `linear`. E-ink: `0 ms`.
+End state: chapter 1's first page, full screen, the ← in its corner; the title page, the author block and the introduction one swipe back (DESIGN-RULES 15.2).
+Interrupt, (c), reduced motion and e-ink: as M-01.
 
 ### M-03 — Returning: straight to the place
 
@@ -744,8 +760,6 @@ Reduced motion and e-ink: every mark is still; states are told by the label alon
 | Motion | What was defined here |
 |---|---|
 | 0.4 | reduced-motion cross-fade length `200 ms` `linear` |
-| M-01 | the closed book sized as the title page's right page |
-| M-02 | phone opening: `520 ms` grow, then leave by M-07 at once, total `840 ms` |
 | M-04 | resolve fade `240 ms` `ease-out`; page swapped without a turn when a late place arrives |
 | M-06 | the backward turn (mirror image) |
 | M-07 | plays on release, no finger-follow; a vertical swipe slides horizontally |

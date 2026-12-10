@@ -21,14 +21,29 @@ export function bookFrame(source,target,t,viewWidth=Infinity){t=clamp(t,0,1);con
 // paper grew, whenever the cover's shape differs from the page's (iPhone QA, 2026-10-14).
 // Opened, the flap keeps at least its own height (the compact tour, #173).
 export function bookPages(source,target,t,flap=target,viewWidth=Infinity){const f=bookFrame(source,target,t,viewWidth);const height=f.h/f.scale;const backHeight=clamp(t,0,1)===1?Math.max(flap.h,height):height;return {frame:f,height,backHeight,paper:{x:f.x,y:f.y,w:target.w*f.scale,h:f.h},back:{x:f.x-flap.w*f.scale,y:f.y,w:flap.w*f.scale,h:backHeight*f.scale}};}
-// The new reader's first opening (docs/design/reader-redesign/spec/MOTION.md M-01, M-02; DESIGN-RULES 15.1, 15.1a,
-// 1.2a), used only with the new reader's switch on. Times in ms from the start; easings are MOTION.md's named curves.
-export const NEW_OPENING={spreadTotal:1880,flyEnd:760,openEnd:1740,phoneGrow:520,phoneTotal:840,
- fly:'cubic-bezier(.33,0,.15,1)',swing:'cubic-bezier(.42,0,.2,1)',turn:'cubic-bezier(.45,0,.55,1)'};
-/** The title page's spread in a window w × h, as the reader draws it full screen (opening/styles.css .nr-front.is-spread). */
-export function newOpeningSpread(w,h){const bw=Math.min(1312,w-128),bh=h-180,x=(w-bw)/2;return {x,y:90,w:bw,h:bh,page:bw/2};}
-/** The title page's cover frame on the left page (390 × 585, smaller only in a short window), centred above 20 px. */
-export function newOpeningCover(page,h){const ch=Math.min(585,h-220),cw=ch*2/3;return {w:cw,h:ch,x:(page.w-cw)/2,y:(page.h-20-ch)/2};}
+// The new reader's room in each theme, as its opening draws it (src/lab/newReader/opening/openingScene.ts OPENING_ROOM,
+// held equal by src/libraryNewOpening.test.ts): the library dims to it before handing a first opening over when the
+// browser has no cross-document view transition.
+export const NEW_OPENING_ROOM={
+ book:{room:'radial-gradient(120% 90% at 50% 35%, #25281f, #111310)',lamp:'radial-gradient(60% 70% at 18% 30%, rgba(255,220,160,.1), rgba(255,220,160,0) 70%)',paper:'#ede8dc',margin:'#e4ddcd'},
+ light:{room:'#d6cfbf',lamp:'radial-gradient(60% 70% at 18% 30%, rgba(255,236,200,.18), rgba(0,0,0,0) 70%)',paper:'#f6f3ec',margin:'#d6cfbf'},
+ white:{room:'#e9e9e6',lamp:null,paper:'#ffffff',margin:'#e9e9e6'},
+ dark:{room:'radial-gradient(90% 80% at 46% 44%, #1a1b1e, #111214 70%, #0d0e10)',lamp:'radial-gradient(60% 70% at 18% 30%, rgba(235,235,235,.02), rgba(0,0,0,0) 70%)',paper:'#1e1f22',margin:'#151618'},
+};
+// A cover's ground (owner ruling 9 Dec 2026, item 11): the plain colour its design sits on, read once from the shelf's
+// own copy of the cover at its two side edges (the cover shrunk to 24 x 36, so the painting's grain averages out), or
+// null when the art runs to the edges (then the reader settles the book in rather than crop the art). `pixels` reads a
+// drawable, or is the RGBA data of a 24 x 36 image (tests).
+export const GROUND_SIZE={w:24,h:36,tolerance:14};
+export function coverGround(source){
+ const {w,h,tolerance}=GROUND_SIZE;let data=null;
+ try{if(source&&source.data&&source.data.length===w*h*4)data=source.data;else if(source){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingQuality='high';ctx.drawImage(source,0,0,w,h);data=ctx.getImageData(0,0,w,h).data;}}catch{return null;}
+ if(!data)return null;
+ const samples=[];for(const x of [0,w-1])for(let y=2;y<h-2;y++){const i=(y*w+x)*4;samples.push([data[i],data[i+1],data[i+2]]);}
+ const mean=[0,1,2].map(k=>samples.reduce((sum,p)=>sum+p[k],0)/samples.length);
+ const spread=Math.max(...samples.map(p=>Math.max(...p.map((v,k)=>Math.abs(v-mean[k])))));
+ return spread<=tolerance?`rgb(${mean.map(v=>Math.round(v)).join(',')})`:null;
+}
 export function orbFrame(a,b,t){const p=ease(clamp(t,0,1));return {x:mix(a.x,b.x,p),y:mix(a.y,b.y,p),size:mix(a.size,b.size,p)};}
 export function sceneCrop(w,h,iw,ih,focus=.5){const scale=Math.max(w/iw,h/ih);const sw=w/scale,sh=h/scale;return {x:clamp((iw-sw)*focus,0,iw-sw),y:0,w:sw,h:sh,scale};}
 export function panelBounds(rect,w,h){const width=clamp(rect.w,Math.min(320,w-24),w-24),height=clamp(rect.h,Math.min(440,h-24),h-24);return {x:clamp(rect.x,12,w-width-12),y:clamp(rect.y,12,h-height-12),w:width,h:height};}

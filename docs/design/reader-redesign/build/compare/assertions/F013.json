@@ -46,9 +46,9 @@
    }
   },
   {
-   "name": "right folio",
+   "name": "right folio: chapter 1's first page faces the title page (rule 5.3, owner ruling 9 Dec 2026, item 11)",
    "selector": "[data-testid=\"nr-folio-right\"]",
-   "text": "iii",
+   "text": "1",
    "box": {
     "x": 720,
     "y": 799,
@@ -57,19 +57,8 @@
    }
   },
   {
-   "name": "text region 1",
+   "name": "text region: chapter 1's first page on the right (owner ruling 9 Dec 2026, item 11)",
    "selector": "[data-testid=\"nr-text\"]",
-   "box": {
-    "x": 118,
-    "y": 130,
-    "width": 552,
-    "height": 645.5
-   }
-  },
-  {
-   "name": "text region 2",
-   "selector": "[data-testid=\"nr-text\"]",
-   "index": 1,
    "box": {
     "x": 770,
     "y": 130,
@@ -78,10 +67,10 @@
    }
   },
   {
-   "name": "the title page (its first page in view)",
+   "name": "the title page, on the left page facing chapter 1 (rule 15.2, owner ruling 9 Dec 2026, item 11)",
    "selector": "[data-testid=\"nr-title-page\"]",
    "box": {
-    "x": 770
+    "x": 44
    }
   },
   {
@@ -130,7 +119,7 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "y": 134,
+    "y": 311.2,
     "height": 18
    }
   },
@@ -144,7 +133,7 @@
     "font-weight": "500"
    },
    "box": {
-    "y": 165.3
+    "y": 342.5
    }
   },
   {
@@ -157,7 +146,7 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "y": 237.6
+    "y": 414.8
    }
   },
   {
@@ -202,22 +191,14 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "y": 325.6,
+    "y": 502.8,
     "height": 18
    }
   },
   {
-   "name": "the opening line in the chosen edition (rule 15.3)",
+   "name": "no opening line on the landing: chapter 1's first words face it (rule 15.3, owner ruling 9 Dec 2026, item 11)",
    "selector": "[data-testid=\"nr-title-opening\"]",
-   "text": "“Call me Ishmael. Some years ago — never mind exactly how long — with little or no money in my purse…”",
-   "style": {
-    "font-style": "italic",
-    "font-size": "17.5px",
-    "color": "token:nr-ink"
-   },
-   "box": {
-    "y": 355.6
-   }
+   "count": 0
   },
   {
    "name": "no \"add to shelf\", \"start reading\" or \"skip\" (rule 15.2, § 14)",
@@ -225,72 +206,14 @@
    "count": 0
   },
   {
-   "name": "the author block, set apart from the introduction (rule 15.4)",
+   "name": "the author block is one page turn back, not on the landing (rule 15.2, owner ruling 9 Dec 2026, item 11)",
    "selector": "[data-testid=\"nr-author-block\"]",
-   "style": {
-    "border-top-width": "1px"
-   }
+   "count": 0
   },
   {
-   "name": "\"the author\" label",
-   "selector": "[data-testid=\"nr-author-label\"]",
-   "text": "the author",
-   "domText": "The author",
-   "style": {
-    "font-size": "12.5px",
-    "color": "token:nr-meta"
-   },
-   "box": {
-    "x": 842,
-    "y": 475.4
-   }
-  },
-  {
-   "name": "the author name",
-   "selector": "[data-testid=\"nr-author-name\"]",
-   "text": "Herman Melville",
-   "style": {
-    "color": "token:nr-ink"
-   },
-   "box": {
-    "x": 842,
-    "y": 491.4
-   }
-  },
-  {
-   "name": "the author years",
-   "selector": "[data-testid=\"nr-author-years\"]",
-   "text": "1819–1891"
-  },
-  {
-   "name": "the short author note",
-   "selector": "[data-testid=\"nr-author-note\"]",
-   "text": "American novelist, poet and former sailor",
-   "style": {
-    "font-style": "italic",
-    "color": "token:nr-meta"
-   },
-   "box": {
-    "x": 842,
-    "y": 517.1
-   }
-  },
-  {
-   "name": "the portrait",
-   "selector": "[data-testid=\"nr-author-portrait\"]",
-   "style": {
-    "width": "56px",
-    "height": "70px"
-   }
-  },
-  {
-   "name": "the introduction head",
+   "name": "the introduction is one page turn back, not on the landing (rule 15.2, owner ruling 9 Dec 2026, item 11)",
    "selector": "[data-testid=\"nr-intro-head\"]",
-   "text": "INTRODUCTION",
-   "domText": "Introduction",
-   "box": {
-    "y": 610.8
-   }
+   "count": 0
   },
   {
    "name": "the whole-book line (rule 8.2)",
@@ -301,7 +224,7 @@
     "font-size": "14px"
    },
    "box": {
-    "y": 420.4,
+    "y": 534.8,
     "height": 18
    }
   },
@@ -319,6 +242,15 @@
    "name": "no quiet line on a signed-in, online title page",
    "selector": "[data-testid=\"nr-notice\"]",
    "count": 0
+  },
+  {
+   "name": "the landing: the title page on the left page with no cover (rule 15.1, owner ruling 9 Dec 2026, item 11)",
+   "selector": "[data-testid=\"nr-front-landing\"] img",
+   "count": 0
+  },
+  {
+   "name": "the landing: chapter 1's head on the right page (rule 15.2, owner ruling 9 Dec 2026, item 11)",
+   "selector": "[data-testid=\"nr-chapter-head\"]"
   }
  ],
  "accept": []

@@ -1,12 +1,22 @@
 /**
  * The title page and the introduction (DESIGN-RULES.md 15.2–15.6; NEW-BEHAVIOUR.md N-48, N-50; build/DATA.md § 3,
- * § 9, § 11): one sequence of pages before chapter 1, full screen, with no top bar and no foot line, and a quiet ← in
- * the page's corner. The way forward is the page turn only (key, click, swipe); turning past the last page opens
- * chapter 1, turning back from chapter 1's first page comes back here (LabApp).
+ * § 9, § 11), full screen, with no top bar and no foot line, and a quiet ← in the page's corner. The way forward is the
+ * page turn only (key, click, swipe).
+ *
+ * The book's landing (owner ruling 9 Dec 2026, item 11, option A): on the spread the title page stands on the left page
+ * facing chapter 1's first page (`landing`: LabApp draws chapter 1 beside it), with no cover; the cover is seen on the
+ * shelf and as the closed book, and never again. The author block and the introduction are one page turn back from
+ * there, two columns a spread; turning past their last page comes back to the landing. On the phone the book lands on
+ * chapter 1; the title page, the author block and the introduction are one swipe back, one column a page.
+ *
+ * The margin reader and Compare (owner ruling 10 Dec 2026: "the margin reader should open the margin reader not the two
+ * page spread - and show it as two 'pages'", one under the other): the reader's own layout and bar, the title page on
+ * the margin reader's sheet and the next page (the author block and the introduction) on the sheet under it, scrolling;
+ * on past the last sheet's foot is chapter 1 (`surface="sheet"`).
  *
  * The pages are one flow set in columns, the way the reference pages set them: each leaf shows one column of the same
- * flow through its own window. The spread's first leaf pair is the cover facing the title page. Only the window of the
- * title page's own leaf carries the test ids; the other leaf's copy is the same text, hidden from assistive technology.
+ * flow through its own window. Only the window of one leaf carries the test ids; the other leaf's copy is the same
+ * text, hidden from assistive technology.
  *
  * Nothing here writes a place or a preference: the pill hands its choice to LabApp (updatePrefs), and LabApp suspends
  * place writes while these pages are in front (R-048).
@@ -14,7 +24,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { NrSpreadBook } from '../core/NrSpreadBook'
 import { useReaderText } from '../../../i18n/useReaderCopy'
-import { difficultyDots, frontEndsOnLeft, frontPhonePage, frontSpread, frontSpreadCount } from './frontMatter'
+import { difficultyDots, frontPhonePage, frontSpread, frontSpreadCount } from './frontMatter'
 import { NrQuietLine, type NrNotice } from './NrQuietLine'
 
 export interface NrFrontEdition {
@@ -72,10 +82,6 @@ export function loadFrontData(bookId: string): Promise<FrontData> {
   return pending
 }
 
-/** The cover the library shows (`coverArtSrc`, app/public/lab/book-cover.js). */
-export function frontCoverSrc(bookId: string): string {
-  return `/covers/v2/${encodeURIComponent(bookId)}.webp?v=20261201`
-}
 
 /** A structure row's title "Chapters 1–27 · A bed, a friend and a ship": the range in small capitals, the name in italic. */
 function splitRow(title: string): { range: string; name: string | null } {
@@ -92,8 +98,11 @@ function leadWords(text: string): { lead: string; rest: string } {
 }
 
 export interface NrFrontMatterProps {
-  /** 'spread': the two-page book with the cover; 'page': one page at a time (phone, one pane). */
-  surface: 'spread' | 'page'
+  /**
+   * 'spread': the two-page book; 'page': one page at a time (phone, one pane); 'sheet': the margin reader and Compare,
+   * the title page's sheet with the next page's under it, scrolling, the bar above (owner ruling 10 Dec 2026).
+   */
+  surface: 'spread' | 'page' | 'sheet'
   bookId: string
   title: string
   subtitle?: string | null
@@ -109,20 +118,28 @@ export interface NrFrontMatterProps {
   /** Open on the last page (turning back from chapter 1). */
   startAtEnd?: boolean
   /**
-   * Only the introduction's last leaf, on the left page facing chapter 1's opening (rule 5.3: the introduction ends
-   * on a left-hand page). LabApp draws chapter 1 beside it; nothing here takes keys or clicks.
+   * The spread's landing: only the title page, on the left page facing chapter 1's first page, which LabApp draws beside
+   * it. Nothing here takes keys or page clicks then; the pills and the whole-book line still answer.
    */
-  facingOnly?: boolean
+  landing?: boolean
+  /**
+   * The spread's pages start with the title page (iii), as on a layout with no landing spread (the margin reader,
+   * Compare): the first opening there lands on this spread, the title page on the left. Else they are the author block
+   * and the introduction only, before the landing. The phone's always start with it.
+   */
+  withTitle?: boolean
+  /** The landing's title page is drawn (its data in): the book opening may swing onto it (openingBridge.ts). */
+  onReady?: () => void
   onChoose: (key: string) => void
   onBack: () => void
-  /** Turned past the last page: chapter 1. `facing` when the introduction ends on a left-hand page (rule 5.3). */
-  onFinish: (facing: boolean) => void
-  /** The front matter's pages, for LabApp's page count and chapter 1's facing leaf. */
-  onLayout?: (info: { pages: number; endsOnLeft: boolean }) => void
+  /** Turned past the last page: the landing (the title page facing chapter 1; on the phone chapter 1). */
+  onFinish: () => void
+  /** The front matter's pages, for LabApp's page count. */
+  onLayout?: (info: { pages: number }) => void
 }
 
 export function NrFrontMatter(props: NrFrontMatterProps) {
-  const { surface, bookId, title, subtitle, editions, chosen, opening, wholeBook, notice, offline, startAtEnd, facingOnly = false, onChoose, onBack, onFinish, onLayout } = props
+  const { surface, bookId, title, subtitle, editions, chosen, opening, wholeBook, notice, offline, startAtEnd, landing = false, withTitle: titleFirst = false, onReady, onChoose, onBack, onFinish, onLayout } = props
   const t = useReaderText()
   const [data, setData] = useState<FrontData | null>(null)
   const [hover, setHover] = useState<string | null>(null)
@@ -139,10 +156,11 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   }, [bookId])
 
   const spread = surface === 'spread'
-  // On the spread, an introduction that ends on a left-hand page ends on the spread that faces chapter 1: that spread
-  // is LabApp's (chapter 1 on the right, `facingOnly` on the left), so the pages here stop one spread before it.
-  const facingEnd = spread && frontEndsOnLeft(columns)
-  const lastPage = spread ? frontSpreadCount(columns) - 1 - (facingEnd ? 1 : 0) : Math.max(0, columns - 1)
+  const sheet = surface === 'sheet'
+  // The spread's front matter is the author block and the introduction (the title page faces chapter 1), unless the
+  // layout has no landing spread; the phone's starts with the title page.
+  const withTitle = !spread || titleFirst
+  const lastPage = spread ? frontSpreadCount(columns) - 1 : Math.max(0, columns - 1)
 
   // The flow's columns, counted from where its last part ends (fonts and images in).
   const measure = useCallback(() => {
@@ -158,35 +176,60 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
     setColumns(current => current === count ? current : count)
   }, [])
   useLayoutEffect(() => {
-    if (!data) return
+    if (!data || landing || sheet) return
     measure()
     let live = true
     void document.fonts?.ready.then(() => { if (live) measure() })
     window.addEventListener('resize', measure)
     return () => { live = false; window.removeEventListener('resize', measure) }
-  }, [data, measure, opening, notice, wholeBook, surface, chosen])
+  }, [data, landing, sheet, measure, opening, notice, wholeBook, surface, chosen])
+  // The margin reader's sheets scroll: the title page's sheet and the next one are its two pages, laid out once drawn.
+  const sheetRef = useRef<HTMLDivElement | null>(null)
+  useLayoutEffect(() => {
+    if (!sheet || !data) return
+    onLayout?.({ pages: 2 })
+    const box = sheetRef.current
+    if (box && startAtEnd && !startedAtEnd.current) { startedAtEnd.current = true; box.scrollTop = box.scrollHeight }
+  }, [sheet, data, onLayout, startAtEnd])
 
   useEffect(() => {
     if (!columns) return
-    onLayout?.({ pages: columns, endsOnLeft: spread && frontEndsOnLeft(columns) })
+    onLayout?.({ pages: columns })
     if (startAtEnd && !startedAtEnd.current) { startedAtEnd.current = true; setPage(lastPage) }
     else setPage(current => Math.min(current, lastPage))
-  }, [columns, lastPage, onLayout, spread, startAtEnd])
+  }, [columns, lastPage, onLayout, startAtEnd])
+  // The landing's title page is drawn once its data is in.
+  useEffect(() => { if (landing && data) onReady?.() }, [landing, data, onReady])
 
   const next = useCallback(() => {
     if (!columns) return
     if (page < lastPage) setPage(page + 1)
-    else onFinish(facingEnd)
-  }, [columns, facingEnd, lastPage, onFinish, page])
+    else onFinish()
+  }, [columns, lastPage, onFinish, page])
   const prev = useCallback(() => { setPage(current => Math.max(0, current - 1)) }, [])
 
   // The keys turn these pages, not the chapter behind them (captured before the reader's own listeners).
   useEffect(() => {
-    if (facingOnly) return
+    if (landing) return
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return
       const target = event.target as HTMLElement | null
       if (target?.closest('input, textarea, [contenteditable="true"]')) return
+      // The sheets scroll as the margin reader does; at their foot the next step down is chapter 1 (no control for it,
+      // rule 15.2), and Escape goes back to the library.
+      if (sheet) {
+        const box = sheetRef.current
+        if (event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); onBack(); return }
+        const down = event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === ' ' || event.key === 'ArrowRight' || event.key === 'j'
+        const up = event.key === 'ArrowUp' || event.key === 'PageUp' || event.key === 'ArrowLeft' || event.key === 'k'
+        if (!box || (!down && !up)) return
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        if (down && box.scrollTop + box.clientHeight >= box.scrollHeight - 2) { onFinish(); return }
+        const line = event.key === 'ArrowDown' || event.key === 'ArrowUp' ? 40 : box.clientHeight * 0.9
+        box.scrollBy({ top: down ? line : -line })
+        return
+      }
       const forward = event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ' || event.key === 'j'
       const back = event.key === 'ArrowLeft' || event.key === 'PageUp' || event.key === 'k'
       if (event.key === 'Escape' || event.key === 'l') { event.preventDefault(); event.stopImmediatePropagation(); onBack(); return }
@@ -197,7 +240,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [facingOnly, next, prev, onBack])
+  }, [landing, sheet, next, prev, onBack, onFinish])
 
   // A click on a page turns it (the right half forward, the left back); a swipe on the phone.
   const touch = useRef<{ x: number; y: number } | null>(null)
@@ -223,12 +266,13 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   const structure = (primer?.structure ?? []).filter(row => row.title && row.text)
   const people = (primer?.people ?? []).filter(row => row.name && row.text)
   const hasIntro = !!(primer?.opening || structure.length || people.length)
+  // On the spread a book with neither an author block nor an introduction has nothing one turn back: the landing stays.
+  const nothingBack = spread && !landing && !withTitle && !!data && !author?.name && !hasIntro && !offline
+  useEffect(() => { if (nothingBack) onFinish() }, [nothingBack, onFinish])
 
-  const flow = (ids: boolean): ReactNode => {
+  const titleBlock = (ids: boolean, withOpening: boolean): ReactNode => {
     const id = (value: string) => ids ? value : undefined
-    const lead = primer?.opening ? leadWords(primer.opening) : null
-    return <div className="nr-front-flow" data-testid={id('nr-title-page')}>
-      <div className="nr-tp">
+    return <div className="nr-tp">
         {author?.name && <div className="nr-tp-author" data-testid={id('nr-title-author')}>{author.name}</div>}
         <div className="nr-tp-title" data-testid={id('nr-title-title')}>{title}</div>
         {subtitle && <div className="nr-tp-subtitle" data-testid={id('nr-title-subtitle')}>{subtitle}</div>}
@@ -242,7 +286,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
         {dots != null && <div className="nr-tp-difficulty" data-testid={id('nr-difficulty')} aria-label={`${t('nr.title.difficulty')} ${dots}/5`}>
           <span className="nr-lc">{t('nr.title.difficulty')}</span> <span className="nr-tp-dots" aria-hidden="true">{difficultyDots(dots)}</span>
         </div>}
-        {opening && <div className="nr-tp-opening" data-testid={id('nr-title-opening')}>{opening}</div>}
+        {withOpening && opening && <div className="nr-tp-opening" data-testid={id('nr-title-opening')}>{opening}</div>}
         {wholeBook && <div className="nr-primer-line nr-tp-whole" data-testid={id('nr-whole-book-line')}>
           <span className="nr-ast" aria-hidden="true">⁂</span>{' '}
           <span className="nr-lc">{t('start.wholeBook')}</span>
@@ -253,6 +297,17 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
         </div>}
         {notice && <div className="nr-tp-quiet">{ids ? <NrQuietLine notice={notice} /> : <span className="nr-notice"><NrQuietLineCopy notice={notice} /></span>}</div>}
       </div>
+  }
+
+  const flow = (ids: boolean, withTitle: boolean): ReactNode => <div className="nr-front-flow" data-testid={ids ? (withTitle ? 'nr-title-page' : 'nr-intro-flow') : undefined}>
+      {withTitle && titleBlock(ids, true)}
+      {afterTitle(ids)}
+    </div>
+  /** The author block and the introduction: everything after the title page. */
+  const afterTitle = (ids: boolean): ReactNode => {
+    const id = (value: string) => ids ? value : undefined
+    const lead = primer?.opening ? leadWords(primer.opening) : null
+    return <>
       {author?.name && <div className="nr-author" data-testid={id('nr-author-block')}>
         {data?.portrait && <img className="nr-author-portrait" data-testid={id('nr-author-portrait')} src={data.portrait} alt="" />}
         <div className="nr-author-text">
@@ -277,48 +332,63 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
         {people.length > 0 && <div className="nr-intro-section" data-testid={id('nr-intro-section')} data-section="people">{t('nr.title.peopleIdeas')}</div>}
         {people.map((row, index) => <p key={`p${index}`} className="nr-intro-p is-row"><span className="nr-intro-name">{row.name}</span>{row.role && <> · <i>{stopped(row.role)}</i></>} {row.text}</p>)}
       </>}
-    </div>
+    </>
   }
 
   const back = <button type="button" className="nr-title-back" data-testid="nr-title-back" aria-label={t('top.backToLibrary')} onClick={onBack}>←</button>
 
-  if (!data) return <div className={`nr-front is-${surface}`} aria-busy="true" />
+  // The landing waits for its data under the book opening (or, turned back to, has it already): nothing in front meanwhile.
+  if (!data) return landing ? null : <div className={`nr-front is-${surface}`} aria-busy="true" />
+
+  // The margin reader and Compare (owner ruling 10 Dec 2026: "two pages underneath each other"): the title page's sheet,
+  // and under it the next page's, the author block and the introduction; they scroll as the margin reader's sheets do,
+  // the reader's own bar above them. At their foot the next step down is chapter 1.
+  if (sheet) {
+    const more = !!author?.name || hasIntro || offline
+    const onWheel = (event: React.WheelEvent) => {
+      const box = sheetRef.current
+      if (box && event.deltaY > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2) onFinish()
+    }
+    return <div className="nr-front is-sheet" data-testid="nr-front" data-front-surface="sheet" ref={sheetRef} onWheel={onWheel}>
+      <div className="nr-front-sheets">
+        <section className="nr-front-sheet is-title" data-testid="nr-front-sheet" data-sheet="title">
+          <div className="nr-front-flow" data-testid="nr-title-page">{titleBlock(true, true)}</div>
+          <div className="nr-front-sheet-folio" aria-hidden="true">iii</div>
+        </section>
+        {more && <section className="nr-front-sheet is-next" data-testid="nr-front-sheet" data-sheet="next">
+          <div className="nr-front-flow" data-testid="nr-intro-flow">{afterTitle(true)}</div>
+          <div className="nr-front-sheet-folio" aria-hidden="true">iv</div>
+        </section>}
+      </div>
+    </div>
+  }
+
+  if (spread && landing) {
+    return <div className="nr-front is-spread is-facing is-landing" data-testid="nr-front-landing">
+      <div className="nr-front-book">
+        <div className="nr-front-title" data-testid="nr-title-page">{titleBlock(true, false)}</div>
+      </div>
+    </div>
+  }
 
   if (spread) {
-    const leaves = frontSpread(page)
-    const lastColumn = Math.max(0, columns - 1)
-    const leftColumn = facingOnly ? lastColumn : leaves.left.column
-    const rightColumn = facingOnly ? null : leaves.right.column != null && leaves.right.column < Math.max(1, columns) ? leaves.right.column : null
+    const leaves = frontSpread(page, withTitle)
+    const rightColumn = leaves.right.column != null && leaves.right.column < Math.max(1, columns) ? leaves.right.column : null
     const leafWindow = (side: 'left' | 'right', column: number | null, ids: boolean, measured: boolean) => <div className={`nr-front-win is-${side}`} data-testid="nr-text"
-      // Only the introduction's running prose is book text; the title page and the cover are judged to the pixel (COMPARE.md § 5).
-      data-compare={column != null && column > 0 ? 'flow' : undefined}>
+      // Only the introduction's running prose is book text; the title page is judged to the pixel (COMPARE.md § 5).
+      data-compare={column != null && !(withTitle && column === 0) ? 'flow' : undefined}>
       {column != null && <div className="nr-front-clip" aria-hidden={ids ? undefined : true}>
-        <div className="nr-front-columns" ref={measured ? flowRef : undefined} style={{ transform: `translateX(calc(${-column} * (100% + var(--nr-front-gap))))` }}>{flow(ids)}</div>
-      </div>}
-      {column == null && side === 'left' && !facingOnly && <div className="nr-front-cover">
-        <img src={frontCoverSrc(bookId)} alt="" onError={event => { const frame = event.currentTarget.parentElement; if (frame) frame.hidden = true }} />
+        <div className="nr-front-columns" ref={measured ? flowRef : undefined} style={{ transform: `translateX(calc(${-column} * (100% + var(--nr-front-gap))))` }}>{flow(ids, withTitle)}</div>
       </div>}
     </div>
-    if (facingOnly) {
-      return <div className="nr-front is-spread is-facing" data-testid="nr-front-facing">
-        <div className="nr-front-book">
-          <div className="nr-page is-left nr-front-leaf">
-            <div className="nr-page-shade" />
-            <div className="nr-running-head" data-testid="nr-running-head-left">{t('nr.title.introduction')}</div>
-            <div className="nr-folio" data-testid="nr-folio-left">{frontSpread(Math.ceil(lastColumn / 2)).left.folio}</div>
-          </div>
-          {leafWindow('left', lastColumn, false, true)}
-        </div>
-      </div>
-    }
-    // The ids stand on the right leaf's copy: the title page's own leaf, then each spread's right page.
+    // The ids stand on the left leaf's copy, which is also the one measured.
     return <div className="nr-front is-spread" data-testid="nr-front" data-front-page={page} onClick={onClick}>
       <div className="nr-front-book">
         <NrSpreadBook
-          left={{ runningHead: leftColumn != null && leaves.left.runningHead ? t('nr.title.introduction') : null, folio: leftColumn != null ? leaves.left.folio || null : null }}
-          right={{ runningHead: rightColumn != null && leaves.right.runningHead ? t('nr.title.introduction') : null, folio: rightColumn != null ? leaves.right.folio : null }} />
-        {leafWindow('left', leftColumn, rightColumn == null, rightColumn == null)}
-        {leafWindow('right', rightColumn, rightColumn != null, rightColumn != null)}
+          left={{ runningHead: leaves.left.runningHead ? t('nr.title.introduction') : null, folio: leaves.left.folio }}
+          right={{ runningHead: rightColumn != null ? t('nr.title.introduction') : null, folio: rightColumn != null ? leaves.right.folio : null }} />
+        {leafWindow('left', leaves.left.column, true, true)}
+        {leafWindow('right', rightColumn, false, false)}
       </div>
       {back}
     </div>
@@ -328,7 +398,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   return <div className="nr-front is-page" data-testid="nr-front" data-front-page={page} onClick={onClick} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
     <div className="nr-front-win is-page" data-testid="nr-text">
       <div className="nr-front-clip">
-        <div className="nr-front-columns" ref={flowRef} style={{ transform: `translateX(calc(${-(leaf.column ?? 0)} * (100% + var(--nr-front-gap))))` }}>{flow(true)}</div>
+        <div className="nr-front-columns" ref={flowRef} style={{ transform: `translateX(calc(${-(leaf.column ?? 0)} * (100% + var(--nr-front-gap))))` }}>{flow(true, true)}</div>
       </div>
     </div>
     <div className="nr-front-folio" data-testid="nr-progress">{leaf.folio}</div>

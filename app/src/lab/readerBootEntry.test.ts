@@ -45,7 +45,9 @@ describe('reader boot script', () => {
     // at 8,488 when Pinocchio (no English original, three sharded editions) took it to 8,581 (10 Nov 2026).
     // The eight young-reader books (22 sharded editions) took it to 9,267 (20 Nov 2026).
     // Chapter packs (2 Dec 2026): the boot reads the manifest, then preloads the pack it names (+about 430).
-    expect(script.length).toBeLessThan(10000)
+    // The new reader's book opening (9 Dec 2026, owner round 1 item 11): the head script writes the opening's own
+    // script into the page when the library has handed one over (+about 160; the opening itself is a separate file).
+    expect(script.length).toBeLessThan(10250)
   })
 
   it('preloads the handoff’s opening text and leaves the handoff for the app', () => {

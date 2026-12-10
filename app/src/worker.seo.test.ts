@@ -447,7 +447,7 @@ describe('worker SEO routing', () => {
       const resp = await worker.fetch(new Request('https://tinct.app/'), env as never, ctx)
       expect(resp.status).toBe(200)
       const html = await resp.text()
-      expect(html.match(/<h1\b[^>]*>[^<]*<\/h1>/g)).toEqual(['<h1 class="sr-only">Tinct — Read classic books in modern English</h1>'])
+      expect(html.match(/<h1\b[^>]*>[^<]*<\/h1>/g)).toEqual(['<h1 class="home-h1">Read classic books in modern English</h1>'])
       expect(html).toContain('<h2 id="hero-title">')
     })
 
@@ -458,12 +458,12 @@ describe('worker SEO routing', () => {
       expect(resp.headers.get('Vary')).toBe('Cookie')
     })
 
-    // The AI-written summary, themes, cast and chapters pages were removed: every
-    // old URL is one permanent redirect to the indexable book page. (chapter-N is a
+    // The AI-written summary, themes, cast and chapters pages were removed: summary and
+    // chapters are one permanent redirect to the indexable book page. (chapter-N is a
     // chapter page again since 16 Nov 2026: worker.chapterPages.test.ts.)
     it.each([
       '/read/wuthering-heights/summary', '/read/wuthering-heights/summary/', '/read/wuthering-heights/summary.html',
-      '/read/wuthering-heights/themes', '/read/wuthering-heights/cast.html', '/read/wuthering-heights/chapters',
+      '/read/wuthering-heights/chapters', '/read/wuthering-heights/chapters.html',
     ])('sends the retired page %s to the book page in one 301', async pathname => {
       const resp = await worker.fetch(new Request(`https://tinct.app${pathname}`, { headers: { 'User-Agent': 'Googlebot' } }), env as never, ctx)
       expect(resp.status).toBe(301)
@@ -475,6 +475,26 @@ describe('worker SEO routing', () => {
       const html = await target.text()
       expect(html).not.toMatch(/name="robots"/)
       expect(html).toContain('<link rel="canonical" href="https://tinct.app/read/wuthering-heights">')
+    })
+
+    // Themes and cast are gone since 10 Dec 2026 (SEO Week 1): 410 with the not-found page, noindex.
+    it.each(['/read/wuthering-heights/themes', '/read/wuthering-heights/cast.html', '/read/odyssey/themes/', '/read/not-a-book/cast'])('answers the retired page %s with 410 Gone', async pathname => {
+      const resp = await worker.fetch(new Request(`https://tinct.app${pathname}`, { headers: { 'User-Agent': 'Googlebot' } }), env as never, ctx)
+      expect(resp.status).toBe(410)
+      expect(resp.headers.get('Location')).toBeNull()
+      expect(resp.headers.get('X-Robots-Tag')).toBe('noindex, noarchive')
+      expect(resp.headers.get('Content-Type')).toBe('text/html; charset=utf-8')
+    })
+
+    it('names the book page as the canonical of /library?book=, and the library of /library (noindex)', async () => {
+      const linked = await worker.fetch(new Request('https://tinct.app/library?book=odyssey'), env as never, ctx)
+      expect(linked.headers.get('X-Robots-Tag')).toBe('noindex, noarchive')
+      const html = await linked.text()
+      expect(html.match(/<link rel="canonical"[^>]*>/g)).toEqual(['<link rel="canonical" href="https://tinct.app/read/odyssey">'])
+      const bare = await (await worker.fetch(new Request('https://tinct.app/library'), env as never, ctx)).text()
+      expect(bare.match(/<link rel="canonical"[^>]*>/g)).toEqual(['<link rel="canonical" href="https://tinct.app/read/">'])
+      const unknown = await (await worker.fetch(new Request('https://tinct.app/library?book=not-a-book'), env as never, ctx)).text()
+      expect(unknown.match(/<link rel="canonical"[^>]*>/g)).toEqual(['<link rel="canonical" href="https://tinct.app/read/">'])
     })
 
     it('sends a retired Bible book summary to the Bible', async () => {
@@ -552,7 +572,7 @@ describe('worker SEO routing', () => {
       expect(body).toContain('<meta property="og:description" content="Read, listen and talk with great books, or your own PDFs and articles: the original beside a modern edition, narration, and a companion to ask anything.">')
       // At most 155 characters, as the HTML sends it (a result shows that much whole; 173 before 2 Dec 2026).
       expect(body.match(/<meta name="description" content="([^"]*)">/)![1].length).toBeLessThanOrEqual(155)
-      expect(body).toContain('<title>Read Classics in Modern English with an AI Companion | Tinct</title>')
+      expect(body).toContain('<title>Tinct: classics in modern English beside the original</title>')
       for (const tag of ['twitter:card', 'og:image"', 'twitter:image"']) expect(body.split(tag).length - 1, tag).toBe(1)
     }
   })

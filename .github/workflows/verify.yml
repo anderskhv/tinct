@@ -544,6 +544,11 @@ jobs:
         run: |
           node scripts/reader-states/serve.mjs --port 3210 > /tmp/serve-3210.log 2>&1 &
           for i in $(seq 1 50); do curl -sf -o /dev/null http://127.0.0.1:3210/reader && break; sleep 0.2; done
+      # Owner round 1, item 11: the book opening from the library's shelf, its last frame against the reader's first
+      # (pixel diff, spread and phone, Light and Dark), resume at a saved place, the switch off, reduced motion.
+      - name: The book opening hands over to the reader (owner round 1, item 11)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node scripts/check-new-reader-opening.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/opening
       - name: Every fixture boots
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --boot --out artifacts/new-reader/boot

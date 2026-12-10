@@ -50,7 +50,7 @@ const { bookHasCountryRestriction } = await bundle('src/data/regionRestrictions.
 
 const danish = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/danishPages.generated.json'), 'utf8')).books
 const english = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/chapterPages.generated.json'), 'utf8')).books
-const sitemap = fs.readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8')
+const sitemap = createRequire(import.meta.url)('./lib/sitemapFiles.cjs').readSitemapXml(path.join(DIST, 'sitemap.xml'))
 const listed = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]))
 
 /** The pages of one kind in a book's packs ('chapter': English, 'da': Danish, which ride after them): Map(number → html). */

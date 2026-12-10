@@ -599,11 +599,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const voiceVersion = 'v2'
   const [pageTurnAffordance, setPageTurnAffordance] = useState(() => readPageTurnAffordance(layoutOverride))
   const [readerHandoff] = useState(() => source || userBook ? null : consumeLabReaderHandoffForPage())
-  // The new reader's title page and introduction (newReader/opening, slice S6): in front on a book's first opening from
-  // the library (the hand-off's `firstOpening`), and again when the reader turns back from chapter 1's first page.
-  // 'tail': chapter 1's first page right after them, still full screen until the next turn (N-48). Null with the switch off.
-  const [nrFront, setNrFront] = useState<{ mode: 'open'; startAtEnd: boolean } | { mode: 'tail'; facing: boolean } | null>(
-    () => newReader && !source && !userBook && !FREE_MODE && firstOpeningForPage() ? { mode: 'open', startAtEnd: false } : null)
+  // The new reader's landing, title page and introduction (newReader/opening, slice S6; owner ruling 9 Dec 2026, item 11):
+  // a book's first opening from the library (the hand-off's `firstOpening`) lands on chapter 1's first page, full screen,
+  // with the title page facing it on the spread ('land'; `fresh` until the first turn: no place is written, R-048).
+  // 'open': the title page (phone) and the introduction in front, one turn back from there; on a layout with no landing
+  // spread (the margin reader, Compare) the first opening lands on them instead (`first`). Null with the switch off.
+  const [nrFront, setNrFront] = useState<{ mode: 'open'; startAtEnd: boolean; first?: boolean } | { mode: 'land'; fresh: boolean } | null>(
+    () => newReader && !source && !userBook && !FREE_MODE && firstOpeningForPage() ? { mode: 'land', fresh: true } : null)
   const nrFrontOpenRef = useRef(false)
   nrFrontOpenRef.current = nrFront?.mode === 'open'
   // The account's place as the page's head script asked for it (readerBootEntry.ts): when its answer came, measured
@@ -1998,8 +2000,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const watchRestore = (place: { paragraphIndex: number; wordIndex: number }, chapterKey: string) => {
     restoreWatchRef.current = { ...place, chapterKey, interactions: interactionCountRef.current, retries: 0 }
   }
-  // The new reader: no place while its title page and introduction, or The End page, are in front (R-048, N-54).
-  const nrHoldsPlace = newReader && (nrFront?.mode === 'open' || nrEndOpen)
+  // The new reader: no place while its title page and introduction, the first landing (with the book opening over it),
+  // or The End page, are in front (R-048, N-54). The first turn on from the landing is the first place written.
+  const nrHoldsPlace = newReader && (nrFront?.mode === 'open' || (nrFront?.mode === 'land' && nrFront.fresh) || nrEndOpen)
   // The new reader: a place from the account that arrives after this device painted its own and moves the page
   // (R-053, shouldFollowLateCloudResume, unchanged) keeps the painted place in memory only, to offer the way back
   // (R-150, N-52). `nrPaintedRef` holds the place on screen once the page has settled; null while resolving.
@@ -2018,8 +2021,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return () => window.clearTimeout(id)
   }, [newReader])
   const nrNoteLateMove = (toChapter: number, toParagraph = 0) => {
-    // The title page stands only before the book's first words (N-49): an account place further on closes it.
-    if (newReader && (toChapter > 1 || toParagraph > 0)) setNrFront(front => front?.mode === 'open' && !front.startAtEnd ? null : front)
+    // The title page stands only before the book's first words (N-49): an account place further on closes it, and the
+    // landing with it (the book opening, if still running, leaves: it never opens onto a page that is not the place).
+    if (newReader && (toChapter > 1 || toParagraph > 0)) setNrFront(front => (front?.mode === 'open' && !front.startAtEnd) || front?.mode === 'land' ? null : front)
     // Late: the account's answer to the head script's request (readerBootEntry.ts, sent as the page arrived) came after
     // the first cloud wait, and after this reader had opened. Without that request no late place is offered.
     const answer = nrAccountAnswerRef.current
@@ -6526,6 +6530,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     && (continuousReader || !measuredPaging || nativeMeasuredContent === readerParagraphs || nativeHeadContent === readerParagraphs)
     && (!desktopPaging || desktopMeasuredKey === desktopLayoutKey)
   const nrFindingReady = nrPageLaidOut && nrWaited && initialResolving
+  // The first landing under the book opening is drawn while the account is still asked (nothing is written meanwhile):
+  // its finest drawings settle then too, so the board swings onto the finished book.
+  const nrLandingLaidOut = nrPageLaidOut && nrFront?.mode === 'land' && nrFront.fresh
+  const [nrSettledNow, setNrSettledNow] = useState(false)
   // S7's panel-only parts (editions/later.ts) are asked for once the first page is up and has settled (a second on,
   // when the browser is idle); a panel that needs them sooner asks for them itself.
   useEffect(() => {
@@ -6542,15 +6550,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // stay. A styling flag only: set on the root itself, so nothing renders again for it.
   useEffect(() => {
     const root = labRootRef.current
-    if (!newReader || !root || root.dataset.nrSettled === 'true' || !(readerReady || nrFindingReady)) return
-    const settle = () => { root.dataset.nrSettled = 'true' }
+    if (!newReader || !root || root.dataset.nrSettled === 'true' || !(readerReady || nrFindingReady || nrLandingLaidOut)) return
+    const settle = () => { root.dataset.nrSettled = 'true'; setNrSettledNow(true) }
     if (typeof window.requestIdleCallback === 'function') {
       const idle = window.requestIdleCallback(settle, { timeout: 300 })
       return () => window.cancelIdleCallback(idle)
     }
     const timer = window.setTimeout(settle, 200)
     return () => window.clearTimeout(timer)
-  }, [newReader, readerReady, nrFindingReady])
+  }, [newReader, readerReady, nrFindingReady, nrLandingLaidOut])
   // The new reader's marking (slice S3) is asked for once the reader is ready (V3; newReaderMarkingSeam.ts).
   const nrAskMarking = !!nr && (readerReady || nrFindingReady) && selectionActions !== 'unknown'
   // It waits a moment past the first page and then for an idle main thread, so its parse and the redraw it causes do
@@ -6585,9 +6593,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     readingPageIndexRef.current = index
     setReadingPageIndex(index)
   })
-  // The first page fades in once, in the render that makes it visible.
+  // The first page fades in once, in the render that makes it visible. Not under the new reader's book opening
+  // (newReader/opening/openingRun.ts, marked on <html> before this mounts): the board opens onto the page, already there.
   const [firstRevealDone, setFirstRevealDone] = useState(false)
-  const firstReveal = readerReady && !firstRevealDone
+  const [nrOpenedByMotion] = useState(() => newReader && typeof document !== 'undefined' && document.documentElement.hasAttribute('data-nr-book-opening'))
+  const firstReveal = readerReady && !firstRevealDone && !nrOpenedByMotion
   useEffect(() => {
     if (!readerReady) return
     firstPageShownRef.current = true
@@ -8773,7 +8783,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrEndOnRight = nrEndRightReady && nrEndOpen
   // S6 (N-51, M-04): while the account's place is awaited, the device's own place is painted under a veil.
   const nrFinding = !!nr && initialResolving && book.paragraphs.length > 0 && !readerLoadError && !book.chaptersProvisional
-  const nrFindingShown = nrFinding
+  // The first landing is not veiled: it is the book's start, which the account cannot move back from (a later place
+  // closes the landing, nrNoteLateMove), and nothing is written while it stands.
+  const nrFindingShown = nrFinding && !(nrFront?.mode === 'land' && nrFront.fresh)
   const nrRightRunningHead = nextChapterOpening || nrEndOnRight ? null : nrChapterName(book.chapterTitle)
   const nrSpreadLeaves = nr && (nrLayout === 'spread' || nrLayout === 'compare') && (!initialResolving || nrFinding) && nrLoadingChapter ? {
     // A chapter on its way opens on the left-hand page (rule 5.3; ERRATA F272): its head there, bars on both pages.
@@ -8841,14 +8853,44 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrLibraryBook = !!nrOpening && !privateBook && !FREE_MODE && !TRY_DEMO && (book.bookId || 'bible') !== 'bible'
   const nrAtBookStart = book.chapters.length > 0 && book.chapterNumber === book.chapters[0].number
   const nrFrontShown = nrLibraryBook && nrFront?.mode === 'open'
-  const nrFrontTail = nrLibraryBook && nrFront?.mode === 'tail'
-  // The title page and chapter 1's first page after it are full screen: no top bar, no foot (rule 15.2; N-48).
-  const nrBarHidden = nrFrontShown || nrFrontTail
-  const nrFrontSurface: 'spread' | 'page' = showPhoneChrome || (typeof window !== 'undefined' && window.innerWidth < 900) ? 'page' : 'spread'
+  const nrFrontLand = nrLibraryBook && nrFront?.mode === 'land'
+  // The front matter's surface: one page at a time on the phone and one pane; the two-page spread; and in the margin
+  // reader and Compare (and e-ink there) the reader's own layout, the title page's sheet over the next page's, scrolling
+  // under the reader's bar (owner ruling 10 Dec 2026 on item 11: "the margin reader should open the margin reader not
+  // the two page spread - and show it as two 'pages'", two pages one under the other).
+  const nrFrontSurface: 'spread' | 'page' | 'sheet' = showPhoneChrome || (typeof window !== 'undefined' && window.innerWidth < 900) ? 'page'
+    : nrLayout === 'spread' ? 'spread' : 'sheet'
+  // The title page, the landing and chapter 1's first page are full screen: no top bar, no foot (rule 15.2; N-48). The
+  // margin reader's and Compare's front matter keeps the reader's bar.
+  const nrBarHidden = (nrFrontShown && nrFrontSurface !== 'sheet') || nrFrontLand
+  // On the spread the landing's left page is the title page (no cover; owner ruling 9 Dec 2026, item 11). The margin
+  // reader and Compare have no left page to land on: their first opening lands on the front matter's sheets (`first`).
+  const nrLandingLeaf = nrFrontLand && nrFrontSurface === 'spread' && nrLayout === 'spread'
+  const nrTitleInFront = nrFrontSurface === 'page' || nrLayout !== 'spread'
+  useEffect(() => {
+    if (nrFront?.mode === 'land' && nrFront.fresh && nrFrontSurface === 'sheet') setNrFront({ mode: 'open', startAtEnd: false, first: true })
+  }, [nrFront, nrFrontSurface])
   useEffect(() => {
     // The top bar returns on the first turn inside chapter 1, or on any move away from its first page.
-    if (nrFront?.mode === 'tail' && (!nrAtBookStart || readingPageIndex !== 0)) setNrFront(null)
+    if (nrFront?.mode === 'land' && (!nrAtBookStart || readingPageIndex !== 0)) setNrFront(null)
   }, [nrFront, nrAtBookStart, readingPageIndex])
+  // The book opening (newReader/opening/openingRun.ts, drawn before the app ran) swings onto the landing once it is laid
+  // out: chapter 1's first page, the title page beside it on the spread, the book's finest drawings settled. When the
+  // landing goes first (a later place, not a first opening after all), the opening leaves instead.
+  const [nrLandingLeafReady, setNrLandingLeafReady] = useState(false)
+  const onNrLandingLeafReady = useCallback(() => setNrLandingLeafReady(true), [])
+  const [nrFrontLaidOut, setNrFrontLaidOut] = useState(false)
+  const onNrFrontLayout = useCallback(() => setNrFrontLaidOut(true), [])
+  const nrFirstFront = nrFrontShown && nrFront?.mode === 'open' && nrFront.first === true
+  const nrLandingReady = nrSettledNow && (nrFirstFront ? nrFrontLaidOut
+    : nrFrontLand && nrFront?.mode === 'land' && nrFront.fresh && nrPageLaidOut && nrAtBookStart && readingPageIndex === 0 && (!nrLandingLeaf || nrLandingLeafReady))
+  useEffect(() => {
+    if (nrLandingReady && nrOpening) nrOpening.openingReady(nrFirstFront ? nrFrontSurface : nrLandingLeaf ? 'spread' : 'page')
+  }, [nrLandingReady, nrOpening, nrFirstFront, nrFrontSurface, nrLandingLeaf])
+  const nrOpeningLands = nrFront?.mode === 'land' || nrFirstFront
+  useEffect(() => {
+    if (nrOpening && !nrOpeningLands) nrOpening.openingAbort()
+  }, [nrOpening, nrOpeningLands])
   const nrFrontEditions = useMemo(() => !nrOpening || !nr ? [] : bookEditions
     // The Danish edition never appears on the title page (N-48).
     .filter(edition => edition.language !== 'da')
@@ -8868,9 +8910,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (FREE_MODE) { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
     handleSuperMenuSelect('library')
   }
-  // Back from chapter 1's first page: the introduction's last page. On past the last page: The End.
+  // Back from chapter 1's first page (the landing): the front matter from its start, the introduction's first spread (on
+  // the phone the title page), read on into the landing again (owner ruling 9 Dec 2026, item 11). On past the last
+  // page: The End.
   nrTurnBackRef.current = nrLibraryBook && !continuousReader && nrAtBookStart && !nrFrontShown
-    ? () => { setNrFront({ mode: 'open', startAtEnd: true }); return true } : null
+    ? () => { setNrFront({ mode: 'open', startAtEnd: false }); return true } : null
   nrTurnPastEndRef.current = nr && !continuousReader && nrLastChapter && !nrEndOpen && (showPhoneChrome || nrEndRightReady)
     ? () => { setNrEndOpen(true); return true } : null
   // The End leaves with the last page: another chapter, the margin reader, or (on the spread) a turn back off it.
@@ -9185,7 +9229,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-nr-pane={nrPane ?? undefined}
       data-nr-failed={nrFailKind ?? undefined}
       data-nr-address-lines={nr && nrAddressLines(book.chapterNumber) ? nrAddressLines(book.chapterNumber) : undefined}
-      data-nr-front={nrFrontShown ? 'open' : nrFrontTail ? 'tail' : undefined}
+      data-nr-front={nrFrontShown ? 'open' : nrFrontLand ? 'tail' : undefined}
+      data-nr-landing={nrLandingLeaf ? 'title' : undefined}
+      // (c) settle (owner ruling 9 Dec 2026, item 11): a book opened at its start with no book opening over it (a direct
+      // link, an own book) settles in, fading in and rising 10 px, in place of the plain first fade (MOTION.md M-03).
+      data-nr-arrive={nr && firstReveal && nrAtBookStart && readingPageIndex === 0 && typeof document !== 'undefined' && !document.documentElement.hasAttribute('data-nr-book-opening') ? 'settle' : undefined}
       data-nr-end={nrEndOnRight ? 'right' : undefined}
       // The phone's page is a right-hand page (the chapter's 1st, 3rd, …) or a left-hand one: its fold lies on the spine side.
       data-nr-leaf={nr && nrLayout === 'phone' ? (readingPageIndex % 2 === 0 ? 'right' : 'left') : undefined}
@@ -9263,8 +9311,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       )}
       {/* The new reader's room behind the book (DESIGN-RULES.md 3.3). */}
       {nr && <div className="nr-room" aria-hidden="true" />}
-      {/* S6: the title page and introduction over the reader, full screen (rule 15.2); then chapter 1's first page, still
-          without the bar, with the ← in its corner, and the introduction's last leaf facing it when it ends on the left. */}
+      {/* S6: the title page and introduction over the reader, full screen (rule 15.2), one turn back from the landing; the
+          landing is chapter 1's first page, still without the bar, with the ← in its corner, and on the spread the title
+          page facing it (owner ruling 9 Dec 2026, item 11). */}
       {nrFrontShown && nrOpening && <nrOpening.NrFrontMatter
         surface={nrFrontSurface}
         bookId={book.bookId || 'bible'}
@@ -9281,15 +9330,25 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         notice={nrTitleNotice}
         offline={!isOnline}
         startAtEnd={nrFront?.mode === 'open' && nrFront.startAtEnd}
+        withTitle={nrTitleInFront}
         onChoose={key => { if (key !== prefs.primaryEdition) updatePrefs({ ...prefs, primaryEdition: key, compareOpen: prefs.compareOpen && prefs.compareEdition !== key }) }}
         onBack={nrLeave}
-        onFinish={facing => setNrFront({ mode: 'tail', facing })}
+        onLayout={onNrFrontLayout}
+        // Past the margin reader's front matter: the margin reader itself at chapter 1, as it opens with no front matter.
+        onFinish={() => setNrFront(nrFrontSurface === 'sheet' ? null : { mode: 'land', fresh: false })}
       />}
-      {nrFrontTail && nrOpening && nrFront?.mode === 'tail' && nrFront.facing && nrFrontSurface === 'spread' && <nrOpening.NrFrontMatter
-        surface="spread" facingOnly bookId={book.bookId || 'bible'} title={nrBookTitle} subtitle={nrSubtitle} editions={nrFrontEditions}
-        chosen={prefs.primaryEdition} opening={nrOpeningLine} wholeBook={selectionActions !== 'used' || !isOnline ? null : { primer: bookPrimer, onPrimer: () => {}, onSummary: () => {} }}
-        notice={nrTitleNotice} offline={!isOnline} onChoose={() => {}} onBack={nrLeave} onFinish={() => {}} />}
-      {nrFrontTail && <button type="button" className="nr-title-back" data-testid="nr-title-back" aria-label={ui('top.backToLibrary')} onClick={nrLeave}>←</button>}
+      {nrLandingLeaf && nrOpening && <nrOpening.NrFrontMatter
+        surface="spread" landing bookId={book.bookId || 'bible'} title={nrBookTitle} subtitle={nrSubtitle} editions={nrFrontEditions}
+        chosen={prefs.primaryEdition} opening={null}
+        wholeBook={selectionActions !== 'used' || !isOnline ? null : {
+          primer: bookPrimer,
+          onPrimer: () => { setNrFront(null); openDesktopBookCard('primer') },
+          onSummary: () => { setNrFront(null); openDesktopBookCard('summary') },
+        }}
+        notice={nrTitleNotice} offline={!isOnline}
+        onChoose={key => { if (key !== prefs.primaryEdition) updatePrefs({ ...prefs, primaryEdition: key, compareOpen: prefs.compareOpen && prefs.compareEdition !== key }) }}
+        onBack={nrLeave} onFinish={() => {}} onReady={onNrLandingLeafReady} />}
+      {nrFrontLand && <button type="button" className="nr-title-back" data-testid="nr-title-back" aria-label={ui('top.backToLibrary')} onClick={nrLeave}>←</button>}
       {nrEndShown && showPhoneChrome && nrEndPage}
       {/* The audio ribbon (S5): a child of the reader root, above the page and its sheets (N-41). */}
       {nr && nrRibbonUp && nrRibbon}

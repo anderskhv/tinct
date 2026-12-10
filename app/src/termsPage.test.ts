@@ -65,9 +65,9 @@ describe('/terms', () => {
 
   // Published on its own since 2026-10-08, whatever the AI allowance switch says.
   it('is in the sitemap, built and committed', () => {
-    const { buildSitemap } = require('../scripts/generate-sitemap.cjs') as { buildSitemap(books: unknown[], state: object, next: object): string }
-    expect(buildSitemap([], {}, {})).toContain('<loc>https://tinct.app/terms</loc>')
-    expect(readFileSync('public/sitemap.xml', 'utf8')).toContain('<loc>https://tinct.app/terms</loc>')
+    const { buildSitemaps } = require('../scripts/generate-sitemap.cjs') as { buildSitemaps(books: unknown[], state: object, next: object): Record<string, string> }
+    expect(buildSitemaps([], {}, {})['sitemap-core.xml']).toContain('<loc>https://tinct.app/terms</loc>')
+    expect(readFileSync('public/sitemap-core.xml', 'utf8')).toContain('<loc>https://tinct.app/terms</loc>')
   })
 })
 

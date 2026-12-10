@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Slice S6's checks on the state page (docs/design/reader-redesign/build/TESTS.md § 6, row S6): the title page and
- * the introduction turn on into chapter 1 and back, the bar returns on the first turn inside chapter 1, no place is
+ * Slice S6's checks on the state page (docs/design/reader-redesign/build/TESTS.md § 6, row S6): a first opening lands on
+ * the title page facing chapter 1 (the phone on chapter 1; owner ruling 9 Dec 2026, item 11), the introduction is one
+ * turn back and turns on into the landing again, the bar returns on the first turn inside chapter 1, no place is
  * written while the title page, the veil of "finding your place…" or The End is in front (R-048), the quiet line
  * of a late place returns to the painted place (R-150), and The End closes back onto the last page.
  *
@@ -33,10 +34,13 @@ const writes = page => page.evaluate(() => (window.__tinctStates?.positionWrites
 const hide = page => page.evaluate(() => { window.dispatchEvent(new Event('pagehide')); document.dispatchEvent(new Event('visibilitychange')) })
 const visible = (page, selector) => page.evaluate(sel => { const el = document.querySelector(sel); if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' }, selector)
 
-// 1. Spread: title page → introduction → chapter 1 → the bar returns → back into the introduction.
+// 1. Spread: the landing (the title page facing chapter 1) → the bar returns → back into the introduction → on into the
+//    landing again.
 {
   const { page, close } = await open('F002', { width: 1440, height: 900 })
   await page.waitForSelector('[data-testid="nr-title-page"]')
+  check('the landing: the title page facing chapter 1\'s first page, with no cover (owner ruling, item 11)',
+    await visible(page, '[data-testid="nr-front-landing"] [data-testid="nr-title-page"]') && await visible(page, '[data-testid="nr-chapter-head"]') && !(await visible(page, '[data-testid="nr-front-landing"] img')))
   check('title page: no top bar, no foot', !(await visible(page, '[data-testid="nr-header"]')) && !(await visible(page, '[data-testid="nr-progress"]')))
   const before = await writes(page)
   await hide(page)
@@ -51,13 +55,20 @@ const visible = (page, selector) => page.evaluate(sel => { const el = document.q
   await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(800)
   await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(800)
   check('back from chapter 1\'s first page is the introduction', await visible(page, '[data-testid="nr-front"]'))
+  presses = 0
+  while (presses < 40 && await visible(page, '[data-testid="nr-front"]')) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(250); presses++ }
+  check('the introduction turns on into the landing again', await visible(page, '[data-testid="nr-front-landing"]') && await visible(page, '[data-testid="nr-chapter-head"]'), `${presses} turn(s)`)
   await close()
 }
 
-// 2. Phone: the same sequence one page at a time.
+// 2. Phone: the landing is chapter 1; the title page one swipe back, then the introduction one page at a time.
 {
   const { page, close } = await open('F004', { width: 390, height: 844, scale: 2 })
-  await page.waitForSelector('[data-testid="nr-title-page"]')
+  await page.waitForSelector('[data-testid="nr-chapter-head"]')
+  check('phone: lands on chapter 1, no title page, no bar', !(await visible(page, '[data-testid="nr-title-page"]')) && !(await visible(page, '[data-testid="nr-header"]')))
+  await page.keyboard.press('ArrowLeft')
+  await page.waitForSelector('[data-testid="nr-title-page"]', { timeout: 10000 }).catch(() => {})
+  check('phone: one swipe back is the title page', await visible(page, '[data-testid="nr-title-page"]'))
   const folio = await page.textContent('[data-testid="nr-progress"]')
   await page.keyboard.press('ArrowRight'); await page.waitForTimeout(300)
   const next = await page.textContent('[data-testid="nr-progress"]')
