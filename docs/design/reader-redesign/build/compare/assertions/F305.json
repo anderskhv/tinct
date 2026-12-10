@@ -18,7 +18,7 @@
     {"name": "progress line [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-progress\"]", "text": "17% of chapter", "box": {"x": 0, "y": 880, "width": 1440, "height": 18}},
     {"name": "text region 1 [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 118, "y": 142, "width": 552, "height": 645.5}, "attrs": {"data-compare": "flow"}},
     {"name": "text region 2 [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-text\"]", "index": 1, "box": {"x": 770, "y": 142, "width": 552, "height": 645.5}, "attrs": {"data-compare": "flow"}},
-    {"name": "margin number 7", "selector": "[data-testid=\"nr-margin-number\"][data-number=\"7\"]", "attrs": {"data-compare": "anchored"}, "anchored": {"dy": 5}, "box": {"x": 1318, "y": 231.5, "width": 30, "height": 13.5}},
+    {"name": "margin number 7 [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-margin-number\"][data-number=\"7\"]", "attrs": {"data-compare": "anchored"}, "anchored": {"dy": 5}, "box": {"x": 1338, "y": 231.5, "width": 30, "height": 13.5}},
     {"name": "reduced motion: the turn is a cross-fade, no page curl (rule 17.3)", "selector": "[data-testid=\"nr-page-curl\"]", "count": 0},
     {"name": "the book", "selector": "[data-testid=\"nr-book\"]", "attrs": {"data-motion": "fade"}},
     {"name": "book text face and size (rule 2.1, 2.9) [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-text\"]", "style": {"font-family~": "EB Garamond", "font-size": "21.45px"}},
