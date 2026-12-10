@@ -26,83 +26,83 @@
    }
   },
   {
-   "name": "the book",
+   "name": "the book [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
-    "x": 44,
-    "y": 65,
-    "width": 1352,
-    "height": 794
+    "x": 64,
+    "y": 89,
+    "width": 1312,
+    "height": 755
    }
   },
   {
-   "name": "left page",
+   "name": "left page [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
-    "x": 44,
-    "y": 65,
-    "width": 676,
-    "height": 794
+    "x": 64,
+    "y": 89,
+    "width": 656,
+    "height": 755
    }
   },
   {
-   "name": "right page",
+   "name": "right page [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 720,
-    "y": 65,
-    "width": 676,
-    "height": 794
+    "y": 89,
+    "width": 656,
+    "height": 755
    }
   },
   {
-   "name": "left running head",
+   "name": "left running head [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-running-head-left\"]",
    "text": "moby-dick",
    "box": {
-    "x": 44,
-    "y": 104.7,
-    "width": 676,
+    "x": 64,
+    "y": 115.8,
+    "width": 656,
     "height": 17
    }
   },
   {
-   "name": "left folio",
+   "name": "left folio [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-left\"]",
    "text": "656",
    "box": {
-    "x": 44,
-    "y": 811,
-    "width": 676,
+    "x": 64,
+    "y": 807,
+    "width": 656,
     "height": 17
    }
   },
   {
-   "name": "text region 1",
+   "name": "text region 1 [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 118,
-    "y": 142,
-    "width": 552,
+    "x": 138,
+    "y": 147.1,
+    "width": 532,
     "height": 645.5
    }
   },
   {
-   "name": "chapter-end line",
+   "name": "chapter-end line [no all caps, owner ruling 10 Dec 2026] [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-end\"]",
-   "text": "summary",
+   "text": "Summary",
    "box": {
-    "width": 552,
+    "width": 532,
     "height": 18
    }
   },
   {
-   "name": "audio ribbon",
+   "name": "audio ribbon [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon\"]",
    "box": {
-    "x": 44,
-    "y": 864,
-    "width": 1352,
+    "x": 64,
+    "y": 849,
+    "width": 1312,
     "height": 34
    }
   },
@@ -213,24 +213,24 @@
    "count": 0
   },
   {
-   "name": "\"the end · {title}\" on the ribbon (rule 13.4a)",
+   "name": "\"the end · {title}\" on the ribbon (rule 13.4a) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-message\"]",
-   "text": "the end · moby-dick",
+   "text": "The end · Moby-Dick",
    "domText": "The end · Moby-Dick",
    "style": {
     "color": "token:nr-on-cloth"
    }
   },
   {
-   "name": "\"replay\" (the ↺ is an icon)",
+   "name": "\"replay\" (the ↺ is an icon) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-action\"][data-action=\"replay\"]",
-   "text": "replay",
+   "text": "Replay",
    "domText": "Replay"
   },
   {
-   "name": "\"back to the library\" (erratum: not \"back to library\")",
+   "name": "\"back to the library\" (erratum: not \"back to library\") [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-action\"][data-action=\"library\"]",
-   "text": "back to the library",
+   "text": "Back to the library",
    "domText": "Back to the library"
   },
   {

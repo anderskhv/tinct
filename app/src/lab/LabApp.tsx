@@ -9218,6 +9218,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     else if (nrNotice.kind === 'back-to-reading') setNotebookReturn(null)
   })
   const nrNoticeLine = nrNotice && nrOpening ? <nrOpening.NrQuietLine notice={nrNotice} /> : null
+  // The first-visit hint on the spread away from the book's first chapter: the quiet line under the book (rule 5.3b, F054).
+  const nrFootHint = !!nr && firstVisit && nrLayout === 'spread' && book.chapters.length > 0 && book.chapterNumber !== book.chapters[0]?.number
   // ── The new reader's audio (newReader/audio, slice S5): the cloth ribbon in place of the dock and the phone bar ──────
   // It shows under production's conditions (desktopAudioBarActive, audioBarActive), and while it has a line to say:
   // a narration failure, no audio, the guest's five minutes, the end of the book (N-41, N-46, N-47). Null with the switch off.
@@ -10603,7 +10605,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             // Free mode on the phone (S7b, rule 7.11): the switch "original · modern" stands at the foot beside the line.
             nrBarHidden || (nrEndShown && showPhoneChrome) || nrRibbonUp ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
               hidden={!footProgressLabel} off={fullscreen && !showPhoneChrome}
-              extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : nrUndoLine ?? nrNoticeLine ?? undefined} />
+              extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : nrUndoLine ?? nrNoticeLine ?? (nrFootHint ? <nr.NrFootHint /> : undefined)} />
               {showPhoneChrome && FREE_MODE && <nr.NrFreeSwitch phone editions={bookEditions} current={prefs.primaryEdition} both={false} onChoose={chooseFreeModeView} />}</>
           ) : showPhoneChrome && FREE_MODE ? (
             // Free reading mode's bottom band (p-modern.jpg): Original | Modern in the centre, the page number on the right.

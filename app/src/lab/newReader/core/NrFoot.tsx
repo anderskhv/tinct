@@ -37,3 +37,12 @@ export function NrFoot({ phone, numbers, onToggle, hidden = false, off = false, 
       onClick={onToggle}>{text}</button>}
   </div>
 }
+
+/**
+ * The first-visit hint as the quiet line under the book (DESIGN-RULES.md 5.3b, F054): on the spread it stands under
+ * the "⁂ primer · summary" line only on the book's first chapter; on any other page it takes the foot's place.
+ */
+export function NrFootHint() {
+  const t = useReaderText()
+  return <span className="nr-first-hint is-foot" data-testid="nr-first-hint">{t('start.firstHintDesktop')}</span>
+}

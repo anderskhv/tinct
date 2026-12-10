@@ -143,24 +143,24 @@
    "count": 0
   },
   {
-   "name": "\"the end · {title}\" on the ribbon (rule 13.4a)",
+   "name": "\"the end · {title}\" on the ribbon (rule 13.4a) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-message\"]",
-   "text": "the end · moby-dick",
+   "text": "The end · Moby-Dick",
    "domText": "The end · Moby-Dick",
    "style": {
     "color": "token:nr-on-cloth"
    }
   },
   {
-   "name": "\"replay\" (the ↺ is an icon)",
+   "name": "\"replay\" (the ↺ is an icon) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-action\"][data-action=\"replay\"]",
-   "text": "replay",
+   "text": "Replay",
    "domText": "Replay"
   },
   {
-   "name": "\"back to the library\" (erratum: not \"back to library\")",
+   "name": "\"back to the library\" (erratum: not \"back to library\") [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-action\"][data-action=\"library\"]",
-   "text": "back to the library",
+   "text": "Back to the library",
    "domText": "Back to the library"
   },
   {

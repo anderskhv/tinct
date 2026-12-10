@@ -14,6 +14,22 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
+## Update 8 — 10 December 2026 — the whole-project compare: S5 and S6 checks catch up with the rulings
+
+**What changed.** No new ruling. The full compare over all 351 frames (`SLICES.md`, "Acceptance — the whole project", item 2; `progress/acceptance/`) found the frames judged in S5 and S6, and S6's title-page spreads, still asserting the geometry and case from before the owner's rulings of 9 and 10 Dec 2026: updates 3 to 7 had corrected S1, S2, S3, S4 and S7 only. Their checks now take the built values where a ruling moved or recased a part, each marked with the ruling: "[book margins, 10 Dec 2026]" (update 4: the book `W − 128` × `H − 145`, 1312 × 755 at x 64, y 89, or y 72 on the title page; text 532px; foot line y 870; ribbon y 849), "[owner ruling 10 Dec 2026: notes closer to the text]" (the margin reader's 744px text at x 200 on a 936px sheet, `progress/S7.md`), "[phone page, owner ruling 10 Dec 2026]" (update 7: the text block from y 102, 684 high), "[owner round 1, 9 Dec 2026]" (update 3: the centred title, the edition part beside the icons, the bar and every panel one surface `--nr-bar`, no × in a panel head) and "[no all caps, owner ruling 10 Dec 2026]" (sentence case: "Primer · Summary", "AI narration · Loomings", "Original · 1851", "Replay", "Back to the library"). Three ERRATA rows name the spread's and the margin reader's new geometry for frames drawn before it, and F054's hint.
+
+Frames: F002, F005, F006, F008, F013, F014, F271 (title page); F037–F053, F098, F101 (S6); F168–F170, F213–F251, F262–F267, F270 (S5); F301–F303 (The End). Where a ruling moved the text, a number the pagination gives moved with it: F221's time is 1:02 (page 1 starts later on the smaller column), F243 and F244 play from "some" at 2:04 (the phone page holds two more lines). F047 takes the Bible's head without the biblical book's name and the larger initial (rule 5.3a, owner round 1).
+
+**Build and state page.**
+- Rule 5.3b: on the spread the first-visit hint stands under the primer line only on the book's first chapter; on any other chapter it is the quiet line under the book (`NrFootHint`). F054 opens on chapter 4 and its Explain answers, so by the owner's ruling of 16 Nov 2026 ("after the first successful Ask, Explain or Simplify the hint never returns") it shows no hint; its check says so (ERRATA F054).
+- A reader link that names the original (`edition=original-en`) with a scene hash keeps its selection in the original (`labReaderHandoff.ts`), so F054's link opens its Explain card, as `states/STATES.md` F054 "Reach it" says. Scene pages still hand over in Modern English.
+- The state page keys the Bible's places by biblical book (`harness.js`, as `labPosition.ts` writes them), so F047 lands on the account's Psalm 22 and offers "continue from Psalms 23".
+- F054 checks the lit number of its saved answer (erratum F054, rule 5.5a) and the answer by S4's id `nr-card-answer`.
+
+**The pictures.** None redrawn in this update. The pixel frames whose pictures the rulings changed (listed in `QUESTIONS.md` Q-ACC-01) still fail on pixels until their changed regions are redrawn by update 3's method.
+
+---
+
 ## Update 7 — 10 December 2026 — owner rulings on the phone: the bar, the landing, more lines per page
 
 **What changed.** Owner rulings of 10 Dec 2026, from a real iPhone (after updates 4 and 5). (1) The phone's top bar is the page's own paper, no band, no hairline, and greys out after the first page turn as production's phone bar does (`DESIGN-RULES.md` 9.2a-phone, `spec/MOTION.md` M-09). (2) The phone's first opening lands on the title page and pages forward through the front matter into chapter 1 (`DESIGN-RULES.md` 15.2, `spec/MOTION.md` M-02). (3) The phone page holds about two more lines: the text block starts at `T + 52` (was `T + 62`) and runs to 12 px above the progress line (`tokens/measurements.md` "Phone upright": 338 × 684 at 390 × 844, was 338 × 627). (4) Rule 15.1a: once the cover motion has started, the closed book waits for the reader up to 4 s after the tap.
