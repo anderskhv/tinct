@@ -25,6 +25,9 @@ describe('the pane a window asks for (N-05, N-62; F032–F035)', () => {
     expect(nrIsTablet(iphone, true)).toBe(false)
     expect(nrIsTablet(touchTablet, false)).toBe(false)
   })
+  it('gives a phone held sideways no pane: it reads the margin reader, not one page (F026, F027)', () => {
+    expect(nrPaneFor(iphone, { width: 844, height: 390 }, true)).toBeNull()
+  })
   it('turns one page at a time only in the one and tall panes', () => {
     expect(nrSinglePane('one')).toBe(true)
     expect(nrSinglePane('tall')).toBe(true)

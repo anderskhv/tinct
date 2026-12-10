@@ -37,6 +37,10 @@ export function nrPaneFor(device: DesktopLayoutDevice = desktopLayoutDevice(), s
   const height = size?.height ?? (typeof window === 'undefined' ? 0 : window.innerHeight)
   if (!(width > 0) || !(height > 0)) return null
   if (nrIsTablet(device, coarse)) return height > width ? 'tall' : 'flat'
+  // A phone held sideways reads the margin reader (DESIGN-RULES.md 4.4; F026, F027), never one page; upright it is
+  // the phone surface, which has no pane.
+  const kind = readerDeviceClass(device)
+  if (kind === 'phone-landscape' || kind === 'phone-portrait') return null
   return width <= NR_ONE_PANE_MAX_WIDTH ? 'one' : null
 }
 
