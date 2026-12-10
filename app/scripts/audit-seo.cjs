@@ -67,9 +67,7 @@ function parseArgs(argv) {
   return args
 }
 
-function sitemapUrls(xml) {
-  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1])
-}
+const { readSitemapXml, fetchSitemapXml, locsOf: sitemapUrls } = require('./lib/sitemapFiles.cjs')
 
 function cleanPathFromUrl(url) {
   return new URL(url).pathname.replace(/\/$/, '') || '/'
@@ -135,7 +133,8 @@ function auditLocalSitemap() {
     return []
   }
 
-  const xml = read(SITEMAP)
+  // sitemap.xml is an index of four child sitemaps (scripts/lib/sitemapFiles.cjs): the pages are in the children.
+  const xml = readSitemapXml(SITEMAP)
   const urls = sitemapUrls(xml)
   if (urls.length === 0) fail('sitemap contains no URLs')
   else pass(`sitemap has ${urls.length} URLs`)
@@ -226,13 +225,17 @@ async function fetchNoBody(url, init = {}) {
 }
 
 async function auditLive(base, localUrls, limit) {
-  const sitemapResp = await fetchNoBody(`${base}/sitemap.xml`)
-  if (sitemapResp.status !== 200) {
-    fail(`live sitemap returned ${sitemapResp.status}`)
+  let liveXml
+  try {
+    liveXml = await fetchSitemapXml(base, async address => {
+      const resp = await fetchNoBody(address)
+      if (resp.status !== 200) throw new Error(`${address} returned ${resp.status}`)
+      return resp.text()
+    })
+  } catch (error) {
+    fail(`live sitemap: ${error.message}`)
     return
   }
-
-  const liveXml = await sitemapResp.text()
   const liveUrls = sitemapUrls(liveXml)
   if (liveUrls.length !== localUrls.length) {
     fail(`live sitemap URL count differs from local: live ${liveUrls.length}, local ${localUrls.length}`)

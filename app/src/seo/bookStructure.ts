@@ -106,7 +106,8 @@ export function structureFacts(labels: Iterable<string>, words: StructureWords =
           set.add(top.text)
           topNumbered.set(top.word, set)
         } else {
-          const base = top.word.replace(/^(First|Second|Third|Første|Anden|Tredje) /, '')
+          // "First Epilogue (1813 - 20)" and "Second Epilogue" are two epilogues.
+          const base = top.word.replace(/ \(\d{4}[^)]*\)$/, '').replace(/^(First|Second|Third|Første|Anden|Tredje) /, '')
           topExtra.set(base, (topExtra.get(base) ?? 0) + 1)
         }
       }
@@ -178,4 +179,103 @@ export function besidePhrase(source: EditionSource | null): string {
 /** "Jane Eyre has 38 chapters. Read the full text free online in modern English beside Charlotte Brontë's original. No sign-up, no ads." */
 export function bookPageDescription(book: { title: string }, units: string, source: EditionSource | null): string {
   return `${book.title}${units ? ` has ${units}` : ''}. Read the full text free online in modern English beside ${besidePhrase(source)}. No sign-up, no ads.`
+}
+
+// ===== Titles, headings and descriptions of the chapter and scene pages (Anders, 10 Dec 2026) =====
+// A page is labelled by what a search for it types: the book, its own unit and number, and the chapter's heading where
+// the edition has one. Nothing is written here: a heading is the edition's own, cut short where it must be.
+
+/**
+ * The name a page title uses for a book where a search types another than the registry's title: "Odyssey Book 8",
+ * "Federalist No. 47". The Divine Comedy's cantos are searched by their cantica, which their unit already names
+ * ("Inferno Canto 27"), so its title carries no book name.
+ */
+const TITLE_BOOK_NAMES: Record<string, string> = { odyssey: 'Odyssey', iliad: 'Iliad', 'federalist-papers': 'Federalist', 'divine-comedy': '' }
+export const titleBookName = (book: { id: string; title: string }) => TITLE_BOOK_NAMES[book.id] ?? book.title
+
+/** A unit as a search types it: "Book One (1805), Chapter 2" → "Book 1, Chapter 2". Years in brackets and number words only. */
+export function titleUnit(label: string): string {
+  return label.split(', ').map(part => part
+    .replace(/ \(\d{4}(?:\s*[-–]\s*\d{2,4})?\)$/, '')
+    .replace(/^([A-Za-z.]+) ([A-Z][a-z]+)$/, (whole, word: string, number: string) => WORD_NUMBERS[number.toLowerCase()] ? `${word} ${WORD_NUMBERS[number.toLowerCase()]}` : whole)).join(', ')
+}
+
+const HEADING_PARTS = /\s*—\s*/
+const TRAILING_SMALL_WORDS = /(?:[\s,;:(—–-]+(?:a|an|and|as|at|by|for|from|in|of|on|or|the|to|with))+$/i
+/**
+ * A heading cut to `room` characters: its leading parts where it is a list ("Banquet in the house of Alcinous—the
+ * games" → "Banquet in the house of Alcinous"), else whole words with "…" ("The Particular Structure…"). Null when
+ * fewer than `least` characters of it fit.
+ */
+export function clipHeading(heading: string, room: number, least = 16): string | null {
+  if (heading.length <= room) return heading
+  const parts = heading.split(HEADING_PARTS)
+  if (parts.length > 1 && parts[0].length <= room) {
+    // Whole parts, as many as fit, joined as the edition joins them.
+    let end = parts[0].length
+    for (let at = 1; at < parts.length; at += 1) {
+      const next = heading.indexOf(parts[at], end) + parts[at].length
+      if (next > room) break
+      end = next
+    }
+    return heading.slice(0, end)
+  }
+  if (room < least + 1) return null
+  const cut = heading.slice(0, room - 1).replace(/\s+\S*$/, '').replace(TRAILING_SMALL_WORDS, '').replace(/[\s,;:.(—–-]+$/, '')
+  return cut.length >= least && cut.length < heading.length ? `${cut}…` : null
+}
+
+/**
+ * A chapter or scene page's <title>, within MAX_TITLE_CHARS:
+ *   with a heading   "Odyssey Book 8: Banquet in the house of Alcinous | Tinct" (the heading is cut, never the unit)
+ *   a play's scene   "Hamlet Act 1, Scene 5 in modern English | Tinct"
+ *   no heading       "Jane Eyre, Chapter 5 in modern English | Tinct"
+ * `unit` is the page's own ("Book 8", "No. 47", "Part 1, Chapter 3"); `heading` is the edition's chapter heading, or a
+ * famous passage of the chapter (famousPassages.ts), which is used only whole.
+ */
+export function readingPageTitle(input: { book: { id: string; title: string }; unit: string | null; heading?: string | null; whole?: boolean; scene?: boolean }): string {
+  const name = titleBookName(input.book)
+  const tail = ' | Tinct'
+  // A chapter with no unit of its own (a dedication, a chorus) is named by its heading: "Antigone, Parodos in modern
+  // English | Tinct", "The Prince, Dedication: To Lorenzo de' Medici | Tinct".
+  if (!input.unit) {
+    const at = name || input.book.title
+    const room = MAX_TITLE_CHARS - at.length - 2 - tail.length
+    // The heading is all that names such a page, so its first words stand where no more fits ("Dedication…").
+    const heading = input.heading ? clipHeading(input.heading, room) ?? clipHeading(input.heading, room, 1) : null
+    if (!heading) return fitTitle([`${at} in modern English${tail}`, `${at}${tail}`])
+    const whole = `${at}, ${heading} in modern English${tail}`
+    return heading === input.heading && whole.length <= MAX_TITLE_CHARS ? whole : `${at}, ${heading}${tail}`
+  }
+  const unit = name ? titleUnit(input.unit) : titleUnit(input.unit).replace(', ', ' ')
+  const lead = name ? `${name} ${unit}` : unit
+  if (input.heading) {
+    const room = MAX_TITLE_CHARS - lead.length - 2 - tail.length
+    const heading = input.whole ? (input.heading.length <= room ? input.heading : null) : clipHeading(input.heading, room)
+    if (heading) return `${lead}: ${heading}${tail}`
+  }
+  const at = name && !input.scene ? `${name}, ${unit}` : lead
+  return fitTitle([`${at} in modern English${tail}`, `${at}${tail}`], { head: name || unit, tail: name ? `${input.scene ? ' ' : ', '}${unit}${tail}` : tail })
+}
+
+/** A page's visible heading: "The Odyssey, Book 8: Banquet in the house of Alcinous—the games" (nothing cut). */
+export const readingPageHeading = (bookTitle: string, unit: string | null, heading: string | null) => `${bookTitle}, ${[unit, heading].filter(Boolean).join(': ')}`
+
+/** The longest description made from a chapter's own text. */
+export const TEXT_DESCRIPTION_CHARS = 150
+/**
+ * A page's meta description: the start of its Modern English text, as the page shows it, cut at a word within
+ * TEXT_DESCRIPTION_CHARS ("…" where it is cut). `paragraphs` are plain text, in order.
+ */
+export function textDescription(paragraphs: Iterable<string>, max = TEXT_DESCRIPTION_CHARS): string {
+  let text = ''
+  for (const paragraph of paragraphs) {
+    const plain = paragraph.replace(/\s+/g, ' ').trim()
+    if (!plain) continue
+    text += (text ? ' ' : '') + plain
+    if (text.length > max) break
+  }
+  if (text.length <= max) return text
+  const cut = text.slice(0, max).replace(/\s+\S*$/, '').replace(/[\s,;:(—–-]+$/, '')
+  return `${cut || text.slice(0, max - 1)}…`
 }

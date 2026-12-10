@@ -109,15 +109,26 @@ try {
       assert.equal(firstScene.status, 301)
       assert.equal(firstScene.headers.get('location'), '/read/hamlet')
       const c26 = await (await crawl('/read/jane-eyre/chapter-26', ua)).text()
-      // Titles at most 60 characters; the h1 names the book and, hidden, the chapter (SEO audit, 1 Dec 2026; Anders,
-      // 2 Dec 2026: the chapter shows in the top bar).
-      assert.ok(c26.includes('<title>Jane Eyre, Chapter 26 of 38 in modern English | Tinct</title>'))
-      assert.ok(c26.includes('<h1 class="book-head-title">Jane Eyre<span class="sr-only">: Chapter 26 of 38</span></h1>'))
+      // Titles, headings and descriptions since 10 Dec 2026 (Anders): the book, its own unit and the edition's heading
+      // in the title (at most 60 characters) and in a visible h1; the description is the chapter's own first words.
+      assert.ok(c26.includes('<title>Jane Eyre, Chapter 26 in modern English | Tinct</title>'), 'a chapter with no heading')
+      assert.ok(c26.includes('<p class="book-head-title">Jane Eyre</p>\n<p class="book-head-author">Charlotte Brontë</p>\n<h1 class="chapter-name"><span class="sr-only">Jane Eyre, </span>Chapter 26</h1>'), 'its h1')
       assert.ok(c26.includes('<link rel="canonical" href="https://tinct.app/read/jane-eyre/chapter-26">'))
       const odyssey = await crawl('/read/odyssey/chapter-2', ua)
       assert.equal(odyssey.status, 200)
       assert.equal(odyssey.headers.get('x-robots-tag'), null)
       assert.ok(!/name="robots"/.test(await odyssey.text()))
+      const book8 = await (await crawl('/read/odyssey/chapter-8', ua)).text()
+      assert.ok(book8.includes('<title>Odyssey Book 8: Banquet in the house of Alcinous | Tinct</title>'), 'a chapter with a heading')
+      assert.ok(book8.includes('<h1 class="chapter-name"><span class="sr-only">The Odyssey, </span>Book 8: Banquet in the house of Alcinous—the games</h1>'), 'its h1')
+      const described = book8.match(/<meta name="description" content="([^"]*)">/)?.[1] ?? ''
+      assert.ok(described.startsWith('When rosy-fingered Dawn appeared at daybreak') && described.length <= 151 && book8.includes(`<meta property="og:description" content="${described}">`), `its description is its own text: ${described}`)
+      const scene5 = await (await crawl('/read/hamlet/act-1-scene-5', ua)).text()
+      assert.ok(scene5.includes('<title>Hamlet Act 1, Scene 5 in modern English | Tinct</title>'), 'a scene')
+      assert.ok(scene5.includes('<h1 class="chapter-name"><span class="sr-only">Hamlet, </span>Act 1, Scene 5: A More Remote Part of the Castle</h1>'), 'its h1')
+      assert.ok(scene5.includes('<meta name="description" content="HAMLET. Where are you taking me?'), 'its description is its own text')
+      const warAndPeace = await (await crawl('/read/war-and-peace/chapter-2', ua)).text()
+      assert.ok(warAndPeace.includes('<title>War and Peace, Book 1, Chapter 2 in modern English | Tinct</title>'), 'War and Peace by book and chapter')
       const llms = await crawl('/llms.txt', ua)
       assert.equal(llms.status, 200)
       assert.ok((await llms.text()).includes('https://tinct.app/read/{book}/chapter-N'))
@@ -126,7 +137,7 @@ try {
       // The book page names related books after the text; the play's book page links the tragedies hub (2 Dec 2026).
       assert.ok(hamlet.includes('href="/read/shelf/shakespeare-tragedy"'), '/read/hamlet links its shelf hub')
       assert.ok(/<nav class="book-head-facts book-related" aria-label="Related books"><span>Related books:<\/span>(?:<a href="\/read\/[a-z0-9-]+" data-scene-keep>[^<]+<\/a>){4,6}<\/nav>/.test(hamlet), '/read/hamlet names related books')
-      ok(`${bot}: chapter-1 and the first scene 301 to the book page; chapter-26 "of 38" and its title; /read/odyssey/chapter-2 indexable; /llms.txt; /read/hamlet with its hub and related books`)
+      ok(`${bot}: chapter-1 and the first scene 301 to the book page; chapter-26, Odyssey Book 8, Hamlet Act 1 Scene 5 and War and Peace by their titles, h1 and own text; /read/odyssey/chapter-2 indexable; /llms.txt; /read/hamlet with its hub and related books`)
     }
   }
   {
@@ -172,7 +183,21 @@ try {
     ok('robots.txt allows /lab scripts and styles; /lab HTML answers noindex')
   }
   {
-    const sitemap = await (await crawl('/sitemap.xml')).text()
+    // /sitemap.xml is an index of four child sitemaps (10 Dec 2026): each answers 200 and names no <changefreq> or
+    // <priority>; together they list every page, each once.
+    const sitemapIndex = await (await crawl('/sitemap.xml')).text()
+    assert.match(sitemapIndex, /<sitemapindex[\s>]/, '/sitemap.xml is a sitemap index')
+    const children = [...sitemapIndex.matchAll(/<loc>https:\/\/tinct\.app(\/[^<]+)<\/loc>/g)].map(match => match[1])
+    assert.deepEqual(children, ['/sitemap-core.xml', '/sitemap-priority.xml', '/sitemap-chapters.xml', '/sitemap-nudansk.xml'])
+    let sitemap = ''
+    for (const child of children) {
+      const response = await crawl(child)
+      assert.equal(response.status, 200, `${child} answers 200`)
+      sitemap += await response.text()
+    }
+    assert.ok(!/<changefreq>|<priority>/.test(sitemap), 'no <changefreq> or <priority>')
+    const allLocs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1])
+    assert.equal(new Set(allLocs).size, allLocs.length, 'every page is in one child sitemap only')
     const chapterBooks = new Set([...sitemap.matchAll(/<loc>https:\/\/tinct\.app\/read\/([a-z0-9-]+)\/chapter-\d+<\/loc>/g)].map(match => match[1]))
     const allowlist = fs.readFileSync(path.join(ROOT, 'src/data/seoIndexAllowlist.ts'), 'utf8').match(/'([a-z0-9-]+)',/g).map(id => id.slice(1, -2))
     assert.ok([...chapterBooks].every(id => allowlist.includes(id)), 'only allowlisted books')
