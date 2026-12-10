@@ -108,6 +108,20 @@ export function isEditionWindowed(data: EditionData | null | undefined): boolean
   return data?.windowed?.complete === false
 }
 
+/**
+ * The new reader never asks for live text corrections: they were retired on 18 Nov 2026 and the route answers an empty
+ * list, so the request only cost every edition load a wait of up to PATCH_WAIT_MS (speed pass, 10 Dec 2026). The old
+ * reader is frozen (10 Dec 2026) and keeps its request exactly. The switch is read from the page (`data-new-reader` on
+ * <html>, set by the head script and main.tsx before the first render).
+ */
+function editionPatchesSkipped(): boolean {
+  try {
+    return typeof document !== 'undefined' && document.documentElement.getAttribute('data-new-reader') === '1'
+  } catch {
+    return false
+  }
+}
+
 async function fetchEditionPatches(bookId: string, editionKey: EditionKey): Promise<EditionPatch[]> {
   // A downloaded edition is a verified revision; do not mix live paragraph
   // patches into its pinned text and annotation coordinates.
@@ -310,7 +324,7 @@ export async function loadEditionWindow(
 
   // Patches travel beside the text. Requested only once the chapters had
   // arrived, their bounded wait (PATCH_WAIT_MS) was added to every window load.
-  const patchesPromise = fetchEditionPatches(bookId, editionKey)
+  const patchesPromise = editionPatchesSkipped() ? null : fetchEditionPatches(bookId, editionKey)
   try {
     const manifestData = await loadChapterShardManifest(bookId, editionKey, opts)
     const requested = new Set([centerChapter - 1, centerChapter, centerChapter + 1])
@@ -417,7 +431,7 @@ async function loadEditionUncached(
   let response: Response
   let patches: EditionPatch[] = []
   perfMark('fetch-start')
-  const patchesPromise = fetchEditionPatches(bookId, editionKey)
+  const patchesPromise = editionPatchesSkipped() ? null : fetchEditionPatches(bookId, editionKey)
   if (useChapterShards) {
     try {
       const sharded = await loadChapterShardedEdition(bookId, editionKey, opts)
@@ -478,11 +492,11 @@ async function loadEditionUncached(
 async function applyEditionPatches(
   cacheKey: string,
   data: EditionData,
-  patchesPromise: Promise<EditionPatch[]>,
+  patchesPromise: Promise<EditionPatch[]> | null,
   updateCache: boolean,
 ): Promise<EditionData> {
   let patches: EditionPatch[] = []
-  try {
+  if (patchesPromise) try {
     const patchResult = await Promise.race([
       patchesPromise,
       new Promise<null>(resolve => setTimeout(() => resolve(null), PATCH_WAIT_MS)),

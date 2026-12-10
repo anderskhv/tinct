@@ -34,8 +34,29 @@ export function highlightSeams(rects: PaintRect[], fontSize: number, pixel = 1):
   })
 }
 
-/** One run of words in one line element: a saved highlight's (its id), or the selection in progress (`selecting`). */
-type Run = { line: Element; color: string; range: Range; id: string | null; selecting: boolean }
+/**
+ * One run of words in one line element: a saved highlight's (its id), or the selection in progress (`selecting`).
+ * `first` and `last` are its first and last word elements, and `stamps` what they held when the run was taken.
+ */
+type Run = { line: Element; color: string; range: Range; id: string | null; selecting: boolean; first: Element; last: Element; stamps: [string, string] }
+
+/** What a word element holds: which word, which mark, and its text as nodes. A range is bounded by these elements. */
+function wordStamp(word: Element): string {
+  return `${word.getAttribute('data-paragraph-index') ?? word.getAttribute('data-fragment-paragraph')}:${word.getAttribute('data-word-index') ?? word.getAttribute('data-fragment-word')}`
+    + `:${word.getAttribute('data-highlight-id') ?? ''}:${word.childNodes.length}:${word.textContent ?? ''}`
+}
+
+/**
+ * Whether a run still covers the words it was taken over. A range is bounded by word elements, and a reflow (a text
+ * size, a font, an edition, a page laid out again) can keep those elements and give them other words, or other text
+ * nodes: the range then covers what they hold now. Production read-through, 10 Dec 2026, bug 2: after a text size
+ * change on the phone a note's underline lay over "were fabricated, saith tradi-|tion, of the tusks of th", ending
+ * inside a word, while its own words were elsewhere on the page.
+ */
+export function runCurrent(run: Pick<Run, 'first' | 'last' | 'stamps' | 'range'>): boolean {
+  return run.range.startContainer.isConnected && run.range.endContainer.isConnected && run.first.isConnected && run.last.isConnected
+    && wordStamp(run.first) === run.stamps[0] && wordStamp(run.last) === run.stamps[1]
+}
 const COLORS = {
   warm: ['gold', '#f5e6c8', '#5c4a2e'], rose: ['rose', '#f5d0d0', '#5c3030'],
   sage: ['sage', '#cde3b4', '#4a5c2e'], sky: ['sky', '#d0e0f5', '#2e3a5c'],
@@ -55,6 +76,8 @@ type Mounted = {
   registry: Registry
   /** The paper the last paint drew for: careful-hand strokes on paper or on Night, or today's flat fills (e-ink). */
   careful: CarePaper | null
+  /** Takes the runs again from the words on the page and publishes them (when a reflow has left them stale). */
+  rescan: () => void
 }
 
 /**
@@ -166,7 +189,7 @@ export function useTextRangeHighlights(ref: RefObject<HTMLElement | null>, layou
     if (!mounted) {
       ensureSharedStyle()
       root.classList.add('has-text-range-highlights')
-      const created: Mounted = { root, observer: null, onReflow: () => {}, frame: 0, signature: '', layoutKey, inputs: null, runs: [], layers: [], registry, careful: null }
+      const created: Mounted = { root, observer: null, onReflow: () => {}, frame: 0, signature: '', layoutKey, inputs: null, runs: [], layers: [], registry, careful: null, rescan: () => {} }
       // Continued-tail alignment and reflow move the rows: measure them again.
       created.onReflow = () => schedulePaint(created)
       created.observer = typeof ResizeObserver === 'function' ? new ResizeObserver(created.onReflow) : null
@@ -186,66 +209,26 @@ export function useTextRangeHighlights(ref: RefObject<HTMLElement | null>, layou
     const careful = carePaper(root)
     const paperChanged = mounted.careful !== null && mounted.careful !== careful
     mounted.careful = careful
+    // A reflow that keeps the inputs can still give the words' elements other words (runCurrent): the runs are taken again.
+    const current = mounted
+    current.rescan = () => {
+      const scanned = scanRuns(current.root, appliedSelection)
+      if (scanned.key === current.signature && current.runs.every(runCurrent)) return
+      current.signature = scanned.key
+      current.runs = scanned.runs
+      const before = contributions.get(prefix) ?? {}
+      contributions.set(prefix, scanned.ranges)
+      publish(registry, NAMES.filter(name => before[name]?.length || scanned.ranges[name]?.length))
+    }
     if (!paperChanged && inputs && mounted.layoutKey === layoutKey && mounted.inputs?.length === inputs.length
       && inputs.every((input, index) => Object.is(input, mounted.inputs![index]))
-      && mounted.runs.every(run => run.range.startContainer.isConnected && run.range.endContainer.isConnected)) return
+      && mounted.runs.every(runCurrent)) return
     mounted.inputs = inputs ? [...inputs] : null
-    const ranges: Record<string, Range[]> = {}
-    const runs: Run[] = []
-    const signature: string[] = []
-    // Never join separate paragraphs, Compare columns or facing pages.
-    for (const line of root.querySelectorAll('.lab-hearing-line')) {
-      const opening = line.closest('.lab-opening-passage')
-      if (opening && opening !== root) continue
-      let color: string | undefined
-      let range: Range | undefined
-      let runId: string | null = null
-      let runSelecting = false
-      for (const word of line.querySelectorAll('[data-testid="lab-word"], [data-testid="lab-opening-word"], [data-fragment-word]')) {
-        const saved = Object.keys(COLORS).find(key => word.classList.contains(`is-hl-${key}`))
-        const selecting = word.classList.contains('is-selecting')
-        const next = selecting ? appliedSelection && saved ? saved : 'warm' : saved
-        if (!next) { color = undefined; range = undefined; continue }
-        const id = selecting ? null : word.getAttribute('data-highlight-id')
-        const name = rangeHighlightName(next, selecting)
-        const lookup = word.classList.contains('is-selecting') ? word.getAttribute('data-selection-word') : null
-        if (lookup) {
-          const walker = document.createTreeWalker(word, NodeFilter.SHOW_TEXT)
-          let child: Node | null, lexical: Range | undefined
-          while ((child = walker.nextNode())) {
-            const part = lexicalWords(child.textContent || '').find(part => part.text === lookup)
-            if (!part) continue
-            lexical = document.createRange()
-            lexical.setStart(child, part.start); lexical.setEnd(child, part.end)
-            break
-          }
-          if (lexical) {
-            ;(ranges[name] ??= []).push(lexical)
-            runs.push({ line, color: next, range: lexical, id, selecting })
-            signature.push(`lookup:${lookup}:${word.getAttribute('data-paragraph-index')}:${word.getAttribute('data-word-index')}`)
-            color = undefined; range = undefined
-            continue
-          }
-        }
-        if (next !== color || !range || id !== runId || selecting !== runSelecting) {
-          range = document.createRange()
-          range.setStart(word, 0)
-          ;(ranges[name] ??= []).push(range)
-          runs.push({ line, color: next, range, id, selecting })
-          signature.push('|')
-        }
-        runId = id
-        runSelecting = selecting
-        range.setEnd(word, word.childNodes.length)
-        signature.push(`${name}:${id ?? ''}:${word.getAttribute('data-paragraph-index') ?? word.getAttribute('data-fragment-paragraph')}:${word.getAttribute('data-word-index') ?? word.getAttribute('data-fragment-word')}${word.hasAttribute('data-nr-open') ? ':o' : ''}${word.hasAttribute('data-nr-note') ? ':n' : ''}`)
-        color = next
-      }
-    }
-    const key = signature.join(',')
-    const current = mounted.runs.every(run => run.range.startContainer.isConnected && run.range.endContainer.isConnected)
+    const { ranges, runs, key } = scanRuns(root, appliedSelection)
+    const isCurrent = mounted.runs.every(runCurrent)
     // Nothing highlighted, before or now: nothing to register or paint.
     if (!runs.length && !mounted.runs.length) return
-    const rangesChanged = key !== mounted.signature || !current
+    const rangesChanged = key !== mounted.signature || !isCurrent
     const layoutChanged = mounted.layoutKey !== layoutKey
     // Popup and narration state can rerender a chapter without moving a single
     // text node. Its painted layers are positioned inside their own lines, so
@@ -267,9 +250,76 @@ export function useTextRangeHighlights(ref: RefObject<HTMLElement | null>, layou
   })
 }
 
+/** Every run of marked or selected words in `root`'s lines, the ranges by highlight name, and their signature. */
+function scanRuns(root: HTMLElement, appliedSelection: boolean): { ranges: Record<string, Range[]>; runs: Run[]; key: string } {
+  const ranges: Record<string, Range[]> = {}
+  const runs: Run[] = []
+  const signature: string[] = []
+  // Never join separate paragraphs, Compare columns or facing pages.
+  for (const line of root.querySelectorAll('.lab-hearing-line')) {
+    const opening = line.closest('.lab-opening-passage')
+    if (opening && opening !== root) continue
+    let color: string | undefined
+    let range: Range | undefined
+    let run: Run | undefined
+    let runId: string | null = null
+    let runSelecting = false
+    for (const word of line.querySelectorAll('[data-testid="lab-word"], [data-testid="lab-opening-word"], [data-fragment-word]')) {
+      const saved = Object.keys(COLORS).find(key => word.classList.contains(`is-hl-${key}`))
+      const selecting = word.classList.contains('is-selecting')
+      const next = selecting ? appliedSelection && saved ? saved : 'warm' : saved
+      if (!next) { color = undefined; range = undefined; continue }
+      const id = selecting ? null : word.getAttribute('data-highlight-id')
+      const name = rangeHighlightName(next, selecting)
+      const lookup = word.classList.contains('is-selecting') ? word.getAttribute('data-selection-word') : null
+      if (lookup) {
+        const walker = document.createTreeWalker(word, NodeFilter.SHOW_TEXT)
+        let child: Node | null, lexical: Range | undefined
+        while ((child = walker.nextNode())) {
+          const part = lexicalWords(child.textContent || '').find(part => part.text === lookup)
+          if (!part) continue
+          lexical = document.createRange()
+          lexical.setStart(child, part.start); lexical.setEnd(child, part.end)
+          break
+        }
+        if (lexical) {
+          ;(ranges[name] ??= []).push(lexical)
+          const stamp = wordStamp(word)
+          runs.push({ line, color: next, range: lexical, id, selecting, first: word, last: word, stamps: [stamp, stamp] })
+          signature.push(`lookup:${lookup}:${word.getAttribute('data-paragraph-index')}:${word.getAttribute('data-word-index')}`)
+          color = undefined; range = undefined
+          continue
+        }
+      }
+      if (next !== color || !range || !run || id !== runId || selecting !== runSelecting) {
+        range = document.createRange()
+        range.setStart(word, 0)
+        ;(ranges[name] ??= []).push(range)
+        const stamp = wordStamp(word)
+        run = { line, color: next, range, id, selecting, first: word, last: word, stamps: [stamp, stamp] }
+        runs.push(run)
+        signature.push('|')
+      }
+      runId = id
+      runSelecting = selecting
+      range.setEnd(word, word.childNodes.length)
+      run.last = word
+      run.stamps[1] = wordStamp(word)
+      signature.push(`${name}:${id ?? ''}:${word.getAttribute('data-paragraph-index') ?? word.getAttribute('data-fragment-paragraph')}:${word.getAttribute('data-word-index') ?? word.getAttribute('data-fragment-word')}${word.hasAttribute('data-nr-open') ? ':o' : ''}${word.hasAttribute('data-nr-note') ? ':n' : ''}`)
+      color = next
+    }
+  }
+  return { ranges, runs, key: signature.join(',') }
+}
+
 function schedulePaint(mounted: Mounted): void {
   cancelAnimationFrame(mounted.frame)
-  mounted.frame = requestAnimationFrame(() => paintRanges(mounted))
+  mounted.frame = requestAnimationFrame(() => {
+    // A reflow after the passage's last render (pages laid out again, a font arriving) may have given the run's words
+    // to other text: take the runs again before measuring them.
+    if (!mounted.runs.every(runCurrent)) mounted.rescan()
+    paintRanges(mounted)
+  })
 }
 
 /**

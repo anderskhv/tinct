@@ -479,6 +479,22 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not(.has-word-initial):not([hidden]) ~ .lab-hearing-stage > .lab-next-chapter-opening > .lab-opening-passage > .lab-hearing-line:first-child::first-letter {
   font-size: 0;
 }
+/* The Bible: verse 1's number (not printed) stands before the first word, and the paragraph's ::first-letter finds no
+   letter behind it, so the page wraps the word's first letter (LabPassage, nr-first-letter) and hides it here
+   (read-through bug 5: "A" + "A Psalm of David."). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not(.has-word-initial):not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child .nr-first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not(.has-word-initial):not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child:not(.lab-native-page-flow *) .nr-first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not(.has-word-initial):not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line:first-child .nr-first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not(.has-word-initial):not([hidden]) ~ .lab-hearing-stage > .lab-next-chapter-opening > .lab-opening-passage > .lab-hearing-line:first-child .nr-first-letter {
+  font-size: 0;
+}
+/* And where that word is the letter alone ("¹ I will lift up my eyes"): the verse number and the word go together. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-word-initial:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child > .lab-verse-unit:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-word-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child:not(.lab-native-page-flow *) > .lab-verse-unit:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-word-initial:not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line:first-child > .lab-verse-unit:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-word-initial:not([hidden]) ~ .lab-hearing-stage > .lab-next-chapter-opening > .lab-opening-passage > .lab-hearing-line:first-child > .lab-verse-unit:first-child {
+  display: none;
+}
 /* A first word that is the initial's letter alone ("I stuffed…", F019, F348): the word goes, and the space after it
    falls at the start of the line, where it is not drawn, so the next word starts the line. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-word-initial:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child > .lab-hearing-word:first-child,

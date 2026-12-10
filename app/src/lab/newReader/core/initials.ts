@@ -18,9 +18,10 @@ export function initialMotif(bookId: string, chapterNumber: number): string {
   return NEUTRAL[n % 3]
 }
 
-/** Opening quotation marks and brackets the initial skips (printers drop them), and a Bible's verse number before
- * the first word (verse 1 is not printed after the initial; NEW-BEHAVIOUR.md N-57). */
-const SKIPPED = /^[“‘"'([\s\u00B9\u00B2\u00B3\u2070-\u2079]+/
+/** Opening quotation marks and brackets the initial skips (printers drop them), a Bible's verse number before the
+ * first word (verse 1 is not printed after the initial; NEW-BEHAVIOUR.md N-57) and the World English Bible's
+ * superscription brackets ("¹ <<A Psalm by David.>>", not drawn; LabPassage nrPlainWord). */
+const SKIPPED = /^[“‘"'([<\s\u00B9\u00B2\u00B3\u2070-\u2079]+/
 
 /**
  * The letter the initial draws: the first character of the chapter's first paragraph after opening quotation marks
@@ -38,9 +39,14 @@ export function initialLetter(paragraph: string | undefined): string | null {
  */
 export function initialIsWord(paragraph: string | undefined): boolean {
   if (!paragraph) return false
-  const first = paragraph.trimStart().split(/\s/, 1)[0] ?? ''
-  return /^[“‘"'([]*[A-Za-z]$/.test(first) && /\s/.test(paragraph.trimStart().charAt(first.length))
+  // A Bible chapter's verse 1 number is not printed (N-57): the word after it is the first word ("¹ I will lift up").
+  const text = paragraph.trimStart().replace(VERSE_ONE, '')
+  const first = text.split(/\s/, 1)[0] ?? ''
+  return /^[“‘"'([<]*[A-Za-z]$/.test(first) && /\s/.test(text.charAt(first.length))
 }
+
+/** A leading verse number in superscript figures and the space after it. */
+const VERSE_ONE = /^[\u00B9\u00B2\u00B3\u2070-\u2079]+\s+/
 
 /** The number printed in a chapter's head: the first number of its title ("Chapter 3 — The Spouter-Inn" → 3). */
 export function printedChapterNumber(title: string, fallback: number): number {

@@ -176,10 +176,39 @@ function LabVerseMark({ text }: { text: string }) {
     data-testid={shown === '1' ? undefined : 'nr-verse-number'} data-verse={shown}>{shown}</span>
 }
 
-function renderWordText(text: string, emphasis = false, paragraph?: string, wordIndex = -1, hyphenAt?: number, onOpenFigure?: (figure: LabFigure) => void) {
+/**
+ * The new reader: the chapter's first word after verse 1's number (the Bible), whose first letter the drawn initial
+ * stands for. Its leading quotation marks and the letter are wrapped (`nr-first-letter`) for CSS to hide: behind the
+ * hidden verse number the paragraph's ::first-letter finds no letter, so "A" + "A Psalm of David." was drawn
+ * (read-through bug 5). Kept in the text for selection, narration and marks.
+ */
+function nrVerseOneInitialWord(paragraph: string | undefined, paragraphIndex: number, wordIndex: number): boolean {
+  if (paragraphIndex !== 0 || wordIndex !== 1 || !paragraph) return false
+  const first = paragraph.trimStart().split(/\s/, 1)[0] ?? ''
+  return isLabVerseMarker(first) && labVerseMarkerDisplay(first) === '1'
+}
+
+/**
+ * The new reader draws a word without the World English Bible's superscription brackets ("<<A Psalm by David.>>"),
+ * which the edition's text keeps as plain characters (read-through bug 10). Display only: the word, its index and the
+ * text narrated and quoted are unchanged.
+ */
+export function nrPlainWord(text: string): string {
+  if (!text.includes('<<') && !text.includes('>>')) return text
+  const plain = text.replace(/^([“‘"'(]*)<<+/, '$1').replace(/>>+([”’"')\].,;:!?]*)$/, '$1')
+  return plain || text
+}
+
+function renderWordText(text: string, emphasis = false, paragraph?: string, wordIndex = -1, hyphenAt?: number, onOpenFigure?: (figure: LabFigure) => void, nrWord?: { initial: boolean }) {
   const figure = figureFor(text)
   if (figure) return <LabFigureView figure={figure} onOpen={onOpenFigure} />
   const link = wordIndex >= 0 ? wordLink(paragraph, wordIndex, text) : null
+  if (nrWord && !link) text = nrPlainWord(text)
+  const lead = nrWord?.initial && !link && hyphenAt == null ? /^[“‘"'([]*[A-Za-z]/.exec(text)?.[0] : undefined
+  if (lead) {
+    const drawn = <><span className="nr-first-letter">{lead}</span>{text.slice(lead.length)}</>
+    return emphasis ? <em>{drawn}</em> : drawn
+  }
   const content = link ? (
     <>{link.lead}<a className={`lab-link${link.end ? ' is-link-end' : ''}`} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>{link.trail}</>
   ) : isLabVerseMarker(text) ? (
@@ -1269,12 +1298,12 @@ export function LabPassage({
                           {spacing}
                           {newReader && inlineRole === 'current'
                             // The new reader names the spoken word for its checks and draws the wash on it (STATE-PAGE.md § 6; rule 13.5).
-                            ? <span className="nr-audio-word" data-testid="nr-audio-word" data-anchor-id="audio">{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}</span>
+                            ? <span className="nr-audio-word" data-testid="nr-audio-word" data-anchor-id="audio">{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure, newReader ? { initial: nrVerseOneInitialWord(paragraphs[paragraphIndex], paragraphIndex, absoluteWord) } : undefined)}</span>
                             : nrMarking && mark && paragraphIndex === mark.paragraphIndex && absoluteWord === mark.fromWord
-                            ? <span {...nrMarking.markAttributes(mark)}>{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}</span>
+                            ? <span {...nrMarking.markAttributes(mark)}>{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure, newReader ? { initial: nrVerseOneInitialWord(paragraphs[paragraphIndex], paragraphIndex, absoluteWord) } : undefined)}</span>
                             : nrMarking && nrAiAt.has(`${paragraphIndex}:${absoluteWord}`)
-                            ? <span data-testid="nr-mark" data-anchor-id={nrAiAt.get(`${paragraphIndex}:${absoluteWord}`)} data-kind="ai" className="nr-ai-first">{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}</span>
-                            : renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure)}
+                            ? <span data-testid="nr-mark" data-anchor-id={nrAiAt.get(`${paragraphIndex}:${absoluteWord}`)} data-kind="ai" className="nr-ai-first">{renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure, newReader ? { initial: nrVerseOneInitialWord(paragraphs[paragraphIndex], paragraphIndex, absoluteWord) } : undefined)}</span>
+                            : renderWordText(word.text, word.emphasis, paragraphs[paragraphIndex], absoluteWord, usePlans ? plannedBreak(paragraphs[paragraphIndex], absoluteWord, word.text) : undefined, onOpenFigure, newReader ? { initial: nrVerseOneInitialWord(paragraphs[paragraphIndex], paragraphIndex, absoluteWord) } : undefined)}
                         </span>
                         {ownChapter && footnotesAt.get(`${paragraphIndex}:${absoluteWord}`)?.map(note => (
                           <span key={note.id} className="lab-footnote-anchor">
@@ -1529,8 +1558,16 @@ export function LabPassage({
                 const gapClass = index > 0 && markedGaps ? labHighlightGapCssClass(color, selecting, previousColor, previousSelecting) : ''
                 // A figure in the Compare column is named, not drawn (it is drawn beside it).
                 const unprinted = bare.has(absoluteWord)
-                const shown = unprinted ? null : isFigureToken(word.text) ? <span className="lab-figure-ref">{figureLabel(figureFor(word.text) ?? { number: 0 })}</span> : word.emphasis ? <em>{word.text}</em> : word.text
-                return <Fragment key={index}>{index > 0 && !unprinted ? (gapClass ? <span className={gapClass} data-highlight-id={mark?.id}> </span> : ' ') : ''}<span className={labHighlightCssClass(color, selecting)} data-testid="lab-word" data-paragraph-index={paragraphIndex} data-word-index={absoluteWord} data-highlight-id={mark?.id} data-selection-word={selecting ? activeSelecting?.lookupWord : undefined}>{shown}</span></Fragment>
+                // The new reader: verse 1's number is not printed (the initial opens the chapter; N-57), and the word after
+                // it loses the letter the initial draws, as on the reading page (read-through bugs 5, 10).
+                const nrText = newReader ? nrPlainWord(word.text) : word.text
+                const nrHidden = !!newReader && paragraphIndex === 0 && absoluteWord === 0 && isLabVerseMarker(word.text) && labVerseMarkerDisplay(word.text) === '1'
+                const nrLead = newReader && nrVerseOneInitialWord(source[paragraphIndex], paragraphIndex, absoluteWord) ? /^[“‘"'([]*[A-Za-z]/.exec(nrText)?.[0] : undefined
+                const nrShown = nrLead ? <><span className="nr-first-letter">{nrLead}</span>{nrText.slice(nrLead.length)}</> : nrText
+                const shown = unprinted || nrHidden ? null : isFigureToken(word.text) ? <span className="lab-figure-ref">{figureLabel(figureFor(word.text) ?? { number: 0 })}</span> : word.emphasis ? <em>{nrShown}</em> : nrShown
+                return <Fragment key={index}>{index > 0 && !unprinted && !(newReader && (nrVerseOneInitialWord(source[paragraphIndex], paragraphIndex, absoluteWord)
+                  // A first word that is the initial's letter alone ("A Psalm by David"): the space after it goes with it.
+                  || (nrVerseOneInitialWord(source[paragraphIndex], paragraphIndex, absoluteWord - 1) && /^[“‘"'([]*[A-Za-z]$/.test(nrPlainWord(words[absoluteWord - 1]?.text ?? ''))))) ? (gapClass ? <span className={gapClass} data-highlight-id={mark?.id}> </span> : ' ') : ''}<span className={labHighlightCssClass(color, selecting)} data-testid="lab-word" data-paragraph-index={paragraphIndex} data-word-index={absoluteWord} data-highlight-id={mark?.id} data-selection-word={selecting ? activeSelecting?.lookupWord : undefined}>{shown}</span></Fragment>
               }))
               }
               const pieceData = (paragraphIndex: number, segment: { from: number; to: number }) => ({

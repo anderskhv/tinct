@@ -60,3 +60,34 @@ export function readerWarmList(bundle: Record<string, WarmChunk | { type: 'asset
   }
   return { files, newReader: closure(newReader, seen) }
 }
+
+/** The modules the new reader awaits before its first page (src/lab/newReaderSeam.ts loadNewReaderCore). */
+const NEW_READER_FIRST_PAGE = [
+  /[\\/]src[\\/]lab[\\/]newReader[\\/]core[\\/]index\.tsx?$/,
+  /[\\/]src[\\/]lab[\\/]newReader[\\/]initials[\\/]initials\.json$/,
+  /[\\/]src[\\/]lab[\\/]newReader[\\/]panels[\\/]index\.tsx?$/,
+]
+
+/**
+ * The new reader's first-page bundles and stylesheets that the reader's own first load does not already preload: the
+ * reader's head script (src/lab/readerBootEntry.ts) asks for them at once when the switch is on, so they download beside
+ * the app bundle instead of a round trip after it has run (speed pass, 10 Dec 2026). With the switch off nothing is asked.
+ */
+export function newReaderFirstPageFiles(bundle: Record<string, WarmChunk | { type: 'asset'; fileName: string }>, indexHtml: string): string[] {
+  const chunks = [...Object.values(bundle)].filter((item): item is WarmChunk => item.type === 'chunk')
+  const initial = new Set(readerWarmList(bundle, indexHtml).files)
+  const start = chunks.filter(chunk => NEW_READER_FIRST_PAGE.some(pattern => pattern.test(chunk.facadeModuleId || '')))
+  if (start.length !== NEW_READER_FIRST_PAGE.length) throw new Error('reader-boot: the new reader\'s first-page bundles are missing from the bundle')
+  const byName = new Map(chunks.map(chunk => [chunk.fileName, chunk]))
+  const out: string[] = []
+  const seen = new Set<string>()
+  const visit = (chunk: WarmChunk) => {
+    if (seen.has(chunk.fileName)) return
+    seen.add(chunk.fileName)
+    if (!initial.has(`/${chunk.fileName}`)) out.push(`/${chunk.fileName}`)
+    for (const css of chunk.viteMetadata?.importedCss ?? []) if (!initial.has(`/${css}`) && !out.includes(`/${css}`)) out.push(`/${css}`)
+    for (const name of chunk.imports ?? []) { const next = byName.get(name); if (next) visit(next) }
+  }
+  start.forEach(visit)
+  return out
+}
