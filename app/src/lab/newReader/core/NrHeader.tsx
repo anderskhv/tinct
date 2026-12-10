@@ -1,15 +1,18 @@
 /**
  * The new reader's top bar (DESIGN-RULES.md 9.1, 7.1, 7.2, 5.4, 6.8; INTERACTION.md R-057 – R-066; MOTION.md M-09).
  *
- * Desktop: ← · "Moby-Dick · Chapter 1 — Loomings · original · 1851 ∨" · ▶ · Aa · t. No notebook button.
+ * Desktop: ← · "Moby-Dick · Chapter 1 — Loomings" centred · "Original · 1851 ∨" ▶ Aa t at the right. No notebook button.
+ * The edition part stands beside the icons in sentence case, so the centred title never moves (owner ruling 9 Dec 2026,
+ * owner round 1).
  * Phone: book title · the chapter pill "1 · Loomings ∨" · ▶ · t. No Aa, no ←.
  *
  * Every control calls the handler production's header calls (LabApp passes them down). The bar's quiet state is its
- * own (M-09): it goes quiet after a page turn on the spread, after the pointer has rested 3 s, and in the margin
- * reader on a downward scroll; it returns when the pointer comes to the top 56 px, on focus, on a press, on an upward
- * scroll and while a panel is open. On the phone production decides (its controls state), drawn at opacity .58.
+ * own (M-09): on the spread it goes quiet (fades) after a page turn and after the pointer has rested 3 s; in the margin
+ * reader it hides (slides up and fades, band and hairline with it) on a downward scroll of 24 px. It returns when the
+ * pointer comes to the top 56 px, on focus, on a press, on an upward scroll of 8 px and while a panel is open. On the
+ * phone production decides (its controls state): the bar's words and controls drawn at opacity .58, the band unchanged.
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { NrLayout } from './seam'
 import { phonePillLabel } from './text'
@@ -19,7 +22,7 @@ export interface NrHeaderProps {
   title: string
   /** Production's label for the unit: "Chapter 1 — Loomings". Empty while the place resolves. */
   chapter: string
-  /** "original · 1851"; null where the header has no edition part (free mode, a reader's own book). */
+  /** "Original · 1851", "Modern English"; null where the header has no edition part (free mode, a reader's own book). */
   edition: string | null
   /** Production's controls state (LabApp `readerControlsVisible`): a page turn on the spread sets it false
    * (quietDesktopAfterTurn), and the bar goes quiet then. */
@@ -61,6 +64,8 @@ const QUIET_AFTER_IDLE_MS = 3000
 const SCROLL_QUIET_PX = 24
 const SCROLL_LIT_PX = 8
 const TOP_ZONE_PX = 56
+/** A scroll this soon after the reader's own wheel, touch or key is the reader's (smooth scrolling runs on after it). */
+const SCROLL_INPUT_MS = 900
 
 export function NrHeader(props: NrHeaderProps) {
   const t = useReaderText()
@@ -88,13 +93,16 @@ export function NrHeader(props: NrHeaderProps) {
     // Production lights its controls on any pointer move; the bar comes back only by M-09's own rules (below).
   }, [props.controlsLit, layout, canQuiet])
 
-  // The pointer: resting 3 s quiets the bar; coming to the top 56 px brings it back. Only once the pointer has moved:
-  // a reader who has not touched the mouse sees the bar as it opened.
+  // The pointer: resting 3 s quiets the spread's bar; coming to the top 56 px brings the bar back. Only once the pointer
+  // has moved: a reader who has not touched the mouse sees the bar as it opened. The margin reader's bar hides on scroll
+  // alone (rule 6.8; owner ruling 9 Dec 2026): a resting pointer never takes it away.
   useEffect(() => {
     if (phone) return
     let timer = 0
+    const idleQuiets = layout !== 'margin' && layout !== 'sideways'
     const arm = () => {
       window.clearTimeout(timer)
+      if (!idleQuiets) return
       timer = window.setTimeout(() => { if (canQuiet()) setQuiet(true) }, QUIET_AFTER_IDLE_MS)
     }
     const move = (event: PointerEvent) => {
@@ -111,13 +119,23 @@ export function NrHeader(props: NrHeaderProps) {
       window.removeEventListener('pointermove', move)
       document.documentElement.removeEventListener('pointerleave', leave)
     }
-  }, [phone, canQuiet])
+  }, [phone, layout, canQuiet])
 
-  // The margin reader: a downward scroll of 24 px quiets the bar, an upward one of 8 px brings it back (rule 6.8).
+  // The margin reader: a downward scroll of 24 px hides the bar, an upward one of 8 px brings it back (rule 6.8).
+  // Only the reader's own scrolling counts: the reader opening at its place, a jump from contents or narration
+  // following the voice scroll the page too, and must not take the bar away (the bar is lit when the reader opens).
   useEffect(() => {
     if (layout !== 'margin' && layout !== 'sideways') return
     const last = new WeakMap<EventTarget, number>()
     let travelled = 0
+    let inputAt = -Infinity
+    let pressed = false
+    const input = () => { inputAt = performance.now() }
+    const press = (event: Event) => { pressed = event.type === 'pointerdown' || event.type === 'touchstart'; input() }
+    const SCROLL_INPUTS = ['wheel', 'touchmove', 'keydown'] as const
+    const PRESSES = ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel'] as const
+    for (const name of SCROLL_INPUTS) window.addEventListener(name, input, { capture: true, passive: true })
+    for (const name of PRESSES) window.addEventListener(name, press, { capture: true, passive: true })
     const scroll = (event: Event) => {
       const target = event.target as HTMLElement | Document
       const element = target instanceof Document ? target.scrollingElement : target as HTMLElement
@@ -128,28 +146,24 @@ export function NrHeader(props: NrHeaderProps) {
       if (before == null) return
       const delta = top - before
       if (delta === 0) return
+      if (!pressed && performance.now() - inputAt > SCROLL_INPUT_MS) { travelled = 0; if (top <= 0) setQuiet(false); return }
       if (Math.sign(delta) !== Math.sign(travelled)) travelled = 0
       travelled += delta
       if (travelled >= SCROLL_QUIET_PX && canQuiet()) setQuiet(true)
       if (travelled <= -SCROLL_LIT_PX || top <= 0) setQuiet(false)
     }
     document.addEventListener('scroll', scroll, { capture: true, passive: true })
-    return () => document.removeEventListener('scroll', scroll, { capture: true })
+    return () => {
+      document.removeEventListener('scroll', scroll, { capture: true })
+      for (const name of SCROLL_INPUTS) window.removeEventListener(name, input, { capture: true })
+      for (const name of PRESSES) window.removeEventListener(name, press, { capture: true })
+    }
   }, [layout, canQuiet])
 
   const shownQuiet = phone ? !props.phoneLit : quiet && !panelOpen
   const editionPart = props.edition && !phone ? props.edition : null
-  // Quiet, the line shows only "Book · Chapter", centred on the window as the dimmed frames draw it (F022, F023): the
-  // line slides by half the edition part's width. The edition part slides with it and stays where a click finds it.
-  const lineRef = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    const line = lineRef.current
-    if (!line || phone) return
-    const edition = line.querySelector<HTMLElement>('.nr-header-edition')
-    const chapter = line.querySelector<HTMLElement>('.nr-header-chapter')
-    const shift = edition && chapter ? (line.getBoundingClientRect().right - chapter.getBoundingClientRect().right) / 2 : 0
-    line.style.setProperty('--nr-quiet-shift', `${shift}px`)
-  }, [phone, editionPart, props.chapter, props.title])
+  // The centre holds only "Book · Chapter", centred lit and quiet alike, so it never moves (F022, F023). The edition
+  // part stands beside the icons and fades with them.
   const pill = phone ? phonePillLabel(props.chapter) : null
   const playIcon = props.play?.icon === 'pause' ? <PauseGlyph size={phone ? 15 : 16} /> : props.play?.icon === 'stop' ? <StopGlyph size={phone ? 15 : 16} /> : <PlayGlyph size={phone ? 15 : 16} />
   return <header
@@ -163,7 +177,7 @@ export function NrHeader(props: NrHeaderProps) {
   >
     {!phone && props.onBack && <button type="button" className="nr-header-back" data-testid="nr-header-back"
       aria-label={t('top.backToLibrary')} onClick={props.onBack}>←</button>}
-    <div className="nr-header-line" ref={lineRef}>
+    <div className="nr-header-line">
       <button type="button" className="nr-header-title" data-testid="nr-header-title"
         aria-label={t('top.switchBooks', { title: props.title })} aria-haspopup="dialog" aria-expanded={props.titleExpanded ?? false}
         onClick={props.onTitle}>{props.title}</button>
@@ -183,13 +197,13 @@ export function NrHeader(props: NrHeaderProps) {
           {props.chapter}{!editionPart && <span className="nr-header-chevron" aria-hidden="true"> ∨</span>}
         </button>
       )}
-      {editionPart && <button type="button" className="nr-header-edition" data-testid="nr-header-edition"
-        aria-label={`${t('top.edition')}: ${editionPart}`} aria-haspopup="dialog" aria-expanded={props.open?.edition ?? false} onClick={props.onEdition}>
-        <span className="nr-header-edition-dot">· </span>{editionPart}<span className="nr-header-chevron"> ∨</span>
-      </button>}
     </div>
     <div className="nr-header-icons">
       {props.extra}
+      {editionPart && <button type="button" className="nr-header-edition" data-testid="nr-header-edition"
+        aria-label={`${t('top.edition')}: ${editionPart}`} aria-haspopup="dialog" aria-expanded={props.open?.edition ?? false} onClick={props.onEdition}>
+        {editionPart}<span className="nr-header-chevron" aria-hidden="true"> ∨</span>
+      </button>}
       {props.play && <button type="button" className="nr-header-play" data-testid="nr-header-play"
         aria-label={props.play.label} disabled={props.play.disabled} aria-busy={props.play.busy || undefined}
         data-icon={props.play.icon} data-state={props.play.icon === 'stop' ? 'stop' : 'play'} onClick={props.play.onPress}>{playIcon}</button>}

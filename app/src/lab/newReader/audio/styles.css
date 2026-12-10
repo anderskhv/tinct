@@ -269,11 +269,12 @@
 [data-new-reader="1"] .nr-audio-row-label { font-size: 15px; color: var(--nr-ink); }
 [data-new-reader="1"] .nr-audio-row-value { font: 13px var(--nr-font-ui); color: var(--nr-meta); }
 [data-new-reader="1"] .nr-audio-chevron { margin-left: auto; color: var(--nr-meta); font-size: 17px; }
+/* Section labels in sentence case: "Voice", "Speed" (design-system rule 4; owner ruling 9 Dec 2026 (owner round 1)). */
 [data-new-reader="1"] .nr-audio-section {
   margin: 16px 0 6px;
-  font: 600 11px var(--nr-font-ui);
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  font: 500 13px var(--nr-font-ui);
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--nr-meta);
 }
 /* The voice rows set their names 2 px lower than a plain row (F168: "Helios" at y 215.25 in a row from 200). */
