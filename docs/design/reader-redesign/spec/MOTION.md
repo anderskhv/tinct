@@ -556,7 +556,8 @@ Trigger: a tap on the speed chip.
 | What | From → to | Duration | Easing | Source |
 |---|---|---|---|---|
 | The tray, rising from behind the chip | `opacity 0`, `translateY(.35rem) scale(.985)` → `opacity 1`, `translateY(0) scale(1)` | `170 ms` | `tray` | **keep production** `app/src/lab/lab.css:3487`, `:3567-3570` |
-| Closing (a speed chosen, tap outside, Escape, the chip again) | removed in `0 ms` | — | — | **keep production** |
+| Closing (tap outside, Escape, the chip again; owner ruling 9 Dec 2026 (owner round 1): choosing a speed no longer closes it) | removed in `0 ms` | — | — | **keep production** |
+| The figures under the pill (owner ruling 9 Dec 2026 (owner round 1)) | slide to the chosen speed | `180 ms` | `cubic-bezier(.2,.8,.2,1)` | — |
 | The chip's number | changes in `0 ms` | — | — | — |
 | The voice | changes speed at once, without restarting | — | — | **keep production** |
 

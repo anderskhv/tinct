@@ -6,8 +6,8 @@ import type { ReaderCopyRow } from '../readerCopy'
  * edits this file, so slices built side by side never touch the same lines.
  *
  * Stored in sentence case; the ribbon's small caps are CSS (TESTS.md § 5). Rows S5 reuses from production instead of
- * adding: menu.audioSettings, sheet.audiobookVersion, sheet.followMain, sheet.voice, sheet.speed, sheet.male,
- * sheet.female, sheet.close, top.play, top.pause, top.cancelAudio, card.retry.
+ * adding: menu.audioSettings, sheet.voice, sheet.speed, sheet.male, sheet.female, sheet.close, top.play, top.pause,
+ * top.cancelAudio, card.retry, edition.original, top.edition.
  */
 export const NR_COPY_S5 = {
   // The ribbon's label (DESIGN-RULES.md 13.1; N-41): production's "AI narration" (labCopy.ts aiNarration), then the chapter.
@@ -38,11 +38,16 @@ export const NR_COPY_S5 = {
   'nr.ribbon.listenOriginal': { en: 'Listen to the original', da: 'Lyt til originalen' },
   'nr.ribbon.needsConnection': { en: 'Audio needs a connection', da: 'Lyd kræver internetforbindelse' },
   'nr.ribbon.downloadedChapters': { en: 'Downloaded chapters', da: 'Hentede kapitler' },
-  // The speed chip's name, and the tray's (DESIGN-RULES.md 13.2; N-42).
-
+  // The one speed control's value for screen readers (DESIGN-RULES.md 13.2, owner ruling 9 Dec 2026, owner round 1):
+  // the figure is written as the reader's language writes it ("1.25 times", "1,25 gange").
+  'nr.speed.valueText': { en: '{speed} times', da: '{speed} gange' },
   // The header's ■ while the ribbon is up (DESIGN-RULES.md 13.4; N-43).
   'nr.ribbon.stop': { en: 'Stop', da: 'Stop' },
   // Audio settings (N-22; F168–F170, F250, F251).
   'nr.audio.withAccount': { en: 'With an account', da: 'Med en konto' },
-  'nr.audio.everyVoiceAi': { en: 'Every voice is AI narration.', da: 'Alle stemmer er AI-oplæsning.' },
+  // Owner ruling 9 Dec 2026 (owner round 1): "Audiobook · Original" in place of "Audiobook version / Follow main
+  // version"; the edition is named plainly ("Original", "Modern English"), and the picker's follow choice says what it does.
+  'nr.audio.audiobook': { en: 'Audiobook', da: 'Lydbog' },
+  'nr.audio.modernEnglish': { en: 'Modern English', da: 'Moderne engelsk' },
+  'nr.audio.sameAsText': { en: 'Same as the text', da: 'Samme som teksten' },
 } as const satisfies Record<string, ReaderCopyRow>

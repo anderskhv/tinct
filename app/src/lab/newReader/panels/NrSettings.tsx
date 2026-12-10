@@ -24,6 +24,7 @@ import { isUserBookId } from '../../userBook/userBookId'
 import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 import { nrEditionName } from '../core/text'
+import { nrEditionPlainName } from '../audio/editionPlainName'
 import { NrPanelFrame, NrPanelHead } from './NrPanelFrame'
 import { nrDifficultyDots } from './model'
 
@@ -110,7 +111,9 @@ export function NrSettings(props: NrSettingsProps) {
   }
   const parent = parentOf(layer)
   const back = parent == null ? null : parent === 'menu' ? props.onBackToMenu : () => onLayer(parent)
-  const title = labV2SheetTitle(layer, lang)
+  // Owner ruling 9 Dec 2026 (owner round 1): the audiobook's picker is "Audiobook", as its row in Audio settings.
+  const title = layer === 'audioEdition' ? t('nr.audio.audiobook') : labV2SheetTitle(layer, lang)
+  const plainName = (key: string) => nrEditionPlainName(editions.find(edition => edition.key === key), t) || key
 
   // ── Appearance ─────────────────────────────────────────────────────────────────────────────────────────────────
   const appearance = <>
@@ -213,7 +216,7 @@ export function NrSettings(props: NrSettingsProps) {
   const bookRows = <>
     {props.editionRows !== false && <>
       <button type="button" className="nr-s-row" data-testid="nr-settings-row" data-row="main-version" onClick={() => onLayer('mainEdition')}>
-        <span data-testid="nr-row-label">{t('sheet.mainVersion')}</span>
+        <span data-testid="nr-row-label">{t('top.edition')}</span>
         <span className="nr-s-val"><span className="nr-s-edn" data-testid="nr-row-value">{editionName(prefs.primaryEdition)}</span></span><span className="nr-s-chev" aria-hidden="true">›</span>
       </button>
       {!props.ownPdf && props.compareChoice !== false && !phone && <button type="button" className="nr-s-row" data-testid="nr-settings-row" data-row="compare-version" onClick={() => onLayer('compareEdition')}>
@@ -252,7 +255,7 @@ export function NrSettings(props: NrSettingsProps) {
   }
   const pickerRows = <div className="nr-s-group is-editions" role="radiogroup" aria-label={title}>
     {layer !== 'mainEdition' && <button type="button" role="radio" className="nr-s-row is-edition" data-testid="nr-option" data-option="" aria-checked={selected === ''} onClick={() => choose('')}>
-      <span className="nr-s-lab2"><span data-testid="nr-option-name">{t(layer === 'audioEdition' ? 'sheet.followMain' : 'sheet.none')}</span></span>
+      <span className="nr-s-lab2"><span data-testid="nr-option-name">{t(layer === 'audioEdition' ? 'nr.audio.sameAsText' : 'sheet.none')}</span></span>
       {selected === '' && <span className="nr-s-tick" data-testid="nr-option-tick">✓</span>}
     </button>}
     {choices.map(edition => {
@@ -288,8 +291,8 @@ export function NrSettings(props: NrSettingsProps) {
   // ── Audio settings (S5 draws them in full; until then production's rows in this shell) and Sprog ─────────────
   const audioRows = <div className="nr-s-group">
     {props.editionRows !== false && !props.ownPdf && <button type="button" className="nr-s-row" data-testid="nr-settings-row" data-row="audio-version" onClick={() => onLayer('audioEdition')}>
-      <span data-testid="nr-row-label">{t('sheet.audiobookVersion')}</span>
-      <span className="nr-s-val" data-testid="nr-row-value">{prefs.audioFollowsPrimary === false ? editionName(prefs.audioEdition) : t('sheet.followMain')}</span>
+      <span data-testid="nr-row-label">{t('nr.audio.audiobook')}</span>
+      <span className="nr-s-val" data-testid="nr-row-value">{plainName(prefs.audioFollowsPrimary === false ? prefs.audioEdition : prefs.primaryEdition)}</span>
       <span className="nr-s-chev" aria-hidden="true">›</span>
     </button>}
     <label className="nr-s-row is-select" data-testid="nr-settings-row" data-row="voice">
