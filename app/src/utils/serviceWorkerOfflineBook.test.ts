@@ -7,7 +7,7 @@ import { expect, it, vi } from 'vitest'
 const PRECACHE = ['/reader', '/assets/index-AbCdEf12.js']
 const LAZY = ['/assets/useVoiceSession-AbCdEf12.js']
 
-function harness() {
+function harness(previousShell = new Map<string, Response>()) {
   const listeners: Record<string, Function> = {}
   const stored = new Map<string, Response>()
   const cache = {
@@ -24,7 +24,7 @@ function harness() {
     .replace(/const APP_SHELL_PRECACHE_URLS = \[[\s\S]*?\]/, `const APP_SHELL_PRECACHE_URLS = ${JSON.stringify(PRECACHE)}`)
     .replace(/const APP_SHELL_LAZY_URLS = \[[\s\S]*?\]/, `const APP_SHELL_LAZY_URLS = ${JSON.stringify(LAZY)}`)
   const self = { location: { origin: 'https://tinct.app' }, addEventListener: (name: string, fn: Function) => { listeners[name] = fn }, skipWaiting: () => {}, clients: { claim: () => Promise.resolve() } }
-  vm.runInNewContext(source, { self, caches: { open: async () => cache }, fetch, URL, Request, Response, Set, Map, Promise, JSON })
+  vm.runInNewContext(source, { self, caches: { open: async () => cache, match: async (key: string) => (await cache.match(key)) ?? previousShell.get(key)?.clone() }, fetch, URL, Request, Response, Set, Map, Promise, JSON })
   async function install() {
     let done: Promise<unknown> = Promise.resolve()
     listeners.install({ waitUntil: (p: Promise<unknown>) => { done = p } })
@@ -44,7 +44,7 @@ function harness() {
     await done
     return reply
   }
-  return { install, navigate, cacheShell, stored, goOffline: () => { online = false } }
+  return { install, navigate, cacheShell, stored, fetch, listeners, goOffline: () => { online = false } }
 }
 
 it('leaves the library to the network while online', async () => {
@@ -96,4 +96,27 @@ it('installs the lazy bundles with the shell, so a deploy leaves a complete offl
   const h = harness()
   await h.install()
   expect([...h.stored.keys()].sort()).toEqual(['/assets/index-AbCdEf12.js', '/assets/useVoiceSession-AbCdEf12.js', '/reader'])
+})
+
+it('a new shell takes the hashed files a previous shell holds instead of downloading them again; the page comes fresh', async () => {
+  const h = harness(new Map([['/assets/index-AbCdEf12.js', new Response('kept bundle')]]))
+  await h.install()
+  expect([...h.stored.keys()].sort()).toEqual(['/assets/index-AbCdEf12.js', '/assets/useVoiceSession-AbCdEf12.js', '/reader'])
+  expect(await h.stored.get('/assets/index-AbCdEf12.js')!.text()).toBe('kept bundle')
+  const asked = h.fetch.mock.calls.map(([request, init]) => [typeof request === 'string' ? request : new URL(request.url).pathname, init?.cache ?? 'default'])
+  // A hashed file this device never had may come from the browser's cache; the reader page never does.
+  expect(asked).toEqual(expect.arrayContaining([['/reader', 'no-store'], ['/assets/useVoiceSession-AbCdEf12.js', 'default']]))
+  expect(asked.map(([url]) => url)).not.toContain('/assets/index-AbCdEf12.js')
+})
+
+it('answers a navigation with the browser\'s navigation preload when there is one', async () => {
+  const h = harness()
+  let response: Promise<Response> | undefined
+  const request = new Request('https://tinct.app/reader')
+  Object.defineProperty(request, 'mode', { value: 'navigate' })
+  await h.install()
+  h.fetch.mockClear()
+  h.listeners.fetch({ request, preloadResponse: Promise.resolve(new Response('preloaded reader')), respondWith: (value: Promise<Response>) => { response = value }, waitUntil: () => {} })
+  expect(await (await response!).text()).toBe('preloaded reader')
+  expect(h.fetch).not.toHaveBeenCalled()
 })

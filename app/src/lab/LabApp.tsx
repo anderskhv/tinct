@@ -301,6 +301,7 @@ import { keepContinueListing, noteContinueTurn, ownPlaceAt, readContinueGate } f
 import { ownReadingNowWithAccount } from './userBook/ownSync'
 import { loadShelfMembership, readShelfMembership } from '../libraryTwoSaved'
 import { coverArtSrc, resolveBookCover } from '../../public/lab/book-cover.js'
+import { READER_FIRST_PAGE_EVENT } from '../utils/registerReaderOffline'
 import { fetchPublicBooksIndex, mentionsPublicBook, registeredPublicCover, registeredPublicEntries } from '../utils/publicBooks'
 import { useReadingAngle } from './labReadingAngle'
 import { MarginPhoneContext, catchUpAvailable, unitName, type MarginPhonePills } from './marginPhone/marginPhoneContext'
@@ -592,6 +593,9 @@ function privateLibraryDestination(destination: string, enabled: boolean): strin
 }
 
 /** How far the reader scrolls on before the highlight menu goes (LabApp's selection menu). */
+
+/** The new reader: the longest its companion edition waits for an idle moment after the first page (ms). */
+const NR_COMPARE_IDLE_TIMEOUT_MS = 2000
 
 /** The new reader: how long a ribbon line with no link stays (NEW-BEHAVIOUR.md N-47, designer default). */
 const NR_LINE_LEAVES_MS = 6000
@@ -2866,13 +2870,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const hyphensSettled = hyphenLang
       ? Promise.race([loadHyphenator(hyphenLang), new Promise<void>(resolve => window.setTimeout(resolve, LAB_HYPHENATION_WAIT_MS))])
       : null
+    const compareAfterFirstPage = !firstPageShownRef.current && !compareOnScreenRef.current
+    // The new reader: the companion edition waits for the first page and an idle moment, or for the edition menu or
+    // Compare (the release effect below); today's reader asks for it as soon as the main text is in.
+    const compareWhen = newReader && compareAfterFirstPage && compareEditionKey ? nrCompareGate() : undefined
     withTextRetries(() => loadLabBookSource({
         readingFirst: true,
       bookId: activeBookId,
       chapterNumber: wanted,
       primaryEditionKey,
       compareEditionKey,
-      compareAfterFirstPage: !firstPageShownRef.current && !compareOnScreenRef.current,
+      compareAfterFirstPage,
+      compareWhen,
       audioEditionKey: bookEditions.some(edition => edition.key === audioEditionKey && edition.hasAudio) ? audioEditionKey : undefined,
     }), () => !cancelled && navigation === chapterNavigationRef.current).then(loaded => hyphensSettled ? hyphensSettled.then(() => loaded) : loaded)
     // The book's edition anchors, for a switch between editions whose paragraphs do not line up (cached per book).
@@ -3262,6 +3271,26 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       ? [{ id: item.id, chapterNumber: item.chapterNumber, paragraphIndex: item.card.anchor.paragraphIndex, wordIndex: item.card.anchor.fromWord,
         label: `${item.card.kind.charAt(0).toUpperCase() + item.card.kind.slice(1)} · ${item.card.text || ''}` }] : [])
   }, [bookScrollUnitNow, ask.conversations, crossEdition.cards, book.bookId, book.chapterNumber, readerEditionKey])
+  // The new reader's companion edition (labSource compareWhen): released once the first page is up and the page is
+  // idle (at most NR_COMPARE_IDLE_TIMEOUT_MS later), or at once when the edition menu or Compare opens.
+  const nrCompareRelease = useRef<(() => void) | null>(null)
+  const [nrCompareWaiting, setNrCompareWaiting] = useState(0)
+  const nrCompareGate = useCallback(() => {
+    // A gate an earlier load left waiting stays shut: that load has been replaced.
+    const gate = new Promise<void>(resolve => { nrCompareRelease.current = () => { nrCompareRelease.current = null; resolve() } })
+    setNrCompareWaiting(n => n + 1)
+    return gate
+  }, [])
+  const nrCompareWanted = mobileCompareActive || nrEditionOpen || superSheet === 'mainEdition' || superSheet === 'compareEdition' || superSheet === 'editions'
+  useEffect(() => {
+    if (!nrCompareRelease.current) return
+    if (nrCompareWanted) { nrCompareRelease.current(); return }
+    if (!firstPageShown) return
+    const release = () => nrCompareRelease.current?.()
+    if (typeof window.requestIdleCallback !== 'function') { const timer = window.setTimeout(release, 0); return () => window.clearTimeout(timer) }
+    const idle = window.requestIdleCallback(release, { timeout: NR_COMPARE_IDLE_TIMEOUT_MS })
+    return () => window.cancelIdleCallback(idle)
+  }, [nrCompareWanted, firstPageShown, nrCompareWaiting])
   // The Compare edition of a cold open, once the first page is up. Only the
   // load that asked for it receives it; a newer load has its own.
   useEffect(() => {
@@ -3273,10 +3302,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     })
     return () => { cancelled = true }
   }, [book.compareLater, firstPageShown])
-  const primaryCharacters = useCharacterCards(firstPageShown && !privateBook ? book.bookId : undefined, prefs.primaryEdition)
+  // The new reader checks the cards at idle or at the first selection, once per text version (useCharacterCards).
+  const primaryCharacters = useCharacterCards(firstPageShown && !privateBook ? book.bookId : undefined, prefs.primaryEdition, newReader)
   // Verifying cards downloads their complete source edition. Do not fetch an
   // unused second book alongside the chapter when Compare is disabled.
-  const compareCharacters = useCharacterCards(firstPageShown && prefs.compareOpen && !privateBook ? book.bookId : undefined, prefs.compareEdition)
+  const compareCharacters = useCharacterCards(firstPageShown && prefs.compareOpen && !privateBook ? book.bookId : undefined, prefs.compareEdition, newReader)
   // The whole book, readable offline with no tap: main edition plus compare,
   // saved in the background once the first page is up (useLabAutoOffline.ts).
   // A reader's own books are already on this device; an added book's paid
@@ -6847,6 +6877,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!readerReady) return
     firstPageShownRef.current = true
     setFirstPageShown(true)
+    // The offline worker waits for this (registerReaderOffline.ts registerReaderOfflineAfterFirstPage).
+    window.dispatchEvent(new Event(READER_FIRST_PAGE_EVENT))
     const timer = window.setTimeout(() => setFirstRevealDone(true), LAB_FIRST_REVEAL_MS)
     return () => window.clearTimeout(timer)
   }, [readerReady])
@@ -7366,6 +7398,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     phoneAnswerRef.current = null
     setSharedCardSaveError(false)
     setPhoneCard(card)
+    // The new reader asks for a passage card's answer in the tap itself, not after the card has mounted: the card's
+    // own request then joins this one (useLabAsk explainSelection keeps the request in flight for the same passage).
+    nrAskEarly(card)
   }
   useLayoutEffect(() => {
     if (showPhoneChrome || !phoneCard || !['note', 'chapter-note', 'ask'].includes(phoneCard.kind)) return
@@ -8367,6 +8402,42 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       mark={(question, answer, turns) => phoneCompanion({ ...passage, text: '' }, 'quiz_check', () => {}, { question: question.q, expected: question.answer, why: question.why, answer, turns })}
       draft={draft} setDraft={setDraft} onMic={handleMic} micOn={dictation.state !== 'idle'} />}</WithDraft>
   }
+  /** A passage card's answer request (production's explainSelection); null for Ask, whose answers are the chat's turns. */
+  const nrCardRequest = (card: PhoneCard): ((onDelta: (text: string) => void) => Promise<string>) | null => {
+    if (!nrPassageKindOf(card) || card.kind === 'ask' || !('passage' in card) || !card.passage || !('openedAt' in card)) return null
+    const passage = card.passage
+    const intent = card.kind === 'explain' ? undefined : card.kind as 'define' | 'simplify' | 'factcheck' | 'counterpoint'
+    const word = card.kind === 'define' ? card.word : undefined
+    const key = `${card.kind}:${card.openedAt}`
+    const fresh = (onDelta: (text: string) => void) => ask.explainSelection({
+      text: word ?? passage.text, intent, editionKey: passage.editionKey, editionLabel: editionLabelFor(passage.editionKey, allBookEditions),
+      paragraphs: passage.paragraphs, chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel, paragraphIndex: passage.paragraphIndex,
+      onStatus: nrStatus(key),
+    }, onDelta)
+    return onDelta => {
+      // The request the tap started (openPhoneCard): joined, its answer so far first; a failed one is handed to the
+      // card once, and the card's Try again asks afresh.
+      const early = nrEarlyAnswers.current.get(key)
+      if (!early || (early.failed && early.joined)) return fresh(onDelta)
+      early.joined = true
+      if (early.text) onDelta(early.text)
+      early.listeners.add(onDelta)
+      return early.promise.finally(() => { early.listeners.delete(onDelta) })
+    }
+  }
+  /** A passage card's answer asked for at the tap, by card (`${kind}:${openedAt}`): the card joins it (nrCardRequest). */
+  const nrEarlyAnswers = useRef(new Map<string, { promise: Promise<string>; text: string; listeners: Set<(text: string) => void>; joined: boolean; failed: boolean }>())
+  const nrAskEarly = (card: PhoneCard) => {
+    const request = nrAi ? nrCardRequest(card) : null
+    nrEarlyAnswers.current.clear()
+    if (!request || !('openedAt' in card)) return
+    const key = `${card.kind}:${card.openedAt}`
+    // Asked before this card is in the map, so the card's request (null here) asks through `fresh`.
+    const early = { promise: Promise.resolve(''), text: '', listeners: new Set<(text: string) => void>(), joined: false, failed: false }
+    early.promise = request(text => { early.text = text; early.listeners.forEach(listener => listener(text)) })
+    early.promise.catch(() => { early.failed = true })
+    nrEarlyAnswers.current.set(key, early)
+  }
   const renderNrPassageCard = (card: PhoneCard) => {
     const kind = nrPassageKindOf(card)
     if (!nrAi || !kind || !('passage' in card) || !card.passage || !('openedAt' in card)) return null
@@ -8386,18 +8457,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       })
       setSharedCardSaveError(!saved)
     }
-    const intent = card.kind === 'explain' || card.kind === 'ask' ? undefined : card.kind
     const word = card.kind === 'define' ? card.word : undefined
     const wait = nrWaitLine.current?.key === key ? nrWaitLine.current.line : card.kind === 'ask' ? ask.typedStatus : null
     return <nrAi.NrPassageCard key={key} kind={kind} account={nrAiAccount} placement={nrAi.nrCardPlacement(nrLayout)}
       pane={nrLayout === 'sideways' ? 'sideways' : nrPane}
       anchor={nrPassageAnchor(key, passage.ranges ?? [])}
       passage={passage.text}
-      request={card.kind === 'ask' ? undefined : onDelta => ask.explainSelection({
-        text: word ?? passage.text, intent, editionKey: passage.editionKey, editionLabel: editionLabelFor(passage.editionKey, allBookEditions),
-        paragraphs: passage.paragraphs, chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel, paragraphIndex: passage.paragraphIndex,
-        onStatus: nrStatus(key),
-      }, onDelta)}
+      // Already asked for at the tap (openPhoneCard): explainSelection joins that request rather than asking again.
+      request={nrCardRequest(card) ?? undefined}
       onReady={keep}
       word={word}
       dictionary={card.kind === 'define' && !define.loading ? define.result?.definitions : undefined}

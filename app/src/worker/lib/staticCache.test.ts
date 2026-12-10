@@ -23,12 +23,13 @@ describe('static asset caching (worker/lib/staticCache)', () => {
     expect(staticCacheControl(at('/assets/reader-other-0f3a9c21be.js'), 200, js)).toBeNull()
     expect(staticCacheControl(at('/assets/reader-boot-0f3a9c21be.js'), 304, null)).toBeNull()
   })
-  it('keeps the fonts\' stylesheet for a year when the build has tagged it with its content, and the font files for a day', () => {
+  it('keeps the fonts\' stylesheet for a year when the build has tagged it with its content, and the content-named font files for a year', () => {
     expect(staticCacheControl(at('/fonts/tinct-fonts.css?v=3f9a01bc2d'), 200, 'text/css')).toBe('public, max-age=31536000, immutable')
     expect(staticCacheControl(at('/fonts/tinct-fonts.css'), 200, 'text/css')).toBeNull()
     expect(staticCacheControl(at('/fonts/tinct-fonts.css?v=20261210'), 200, 'text/css')).toBeNull()
     expect(staticCacheControl(at('/fonts/other.css?v=3f9a01bc2d'), 200, 'text/css')).toBeNull()
-    expect(staticCacheControl(at('/fonts/ec8d65df-SlGWmQSNjdsmc35JDF1K5GRweDs1ZyHKpWg.woff2'), 200, 'font/woff2')).toBe('public, max-age=86400, stale-while-revalidate=604800')
+    expect(staticCacheControl(at('/fonts/ec8d65df-SlGWmQSNjdsmc35JDF1K5GRweDs1ZyHKpWg.woff2'), 200, 'font/woff2')).toBe('public, max-age=31536000, immutable')
+    expect(staticCacheControl(at('/fonts/inter-variable.woff2'), 200, 'font/woff2')).toBeNull()
     expect(staticCacheControl(at('/fonts/inter-OFL.txt'), 200, 'text/plain')).toBeNull()
   })
   it('keeps the 2× covers the book opening draws for a day, like the 1× ones', () => {
@@ -36,6 +37,10 @@ describe('static asset caching (worker/lib/staticCache)', () => {
     expect(staticCacheControl(at('/covers/v2/frankenstein@2x.webp'), 200, 'image/webp')).toBe(day)
     expect(staticCacheControl(at('/covers/v2/anna-karenina@2x.webp'), 200, 'image/webp')).toBe(day)
     expect(staticCacheControl(at('/lab/library_2/assets/covers/emma@2x.webp'), 200, 'image/webp')).toBe(day)
+    // The address the static assets serve them at, which book-cover.js asks for (no redirect first).
+    expect(staticCacheControl(at('/covers/v2/frankenstein%402x.webp'), 200, 'image/webp')).toBe(day)
+    expect(staticCacheControl(at('/lab/library_2/assets/covers/emma%402x.webp'), 200, 'image/webp')).toBe(day)
+    expect(staticCacheControl(at('/covers/v2/frankenstein%2F..%2Fx.webp'), 200, 'image/webp')).toBeNull()
   })
   it('keeps the reading pages\' content-tagged stylesheet and scripts for a year, immutable', () => {
     const year = 'public, max-age=31536000, immutable'
