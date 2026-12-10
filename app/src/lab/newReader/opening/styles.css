@@ -516,15 +516,15 @@
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
-[data-new-reader="1"][data-nr-arrive="settle"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .nr-front.is-landing, .nr-title-back),
+[data-new-reader="1"][data-nr-arrive="settle"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .nr-front.is-landing, .nr-front.is-sheet, .nr-title-back),
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-arrive="settle"] .lab-page-wrap.is-first-reveal[data-nr-surface] {
   animation: nr-settle 360ms cubic-bezier(.2,.8,.25,1) both;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-new-reader="1"][data-nr-arrive="settle"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .nr-front.is-landing, .nr-title-back),
+  [data-new-reader="1"][data-nr-arrive="settle"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .nr-front.is-landing, .nr-front.is-sheet, .nr-title-back),
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-arrive="settle"] .lab-page-wrap.is-first-reveal[data-nr-surface] { animation: none; }
 }
-[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .nr-front.is-landing, .nr-title-back) { animation: none; }
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .nr-front.is-landing, .nr-front.is-sheet, .nr-title-back) { animation: none; }
 
 /* ── The front matter in the margin reader and Compare (owner ruling 10 Dec 2026 on item 11: "the margin reader should
    open the margin reader not the two page spread - and show it as two 'pages'", two pages one under the other) ──────

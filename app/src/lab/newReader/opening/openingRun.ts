@@ -171,11 +171,14 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   const H = window.innerHeight
   const view: OpeningView = W >= 900 && !window.matchMedia(options.phoneQuery).matches ? (desktopLayout(record.bookId) === 'two-page' ? 'spread' : 'sheet') : 'page'
   const slow = () => Date.now() - record.at > OPENING_SLOW_MS
-  let mode: Mode = options.reduced ? 'fade' : record.motion === 'cover' && !slow() ? 'cover' : 'settle'
+  // The margin reader and Compare settle in (c) for now: the owner asked for another motion there (10 Dec 2026: "the book
+  // lands on the table ... then the front page turns like a real turn"), designed apart (MOTION M-02a).
+  let mode: Mode = options.reduced ? 'fade' : record.motion === 'cover' && !slow() && view !== 'sheet' ? 'cover' : 'settle'
   const theme = record.theme
   const room = OPENING_ROOM[theme]
   html.setAttribute('data-nr-book-opening', view)
-  const trace: OpeningTrace = { view, mode, viewTransition: false, t0: null, ready: null, swing: null, end: null, settled: null }
+  const trace: OpeningTrace = { view, mode, viewTransition: false, t0: null, ready: null, swing: null, end: null,
+    settled: view === 'sheet' && mode === 'settle' && !options.reduced ? 'the margin reader and Compare settle in (owner, 10 Dec 2026)' : null }
   ;(window as unknown as { __tinctOpeningLast?: OpeningTrace }).__tinctOpeningLast = trace
 
   const stage = el(`position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:2147483000;overflow:hidden;contain:strict;pointer-events:auto;`, null)
