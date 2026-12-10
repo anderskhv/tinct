@@ -15503,7 +15503,7 @@ Caption on the board: You read elsewhere; one link back
 **Fixture.**
 
 ```json
-{"id": "F233", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 108}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "scroll", "paragraph": 0, "top": -129}, {"do": "wait", "for": "[data-testid=\"nr-ribbon-return\"]"}]}}
+{"id": "F233", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 108}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "scroll", "paragraph": 0, "top": 30}, {"do": "wait", "for": "[data-testid=\"nr-ribbon-return\"]"}]}}
 ```
 - The reader has scrolled away from the voice, towards the start of the chapter. The link "back to the voice ↓" shows 500 ms after the scroll ends (`../spec/INTERACTION.md` R-139).
 - The voice stands at the word "gone?" of paragraph 2 (`audio.at`); the step `scroll` moves the view away from it after the voice has started, and the last step waits for the link "back to the voice ↓".
@@ -15702,7 +15702,7 @@ Caption on the board: Next chapter: title read
 **Fixture.**
 
 ```json
-{"id": "F236", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 1, "duration": 544, "speed": 1, "at": {"title": true, "word": 3}}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 0, "top": 470}}}
+{"id": "F236", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 1, "duration": 544, "speed": 1, "at": {"title": true, "word": 3}}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"chapter": 2, "paragraph": 0, "top": 470}}}
 ```
 - The voice is reading the chapter title of the next chapter (first clip).
 

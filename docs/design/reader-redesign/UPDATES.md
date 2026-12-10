@@ -14,6 +14,16 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
+## Update 9 — 10 December 2026 — F233 and F236: their steps reach their frames again
+
+**What changed.** Two margin-reader fixtures, each listed in `states/fixture-changes.json`.
+- F233: the step's scroll put paragraph 0 at -129px. With the margin reader's text 744px wide (owner ruling 10 Dec 2026), the paragraphs are shorter and the spoken word "gone?" then stood whole above the ribbon (top 806px, ribbon 842px), so the voice was not away and "back to the voice" never came (R-139: the whole word must be in view). The scroll now puts paragraph 0 at 30px: the word stands half under the ribbon's edge, as the picture draws it, and the link comes.
+- F236: `state.scroll` named paragraph 0 without a chapter, which matched chapter 1's paragraph 0, laid out above chapter 2 and already at the top of the scroll (352px), so the wheel could not bring it to 470px. The scroll names chapter 2, as F039, F052 and F291 do. Its checks of chapter 2's head, initial and primer line read the second head on the page (`index` 1, `build/COMPARE.md` § 6), and the head stands where production's follow puts the spoken title when play starts.
+
+Both frames' checks take the built values the rulings moved (update 8's marks). Every assertion of both passes; both still fail on pixels only, like the other pixel frames of `QUESTIONS.md` Q-ACC-01, until their changed regions are redrawn.
+
+---
+
 ## Update 8 — 10 December 2026 — the whole-project compare: S5 and S6 checks catch up with the rulings
 
 **What changed.** No new ruling. The full compare over all 351 frames (`SLICES.md`, "Acceptance — the whole project", item 2; `progress/acceptance/`) found the frames judged in S5 and S6, and S6's title-page spreads, still asserting the geometry and case from before the owner's rulings of 9 and 10 Dec 2026: updates 3 to 7 had corrected S1, S2, S3, S4 and S7 only. Their checks now take the built values where a ruling moved or recased a part, each marked with the ruling: "[book margins, 10 Dec 2026]" (update 4: the book `W − 128` × `H − 145`, 1312 × 755 at x 64, y 89, or y 72 on the title page; text 532px; foot line y 870; ribbon y 849), "[owner ruling 10 Dec 2026: notes closer to the text]" (the margin reader's 744px text at x 200 on a 936px sheet, `progress/S7.md`), "[phone page, owner ruling 10 Dec 2026]" (update 7: the text block from y 102, 684 high), "[owner round 1, 9 Dec 2026]" (update 3: the centred title, the edition part beside the icons, the bar and every panel one surface `--nr-bar`, no × in a panel head) and "[no all caps, owner ruling 10 Dec 2026]" (sentence case: "Primer · Summary", "AI narration · Loomings", "Original · 1851", "Replay", "Back to the library"). Three ERRATA rows name the spread's and the margin reader's new geometry for frames drawn before it, and F054's hint.

@@ -40407,7 +40407,7 @@
       {
        "do": "scroll",
        "paragraph": 0,
-       "top": -129
+       "top": 30
       },
       {
        "do": "wait",
@@ -40865,6 +40865,7 @@
       }
      ],
      "scroll": {
+      "chapter": 2,
       "paragraph": 0,
       "top": 470
      }
