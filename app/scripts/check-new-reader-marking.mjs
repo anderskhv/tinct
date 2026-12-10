@@ -156,6 +156,43 @@ for (const layout of LAYOUTS) {
   await context.close()
 }
 
+// A new note in every layout (R-094; rule 5.5): the pencil on a fresh selection opens S3's note card (beside the
+// passage on the spread, in the notes column of the margin reader, at the foot on the phone), and once it holds text the
+// passage is drawn with the note's underline, not the marker, at once (no resize or other repaint) and after a reload.
+const noteDrawing = (page, id) => page.evaluate(id => ({
+  underline: document.querySelectorAll(`.nr-note-underline[data-highlight-id="${CSS.escape(id)}"]`).length,
+  stroke: document.querySelectorAll(`.lab-highlight-stroke[data-highlight-id="${CSS.escape(id)}"]`).length,
+}), id)
+for (const layout of LAYOUTS) {
+  const context = await readerContext(browser, origin, { phone: layout.phone, init: { handoff: handoffAt('moby-dick', 1, 2) } })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto(`${origin}/reader?${layout.query}&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+  await markingReady(page)
+  await page.waitForTimeout(1500)
+  const viewport = page.viewportSize()
+  ok(`${layout.name}: a fresh selection opens the bar (new note)`, await select(page, layout.phone, 20, 26))
+  await page.click('[data-testid="nr-selection-note"]')
+  const card = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
+  ok(`${layout.name}: the pencil opens S3's "your note" card with the cursor in it`, card && await page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-card-input'))
+  await page.keyboard.type('A note of my own')
+  await page.waitForTimeout(400)
+  await page.click('[data-testid="nr-card-minimise"]').catch(() => {})
+  await page.waitForTimeout(800)
+  const marks = await stored(page)
+  const note = marks.find(mark => mark.note === 'A note of my own')
+  ok(`${layout.name}: the new note is saved as production saves it`, !!note && marks.length === 1, marks.map(mark => ({ note: mark.note, color: mark.color })))
+  const drawn = note ? await noteDrawing(page, note.id) : null
+  ok(`${layout.name}: the new note is drawn with its underline at once, not the marker`, !!drawn && drawn.underline > 0 && drawn.stroke === 0, drawn)
+  ok(`${layout.name}: (nothing resized the window)`, JSON.stringify(page.viewportSize()) === JSON.stringify(viewport))
+  await page.reload({ waitUntil: 'domcontentloaded' }); await markingReady(page); await page.waitForTimeout(1500)
+  const reloaded = note ? await noteDrawing(page, note.id) : null
+  ok(`${layout.name}: after a reload the note is still drawn with its underline`, !!reloaded && reloaded.underline > 0 && reloaded.stroke === 0, reloaded)
+  ok(`${layout.name}: no page error (new note)`, errors.length === 0, errors)
+  await context.close()
+}
+
 await browser.close()
 await close()
 const passed = results.filter(Boolean).length
