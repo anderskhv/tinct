@@ -179,9 +179,24 @@
   var deviceAt = cloud ? cloudAt - 86400000 : NOW - 60000
   var positionState = { books: {}, finished: {}, owner: SIGNED_IN ? USER_ID : null, hidden: {}, lastSettledBookId: null, lastSettledAt: 0, updatedAt: deviceAt, deviceId: DEVICE }
   var wantsRecord = Boolean(cloud || state.finished || R.otherBooks)
+  // The Bible's places are kept per biblical book (labPosition.ts placeFromChapterRef): the key is biblicalBookId of
+  // the chapter's title ("Psalms 23" -> "psalms"), chapterNumber the chapter within that book, sequentialChapter the
+  // edition's chapter. A fixture names a Bible chapter by that title.
+  function biblicalPin(title, sequentialChapter, paragraphIndex, at, device) {
+    var match = OPEN_BOOK === 'bible' && typeof title === 'string' && title.trim().match(/^(.*\S)\s+(\d+)$/)
+    if (!match) return null
+    var id = match[1].toLowerCase().replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+    var pin = bookPlace(id, Number(match[2]), paragraphIndex, at, device)
+    pin.headerBook = match[1]
+    pin.sequentialChapter = sequentialChapter
+    pin.primaryEditionKey = EDITION
+    return pin
+  }
   if (cloud && !OWN) {
-    positionState.books[OPEN_BOOK] = bookPlace(OPEN_BOOK, CHAPTER, place.paragraph || 0, deviceAt, DEVICE)
-    positionState.lastSettledBookId = OPEN_BOOK
+    var devicePin = biblicalPin(F.chapter, CHAPTER, place.paragraph || 0, deviceAt, DEVICE)
+    var deviceKey = devicePin ? devicePin.bookId : OPEN_BOOK
+    positionState.books[deviceKey] = devicePin || bookPlace(OPEN_BOOK, CHAPTER, place.paragraph || 0, deviceAt, DEVICE)
+    positionState.lastSettledBookId = deviceKey
     positionState.lastSettledAt = deviceAt
   }
   if (Array.isArray(state.finished)) {
@@ -405,6 +420,14 @@
     var chapterNumber = R.cloudChapter || (typeof cloud.chapter === 'number' ? cloud.chapter : CHAPTER)
     var record = { books: {}, finished: positionState.finished, owner: USER_ID, hidden: {}, lastSettledBookId: OPEN_BOOK, lastSettledAt: cloudAt, updatedAt: cloudAt, deviceId: 'state-page-' + (cloud.device || 'phone') }
     record.books[OPEN_BOOK] = bookPlace(OPEN_BOOK, chapterNumber, cloud.paragraph || 0, cloudAt, record.deviceId)
+    // The Bible's places are kept per biblical book (see biblicalPin); a record keyed "bible" is one production never
+    // sends, and the reader found no account place in it (F047).
+    var cloudPin = biblicalPin(cloud.chapter, chapterNumber, cloud.paragraph || 0, cloudAt, record.deviceId)
+    if (cloudPin) {
+      record.books = {}
+      record.books[cloudPin.bookId] = cloudPin
+      record.lastSettledBookId = cloudPin.bookId
+    }
     return json(200, record)
   }
 

@@ -48,6 +48,15 @@ export function linkedEditionForPage(): { bookId: string; editionKey: string } |
 export type PageSceneHandoff = SceneHandoff & { bookId: string; chapterNumber: number; editionKey: string }
 let pageSceneHandoff: PageSceneHandoff | null = null
 
+/**
+ * The edition a hand-over's words count in. Scene pages hand over in modern-en or modern-da (sceneHandoffEdition); a
+ * link that names the original (`edition=original-en`, the reader's own Explain link into the middle of a book,
+ * reader redesign F054) counts its words in the original, the edition the reader then shows.
+ */
+function sceneLinkEdition(value: string | null | undefined): string {
+  return value === 'original-en' ? value : sceneHandoffEdition(value)
+}
+
 /** The scene page hand-over this page was opened with, read with the deep link before the address is cleaned. */
 export function sceneHandoffForPage(): PageSceneHandoff | null {
   return pageSceneHandoff
@@ -290,7 +299,7 @@ export function consumeLabReaderHandoffForPage(): ReaderHandoffIntent | null {
     const sceneHash = typeof window === 'undefined' ? null : parseSceneHandoff(window.location.hash)
     pageSceneHandoff = sceneHash && !heldBook && pageHandoff && params?.has('chapter') && pageHandoff.bookId === params.get('book')
       && pageHandoff.savedPlace?.chapterNumber === Number(params.get('chapter'))
-      ? { ...sceneHash, bookId: pageHandoff.bookId, chapterNumber: pageHandoff.savedPlace.chapterNumber, editionKey: sceneHandoffEdition(params.get('edition')) }
+      ? { ...sceneHash, bookId: pageHandoff.bookId, chapterNumber: pageHandoff.savedPlace.chapterNumber, editionKey: sceneLinkEdition(params.get('edition')) }
       : null
     if (!heldBook && pageHandoff && params?.has('chapter') && readerHandoffFromUrlParams(params)) forgetDeepLinkParams(params)
   }

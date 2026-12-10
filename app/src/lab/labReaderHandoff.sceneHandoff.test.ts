@@ -26,6 +26,19 @@ it('reads a Danish page\'s selection in modern Danish, the edition its words cou
   releaseLabReaderHandoffForPage(handoff)
 })
 
+// A link into the original (reader redesign F054: /reader?…&edition=original-en#scene=explain&sel=…) counts its words in
+// the original, the edition the reader shows; every other edition is read as a scene page's.
+it('reads a link\'s selection in the original when the link names the original', () => {
+  window.history.replaceState(null, '', '/reader?book=moby-dick&chapter=4&edition=original-en#scene=explain&sel=0.30-0.33')
+  const handoff = consumeLabReaderHandoffForPage()
+  expect(sceneHandoffForPage()).toEqual({ bookId: 'moby-dick', chapterNumber: 4, editionKey: 'original-en', action: 'explain', selection: { paragraphIndex: 0, wordIndex: 30, endParagraphIndex: 0, endWordIndex: 33 } })
+  releaseLabReaderHandoffForPage(handoff)
+  window.history.replaceState(null, '', '/reader?book=moby-dick&chapter=4&edition=web-en#scene=explain&sel=0.30-0.33')
+  const other = consumeLabReaderHandoffForPage()
+  expect(sceneHandoffForPage()).toMatchObject({ editionKey: 'modern-en' })
+  releaseLabReaderHandoffForPage(other)
+})
+
 it('carries a typed question in the hash only', () => {
   window.history.replaceState(null, '', `/reader?book=hamlet&chapter=8&edition=modern-en#scene=ask&q=${encodeURIComponent('Is Hamlet mad, or pretending?')}`)
   const handoff = consumeLabReaderHandoffForPage()
