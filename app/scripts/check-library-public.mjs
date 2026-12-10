@@ -5,7 +5,6 @@ import assert from 'node:assert/strict'
 // The Worker's book-link composition, run here against the local build.
 import { composeBookLibraryPage, prefillLibraryHero, readGeneratedBookPage } from '../src/worker/lib/bookLibraryPage.ts'
 import { markInternal } from './lib/internalTraffic.cjs'
-import { SHOW_AUTHOR_FLAP } from '../public/lab/library_2/authors.js'
 // Local runs answer /api/public-books with an empty list: readers' added books in the live
 // catalogue (QA added ~25 on 9 Oct) are not this check's fixture.
 const root=path.resolve('dist'),out=process.env.LIBRARY_OUT||'artifacts/library-public';fs.mkdirSync(out+'/book-links',{recursive:true});
@@ -270,10 +269,6 @@ async function checkBookOpening(b,engine,w,h,mobile){
 // ---- Book links: /library?book=<id> and the shared /read/<id>/ (approved 6 Oct) ----
 async function checkBookLinks(b,engine,w,h,mobile,extended){
  const LINKED='wuthering-heights',TITLE='Wuthering Heights',AUTHOR='Emily Brontë',CHAPTER_3='Chapter III',label=`${engine}-${w}x${h}`,shots=out+'/book-links';
- // The book is open: the flap names its author, or, while the author is skipped (owner ruling 10 Dec 2026,
- // SHOW_AUTHOR_FLAP in authors.js), the flap is the edition's and has come to rest open.
- const bookOpened=p=>SHOW_AUTHOR_FLAP?p.waitForFunction(a=>document.getElementById('slip-caption').textContent.includes(a),AUTHOR)
-  :p.waitForFunction(()=>{const slip=document.getElementById('book-slip');return slip.getAttribute('aria-label')==='Your edition'&&!slip.inert&&document.getElementById('slip-caption').textContent==='';});
  const library=()=>fs.readFileSync(path.join(root,'lab/library_2/index.html'),'utf8');
  // The page after its `<!--tinct:chapter-page N-->` marker in the book's packs (dist/seo/chapter-packs/{book}/*.txt).
  const chapterPage=(id,n)=>{const dir=path.join(root,'seo/chapter-packs',id),marker=`<!--tinct:chapter-page ${n}-->\n`;if(!fs.existsSync(dir))return null;
@@ -343,7 +338,7 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
   await p.locator('#book-overlay').waitFor().catch(async error=>{
    console.log('BOOK_OPEN_STALL '+JSON.stringify({where,errors,state:await p.evaluate(()=>({url:location.href,readyState:document.readyState,active:document.activeElement?.outerHTML,button:document.getElementById('read-featured')?.outerHTML,overlay:document.getElementById('book-overlay')?.outerHTML.slice(0,1000)})).catch(e=>String(e))}));
    await p.screenshot({path:`${shots}/${label}-fresh-${kind}-open-stall.png`,timeout:5000}).catch(()=>{});throw error;
-  });await bookOpened(p);
+  });await p.waitForFunction(a=>document.getElementById('slip-caption').textContent.includes(a),AUTHOR);
   await p.waitForTimeout(1600);await p.screenshot({path:`${shots}/${label}-fresh-${kind}-opened.png`});
   assert.deepEqual(errors,[],where+': no page errors');
   console.log('BOOK_LINK '+JSON.stringify({where,frames:list.length,first:list[0]}));
@@ -396,7 +391,7 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
    await p.screenshot({path:`${shots}/${label}-returning-${entry.startsWith('/read')?'read':'library'}.png`});
   }
   await p.locator('#rt-continue').click();
-  await p.locator('#book-overlay').waitFor();await bookOpened(p);
+  await p.locator('#book-overlay').waitFor();await p.waitForFunction(a=>document.getElementById('slip-caption').textContent.includes(a),AUTHOR);
   await p.waitForTimeout(1600);await p.screenshot({path:`${shots}/${label}-returning-read-opened.png`});
   // A linked book already on the desk is simply brought into focus.
   await p.evaluate(()=>sessionStorage.clear());
