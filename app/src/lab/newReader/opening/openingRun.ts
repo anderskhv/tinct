@@ -15,8 +15,8 @@
  *     carries the reader's own left half, so the last frame is the reader; the overlay leaves the frame after.
  *   - The phone: the cover grows to the whole screen, edge to edge (owner ruling 10 Dec 2026), and swings off about the
  *     left edge to −100°.
- *   - The margin reader and Compare (owner ruling 10 Dec 2026): the cover grows onto the title page's sheet and swings
- *     off about the sheet's spine the same way, onto the reader's own front matter, its bar above; no spread.
+ *   - The margin reader and Compare (owner, 10 Dec 2026): a bound stack of sheets lands on the table over the title
+ *     page's sheet, rests, and its front sheet turns over the spine with a curl, onto the reader's own front matter.
  *   - (c) settle when the reader is slow (over 1.5 s from the tap) or the cover cannot open truly; a 200 ms cross-fade
  *     with reduced motion. E-ink never gets here.
  *
@@ -26,8 +26,8 @@
 import { clothFor } from '../core/cloth'
 import {
   OPENING_EASE, OPENING_FADE_MS, OPENING_GIVE_UP_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SETTLE_MS, OPENING_SLOW_MS,
-  OPENING_SPREAD, OPENING_BOOK, openingDesktopLayout, openingFitsWindow, pageGroundStart, pageOpening, pageStart, pageSwing, roomBackground, sheetOpening,
-  spreadOpening, spreadStart, spreadSwing, type OpeningRecord, type OpeningTheme, type OpeningView, type PageOpening, type SpreadOpening,
+  OPENING_SPREAD, OPENING_STACK, OPENING_BOOK, openingDesktopLayout, openingFitsWindow, pageGroundStart, pageOpening, pageStart, pageSwing, roomBackground, sheetOpening,
+  spreadOpening, spreadStart, spreadSwing, stackAngles, stackSwing, type OpeningRecord, type OpeningTheme, type OpeningView, type PageOpening, type SpreadOpening,
 } from './openingScene'
 
 export interface OpeningReadyInfo {
@@ -171,14 +171,11 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   const H = window.innerHeight
   const view: OpeningView = W >= 900 && !window.matchMedia(options.phoneQuery).matches ? (desktopLayout(record.bookId) === 'two-page' ? 'spread' : 'sheet') : 'page'
   const slow = () => Date.now() - record.at > OPENING_SLOW_MS
-  // The margin reader and Compare settle in (c) for now: the owner asked for another motion there (10 Dec 2026: "the book
-  // lands on the table ... then the front page turns like a real turn"), designed apart (MOTION M-02a).
-  let mode: Mode = options.reduced ? 'fade' : record.motion === 'cover' && !slow() && view !== 'sheet' ? 'cover' : 'settle'
+  let mode: Mode = options.reduced ? 'fade' : record.motion === 'cover' && !slow() ? 'cover' : 'settle'
   const theme = record.theme
   const room = OPENING_ROOM[theme]
   html.setAttribute('data-nr-book-opening', view)
-  const trace: OpeningTrace = { view, mode, viewTransition: false, t0: null, ready: null, swing: null, end: null,
-    settled: view === 'sheet' && mode === 'settle' && !options.reduced ? 'the margin reader and Compare settle in (owner, 10 Dec 2026)' : null }
+  const trace: OpeningTrace = { view, mode, viewTransition: false, t0: null, ready: null, swing: null, end: null, settled: null }
   ;(window as unknown as { __tinctOpeningLast?: OpeningTrace }).__tinctOpeningLast = trace
 
   const stage = el(`position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:2147483000;overflow:hidden;contain:strict;pointer-events:auto;`, null)
@@ -303,7 +300,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
     const geo = spreadOpening(W, H, theme)
     ;({ startScene, swing } = spreadScene(geo))
   } else {
-    ;({ startScene, swing } = pageScene(view === 'sheet' ? sheetOpening(W, H) : pageOpening(W, H)))
+    ;({ startScene, swing } = view === 'sheet' ? stackScene(sheetOpening(W, H)) : pageScene(pageOpening(W, H)))
   }
 
   function frontBoard(parent: HTMLElement, geo: SpreadOpening, cloth: { top: string; bottom: string }) {
@@ -458,6 +455,130 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
       turn.finished.then(() => requestAnimationFrame(finish), () => {})
     }
     return { startScene: start, swing: (readyAt: number) => { if (hurry) finish(); else swingNow(readyAt) } }
+  }
+
+  /**
+   * The margin reader and Compare (MOTION M-02a, prototype): a bound stack of sheets comes from the shelf onto the title
+   * page's sheet, lands on the table, rests, and its front sheet turns over the spine with a curl. Under it is the
+   * reader's own front matter, already there: the room over it gives way while the stack rests, and only the stack's
+   * own parts (its loose edges, its shadow on the table, the turning sheet) go as the sheet turns.
+   */
+  function stackScene(geo: PageOpening) {
+    const { book: b, art } = geo
+    const artMiddle = `${art.x + art.w / 2}px ${art.y + art.h / 2}px`
+    const { strips: count, peak, rise } = OPENING_STACK
+    // The room over the reader (the margin room, bar and notes column included) until it is ready; the shade the
+    // turning sheet casts on the title page's sheet.
+    const paper = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;background:${room.margin};will-change:opacity;`, roomLayer)
+    const shade = el(`position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;opacity:0;will-change:opacity;`
+      + 'background:linear-gradient(90deg,rgba(20,14,6,.30),rgba(20,14,6,.12) 45%,rgba(20,14,6,.03));', bookLayer)
+    const persp = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;perspective:1500px;perspective-origin:${b.x + b.w / 2}px ${b.y + b.h / 2}px;`, bookLayer)
+    const book = el(`position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;transform-origin:0 0;transform-style:preserve-3d;will-change:transform;`, persp)
+    // Its shadow: lifted while it travels, then close on the table while it rests.
+    const lifted = el(`position:absolute;left:0;top:0;width:${b.w}px;height:${b.h}px;opacity:0;transform-origin:${artMiddle};will-change:transform,opacity;`
+      + 'box-shadow:0 14px 30px rgba(8,4,2,.22),0 34px 70px -12px rgba(8,4,2,.28);', book)
+    const resting = el(`position:absolute;left:0;top:0;width:${b.w}px;height:${b.h}px;opacity:0;will-change:opacity;`
+      + 'box-shadow:1px 2px 3px rgba(8,4,2,.16),3px 6px 14px -4px rgba(8,4,2,.18);', book)
+    // The loose sheets under the front one, joined at the spine: their edges show a little at the fore-edge and the foot.
+    const edges = el(`position:absolute;left:0;top:0;width:${b.w}px;height:${b.h}px;opacity:0;transform-origin:${artMiddle};will-change:transform,opacity;`, book)
+    for (const [dx, dy] of [[4, 3], [2, 1.5]]) {
+      el(`position:absolute;left:0;top:0;width:${b.w + dx}px;height:${b.h + dy}px;background:${room.paper};box-shadow:0 0 0 .5px rgba(32,26,19,.18);`, edges)
+    }
+    // The front sheet, flat (lift, landing, rest): the cover on its own ground, drawn down to the art at the first frame.
+    const face = (parent: HTMLElement, left: number) => {
+      const ground = el(`position:absolute;left:${-left}px;top:0;width:${b.w}px;height:${b.h}px;background:${record.ground};`, parent)
+      coverImg(`position:absolute;left:${art.x - left}px;top:${art.y}px;width:${art.w}px;height:${art.h}px;display:block;`, parent)
+      return ground
+    }
+    const flat = el(`position:absolute;left:0;top:0;width:${b.w}px;height:${b.h}px;`, book)
+    const flatGround = face(flat, 0)
+    flatGround.style.transformOrigin = artMiddle
+    flatGround.style.willChange = 'transform'
+    flatGround.dataset.nrOpeningGround = 'sheet'
+    ;(flat.lastElementChild as HTMLElement).dataset.nrOpeningArt = 'sheet'
+    // The front sheet turning: strips side by side, each a child of the one at its spine side, so that each turns on from
+    // its neighbour's angle and the sheet bends. Each strip's face is its slice of the same picture, its back the paper.
+    const sw = b.w / count
+    // Shown by visibility, never opacity: an opacity on a 3D parent would flatten the strips and lose the perspective.
+    const turnLayer = el(`position:absolute;left:0;top:0;width:${b.w}px;height:${b.h}px;visibility:hidden;transform-style:preserve-3d;`, book)
+    turnLayer.dataset.nrOpeningTurn = 'sheet'
+    const stripEls: HTMLElement[] = []
+    const shades: HTMLElement[] = []
+    const leaves: HTMLElement[] = []
+    let parent = turnLayer
+    for (let k = 0; k < count; k++) {
+      const strip = el(`position:absolute;left:${k === 0 ? 0 : sw}px;top:0;width:${sw + .6}px;height:${b.h}px;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform;`, parent)
+      strip.dataset.nrOpeningStrip = String(k)
+      const front = el(`position:absolute;inset:0;overflow:hidden;`, strip)
+      face(front, k * sw)
+      shades.push(el('position:absolute;inset:0;background:#000;opacity:0;will-change:opacity;', front))
+      const back = el(`position:absolute;inset:0;background:${room.paper};transform:rotateY(180deg);`, strip)
+      shades.push(el('position:absolute;inset:0;background:#000;opacity:0;will-change:opacity;', back))
+      leaves.push(front, back)
+      stripEls.push(strip)
+      parent = strip
+    }
+
+    // The landing: from the shelf, to 2 % large over the sheet, then down onto the table.
+    const up = `translate(${-b.w * rise / 2}px,${-b.h * rise / 2}px) scale(${1 + rise})`
+    held(book, [
+      { transform: pageStart(geo, record.rect), offset: 0, easing: OPENING_EASE.grow },
+      { transform: up, offset: peak, easing: 'cubic-bezier(.3,0,.2,1)' },
+      { transform: 'none', offset: 1 },
+    ], { duration: OPENING_STACK.lift })
+    for (const part of [flatGround, lifted, edges]) {
+      held(part, [{ transform: pageGroundStart(geo), offset: 0, easing: OPENING_EASE.grow }, { transform: 'none', offset: peak }, { transform: 'none', offset: 1 }], { duration: OPENING_STACK.lift })
+    }
+    held(lifted, [{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 1, offset: peak }, { opacity: 0 }], { duration: OPENING_STACK.lift, easing: 'ease-in-out' })
+    held(resting, [{ opacity: 0 }, { opacity: 0, offset: peak }, { opacity: 1 }], { duration: OPENING_STACK.lift, easing: 'ease-out' })
+    held(edges, [{ opacity: 0 }, { opacity: 1, offset: 0.6 }, { opacity: 1 }], { duration: OPENING_STACK.lift, easing: 'linear' })
+
+    const start = () => {
+      if (!hold) for (const animation of lift) animation.play()
+      fadeLibrary(OPENING_PAGE.roomEnd, OPENING_EASE.room)
+    }
+    const turnNow = (readyAt: number) => {
+      const now = clock()
+      const times = stackSwing(Math.max(readyAt, now))
+      trace.swing = t0 + times.start
+      trace.landsAt = times.land
+      const at = (ms: number) => Math.max(0, ms - now)
+      run(paper, [{ opacity: 1 }, { opacity: 0 }], { delay: at(times.reveal), duration: OPENING_STACK.reveal, easing: OPENING_EASE.room })
+      // The flat sheet gives way to the strips (the same picture) in one frame as the turn starts.
+      step(flat, 'opacity', '1', '0', at(times.start))
+      step(turnLayer, 'visibility', 'hidden', 'visible', at(times.start))
+      const turn = OPENING_STACK.turn
+      for (const part of [edges, resting]) run(part, [{ opacity: 1 }, { opacity: 0 }], { delay: at(times.start), duration: 240, easing: 'ease-out', fill: 'forwards' })
+      run(shade, [{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], { delay: at(times.start), duration: turn, easing: 'ease-in-out' })
+      // Each strip's angle relative to its spine-side neighbour, sampled from stackAngles. Each strip is lit by its own
+      // angle (the light from the upper left, in front): the face darkens as it turns away, the back is darkest edge-on
+      // and lightens as it comes round, so the bend shows as a run of shades along the curl.
+      const samples = 40
+      const frames: Keyframe[][] = stripEls.map(() => [])
+      const shadeFrames: Keyframe[][] = shades.map(() => [])
+      // Which side of each strip shows, by its own angle (the face up to edge-on, then the back; backface-visibility alone
+      // let the face show through on the far side), times the closing fade of the turned sheet.
+      const leafFrames: Keyframe[][] = leaves.map(() => [])
+      const closing = (t: number) => t <= 1 - OPENING_STACK.fade ? 1 : 1 - ((t - (1 - OPENING_STACK.fade)) / OPENING_STACK.fade) ** 2
+      for (let i = 0; i <= samples; i++) {
+        const t = i / samples
+        const angles = stackAngles(t)
+        angles.forEach((angle, k) => {
+          frames[k].push({ offset: t, transform: `rotateY(${(angle - (k ? angles[k - 1] : 0)).toFixed(3)}deg)` })
+          const cos = Math.cos(angle * Math.PI / 180)
+          leafFrames[2 * k].push({ offset: t, opacity: (cos >= 0 ? closing(t) : 0).toFixed(3) })
+          leafFrames[2 * k + 1].push({ offset: t, opacity: (cos < 0 ? closing(t) : 0).toFixed(3) })
+          shadeFrames[2 * k].push({ offset: t, opacity: (0.32 * (1 - Math.max(0, cos))).toFixed(3) })
+          shadeFrames[2 * k + 1].push({ offset: t, opacity: (0.26 * (1 + Math.min(0, cos))).toFixed(3) })
+        })
+      }
+      stripEls.forEach((strip, k) => run(strip, frames[k], { delay: at(times.start), duration: turn, easing: 'linear' }))
+      shades.forEach((node, k) => run(node, shadeFrames[k], { delay: at(times.start), duration: turn, easing: 'linear' }))
+      // Turned over, the sheet lies left of the spine, beyond the reader's own sheet: it goes, so only the reader remains.
+      leaves.forEach((leaf, k) => run(leaf, leafFrames[k], { delay: at(times.start), duration: turn, easing: 'linear' }))
+      run(stripEls[0], [{ opacity: 1 }, { opacity: 1 }], { delay: at(times.start), duration: turn }).finished.then(() => requestAnimationFrame(finish), () => {})
+    }
+    return { startScene: start, swing: (readyAt: number) => { if (hurry) finish(); else turnNow(readyAt) } }
   }
 
   /**

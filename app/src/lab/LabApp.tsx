@@ -9358,7 +9358,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         // The phone's bar prints the short title where the display-title table has one (DATA.md § 9; F341).
         title={showPhoneChrome ? nr.displayShortTitle(privateBook ? null : book.bookId, nrBookTitle) : nrBookTitle}
         // The printed apostrophe in a unit's title (F301: "The Drama’s Done"; DESIGN-RULES.md 9.1).
-        chapter={nr.headerChapterLabel(nrBibleLabel(nrEdgeLabel(nrHeaderChapterTitle || (nrFinding ? book.chapterTitle : '')))).replace(/(\p{L})'(\p{L})/gu, '$1\u2019$2')}
+        // On the front matter (the title page, the author block, the introduction) the bar names the section the reader is
+        // in, "Introduction", not chapter 1 behind it (owner ruling 10 Dec 2026), in every layout that shows the bar there.
+        chapter={nrFrontShown ? ui('nr.title.introduction')
+          : nr.headerChapterLabel(nrBibleLabel(nrEdgeLabel(nrHeaderChapterTitle || (nrFinding ? book.chapterTitle : '')))).replace(/(\p{L})'(\p{L})/gu, '$1\u2019$2')}
         edition={nrEdition}
         controlsLit={readerControlsVisible}
         // An AI card lights the bar, except on the phone held sideways, which reads with no bar (F027: the card open
