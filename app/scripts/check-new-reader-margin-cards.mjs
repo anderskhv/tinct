@@ -11,8 +11,8 @@
  *    Escape, a saved AI card opened from its number over it, or the page being reloaded.
  * 4. A note of the reader's lying under an open AI card steps aside: the card's × and body take the clicks.
  * 5. Contrast (WCAG AA, 4.5:1 for text under 24px) in Book, Light, White and Dark: the reader's own notes in the notes
- *    column (kind and text), the open note card, and the open AI card. The resting AI layer is pale by owner decision
- *    (DESIGN-RULES.md 2.5, 17.6) and the margin numbers are figures in the note's colour; both are reported, not judged.
+ *    column (number, kind and text), the open note card, and the open AI card. The resting AI layer is pale by owner
+ *    decision (DESIGN-RULES.md 2.5, 17.6): its numbers and lines are reported, not judged.
  *
  * Built dist served on 127.0.0.1; the AI route answers with a canned stream (nothing leaves the machine); every other
  * host stubbed; headless and muted.
@@ -213,7 +213,8 @@ const contrast = page => page.evaluate(() => {
     parts.push({ group, text: text.slice(0, 24), ratio: Math.round(ratio * 100) / 100, need: size >= 24 || (bold && size >= 18.66) ? 3 : 4.5, color: style.color, bg: `rgb(${Math.round(bg.r)}, ${Math.round(bg.g)}, ${Math.round(bg.b)})` })
   }
   for (const el of document.querySelectorAll('[data-testid="nr-margin-note"][data-kind="note"] :is(.nr-margin-note-label, .nr-margin-note-text)')) add('your note in the column', el)
-  for (const el of document.querySelectorAll('[data-testid="nr-margin-note"] [data-testid="nr-margin-number"]')) add('margin number (reported)', el)
+  for (const el of document.querySelectorAll('[data-testid="nr-margin-note"][data-kind="note"] [data-testid="nr-margin-number"]')) add('your margin number', el)
+  for (const el of document.querySelectorAll('[data-testid="nr-margin-note"][data-kind="ai"] [data-testid="nr-margin-number"]')) add('AI margin number (rule 2.5, reported)', el)
   for (const el of document.querySelectorAll('[data-testid="nr-margin-note"][data-kind="ai"]:not(.is-open) :is(.nr-margin-note-label, .nr-margin-note-text)')) add('resting AI note (rule 2.5, reported)', el)
   for (const el of document.querySelectorAll('[data-testid="nr-card"] *')) add(`open ${el.closest('[data-testid="nr-card"]').dataset.kind} card`, el)
   return parts
@@ -242,6 +243,7 @@ for (const theme of ['book', 'light', 'white', 'dark']) {
   const all = [...withNoteCard, ...withAiCard, ...resting]
   const judged = all.filter(part => !/reported/.test(part.group))
   const failing = judged.filter(part => part.ratio < part.need)
+  ok(`${theme}: the reader's own margin number was read`, resting.some(part => part.group === 'your margin number'))
   ok(`${theme}: the reader's own note is in the column`, resting.some(part => part.group === 'your note in the column' && NOTE.startsWith(part.text.replace(/…$/, '').slice(0, 20))), resting.filter(part => part.group === 'your note in the column'))
   ok(`${theme}: the open note card and the open Explain card were read`, withNoteCard.some(part => part.group === 'open note card') && withAiCard.some(part => part.group === 'open explain card'))
   ok(`${theme}: every judged text in the margin meets WCAG AA (${judged.length} read)`, failing.length === 0, failing)

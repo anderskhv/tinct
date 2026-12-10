@@ -14,6 +14,16 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
+## Update 12 — 10 December 2026 — the reader's margin numbers meet WCAG AA
+
+**What changed.** Coordinator's ruling under the owner's autonomy on the new design (readability first): the reader's own margin numbers (13px, weight 500, so not large text: 4.5:1 is the target) were 2.5–3.1:1 on the light themes. `--nr-note-mine` keeps its hue (43°) and saturation and is darker: Book and White #7c5c0d (was #a67c12; 4.57:1 on the margin room, 5.06:1 on the page, 5.54:1 on the card), Light #70540c (4.57:1 on its darker room). Dark keeps #c2bba9 (9.46:1). The token colours only the numbers (spread, notes column, the chooser), in `tokens/tokens.css`, `tokens/tokens.json` and the app copy. The AI layer's pale numbers stay as they are (rule 2.5).
+
+**The pictures.** Not redrawn. The 68 frames whose fixtures hold a note of the reader's (F018–F036, F050, F077–F116, F134–F140, F252–F255, F268, F275, F276, F296, F297, F301–F305, F316–F320, F332, F333) all pass against the build with the darker numbers: a number is an anchored part, judged by its place rather than by its pixels, or a glyph too small to move a block past the tolerance. So no picture differs from the build by more than the thresholds allow, and there was no failing region to redraw.
+
+**Assertions.** F104 asserts the darker gold on number 2. `app/scripts/check-new-reader-margin-cards.mjs` now judges the reader's own numbers in the notes column in all four themes. It failed on #a67c12 (2.82, 2.46 and 3.13:1) and passes on the new values.
+
+---
+
 ## Update 11 — 10 December 2026 — read-through fixes: the margin cards, Dark notes, sentence case
 
 **What changed.** Fixes from the production read-through (READ-THROUGH.md in progress/acceptance on the branch nr/acceptance-readthrough, PR #1037, bugs 1, 3, 12, 13, 16 and 18). No frame's picture is redrawn; the assertions below follow the build.
