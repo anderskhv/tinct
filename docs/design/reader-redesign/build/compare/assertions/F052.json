@@ -70,19 +70,19 @@
    }
   },
   {
-   "name": "the sheet",
+   "name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-sheet\"]",
    "box": {
     "x": 104,
-    "width": 984
+    "width": 936
    }
   },
   {
-   "name": "text region",
+   "name": "text region [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 286,
-    "width": 620
+    "x": 200,
+    "width": 744
    }
   },
   {
@@ -118,14 +118,14 @@
    }
   },
   {
-   "name": "the quiet line \"welcome-back\" (M-26, R-180)",
+   "name": "the quiet line \"welcome-back\" (M-26, R-180) [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-notice\"][data-notice=\"welcome-back\"]",
    "text": "welcome back · you’re where you left off on this device · create a free account",
    "attrs": {
     "aria-live": "polite"
    },
    "box": {
-    "x": 343.25,
+    "x": 348.2,
     "y": 862.5,
     "height": 21
    }

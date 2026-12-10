@@ -134,9 +134,9 @@
    "count": 0
   },
   {
-   "name": "\"ai narration · {chapter}\" on the ribbon (rule 13.1)",
+   "name": "\"ai narration · {chapter}\" on the ribbon (rule 13.1) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-label\"]",
-   "text": "ai narration · loomings",
+   "text": "AI narration · Loomings",
    "domText": "AI narration · Loomings",
    "style": {
     "font-size": "11.5px",
@@ -150,9 +150,9 @@
    }
   },
   {
-   "name": "the chapter time, elapsed / total (N-41, DATA.md § 4)",
+   "name": "the chapter time, elapsed / total (N-41, DATA.md § 4) [phone page, owner ruling 10 Dec 2026: the page holds two more lines, so page 2 and play start at \"some\"]",
    "selector": "[data-testid=\"nr-ribbon-time\"]",
-   "text": "1:49 / 14:12",
+   "text": "2:04 / 14:12",
    "style": {
     "font-size": "13px",
     "color": "token:nr-on-cloth-2",
@@ -178,7 +178,7 @@
    "count": 1
   },
   {
-   "name": "the spoken word carries the wash (rule 13.5)",
+   "name": "the spoken word carries the wash (rule 13.5) [phone page, owner ruling 10 Dec 2026: the page holds two more lines, so page 2 and play start at \"some\"]",
    "selector": "[data-testid=\"nr-audio-word\"]",
    "attrs": {
     "data-anchor-id": "audio"
@@ -186,7 +186,7 @@
    "style": {
     "background-color": "token:nr-audio-word"
    },
-   "text": "Coenties"
+   "text": "some"
   },
   {
    "name": "the fold lies on the page’s spine side (rule 7.13; owner ruling 9 Dec 2026, owner round 1)",

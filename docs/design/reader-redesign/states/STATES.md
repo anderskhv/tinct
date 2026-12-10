@@ -59,8 +59,8 @@ How each frame is compared:
 
 | `compare` | Frames |
 |---|---|
-| `pixel` | 107 |
-| `structural` | 235: F002, F005–F008, F013, F014, F017, F019–F024, F028, F029, F032–F038, F042, F044, F047–F049, F051, F055–F060, F063, F066, F067, F069–F071, F077, F078, F082–F085, F088, F091, F094, F095, F097, F098, F102, F103, F108, F112, F115, F122, F123, F129, F130, F135, F137, F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F181, F183–F191, F193–F222, F224, F225, F228–F232, F235, F238–F243, F246, F248–F252, F255–F265, F267–F273, F275, F278–F282, F284–F290, F292–F296, F298–F301, F304, F305, F307–F310, F315–F321, F323–F329, F332–F345, F347–F349 |
+| `pixel` | 106 |
+| `structural` | 236: F002, F005–F008, F013, F014, F017, F019–F024, F028, F029, F032–F038, F042, F044, F047–F049, F051, F054–F060, F063, F066, F067, F069–F071, F077, F078, F082–F085, F088, F091, F094, F095, F097, F098, F102, F103, F108, F112, F115, F122, F123, F129, F130, F135, F137, F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F181, F183–F191, F193–F222, F224, F225, F228–F232, F235, F238–F243, F246, F248–F252, F255–F265, F267–F273, F275, F278–F282, F284–F290, F292–F296, F298–F301, F304, F305, F307–F310, F315–F321, F323–F329, F332–F345, F347–F349 |
 | `manual` | 9: F001, F003, F074–F076, F100, F346, F350, F351 |
 
 The owner's sample (`owner_sample`): twelve frames per slice that the owner looks at on the committed contact sheet ([`../build/COMPARE.md`](../build/COMPARE.md) § 7).
@@ -3242,7 +3242,7 @@ Caption on the board: Phone
 <a id="f054"></a>
 ### F054 — link-sp
 
-[picture](../frames/04-returning/F054-link-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/04-returning/F054-link-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: Mid-book, the shared passage explained
 
@@ -3252,6 +3252,7 @@ Caption on the board: Mid-book, the shared passage explained
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The first-visit hint under the book while the link's Explain card shows its answer | No hint: after the first successful Ask, Explain or Simplify the hint never returns (owner ruling 16 Nov 2026, `../DECISIONS.md`); the foot shows the chapter's progress. Before an answer, on a chapter other than the book's first, the hint is the quiet line under the book (rule 5.3b) | rule 5.3b |
 | A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
 
 **Code.**
@@ -15502,7 +15503,7 @@ Caption on the board: You read elsewhere; one link back
 **Fixture.**
 
 ```json
-{"id": "F233", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 108}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "scroll", "paragraph": 0, "top": -129}, {"do": "wait", "for": "[data-testid=\"nr-ribbon-return\"]"}]}}
+{"id": "F233", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 108}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "scroll", "paragraph": 0, "top": 30}, {"do": "wait", "for": "[data-testid=\"nr-ribbon-return\"]"}]}}
 ```
 - The reader has scrolled away from the voice, towards the start of the chapter. The link "back to the voice ↓" shows 500 ms after the scroll ends (`../spec/INTERACTION.md` R-139).
 - The voice stands at the word "gone?" of paragraph 2 (`audio.at`); the step `scroll` moves the view away from it after the voice has started, and the last step waits for the link "back to the voice ↓".
@@ -15701,7 +15702,7 @@ Caption on the board: Next chapter: title read
 **Fixture.**
 
 ```json
-{"id": "F236", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 1, "duration": 544, "speed": 1, "at": {"title": true, "word": 3}}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 0, "top": 470}}}
+{"id": "F236", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 1, "duration": 544, "speed": 1, "at": {"title": true, "word": 3}}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"chapter": 2, "paragraph": 0, "top": 470}}}
 ```
 - The voice is reading the chapter title of the next chapter (first clip).
 
