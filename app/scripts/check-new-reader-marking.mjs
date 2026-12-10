@@ -318,15 +318,64 @@ for (const layout of LAYOUTS) {
   await context.close()
 }
 {
-  // The margin reader keeps its own blank-margin note (SourceMarginRail): no spread pencil there.
+  // The margin reader's blank notes column (SourceMarginRail onBlankNote): with the switch on, a click there opens S3's
+  // note card in the column on the line beside the click, a real range of that line's words (as on the spread), not
+  // production's rail card and not a point. No spread pencil there; no place written; kept over a reload.
   const context = await readerContext(browser, origin, { init: { handoff: handoffAt('moby-dick', 2, 8) } })
   const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
   await page.goto(`${origin}/reader?layout=desktop&view=margin&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
   await markingReady(page)
   await page.waitForTimeout(1500)
-  const right = await page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-text"]')].map(c => c.getBoundingClientRect()).find(r => r.width)?.right ?? 900)
-  await page.mouse.move(right + 40, 450, { steps: 3 }); await page.waitForTimeout(250)
+  await page.evaluate(() => {
+    const native = Storage.prototype.setItem
+    window.__qaPlaceWrites = 0
+    Storage.prototype.setItem = function (key, value) {
+      if (this === window.localStorage && key === 'tinct-lab-position') window.__qaPlaceWrites += 1
+      return native.call(this, key, value)
+    }
+  })
+  const placeOf = () => page.evaluate(() => { const root = document.querySelector('[data-testid="lab-root"]'); return `${root?.dataset.chapter}:${root?.dataset.place}` })
+  const geo = await page.evaluate(() => {
+    const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')]
+    const first = words.find(word => { const r = word.getBoundingClientRect(); return r.width && r.top > 380 && r.bottom < innerHeight - 200 })
+    const r = first.getClientRects()[0], mid = (r.top + r.bottom) / 2
+    const line = words.filter(word => word.dataset.paragraphIndex === first.dataset.paragraphIndex && [...word.getClientRects()].some(b => b.width && Math.abs((b.top + b.bottom) / 2 - mid) < r.height / 2))
+      .map(word => Number(word.dataset.wordIndex))
+    const sheet = (first.closest('[data-testid="nr-sheet"]') ?? first.closest('[data-testid="nr-text"]')).getBoundingClientRect()
+    return { y: mid, x: sheet.right + 120, p: Number(first.dataset.paragraphIndex), from: Math.min(...line), to: Math.max(...line) }
+  })
+  await page.mouse.move(geo.x, geo.y, { steps: 3 }); await page.waitForTimeout(250)
   ok('margin reader: no spread pencil in its margin', await page.locator('[data-testid="nr-margin-new-hint"]').count() === 0)
+  const before = await placeOf()
+  await page.mouse.click(geo.x, geo.y)
+  const card = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"].is-margin', { timeout: 5000 }).then(() => true, () => false)
+  ok('margin reader: a click in the blank margin opens S3\'s "your note" card in the notes column, the cursor in it',
+    card && await page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'nr-card-input'))
+  ok('margin reader: production\'s rail note card does not open', await page.locator('.lab-pcard-note').count() === 0)
+  await page.keyboard.type('Margin reader note')
+  await page.waitForTimeout(300)
+  await page.click('[data-testid="nr-card-minimise"]').catch(() => {})
+  await page.waitForTimeout(800)
+  let marks = await stored(page)
+  const note = marks.find(mark => mark.note === 'Margin reader note')
+  ok('margin reader: the note is a range of the clicked line\'s words, saved as the pencil saves it', !!note && marks.length === 1 && note.chapterNumber === 2
+    && note.paragraphIndex === geo.p && note.endParagraphIndex === geo.p && note.fromWord === geo.from && note.toWord === geo.to + 1 && note.toWord > note.fromWord
+    && !!note.text?.trim() && typeof note.color === 'string', { note, line: geo })
+  ok('margin reader: the note stands numbered in the notes column', await page.locator('[data-testid="nr-margin-note"][data-kind="note"]').count() === 1)
+  // A blank-margin note closed empty leaves nothing.
+  await page.mouse.click(geo.x, geo.y + 120)
+  const second = await page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 5000 }).then(() => true, () => false)
+  await page.keyboard.press('Escape'); await page.waitForTimeout(500)
+  ok('margin reader: a blank-margin note closed empty leaves nothing', second && (await stored(page)).length === 1, (await stored(page)).length)
+  const writes = await page.evaluate(() => window.__qaPlaceWrites)
+  ok('margin reader: no reading place is written and the place is unchanged', writes === 0 && await placeOf() === before, { writes, before, after: await placeOf() })
+  await page.reload({ waitUntil: 'domcontentloaded' }); await markingReady(page); await page.waitForTimeout(1500)
+  marks = await stored(page)
+  ok('margin reader: after a reload the note is still there, numbered', marks.length === 1 && marks[0].note === 'Margin reader note'
+    && await page.locator('[data-testid="nr-margin-note"][data-kind="note"]').count() === 1)
+  ok('margin reader: no page error (blank-margin note)', errors.length === 0, errors)
   await context.close()
 }
 

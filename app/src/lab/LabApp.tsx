@@ -7420,6 +7420,22 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setNrChoice(null)
     setNrNoteOpen({ id: mark.id, part: 0, created: !before.has(mark.id) })
   }
+  // Called after a neighbouring chapter is adopted (margin reader's book scroll): the newest render's paragraphs.
+  const nrMarginLineNoteRef = useRef(nrMarginLineNote)
+  nrMarginLineNoteRef.current = nrMarginLineNote
+  // The new reader's note card closed (minimise, Escape, a click in the blank margin): a note closed empty leaves
+  // nothing behind when the note made its mark (R-107; production's closePhoneCard removes only `created` marks). A
+  // highlight the reader already had stays, its note emptied.
+  const nrCloseNote = () => {
+    const open = nrNoteOpen
+    if (!open) return
+    const current = highlightsApi.allHighlights.find(item => item.id === open.id)
+    if (current && !current.note?.trim()) {
+      if (open.created) highlightsApi.remove(open.id, { undoable: false })
+      else if (current.note) highlightsApi.setNote(open.id, '')
+    }
+    setNrNoteOpen(null)
+  }
   const marginCatchUp = catchUpAvailable(book.chapters, book.chapterNumber)
   // The start actions (approved mockup, Anders 9 Nov 2026). The whole book: Primer (a Tinct book's introduction),
   // Summary (every chapter, through the catch-up timeline). The reading angle (AI settings, the field focused) is the
@@ -8543,12 +8559,29 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   const openBlankMarginNote = ({ clientY }: { clientY: number; sourceY: number }) => {
     if (desktopOpenId) { toggleMargin(desktopOpenId, desktopLiveCards.find(card => desktopCardId(card) === desktopOpenId)); return }
+    // An open note card closes first, as an open rail card does.
+    if (nrMarking && nrNoteOpen) { nrCloseNote(); return }
     const words = [...(marginHost?.querySelectorAll<HTMLElement>('[data-testid="lab-word"], [data-book-scroll-chapter] [data-testid="lab-opening-word"]') ?? [])]
     const word = words.find(word => word.getBoundingClientRect().bottom >= clientY) ?? words[words.length - 1]
     if (!word) return
     const paragraphIndex = Number(word.dataset.paragraphIndex), fromWord = Number(word.dataset.wordIndex)
     if (!Number.isFinite(paragraphIndex) || !Number.isFinite(fromWord)) return
     const owner = Number(word.closest<HTMLElement>('[data-book-scroll-chapter]')?.dataset.bookScrollChapter ?? book.chapterNumber)
+    if (nrMarking) {
+      // The new reader (owner, 10 Dec 2026): S3's note card in the notes column, on the line beside the click, made as
+      // the pencil makes it (as on the spread, NrSpreadMarginNote): a real range of that line's words, never a point.
+      // Word indexes are paragraph-local, so the line is read before a neighbouring chapter is adopted.
+      const rect = word.getClientRects()[0]
+      if (!rect) return
+      const mid = (rect.top + rect.bottom) / 2
+      const line = words.filter(item => item.dataset.paragraphIndex === word.dataset.paragraphIndex && item.closest('[data-book-scroll-chapter]') === word.closest('[data-book-scroll-chapter]')
+        && Array.from(item.getClientRects()).some(box => box.width && Math.abs((box.top + box.bottom) / 2 - mid) < rect.height / 2))
+        .map(item => Number(item.dataset.wordIndex)).filter(Number.isFinite)
+      if (!line.length) return
+      const fromLine = Math.min(...line), toLine = Math.max(...line)
+      actOnChapter(Number.isFinite(owner) ? owner : book.chapterNumber, () => nrMarginLineNoteRef.current({ paragraphIndex, fromWord: fromLine, endParagraphIndex: paragraphIndex, endWord: toLine }))
+      return
+    }
     actOnChapter(Number.isFinite(owner) ? owner : book.chapterNumber, () => blankMarginNoteAt.current(paragraphIndex, fromWord))
   }
   const marginPointerDownRef = useRef({ x: 0, y: 0, cardId: '' })
@@ -10856,16 +10889,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           madeIn={mark.editionKey && mark.editionKey !== readerEditionKey
             ? ui('nr.card.madeIn', { title: nr ? nr.nrEditionName(allBookEditions.find(edition => edition.key === mark.editionKey) ?? null, ui) : mark.editionKey }) : null}
           onChange={note => highlightsApi.setNote(mark.id, note)}
-          onClose={() => {
-            // A note closed empty leaves nothing behind when the note made its mark (R-107; production's closePhoneCard
-            // removes only `created` marks). A highlight the reader already had stays, its note emptied.
-            const current = highlightsApi.allHighlights.find(item => item.id === mark.id)
-            if (current && !current.note?.trim()) {
-              if (nrNoteOpen.created) highlightsApi.remove(mark.id, { undoable: false })
-              else if (current.note) highlightsApi.setNote(mark.id, '')
-            }
-            setNrNoteOpen(null)
-          }}
+          onClose={nrCloseNote}
           onDelete={() => { const marks = nrMarksOf(mark.id); highlightsApi.remove(mark.id); setNrNoteOpen(null); nrRemoved('note', marks) }}
           onAsk={sharedReader && !FREE_MODE ? () => {
             setNrNoteOpen(null)
