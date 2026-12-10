@@ -28,6 +28,8 @@ Frames: F002, F005, F006, F008, F013, F014, F271 (title page); F037–F053, F098
 
 **The pictures.** None redrawn in this update. The pixel frames whose pictures the rulings changed (listed in `QUESTIONS.md` Q-ACC-01) still fail on pixels until their changed regions are redrawn by update 3's method.
 
+**The run** (`progress/acceptance/`: `results.json`, `index.html` with the failing frames' pictures, `contact-sheet.jpg`; concurrency 2 on a shared 4-core machine). Before update 8: 263 pass, 79 fail, 9 manual. After: **319 pass, 23 fail, 9 manual**; every assertion of every frame passes. The 23: 21 `pixel` frames that fail on pixels only (F039, F040, F041, F043, F045, F046, F050, F052, F053, F054, F101, F223, F226, F227, F234, F237, F245, F247, F266, F302, F303) and two whose fixture steps stop (F233, F236). F093 failed once under load (its streamed answer cut short) and passed alone, twice.
+
 ---
 
 ## Update 7 — 10 December 2026 — owner rulings on the phone: the bar, the landing, more lines per page
