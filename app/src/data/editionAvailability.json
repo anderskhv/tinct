@@ -1,11 +1,9 @@
 {
   "version": 1,
-  "date": "2026-11-18",
+  "date": "2026-12-09",
   "wholeBooks": [
     "discourse-on-inequality",
-    "second-treatise",
-    "social-contract",
-    "symposium"
+    "social-contract"
   ],
   "editions": {
     "discourse-on-inequality/modern-da": {
@@ -24,14 +22,6 @@
       "reason": "Rights: the live English text is G. D. H. Cole's 1913 translation (Cole d. 1959); a public-domain replacement is being built.",
       "sha256": "78356e4ffdf62ec28c056fe871521967da428d31fafe694cad8b064f7019c62f"
     },
-    "second-treatise/original-en": {
-      "reason": "Held out of the library at Anders's instruction (2026-10-02 rights holds).",
-      "sha256": "efbd7cabd14ed99f98aabae7a95f48e8102db75f0b7aaae0054d0ffe4675b0d0"
-    },
-    "second-treatise/modern-en": {
-      "reason": "Held out of the library at Anders's instruction (2026-10-02 rights holds).",
-      "sha256": "f6799fa25a28d93cec6029b76e929c788c4d123d02450b517fd128c3a73e6dd2"
-    },
     "social-contract/original-en": {
       "reason": "Rights: the live English text is G. D. H. Cole's 1913 translation (Cole d. 1959); a public-domain replacement is being built.",
       "sha256": "7bf5ababb7c4dfe1cec0230d44f64960d8b447c4802b6a716b52d770a5854157"
@@ -39,20 +29,10 @@
     "social-contract/modern-en": {
       "reason": "Rights: the live English text is G. D. H. Cole's 1913 translation (Cole d. 1959); a public-domain replacement is being built.",
       "sha256": "cf7facb77bfc5bafc99cb4d7a236fd4f59d5f9ffc4554c6f063ee8daae273843"
-    },
-    "symposium/original-en": {
-      "reason": "Held out of the library at Anders's instruction (2026-10-02 rights holds).",
-      "sha256": "3521a12d5d5acd6d4ac83f53747192c5ae592f7bf5e965c9c9bff881965495a6"
-    },
-    "symposium/modern-en": {
-      "reason": "Held out of the library at Anders's instruction (2026-10-02 rights holds).",
-      "sha256": "1e970b7beb3f098095ecf1a9fc7d78a8855d75e6ffc3bba14edc69db0e05374f"
     }
   },
   "wholeBookReasons": {
     "discourse-on-inequality": "Rights: the live English text is G. D. H. Cole's 1913 translation (Cole d. 1959); a public-domain replacement is being built.",
-    "second-treatise": "Held out of the library at Anders's instruction (2026-10-02 rights holds).",
-    "social-contract": "Rights: the live English text is G. D. H. Cole's 1913 translation (Cole d. 1959); a public-domain replacement is being built.",
-    "symposium": "Held out of the library at Anders's instruction (2026-10-02 rights holds)."
+    "social-contract": "Rights: the live English text is G. D. H. Cole's 1913 translation (Cole d. 1959); a public-domain replacement is being built."
   }
 }
