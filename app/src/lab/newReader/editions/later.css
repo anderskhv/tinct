@@ -267,3 +267,7 @@
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-heading > h3 { font-size: var(--nr-menu-type-book); }
 [data-new-reader="1"] .lab .nr-c.is-phone .nr-bc-row { font-size: 15px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-bc-ch { height: 34px; line-height: 34px; font-size: 15px; }
+[data-new-reader="1"] .nr-c:not(.is-phone) .nr-bc-crumb { height: 34px; padding: 0 22px; line-height: 34px; }
+[data-new-reader="1"] .nr-c:not(.is-phone) .nr-bc-head { height: 40px; padding: 0 22px; line-height: 40px; }
+[data-new-reader="1"] .nr-c:not(.is-phone) .nr-c-lst.nr-bc-lst { top: 74px; }
+[data-new-reader="1"] .nr-c:not(.is-phone) .nr-c-lst.nr-bc-lst.has-head { top: 114px; }
