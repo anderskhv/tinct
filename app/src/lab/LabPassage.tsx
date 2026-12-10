@@ -693,7 +693,10 @@ export function LabPassage({
   // role) paint the same ranges, so the passage's words are not scanned again.
   const marksKey = useMemo(() => highlightsKey(highlights), [highlights])
   const compareMarksKey = useMemo(() => highlightsKey(compareHighlights), [compareHighlights])
-  useTextRangeHighlights(articleRef, layoutKey, [paragraphs, compareParagraphs, readingPage, marksKey, compareMarksKey, selectionPaintKey, appliedSelection, nrOpenMark, !!nrMarking], appliedSelection)
+  // New reader: which marks are notes (drawn with an underline, not the marker) also decides the paint. A note added
+  // to a mark (the pencil) or the marking module arriving after the first page changes it, with the same ranges.
+  const nrNotesKey = nrMarking ? highlights.map(mark => nrMarking.markSignature(mark, nrOpenMark)).join(',') : ''
+  useTextRangeHighlights(articleRef, layoutKey, [paragraphs, compareParagraphs, readingPage, marksKey, compareMarksKey, selectionPaintKey, appliedSelection, nrOpenMark, !!nrMarking, nrNotesKey], appliedSelection)
   // New reader: a selection the system made (a touch screen's own handles, assistive technology) opens the same bar
   // as the reader's own drag (INTERACTION.md R-088). Production's drag is still in hand when this runs (dragRef).
   const nativeSelectRef = useRef<(() => void) | null>(null)
