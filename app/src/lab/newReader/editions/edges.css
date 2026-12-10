@@ -132,7 +132,9 @@
   left: 26px;
   right: 26px;
   top: calc(var(--nr-safe-top) + var(--nr-phone-top));
-  height: calc(100vh - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom));
+  /* Never taller than the page it stands on (the page wrap: whole lines plus 24 px), which at the largest type is
+     shorter than the window's room (COMPARE.md § 9). */
+  height: min(calc(100vh - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom)), calc(var(--nr-phone-block) + 24px));
 }
 /* The margin reader: the sheet's measure under the bar (design silent; the one-page pattern, README § 5 step 4). */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-load-error {

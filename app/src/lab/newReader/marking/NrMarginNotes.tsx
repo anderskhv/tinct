@@ -122,7 +122,9 @@ export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = f
     return () => cancelAnimationFrame(frame)
   })
   return (
-    <div className="nr-margin-notes" data-testid="nr-margin-notes">
+    // The column moves with the text: a note at the window's edge is cut there as its line is (F018 draws note 5 cut at
+    // the foot), so its clipping is designed (COMPARE.md § 9, data-audit).
+    <div className="nr-margin-notes" data-testid="nr-margin-notes" data-audit="clip-ok">
       {items.map(item => {
         const at = placed.get(item.id)
         // A note outside the window is not compared (it has no place a picture could show), nor a new AI card's line
