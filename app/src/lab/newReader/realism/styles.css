@@ -7,9 +7,17 @@
    Mock-up and reasons: the owner-round review folder item1-realism-r31 (README.md, css/final-ii-plus-r31.css,
    css/final-i-plus-r31.css).
 
-   This file and the SVG files beside it alone draw the look; they can be replaced as a whole. The SVGs (leaf edges,
-   the tail's taper, the board's weave) are separate files, fetched only when a spread is drawn, never inlined into the
-   stylesheet (vite.config.ts keeps them out of the inline limit). What this file relies on from the rest of the reader:
+   The board is real book cloth (owner, 10 Dec 2026: "make the backside of the book look photorealistic"; candidate A
+   of three): board-cloth.webp is a seamless photo of linen-finish book cloth (made from an xAI image of real cloth),
+   neutral grey (mean 128), 300 px at 2x drawn at 150 px, so a thread is about 2 CSS px. It is overlay-blended over
+   the book's cloth gradient: on the dark cloths that scales the colour up and down by the weave, so every book keeps
+   its own cloth colour on average. Around it, the cloth rounds over the board's edge (lit top and left, turning away
+   right and at the foot), the two turn-ins overlap at each corner in a faint diagonal ridge, and the board meets the
+   table in a soft contact shadow.
+
+   This file and the SVG and WebP files beside it alone draw the look; they can be replaced as a whole. Those files
+   (leaf edges, the tail's taper, the board's cloth) are separate files, fetched only when a spread is drawn, never
+   inlined into the stylesheet (vite.config.ts keeps them out of the inline limit). What this file relies on from the rest of the reader:
    - .nr-book carries --nr-book-progress (0…1, how far into the book the reader is; NrSpreadBook, from the book's
      page estimate, in steps of 1/26 so the board changes size at most 26 times in a book).
    - .nr-book is a stacking context (z-index 0): the board (z -2) and the tail (z -1) lie under the block and pages.
@@ -19,17 +27,17 @@
    - .lab[data-nr-leaf="left|right"] on the phone says which hand the page is: the fold lies on its spine side.
    - --nr-board-ribbon (audio/styles.css): while the audio ribbon lies along the spread's foot, how far under the pages
      the board reaches to hold it.
-   - .lab[data-nr-settled="true"] (LabApp): set one frame after the reader is first ready, and kept. The SVG
-     drawings (the leaves at the fore-edges and tail, the tail's taper, the board's weave with its fine warp and weft)
-     and the two deep, soft table shadows wait for it, so they add no raster or main-thread work before the reader is
-     ready (TESTS.md V3; measured as CPU time to the ready mark, the warp and weft alone cost about 0.12 s of raster). Until then the stacks, tail and board show their plain gradients and the book its contact shadows; the deep
-     shadows then fade in (.nr-book::after).
+   - .lab[data-nr-settled="true"] (LabApp): set one frame after the reader is first ready, and kept. The drawings
+     (the leaves at the fore-edges and tail, the tail's taper, the board's cloth photo) and the two deep, soft table
+     shadows wait for it, so they add no request, raster or main-thread work before the reader is ready (TESTS.md V3;
+     measured as CPU time to the ready mark). Until then the stacks, tail and board show their plain gradients and the
+     book its contact shadows; the deep shadows then fade in (.nr-book::after).
    Names in the mock-up → here: --fb-p → --nr-book-progress; --fb-tl/--fb-tr/--fb-tb → --nr-stack-read/-to-come/-tail;
    --fb-sq → --nr-board-square; --fb-paper-edge(-2, -3) → --nr-stack-edge(-2, -3); --fb-sh/--fb-k → --nr-fold-rgb/
    --nr-fold-k; --fb-warm/--fb-lift → --nr-fold-warm/--nr-fold-lift; --fb-table/--fb-tk → --nr-table-rgb/--nr-table-k;
    --fb-phone-fold → --nr-phone-fold.
 
-   Cost: gradients, borders, box-shadows, a few small SVG files and pseudo-elements on the furniture behind the text;
+   Cost: gradients, borders, box-shadows, a few small SVG files, one 18 KB WebP and pseudo-elements on the furniture behind the text;
    the board and the deep shadows are their own compositing layer, the paper and the text are not (below).
    The text layer gets no filter, transform, opacity or background, and its colour is unchanged. */
 
@@ -98,8 +106,9 @@
 
 /* ── Book, Light, White: the cloth board ───────────────────────────────────────────────────────────────────────── */
 
-/* The board: the book's cloth, 9 px beyond the block and its stacks; a woven cloth, edge light, its front edge, a
-   contact shadow and three table shadows. */
+/* The board: the book's cloth, 9 px beyond the block and its stacks: the cloth photo over the book's colour, the
+   turn-ins at the corners, the cloth rounding over the board's edge, a soft contact shadow; and two deep table
+   shadows (below). */
 [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-cloth {
   inset: auto;
   z-index: -2;
@@ -107,17 +116,33 @@
   left: calc(-1 * (var(--nr-board-square) + var(--nr-stack-read)));
   right: calc(-1 * (var(--nr-board-square) + var(--nr-stack-to-come)));
   bottom: calc(-1 * max(var(--nr-board-square) + var(--nr-stack-tail), var(--nr-board-ribbon, 0px)));
-  border-radius: 4px;
+  border-radius: 5px;
   background:
-    linear-gradient(100deg, rgba(255,240,210,.08), rgba(255,240,210,0) 45%),
-    var(--nr-board-weave, none),
+    /* the turn-ins: where the cloth folds over the board's corner, the two turn-ins overlap in a faint diagonal ridge */
+    linear-gradient(45deg, rgba(0,0,0,0) calc(50% - 1.25px), rgba(0,0,0,.13) calc(50% - .25px), rgba(255,244,226,.07) calc(50% + .5px), rgba(0,0,0,0) calc(50% + 2px)) left top / 20px 20px no-repeat,
+    linear-gradient(135deg, rgba(0,0,0,0) calc(50% - 2px), rgba(255,244,226,.06) calc(50% - .5px), rgba(0,0,0,.14) calc(50% + .25px), rgba(0,0,0,0) calc(50% + 1.25px)) right top / 20px 20px no-repeat,
+    linear-gradient(135deg, rgba(0,0,0,0) calc(50% - 1.25px), rgba(0,0,0,.13) calc(50% - .25px), rgba(255,244,226,.06) calc(50% + .5px), rgba(0,0,0,0) calc(50% + 2px)) left bottom / 20px 20px no-repeat,
+    linear-gradient(45deg, rgba(0,0,0,0) calc(50% - 2px), rgba(255,244,226,.05) calc(50% - .5px), rgba(0,0,0,.15) calc(50% + .25px), rgba(0,0,0,0) calc(50% + 1.25px)) right bottom / 20px 20px no-repeat,
+    /* the lamp's sheen from the upper left */
+    linear-gradient(100deg, rgba(255,240,210,.07), rgba(255,240,210,0) 45%),
+    /* the cloth photo, once the reader is ready, overlay-blended over the book's colour */
+    var(--nr-board-cloth, none) 0 0 / 150px 150px,
     linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
+  background-blend-mode: normal, normal, normal, normal, normal, overlay, normal;
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.16), inset 1px 0 0 rgba(255,255,255,.07),
-    inset -1px 0 0 rgba(0,0,0,.22), inset 0 -1px 0 rgba(0,0,0,.3), inset 0 2px 3px -1px rgba(255,255,255,.07),
-    0 1.5px 0 color-mix(in oklab, var(--nr-cloth-bottom) 70%, #000),
-    0 2px 1px -.5px rgba(var(--nr-table-rgb), calc(.45 * var(--nr-table-k))),
-    1px 3px 3px rgba(var(--nr-table-rgb), calc(.30 * var(--nr-table-k)));
+    /* the board's edge, rounded where the cloth wraps it: lit on the top and left, turning away on the right and foot */
+    inset 0 1px 0 rgba(255,246,230,.13),
+    inset 0 3px 2.5px -1.5px rgba(255,246,230,.13),
+    inset 1px 0 0 rgba(255,246,230,.07),
+    inset 3px 0 2.5px -1.5px rgba(255,246,230,.07),
+    inset -1px 0 0 rgba(0,0,0,.22),
+    inset -3px 0 2.5px -1.5px rgba(0,0,0,.18),
+    inset 0 -1px 0 rgba(0,0,0,.30),
+    inset 0 -3px 3px -1.5px rgba(0,0,0,.22),
+    /* contact with the table: a thin dark line where the board meets it, softening at once */
+    0 0 0 .5px rgba(var(--nr-table-rgb), calc(.35 * var(--nr-table-k))),
+    .5px 1px 1px rgba(var(--nr-table-rgb), calc(.40 * var(--nr-table-k))),
+    1px 2.5px 3px rgba(var(--nr-table-rgb), calc(.22 * var(--nr-table-k)));
 }
 /* The board's two deep table shadows, under it, faded in once the reader is ready. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-book::after {
@@ -129,17 +154,14 @@
   left: calc(-1 * (var(--nr-board-square) + var(--nr-stack-read)));
   right: calc(-1 * (var(--nr-board-square) + var(--nr-stack-to-come)));
   bottom: calc(-1 * max(var(--nr-board-square) + var(--nr-stack-tail), var(--nr-board-ribbon, 0px)));
-  border-radius: 4px;
+  border-radius: 5px;
   box-shadow:
     4px 10px 18px -3px rgba(var(--nr-table-rgb), calc(.32 * var(--nr-table-k))),
     10px 34px 64px -14px rgba(var(--nr-table-rgb), calc(.55 * var(--nr-table-k)));
 }
-/* The weave: two crossed noise slubs (the SVG) over a fine warp and weft. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"] {
-  --nr-board-weave:
-    url('./board-weave.svg'),
-    repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 .5px, rgba(0,0,0,0) .5px 1.5px),
-    repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 .5px, rgba(0,0,0,0) .5px 1.5px);
+/* The cloth photo is fetched once the reader is ready. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) {
+  --nr-board-cloth: url('./board-cloth.webp');
 }
 /* The block stands on the board with plain corners: its shadow falls right and down. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-cloth::after {
