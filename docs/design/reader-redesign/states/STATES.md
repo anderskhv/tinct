@@ -59,8 +59,8 @@ How each frame is compared:
 
 | `compare` | Frames |
 |---|---|
-| `pixel` | 110 |
-| `structural` | 232: F002, F005–F008, F013, F014, F017, F019–F024, F028, F029, F032–F038, F042, F044, F047–F049, F051, F055–F060, F063, F066, F067, F069–F071, F077, F078, F082–F085, F088, F091, F094, F095, F097, F098, F102, F103, F108, F112, F115, F122, F123, F129, F130, F135, F137, F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F181, F183–F191, F193–F222, F224, F225, F228–F232, F235, F238–F243, F246, F248–F252, F255–F265, F267–F273, F275, F278–F282, F284–F290, F292–F296, F298–F301, F304, F305, F307, F315–F321, F323–F329, F332–F345, F347–F349 |
+| `pixel` | 107 |
+| `structural` | 235: F002, F005–F008, F013, F014, F017, F019–F024, F028, F029, F032–F038, F042, F044, F047–F049, F051, F055–F060, F063, F066, F067, F069–F071, F077, F078, F082–F085, F088, F091, F094, F095, F097, F098, F102, F103, F108, F112, F115, F122, F123, F129, F130, F135, F137, F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F181, F183–F191, F193–F222, F224, F225, F228–F232, F235, F238–F243, F246, F248–F252, F255–F265, F267–F273, F275, F278–F282, F284–F290, F292–F296, F298–F301, F304, F305, F307–F310, F315–F321, F323–F329, F332–F345, F347–F349 |
 | `manual` | 9: F001, F003, F074–F076, F100, F346, F350, F351 |
 
 The owner's sample (`owner_sample`): twelve frames per slice that the owner looks at on the committed contact sheet ([`../build/COMPARE.md`](../build/COMPARE.md) § 7).
@@ -20198,11 +20198,17 @@ Caption on the board: Smallest text
 <a id="f308"></a>
 ### F308 — kb-ask-p
 
-[picture](../frames/16-access/F308-kb-ask-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/16-access/F308-kb-ask-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Asking
 
 **Shows.** Phone with the keyboard up while asking: page dimmed, "There is magic in it." marked; the card shows "ask ×", the quoted line “There is magic in it.”, and the field with "What magic does he me" and the microphone, talk and send buttons; the keyboard below.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's keyboard drawn under the sheet | The keyboard is the phone's own, which no web page draws and the state page cannot show (the sheet stands at the foot of the window). The three frames are compared `structural`: their checks judge the sheet, its corners and its parts | `../README.md` § 4 (production stands) |
 
 **Code.**
 - app/src/lab/labChrome.ts:309-312, :453, :488, :549-629 (visible viewport from `window.visualViewport`; sheets sit on the keyboard)
@@ -20248,7 +20254,7 @@ Caption on the board: Asking
 <a id="f309"></a>
 ### F309 — kb-chat-p
 
-[picture](../frames/16-access/F309-kb-chat-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel · owner's sample
+[picture](../frames/16-access/F309-kb-chat-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural · owner's sample
 
 Caption on the board: Chat
 
@@ -20258,6 +20264,7 @@ Caption on the board: Chat
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's keyboard drawn under the sheet | The keyboard is the phone's own, which no web page draws and the state page cannot show (the sheet stands at the foot of the window). The three frames are compared `structural`: their checks judge the sheet, its corners and its parts | `../README.md` § 4 (production stands) |
 | Phone chat sheet label in italic 16px | Small caps 14px with the 1px rule under it; top radius 22px, 14px only while the sheet sits on the keyboard | rule 2.3 |
 
 **Code.**
@@ -20304,11 +20311,17 @@ Caption on the board: Chat
 <a id="f310"></a>
 ### F310 — kb-note-p
 
-[picture](../frames/16-access/F310-kb-note-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/16-access/F310-kb-note-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: A note
 
 **Shows.** Phone with the keyboard up while writing a note: card "your note ×", the quoted line “There is magic in it.”, the note text "The sea as a spell" with the caret on an underline; the keyboard below.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's keyboard drawn under the sheet | The keyboard is the phone's own, which no web page draws and the state page cannot show (the sheet stands at the foot of the window). The three frames are compared `structural`: their checks judge the sheet, its corners and its parts | `../README.md` § 4 (production stands) |
 
 **Code.**
 - app/src/lab/labChrome.ts:309-312, :453, :488, :549-629 (visible viewport from `window.visualViewport`; sheets sit on the keyboard)

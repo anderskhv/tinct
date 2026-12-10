@@ -51652,7 +51652,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "kb-ask-p",
    "caption": "Asking",
    "section": "access",
@@ -51753,6 +51753,13 @@
    "fixture_notes": [
     "The steps open the ask card on \"There is magic in it.\" and type \"What magic does he me\" without sending.",
     "The on-screen keyboard is part of the picture, not of the page: compare only the area above it (set `viewport.clip` to the top 500 px once built)."
+   ],
+   "errata": [
+    {
+     "shows": "The phone's keyboard drawn under the sheet",
+     "build": "The keyboard is the phone's own, which no web page draws and the state page cannot show (the sheet stands at the foot of the window). The three frames are compared `structural`: their checks judge the sheet, its corners and its parts",
+     "rule": "`../README.md` § 4 (production stands)"
+    }
    ]
   },
   {
@@ -51761,7 +51768,7 @@
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "kb-chat-p",
    "caption": "Chat",
    "section": "access",
@@ -51868,6 +51875,11 @@
    ],
    "errata": [
     {
+     "shows": "The phone's keyboard drawn under the sheet",
+     "build": "The keyboard is the phone's own, which no web page draws and the state page cannot show (the sheet stands at the foot of the window). The three frames are compared `structural`: their checks judge the sheet, its corners and its parts",
+     "rule": "`../README.md` § 4 (production stands)"
+    },
+    {
      "shows": "Phone chat sheet label in italic 16px",
      "build": "Small caps 14px with the 1px rule under it; top radius 22px, 14px only while the sheet sits on the keyboard",
      "rule": "rule 2.3"
@@ -51879,7 +51891,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "kb-note-p",
    "caption": "A note",
    "section": "access",
@@ -51976,6 +51988,13 @@
    "fixture_notes": [
     "Open the note card: select the words, click the note icon in the bar and type the note.",
     "The on-screen keyboard is part of the picture, not of the page: compare only the area above it (set `viewport.clip` to the top 500 px once built)."
+   ],
+   "errata": [
+    {
+     "shows": "The phone's keyboard drawn under the sheet",
+     "build": "The keyboard is the phone's own, which no web page draws and the state page cannot show (the sheet stands at the foot of the window). The three frames are compared `structural`: their checks judge the sheet, its corners and its parts",
+     "rule": "`../README.md` § 4 (production stands)"
+    }
    ]
   },
   {

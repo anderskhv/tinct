@@ -26,6 +26,8 @@
   // book. The address names it as production does: /reader?userBook=<hex>.
   var OWN_HEX = { 'symposium': '5e7e0000a1b2c3d4e5f60001', 'survey-1911': '5e7e0000a1b2c3d4e5f60002', 'field-notes-2026': '5e7e0000a1b2c3d4e5f60003', 'field-notes': '5e7e0000a1b2c3d4e5f60004' }
   var OWNER = '00000000-0000-4000-8000-00000000aa01'
+  // The book's stored generation on the account (a 32-hex file id), so its owner-proven marks and cards can be read.
+  var OWN_FILE_ID = '5ea7e0000000000000000000000000a1'
 
   /** A plain PDF of `count` pages (Letter, Times 11 pt), the paragraphs set in order, each page numbered at its foot. */
   function makePdf(count, paragraphs, title) {
@@ -82,11 +84,19 @@
       var ownEdition = function (key) { return !key || key === 'text' || key === 'pages' ? 'own-en' : key }
       var storedMarks = JSON.parse(window.localStorage.getItem('tinct-lab-highlights') || '[]')
       if (storedMarks.length) {
-        var rekeyed = storedMarks.map(function (row) { return row.bookId === F.book ? Object.assign({}, row, { bookId: ownId, editionKey: ownEdition(row.editionKey) }) : row })
+        // An own book's mark ids are at least four characters (ownTextMarksSync.ts), so the fixture's `m2` is kept as `mark-m2`.
+        var rekeyed = storedMarks.map(function (row) { return row.bookId === F.book ? Object.assign({}, row, { id: String(row.id).length < 4 ? 'mark-' + row.id : row.id, bookId: ownId, editionKey: ownEdition(row.editionKey) }) : row })
         window.localStorage.setItem('tinct-lab-highlights', JSON.stringify(rekeyed))
         // The owner's backup of the book's marks, which production compares with the store before it shows them
         // (ownTextMarksSync.ts ownTextMarksBelongTo).
         window.localStorage.setItem('tinct-addbook:text-marks-local:' + OWNER + ':' + hex, JSON.stringify(rekeyed.filter(function (row) { return row.bookId === ownId })))
+        // The account's copy of this book's marks, for the book's stored generation (record.cloudId below): production
+        // shows an own book's marks only from that owner-proven store (ownTextMarksSync.ts canonical; Q-S7-36).
+        var markKeys = ['id', 'groupId', 'groupText', 'bookId', 'editionKey', 'chapterNumber', 'paragraphIndex', 'fromWord', 'endParagraphIndex', 'toWord', 'color', 'note', 'text', 'kept', 'updatedAt', 'kind', 'cardPlace']
+        var canonicalMarks = rekeyed.filter(function (row) { return row.bookId === ownId }).map(function (row) {
+          var out = {}; markKeys.forEach(function (k) { if (row[k] !== undefined) out[k] = row[k] }); return out
+        })
+        window.localStorage.setItem('tinct-addbook:text-marks-canonical:' + OWNER + ':' + hex + ':' + OWN_FILE_ID, JSON.stringify({ marks: canonicalMarks, items: [], rev: 0, dirty: false }))
       }
       var storedCards = window.localStorage.getItem('tinct:chat-history:' + F.book)
       if (storedCards) {
@@ -95,6 +105,7 @@
           return Object.assign({}, card, { bookId: ownId, card: inner, messages: (card.messages || []).map(function (message) { return Object.assign({}, message, { bookId: ownId }) }) })
         })
         window.localStorage.setItem('tinct:chat-history:' + ownId, JSON.stringify(cardList))
+        window.localStorage.setItem('tinct-addbook:text-cards-canonical:' + OWNER + ':' + hex + ':' + OWN_FILE_ID, JSON.stringify({ conversations: cardList, items: [], rev: 0, dirty: false }))
         window.localStorage.removeItem('tinct:chat-history:' + F.book)
       }
     } catch (e) { /* the marks stay where harness.js put them */ }
@@ -104,7 +115,7 @@
       history.replaceState(history.state, '', url.pathname + '?' + url.searchParams.toString() + url.hash)
     } catch (e) { /* the address stays */ }
     var pages = own.pages || 24
-    var record = { key: 'pdf:' + hex, kind: 'pdf', owner: OWNER, name: ownName + '.pdf', title: own.title, author: own.author || '', pages: pages }
+    var record = { key: 'pdf:' + hex, kind: 'pdf', owner: OWNER, name: ownName + '.pdf', title: own.title, author: own.author || '', pages: pages, cloudId: OWN_FILE_ID }
     var text = R.ownText
     if (text && Array.isArray(text.paragraphs)) {
       record.edition = { format: 'tinct-user-edition-v1', source: 'pdf', converter: 8, title: own.title, author: own.author || '', language: 'en',

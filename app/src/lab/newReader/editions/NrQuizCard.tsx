@@ -22,7 +22,7 @@ interface Result { verdict: Verdict; feedback: string; answer?: string; turns?: 
 export interface NrQuizCardParts {
   Shell: ComponentType<{ kind: 'quiz'; placement: never; label: string; mark?: boolean; anchor?: never; width?: number; onClose: () => void;
     children?: ReactNode; field?: ReactNode; busy?: boolean; account?: never }>
-  Field: ComponentType<{ value: string; onChange: (value: string) => void; onSend: (value: string) => void; onMic?: () => void; micOn?: boolean;
+  Field: ComponentType<{ value: string; onChange: (value: string) => void; onSend: (value: string) => void; onMic?: () => void; micOn?: boolean; noTalk?: boolean;
     placeholder?: string; label?: string; disabled?: boolean }>
   Wait: ComponentType<{ line?: string | null }>
 }
@@ -123,7 +123,7 @@ export function NrQuizCard({ parts, placement, anchor, account, width, onClose, 
     </p>}
   </div>
   const asking = !!questions && (status === 'ready' || writing) && at < questions.length && !done && !settled
-  const field = asking ? <Field value={draft} onChange={setDraft} onSend={submit} onMic={onMic} micOn={micOn}
+  const field = asking ? <Field value={draft} onChange={setDraft} onSend={submit} onMic={onMic} micOn={micOn} noTalk
     placeholder={t('quiz.yourAnswer')} label={t('quiz.yourAnswer')} disabled={marking} /> : undefined
   return <Shell kind="quiz" placement={placement as never} anchor={anchor as never} account={account as never} label={t('nr.end.quiz')} mark width={width}
     onClose={onClose} field={field} busy={status === 'loading' || marking}>{body}</Shell>
