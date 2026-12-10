@@ -79,6 +79,19 @@ try {
       root.style.colorScheme = theme === 'dark' ? 'dark' : 'light'
       root.style.backgroundColor = LAB_THEME_PAPER[theme]
     }
+    // The new reader's first-page bundles (named by the build in a meta tag before this script; vite.config.ts), asked for
+    // now rather than after the app bundle has run: they download beside it. Nothing with the switch off.
+    if (root.getAttribute('data-new-reader') === '1') {
+      for (const href of (document.querySelector('meta[name="tinct-new-reader-preload"]')?.getAttribute('content') || '').split(' ')) {
+        if (!/^\/assets\/[\w.-]+\.(js|css)$/.test(href)) continue
+        const link = document.createElement('link')
+        // In the CORS mode Vite's own loader uses (crossorigin on both), so its request reuses this one.
+        if (href.endsWith('.css')) { link.rel = 'preload'; link.setAttribute('as', 'style') } else link.rel = 'modulepreload'
+        link.crossOrigin = ''
+        link.href = href
+        document.head.appendChild(link)
+      }
+    }
     // The new reader's book opening, handed over by the library (newReader/opening/openingScene.ts): its script is
     // written into the page here, so it runs before the first paint. Nothing is loaded for any other reader load.
     if (root.getAttribute('data-new-reader') === '1' && !eink && read(() => sessionStorage, OPENING_RECORD_KEY)) {

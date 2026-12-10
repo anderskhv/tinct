@@ -6,7 +6,7 @@
  * stays for the app to consume) and only ever asks the browser for things
  * the app is about to ask for itself, with byte-identical URLs:
  *
- * - the opening chapter text and its patches, so the network starts while
+ * - the opening chapter text, so the network starts while
  *   the bundle downloads rather than after it has executed;
  * - the default reading face, so the first pagination is not waiting on it;
  * - the paper colour, so the page never paints a different colour first.
@@ -14,7 +14,7 @@
  * Everything here is a pure function of its inputs so the tests can compare
  * it with what the loaders really fetch. Keep imports import-free modules.
  */
-import { editionPatchesPath, editionShardManifestUrl, editionShardUrl, editionWholeUrl } from '../data/editionUrls'
+import { editionShardManifestUrl, editionShardUrl, editionWholeUrl } from '../data/editionUrls'
 import { LAB_PHONE_QUERY, isLabPhoneSurface } from './labChrome'
 
 export const READER_BOOT_HANDOFF_KEY = 'tinct:lab-reader-handoff'
@@ -138,9 +138,9 @@ export interface ReaderBootPreloadOptions {
 
 /**
  * The requests `loadLabBookSource` makes first for this handoff, most
- * urgent first. The Bible reads its chapter manifest; a chapter-sharded book
- * its manifest and patches; any other book its whole edition and patches
- * (the loader waits on patches for up to 350 ms). Which file holds a chapter
+ * urgent first. The Bible and a chapter-sharded book read their chapter
+ * manifest; any other book its whole edition. (Live text corrections are
+ * retired, 18 Nov 2026: nothing asks for patches.) Which file holds a chapter
  * is in the manifest (a pack, src/data/chapterPacks.ts), so the boot script
  * reads the manifest and then preloads that file (readerBootChapterPreloads).
  */
@@ -148,14 +148,13 @@ export function readerBootPreloads(handoff: ReaderBootHandoff, options: ReaderBo
   const { bookId, primaryEditionKey: key } = handoff
   const { version } = options
   if (bookId === READER_BOOT_BIBLE_ID) return [editionShardManifestUrl(bookId, key, version)]
-  const patches = editionPatchesPath(bookId, key)
   if (options.shardedEditionIds.includes(`${bookId}-${key}`)) {
     // A reader who switched the window off may be on the whole-book path;
     // guess nothing rather than download a book twice.
     if (options.shardWindowDisabled) return []
-    return [editionShardManifestUrl(bookId, key, version), patches]
+    return [editionShardManifestUrl(bookId, key, version)]
   }
-  return [editionWholeUrl(bookId, key, version), patches]
+  return [editionWholeUrl(bookId, key, version)]
 }
 
 /**
@@ -182,7 +181,7 @@ export function readerBootChapterPreloads(handoff: ReaderBootHandoff, manifest: 
 
 /**
  * The margin preview's text (`/reader?book=<id>&margin=1`, or the device's opt-in `tinct:margin-preview`; round 3):
- * the whole edition and its patches, as `marginPreviewLoad` reads them, started before the app bundle runs. Only
+ * the whole edition, as `marginPreviewLoad` reads it, started before the app bundle runs. Only
  * when the boot can be sure of the edition (`marginPreviewEditionKey`): the book's place on this device names it,
  * or there is none, the book's default is Modern English and no other main edition was chosen.
  * `margin=0`: none; nor the Bible (its default is not Modern English). Kept small: it runs in the reader's head script, whose size is tested.
@@ -193,7 +192,7 @@ export function readerBootMarginPreview(search: string, stored: (key: string) =>
   try {
     const place = (JSON.parse(stored('tinct-lab-position') || '{}').books || {})[bookId]
     const key = place ? place.primaryEditionKey || '' : ((primaryExceptions[bookId] && primaryExceptions[bookId] !== 'modern-en') || /"primaryEdition":"(?!modern-en")/.test(prefs || '')) ? '' : 'modern-en'
-    return ID.test(key) ? [editionWholeUrl(bookId, key, version), editionPatchesPath(bookId, key)] : []
+    return ID.test(key) ? [editionWholeUrl(bookId, key, version)] : []
   } catch {
     return []
   }

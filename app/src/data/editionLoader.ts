@@ -1,9 +1,8 @@
 import { isNativeCapacitor } from '../utils/nativePlatform'
 import type { Chapter, EditionData, EditionKey } from '../types'
-import { apiUrl } from '../utils/apiUrl'
 import { perfMark, perfMeasure } from '../utils/perf'
 import { CHAPTER_SHARDED_EDITION_IDS } from './editionShardRegistry'
-import { editionPatchesPath, editionShardManifestUrl, editionShardUrl, editionWholeUrl } from './editionUrls'
+import { editionShardManifestUrl, editionShardUrl, editionWholeUrl } from './editionUrls'
 import { chapterFileOf, chapterFromFile, isChapterManifestFormat, legacyChapterFile } from './chapterPacks'
 
 const cache = new Map<string, EditionData>()
@@ -27,7 +26,6 @@ function chapterShardOf(chapter: { paragraphs: string[]; kinds?: unknown; links?
   if (Array.isArray(chapter.figures)) shard.figures = chapter.figures as Chapter['figures']
   return shard
 }
-const PATCH_WAIT_MS = 350
 let nativeWholeEditions: Promise<Set<string>> | null = null
 async function hasNativeWholeCopy(bookId: string, editionKey: EditionKey): Promise<boolean> {
   if (!isNativeCapacitor()) return false
@@ -39,12 +37,6 @@ async function hasNativeWholeCopy(bookId: string, editionKey: EditionKey): Promi
     return new Set<string>(Array.isArray(value.wholeEditions) ? value.wholeEditions.filter((id: unknown) => typeof id === 'string') : [])
   }).catch(() => new Set<string>())
   return (await nativeWholeEditions).has(bookId + '-' + editionKey)
-}
-
-interface EditionPatch {
-  chapter_number: number
-  paragraph_index: number
-  patched_text: string
 }
 
 interface ChapterShardManifest {
@@ -106,19 +98,6 @@ function chapterShardWindowEnabled(bookId: string, editionKey: EditionKey): bool
 
 export function isEditionWindowed(data: EditionData | null | undefined): boolean {
   return data?.windowed?.complete === false
-}
-
-async function fetchEditionPatches(bookId: string, editionKey: EditionKey): Promise<EditionPatch[]> {
-  // A downloaded edition is a verified revision; do not mix live paragraph
-  // patches into its pinned text and annotation coordinates.
-  if (isNativeCapacitor()) return []
-  try {
-    const res = await fetch(apiUrl(editionPatchesPath(bookId, editionKey)))
-    if (!res.ok) return []
-    return await res.json() as EditionPatch[]
-  } catch {
-    return [] // never break reading if patches fail
-  }
 }
 
 /**
@@ -308,9 +287,6 @@ export async function loadEditionWindow(
     return loadEdition(bookId, editionKey, opts)
   }
 
-  // Patches travel beside the text. Requested only once the chapters had
-  // arrived, their bounded wait (PATCH_WAIT_MS) was added to every window load.
-  const patchesPromise = fetchEditionPatches(bookId, editionKey)
   try {
     const manifestData = await loadChapterShardManifest(bookId, editionKey, opts)
     const requested = new Set([centerChapter - 1, centerChapter, centerChapter + 1])
@@ -350,7 +326,7 @@ export async function loadEditionWindow(
       throw new Error(`Edition ${cacheKey} chapter window is malformed`)
     }
 
-    return applyEditionPatches(cacheKey, data, patchesPromise, false)
+    return data
   } catch (err) {
     if (opts.bypassCache) throw err
     console.warn(`[editionLoader] Chapter-window load failed for ${cacheKey}, falling back to whole-book JSON`, err)
@@ -415,9 +391,7 @@ async function loadEditionUncached(
   const fetchInit: RequestInit = opts.bypassCache ? { cache: 'no-store' } : {}
 
   let response: Response
-  let patches: EditionPatch[] = []
   perfMark('fetch-start')
-  const patchesPromise = fetchEditionPatches(bookId, editionKey)
   if (useChapterShards) {
     try {
       const sharded = await loadChapterShardedEdition(bookId, editionKey, opts)
@@ -425,7 +399,8 @@ async function loadEditionUncached(
       perfMeasure('fetch', 'fetch-start', 'fetch-end')
       perfMark('parse-end')
       perfMeasure('parse', 'fetch-end', 'parse-end')
-      return applyEditionPatches(cacheKey, sharded, patchesPromise, true)
+      cache.set(cacheKey, sharded)
+      return sharded
     } catch (err) {
       if (opts.bypassCache) throw err
       console.warn(`[editionLoader] Chapter-sharded load failed for ${cacheKey}, falling back to whole-book JSON`, err)
@@ -472,44 +447,7 @@ async function loadEditionUncached(
     throw new Error(`Edition ${cacheKey} is malformed: missing or empty chapters`)
   }
 
-  return applyEditionPatches(cacheKey, data, patchesPromise, true)
-}
-
-async function applyEditionPatches(
-  cacheKey: string,
-  data: EditionData,
-  patchesPromise: Promise<EditionPatch[]>,
-  updateCache: boolean,
-): Promise<EditionData> {
-  let patches: EditionPatch[] = []
-  try {
-    const patchResult = await Promise.race([
-      patchesPromise,
-      new Promise<null>(resolve => setTimeout(() => resolve(null), PATCH_WAIT_MS)),
-    ])
-    if (patchResult) patches = patchResult
-  } catch {
-    patches = []
-  }
-
-  // Apply any server-confirmed patches (with safety check)
-  for (const patch of patches) {
-    const ch = data.chapters[patch.chapter_number - 1]
-    if (ch && patch.paragraph_index < ch.paragraphs.length) {
-      const original = ch.paragraphs[patch.paragraph_index]
-      // Safety: skip patches that are less than 50% of original length
-      // These are likely truncated fragments from Claude, not full paragraphs
-      if (patch.patched_text.length >= original.length * 0.5) {
-        ch.paragraphs[patch.paragraph_index] = patch.patched_text
-      } else {
-        console.warn(`[editionLoader] Skipped truncated patch for ch${patch.chapter_number} p${patch.paragraph_index}: ${patch.patched_text.length} chars vs ${original.length} original`)
-      }
-    }
-  }
-
-  if (updateCache) {
-    cache.set(cacheKey, data)
-  }
+  cache.set(cacheKey, data)
   return data
 }
 

@@ -32,7 +32,3 @@ export function editionShardUrl(bookId: string, editionKey: string, path: string
   return `${editionShardDirectory(bookId, editionKey)}${path}${versionQuery(version)}`
 }
 
-/** Same-origin API path; native builds prefix it with their API base. */
-export function editionPatchesPath(bookId: string, editionKey: string): string {
-  return `/api/edition-patches?bookId=${encodeURIComponent(bookId)}&editionKey=${encodeURIComponent(editionKey)}`
-}
