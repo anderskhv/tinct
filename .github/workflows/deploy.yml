@@ -914,11 +914,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set +e
-          url=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=indexnow-state&per_page=20" --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .archive_download_url // empty')
+          last=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=indexnow-state&per_page=20" --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last // empty | "\(.archive_download_url) \(.workflow_run.head_sha // "")"')
+          url=${last%% *}
+          sha=${last#* }
           if [ -n "$url" ] && gh api "$url" > "$RUNNER_TEMP/indexnow-state.zip" && unzip -p "$RUNNER_TEMP/indexnow-state.zip" indexnow-state.json > "$RUNNER_TEMP/indexnow-previous.json" && node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$RUNNER_TEMP/indexnow-previous.json"; then
             echo 'Found the record of the last submission.'
+            # The pages' content hashes where that submission was made: a page changed again on the day of its
+            # <lastmod> keeps that day, so its hash is what shows the change (10 Dec 2026).
+            if echo "$sha" | grep -Eq '^[0-9a-f]{40}$' && git fetch --quiet --depth=1 origin "$sha" && git show "$sha:app/scripts/seo/sitemap-lastmod.json" > "$RUNNER_TEMP/indexnow-previous-hashes.json" && node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$RUNNER_TEMP/indexnow-previous-hashes.json"; then
+              echo "Content hashes of the last submission: $sha"
+            else
+              rm -f "$RUNNER_TEMP/indexnow-previous-hashes.json"
+              echo '::notice::IndexNow: no content hashes of the last submission, so changes are read from <lastmod> alone.'
+            fi
           else
-            rm -f "$RUNNER_TEMP/indexnow-previous.json"
+            rm -f "$RUNNER_TEMP/indexnow-previous.json" "$RUNNER_TEMP/indexnow-previous-hashes.json"
             echo '::notice::IndexNow: no record of an earlier submission, so every sitemap URL is submitted once.'
           fi
           exit 0
@@ -929,7 +939,9 @@ jobs:
         continue-on-error: true
         run: |
           tar -I zstd -xf "$RUNNER_TEMP/deployed-dist.tar.zst" --wildcards 'dist/sitemap*.xml'
-          INDEXNOW_KEY="$INDEXNOW_KEY" npm run indexnow -- --sitemap=dist/sitemap.xml --previous="$RUNNER_TEMP/indexnow-previous.json" --write-state="$RUNNER_TEMP/indexnow-state.json" | tee "$RUNNER_TEMP/indexnow.log"
+          hashes=()
+          if [ -f "$RUNNER_TEMP/indexnow-previous-hashes.json" ]; then hashes=(--previous-hashes="$RUNNER_TEMP/indexnow-previous-hashes.json"); fi
+          INDEXNOW_KEY="$INDEXNOW_KEY" npm run indexnow -- --sitemap=dist/sitemap.xml --previous="$RUNNER_TEMP/indexnow-previous.json" "${hashes[@]}" --write-state="$RUNNER_TEMP/indexnow-state.json" | tee "$RUNNER_TEMP/indexnow.log"
           status=${PIPESTATUS[0]}
           grep -E '^\[indexnow\] ([0-9]+ URL|submitted|nothing)' "$RUNNER_TEMP/indexnow.log" >> "$GITHUB_STEP_SUMMARY" || true
           exit "$status"

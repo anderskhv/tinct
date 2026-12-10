@@ -31,7 +31,7 @@ import {
 } from './scenePages'
 import { pagePassage, passageLine, passageTitleNames, type FamousPassage } from './famousPassages'
 export { bookShelfLinks, SCENE_PAGE_BOOKS } from './scenePages'
-import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, fitTitle, readingPageTitle, structureFacts, textDescription, type StructureFacts } from './bookStructure'
+import { bookPageDescription, bookPageTitle, chapterPositions, curlyQuotes, fitTitle, headingCase, readingPageTitle, structureFacts, textDescription, type StructureFacts } from './bookStructure'
 import { hreflangLinks, type DanishCounterpart } from './hreflang'
 export { besidePhrase, bookPageDescription, bookPageTitle } from './bookStructure'
 
@@ -237,6 +237,12 @@ export function chapterName(title: string, label: string): string | null {
  * ("OPERATIONS OF WAR"). `ownLabels` counts the book's own labels (ownLabelCounts).
  */
 export function chapterUnitAndHeading(title: string, label: string, ownLabels: ReadonlyMap<string, number>): { unit: string | null; heading: string | null } {
+  const { unit, heading } = editionUnitAndHeading(title, label, ownLabels)
+  // A heading set in capitals ("OPERATIONS OF WAR") is titled and headed in title case (bookStructure.ts headingCase).
+  return { unit, heading: heading && headingCase(heading) }
+}
+
+function editionUnitAndHeading(title: string, label: string, ownLabels: ReadonlyMap<string, number>): { unit: string | null; heading: string | null } {
   const name = chapterName(title, label)
   if (!name) return { unit: label, heading: null }
   const plainTitle = stripUnderscoreEmphasis(title).text.trim()
