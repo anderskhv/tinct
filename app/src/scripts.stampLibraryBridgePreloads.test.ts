@@ -1,9 +1,12 @@
 import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const require = createRequire(import.meta.url)
-const { bridgeDependencies, stampBoot, stampOpeningScript, staticImports, MARKER, OPENING_MARKER } = require('../scripts/stamp-library-bridge-preloads.cjs') as {
+const { bridgeDependencies, stampBoot, stampOpeningScript, stampNativeBooks, staticImports, MARKER, OPENING_MARKER, NATIVE_BOOKS_MARKER } = require('../scripts/stamp-library-bridge-preloads.cjs') as {
   stampOpeningScript: (app: string, assetNames: string[]) => string
+  stampNativeBooks: (catalogue: string, assetNames: string[]) => string
+  NATIVE_BOOKS_MARKER: string
   OPENING_MARKER: string
   bridgeDependencies: (read: (url: string) => string | null, entry?: string) => string[]
   stampBoot: (boot: string, deps: string[]) => string
@@ -61,5 +64,14 @@ describe('stamp-library-bridge-preloads', () => {
     expect(() => stampOpeningScript(app, ['reader-boot-995a94b800.js'])).toThrow(/found 0/)
     expect(() => stampOpeningScript(app, ['reader-opening-d895763156.js', 'reader-opening-0000000000.js'])).toThrow(/found 2/)
     expect(() => stampOpeningScript('const x=1', ['reader-opening-d895763156.js'])).toThrow(/marker/)
+  })
+  it('tells the library\'s catalogue the content-hashed native books module, which the reader\'s bundle imports too', () => {
+    const catalogue = readFileSync('public/lab/library_2/catalogue.js', 'utf8')
+    expect(catalogue).toContain(NATIVE_BOOKS_MARKER)
+    const stamped = stampNativeBooks(catalogue, ['index-AbCd1234.js', 'native-books-Xy_Z9-8a.js', 'labAuth-Dv0hYOe9.js'])
+    expect(stamped).toContain(`import("/assets/native-books-Xy_Z9-8a.js")`)
+    expect(stamped).not.toContain('/lab/native-books.js')
+    expect(() => stampNativeBooks(catalogue, ['index-AbCd1234.js'])).toThrow(/native-books/)
+    expect(() => stampNativeBooks('import("/lab/native-books.js")', ['native-books-Xy_Z9-8a.js'])).toThrow(/marker/)
   })
 })
