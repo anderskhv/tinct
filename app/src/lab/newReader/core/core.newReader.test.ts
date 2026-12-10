@@ -118,6 +118,9 @@ describe('the bar, the head and the pill (rules 9.1, 7.1a, 16.3)', () => {
     expect(headerChapterLabel(argument)).toBe('Book 17')
     expect(runningHeadName(argument)).toBe('Book 17')
     expect(headerChapterLabel('Chapter 1 — Loomings')).toBe('Chapter 1 — Loomings')
+    // A play's scene by its unit alone, as F177 draws it (Q-S7-44); other names-only units keep the whole name.
+    expect(headerChapterLabel('Act 1, Scene 1 — Elsinore. A Platform Before the Castle')).toBe('Act 1, Scene 1')
+    expect(headerChapterLabel('Epilogue — The Drama’s Done')).toBe('Epilogue — The Drama’s Done')
     expect(runningHeadName('Chapter 1 — Loomings')).toBe('Loomings')
   })
 })

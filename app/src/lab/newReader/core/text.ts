@@ -46,9 +46,14 @@ export function chapterParts(title: string): { unit: string; name: string | null
  * (STATES.md F339, F340: production's `is-long-title` threshold, LabChapterHeading.tsx). */
 export const ARGUMENT_CHARS = 64
 
-/** The unit's label for the top bar and the pill: "Book 17" alone when its name is an argument (rule 16.3). */
+/**
+ * The unit's label for the top bar and the pill: "Book 17" alone when its name is an argument (rule 16.3), and a
+ * play's scene or act by its unit alone, "Act 1, Scene 1", as F177 draws it (rule 7.1a, read as the frame reads it:
+ * Q-S7-44, 9 Dec 2026).
+ */
 export function headerChapterLabel(title: string): string {
   const parts = chapterParts(title)
+  if (parts.name && /^\s*(?:act|scene)\b/i.test(parts.unit)) return parts.unit
   return parts.name && parts.name.length > ARGUMENT_CHARS ? parts.unit : title
 }
 

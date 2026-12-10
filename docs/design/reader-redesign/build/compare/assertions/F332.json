@@ -1,0 +1,36 @@
+{
+  "frame": "F332",
+  "checks": [
+    {"name": "new reader is on", "selector": "html", "attrs": {"data-new-reader": "1"}},
+    {"name": "theme", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-theme": "book"}},
+    {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 1440, "height": 56}},
+    {"name": "back arrow", "selector": "[data-testid=\"nr-header-back\"]", "text": "←", "box": {"x": 30, "y": 16, "width": 19, "height": 24}},
+    {"name": "book title in the top bar", "selector": "[data-testid=\"nr-header-title\"]", "text": "Symposium", "box": {"x": 615.25, "y": 17, "width": 80.75, "height": 22}},
+    {"name": "chapter in the top bar", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "The Gathering ∨", "box": {"x": 719.5, "y": 17.5, "width": 88.5, "height": 21}},
+    {"name": "the sheet", "selector": "[data-testid=\"nr-sheet\"]", "box": {"x": 104, "width": 984}},
+    {"name": "text region", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 286, "width": 620}, "attrs": {"data-compare": "flow"}},
+    {"name": "chapter head [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-chapter-head\"]", "box": {"x": 286, "y": 176, "width": 620, "height": 132}},
+    {"name": "drawn initial [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-initial\"]", "box": {"x": 286, "y": 354, "width": 79, "height": 79}},
+    {"name": "margin note 1", "selector": "[data-testid=\"nr-margin-note\"][data-number=\"1\"]", "attrs": {"data-compare": "anchored"}, "anchored": {"dy": -2}, "box": {"x": 1118, "y": 486.5, "width": 300, "height": 38.75}},
+    {"name": "margin note 2", "selector": "[data-testid=\"nr-margin-note\"][data-number=\"2\"]", "attrs": {"data-compare": "anchored"}, "anchored": {"dy": -2}, "box": {"x": 1118, "y": 647.75, "width": 300, "height": 40}},
+    {"name": "no book title on the chapter head (rule 5.3a; owner ruling 9 Dec 2026 (owner round 1))", "selector": "[data-testid=\"nr-head-book\"]", "count": 0},
+    {"name": "chapter head: CHAPTER 1.", "selector": "[data-testid=\"nr-chapter-head\"]", "contains": "CHAPTER 1."},
+    {"name": "chapter head: The Gathering.", "selector": "[data-testid=\"nr-chapter-head\"]", "contains": "The Gathering."},
+    {"name": "no edition part in the header (rule 4.8)", "selector": "[data-testid=\"nr-header-edition\"]", "count": 0},
+    {"name": "the source line (N-63 \"from your pdf · {author}, {title}\")", "selector": "[data-testid=\"nr-pdf-source\"]", "text": "from your pdf · plato, symposium", "domText": "from your pdf · Plato, Symposium"},
+    {"name": "margin note 1 label", "selector": "[data-testid=\"nr-margin-note\"][data-number=\"1\"] .nr-margin-note-label", "text": "explain"},
+    {"name": "margin note 1 text", "selector": "[data-testid=\"nr-margin-note\"][data-number=\"1\"] .nr-margin-note-text", "text": "The old harbour of Athens, a few miles from the city walls."},
+    {"name": "margin note 2 label", "selector": "[data-testid=\"nr-margin-note\"][data-number=\"2\"] .nr-margin-note-label", "text": "your note", "style": {"color": "token:nr-note-mine-label"}},
+    {"name": "margin note 2 text", "selector": "[data-testid=\"nr-margin-note\"][data-number=\"2\"] .nr-margin-note-text", "text": "So the whole book is a report of a report."},
+    {"name": "no quiz at the chapter start (rule 8.5)", "selector": "[data-testid=\"lab-margin-start-quiz\"]", "count": 0},
+    {"name": "book text face and size (rule 2.1, 2.9)", "selector": "[data-testid=\"nr-text\"]", "style": {"font-family~": "EB Garamond", "font-size": "token:nr-text-margin-size"}},
+    {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
+    {"name": "the header is as high as the token says", "selector": "[data-testid=\"nr-header\"]", "style": {"height": "token:nr-header-h"}},
+    {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
+    {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"}
+  ],
+  "accept": [
+    {"rect": [96, 85, 994, 8], "reason": "rule 2.7, build/DATA.md § 2 step 3: a reader's own book takes the default cloth #3b3329 → #2d271f; the picture draws another book's cloth"},
+    {"rect": [96, 85, 9, 815], "reason": "rule 2.7, build/DATA.md § 2 step 3: a reader's own book takes the default cloth #3b3329 → #2d271f; the picture draws another book's cloth"}
+  ]
+}

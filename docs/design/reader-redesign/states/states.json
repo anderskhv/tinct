@@ -64,7 +64,7 @@
      "kind": "note",
      "anchor": "meditation and water are wedded for ever",
      "color": "gold",
-     "note": "A note on this passage.",
+     "note": "The line of the chapter.",
      "id": "m5",
      "number": 5
     }
@@ -5928,8 +5928,15 @@
      "marks": "moby-ch1-a",
      "scroll": {
       "paragraph": 0,
-      "top": -395
+      "top": -370
      },
+     "steps": [
+      {
+       "do": "scroll",
+       "paragraph": 0,
+       "top": -395
+      }
+     ],
      "header": "quiet"
     }
    },
@@ -6842,7 +6849,63 @@
        "for": "[data-testid=\"nr-card\"]"
       }
      ],
-     "marks": "moby-ch1-a",
+     "marks": [
+      {
+       "paragraph": 1,
+       "from": 18,
+       "to": 48,
+       "kind": "ai",
+       "anchor": "insular city of the Manhattoes",
+       "ai": "explain",
+       "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.",
+       "id": "m1",
+       "number": 1
+      },
+      {
+       "paragraph": 2,
+       "from": 249,
+       "to": 272,
+       "kind": "note",
+       "anchor": "fixed in ocean reveries",
+       "color": "gold",
+       "note": "Everyone ends up at the edge, staring. Still true at any beach.",
+       "id": "m2",
+       "number": 2
+      },
+      {
+       "paragraph": 2,
+       "from": 527,
+       "to": 543,
+       "kind": "ai",
+       "anchor": "lath and plaster",
+       "ai": "explain",
+       "answer": "Indoor walls: people shut in at work all week.",
+       "id": "m3",
+       "number": 3
+      },
+      {
+       "paragraph": 3,
+       "from": 504,
+       "to": 534,
+       "kind": "ai",
+       "anchor": "magnetic virtue of the needles",
+       "ai": "ask",
+       "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.",
+       "id": "m4",
+       "number": 4
+      },
+      {
+       "paragraph": 4,
+       "from": 585,
+       "to": 625,
+       "kind": "note",
+       "anchor": "meditation and water are wedded for ever",
+       "color": "gold",
+       "note": "The line of the chapter.",
+       "id": "m5",
+       "number": 5
+      }
+     ],
      "scroll": {
       "paragraph": 2,
       "top": -45
@@ -10730,7 +10793,8 @@
     },
     "state": {
      "place": {
-      "paragraph": 14
+      "paragraph": 14,
+      "word": 60
      },
      "ai": {
       "kind": "summary",
@@ -13719,7 +13783,7 @@
        "kind": "note",
        "anchor": "meditation and water are wedded for ever",
        "color": "gold",
-       "note": "A note on this passage.",
+       "note": "The line of the chapter.",
        "id": "m5",
        "number": 5
       },
@@ -13730,6 +13794,7 @@
        "kind": "ai",
        "anchor": "Narcissus",
        "ai": "explain",
+       "answer": "The youth who drowned reaching for his own reflection.",
        "id": "m6",
        "number": 6
       }
@@ -14201,10 +14266,10 @@
       },
       {
        "paragraph": 2,
-       "from": 115,
+       "from": 112,
        "to": 124,
        "kind": "note",
-       "anchor": "Whitehall",
+       "anchor": "by Whitehall",
        "color": "gold",
        "note": "Whitehall: the ferries. Still there.",
        "id": "m2",
@@ -14967,7 +15032,7 @@
        "kind": "note",
        "anchor": "meditation and water are wedded for ever",
        "color": "gold",
-       "note": "A note on this passage.",
+       "note": "The line of the chapter.",
        "id": "m4",
        "number": 4
       },
@@ -15567,7 +15632,7 @@
        "kind": "note",
        "anchor": "meditation and water are wedded for ever",
        "color": "gold",
-       "note": "A note on this passage.",
+       "note": "The line of the chapter.",
        "id": "m5",
        "number": 5
       }
@@ -20173,7 +20238,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": 101
+      "top": 101,
+      "chapter": 501
      },
      "steps": [
       {
@@ -20500,7 +20566,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": 101
+      "top": 101,
+      "chapter": 501
      },
      "steps": [
       {
@@ -20810,7 +20877,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": 101
+      "top": 101,
+      "chapter": 501
      },
      "steps": [
       {
@@ -21113,7 +21181,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": 101
+      "top": 101,
+      "chapter": 501
      },
      "steps": [
       {
@@ -21411,7 +21480,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": 101
+      "top": 101,
+      "chapter": 656
      },
      "steps": [
       {
@@ -24116,7 +24186,8 @@
      ],
      "scroll": {
       "paragraph": 0,
-      "top": 101
+      "top": 101,
+      "chapter": 501
      },
      "steps": [
       {
@@ -32062,7 +32133,7 @@
     },
     {
      "shows": "The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title)",
-     "build": "The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294)",
+     "build": "The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294), Tobit's half-title on the spread's left-hand page (N-58). F293 and F294 are compared `structural`, as F177 is: the page differs over most of the picture",
      "rule": "`../states/STATES.md` (the fixture)"
     },
     {
@@ -32732,7 +32803,8 @@
      },
      "scroll": {
       "paragraph": 0,
-      "top": -212
+      "top": -212,
+      "chapter": 4
      },
      "steps": [
       {
@@ -43271,6 +43343,10 @@
       {
        "do": "key",
        "key": "Enter"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-notice\"][data-notice=\"ai-interrupted\"]"
       }
      ],
      "pagination": {
@@ -43439,6 +43515,22 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-card\"][data-kind=\"explain\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 5000
+      },
+      {
+       "do": "wait",
+       "ms": 5000
+      },
+      {
+       "do": "wait",
+       "ms": 5000
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-notice\"][data-notice=\"kept-on-device\"]"
       }
      ],
      "marks": [
@@ -48691,7 +48783,7 @@
    "fixture": {
     "id": "F290",
     "book": "bible",
-    "chapter": 929,
+    "chapter": 930,
     "edition": "bsb-en",
     "layout": "spread",
     "theme": "book",
@@ -48710,8 +48802,18 @@
       "folio": 1286
      },
      "place": {
-      "paragraph": 3
-     }
+      "paragraph": 0
+     },
+     "steps": [
+      {
+       "do": "key",
+       "key": "ArrowLeft"
+      },
+      {
+       "do": "wait",
+       "ms": 1500
+      }
+     ]
     }
    },
    "component_state": {
@@ -48818,7 +48920,8 @@
     "state": {
      "scroll": {
       "paragraph": 1,
-      "top": 20
+      "top": 20,
+      "chapter": 1000
      }
     }
    },
@@ -49105,7 +49208,7 @@
     },
     {
      "shows": "The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title)",
-     "build": "The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294)",
+     "build": "The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294), Tobit's half-title on the spread's left-hand page (N-58). F293 and F294 are compared `structural`, as F177 is: the page differs over most of the picture",
      "rule": "`../states/STATES.md` (the fixture)"
     },
     {
@@ -49273,7 +49376,7 @@
    "errata": [
     {
      "shows": "The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title)",
-     "build": "The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294)",
+     "build": "The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294), Tobit's half-title on the spread's left-hand page (N-58). F293 and F294 are compared `structural`, as F177 is: the page differs over most of the picture",
      "rule": "`../states/STATES.md` (the fixture)"
     },
     {
@@ -49354,6 +49457,21 @@
      "text": "14% of chapter",
      "status": "production",
      "source": "app/src/i18n/readerCopy.ts:257 foot.chapterPercent"
+    },
+    {
+     "text": "Original · 1851",
+     "status": "new",
+     "note": "The owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295; DESIGN-RULES.md 15.6)."
+    },
+    {
+     "text": "Modern English",
+     "status": "new",
+     "note": "The owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295; DESIGN-RULES.md 15.6)."
+    },
+    {
+     "text": "Read both side by side",
+     "status": "new",
+     "note": "The owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295; DESIGN-RULES.md 15.6)."
     }
    ],
    "copy_rulings": [
@@ -49427,6 +49545,11 @@
      "shows": "Header \"Loomings· ORIGINAL · 1851 ∧\" with no space before the dot",
      "build": "The header of F020 with ∧ in place of ∨ while the edition panel is open: \"Moby-Dick · Chapter 1 — Loomings · original · 1851 ∧\"",
      "rule": "rule 9.1"
+    },
+    {
+     "shows": "The edition panel's rows in spaced small caps (\"original · 1851\", \"modern english · ai\"), each with \"difficulty\" and dots, in registry order, and the promise \"You stay on this paragraph.\" at the foot",
+     "build": "The owner's ruling of 9 Dec 2026 (owner round 1, item 10, mock C3): rows in sentence case, the edition read first with its check (\"Original · 1851 ✓\", \"Modern English\"), no title, no small caps, no difficulty dots, no promise line; on desktop, when the book has a Compare partner, a last line \"Read both side by side\" in the book's ink, which opens Compare",
+     "rule": "rule 15.6, 15.6a"
     },
     {
      "shows": "The right page has padding 6px 0 and a 1px bottom line while a panel is open",
@@ -49665,7 +49788,7 @@
     },
     "state": {
      "place": {
-      "page": 3
+      "page": 2
      },
      "marks": [
       {
@@ -51529,7 +51652,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "kb-ask-p",
    "caption": "Asking",
    "section": "access",
@@ -51630,6 +51753,13 @@
    "fixture_notes": [
     "The steps open the ask card on \"There is magic in it.\" and type \"What magic does he me\" without sending.",
     "The on-screen keyboard is part of the picture, not of the page: compare only the area above it (set `viewport.clip` to the top 500 px once built)."
+   ],
+   "errata": [
+    {
+     "shows": "The phone's keyboard drawn under the sheet",
+     "build": "The keyboard is the phone's own, which no web page draws and the state page cannot show (the sheet stands at the foot of the window). The three frames are compared `structural`: their checks judge the sheet, its corners and its parts",
+     "rule": "`../README.md` § 4 (production stands)"
+    }
    ]
   },
   {
@@ -51638,7 +51768,7 @@
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
    "owner_sample": true,
-   "compare": "pixel",
+   "compare": "structural",
    "name": "kb-chat-p",
    "caption": "Chat",
    "section": "access",
@@ -51745,6 +51875,11 @@
    ],
    "errata": [
     {
+     "shows": "The phone's keyboard drawn under the sheet",
+     "build": "The keyboard is the phone's own, which no web page draws and the state page cannot show (the sheet stands at the foot of the window). The three frames are compared `structural`: their checks judge the sheet, its corners and its parts",
+     "rule": "`../README.md` § 4 (production stands)"
+    },
+    {
      "shows": "Phone chat sheet label in italic 16px",
      "build": "Small caps 14px with the 1px rule under it; top radius 22px, 14px only while the sheet sits on the keyboard",
      "rule": "rule 2.3"
@@ -51756,7 +51891,7 @@
    "slice": "S7",
    "slice_name": "S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases",
    "judged_in": "S7",
-   "compare": "pixel",
+   "compare": "structural",
    "name": "kb-note-p",
    "caption": "A note",
    "section": "access",
@@ -51853,6 +51988,13 @@
    "fixture_notes": [
     "Open the note card: select the words, click the note icon in the bar and type the note.",
     "The on-screen keyboard is part of the picture, not of the page: compare only the area above it (set `viewport.clip` to the top 500 px once built)."
+   ],
+   "errata": [
+    {
+     "shows": "The phone's keyboard drawn under the sheet",
+     "build": "The keyboard is the phone's own, which no web page draws and the state page cannot show (the sheet stands at the foot of the window). The three frames are compared `structural`: their checks judge the sheet, its corners and its parts",
+     "rule": "`../README.md` § 4 (production stands)"
+    }
    ]
   },
   {
@@ -53841,6 +53983,11 @@
      "rule": "rule 5.8"
     },
     {
+     "shows": "Compare greyed for the two versions, with \"Compare isn’t available for these two versions: their paragraphs don’t line up.\" at the foot",
+     "build": "No greyed row and no reason line: since the owner's ruling of 9 Dec 2026 (owner round 1, item 11) Compare never offers a pair whose paragraphs do not line up, and a stored one falls back to None. Compare is offered for the book's partner (Q-S7-43)",
+     "rule": "rule 15.6"
+    },
+    {
      "shows": "The page dimmed behind the Advanced panel (F177) and the Appearance panel (F326)",
      "build": "Appearance, Advanced and Font do not dim the page. The frame is compared `structural`",
      "rule": "rule 9.3"
@@ -55118,6 +55265,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 4000
       }
      ],
      "open": {
@@ -55277,6 +55428,10 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 4000
       }
      ],
      "open": {

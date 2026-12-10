@@ -1,6 +1,8 @@
 node_modules
 node_modules 2
 dist
+# Vite's temporary bundled config, left behind when a dev server or build is stopped mid-start
+vite.config.ts.timestamp-*
 .env
 .env.*
 !.env.example

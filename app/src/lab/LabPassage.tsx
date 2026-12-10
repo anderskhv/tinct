@@ -1,6 +1,6 @@
 import {buildChapterSelection,type SelectionChapter,type ChapterSelectionPart} from './labChapterSelection'
 import { transcriptTurns, transcriptWordClass } from './labTranscript'
-import { lineSlice, proseRuns, sliceJoinsPrevious, sliceRunContinues } from './labPoetry'
+import { lineSlice, poetryLineKind, proseRuns, sliceJoinsPrevious, sliceRunContinues } from './labPoetry'
 import { LAB_CONTINUED_TAIL_MAX_GAP_EM, continuedTailJustifiedGap, labBareWords, labFragmentClass, labWordSpacing, measuredTailGapEm, type LabTailRect } from './labMeasureParagraph'
 import { paragraphKindClass, wordLink } from './labParagraphStyle'
 import { hyphenPlanClass, plannedBreak } from './labHyphenPlan'
@@ -164,6 +164,18 @@ interface LabPassageProps {
   plannedHyphens?: boolean
 }
 
+/**
+ * A verse number in the line. With the new reader's switch on (newReaderSeam.ts) it is named for the new reader's
+ * checks and verse 1 is not printed after the initial (NEW-BEHAVIOUR.md N-57); with it off, today's mark unchanged.
+ */
+function LabVerseMark({ text }: { text: string }) {
+  const newReader = useNewReaderSeam()
+  const shown = labVerseMarkerDisplay(text)
+  if (!newReader) return <span className="lab-verse-mark">{shown}</span>
+  return <span className={`lab-verse-mark${shown === '1' ? ' nr-verse-first' : ''}`}
+    data-testid={shown === '1' ? undefined : 'nr-verse-number'} data-verse={shown}>{shown}</span>
+}
+
 function renderWordText(text: string, emphasis = false, paragraph?: string, wordIndex = -1, hyphenAt?: number, onOpenFigure?: (figure: LabFigure) => void) {
   const figure = figureFor(text)
   if (figure) return <LabFigureView figure={figure} onOpen={onOpenFigure} />
@@ -172,7 +184,7 @@ function renderWordText(text: string, emphasis = false, paragraph?: string, word
     <>{link.lead}<a className={`lab-link${link.end ? ' is-link-end' : ''}`} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>{link.trail}</>
   ) : isLabVerseMarker(text) ? (
     // A verse number with no text after it is not drawn (labBareVerseMarkers); its word span stays, empty.
-    isBareVerseMarker(paragraph, wordIndex) ? null : <span className="lab-verse-mark">{labVerseMarkerDisplay(text)}</span>
+    isBareVerseMarker(paragraph, wordIndex) ? null : <LabVerseMark text={text} />
   ) : hyphenAt != null && hyphenAt > 0 && hyphenAt < text.length ? (
     // A planned hyphen (labHyphenPlan): drawn by CSS after the head, never in the text.
     <><span className="lab-syl">{text.slice(0, hyphenAt)}</span>{text.slice(hyphenAt)}</>
@@ -192,6 +204,8 @@ export function renderWordGroups<T extends { text: string }>(
   renderWord: (word: T, wordIndex: number, spacing: string) => ReactNode,
   lineation?: { text?: string; from: number },
   renderSpacing?: (spacing: string, wordIndex: number) => ReactNode,
+  /** The new reader only (newReaderSeam.ts): the chapter's number of the verse line starting at this word. */
+  verseLineNumber?: (start: number) => number | null,
 ): ReactNode[] {
   const rendered: Array<{ at: number; node: ReactNode }> = []
   // Verse numbers with no text: no separator, no unit with the next word (as labMeasureParagraphInto).
@@ -237,7 +251,13 @@ export function renderWordGroups<T extends { text: string }>(
   return ranges.map(([start, end], index) => {
     const items = rendered.filter(item => base + item.at >= start && base + item.at < end)
     const speakerEnd = verseSpeakerEnd(lineation?.text, start)
-    return <span className={verseLineStarts(lineation?.text) ? "lab-verse-line" : "lab-speech-run"} key={`verse-line-${index}`}>
+    const verse = verseLineStarts(lineation?.text)
+    // The new reader names each verse line and prints every tenth line's number in the margin (STATES.md F343); the
+    // number stands outside the text's flow, so lines and pages are laid out as without it.
+    const number = verse && verseLineNumber ? verseLineNumber(start) : null
+    return <span className={verse ? "lab-verse-line" : "lab-speech-run"} key={`verse-line-${index}`}
+      {...(number != null ? { 'data-testid': 'nr-verse-line', 'data-line': number } : {})}>
+      {number != null && number % 10 === 0 && <span className="nr-line-number" data-testid="nr-line-number" aria-hidden="true">{number}</span>}
       {start < speakerEnd && <span className="lab-verse-speaker">{items.filter(item => base + item.at < speakerEnd).map(item => item.node)}</span>}
       <span className="lab-verse-dialogue">{items.filter(item => base + item.at >= speakerEnd).map(item => item.node)}</span>
       {isInternalVerseBreak(lineation?.text, end) && <span className="lab-verse-break" aria-hidden="true" />}
@@ -647,11 +667,34 @@ export function LabPassage({
   // The new reader (newReaderSeam.ts) names the book's text for its checks and later slices: a column of running
   // text, one paragraph. Null with the switch off: nothing is added.
   const newReader = useNewReaderSeam()
-  const nrText = newReader ? { 'data-testid': 'nr-text', 'data-compare': 'flow' } : null
+  // The new reader numbers a poem's lines through the chapter (STATES.md F343): verse lines counted paragraph by
+  // paragraph, as production lays them out (presentationLineRanges). Null for prose and with the switch off.
+  const nrVerseStarts = useMemo(() => {
+    if (!newReader) return null
+    const starts: Array<number[] | null> = []
+    const before: number[] = []
+    let count = 0
+    for (const text of paragraphs) {
+      const ranges = verseLineStarts(text) ? presentationLineRanges(text, 0, tokenizeHearingWords(text).length) : null
+      before.push(count)
+      starts.push(ranges ? ranges.map(([start]) => start) : null)
+      count += ranges?.length ?? 0
+    }
+    return count ? { starts, before } : null
+  }, [newReader, paragraphs])
+  const nrVerseLines = nrVerseStarts ? (paragraphIndex: number, start: number): number | null => {
+    const starts = nrVerseStarts.starts[paragraphIndex]
+    if (!starts) return null
+    const index = starts.findIndex((at, k) => at <= start && (k === starts.length - 1 || starts[k + 1] > start))
+    return index < 0 ? null : nrVerseStarts.before[paragraphIndex] + index + 1
+  } : null
+  // A poem's column says so (`data-nr-line-numbers`), so its rule needs no :has() over every word of the column.
+  const nrText = newReader ? { 'data-testid': 'nr-text', 'data-compare': 'flow', ...(nrVerseStarts ? { 'data-nr-line-numbers': 'true' } : {}) } : null
   // On the phone the head stands inside the page's column, as on the spread: the column is the text block
   // (measurements.md "Phone upright", 338 × 627). The hidden measuring copies keep it above the column; neither the
   // column nor its stage starts a formatting context there (newReader/core/styles.css), so both lay out alike.
-  const headInColumn = desktopSpread || newReader?.layout === 'phone'
+  // One page in a narrow window or on a tablet upright (S7b) sets its head in the column as the spread does.
+  const headInColumn = desktopSpread || newReader?.layout === 'phone' || newReader?.pane === 'one' || newReader?.pane === 'tall'
   // The new reader's marks (newReader/marking, slice S3): a saved mark's first word on a page names the mark
   // (`nr-mark`), a note's words are drawn with its underline, and a browser selection opens the bar. Null when off.
   const nrMarking = newReader ? newReaderMarking() : null
@@ -671,12 +714,20 @@ export function LabPassage({
     for (const anchor of newReader?.aiAnchors ?? []) if (anchor.chapterNumber === chapterNumber) by.set(anchor.paragraphIndex, `${by.get(anchor.paragraphIndex) ?? ''}${anchor.id}:${anchor.fromWord};`)
     return by
   }, [newReader?.aiAnchors, chapterNumber])
+  // The saved AI card opened again: its words drawn open (a wash of the accent and the accent's underline; F027, F088,
+  // F089), first word included, and the spaces between them, so the wash runs on as an open note's does.
+  const nrOpenAi = newReader?.openAiId ? nrAiRanges.find(range => range.id === newReader.openAiId) : undefined
+  const nrInOpenAi = (paragraph: number, word: number) => !!nrOpenAi
+    && (paragraph > nrOpenAi.paragraphIndex || (paragraph === nrOpenAi.paragraphIndex && word >= nrOpenAi.fromWord))
+    && (paragraph < nrOpenAi.endParagraphIndex || (paragraph === nrOpenAi.endParagraphIndex && word < nrOpenAi.toWord))
   // The paragraphs of the mark whose card is open: they stay at full strength while the rest of the spread dims (rule 5.6).
   const nrOnMark = newReader?.openMarkId ? highlights.find(mark => mark.id === newReader.openMarkId && mark.chapterNumber === chapterNumber) : undefined
   const nrParagraph = (paragraphIndex: number, resumed: boolean) => newReader
     ? { 'data-testid': 'nr-paragraph', 'data-paragraph': paragraphIndex, 'data-chapter': chapterNumber, 'data-anchor-id': `${chapterNumber}:${paragraphIndex}`,
-      'data-nr-resumed': resumed ? 'true' : undefined,
-      'data-nr-on': nrOnMark && paragraphIndex >= nrOnMark.paragraphIndex && paragraphIndex <= nrOnMark.endParagraphIndex ? '' : undefined }
+      'data-nr-resumed': resumed ? 'true' : undefined, 'data-nr-poetry': poetryLineKind(paragraphs, paragraphIndex) ?? undefined,
+      'data-nr-number': paragraphIndex + 1,
+      'data-nr-on': (nrOnMark && paragraphIndex >= nrOnMark.paragraphIndex && paragraphIndex <= nrOnMark.endParagraphIndex)
+        || (newReader.openAiPassage ?? []).some(part => part.chapterNumber === chapterNumber && paragraphIndex >= part.paragraphIndex && paragraphIndex <= part.endParagraphIndex) ? '' : undefined }
     : null
   const [endOverflow, setEndOverflow] = useState(false)
   // Up/down turns only on a paginated single page that turns at all.
@@ -1074,6 +1125,10 @@ export function LabPassage({
     const visibleHighlights = drag.comparison ? compareHighlights : highlights
     const savedHighlight = visibleHighlights.find(mark => mark.id === drag.highlightId && mark.chapterNumber === chapterNumber)
       ?? (drag.start ? highlightAt(visibleHighlights, chapterNumber, drag.start.paragraphIndex, drag.start.wordIndex) : undefined)
+    // New reader: a saved AI card's passage opens its card on a tap, as a saved mark does (R-110; F090), so a tap on it
+    // near the page's edge does not turn the page. Never with the switch off (no new reader, no AI passages).
+    const savedAiPassage = !!nrMarking && !drag.comparison && !!drag.start
+      && (nrAiAt.has(`${drag.start.paragraphIndex}:${drag.start.wordIndex}`) || nrInAi(drag.start.paragraphIndex, drag.start.wordIndex))
     // Precedence, decided once and used by everything below: a click or tap
     // that lands in a live page-turn zone turns the page and does nothing
     // else. It must never also open a word definition — one click cannot both
@@ -1082,6 +1137,7 @@ export function LabPassage({
     // mouse click on a word anywhere on the page still defines it.
     const tap = onPageTurn
       && !savedHighlight
+      && !savedAiPassage
       && labTapTurnAllowed(turnZones, drag.pointerType)
       && !selectingRange
       && !drag.selecting
@@ -1091,7 +1147,7 @@ export function LabPassage({
       && duration <= 500
       ? labTapPageDirection(event.clientX, surfaceRect.left, surfaceRect.width)
       : null
-    if (tap == null && (drag.pointerType === 'mouse' || savedHighlight) && !drag.selecting && drag.start && onSelectRange
+    if (tap == null && (drag.pointerType === 'mouse' || savedHighlight || savedAiPassage) && !drag.selecting && drag.start && onSelectRange
       && Math.abs(deltaX) < 3 && Math.abs(deltaY) < 3) {
       const range = buildHighlightRange(drag.comparison ? compareParagraphs : paragraphs, drag.start, drag.start)
       dragRef.current = null
@@ -1208,6 +1264,7 @@ export function LabPassage({
                           data-selection-word={selecting ? activeSelecting?.lookupWord : undefined}
                           {...(nrMarking && mark ? nrMarking.wordAttributes(mark, nrOpenMark) : null)}
                           {...(nrMarking && !mark && nrAiRanges.length && nrInAi(paragraphIndex, absoluteWord) ? { 'data-nr-ai': '' } : null)}
+                          {...(nrMarking && !mark && nrInOpenAi(paragraphIndex, absoluteWord) ? { 'data-nr-ai-open': '' } : null)}
                         >
                           {spacing}
                           {newReader && inlineRole === 'current'
@@ -1227,7 +1284,13 @@ export function LabPassage({
                         </Fragment>
                       )
                     }, { text: paragraphs[paragraphIndex], from: wordBase }, (spacing, wordIndex) => {
-                      if (!spacing || wordIndex <= 0 || !markedGaps) return spacing
+                      if (!spacing || wordIndex <= 0) return spacing
+                      // The new reader: the space before a later word of a saved AI card's passage carries its underline
+                      // (and its wash while the card is open), so the line runs on between the words (F026, F088).
+                      if (nrMarking && nrAiRanges.length && nrInAi(paragraphIndex, wordBase + wordIndex) && !highlightAt(highlights, chapterNumber, paragraphIndex, wordBase + wordIndex)) {
+                        return <span data-nr-ai="" {...(nrInOpenAi(paragraphIndex, wordBase + wordIndex) ? { 'data-nr-ai-open': '' } : null)}>{spacing}</span>
+                      }
+                      if (!markedGaps) return spacing
                       const absoluteWord = wordBase + wordIndex
                       const previousWord = absoluteWord - 1
                       const mark = highlightAt(highlights, chapterNumber, paragraphIndex, absoluteWord)
@@ -1238,7 +1301,7 @@ export function LabPassage({
                       const previousSelecting = !!activeSelecting && onPrimary && wordInHighlightRange(activeSelecting, paragraphIndex, previousWord)
                       const className = labHighlightGapCssClass(color, selecting, previousColor, previousSelecting)
                       return className ? <span className={className} data-highlight-id={mark?.id}>{spacing}</span> : spacing
-                    })
+                    }, nrVerseLines ? start => nrVerseLines(paragraphIndex, start) : undefined)
     }
     // A stable line is painted again only when its signature changes: the marks on its paragraph (in order: the topmost
     // owns a word), the selection over it, the spoken word while narration paints the text, and its footnotes.
@@ -1258,7 +1321,7 @@ export function LabPassage({
       body = (lineIndex: number) => {
         const paragraphIndex = lineParagraph(lineIndex)
         const inSelection = selected && paragraphIndex >= selected.paragraphIndex && paragraphIndex <= selected.endParagraphIndex
-        const signature = `${stableLinesKey}|${lineIndex}|${paragraphIndex}|${marksIn.get(paragraphIndex) ?? ''}${nrMarking ? nrAiIn.get(paragraphIndex) ?? '' : ''}|${inSelection ? selectedKey : ''}|${spoken}|${ownChapter ? footnotesInParagraph.get(paragraphIndex) ?? '' : ''}`
+        const signature = `${stableLinesKey}|${lineIndex}|${paragraphIndex}|${marksIn.get(paragraphIndex) ?? ''}${nrMarking ? `${nrAiIn.get(paragraphIndex) ?? ''}${nrOpenAi && paragraphIndex >= nrOpenAi.paragraphIndex && paragraphIndex <= nrOpenAi.endParagraphIndex ? `open:${nrOpenAi.id}` : ''}` : ''}|${inSelection ? selectedKey : ''}|${spoken}|${ownChapter ? footnotesInParagraph.get(paragraphIndex) ?? '' : ''}`
         return <StableLine signature={signature} render={() => lineBody(lineIndex)} />
       }
     }
@@ -1472,6 +1535,8 @@ export function LabPassage({
               }
               const pieceData = (paragraphIndex: number, segment: { from: number; to: number }) => ({
                 'data-compare-paragraph': paragraphIndex, 'data-compare-from': segment.from, 'data-compare-to': segment.to,
+                // The new reader marks where each paragraph opens on the modern page too (Compare's ¶ marks, rule 16.1).
+                ...(newReader ? { 'data-nr-number': paragraphIndex + 1 } : {}),
               })
               const renderPiece = (paragraphIndex: number, segment: { from: number; to: number }, key: number | string, style?: CSSProperties) => (
                 <p key={key} className="lab-hearing-line" style={style} {...pieceData(paragraphIndex, segment)}>{pieceWords(paragraphIndex, segment)}</p>

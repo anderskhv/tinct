@@ -1,0 +1,28 @@
+{
+  "frame": "F298",
+  "checks": [
+    {"name": "new reader is on", "selector": "html", "attrs": {"data-new-reader": "1"}},
+    {"name": "theme", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-theme": "book"}},
+    {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 1440, "height": 56}},
+    {"name": "back arrow", "selector": "[data-testid=\"nr-header-back\"]", "text": "←", "box": {"x": 30, "y": 16, "width": 19, "height": 24}},
+    {"name": "book title in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-title\"]", "text": "Great Expectations", "box": {"x": 613.0, "y": 17, "width": 131.25, "height": 22}},
+    {"name": "chapter in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Chapter 1", "box": {"x": 767.5, "y": 17.5, "width": 59.75, "height": 21}},
+    {"name": "edition in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-edition\"]", "text": "Modern English ∨", "box": {"x": 1151.5, "y": 18.5, "width": 112.0, "height": 19}},
+    {"name": "the book [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-book\"]", "box": {"x": 44, "y": 65, "width": 1352, "height": 794}},
+    {"name": "left page [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-page-left\"]", "box": {"x": 44, "y": 65, "width": 676, "height": 794}},
+    {"name": "right page [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-page-right\"]", "box": {"x": 720, "y": 65, "width": 676, "height": 794}},
+    {"name": "right folio [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-folio-right\"]", "text": "1", "box": {"x": 720, "y": 811, "width": 676, "height": 17}},
+    {"name": "progress line [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-progress\"]", "text": "0% of chapter", "box": {"x": 0, "y": 880, "width": 1440, "height": 18}},
+    {"name": "the wait page stands in for the page (STATE-PAGE § 6, nr-modern-wait)", "selector": "[data-testid=\"nr-modern-wait\"]", "count": 1},
+    {"name": "label", "selector": "[data-testid=\"nr-modern-wait\"] [data-testid=\"nr-modern-wait-label\"]", "text": "modern english · ai"},
+    {"name": "the line", "selector": "[data-testid=\"nr-modern-wait\"] [data-testid=\"nr-modern-wait-title\"]", "text": "Writing this page. About 2 minutes."},
+    {"name": "progress of the writing", "selector": "[data-testid=\"nr-modern-wait\"] [data-testid=\"nr-modern-wait-count\"]", "text": "12 of 45 paragraphs in this chapter written", "style": {"color": "token:nr-meta"}},
+    {"name": "read the original", "selector": "[data-testid=\"nr-modern-original\"]", "text": "read the original meanwhile", "style": {"color": "token:nr-accent"}},
+    {"name": "the promise", "selector": "[data-testid=\"nr-modern-wait\"] [data-testid=\"nr-modern-wait-note\"]", "text": "You’ll see a note when Modern English is ready here.", "style": {"font-style": "italic"}},
+    {"name": "no notebook button (rule 9.1, 14)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
+    {"name": "the header is as high as the token says", "selector": "[data-testid=\"nr-header\"]", "style": {"height": "token:nr-header-h"}},
+    {"name": "t in the top bar, with its name (rule 17.2)", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},
+    {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"}
+  ],
+  "accept": []
+}

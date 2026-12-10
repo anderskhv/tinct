@@ -1,0 +1,260 @@
+{
+ "frame": "F276",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 599.9,
+    "y": 17,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Chapter 1 — Loomings",
+   "box": {
+    "x": 701.7,
+    "y": 17.5,
+    "width": 138.5,
+    "height": 21
+   }
+  },
+  {
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "Original · 1851 ∨",
+   "box": {
+    "x": 1159.1,
+    "y": 18.5,
+    "width": 104.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the sheet",
+   "selector": "[data-testid=\"nr-sheet\"]",
+   "box": {
+    "x": 104,
+    "width": 984
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 286,
+    "width": 620
+   }
+  },
+  {
+   "name": "margin note 2",
+   "selector": "[data-testid=\"nr-margin-note\"][data-number=\"2\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "note"
+   },
+   "anchored": {
+    "dy": -2
+   },
+   "box": {
+    "x": 1118,
+    "y": 51.25,
+    "width": 300,
+    "height": 63.25
+   },
+   "text": "2 your note Everyone ends up at the edge, staring. Still true at any beach."
+  },
+  {
+   "name": "margin note 3",
+   "selector": "[data-testid=\"nr-margin-note\"][data-number=\"3\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {
+    "dy": -2
+   },
+   "box": {
+    "x": 1118,
+    "y": 180.25,
+    "width": 300,
+    "height": 38.75
+   },
+   "text": "3 explain The stuff of indoor walls: people shut in all week."
+  },
+  {
+   "name": "margin note 4",
+   "selector": "[data-testid=\"nr-margin-note\"][data-number=\"4\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {
+    "dy": -2
+   },
+   "box": {
+    "x": 1118,
+    "y": 502.75,
+    "width": 300,
+    "height": 38.75
+   },
+   "text": "4 ask Half-joking: the ships’ compasses pulling landsmen to the shore."
+  },
+  {
+   "name": "ask card",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"]",
+   "attrs": {
+    "data-compare": "anchored"
+   },
+   "anchored": {
+    "dy": -12
+   },
+   "box": {
+    "x": 1114,
+    "y": 621.75,
+    "width": 304,
+    "height": 175
+   }
+  },
+  {
+   "name": "dot between book title and chapter",
+   "selector": "[data-testid=\"nr-header-sep\"]",
+   "text": "·"
+  },
+  {
+   "name": "Aa in the top bar",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa"
+  },
+  {
+   "name": "the t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "the word \"primer\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-primer\"]",
+   "text": "primer",
+   "domText": "Primer"
+  },
+  {
+   "name": "the word \"summary\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-summary\"]",
+   "text": "summary",
+   "domText": "Summary"
+  },
+  {
+   "name": "margin note 1",
+   "selector": "[data-testid=\"nr-margin-note\"][data-number=\"1\"]",
+   "text": "1 explain Manhattan, given an old, slightly Dutch name, as if it were a foreign island."
+  },
+  {
+   "name": "the card's paper",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"]",
+   "style": {
+    "background-color": "token:nr-card",
+    "border-top-left-radius": "token:nr-r-card",
+    "box-shadow": "token:nr-sh-card-margin"
+   }
+  },
+  {
+   "name": "card label",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-label\"]",
+   "text": "ask",
+   "style": {
+    "font-size": "token:nr-type-label-size",
+    "color": "token:nr-meta",
+    "font-family~": "EB Garamond",
+    "font-variant-caps": "small-caps"
+   },
+   "domText": "Ask"
+  },
+  {
+   "name": "close (×), production's name \"Close card\" (readerCopy card.close)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-close\"]",
+   "text": "×",
+   "attrs": {
+    "aria-label": "Close card"
+   }
+  },
+  {
+   "name": "the quoted passage",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-quote\"]",
+   "text": "“There is magic in it.”",
+   "attrs": {
+    "data-compare": "flow"
+   },
+   "style": {
+    "font-style": "italic"
+   }
+  },
+  {
+   "name": "quiet line in the card (rule 12.2)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-notice\"][data-notice=\"guest-limit\"]",
+   "text": "Create a free account to keep using AI. Your question is kept. · create one · sign in"
+  },
+  {
+   "name": "the ask field",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-input\"]",
+   "style": {
+    "border-top-color": "token:nr-field-line",
+    "background-color": "token:nr-field-fill",
+    "border-top-left-radius": "token:nr-r-field"
+   }
+  },
+  {
+   "name": "microphone, talk and send in the ask field (rule 11.10)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-input-button\"]",
+   "count": 3
+  }
+ ],
+ "accept": []
+}

@@ -1,0 +1,280 @@
+/**
+ * The Bible's contents in the new reader (DESIGN-RULES.md 10.1, 10.5; STATES.md F117–F127): one level per view
+ * (drill-in), not production's one nested tree. The levels are the edition's own sections tree, as production's
+ * contents reads it (`labContentsTree.ts`): the top (both testaments and their groups), a group (its books), a book
+ * (its chapters, each titled by its first line). A crumb line names the way down; "your place · Psalm 23 ↩" goes back
+ * to the reader's chapter. Read ticks, counts and the ochre dash come from production's finished chapters and marks.
+ *
+ * Drawn inside S2's contents panel (`panels/NrContents.tsx`), in place of its flat chapter list, for the Bible only.
+ */
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { Section } from '../../../types'
+import type { LabChapter } from '../../labSource'
+import { useReaderText } from '../../../i18n/useReaderCopy'
+import { bibleChapterLabel, bibleTitleParts } from './bible'
+
+/** The desktop chapter row: the number's column, and the room kept at the right for the place's percentage (F121). */
+const TITLE_NUMBER = 42
+const TITLE_RESERVE = 57.6
+
+/** One book of the tree: its name and chapter numbers, in reading order. */
+interface TreeBook { name: string; chapters: number[] }
+interface TreeGroup { name: string; books: TreeBook[] }
+interface TreeTestament { name: string; groups: TreeGroup[] }
+
+/** The sections tree as testaments → groups → books (a testament's books with no group stand in one unnamed group). */
+export function bibleTree(sections: readonly Section[] | undefined): TreeTestament[] {
+  return (sections ?? []).map(testament => {
+    const groups: TreeGroup[] = []
+    const loose: TreeBook[] = []
+    for (const section of testament.sections ?? []) {
+      if (section.chapters?.length) loose.push({ name: section.title, chapters: [...section.chapters] })
+      else groups.push({ name: section.title, books: (section.sections ?? []).filter(book => book.chapters?.length).map(book => ({ name: book.title, chapters: [...(book.chapters ?? [])] })) })
+    }
+    if (loose.length) groups.unshift({ name: testament.title, books: loose })
+    return { name: testament.title, groups: groups.filter(group => group.books.length) }
+  }).filter(testament => testament.groups.length)
+}
+
+/** First lines of every chapter of a translation (scripts/build-bible-first-lines.mjs), loaded once per translation. */
+const firstLines = new Map<string, Promise<Record<string, string>>>()
+export function loadBibleFirstLines(editionKey: string): Promise<Record<string, string>> {
+  let request = firstLines.get(editionKey)
+  if (!request) {
+    request = fetch(`/data/bible-first-lines/${encodeURIComponent(editionKey)}.json`)
+      .then(response => response.ok ? response.json() as Promise<Record<string, string>> : {})
+      .catch(() => ({}))
+    firstLines.set(editionKey, request)
+  }
+  return request
+}
+export function useBibleFirstLines(editionKey: string): Record<string, string> | null {
+  const [lines, setLines] = useState<{ key: string; lines: Record<string, string> } | null>(null)
+  useEffect(() => {
+    let live = true
+    void loadBibleFirstLines(editionKey).then(found => { if (live) setLines({ key: editionKey, lines: found }) })
+    return () => { live = false }
+  }, [editionKey])
+  return lines?.key === editionKey ? lines.lines : null
+}
+
+type View = { level: 'top' } | { level: 'group'; t: number; g: number } | { level: 'book'; t: number; g: number; b: number }
+
+function MarkDash() {
+  return <svg className="nr-bc-dash" viewBox="0 0 22 10" fill="none" stroke="currentColor" strokeLinecap="round" aria-hidden="true" focusable="false">
+    <path d="M2 6.5c4-1.6 9-2.4 18-3.2" strokeWidth="1.5" /><path d="M5 7.5c3-1 6-1.4 9-1.8" strokeWidth=".8" opacity=".6" />
+  </svg>
+}
+
+export interface NrBibleContentsProps {
+  phone: boolean
+  editionKey: string
+  sections: readonly Section[]
+  chapters: readonly LabChapter[]
+  current: number
+  percent: number
+  finished: ReadonlySet<number>
+  marked: ReadonlySet<number>
+  /** S2's front matter rows (Title page, Introduction), drawn at the top level. */
+  front: ReactNode
+  onSelectChapter: (chapter: number) => void
+  onWarmChapter: (chapter: number) => void
+}
+
+export function NrBibleContents(props: NrBibleContentsProps) {
+  const t = useReaderText()
+  const { phone, current, marked } = props
+  // The chapter being read is the current row, never a read one (as S2's rows).
+  const finished = useMemo(() => new Set([...props.finished].filter(number => number !== current)), [props.finished, current])
+  const tree = useMemo(() => bibleTree(props.sections), [props.sections])
+  const lines = useBibleFirstLines(props.editionKey)
+  const titles = useMemo(() => new Map(props.chapters.map(chapter => [chapter.number, chapter.title])), [props.chapters])
+  // Where the reader is: testament, group and book indexes.
+  const here = useMemo(() => {
+    for (let ti = 0; ti < tree.length; ti++) for (let gi = 0; gi < tree[ti].groups.length; gi++) {
+      const bi = tree[ti].groups[gi].books.findIndex(book => book.chapters.includes(current))
+      if (bi >= 0) return { t: ti, g: gi, b: bi }
+    }
+    return null
+  }, [tree, current])
+  const [view, setView] = useState<View>(() => here ? { level: 'book', ...here } : { level: 'top' })
+  const listRef = useRef<HTMLDivElement>(null)
+  const place = bibleChapterLabel(titles.get(current) ?? '')
+
+  const readOf = (chapters: readonly number[]) => chapters.filter(number => finished.has(number)).length
+  const isMarked = (chapters: readonly number[]) => chapters.some(number => marked.has(number))
+  const allChapters = (group: TreeGroup) => group.books.flatMap(book => book.chapters)
+  const range = (group: TreeGroup) => group.books.length > 1 ? `${group.books[0].name} – ${group.books[group.books.length - 1].name}` : group.books[0]?.name ?? ''
+  const holds = (view: { t: number; g?: number; b?: number }) => !!here && here.t === view.t && (view.g === undefined || here.g === view.g) && (view.b === undefined || here.b === view.b)
+
+  // The book's list opens with the current row sixth from the top (phone: eighth; R-203); every other view at its top.
+  useLayoutEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    // A list that fits is drawn without the fade at its foot (F118: the last group in full ink).
+    list.dataset.fits = list.scrollHeight <= list.clientHeight + 1 ? '1' : '0'
+    if (view.level !== 'book' || !holds(view)) { list.scrollTop = 0; list.dataset.top = '1'; return }
+    const book = tree[view.t].groups[view.g].books[view.b]
+    const index = book.chapters.indexOf(current)
+    const first = Math.max(0, index - (phone ? 7 : 5))
+    const row = list.querySelector<HTMLElement>(`[data-testid="nr-contents-row"][data-chapter="${book.chapters[first]}"]`)
+    list.scrollTop = row && first > 0 ? Math.max(0, row.offsetTop - 12) : 0
+    list.dataset.top = list.scrollTop > 0 ? '0' : '1'
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, tree, current, phone, lines])
+
+  // A long first line is cut at a word, "…" after it and its ✓ kept, to the room the desktop row leaves before the place's
+  // percentage (F121, F123: "…Solomon, which… ✓", "…the burden…"); the phone cuts at the letter as CSS does (F126).
+  const [cuts, setCuts] = useState<Record<string, string>>({})
+  useLayoutEffect(() => {
+    const list = listRef.current
+    if (!list || phone || view.level !== 'book') { setCuts(previous => Object.keys(previous).length ? {} : previous); return }
+    let cancelled = false
+    const run = () => {
+      const ctx = !cancelled ? document.createElement('canvas').getContext('2d') : null
+      if (!ctx) return
+      const next: Record<string, string> = {}
+      list.querySelectorAll<HTMLElement>('[data-testid="nr-contents-row"]').forEach(row => {
+        const title = row.querySelector<HTMLElement>('[data-testid="nr-contents-row-title"]')
+        const full = row.dataset.label ?? ''
+        if (!title || !full || !row.dataset.chapter) return
+        const style = getComputedStyle(title)
+        ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+        const tick = row.querySelector('[data-testid="nr-contents-row-tick"]') ? ctx.measureText(' ✓').width : 0
+        const room = row.clientWidth - TITLE_NUMBER - TITLE_RESERVE
+        if (ctx.measureText(full).width + tick <= room) return
+        const words = full.replace(/…$/, '').split(' ')
+        while (words.length > 1) {
+          words.pop()
+          const shown = words.join(' ').replace(/[,;:—–-]+$/, '') + '…'
+          if (ctx.measureText(shown).width + tick <= room) { next[row.dataset.chapter] = shown; return }
+        }
+      })
+      setCuts(previous => JSON.stringify(previous) === JSON.stringify(next) ? previous : next)
+    }
+    if (!document.fonts || document.fonts.status === 'loaded') run(); else void document.fonts.ready.then(run)
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, lines, phone, finished])
+
+  const testamentLabel = (name: string, short: boolean) => short ? name.replace(/\bTestament\b/, 'Test.') : name
+  const crumbs: Array<{ label: string; shown: string; go: View }> = [{ label: 'Bible', shown: 'Bible', go: { level: 'top' } }]
+  if (view.level !== 'top') {
+    const testament = tree[view.t]
+    const group = testament.groups[view.g]
+    crumbs.push({ label: testament.name, shown: testamentLabel(testament.name, phone), go: { level: 'top' } })
+    crumbs.push({ label: group.name, shown: phone && view.level === 'book' ? group.name.split(/\s+/)[0] : group.name, go: { level: 'group', t: view.t, g: view.g } })
+    if (view.level === 'book') {
+      const book = group.books[view.b]
+      crumbs.push({ label: book.name, shown: book.name, go: view })
+    }
+  }
+  const showPlace = !!here && !(view.level === 'book' && holds(view))
+  const crumbLine = <div className="nr-bc-crumb">
+    {crumbs.map((crumb, index) => <span key={crumb.label + index} className="nr-bc-crumb-item">
+      {index > 0 && <i aria-hidden="true">›</i>}
+      <button type="button" className={`nr-bc-crumb-link${index === crumbs.length - 1 ? ' is-here' : ''}`} data-testid="nr-contents-crumb" data-label={crumb.label}
+        aria-current={index === crumbs.length - 1 ? 'location' : undefined} onClick={() => setView(crumb.go)}>{crumb.shown}</button>
+    </span>)}
+    {showPlace && here && <button type="button" className="nr-bc-place" data-testid="nr-contents-your-place" onClick={() => setView({ level: 'book', ...here })}>
+      {phone ? <>↩ <b>{place}</b></> : (() => {
+        return <>{t('nr.bible.yourPlace')} · <b>{place}</b> ↩</>
+      })()}
+    </button>}
+  </div>
+
+  // ── A book: its head and its chapters ─────────────────────────────────────────────────────────────────────────────
+  let head: ReactNode = null
+  let body: ReactNode = null
+  if (view.level === 'book') {
+    const group = tree[view.t].groups[view.g]
+    const book = group.books[view.b]
+    const read = readOf(book.chapters)
+    // "150 psalms · 18 read": the Psalms count their chapters as psalms, in the book's own word (QUESTIONS.md Q-S7-11).
+    const counted = read ? t('nr.bible.chaptersRead', { n: book.chapters.length, m: read }) : t('nr.bible.chapters', { n: book.chapters.length })
+    const count = /^psalms?$/i.test(book.name) ? counted.replace(/^(\d+)\s+\S+/, '$1 psalms') : counted
+    head = <div className="nr-bc-head">
+      <span className="nr-bc-head-title" data-testid="nr-contents-book-title">{book.name}</span>
+      <span className="nr-bc-head-count" data-testid="nr-contents-book-count">{count}</span>
+      <button type="button" className="nr-bc-head-other" data-testid="nr-contents-other-books" onClick={() => setView({ level: 'group', t: view.t, g: view.g })}>{t('nr.bible.otherBooks')}</button>
+    </div>
+    body = book.chapters.map(number => {
+      const title = titles.get(number) ?? ''
+      const local = bibleTitleParts(title)?.number ?? number
+      const label = lines?.[String(number)] ?? bibleChapterLabel(title)
+      const isRead = finished.has(number)
+      const isCurrent = number === current
+      return <button type="button" key={number} className={`nr-bc-ch${isRead ? ' is-read' : ''}${isCurrent ? ' is-current' : ''}`}
+        data-testid="nr-contents-row" data-chapter={number} data-label={label} aria-current={isCurrent ? 'true' : undefined}
+        onPointerEnter={() => props.onWarmChapter(number)} onClick={() => props.onSelectChapter(number)}>
+        <span className="nr-bc-no" data-testid="nr-contents-row-number">{local}</span>
+        <span className="nr-bc-tt"><span data-testid="nr-contents-row-title">{cuts[String(number)] ?? label}</span>{isRead && <span className="nr-bc-tick" data-testid="nr-contents-row-tick">✓</span>}</span>
+        {marked.has(number) && <span className="nr-bc-mk"><MarkDash /></span>}
+        <span className="nr-bc-fo">{isCurrent && <span data-testid="nr-contents-row-percent">{props.percent}%</span>}</span>
+        {isCurrent && <span className="nr-bc-bar" aria-hidden="true"><i style={{ width: `${props.percent}%` }} /></span>}
+      </button>
+    })
+  }
+
+  // ── A group: its books, then the next group ───────────────────────────────────────────────────────────────────────
+  if (view.level === 'group') {
+    const group = tree[view.t].groups[view.g]
+    const next = tree[view.t].groups[view.g + 1] ? { t: view.t, g: view.g + 1 } : tree[view.t + 1] ? { t: view.t + 1, g: 0 } : null
+    const nextGroup = next ? tree[next.t].groups[next.g] : null
+    body = <>
+      {group.books.map((book, b) => {
+        const read = readOf(book.chapters)
+        const isCurrent = holds({ t: view.t, g: view.g, b })
+        const all = read === book.chapters.length
+        const status = isCurrent ? <b>{place}</b> : all ? t('nr.bible.read') : read ? t('nr.bible.someRead', { n: read, total: book.chapters.length }) : t('nr.bible.chapters', { n: book.chapters.length })
+        const share = isCurrent || (read && !all) ? Math.round(read / book.chapters.length * 100) : null
+        return <button type="button" key={book.name} className={`nr-bc-row${all ? ' is-read' : ''}${isCurrent ? ' is-current' : ''}`} data-testid="nr-contents-row" data-label={book.name}
+          aria-current={isCurrent ? 'true' : undefined} onClick={() => setView({ level: 'book', t: view.t, g: view.g, b })}>
+          <span className="nr-bc-name">{book.name}</span>
+          {isMarked(book.chapters) && <span className="nr-bc-mk"><MarkDash /></span>}
+          <span className="nr-bc-ld" aria-hidden="true" />
+          <span className={`nr-bc-status${isCurrent ? ' is-place' : ''}`} data-testid="nr-contents-row-status">{status}</span>
+          <span className="nr-bc-chev" aria-hidden="true">›</span>
+          {share != null && <span className="nr-bc-bar is-book" aria-hidden="true"><i style={{ width: `${share}%` }} /></span>}
+        </button>
+      })}
+      {next && nextGroup && <button type="button" className="nr-bc-next" data-testid="nr-contents-row" data-label={nextGroup.name} onClick={() => setView({ level: 'group', ...next })}>
+        <span className="nr-bc-name">{nextGroup.name}</span>
+        <i className="nr-bc-range" data-testid="nr-contents-row-range">{range(nextGroup)}</i>
+        <span className="nr-bc-chev" aria-hidden="true">›</span>
+      </button>}
+    </>
+  }
+
+  // ── The top: front matter, then each testament's groups ───────────────────────────────────────────────────────────
+  if (view.level === 'top') {
+    body = <>
+      {props.front}
+      {tree.map((testament, ti) => <section key={testament.name} className="nr-bc-testament">
+        <div className="nr-bc-heading"><h3 data-testid="nr-contents-heading">{testament.name}</h3>
+          <span data-testid="nr-contents-heading-count">{t('nr.bible.books', { n: testament.groups.reduce((sum, group) => sum + group.books.length, 0) })}</span></div>
+        {testament.groups.map((group, gi) => {
+          const isCurrent = holds({ t: ti, g: gi })
+          const booksRead = group.books.filter(book => readOf(book.chapters) === book.chapters.length).length
+          return <button type="button" key={group.name} className={`nr-bc-row is-group${isCurrent ? ' is-current' : ''}`} data-testid="nr-contents-row" data-label={group.name}
+            aria-current={isCurrent ? 'true' : undefined} onClick={() => setView({ level: 'group', t: ti, g: gi })}>
+            <span className="nr-bc-name">{group.name}</span>
+            {isMarked(allChapters(group)) && <span className="nr-bc-mk"><MarkDash /></span>}
+            <i className="nr-bc-range" data-testid="nr-contents-row-range">{range(group)}</i>
+            <span className={`nr-bc-status${isCurrent ? ' is-place' : ''}`} data-testid="nr-contents-row-status">{isCurrent ? <b>{place}</b> : booksRead ? t('nr.bible.someRead', { n: booksRead, total: group.books.length }) : ''}</span>
+            <span className="nr-bc-chev" aria-hidden="true">›</span>
+          </button>
+        })}
+      </section>)}
+    </>
+  }
+
+  return <>
+    {crumbLine}
+    {head}
+    <div className={`nr-c-lst nr-bc-lst${head ? ' has-head' : ''}`} ref={listRef}
+      onScroll={event => { event.currentTarget.dataset.top = event.currentTarget.scrollTop > 0 ? '0' : '1' }}>
+      <div className="nr-c-lin">{body}</div>
+    </div>
+  </>
+}

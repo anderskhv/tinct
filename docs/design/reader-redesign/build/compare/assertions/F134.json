@@ -1,0 +1,289 @@
+{
+ "frame": "F134",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 577.1,
+    "y": 17,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "Original · 1851 ∨",
+   "box": {
+    "x": 1159.1,
+    "y": 18.5,
+    "width": 104.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the sheet",
+   "selector": "[data-testid=\"nr-sheet\"]",
+   "box": {
+    "x": 104,
+    "width": 984
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 286,
+    "width": 620
+   }
+  },
+  {
+   "name": "drawn initial",
+   "selector": "[data-testid=\"nr-initial\"]",
+   "box": {
+    "x": 286,
+    "width": 79
+   }
+  },
+  {
+   "name": "notes panel",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]",
+   "box": {
+    "x": 500.25,
+    "y": 56,
+    "width": 540,
+    "height": 744
+   }
+  },
+  {
+   "name": "join between the bar and the panel 1",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "box": {
+    "x": 484.25,
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "join between the bar and the panel 2",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "index": 1,
+   "box": {
+    "x": 1040.25,
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "dot between book title and chapter",
+   "selector": "[data-testid=\"nr-header-sep\"]",
+   "text": "·"
+  },
+  {
+   "name": "Aa in the top bar",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa"
+  },
+  {
+   "name": "the t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "chapter in the top bar, open",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Chapter 4 — The Counterpane",
+   "attrs": {
+    "aria-expanded": "true"
+   }
+  },
+  {
+   "name": "top bar in the panel's colour while the panel is open (rule 9.2c) [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header\"]",
+   "style": {
+    "background-color": "token:nr-bar"
+   }
+  },
+  {
+   "name": "the word \"primer\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-primer\"]",
+   "text": "primer",
+   "domText": "Primer"
+  },
+  {
+   "name": "the word \"summary\" of the primer line",
+   "selector": "[data-testid=\"nr-primer-line-summary\"]",
+   "text": "summary",
+   "domText": "Summary"
+  },
+  {
+   "name": "tab \"Contents\"",
+   "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"contents\"]",
+   "text": "Contents",
+   "attrs": {
+    "aria-selected": "false"
+   }
+  },
+  {
+   "name": "tab \"Notes & highlights\"",
+   "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]",
+   "text": "Notes & highlights",
+   "attrs": {
+    "aria-selected": "true"
+   }
+  },
+  {
+   "name": "filter \"AI\"",
+   "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"ai\"]",
+   "text": "AI",
+   "attrs": {
+    "aria-pressed": "false"
+   }
+  },
+  {
+   "name": "filter \"Highlights\"",
+   "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"highlights\"]",
+   "text": "Highlights",
+   "attrs": {
+    "aria-pressed": "false"
+   }
+  },
+  {
+   "name": "filter \"Notes\"",
+   "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"notes\"]",
+   "text": "Notes",
+   "attrs": {
+    "aria-pressed": "false"
+   }
+  },
+  {
+   "name": "filter \"All\"",
+   "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"all\"]",
+   "text": "All",
+   "attrs": {
+    "aria-pressed": "true"
+   }
+  },
+  {
+   "name": "\"Copy all\"",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-notes-copy-all\"]",
+   "text": "Copy all"
+  },
+  {
+   "name": "\"Download\"",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-notes-download\"]",
+   "text": "Download"
+  },
+  {
+   "name": "chapter row 1",
+   "selector": "[data-testid=\"nr-notes-chapter\"][data-chapter=\"1\"]",
+   "text": "1 Loomings 4"
+  },
+  {
+   "name": "chapter row 2",
+   "selector": "[data-testid=\"nr-notes-chapter\"][data-chapter=\"2\"]",
+   "text": "2 The Carpet-Bag 2"
+  },
+  {
+   "name": "chapter row 3",
+   "selector": "[data-testid=\"nr-notes-chapter\"][data-chapter=\"3\"]",
+   "text": "3 The Spouter-Inn 1"
+  },
+  {
+   "name": "entries in the list",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
+   "count": 7
+  },
+  {
+   "name": "entry 1",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
+   "index": 0,
+   "text": "There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs p. 2"
+  },
+  {
+   "name": "entry 2",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
+   "index": 1,
+   "text": "“fixed in ocean reveries” He makes running away to sea sound like a cure. Narcissus is the key: we go to the water to look at ourselves. p. 2"
+  },
+  {
+   "name": "entry 3",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
+   "index": 2,
+   "text": "“lath and plaster” ⁂ Explain · The stuff of indoor walls: people shut in all week at work. p. 2"
+  },
+  {
+   "name": "entry 4",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
+   "index": 3,
+   "text": "meditation and water are wedded for ever p. 3"
+  },
+  {
+   "name": "entry 5",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
+   "index": 4,
+   "text": "I stuffed a shirt or two into my old carpet-bag, tucked it under my arm, and started for Cape Horn and the Pacific p. 11"
+  },
+  {
+   "name": "entry 6",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
+   "index": 5,
+   "text": "“It was a Saturday night in December” A cold arrival; everything about New Bedford is shut. p. 11"
+  },
+  {
+   "name": "entry 7",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"notes\"] [data-testid=\"nr-entry\"]",
+   "index": 6,
+   "text": "a long, limber, portentous, black mass of something hovering in the centre of the picture p. 17"
+  }
+ ],
+ "accept": []
+}

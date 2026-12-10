@@ -7,9 +7,12 @@
  * and they draw exactly what they drew before. Only types are imported from `newReader/` here: this file adds
  * nothing of the new reader to the first page (readerInitialGraph.test.ts).
  */
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import type { NrCoreModule, NrSeam } from './newReader/core/seam'
+import type { NrAiModule } from './newReader/ai/seam'
 import type { NrPanelsModule } from './newReader/panels'
+/** S7's panel-only module (types only here, as above). */
+type NrLaterModule = typeof import('./newReader/editions/later')
 
 /** Slice S6's module (the title page, the quiet lines, The End). */
 export type NrOpeningModule = typeof import('./newReader/opening')
@@ -55,6 +58,7 @@ export function loadNewReaderCore(): Promise<NrCoreModule | null> {
       panelsSettled = true
       for (const listener of [...panelsListeners]) listener()
     })
+    // The marking (slice S3, newReaderMarkingSeam.ts) is asked for by LabApp once the first page is ready (V3).
     // Slice S6's module (title page, quiet lines, The End) is asked for beside them and waits the first page only for a
     // first opening from the library, whose first paint is the title page (V3: the switch-on start stays within 10 %).
     const opening = import('./newReader/opening').catch(() => null).then(module => {
@@ -103,4 +107,71 @@ export function onNewReaderOpening(listener: () => void): () => void {
 /** The loaded core, or `null` (not asked for, still loading, or failed). Read once per render by LabApp. */
 export function newReaderCore(): NrCoreModule | null {
   return loadedCore
+}
+
+let loadedLater: NrLaterModule | null = null
+let laterLoading: Promise<NrLaterModule | null> | null = null
+const laterListeners = new Set<() => void>()
+
+/**
+ * Slice S7's panel-only parts (the edition panel, the Bible's contents, reference search and translations;
+ * `newReader/editions/later.ts`), asked for once the first page is up, or at once when a panel that needs them opens.
+ * They never wait the first page (S1's V2, V3). A failed load leaves those panels without S7's parts.
+ */
+export function loadNewReaderLater(): Promise<NrLaterModule | null> {
+  if (!laterLoading) {
+    laterLoading = import('./newReader/editions/later')
+      .then(module => { loadedLater = module; return module })
+      .catch(() => null)
+      .then(module => { for (const listener of [...laterListeners]) listener(); return module })
+  }
+  return laterLoading
+}
+
+/** S7's panel-only parts once loaded, else `null`; a component that draws them re-renders when they arrive. */
+export function useNewReaderLater(): NrLaterModule | null {
+  const [, arrived] = useState(0)
+  useEffect(() => {
+    if (loadedLater) return
+    const listener = () => arrived(n => n + 1)
+    laterListeners.add(listener)
+    return () => { laterListeners.delete(listener) }
+  }, [])
+  return loadedLater
+}
+
+// Slice S4 (newReader/ai): the AI cards, chat, Talk and settings. Asked for once the core has loaded, never before the
+// first paint (V3); LabApp redraws when it arrives (useNewReaderAi). Only types of it are imported here.
+let loadedAi: NrAiModule | null = null
+let aiLoading: Promise<NrAiModule | null> | null = null
+const aiListeners = new Set<() => void>()
+
+export function loadNewReaderAi(): Promise<NrAiModule | null> {
+  if (!aiLoading) {
+    aiLoading = import('./newReader/ai')
+      .then(module => { loadedAi = module; aiListeners.forEach(listener => listener()); return module })
+      .catch(() => null)
+  }
+  return aiLoading
+}
+
+/** The AI module while the switch is on: `null` until it has loaded (or with the switch off, when it is never asked). */
+export function useNewReaderAi(on: boolean): NrAiModule | null {
+  const [, redraw] = useState(0)
+  useEffect(() => {
+    if (!on || loadedAi) return
+    const listener = () => redraw(n => n + 1)
+    aiListeners.add(listener)
+    // Asked for once the reader is ready, so the AI module never competes with the first page (V3: navigation start
+    // to data-reader-ready with the switch on within 1.10 of off). A reader that never says ready still gets it.
+    const ready = () => document.querySelector('[data-testid="lab-root"][data-reader-ready="true"]') != null
+    let done = false
+    const load = () => { if (done) return; done = true; observer?.disconnect(); window.clearTimeout(late); void loadNewReaderAi() }
+    const observer = typeof MutationObserver === 'function' ? new MutationObserver(() => { if (ready()) load() }) : null
+    const late = window.setTimeout(load, 4000)
+    if (ready()) load()
+    else observer?.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['data-reader-ready'] })
+    return () => { aiListeners.delete(listener); observer?.disconnect(); window.clearTimeout(late) }
+  }, [on])
+  return on ? loadedAi : null
 }
