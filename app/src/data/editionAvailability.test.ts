@@ -16,8 +16,9 @@ describe('temporary edition holds preserve identities and recovery', () => {
     // held whole on 2026-10-02 (rights holds). 7 edition holds since Heart of Darkness's Danish was
     // replaced by the recovered translation (2026-11-18); 16 in all since Gilgamesh's two were released
     // with Thompson's 1928 text the same day. 10 since the six repaired Danish editions (Macbeth, As You Like It,
-    // Faust, Jerusalem, Paradise Lost, Vindication) were released on 1 Dec 2026.
-    expect(Object.keys(manifest.editions)).toHaveLength(10)
+    // Faust, Jerusalem, Paradise Lost, Vindication) were released on 1 Dec 2026. 6 since the
+    // Symposium and Second Treatise holds (no recorded rights problem) were lifted on 9 Dec 2026.
+    expect(Object.keys(manifest.editions)).toHaveLength(6)
     for (const [key, evidence] of Object.entries(manifest.editions)) {
       const [bookId, editionKey] = key.split('/')
       expect(getBook(bookId)?.editions.some(e => e.key === editionKey), key).toBe(true)

@@ -501,7 +501,10 @@ Trigger: narration reaches a word (production's word timings).
 |---|---|---|
 | Not yet read | ink | none |
 | Being spoken | ink | wash `rgba(204,160,80,.27)` with `box-shadow: 0 0 0 2.5px` of the same colour, `border-radius: 3px` (Dark: `rgba(207,202,192,.14)`) |
+| Being spoken, inside a saved highlight | ink | a deeper pass of the same highlighter: `--nr-audio-word-in-highlight` (`rgba(70,55,25,.24)`, multiplied under the stroke; Dark `rgba(207,202,192,.12)`, over the stroke), no `box-shadow`, `border-radius: 1px` (DESIGN-RULES 13.5b) |
 | Read | grey `#6a6256` (Dark: `#8e8b85`) | none |
+
+The row "inside a saved highlight" is an owner ruling (9 Dec 2026, owner round 1, item 13: option iv). The package drew no frame of the voice inside a highlight; the tan wash and its rim mixed with the highlight to olive and spilled past its edge. No line, paragraph or page behind a highlight carries a backdrop, whether the voice plays or not (DESIGN-RULES 11.3a).
 
 Transitions on every word: `color 280 ms ease`, `background-color 160 ms ease`, `box-shadow 160 ms ease`. The wash leaves the previous word and arrives on the next in the same `160 ms` (a short cross-fade; it does not slide).
 The text does not reflow: no weight change, no size change, the same justified lines (DESIGN-RULES 2.4).
@@ -553,7 +556,8 @@ Trigger: a tap on the speed chip.
 | What | From → to | Duration | Easing | Source |
 |---|---|---|---|---|
 | The tray, rising from behind the chip | `opacity 0`, `translateY(.35rem) scale(.985)` → `opacity 1`, `translateY(0) scale(1)` | `170 ms` | `tray` | **keep production** `app/src/lab/lab.css:3487`, `:3567-3570` |
-| Closing (a speed chosen, tap outside, Escape, the chip again) | removed in `0 ms` | — | — | **keep production** |
+| Closing (tap outside, Escape, the chip again; owner ruling 9 Dec 2026 (owner round 1): choosing a speed no longer closes it) | removed in `0 ms` | — | — | **keep production** |
+| The figures under the pill (owner ruling 9 Dec 2026 (owner round 1)) | slide to the chosen speed | `180 ms` | `cubic-bezier(.2,.8,.2,1)` | — |
 | The chip's number | changes in `0 ms` | — | — | — |
 | The voice | changes speed at once, without restarting | — | — | **keep production** |
 

@@ -882,7 +882,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!speedPopoverOpen) return
     const outside = (event: PointerEvent) => {
       const target = event.target
-      if (target instanceof Element && target.closest('#lab-audio-speed-popover, [data-testid="lab-hearing-speed"]')) return
+      // The new reader's tray stays open while its speed control steps; its chip toggles it (owner round 1, rule 13.2).
+      if (target instanceof Element && target.closest('#lab-audio-speed-popover, [data-testid="lab-hearing-speed"], [data-testid="nr-speed-tray"], [data-testid="nr-ribbon-speed"]')) return
       consumeDismissGesture(event)
       setSpeedPopoverOpen(false)
     }
@@ -8859,8 +8860,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             else if (!signedIn && !FREE_MODE) { setSuperSheet(null); setAccountPrompt({ action: 'audio' }) }
             else sheetPrefs({ ...displayPrefs, audiobookVoice: chosen, voicePersonaChosen: true })
           }}
+          // Owner ruling 9 Dec 2026 (owner round 1): "Audiobook · Original", the edition the narration reads named plainly.
           audiobookVersion={(!privateBook || ownEditions) && !ownEditions
-            ? prefs.audioFollowsPrimary === false ? (audioEdition ? readerEditionLabel(audioEdition) : prefs.audioEdition) : ui('sheet.followMain')
+            ? (prefs.audioFollowsPrimary === false
+              ? (audioEdition ? nr.nrEditionPlainName(audioEdition, ui) : prefs.audioEdition)
+              : nr.nrEditionPlainName(bookEditions.find(edition => edition.key === prefs.primaryEdition), ui) || ui('nr.audio.sameAsText'))
             : null}
           onAudiobookVersion={() => setSuperSheet('audioEdition')}
           speed={listen.speed}
