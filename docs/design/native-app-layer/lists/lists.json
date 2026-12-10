@@ -1,0 +1,1013 @@
+[
+ {
+  "id": "yale-ds",
+  "title": "Yale Directed Studies",
+  "source": "Yale College",
+  "description": "A first-year humanities intensive: three parallel year-long tracks \u2014 Literature, Philosophy, Historical & Political Thought \u2014 read concurrently. Condensed here to their common spine.",
+  "accent": 220,
+  "computed": false,
+  "sequence": [
+   {
+    "id": "iliad"
+   },
+   {
+    "id": "odyssey"
+   },
+   {
+    "id": "the-histories",
+    "note": "selections"
+   },
+   {
+    "id": "peloponnesian-war",
+    "note": "selections"
+   },
+   {
+    "id": "oresteia"
+   },
+   {
+    "id": "oedipus-rex"
+   },
+   {
+    "id": "antigone"
+   },
+   {
+    "id": "bacchae"
+   },
+   {
+    "id": "medea"
+   },
+   {
+    "missing": true,
+    "title": "Clouds / Lysistrata",
+    "author": "Aristophanes"
+   },
+   {
+    "id": "apology"
+   },
+   {
+    "id": "crito"
+   },
+   {
+    "id": "phaedo"
+   },
+   {
+    "id": "symposium"
+   },
+   {
+    "id": "the-republic"
+   },
+   {
+    "id": "nicomachean-ethics"
+   },
+   {
+    "id": "aristotle-politics"
+   },
+   {
+    "id": "poetics"
+   },
+   {
+    "id": "bible",
+    "note": "Hebrew Bible + New Testament selections"
+   },
+   {
+    "id": "the-aeneid"
+   },
+   {
+    "id": "confessions"
+   },
+   {
+    "id": "city-of-god"
+   },
+   {
+    "missing": true,
+    "title": "Summa Theologica (selections)",
+    "author": "Thomas Aquinas",
+    "note": "stub coming \u2014 selections only"
+   },
+   {
+    "id": "summa"
+   },
+   {
+    "id": "divine-comedy",
+    "note": "Inferno taught in full"
+   },
+   {
+    "id": "essays-montaigne"
+   },
+   {
+    "id": "the-prince"
+   },
+   {
+    "id": "hamlet"
+   },
+   {
+    "id": "the-tempest"
+   },
+   {
+    "id": "don-quixote"
+   },
+   {
+    "id": "descartes-meditations"
+   },
+   {
+    "id": "leviathan"
+   },
+   {
+    "id": "second-treatise"
+   },
+   {
+    "id": "paradise-lost"
+   },
+   {
+    "id": "hume-enquiry"
+   },
+   {
+    "id": "discourse-on-inequality"
+   },
+   {
+    "id": "social-contract"
+   },
+   {
+    "id": "wealth-of-nations"
+   },
+   {
+    "id": "groundwork-kant"
+   },
+   {
+    "id": "federalist-papers"
+   },
+   {
+    "id": "faust-part-1"
+   },
+   {
+    "id": "phenomenology"
+   },
+   {
+    "id": "pride-and-prejudice"
+   },
+   {
+    "id": "democracy-in-america"
+   },
+   {
+    "id": "on-liberty"
+   },
+   {
+    "id": "communist-manifesto"
+   },
+   {
+    "id": "war-and-peace"
+   },
+   {
+    "id": "brothers-karamazov"
+   },
+   {
+    "id": "genealogy-of-morals"
+   },
+   {
+    "id": "heart-of-darkness"
+   },
+   {
+    "id": "ulysses"
+   },
+   {
+    "id": "to-the-lighthouse"
+   },
+   {
+    "id": "investigations"
+   }
+  ]
+ },
+ {
+  "id": "columbia-core",
+  "title": "Columbia Core Curriculum",
+  "source": "Columbia College",
+  "description": "Two famous required courses: Literature Humanities (Lit Hum) and Contemporary Civilization (CC). Combined here, in chronological reading order.",
+  "accent": 25,
+  "computed": false,
+  "sequence": [
+   {
+    "id": "iliad"
+   },
+   {
+    "id": "odyssey"
+   },
+   {
+    "id": "oresteia"
+   },
+   {
+    "id": "oedipus-rex"
+   },
+   {
+    "id": "antigone"
+   },
+   {
+    "id": "medea"
+   },
+   {
+    "id": "symposium"
+   },
+   {
+    "id": "the-republic"
+   },
+   {
+    "id": "nicomachean-ethics"
+   },
+   {
+    "id": "aristotle-politics"
+   },
+   {
+    "id": "bible",
+    "note": "Hebrew Bible + New Testament selections"
+   },
+   {
+    "id": "the-aeneid"
+   },
+   {
+    "id": "confessions"
+   },
+   {
+    "missing": true,
+    "title": "Summa Theologica (selections)",
+    "author": "Thomas Aquinas"
+   },
+   {
+    "missing": true,
+    "title": "Inferno (Divine Comedy)",
+    "author": "Dante Alighieri",
+    "note": "we have the full Comedy"
+   },
+   {
+    "id": "divine-comedy"
+   },
+   {
+    "missing": true,
+    "title": "The Decameron",
+    "author": "Boccaccio"
+   },
+   {
+    "missing": true,
+    "title": "Essays",
+    "author": "Montaigne"
+   },
+   {
+    "id": "the-prince"
+   },
+   {
+    "missing": true,
+    "title": "Don Quixote",
+    "author": "Miguel de Cervantes"
+   },
+   {
+    "id": "king-lear"
+   },
+   {
+    "id": "leviathan"
+   },
+   {
+    "id": "second-treatise"
+   },
+   {
+    "id": "paradise-lost"
+   },
+   {
+    "missing": true,
+    "title": "Dialogues Concerning Natural Religion",
+    "author": "David Hume"
+   },
+   {
+    "id": "discourse-on-inequality"
+   },
+   {
+    "id": "social-contract"
+   },
+   {
+    "missing": true,
+    "title": "The Wealth of Nations (selections)",
+    "author": "Adam Smith"
+   },
+   {
+    "missing": true,
+    "title": "Groundwork of the Metaphysics of Morals",
+    "author": "Immanuel Kant"
+   },
+   {
+    "id": "pride-and-prejudice"
+   },
+   {
+    "id": "democracy-in-america"
+   },
+   {
+    "id": "on-liberty"
+   },
+   {
+    "id": "communist-manifesto"
+   },
+   {
+    "id": "crime-and-punishment"
+   },
+   {
+    "id": "genealogy-of-morals"
+   },
+   {
+    "missing": true,
+    "title": "Civilization and Its Discontents",
+    "author": "Sigmund Freud"
+   },
+   {
+    "id": "to-the-lighthouse"
+   },
+   {
+    "missing": true,
+    "title": "The Second Sex (selections)",
+    "author": "Simone de Beauvoir"
+   },
+   {
+    "missing": true,
+    "title": "Beloved",
+    "author": "Toni Morrison"
+   }
+  ]
+ },
+ {
+  "id": "st-johns",
+  "title": "St. John's Great Books",
+  "source": "St. John's College (Annapolis & Santa Fe)",
+  "description": "A four-year, all-classics, no-textbooks curriculum. Students read works in chronological order across math, science, philosophy, literature, and history. Selected literary & philosophical entries shown here.",
+  "accent": 90,
+  "computed": false,
+  "sequence": [
+   {
+    "id": "gilgamesh"
+   },
+   {
+    "id": "iliad"
+   },
+   {
+    "id": "odyssey"
+   },
+   {
+    "id": "the-histories"
+   },
+   {
+    "id": "peloponnesian-war"
+   },
+   {
+    "id": "oresteia"
+   },
+   {
+    "id": "oedipus-rex"
+   },
+   {
+    "id": "oedipus-at-colonus"
+   },
+   {
+    "id": "antigone"
+   },
+   {
+    "id": "bacchae"
+   },
+   {
+    "id": "medea"
+   },
+   {
+    "missing": true,
+    "title": "Clouds, Birds, Lysistrata",
+    "author": "Aristophanes"
+   },
+   {
+    "id": "apology"
+   },
+   {
+    "id": "crito"
+   },
+   {
+    "id": "phaedo"
+   },
+   {
+    "id": "symposium"
+   },
+   {
+    "id": "phaedrus"
+   },
+   {
+    "id": "the-republic"
+   },
+   {
+    "missing": true,
+    "title": "Theaetetus, Meno, Gorgias, Timaeus",
+    "author": "Plato"
+   },
+   {
+    "id": "nicomachean-ethics"
+   },
+   {
+    "id": "aristotle-politics"
+   },
+   {
+    "id": "poetics"
+   },
+   {
+    "missing": true,
+    "title": "Metaphysics, Physics, De Anima",
+    "author": "Aristotle"
+   },
+   {
+    "missing": true,
+    "title": "Elements",
+    "author": "Euclid"
+   },
+   {
+    "missing": true,
+    "title": "On the Nature of Things",
+    "author": "Lucretius"
+   },
+   {
+    "missing": true,
+    "title": "Lives",
+    "author": "Plutarch"
+   },
+   {
+    "id": "the-aeneid"
+   },
+   {
+    "id": "bible"
+   },
+   {
+    "id": "the-manual"
+   },
+   {
+    "id": "meditations"
+   },
+   {
+    "id": "confessions"
+   },
+   {
+    "missing": true,
+    "title": "City of God (selections)",
+    "author": "Augustine"
+   },
+   {
+    "missing": true,
+    "title": "Consolation of Philosophy",
+    "author": "Boethius"
+   },
+   {
+    "missing": true,
+    "title": "Summa Theologica (selections)",
+    "author": "Thomas Aquinas"
+   },
+   {
+    "id": "divine-comedy"
+   },
+   {
+    "missing": true,
+    "title": "Canterbury Tales",
+    "author": "Geoffrey Chaucer"
+   },
+   {
+    "id": "imitation-of-christ"
+   },
+   {
+    "id": "the-prince"
+   },
+   {
+    "missing": true,
+    "title": "Essays",
+    "author": "Montaigne"
+   },
+   {
+    "missing": true,
+    "title": "Don Quixote",
+    "author": "Cervantes"
+   },
+   {
+    "id": "hamlet"
+   },
+   {
+    "id": "king-lear"
+   },
+   {
+    "id": "macbeth"
+   },
+   {
+    "id": "the-tempest"
+   },
+   {
+    "id": "descartes-meditations"
+   },
+   {
+    "id": "leviathan"
+   },
+   {
+    "missing": true,
+    "title": "Pens\u00e9es",
+    "author": "Pascal"
+   },
+   {
+    "missing": true,
+    "title": "Ethics",
+    "author": "Spinoza"
+   },
+   {
+    "id": "paradise-lost"
+   },
+   {
+    "id": "second-treatise"
+   },
+   {
+    "missing": true,
+    "title": "Monadology, New Essays",
+    "author": "Leibniz"
+   },
+   {
+    "missing": true,
+    "title": "Treatise of Human Nature",
+    "author": "David Hume"
+   },
+   {
+    "id": "discourse-on-inequality"
+   },
+   {
+    "id": "social-contract"
+   },
+   {
+    "missing": true,
+    "title": "Wealth of Nations",
+    "author": "Adam Smith"
+   },
+   {
+    "missing": true,
+    "title": "Critique of Pure Reason",
+    "author": "Immanuel Kant"
+   },
+   {
+    "id": "federalist-papers"
+   },
+   {
+    "id": "faust-part-1"
+   },
+   {
+    "missing": true,
+    "title": "Phenomenology of Spirit",
+    "author": "Hegel"
+   },
+   {
+    "id": "democracy-in-america"
+   },
+   {
+    "id": "communist-manifesto"
+   },
+   {
+    "id": "war-and-peace"
+   },
+   {
+    "id": "brothers-karamazov"
+   },
+   {
+    "id": "beyond-good-and-evil"
+   },
+   {
+    "id": "genealogy-of-morals"
+   },
+   {
+    "missing": true,
+    "title": "Civilization and Its Discontents",
+    "author": "Sigmund Freud"
+   },
+   {
+    "id": "ulysses"
+   },
+   {
+    "missing": true,
+    "title": "Being and Time (selections)",
+    "author": "Martin Heidegger"
+   }
+  ]
+ },
+ {
+  "id": "bloom-canon",
+  "title": "Bloom's Western Canon",
+  "source": "Harold Bloom, \"The Western Canon\" (1994)",
+  "description": "Bloom's list of the 26 most essential authors of the Western tradition, anchored by Shakespeare. Below are the central works Bloom singles out, in chronological order of author.",
+  "accent": 265,
+  "computed": false,
+  "sequence": [
+   {
+    "id": "iliad"
+   },
+   {
+    "id": "odyssey"
+   },
+   {
+    "id": "oresteia"
+   },
+   {
+    "id": "oedipus-rex"
+   },
+   {
+    "id": "antigone"
+   },
+   {
+    "id": "bacchae"
+   },
+   {
+    "id": "medea"
+   },
+   {
+    "id": "the-republic"
+   },
+   {
+    "id": "symposium"
+   },
+   {
+    "id": "bible"
+   },
+   {
+    "id": "the-aeneid"
+   },
+   {
+    "id": "confessions"
+   },
+   {
+    "id": "divine-comedy"
+   },
+   {
+    "missing": true,
+    "title": "Canterbury Tales",
+    "author": "Geoffrey Chaucer"
+   },
+   {
+    "missing": true,
+    "title": "Essays",
+    "author": "Montaigne"
+   },
+   {
+    "missing": true,
+    "title": "Don Quixote",
+    "author": "Miguel de Cervantes"
+   },
+   {
+    "id": "hamlet",
+    "note": "Bloom's central text"
+   },
+   {
+    "id": "king-lear"
+   },
+   {
+    "id": "macbeth"
+   },
+   {
+    "id": "othello"
+   },
+   {
+    "id": "the-tempest"
+   },
+   {
+    "id": "paradise-lost"
+   },
+   {
+    "id": "faust-part-1"
+   },
+   {
+    "missing": true,
+    "title": "Lyrical Ballads / The Prelude",
+    "author": "William Wordsworth"
+   },
+   {
+    "id": "frankenstein"
+   },
+   {
+    "id": "pride-and-prejudice"
+   },
+   {
+    "id": "jane-eyre"
+   },
+   {
+    "missing": true,
+    "title": "Moby-Dick",
+    "author": "Herman Melville",
+    "note": "we have it"
+   },
+   {
+    "id": "moby-dick"
+   },
+   {
+    "id": "great-expectations"
+   },
+   {
+    "missing": true,
+    "title": "Leaves of Grass",
+    "author": "Walt Whitman"
+   },
+   {
+    "missing": true,
+    "title": "Selected Poems",
+    "author": "Emily Dickinson"
+   },
+   {
+    "id": "war-and-peace"
+   },
+   {
+    "id": "brothers-karamazov"
+   },
+   {
+    "id": "beyond-good-and-evil"
+   },
+   {
+    "missing": true,
+    "title": "\u00c0 la recherche du temps perdu",
+    "author": "Marcel Proust"
+   },
+   {
+    "missing": true,
+    "title": "The Trial / The Castle",
+    "author": "Franz Kafka"
+   },
+   {
+    "id": "ulysses"
+   },
+   {
+    "id": "to-the-lighthouse"
+   },
+   {
+    "missing": true,
+    "title": "Endgame / Waiting for Godot",
+    "author": "Samuel Beckett"
+   },
+   {
+    "missing": true,
+    "title": "Ficciones",
+    "author": "Jorge Luis Borges"
+   }
+  ]
+ },
+ {
+  "id": "wem",
+  "title": "The Well-Educated Mind",
+  "source": "Susan Wise Bauer (2003 / rev. 2016)",
+  "description": "A self-study program organized by genre \u2014 Novels, Autobiography, History, Drama, Poetry \u2014 read chronologically within each. The Novels list is shown here.",
+  "accent": 310,
+  "computed": false,
+  "sequence": [
+   {
+    "missing": true,
+    "title": "Don Quixote",
+    "author": "Miguel de Cervantes"
+   },
+   {
+    "missing": true,
+    "title": "The Pilgrim's Progress",
+    "author": "John Bunyan"
+   },
+   {
+    "missing": true,
+    "title": "Gulliver's Travels",
+    "author": "Jonathan Swift"
+   },
+   {
+    "id": "pride-and-prejudice"
+   },
+   {
+    "missing": true,
+    "title": "Oliver Twist",
+    "author": "Charles Dickens"
+   },
+   {
+    "id": "jane-eyre"
+   },
+   {
+    "missing": true,
+    "title": "The Scarlet Letter",
+    "author": "Nathaniel Hawthorne"
+   },
+   {
+    "id": "moby-dick"
+   },
+   {
+    "missing": true,
+    "title": "Madame Bovary",
+    "author": "Gustave Flaubert"
+   },
+   {
+    "id": "crime-and-punishment"
+   },
+   {
+    "missing": true,
+    "title": "Anna Karenina",
+    "author": "Leo Tolstoy"
+   },
+   {
+    "id": "brothers-karamazov"
+   },
+   {
+    "missing": true,
+    "title": "The Portrait of a Lady",
+    "author": "Henry James"
+   },
+   {
+    "missing": true,
+    "title": "Huckleberry Finn",
+    "author": "Mark Twain"
+   },
+   {
+    "missing": true,
+    "title": "The Red Badge of Courage",
+    "author": "Stephen Crane"
+   },
+   {
+    "id": "heart-of-darkness"
+   },
+   {
+    "id": "the-awakening"
+   },
+   {
+    "missing": true,
+    "title": "The House of Mirth",
+    "author": "Edith Wharton"
+   },
+   {
+    "missing": true,
+    "title": "The Great Gatsby",
+    "author": "F. Scott Fitzgerald"
+   },
+   {
+    "missing": true,
+    "title": "Mrs. Dalloway",
+    "author": "Virginia Woolf"
+   },
+   {
+    "missing": true,
+    "title": "The Trial",
+    "author": "Franz Kafka"
+   },
+   {
+    "missing": true,
+    "title": "Native Son",
+    "author": "Richard Wright"
+   },
+   {
+    "missing": true,
+    "title": "The Stranger",
+    "author": "Albert Camus"
+   },
+   {
+    "missing": true,
+    "title": "1984",
+    "author": "George Orwell"
+   },
+   {
+    "missing": true,
+    "title": "Invisible Man",
+    "author": "Ralph Ellison"
+   },
+   {
+    "missing": true,
+    "title": "One Hundred Years of Solitude",
+    "author": "Gabriel Garc\u00eda M\u00e1rquez"
+   },
+   {
+    "missing": true,
+    "title": "Beloved",
+    "author": "Toni Morrison"
+   }
+  ]
+ },
+ {
+  "id": "universal",
+  "title": "The Universal Canon",
+  "source": "Cross-shelf of the five canons above",
+  "description": "A computed list: every book on three or more of the source canons. Where the curricula agree, the Western canon hardens. Sorted by how many of the five canons name it.",
+  "accent": 75,
+  "computed": true,
+  "sequence": [
+   {
+    "id": "iliad",
+    "note": "4\u00d7 on the canons above"
+   },
+   {
+    "id": "odyssey",
+    "note": "4\u00d7 on the canons above"
+   },
+   {
+    "id": "oresteia",
+    "note": "4\u00d7 on the canons above"
+   },
+   {
+    "id": "oedipus-rex",
+    "note": "4\u00d7 on the canons above"
+   },
+   {
+    "id": "antigone",
+    "note": "4\u00d7 on the canons above"
+   },
+   {
+    "id": "medea",
+    "note": "4\u00d7 on the canons above"
+   },
+   {
+    "id": "symposium",
+    "note": "4\u00d7 on the canons above"
+   },
+   {
+    "id": "the-republic",
+    "note": "4\u00d7 on the canons above"
+   },
+   {
+    "id": "bible",
+    "note": "4\u00d7 on the canons above"
+   },
+   {
+    "id": "the-aeneid",
+    "note": "4\u00d7 on the canons above"
+   },
+   {
+    "id": "confessions",
+    "note": "4\u00d7 on the canons above"
+   },
+   {
+    "id": "divine-comedy",
+    "note": "4\u00d7 on the canons above"
+   },
+   {
+    "id": "paradise-lost",
+    "note": "4\u00d7 on the canons above"
+   },
+   {
+    "id": "pride-and-prejudice",
+    "note": "4\u00d7 on the canons above"
+   },
+   {
+    "id": "brothers-karamazov",
+    "note": "4\u00d7 on the canons above"
+   },
+   {
+    "id": "bacchae",
+    "note": "3\u00d7 on the canons above"
+   },
+   {
+    "id": "nicomachean-ethics",
+    "note": "3\u00d7 on the canons above"
+   },
+   {
+    "id": "aristotle-politics",
+    "note": "3\u00d7 on the canons above"
+   },
+   {
+    "id": "the-prince",
+    "note": "3\u00d7 on the canons above"
+   },
+   {
+    "id": "hamlet",
+    "note": "3\u00d7 on the canons above"
+   },
+   {
+    "id": "the-tempest",
+    "note": "3\u00d7 on the canons above"
+   },
+   {
+    "id": "leviathan",
+    "note": "3\u00d7 on the canons above"
+   },
+   {
+    "id": "second-treatise",
+    "note": "3\u00d7 on the canons above"
+   },
+   {
+    "id": "discourse-on-inequality",
+    "note": "3\u00d7 on the canons above"
+   },
+   {
+    "id": "social-contract",
+    "note": "3\u00d7 on the canons above"
+   },
+   {
+    "id": "faust-part-1",
+    "note": "3\u00d7 on the canons above"
+   },
+   {
+    "id": "democracy-in-america",
+    "note": "3\u00d7 on the canons above"
+   },
+   {
+    "id": "communist-manifesto",
+    "note": "3\u00d7 on the canons above"
+   },
+   {
+    "id": "war-and-peace",
+    "note": "3\u00d7 on the canons above"
+   },
+   {
+    "id": "genealogy-of-morals",
+    "note": "3\u00d7 on the canons above"
+   },
+   {
+    "id": "ulysses",
+    "note": "3\u00d7 on the canons above"
+   },
+   {
+    "id": "king-lear",
+    "note": "3\u00d7 on the canons above"
+   }
+  ]
+ }
+]
