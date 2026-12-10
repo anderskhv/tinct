@@ -42,6 +42,23 @@ describe("a reader's own book in the reader's shell (One Tinct, 22 Oct 2026)", (
     expect(heard).toHaveBeenCalledTimes(1)
   })
 
+  // Continue lists the book after three page turns (Anders, 10 Dec 2026; preReader/continueGate.ts): the frame's turns
+  // (three quarters of a screen each) after the first scroll it reports, which only says where the reader starts.
+  it('counts the frame’s page turns for Continue: two are not enough, the third lists the book', async () => {
+    const { readContinueGate, resetContinueGateMemory } = await import('../../preReader/continueGate')
+    localStorage.setItem('tinct:continue-gate:guest', JSON.stringify({ v: 1, since: Date.now() - 5000, books: {}, turns: {} }))
+    render(<MarginOwnBook hex={HEX} search={`?userBook=${HEX}`} />)
+    const bridge = window.TinctMarginPreview!
+    act(() => bridge.own!.opened())
+    const listed = () => readContinueGate(null).books[`userbook-${HEX}`] !== undefined
+    act(() => { bridge.own!.turn!(4); bridge.own!.turn!(5); bridge.own!.turn!(4) })
+    expect(listed()).toBe(false)
+    act(() => bridge.own!.turn!(5))
+    expect(listed()).toBe(true)
+    resetContinueGateMemory()
+    localStorage.clear()
+  })
+
   it('shows Reading now and Contents for the chapters the frame sends', () => {
     const request = { kind: 'contents' as const, theme: 'light' as const, page: 2, percent: 0, chapterLabel: 'Two', go: () => {}, leave: () => {}, library: () => {}, book: { title: 'Mine', chapters: [{ number: 1, title: 'One' }, { number: 2, title: 'Two', section: 'Part I' }], cover: 'data:image/png;base64,AA' } }
     expect(marginOwnNavBook(HEX, request)).toEqual({ bookId: `userbook-${HEX}`, title: 'Mine', editionKey: 'own', editionLabel: '', chapters: request.book.chapters, cover: request.book.cover })

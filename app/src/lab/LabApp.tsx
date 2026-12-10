@@ -237,7 +237,7 @@ import { LAB_READER_HANDOFF_KEY, consumeLabReaderHandoffForPage, deepLinkViewFor
 import { chosenDesktopReaderLayout, defaultDesktopReaderLayout, desktopLayoutDevice, initialDesktopReaderLayout, marginReaderRoom, readerDeviceClass, readsMarginOnHandheld, storeDesktopReaderLayout, type DesktopLayoutDevice, type DesktopReaderLayout } from './labDesktopLayout'
 import { marginPreviewOptedIn } from './marginPreview/marginPreviewFlag'
 import { isMarginPreviewBook, marginPreviewReturnHref } from './marginPreview/marginPreviewModel'
-import { LAB_INITIAL_CLOUD_WAIT_MS, accountLabPositionRecord, recentChapterPlace, type LabBookPlace, type LabReaderStateSnapshot } from './labPosition'
+import { LAB_INITIAL_CLOUD_WAIT_MS, accountLabPositionRecord, biblicalBookId, recentChapterPlace, type LabBookPlace, type LabReaderStateSnapshot } from './labPosition'
 import { furtherPlaceLabel, furtherPlaceTarget, type FurtherPlace } from './labFurtherPlace'
 import { isResumeListenCommand, resolveLabPlaybackSkip, type LabPlaybackSkip } from './labAsk'
 import { LabParagraphListen, LISTEN_OFFER_MS } from './LabParagraphListen'
@@ -294,7 +294,8 @@ import type { LoadedUserBook } from './userBook/userBookStore'
 import { readerMediaSession, readerMediaMetadata } from '../utils/readerMediaSession'
 import { continueHandoff } from '../preReader/continueHandoff'
 import { ownQuickBookRows, quickBookCompletedIds, quickBookPositions, quickBookRows, withOwnBookRows, type QuickAddedBooks, type QuickBookCatalogueEntry, type QuickBookRow } from '../preReader/quickBookSwitcher'
-import { ownReadingNow, readOwnShelf } from './userBook/ownShelf'
+import { ownContinueReading, readOwnShelf } from './userBook/ownShelf'
+import { keepContinueListing, noteContinueTurn, ownPlaceAt, readContinueGate } from '../preReader/continueGate'
 import { ownReadingNowWithAccount } from './userBook/ownSync'
 import { loadShelfMembership, readShelfMembership } from '../libraryTwoSaved'
 import { coverArtSrc, resolveBookCover } from '../../public/lab/book-cover.js'
@@ -2149,11 +2150,31 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   userPlaceBookRef.current = book
   // The place last handed on to be saved: the voice's word is never saved twice (labListenPlace.ts).
   const lastPlaceNoteRef = useRef<ListenPlace | null>(null)
+  // Continue lists a book after three page turns in it (preReader/continueGate.ts, Anders 10 Dec 2026).
+  // A turn here is each page turn the reader makes (goNext, goPrev) and, in the Margin reader, each
+  // three quarters of a screen they scroll. Only the listing waits: the place is saved as always.
+  const countContinueTurn = useCallback(() => { noteContinueTurn(userPlaceBookRef.current.bookId || 'bible') }, [])
+  // A book read before that rule stays on Continue: before this visit's first place for it is
+  // written (which is newer than the rule), its older stored place marks it listed. Until a stored
+  // place is there (the account's record not yet taken in), it is looked at again.
+  const continueKeptRef = useRef(new Set<string>())
+  const keepContinueOnce = () => {
+    const current = userPlaceBookRef.current
+    const listId = current.bookId || 'bible'
+    if (continueKeptRef.current.has(listId)) return
+    const own = userBook && userBook.bookId === listId ? userBook.hex : null
+    const positionKey = current.bookId && current.bookId !== 'bible' ? current.bookId : biblicalBookId(current.headerBook)
+    const prior = own ? ownPlaceAt(own) : readLabPositionLocal().books[positionKey]?.updatedAt
+    // Called with no place too: the gate then begins before the first place this visit writes.
+    keepContinueListing(listId, prior)
+    if (prior) continueKeptRef.current.add(listId)
+  }
   const notePlace = useCallback<typeof positionSync.notePlace>((reason, at) => {
     // A restore that has not landed is retried, never saved as the page on screen.
     const watch = restoreWatchRef.current
     if (watch && holdPlaceWrite({ watch, reason, interactions: interactionCountRef.current, landed: restoreLanded(watch, restoreViewNow()) })) return
     if (reason !== 'hide' && !placeWritesSuspended) {
+      keepContinueOnce()
       lastPlaceNoteRef.current = {
         sequentialChapter: at?.sequentialChapter ?? userPlaceBookRef.current.chapterNumber,
         paragraphIndex: at?.paragraphIndex ?? placeRef.current.paragraphIndex,
@@ -2541,6 +2562,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         added,
         // My shelf's removals, as the library last synced them here (readingNow.ts).
         membership: readShelfMembership(viewer),
+        // Only books read enough to be listed (continueGate.ts).
+        continued: readContinueGate(viewer),
       })
     } catch {
       return []
@@ -2583,7 +2606,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // another device) follow, exactly as the library lists them (ownSync.ts).
     let ownSettled = false
     void readOwnShelf(owner)
-      .then(books => { if (!ownSettled) { ownRows = ownQuickBookRows(ownReadingNow(books)); paint() } }, () => {})
+      .then(books => { if (!ownSettled) { ownRows = ownQuickBookRows(ownContinueReading(books, readContinueGate(owner))); paint() } }, () => {})
     // Refresh removals even when this browser enters the reader directly,
     // without first visiting the Library that normally syncs membership.
     const membershipReady = loadShelfMembership().catch(() => null)
@@ -5639,6 +5662,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (modernBlocksNextRef.current) return
     setNotebookReturn(null)
     if (continuousReader && !chapterCoverTitle) {
+      countContinueTurn()
       const next = nextLabChapter(book.chapters, book.chapterNumber)
       if (!temporaryHold) markChapterFinished(book.chapterNumber)
       if (next != null) void goToChapter(next, 'start')
@@ -5658,6 +5682,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       }
       return
     }
+    countContinueTurn()
     quietDesktopAfterTurn()
     if (chapterCoverTitle) {
       if (book.paragraphs.length === 0) return
@@ -5704,13 +5729,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       // The new spread turns into the next chapter as it turns any page (NrLeafTurn).
       if (desktopSpread) requestNrChapterTurn(target, 'next')
     } else nrTurnPastEndRef.current?.()
-  }, [book.chapterNumber, book.chapters, book.paragraphs.length, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, markChapterFinished, temporaryHold, desktopSpread, quietDesktopAfterTurn, nextChapterOpening, nextOpeningPage, openingOnRight, continuousReader, requestNrChapterTurn])
+  }, [book.chapterNumber, book.chapters, book.paragraphs.length, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, markChapterFinished, temporaryHold, desktopSpread, quietDesktopAfterTurn, nextChapterOpening, nextOpeningPage, openingOnRight, continuousReader, requestNrChapterTurn, countContinueTurn])
 
   goNextRef.current = goNext
 
   const goPrev = useCallback(() => {
     cancelHeadFirstTurn()
     setNotebookReturn(null)
+    countContinueTurn()
     quietDesktopAfterTurn()
     if (continuousReader && !chapterCoverTitle) {
       const previous = prevLabChapter(book.chapters, book.chapterNumber)
@@ -5770,7 +5796,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       // The new spread turns back into the chapter before as it turns any page (NrLeafTurn).
       if (desktopSpread) requestNrChapterTurn(prev, 'previous')
     }
-  }, [book.bookId, book.chapterNumber, book.chapters, readerEditionKey, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, desktopSpread, quietDesktopAfterTurn, openingOnRight, carriedEndingCurrent, continuousReader, cancelHeadFirstTurn, requestNrChapterTurn])
+  }, [book.bookId, book.chapterNumber, book.chapters, readerEditionKey, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, desktopSpread, quietDesktopAfterTurn, openingOnRight, carriedEndingCurrent, continuousReader, cancelHeadFirstTurn, requestNrChapterTurn, countContinueTurn])
 
   // Keyboard page turns, matching the classic Reader: ArrowRight / PageDown /
   // Space turn forward, ArrowLeft / PageUp turn back. Typing surfaces and open
@@ -10171,6 +10197,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             epoch={continuousEpoch}
             anchor={continuousAnchor}
             onVisible={onContinuousVisible}
+            onScreenTurn={countContinueTurn}
             onLanded={onContinuousLanded}
             onTail={onContinuousTail}
             onReadToEnd={onContinuousReadToEnd}
@@ -10226,6 +10253,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             epoch={continuousEpoch}
             anchor={continuousAnchor}
             onVisible={onContinuousVisible}
+            onScreenTurn={countContinueTurn}
             onLanded={onContinuousLanded}
             onTail={onContinuousTail}
             onReadToEnd={onContinuousReadToEnd}

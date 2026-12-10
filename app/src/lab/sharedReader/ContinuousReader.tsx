@@ -1,3 +1,4 @@
+import { createScreenTurns, type ScreenTurns } from './screenTurns'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 import { SourceMinimap, type SourceBookMap, type SourceMapCard } from './SourceMinimap'
 import { LabPassage } from '../LabPassage'
@@ -22,6 +23,8 @@ type Props = {
   cards?: readonly SourceMapCard[]
   bookMap?: SourceBookMap
   onUserBrowse?: () => void
+  /** Each three quarters of a screen the reader scrolls (screenTurns.ts): a page turn for Continue. */
+  onScreenTurn?: () => void
 }
 
 const EMPTY_COMPARE_PARAGRAPHS: string[] = []
@@ -78,7 +81,7 @@ const sameAnchor = (a: ContinuousReaderAnchor | undefined, b: ContinuousReaderAn
   a?.paragraphIndex === b.paragraphIndex && a.wordIndex === b.wordIndex
 
 /** A native chapter scroller. No position storage lives in this component. */
-export function ContinuousReader({ passage, epoch, anchor, onVisible, onLanded, onTail, onReadToEnd, onUserBrowse, bookMap, cards }: Props) {
+export function ContinuousReader({ passage, epoch, anchor, onVisible, onLanded, onTail, onReadToEnd, onUserBrowse, onScreenTurn, bookMap, cards }: Props) {
   const hostRef = useRef<HTMLDivElement>(null)
   const nativeDragEpoch = useRef<string | null>(null)
   const epochKey = `${epoch.bookId}/${epoch.editionKey}/${epoch.chapterNumber}/${epoch.navigation}`
@@ -95,6 +98,10 @@ export function ContinuousReader({ passage, epoch, anchor, onVisible, onLanded, 
   const userBrowseRef = useRef(false)
   const suppressScrollRef = useRef(false)
   const lastScrollTop = useRef(0)
+  const onScreenTurnRef = useRef(onScreenTurn)
+  onScreenTurnRef.current = onScreenTurn
+  const screenTurns = useRef<ScreenTurns | null>(null)
+  if (!screenTurns.current) screenTurns.current = createScreenTurns(() => onScreenTurnRef.current?.())
   const restoring = useRef(true)
   const pendingJump = useRef<{ anchor: ContinuousReaderAnchor; offset: number } | null>(null)
   /** From a landing until the reader (or read-aloud) moves: a late reflow keeps the landed word on its line. */
@@ -245,6 +252,7 @@ export function ContinuousReader({ passage, epoch, anchor, onVisible, onLanded, 
       // into one notification. Suppress only the correction itself.
       if (movement === 0) return
     }
+    if (userBrowseRef.current) screenTurns.current?.scrolled(movement, host.clientHeight)
     if (!userBrowseRef.current || !viewport.hasInk || !viewport.first) return
     // Scrolling on until the chapter's last line is in view is reading it to
     // the end, as turning past the last page is in Two-page. A landing, a
