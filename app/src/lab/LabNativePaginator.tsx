@@ -1,5 +1,5 @@
 import { transcriptTurns } from './labTranscript'
-import { proseJoins, proseRuns } from './labPoetry'
+import { poetryLineKind, proseJoins, proseRuns } from './labPoetry'
 import { measureRowsState, paintRows } from './labMeasureRows'
 import { LabChapterHeading } from './LabChapterHeading'
 import { LabChapterEnd } from './LabChapterEnd'
@@ -26,6 +26,7 @@ import {
 import { labPageFitsPaint, labPageMapFitsShell, nextPaintShrinkTo } from './labChrome'
 import { layoutTrace, layoutTraceOn } from './labLayoutTrace'
 import { measuredDesktopPages, measuredDesktopPageSteps, type LabPaginationStart } from './LabDesktopPaginator'
+import { loadedFontFaces, measuredChrome, rememberChapterMap, sharedChapterMap } from './labChapterMapCache'
 import { paragraphKindClass, paragraphSetRagged, wordLink } from './labParagraphStyle'
 import { planHyphenationSteps } from './labHyphenPlan'
 import { figureFor, setFigureLayout } from './labFigures'
@@ -318,7 +319,7 @@ function nativeParagraphWords(text: string, paragraphIndex: number): ReactNode[]
  * where the reader will.
  */
 function NativeParagraph({ paragraphs, run }: { paragraphs: string[]; run: number[] }) {
-  return <p className={`lab-hearing-line${paragraphKindClass(paragraphs[run[0]])}`}>{run.map((paragraphIndex, position) => position === 0
+  return <p className={`lab-hearing-line${paragraphKindClass(paragraphs[run[0]])}`} data-nr-poetry={poetryLineKind(paragraphs, run[0]) ?? undefined}>{run.map((paragraphIndex, position) => position === 0
     ? <Fragment key={paragraphIndex}>{nativeParagraphWords(paragraphs[paragraphIndex], paragraphIndex)}</Fragment>
     : <Fragment key={paragraphIndex}>{' '}<span className="lab-prose-join">{nativeParagraphWords(paragraphs[paragraphIndex], paragraphIndex)}</span></Fragment>)}</p>
 }
@@ -391,13 +392,6 @@ const HEAD_FIRST_MIN_PAGES = 3
 
 /** Layouts whose chapter map a paginator keeps, per paragraph list. */
 const MEASURED_LAYOUTS = 4
-
-/** How many font files have loaded: any that arrives can change a measured line. */
-function loadedFontFaces(): number {
-  let loaded = 0
-  document.fonts?.forEach?.(face => { if (face.status === 'loaded') loaded += 1 })
-  return loaded
-}
 
 export const LabNativePaginator = memo(function LabNativePaginator({
   chapterTitle,
@@ -647,10 +641,10 @@ export const LabNativePaginator = memo(function LabNativePaginator({
         else {
           // Everything the map depends on: the column, the page, the face and
           // every loaded font file, the breaks and the hyphen plans.
-          const layout = JSON.stringify([layoutKey, chapterTitle, chapterActions, hasNextChapter, breakLang, pageWidth, columnWidth, pageHeight, faceKey, planKey, loadedFontFaces()])
+          const layout = JSON.stringify([layoutKey, chapterTitle, chapterActions, hasNextChapter, breakLang, pageWidth, columnWidth, pageHeight, faceKey, planKey, loadedFontFaces(), measuredChrome(header, end)])
           let measured = measuredRef.current.get(paragraphs)
           if (!measured) measuredRef.current.set(paragraphs, measured = new Map())
-          const known = measured.get(layout)
+          const known = measured.get(layout) ?? sharedChapterMap(layout, paragraphs)
           if (known) {
             pages = known
             traceHow = 'cached'
@@ -690,6 +684,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
                 if (fitEnd) full = fitEnd(full)
                 if (fitEnd) traceLayout('finish-fit-end', fitAt)
                 layoutMap.set(layout, full)
+                rememberChapterMap(layout, paragraphs, full)
                 while (layoutMap.size > MEASURED_LAYOUTS) layoutMap.delete(layoutMap.keys().next().value!)
                 if (end) end.hidden = true
                 stage.replaceChildren()
@@ -714,6 +709,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
             traceLayout('full-layout', layoutAt)
           }
           measured.set(layout, pages)
+          rememberChapterMap(layout, paragraphs, pages)
           while (measured.size > MEASURED_LAYOUTS) measured.delete(measured.keys().next().value!)
         }
         if (end) end.hidden = true

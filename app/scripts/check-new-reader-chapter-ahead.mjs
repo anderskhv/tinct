@@ -1,0 +1,122 @@
+#!/usr/bin/env node
+/**
+ * The new reader lays the next chapter out ahead (speed pass, 10 Dec 2026; LabApp `ahead`, src/lab/labChapterMapCache.ts):
+ * near a chapter's end a hidden paginator measures the next chapter, and the paginator that lays it out after the
+ * crossing takes that map. This proves the map taken is the map a fresh measurement makes, and that the place is kept:
+ *   1. crossing after the reader has rested on the last page takes the map measured ahead (a reuse is recorded) and the
+ *      crossing is quick;
+ *   2. every page of the next chapter, crossed into, shows the same words as the same chapter opened directly;
+ *   3. the saved place after the crossing is the chapter's first word;
+ *   4. a text size changed after the map was measured ahead is never served the old map: the pages match a fresh open
+ *      at the new size;
+ * on the spread and the phone. Built dist served on 127.0.0.1, every other host stubbed; headless.
+ *   npm run build && node scripts/check-new-reader-chapter-ahead.mjs
+ */
+import { chromium } from '@playwright/test'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { markInternal } from './lib/internalTraffic.cjs'
+import { handoffAt, readerContext, readerReady, serveDist } from './lib/newReaderDist.mjs'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const dist = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
+const { origin, close } = await serveDist(dist)
+const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'] }))
+const results = []
+const ok = (label, pass, detail) => { results.push(pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 400) : ''}`) }
+const BOOK = 'moby-dick'
+const LAYOUTS = [
+  { name: 'spread', phone: false, query: 'layout=desktop&view=two-page' },
+  { name: 'phone', phone: true, query: 'layout=phone' },
+]
+
+async function open(layout, chapter, paragraph, local = {}) {
+  const context = await readerContext(browser, origin, { phone: layout.phone, init: { handoff: handoffAt(BOOK, chapter, paragraph), local } })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto(`${origin}/reader?${layout.query}&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+  await readerReady(page)
+  await page.waitForTimeout(1500)
+  return { context, page, errors }
+}
+const turn = (page, layout) => layout.phone ? page.touchscreen.tap(360, 430) : page.keyboard.press('ArrowRight')
+const chapterOf = page => page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter'))
+const atEnd = page => page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-chapter-end-block"]')]
+  .some(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth && r.bottom > 0 && r.top < innerHeight }))
+/** The words on screen, page by page, from where the reader is to the chapter's end. */
+async function pagesToEnd(page, layout) {
+  const seen = []
+  for (let i = 0; i < 60; i++) {
+    seen.push(await page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')]
+      .filter(w => { const r = w.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight })
+      .map(w => w.textContent).join(' ')))
+    if (await atEnd(page)) break
+    await turn(page, layout)
+    await page.waitForTimeout(layout.phone ? 900 : 1000)
+  }
+  return seen
+}
+async function walkToEnd(page, layout) {
+  for (let i = 0; i < 60 && !(await atEnd(page)); i++) { await turn(page, layout); await page.waitForTimeout(700) }
+}
+const reused = page => page.evaluate(() => performance.getEntriesByName('tinct:chapter-map-reused').length)
+const place = page => page.evaluate(book => { try { return JSON.parse(localStorage.getItem('tinct-lab-position') || 'null')?.books?.[book] ?? null } catch { return null } }, BOOK)
+
+for (const layout of LAYOUTS) {
+  // The next chapter opened directly: a fresh measurement.
+  const fresh = await open(layout, 2, 0)
+  const freshPages = await pagesToEnd(fresh.page, layout)
+  await fresh.context.close()
+
+  // Crossed into after a rest on chapter 1's last page.
+  const ahead = await open(layout, 1, 999)
+  await walkToEnd(ahead.page, layout)
+  await ahead.page.waitForTimeout(5000)
+  const before = await reused(ahead.page)
+  const t0 = await ahead.page.evaluate(() => performance.now())
+  await turn(ahead.page, layout)
+  await ahead.page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter') === '2'
+    && [...document.querySelectorAll('[data-testid="nr-chapter-head"]')].some(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth }), null, { timeout: 30000 })
+  const crossMs = Math.round(await ahead.page.evaluate(t0 => performance.now() - t0, t0))
+  ok(`${layout.name}: the crossing takes the map laid out ahead`, (await reused(ahead.page)) > before, { reused: await reused(ahead.page), crossMs })
+  await ahead.page.waitForTimeout(2000)
+  const saved = await place(ahead.page)
+  ok(`${layout.name}: after the crossing the saved place is chapter 2's first word`, saved?.chapterNumber === 2 && saved.paragraphIndex === 0 && (saved.wordIndex ?? 0) === 0, saved)
+  const aheadPages = await pagesToEnd(ahead.page, layout)
+  ok(`${layout.name}: every page of chapter 2 crossed into shows the words a fresh open shows`, aheadPages.length === freshPages.length && aheadPages.every((words, i) => words === freshPages[i]),
+    { pages: [aheadPages.length, freshPages.length], first: aheadPages.findIndex((words, i) => words !== freshPages[i]) })
+  ok(`${layout.name}: no page error`, ahead.errors.length === 0, ahead.errors)
+  await ahead.context.close()
+
+  // A text size changed after the map was laid out ahead: the old map is never served.
+  const sized = await open(layout, 1, 999)
+  await walkToEnd(sized.page, layout)
+  await sized.page.waitForTimeout(5000)
+  if (layout.phone) { await sized.page.evaluate(() => document.querySelector('[data-testid="nr-header-t"]').click()); await sized.page.click('[data-testid="nr-menu-row"][data-row="appearance"]') }
+  else await sized.page.click('[data-testid="nr-header-aa"]')
+  const range = sized.page.locator('[data-testid="nr-slider"][data-setting="text-size"] input')
+  await range.waitFor()
+  await range.evaluate(input => { const value = Math.min(Number(input.max), Number(input.value) + 0.2).toFixed(1); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value); input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })) })
+  await sized.page.keyboard.press('Escape')
+  await sized.page.waitForTimeout(800)
+  await walkToEnd(sized.page, layout)
+  await sized.page.waitForTimeout(5000)
+  const prefs = await sized.page.evaluate(() => localStorage.getItem('tinct-lab-prefs'))
+  await turn(sized.page, layout)
+  await sized.page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-chapter') === '2', null, { timeout: 30000 })
+  await sized.page.waitForTimeout(2000)
+  const sizedPages = await pagesToEnd(sized.page, layout)
+  await sized.context.close()
+  const freshSized = await open(layout, 2, 0, prefs ? { 'tinct-lab-prefs': prefs } : {})
+  const freshSizedPages = await pagesToEnd(freshSized.page, layout)
+  await freshSized.context.close()
+  ok(`${layout.name}: after a text size change the pages crossed into match a fresh open at that size`, !!prefs && sizedPages.length === freshSizedPages.length && sizedPages.every((words, i) => words === freshSizedPages[i]),
+    { pages: [sizedPages.length, freshSizedPages.length, freshPages.length], first: sizedPages.findIndex((words, i) => words !== freshSizedPages[i]) })
+}
+
+await browser.close()
+close()
+const passed = results.filter(Boolean).length
+console.log(`\n${passed} of ${results.length} checks passed`)
+process.exit(passed === results.length ? 0 : 1)
