@@ -74,10 +74,15 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   // Free mode keeps the first-visit hint, without the primer line (production's free mode; STATES.md F327 change 5).
   const firstVisitHint = !!seam?.firstVisit && chapterNumber === seam.liveChapter
   const hint = firstVisitHint && (layout === 'phone' ? t('nr.hintPhone') : t('start.firstHintDesktop'))
+  // S4: the card this line opened is open (its line underlined, its link expanded).
+  const card = !measuring && seam?.chapterCard?.at === 'head' && seam.chapterCard.chapterNumber === chapterNumber ? seam.chapterCard.kind : null
   return <header
     ref={ref}
     className={`lab-passage-header nr-chapter-head${letter ? ' has-initial' : ''}${wordInitial ? ' has-word-initial' : ''}${seam?.initialLines === 2 ? ' has-two-line-initial' : ''}`}
     data-testid={measuring ? undefined : 'nr-chapter-head'}
+    // The margin reader's head is book furniture in the text's flow: it stands 84px below the sheet top where the
+    // frames draw it at 40px (ERRATA rule 2.3), so the compare reads it as flow (prep-s4.md Q-S4-6; Q-S4-29).
+    data-compare={!measuring && (layout === 'margin' || layout === 'sideways') ? 'flow' : undefined}
     data-chapter={chapterNumber}
   >
     {seam?.headBefore?.(chapterNumber, measuring)}
@@ -88,17 +93,18 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
       : <div className="nr-head-name" data-testid={measuring ? undefined : 'nr-head-name'}>{lines.name}</div>)}
     <div className="nr-head-rule" aria-hidden="true" data-testid={measuring ? undefined : 'nr-head-rule'} />
     {seam?.headSource && <div className="nr-pdf-source" data-testid={measuring ? undefined : 'nr-pdf-source'}>{seam.headSource}</div>}
-    {!seam?.freeMode && !seam?.headSource && <div className="nr-primer-line" data-testid={measuring ? undefined : 'nr-primer-line'}>
-      <span className="nr-ast" aria-hidden="true">⁂</span>{' '}
+    {!seam?.freeMode && !seam?.headSource && <div className={`nr-primer-line${card ? ' is-on' : ''}`} data-testid={measuring ? undefined : 'nr-primer-line'}>
+      {/* One inline run, so an open card's underline runs under the whole line (S4, F055). */}
+      <span className="nr-primer-run"><span className="nr-ast" data-testid={measuring ? undefined : 'nr-primer-line-mark'} aria-hidden="true">⁂</span>{' '}
       <button type="button" className="nr-head-link" data-testid={measuring ? undefined : 'nr-primer-line-primer'} disabled={busy}
-        tabIndex={measuring ? -1 : 0} aria-label={t('start.primerFor', { title })}
+        tabIndex={measuring ? -1 : 0} aria-label={t('start.primerFor', { title })} aria-expanded={card ? card === 'primer' : undefined}
         onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
         onClick={event => { event.stopPropagation(); if (!measuring) seam?.onPrimer(chapterNumber) }}>{t('card.primer')}</button>
       <span className="nr-sep" aria-hidden="true"> · </span>
       <button type="button" className="nr-head-link" data-testid={measuring ? undefined : 'nr-primer-line-summary'} disabled={busy}
-        tabIndex={measuring ? -1 : 0} aria-label={t('start.summaryOf', { title })}
+        tabIndex={measuring ? -1 : 0} aria-label={t('start.summaryOf', { title })} aria-expanded={card ? card === 'summary' : undefined}
         onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
-        onClick={event => { event.stopPropagation(); if (!measuring) seam?.onSummary(chapterNumber) }}>{t('card.summary')}</button>
+        onClick={event => { event.stopPropagation(); if (!measuring) seam?.onSummary(chapterNumber) }}>{t('card.summary')}</button></span>
     </div>}
     {/* The spread: directly under the primer line, in the room the line keeps below it, so the text does not move
         (rule 5.3b; ERRATA F020). */}

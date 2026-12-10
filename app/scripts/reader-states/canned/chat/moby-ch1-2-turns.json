@@ -1,55 +1,54 @@
 {
-  "what": "Two exchanges of chat about chapter 1 of Moby-Dick, worded from F179 and F189 (states.json canned_files). The quoted line of the first answer is a Markdown quote line. `conversations` is production's ChatConversation[] (app/src/types/index.ts), the shape of the per-book local mirror tinct:chat-history:{bookId} (app/src/lab/labChatHistory.ts).",
+  "what": "Two exchanges of chat about chapter 1 (an exchange is a question and its answer; every chat file is named for its number of exchanges). 1: \"Why does he call going to sea his “substitute for pistol and ball”?\" with the answer and its quoted passage; 2: \"Who are the Manhattoes?\" with the answer. The words are the sample text of the frames that use it. A frame that shows a third question types it and sends it by steps.",
+  "quoteMarkdown": "An answer's quoted passage is a Markdown block quote (\"> \"), which LabMarkdown draws as a quotation.",
   "conversations": [
     {
-      "id": "state-chat-ch1",
+      "id": "chat-ch1",
       "bookId": "moby-dick",
       "chapterNumber": 1,
-      "paragraphIndex": 0,
-      "startTimestamp": 1765195200000,
-      "endTimestamp": 1765195261000,
+      "paragraphIndex": 2,
+      "startTimestamp": 1765180800000,
+      "endTimestamp": 1765180868000,
       "messages": [
         {
-          "id": "state-chat-ch1-1",
+          "id": "chat-ch1-q1",
           "role": "user",
           "content": "Why does he call going to sea his “substitute for pistol and ball”?",
-          "timestamp": 1765195200000,
+          "timestamp": 1765180800000,
           "bookId": "moby-dick",
           "chapterNumber": 1,
-          "paragraphIndex": 0,
-          "isComplete": true,
+          "paragraphIndex": 2,
           "source": "text"
         },
         {
-          "id": "state-chat-ch1-2",
+          "id": "chat-ch1-a1",
           "role": "assistant",
           "content": "Because the alternative he is joking about is suicide. Cato, the Roman statesman, fell on his sword rather than live under Caesar; when the gloom gets that bad, Ishmael takes a ship instead.\n\n> “With a philosophical flourish Cato throws himself upon his sword; I quietly take to the ship.”",
-          "timestamp": 1765195201000,
+          "timestamp": 1765180808000,
           "bookId": "moby-dick",
           "chapterNumber": 1,
-          "paragraphIndex": 0,
+          "paragraphIndex": 2,
           "isComplete": true,
           "source": "text"
         },
         {
-          "id": "state-chat-ch1-3",
+          "id": "chat-ch1-q2",
           "role": "user",
           "content": "Who are the Manhattoes?",
-          "timestamp": 1765195260000,
+          "timestamp": 1765180860000,
           "bookId": "moby-dick",
           "chapterNumber": 1,
-          "paragraphIndex": 0,
-          "isComplete": true,
+          "paragraphIndex": 2,
           "source": "text"
         },
         {
-          "id": "state-chat-ch1-4",
+          "id": "chat-ch1-a2",
           "role": "assistant",
           "content": "An old name for the people of Manhattan. “Your insular city of the Manhattoes” is New York: an island ringed by wharves, the way coral reefs ring the Indian isles.",
-          "timestamp": 1765195261000,
+          "timestamp": 1765180868000,
           "bookId": "moby-dick",
           "chapterNumber": 1,
-          "paragraphIndex": 0,
+          "paragraphIndex": 2,
           "isComplete": true,
           "source": "text"
         }

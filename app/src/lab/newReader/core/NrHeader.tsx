@@ -212,7 +212,7 @@ export function NrHeader(props: NrHeaderProps) {
       <button type="button" className="nr-header-title" data-testid="nr-header-title"
         aria-label={t('top.switchBooks', { title: props.title })} aria-haspopup="dialog" aria-expanded={props.titleExpanded ?? false}
         onClick={props.onTitle}>{props.title}</button>
-      <span className="nr-header-dot" aria-hidden="true">·</span>
+      <span className="nr-header-dot" data-testid="nr-header-sep" aria-hidden="true">·</span>
       {phone ? (
         <button type="button" className="nr-header-pill" data-testid="nr-header-chapter"
           aria-label={props.chapter ? t('top.contentsAt', { chapter: props.chapter }) : t('top.contents')} aria-haspopup="dialog" aria-expanded={props.open?.chapter ?? false} onClick={props.onChapter}>

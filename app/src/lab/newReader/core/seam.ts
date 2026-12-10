@@ -56,10 +56,20 @@ export interface NrSeam {
   headBefore?: (chapterNumber: number, measuring: boolean) => ReactNode
   /** Later slices: anything after a chapter end in the margin reader (S6's The End sheet after the last chapter). */
   endExtra?: (chapterNumber: number | undefined) => ReactNode
+  /** S4: the primer or summary card open from a chapter head or a chapter end, so its link shows it is open. */
+  chapterCard?: { kind: 'primer' | 'summary'; chapterNumber: number; at: 'head' | 'end' } | null
   /** S3: the saved mark whose card is open (its passage is drawn "on"), or null. */
   openMarkId?: string | null
+  /** S4: the paragraphs of the open AI card's passage (a new card's or one opened again), drawn "on" as an open
+   * mark's are while the rest of the spread dims (rule 5.6); null with no AI card open. */
+  openAiPassage?: ReadonlyArray<{ chapterNumber: number; paragraphIndex: number; endParagraphIndex: number }> | null
+  /** S4: the saved AI card opened again (from its number or its passage), by its `aiAnchors` id: its words are drawn
+   * open, a light wash of the accent with the accent's underline (F027, F088, F089), as an open note's are. */
+  openAiId?: string | null
   /** S3: the passages of the saved AI cards in this edition (named on the page as `nr-mark`, numbered in the margin). */
   aiAnchors?: ReadonlyArray<NrAiAnchor>
+  /** Later slices: anything after a chapter end in the margin reader (S6's The End sheet after the last chapter). */
+  endExtra?: (chapterNumber: number | undefined) => ReactNode
 }
 
 /** A saved AI card's passage (its card id names the mark). */

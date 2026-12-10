@@ -1,0 +1,241 @@
+/* The new reader, slice S4 part c: AI settings (F171–F176). The body under the panel's head row; the panel itself
+   (paper, joins, head "← AI settings ×", phone grab) is the shared panel frame of slice S2.
+   Values: the reference boards (reference/css/reader.css .tabs2, .sb, .sl, .lgrid, .rlink, .uplrow, .upl, .hint2, .ta2,
+   .peract, .psh) and tokens/tokens.css. Every rule starts with [data-new-reader="1"]. */
+
+[data-new-reader="1"] .nr-settings {
+  font: 15px/1.4 var(--nr-font-ui);
+  color: var(--nr-ink);
+}
+[data-new-reader="1"] .nr-settings :is(button, textarea) {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+[data-new-reader="1"] .nr-settings button {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  cursor: pointer;
+}
+[data-new-reader="1"] .nr-settings :is(button, textarea):focus-visible {
+  outline: 2px solid var(--nr-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Tabs: "General", "This book"; the active one in ink, medium, underlined 2px. */
+[data-new-reader="1"] .nr-settings-tabs {
+  display: flex;
+  gap: 22px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--nr-head-line);
+}
+[data-new-reader="1"] .nr-settings .nr-settings-tab {
+  padding: 10px 0 9px;
+  color: var(--nr-meta);
+  font-size: 14px;
+  line-height: 19.6px;
+}
+[data-new-reader="1"] .nr-settings .nr-settings-tab[aria-selected="true"] {
+  color: var(--nr-ink);
+  font-weight: 500;
+  box-shadow: inset 0 -2px 0 var(--nr-ink);
+}
+
+[data-new-reader="1"] .nr-settings-body {
+  padding: 6px 20px 18px;
+}
+
+/* A setting's label: "LENGTH", "YOUR INSTRUCTIONS", "READING ANGLE". */
+[data-new-reader="1"] .nr-settings-label {
+  display: block;
+  margin: 16px 0 6px;
+  font: 600 var(--nr-type-label-section-size) var(--nr-font-ui);
+  letter-spacing: var(--nr-type-label-section-track);
+  text-transform: uppercase;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-settings-hint {
+  margin: 2px 0 10px;
+  font: 13px/1.45 var(--nr-font-ui);
+  color: var(--nr-meta);  /* measurements.md "Hint text" .hint2: #6a6256 (Q-S4c-8, decided by the integrator) */
+}
+[data-new-reader="1"] .nr-settings-hint.is-scope {
+  margin-top: 14px;
+}
+
+/* The Length grid: rows of name + Brief / Standard / Detailed, each cell a rounded box with a dot. */
+[data-new-reader="1"] .nr-length {
+  display: grid;
+  gap: 6px;
+  font-size: 14.5px;
+}
+[data-new-reader="1"] :is(.nr-length-heads, .nr-length-row) {
+  display: grid;
+  grid-template-columns: 1fr repeat(3, 86px);
+  gap: 6px;
+  align-items: center;
+}
+[data-new-reader="1"] .nr-length.is-phone :is(.nr-length-heads, .nr-length-row) {
+  grid-template-columns: 1fr repeat(3, 64px);
+}
+[data-new-reader="1"] .nr-length-head {
+  font-size: 12.5px;
+  color: var(--nr-meta);
+  text-align: center;
+}
+[data-new-reader="1"] .nr-settings .nr-length-choice {
+  height: 32px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px var(--nr-track);
+  display: grid;
+  place-items: center;
+  color: #b3aa98;
+  font-size: 11px;
+  line-height: 1;
+}
+[data-new-reader="1"] .nr-settings .nr-length-choice::after {
+  content: '○';
+}
+[data-new-reader="1"] .nr-settings .nr-length-choice[aria-checked="true"] {
+  box-shadow: inset 0 0 0 1.3px var(--nr-ink);
+  color: var(--nr-ink);
+  background: #f7f3ea;
+  font-size: 13px;
+}
+[data-new-reader="1"] .nr-settings .nr-length-choice[aria-checked="true"]::after {
+  content: '●';
+}
+[data-new-reader="1"][data-theme="dark"] .nr-settings .nr-length-choice[aria-checked="true"] {
+  background: rgba(255,255,255,.06);
+}
+
+[data-new-reader="1"] .nr-settings-reset-row {
+  text-align: right;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+[data-new-reader="1"] .nr-settings .nr-settings-reset {
+  font-size: 13px;
+  color: var(--nr-meta);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* "YOUR INSTRUCTIONS" with the "Upload .md" pill at the right. */
+[data-new-reader="1"] .nr-settings-upload-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+[data-new-reader="1"] .nr-settings-upload-row .nr-settings-label {
+  margin: 0;
+}
+[data-new-reader="1"] .nr-settings-upload-row + .nr-settings-hint {
+  margin-top: 8px;
+}
+[data-new-reader="1"] .nr-settings .nr-settings-upload {
+  font: 13px var(--nr-font-ui);
+  color: var(--nr-ink);
+  padding: 5px 12px;
+  border-radius: var(--nr-r-pill);
+  box-shadow: inset 0 0 0 1px var(--nr-field-line);
+}
+
+/* The fields: the instructions' text area, a per-action box, the reading angle with its microphone. */
+[data-new-reader="1"] .nr-settings .nr-settings-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 84px;
+  resize: none;
+  border: 1px solid var(--nr-field-line);
+  border-radius: 14px;
+  background: rgba(255,255,255,.4);
+  padding: 11px 46px 11px 14px;
+  font: italic 400 16.5px/1.4 var(--nr-font-book);
+  color: var(--nr-ink-note);
+  outline-offset: 0;
+}
+[data-new-reader="1"][data-theme="dark"] .nr-settings .nr-settings-input {
+  background: rgba(255,255,255,.04);
+}
+[data-new-reader="1"] .nr-settings .nr-settings-input::placeholder {
+  color: var(--nr-placeholder);
+  opacity: 1;
+}
+[data-new-reader="1"] .nr-settings .nr-settings-input.is-instructions {
+  min-height: 96px;
+  padding-right: 14px;
+}
+/* The reading angle grows with its words, and with the placeholder's: three lines on the phone (F175). */
+[data-new-reader="1"] .nr-settings .nr-settings-input.is-angle {
+  min-height: 84px;
+  field-sizing: content;
+}
+[data-new-reader="1"] .nr-settings .nr-settings-input.is-action {
+  min-height: 58px;
+  padding-right: 14px;
+}
+[data-new-reader="1"] .nr-settings-field {
+  position: relative;
+  display: block;
+}
+[data-new-reader="1"] .nr-settings .nr-settings-mic {
+  position: absolute;
+  right: 10px;
+  top: 9px;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-settings .nr-settings-mic svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  box-sizing: border-box;
+}
+[data-new-reader="1"] .nr-settings .nr-settings-mic[aria-pressed="true"] {
+  color: var(--nr-accent);
+}
+
+/* "▸ Per action (optional): …", folded until opened. */
+[data-new-reader="1"] .nr-settings .nr-settings-per-action {
+  display: block;
+  margin-top: 14px;
+  text-align: left;
+  font-size: 13.5px;
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-settings .nr-settings-per-action b {
+  color: var(--nr-ink);
+  font-weight: 500;
+}
+[data-new-reader="1"] .nr-settings-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+[data-new-reader="1"] .nr-settings-action-name {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--nr-meta);
+}
+
+/* The phone sheet (F175, F176): its grab handle 4px under the sheet's top edge, over the head row's top padding, so
+   the sheet stands 8px lower than S2's 14px grab block would put it. General is the tall card, its top 112px from the
+   window's top whatever its length (F176); This book is as tall as its words (F175). Morning review: the frames are the
+   only source for both (no rule or measurement names the sheet's height). */
+[data-new-reader="1"] .nr-panel.is-sheet[data-panel="ai-settings"] .nr-sheet-grab { position: relative; z-index: 1; padding-top: 4px; margin-bottom: -3px; }
+[data-new-reader="1"] .nr-panel.is-sheet[data-panel="ai-settings"]:has(.nr-settings[data-tab="general"]) { min-height: calc(100vh - 112px); }
+/* The tall card draws its handle 9px under its edge (F176), the short one 4px (F175); the head row stands alike. */
+[data-new-reader="1"] .nr-panel.is-sheet[data-panel="ai-settings"]:has(.nr-settings[data-tab="general"]) .nr-sheet-grab { padding-top: 9px; margin-bottom: -8px; }

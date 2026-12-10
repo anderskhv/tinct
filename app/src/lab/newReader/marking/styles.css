@@ -309,11 +309,32 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-left { text-align: right; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-right { text-align: left; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-mine { color: var(--nr-note-mine); }
+/* In the notes column an open AI card covers its line's words (F089: the number stays beside the card); a new card
+   stands in its line's place, number and all (F096). Morning review: the two pictures differ on the number. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes .nr-margin-note.is-ai.is-open :is(.nr-margin-note-label, .nr-margin-note-text) { opacity: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes :is(.nr-margin-note, .nr-margin-number).is-ai.is-open.is-new { opacity: 0; }
+/* An AI card's number is lit while its card is open, a new card's once its answer is saved (rule 5.5a, R-110; F095). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-ai.is-open { color: var(--nr-note-ai-open); }
+/* Held sideways, the number whose card is open is ringed (F027; reference .snum.on): a 22px circle in the accent on
+   the paper, the figure centred in it in the accent at 600. The ring is centred on the number's left edge, where F027
+   draws it (x 670); the closed figure stands a few px right of the reference's (F026 passes with it). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-margin-number.is-open {
+  width: 22px;
+  height: 22px;
+  margin: calc((var(--nr-type-margin-number-line) - 22px) / 2) 0 0 -11px;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--nr-accent);
+  background: var(--nr-paper);
+  box-shadow: 0 0 0 1.5px var(--nr-accent);
+}
 /* A hit area one line high and 44px wide, centred on the figure (designer default, measurements.md § 4). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number::before { content: ""; position: absolute; left: -7px; right: -7px; top: -8px; bottom: -8px; }
 
-/* ── Cards on the spread: your note (measurements.md "Card: your note") ──────────────────────────────────────── */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card {
+/* ── Cards on the spread: your note (measurements.md "Card: your note") and the chooser's shell (F082) ──────────────────────────────────────── */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card:is(.nr-note-card, .nr-chooser) {
   position: fixed;
   z-index: 200;
   box-sizing: border-box;
@@ -325,8 +346,8 @@
   box-shadow: var(--nr-sh-card);
   font: 400 16px var(--nr-font-book);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card { box-shadow: inset 3px 0 0 var(--nr-note-mine-rule), var(--nr-sh-card); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-arrow {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card { box-shadow: inset 3px 0 0 var(--nr-note-mine-rule), var(--nr-sh-card); }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-note-card, .nr-chooser) .nr-card-arrow {
   position: absolute;
   left: var(--nr-arrow-x, 40px);
   width: 12px;
@@ -335,9 +356,9 @@
   background: var(--nr-card);
   transform: rotate(45deg);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-above .nr-card-arrow { bottom: -6px; box-shadow: 1px 1px 0 rgba(32,26,19,.14); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-below .nr-card-arrow { top: -6px; box-shadow: -1px -1px 0 rgba(32,26,19,.14); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-head {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card:is(.nr-note-card, .nr-chooser).is-above .nr-card-arrow { bottom: -6px; box-shadow: 1px 1px 0 rgba(32,26,19,.14); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card:is(.nr-note-card, .nr-chooser).is-below .nr-card-arrow { top: -6px; box-shadow: -1px -1px 0 rgba(32,26,19,.14); }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-note-card, .nr-chooser) .nr-card-head {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -348,10 +369,10 @@
   text-transform: lowercase;
   color: var(--nr-meta);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-grip { color: #b3aa98; letter-spacing: 0; cursor: grab; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-number { font-weight: 500; letter-spacing: 0; color: var(--nr-note-mine); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-tools { margin-left: auto; display: flex; gap: 6px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-icon {
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-grip { color: #b3aa98; letter-spacing: 0; cursor: grab; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-number { font-weight: 500; letter-spacing: 0; color: var(--nr-note-mine); }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-note-card, .nr-chooser) .nr-card-tools { margin-left: auto; display: flex; gap: 6px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-note-card, .nr-chooser) .nr-card-icon {
   appearance: none;
   width: 17px;
   height: 17px;
@@ -362,7 +383,7 @@
   color: var(--nr-placeholder);
   cursor: pointer;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card-icon svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-note-card, .nr-chooser) .nr-card-icon svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-body { position: relative; max-height: 250px; overflow-y: auto; margin-top: 26px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input {
   min-height: 21px;
@@ -410,6 +431,11 @@
   color: var(--nr-quiet-link-room);
   cursor: pointer;
 }
+/* In the foot's place the line keeps its own height and the foot's bottom edge: the foot grows upward to it (F085
+   21.75px from y 848.25 on the spread, F087 20.25px on the phone; measurements.md "Note removed · undo"). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-foot:has(> .nr-undo-line) { height: auto; align-items: flex-end; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-foot.is-desktop:has(> .nr-undo-line) { transform: translateY(calc(18px - 100%)); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-foot.is-phone:has(> .nr-undo-line) { transform: translateY(calc(17px - 100%)); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-undo-line.is-phone { font-size: 14px; line-height: 20.3px; color: var(--nr-meta); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-undo-line.is-phone .nr-undo-sep { color: var(--nr-meta); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-undo-line.is-phone .nr-undo-action { font-size: 14px; line-height: 20.3px; letter-spacing: 1.68px; color: var(--nr-accent); }
@@ -549,6 +575,10 @@
   white-space: nowrap;
   cursor: pointer;
 }
+/* Desktop (F097): the actions are text with an icon, 26px high; the scrim is the picture's, black at .39 (morning
+   review: measurements name no desktop share scrim). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share:not(.is-phone) .nr-share-action { padding: 5px 11px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-layer:not(.is-phone) .nr-scrim.is-share { background: rgba(0, 0, 0, .39); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share.is-phone .nr-share-action { flex: 1; box-shadow: inset 0 0 0 1px var(--nr-field-line); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-action.is-primary { background: var(--nr-pill-on-fill); color: #f3eee2; box-shadow: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-action svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -588,16 +618,26 @@
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="gold"] .nr-c-nq { background: var(--nr-hl-ochre); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="rose"] .nr-c-nq { background: var(--nr-hl-rose); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="sage"] .nr-c-nq { background: var(--nr-hl-sage); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="sky"] .nr-c-nq { background: var(--nr-hl-sky); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="lavender"] .nr-c-nq { background: var(--nr-hl-lavender); }
+/* The marker stroke as measured (measurements.md "Marker stroke under a quoted passage", F134–F136): a faint upper
+   stroke and a rough lower wash in the colour's channels. Lavender has no measured value (designer default). S4
+   integration: these were flat washes. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="gold"] { --nr-mkr: 214,172,96; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="rose"] { --nr-mkr: 231,160,166; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="sage"] { --nr-mkr: 169,201,154; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="sky"] { --nr-mkr: 159,192,224; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color="lavender"] { --nr-mkr: 196,180,226; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry[data-color] .nr-c-nq {
+  background-image: linear-gradient(176deg, rgba(var(--nr-mkr),0) 0, rgba(var(--nr-mkr),0) 14%, rgba(var(--nr-mkr),.2) 18%, rgba(var(--nr-mkr),0) 24%),
+    linear-gradient(100deg, rgba(var(--nr-mkr),0) 0, rgba(var(--nr-mkr),.74) .5%, rgba(var(--nr-mkr),.4) 14%, rgba(var(--nr-mkr),.62) 37%, rgba(var(--nr-mkr),.36) 63%, rgba(var(--nr-mkr),.66) 88%, rgba(var(--nr-mkr),.78) 99.4%, rgba(var(--nr-mkr),0) 100%);
+  background-size: 100% 100%, 100% 80%;
+  background-position: 0 0, 0 64%;
+  background-repeat: no-repeat;
+}
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-entry { position: relative; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-bin {
   appearance: none;
   position: absolute;
-  right: 4px;
+  right: 0; /* the row's right edge (F134–F137 .del at x 989.25 of 1006.25) */
   top: 9px;
   width: 17px;
   height: 17px;
@@ -605,7 +645,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--nr-placeholder);
+  color: #b0a796; /* measurements.md "Icon" (.del > svg) */
   cursor: pointer;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-bin svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
@@ -640,6 +680,20 @@
    and the first words; yours gold and italic, the AI's pale on one line. Production's folded rail items give way to it
    (the column marks the root while it is drawn: no :has() over the reader); an open card stays production's. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes { position: fixed; inset: 0 auto auto 0; z-index: 30; pointer-events: none; }
+/* The notes column fades with the sheet at its top and foot (the sheet's own mask, core styles; F018, F086 draw the last
+   entry fading out over the sheet's last 30px). The notes stay where they are: the box only carries the mask. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-margin-notes {
+  inset: var(--nr-header-h) 0 14px 0;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 30px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 30px), transparent 100%);
+}
+/* Sideways the sheet runs the window's full height and fades only at its foot (core styles); the column follows it,
+   so a number near the top stays whole (F026 draws number 2 at y 34). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-margin-notes {
+  inset: 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 40px), rgba(0,0,0,.2) 100%);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 40px), rgba(0,0,0,.2) 100%);
+}
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note {
   appearance: none;
   position: fixed;
@@ -704,9 +758,9 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-running-head,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-folio,
 [data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-paragraph"] { transition: opacity 200ms ease-out; }
-[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"])) .nr-running-head,
-[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"])) .nr-folio,
-[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"])) [data-testid="nr-paragraph"]:not([data-nr-on]) { opacity: .78; }
+[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"], [data-nr-layout="sideways"])) .nr-running-head,
+[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"], [data-nr-layout="sideways"])) .nr-folio,
+[data-new-reader="1"][data-nr-card-open] .lab[data-new-reader="1"]:not(:is([data-nr-layout="margin"], [data-nr-layout="phone"], [data-nr-layout="sideways"])) [data-testid="nr-paragraph"]:not([data-nr-on]) { opacity: .78; }
 @media (prefers-reduced-motion: reduce) {
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-running-head,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-folio,

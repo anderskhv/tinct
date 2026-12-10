@@ -1,0 +1,175 @@
+{
+ "frame": "F192",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 22,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "4 · The Counterpane ∨",
+   "box": {
+    "x": 119.75,
+    "y": 57.5,
+    "width": 168,
+    "height": 27
+   }
+  },
+  {
+   "name": "progress line",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "text": "page 4 of 17 · 19% of chapter",
+   "box": {
+    "x": 0,
+    "y": 801,
+    "width": 390,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 112,
+    "width": 338,
+    "height": 627
+   }
+  },
+  {
+   "name": "catch-up card",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]",
+   "box": {
+    "x": 0,
+    "y": 345.25,
+    "width": 390,
+    "height": 498.75
+   }
+  },
+  {
+   "name": "dot between book title and chapter pill",
+   "selector": "[data-testid=\"nr-header-sep\"]",
+   "text": "·"
+  },
+  {
+   "name": "the t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "phone sheet",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]",
+   "style": {
+    "background-color": "token:nr-sheet",
+    "border-top-left-radius": "token:nr-r-sheet-tool"
+   }
+  },
+  {
+   "name": "card label",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-card-label\"]",
+   "text": "⁂ catch me up",
+   "domText": "⁂ Catch me up"
+  },
+  {
+   "name": "close (×)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-card-close\"]",
+   "text": "×"
+  },
+  {
+   "name": "the ask field",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-card-input\"]",
+   "style": {
+    "border-top-color": "token:nr-field-line",
+    "background-color": "token:nr-field-fill",
+    "border-top-left-radius": "18px"
+   },
+   "attrs": {
+    "placeholder": "Ask a follow-up"
+   }
+  },
+  {
+   "name": "catch-up entries",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-catch-up-entry\"]",
+   "count": 4
+  },
+  {
+   "name": "catch-up entry 1",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-catch-up-entry\"]",
+   "index": 0,
+   "text": "chapter 1 · loomings Ishmael goes to sea whenever he feels grim; this time he signs on for a whaling voyage."
+  },
+  {
+   "name": "catch-up entry 2",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-catch-up-entry\"]",
+   "index": 1,
+   "text": "chapter 2 · the carpet-bag He reaches New Bedford on a December Saturday, too late for the Nantucket packet, and looks for a cheap bed."
+  },
+  {
+   "name": "catch-up entry 3",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-catch-up-entry\"]",
+   "index": 2,
+   "text": "chapter 3 · the spouter-inn At the Spouter-Inn the landlord, Peter Coffin, gives him half of a harpooneer’s bed. The harpooneer comes in late: Queequeg, tattooed, with a tomahawk pipe, back from selling an embalmed head. Ishmael settles it: “Better sleep with a sober cannibal than a drunken Christian.”"
+  },
+  {
+   "name": "catch-up entry 4",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-catch-up-entry\"]",
+   "index": 3,
+   "text": "you are here Chapter 4 — The Counterpane, 19% in",
+   "attrs": {
+    "data-here": "true"
+   }
+  }
+ ],
+ "accept": [
+  {
+   "rect": [
+    48,
+    715.5,
+    265,
+    21
+   ],
+   "reason": "ERRATA F186, F192 (rule 5.8): the place line prints the foot line's percentage"
+  }
+ ]
+}

@@ -64,7 +64,7 @@
      "kind": "note",
      "anchor": "meditation and water are wedded for ever",
      "color": "gold",
-     "note": "A note on this passage.",
+     "note": "The line of the chapter.",
      "id": "m5",
      "number": 5
     }
@@ -5928,8 +5928,15 @@
      "marks": "moby-ch1-a",
      "scroll": {
       "paragraph": 0,
-      "top": -395
+      "top": -370
      },
+     "steps": [
+      {
+       "do": "scroll",
+       "paragraph": 0,
+       "top": -395
+      }
+     ],
      "header": "quiet"
     }
    },
@@ -6842,7 +6849,63 @@
        "for": "[data-testid=\"nr-card\"]"
       }
      ],
-     "marks": "moby-ch1-a",
+     "marks": [
+      {
+       "paragraph": 1,
+       "from": 18,
+       "to": 48,
+       "kind": "ai",
+       "anchor": "insular city of the Manhattoes",
+       "ai": "explain",
+       "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.",
+       "id": "m1",
+       "number": 1
+      },
+      {
+       "paragraph": 2,
+       "from": 249,
+       "to": 272,
+       "kind": "note",
+       "anchor": "fixed in ocean reveries",
+       "color": "gold",
+       "note": "Everyone ends up at the edge, staring. Still true at any beach.",
+       "id": "m2",
+       "number": 2
+      },
+      {
+       "paragraph": 2,
+       "from": 527,
+       "to": 543,
+       "kind": "ai",
+       "anchor": "lath and plaster",
+       "ai": "explain",
+       "answer": "Indoor walls: people shut in at work all week.",
+       "id": "m3",
+       "number": 3
+      },
+      {
+       "paragraph": 3,
+       "from": 504,
+       "to": 534,
+       "kind": "ai",
+       "anchor": "magnetic virtue of the needles",
+       "ai": "ask",
+       "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.",
+       "id": "m4",
+       "number": 4
+      },
+      {
+       "paragraph": 4,
+       "from": 585,
+       "to": 625,
+       "kind": "note",
+       "anchor": "meditation and water are wedded for ever",
+       "color": "gold",
+       "note": "The line of the chapter.",
+       "id": "m5",
+       "number": 5
+      }
+     ],
      "scroll": {
       "paragraph": 2,
       "top": -45
@@ -10730,7 +10793,8 @@
     },
     "state": {
      "place": {
-      "paragraph": 14
+      "paragraph": 14,
+      "word": 60
      },
      "ai": {
       "kind": "summary",
@@ -13719,7 +13783,7 @@
        "kind": "note",
        "anchor": "meditation and water are wedded for ever",
        "color": "gold",
-       "note": "A note on this passage.",
+       "note": "The line of the chapter.",
        "id": "m5",
        "number": 5
       },
@@ -13730,6 +13794,7 @@
        "kind": "ai",
        "anchor": "Narcissus",
        "ai": "explain",
+       "answer": "The youth who drowned reaching for his own reflection.",
        "id": "m6",
        "number": 6
       }
@@ -14201,10 +14266,10 @@
       },
       {
        "paragraph": 2,
-       "from": 115,
+       "from": 112,
        "to": 124,
        "kind": "note",
-       "anchor": "Whitehall",
+       "anchor": "by Whitehall",
        "color": "gold",
        "note": "Whitehall: the ferries. Still there.",
        "id": "m2",
@@ -14967,7 +15032,7 @@
        "kind": "note",
        "anchor": "meditation and water are wedded for ever",
        "color": "gold",
-       "note": "A note on this passage.",
+       "note": "The line of the chapter.",
        "id": "m4",
        "number": 4
       },
@@ -15567,7 +15632,7 @@
        "kind": "note",
        "anchor": "meditation and water are wedded for ever",
        "color": "gold",
-       "note": "A note on this passage.",
+       "note": "The line of the chapter.",
        "id": "m5",
        "number": 5
       }
@@ -32738,7 +32803,8 @@
      },
      "scroll": {
       "paragraph": 0,
-      "top": -212
+      "top": -212,
+      "chapter": 4
      },
      "steps": [
       {
@@ -43277,6 +43343,10 @@
       {
        "do": "key",
        "key": "Enter"
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-notice\"][data-notice=\"ai-interrupted\"]"
       }
      ],
      "pagination": {
@@ -43445,6 +43515,22 @@
       {
        "do": "wait",
        "for": "[data-testid=\"nr-card\"][data-kind=\"explain\"]"
+      },
+      {
+       "do": "wait",
+       "ms": 5000
+      },
+      {
+       "do": "wait",
+       "ms": 5000
+      },
+      {
+       "do": "wait",
+       "ms": 5000
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-notice\"][data-notice=\"kept-on-device\"]"
       }
      ],
      "marks": [
