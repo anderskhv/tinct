@@ -119,22 +119,36 @@ describe('readerBootPreloads matches the loader byte for byte', () => {
     return [...readerBootPreloads(plan, options), ...readerBootChapterPreloads(plan, fakeManifest(bookId, key, packed), options)]
   }
 
-  it('a whole-book edition: the edition JSON alone (live text corrections are retired; no patches request)', async () => {
+  it('a whole-book edition: the edition JSON and its patches', async () => {
     expect(CHAPTER_SHARDED_EDITION_IDS).not.toContain('the-awakening-modern-en')
     const expected = preloads('the-awakening', 'modern-en', 3)
-    expect(expected).toHaveLength(1)
-    expect(expected.some(url => url.includes('edition-patches'))).toBe(false)
+    expect(expected).toHaveLength(2)
     expect((await loaderRequests('the-awakening', 'modern-en', 3)).sort()).toEqual([...expected].sort())
   })
 
-  it('a chapter-sharded edition: the manifest, then the pack holding the chapter window', async () => {
+  it('the new reader (switch on): no patches request, in the boot or the loader (speed pass, 10 Dec 2026)', async () => {
+    vi.stubGlobal('document', { documentElement: { getAttribute: (name: string) => (name === 'data-new-reader' ? '1' : null) } })
+    {
+      const options = { version: VERSION, shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS, noPatches: true }
+      const whole = readerBootPreloads(readerBootHandoff(handoff('the-awakening', 'modern-en', 3))!, options)
+      expect(whole).toHaveLength(1)
+      expect((await loaderRequests('the-awakening', 'modern-en', 3)).sort()).toEqual([...whole].sort())
+      const plan = readerBootHandoff(handoff('moby-dick', 'modern-en', 12))!
+      const sharded = [...readerBootPreloads(plan, options), ...readerBootChapterPreloads(plan, fakeManifest('moby-dick', 'modern-en', true), options)]
+      const requested = await loaderRequests('moby-dick', 'modern-en', 12)
+      expect(requested.some(url => url.includes('edition-patches'))).toBe(false)
+      expect(requested.filter(url => !sharded.includes(url))).toHaveLength(0)
+    }
+  })
+
+  it('a chapter-sharded edition: the manifest and patches, then the pack holding the chapter window', async () => {
     expect(CHAPTER_SHARDED_EDITION_IDS).toContain('moby-dick-modern-en')
-    // The manifest first; it names the file for chapters 12 and 11.
-    expect(preloads('moby-dick', 'modern-en', 12)).toHaveLength(1)
+    // Manifest and patches at once; the manifest names the file for chapters 12 and 11.
+    expect(preloads('moby-dick', 'modern-en', 12)).toHaveLength(2)
     const expected = bootRequests('moby-dick', 'modern-en', 12)
     // Chapters 11 and 12 are both in p0011: one file, as the loader asks for it.
     expect(expected.filter(url => url.includes('/p0011.json'))).toHaveLength(1)
-    expect(expected).toHaveLength(2)
+    expect(expected).toHaveLength(3)
     const requested = await loaderRequests('moby-dick', 'modern-en', 12)
     expect(expected.every(url => requested.includes(url))).toBe(true)
     // Chapter 13 is in the same pack: no other request.
@@ -150,8 +164,8 @@ describe('readerBootPreloads matches the loader byte for byte', () => {
 
   it('the repository\'s per-chapter files (dev server, older offline copies) preload as before', async () => {
     const expected = bootRequests('moby-dick', 'modern-en', 12, false)
-    // Manifest, chapters 12 and 11; chapter 13 is left to the loader.
-    expect(expected).toHaveLength(3)
+    // Manifest, chapters 12 and 11, patches; chapter 13 is left to the loader.
+    expect(expected).toHaveLength(4)
     const requested = await loaderRequests('moby-dick', 'modern-en', 12, false)
     expect(expected.every(url => requested.includes(url))).toBe(true)
     expect(requested.filter(url => !expected.includes(url))).toHaveLength(1)
@@ -360,8 +374,7 @@ describe('reading face and e-ink', () => {
 
 describe('readerBootMarginPreview (round 3)', () => {
   const placed = (key: string) => JSON.stringify({ books: { frankenstein: { bookId: 'frankenstein', primaryEditionKey: key } } })
-  // The whole edition alone: live text corrections are retired (18 Nov 2026), so no patches request.
-  const urls = (key: string, id = 'frankenstein') => [`/data/editions/${id}-${key}.json?v=v1`]
+  const urls = (key: string, id = 'frankenstein') => [`/data/editions/${id}-${key}.json?v=v1`, `/api/edition-patches?bookId=${id}&editionKey=${key}`]
   const at = (search: string, o: { sticky?: string; position?: string; prefs?: string } = {}, exceptions: Record<string, string> = {}) =>
     readerBootMarginPreview(search, key => ({ 'tinct:margin-preview': o.sticky, 'tinct-lab-position': o.position } as Record<string, string | undefined>)[key] ?? null, o.prefs ?? null, exceptions, 'v1')
   it('the edition the preview will read, only when the boot can be sure', () => {

@@ -119,6 +119,7 @@ try {
         version: __BUILD_VERSION__,
         shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS,
         shardWindowDisabled: read(() => localStorage, 'tinct:chapter-sharded-editions') === '0',
+        noPatches: root.getAttribute('data-new-reader') === '1',
       }
       const hrefs = readerBootPreloads(handoff, options)
       for (const href of hrefs) preload(href, 'fetch')
@@ -130,7 +131,7 @@ try {
       }
     } else {
       // The margin preview reads its whole edition (marginPreviewLoad): started here, not after the app bundle.
-      for (const href of readerBootMarginPreview(location.search, key => read(() => localStorage, key), prefs, __READER_BOOT_PRIMARY_EXCEPTIONS__, __BUILD_VERSION__)) preload(href, 'fetch')
+      for (const href of readerBootMarginPreview(location.search, key => read(() => localStorage, key), prefs, __READER_BOOT_PRIMARY_EXCEPTIONS__, __BUILD_VERSION__, root.getAttribute('data-new-reader') === '1')) preload(href, 'fetch')
     }
     if (readerBootUsesDefaultFace(prefs)) preload(READER_BOOT_DEFAULT_FACE_URL, 'font')
     // The signed-in reader's cloud position, started before the bundle runs.
