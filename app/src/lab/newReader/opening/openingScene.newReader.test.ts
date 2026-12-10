@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
-  OPENING_BOOK, OPENING_PAGE, OPENING_ROOM, OPENING_SPREAD, pageOpening, pageStart, pageSwing, parseOpeningRecord,
+  OPENING_BOOK, OPENING_PAGE, OPENING_ROOM, OPENING_SPREAD, pageGroundStart, pageOpening, pageStart, pageSwing, parseOpeningRecord,
   spreadOpening, spreadStart, spreadSwing, swingProgress, type OpeningRecord,
 } from './openingScene'
 import { GROUND_SIZE, NEW_OPENING_ROOM, coverGround } from '../../../../public/lab/library_2/motion.js'
@@ -80,13 +80,22 @@ describe('one geometry for the closed book, the still frame and the landing', ()
     expect(geo.closed.y + ty).toBeCloseTo(shelf.y, 5)
     expect(geo.art.h * k).toBeCloseTo(shelf.h, 5)
     expect(geo.art.w * k).toBeCloseTo(shelf.h * 2 / 3, 5)
+    // The phone (owner ruling 10 Dec 2026): the board is the whole screen, the art uncropped at its full width, centred.
     const page = pageOpening(390, 844)
-    expect(page.book).toEqual({ x: 0, y: (844 - 585) / 2, w: 390, h: 585 })
+    expect(page.book).toEqual({ x: 0, y: 0, w: 390, h: 844 })
+    expect(page.art).toEqual({ x: 0, y: (844 - 585) / 2, w: 390, h: 585 })
     const phoneShelf = { x: 103.09, y: 297.08, w: 183.83, h: 275.75 }
     const [, px, py, pk] = /translate\((.+)px,(.+)px\) scale\((.+)\)/.exec(pageStart(page, phoneShelf))!.map(Number)
-    expect(page.book.x + px).toBeCloseTo(phoneShelf.x, 5)
-    expect(page.book.y + py).toBeCloseTo(phoneShelf.y, 5)
-    expect((page.book.w - page.thick) * pk).toBeCloseTo(phoneShelf.w, 5)
+    expect(px + page.art.x * pk).toBeCloseTo(phoneShelf.x, 5)
+    expect(py + page.art.y * pk).toBeCloseTo(phoneShelf.y, 5)
+    expect(page.art.w * pk).toBeCloseTo(phoneShelf.w, 5)
+    expect(page.art.h * pk).toBeCloseTo(phoneShelf.h, 1)
+    // The ground starts drawn down to the art's box, so the first frame is the shelf's cover alone.
+    const [, gx, gy] = /scale\((.+),(.+)\)/.exec(pageGroundStart(page))!.map(Number)
+    expect(page.book.w * gx).toBeCloseTo(page.art.w, 5)
+    expect(page.book.h * gy).toBeCloseTo(page.art.h, 5)
+    // A window wider than 2 : 3 (a one-pane tablet upright): the art takes the full height instead, centred.
+    expect(pageOpening(768, 1024).art).toEqual({ x: (768 - 1024 * 2 / 3) / 2, y: 0, w: 1024 * 2 / 3, h: 1024 })
   })
 })
 

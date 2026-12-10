@@ -88,12 +88,12 @@ Where it runs: the library draws none of it. At the tap it stops its scene, writ
 
 Frames: F003 (the motion), F004 (the title page, one swipe back from the landing). Both pictures predate the owner's ruling: `../ERRATA.md`.
 Applies to: phone upright, tablet upright, narrow desktop window.
-Source: `opening-r2`, with the owner's change: the library fades into the paper by `780 ms` (`620 ms` in the prototype), before the cover has swung away (`860 ms`). S is `300 ms` when the reader's chapter 1 is laid out by then, otherwise the moment it is.
+Source: `opening-r2`, with the owner's changes: the library fades into the paper by `780 ms` (`620 ms` in the prototype), before the cover has swung away (`860 ms`); the cover takes the full screen, not the page's width (10 Dec 2026). No thickness is drawn: the board runs off every edge. S is `300 ms` when the reader's chapter 1 is laid out by then, otherwise the moment it is.
 
 | Step | Time (ms) | What moves | From → to | Easing |
 |---|---|---|---|---|
-| Lift | 0 – 380 | The closed book: the cover grown uniformly to the page's width, centred, with `5px` of thickness at the fore-edge and tail | From the shelf's cover → the page's width, `transform-origin: 0 0`; one uniform scale | `grow` |
-| | 0 – 620 | The thickness (the page block's leaves) | `opacity 0` → `1` (50 %) → `1` (62 %) → `0` | `linear` |
+| Lift | 0 – 380 | The cover, grown to the full screen, edge to edge (owner ruling 10 Dec 2026: "mobile I'd like the cover to take the full screen then switch rather than say 80% of the height"): its art uncropped at the screen's width (at its height on a window wider than 2 : 3), centred | The art: from the shelf's cover → its full-screen place, `transform-origin: 0 0`; one uniform scale | `grow` |
+| | 0 – 380 | The cover's own ground round the art | Drawn down to the art's box (the first frame is the shelf's cover alone) → the whole screen, from the art's centre | `grow` |
 | | 0 – 620 | The lifted shadow | `opacity 0` → `1` (45 %) → `0` | `ease-in-out` |
 | Room | 0 – 780 | The library's picture | `opacity 1 → 0` over the paper | `room` |
 | Open | S – S+560 (300 – 860) | The cover | `rotateY(0)` → `rotateY(-100deg)` about the screen's left edge, perspective `1100px`: it swings away towards the reader | `swing` |

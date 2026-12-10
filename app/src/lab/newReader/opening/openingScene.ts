@@ -104,7 +104,7 @@ export const OPENING_SPREAD = {
   faceDark: 243,
 } as const
 
-/** The phone and one-pane layouts (MOTION.md M-02): the cover lifts to the page's width, then swings off to −100°. */
+/** The phone and one-pane layouts (MOTION.md M-02): the cover grows to the whole screen (owner ruling 10 Dec 2026), then swings off to −100°. */
 export const OPENING_PAGE = {
   lift: 380,
   swingAt: 300,
@@ -113,7 +113,7 @@ export const OPENING_PAGE = {
   roomEnd: 780,
   /** The reader's page shows through the paper from this long after the swing starts until the room's end. */
   pageIn: 100,
-  /** The thickness and the lifted shadow come and go over this long. */
+  /** The lifted shadow comes and goes over this long. */
   edges: 620,
 } as const
 
@@ -256,10 +256,22 @@ export function spreadOpening(width: number, height: number, theme: OpeningTheme
   }
 }
 
-/** The phone: the closed book grown to the page's width, centred, with 5 px of thickness at the fore-edge and tail. */
-export function pageOpening(width: number, height: number): { book: OpeningRect; thick: number } {
-  const h = width * 1.5
-  return { book: { x: 0, y: (height - h) / 2, w: width, h }, thick: 5 }
+export interface PageOpening {
+  /** The cover's board: the whole screen, edge to edge. */
+  book: OpeningRect
+  /** The cover's art on it, in the board's pixels: its full width (its full height on a window wider than 2 : 3), centred. */
+  art: OpeningRect
+}
+
+/**
+ * The phone and one pane (owner ruling 10 Dec 2026 on item 11: "mobile I'd like the cover to take the full screen then
+ * switch rather than say 80% of the height"): the cover grows to the whole screen, its art uncropped and centred on the
+ * cover's own ground, which fills the rest of the screen, as the spread's board widens the ground round the art.
+ */
+export function pageOpening(width: number, height: number): PageOpening {
+  const artW = Math.min(width, height * 2 / 3)
+  const artH = artW * 1.5
+  return { book: { x: 0, y: 0, w: width, h: height }, art: { x: (width - artW) / 2, y: (height - artH) / 2, w: artW, h: artH } }
 }
 
 /**
@@ -271,7 +283,13 @@ export function spreadStart(geo: SpreadOpening, shelf: OpeningRect): string {
   return `translate(${shelf.x - geo.closed.x - geo.art.x * k}px,${shelf.y - geo.closed.y}px) scale(${k})`
 }
 
-export function pageStart(geo: { book: OpeningRect; thick: number }, shelf: OpeningRect): string {
-  const k = shelf.w / (geo.book.w - geo.thick)
-  return `translate(${shelf.x - geo.book.x}px,${shelf.y - geo.book.y}px) scale(${k})`
+/** The same for the phone's board: the art lands on the shelf's cover, the ground drawn down to the art (openingRun.ts). */
+export function pageStart(geo: PageOpening, shelf: OpeningRect): string {
+  const k = shelf.w / geo.art.w
+  return `translate(${shelf.x - geo.book.x - geo.art.x * k}px,${shelf.y - geo.book.y - geo.art.y * k}px) scale(${k})`
+}
+
+/** The ground's own scale at the first frame: drawn down to the art's box, so frame 0 is the shelf's cover alone. */
+export function pageGroundStart(geo: PageOpening): string {
+  return `scale(${geo.art.w / geo.book.w},${geo.art.h / geo.book.h})`
 }

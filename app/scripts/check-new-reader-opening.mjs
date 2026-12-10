@@ -8,7 +8,9 @@
  *      same picture, at 1440 × 900 and 390 × 844 (2×), Light and Dark: at most 3 % of pixels differ by more than 16
  *      levels (the board's inside is drawn in a 3D layer, where glyph edges are antialiased a little differently) and
  *      at most 0.3 % by more than 96 (nothing moved or missing; QUESTIONS.md Q-OR1-16). The book lands where the ruling says: on the spread the title page (no cover) facing chapter 1; on the
- *      phone chapter 1. Nothing is written as a place while the overlay is up.
+ *      phone chapter 1. Nothing is written as a place while the overlay is up. On the phone the first frame is the
+ *      shelf's cover in its place, and the cover takes the full screen, edge to edge, before it swings away (owner ruling
+ *      10 Dec 2026).
  *   2. A book already begun opens at its place: no opening, no title page at any moment, the saved chapter on screen.
  *   3. The switch off: the library writes no opening and the reader draws none.
  *   4. Reduced motion: a cross-fade, no cover motion.
@@ -74,10 +76,11 @@ async function tapHero(page, desk) {
     const seen = c => { const b = c.getBoundingClientRect(); return b.width > 20 && b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth && document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('button, a') === c.closest('button, a') }
     const c = [document.querySelector('#hero-book canvas'), ...document.querySelectorAll(`canvas[data-book="${book}"]`)].find(c => c && c.dataset.book === book && seen(c))
     const b = (c || document.querySelector('#hero-book canvas')).getBoundingClientRect()
-    return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2, shelf: { x: b.x, y: b.y, w: b.width, h: b.height } }
   }, BOOK)
   if (desk) await page.mouse.click(at.x, at.y); else await page.touchscreen.tap(at.x, at.y)
   await page.waitForURL(/\/reader/, { waitUntil: 'commit', timeout: 20000 })
+  return at.shelf
 }
 const frames = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
 const visible = (page, selector) => page.evaluate(sel => [...document.querySelectorAll(sel)].some(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' && r.bottom > 0 && r.top < innerHeight }), selector)
@@ -105,15 +108,35 @@ async function differ(a, b, levels = [16, 96]) {
 // 1. The hand-off, held and let go.
 for (const [view, theme] of [['desk', 'light'], ['desk', 'dark'], ['phone', 'light'], ['phone', 'dark']]) {
   const name = `${view} ${theme}`
-  const { page, desk, close } = await open({ view, theme, hold: view === 'desk' ? 400 : 300 })
+  // The phone's reader is taken as ready at 400 ms, after its lift (380 ms), so the full-screen cover stands still once.
+  const { page, desk, close } = await open({ view, theme, hold: 400 })
   try {
-    await tapHero(page, desk)
+    const shelf = await tapHero(page, desk)
     await page.waitForFunction(() => window.__tinctOpeningLast?.landsAt != null || window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
     const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
     check(`${name}: the cover opens (not settled)`, trace.mode === 'cover' && !trace.settled && trace.landsAt != null, JSON.stringify(trace))
     check(`${name}: the library hands over with a view transition`, trace.viewTransition === true)
     if (trace.landsAt == null) { await close(); continue }
     const placeDuring = await placeOf(page)
+    if (!desk) {
+      // Owner ruling 10 Dec 2026 (item 11): on the phone the cover takes the full screen, edge to edge, then swings away.
+      const boxes = () => page.evaluate(() => Object.fromEntries(['ground', 'art'].map(part => {
+        const node = document.querySelector(`[data-nr-opening-${part}]`), r = node?.getBoundingClientRect()
+        return [part, r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null]
+      })))
+      const near = (a, b, tolerance) => !!a && !!b && ['x', 'y', 'w', 'h'].every(k => Math.abs(a[k] - b[k]) <= tolerance)
+      await page.evaluate(() => window.__tinctOpeningLast.control.seek(0))
+      await frames(page)
+      const first = await boxes()
+      check(`${name}: the first frame is the shelf's cover, in the same place`, near(first.art, shelf, 1) && near(first.ground, first.art, 0.5), JSON.stringify({ shelf, ...first }))
+      await page.evaluate(() => window.__tinctOpeningLast.control.seek(399))
+      await frames(page)
+      const grown = await boxes()
+      const screen = { x: 0, y: 0, w: 390, h: 844 }
+      check(`${name}: the cover takes the full screen before it swings away, its art whole (owner ruling 10 Dec 2026)`,
+        near(grown.ground, screen, 0.5) && !!grown.art && Math.abs(grown.art.w - 390) <= 0.5 && Math.abs(grown.art.h / grown.art.w - 1.5) <= 0.01, JSON.stringify(grown))
+      fs.writeFileSync(path.join(OUT, `${view}-${theme}-full-screen.png`), await page.screenshot())
+    }
     await page.evaluate(t => window.__tinctOpeningLast.control.seek(t), trace.landsAt)
     await frames(page)
     const last = await page.screenshot()

@@ -13,7 +13,8 @@
  *   - When the reader says its landing is laid out (openingBridge.ts), the front board swings open on the spine
  *     (400 → 1080 ms when the reader is ready in time; otherwise from the closed book, the same motion later). Its back
  *     carries the reader's own left half, so the last frame is the reader; the overlay leaves the frame after.
- *   - The phone: the cover lifts to the page's width and swings off about the left edge to −100°.
+ *   - The phone: the cover grows to the whole screen, edge to edge (owner ruling 10 Dec 2026), and swings off about the
+ *     left edge to −100°.
  *   - (c) settle when the reader is slow (over 1.5 s from the tap) or the cover cannot open truly; a 200 ms cross-fade
  *     with reduced motion. E-ink never gets here.
  *
@@ -23,7 +24,7 @@
 import { clothFor } from '../core/cloth'
 import {
   OPENING_EASE, OPENING_FADE_MS, OPENING_GIVE_UP_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SETTLE_MS, OPENING_SLOW_MS,
-  OPENING_SPREAD, OPENING_BOOK, openingFitsWindow, pageOpening, pageStart, pageSwing, roomBackground, spreadOpening, spreadStart, spreadSwing,
+  OPENING_SPREAD, OPENING_BOOK, openingFitsWindow, pageGroundStart, pageOpening, pageStart, pageSwing, roomBackground, spreadOpening, spreadStart, spreadSwing,
   type OpeningRecord, type OpeningTheme, type SpreadOpening,
 } from './openingScene'
 
@@ -401,23 +402,26 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phoneQue
   }
 
   function pageScene() {
+    // The board is the whole screen, edge to edge (owner ruling 10 Dec 2026): the art uncropped and centred on the
+    // cover's own ground, which is drawn down to the art at the first frame and grows with the lift to fill the screen.
     const geo = pageOpening(W, H)
-    const { book: b, thick } = geo
+    const { book: b, art } = geo
+    const artMiddle = `${art.x + art.w / 2}px ${art.y + art.h / 2}px`
     // Under the paper: the reader's page, shaded until the board has swung away.
     const shade = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;will-change:opacity;background:linear-gradient(90deg,rgba(20,14,6,.28),rgba(20,14,6,.1));`, roomLayer)
     const paper = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;background:${room.paper};will-change:opacity;`, roomLayer)
     const persp = el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;perspective:1100px;perspective-origin:${W / 2}px ${H / 2}px;`, bookLayer)
     const book = el(`position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;transform-origin:0 0;transform-style:preserve-3d;will-change:transform;`, persp)
-    const lifted = el(`position:absolute;left:0;top:0;width:${b.w}px;height:${b.h}px;opacity:0;will-change:opacity;box-shadow:0 10px 24px rgba(8,4,2,.24),0 28px 56px -10px rgba(8,4,2,.3);`, book)
-    const edgeR = el(`position:absolute;left:${b.w - thick}px;top:${thick}px;width:${thick}px;height:${b.h - thick}px;opacity:0;will-change:opacity;${leavesBackground(theme, true)}`, book)
-    const edgeB = el(`position:absolute;left:${thick}px;top:${b.h - thick}px;width:${b.w - thick}px;height:${thick}px;opacity:0;will-change:opacity;${leavesBackground(theme, false)}`, book)
-    const turning = el(`position:absolute;left:0;top:0;width:${b.w - thick}px;height:${b.h - thick}px;transform-style:preserve-3d;transform-origin:0 50%;will-change:transform;`, book)
+    const lifted = el(`position:absolute;left:0;top:0;width:${b.w}px;height:${b.h}px;opacity:0;transform-origin:${artMiddle};will-change:transform,opacity;box-shadow:0 10px 24px rgba(8,4,2,.24),0 28px 56px -10px rgba(8,4,2,.3);`, book)
+    const turning = el(`position:absolute;left:0;top:0;width:${b.w}px;height:${b.h}px;transform-style:preserve-3d;transform-origin:0 50%;will-change:transform;`, book)
     const face = el('', turning)
     face.className = 'nr-op-face'
-    coverImg('display:block;width:100%;height:100%;', face)
+    const ground = el(`position:absolute;left:0;top:0;width:${b.w}px;height:${b.h}px;background:${record.ground};transform-origin:${artMiddle};will-change:transform;`, face)
+    ground.dataset.nrOpeningGround = 'page'
+    coverImg(`position:absolute;left:${art.x}px;top:${art.y}px;width:${art.w}px;height:${art.h}px;display:block;`, face).dataset.nrOpeningArt = 'page'
     const faceDark = el('position:absolute;inset:0;background:#000;opacity:0;will-change:opacity;', face)
     held(book, [{ transform: pageStart(geo, record.rect) }, { transform: 'none' }], { duration: OPENING_PAGE.lift, easing: OPENING_EASE.grow })
-    for (const edge of [edgeR, edgeB]) held(edge, [{ opacity: 0 }, { opacity: 1, offset: 0.5 }, { opacity: 1, offset: 0.62 }, { opacity: 0 }], { duration: OPENING_PAGE.edges, easing: 'linear' })
+    for (const part of [ground, lifted]) held(part, [{ transform: pageGroundStart(geo) }, { transform: 'none' }], { duration: OPENING_PAGE.lift, easing: OPENING_EASE.grow })
     held(lifted, [{ opacity: 0 }, { opacity: 1, offset: 0.45 }, { opacity: 0 }], { duration: OPENING_PAGE.edges, easing: 'ease-in-out' })
     const start = () => {
       if (!hold) for (const animation of lift) animation.play()
