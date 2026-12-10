@@ -7364,6 +7364,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     phoneAnswerRef.current = null
     setSharedCardSaveError(false)
     setPhoneCard(card)
+    // The new reader asks for a passage card's answer in the tap itself, not after the card has mounted: the card's
+    // own request then joins this one (useLabAsk explainSelection keeps the request in flight for the same passage).
+    nrAskEarly(card)
   }
   useLayoutEffect(() => {
     if (showPhoneChrome || !phoneCard || !['note', 'chapter-note', 'ask'].includes(phoneCard.kind)) return
@@ -8343,6 +8346,42 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       mark={(question, answer, turns) => phoneCompanion({ ...passage, text: '' }, 'quiz_check', () => {}, { question: question.q, expected: question.answer, why: question.why, answer, turns })}
       draft={draft} setDraft={setDraft} onMic={handleMic} micOn={dictation.state !== 'idle'} />}</WithDraft>
   }
+  /** A passage card's answer request (production's explainSelection); null for Ask, whose answers are the chat's turns. */
+  const nrCardRequest = (card: PhoneCard): ((onDelta: (text: string) => void) => Promise<string>) | null => {
+    if (!nrPassageKindOf(card) || card.kind === 'ask' || !('passage' in card) || !card.passage || !('openedAt' in card)) return null
+    const passage = card.passage
+    const intent = card.kind === 'explain' ? undefined : card.kind as 'define' | 'simplify' | 'factcheck' | 'counterpoint'
+    const word = card.kind === 'define' ? card.word : undefined
+    const key = `${card.kind}:${card.openedAt}`
+    const fresh = (onDelta: (text: string) => void) => ask.explainSelection({
+      text: word ?? passage.text, intent, editionKey: passage.editionKey, editionLabel: editionLabelFor(passage.editionKey, allBookEditions),
+      paragraphs: passage.paragraphs, chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel, paragraphIndex: passage.paragraphIndex,
+      onStatus: nrStatus(key),
+    }, onDelta)
+    return onDelta => {
+      // The request the tap started (openPhoneCard): joined, its answer so far first; a failed one is handed to the
+      // card once, and the card's Try again asks afresh.
+      const early = nrEarlyAnswers.current.get(key)
+      if (!early || (early.failed && early.joined)) return fresh(onDelta)
+      early.joined = true
+      if (early.text) onDelta(early.text)
+      early.listeners.add(onDelta)
+      return early.promise.finally(() => { early.listeners.delete(onDelta) })
+    }
+  }
+  /** A passage card's answer asked for at the tap, by card (`${kind}:${openedAt}`): the card joins it (nrCardRequest). */
+  const nrEarlyAnswers = useRef(new Map<string, { promise: Promise<string>; text: string; listeners: Set<(text: string) => void>; joined: boolean; failed: boolean }>())
+  const nrAskEarly = (card: PhoneCard) => {
+    const request = nrAi ? nrCardRequest(card) : null
+    nrEarlyAnswers.current.clear()
+    if (!request || !('openedAt' in card)) return
+    const key = `${card.kind}:${card.openedAt}`
+    // Asked before this card is in the map, so the card's request (null here) asks through `fresh`.
+    const early = { promise: Promise.resolve(''), text: '', listeners: new Set<(text: string) => void>(), joined: false, failed: false }
+    early.promise = request(text => { early.text = text; early.listeners.forEach(listener => listener(text)) })
+    early.promise.catch(() => { early.failed = true })
+    nrEarlyAnswers.current.set(key, early)
+  }
   const renderNrPassageCard = (card: PhoneCard) => {
     const kind = nrPassageKindOf(card)
     if (!nrAi || !kind || !('passage' in card) || !card.passage || !('openedAt' in card)) return null
@@ -8362,18 +8401,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       })
       setSharedCardSaveError(!saved)
     }
-    const intent = card.kind === 'explain' || card.kind === 'ask' ? undefined : card.kind
     const word = card.kind === 'define' ? card.word : undefined
     const wait = nrWaitLine.current?.key === key ? nrWaitLine.current.line : card.kind === 'ask' ? ask.typedStatus : null
     return <nrAi.NrPassageCard key={key} kind={kind} account={nrAiAccount} placement={nrAi.nrCardPlacement(nrLayout)}
       pane={nrLayout === 'sideways' ? 'sideways' : nrPane}
       anchor={nrPassageAnchor(key, passage.ranges ?? [])}
       passage={passage.text}
-      request={card.kind === 'ask' ? undefined : onDelta => ask.explainSelection({
-        text: word ?? passage.text, intent, editionKey: passage.editionKey, editionLabel: editionLabelFor(passage.editionKey, allBookEditions),
-        paragraphs: passage.paragraphs, chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel, paragraphIndex: passage.paragraphIndex,
-        onStatus: nrStatus(key),
-      }, onDelta)}
+      // Already asked for at the tap (openPhoneCard): explainSelection joins that request rather than asking again.
+      request={nrCardRequest(card) ?? undefined}
       onReady={keep}
       word={word}
       dictionary={card.kind === 'define' && !define.loading ? define.result?.definitions : undefined}
