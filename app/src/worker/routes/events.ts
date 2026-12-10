@@ -60,6 +60,9 @@ export const FUNNEL_EVENT_NAMES = new Set<string>([
   // The save-your-place box for signed-out readers (lab/labSavePlace.ts): where it was (`moment`: chapter_end or
   // return) and the chapters of the book finished on the device, nothing else.
   'save_place_prompt_shown', 'save_place_prompt_clicked',
+  // Google Ads brief (10 Dec 2026): each gated AI turn that went through (`feature`, `guest`: signed out), and each
+  // scene or chapter the reader shows (`book_id`, `chapter`), so a landing's second scene is countable.
+  'ai_action', 'scene_view',
 ])
 const SOCIAL_EVENTS = new Set<string>(SOCIAL_EVENT_NAMES)
 
@@ -75,7 +78,8 @@ export const EVENTS_RATE_PER_MINUTE = 60
 const MAX_PROPS = 12
 const MAX_STRING = 120
 const MAX_DURATION_MS = 30 * 60 * 1000
-const SURFACES = new Set(['library', 'reader', 'sign-in', 'server', 'scene'])
+// `page`: a static landing page that is not a reading page (/shakespeare; src/seo/landingPageClient.ts).
+const SURFACES = new Set(['library', 'reader', 'sign-in', 'server', 'scene', 'page'])
 const ID = /^[A-Za-z0-9_-]{8,64}$/
 const PROP_KEY = /^[a-z][a-z0-9_]{0,31}$/
 

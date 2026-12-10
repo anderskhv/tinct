@@ -282,7 +282,7 @@ describe('the book page', () => {
     expect(pages[0].chapterNumber).toBe(0)
     expect(pages).toHaveLength(39)
     expect(doc.title).toBe('Read Jane Eyre online free, in modern English | Tinct')
-    expect(doc.querySelector('meta[name="description"]')!.getAttribute('content')).toBe("Jane Eyre has 38 chapters. Read the full text free online in modern English beside Charlotte Brontë's original. No sign-up, no ads.")
+    expect(doc.querySelector('meta[name="description"]')!.getAttribute('content')).toBe("Jane Eyre has 38 chapters. Read the full text free online in modern English, with Charlotte Brontë's original one tap away. No sign-up, no ads.")
     expect(doc.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe('https://tinct.app/read/jane-eyre')
     expect(doc.querySelector('h1')!.textContent).toBe('Jane Eyre')
     expect(doc.querySelector('.book-head-author')!.textContent).toBe('Charlotte Brontë')

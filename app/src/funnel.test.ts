@@ -155,8 +155,13 @@ describe('AI gate funnel events', () => {
     const once = vi.spyOn(funnelModule, 'trackFunnelOnce').mockImplementation(() => {})
     gateLabAiAction({ signedIn: false, storage: storageWith(0) })
     expect(once).toHaveBeenCalledWith('ai_first_use', { signed_in: false })
-    expect(track).not.toHaveBeenCalled()
+    // Every allowed use is also one guest ai_action (Google Ads brief, 10 Dec 2026),
+    // and nothing else: an allowed use never reports the limit.
+    expect(track).toHaveBeenCalledTimes(1)
+    expect(track).toHaveBeenCalledWith('ai_action', { guest: true })
+    track.mockClear()
     gateLabAiAction({ signedIn: false, storage: storageWith(10) })
+    expect(track).not.toHaveBeenCalledWith('ai_action', expect.anything())
     expect(track).toHaveBeenCalledWith('anon_limit_reached', { free_actions: 10 })
   })
 

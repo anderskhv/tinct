@@ -117,22 +117,29 @@ export function clearLabAiActionCount(storage: LabPromptStorage | null = browser
  * A blocked attempt spends nothing, so a dismissed sheet does not change the
  * count and the next attempt is gated the same way.
  */
-export function gateLabAiAction(input: { signedIn: boolean; storage?: LabPromptStorage | null }): LabAiActionDecision {
+export function gateLabAiAction(input: { signedIn: boolean; storage?: LabPromptStorage | null; feature?: LabAiFeature }): LabAiActionDecision {
   const storage = input.storage === undefined ? browserStorage() : input.storage
   const decision = decideLabAiAction({ signedIn: input.signedIn, storage })
   if (decision.allowed && decision.reason === 'free') recordLabAiAction(storage)
-  trackLabAiGate(decision, input.signedIn)
+  trackLabAiGate(decision, input.signedIn, input.feature)
   return decision
 }
 
+/** Where a gated AI turn came from, for the funnel: the reader's chat and Explain, Talk, or the library's librarian. */
+export type LabAiFeature = LabAiAction | 'librarian'
+
 /**
  * Funnel events for one gated AI turn: the device's first AI use, a member's
- * use, and an anonymous reader reaching the free allowance. Fire and forget.
+ * use, every turn that went through (`ai_action`, with `guest` for a signed-out
+ * reader; Google Ads brief, 10 Dec 2026), and an anonymous reader reaching the
+ * free allowance (`anon_limit_reached`: the eleventh attempt and each one after
+ * it). Fire and forget.
  */
-function trackLabAiGate(decision: LabAiActionDecision, signedIn: boolean): void {
+function trackLabAiGate(decision: LabAiActionDecision, signedIn: boolean, feature?: LabAiFeature): void {
   if (!decision.allowed) { trackFunnel('anon_limit_reached', { free_actions: LAB_FREE_AI_ACTIONS }); return }
   trackFunnelOnce('ai_first_use', { signed_in: signedIn })
   if (signedIn) trackFunnel('member_ai_use')
+  trackFunnel('ai_action', { guest: !signedIn, ...(feature ? { feature } : {}) })
 }
 
 /** The UTC day this device last used its guest Talk trial (the Worker counts UTC days too). */

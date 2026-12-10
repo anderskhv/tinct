@@ -1746,7 +1746,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   const lockPaginationRef = useRef(false)
 
-  useLabFunnel({ bookId: book.bookId || 'bible', ready: book.paragraphs.length > 0, signedIn, authToken })
+  useLabFunnel({ bookId: book.bookId || 'bible', ready: book.paragraphs.length > 0, signedIn, authToken, chapter: userBook ? undefined : book.chapterNumber })
 
   // An essay collection's chapters are by their own writers (companion/authorship.ts).
   const authorshipOf = useMemo(() => book.collection

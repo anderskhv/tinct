@@ -179,7 +179,7 @@ describe('the play\'s book page', () => {
   it('is the first scene under the play\'s header, with the scene list below, at /read/{play}', () => {
     expect(pages[0].chapterNumber).toBe(0)
     expect(doc.title).toBe('Read Hamlet free, scene by scene in modern English | Tinct')
-    expect(doc.querySelector('meta[name="description"]')!.getAttribute('content')).toBe("Hamlet has 5 acts and 20 scenes. Read the full text free online in modern English beside William Shakespeare's original. No sign-up, no ads.")
+    expect(doc.querySelector('meta[name="description"]')!.getAttribute('content')).toBe("Hamlet has 5 acts and 20 scenes. Read the full text free online in modern English, with William Shakespeare's original one tap away. No sign-up, no ads.")
     expect(doc.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe('https://tinct.app/read/hamlet')
     expect(doc.querySelector('h1')!.textContent).toBe('Hamlet')
     // Only the title and author above the text (Anders, 2 Dec 2026): no structure pill, no "All 20 scenes", the scene

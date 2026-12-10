@@ -166,6 +166,8 @@ export interface ShakespearePageAssets {
   about: string
   css: string
   js: string
+  /** The first-party analytics module (src/seo/landingPageClient.ts, built to /lab/shakespeare/landing.js). */
+  analytics?: string
 }
 
 export interface ShakespearePageContent {
@@ -225,7 +227,7 @@ export function renderShakespearePage(assets: ShakespearePageAssets, content: Sh
 <link rel="stylesheet" href="${esc(assets.about)}">
 <link rel="stylesheet" href="${esc(assets.css)}">
 <script type="module" src="/lab/internal-traffic.js"></script>
-<script src="${esc(assets.js)}" defer></script>
+<script src="${esc(assets.js)}" defer></script>${assets.analytics ? `\n<script type="module" src="${esc(assets.analytics)}"></script>` : ''}
 </head>
 <body class="try shk">
 <div class="try-backdrop" aria-hidden="true"></div>

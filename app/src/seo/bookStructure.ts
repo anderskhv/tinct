@@ -176,9 +176,12 @@ export function besidePhrase(source: EditionSource | null): string {
   return 'the original'
 }
 
-/** "Jane Eyre has 38 chapters. Read the full text free online in modern English beside Charlotte Brontë's original. No sign-up, no ads." */
+/**
+ * "Jane Eyre has 38 chapters. Read the full text free online in modern English, with Charlotte Brontë's original one
+ * tap away. No sign-up, no ads." (wording from Anders's Google Ads brief, 10 Dec 2026).
+ */
 export function bookPageDescription(book: { title: string }, units: string, source: EditionSource | null): string {
-  return `${book.title}${units ? ` has ${units}` : ''}. Read the full text free online in modern English beside ${besidePhrase(source)}. No sign-up, no ads.`
+  return `${book.title}${units ? ` has ${units}` : ''}. Read the full text free online in modern English, with ${besidePhrase(source)} one tap away. No sign-up, no ads.`
 }
 
 // ===== Titles, headings and descriptions of the chapter and scene pages (Anders, 10 Dec 2026) =====

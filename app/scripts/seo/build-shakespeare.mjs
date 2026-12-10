@@ -20,11 +20,19 @@ await build({
 const page = await import(pathToFileURL(rendererFile).href)
 rmSync(rendererFile, { force: true })
 
+// The page's first-party analytics (src/seo/landingPageClient.ts): a pageview with the visitor's attribution, as the
+// scene pages send one (Google Ads brief, 10 Dec 2026). Generated, not committed.
+const landing = await build({
+  entryPoints: [join(root, 'src/seo/landingPageClient.ts')], bundle: true, format: 'esm', platform: 'browser', target: 'es2020',
+  write: false, minify: true, legalComments: 'none', logLevel: 'silent',
+})
+writeFileSync(join(root, 'public/lab/shakespeare/landing.js'), landing.outputFiles[0].text)
 const versioned = (path) => `${path}?v=${createHash('sha256').update(readFileSync(join(root, 'public', path))).digest('hex').slice(0, 10)}`
 const edition = (name) => JSON.parse(readFileSync(join(root, 'public/data/editions', name), 'utf8'))
 const assets = {
   tokens: versioned('/lab/tinct-ui.css'), about: versioned('/lab/try/try.css'),
   css: versioned('/lab/shakespeare/shakespeare.css'), js: versioned('/lab/shakespeare/shakespeare.js'),
+  analytics: versioned('/lab/shakespeare/landing.js'),
 }
 const { bookId } = page.DEMO_PASSAGE
 const plays = page.shakespearePlays()
