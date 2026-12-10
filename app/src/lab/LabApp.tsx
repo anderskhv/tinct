@@ -3276,10 +3276,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     })
     return () => { cancelled = true }
   }, [book.compareLater, firstPageShown])
-  const primaryCharacters = useCharacterCards(firstPageShown && !privateBook ? book.bookId : undefined, prefs.primaryEdition)
+  // The new reader checks the cards at idle or at the first selection, once per text version (useCharacterCards).
+  const primaryCharacters = useCharacterCards(firstPageShown && !privateBook ? book.bookId : undefined, prefs.primaryEdition, newReader)
   // Verifying cards downloads their complete source edition. Do not fetch an
   // unused second book alongside the chapter when Compare is disabled.
-  const compareCharacters = useCharacterCards(firstPageShown && prefs.compareOpen && !privateBook ? book.bookId : undefined, prefs.compareEdition)
+  const compareCharacters = useCharacterCards(firstPageShown && prefs.compareOpen && !privateBook ? book.bookId : undefined, prefs.compareEdition, newReader)
   // The whole book, readable offline with no tap: main edition plus compare,
   // saved in the background once the first page is up (useLabAutoOffline.ts).
   // A reader's own books are already on this device; an added book's paid

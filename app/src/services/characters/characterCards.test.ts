@@ -269,3 +269,29 @@ describe('dash-joined reader tokens', () => {
     expect(resolveCharacter(data, 10, 23, ...offsets, text)?.cutoff.offset).toBe(mention.endOffset)
   })
 })
+it('the new reader keeps the verdict per text version: a passed text is not hashed paragraph by paragraph again', async () => {
+  const store = new Map<string, string>()
+  vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v) }, removeItem: (k: string) => { store.delete(k) } })
+  try {
+    const raw = Uint8Array.from(readFileSync('public/data/editions/the-awakening-original-en.json')).buffer
+    const first = await verifyCharacters(asset, 'the-awakening', 'original-en', raw, true)
+    expect(first).toEqual(verified['original-en'])
+    expect(Object.values(JSON.parse(store.get('tinct:character-verdicts:v1')!))).toEqual([1])
+    // A second load trusts the kept verdict: a broken paragraph hash is not looked at, the result is the same.
+    const unchecked = structuredClone(asset); unchecked.editions['original-en'].paragraphHashes['1'][0] = 'changed'
+    expect((await verifyCharacters(unchecked, 'the-awakening', 'original-en', raw, true))?.paragraphs).toEqual(verified['original-en'].paragraphs)
+    // The text's own hash is still checked on every load: other bytes are never covered by the verdict.
+    expect(await verifyCharacters(asset, 'the-awakening', 'original-en', new TextEncoder().encode('{}').buffer, true)).toBeNull()
+    // Without `remember` (the old reader) every check runs as before.
+    expect(await verifyCharacters(unchecked, 'the-awakening', 'original-en', raw)).toBeNull()
+    // A failed verdict is kept too, and another package revision is checked afresh.
+    store.clear()
+    expect(await verifyCharacters(unchecked, 'the-awakening', 'original-en', raw, true)).toBeNull()
+    expect(Object.values(JSON.parse(store.get('tinct:character-verdicts:v1')!))).toEqual([0])
+    expect(await verifyCharacters(asset, 'the-awakening', 'original-en', raw, true)).toBeNull()
+    const revision = characterReleases['the-awakening'].revision
+    characterReleases['the-awakening'].revision = `${revision}.next`
+    try { expect(await verifyCharacters(asset, 'the-awakening', 'original-en', raw, true)).toEqual(verified['original-en']) }
+    finally { characterReleases['the-awakening'].revision = revision }
+  } finally { vi.unstubAllGlobals() }
+})
