@@ -169,8 +169,9 @@ for (const [view, theme] of [['desk', 'light'], ['desk', 'dark'], ['phone', 'lig
 }
 
 // 1b. The margin reader and Compare (owner ruling 10 Dec 2026: the reader's own layout, the front matter two pages one
-//     under the other; and the owner's word of the same day on the cover motion there): for now no cover motion, the
-//     plain (c) settle onto the title page's sheet, the next page's under it, under the reader's bar; never a spread.
+//     under the other; prototype of the owner's motion of the same day, MOTION M-02a): a stack of sheets lands on the
+//     title page's sheet, rests, and its front sheet turns over the spine with a curl, onto the title page's sheet with
+//     the next page's under it, under the reader's bar; never a spread.
 for (const [view, theme] of [['margin', 'light'], ['margin', 'dark'], ['compare', 'light']]) {
   const name = `${view} ${theme}`
   const { page, desk, close } = await open({ view, theme, hold: 400 })
@@ -182,12 +183,34 @@ for (const [view, theme] of [['margin', 'light'], ['margin', 'dark'], ['compare'
       new MutationObserver(look).observe(document, { subtree: true, childList: true })
     })
     await tapHero(page, desk)
-    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+    await page.waitForFunction(() => window.__tinctOpeningLast?.landsAt != null || window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
     const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
-    check(`${name}: settles in (c), no cover motion (owner, 10 Dec 2026)`, trace.view === 'sheet' && trace.mode === 'settle' && trace.swing == null && trace.landsAt == null, JSON.stringify(trace))
+    check(`${name}: the stack lands and its front sheet turns (not settled)`, trace.view === 'sheet' && trace.mode === 'cover' && !trace.settled && trace.landsAt != null, JSON.stringify(trace))
     check(`${name}: the library hands over with a view transition`, trace.viewTransition === true)
+    if (trace.landsAt == null) { await close(); continue }
     const placeDuring = await placeOf(page)
-    await page.waitForTimeout(700)
+    const box = () => page.evaluate(() => { const r = document.querySelector('[data-nr-opening-ground="sheet"]')?.getBoundingClientRect(); return r ? [r.x, r.y, r.width, r.height].map(v => Math.round(v * 10) / 10) : null })
+    const seek = async t => { await page.evaluate(t => window.__tinctOpeningLast.control.seek(t), t); await frames(page) }
+    // It lands on the title page's sheet and rests there before the turn.
+    await seek(600)
+    const resting = await box()
+    await seek(trace.swing - trace.t0 - 10)
+    const beforeTurn = await box()
+    check(`${name}: the stack rests on the title page's sheet before its front sheet turns`, !!resting && JSON.stringify(resting) === JSON.stringify(beforeTurn)
+      && Math.abs(resting[0] - 104) <= 1 && Math.abs(resting[1] - 92) <= 1, JSON.stringify({ resting, beforeTurn }))
+    // Mid-turn the sheet curls: its strips stand at different angles (the free edge leads), not one flat board.
+    await seek(trace.swing - trace.t0 + 280)
+    const widths = await page.evaluate(() => [...document.querySelectorAll('[data-nr-opening-strip]')].map(strip => strip.firstElementChild.getBoundingClientRect().width))
+    check(`${name}: mid-turn the front sheet curls`, widths.length >= 8 && Math.max(...widths) - Math.min(...widths) > 6, JSON.stringify(widths.map(w => Math.round(w))))
+    await seek(trace.landsAt)
+    const last = await page.screenshot()
+    fs.writeFileSync(path.join(OUT, `${view}-${theme}-last-frame.png`), last)
+    await page.evaluate(() => window.__tinctOpeningLast.control.land())
+    await frames(page)
+    const landed = await page.screenshot()
+    const [faint, moved] = await differ(last, landed)
+    check(`${name}: the last frame of the motion is the reader (≤ 3 % of pixels differ at all, ≤ 0.3 % by more than 96 levels)`, faint <= 0.03 && moved <= 0.003,
+      `${(faint * 100).toFixed(2)} % / ${(moved * 100).toFixed(2)} %`)
     check(`${name}: the overlay has gone`, !(await page.evaluate(() => !!document.getElementById('nr-opening') || document.documentElement.hasAttribute('data-nr-book-opening'))))
     const state = await page.evaluate(() => {
       const box = el => { const r = el?.getBoundingClientRect(); return r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null }

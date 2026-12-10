@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
-  OPENING_BOOK, OPENING_PAGE, OPENING_ROOM, OPENING_SPREAD, openingDesktopLayout, pageGroundStart, pageOpening, sheetBox, sheetOpening, pageStart, pageSwing, parseOpeningRecord,
+  OPENING_BOOK, OPENING_PAGE, OPENING_ROOM, OPENING_SPREAD, OPENING_STACK, openingDesktopLayout, stackAngles, stackSwing, pageGroundStart, pageOpening, sheetBox, sheetOpening, pageStart, pageSwing, parseOpeningRecord,
   spreadOpening, spreadStart, spreadSwing, swingProgress, type OpeningRecord,
 } from './openingScene'
 import { GROUND_SIZE, NEW_OPENING_ROOM, coverGround } from '../../../../public/lab/library_2/motion.js'
@@ -113,6 +113,20 @@ describe('one geometry for the closed book, the still frame and the landing', ()
     expect(geo.book.x + tx + geo.art.x * k).toBeCloseTo(shelf.x, 5)
     expect(geo.book.y + ty + geo.art.y * k).toBeCloseTo(shelf.y, 5)
     expect(geo.art.w * k).toBeCloseTo(shelf.w, 5)
+  })
+
+  it('lands the margin reader\'s stack, rests it, then turns its front sheet with a curl (prototype, MOTION M-02a)', () => {
+    // Ready early: the stack rests until 840 ms, then the turn; ready late: the room gives way first, then the turn.
+    expect(stackSwing(0)).toEqual({ reveal: OPENING_STACK.lift, revealEnd: OPENING_STACK.lift + OPENING_STACK.reveal, start: OPENING_STACK.rest, land: OPENING_STACK.rest + OPENING_STACK.turn })
+    expect(stackSwing(1200).start).toBe(1200 + OPENING_STACK.reveal)
+    // Flat at both ends; mid-turn the free edge leads the spine by the curl, more towards the edge, never past -180.
+    expect(stackAngles(0).every(angle => Math.abs(angle) < 1e-9)).toBe(true)
+    expect(stackAngles(1).every(angle => Math.abs(angle + 180) < 1e-9)).toBe(true)
+    const mid = stackAngles(0.5)
+    expect(mid[0] - mid[mid.length - 1]).toBeGreaterThan(20)
+    expect(mid[0] - mid[mid.length - 1]).toBeLessThanOrEqual(OPENING_STACK.curl + 1e-9)
+    for (let k = 1; k < mid.length; k++) expect(mid[k]).toBeLessThanOrEqual(mid[k - 1])
+    for (let i = 0; i <= 20; i++) for (const angle of stackAngles(i / 20)) { expect(angle).toBeLessThanOrEqual(0); expect(angle).toBeGreaterThanOrEqual(-180) }
   })
 
   it('guesses the layout the reader opens the book in, as labDesktopLayout.ts decides it', () => {

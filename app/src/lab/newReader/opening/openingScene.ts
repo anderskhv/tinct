@@ -342,3 +342,61 @@ export function pageStart(geo: PageOpening, shelf: OpeningRect): string {
 export function pageGroundStart(geo: PageOpening): string {
   return `scale(${geo.art.w / geo.book.w},${geo.art.h / geo.book.h})`
 }
+
+// ── The margin reader and Compare: a bound stack of sheets (MOTION M-02a, prototype for the owner) ──────────────────
+
+/**
+ * The owner, 10 Dec 2026, on the margin reader's opening: "the book lands on the table (here imagine a set of papers that
+ * are connected at the spine), rests and then the front page turns like a real turn". The stack of sheets comes from
+ * the shelf onto the title page's sheet, lands (a slight rise, then down onto the table), rests, and its front sheet turns
+ * over the spine with a curl, the free edge leading, as a hand turns a page: under it the margin reader, its title page's
+ * sheet with the next page's below. Readability first: nothing lies over the text once the sheet has turned.
+ */
+export const OPENING_STACK = {
+  /** From the shelf onto the sheet, the last part a landing: at `peak` of it the stack stands 2 % large, then lies down. */
+  lift: 560,
+  peak: 0.78,
+  rise: 0.02,
+  /** The stack rests on the table until this (ms from the first frame). */
+  rest: 840,
+  /** The reader under the room shows over this long, as soon as it is ready and the stack has landed. */
+  reveal: 200,
+  /** The front sheet's turn. */
+  turn: 920,
+  /** The sheet is drawn as this many strips side by side, each turning a little behind the one outside it. */
+  strips: 20,
+  /** The curl: how far (degrees) the free edge leads the spine at the middle of the turn; it grows towards the edge. */
+  curl: 75,
+  /** How the curl grows from the spine to the free edge (1 even, more: held towards the edge). */
+  curve: 1.6,
+  /** The turned sheet, lying to the left of the spine off the reader's own sheet, fades over this last share of the turn. */
+  fade: 0.4,
+} as const
+
+export interface StackSwing { reveal: number; revealEnd: number; start: number; land: number }
+
+/** The stack's timeline, given when (ms from the first frame) the reader said its front matter was laid out. */
+export function stackSwing(readyAt: number): StackSwing {
+  const reveal = Math.max(OPENING_STACK.lift, readyAt)
+  const revealEnd = reveal + OPENING_STACK.reveal
+  const start = Math.max(OPENING_STACK.rest, revealEnd)
+  return { reveal, revealEnd, start, land: start + OPENING_STACK.turn }
+}
+
+/** The turn's ease (the board's swing, `swing`, MOTION 0.3), as a function of progress. */
+export function stackEase(t: number): number {
+  return swingProgress(Math.min(1, Math.max(0, t)))
+}
+
+/**
+ * Each strip's angle (degrees, 0 flat → −180 turned over the spine) at progress `t` of the turn: strip 0 at the spine,
+ * the last at the free edge. The spine follows the turn's ease; the free edge leads it by up to `curl` at the middle of
+ * the turn, more the further from the spine, so the sheet arcs over as a hand turns it (never folding back on itself);
+ * flat at both ends.
+ */
+export function stackAngles(t: number, strips: number = OPENING_STACK.strips, curl: number = OPENING_STACK.curl): number[] {
+  const p = Math.min(1, Math.max(0, t))
+  const base = -180 * stackEase(p)
+  const lead = curl * Math.sin(Math.PI * p)
+  return Array.from({ length: strips }, (_, k) => Math.max(-180, Math.min(0, base - lead * (k / Math.max(1, strips - 1)) ** OPENING_STACK.curve)))
+}

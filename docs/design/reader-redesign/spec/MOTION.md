@@ -88,7 +88,20 @@ Where it runs: the library draws none of it. At the tap it stops its scene, writ
 
 Source: M-02, with the owner ruling 10 Dec 2026 on item 11: "No the margin reader should open the margin reader not the two page spread - and show it as two 'pages'", the two pages one under the other.
 Applies to: a desktop window whose layout for the book is the margin reader or Compare (the reader's choice for the book, else the default: the margin reader, two-page on an iPad lying flat).
-**For now (owner, 10 Dec 2026, on the cover motion below: "not a fan of margin reader.. should more like. the book lands on the table (here imagine a set of papers that are connected at the spine), rests and then the front page turns like a real turn"): the margin reader and Compare take M-01's (c) settle onto the stacked front matter, with no cover motion, while that motion is designed for the owner's approval.** The cover motion first built here was: the same steps and timings as M-02 below, on the title page's sheet instead of the screen: the board is the visible part of the margin reader's first sheet (`x` the sheet's left edge, `y` 56 + 36 px, the sheet's width, down to 14 px above the window's foot); the cover's art stands as large as the board holds at 2 : 3, centred, on the cover's own ground; the board swings off about the sheet's spine, perspective `2400px`; under it the margin reader's room (`--nr-room-margin`) stands for the paper and goes as the phone's paper does, showing the reader's bar and its front matter (DESIGN-RULES 15.2). No two-page spread appears at any moment.
+**Prototype for the owner's approval** (branch `nr/owner-opening-margin`; the owner, 10 Dec 2026: "the book lands on the table (here imagine a set of papers that are connected at the spine), rests and then the front page turns like a real turn"). Until it is approved, `main` takes M-01's (c) settle here. Readability first: nothing lies over the text once the sheet has turned.
+
+| Step | Time (ms) | What moves | From → to | Easing |
+|---|---|---|---|---|
+| Lift and land | 0 – 560 | The stack of sheets, joined at the spine: the cover on its own ground (drawn down to the art at the first frame), two loose sheets' edges at the fore-edge and foot | From the shelf's cover → 2 % large over the title page's sheet (at 78 %) → lying on it; `transform` only | `grow`, then `cubic-bezier(.3,0,.2,1)` |
+| | 0 – 560 | Its shadow | lifted (`opacity 0 → 1 → 0`), then close on the table (`0 → 1` from 78 %) | `ease-in-out`, `ease-out` |
+| Room | 0 – 780 | The library's picture | `opacity 1 → 0` over the margin room | `room` |
+| Rest | 560 – 840 | The stack lies still; the room over the reader gives way (`opacity 1 → 0`, `200 ms`, from max(560, ready)), so the bar and the notes column show round it | — | `room` |
+| Turn | S – S+920 (840 – 1760) | The front sheet, in 20 strips each hinged on the one at its spine side, perspective `1500px` | each strip's angle from `stackAngles` (openingScene.ts): the spine strip follows `swing` from 0° to −180°, the free edge leads it by up to 75° mid-turn (more towards the edge), flat at both ends; each strip shaded by its own angle (face up to `.32` black edge-on, back up to `.26`) | sampled, `linear` |
+| | S – S+240 | The loose edges and the close shadow | `opacity 1 → 0` | `ease-out` |
+| | S – S+920 | Shade the turning sheet casts on the title page's sheet | `opacity 0 → 1` (35 %) `→ 0` | `ease-in-out` |
+| | last 40 % of the turn | The turned sheet, lying past the spine beyond the reader's own sheet | `opacity 1 → 0` | ease-in |
+
+S is 840 ms when the reader's front matter is laid out by 640 ms, otherwise 200 ms after it is.
 End state: the reader's bar, the title page's sheet (iii) with the next page's (iv) under it. Interrupt, (c), reduced motion and e-ink: as M-01.
 
 ### M-02 — First opening on the phone and the one-pane layouts
