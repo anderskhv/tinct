@@ -133,7 +133,11 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       // "Card in the notes column", F056 x 1114).
       const sheet = target!.closest('.book-scroll-chapter') ?? target!.closest('.continuous-reader-paper')
       const right = sheet ? sheet.getBoundingClientRect().right : lines.first.right
-      const next = { left: right + 26, top: Math.min(lines.first.top - (anchor?.columnLead ?? 12), columnBottom - card.offsetHeight) }
+      // Nor does its head rise past the top of the sheet's window while its line is still in view (the line near the
+      // top at the smallest type, F089): the surface would cut its label and × (COMPARE.md § 9). It stays there until
+      // the line leaves the screen, as it stays at the column's foot.
+      const columnTop = columnHost ? columnHost.getBoundingClientRect().top : 0
+      const next = { left: right + 26, top: Math.max(columnTop, Math.min(lines.first.top - (anchor?.columnLead ?? 12), columnBottom - card.offsetHeight)) }
       // Its line is the passage's first (the compare anchor: F104, F105, F109).
       anchor?.onPlaced?.('above')
       setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 ? current : next)

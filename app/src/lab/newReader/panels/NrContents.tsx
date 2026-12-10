@@ -226,7 +226,7 @@ export function NrContents(props: NrContentsProps) {
           return <button type="button" key={chapter.number} className="nr-c-row is-title-hit" data-testid="nr-search-title-row" data-chapter={chapter.number}
             onClick={() => props.onSelectChapter(chapter.number)}>
             <span className="nr-c-no"><span data-testid="nr-contents-row-number">{parts.number}</span></span>
-            <span className="nr-c-tt"><span data-testid="nr-contents-row-title"><Marked text={parts.name} query={trimmed} /></span></span>
+            <span className="nr-c-tt" data-audit="clip-ok"><span data-testid="nr-contents-row-title"><Marked text={parts.name} query={trimmed} /></span></span>
             <span className="nr-c-ld" aria-hidden="true" />
             <span className="nr-c-fo"><span data-testid="nr-contents-row-page">{page}</span></span>
           </button>
@@ -389,7 +389,7 @@ export function NrContents(props: NrContentsProps) {
     {front.map(item => <button type="button" key={item.which} className="nr-c-row is-front" data-testid="nr-contents-row" data-label={item.label}
       onClick={() => { item.onOpen?.(); onClose() }} disabled={!item.onOpen}>
       <span className="nr-c-no" />
-      <span className="nr-c-tt"><i data-testid="nr-contents-row-title">{item.label}</i></span>
+      <span className="nr-c-tt" data-audit="clip-ok"><i data-testid="nr-contents-row-title">{item.label}</i></span>
       <span className="nr-c-fo"><span data-testid="nr-contents-row-page">{nrFrontPageLabel(item.which, pin)}</span></span>
     </button>)}
   </div>
@@ -444,7 +444,7 @@ export function NrContents(props: NrContentsProps) {
                   data-testid="nr-contents-row" data-chapter={row.chapter} data-label={row.name} aria-current={row.current ? 'true' : undefined}
                   onPointerEnter={() => props.onWarmChapter(row.chapter)} onClick={() => props.onSelectChapter(row.chapter)}>
                   <span className="nr-c-no"><span data-testid="nr-contents-row-number">{row.number}</span></span>
-                  <span className="nr-c-tt"><span data-testid="nr-contents-row-title">{row.name}</span></span>
+                  <span className="nr-c-tt" data-audit="clip-ok"><span data-testid="nr-contents-row-title">{row.name}</span></span>
                   {row.read && <span className="nr-c-ck" data-testid="nr-contents-row-tick">✓</span>}
                   <NrMarkCounts marks={row.marks} />
                   {/* No leader and no progress bar (owner ruling 10 Dec 2026): the current row has its rule and its %. */}
