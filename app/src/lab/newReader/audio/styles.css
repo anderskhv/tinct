@@ -113,9 +113,9 @@
 [data-new-reader="1"][data-eink="true"] .nr-ribbon-spin svg { animation: none; }
 [data-new-reader="1"] .nr-ribbon .nr-ribbon-cancel {
   font: 400 13px var(--nr-font-book);
-  letter-spacing: .18em;
-  font-variant: small-caps;
-  text-transform: lowercase;
+  letter-spacing: 0;
+  font-variant-caps: normal;
+  text-transform: none;
   white-space: nowrap;
   color: var(--nr-on-cloth-2);
 }
@@ -124,9 +124,9 @@
 /* "AI narration · Loomings": small caps; the chapter in the ribbon's ink (measurements: ain8, dt8, ttl). */
 [data-new-reader="1"] .nr-ribbon-label {
   font: 400 12.5px var(--nr-font-book);
-  letter-spacing: .16em;
-  font-variant: small-caps;
-  text-transform: lowercase;
+  letter-spacing: 0;
+  font-variant-caps: normal;
+  text-transform: none;
   white-space: nowrap;
   color: var(--nr-on-cloth-2);
   line-height: 18px;
@@ -198,9 +198,9 @@
   flex: 1;
   min-width: 0;
   font: 400 14px var(--nr-font-book);
-  letter-spacing: .16em;
-  font-variant: small-caps;
-  text-transform: lowercase;
+  letter-spacing: 0;
+  font-variant-caps: normal;
+  text-transform: none;
   white-space: nowrap;
   color: var(--nr-on-cloth);
   line-height: 18px;

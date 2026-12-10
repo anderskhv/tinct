@@ -75,33 +75,33 @@
    }
   },
   {
-   "name": "the book",
+   "name": "the book [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
-    "x": 44,
-    "y": 65,
-    "width": 1352,
-    "height": 794
+    "x": 64,
+    "y": 89,
+    "width": 1312,
+    "height": 755
    }
   },
   {
-   "name": "left page",
+   "name": "left page [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
-    "x": 44,
-    "y": 65,
-    "width": 676,
-    "height": 794
+    "x": 64,
+    "y": 89,
+    "width": 656,
+    "height": 755
    }
   },
   {
-   "name": "right page (ERRATA rule 2.3: no padding, no line)",
+   "name": "right page (ERRATA rule 2.3: no padding, no line) [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 720,
-    "y": 65,
-    "width": 676,
-    "height": 794
+    "y": 89,
+    "width": 656,
+    "height": 755
    },
    "style": {
     "padding-top": "0px",
@@ -110,78 +110,78 @@
    }
   },
   {
-   "name": "left running head",
+   "name": "left running head [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-running-head-left\"]",
    "text": "moby-dick",
    "box": {
-    "x": 44,
-    "y": 104.7,
-    "width": 676,
+    "x": 64,
+    "y": 115.8,
+    "width": 656,
     "height": 17
    }
   },
   {
-   "name": "right running head",
+   "name": "right running head [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-running-head-right\"]",
    "text": "loomings",
    "box": {
     "x": 720,
-    "y": 104.7,
-    "width": 676,
+    "y": 115.8,
+    "width": 656,
     "height": 17
    }
   },
   {
-   "name": "left folio",
+   "name": "left folio [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-left\"]",
    "text": "2",
    "box": {
-    "x": 44,
-    "y": 811,
-    "width": 676,
+    "x": 64,
+    "y": 807,
+    "width": 656,
     "height": 17
    }
   },
   {
-   "name": "right folio",
+   "name": "right folio [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-right\"]",
    "text": "3",
    "box": {
     "x": 720,
-    "y": 811,
-    "width": 676,
+    "y": 807,
+    "width": 656,
     "height": 17
    }
   },
   {
-   "name": "text region 1",
+   "name": "text region 1 [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 118,
-    "y": 142,
-    "width": 552,
+    "x": 138,
+    "y": 147.1,
+    "width": 532,
     "height": 645.5
    }
   },
   {
-   "name": "text region 2",
+   "name": "text region 2 [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
    "index": 1,
    "box": {
     "x": 770,
-    "y": 142,
-    "width": 552,
+    "y": 147.1,
+    "width": 532,
     "height": 645.5
    }
   },
   {
-   "name": "panel [owner round 1, 9 Dec 2026]",
+   "name": "panel [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
-    "x": 1040,
+    "x": 1120,
     "y": 56,
-    "width": 400,
-    "height": 384.2
+    "width": 320,
+    "height": 280
    },
    "attrs": {
     "data-panel": "font",
@@ -189,22 +189,22 @@
    }
   },
   {
-   "name": "join between the bar and the panel",
+   "name": "join between the bar and the panel [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "box": {
-    "x": 1024,
+    "x": 1105,
     "y": 56,
     "width": 16,
     "height": 16
    }
   },
   {
-   "name": "the line under the book stays while the panel is open (ERRATA, rule 5.8)",
+   "name": "the line under the book stays while the panel is open (ERRATA, rule 5.8) [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-progress\"]",
    "text": "14% of chapter",
    "box": {
     "x": 0,
-    "y": 880,
+    "y": 870,
     "width": 1440
    }
   },
@@ -324,16 +324,16 @@
    "count": 0
   },
   {
-   "name": "← back one level (rule 9.5, R-074)",
+   "name": "← back one level (rule 9.5, R-074) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-back\"]",
    "text": "←",
    "box": {
-    "x": 1060,
-    "y": 72
+    "x": 1135,
+    "y": 65
    }
   },
   {
-   "name": "panel title \"Font\"",
+   "name": "panel title \"Font\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-title\"]",
    "text": "Font",
    "style": {
@@ -341,8 +341,8 @@
     "font-size": "token:nr-type-panel-title-size"
    },
    "box": {
-    "x": 1091,
-    "y": 69
+    "x": 1159.3,
+    "y": 63.7
    }
   },
   {
@@ -351,7 +351,7 @@
    "count": 0
   },
   {
-   "name": "label \"READING FONT\" [owner round 1, 9 Dec 2026]",
+   "name": "label \"READING FONT\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"reading-font\"]",
    "text": "Reading font",
    "domText": "Reading font",
@@ -360,8 +360,8 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 1060,
-    "y": 131.25
+    "x": 1135,
+    "y": 105
    }
   },
   {
@@ -372,19 +372,19 @@
    }
   },
   {
-   "name": "font \"Literata\": its name, set in that font",
+   "name": "font \"Literata\": its name, set in that font [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"literata\"] [data-testid=\"nr-option-name\"]",
    "text": "Literata",
    "style": {
     "font-family~": "Literata"
    },
    "box": {
-    "x": 1060,
-    "y": 160.75
+    "x": 1135,
+    "y": 128.2
    }
   },
   {
-   "name": "font \"Literata\": the sample (D-065)",
+   "name": "font \"Literata\": the sample (D-065) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"literata\"] [data-testid=\"nr-option-hint\"]",
    "text": "Call me Ishmael.",
    "style": {
@@ -392,8 +392,8 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 1264.5,
-    "y": 163.25
+    "x": 1297.4,
+    "y": 130
    }
   },
   {
@@ -404,19 +404,19 @@
    }
   },
   {
-   "name": "font \"EB Garamond\": its name, set in that font",
+   "name": "font \"EB Garamond\": its name, set in that font [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"garamond\"] [data-testid=\"nr-option-name\"]",
    "text": "EB Garamond",
    "style": {
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 1060,
-    "y": 206.75
+    "x": 1135,
+    "y": 162.2
    }
   },
   {
-   "name": "font \"EB Garamond\": the sample (D-065)",
+   "name": "font \"EB Garamond\": the sample (D-065) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"garamond\"] [data-testid=\"nr-option-hint\"]",
    "text": "Call me Ishmael.",
    "style": {
@@ -424,8 +424,8 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 1274.75,
-    "y": 208.75
+    "x": 1307.2,
+    "y": 163.9
    }
   },
   {
@@ -441,19 +441,19 @@
    }
   },
   {
-   "name": "font \"Libre Baskerville\": its name, set in that font",
+   "name": "font \"Libre Baskerville\": its name, set in that font [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"baskerville\"] [data-testid=\"nr-option-name\"]",
    "text": "Libre Baskerville",
    "style": {
     "font-family~": "Libre Baskerville"
    },
    "box": {
-    "x": 1060,
-    "y": 255.75
+    "x": 1135,
+    "y": 198.9
    }
   },
   {
-   "name": "font \"Libre Baskerville\": the sample (D-065)",
+   "name": "font \"Libre Baskerville\": the sample (D-065) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"baskerville\"] [data-testid=\"nr-option-hint\"]",
    "text": "Call me Ishmael.",
    "style": {
@@ -461,8 +461,8 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 1264.25,
-    "y": 257.25
+    "x": 1295.8,
+    "y": 200.3
    }
   },
   {
@@ -473,19 +473,19 @@
    }
   },
   {
-   "name": "font \"Source Serif 4\": its name, set in that font",
+   "name": "font \"Source Serif 4\": its name, set in that font [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"sourceserif\"] [data-testid=\"nr-option-name\"]",
    "text": "Source Serif 4",
    "style": {
     "font-family~": "Source Serif 4"
    },
    "box": {
-    "x": 1060,
-    "y": 299.75
+    "x": 1135,
+    "y": 233.7
    }
   },
   {
-   "name": "font \"Source Serif 4\": the sample (D-065)",
+   "name": "font \"Source Serif 4\": the sample (D-065) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"sourceserif\"] [data-testid=\"nr-option-hint\"]",
    "text": "Call me Ishmael.",
    "style": {
@@ -493,12 +493,12 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 1265,
-    "y": 301.75
+    "x": 1298.9,
+    "y": 235.5
    }
   },
   {
-   "name": "label \"ACCESSIBILITY\" [owner round 1, 9 Dec 2026]",
+   "name": "label \"ACCESSIBILITY\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"accessibility\"]",
    "text": "Accessibility",
    "domText": "Accessibility",
@@ -507,8 +507,8 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 1060,
-    "y": 351.25
+    "x": 1135,
+    "y": 271
    }
   },
   {
@@ -519,19 +519,19 @@
    }
   },
   {
-   "name": "font \"Atkinson Hyperlegible\": its name, set in that font",
+   "name": "font \"Atkinson Hyperlegible\": its name, set in that font [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"atkinson\"] [data-testid=\"nr-option-name\"]",
    "text": "Atkinson Hyperlegible",
    "style": {
     "font-family~": "Atkinson Hyperlegible"
    },
    "box": {
-    "x": 1060,
-    "y": 384.25
+    "x": 1135,
+    "y": 295.4
    }
   },
   {
-   "name": "font \"Atkinson Hyperlegible\": the sample (D-065)",
+   "name": "font \"Atkinson Hyperlegible\": the sample (D-065) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"atkinson\"] [data-testid=\"nr-option-hint\"]",
    "text": "Call me Ishmael.",
    "style": {
@@ -539,8 +539,8 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 1283.75,
-    "y": 386.25
+    "x": 1312.3,
+    "y": 297.2
    }
   }
  ],

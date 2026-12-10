@@ -57,7 +57,7 @@ Related files: [`../DESIGN-RULES.md`](../DESIGN-RULES.md) wins over this file. B
 ### M-01 — First opening: the cover lifts and opens in place (spread layouts)
 
 Frames: F001 (the motion), F002 (the landing). Both pictures predate the owner's ruling: `../ERRATA.md`.
-Applies to: desktop wide window in the two-page layout, tablet lying flat. Trigger: the reader opens a book from the library that has no saved place (production decides; the same test that makes M-03 a "return").
+Applies to: desktop wide window in the two-page layout (the default of a reader who never chose one, owner ruling, Anders, 10 Dec 2026), tablet lying flat. Trigger: the reader opens a book from the library that has no saved place (production decides; the same test that makes M-03 a "return").
 Source: `opening-r2`, with the owner's one change (owner ruling 9 Dec 2026, owner round 1, item 11, option A): the library fades into the reader's room more slowly, finishing at `820 ms` instead of `620 ms`, after the board stands upright (`643 ms`) and before it lies open (`1080 ms`). Times are from the motion's first frame. S is when the front board starts to swing: `400 ms` when the reader's landing is laid out and drawn by then; otherwise the moment it is (the closed book holds until then: DESIGN-RULES 15.1a). The swing is the same either way.
 
 | Step | Time (ms) | What moves | From → to | Easing |
@@ -87,8 +87,21 @@ Where it runs: the library draws none of it. At the tap it stops its scene, writ
 ### M-02a — First opening in the margin reader and Compare
 
 Source: M-02, with the owner ruling 10 Dec 2026 on item 11: "No the margin reader should open the margin reader not the two page spread - and show it as two 'pages'", the two pages one under the other.
-Applies to: a desktop window whose layout for the book is the margin reader or Compare (the reader's choice for the book, else the default: the margin reader, two-page on an iPad lying flat).
-**For now (owner, 10 Dec 2026, on the cover motion below: "not a fan of margin reader.. should more like. the book lands on the table (here imagine a set of papers that are connected at the spine), rests and then the front page turns like a real turn"): the margin reader and Compare take M-01's (c) settle onto the stacked front matter, with no cover motion, while that motion is designed for the owner's approval.** The cover motion first built here was: the same steps and timings as M-02 below, on the title page's sheet instead of the screen: the board is the visible part of the margin reader's first sheet (`x` the sheet's left edge, `y` 56 + 36 px, the sheet's width, down to 14 px above the window's foot); the cover's art stands as large as the board holds at 2 : 3, centred, on the cover's own ground; the board swings off about the sheet's spine, perspective `2400px`; under it the margin reader's room (`--nr-room-margin`) stands for the paper and goes as the phone's paper does, showing the reader's bar and its front matter (DESIGN-RULES 15.2). No two-page spread appears at any moment.
+Applies to: a desktop window whose layout for the book is the margin reader or Compare (the reader's choice for the book; since the owner ruling of 10 Dec 2026 the default on a desktop window is the two-page spread, M-01, so this applies only to a reader who chose the margin reader or Compare).
+The owner, 10 Dec 2026: "the book lands on the table (here imagine a set of papers that are connected at the spine), rests and then the front page turns like a real turn"; approved by him the same day as prototyped (after-margin-light-v3, after-margin-dark-v3). Compare takes the same motion. Readability first: nothing lies over the text once the sheet has turned.
+
+| Step | Time (ms) | What moves | From → to | Easing |
+|---|---|---|---|---|
+| Lift and land | 0 – 560 | The stack of sheets, joined at the spine: the cover on its own ground (drawn down to the art at the first frame), two loose sheets' edges at the fore-edge and foot | From the shelf's cover → 2 % large over the title page's sheet (at 78 %) → lying on it; `transform` only | `grow`, then `cubic-bezier(.3,0,.2,1)` |
+| | 0 – 560 | Its shadow | lifted (`opacity 0 → 1 → 0`), then close on the table (`0 → 1` from 78 %) | `ease-in-out`, `ease-out` |
+| Room | 0 – 780 | The library's picture | `opacity 1 → 0` over the margin room | `room` |
+| Rest | 560 – 840 | The stack lies still; the room over the reader gives way (`opacity 1 → 0`, `200 ms`, from max(560, ready)), so the bar and the notes column show round it | — | `room` |
+| Turn | S – S+920 (840 – 1760) | The front sheet, in 20 strips each hinged on the one at its spine side, perspective `1500px` | each strip's angle from `stackAngles` (openingScene.ts): the spine strip follows `swing` from 0° to −180°, the free edge leads it by up to 75° mid-turn (more towards the edge), flat at both ends; each strip shaded by its own angle (face up to `.32` black edge-on, back up to `.26`) | sampled, `linear` |
+| | S – S+240 | The loose edges and the close shadow | `opacity 1 → 0` | `ease-out` |
+| | S – S+920 | Shade the turning sheet casts on the title page's sheet | `opacity 0 → 1` (35 %) `→ 0` | `ease-in-out` |
+| | last 40 % of the turn | The turned sheet, lying past the spine beyond the reader's own sheet | `opacity 1 → 0` | ease-in |
+
+S is 840 ms when the reader's front matter is laid out by 640 ms, otherwise 200 ms after it is.
 End state: the reader's bar, the title page's sheet (iii) with the next page's (iv) under it. Interrupt, (c), reduced motion and e-ink: as M-01.
 
 ### M-02 — First opening on the phone and the one-pane layouts
@@ -108,8 +121,8 @@ Source: `opening-r2`, with the owner's changes: the library fades into the paper
 | | S+100 – max(780, S+480) | The reader's page (chapter 1's first) | the paper over it `opacity 1 → 0` | `room` |
 | | S – S+560 | Shade over the page | `opacity 1 → 0` | `ease-in` |
 
-End state: chapter 1's first page, full screen, the ← in its corner; the title page, the author block and the introduction one swipe back (DESIGN-RULES 15.2).
-Interrupt, (c), reduced motion and e-ink: as M-01.
+End state: the title page, full screen, the ← in its corner; the author block, Structure, People & ideas and the introduction follow page by page, then chapter 1's first page (owner ruling 10 Dec 2026; DESIGN-RULES 15.2).
+Interrupt, (c), reduced motion and e-ink: as M-01. A reader late past S: the cover stands full screen and waits; it swings when the reader is ready, up to 4 s after the tap (DESIGN-RULES 15.1a as changed on 10 Dec 2026), and settles in (c) after that.
 
 ### M-03 — Returning: straight to the place
 
@@ -144,22 +157,30 @@ Reduced motion: no veil (`app/src/lab/labLeaveForLibrary.ts:28-29`).
 
 ### M-06 — The page turn on the spread
 
-Frames: F023 turn-plain (ordinary turn, mid-way), F238 end-s-book-turn (the same turn during audio), F305 a11y-motion-sp (reduced motion). Demo: "M-06".
+Frames: F023 turn-plain (ordinary turn, mid-way; drawn with the earlier flat turn, its leaf box follows the ruling below), F238 end-s-book-turn (the same turn during audio), F305 a11y-motion-sp (reduced motion). Demo: "M-06".
 Applies to: two-page spread on desktop, tablet lying flat, and Compare. There is **one** turn. Audio, keyboard, click and swipe all play this same motion (DESIGN-RULES 5.7).
 Trigger: next / previous page (INTERACTION R-011 to R-031). Source: `audio`.
 
-Forward turn, total `600 ms`:
+Owner ruling 10 Dec 2026 ("also wonder if we could make page turns slightly more realistic?"; he chose variant C of the review, branch `nr/page-turn-realism`). It was: two flat halves of `300 ms` each, leaf A (the old page) `scaleX(1 → 0)` to the spine, then leaf B (the new page) `scaleX(0 → 1)` from it, each with a flat shade. Implementation: `app/src/lab/newReader/core/NrLeafCurl.ts`.
+
+Forward turn, total `620 ms`. One leaf turns over the spine through 180°: its front is a copy of the old right page, its back a copy of the new left page (`backface-visibility: hidden`). The layer has `perspective: 8000px`, its origin on the spine at the page's mid-height.
 
 | Time (ms) | What moves | From → to | Easing |
 |---|---|---|---|
 | 0 | The new spread is put in place underneath. A copy of the old left page is held on top of the new left page | — | — |
-| 0 – 300 | Leaf A: a copy of the old right page, `transform-origin: 0 50%` (the spine) | `scaleX(1)` → `scaleX(0)` | `turn` |
-| 0 – 300 | Shade on leaf A, `linear-gradient(90deg, rgba(0,0,0,.35), rgba(0,0,0,.12))` | `opacity 0` → `1` | `turn` |
-| 300 – 600 | Leaf B: a copy of the new left page, `transform-origin: 100% 50%` (the spine) | `scaleX(0)` → `scaleX(1)` | `turn` |
-| 300 – 600 | Shade on leaf B, `linear-gradient(270deg, rgba(0,0,0,.35), rgba(0,0,0,.10))` | `opacity 1` → `0` | `turn` |
-| 600 | The held copy and both leaves are removed | — | — |
+| 0 – 558 | The text panel (the page between its inner and outer margin, one rigid strip; it holds the only copy of the text) | `rotateY(0)` → `rotateY(-180deg)` about the spine, lands at 90 % | `lift` `cubic-bezier(.52,0,.36,1)` over 0 – 558 |
+| 0 – 558 | The margin strips: the inner margin (50/676 of the page) and the outer margin in two halves (74/676) | turn with the panel, each joined to the strip before it, rotated by `bend × c` more: `c` is −0.35 (inner margin), 0.55 and 1 (outer halves). `bend` = `26° × sin(2π u^0.82)`, `u` = time / 558: the fore-edge leads while the leaf lifts and trails as it falls; the root rises out of the gutter on a curve | as the panel |
+| 558 – 620 | The fore-edge (the outer strips) | settles: `bend` = `−4° × sin(π (t − 558)/62)`, it rises a hair once and lands | linear |
+| 0 – 620 | Light and shade on each strip (black and warm white `#fffaf0` overlays, `opacity` only) | from each strip's angle to the lamp at the upper left (rule 5.1): up to `.24` shade, `.10` light; at each joint the two strips agree, so the curve shades without bands | follows the geometry |
+| 0 – ~300 | The shadow on the page the leaf leaves (the new right page), a band `360px` wide beside the leaf's far edge | `opacity 0 → .20 → 0` while the panel goes 0° → 95°, spreading as the leaf rises | follows the geometry |
+| ~330 – 558 | The shadow on the page it comes down on (the held left page), beside the leaf's edge | `opacity 0 → .17 → 0` while the panel goes 100° → 180°, gone as it lands | follows the geometry |
+| 620 | The held copy and the leaf are removed | — | — |
 
-Backward turn: the mirror image (designer default; `audio` only turns forward). Hold the old right page. Leaf A is the old left page folding to the spine (`transform-origin: 100% 50%`, shade `270deg`). Leaf B is the new right page unfolding from it (`transform-origin: 0 50%`, shade `90deg`).
+Every part is a Web Animation of `transform` or `opacity`, sampled from one geometry (21 keyframes, linear between them), all the same length, so a still can be taken at any share of it. A shade or light that never shows is not made. While it stands up the leaf reaches up to about `30px` beyond the book's head and tail (perspective); the owner accepted it ("didnt notice that bothering moment").
+
+Backward turn: the mirror image. Hold the old right page; the leaf is the old left page with the new right page on its back, turning over the spine to the right. The light still comes from the upper left, so the leaf darkens as it lifts and brightens as it falls.
+
+Into another chapter (owner ruling 10 Dec 2026; DESIGN-RULES 5.7): the same turn. The next chapter's text arrives a moment after the press and settles over a few renders, so at the press the old spread is copied and held, still, over the book; once the chapter has arrived and its pages and place have settled (at most 1200 ms), the turn above runs from those copies. Nothing of the arriving chapter shows before the turn. When the chapter is slow enough for its loading leaf (N-11) or fails (N-64), the held copies are lifted without a turn. A biblical book's half-title and a part title turn with their page.
 
 Not animated: the cloth, the room, the header, the foot, margin numbers outside the leaves. Running heads and folios are part of their page and turn with it.
 Cards: an open card closes at once (`0 ms`) when a turn starts.
@@ -249,7 +270,7 @@ What brings it back:
 | Both | the reader reaches a chapter end line or the top of the book | (designer default) |
 
 Audio does not change this: the header goes quiet during narration like at any other time (F214, F222). While the ribbon is up the lit header shows ■ where ▶ stands (DESIGN-RULES 13.4); ■ fades and returns with the other controls.
-Phone: **keep production**. The top bar's quiet state is `opacity var(--lab-quiet-chrome-opacity, .58)`, `160 ms` `ease` (`app/src/lab/lab.css:3269-3273`); a page turn quiets it (`app/src/lab/LabApp.tsx:8509`); a tap in the centre of the page toggles it (`app/src/lab/LabApp.tsx:8287`, `:8515`). Since the Owner ruling 9 Dec 2026 (owner round 1) the .58 applies to the bar's words and controls, not to its band: the band keeps its one colour (DESIGN-RULES 9.2a). Rule 6.8's hiding is the margin reader's only; the phone does not hide its bar.
+Phone: **keep production**, mirrored exactly (owner ruling 10 Dec 2026, DESIGN-RULES 9.2a-phone). The bar is the page's own paper, no band, no hairline. Its quiet state is production's (`app/src/lab/lab.css`, "Passive reading" and "Hidden chrome"): book title and chapter at `opacity var(--lab-quiet-chrome-opacity, .58)`, `160 ms` `ease`; the pill's bubble goes (`160 ms` `ease`) and its ∨ goes; ▶ and t fade out over `160 ms` and are then hidden (production does not draw them). A page turn quiets it; a tap in the centre of the page toggles it; a press on the quiet bar lights it and does nothing else. Rule 6.8's hiding is the margin reader's only; the phone does not hide its bar.
 Reduced motion and e-ink: the same states, changed in `0 ms`.
 
 ### M-10 — A panel flowing out of the top bar (the paper strip), and closing

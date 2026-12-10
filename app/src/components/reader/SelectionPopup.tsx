@@ -108,7 +108,7 @@ export interface SelectionPopupProps {
   /** One in-card persistence status for a shared contextual answer. */
   saveError?: boolean
   /** The new reader's switch is on (newReaderMarkingSeam.ts): its bar, with Share as image for any selection. */
-  newReaderBar?: { onShare?: () => void; onNote?: () => void }
+  newReaderBar?: { onShare?: () => void; onNote?: () => void; ownPdf?: boolean }
 }
 
 /** A passage quoted in the note editor, cut at 120 characters with … (margin.js cut). */
@@ -492,6 +492,7 @@ export function SelectionPopup({
         onShare={newReaderBar.onShare}
         onDefine={() => { if (onPassageAction) onPassageAction('define'); else onDefine() }}
         onShowPage={onShowPage}
+        ownPdf={newReaderBar.ownPdf}
         onHighlight={() => {
           const color = currentHighlightColor ?? lastColor
           remember(color)

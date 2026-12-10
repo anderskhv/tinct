@@ -64,118 +64,118 @@
    }
   },
   {
-   "name": "the book",
+   "name": "the book [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
-    "x": 44,
-    "y": 65,
-    "width": 1352,
-    "height": 794
+    "x": 64,
+    "y": 89,
+    "width": 1312,
+    "height": 755
    }
   },
   {
-   "name": "left page",
+   "name": "left page [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
-    "x": 44,
-    "y": 65,
-    "width": 676,
-    "height": 794
+    "x": 64,
+    "y": 89,
+    "width": 656,
+    "height": 755
    }
   },
   {
-   "name": "right page",
+   "name": "right page [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 720,
-    "y": 65,
-    "width": 676,
-    "height": 794
+    "y": 89,
+    "width": 656,
+    "height": 755
    }
   },
   {
-   "name": "left running head",
+   "name": "left running head [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-running-head-left\"]",
    "text": "moby-dick",
    "box": {
-    "x": 44,
-    "y": 104.7,
-    "width": 676,
+    "x": 64,
+    "y": 115.8,
+    "width": 656,
     "height": 17
    }
   },
   {
-   "name": "right running head",
+   "name": "right running head [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-running-head-right\"]",
    "text": "the counterpane",
    "box": {
     "x": 720,
-    "y": 104.7,
-    "width": 676,
+    "y": 115.8,
+    "width": 656,
     "height": 17
    }
   },
   {
-   "name": "left folio",
+   "name": "left folio [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-left\"]",
    "text": "42",
    "box": {
-    "x": 44,
-    "y": 811,
-    "width": 676,
+    "x": 64,
+    "y": 807,
+    "width": 656,
     "height": 17
    }
   },
   {
-   "name": "right folio",
+   "name": "right folio [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-right\"]",
    "text": "43",
    "box": {
     "x": 720,
-    "y": 811,
-    "width": 676,
+    "y": 807,
+    "width": 656,
     "height": 17
    }
   },
   {
-   "name": "progress line (rule 5.8: \"% of chapter\"; QUESTIONS Q-S2-05)",
+   "name": "progress line (rule 5.8: \"% of chapter\"; QUESTIONS Q-S2-05) [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-progress\"]",
    "text": "34% of chapter",
    "box": {
     "x": 0,
-    "y": 880,
+    "y": 870,
     "width": 1440,
     "height": 18
    }
   },
   {
-   "name": "text region 1",
+   "name": "text region 1 [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 118,
-    "y": 142,
-    "width": 552,
+    "x": 138,
+    "y": 147.1,
+    "width": 532,
     "height": 645.5
    }
   },
   {
-   "name": "text region 2",
+   "name": "text region 2 [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
    "index": 1,
    "box": {
     "x": 770,
-    "y": 142,
-    "width": 552,
+    "y": 147.1,
+    "width": 532,
     "height": 645.5
    }
   },
   {
-   "name": "panel",
+   "name": "panel [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
-    "x": 500.25,
+    "x": 550.3,
     "y": 56,
-    "width": 540,
+    "width": 440,
     "height": 744
    },
    "attrs": {
@@ -184,21 +184,21 @@
    }
   },
   {
-   "name": "join between the bar and the panel 1",
+   "name": "join between the bar and the panel 1 [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "box": {
-    "x": 484.25,
+    "x": 535.3,
     "y": 56,
     "width": 16,
     "height": 16
    }
   },
   {
-   "name": "join between the bar and the panel 2",
+   "name": "join between the bar and the panel 2 [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-join\"]",
    "index": 1,
    "box": {
-    "x": 1040.25,
+    "x": 989.3,
     "y": 56,
     "width": 16,
     "height": 16
@@ -344,12 +344,12 @@
    }
   },
   {
-   "name": "← at the left of the field returns to contents (rule 10.3)",
+   "name": "← at the left of the field returns to contents (rule 10.3) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-back\"]",
    "text": "←",
    "box": {
-    "x": 524.25,
-    "y": 69.5
+    "x": 569.3,
+    "y": 65
    }
   },
   {
@@ -369,7 +369,7 @@
    "count": 0
   },
   {
-   "name": "scope \"All\"",
+   "name": "scope \"All\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"all\"]",
    "text": "All",
    "attrs": {
@@ -380,12 +380,12 @@
     "color": "token:nr-ink"
    },
    "box": {
-    "x": 534.25,
-    "y": 120
+    "x": 573.3,
+    "y": 105
    }
   },
   {
-   "name": "scope \"Book\"",
+   "name": "scope \"Book\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"book\"]",
    "text": "Book",
    "attrs": {
@@ -396,12 +396,12 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 584.25,
-    "y": 120
+    "x": 615,
+    "y": 105
    }
   },
   {
-   "name": "scope \"Chats\"",
+   "name": "scope \"Chats\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]",
    "text": "Chats",
    "attrs": {
@@ -412,12 +412,12 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 645.5,
-    "y": 120
+    "x": 666.8,
+    "y": 105
    }
   },
   {
-   "name": "group head \"chapter titles\" (measurements: uppercase; QUESTIONS prep-S2 Q2)",
+   "name": "group head \"chapter titles\" (measurements: uppercase; QUESTIONS prep-S2 Q2) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-group-head\"]",
    "text": "CHAPTER TITLES",
    "domText": "Chapter titles",
@@ -426,20 +426,20 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 534.25,
-    "y": 173
+    "x": 573.3,
+    "y": 147
    }
   },
   {
-   "name": "chapter titles: the count",
+   "name": "chapter titles: the count [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-group-count\"]",
    "text": "14",
    "style": {
     "font-style": "italic"
    },
    "box": {
-    "x": 992.25,
-    "y": 171
+    "x": 954.8,
+    "y": 145
    }
   },
   {
@@ -506,7 +506,7 @@
    "text": "461"
   },
   {
-   "name": "\"10 more chapters\"",
+   "name": "\"10 more chapters\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-group\"][data-group=\"titles\"] [data-testid=\"nr-search-more-chapters\"]",
    "text": "10 more chapters",
    "style": {
@@ -514,12 +514,12 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 568.25,
-    "y": 328
+    "x": 599.3,
+    "y": 288
    }
   },
   {
-   "name": "group head \"in the text\" (measurements: uppercase; QUESTIONS prep-S2 Q2)",
+   "name": "group head \"in the text\" (measurements: uppercase; QUESTIONS prep-S2 Q2) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-group\"][data-group=\"text\"] [data-testid=\"nr-search-group-head\"]",
    "text": "IN THE TEXT",
    "domText": "In the text",
@@ -527,20 +527,20 @@
     "text-transform": "uppercase"
    },
    "box": {
-    "x": 534.25,
-    "y": 366
+    "x": 573.3,
+    "y": 319
    }
   },
   {
-   "name": "in the text: the count (ERRATA: 779 passages)",
+   "name": "in the text: the count (ERRATA: 779 passages) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-group\"][data-group=\"text\"] [data-testid=\"nr-search-group-count\"]",
    "text": "779 passages",
    "style": {
     "font-style": "italic"
    },
    "box": {
-    "x": 939,
-    "y": 364
+    "x": 906.9,
+    "y": 317
    }
   },
   {
@@ -594,7 +594,7 @@
    "text": "…Tyre of this Carthage;—the place where the first dead American whale was stranded. Where else but from Nantucket did those…"
   },
   {
-   "name": "\"show more\" (ERRATA: 776 remaining)",
+   "name": "\"show more\" (ERRATA: 776 remaining) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-show-more\"]",
    "text": "show more · 776 remaining",
    "style": {
@@ -603,7 +603,7 @@
    },
    "box": {
     "x": 674,
-    "y": 645.5
+    "y": 551
    }
   }
  ],

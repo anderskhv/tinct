@@ -37,11 +37,11 @@ export const NR_COPY_S4B = {
   // A refused microphone (production voice/microphoneRequest.ts MICROPHONE_MESSAGES.denied, split in two lines).
   // A guest's two minutes a day (N-38).
   'nr.talk.trialEnded': { en: 'That was today’s two minutes of Talk', da: 'Det var dagens to minutter med Tal' },
-  'nr.talk.createOne': { en: 'create one', da: 'opret en' },
-  'nr.talk.signIn': { en: 'sign in', da: 'log ind' },
+  'nr.talk.createOne': { en: 'Create one', da: 'Opret en' },
+  'nr.talk.signIn': { en: 'Sign in', da: 'Log ind' },
   // Talk moved the book (N-39).
   'nr.talk.moved': { en: 'moved to chapter {n}', da: 'flyttet til kapitel {n}' },
-  'nr.talk.undo': { en: 'undo', da: 'fortryd' },
+  'nr.talk.undo': { en: 'Undo', da: 'Fortryd' },
   // The phone's minimised strip: "⁂ talk · listening   open · end".
   'nr.talk.end.short': { en: 'end', da: 'afslut' },
 } as const satisfies Record<string, ReaderCopyRow>

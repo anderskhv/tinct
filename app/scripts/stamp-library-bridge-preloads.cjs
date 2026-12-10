@@ -63,6 +63,21 @@ function stampBoot(bootSource, deps) {
   return bootSource.replace(MARKER, JSON.stringify(deps))
 }
 
+const OPENING_MARKER = "/*__READER_OPENING_SCRIPT__*/''"
+const OPENING_SCRIPT = /^reader-opening-[0-9a-f]{10}\.js$/
+
+/**
+ * The library's app.js learns the reader's opening script by name (scripts/readerBootScript.ts names it by its content
+ * hash), so it warms it with the reader's page and the tap finds it in the browser's cache: the reader's head writes it
+ * in a round trip after its own head script otherwise (10 Dec 2026).
+ */
+function stampOpeningScript(appSource, assetNames) {
+  if (!appSource.includes(OPENING_MARKER)) throw new Error('library_2/app.js has no reader-opening marker')
+  const found = assetNames.filter(name => OPENING_SCRIPT.test(name))
+  if (found.length !== 1) throw new Error(`Expected one reader-opening script in dist/assets, found ${found.length}`)
+  return appSource.replace(OPENING_MARKER, JSON.stringify(`/assets/${found[0]}`))
+}
+
 function main() {
   const dist = path.resolve(__dirname, '..', 'dist')
   const read = url => {
@@ -74,8 +89,11 @@ function main() {
   const bootPath = path.join(dist, 'lab', 'library_2', 'boot.js')
   fs.writeFileSync(bootPath, stampBoot(fs.readFileSync(bootPath, 'utf8'), deps))
   console.log(`Stamped ${deps.length} reading-engine bundles into lab/library_2/boot.js`)
+  const appPath = path.join(dist, 'lab', 'library_2', 'app.js')
+  fs.writeFileSync(appPath, stampOpeningScript(fs.readFileSync(appPath, 'utf8'), fs.readdirSync(path.join(dist, 'assets'))))
+  console.log('Stamped the reader\'s opening script into lab/library_2/app.js')
 }
 
-module.exports = { BRIDGE_URL, MARKER, staticImports, bridgeDependencies, stampBoot }
+module.exports = { BRIDGE_URL, MARKER, OPENING_MARKER, staticImports, bridgeDependencies, stampBoot, stampOpeningScript }
 
 if (require.main === module) main()

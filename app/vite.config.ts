@@ -11,6 +11,7 @@ import { addLibraryReadingStructures } from './src/preReader/libraryReadingStruc
 import { legacyLabPageRedirect } from './src/lab/labRoute'
 import { accountPageRedirect } from './src/cards/cardRoutes'
 import { buildReaderBootScript, buildReaderOpeningScript } from './scripts/readerBootScript'
+import { readerWarmList, type WarmChunk } from './scripts/readerWarmList'
 import { buildSharedReaderActivation } from './scripts/build-shared-reader-activation.mjs'
 import { buildNewReaderActivation } from './scripts/build-new-reader-activation.mjs'
 
@@ -113,9 +114,10 @@ export default defineConfig(({ mode, command }) => {
   },
   base: isCapacitor ? './' : '/',
   build: {
-    // The new reader's book drawings (src/lab/newReader/realism/*.svg) stay separate files, fetched when a spread is
-    // drawn, so they never add to the stylesheet read before the reader is ready (owner round 1, item 1).
-    assetsInlineLimit: (file: string) => (/[\\/]newReader[\\/]realism[\\/][^\\/]+\.svg$/.test(file) ? false : undefined),
+    // The new reader's book drawings (src/lab/newReader/realism/*.svg) and the board's cloth photo (*.webp) stay
+    // separate files, fetched once the reader is ready, so they never add to the stylesheet read before it (owner
+    // round 1, item 1; the cloth board, 10 Dec 2026).
+    assetsInlineLimit: (file: string) => (/[\\/]newReader[\\/]realism[\\/][^\\/]+\.(svg|webp)$/.test(file) ? false : undefined),
     rollupOptions: {
       input: {
         index: path.resolve(process.cwd(), 'index.html'),
@@ -180,6 +182,17 @@ export default defineConfig(({ mode, command }) => {
       async generateBundle() {
         this.emitFile({ type: 'asset', fileName: 'lab/new-reader-activation.js',
           source: await buildNewReaderActivation(env.VITE_NEW_READER_DEFAULT === '1') })
+      },
+    },
+    {
+      // The reader's files the library warms while it is idle (scripts/readerWarmList.ts; library_2/app.js warmReader).
+      name: 'reader-warm',
+      apply: () => !isCapacitor,
+      enforce: 'post',
+      generateBundle(_options, bundle) {
+        if (command !== 'build') return
+        const list = readerWarmList(bundle as unknown as Record<string, WarmChunk>, fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8'))
+        this.emitFile({ type: 'asset', fileName: 'lab/reader-warm.json', source: JSON.stringify(list) })
       },
     },
     {

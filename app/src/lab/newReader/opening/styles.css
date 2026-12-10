@@ -174,8 +174,8 @@
   min-height: 0;
   font: 400 13.5px var(--nr-font-book);
   line-height: normal;
-  letter-spacing: .1em;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   padding: 5px 14px;
   border-radius: var(--nr-r-pill);
   color: var(--nr-meta);
@@ -190,8 +190,8 @@
   margin-top: 9px;
   font: 400 13.5px var(--nr-font-book);
   line-height: normal;
-  letter-spacing: .12em;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   color: var(--nr-meta);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-opening {
@@ -212,7 +212,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-whole .nr-sep { color: inherit; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-quiet { margin: 12px auto 0; max-width: 507px; text-align: center; font: italic 400 15.5px / 1.45 var(--nr-font-book); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-quiet .nr-notice.nr-notice { font: inherit; color: var(--nr-meta); white-space: normal; animation: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-quiet .nr-notice .nr-notice-action { letter-spacing: .14em; color: var(--nr-accent); white-space: normal; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-tp-quiet .nr-notice .nr-notice-action { letter-spacing: 0; color: var(--nr-accent); white-space: normal; }
 
 /* The author block, set apart from the introduction by a hairline (rule 15.4). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-author {
@@ -245,8 +245,8 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-author-text { flex: 1; min-width: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-author-label {
   font: 400 12.5px / 1.2 var(--nr-font-book);
-  letter-spacing: .18em;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   color: var(--nr-meta);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-author-line { margin-top: 2px; font: 500 19px / 1.3 var(--nr-font-book); }
@@ -291,9 +291,9 @@
   margin: 16px 0 8px;
   text-align: center;
   font: 500 13.5px / 1.2 var(--nr-font-book);
-  letter-spacing: .22em;
-  padding-left: .22em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  padding-left: 0;
+  text-transform: none;
   color: var(--nr-meta);
   break-after: avoid;
 }
@@ -345,8 +345,8 @@
   min-height: 0;
   font: inherit;
   font-style: normal;
-  font-variant: small-caps;
-  letter-spacing: .12em;
+  font-variant-caps: normal;
+  letter-spacing: 0;
   color: var(--nr-accent);
   text-decoration: none;
   white-space: nowrap;
@@ -360,7 +360,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-foot .nr-notice-action { color: var(--nr-quiet-link-room); }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot .nr-notice { font-size: 14px; line-height: 20.25px; }
 /* In the foot, the line's own height (15 px italic at 1.45; 14 px on the phone) stands on the progress text's baseline. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-foot.is-desktop:has(> .nr-notice) { top: calc(var(--nr-book-y, 65px) + var(--nr-book-h, 794px) + var(--nr-foot-gap, 21px) - 3.75px); height: 21.75px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-foot.is-desktop:has(> .nr-notice) { top: calc(var(--nr-book-y, 89px) + var(--nr-book-h, 755px) + var(--nr-foot-gap, 26px) - 3.75px); height: 21.75px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-foot.is-phone:has(> .nr-notice) { top: calc(100vh - 46.25px); height: 20.25px; }
 /* The margin reader: alone at the foot of the window, centred on the sheet. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notice {
@@ -451,8 +451,8 @@
   margin-top: 6px;
   font: 400 14px var(--nr-font-book);
   line-height: normal;
-  letter-spacing: .1em;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   color: var(--nr-meta);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-mark { margin-top: 30px; color: var(--nr-accent); font-size: 24px; line-height: 1.5; }
@@ -460,8 +460,8 @@
   margin-top: 6px;
   font: 400 14px var(--nr-font-book);
   line-height: normal;
-  letter-spacing: .16em;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   color: var(--nr-meta);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-actions + .nr-end-actions { margin-top: 14px; letter-spacing: .14em; }
@@ -509,7 +509,7 @@
    not play at all under the opening: LabApp `nrOpenedByMotion`.) */
 [data-new-reader="1"][data-nr-book-opening] .lab[data-new-reader="1"] .nr-book::after { transition: none; }
 
-/* (c) settle: the open book fades in and rises 10 px, 360 ms (a load over 1.5 s, a cover that cannot open truly; from
+/* (c) settle: the open book fades in and rises 10 px, 360 ms (a motion that cannot start within 1.5 s of the tap, a reader not ready 4 s after it, a cover that cannot open truly; from
    the opening's overlay on <html>), and the same for a book opened at its start with no opening (a direct link, an own
    book; data-nr-arrive on the reader's root, LabApp). Opacity and transform only. */
 @keyframes nr-settle {
@@ -531,11 +531,14 @@
    The reader's own layout: its bar above (not hidden), its room, and the front matter on the margin reader's sheet
    (core/styles.css "The margin reader": the same left edge, width, cloth along the spine and the top, room between
    sheets): the title page's sheet first, as tall as the window shows, and the next page's under it, scrolling. */
-/* Compare has no sheet geometry of its own: it takes the margin reader's (a phone held sideways keeps its own). */
+/* Compare has no sheet geometry of its own: it takes the margin reader's (core/styles.css "The margin reader", with its
+   744 px text and 96 px of paper either side since the owner rulings of 10 Dec 2026); a phone held sideways keeps its own. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-front.is-sheet {
   --nr-notes-col: clamp(240px, calc(300px - (1440px - 100vw)), 300px);
   --nr-sheet-left: clamp(64px, calc(100vw * 104 / 1440), 112px);
-  --nr-sheet-width: min(984px, calc(100vw - var(--nr-sheet-left) - 30px - var(--nr-notes-col) - 22px));
+  --nr-sheet-avail: calc(100vw - var(--nr-sheet-left) - 30px - var(--nr-notes-col) - 22px);
+  --nr-measure: min(744px, max(620px, calc(var(--nr-sheet-avail) - 192px)));
+  --nr-sheet-width: min(calc(var(--nr-measure) + 192px), var(--nr-sheet-avail));
   --nr-sheet-side: calc((var(--nr-sheet-width) - var(--nr-measure)) / 2);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-sheet {

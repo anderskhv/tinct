@@ -74,6 +74,10 @@
   --nr-book-w: calc(100vw - 86px);
   --nr-book-h: calc(100vh - 184px);
   --nr-book-y: 92px;
+  /* Its running heads and folios stand where they stood before the spread's book margins (owner ruling 10 Dec 2026
+     applies to the desktop spread only). */
+  --nr-running-head-y: clamp(18px, calc(var(--nr-book-h) * .05), 40px);
+  --nr-folio-y: clamp(14px, calc(var(--nr-book-h) * .039), 31px);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="flat"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap[data-nr-surface] {
   --desktop-pad-x: calc(66px * var(--lab-reader-margin-scale, 1));
@@ -121,13 +125,14 @@
   left: var(--nr-pane-left);
   right: var(--nr-pane-right);
 }
-/* The phone: the page's text block, x 26, y T + 62, W − 52 wide, H − T − 167 high (measurements.md "Phone upright"). */
+/* The phone: the page's text block, x 26, y T + 52, W − 52 wide, H − T − 107 high (measurements.md "Phone upright";
+   owner ruling 10 Dec 2026, core/styles.css). */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-load-error {
   position: fixed;
   left: 26px;
   right: 26px;
-  top: calc(var(--nr-safe-top) + 62px);
-  height: calc(100vh - var(--nr-safe-top) - 167px);
+  top: calc(var(--nr-safe-top) + var(--nr-phone-top));
+  height: calc(100vh - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom));
 }
 /* The margin reader: the sheet's measure under the bar (design silent; the one-page pattern, README § 5 step 4). */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-load-error {
@@ -146,8 +151,8 @@
 [data-new-reader="1"] .nr-load-error-actions {
   margin-top: 14px;
   font: normal 400 14px var(--nr-font-book);
-  letter-spacing: .14em;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   color: var(--nr-accent);
 }
 [data-new-reader="1"] .nr-load-error .nr-load-error-action {
@@ -157,9 +162,9 @@
   padding: 0;
   margin: 0;
   font: inherit;
-  letter-spacing: inherit;
+  letter-spacing: 0;
   font-variant: inherit;
-  text-transform: lowercase;
+  text-transform: none;
   color: var(--nr-accent);
   text-decoration: none;
   cursor: pointer;
@@ -179,7 +184,7 @@
    of the text size, which can land a hair over a whole division (62.7 × 10 = 627.0000001 at setting 2.2), so the
    division is taken with a hundredth of a pixel of room. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
-  --nr-phone-block: round(down, calc(100vh - var(--nr-safe-top) - 167px + .01px), var(--nr-phone-line));
+  --nr-phone-block: round(down, calc(100vh - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom) + .01px), var(--nr-phone-line));
 }
 /* 17.4: the two-line initial: three lines less one line of text, at the same text size (measurements.md). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage-header.nr-chapter-head.has-two-line-initial { --dc: 41.75px; }
@@ -194,8 +199,8 @@
   align-items: baseline;
   font: 400 15px var(--nr-font-book);
   line-height: normal;
-  letter-spacing: .14em;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   white-space: nowrap;
 }
 [data-new-reader="1"] .nr-free-switch.is-desktop { color: inherit; opacity: .85; }
@@ -216,9 +221,9 @@
   margin: 0;
   padding: 0 0 1px;
   font: inherit;
-  letter-spacing: inherit;
+  letter-spacing: 0;
   font-variant: inherit;
-  text-transform: lowercase;
+  text-transform: none;
   color: inherit;
   cursor: pointer;
 }
@@ -279,9 +284,9 @@
   margin-top: 16px;
   font: 400 14px var(--nr-font-book);
   line-height: normal;
-  letter-spacing: .14em;
-  font-variant: small-caps;
-  text-transform: lowercase;
+  letter-spacing: 0;
+  font-variant-caps: normal;
+  text-transform: none;
   color: var(--nr-meta);
 }
 

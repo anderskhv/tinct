@@ -234,7 +234,15 @@
   if (address) {
     var params = address.searchParams
     params.set('sharedReader', '1')
-    if (LAYOUT === 'spread' || LAYOUT === 'one-pane' || LAYOUT === 'tablet-flat') { params.set('layout', 'desktop'); params.set('view', 'two-page') }
+    // `layoutChoice` (§ 3, "Address overrides"): a desktop fixture opened with no `view=` link, as a reader who never
+    // chose a layout (`none`) or who stored one for the book. The reader then decides the layout itself.
+    var CHOICE = overrides.get('layoutChoice')
+    var CHOSEN = /^(none|margin|two-page|compare)$/.test(CHOICE || '') && (LAYOUT === 'spread' || LAYOUT === 'margin' || LAYOUT === 'compare')
+    if (CHOSEN) {
+      params.set('layout', 'desktop')
+      if (CHOICE !== 'none') setJson(local, 'tinct:reader-desktop-layout', (function () { var stored = {}; stored[OPEN_BOOK] = CHOICE; return stored })())
+    }
+    else if (LAYOUT === 'spread' || LAYOUT === 'one-pane' || LAYOUT === 'tablet-flat') { params.set('layout', 'desktop'); params.set('view', 'two-page') }
     else if (LAYOUT === 'margin') { params.set('layout', 'desktop'); params.set('view', 'margin') }
     else if (LAYOUT === 'compare') { params.set('layout', 'desktop'); params.set('view', 'compare') }
     else if (LAYOUT === 'tablet-upright') params.set('layout', 'desktop')
@@ -501,7 +509,8 @@
       return json(200, { usedFraction: a.usedFraction, monthUsedFraction: a.usedFraction, topUpLeftFraction: a.hasTopUp ? 0.5 : null, state: a.state,
         resetsAt: a.resetsAt || '2027-01-01T00:00:00Z', hasTopUp: Boolean(a.hasTopUp), hasAllowance: ACCOUNT !== 'guest', topUps: ['chat_pack_200', 'top_up_10'] })
     }
-    if (p === '/api/user-books' || p.indexOf('/api/user-books/') === 0) return json(200, p === '/api/user-books/places' ? { places: [] } : { books: [] })
+    // An add-on may list the reader's own books on the account (H.accountBooks; the S7 add-on lists its own PDF).
+    if (p === '/api/user-books' || p.indexOf('/api/user-books/') === 0) return json(200, p === '/api/user-books/places' ? { places: [] } : { books: p === '/api/user-books' && H.accountBooks ? H.accountBooks : [] })
     if (p === '/api/edition-patches') return json(200, [])
     if (ADDED && p === '/api/public-books/' + ADDED) return json(200, R.added ? { book: R.added.record, entry: R.added.entry } : { book: addedRecord() })
     if (ADDED && p === '/api/public-books/' + ADDED + '/modern-en') return json(200, modernStatus())

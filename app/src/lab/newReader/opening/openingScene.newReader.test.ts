@@ -2,13 +2,28 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
-  OPENING_BOOK, OPENING_PAGE, OPENING_ROOM, OPENING_SPREAD, openingDesktopLayout, pageGroundStart, pageOpening, sheetBox, sheetOpening, pageStart, pageSwing, parseOpeningRecord,
+  OPENING_BOOK, OPENING_LATE_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SLOW_MS, OPENING_SPREAD, OPENING_STACK, openingDesktopLayout, openingTooLate, stackAngles, stackSwing, pageGroundStart, pageOpening, sheetBox, sheetOpening, pageStart, pageSwing, parseOpeningRecord,
   spreadOpening, spreadStart, spreadSwing, swingProgress, type OpeningRecord,
 } from './openingScene'
 import { GROUND_SIZE, NEW_OPENING_ROOM, coverGround } from '../../../../public/lab/library_2/motion.js'
 
 const here = path.dirname(new URL(import.meta.url).pathname)
 const css = (file: string) => readFileSync(path.join(here, '..', file), 'utf8')
+
+describe('a late reader (rule 15.1a; proposed change of 10 Dec 2026, pending the owner)', () => {
+  it('does not start the cover motion past 1.5 s after the tap', () => {
+    expect(OPENING_SLOW_MS).toBe(1500)
+    expect(openingTooLate(1500, false)).toBe(false)
+    expect(openingTooLate(1501, false)).toBe(true)
+  })
+  it('once the motion has started, lets the closed book wait for the reader until 4 s after the tap, then settles', () => {
+    expect(OPENING_LATE_MS).toBe(4000)
+    // A reader ready 3 s after the tap: the board still swings (it settled in before, on the owner's iPhone every time).
+    expect(openingTooLate(3000, true)).toBe(false)
+    expect(openingTooLate(OPENING_LATE_MS, true)).toBe(false)
+    expect(openingTooLate(OPENING_LATE_MS + 1, true)).toBe(true)
+  })
+})
 
 describe('the book opening\'s timing (owner ruling 9 Dec 2026, item 11 option A, round 2)', () => {
   it('keeps the prototype\'s swing: 400 → 1080 ms, upright at 643 ms', () => {
@@ -39,14 +54,14 @@ describe('the book opening\'s timing (owner ruling 9 Dec 2026, item 11 option A,
 describe('one geometry for the closed book, the still frame and the landing', () => {
   it('is the reader\'s largest book, centred with no bar (core/styles.css)', () => {
     const core = css('core/styles.css')
-    expect(core).toContain('--nr-book-h: calc(100vh - 106px);')
-    expect(core).toContain('--nr-book-w: min(1712px, calc(100vw - 88px));')
+    expect(core).toContain('--nr-book-h: calc(100vh - 145px);')
+    expect(core).toContain('--nr-book-w: min(1712px, calc(100vw - 128px));')
     expect(core).toContain('--nr-book-x: calc((100vw - var(--nr-book-w)) / 2);')
-    expect(core).toMatch(/\[data-nr-front="tail"\][^{]*,[\s\S]*?\{ --nr-book-y: calc\(\(100vh - var\(--nr-book-h\)\) \/ 2\); \}/)
+    expect(core).toMatch(/\[data-nr-front="tail"\][^{]*,[\s\S]*?\{ --nr-book-y: round\(down, calc\(\(100vh - var\(--nr-book-h\)\) \/ 2\), 1px\); \}/)
     for (const [W, H] of [[1440, 900], [1280, 720], [1000, 640], [1920, 1080], [2560, 1440]]) {
       const geo = spreadOpening(W, H, 'light')
-      const w = Math.min(1712, W - 88), h = H - 106
-      expect(geo.book).toEqual({ x: (W - w) / 2, y: (H - h) / 2, w, h })
+      const w = Math.min(1712, W - 128), h = H - 145
+      expect(geo.book).toEqual({ x: (W - w) / 2, y: Math.floor((H - h) / 2), w, h })
       expect(geo.spine).toBe(W / 2)
       expect(geo.front.w).toBe(w / 2)
     }
@@ -62,15 +77,16 @@ describe('one geometry for the closed book, the still frame and the landing', ()
   })
   it('matches the prototype at 1440 × 900 (its book stood 14 px lower, under a hidden bar)', () => {
     const light = spreadOpening(1440, 900, 'light')
-    expect(light.closed).toEqual({ x: 720, y: 44, w: 695, h: 817 })
-    expect(light.front).toEqual({ w: 676, h: 803 })
-    expect(light.leaf.x).toBeCloseTo(33.5, 5)
-    expect(light.art.w).toBeCloseTo(803 * 2 / 3, 5)
+    // Book margins (owner ruling 10 Dec 2026, #1019): the book is H − 145 high and W − 128 wide.
+    expect(light.closed).toEqual({ x: 720, y: 63, w: 675, h: 778 })
+    expect(light.front).toEqual({ w: 656, h: 764 })
+    expect(light.leaf.x).toBeCloseTo(53.5, 5)
+    expect(light.art.w).toBeCloseTo(764 * 2 / 3, 5)
     const dark = spreadOpening(1440, 900, 'dark')
     expect(dark.board).toBe(false)
-    expect(dark.closed).toEqual({ x: 720, y: 53, w: 686, h: 799 })
-    expect(dark.front).toEqual({ w: 676, h: 794 })
-    expect(dark.leaf.x).toBeCloseTo(42.5, 5)
+    expect(dark.closed).toEqual({ x: 720, y: 72, w: 666, h: 760 })
+    expect(dark.front).toEqual({ w: 656, h: 755 })
+    expect(dark.leaf.x).toBeCloseTo(62.5, 5)
   })
   it('starts on the shelf\'s cover exactly, with one uniform scale', () => {
     const geo = spreadOpening(1440, 900, 'light')
@@ -99,9 +115,10 @@ describe('one geometry for the closed book, the still frame and the landing', ()
   })
 
   it('opens the margin reader onto its title page\'s sheet (owner ruling 10 Dec 2026)', () => {
-    // core/styles.css "The margin reader" at 1440 × 900: the sheet at x 104, 984 wide, its paper from 56 + 36 px down.
-    expect(sheetBox(1440, 900)).toEqual({ x: 104, y: 92, w: 984, h: 900 - 14 - 92 })
-    // Narrower: the notes column gives way first (240 px at least), then the sheet.
+    // core/styles.css "The margin reader" at 1440 × 900: the sheet at x 104, its paper from 56 + 36 px down, 936 wide:
+    // the 744 px text with 96 px of paper either side (owner rulings 10 Dec 2026, #1027; was 984).
+    expect(sheetBox(1440, 900)).toEqual({ x: 104, y: 92, w: 936, h: 900 - 14 - 92 })
+    // Narrower: the notes column gives way first (240 px at least), then the text and the sheet.
     expect(sheetBox(1280, 720)).toEqual({ x: 1280 * 104 / 1440, y: 92, w: 1280 - 1280 * 104 / 1440 - 30 - 240 - 22, h: 720 - 14 - 92 })
     const geo = sheetOpening(1440, 900)
     expect(geo.book).toEqual(sheetBox(1440, 900))
@@ -115,13 +132,32 @@ describe('one geometry for the closed book, the still frame and the landing', ()
     expect(geo.art.w * k).toBeCloseTo(shelf.w, 5)
   })
 
+  it('lands the margin reader\'s stack, rests it, then turns its front sheet with a curl (prototype, MOTION M-02a)', () => {
+    // Ready early: the stack rests until 840 ms, then the turn; ready late: the room gives way first, then the turn.
+    expect(stackSwing(0)).toEqual({ reveal: OPENING_STACK.lift, revealEnd: OPENING_STACK.lift + OPENING_STACK.reveal, start: OPENING_STACK.rest, land: OPENING_STACK.rest + OPENING_STACK.turn })
+    expect(stackSwing(1200).start).toBe(1200 + OPENING_STACK.reveal)
+    // Flat at both ends; mid-turn the free edge leads the spine by the curl, more towards the edge, never past -180.
+    expect(stackAngles(0).every(angle => Math.abs(angle) < 1e-9)).toBe(true)
+    expect(stackAngles(1).every(angle => Math.abs(angle + 180) < 1e-9)).toBe(true)
+    const mid = stackAngles(0.5)
+    expect(mid[0] - mid[mid.length - 1]).toBeGreaterThan(20)
+    expect(mid[0] - mid[mid.length - 1]).toBeLessThanOrEqual(OPENING_STACK.curl + 1e-9)
+    for (let k = 1; k < mid.length; k++) expect(mid[k]).toBeLessThanOrEqual(mid[k - 1])
+    for (let i = 0; i <= 20; i++) for (const angle of stackAngles(i / 20)) { expect(angle).toBeLessThanOrEqual(0); expect(angle).toBeGreaterThanOrEqual(-180) }
+  })
+
   it('guesses the layout the reader opens the book in, as labDesktopLayout.ts decides it', () => {
+    // Owner ruling, Anders, 10 Dec 2026: a reader who never chose opens a library book in the spread.
+    expect(openingDesktopLayout(null, '')).toBe('two-page')
+    expect(openingDesktopLayout('two-page', '')).toBe('two-page')
+    expect(openingDesktopLayout('margin', '')).toBe('margin')
+    expect(openingDesktopLayout('compare', '')).toBe('compare')
+    expect(openingDesktopLayout('margin', '?view=two-page')).toBe('two-page')
+    expect(openingDesktopLayout('nonsense', '?view=nonsense')).toBe('two-page')
+    // The older Compare toggle is a choice too (labDesktopLayout.ts chosenDesktopReaderLayout); a stored layout wins over it.
     expect(openingDesktopLayout(null, '', false)).toBe('margin')
-    expect(openingDesktopLayout(null, '', true)).toBe('two-page')
+    expect(openingDesktopLayout(null, '', true)).toBe('compare')
     expect(openingDesktopLayout('two-page', '', false)).toBe('two-page')
-    expect(openingDesktopLayout('compare', '', true)).toBe('compare')
-    expect(openingDesktopLayout('margin', '?view=two-page', false)).toBe('two-page')
-    expect(openingDesktopLayout('nonsense', '?view=nonsense', false)).toBe('margin')
   })
 })
 
@@ -156,6 +192,15 @@ describe('the hand-off record', () => {
     expect(parseOpeningRecord(JSON.stringify({ ...record, cover: 'https://example.com/x.webp' }), now, 1440, 900)).toBeNull()
     expect(parseOpeningRecord('{', now, 1440, 900)).toBeNull()
     expect(parseOpeningRecord(null, now, 1440, 900)).toBeNull()
+  })
+  it('opens in a phone window whose browser toolbar grew or shrank between the library and the reader (10 Dec 2026)', () => {
+    const phone = { ...record, rect: { x: 120, y: 300, w: 150, h: 225 }, vw: 390, vh: 750 }
+    // Safari on the iPhone: the library's toolbar shrunk (750 px), the reader's full (664 px), or the other way round.
+    expect(parseOpeningRecord(JSON.stringify(phone), now, 390, 664)).toEqual(phone)
+    expect(parseOpeningRecord(JSON.stringify({ ...phone, vh: 664 }), now, 390, 750)).toEqual({ ...phone, vh: 664 })
+    // A turned phone or a window half as tall is another window.
+    expect(parseOpeningRecord(JSON.stringify(phone), now, 750, 390)).toBeNull()
+    expect(parseOpeningRecord(JSON.stringify(phone), now, 390, 420)).toBeNull()
   })
   it('settles a cover with no plain ground (art to the edges)', () => {
     expect(parseOpeningRecord(JSON.stringify({ ...record, ground: null }), now, 1440, 900)?.motion).toBe('settle')

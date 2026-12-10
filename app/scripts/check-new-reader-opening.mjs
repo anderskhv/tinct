@@ -8,11 +8,16 @@
  *      same picture, at 1440 × 900 and 390 × 844 (2×), Light and Dark: at most 3 % of pixels differ by more than 16
  *      levels (the board's inside is drawn in a 3D layer, where glyph edges are antialiased a little differently) and
  *      at most 0.3 % by more than 96 (nothing moved or missing; QUESTIONS.md Q-OR1-16). The book lands where the ruling says: on the spread the title page (no cover) facing chapter 1; on the
- *      phone chapter 1. Nothing is written as a place while the overlay is up. On the phone the first frame is the
+ *      phone the title page, its edition pills and difficulty, the front matter after it, then chapter 1 (owner ruling
+ *      10 Dec 2026: "Phone opening is missing the pages where you select edition, people and ideas etc"). Nothing is written as a place while the overlay is up. On the phone the first frame is the
  *      shelf's cover in its place, and the cover takes the full screen, edge to edge, before it swings away (owner ruling
  *      10 Dec 2026).
  *      In the margin reader and Compare (owner ruling 10 Dec 2026) the book settles in onto the reader's own layout, its
  *      bar above, the title page's sheet over the next page's, never a two-page spread; no cover motion there for now.
+ *   1c. A fresh desktop reader (no layout stored) lands with the two-page opening (owner ruling, Anders, 10 Dec 2026:
+ *      "make the standard desktop mode two page spread"); nothing is stored for it.
+ *   1d. A late reader (proposed change to rule 15.1a, 10 Dec 2026): ready over 1.5 s after the tap, the cover still opens on the
+ *      phone and the spread; ready past 4 s, the book settles in (c).
  *   2. A book already begun opens at its place: no opening, no title page at any moment, the saved chapter on screen.
  *   3. The switch off: the library writes no opening and the reader draws none.
  *   4. Reduced motion: a cross-fade, no cover motion.
@@ -37,10 +42,13 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
 
 const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] })
 
-/** A fresh browser profile with the new reader on, the spread chosen for the book, a theme, and optionally a place. */
-async function open({ view, theme = 'light', hold = null, reduced = false, switchOn = true, place = null }) {
+/**
+ * A fresh browser profile with the new reader on, the spread chosen for the book (or, with `chosen: false`, no layout
+ * stored at all), a theme, and optionally a place.
+ */
+async function open({ view, theme = 'light', hold = null, reduced = false, switchOn = true, place = null, chosen = true }) {
   const desk = view !== 'phone'
-  const layout = view === 'margin' ? 'margin' : view === 'compare' ? 'compare' : 'two-page'
+  const layout = !chosen ? null : view === 'margin' ? 'margin' : view === 'compare' ? 'compare' : 'two-page'
   const context = await browser.newContext({
     viewport: desk ? { width: 1440, height: 900 } : { width: 390, height: 844 }, deviceScaleFactor: desk ? 1 : 2,
     hasTouch: !desk, isMobile: !desk, serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC', reducedMotion: reduced ? 'reduce' : 'no-preference',
@@ -50,7 +58,7 @@ async function open({ view, theme = 'light', hold = null, reduced = false, switc
       if (location.pathname === '/library' && !sessionStorage.getItem('check-opening')) {
         sessionStorage.setItem('check-opening', '1')
         if (switchOn) localStorage.setItem('tinct:new-reader', '1')
-        localStorage.setItem('tinct:reader-desktop-layout', JSON.stringify({ [book]: layout }))
+        if (layout) localStorage.setItem('tinct:reader-desktop-layout', JSON.stringify({ [book]: layout }))
         if (theme !== 'light') localStorage.setItem('tinct-lab-prefs', JSON.stringify({ theme, darkMode: theme === 'dark' }))
         if (place) localStorage.setItem('tinct-lab-position', JSON.stringify(place))
       }
@@ -158,7 +166,18 @@ for (const [view, theme] of [['desk', 'light'], ['desk', 'dark'], ['phone', 'lig
       check(`${name}: lands on the title page facing chapter 1, no cover`, await visible(page, '[data-testid="nr-front-landing"] [data-testid="nr-title-page"]')
         && await visible(page, '[data-testid="nr-chapter-head"]') && !(await visible(page, '.nr-front-cover, .nr-front img')))
     } else {
-      check(`${name}: lands on chapter 1, no title page`, await visible(page, '[data-testid="nr-chapter-head"]') && !(await visible(page, '[data-testid="nr-title-page"]')))
+      // Owner ruling 10 Dec 2026: the phone lands on the title page (edition pills, difficulty), not on chapter 1.
+      // The front matter lies over the reader (chapter 1 is laid out under it), so "on screen" is what stands at the page's middle.
+      const front = () => page.evaluate(() => !!document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.nr-front.is-page'))
+      check(`${name}: lands on the title page with its edition pills, not on chapter 1 (owner ruling 10 Dec 2026)`, await visible(page, '[data-testid="nr-title-page"]') && await front())
+      // Paging forward goes through the front matter (the author, Structure, People & ideas, the introduction) into chapter 1.
+      let turns = 0
+      while (turns < 40 && await front()) {
+        await page.touchscreen.tap(360, 422)
+        await page.waitForTimeout(450)
+        turns++
+      }
+      check(`${name}: paging forward from the title page reaches chapter 1 through the front matter (${turns} turns)`, turns > 1 && !(await front()) && await visible(page, '[data-testid="nr-chapter-head"]'))
     }
     check(`${name}: no top bar on the landing`, !(await visible(page, '[data-testid="nr-header"]')))
     check(`${name}: no place written while the opening was up`, placeDuring === null && (await placeOf(page)) === null, JSON.stringify(await placeOf(page)))
@@ -169,8 +188,9 @@ for (const [view, theme] of [['desk', 'light'], ['desk', 'dark'], ['phone', 'lig
 }
 
 // 1b. The margin reader and Compare (owner ruling 10 Dec 2026: the reader's own layout, the front matter two pages one
-//     under the other; and the owner's word of the same day on the cover motion there): for now no cover motion, the
-//     plain (c) settle onto the title page's sheet, the next page's under it, under the reader's bar; never a spread.
+//     under the other; prototype of the owner's motion of the same day, MOTION M-02a): a stack of sheets lands on the
+//     title page's sheet, rests, and its front sheet turns over the spine with a curl, onto the title page's sheet with
+//     the next page's under it, under the reader's bar; never a spread.
 for (const [view, theme] of [['margin', 'light'], ['margin', 'dark'], ['compare', 'light']]) {
   const name = `${view} ${theme}`
   const { page, desk, close } = await open({ view, theme, hold: 400 })
@@ -182,12 +202,34 @@ for (const [view, theme] of [['margin', 'light'], ['margin', 'dark'], ['compare'
       new MutationObserver(look).observe(document, { subtree: true, childList: true })
     })
     await tapHero(page, desk)
-    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+    await page.waitForFunction(() => window.__tinctOpeningLast?.landsAt != null || window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
     const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
-    check(`${name}: settles in (c), no cover motion (owner, 10 Dec 2026)`, trace.view === 'sheet' && trace.mode === 'settle' && trace.swing == null && trace.landsAt == null, JSON.stringify(trace))
+    check(`${name}: the stack lands and its front sheet turns (not settled)`, trace.view === 'sheet' && trace.mode === 'cover' && !trace.settled && trace.landsAt != null, JSON.stringify(trace))
     check(`${name}: the library hands over with a view transition`, trace.viewTransition === true)
+    if (trace.landsAt == null) { await close(); continue }
     const placeDuring = await placeOf(page)
-    await page.waitForTimeout(700)
+    const box = () => page.evaluate(() => { const r = document.querySelector('[data-nr-opening-ground="sheet"]')?.getBoundingClientRect(); return r ? [r.x, r.y, r.width, r.height].map(v => Math.round(v * 10) / 10) : null })
+    const seek = async t => { await page.evaluate(t => window.__tinctOpeningLast.control.seek(t), t); await frames(page) }
+    // It lands on the title page's sheet and rests there before the turn.
+    await seek(600)
+    const resting = await box()
+    await seek(trace.swing - trace.t0 - 10)
+    const beforeTurn = await box()
+    check(`${name}: the stack rests on the title page's sheet before its front sheet turns`, !!resting && JSON.stringify(resting) === JSON.stringify(beforeTurn)
+      && Math.abs(resting[0] - 104) <= 1 && Math.abs(resting[1] - 92) <= 1, JSON.stringify({ resting, beforeTurn }))
+    // Mid-turn the sheet curls: its strips stand at different angles (the free edge leads), not one flat board.
+    await seek(trace.swing - trace.t0 + 280)
+    const widths = await page.evaluate(() => [...document.querySelectorAll('[data-nr-opening-strip]')].map(strip => strip.firstElementChild.getBoundingClientRect().width))
+    check(`${name}: mid-turn the front sheet curls`, widths.length >= 8 && Math.max(...widths) - Math.min(...widths) > 6, JSON.stringify(widths.map(w => Math.round(w))))
+    await seek(trace.landsAt)
+    const last = await page.screenshot()
+    fs.writeFileSync(path.join(OUT, `${view}-${theme}-last-frame.png`), last)
+    await page.evaluate(() => window.__tinctOpeningLast.control.land())
+    await frames(page)
+    const landed = await page.screenshot()
+    const [faint, moved] = await differ(last, landed)
+    check(`${name}: the last frame of the motion is the reader (≤ 3 % of pixels differ at all, ≤ 0.3 % by more than 96 levels)`, faint <= 0.03 && moved <= 0.003,
+      `${(faint * 100).toFixed(2)} % / ${(moved * 100).toFixed(2)} %`)
     check(`${name}: the overlay has gone`, !(await page.evaluate(() => !!document.getElementById('nr-opening') || document.documentElement.hasAttribute('data-nr-book-opening'))))
     const state = await page.evaluate(() => {
       const box = el => { const r = el?.getBoundingClientRect(); return r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null }
@@ -201,7 +243,77 @@ for (const [view, theme] of [['margin', 'light'], ['margin', 'dark'], ['compare'
     check(`${name}: the title page's sheet, the next page's under it (owner ruling 10 Dec 2026)`, state.title && state.next && state.sheets.length === 2
       && state.sheets[0].kind === 'title' && state.sheets[1].kind === 'next' && state.sheets[1].y >= state.sheets[0].y + state.sheets[0].h && Math.abs(state.sheets[1].x - state.sheets[0].x) < 1, JSON.stringify(state.sheets))
     check(`${name}: the reader's bar stands above the front matter`, await visible(page, '[data-testid="nr-header"]'))
+    // Owner ruling 10 Dec 2026: on the front matter the bar names the section the reader is in.
+    const barChapter = await page.evaluate(() => document.querySelector('[data-testid="nr-header-chapter"]')?.textContent?.trim() ?? null)
+    check(`${name}: the bar reads "Introduction" on the front matter, not chapter 1`, barChapter === 'Introduction', JSON.stringify(barChapter))
     check(`${name}: no place written while the opening was up`, placeDuring === null && (await placeOf(page)) === null, JSON.stringify(await placeOf(page)))
+  } catch (error) {
+    check(`${name}: ran`, false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 1c. A fresh desktop reader, no layout stored (owner ruling, Anders, 10 Dec 2026: "make the standard desktop mode two
+//     page spread"): the cover opens onto the spread, the title page facing chapter 1, and no layout is stored for it.
+{
+  const name = 'fresh desk light'
+  const { page, desk, close } = await open({ view: 'desk', hold: 400, chosen: false })
+  try {
+    await tapHero(page, desk)
+    await page.waitForFunction(() => window.__tinctOpeningLast?.landsAt != null || window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+    const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
+    check(`${name}: the cover opens onto the spread (M-01), not settled`, trace.view === 'spread' && trace.mode === 'cover' && !trace.settled && trace.landsAt != null, JSON.stringify(trace))
+    if (trace.landsAt != null) {
+      await page.evaluate(t => window.__tinctOpeningLast.control.seek(t), trace.landsAt)
+      await frames(page)
+      const last = await page.screenshot()
+      await page.evaluate(() => window.__tinctOpeningLast.control.land())
+      await frames(page)
+      const landed = await page.screenshot()
+      fs.writeFileSync(path.join(OUT, 'fresh-desk-light-landed.png'), landed)
+      const [faint, moved] = await differ(last, landed)
+      check(`${name}: the last frame of the motion is the reader`, faint <= 0.03 && moved <= 0.003, `${(faint * 100).toFixed(2)} % / ${(moved * 100).toFixed(2)} %`)
+    }
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 }).catch(() => {})
+    const state = await page.evaluate(book => ({ layout: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-layout'),
+      stored: (() => { try { return JSON.parse(localStorage.getItem('tinct:reader-desktop-layout') || 'null')?.[book] ?? null } catch { return 'damaged' } })() }), BOOK)
+    check(`${name}: lands in the two-page spread, the title page facing chapter 1`, state.layout === 'spread' && await visible(page, '[data-testid="nr-front-landing"] [data-testid="nr-title-page"]')
+      && await visible(page, '[data-testid="nr-chapter-head"]'), JSON.stringify(state))
+    check(`${name}: no layout stored for a reader who never chose`, state.stored === null, JSON.stringify(state))
+  } catch (error) {
+    check(`${name}: ran`, false, String(error).slice(0, 300))
+  }
+  await close()
+}
+
+// 1d. A late reader (proposed change to rule 15.1a, 10 Dec 2026, pending the owner): once the cover motion has started,
+//     the closed book waits for the reader and the board still swings, until 4 s after the tap; a reader later still
+//     settles in (c). The reader is made late by holding back its chapter's text.
+for (const [view, delay, expect] of [['phone', 1300, 'cover'], ['desk', 1300, 'cover'], ['phone', 4100, 'settle']]) {
+  const name = expect === 'settle' ? `late reader, ${view}, its text held until ${delay} ms after the tap` : `late reader, ${view}, its text ${delay} ms late`
+  const { page, desk, close } = await open({ view })
+  try {
+    // The chapter's text is held back: by `delay` ms from its request for the cover cases; for the ceiling case until
+    // `delay` ms after the tap, so the reader is ready past 4 s but before the opening gives up (6 s).
+    let tapAt = Infinity
+    await page.context().route(/\/data\/editions-chapters\//, async route => {
+      const wait = expect === 'settle' ? Math.max(0, tapAt + delay - Date.now()) : delay
+      await new Promise(resolve => setTimeout(resolve, wait))
+      await route.continue()
+    })
+    tapAt = await page.evaluate(() => Date.now())
+    await tapHero(page, desk)
+    await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
+    const trace = await page.evaluate(() => { const t = window.__tinctOpeningLast; return { ...t, control: undefined, readyEpoch: t.ready == null ? null : performance.timeOrigin + t.ready } })
+    const readyAfter = trace.readyEpoch == null ? null : Math.round(trace.readyEpoch - tapAt)
+    if (expect === 'cover') {
+      check(`${name}: ready ${readyAfter} ms after the tap, over 1.5 s, and the cover still opens`, readyAfter > 1500 && trace.mode === 'cover' && !trace.settled && trace.swing != null,
+        JSON.stringify({ mode: trace.mode, settled: trace.settled, readyAfter }))
+    } else {
+      check(`${name}: ready ${readyAfter} ms after the tap, past the 4 s ceiling, and the book settles in (c)`, readyAfter > 4000 && trace.mode === 'settle' && /4 s/.test(trace.settled || '') && trace.swing == null,
+        JSON.stringify({ mode: trace.mode, settled: trace.settled, readyAfter }))
+    }
+    check(`${name}: the overlay has gone`, !(await page.evaluate(() => !!document.getElementById('nr-opening') || document.documentElement.hasAttribute('data-nr-book-opening'))))
   } catch (error) {
     check(`${name}: ran`, false, String(error).slice(0, 300))
   }

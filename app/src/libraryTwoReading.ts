@@ -46,6 +46,8 @@ import { hideOwnFromReadingTable, type OwnShelfBook, type OwnShelfReading } from
 import { isUserBookId, ownBookHref, userBookHex } from './lab/userBook/userBookId'
 import { pdfEditionChoice } from './lab/userBook/pdfEditions'
 import { ownReadingNowWithAccount } from './lab/userBook/ownSync'
+import { CONTINUE_GATE_ROW, readContinueGate, reconcileContinueGate, type ContinueGate } from './preReader/continueGate'
+import type { VersionedStorageRow } from './services/supabaseStorage.versioning'
 
 // The Android app's own books (nativeBooks.ts) and readers' added books (publicBooks.ts) both carry
 // the whole book registry (150 KB). The library's reading engine needs neither to show the desk: the
@@ -463,7 +465,8 @@ export async function loadReadingTable(options: ReadingTableLoadOptions = {}): P
   } catch { /* Fresh reads remain authoritative. */ }
   // The book the reader just left leads the first paint, so the desk never
   // waits for the account reads to show it (they confirm it moments later).
-  const justRead = justLeftReader(auth.userId)
+  // Only a book read enough to be listed leads it (continueGate.ts): one opened and left at once does not.
+  const justRead = justListed(justLeftReader(auth.userId), cached, readContinueGate(auth.userId))
   // An own book just read (the desktop reader and PDF viewer write it) needs no catalogue entry.
   const justOwn = !!justRead && isUserBookId(justRead.bookId)
   const needsCatalogue = !!justRead && !justOwn && !cached?.reading.some(book => book.bookId === justRead.bookId)
@@ -504,13 +507,18 @@ export async function loadReadingTable(options: ReadingTableLoadOptions = {}): P
     online: isOnline,
     allowSummary: false,
   }).catch(() => null)
-  // Completion marks and terminal progress records, as the production library.
-  const completionsReady = auth.userId && supabase ? supabase.from('user_data').select('key,value').eq('user_id', auth.userId).or('key.like.book-completed:*,key.like.progress:*').then(({ data, error }) => {
+  // Completion marks and terminal progress records, as the production library; with them
+  // the account's Continue gate (continueGate.ts), reconciled with this device's.
+  const userId = auth.userId
+  const completionsReady = userId && supabase ? supabase.from('user_data').select('key,value,rev').eq('user_id', userId).or(`key.like.book-completed:*,key.like.progress:*,key.eq.${CONTINUE_GATE_ROW}`).then(async ({ data, error }) => {
     if (error) return
+    let gateRow: VersionedStorageRow | null = null
     for (const row of data ?? []) {
+      if (row.key === CONTINUE_GATE_ROW) { gateRow = row as VersionedStorageRow; continue }
       if (row.value != null) localStorage.setItem(`tinct:${row.key}`, JSON.stringify(row.value))
       else localStorage.removeItem(`tinct:${row.key}`)
     }
+    await reconcileContinueGate(userId, gateRow).catch(() => {})
   }, () => {}) : Promise.resolve()
   // Keep the reads' rejections handled while the catalogue is awaited.
   void Promise.allSettled([membershipReady, positionsReady, memoryReady, completionsReady])
@@ -528,6 +536,7 @@ export async function loadReadingTable(options: ReadingTableLoadOptions = {}): P
     books: bookInfos(books),
     completedBookIds: completedBookIds(),
     membership,
+    continued: readContinueGate(auth.userId),
   })
   // Removed books still resume at their place (placeFor).
   lastRows = new Map(list.inProgress.map(row => [row.bookId, row]))
@@ -641,6 +650,16 @@ export function withOwnReading(reading: ReadingTableBook[], own: ReadonlyArray<O
 function withoutOwnCovers(table: ReadingTable): ReadingTable {
   const strip = <T extends { own?: boolean; cover: string | null }>(rows: T[]) => rows.map(row => row.own ? { ...row, cover: null } : row)
   return { ...table, reading: strip(table.reading), finished: strip(table.finished), ...(table.shelfReading ? { shelfReading: strip(table.shelfReading) } : {}) }
+}
+
+/**
+ * The book just left, when Continue lists it: already on this device's table, or read enough
+ * (continueGate.ts). A book opened and left without reading does not lead the first paint.
+ */
+export function justListed<T extends { bookId: string }>(justRead: T | null, cached: Pick<ReadingTable, 'reading'> | null, gate: ContinueGate | null): T | null {
+  if (!justRead || !gate) return justRead
+  if (cached?.reading.some(book => book.bookId === justRead.bookId)) return justRead
+  return gate.books[justRead.bookId] ? justRead : null
 }
 
 /** The book the reader was just in (the reader's library boot snapshot), if recent and this account's. */

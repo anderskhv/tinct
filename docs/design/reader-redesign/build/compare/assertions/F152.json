@@ -68,9 +68,9 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 684
    }
   },
   {
@@ -78,7 +78,7 @@
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
     "height": 94.5
    }
@@ -88,28 +88,28 @@
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 237,
+    "y": 227,
     "width": 62,
     "height": 62
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "⁂ Primer · Summary",
    "box": {
     "width": 338,
     "height": 21
    }
   },
   {
-   "name": "panel [owner round 1, 9 Dec 2026]",
+   "name": "panel [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
     "x": 0,
-    "y": 457.8,
+    "y": 542,
     "width": 390,
-    "height": 386.2
+    "height": 302
    },
    "attrs": {
     "data-panel": "aa",
@@ -164,16 +164,16 @@
    "count": 0
   },
   {
-   "name": "← back one level (rule 9.5, R-074) [owner round 1, 9 Dec 2026]",
+   "name": "← back one level (rule 9.5, R-074) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-back\"]",
    "text": "←",
    "box": {
-    "x": 20,
-    "y": 479.9
+    "x": 14,
+    "y": 564
    }
   },
   {
-   "name": "panel title \"Appearance\" [owner round 1, 9 Dec 2026]",
+   "name": "panel title \"Appearance\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-title\"]",
    "text": "Appearance",
    "style": {
@@ -181,8 +181,8 @@
     "font-size": "token:nr-type-panel-title-size"
    },
    "box": {
-    "x": 51,
-    "y": 476.8
+    "x": 38.3,
+    "y": 562.7
    }
   },
   {
@@ -196,7 +196,7 @@
    "count": 0
   },
   {
-   "name": "label \"THEME\" [owner round 1, 9 Dec 2026]",
+   "name": "label \"THEME\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"theme\"]",
    "text": "Theme",
    "domText": "Theme",
@@ -205,12 +205,12 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 20,
-    "y": 539
+    "x": 14,
+    "y": 606
    }
   },
   {
-   "name": "theme \"Book\": its \"Aa\" face",
+   "name": "theme \"Book\": its \"Aa\" face [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"book\"] [data-testid=\"nr-option-face\"]",
    "text": "Aa",
    "style": {
@@ -218,7 +218,7 @@
    },
    "box": {
     "x": 49.75,
-    "y": 579.5
+    "y": 632.5
    }
   },
   {
@@ -229,16 +229,16 @@
    }
   },
   {
-   "name": "theme \"Book\": name",
+   "name": "theme \"Book\": name [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"book\"] [data-testid=\"nr-option-name\"]",
    "text": "Book",
    "box": {
     "x": 45,
-    "y": 627
+    "y": 666
    }
   },
   {
-   "name": "theme \"Light\": its \"Aa\" face",
+   "name": "theme \"Light\": its \"Aa\" face [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"light\"] [data-testid=\"nr-option-face\"]",
    "text": "Aa",
    "style": {
@@ -246,7 +246,7 @@
    },
    "box": {
     "x": 139.75,
-    "y": 579.5
+    "y": 632.5
    }
   },
   {
@@ -257,24 +257,24 @@
    }
   },
   {
-   "name": "theme \"Light\": name",
+   "name": "theme \"Light\": name [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"light\"] [data-testid=\"nr-option-name\"]",
    "text": "Light",
    "box": {
     "x": 135.5,
-    "y": 627
+    "y": 666
    }
   },
   {
-   "name": "theme \"White\": its \"Aa\" face",
+   "name": "theme \"White\": its \"Aa\" face [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"white\"] [data-testid=\"nr-option-face\"]",
    "text": "Aa",
    "style": {
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 229.75,
-    "y": 579.5
+    "x": 233.1,
+    "y": 632.5
    }
   },
   {
@@ -285,24 +285,24 @@
    }
   },
   {
-   "name": "theme \"White\": name",
+   "name": "theme \"White\": name [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"white\"] [data-testid=\"nr-option-name\"]",
    "text": "White",
    "box": {
-    "x": 223,
-    "y": 627
+    "x": 226.3,
+    "y": 666
    }
   },
   {
-   "name": "theme \"Dark\": its \"Aa\" face",
+   "name": "theme \"Dark\": its \"Aa\" face [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"dark\"] [data-testid=\"nr-option-face\"]",
    "text": "Aa",
    "style": {
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 319.75,
-    "y": 579.5
+    "x": 325.6,
+    "y": 632.5
    }
   },
   {
@@ -313,12 +313,12 @@
    }
   },
   {
-   "name": "theme \"Dark\": name",
+   "name": "theme \"Dark\": name [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"dark\"] [data-testid=\"nr-option-name\"]",
    "text": "Dark",
    "box": {
-    "x": 316,
-    "y": 627
+    "x": 321.5,
+    "y": 666
    }
   },
   {
@@ -327,7 +327,7 @@
    "count": 0
   },
   {
-   "name": "label \"TEXT SIZE\" [owner round 1, 9 Dec 2026]",
+   "name": "label \"TEXT SIZE\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"text-size\"]",
    "text": "Text size",
    "domText": "Text size",
@@ -336,8 +336,8 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 20,
-    "y": 658
+    "x": 14,
+    "y": 690
    }
   },
   {
@@ -345,26 +345,26 @@
    "selector": "[data-testid=\"nr-slider\"][data-setting=\"text-size\"]"
   },
   {
-   "name": "\"Advanced settings ›\" row",
+   "name": "\"Advanced settings ›\" row [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"] [data-testid=\"nr-row-label\"]",
    "text": "Advanced settings",
    "box": {
-    "x": 20,
-    "y": 735
+    "x": 14,
+    "y": 751.1
    }
   },
   {
-   "name": "\"restore defaults\" (production sheet.restore, drawn in small caps)",
+   "name": "\"restore defaults\" (production sheet.restore, drawn in small caps) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-restore-defaults\"]",
-   "text": "restore defaults",
+   "text": "Restore defaults",
    "domText": "Restore defaults",
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 137,
-    "y": 782
+    "x": 152.7,
+    "y": 792
    }
   },
   {

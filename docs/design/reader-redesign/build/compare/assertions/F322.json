@@ -68,9 +68,9 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 684
    }
   },
   {
@@ -78,7 +78,7 @@
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
     "height": 93.5
    }
@@ -88,15 +88,15 @@
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 236,
+    "y": 226,
     "width": 62,
     "height": 62
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "⁂ Primer · Summary",
    "box": {
     "width": 338,
     "height": 21
@@ -123,7 +123,7 @@
    "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"1\"] [data-testid=\"nr-head-chapter\"]",
    "text": "CHAPTER 1.",
    "box": {
-    "y": 120.6,
+    "y": 110.6,
     "height": 25
    }
   },
@@ -132,7 +132,7 @@
    "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"1\"] [data-testid=\"nr-head-name\"]",
    "text": "Loomings.",
    "box": {
-    "y": 147.9,
+    "y": 137.9,
     "height": 17
    }
   },

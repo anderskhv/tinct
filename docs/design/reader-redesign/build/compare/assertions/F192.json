@@ -69,9 +69,9 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 684
    }
   },
   {
@@ -106,9 +106,9 @@
    }
   },
   {
-   "name": "card label",
+   "name": "card label [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-card-label\"]",
-   "text": "⁂ catch me up",
+   "text": "⁂ Catch me up",
    "domText": "⁂ Catch me up"
   },
   {
@@ -137,25 +137,25 @@
    "name": "catch-up entry 1",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-catch-up-entry\"]",
    "index": 0,
-   "text": "chapter 1 · loomings Ishmael goes to sea whenever he feels grim; this time he signs on for a whaling voyage."
+   "text": "Chapter 1 · Loomings Ishmael goes to sea whenever he feels grim; this time he signs on for a whaling voyage."
   },
   {
    "name": "catch-up entry 2",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-catch-up-entry\"]",
    "index": 1,
-   "text": "chapter 2 · the carpet-bag He reaches New Bedford on a December Saturday, too late for the Nantucket packet, and looks for a cheap bed."
+   "text": "Chapter 2 · The Carpet-Bag He reaches New Bedford on a December Saturday, too late for the Nantucket packet, and looks for a cheap bed."
   },
   {
    "name": "catch-up entry 3",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-catch-up-entry\"]",
    "index": 2,
-   "text": "chapter 3 · the spouter-inn At the Spouter-Inn the landlord, Peter Coffin, gives him half of a harpooneer’s bed. The harpooneer comes in late: Queequeg, tattooed, with a tomahawk pipe, back from selling an embalmed head. Ishmael settles it: “Better sleep with a sober cannibal than a drunken Christian.”"
+   "text": "Chapter 3 · The Spouter-Inn At the Spouter-Inn the landlord, Peter Coffin, gives him half of a harpooneer’s bed. The harpooneer comes in late: Queequeg, tattooed, with a tomahawk pipe, back from selling an embalmed head. Ishmael settles it: “Better sleep with a sober cannibal than a drunken Christian.”"
   },
   {
-   "name": "catch-up entry 4",
+   "name": "catch-up entry 4 [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"] [data-testid=\"nr-catch-up-entry\"]",
    "index": 3,
-   "text": "you are here Chapter 4 — The Counterpane, 19% in",
+   "text": "You are here Chapter 4 — The Counterpane, 19% in",
    "attrs": {
     "data-here": "true"
    }

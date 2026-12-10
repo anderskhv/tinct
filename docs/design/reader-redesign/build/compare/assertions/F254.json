@@ -69,19 +69,19 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 684
    }
   },
   {
-   "name": "ask card",
+   "name": "ask card [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"]",
    "box": {
     "x": 0,
-    "y": 631,
+    "y": 654.5,
     "width": 390,
-    "height": 213
+    "height": 189.5
    }
   },
   {
@@ -108,9 +108,9 @@
    }
   },
   {
-   "name": "card label",
+   "name": "card label [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-label\"]",
-   "text": "⁂ ask",
+   "text": "⁂ Ask",
    "domText": "⁂ Ask"
   },
   {
@@ -139,9 +139,9 @@
    }
   },
   {
-   "name": "quiet line in the card (rule 12.2)",
+   "name": "quiet line in the card (rule 12.2) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-notice\"][data-notice=\"ai-interrupted\"]",
-   "text": "The answer was interrupted. Please try again. · try again"
+   "text": "The answer was interrupted. Please try again. · Try again"
   },
   {
    "name": "the ask field",

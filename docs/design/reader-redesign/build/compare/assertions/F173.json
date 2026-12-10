@@ -76,58 +76,48 @@
    }
   },
   {
-   "name": "the sheet",
+   "name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-sheet\"]",
    "box": {
     "x": 104,
-    "width": 984
+    "width": 936
    }
   },
   {
-   "name": "text region",
+   "name": "text region [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 286,
-    "width": 620
+    "x": 200,
+    "width": 744
    }
   },
   {
-   "name": "chapter head",
+   "name": "chapter head [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
-    "x": 286,
+    "x": 200,
     "y": 176,
-    "width": 620,
+    "width": 744,
     "height": 138
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
-    "x": 286,
+    "x": 200,
     "y": 360,
     "width": 79,
     "height": 79
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "⁂ Primer · Summary",
    "box": {
-    "width": 620,
+    "width": 744,
     "height": 21
-   }
-  },
-  {
-   "name": "ai-settings panel",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"]",
-   "box": {
-    "x": 900,
-    "y": 56,
-    "width": 540,
-    "height": 573
    }
   },
   {
@@ -166,15 +156,15 @@
    }
   },
   {
-   "name": "the word \"primer\" of the primer line",
+   "name": "the word \"primer\" of the primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line-primer\"]",
-   "text": "primer",
+   "text": "Primer",
    "domText": "Primer"
   },
   {
-   "name": "the word \"summary\" of the primer line",
+   "name": "the word \"summary\" of the primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line-summary\"]",
-   "text": "summary",
+   "text": "Summary",
    "domText": "Summary"
   },
   {
@@ -220,8 +210,8 @@
   {
    "name": "setting label",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-label\"]",
-   "index": 0,
-   "domText": "Length"
+   "index": 1,
+   "domText": "Your instructions"
   },
   {
    "name": "length grid heads",
@@ -300,12 +290,6 @@
    "text": "Reset to defaults"
   },
   {
-   "name": "setting label",
-   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-label\"]",
-   "index": 1,
-   "domText": "Your instructions"
-  },
-  {
    "name": "upload instructions",
    "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"] [data-testid=\"nr-settings-upload\"]",
    "text": "Upload .md"
@@ -332,6 +316,16 @@
    "text": "▸ Per action (optional): Explain, Ask, Primer, Summary, Counterpoint",
    "attrs": {
     "aria-expanded": "false"
+   }
+  },
+  {
+   "name": "ai-settings panel [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"ai-settings\"]",
+   "box": {
+    "x": 900,
+    "y": 56,
+    "width": 540,
+    "height": 560.9
    }
   }
  ],

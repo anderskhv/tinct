@@ -4521,20 +4521,9 @@
      "steps": [
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-chapter-head\"]"
-      },
-      {
-       "do": "key",
-       "key": "ArrowLeft"
-      },
-      {
-       "do": "wait",
        "for": "[data-testid=\"nr-title-page\"]"
       }
-     ],
-     "place": {
-      "front": "last"
-     }
+     ]
     }
    },
    "component_state": {
@@ -4546,9 +4535,19 @@
    },
    "errata": [
     {
+     "shows": "The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1",
+     "build": "Owner ruling 10 Dec 2026 (\"Phone opening is missing the pages where you select edition, people and ideas etc\"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page",
+     "rule": "rule 15.2, MOTION M-02"
+    },
+    {
      "shows": "The phone opening onto the title page",
      "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
      "rule": "rule 15.2"
+    },
+    {
+     "shows": "The author block after the title page: portrait, \"the author\", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6)",
+     "build": "No author block for now (owner ruling, Anders, 10 Dec 2026: \"Let's skip the about author content for now\"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader",
+     "rule": "rule 15.4"
     }
    ]
   },
@@ -4887,6 +4886,11 @@
      "shows": "The introduction's first spread reached by a turn forward from the title page",
      "build": "Reached by a turn back from the landing; the author block and the introduction two columns a spread, with the running head on both pages",
      "rule": "rule 15.2, 15.3"
+    },
+    {
+     "shows": "The author block after the title page: portrait, \"the author\", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6)",
+     "build": "No author block for now (owner ruling, Anders, 10 Dec 2026: \"Let's skip the about author content for now\"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader",
+     "rule": "rule 15.4"
     }
    ]
   },
@@ -5086,20 +5090,9 @@
      "steps": [
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-chapter-head\"]"
-      },
-      {
-       "do": "key",
-       "key": "ArrowLeft"
-      },
-      {
-       "do": "wait",
        "for": "[data-testid=\"nr-title-page\"]"
       }
-     ],
-     "place": {
-      "front": "last"
-     }
+     ]
     }
    },
    "component_state": {
@@ -5110,9 +5103,19 @@
    },
    "errata": [
     {
+     "shows": "The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1",
+     "build": "Owner ruling 10 Dec 2026 (\"Phone opening is missing the pages where you select edition, people and ideas etc\"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page",
+     "rule": "rule 15.2, MOTION M-02"
+    },
+    {
      "shows": "The phone opening onto the title page",
      "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
      "rule": "rule 15.2"
+    },
+    {
+     "shows": "The author block after the title page: portrait, \"the author\", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6)",
+     "build": "No author block for now (owner ruling, Anders, 10 Dec 2026: \"Let's skip the about author content for now\"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader",
+     "rule": "rule 15.4"
     }
    ]
   },
@@ -5187,24 +5190,13 @@
      "steps": [
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-chapter-head\"]"
-      },
-      {
-       "do": "key",
-       "key": "ArrowLeft"
-      },
-      {
-       "do": "wait",
        "for": "[data-testid=\"nr-title-page\"]"
       },
       {
        "do": "key",
        "key": "ArrowRight"
       }
-     ],
-     "place": {
-      "front": "last"
-     }
+     ]
     }
    },
    "component_state": {
@@ -5219,9 +5211,19 @@
    ],
    "errata": [
     {
+     "shows": "The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1",
+     "build": "Owner ruling 10 Dec 2026 (\"Phone opening is missing the pages where you select edition, people and ideas etc\"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page",
+     "rule": "rule 15.2, MOTION M-02"
+    },
+    {
      "shows": "The phone opening onto the title page",
      "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
      "rule": "rule 15.2"
+    },
+    {
+     "shows": "The author block after the title page: portrait, \"the author\", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6)",
+     "build": "No author block for now (owner ruling, Anders, 10 Dec 2026: \"Let's skip the about author content for now\"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader",
+     "rule": "rule 15.4"
     }
    ]
   },
@@ -5295,14 +5297,6 @@
      "steps": [
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-chapter-head\"]"
-      },
-      {
-       "do": "key",
-       "key": "ArrowLeft"
-      },
-      {
-       "do": "wait",
        "for": "[data-testid=\"nr-title-page\"]"
       },
       {
@@ -5313,10 +5307,7 @@
        "do": "key",
        "key": "ArrowRight"
       }
-     ],
-     "place": {
-      "front": "last"
-     }
+     ]
     }
    },
    "component_state": {
@@ -5331,9 +5322,19 @@
    ],
    "errata": [
     {
+     "shows": "The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1",
+     "build": "Owner ruling 10 Dec 2026 (\"Phone opening is missing the pages where you select edition, people and ideas etc\"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page",
+     "rule": "rule 15.2, MOTION M-02"
+    },
+    {
      "shows": "The phone opening onto the title page",
      "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
      "rule": "rule 15.2"
+    },
+    {
+     "shows": "The author block after the title page: portrait, \"the author\", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6)",
+     "build": "No author block for now (owner ruling, Anders, 10 Dec 2026: \"Let's skip the about author content for now\"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader",
+     "rule": "rule 15.4"
     }
    ]
   },
@@ -5403,14 +5404,6 @@
      "steps": [
       {
        "do": "wait",
-       "for": "[data-testid=\"nr-chapter-head\"]"
-      },
-      {
-       "do": "key",
-       "key": "ArrowLeft"
-      },
-      {
-       "do": "wait",
        "for": "[data-testid=\"nr-title-page\"]"
       },
       {
@@ -5425,10 +5418,7 @@
        "do": "key",
        "key": "ArrowRight"
       }
-     ],
-     "place": {
-      "front": "last"
-     }
+     ]
     }
    },
    "component_state": {
@@ -5443,9 +5433,19 @@
    ],
    "errata": [
     {
+     "shows": "The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1",
+     "build": "Owner ruling 10 Dec 2026 (\"Phone opening is missing the pages where you select edition, people and ideas etc\"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page",
+     "rule": "rule 15.2, MOTION M-02"
+    },
+    {
      "shows": "The phone opening onto the title page",
      "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
      "rule": "rule 15.2"
+    },
+    {
+     "shows": "The author block after the title page: portrait, \"the author\", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6)",
+     "build": "No author block for now (owner ruling, Anders, 10 Dec 2026: \"Let's skip the about author content for now\"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader",
+     "rule": "rule 15.4"
     }
    ]
   },
@@ -5783,6 +5783,11 @@
      "shows": "The phone opening onto the title page",
      "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
      "rule": "rule 15.2"
+    },
+    {
+     "shows": "The author block after the title page: portrait, \"the author\", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6)",
+     "build": "No author block for now (owner ruling, Anders, 10 Dec 2026: \"Let's skip the about author content for now\"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader",
+     "rule": "rule 15.4"
     }
    ]
   },
@@ -5910,6 +5915,11 @@
      "shows": "The phone opening onto the title page",
      "build": "The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn",
      "rule": "rule 15.2"
+    },
+    {
+     "shows": "The author block after the title page: portrait, \"the author\", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6)",
+     "build": "No author block for now (owner ruling, Anders, 10 Dec 2026: \"Let's skip the about author content for now\"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader",
+     "rule": "rule 15.4"
     }
    ]
   },
@@ -6150,7 +6160,7 @@
    "errata": [
     {
      "shows": "The margin reader's top bar fully lit while reading",
-     "build": "The top bar hides (slides up and fades, band and hairline with it) on a downward scroll and returns on an upward scroll (Owner ruling 9 Dec 2026 (owner round 1))",
+     "build": "The top bar hides (slides up and fades, band and hairline with it) on a downward scroll and returns on an upward scroll (Owner ruling 9 Dec 2026 (owner round 1)); hidden, it leaves only a thin blurred line at the top like the foot's: the reading window rises to 14px under the top and fades in over 30px (owner ruling 10 Dec 2026, item 6)",
      "rule": "rule 6.8, MOTION M-09"
     }
    ]
@@ -6661,7 +6671,7 @@
      },
      "motion": {
       "id": "M-06",
-      "progress": 0.66
+      "progress": 0.432
      },
      "steps": [
       {
@@ -6786,7 +6796,14 @@
    },
    "component_state": {
     "selectionActions": "new"
-   }
+   },
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F025",
@@ -6882,7 +6899,14 @@
       "kind": "explain"
      }
     ]
-   }
+   },
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F026",
@@ -7414,6 +7438,11 @@
    "fixture_notes": [],
    "errata": [
     {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
      "rule": "rule 2.3"
@@ -7503,6 +7532,11 @@
    },
    "fixture_notes": [],
    "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
     {
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
@@ -10893,6 +10927,11 @@
    },
    "errata": [
     {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
      "shows": "Body text set ragged-right",
      "build": "Justified, as on every other phone page (F245 shows the same page justified)",
      "rule": "rule 2.4"
@@ -11413,6 +11452,11 @@
      "shows": "Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades",
      "build": "Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "\"Show page\" greyed in More",
+     "build": "Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026)",
+     "rule": "rule 11.2"
     }
    ]
   },
@@ -11527,6 +11571,11 @@
     "bar": "menu"
    },
    "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
     {
      "shows": "Colour dots in reverse order",
      "build": "Soft ochre first, then production's colours in production's order (as F067, F072)",
@@ -11745,6 +11794,11 @@
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "\"Show page\" greyed in More",
+     "build": "Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026)",
+     "rule": "rule 11.2"
     }
    ]
   },
@@ -11959,6 +12013,11 @@
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "\"Show page\" greyed in More",
+     "build": "Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026)",
+     "rule": "rule 11.2"
     }
    ]
   },
@@ -12134,6 +12193,11 @@
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
      "rule": "rule 2.3"
+    },
+    {
+     "shows": "\"Show page\" greyed in More",
+     "build": "Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026)",
+     "rule": "rule 11.2"
     }
    ]
   },
@@ -12460,7 +12524,7 @@
     },
     "state": {
      "place": {
-      "page": 1
+      "page": 3
      },
      "steps": [
       {
@@ -12869,19 +12933,19 @@
      "marks": [
       {
        "paragraph": 2,
-       "from": 249,
-       "to": 272,
+       "from": 618,
+       "to": 644,
        "kind": "highlight",
-       "anchor": "fixed in ocean reveries",
+       "anchor": "Are the green fields gone?",
        "color": "gold",
        "id": "m1"
       },
       {
        "paragraph": 2,
-       "from": 274,
-       "to": 305,
+       "from": 645,
+       "to": 663,
        "kind": "highlight",
-       "anchor": "Some leaning against the spiles",
+       "anchor": "What do they here?",
        "color": "rose",
        "id": "m2"
       },
@@ -12912,6 +12976,11 @@
    },
    "fixture_notes": [],
    "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
     {
      "shows": "The ⁂ in the primer line at 14px, small caps, tracking 2.24px",
      "build": "16.1px, no tracking, as every other frame",
@@ -12993,19 +13062,19 @@
      "marks": [
       {
        "paragraph": 2,
-       "from": 249,
-       "to": 272,
+       "from": 618,
+       "to": 644,
        "kind": "highlight",
-       "anchor": "fixed in ocean reveries",
+       "anchor": "Are the green fields gone?",
        "color": "gold",
        "id": "m1"
       },
       {
        "paragraph": 2,
-       "from": 274,
-       "to": 305,
+       "from": 645,
+       "to": 663,
        "kind": "highlight",
-       "anchor": "Some leaning against the spiles",
+       "anchor": "What do they here?",
        "color": "rose",
        "id": "m2"
       },
@@ -14026,9 +14095,9 @@
    },
    "errata": [
     {
-     "shows": "Note card with × only; padding 14px 16px 12px, outline `rgba(32,26,19,.06)`, tools in the book face",
-     "build": "The note card of F077: drag handle, gold number, \"YOUR NOTE\", minimise, delete, then \"B\", \"I\", \"•\" and \"⁂ ASK\". Padding 13px 16px 12px, outline `rgba(32,26,19,.07)`, tools in system UI 700 13.5px",
-     "rule": "rule 11.6, 2.3"
+     "shows": "\"YOUR NOTE\" and \"EXPLAIN\" in small capitals; no delete",
+     "build": "The card as drawn (owner ruling 10 Dec 2026, \"design is correct here over prod\"), with \"Note\" and \"Explain\" in sentence case and delete in the foot before \"⁂ ask\". Tools in system UI 700 13.5px",
+     "rule": "rule 11.6, 2.6"
     }
    ]
   },
@@ -14124,7 +14193,14 @@
       "anchor": "lath and plaster"
      }
     ]
-   }
+   },
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F081",
@@ -14214,7 +14290,7 @@
     },
     "state": {
      "place": {
-      "page": 2
+      "page": 1
      },
      "marks": [
       {
@@ -14324,8 +14400,8 @@
    ],
    "errata": [
     {
-     "shows": "Label \"your note · loomings\"",
-     "build": "\"your note\"",
+     "shows": "Label \"your note · loomings\"; minimise and delete in the head; \"⁂ ASK\"",
+     "build": "\"Note\" and × in the head; delete in the foot before \"⁂ ask\" (owner ruling 10 Dec 2026)",
      "rule": "rule 11.6"
     }
    ]
@@ -14839,10 +14915,10 @@
        "id": "m1",
        "kind": "note",
        "paragraph": 2,
-       "from": 600,
+       "from": 544,
        "toParagraph": 3,
        "to": 95,
-       "anchor": "How then is this? Are the green fields gone? What do they here? But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive.",
+       "anchor": "tied to counters, nailed to benches, clinched to desks. How then is this? Are the green fields gone? What do they here? But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive.",
        "color": "gold",
        "note": "The question and its answer, either side of the turn.",
        "number": 1
@@ -15452,6 +15528,13 @@
    "fixture_notes": [
     "The marks are the set `moby-ch1-b` and one more note, `m9`, on \"Nothing will content them but the extremest limit of the land\". The steps open that note and remove it with the bin in its card; the line \"note removed · undo\" shows.",
     "`m9` has no `number`: the frame is taken after the removal, when the seven marks that are left print 1 to 7. Before the removal `m9` prints 5 and the three marks after it print one more."
+   ],
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
    ]
   },
   {
@@ -16547,7 +16630,7 @@
     },
     "state": {
      "place": {
-      "page": 1
+      "page": 3
      },
      "ai": {
       "kind": "evaluate",
@@ -16770,7 +16853,7 @@
     },
     "state": {
      "place": {
-      "page": 1
+      "page": 3
      },
      "ai": {
       "kind": "evaluate",
@@ -17001,7 +17084,14 @@
       "anchor": "Narcissus"
      }
     ]
-   }
+   },
+   "errata": [
+    {
+     "shows": "\"Show page\" greyed in More",
+     "build": "Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026)",
+     "rule": "rule 11.2"
+    }
+   ]
   },
   {
    "id": "F097",
@@ -19128,6 +19218,11 @@
      "text": "Notes & highlights",
      "status": "new",
      "note": "Production calls the view \"Highlights & notes\" (LabContentsV2.tsx:429) and the phone list \"Notebook\". The design's tab name wins; the word \"Notebook\" leaves the UI."
+    },
+    {
+     "text": "2 highlights",
+     "status": "new",
+     "note": "The name a screen reader hears for a chapter row's highlight count (the marker stroke and its figure; DESIGN-RULES 10.1, owner ruling 10 Dec 2026); \"{n} highlights\" in newReaderCopy s2.ts nr.contents.highlightCount."
     }
    ],
    "content": [
@@ -26775,7 +26870,7 @@
    "layout": "margin reader",
    "theme": "Book",
    "edition": "original-en",
-   "what_it_shows": "Margin reader, chapter 1 top, undimmed. The Appearance sheet hangs from \"Aa\": LAYOUT rows Margin (checked), Two-page, Compare with hints; THEME swatches Book (ringed), Light, White, Dark; TEXT SIZE slider; \"Advanced settings ›\"; \"restore defaults\".",
+   "what_it_shows": "Margin reader, chapter 1 top, undimmed. The Appearance sheet hangs from \"Aa\": LAYOUT rows Two-page, Margin (checked), Compare with hints (Two-page first: owner ruling, Anders, 10 Dec 2026; the rows redrawn from the built reader); THEME swatches Book (ringed), Light, White, Dark; TEXT SIZE slider; \"Advanced settings ›\"; \"restore defaults\".",
    "production": {
     "status": "changed",
     "components": [
@@ -26823,14 +26918,14 @@
      "note": "production spells it \"Layout\""
     },
     {
-     "text": "Flowing text with room for passage cards.",
-     "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint"
-    },
-    {
      "text": "Turn through two facing pages.",
      "status": "production",
      "source": "app/src/i18n/readerCopy.ts:63 sheet.layoutTwoPageHint"
+    },
+    {
+     "text": "Flowing text with room for passage cards.",
+     "status": "production",
+     "source": "app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint"
     },
     {
      "text": "Read compatible versions side by side.",
@@ -26953,7 +27048,7 @@
    "layout": "two-page spread",
    "theme": "Book",
    "edition": "original-en",
-   "what_it_shows": "The same Appearance sheet over the two-page spread with \"Two-page\" checked; the spread is not dimmed.",
+   "what_it_shows": "The same Appearance sheet over the two-page spread with \"Two-page\" first and checked (owner ruling, Anders, 10 Dec 2026; the rows redrawn from the built reader); the spread is not dimmed.",
    "production": {
     "status": "changed",
     "components": [
@@ -26996,14 +27091,14 @@
      "note": "production spells it \"Layout\""
     },
     {
-     "text": "Flowing text with room for passage cards.",
-     "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint"
-    },
-    {
      "text": "Turn through two facing pages.",
      "status": "production",
      "source": "app/src/i18n/readerCopy.ts:63 sheet.layoutTwoPageHint"
+    },
+    {
+     "text": "Flowing text with room for passage cards.",
+     "status": "production",
+     "source": "app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint"
     },
     {
      "text": "Read compatible versions side by side.",
@@ -27979,7 +28074,14 @@
    "component_state": {
     "superSheet": "reading"
    },
-   "fixture_notes": []
+   "fixture_notes": [],
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F153",
@@ -28146,7 +28248,14 @@
    "component_state": {
     "superSheet": "advanced"
    },
-   "fixture_notes": []
+   "fixture_notes": [],
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F154",
@@ -28310,7 +28419,14 @@
    "component_state": {
     "superSheet": "font"
    },
-   "fixture_notes": []
+   "fixture_notes": [],
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F155",
@@ -36952,6 +37068,13 @@
    },
    "fixture_notes": [
     "Talk is the small bar: `talk.minimised`."
+   ],
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
    ]
   },
   {
@@ -41006,7 +41129,7 @@
      },
      "motion": {
       "id": "M-06",
-      "progress": 0.66
+      "progress": 0.432
      },
      "audio": {
       "status": "playing",
@@ -46504,6 +46627,13 @@
    },
    "fixture_notes": [
     "The reader is in chapter 4. Only the file of chapter 12 fails to load; the steps open contents and choose chapter 12, so the jump fails and the place in chapter 4 is the one to go back to."
+   ],
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
    ]
   },
   {
@@ -49236,7 +49366,14 @@
    },
    "component_state": {
     "note": "the ordinary reading state"
-   }
+   },
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F293",
@@ -49740,7 +49877,7 @@
     },
     {
      "shows": "The edition panel's rows in spaced small caps (\"original · 1851\", \"modern english · ai\"), each with \"difficulty\" and dots, in registry order, and the promise \"You stay on this paragraph.\" at the foot",
-     "build": "The owner's ruling of 9 Dec 2026 (owner round 1, item 10, mock C3): rows in sentence case, the edition read first with its check (\"Original · 1851 ✓\", \"Modern English\"), no title, no small caps, no difficulty dots, no promise line; on desktop, when the book has a Compare partner, a last line \"Read both side by side\" in the book's ink, which opens Compare",
+     "build": "The owner's ruling of 9 Dec 2026 (owner round 1, item 10, mock C3): rows in sentence case, the edition read first with its check (\"Original · 1851 ✓\", \"Modern English\"), no title, no small caps, no difficulty dots, no promise line; on desktop, when the book has a Compare partner, a last line \"Read both side by side\" in the book's ink and the rows' own type, with no icon, which opens Compare's picker (owner ruling 10 Dec 2026, items 1 and 2); in Compare the last line is \"Read one edition\" (item 3)",
      "rule": "rule 15.6, 15.6a"
     },
     {
@@ -50008,6 +50145,13 @@
    },
    "fixture_notes": [
     "The note was made in the original (`edition` on the mark); its anchor is the original's wording. The reader shows it on the matching sentence of Modern English."
+   ],
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
    ]
   },
   {
@@ -50347,6 +50491,11 @@
     "The frame is `structural`: the picture draws the library book, with its own cloth; an added copy has the default cloth. Judge the parts of the frame's subject (`../ERRATA.md`). Here: the wait page and every line on it."
    ],
    "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
     {
      "shows": "Edition label \"Tinct Modern English · AI\"",
      "build": "\"modern english · ai\"",
@@ -51743,6 +51892,11 @@
    },
    "errata": [
     {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
      "shows": "A stretched line (\"coral reefs—commerce\") at the largest text size",
      "build": "The frame's line breaks are not matched. Long words hyphenate and no line is stretched",
      "rule": "rule 17.4"
@@ -51837,7 +51991,14 @@
    },
    "component_state": {
     "fontSize": 0.8
-   }
+   },
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F308",
@@ -52073,7 +52234,7 @@
     },
     {
      "shows": "Phone chat sheet label in italic 16px",
-     "build": "Small caps 14px with the 1px rule under it; top radius 22px, 14px only while the sheet sits on the keyboard",
+     "build": "Sentence case 14px (rule 2.6) with the 1px rule under it; top radius 22px, 14px only while the sheet sits on the keyboard",
      "rule": "rule 2.3"
     }
    ]
@@ -54044,14 +54205,14 @@
      "note": "production spells it \"Layout\""
     },
     {
-     "text": "Flowing text with room for passage cards.",
-     "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint"
-    },
-    {
      "text": "Turn through two facing pages.",
      "status": "production",
      "source": "app/src/i18n/readerCopy.ts:63 sheet.layoutTwoPageHint"
+    },
+    {
+     "text": "Flowing text with room for passage cards.",
+     "status": "production",
+     "source": "app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint"
     },
     {
      "text": "Read compatible versions side by side.",
@@ -54169,6 +54330,11 @@
     "steps": "aa"
    },
    "errata": [
+    {
+     "shows": "Aa → Layout rows in the order Margin, Two-page, Compare",
+     "build": "Two-page first, then Margin, then Compare, on the desktop (owner ruling, Anders, 10 Dec 2026: \"also put two page spread as the first option when Aa is opened on desktop\"). F146 and F147 are redrawn in those rows from the built reader",
+     "rule": "rule 4.1"
+    },
     {
      "shows": "No line under the book while a panel, the chat, Talk or catch me up is open",
      "build": "The line under the book stays (\"14% of chapter\" at the fixture's place). Only the audio ribbon takes its place",
@@ -54559,6 +54725,11 @@
     "Free mode (`freeMode`): the harness adds `mode=free` to the address, as a visitor from a free-mode page arrives."
    ],
    "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
     {
      "shows": "Phone foot \"1 / 15\" in free mode",
      "build": "\"page 1 of 15 · 0% of chapter\", at the right of the \"ORIGINAL · MODERN\" band",
@@ -55184,6 +55355,11 @@
     "Canned own book `canned/own/survey-1911.json`: {\"kind\": \"pdf\", \"edition\": \"pages\", \"page\": 3}."
    ],
    "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
     {
      "shows": "An uploaded PDF's original pages drawn as set text",
      "build": "The reader draws the pages of the PDF itself. The frame is compared `structural`",
@@ -56014,6 +56190,11 @@
    },
    "errata": [
     {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
      "shows": "Header and pill \"Book 17 — Telemachus and his mother meet…\"; F340 sets the argument in five lines",
      "build": "\"Book 17\" alone (phone pill \"Book 17 ∨\"); the argument shows two lines, then \"…\", and opens on a click",
      "rule": "rule 16.3"
@@ -56114,6 +56295,11 @@
     "note": "the ordinary reading state"
    },
    "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
     {
      "shows": "A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick",
      "build": "Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1",
@@ -56516,7 +56702,14 @@
    },
    "component_state": {
     "note": "the ordinary reading state"
-   }
+   },
+   "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    }
+   ]
   },
   {
    "id": "F345",
@@ -56611,6 +56804,11 @@
     "note": "the ordinary reading state"
    },
    "errata": [
+    {
+     "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
+     "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
+     "rule": "rule 9.2a-phone, MOTION M-09"
+    },
     {
      "shows": "A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick",
      "build": "Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1",

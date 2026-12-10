@@ -96,13 +96,13 @@ export function NrEndPage({ surface, fullTitle, source, onSummary, share, onLibr
     {counts.length > 0 && <div className="nr-end-counts" data-testid="nr-end-counts">{counts.join(' · ')}</div>}
     <div className="nr-end-mark" aria-hidden="true">⁂</div>
     <div className="nr-end-actions">
-      <button type="button" className="nr-end-action nr-lc" data-testid="nr-end-action" data-action="summary" onClick={onSummary}>{t('nr.end.summary')}</button>
+      <button type="button" className="nr-end-action" data-testid="nr-end-action" data-action="summary" onClick={onSummary}>{t('nr.end.summary')}</button>
     </div>
     <div className="nr-end-actions">
       {share && <><button type="button" className="nr-end-action" data-testid="nr-end-action" data-action="share" disabled={share.busy} onClick={share.onShare}>
         <NrCased template={t('nr.end.share', { title: '{title}' })} vars={{ title: share.title }} />
       </button><span className="nr-sep" aria-hidden="true"> · </span></>}
-      <button type="button" className="nr-end-action nr-lc" data-testid="nr-end-action" data-action="library" onClick={onLibrary}>{t('nr.end.backToLibrary')}</button>
+      <button type="button" className="nr-end-action" data-testid="nr-end-action" data-action="library" onClick={onLibrary}>{t('nr.end.backToLibrary')}</button>
     </div>
   </section>
 }

@@ -75,93 +75,93 @@
    }
   },
   {
-   "name": "the book",
+   "name": "the book [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
-    "x": 44,
-    "y": 65,
-    "width": 1352,
-    "height": 794
+    "x": 64,
+    "y": 89,
+    "width": 1312,
+    "height": 755
    }
   },
   {
-   "name": "left page",
+   "name": "left page [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
-    "x": 44,
-    "y": 65,
-    "width": 676,
-    "height": 794
+    "x": 64,
+    "y": 89,
+    "width": 656,
+    "height": 755
    }
   },
   {
-   "name": "right page",
+   "name": "right page [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 720,
-    "y": 65,
-    "width": 676,
-    "height": 794
+    "y": 89,
+    "width": 656,
+    "height": 755
    }
   },
   {
-   "name": "right folio",
+   "name": "right folio [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-right\"]",
    "text": "12",
    "box": {
     "x": 720,
-    "y": 811,
-    "width": 676,
+    "y": 807,
+    "width": 656,
     "height": 17
    }
   },
   {
-   "name": "progress line",
+   "name": "progress line [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-progress\"]",
    "text": "0% of chapter",
    "box": {
     "x": 0,
-    "y": 880,
+    "y": 870,
     "width": 1440,
     "height": 18
    }
   },
   {
-   "name": "the left page: head and bars where the text will stand (N-11)",
+   "name": "the left page: head and bars where the text will stand (N-11) [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-loading\"]",
    "box": {
-    "x": 118,
-    "y": 142,
-    "width": 552,
+    "x": 138,
+    "y": 147.1,
+    "width": 532,
     "height": 645.5
    }
   },
   {
-   "name": "the right page: bars over its whole text block (N-11)",
+   "name": "the right page: bars over its whole text block (N-11) [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-loading\"]",
    "index": 1,
    "box": {
     "x": 770,
-    "y": 142,
-    "width": 552,
+    "y": 147.1,
+    "width": 532,
     "height": 645.5
    }
   },
   {
-   "name": "chapter head",
+   "name": "chapter head [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
-    "x": 118,
-    "y": 142,
-    "width": 552
+    "x": 138,
+    "y": 147.1,
+    "width": 532
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [book margins, 10 Dec 2026] [round 2: merged rulings]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "⁂ Primer · Summary",
    "box": {
-    "width": 552,
+    "width": 532,
     "height": 21
    }
   },
@@ -171,20 +171,20 @@
    "count": 0
   },
   {
-   "name": "chapter 2 on its head",
+   "name": "chapter 2 on its head [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"2\"] [data-testid=\"nr-head-chapter\"]",
    "text": "CHAPTER 2.",
    "box": {
-    "y": 152.8,
+    "y": 157.9,
     "height": 29.9
    }
   },
   {
-   "name": "chapter name The Carpet-Bag.",
+   "name": "chapter name The Carpet-Bag. [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"2\"] [data-testid=\"nr-head-name\"]",
    "text": "The Carpet-Bag.",
    "box": {
-    "y": 187.2,
+    "y": 192.3,
     "height": 19
    }
   },
@@ -211,13 +211,13 @@
    }
   },
   {
-   "name": "left folio",
+   "name": "left folio [book margins, 10 Dec 2026]",
    "selector": "[data-testid=\"nr-folio-left\"]",
    "text": "11",
    "box": {
-    "x": 44,
-    "y": 811,
-    "width": 676,
+    "x": 64,
+    "y": 807,
+    "width": 656,
     "height": 17
    }
   },

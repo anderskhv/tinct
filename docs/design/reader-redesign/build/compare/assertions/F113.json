@@ -57,9 +57,9 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 684
    }
   },
   {
@@ -117,7 +117,7 @@
    "count": 0
   },
   {
-   "name": "tab \"Contents\"",
+   "name": "tab \"Contents\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"contents\"]",
    "text": "Contents",
    "attrs": {
@@ -128,13 +128,13 @@
    },
    "box": {
     "x": 22,
-    "y": 104.5,
-    "width": 64,
-    "height": 19
+    "y": 91,
+    "width": 51.1,
+    "height": 45
    }
   },
   {
-   "name": "tab \"Notes & highlights\"",
+   "name": "tab \"Notes & highlights\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]",
    "text": "Notes & highlights",
    "attrs": {
@@ -144,10 +144,10 @@
     "font-family~": "system-ui"
    },
    "box": {
-    "x": 108,
-    "y": 104.5,
-    "width": 128.5,
-    "height": 19
+    "x": 95.1,
+    "y": 91,
+    "width": 102.7,
+    "height": 45
    }
   },
   {
@@ -159,45 +159,45 @@
    "selector": "[data-testid=\"nr-panel-close\"]"
   },
   {
-   "name": "front-matter row \"Title page\"",
+   "name": "front-matter row \"Title page\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Title page\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Title page",
    "style": {
     "font-style": "italic"
    },
    "box": {
-    "x": 56,
-    "y": 155
+    "x": 48,
+    "y": 150.5
    }
   },
   {
-   "name": "\"Title page\" page number",
+   "name": "\"Title page\" page number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Title page\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "i",
    "box": {
     "x": 364,
-    "y": 156
+    "y": 153
    }
   },
   {
-   "name": "front-matter row \"Introduction\"",
+   "name": "front-matter row \"Introduction\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Introduction\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Introduction",
    "style": {
     "font-style": "italic"
    },
    "box": {
-    "x": 56,
-    "y": 188.5
+    "x": 48,
+    "y": 184.5
    }
   },
   {
-   "name": "\"Introduction\" page number",
+   "name": "\"Introduction\" page number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-label=\"Introduction\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "ii",
    "box": {
-    "x": 360,
-    "y": 189.5
+    "x": 362.7,
+    "y": 187
    }
   },
   {
@@ -208,49 +208,49 @@
    }
   },
   {
-   "name": "chapter 1 number",
+   "name": "chapter 1 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "1",
    "style": {
-    "color": "token:nr-ink"
+    "color": "rgb(106, 98, 86)"
    },
    "box": {
     "x": 22,
-    "y": 245
+    "y": 231.5
    }
   },
   {
-   "name": "chapter 1 title",
+   "name": "chapter 1 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Loomings",
    "style": {
-    "color": "token:nr-ink",
+    "color": "rgb(106, 98, 86)",
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 56,
-    "y": 245
+    "x": 48,
+    "y": 231.5
    }
   },
   {
-   "name": "chapter 1 is read: check mark after the title (rule 10.1)",
+   "name": "chapter 1 is read: check mark after the title (rule 10.1) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-tick\"]",
    "text": "✓",
    "style": {
     "color": "token:nr-tick"
    },
    "box": {
-    "x": 132,
-    "y": 251
+    "x": 112.3,
+    "y": 235
    }
   },
   {
-   "name": "chapter 1 first page",
+   "name": "chapter 1 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"1\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "1",
    "box": {
     "x": 360,
-    "y": 246
+    "y": 234
    }
   },
   {
@@ -261,49 +261,49 @@
    }
   },
   {
-   "name": "chapter 2 number",
+   "name": "chapter 2 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "2",
    "style": {
-    "color": "token:nr-ink"
+    "color": "rgb(106, 98, 86)"
    },
    "box": {
     "x": 22,
-    "y": 279
+    "y": 265.5
    }
   },
   {
-   "name": "chapter 2 title",
+   "name": "chapter 2 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Carpet-Bag",
    "style": {
-    "color": "token:nr-ink",
+    "color": "rgb(106, 98, 86)",
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 56,
-    "y": 279
+    "x": 48,
+    "y": 265.5
    }
   },
   {
-   "name": "chapter 2 is read: check mark after the title (rule 10.1)",
+   "name": "chapter 2 is read: check mark after the title (rule 10.1) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-tick\"]",
    "text": "✓",
    "style": {
     "color": "token:nr-tick"
    },
    "box": {
-    "x": 171.5,
-    "y": 285
+    "x": 146,
+    "y": 269
    }
   },
   {
-   "name": "chapter 2 first page",
+   "name": "chapter 2 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"2\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "21",
    "box": {
     "x": 352.25,
-    "y": 280
+    "y": 268
    }
   },
   {
@@ -314,49 +314,49 @@
    }
   },
   {
-   "name": "chapter 3 number",
+   "name": "chapter 3 number [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "3",
    "style": {
-    "color": "token:nr-ink"
+    "color": "rgb(106, 98, 86)"
    },
    "box": {
     "x": 22,
-    "y": 313
+    "y": 299.5
    }
   },
   {
-   "name": "chapter 3 title",
+   "name": "chapter 3 title [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Spouter-Inn",
    "style": {
-    "color": "token:nr-ink",
+    "color": "rgb(106, 98, 86)",
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 56,
-    "y": 313
+    "x": 48,
+    "y": 299.5
    }
   },
   {
-   "name": "chapter 3 is read: check mark after the title (rule 10.1) (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 3 is read: check mark after the title (rule 10.1) (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-tick\"]",
    "text": "✓",
    "style": {
     "color": "token:nr-tick"
    },
    "box": {
-    "x": 177.5,
-    "y": 322.0
+    "x": 151.3,
+    "y": 303
    }
   },
   {
-   "name": "chapter 3 first page",
+   "name": "chapter 3 first page [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"3\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "34",
    "box": {
     "x": 352.25,
-    "y": 314
+    "y": 302
    }
   },
   {
@@ -368,7 +368,7 @@
    }
   },
   {
-   "name": "chapter 4 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 4 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"4\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "4",
    "style": {
@@ -376,11 +376,11 @@
    },
    "box": {
     "x": 22,
-    "y": 350.0
+    "y": 333.5
    }
   },
   {
-   "name": "chapter 4 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 4 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"4\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Counterpane",
    "style": {
@@ -388,8 +388,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 56,
-    "y": 350.0
+    "x": 48,
+    "y": 333.5
    }
   },
   {
@@ -398,7 +398,7 @@
    "count": 0
   },
   {
-   "name": "chapter 4 percentage (current chapter) (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 4 percentage (current chapter) (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"4\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "34%",
    "style": {
@@ -406,7 +406,7 @@
    },
    "box": {
     "x": 341.75,
-    "y": 351.0
+    "y": 336
    }
   },
   {
@@ -417,7 +417,7 @@
    }
   },
   {
-   "name": "chapter 5 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 5 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"5\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "5",
    "style": {
@@ -425,11 +425,11 @@
    },
    "box": {
     "x": 22,
-    "y": 384.5
+    "y": 367.5
    }
   },
   {
-   "name": "chapter 5 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 5 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"5\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Breakfast",
    "style": {
@@ -437,8 +437,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 56,
-    "y": 384.5
+    "x": 48,
+    "y": 367.5
    }
   },
   {
@@ -447,12 +447,12 @@
    "count": 0
   },
   {
-   "name": "chapter 5 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 5 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"5\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "102",
    "box": {
-    "x": 344.25,
-    "y": 385.5
+    "x": 346.6,
+    "y": 370
    }
   },
   {
@@ -463,7 +463,7 @@
    }
   },
   {
-   "name": "chapter 6 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 6 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"6\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "6",
    "style": {
@@ -471,11 +471,11 @@
    },
    "box": {
     "x": 22,
-    "y": 418.0
+    "y": 401.5
    }
   },
   {
-   "name": "chapter 6 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 6 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"6\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Street",
    "style": {
@@ -483,8 +483,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 56,
-    "y": 418.0
+    "x": 48,
+    "y": 401.5
    }
   },
   {
@@ -493,12 +493,12 @@
    "count": 0
   },
   {
-   "name": "chapter 6 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 6 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"6\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "109",
    "box": {
-    "x": 344.25,
-    "y": 419.0
+    "x": 346.6,
+    "y": 404
    }
   },
   {
@@ -509,7 +509,7 @@
    }
   },
   {
-   "name": "chapter 7 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 7 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"7\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "7",
    "style": {
@@ -517,11 +517,11 @@
    },
    "box": {
     "x": 22,
-    "y": 451.5
+    "y": 435.5
    }
   },
   {
-   "name": "chapter 7 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 7 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"7\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Chapel",
    "style": {
@@ -529,8 +529,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 56,
-    "y": 451.5
+    "x": 48,
+    "y": 435.5
    }
   },
   {
@@ -539,12 +539,12 @@
    "count": 0
   },
   {
-   "name": "chapter 7 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 7 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"7\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "117",
    "box": {
-    "x": 344.25,
-    "y": 452.5
+    "x": 346.6,
+    "y": 438
    }
   },
   {
@@ -555,7 +555,7 @@
    }
   },
   {
-   "name": "chapter 8 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 8 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"8\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "8",
    "style": {
@@ -563,11 +563,11 @@
    },
    "box": {
     "x": 22,
-    "y": 485.0
+    "y": 469.5
    }
   },
   {
-   "name": "chapter 8 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 8 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"8\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Pulpit",
    "style": {
@@ -575,8 +575,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 56,
-    "y": 485.0
+    "x": 48,
+    "y": 469.5
    }
   },
   {
@@ -585,12 +585,12 @@
    "count": 0
   },
   {
-   "name": "chapter 8 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 8 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"8\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "126",
    "box": {
-    "x": 344.25,
-    "y": 486.0
+    "x": 346.6,
+    "y": 472
    }
   },
   {
@@ -601,7 +601,7 @@
    }
   },
   {
-   "name": "chapter 9 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 9 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"9\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "9",
    "style": {
@@ -609,11 +609,11 @@
    },
    "box": {
     "x": 22,
-    "y": 518.5
+    "y": 503.5
    }
   },
   {
-   "name": "chapter 9 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 9 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"9\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "The Sermon",
    "style": {
@@ -621,8 +621,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 56,
-    "y": 518.5
+    "x": 48,
+    "y": 503.5
    }
   },
   {
@@ -631,12 +631,12 @@
    "count": 0
   },
   {
-   "name": "chapter 9 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 9 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"9\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "135",
    "box": {
-    "x": 344.25,
-    "y": 519.5
+    "x": 346.6,
+    "y": 506
    }
   },
   {
@@ -647,7 +647,7 @@
    }
   },
   {
-   "name": "chapter 10 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 10 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"10\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "10",
    "style": {
@@ -655,11 +655,11 @@
    },
    "box": {
     "x": 22,
-    "y": 552.0
+    "y": 537.5
    }
   },
   {
-   "name": "chapter 10 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 10 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"10\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "A Bosom Friend",
    "style": {
@@ -667,8 +667,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 56,
-    "y": 552.0
+    "x": 48,
+    "y": 537.5
    }
   },
   {
@@ -677,12 +677,12 @@
    "count": 0
   },
   {
-   "name": "chapter 10 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 10 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"10\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "168",
    "box": {
-    "x": 344.25,
-    "y": 553.0
+    "x": 346.6,
+    "y": 540
    }
   },
   {
@@ -693,7 +693,7 @@
    }
   },
   {
-   "name": "chapter 11 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 11 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"11\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "11",
    "style": {
@@ -701,11 +701,11 @@
    },
    "box": {
     "x": 22,
-    "y": 585.5
+    "y": 571.5
    }
   },
   {
-   "name": "chapter 11 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 11 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"11\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Nightgown",
    "style": {
@@ -713,8 +713,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 56,
-    "y": 585.5
+    "x": 48,
+    "y": 571.5
    }
   },
   {
@@ -723,12 +723,12 @@
    "count": 0
   },
   {
-   "name": "chapter 11 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 11 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"11\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "183",
    "box": {
-    "x": 344.25,
-    "y": 586.5
+    "x": 346.6,
+    "y": 574
    }
   },
   {
@@ -739,7 +739,7 @@
    }
   },
   {
-   "name": "chapter 12 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 12 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"12\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "12",
    "style": {
@@ -747,11 +747,11 @@
    },
    "box": {
     "x": 22,
-    "y": 619.0
+    "y": 605.5
    }
   },
   {
-   "name": "chapter 12 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 12 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"12\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Biographical",
    "style": {
@@ -759,8 +759,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 56,
-    "y": 619.0
+    "x": 48,
+    "y": 605.5
    }
   },
   {
@@ -769,12 +769,12 @@
    "count": 0
   },
   {
-   "name": "chapter 12 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 12 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"12\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "190",
    "box": {
-    "x": 344.25,
-    "y": 620.0
+    "x": 346.6,
+    "y": 608
    }
   },
   {
@@ -785,7 +785,7 @@
    }
   },
   {
-   "name": "chapter 13 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 13 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"13\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "13",
    "style": {
@@ -793,11 +793,11 @@
    },
    "box": {
     "x": 22,
-    "y": 652.5
+    "y": 639.5
    }
   },
   {
-   "name": "chapter 13 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 13 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"13\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Wheelbarrow",
    "style": {
@@ -805,8 +805,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 56,
-    "y": 652.5
+    "x": 48,
+    "y": 639.5
    }
   },
   {
@@ -815,12 +815,12 @@
    "count": 0
   },
   {
-   "name": "chapter 13 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 13 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"13\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "198",
    "box": {
-    "x": 344.25,
-    "y": 653.5
+    "x": 346.6,
+    "y": 642
    }
   },
   {
@@ -831,7 +831,7 @@
    }
   },
   {
-   "name": "chapter 14 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 14 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"14\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "14",
    "style": {
@@ -839,11 +839,11 @@
    },
    "box": {
     "x": 22,
-    "y": 686.0
+    "y": 673.5
    }
   },
   {
-   "name": "chapter 14 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 14 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"14\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Nantucket",
    "style": {
@@ -851,8 +851,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 56,
-    "y": 686.0
+    "x": 48,
+    "y": 673.5
    }
   },
   {
@@ -861,12 +861,12 @@
    "count": 0
   },
   {
-   "name": "chapter 14 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 14 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"14\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "214",
    "box": {
-    "x": 344.25,
-    "y": 687.0
+    "x": 346.6,
+    "y": 676
    }
   },
   {
@@ -877,7 +877,7 @@
    }
   },
   {
-   "name": "chapter 15 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 15 number (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"15\"] [data-testid=\"nr-contents-row-number\"]",
    "text": "15",
    "style": {
@@ -885,11 +885,11 @@
    },
    "box": {
     "x": 22,
-    "y": 719.5
+    "y": 707.5
    }
   },
   {
-   "name": "chapter 15 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 15 title (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"15\"] [data-testid=\"nr-contents-row-title\"]",
    "text": "Chowder",
    "style": {
@@ -897,8 +897,8 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 56,
-    "y": 719.5
+    "x": 48,
+    "y": 707.5
    }
   },
   {
@@ -907,12 +907,12 @@
    "count": 0
   },
   {
-   "name": "chapter 15 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22)",
+   "name": "chapter 15 first page (y as the picture draws it: read rows 35px apart at scale 2; QUESTIONS Q-S2-22) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-row\"][data-chapter=\"15\"] [data-testid=\"nr-contents-row-page\"]",
    "text": "222",
    "box": {
-    "x": 344.25,
-    "y": 720.5
+    "x": 346.6,
+    "y": 710
    }
   },
   {

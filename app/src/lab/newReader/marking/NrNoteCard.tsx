@@ -1,8 +1,9 @@
 /**
  * Your note's card on the spread (DESIGN-RULES.md 5.6, 11.6; INTERACTION.md R-106, R-107, R-111, R-113; NEW-BEHAVIOUR
  * N-28; frames F077, F078, F083, F084). It opens out of its number, under the passage's last line, or above its first
- * line when it would otherwise pass the page's foot; the text never moves. Labelled "your note" after its gold number,
- * with production's tools: drag grip, minimise, delete, B, I, list and "⁂ ask". The note is production's note field
+ * line when it would otherwise pass the page's foot; the text never moves. One card in every layout (owner ruling
+ * 10 Dec 2026, F079 and F081): its head is the label "Note" (sentence case, no number) and a × that closes it back into
+ * its number; its foot holds B, I, list, delete (production's bin) and "⁂ ask". The note is production's note field
  * (notes/noteEditor.ts, Markdown), saved as the reader types. A long note scrolls inside, capped at 250px.
  *
  * Where (measurements.md § 2 "Card: your note, spread"): 400px wide, its right edge 8px past the text column's right
@@ -146,14 +147,9 @@ export function NrNoteCard(props: NrNoteCardProps) {
       <i className="nr-card-arrow" aria-hidden="true" />
       {props.layout === 'phone' && <div className="nr-mark-grab" aria-hidden="true" />}
       <div className="nr-card-head">
-        <span className="nr-card-grip" data-testid="nr-card-grip" aria-hidden="true">⠿</span>
-        {props.number !== null && <b className="nr-card-number" data-testid="nr-card-number">{props.number}</b>}
         <span className="nr-card-label" data-testid="nr-card-label">{t('nr.note.label' as ReaderCopyKey)}</span>
         <span className="nr-card-tools">
-          <button type="button" className="nr-card-icon nr-card-min" data-testid="nr-card-minimise" aria-label={t('rail.minimise')} title={t('rail.minimise')} onClick={props.onClose}>–</button>
-          <button type="button" className="nr-card-icon" data-testid="nr-card-remove" aria-label={t('card.deleteNote')} title={t('card.deleteNote')} onClick={props.onDelete}>
-            <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 5h11M7.2 5V3.4h3.6V5M5 5l.8 9.6h6.4L13 5" /></svg>
-          </button>
+          <button type="button" className="nr-card-icon nr-card-x" data-testid="nr-card-close" aria-label={t('card.close')} title={t('card.close')} onClick={props.onClose}>×</button>
         </span>
       </div>
       <div className="nr-note-body">
@@ -164,6 +160,10 @@ export function NrNoteCard(props: NrNoteCardProps) {
         <button type="button" className="nr-note-tool is-bold" data-testid="nr-note-tool" data-tool="bold" aria-label={t('note.bold' as ReaderCopyKey)} onPointerDown={hold} onMouseDown={hold} onClick={run('bold')}>B</button>
         <button type="button" className="nr-note-tool is-italic" data-testid="nr-note-tool" data-tool="italic" aria-label={t('note.italic' as ReaderCopyKey)} onPointerDown={hold} onMouseDown={hold} onClick={run('italic')}>I</button>
         <button type="button" className="nr-note-tool" data-testid="nr-note-tool" data-tool="list" aria-label={t('note.bulletedList' as ReaderCopyKey)} onPointerDown={hold} onMouseDown={hold} onClick={run('bullet')}>•</button>
+        {/* Delete lives in the foot, at the right before "ask" (owner ruling 10 Dec 2026, F079: the head has × only). */}
+        <button type="button" className="nr-note-tool is-remove" data-testid="nr-card-remove" aria-label={t('card.deleteNote')} title={t('card.deleteNote')} onClick={props.onDelete}>
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 5h11M7.2 5V3.4h3.6V5M5 5l.8 9.6h6.4L13 5" /></svg>
+        </button>
         {props.onAsk && <button type="button" className="nr-note-tool is-ask" data-testid="nr-note-tool" data-tool="ask" onClick={props.onAsk}>
           <span className="nr-note-ast" aria-hidden="true">⁂</span> <span>{t('bar.ask')}</span>
         </button>}

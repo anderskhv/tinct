@@ -1,235 +1,31 @@
 {
- "frame": "F019",
- "checks": [
-  {
-   "name": "the switch is on",
-   "selector": "html",
-   "attrs": {
-    "data-new-reader": "1"
-   }
-  },
-  {
-   "name": "the theme",
-   "selector": "[data-testid=\"lab-root\"]",
-   "attrs": {
-    "data-theme": "book"
-   }
-  },
-  {
-   "name": "no notebook button (rule 9.1)",
-   "selector": "[data-testid=\"lab-header-notebook\"]",
-   "count": 0
-  },
-  {
-   "name": "top bar",
-   "selector": "[data-testid=\"nr-header\"]",
-   "box": {
-    "x": 0,
-    "y": 0,
-    "width": 1440,
-    "height": 56
-   }
-  },
-  {
-   "name": "back arrow",
-   "selector": "[data-testid=\"nr-header-back\"]",
-   "text": "←",
-   "box": {
-    "x": 30,
-    "y": 16,
-    "width": 19,
-    "height": 24
-   }
-  },
-  {
-   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
-   "selector": "[data-testid=\"nr-header-title\"]",
-   "text": "Moby-Dick",
-   "box": {
-    "x": 599.9,
-    "y": 17,
-    "width": 78.75,
-    "height": 22
-   }
-  },
-  {
-   "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
-   "selector": "[data-testid=\"nr-header-chapter\"]",
-   "text": "Chapter 1 — Loomings",
-   "box": {
-    "x": 701.7,
-    "y": 17.5,
-    "width": 138.5,
-    "height": 21
-   }
-  },
-  {
-   "name": "edition in the top bar [owner round 1, 9 Dec 2026]",
-   "selector": "[data-testid=\"nr-header-edition\"]",
-   "text": "Original · 1851 ∨",
-   "box": {
-    "x": 1159.1,
-    "y": 18.5,
-    "width": 104.5,
-    "height": 19
-   }
-  },
-  {
-   "name": "the sheet",
-   "selector": "[data-testid=\"nr-sheet\"]",
-   "box": {
-    "x": 104,
-    "width": 984
-   }
-  },
-  {
-   "name": "text region 1",
-   "selector": "[data-testid=\"nr-text\"]",
-   "box": {
-    "x": 286,
-    "width": 620
-   }
-  },
-  {
-   "name": "text region 2",
-   "selector": "[data-testid=\"nr-text\"]",
-   "index": 1,
-   "box": {
-    "x": 286,
-    "width": 620
-   }
-  },
-  {
-   "name": "chapter head",
-   "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"2\"]",
-   "box": {
-    "x": 286,
-    "y": 613.9,
-    "width": 620,
-    "height": 138
-   }
-  },
-  {
-   "name": "drawn initial",
-   "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"2\"] [data-testid=\"nr-initial\"]",
-   "box": {
-    "x": 286,
-    "y": 797.9,
-    "width": 79,
-    "height": 79
-   }
-  },
-  {
-   "name": "primer line",
-   "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
-   "box": {
-    "width": 620,
-    "height": 21
-   }
-  },
-  {
-   "name": "chapter-end line",
-   "selector": "[data-testid=\"nr-chapter-end\"]",
-   "text": "summary · next chapter →",
-   "box": {
-    "width": 620,
-    "height": 18
-   }
-  },
-  {
-   "name": "summary on the chapter-end line",
-   "selector": "[data-testid=\"nr-chapter-end-summary\"]",
-   "text": "summary",
-   "box": {
-    "x": 496,
-    "y": 356.75,
-    "width": 64.75,
-    "height": 18
-   }
-  },
-  {
-   "name": "next chapter on the chapter-end line",
-   "selector": "[data-testid=\"nr-chapter-end-next\"]",
-   "text": "next chapter →",
-   "box": {
-    "x": 578.5,
-    "y": 356.75,
-    "width": 117.5,
-    "height": 18
-   }
-  },
-  {
-   "name": "the quiet account line",
-   "selector": "[data-testid=\"nr-account-line\"]",
-   "text": "keep your place on every device · create a free account",
-   "box": {
-    "y": 413.75,
-    "height": 22
-   }
-  },
-  {
-   "name": "the account link",
-   "selector": "[data-testid=\"nr-account-link\"]",
-   "text": "create a free account",
-   "box": {
-    "y": 413.75,
-    "height": 22
-   }
-  },
-  {
-   "name": "chapter 2 on its head",
-   "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"2\"] [data-testid=\"nr-head-chapter\"]",
-   "text": "CHAPTER 2.",
-   "box": {
-    "y": 627.7,
-    "height": 39
-   }
-  },
-  {
-   "name": "chapter name The Carpet-Bag.",
-   "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"2\"] [data-testid=\"nr-head-name\"]",
-   "text": "The Carpet-Bag.",
-   "box": {
-    "y": 671.9,
-    "height": 27
-   }
-  },
-  {
-   "name": "Aa in the top bar",
-   "selector": "[data-testid=\"nr-header-aa\"]",
-   "text": "Aa",
-   "box": {
-    "x": 1353.75,
-    "y": 17,
-    "width": 19.25,
-    "height": 22
-   }
-  },
-  {
-   "name": "t in the top bar",
-   "selector": "[data-testid=\"nr-header-t\"]",
-   "text": "t",
-   "box": {
-    "x": 1403,
-    "y": 14.5,
-    "width": 7,
-    "height": 27
-   }
-  },
-  {
-   "name": "chapter 2 opens: the word \"I\" is the initial, not repeated in the text",
-   "selector": "[data-testid=\"nr-paragraph\"][data-chapter=\"2\"][data-paragraph=\"0\"] [data-word-index=\"0\"]",
-   "visible": false
-  },
-  {
-   "name": "chapter 2 opens: \"stuffed\" starts the first line beside the initial",
-   "selector": "[data-testid=\"nr-paragraph\"][data-chapter=\"2\"][data-paragraph=\"0\"] [data-word-index=\"1\"]",
-   "text": "stuffed",
-   "box": {
-    "x": 376.84
-   }
-  }
- ],
- "accept": []
+  "frame": "F019",
+  "checks": [
+    {"name": "the switch is on", "selector": "html", "attrs": {"data-new-reader": "1"}},
+    {"name": "the theme", "selector": "[data-testid=\"lab-root\"]", "attrs": {"data-theme": "book"}},
+    {"name": "no notebook button (rule 9.1)", "selector": "[data-testid=\"lab-header-notebook\"]", "count": 0},
+    {"name": "top bar", "selector": "[data-testid=\"nr-header\"]", "box": {"x": 0, "y": 0, "width": 1440, "height": 56}},
+    {"name": "back arrow", "selector": "[data-testid=\"nr-header-back\"]", "text": "←", "box": {"x": 30, "y": 16, "width": 19, "height": 24}},
+    {"name": "book title in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-title\"]", "text": "Moby-Dick", "box": {"x": 599.9, "y": 17, "width": 78.75, "height": 22}},
+    {"name": "chapter in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-chapter\"]", "text": "Chapter 1 — Loomings", "box": {"x": 701.7, "y": 17.5, "width": 138.5, "height": 21}},
+    {"name": "edition in the top bar [owner round 1, 9 Dec 2026]", "selector": "[data-testid=\"nr-header-edition\"]", "text": "Original · 1851 ∨", "box": {"x": 1159.1, "y": 18.5, "width": 104.5, "height": 19}},
+    {"name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-sheet\"]", "box": {"x": 104, "width": 936}},
+    {"name": "text region 1 [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 200, "width": 744}},
+    {"name": "text region 2 [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-text\"]", "index": 1, "box": {"x": 200, "width": 744}},
+    {"name": "chapter head [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"2\"]", "box": {"x": 200, "y": 517.2, "width": 744, "height": 138}},
+    {"name": "drawn initial [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"2\"] [data-testid=\"nr-initial\"]", "box": {"x": 200, "y": 701.1, "width": 79, "height": 79}},
+    {"name": "primer line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings]", "selector": "[data-testid=\"nr-primer-line\"]", "text": "⁂ Primer · Summary", "box": {"width": 744, "height": 21}},
+    {"name": "chapter-end line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings]", "selector": "[data-testid=\"nr-chapter-end\"]", "text": "Summary · Next chapter →", "box": {"width": 744, "height": 18}},
+    {"name": "summary on the chapter-end line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings]", "selector": "[data-testid=\"nr-chapter-end-summary\"]", "text": "Summary", "box": {"x": 486, "y": 260.2, "width": 52.1, "height": 18}},
+    {"name": "next chapter on the chapter-end line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings]", "selector": "[data-testid=\"nr-chapter-end-next\"]", "text": "Next chapter →", "box": {"x": 547.8, "y": 260.2, "width": 110.2, "height": 18}},
+    {"name": "the quiet account line [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-account-line\"]", "text": "keep your place on every device · create a free account", "box": {"y": 317.2, "height": 22}},
+    {"name": "the account link [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-account-link\"]", "text": "create a free account", "box": {"y": 317.2, "height": 22}},
+    {"name": "chapter 2 on its head [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"2\"] [data-testid=\"nr-head-chapter\"]", "text": "CHAPTER 2.", "box": {"y": 531, "height": 39}},
+    {"name": "chapter name The Carpet-Bag. [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"2\"] [data-testid=\"nr-head-name\"]", "text": "The Carpet-Bag.", "box": {"y": 575.1, "height": 27}},
+    {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa", "box": {"x": 1353.75, "y": 17, "width": 19.25, "height": 22}},
+    {"name": "t in the top bar", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "box": {"x": 1403, "y": 14.5, "width": 7, "height": 27}},
+    {"name": "chapter 2 opens: the word \"I\" is the initial, not repeated in the text", "selector": "[data-testid=\"nr-paragraph\"][data-chapter=\"2\"][data-paragraph=\"0\"] [data-word-index=\"0\"]", "visible": false},
+    {"name": "chapter 2 opens: \"stuffed\" starts the first line beside the initial [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-paragraph\"][data-chapter=\"2\"][data-paragraph=\"0\"] [data-word-index=\"1\"]", "text": "stuffed", "box": {"x": 290.8}}
+  ],
+  "accept": []
 }

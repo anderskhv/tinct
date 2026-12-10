@@ -16,13 +16,13 @@ export const NR_COPY_S4C = {
   'nr.ai.perAction': { en: 'Per action (optional): Explain, Ask, Primer, Summary, Counterpoint', da: 'Pr. handling (valgfrit): Forklar, Spørg, Introduktion, Resumé, Modargument' },
   // "Kept on this device only" (NEW-BEHAVIOUR.md N-36; F255).
   'nr.ai.keptOnDevice': { en: 'Kept on this device only: it could not be saved to your account.', da: 'Kun gemt på denne enhed: det kunne ikke gemmes på din konto.' },
-  'nr.ai.retrySaving': { en: 'retry saving', da: 'prøv at gemme igen' },
+  'nr.ai.retrySaving': { en: 'Retry saving', da: 'Prøv at gemme igen' },
   // Offline (NEW-BEHAVIOUR.md N-37; F268, F269). Other actions use readerCopyAi.ts `ai.offlineAction`.
   'nr.ai.explainOffline': { en: 'Explain needs a connection. You can keep reading.', da: 'Forklaring kræver forbindelse. Du kan læse videre.' },
   'nr.ai.chatOffline': { en: 'Chat needs a connection. You can keep reading.', da: 'Chat kræver forbindelse. Du kan læse videre.' },
   // A guest's eleventh AI action (DESIGN-RULES.md 12.3; NEW-BEHAVIOUR.md N-34; F275–F278).
   'nr.ai.guestLimit': { en: 'Create a free account to keep using AI. Your question is kept.', da: 'Opret en gratis konto for at blive ved med at bruge AI. Dit spørgsmål er gemt.' },
-  'nr.ai.createOne': { en: 'create one', da: 'opret en' },
+  'nr.ai.createOne': { en: 'Create one', da: 'Opret en' },
   // The used-up allowance (NEW-BEHAVIOUR.md N-35; F282, F283, F285, F286): the word before the $5 and $10 pills.
-  'nr.ai.topUp': { en: 'top up', da: 'fyld op' },
+  'nr.ai.topUp': { en: 'Top up', da: 'Fyld op' },
 } as const satisfies Record<string, ReaderCopyRow>

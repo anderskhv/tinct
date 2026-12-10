@@ -17,6 +17,7 @@ import { continueHandoff } from '../../preReader/continueHandoff'
 import { ownQuickBookRows, quickBookCompletedIds, quickBookPositions, quickBookRows, withOwnBookRows, type QuickBookCatalogueEntry, type QuickBookRow } from '../../preReader/quickBookSwitcher'
 import { ownReadingNowWithAccount } from './ownSync'
 import { readShelfMembership } from '../../libraryTwoSaved'
+import { readContinueGate } from '../../preReader/continueGate'
 
 export interface SwitcherRows { rows: QuickBookRow[]; error: string }
 
@@ -39,6 +40,7 @@ export async function switcherRows(fetchImpl: typeof fetch = fetch, storage: Sto
       viewer,
       completedBookIds: quickBookCompletedIds(storage),
       membership: readShelfMembership(viewer),
+      continued: readContinueGate(viewer),
     })
   } catch {
     error = 'Showing your own books only.'

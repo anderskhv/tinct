@@ -40,3 +40,35 @@ it('commits an unchanged visible spot on a view handoff so an older text tuple c
   expect(stored.at).toBeGreaterThan(10)
   expect(stored.paragraphIndex).toBeUndefined()
 })
+
+// Continue lists an own PDF after three page turns (Anders, 10 Dec 2026; preReader/continueGate.ts): in its original
+// pages, each new page the reader scrolls to. The place is saved on every move, as before.
+it('counts each new page as a page turn for Continue; the third lists the PDF; a leave’s save is no turn', async () => {
+  const { readContinueGate, resetContinueGateMemory } = await import('../../preReader/continueGate')
+  localStorage.setItem('sb-test-auth-token', JSON.stringify({ user: { id: 'a' } }))
+  const now = Date.now()
+  localStorage.setItem('tinct:continue-gate:a', JSON.stringify({ v: 1, since: now - 5000, books: {}, turns: {} }))
+  const listed = () => readContinueGate('a').books[`userbook-${HEX}`] !== undefined
+  expect(notePdfOriginalPlace(HEX, 'a', { page: 1, frac: 0 }, 20)).toBe(true)
+  expect(notePdfOriginalPlace(HEX, 'a', { page: 1, frac: 0.5 }, 20)).toBe(true)
+  expect(notePdfOriginalPlace(HEX, 'a', { page: 2, frac: 0 }, 20)).toBe(true)
+  expect(notePdfOriginalPlace(HEX, 'a', { page: 3, frac: 0 }, 20, true)).toBe(true)
+  expect(listed()).toBe(false)
+  expect(readPdfOriginalPlace(HEX)).toEqual({ page: 3, frac: 0 })
+  expect(notePdfOriginalPlace(HEX, 'a', { page: 4, frac: 0 }, 20)).toBe(true)
+  expect(listed()).toBe(false)
+  expect(notePdfOriginalPlace(HEX, 'a', { page: 3, frac: 0.2 }, 20)).toBe(true)
+  expect(listed()).toBe(true)
+  resetContinueGateMemory()
+})
+
+it('keeps a PDF read before the rule on Continue when its place is renewed', async () => {
+  const { readContinueGate, resetContinueGateMemory } = await import('../../preReader/continueGate')
+  localStorage.setItem('sb-test-auth-token', JSON.stringify({ user: { id: 'a' } }))
+  const now = Date.now()
+  localStorage.setItem('tinct:continue-gate:a', JSON.stringify({ v: 1, since: now - 5000, books: {}, turns: {} }))
+  localStorage.setItem(`tinct-addbook:pos:pdf:${HEX}`, JSON.stringify({ page: 3, frac: 0.5, at: now - 86_400_000 }))
+  expect(notePdfOriginalPlace(HEX, 'a', { page: 3, frac: 0.9 }, 20)).toBe(true)
+  expect(readContinueGate('a').books[`userbook-${HEX}`]).toBe(now - 86_400_000)
+  resetContinueGateMemory()
+})

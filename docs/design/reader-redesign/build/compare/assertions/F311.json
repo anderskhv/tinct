@@ -64,62 +64,27 @@
    }
   },
   {
-   "name": "the sheet",
+   "name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-sheet\"]",
    "box": {
     "x": 104,
-    "width": 984
+    "width": 936
    }
   },
   {
-   "name": "text region",
+   "name": "text region [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 286,
-    "width": 620
+    "x": 200,
+    "width": 744
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
-    "x": 286,
+    "x": 200,
     "width": 79
-   }
-  },
-  {
-   "name": "panel",
-   "selector": "[data-testid=\"nr-panel\"]",
-   "box": {
-    "x": 500.25,
-    "y": 56,
-    "width": 540,
-    "height": 744
-   },
-   "attrs": {
-    "data-panel": "notes",
-    "role": "dialog"
-   }
-  },
-  {
-   "name": "join between the bar and the panel 1",
-   "selector": "[data-testid=\"nr-panel-join\"]",
-   "box": {
-    "x": 484.25,
-    "y": 56,
-    "width": 16,
-    "height": 16
-   }
-  },
-  {
-   "name": "join between the bar and the panel 2",
-   "selector": "[data-testid=\"nr-panel-join\"]",
-   "index": 1,
-   "box": {
-    "x": 1040.25,
-    "y": 56,
-    "width": 16,
-    "height": 16
    }
   },
   {
@@ -265,7 +230,7 @@
    }
   },
   {
-   "name": "tab \"Contents\"",
+   "name": "tab \"Contents\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"contents\"]",
    "text": "Contents",
    "attrs": {
@@ -275,14 +240,14 @@
     "font-family~": "system-ui"
    },
    "box": {
-    "x": 534.25,
-    "y": 69.5,
-    "width": 64,
-    "height": 19
+    "x": 573.3,
+    "y": 55,
+    "width": 51.1,
+    "height": 39
    }
   },
   {
-   "name": "tab \"Notes & highlights\"",
+   "name": "tab \"Notes & highlights\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]",
    "text": "Notes & highlights",
    "attrs": {
@@ -292,10 +257,10 @@
     "font-family~": "system-ui"
    },
    "box": {
-    "x": 624.25,
-    "y": 69.5,
-    "width": 128.5,
-    "height": 19
+    "x": 642.3,
+    "y": 55,
+    "width": 102.7,
+    "height": 39
    }
   },
   {
@@ -307,79 +272,79 @@
    "selector": "[data-testid=\"nr-panel-close\"]"
   },
   {
-   "name": "filter \"AI\"",
+   "name": "filter \"AI\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"ai\"]",
    "text": "AI",
    "attrs": {
     "aria-pressed": "false"
    },
    "box": {
-    "x": 534.25,
-    "y": 130
+    "x": 573.3,
+    "y": 111
    }
   },
   {
-   "name": "filter \"Highlights\"",
+   "name": "filter \"Highlights\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"highlights\"]",
    "text": "Highlights",
    "attrs": {
     "aria-pressed": "false"
    },
    "box": {
-    "x": 567.75,
-    "y": 130
+    "x": 600.8,
+    "y": 111
    }
   },
   {
-   "name": "filter \"Notes\"",
+   "name": "filter \"Notes\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"notes\"]",
    "text": "Notes",
    "attrs": {
     "aria-pressed": "false"
    },
    "box": {
-    "x": 653.75,
-    "y": 130
+    "x": 673.5,
+    "y": 111
    }
   },
   {
-   "name": "filter \"All\"",
+   "name": "filter \"All\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-filter\"][data-filter=\"all\"]",
    "text": "All",
    "attrs": {
     "aria-pressed": "true"
    },
    "box": {
-    "x": 712.75,
-    "y": 130
+    "x": 722.8,
+    "y": 111
    }
   },
   {
-   "name": "\"Copy all\", greyed while the list is empty",
+   "name": "\"Copy all\", greyed while the list is empty [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-copy-all\"]",
    "text": "Copy all",
    "attrs": {
     "aria-disabled": "true"
    },
    "box": {
-    "x": 873.5,
-    "y": 131
+    "x": 859,
+    "y": 112
    }
   },
   {
-   "name": "\"Download\", greyed while the list is empty",
+   "name": "\"Download\", greyed while the list is empty [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-download\"]",
    "text": "Download",
    "attrs": {
     "aria-disabled": "true"
    },
    "box": {
-    "x": 942.25,
-    "y": 131
+    "x": 915.1,
+    "y": 112
    }
   },
   {
-   "name": "the empty line (production NOTEBOOK_EMPTY.all)",
+   "name": "the empty line (production NOTEBOOK_EMPTY.all) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-empty\"]",
    "text": "Nothing saved in this book yet.",
    "style": {
@@ -387,25 +352,60 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 538.25,
-    "y": 167
+    "x": 577.3,
+    "y": 140
    }
   },
   {
-   "name": "the hint under it (D-080: this wording on a pointer device)",
+   "name": "the hint under it (D-080: this wording on a pointer device) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-notes-empty-hint\"]",
    "text": "select a passage to highlight it, or click the margin to write a note",
    "style": {
     "font-style": "italic"
    },
    "box": {
-    "x": 538.25
+    "x": 577.3
    }
   },
   {
    "name": "no entries",
    "selector": "[data-testid=\"nr-entry\"]",
    "count": 0
+  },
+  {
+   "name": "panel [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-panel\"]",
+   "box": {
+    "x": 550.3,
+    "y": 56,
+    "width": 440,
+    "height": 744
+   },
+   "attrs": {
+    "data-panel": "notes",
+    "role": "dialog"
+   }
+  },
+  {
+   "name": "join between the bar and the panel 1 [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "box": {
+    "x": 535.3,
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "name": "join between the bar and the panel 2 [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-panel-join\"]",
+   "index": 1,
+   "box": {
+    "x": 989.3,
+    "y": 56,
+    "width": 16,
+    "height": 16
+   }
   }
  ],
  "accept": [

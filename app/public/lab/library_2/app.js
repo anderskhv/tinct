@@ -437,16 +437,39 @@ function newOpeningTheme(){
 // The reader's page for one book, warmed on hover, focus or press of its cover (and the hero's at idle): the page itself
 // (a speculative prefetch, never a prerender: a hidden reader could write a place), the title page's files and the cover.
 const newOpeningWarm=new Set();let newOpeningPage=false;
+// The reader's opening script (src/lab/readerOpeningEntry.ts; content-hashed, kept a year), named here by the build
+// (scripts/stamp-library-bridge-preloads.cjs). The reader's head writes it in only when an opening is handed over, a round
+// trip after its own head script; fetched with the page, it is already in the browser's cache at the tap (10 Dec 2026).
+const NEW_OPENING_SCRIPT=/*__READER_OPENING_SCRIPT__*/'';
 function warmNewOpening(id){
  if(!id||newOpeningWarm.has(id)||!newReaderOn())return;newOpeningWarm.add(id);
- for(const url of [`/lab/library_2/intro-data/${encodeURIComponent(id)}.json?v=20261112onesentence`,`/lab/library_2/primer-data/${encodeURIComponent(id)}.en.json`,'/lab/library_2/author-images.json?v=20260929reviewed'])fetch(url).catch(()=>{});
+ // No author-images.json: the new reader's front matter shows no portrait for now (SHOW_AUTHOR_BLOCK, owner ruling 10 Dec 2026).
+ for(const url of [`/lab/library_2/intro-data/${encodeURIComponent(id)}.json?v=20261112onesentence`,`/lab/library_2/primer-data/${encodeURIComponent(id)}.en.json`])fetch(url).catch(()=>{});
  // The cover the opening draws (the same 2× file), decoded now so the reader's first frame has it.
  try{const book=bookById(id);if(book&&!book.paper){const im=new Image();im.decoding='async';im.src=coverSource(book,COVER_OPEN_PX).src;im.decode().catch(()=>{});}}catch{}
  if(newOpeningPage)return;newOpeningPage=true;
+ if(NEW_OPENING_SCRIPT)fetch(NEW_OPENING_SCRIPT).catch(()=>{});
  try{if(HTMLScriptElement.supports?.('speculationrules')){const rules=document.createElement('script');rules.type='speculationrules';rules.textContent=JSON.stringify({prefetch:[{source:'list',urls:[newReaderHref('/reader')]}]});document.head.append(rules);}else{const link=document.createElement('link');link.rel='prefetch';link.href=newReaderHref('/reader');document.head.append(link);}}catch{}
 }
 for(const type of ['pointerover','focusin','pointerdown'])document.addEventListener(type,event=>{const target=event.target instanceof Element?event.target.closest('button,a'):null;const canvas=target?.querySelector?.('canvas[data-book]');if(canvas)warmNewOpening(canvas.dataset.book);},{capture:true,passive:true});
-(window.requestIdleCallback||(fn=>setTimeout(fn,1500)))(()=>warmNewOpening(featured?.id));
+// Phones have no hover: once the library is idle, on a connection that can afford it (no Save-Data, not 2G), the reader's
+// own files (its bundles, styles and fonts, listed by the build: scripts/readerWarmList.ts) and the 2× covers in view are
+// fetched into the browser's cache, a few at a time and at low priority, so a tap on a cover pays only evaluation and
+// layout (10 Dec 2026: on a throttled phone the reader fetched them after the tap and was ready about 5 s later).
+let readerWarmed=false;
+function warmReader(){
+ // New reader only: with the switch off the old library behaves as before (owner ruling 10 Dec 2026: the old design is not changed).
+ if(readerWarmed||!newReaderOn())return;readerWarmed=true;
+ const net=navigator.connection;if(net&&(net.saveData||/(^|-)2g$/.test(net.effectiveType||'')))return;
+ const covers=[];
+ for(const c of all('canvas[data-book]')){const r=c.getBoundingClientRect();if(r.width<20||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)continue;const book=bookById(c.dataset.book);if(book&&!book.paper)covers.push(coverSource(book,COVER_OPEN_PX).src);}
+ const take=url=>fetch(url,{priority:'low'}).then(res=>res.ok?res.arrayBuffer():null).catch(()=>null);
+ fetch('/lab/reader-warm.json').then(res=>res.ok?res.json():null).then(async list=>{
+  const urls=[...new Set([...covers.slice(0,12),...(list?.files||[]),...(newReaderOn()?list?.newReader||[]:[])])];
+  for(let i=0;i<urls.length;i+=4)await Promise.all(urls.slice(i,i+4).map(take));
+ }).catch(()=>{});
+}
+(window.requestIdleCallback||(fn=>setTimeout(fn,1500)))(()=>{warmNewOpening(featured?.id);warmReader();});
 // The library's scene stands still while the reader takes over: its frames would only take the main thread from the tap.
 let sceneHeld=false;
 function holdScene(held){sceneHeld=held;if(held){cancelAnimationFrame(ambientFrame);ambientFrame=0;for(const video of document.querySelectorAll('#hero video'))try{video.pause();}catch{}}else refreshAmbient();}

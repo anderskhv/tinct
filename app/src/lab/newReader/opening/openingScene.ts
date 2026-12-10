@@ -41,9 +41,18 @@ export interface OpeningRecord {
 const THEMES: readonly OpeningTheme[] = ['light', 'book', 'white', 'dark']
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
 
-/** Whether the record was taken in a window of this size (the shelf's rectangle means nothing in another). */
+/** How much taller or shorter the reader's window may be than the library's: a phone browser's toolbars (10 Dec 2026). */
+export const OPENING_HEIGHT_DRIFT = 0.3
+
+/**
+ * Whether the record was taken in a window of this size (the shelf's rectangle means nothing in another): the same
+ * width, and a height that differs by no more than a phone browser's toolbars make it. Safari on the iPhone shows the
+ * library with its toolbar shrunk once the page has moved and opens the next page with it full, so the reader's window
+ * is up to about 90 px shorter than the library's; an exact height refused every opening there and the owner saw none
+ * (10 Dec 2026). The rectangle is measured from the window's top left, which those toolbars do not move.
+ */
 export function openingFitsWindow(record: Pick<OpeningRecord, 'vw' | 'vh'>, width: number, height: number): boolean {
-  return Math.abs(record.vw - width) <= 2 && Math.abs(record.vh - height) <= 2
+  return Math.abs(record.vw - width) <= 2 && Math.abs(record.vh - height) <= Math.max(2, Math.min(record.vh, height) * OPENING_HEIGHT_DRIFT)
 }
 
 /**
@@ -124,8 +133,25 @@ export const OPENING_SETTLE_MS = 360
 export const OPENING_SETTLE_RISE = 10
 /** Reduced motion: one linear cross-fade (MOTION.md 0.4). */
 export const OPENING_FADE_MS = 200
-/** A reader not ready this long after the tap opens with (c), not with the cover. */
+/** A cover motion that cannot start this long after the tap (the reader's page was that slow to draw its first frame)
+ * opens with (c), not with the cover. */
 export const OPENING_SLOW_MS = 1500
+/**
+ * Once the cover motion has started, the closed book waits for the reader, and the board still swings, until this long
+ * after the tap; a reader later than that settles in with (c) when it is ready. Change to DESIGN-RULES 15.1a
+ * (10 Dec 2026: proposed at 2.8 s, raised to 4 s on the lead's recommendation and confirmed by the owner, Anders, 10 Dec 2026; it was: a
+ * reader not ready 1.5 s after the tap settles in). On the
+ * owner's iPhone the reader was never ready within 1.5 s, so he never saw the cover open.
+ */
+export const OPENING_LATE_MS = 4000
+
+/**
+ * Whether the cover motion gives way to (c) settle, `sinceTap` ms after the tap: before the motion has started, past
+ * 1.5 s (it never starts); once it has started, only past 4 s (the closed book waits for the reader until then).
+ */
+export function openingTooLate(sinceTap: number, started: boolean): boolean {
+  return sinceTap > (started ? OPENING_LATE_MS : OPENING_SLOW_MS)
+}
 /** A reader that never says it is ready: the still frame leaves anyway. */
 export const OPENING_GIVE_UP_MS = 6000
 
@@ -220,7 +246,7 @@ export function roomBackground(theme: OpeningTheme, width: number, height: numbe
 export const OPENING_BOOK = { square: 9, read: 1.5, toCome: 10, tail: 5 } as const
 
 export interface SpreadOpening {
-  /** The open book's pages (core/styles.css: H − 106 high, W − 88 wide at most 1712, centred; no bar on the landing). */
+  /** The open book's pages (core/styles.css: H − 145 high, W − 128 wide at most 1712, centred; no bar on the landing; book margins, 10 Dec 2026). */
   book: OpeningRect
   spine: number
   /** Whether a cloth board lies under the pages (Book, Light, White) or the paper block lies alone (Dark). */
@@ -236,10 +262,10 @@ export interface SpreadOpening {
 }
 
 export function spreadOpening(width: number, height: number, theme: OpeningTheme): SpreadOpening {
-  const w = Math.min(1712, width - 88)
-  const h = height - 106
+  const w = Math.min(1712, width - 128)
+  const h = height - 145
   const x = (width - w) / 2
-  const y = (height - h) / 2
+  const y = Math.floor((height - h) / 2) // core/styles.css centres the book on a whole pixel: round(down, …, 1px)
   const board = theme !== 'dark'
   const { square, read, toCome, tail } = OPENING_BOOK
   const spine = x + w / 2
@@ -293,7 +319,11 @@ export const OPENING_SHEET = { header: 56, topGap: 36, foot: 14 } as const
 export function sheetBox(width: number, height: number): OpeningRect {
   const notes = Math.min(300, Math.max(240, 300 - (1440 - width)))
   const left = Math.min(112, Math.max(64, width * 104 / 1440))
-  const w = Math.min(984, width - left - 30 - notes - 22)
+  const avail = width - left - 30 - notes - 22
+  // The margin reader: its text 20 % wider (744 px, never under 620) with 96 px of paper either side (owner rulings
+  // 10 Dec 2026, #1027). Compare's front matter stands on the same sheet (opening/styles.css .nr-front.is-sheet).
+  const measure = Math.min(744, Math.max(620, avail - 192))
+  const w = Math.min(measure + 192, avail)
   const y = OPENING_SHEET.header + OPENING_SHEET.topGap
   return { x: left, y, w, h: height - OPENING_SHEET.foot - y }
 }
@@ -312,15 +342,19 @@ export type OpeningDesktopLayout = 'two-page' | 'margin' | 'compare'
 /**
  * The layout the reader will open this book in on a desktop window, as the reader decides it (labDesktopLayout.ts
  * `initialDesktopReaderLayout`), from what the head of the page can read without the app: a `view=` link, the book's
- * stored layout, else the default (two-page on an iPad lying flat, the margin reader everywhere else). A guess the
- * reader does not confirm ends the motion in (c), never on the wrong layout.
+ * stored layout, an older stored Compare toggle (on: Compare, off: the margin reader), else the default. The default is
+ * the two-page spread on a desktop window and on an iPad lying flat (owner ruling, Anders, 10 Dec 2026: "make the
+ * standard desktop mode two page spread"). Only library books are handed an opening (the library's shelf), so an own
+ * PDF's default, the margin reader, never arises here. A guess the reader does not confirm ends the motion in (c),
+ * never on the wrong layout.
  */
-export function openingDesktopLayout(stored: unknown, search: string, ipadLandscape: boolean): OpeningDesktopLayout {
+export function openingDesktopLayout(stored: unknown, search: string, olderCompare: unknown = null): OpeningDesktopLayout {
   const known = (value: unknown): value is OpeningDesktopLayout => value === 'two-page' || value === 'margin' || value === 'compare'
   const linked = new URLSearchParams(search).get('view')
   if (known(linked)) return linked
   if (known(stored)) return stored
-  return ipadLandscape ? 'two-page' : 'margin'
+  if (typeof olderCompare === 'boolean') return olderCompare ? 'compare' : 'margin'
+  return 'two-page'
 }
 
 /**
@@ -341,4 +375,62 @@ export function pageStart(geo: PageOpening, shelf: OpeningRect): string {
 /** The ground's own scale at the first frame: drawn down to the art's box, so frame 0 is the shelf's cover alone. */
 export function pageGroundStart(geo: PageOpening): string {
   return `scale(${geo.art.w / geo.book.w},${geo.art.h / geo.book.h})`
+}
+
+// ── The margin reader and Compare: a bound stack of sheets (MOTION M-02a, prototype for the owner) ──────────────────
+
+/**
+ * The owner, 10 Dec 2026, on the margin reader's opening: "the book lands on the table (here imagine a set of papers that
+ * are connected at the spine), rests and then the front page turns like a real turn". The stack of sheets comes from
+ * the shelf onto the title page's sheet, lands (a slight rise, then down onto the table), rests, and its front sheet turns
+ * over the spine with a curl, the free edge leading, as a hand turns a page: under it the margin reader, its title page's
+ * sheet with the next page's below. Readability first: nothing lies over the text once the sheet has turned.
+ */
+export const OPENING_STACK = {
+  /** From the shelf onto the sheet, the last part a landing: at `peak` of it the stack stands 2 % large, then lies down. */
+  lift: 560,
+  peak: 0.78,
+  rise: 0.02,
+  /** The stack rests on the table until this (ms from the first frame). */
+  rest: 840,
+  /** The reader under the room shows over this long, as soon as it is ready and the stack has landed. */
+  reveal: 200,
+  /** The front sheet's turn. */
+  turn: 920,
+  /** The sheet is drawn as this many strips side by side, each turning a little behind the one outside it. */
+  strips: 20,
+  /** The curl: how far (degrees) the free edge leads the spine at the middle of the turn; it grows towards the edge. */
+  curl: 75,
+  /** How the curl grows from the spine to the free edge (1 even, more: held towards the edge). */
+  curve: 1.6,
+  /** The turned sheet, lying to the left of the spine off the reader's own sheet, fades over this last share of the turn. */
+  fade: 0.4,
+} as const
+
+export interface StackSwing { reveal: number; revealEnd: number; start: number; land: number }
+
+/** The stack's timeline, given when (ms from the first frame) the reader said its front matter was laid out. */
+export function stackSwing(readyAt: number): StackSwing {
+  const reveal = Math.max(OPENING_STACK.lift, readyAt)
+  const revealEnd = reveal + OPENING_STACK.reveal
+  const start = Math.max(OPENING_STACK.rest, revealEnd)
+  return { reveal, revealEnd, start, land: start + OPENING_STACK.turn }
+}
+
+/** The turn's ease (the board's swing, `swing`, MOTION 0.3), as a function of progress. */
+export function stackEase(t: number): number {
+  return swingProgress(Math.min(1, Math.max(0, t)))
+}
+
+/**
+ * Each strip's angle (degrees, 0 flat → −180 turned over the spine) at progress `t` of the turn: strip 0 at the spine,
+ * the last at the free edge. The spine follows the turn's ease; the free edge leads it by up to `curl` at the middle of
+ * the turn, more the further from the spine, so the sheet arcs over as a hand turns it (never folding back on itself);
+ * flat at both ends.
+ */
+export function stackAngles(t: number, strips: number = OPENING_STACK.strips, curl: number = OPENING_STACK.curl): number[] {
+  const p = Math.min(1, Math.max(0, t))
+  const base = -180 * stackEase(p)
+  const lead = curl * Math.sin(Math.PI * p)
+  return Array.from({ length: strips }, (_, k) => Math.max(-180, Math.min(0, base - lead * (k / Math.max(1, strips - 1)) ** OPENING_STACK.curve)))
 }

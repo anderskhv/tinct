@@ -86,7 +86,7 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-wait.is-phone {
   position: fixed;
-  top: calc(var(--nr-safe-top) + 62px);
+  top: calc(var(--nr-safe-top) + var(--nr-phone-top, 62px));
   bottom: 60px;
   left: 26px;
   right: 26px;
@@ -98,9 +98,9 @@
 [data-new-reader="1"] .nr-modern-wait-label {
   margin: 0;
   font: 400 13px var(--nr-font-book);
-  letter-spacing: 3.12px;
-  text-transform: lowercase;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-caps: normal;
   color: var(--nr-meta);
 }
 [data-new-reader="1"] .nr-modern-wait-book { margin: 22px 0 0; font: 500 38px / 1.1 var(--nr-font-book); color: var(--nr-ink); }
@@ -117,18 +117,18 @@
   margin: 46px 0 0;
   cursor: pointer;
   font: 400 15px var(--nr-font-book);
-  letter-spacing: 2.4px;
-  text-transform: lowercase;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-caps: normal;
   color: var(--nr-accent);
 }
 [data-new-reader="1"] .nr-modern-wait-note { margin: 6px 0 0; font: italic 400 15px var(--nr-font-book); color: var(--nr-meta); }
 /* "modern english is ready · switch" in the progress line's place (F300). */
 [data-new-reader="1"] .nr-modern-ready {
   font: 400 15px var(--nr-font-book);
-  letter-spacing: .12em;
-  text-transform: lowercase;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-caps: normal;
   color: var(--nr-chrome-2, var(--nr-meta));
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-modern-ready button.nr-modern-switch {
@@ -139,9 +139,9 @@
   margin: 0;
   cursor: pointer;
   font: inherit;
-  letter-spacing: inherit;
-  text-transform: lowercase;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-caps: normal;
   color: var(--nr-accent);
 }
 [data-new-reader="1"] :is(.nr-modern-original, .nr-modern-switch):focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }
@@ -153,9 +153,9 @@
   margin: calc(14px * var(--u) * var(--nr-scale)) 0 0;
   font: 400 calc(13px * var(--nr-scale)) var(--nr-font-book);
   line-height: normal;
-  letter-spacing: .16em;
-  text-transform: lowercase;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-caps: normal;
   color: var(--nr-meta);
 }
 /* Its bar: "Symposium · The Gathering ∨" with no edition part; the ∨ hangs after the name, outside its box (F332). */
@@ -199,7 +199,7 @@
   text-transform: uppercase;
   color: var(--nr-ink);
 }
-[data-new-reader="1"] .nr-head-twin .nr-primer-line .nr-head-link { text-transform: lowercase; }
+[data-new-reader="1"] .nr-head-twin .nr-primer-line .nr-head-link { text-transform: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child .lab-hearing-line:first-child::before,
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col-compare > .lab-hearing-line:first-child::before {
   content: '';
@@ -283,8 +283,8 @@
 [data-new-reader="1"] .nr-pdf-bar-track > i { display: block; height: 100%; border-radius: 2px; background: var(--nr-accent); }
 [data-new-reader="1"] .nr-pdf-status-note { margin: 0; font: italic 400 15px / 1.45 var(--nr-font-book); color: var(--nr-meta); text-align: center; }
 [data-new-reader="1"] .nr-pdf-status-line { margin: 0; font: italic 400 17px / 25.5px var(--nr-font-book); color: var(--nr-ink); text-align: justify; }
-[data-new-reader="1"] .nr-pdf-actions { margin: 18px 0 0; text-align: center; font: 400 14px var(--nr-font-book); letter-spacing: .16em; font-variant: small-caps; color: var(--nr-meta); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-pdf-action { appearance: none; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; font: inherit; letter-spacing: inherit; font-variant: small-caps; text-transform: lowercase; color: var(--nr-accent); text-decoration: none; }
+[data-new-reader="1"] .nr-pdf-actions { margin: 18px 0 0; text-align: center; font: 400 14px var(--nr-font-book); letter-spacing: 0; font-variant-caps: normal; color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-pdf-action { appearance: none; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; font: inherit; letter-spacing: 0; font-variant-caps: normal; text-transform: none; color: var(--nr-accent); text-decoration: none; }
 [data-new-reader="1"] .nr-pdf-action:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }
 /* The bar over the sheet: the title and the state, quiet (the reference's dim chrome: #6f6a5c, the title at 500). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-pdf-bar { color: #6f6a5c; }
@@ -341,13 +341,6 @@
   width: min(798px, calc(100% - 444px));
   margin-left: clamp(0px, calc(100% - 1226px), 142px);
 }
-/* "← back to the tinct book": teal small caps at the top left of the room; the arrow is drawn, not read. */
-[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-back {
-  position: fixed; z-index: 4; top: 98px; left: 24px; width: 120px; margin: 0;
-  font: 400 12px / 18px var(--nr-font-book); letter-spacing: .16em;
-}
-[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-back-link { text-align: left; line-height: inherit; }
-[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-back-link::before { content: "← "; }
 /* A phone held upright: no pages, a phone on its side (96 × 54) and one italic grey line (F334). */
 [data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-rotate-room {
   position: fixed; left: 26px; right: 26px; top: 112px; height: 627px;
@@ -374,7 +367,7 @@
 [data-new-reader="1"] .nr-half-title-name { margin: 18px 0 0; font: 400 44px var(--nr-font-book); line-height: normal; letter-spacing: 0; color: var(--nr-ink); }
 [data-new-reader="1"] .nr-half-title-rule { width: 60px; height: 1px; margin: 18px auto 0; background: var(--nr-meta); opacity: .6; }
 [data-new-reader="1"] .nr-half-title-full { margin-top: 20px; font: italic 400 19px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
-[data-new-reader="1"] .nr-half-title-count { margin-top: 8px; font: 400 14px var(--nr-font-book); line-height: normal; letter-spacing: .1em; font-variant: small-caps; text-transform: lowercase; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-half-title-count { margin-top: 8px; font: 400 14px var(--nr-font-book); line-height: normal; letter-spacing: 0; font-variant-caps: normal; text-transform: none; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-half-title .nr-half-title-primer { margin-top: 36px; }
 [data-new-reader="1"] .nr-half-title .nr-half-title-primer .nr-ast { display: block; margin: 0 0 16px; font-size: 1.5em; }
 
@@ -396,9 +389,9 @@
 [data-new-reader="1"] .nr-quiz-count {
   margin: 0 0 14px;
   font-size: var(--nr-type-label-size);
-  letter-spacing: var(--nr-type-label-track);
-  font-variant: small-caps;
-  text-transform: lowercase;
+  letter-spacing: 0;
+  font-variant-caps: normal;
+  text-transform: none;
   color: var(--nr-meta);
   font-variant-numeric: tabular-nums;
 }
@@ -413,7 +406,7 @@
 }
 [data-new-reader="1"] .nr-quiz-reply { margin: 0 0 14px; font-size: 14px; line-height: 1.45; color: var(--nr-ink-soft, var(--nr-ink)); }
 [data-new-reader="1"] .nr-quiz-verdict { font-weight: 600; color: var(--nr-accent); }
-[data-new-reader="1"] .nr-quiz-actions { margin: 0; font-size: var(--nr-type-label-size); letter-spacing: var(--nr-type-label-track); }
+[data-new-reader="1"] .nr-quiz-actions { margin: 0; font-size: var(--nr-type-label-size); letter-spacing: 0; }
 [data-new-reader="1"] .nr-quiz-quiet { margin: 0 0 10px; font-size: 14px; font-style: italic; color: var(--nr-meta); }
 [data-new-reader="1"] .lab[data-new-reader="1"] button.nr-quiz-link {
   appearance: none;
@@ -423,10 +416,21 @@
   padding: 0;
   margin: 0;
   font: inherit;
-  font-variant: small-caps;
-  text-transform: lowercase;
-  letter-spacing: inherit;
+  font-variant-caps: normal;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--nr-accent);
   cursor: pointer;
 }
 [data-new-reader="1"] .nr-quiz-actions .nr-sep { color: var(--nr-meta); }
+
+/* ── An own book's line for the whole book, above its first chapter's head (NrOwnWholeBook; Anders, 10 Dec 2026) ──
+   The title page's line (opening/styles.css .nr-tp-whole) in the head's place: centred, the head's small caps. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head .nr-own-whole {
+  margin: 0 0 calc(30px * var(--u, 1) * var(--nr-scale, 1));
+  text-align: center;
+  letter-spacing: .14em;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-own-whole .nr-ast { font-size: 1em; margin-right: .5em; letter-spacing: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-own-whole-label { text-transform: lowercase; }
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="phone"]) .nr-own-whole.is-on .nr-own-whole-run { box-shadow: inset 0 -1.5px 0 0 var(--nr-accent); }

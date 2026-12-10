@@ -180,6 +180,15 @@
   opacity: 0;
   transition: transform 240ms ease, opacity 240ms ease;
 }
+/* Hidden, the bar leaves only a very thin blurred line at the top, the same as the foot's: the sheet's window rises to
+   14 px under the window's top and fades out over its top 30 px, as it does at its foot (the owner's ruling of 10 Dec
+   2026, item 6). NrHeader sets `data-nr-thin` and, in the same frame, moves the window's scroll by the window's move,
+   so no line of text moves on screen; hence no transition here. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-thin="1"] .lab-page-wrap[data-nr-surface] {
+  top: 14px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%);
+}
 
 /* The phone's top bar: T + 42 px, padding T 22px 0 (measurements.md "Phone upright"). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone {
@@ -188,14 +197,30 @@
   justify-content: flex-start;
   gap: 8px;
   color: var(--nr-ink);
-  /* Scenario 5 (owner ruling 9 Dec 2026 (owner round 1)): the phone's bar is the same band as the desktop's, with its hairline. */
-  background: var(--nr-bar);
-  box-shadow: inset 0 -1px 0 var(--nr-bar-line);
+  /* Owner ruling 10 Dec 2026 (on a real iPhone): "the top bar on phone should have the same logic as in prod.. it should
+     be same color as the reader itself and grey out after first page turn". The phone's bar is the page's own paper, with
+     no band and no hairline, as production's phone bar is (lab.css `.lab[data-chrome-version="v2"]:is(.is-phone,
+     .has-phone-chrome) .lab-header`). It overrides rule 9.2a on the phone; desktop keeps its band. While a panel drops
+     from the bar, bar and panel still share --nr-bar (rule 9.2c; panels/styles.css). */
+  background: var(--nr-paper);
+  box-shadow: none;
 }
-/* Production's quiet bar after a page turn (opacity .58, M-09) dims the bar's words and controls, not its band: the band
-   keeps one colour (owner ruling 9 Dec 2026 (owner round 1)). */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone > * { transition: opacity 160ms ease; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet > * { opacity: var(--lab-quiet-chrome-opacity, .58); }
+/* Production's quiet bar after a page turn, mirrored (owner ruling 10 Dec 2026; lab.css "Passive reading", "Hidden chrome";
+   MOTION M-09 "Phone: keep production"): the title and the chapter grey to .58 over 160 ms, the pill loses its bubble and
+   its ∨, and ▶ and t go (production does not draw them). A press anywhere on the quiet bar brings it back and does nothing
+   else (NrHeader). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-line { transition: opacity 160ms ease; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill { transition: background-color 160ms ease; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-icons { transition: opacity 160ms ease, visibility 0s linear 0s; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet { pointer-events: auto; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-line { opacity: var(--lab-quiet-chrome-opacity, .58); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-pill { background-color: transparent; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-pill-chevron { opacity: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-icons {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 160ms ease, visibility 0s linear 160ms;
+}
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-line { height: 42px; gap: 8px; min-width: 0; flex: 0 1 auto; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title { font: 600 17px var(--nr-font-book); line-height: normal; flex: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-dot { color: var(--nr-meta); font: 400 16px var(--nr-font-book); }
@@ -223,22 +248,32 @@
 
 /* ── The spread (measurements.md "Two-page spread"; "Geometry as formulas of the window") ──────────────────────── */
 
-/* The largest book (owner ruling 9 Dec 2026, owner round 1, item 2): only the top bar and the foot line keep their
-   room. The book is H − 106 high and W − 88 wide (at most 1712 px, so a line stays readable on a very wide window),
-   centred, 9 px under the bar; the page margins at head and foot, the running head and the folio follow the page's
-   height. The title page (.nr-front.is-spread, opening/styles.css) lays its book out by the same formulas, so its
-   leaves stand exactly where the reader's do. */
+/* The largest book (owner ruling 9 Dec 2026, owner round 1, item 2), with room round its board (owner ruling 10 Dec
+   2026, book margins): the board stands 24 px (--tui-space-6) under the bar and the book 64 px (--tui-space-8 +
+   --tui-space-4) from the window's sides, so the board's edge stays clear of the page-turn arrows at the window's edge
+   (6–34 px) at the fullest stacks. Under the board the band to the window's foot looks the same as the room above it
+   (owner, 10 Dec 2026: "the bottom (incl the footer) should have same space as top"): the foot line's 18 px with the
+   top's 24 px of room shared round it, 12 px above and 12 px below, so the band is 42 px and the foot line stands 26
+   px under the pages (board 9 + stack tail 5 + 12). The book is H − 145 high (bar 56 + room 24 + board 9 above, 56
+   below) and W − 128 wide (at most 1712 px, so a line stays readable on a very wide window), centred, 89 px down. The
+   page margins at head and foot, the running head and the folio follow the page's height. The title page
+   (.nr-front.is-spread, opening/styles.css) lays its book out by the same formulas, so its leaves stand exactly where
+   the reader's do. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]),
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread {
-  --nr-book-h: calc(100vh - 106px);
-  --nr-book-w: min(1712px, calc(100vw - 88px));
+  --nr-book-h: calc(100vh - 145px);
+  --nr-book-w: min(1712px, calc(100vw - 128px));
   --nr-book-x: calc((100vw - var(--nr-book-w)) / 2);
-  --nr-book-y: 65px;
-  --nr-page-pad-top: clamp(40px, calc(var(--nr-book-h) * .097), 78px);
-  --nr-page-pad-bottom: clamp(38px, calc(var(--nr-book-h) * .09), 72px);
-  --nr-running-head-y: clamp(18px, calc(var(--nr-book-h) * .05), 40px);
-  --nr-folio-y: clamp(14px, calc(var(--nr-book-h) * .039), 31px);
-  --nr-foot-gap: 21px;
+  --nr-book-y: 89px;
+  /* One more line on every page (owner, 10 Dec 2026: "we shud prolly fit one more line here"): the page's head and
+     foot margins are tighter (were .097 / .09 of the page height, at most 78 / 72 px), and the running head and the
+     folio stand a furniture gap (10–16 px, about one line's leading) from the text block, nearer the page's edge. */
+  --nr-page-pad-top: clamp(36px, calc(var(--nr-book-h) * .077), 66px);
+  --nr-page-pad-bottom: clamp(34px, calc(var(--nr-book-h) * .068), 60px);
+  --nr-page-furniture-gap: clamp(10px, calc(var(--nr-book-h) * .019), 16px);
+  --nr-running-head-y: calc(var(--nr-page-pad-top) - 17px - var(--nr-page-furniture-gap));
+  --nr-folio-y: calc(var(--nr-page-pad-bottom) - 17px - var(--nr-page-furniture-gap));
+  --nr-foot-gap: 26px;
   /* Book text 10 % larger on a window at least 860 px high (the line keeps about its old length). */
   --nr-window-scale: 1;
 }
@@ -247,10 +282,12 @@
   [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread { --nr-window-scale: 1.1; }
 }
 /* No top bar and no foot (full screen, and chapter 1 right after the title page): the same book, centred in the
-   window, so nothing is laid out again when the bar returns. */
+   window, so nothing is laid out again when the bar returns. Centred on a whole pixel: the book is H − 145 high, so
+   on an even window height its centre falls on a half pixel, and the opening's copy of the title page (drawn in a 3D
+   layer) and the reader's own page would then rasterise their text and edges half a pixel apart at the hand-off. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"])[data-fullscreen="true"],
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="tail"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]),
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread { --nr-book-y: calc((100vh - var(--nr-book-h)) / 2); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread { --nr-book-y: round(down, calc((100vh - var(--nr-book-h)) / 2), 1px); }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap[data-nr-surface] {
   --desktop-pad-x: calc(var(--nr-margin-outer) * var(--lab-reader-margin-scale, 1));
   --desktop-pad-top: var(--nr-page-pad-top);
@@ -348,12 +385,12 @@
   font-variant-numeric: oldstyle-nums;
 }
 
-/* The foot under the book (rule 5.8): 21 px under the book (8.5 px under the board), 18 px high, centred. */
+/* The foot under the book (rule 5.8): 26 px under the pages, 12 px under the board, centred in the 42 px band to the window's foot (owner ruling 10 Dec 2026), 18 px high, centred. */
 [data-new-reader="1"] .nr-foot.is-desktop {
   position: fixed;
   left: 0;
   right: 0;
-  top: calc(var(--nr-book-y, 65px) + var(--nr-book-h, 794px) + var(--nr-foot-gap, 21px));
+  top: calc(var(--nr-book-y, 89px) + var(--nr-book-h, 755px) + var(--nr-foot-gap, 26px));
   z-index: 3;
   height: 18px;
   display: flex;
@@ -508,12 +545,12 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   margin: calc(16px * var(--u) * var(--nr-scale)) 0 0;
   font: 400 calc(14px * var(--nr-scale)) var(--nr-font-book);
   line-height: normal;
-  letter-spacing: .16em;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   color: var(--nr-accent);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-primer-line .nr-head-link,
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-head-link { text-transform: lowercase; color: inherit; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-head-link { text-transform: none; color: inherit; }
 [data-new-reader="1"] .nr-primer-line .nr-ast {
   font-variant: normal;
   letter-spacing: 0;
@@ -599,8 +636,8 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   margin-top: 8px;
   font: 400 14px var(--nr-font-book);
   line-height: normal;
-  letter-spacing: .16em;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   color: var(--nr-accent);
 }
 /* The markup keeps the spaces of "summary · next chapter →"; they stand for most of the frame's .45 em margins. */
@@ -625,8 +662,8 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 }
 [data-new-reader="1"] .nr-quiet-link {
   font-style: normal;
-  font-variant: small-caps;
-  letter-spacing: .14em;
+  font-variant-caps: normal;
+  letter-spacing: 0;
   color: var(--nr-accent);
   text-decoration: none;
 }
@@ -700,8 +737,17 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   /* The notes column narrows first (300 px at 1440 and wider, never under 240 px); then the sheet. */
   --nr-notes-col: clamp(240px, calc(300px - (1440px - 100vw)), 300px);
   --nr-sheet-left: clamp(64px, calc(100vw * 104 / 1440), 112px);
-  --nr-sheet-width: min(984px, calc(100vw - var(--nr-sheet-left) - 30px - var(--nr-notes-col) - 22px));
+  /* The sheet keeps 96 px of paper either side of the measure, so the notes stand close to the text (owner ruling
+     10 Dec 2026: "less space between margin notes/explains and the text itself"; was 182 px, a 984 px sheet). */
+  --nr-sheet-avail: calc(100vw - var(--nr-sheet-left) - 30px - var(--nr-notes-col) - 22px);
+  --nr-sheet-width: min(calc(var(--nr-measure) + 192px), var(--nr-sheet-avail));
   --nr-sheet-side: calc((var(--nr-sheet-width) - var(--nr-measure)) / 2);
+}
+/* The desktop margin reader's text is 20 % wider than the book's measure (744 px), taken from the room right of the notes
+   (owner ruling 10 Dec 2026: "make the text / page 20% wider and the margin on the right gives up that space"). Where
+   the window is too narrow for it and its 96 px of paper, the text gives way first, never under the measure. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] {
+  --nr-measure: min(744px, max(620px, calc(var(--nr-sheet-avail) - 192px)));
 }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .lab-page-wrap[data-nr-surface] {
   position: fixed;
@@ -840,16 +886,21 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 /* ── The phone page (measurements.md "Phone upright") ──────────────────────────────────────────────────────────── */
 
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
-  /* The text block: x 26, y T + 62, W − 52 wide, as many whole lines as fit in H − T − 167. The page holds 24 px
-     more below them: production's clearance the paginators keep at a page's foot (LAB_OVERFLOW_CLEAR_PX). */
+  /* The text block: x 26, y T + 52, W − 52 wide, as many whole lines as fit in H − T − 107. The page holds 24 px
+     more below them: production's clearance the paginators keep at a page's foot (LAB_OVERFLOW_CLEAR_PX).
+     Owner ruling 10 Dec 2026 ("looks like there could be a few more lines on each page - we want to use the screen real
+     estate we have"): the block starts 10 px under the bar (it was 20) and runs to 12 px above the progress line (which
+     stands at H − 43; it was 62 px above it), so a page holds about two lines more at the same type size. */
+  --nr-phone-top: 52px;
+  --nr-phone-bottom: 55px;
   --nr-phone-line: calc(var(--nr-text-phone-line) * var(--nr-scale) * var(--lab-line-height, 1.48) / 1.48);
-  --nr-phone-block: round(down, calc(100vh - var(--nr-safe-top) - 167px), var(--nr-phone-line));
+  --nr-phone-block: round(down, calc(100vh - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom)), var(--nr-phone-line));
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] {
   position: fixed;
   left: var(--nr-phone-side);
   width: calc(100vw - 2 * var(--nr-phone-side));
-  top: calc(var(--nr-safe-top) + 62px);
+  top: calc(var(--nr-safe-top) + var(--nr-phone-top));
   height: calc(var(--nr-phone-block) + 24px);
   margin: 0;
   padding: 0;
@@ -901,7 +952,16 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 [data-new-reader="1"] .nr-leaf.is-left { clip-path: var(--nr-page-clip-left, none); }
 [data-new-reader="1"] .nr-leaf.is-right { clip-path: var(--nr-page-clip-right, none); }
 [data-new-reader="1"] .nr-leaf-inner { position: absolute; }
-[data-new-reader="1"] .nr-leaf-shade { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; }
+/* The turning leaf (NrLeafCurl): strips of the leaf, each its own clip of the page copy, with its light and shade. A
+   strip is contained (its copy lays out nothing outside it) and hides its back, so the old page shows on the front
+   and the new page on the back. */
+[data-new-reader="1"] .nr-strip { backface-visibility: hidden; contain: strict; clip-path: none; }
+[data-new-reader="1"] .nr-strip-light { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; }
+/* The soft shadow on the page beneath the leaf, cut to that page. */
+[data-new-reader="1"] .nr-curl-shadow-clip { position: absolute; overflow: hidden; pointer-events: none; }
+[data-new-reader="1"] .nr-curl-shadow { position: absolute; top: 0; height: 100%; width: 360px; opacity: 0; }
+[data-new-reader="1"] .nr-curl-shadow.is-right { left: 0; transform-origin: 0 50%; background: linear-gradient(90deg, rgba(0,0,0,.9) 0, rgba(0,0,0,.42) 22%, rgba(0,0,0,.12) 55%, rgba(0,0,0,0) 100%); }
+[data-new-reader="1"] .nr-curl-shadow.is-left { right: 0; transform-origin: 100% 50%; background: linear-gradient(270deg, rgba(0,0,0,.9) 0, rgba(0,0,0,.42) 22%, rgba(0,0,0,.12) 55%, rgba(0,0,0,0) 100%); }
 
 /* ── The desktop panel shell (NrPanelShell; rules 9.2, 9.2b; measurements.md § 2 "The join") ───────────────────── */
 

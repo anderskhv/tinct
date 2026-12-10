@@ -156,8 +156,8 @@
   --nr-type-card-body-size: 16.5px;
   --nr-type-card-body-line: 24.255px;
   --nr-type-card-body-track: 0;
-  --nr-type-panel-title-size: 22px;
-  --nr-type-panel-title-line: 24.2px;
+  --nr-type-panel-title-size: 16px;
+  --nr-type-panel-title-line: 17.6px;
   --nr-type-panel-title-track: 0;
   --nr-type-row-size: 15px;
   --nr-type-row-line: 21px;
@@ -165,9 +165,26 @@
   --nr-type-button-size: 14px;
   --nr-type-button-line: 14px;
   --nr-type-button-track: 0;
-  --nr-type-contents-row-size: 18px;
+  --nr-type-contents-row-size: 14.5px;
   --nr-type-contents-row-line: normal;
   --nr-type-contents-row-track: 0;
+
+  /* The menu scale: the t menu's own values, shared by every panel and menu (owner ruling 10 Dec 2026: "all menus and
+     fonts should be same size as t-menu in terms of fonts, spacing, etc."). Appearance and every settings panel,
+     contents, notes & highlights, the edition panel and Compare's picker use these and nothing larger. */
+  --nr-menu-type: 12px;
+  --nr-menu-type-small: 11px;
+  --nr-menu-type-book: 14.5px;
+  --nr-menu-type-book-small: 13px;
+  --nr-menu-title: 16px;
+  --nr-menu-row: 35px;
+  --nr-menu-row-list: 30px;
+  --nr-menu-row-phone: 44px;
+  --nr-menu-head: 40px;
+  --nr-menu-pad-x: 14px;
+  --nr-menu-gap: 10px;
+  --nr-menu-icon: 14.5px;
+  --nr-menu-group-pad: 4px;
   --nr-type-quiet-size: 15px;
   --nr-type-quiet-line: 21.75px;
   --nr-type-quiet-track: 0;
@@ -181,19 +198,19 @@
   /* Layout: two-page spread (1440 x 900; the largest book, owner ruling 9 Dec 2026, owner round 1, item 2) */
   --nr-header-h: 56px;
   --nr-safe-top: env(safe-area-inset-top, 0px);  /* the top safe-area inset; 50px in every phone frame (DESIGN-RULES.md 4.10) */
-  --nr-desk: 44px;
-  --nr-book-top: 65px;
-  --nr-page-w: 676px;
-  --nr-page-h: 794px;
+  --nr-desk: 64px;
+  --nr-book-top: 89px;
+  --nr-page-w: 656px;
+  --nr-page-h: 755px;
   --nr-margin-outer: 74px;
   --nr-margin-inner: 50px;
-  --nr-text-w: 552px;
-  --nr-text-top: 77.02px;
-  --nr-text-h: 645.52px;
-  --nr-running-head-top: 39.7px;
-  --nr-folio-bottom: 30.97px;
+  --nr-text-w: 532px;
+  --nr-text-top: 58.14px;
+  --nr-text-h: 645.53px;
+  --nr-running-head-top: 26.79px;
+  --nr-folio-bottom: 20px;
   --nr-cloth-radius: 6px;
-  --nr-foot-top: 880px;
+  --nr-foot-top: 870px;
   --nr-margin-number-w: 30px;
 
   /* Layout: margin reader (1440 x 900) */
