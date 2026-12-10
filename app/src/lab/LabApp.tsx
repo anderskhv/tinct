@@ -4428,7 +4428,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // writes nothing and changes no state of the reader: its pages go only to that shared map.
   const aheadChapterNumber = nr && !book.chaptersProvisional && !initialResolving && !userBook ? nextChapterNumber : null
   const aheadWanted = aheadChapterNumber != null && !!nextChapterTitle && readingPages.length > 0
-    && readingPageIndex >= readingPages.length - (desktopSpread ? 6 : 3)
+    && readingPageIndex >= readingPages.length - (desktopSpread ? 6 : 5)
   const aheadKey = aheadWanted ? `${book.bookId || 'bible'}:${readerEditionKey}:${aheadChapterNumber}` : null
   const [ahead, setAhead] = useState<{ key: string; title: string; paragraphs: string[] } | null>(null)
   useEffect(() => {
@@ -4446,7 +4446,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }, 1200)
     return () => { live = false; window.clearTimeout(timer) }
   }, [aheadKey, readingPageIndex])
-  const aheadCurrent = ahead && ahead.key === aheadKey ? ahead : null
+  // Measured only while the reader rests on a page: a turn unmounts the measurement at once (it never competes with
+  // the turn), and it starts again from the beginning once the reader has been still for a moment.
+  const [aheadResting, setAheadResting] = useState(false)
+  useEffect(() => {
+    setAheadResting(false)
+    if (!aheadKey) return
+    const timer = window.setTimeout(() => setAheadResting(true), 1500)
+    return () => window.clearTimeout(timer)
+  }, [aheadKey, readingPageIndex])
+  const aheadText = ahead && ahead.key === aheadKey ? ahead : null
+  const aheadCurrent = aheadResting ? aheadText : null
   const ignoreAheadPages = useCallback(() => {}, [])
   const goNextRef = useRef<() => void>(() => {})
   // The new reader's two ends of the book (slice S6): back from chapter 1's first page into the introduction, and on
@@ -8813,7 +8823,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     : nextChapterOpening?.chapterNumber === chapterNumber ? nextChapterOpening.paragraphs[nrAddressLines(chapterNumber)]
     : carriedEndingCurrent?.chapterNumber === chapterNumber ? carriedEndingCurrent.paragraphs[nrAddressLines(chapterNumber)]
     // The next chapter laid out ahead (speed pass): its measuring copy draws the initial its page will have.
-    : aheadCurrent && aheadChapterNumber === chapterNumber ? aheadCurrent.paragraphs[nrAddressLines(chapterNumber)]
+    : aheadText && aheadChapterNumber === chapterNumber ? aheadText.paragraphs[nrAddressLines(chapterNumber)]
     : bookScrollTexts.texts.get(chapterNumber)?.paragraphs[nrAddressLines(chapterNumber)]
   // DATA.md § 1 "When there is no initial": a play, or a chapter that opens with a line set apart (verse set as lines,
   // a letter's address, a heading, a label, a list).
@@ -8822,7 +8832,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const paragraphs = chapterNumber === book.chapterNumber ? (book.paragraphs.length ? readerParagraphs : null)
       : nextChapterOpening?.chapterNumber === chapterNumber ? nextChapterOpening.paragraphs
       : carriedEndingCurrent?.chapterNumber === chapterNumber ? carriedEndingCurrent.paragraphs
-      : aheadCurrent && aheadChapterNumber === chapterNumber ? aheadCurrent.paragraphs
+      : aheadText && aheadChapterNumber === chapterNumber ? aheadText.paragraphs
       : bookScrollTexts.texts.get(chapterNumber)?.paragraphs ?? null
     if (!paragraphs?.length) return false
     let plain = nrPlainOpenings.current.get(paragraphs)
@@ -8948,7 +8958,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     aiAnchors: nrAiAnchors,
   } : null, [nrMarkingArrived, nrNoteOpen?.id, nrOpenAiPassageKey, nrSavedCard, nrAiAnchorsKey, nr, nrChapterCard, nrLayout, nrPane, nrInitialLines, book.bookId, nrBookTitle, book.chapters, book.sections, book.chapterNumber, firstVisit, savePlaceOn, !!nextChapterOpening, !!nrHalfTitleNext,
     // The first paragraphs the head draws its initial from: a new chapter's text arriving redraws it.
-    readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, aheadCurrent?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook, !!ownWholeBookChapters])
+    readerParagraphs, nextChapterOpening?.paragraphs, carriedEndingCurrent?.paragraphs, aheadText?.paragraphs, bookScrollTexts.texts, uiLang, privateBook, userBook, !!ownWholeBookChapters])
   // The next chapter laid out ahead is measured as it will be drawn once it is the live chapter (its head's first-visit
   // line, its initial): the same seam with that chapter live. Anything else that differs only misses the shared map.
   const nrAheadSeam = useMemo(() => nrSeam && aheadChapterNumber != null ? { ...nrSeam, liveChapter: aheadChapterNumber } : null, [nrSeam, aheadChapterNumber])
