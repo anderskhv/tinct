@@ -112,3 +112,16 @@ it('offers Continue its ordinary no-book query when the private switch is presen
   expect(mocks.latest).toHaveBeenCalledWith({ pathname: '/reader', search: '?layout=desktop' })
   expect(mocks.preview).not.toHaveBeenCalled()
 })
+
+it('starts the startup waits together: the added books and the migrations are asked for while Continue decides', async () => {
+  let decide: (value: string | null) => void = () => {}
+  mocks.latest.mockImplementationOnce(() => new Promise(resolve => { decide = resolve }))
+  window.history.replaceState(null, '', '/reader?layout=desktop&sharedReader=1')
+  await import('./main')
+  await vi.waitFor(() => expect(mocks.latest).toHaveBeenCalledOnce())
+  expect(mocks.prepare).toHaveBeenCalledOnce()
+  expect(mocks.migrate).toHaveBeenCalledOnce()
+  expect(mocks.render).not.toHaveBeenCalled()
+  decide(null)
+  await vi.waitFor(() => expect(mocks.render).toHaveBeenCalledTimes(1))
+})
