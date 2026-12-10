@@ -14,6 +14,28 @@ A first look at reading lists as "playlists" of books, placed into the **real pr
 - **Made up:** the follower's progress (Yale Directed Studies: 2 read, The Histories at 34%) and the "Following" state.
 - Readings that are parts of books (for example the first books of the *Republic*) are not in the data yet. The data's own "selections" notes show where the list page would show the part.
 
+## Adler's ten-year reading plan
+
+The plan the original request asked for: Mortimer Adler's ten-year reading plan from *Great Books of the Western World* (first edition 1952; this mock-up uses the second edition, 1990).
+
+| Image | What it shows |
+|---|---|
+| `4-plan-library-desktop.png` | The plan, followed, leads the "Reading lists" row, followed by the six canon lists. Its card names the current reading and its part: "Year 1 · now: The Republic, Books I–II". |
+| `5-plan-page-desktop.png` | The plan's page. Year 1 is open: 21 numbered readings, each with the part to read (Books I–II, Book I, Matthew and Acts…), a time estimate and a state. Years 2–10 are folded rows, each showing its span ("Homer to Whitehead"), a strip of covers and how many readings are in Tinct. |
+| `6-plan-phone.png` | The same on a phone: library row, plan header, Year 1 rows, folded years. |
+
+**What the data shows.** 62 of the plan's 217 readings are in Tinct today; 14 are still in copyright. Years 1 and 2 are well covered (12 of 21 each). From year 3 on it is mostly gaps: 6, 6, 4, 5, 6, 6, 3 and 2 readings a year. Following the plan only works if content fills those gaps or the plan shows them honestly, as the mock-up does: missing and copyright readings keep their place, greyed out, so the order stays Adler's.
+
+**Design points.**
+- A reading is usually a part of a book, so each row carries a `part` (Books I–II, ch. 15–16, Federalist nos. 1–10…). Some readings join two works (*Apology* and *Crito*).
+- The plan is paced by year, not by book: the progress line reads "year 1 · 1 of 21 read · about one reading every two and a half weeks".
+- Credited to Adler and the *Great Books* set, not presented as a Britannica product.
+
+**Real and made up.**
+- **Real:** the readings, their order and their parts. Source: the LibriVox wiki pages "Great Books of the Western World Year One" to "Year Ten", which list the second-edition plan. `make-plan.py` turns them into `plan.json` and maps each reading to a Tinct book by hand.
+- **Estimated:** times. They come from the live library's hours, scaled by the share of the book in the part.
+- **Made up:** the follower's progress (Apology and Crito read, The Republic at 60%).
+
 ## Rebuilding the mock-up
 
-`node lists-mock.cjs <outdir>` writes the screenshots. It needs network access to tinct.app.
+`node lists-mock.cjs <outdir>` writes the canon-list screenshots; `node plan-mock.cjs <outdir>` writes the plan screenshots. Both need network access to tinct.app. `python3 make-plan.py` rebuilds `plan.json` from the LibriVox year pages (paths at the top of the script).

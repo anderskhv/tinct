@@ -169,7 +169,8 @@ async function listPage(p, M, F) {
 }
 
 const CACHE = {}; // covers copied on desktop fill any the phone pass missed
-(async () => {
+module.exports = { setup, CSS, model, CACHE };
+if (require.main === module) (async () => {
   const b = await chromium.launch();
   for (const [dev, vp, mobile] of [['desk', { width: 1440, height: 900 }, false], ['phone', { width: 390, height: 844 }, true]]) {
     const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 2, isMobile: mobile, hasTouch: mobile });
