@@ -1,7 +1,8 @@
 /**
  * The chapter head of the new reader (DESIGN-RULES.md 8.1, 8.2, 5.3a, 6.3; NEW-BEHAVIOUR.md N-01, N-08, N-09):
- * the book's title in spaced capitals over the tapered rule, "CHAPTER 1.", the chapter's name in italic, the line
- * "⁂ primer · summary" and the engraved initial.
+ * "CHAPTER 1.", the chapter's name in italic, a short tapered rule, the line "⁂ primer · summary" and the engraved
+ * initial. No book title: it stands on the title page and in the left running head (owner ruling 9 Dec 2026, owner
+ * round 1, item 3, option A).
  *
  * It stands where production's heading stands (LabChapterHeading), in painted pages and in the paginators' measuring
  * copies alike, so pages are laid out with it. The root keeps production's class `lab-passage-header` and the
@@ -45,10 +46,6 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   const chapterNumber = chapter?.number ?? seam?.liveChapter ?? 1
   const lines = chapterHeadLines(title)
   const layout = seam?.layout ?? 'spread'
-  const firstChapter = seam?.chapters[0]?.number === chapterNumber
-  // The book's title stands on every head on the spread, in Compare and on the phone; in the margin reader only on
-  // chapter 1's sheet (rules 5.3a, 6.3).
-  const bookTitle = layout === 'margin' || layout === 'sideways' ? firstChapter : true
   const known = seam?.firstParagraph(chapterNumber)
   const [painted, setPainted] = useState<string | undefined>(undefined)
   useLayoutEffect(() => {
@@ -74,17 +71,14 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   const hint = firstVisitHint && (layout === 'phone' ? t('nr.hintPhone') : t('start.firstHintDesktop'))
   return <header
     ref={ref}
-    className={`lab-passage-header nr-chapter-head${letter ? ' has-initial' : ''}${wordInitial ? ' has-word-initial' : ''}${bookTitle ? ' has-book-title' : ''}`}
+    className={`lab-passage-header nr-chapter-head${letter ? ' has-initial' : ''}${wordInitial ? ' has-word-initial' : ''}`}
     data-testid={measuring ? undefined : 'nr-chapter-head'}
     data-chapter={chapterNumber}
   >
     {hint && (layout === 'margin' || layout === 'sideways') && <p className="nr-first-hint is-sheet" data-testid={measuring ? undefined : 'nr-first-hint'}>{hint}</p>}
-    {bookTitle && <>
-      <div className="nr-head-book" data-testid={measuring ? undefined : 'nr-head-book'}>{seam?.bookTitle ?? ''}</div>
-      <div className="nr-head-rule" aria-hidden="true" />
-    </>}
     <h1 className="lab-passage-headline nr-head-chapter" data-testid={measuring ? undefined : 'nr-head-chapter'}>{lines.unit}</h1>
     {lines.name && <div className="nr-head-name" data-testid={measuring ? undefined : 'nr-head-name'}>{lines.name}</div>}
+    <div className="nr-head-rule" aria-hidden="true" data-testid={measuring ? undefined : 'nr-head-rule'} />
     {!seam?.freeMode && <div className="nr-primer-line" data-testid={measuring ? undefined : 'nr-primer-line'}>
       <span className="nr-ast" aria-hidden="true">⁂</span>{' '}
       <button type="button" className="nr-head-link" data-testid={measuring ? undefined : 'nr-primer-line-primer'} disabled={busy}

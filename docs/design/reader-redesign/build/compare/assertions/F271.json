@@ -19,18 +19,18 @@
    "name": "the book",
    "selector": "[data-testid=\"nr-book\"]",
    "box": {
-    "x": 64,
-    "width": 1312,
-    "height": 720
+    "x": 44,
+    "width": 1352,
+    "height": 794
    }
   },
   {
    "name": "left page",
    "selector": "[data-testid=\"nr-page-left\"]",
    "box": {
-    "x": 64,
-    "width": 656,
-    "height": 720
+    "x": 44,
+    "width": 676,
+    "height": 794
    }
   },
   {
@@ -38,17 +38,17 @@
    "selector": "[data-testid=\"nr-page-right\"]",
    "box": {
     "x": 720,
-    "width": 656,
-    "height": 720
+    "width": 676,
+    "height": 794
    }
   },
   {
    "name": "text region 1",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 138,
-    "width": 532,
-    "height": 585
+    "x": 118,
+    "width": 552,
+    "height": 645.5
    }
   },
   {
@@ -57,8 +57,8 @@
    "index": 1,
    "box": {
     "x": 770,
-    "width": 532,
-    "height": 585
+    "width": 552,
+    "height": 645.5
    }
   },
   {

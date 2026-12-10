@@ -31,11 +31,8 @@
   font-family: var(--nr-font-book);
   -webkit-tap-highlight-color: transparent;
 }
+/* Its book's geometry is the reader's (core/styles.css, "The largest book"), centred in the window. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread {
-  --nr-book-w: min(1312px, calc(100vw - 128px));
-  --nr-book-h: calc(100vh - 180px);
-  --nr-book-x: calc((100vw - var(--nr-book-w)) / 2);
-  --nr-book-y: 90px;
   --desktop-pad-x: var(--nr-margin-outer);
   background: var(--nr-room-spread);
 }
@@ -53,7 +50,7 @@
 /* Chapter 1 facing the introduction's last leaf: only that leaf stands over the reader's blank left page. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-facing { background: none; pointer-events: none; z-index: 3; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-facing::before { display: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="tail"] .nr-front.is-facing .nr-front-book { top: 90px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="tail"] .nr-front.is-facing .nr-front-book { top: var(--nr-book-y); }
 
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-book {
   position: absolute;
@@ -64,11 +61,11 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-win {
   position: absolute;
-  top: var(--nr-text-top);
-  height: calc(var(--nr-book-h) - var(--nr-text-top) - 65px);
+  top: var(--nr-page-pad-top, var(--nr-text-top));
+  height: calc(var(--nr-book-h) - var(--nr-page-pad-top, var(--nr-text-top)) - var(--nr-page-pad-bottom, 65px));
   width: calc(50% - var(--nr-margin-outer) - var(--nr-margin-inner));
   z-index: 1;
-  font: 400 var(--nr-text-spread-size) / 1.5 var(--nr-font-book);
+  font: 400 calc(var(--nr-text-spread-size) * var(--nr-window-scale, 1)) / 1.5 var(--nr-font-book);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-win.is-left { left: var(--nr-margin-outer); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-win.is-right { left: calc(50% + var(--nr-margin-inner)); }
@@ -120,8 +117,8 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-title-back {
   position: fixed;
   z-index: 71;
-  left: calc(var(--nr-book-x, 64px) + 30px);
-  top: calc(var(--nr-book-y, 90px) + 26px);
+  left: calc(var(--nr-book-x, 44px) + 30px);
+  top: calc(var(--nr-book-y, 53px) + 26px);
   appearance: none;
   background: none;
   border: 0;
@@ -325,7 +322,7 @@
 
 /* ── Chapter 1 right after the introduction: still full screen until the first turn (N-48) ─────────────────────── */
 
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="tail"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) { --nr-book-y: 90px; }
+/* Its book stands centred in the window (core/styles.css, "No top bar and no foot"). */
 
 /* ── Quiet lines (NrQuietLine; rule 12.2, M-26) ─────────────────────────────────────────────────────────────────── */
 
@@ -367,7 +364,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-foot .nr-notice-action { color: var(--nr-quiet-link-room); }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot .nr-notice { font-size: 14px; line-height: 20.25px; }
 /* In the foot, the line's own height (15 px italic at 1.45; 14 px on the phone) stands on the progress text's baseline. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-foot.is-desktop:has(> .nr-notice) { top: calc(var(--nr-book-y, 97px) + var(--nr-book-h, 720px) + 31.25px); height: 21.75px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-foot.is-desktop:has(> .nr-notice) { top: calc(var(--nr-book-y, 65px) + var(--nr-book-h, 794px) + var(--nr-foot-gap, 21px) - 3.75px); height: 21.75px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-foot.is-phone:has(> .nr-notice) { top: calc(100vh - 46.25px); height: 20.25px; }
 /* The margin reader: alone at the foot of the window, centred on the sheet. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notice {
@@ -423,10 +420,10 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-page.is-spread {
   position: absolute;
   z-index: 2;
-  top: var(--nr-text-top);
+  top: var(--nr-page-pad-top, var(--nr-text-top));
   left: calc(50% + var(--nr-margin-inner));
   width: calc(50% - var(--nr-margin-outer) - var(--nr-margin-inner));
-  height: calc(var(--nr-book-h) - var(--nr-text-top) - 65px);
+  height: calc(var(--nr-book-h) - var(--nr-page-pad-top, var(--nr-text-top)) - var(--nr-page-pad-bottom, 65px));
   padding: 0;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-page.is-page {

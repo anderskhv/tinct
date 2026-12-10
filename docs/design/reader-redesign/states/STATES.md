@@ -59,8 +59,8 @@ How each frame is compared:
 
 | `compare` | Frames |
 |---|---|
-| `pixel` | 298 |
-| `structural` | 44: F008, F023, F048, F058, F059, F130, F137, F138, F167–F170, F177, F189, F196, F203, F231, F232, F238, F240–F243, F250, F251, F257, F272, F286, F287, F289, F298–F300, F305, F326, F333–F337, F339, F343, F348, F349 |
+| `pixel` | 110 |
+| `structural` | 232: F002, F005–F008, F013, F014, F017, F019–F024, F028, F029, F032–F038, F042, F044, F047–F049, F051, F055–F060, F063, F066, F067, F069–F071, F077, F078, F082–F085, F088, F091, F094, F095, F097, F098, F102, F103, F108, F112, F115, F122, F123, F129, F130, F135, F137, F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F181, F183–F191, F193–F222, F224, F225, F228–F232, F235, F238–F243, F246, F248–F252, F255–F265, F267–F273, F275, F278–F282, F284–F290, F292–F296, F298–F301, F304, F305, F307, F315–F321, F323–F329, F332–F345, F347–F349 |
 | `manual` | 9: F001, F003, F074–F076, F100, F346, F350, F351 |
 
 The owner's sample (`owner_sample`): twelve frames per slice that the owner looks at on the committed contact sheet ([`../build/COMPARE.md`](../build/COMPARE.md) § 7).
@@ -269,7 +269,7 @@ Caption on the board: The book comes forward
 <a id="f002"></a>
 ### F002 — tp-d
 
-[picture](../frames/01-open/F002-tp-d.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel · owner's sample
+[picture](../frames/01-open/F002-tp-d.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural · owner's sample
 
 Caption on the board: It opens on the title page, full screen
 
@@ -434,7 +434,7 @@ Caption on the board: Then the title page, full screen
 <a id="f005"></a>
 ### F005 — tp-d
 
-[picture](../frames/01-open/F002-tp-d.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/01-open/F002-tp-d.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: Modern English chosen
 
@@ -495,7 +495,7 @@ Caption on the board: Modern English chosen
 <a id="f006"></a>
 ### F006 — tp-d-hover
 
-[picture](../frames/02-title/F006-tp-d-hover.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen, pointer over original · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel · owner's sample
+[picture](../frames/02-title/F006-tp-d-hover.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen, pointer over original · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural · owner's sample
 
 Caption on the board: Pointing at a version shows its difficulty
 
@@ -557,7 +557,7 @@ Caption on the board: Pointing at a version shows its difficulty
 <a id="f007"></a>
 ### F007 — tp-d1
 
-[picture](../frames/02-title/F007-tp-d1.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/02-title/F007-tp-d1.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: The author, then the introduction
 
@@ -890,7 +890,7 @@ Caption on the board: People and ideas, continued
 <a id="f013"></a>
 ### F013 — tp-book-d
 
-[picture](../frames/02-title/F013-tp-book-d.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/02-title/F013-tp-book-d.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: Primer and summary for the whole book
 
@@ -955,7 +955,7 @@ Caption on the board: Primer and summary for the whole book
 <a id="f014"></a>
 ### F014 — tp-d-account
 
-[picture](../frames/02-title/F014-tp-d-account.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/02-title/F014-tp-d-account.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: Not signed in
 
@@ -1118,7 +1118,7 @@ Caption on the board: Offline, phone
 <a id="f017"></a>
 ### F017 — mr-first
 
-[picture](../frames/03-reading/F017-mr-first.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: pixel · owner's sample
+[picture](../frames/03-reading/F017-mr-first.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: structural · owner's sample
 
 Caption on the board: First visit: one hint above the text
 
@@ -1244,7 +1244,7 @@ Caption on the board: Reading: the top bar fades
 <a id="f019"></a>
 ### F019 — mr-end
 
-[picture](../frames/03-reading/F019-mr-end.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: pixel · owner's sample
+[picture](../frames/03-reading/F019-mr-end.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: structural · owner's sample
 
 Caption on the board: Each chapter on its own sheet
 
@@ -1304,7 +1304,7 @@ Caption on the board: Each chapter on its own sheet
 <a id="f020"></a>
 ### F020 — rd-open
 
-[picture](../frames/03-reading/F020-rd-open.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: pixel · owner's sample
+[picture](../frames/03-reading/F020-rd-open.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: structural · owner's sample
 
 Caption on the board: First visit: chapter 1 on the right page
 
@@ -1366,7 +1366,7 @@ Caption on the board: First visit: chapter 1 on the right page
 <a id="f021"></a>
 ### F021 — rd-show
 
-[picture](../frames/03-reading/F021-rd-show.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/03-reading/F021-rd-show.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: Header visible
 
@@ -1427,7 +1427,7 @@ Caption on the board: Header visible
 <a id="f022"></a>
 ### F022 — rd-dim
 
-[picture](../frames/03-reading/F022-rd-dim.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/03-reading/F022-rd-dim.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: Header dims while you read
 
@@ -1541,7 +1541,7 @@ Caption on the board: The leaf turns (audio uses the same turn)
 <a id="f024"></a>
 ### F024 — ph-first
 
-[picture](../frames/03-reading/F024-ph-first.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: pixel · owner's sample
+[picture](../frames/03-reading/F024-ph-first.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: structural · owner's sample
 
 Caption on the board: First visit: the hint under the primer
 
@@ -1732,7 +1732,7 @@ Caption on the board: Sideways: the card sits beside its passage
 <a id="f028"></a>
 ### F028 — pr-spread-ch
 
-[picture](../frames/03-reading/F028-pr-spread-ch.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/03-reading/F028-pr-spread-ch.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: Spread foot: % of chapter
 
@@ -1793,7 +1793,7 @@ Caption on the board: Spread foot: % of chapter
 <a id="f029"></a>
 ### F029 — pr-spread-bk
 
-[picture](../frames/03-reading/F029-pr-spread-bk.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/03-reading/F029-pr-spread-bk.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: Tap: % of book
 
@@ -1960,7 +1960,7 @@ Caption on the board: Phone foot: book
 <a id="f032"></a>
 ### F032 — eg-tablet
 
-[picture](../frames/03-reading/F032-eg-tablet.png) · tablet upright 1024x1366 · tablet upright (one tall page) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel · owner's sample
+[picture](../frames/03-reading/F032-eg-tablet.png) · tablet upright 1024x1366 · tablet upright (one tall page) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural · owner's sample
 
 Caption on the board: Tablet upright: one tall page
 
@@ -2009,7 +2009,7 @@ Caption on the board: Tablet upright: one tall page
 <a id="f033"></a>
 ### F033 — tab-card
 
-[picture](../frames/03-reading/F033-tab-card.png) · tablet upright 1024x1366 · tablet upright (one tall page) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/03-reading/F033-tab-card.png) · tablet upright 1024x1366 · tablet upright (one tall page) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Tablet upright: a card
 
@@ -2067,7 +2067,7 @@ Caption on the board: Tablet upright: a card
 <a id="f034"></a>
 ### F034 — tab-flat
 
-[picture](../frames/03-reading/F034-tab-flat.png) · tablet flat 1366x1024 · two-page spread, scaled to the height · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/03-reading/F034-tab-flat.png) · tablet flat 1366x1024 · two-page spread, scaled to the height · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Tablet flat: the spread, scaled to the height
 
@@ -2119,7 +2119,7 @@ Caption on the board: Tablet flat: the spread, scaled to the height
 <a id="f035"></a>
 ### F035 — eg-narrow
 
-[picture](../frames/03-reading/F035-eg-narrow.png) · narrow desktop window 1100x760 · one pane (single paged page) · theme Book · edition original-en · **new** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/03-reading/F035-eg-narrow.png) · narrow desktop window 1100x760 · one pane (single paged page) · theme Book · edition original-en · **new** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Narrow window: one page
 
@@ -2168,7 +2168,7 @@ Caption on the board: Narrow window: one page
 <a id="f036"></a>
 ### F036 — full-sp
 
-[picture](../frames/03-reading/F036-full-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/03-reading/F036-full-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Full screen; the keys shown once
 
@@ -2225,7 +2225,7 @@ Caption on the board: Full screen; the keys shown once
 <a id="f037"></a>
 ### F037 — ret-find-sp
 
-[picture](../frames/04-returning/F037-ret-find-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/04-returning/F037-ret-find-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: Finding your place
 
@@ -2279,7 +2279,7 @@ Caption on the board: Finding your place
 <a id="f038"></a>
 ### F038 — ret-place-sp
 
-[picture](../frames/04-returning/F038-ret-place-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/04-returning/F038-ret-place-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: There
 
@@ -2477,7 +2477,7 @@ Caption on the board: Phone, there
 <a id="f042"></a>
 ### F042 — ret-late-sp
 
-[picture](../frames/04-returning/F042-ret-late-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel · owner's sample
+[picture](../frames/04-returning/F042-ret-late-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural · owner's sample
 
 Caption on the board: The page moves; the way back is offered
 
@@ -2573,7 +2573,7 @@ Caption on the board: Phone
 <a id="f044"></a>
 ### F044 — cont-sp
 
-[picture](../frames/04-returning/F044-cont-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/04-returning/F044-cont-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: Further on another device
 
@@ -2716,7 +2716,7 @@ Caption on the board: Phone
 <a id="f047"></a>
 ### F047 — bib-cont-sp
 
-[picture](../frames/04-returning/F047-bib-cont-sp.png) · desktop 1440x900 · two-page spread · theme Book (oxblood cloth) · edition bible bsb-en (Berean Standard) · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/04-returning/F047-bib-cont-sp.png) · desktop 1440x900 · two-page spread · theme Book (oxblood cloth) · edition bible bsb-en (Berean Standard) · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: The Bible
 
@@ -2869,7 +2869,7 @@ Caption on the board: From contents
 <a id="f049"></a>
 ### F049 — back-toc-p
 
-[picture](../frames/04-returning/F049-back-toc-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel · owner's sample
+[picture](../frames/04-returning/F049-back-toc-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural · owner's sample
 
 Caption on the board: Phone
 
@@ -2971,7 +2971,7 @@ Caption on the board: From notes & highlights
 <a id="f051"></a>
 ### F051 — wb-sp
 
-[picture](../frames/04-returning/F051-wb-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/04-returning/F051-wb-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: Not signed in, a later day
 
@@ -3191,7 +3191,7 @@ Caption on the board: Mid-book, the shared passage explained
 <a id="f055"></a>
 ### F055 — ai-primer
 
-[picture](../frames/05-chapter/F055-ai-primer.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/05-chapter/F055-ai-primer.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Primer under the chapter head
 
@@ -3263,7 +3263,7 @@ Caption on the board: Primer under the chapter head
 <a id="f056"></a>
 ### F056 — mr-primer
 
-[picture](../frames/05-chapter/F056-mr-primer.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/05-chapter/F056-mr-primer.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Margin reader: primer in the margin
 
@@ -3328,7 +3328,7 @@ Caption on the board: Margin reader: primer in the margin
 <a id="f057"></a>
 ### F057 — k-primer-p
 
-[picture](../frames/05-chapter/F057-k-primer-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/05-chapter/F057-k-primer-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Phone
 
@@ -3522,7 +3522,7 @@ Caption on the board: Summary
 <a id="f060"></a>
 ### F060 — mr-summary
 
-[picture](../frames/05-chapter/F060-mr-summary.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/05-chapter/F060-mr-summary.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Summary in the margin
 
@@ -3691,7 +3691,7 @@ Caption on the board: Summary
 <a id="f063"></a>
 ### F063 — sel-spread
 
-[picture](../frames/06-marking/F063-sel-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F063-sel-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Spread
 
@@ -3894,7 +3894,7 @@ Caption on the board: Phone: two rows
 <a id="f066"></a>
 ### F066 — more-spread
 
-[picture](../frames/06-marking/F066-more-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F066-more-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: structural · owner's sample
 
 Caption on the board: One fixed list
 
@@ -3978,7 +3978,7 @@ Caption on the board: One fixed list
 <a id="f067"></a>
 ### F067 — more-saved-spread
 
-[picture](../frames/06-marking/F067-more-saved-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F067-more-saved-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: A saved highlight: Simplify and Remove
 
@@ -4137,7 +4137,7 @@ Caption on the board: Phone
 <a id="f069"></a>
 ### F069 — hl-spread
 
-[picture](../frames/06-marking/F069-hl-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F069-hl-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Soft ochre by default
 
@@ -4204,7 +4204,7 @@ Caption on the board: Soft ochre by default
 <a id="f070"></a>
 ### F070 — hl-spread-pick
 
-[picture](../frames/06-marking/F070-hl-spread-pick.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F070-hl-spread-pick.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Five colours
 
@@ -4278,7 +4278,7 @@ Caption on the board: Five colours
 <a id="f071"></a>
 ### F071 — hl-margin
 
-[picture](../frames/06-marking/F071-hl-margin.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F071-hl-margin.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: structural · owner's sample
 
 Caption on the board: Margin reader
 
@@ -4585,7 +4585,7 @@ Caption on the board: Phone, another passage
 <a id="f077"></a>
 ### F077 — nt-mine
 
-[picture](../frames/06-marking/F077-nt-mine.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F077-nt-mine.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Your note open
 
@@ -4658,7 +4658,7 @@ Caption on the board: Your note open
 <a id="f078"></a>
 ### F078 — nt-write
 
-[picture](../frames/06-marking/F078-nt-write.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F078-nt-write.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Writing a note
 
@@ -4919,7 +4919,7 @@ Caption on the board: Phone, note open
 <a id="f082"></a>
 ### F082 — nt-stack-sp
 
-[picture](../frames/06-marking/F082-nt-stack-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F082-nt-stack-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Three notes on one line
 
@@ -4989,7 +4989,7 @@ Caption on the board: Three notes on one line
 <a id="f083"></a>
 ### F083 — nt-long-sp
 
-[picture](../frames/06-marking/F083-nt-long-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F083-nt-long-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: A long note scrolls
 
@@ -5053,7 +5053,7 @@ Caption on the board: A long note scrolls
 <a id="f084"></a>
 ### F084 — nt-break-sp
 
-[picture](../frames/06-marking/F084-nt-break-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F084-nt-break-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: structural · owner's sample
 
 Caption on the board: A highlight across the page turn
 
@@ -5112,7 +5112,7 @@ Caption on the board: A highlight across the page turn
 <a id="f085"></a>
 ### F085 — nt-undo-sp
 
-[picture](../frames/06-marking/F085-nt-undo-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F085-nt-undo-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Note removed · undo
 
@@ -5275,7 +5275,7 @@ Caption on the board: Phone
 <a id="f088"></a>
 ### F088 — ex-spread
 
-[picture](../frames/06-marking/F088-ex-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F088-ex-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Under the passage
 
@@ -5456,7 +5456,7 @@ Caption on the board: Phone
 <a id="f091"></a>
 ### F091 — define-sp
 
-[picture](../frames/06-marking/F091-define-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F091-define-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: The sense that fits first
 
@@ -5634,7 +5634,7 @@ Caption on the board: Phone: the card stays below the word
 <a id="f094"></a>
 ### F094 — ev-look-sp
 
-[picture](../frames/06-marking/F094-ev-look-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F094-ev-look-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Evaluate looks it up
 
@@ -5699,7 +5699,7 @@ Caption on the board: Evaluate looks it up
 <a id="f095"></a>
 ### F095 — ev-sp
 
-[picture](../frames/06-marking/F095-ev-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F095-ev-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: The answer, with sources
 
@@ -5827,7 +5827,7 @@ Caption on the board: Counterpoint in the margin
 <a id="f097"></a>
 ### F097 — share-desk
 
-[picture](../frames/06-marking/F097-share-desk.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F097-share-desk.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Sharing a passage
 
@@ -5897,7 +5897,7 @@ Caption on the board: Sharing a passage
 <a id="f098"></a>
 ### F098 — shared-open-spread
 
-[picture](../frames/06-marking/F098-shared-open-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F098-shared-open-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural · owner's sample
 
 Caption on the board: Where the link lands
 
@@ -6109,7 +6109,7 @@ Caption on the board: Opened from the link
 <a id="f102"></a>
 ### F102 — sp-ask-type
 
-[picture](../frames/07-ask/F102-sp-ask-type.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/07-ask/F102-sp-ask-type.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Typing a question
 
@@ -6175,7 +6175,7 @@ Caption on the board: Typing a question
 <a id="f103"></a>
 ### F103 — sp-ask-ans
 
-[picture](../frames/07-ask/F103-sp-ask-ans.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/07-ask/F103-sp-ask-ans.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: The answer
 
@@ -6463,7 +6463,7 @@ Caption on the board: The answer
 <a id="f108"></a>
 ### F108 — ai-pend-sp
 
-[picture](../frames/07-ask/F108-ai-pend-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/07-ask/F108-ai-pend-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Waiting
 
@@ -6701,7 +6701,7 @@ Caption on the board: Read chapters ticked
 <a id="f112"></a>
 ### F112 — s-a-sp
 
-[picture](../frames/08-panels/F112-s-a-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F112-s-a-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Spread
 
@@ -6930,7 +6930,7 @@ Caption on the board: Margin reader
 <a id="f115"></a>
 ### F115 — moby-dark-sp
 
-[picture](../frames/08-panels/F115-moby-dark-sp.png) · desktop 1440x900 · two-page spread · theme Dark · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F115-moby-dark-sp.png) · desktop 1440x900 · two-page spread · theme Dark · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Spread
 
@@ -7656,7 +7656,7 @@ Caption on the board: Proverbs 28
 <a id="f122"></a>
 ### F122 — bib-ps-sp
 
-[picture](../frames/08-panels/F122-bib-ps-sp.png) · desktop 1440x900 · two-page spread · theme Book (oxblood cloth) · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F122-bib-ps-sp.png) · desktop 1440x900 · two-page spread · theme Book (oxblood cloth) · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural · owner's sample
 
 Caption on the board: Psalms, spread
 
@@ -7667,7 +7667,7 @@ Caption on the board: Psalms, spread
 | The frame shows | Build | Rule |
 |---|---|---|
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
-| The left page begins with verse 1 ("¹ …"): no chapter head and no initial, although the chapter opens there | The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: the biblical book's name over the tapered rule ("PSALMS"; F123 "PROVERBS"), "PSALM 23." (F123 "CHAPTER 28."), "⁂ primer · summary", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region | rule 5.3, 5.3a, 2.8 |
+| The left page begins with verse 1 ("¹ …"): no chapter head and no initial, although the chapter opens there | The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: "PSALM 23." (F123 "CHAPTER 28.") with the short tapered rule under it (no biblical book's name above it: owner ruling 9 Dec 2026 (owner round 1), rule 5.3a), "⁂ primer · summary", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region | rule 5.3, 5.3a, 2.8 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7768,7 +7768,7 @@ Caption on the board: Psalms, spread
 <a id="f123"></a>
 ### F123 — bib-pr-sp
 
-[picture](../frames/08-panels/F123-bib-pr-sp.png) · desktop 1440x900 · two-page spread · theme Book (oxblood cloth) · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/08-panels/F123-bib-pr-sp.png) · desktop 1440x900 · two-page spread · theme Book (oxblood cloth) · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Proverbs, spread
 
@@ -7779,7 +7779,7 @@ Caption on the board: Proverbs, spread
 | The frame shows | Build | Rule |
 |---|---|---|
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
-| The left page begins with verse 1 ("¹ …"): no chapter head and no initial, although the chapter opens there | The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: the biblical book's name over the tapered rule ("PSALMS"; F123 "PROVERBS"), "PSALM 23." (F123 "CHAPTER 28."), "⁂ primer · summary", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region | rule 5.3, 5.3a, 2.8 |
+| The left page begins with verse 1 ("¹ …"): no chapter head and no initial, although the chapter opens there | The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: "PSALM 23." (F123 "CHAPTER 28.") with the short tapered rule under it (no biblical book's name above it: owner ruling 9 Dec 2026 (owner round 1), rule 5.3a), "⁂ primer · summary", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region | rule 5.3, 5.3a, 2.8 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -8363,7 +8363,7 @@ Caption on the board: ← left of the field
 <a id="f129"></a>
 ### F129 — find-sp
 
-[picture](../frames/08-panels/F129-find-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F129-find-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Spread
 
@@ -8831,7 +8831,7 @@ Caption on the board: The tab in contents
 <a id="f135"></a>
 ### F135 — nh-toc-sp
 
-[picture](../frames/08-panels/F135-nh-toc-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F135-nh-toc-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Spread
 
@@ -9358,7 +9358,7 @@ Caption on the board: From the book title
 <a id="f142"></a>
 ### F142 — rnow-sp
 
-[picture](../frames/08-panels/F142-rnow-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F142-rnow-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Spread
 
@@ -9416,7 +9416,7 @@ Caption on the board: Spread
 <a id="f143"></a>
 ### F143 — p-switcher
 
-[picture](../frames/08-panels/F143-p-switcher.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F143-p-switcher.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Phone
 
@@ -9471,7 +9471,7 @@ Caption on the board: Phone
 <a id="f144"></a>
 ### F144 — r8-rnow-many-p
 
-[picture](../frames/08-panels/F144-r8-rnow-many-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F144-r8-rnow-many-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural · owner's sample
 
 Caption on the board: Several books
 
@@ -9536,7 +9536,7 @@ Caption on the board: Several books
 <a id="f145"></a>
 ### F145 — r8-rnow-off-p
 
-[picture](../frames/08-panels/F145-r8-rnow-off-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F145-r8-rnow-off-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Offline
 
@@ -9681,7 +9681,7 @@ Caption on the board: Appearance
 <a id="f147"></a>
 ### F147 — f-appearance-sp
 
-[picture](../frames/08-panels/F147-f-appearance-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F147-f-appearance-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Spread
 
@@ -9827,7 +9827,7 @@ Caption on the board: Advanced
 <a id="f149"></a>
 ### F149 — f-advanced-sp
 
-[picture](../frames/08-panels/F149-f-advanced-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F149-f-advanced-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Advanced, spread
 
@@ -9961,7 +9961,7 @@ Caption on the board: Font, with ← back
 <a id="f151"></a>
 ### F151 — f-font-sp
 
-[picture](../frames/08-panels/F151-f-font-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F151-f-font-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural · owner's sample
 
 Caption on the board: Font, spread
 
@@ -10028,7 +10028,7 @@ Caption on the board: Font, spread
 <a id="f152"></a>
 ### F152 — p-appearance
 
-[picture](../frames/08-panels/F152-p-appearance.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F152-p-appearance.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Appearance
 
@@ -10089,7 +10089,7 @@ Caption on the board: Appearance
 <a id="f153"></a>
 ### F153 — p-advanced
 
-[picture](../frames/08-panels/F153-p-advanced.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F153-p-advanced.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Advanced
 
@@ -10146,7 +10146,7 @@ Caption on the board: Advanced
 <a id="f154"></a>
 ### F154 — p-font
 
-[picture](../frames/08-panels/F154-p-font.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F154-p-font.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural · owner's sample
 
 Caption on the board: Font
 
@@ -10269,7 +10269,7 @@ Caption on the board: From the t
 <a id="f156"></a>
 ### F156 — f-tmenu-sp
 
-[picture](../frames/08-panels/F156-f-tmenu-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F156-f-tmenu-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Spread
 
@@ -10337,7 +10337,7 @@ Caption on the board: Spread
 <a id="f157"></a>
 ### F157 — p-tmenu
 
-[picture](../frames/08-panels/F157-p-tmenu.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F157-p-tmenu.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Phone: flows from the lit top bar
 
@@ -10403,7 +10403,7 @@ Caption on the board: Phone: flows from the lit top bar
 <a id="f158"></a>
 ### F158 — r8-tmenu-use-d
 
-[picture](../frames/08-panels/F158-r8-tmenu-use-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F158-r8-tmenu-use-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural · owner's sample
 
 Caption on the board: AI use
 
@@ -10479,7 +10479,7 @@ Caption on the board: AI use
 <a id="f159"></a>
 ### F159 — r8-treq-d
 
-[picture](../frames/08-panels/F159-r8-treq-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F159-r8-treq-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: A follow request
 
@@ -10533,7 +10533,7 @@ Caption on the board: A follow request
 <a id="f160"></a>
 ### F160 — r8-tmenu-req-d
 
-[picture](../frames/08-panels/F160-r8-tmenu-req-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F160-r8-tmenu-req-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: The request, opened
 
@@ -10675,7 +10675,7 @@ Caption on the board: Reading angle last
 <a id="f162"></a>
 ### F162 — f-book-sp
 
-[picture](../frames/08-panels/F162-f-book-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F162-f-book-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Spread
 
@@ -10804,7 +10804,7 @@ Caption on the board: Main version
 <a id="f164"></a>
 ### F164 — f-mainversion-sp
 
-[picture](../frames/08-panels/F164-f-mainversion-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F164-f-mainversion-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Main version, spread
 
@@ -10866,7 +10866,7 @@ Caption on the board: Main version, spread
 <a id="f165"></a>
 ### F165 — p-book
 
-[picture](../frames/08-panels/F165-p-book.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F165-p-book.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural · owner's sample
 
 Caption on the board: Phone
 
@@ -10929,7 +10929,7 @@ Caption on the board: Phone
 <a id="f166"></a>
 ### F166 — p-mainversion
 
-[picture](../frames/08-panels/F166-p-mainversion.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F166-p-mainversion.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Main version, phone
 
@@ -11285,7 +11285,7 @@ Caption on the board: Phone
 <a id="f171"></a>
 ### F171 — f-aithisbook-mr
 
-[picture](../frames/08-panels/F171-f-aithisbook-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/08-panels/F171-f-aithisbook-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: This book: reading angle
 
@@ -11350,7 +11350,7 @@ Caption on the board: This book: reading angle
 <a id="f172"></a>
 ### F172 — f-aithisbook-sp
 
-[picture](../frames/08-panels/F172-f-aithisbook-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/08-panels/F172-f-aithisbook-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: This book, spread
 
@@ -11416,7 +11416,7 @@ Caption on the board: This book, spread
 <a id="f173"></a>
 ### F173 — f-aigeneral-mr
 
-[picture](../frames/08-panels/F173-f-aigeneral-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/08-panels/F173-f-aigeneral-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: General
 
@@ -11498,7 +11498,7 @@ Caption on the board: General
 <a id="f174"></a>
 ### F174 — f-aigeneral-sp
 
-[picture](../frames/08-panels/F174-f-aigeneral-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/08-panels/F174-f-aigeneral-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: General, spread
 
@@ -11581,7 +11581,7 @@ Caption on the board: General, spread
 <a id="f175"></a>
 ### F175 — p-ai-thisbook
 
-[picture](../frames/08-panels/F175-p-ai-thisbook.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/08-panels/F175-p-ai-thisbook.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Phone, this book
 
@@ -11637,7 +11637,7 @@ Caption on the board: Phone, this book
 <a id="f176"></a>
 ### F176 — p-ai-general
 
-[picture](../frames/08-panels/F176-p-ai-general.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/08-panels/F176-p-ai-general.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Phone, general
 
@@ -11787,7 +11787,7 @@ Caption on the board: Advanced: verse lines or flowing text
 <a id="f178"></a>
 ### F178 — r8-chat-margin-d
 
-[picture](../frames/09-asking/F178-r8-chat-margin-d.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F178-r8-chat-margin-d.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Chat in the margin
 
@@ -11858,7 +11858,7 @@ Caption on the board: Chat in the margin
 <a id="f179"></a>
 ### F179 — d-chat-margin-thread
 
-[picture](../frames/09-asking/F179-d-chat-margin-thread.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F179-d-chat-margin-thread.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: A conversation
 
@@ -11924,7 +11924,7 @@ Caption on the board: A conversation
 <a id="f180"></a>
 ### F180 — d-talk-margin
 
-[picture](../frames/09-asking/F180-d-talk-margin.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/09-asking/F180-d-talk-margin.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Talk
 
@@ -11991,7 +11991,7 @@ Caption on the board: Talk
 <a id="f181"></a>
 ### F181 — mr-cu-1
 
-[picture](../frames/09-asking/F181-mr-cu-1.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F181-mr-cu-1.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Chapter 1: you are here
 
@@ -12109,7 +12109,7 @@ Caption on the board: Chapter 4: the story so far
 <a id="f183"></a>
 ### F183 — d-chat-spread
 
-[picture](../frames/09-asking/F183-d-chat-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F183-d-chat-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Chat
 
@@ -12171,7 +12171,7 @@ Caption on the board: Chat
 <a id="f184"></a>
 ### F184 — d-chat-spread-thread
 
-[picture](../frames/09-asking/F184-d-chat-spread-thread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F184-d-chat-spread-thread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: A conversation
 
@@ -12239,7 +12239,7 @@ Caption on the board: A conversation
 <a id="f185"></a>
 ### F185 — d-talk-spread
 
-[picture](../frames/09-asking/F185-d-talk-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F185-d-talk-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Talk
 
@@ -12307,7 +12307,7 @@ Caption on the board: Talk
 <a id="f186"></a>
 ### F186 — d-cu-spread-1
 
-[picture](../frames/09-asking/F186-d-cu-spread-1.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F186-d-cu-spread-1.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Catch me up
 
@@ -12372,7 +12372,7 @@ Caption on the board: Catch me up
 <a id="f187"></a>
 ### F187 — d-cu-spread-4
 
-[picture](../frames/09-asking/F187-d-cu-spread-4.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F187-d-cu-spread-4.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Catch me up, chapter 4
 
@@ -12444,7 +12444,7 @@ Caption on the board: Catch me up, chapter 4
 <a id="f188"></a>
 ### F188 — p-chat
 
-[picture](../frames/09-asking/F188-p-chat.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F188-p-chat.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Chat
 
@@ -12558,7 +12558,7 @@ Caption on the board: A conversation
 <a id="f190"></a>
 ### F190 — p-talk
 
-[picture](../frames/09-asking/F190-p-talk.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/09-asking/F190-p-talk.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Talk
 
@@ -12616,7 +12616,7 @@ Caption on the board: Talk
 <a id="f191"></a>
 ### F191 — p-cu-1
 
-[picture](../frames/09-asking/F191-p-cu-1.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F191-p-cu-1.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Catch me up
 
@@ -12735,7 +12735,7 @@ Caption on the board: Catch me up, chapter 4
 <a id="f193"></a>
 ### F193 — r8-chat-pend-d
 
-[picture](../frames/09-asking/F193-r8-chat-pend-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F193-r8-chat-pend-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Waiting
 
@@ -12806,7 +12806,7 @@ Caption on the board: Waiting
 <a id="f194"></a>
 ### F194 — r8-chat-stream-d
 
-[picture](../frames/09-asking/F194-r8-chat-stream-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F194-r8-chat-stream-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Arriving
 
@@ -12878,7 +12878,7 @@ Caption on the board: Arriving
 <a id="f195"></a>
 ### F195 — r8-chat-look-d
 
-[picture](../frames/09-asking/F195-r8-chat-look-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F195-r8-chat-look-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Looking it up
 
@@ -13018,7 +13018,7 @@ Caption on the board: Phone
 <a id="f197"></a>
 ### F197 — r8-chat-old-d
 
-[picture](../frames/09-asking/F197-r8-chat-old-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F197-r8-chat-old-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: An earlier conversation
 
@@ -13091,7 +13091,7 @@ Caption on the board: An earlier conversation
 <a id="f198"></a>
 ### F198 — r8-talk-conn-d
 
-[picture](../frames/09-asking/F198-r8-talk-conn-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F198-r8-talk-conn-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Connecting, AI voice stated
 
@@ -13164,7 +13164,7 @@ Caption on the board: Connecting, AI voice stated
 <a id="f199"></a>
 ### F199 — r8-talk-think-d
 
-[picture](../frames/09-asking/F199-r8-talk-think-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F199-r8-talk-think-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Thinking
 
@@ -13233,7 +13233,7 @@ Caption on the board: Thinking
 <a id="f200"></a>
 ### F200 — r8-talk-speak-d
 
-[picture](../frames/09-asking/F200-r8-talk-speak-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F200-r8-talk-speak-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Speaking
 
@@ -13301,7 +13301,7 @@ Caption on the board: Speaking
 <a id="f201"></a>
 ### F201 — r8-talk-muted-d
 
-[picture](../frames/09-asking/F201-r8-talk-muted-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/09-asking/F201-r8-talk-muted-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Microphone off
 
@@ -13371,7 +13371,7 @@ Caption on the board: Microphone off
 <a id="f202"></a>
 ### F202 — r8-talk-min-d
 
-[picture](../frames/09-asking/F202-r8-talk-min-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F202-r8-talk-min-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Minimised
 
@@ -13508,7 +13508,7 @@ Caption on the board: Talk moves the book, with undo
 <a id="f204"></a>
 ### F204 — r8-talk-conn-p
 
-[picture](../frames/09-asking/F204-r8-talk-conn-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F204-r8-talk-conn-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Connecting
 
@@ -13567,7 +13567,7 @@ Caption on the board: Connecting
 <a id="f205"></a>
 ### F205 — r8-talk-think-p
 
-[picture](../frames/09-asking/F205-r8-talk-think-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F205-r8-talk-think-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Thinking
 
@@ -13624,7 +13624,7 @@ Caption on the board: Thinking
 <a id="f206"></a>
 ### F206 — r8-talk-speak-p
 
-[picture](../frames/09-asking/F206-r8-talk-speak-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F206-r8-talk-speak-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Speaking
 
@@ -13681,7 +13681,7 @@ Caption on the board: Speaking
 <a id="f207"></a>
 ### F207 — r8-talk-muted-p
 
-[picture](../frames/09-asking/F207-r8-talk-muted-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F207-r8-talk-muted-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Microphone off
 
@@ -13739,7 +13739,7 @@ Caption on the board: Microphone off
 <a id="f208"></a>
 ### F208 — r8-talk-min-p
 
-[picture](../frames/09-asking/F208-r8-talk-min-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F208-r8-talk-min-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Minimised
 
@@ -13794,7 +13794,7 @@ Caption on the board: Minimised
 <a id="f209"></a>
 ### F209 — r8-dict-listen-d
 
-[picture](../frames/09-asking/F209-r8-dict-listen-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F209-r8-dict-listen-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Listening
 
@@ -13851,7 +13851,7 @@ Caption on the board: Listening
 <a id="f210"></a>
 ### F210 — r8-dict-write-d
 
-[picture](../frames/09-asking/F210-r8-dict-write-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F210-r8-dict-write-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Writing it down
 
@@ -13908,7 +13908,7 @@ Caption on the board: Writing it down
 <a id="f211"></a>
 ### F211 — r8-dict-none-d
 
-[picture](../frames/09-asking/F211-r8-dict-none-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/09-asking/F211-r8-dict-none-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: No speech heard
 
@@ -13965,7 +13965,7 @@ Caption on the board: No speech heard
 <a id="f212"></a>
 ### F212 — r8-dict-listen-p
 
-[picture](../frames/09-asking/F212-r8-dict-listen-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F212-r8-dict-listen-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Phone
 
@@ -14015,7 +14015,7 @@ Caption on the board: Phone
 <a id="f213"></a>
 ### F213 — m-A-book-play
 
-[picture](../frames/10-audio/F213-m-A-book-play.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel · owner's sample
+[picture](../frames/10-audio/F213-m-A-book-play.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural · owner's sample
 
 Caption on the board: Margin reader
 
@@ -14085,7 +14085,7 @@ Caption on the board: Margin reader
 <a id="f214"></a>
 ### F214 — s-A-book-play
 
-[picture](../frames/10-audio/F214-s-A-book-play.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F214-s-A-book-play.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Spread
 
@@ -14152,7 +14152,7 @@ Caption on the board: Spread
 <a id="f215"></a>
 ### F215 — p-A-book-play
 
-[picture](../frames/10-audio/F215-p-A-book-play.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F215-p-A-book-play.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Phone
 
@@ -14219,7 +14219,7 @@ Caption on the board: Phone
 <a id="f216"></a>
 ### F216 — m-A-dark-play
 
-[picture](../frames/10-audio/F216-m-A-dark-play.png) · desktop 1440x900 · margin reader · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F216-m-A-dark-play.png) · desktop 1440x900 · margin reader · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Margin reader, Dark
 
@@ -14291,7 +14291,7 @@ Caption on the board: Margin reader, Dark
 <a id="f217"></a>
 ### F217 — s-A-dark-play
 
-[picture](../frames/10-audio/F217-s-A-dark-play.png) · desktop 1440x900 · two-page spread · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel · owner's sample
+[picture](../frames/10-audio/F217-s-A-dark-play.png) · desktop 1440x900 · two-page spread · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural · owner's sample
 
 Caption on the board: Spread, Dark
 
@@ -14358,7 +14358,7 @@ Caption on the board: Spread, Dark
 <a id="f218"></a>
 ### F218 — p-A-dark-play
 
-[picture](../frames/10-audio/F218-p-A-dark-play.png) · phone 390x844 · phone · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F218-p-A-dark-play.png) · phone 390x844 · phone · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Phone, Dark
 
@@ -14425,7 +14425,7 @@ Caption on the board: Phone, Dark
 <a id="f219"></a>
 ### F219 — m-A-book-load-0
 
-[picture](../frames/10-audio/F219-m-A-book-load-0.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F219-m-A-book-load-0.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Loading
 
@@ -14494,7 +14494,7 @@ Caption on the board: Loading
 <a id="f220"></a>
 ### F220 — m-A-book-pause-42
 
-[picture](../frames/10-audio/F220-m-A-book-pause-42.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F220-m-A-book-pause-42.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Paused
 
@@ -14562,7 +14562,7 @@ Caption on the board: Paused
 <a id="f221"></a>
 ### F221 — s-A-book-load-0
 
-[picture](../frames/10-audio/F221-s-A-book-load-0.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel · owner's sample
+[picture](../frames/10-audio/F221-s-A-book-load-0.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural · owner's sample
 
 Caption on the board: Spread, loading
 
@@ -14627,7 +14627,7 @@ Caption on the board: Spread, loading
 <a id="f222"></a>
 ### F222 — s-A-book-pause-50
 
-[picture](../frames/10-audio/F222-s-A-book-pause-50.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F222-s-A-book-pause-50.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Spread, paused
 
@@ -14755,7 +14755,7 @@ Caption on the board: Phone, loading
 <a id="f224"></a>
 ### F224 — p-A-book-pause-45
 
-[picture](../frames/10-audio/F224-p-A-book-pause-45.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F224-p-A-book-pause-45.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Phone, paused
 
@@ -14819,7 +14819,7 @@ Caption on the board: Phone, paused
 <a id="f225"></a>
 ### F225 — p-A-book-play-8
 
-[picture](../frames/10-audio/F225-p-A-book-play-8.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S5 audio · judged in S5 · compare: pixel · owner's sample
+[picture](../frames/10-audio/F225-p-A-book-play-8.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S5 audio · judged in S5 · compare: structural · owner's sample
 
 Caption on the board: 0:08
 
@@ -14982,7 +14982,7 @@ Caption on the board: 0:55
 <a id="f228"></a>
 ### F228 — m-A-book-play-x1.25-v1
 
-[picture](../frames/10-audio/F228-m-A-book-play-x1.25-v1.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F228-m-A-book-play-x1.25-v1.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Rises from the ribbon
 
@@ -15044,7 +15044,7 @@ Caption on the board: Rises from the ribbon
 <a id="f229"></a>
 ### F229 — s-A-book-play-v1
 
-[picture](../frames/10-audio/F229-s-A-book-play-v1.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel · owner's sample
+[picture](../frames/10-audio/F229-s-A-book-play-v1.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural · owner's sample
 
 Caption on the board: Spread
 
@@ -15103,7 +15103,7 @@ Caption on the board: Spread
 <a id="f230"></a>
 ### F230 — m-A-dark-play-x1.5-v1
 
-[picture](../frames/10-audio/F230-m-A-dark-play-x1.5-v1.png) · desktop 1440x900 · margin reader · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F230-m-A-dark-play-x1.5-v1.png) · desktop 1440x900 · margin reader · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Dark, 1.5×
 
@@ -15407,7 +15407,7 @@ Caption on the board: The text follows the voice
 <a id="f235"></a>
 ### F235 — end-m-book-rest
 
-[picture](../frames/10-audio/F235-end-m-book-rest.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **new** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F235-end-m-book-rest.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **new** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Chapter end: a short rest
 
@@ -15665,7 +15665,7 @@ Caption on the board: The leaf turns
 <a id="f239"></a>
 ### F239 — end-s-book-after
 
-[picture](../frames/10-audio/F239-end-s-book-after.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F239-end-s-book-after.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Next spread
 
@@ -16099,7 +16099,7 @@ Caption on the board: Chapter end
 <a id="f246"></a>
 ### F246 — end-p-book-title
 
-[picture](../frames/10-audio/F246-end-p-book-title.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F246-end-p-book-title.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Next chapter
 
@@ -16227,7 +16227,7 @@ Caption on the board: End of the book
 <a id="f248"></a>
 ### F248 — n8-s-guest
 
-[picture](../frames/10-audio/F248-n8-s-guest.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F248-n8-s-guest.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: 5 minutes a day
 
@@ -16289,7 +16289,7 @@ Caption on the board: 5 minutes a day
 <a id="f249"></a>
 ### F249 — n8-p-guest
 
-[picture](../frames/10-audio/F249-n8-p-guest.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F249-n8-p-guest.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Phone
 
@@ -16501,7 +16501,7 @@ Caption on the board: Phone
 <a id="f252"></a>
 ### F252 — ai-fail-sp
 
-[picture](../frames/11-wrong/F252-ai-fail-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F252-ai-fail-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Could not be loaded
 
@@ -16690,7 +16690,7 @@ Caption on the board: Interrupted, phone
 <a id="f255"></a>
 ### F255 — ai-save-sp
 
-[picture](../frames/11-wrong/F255-ai-save-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F255-ai-save-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Kept on this device only
 
@@ -16757,7 +16757,7 @@ Caption on the board: Kept on this device only
 <a id="f256"></a>
 ### F256 — r8-chat-fail-d
 
-[picture](../frames/11-wrong/F256-r8-chat-fail-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F256-r8-chat-fail-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Chat could not answer
 
@@ -16898,7 +16898,7 @@ Caption on the board: Chat busy, phone
 <a id="f258"></a>
 ### F258 — r8-talk-lost-d
 
-[picture](../frames/11-wrong/F258-r8-talk-lost-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F258-r8-talk-lost-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Connection lost: reconnect
 
@@ -16973,7 +16973,7 @@ Caption on the board: Connection lost: reconnect
 <a id="f259"></a>
 ### F259 — r8-talk-mic-d
 
-[picture](../frames/11-wrong/F259-r8-talk-mic-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F259-r8-talk-mic-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Microphone blocked
 
@@ -17045,7 +17045,7 @@ Caption on the board: Microphone blocked
 <a id="f260"></a>
 ### F260 — r8-talk-lost-p
 
-[picture](../frames/11-wrong/F260-r8-talk-lost-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F260-r8-talk-lost-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Phone
 
@@ -17114,7 +17114,7 @@ Caption on the board: Phone
 <a id="f261"></a>
 ### F261 — r8-talk-mic-p
 
-[picture](../frames/11-wrong/F261-r8-talk-mic-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/11-wrong/F261-r8-talk-mic-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Phone, microphone
 
@@ -17176,7 +17176,7 @@ Caption on the board: Phone, microphone
 <a id="f262"></a>
 ### F262 — n8-s-limit
 
-[picture](../frames/11-wrong/F262-n8-s-limit.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/11-wrong/F262-n8-s-limit.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Daily limit reached
 
@@ -17241,7 +17241,7 @@ Caption on the board: Daily limit reached
 <a id="f263"></a>
 ### F263 — n8-s-changed
 
-[picture](../frames/11-wrong/F263-n8-s-changed.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/11-wrong/F263-n8-s-changed.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Passage changed
 
@@ -17304,7 +17304,7 @@ Caption on the board: Passage changed
 <a id="f264"></a>
 ### F264 — n8-s-nostart
 
-[picture](../frames/11-wrong/F264-n8-s-nostart.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/11-wrong/F264-n8-s-nostart.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Could not start
 
@@ -17368,7 +17368,7 @@ Caption on the board: Could not start
 <a id="f265"></a>
 ### F265 — n8-m-stalled
 
-[picture](../frames/11-wrong/F265-n8-m-stalled.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel · owner's sample
+[picture](../frames/11-wrong/F265-n8-m-stalled.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural · owner's sample
 
 Caption on the board: Stopped loading
 
@@ -17496,7 +17496,7 @@ Caption on the board: No audio for this chapter
 <a id="f267"></a>
 ### F267 — n8-p-uned
 
-[picture](../frames/11-wrong/F267-n8-p-uned.png) · phone 390x844 · phone · theme Book · edition modern-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/11-wrong/F267-n8-p-uned.png) · phone 390x844 · phone · theme Book · edition modern-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: No audio for this edition
 
@@ -17561,7 +17561,7 @@ Caption on the board: No audio for this edition
 <a id="f268"></a>
 ### F268 — ai-off-sp
 
-[picture](../frames/11-wrong/F268-ai-off-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F268-ai-off-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Explain needs a connection
 
@@ -17627,7 +17627,7 @@ Caption on the board: Explain needs a connection
 <a id="f269"></a>
 ### F269 — r8-off-chat-p
 
-[picture](../frames/11-wrong/F269-r8-off-chat-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F269-r8-off-chat-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Chat
 
@@ -17680,7 +17680,7 @@ Caption on the board: Chat
 <a id="f270"></a>
 ### F270 — n8-p-offline
 
-[picture](../frames/11-wrong/F270-n8-p-offline.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/11-wrong/F270-n8-p-offline.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Audio
 
@@ -17742,7 +17742,7 @@ Caption on the board: Audio
 <a id="f271"></a>
 ### F271 — e-offline
 
-[picture](../frames/11-wrong/F271-e-offline.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel · owner's sample
+[picture](../frames/11-wrong/F271-e-offline.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural · owner's sample
 
 Caption on the board: Offline
 
@@ -17863,7 +17863,7 @@ Caption on the board: Text on its way
 <a id="f273"></a>
 ### F273 — err-ed-sp
 
-[picture](../frames/11-wrong/F273-err-ed-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/11-wrong/F273-err-ed-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Edition unavailable
 
@@ -17968,7 +17968,7 @@ Caption on the board: Chapter unavailable, phone
 <a id="f275"></a>
 ### F275 — lim-guest-sp
 
-[picture](../frames/12-limits/F275-lim-guest-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F275-lim-guest-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: The eleventh question
 
@@ -18153,7 +18153,7 @@ Caption on the board: Phone
 <a id="f278"></a>
 ### F278 — r8-lim-guest-d
 
-[picture](../frames/12-limits/F278-r8-lim-guest-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F278-r8-lim-guest-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: In chat
 
@@ -18228,7 +18228,7 @@ Caption on the board: In chat
 <a id="f279"></a>
 ### F279 — r8-talk-guest-d
 
-[picture](../frames/12-limits/F279-r8-talk-guest-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F279-r8-talk-guest-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Talk: two minutes
 
@@ -18298,7 +18298,7 @@ Caption on the board: Talk: two minutes
 <a id="f280"></a>
 ### F280 — r8-talk-guest-p
 
-[picture](../frames/12-limits/F280-r8-talk-guest-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F280-r8-talk-guest-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Talk, phone
 
@@ -18358,7 +18358,7 @@ Caption on the board: Talk, phone
 <a id="f281"></a>
 ### F281 — lim-low-sp
 
-[picture](../frames/12-limits/F281-lim-low-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F281-lim-low-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Running low
 
@@ -18432,7 +18432,7 @@ Caption on the board: Running low
 <a id="f282"></a>
 ### F282 — lim-out-mr
 
-[picture](../frames/12-limits/F282-lim-out-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/12-limits/F282-lim-out-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Used up: top up $5 or $10
 
@@ -18558,7 +18558,7 @@ Caption on the board: Phone
 <a id="f284"></a>
 ### F284 — r8-lim-low-d
 
-[picture](../frames/12-limits/F284-r8-lim-low-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F284-r8-lim-low-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: In chat
 
@@ -18630,7 +18630,7 @@ Caption on the board: In chat
 <a id="f285"></a>
 ### F285 — r8-lim-out-d
 
-[picture](../frames/12-limits/F285-r8-lim-out-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F285-r8-lim-out-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Used up, chat
 
@@ -18845,7 +18845,7 @@ Caption on the board: John 3
 <a id="f288"></a>
 ### F288 — bib-sp2
 
-[picture](../frames/13-bible/F288-bib-sp2.png) · desktop 1440x900 · two-page spread · theme Book · edition bsb-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/13-bible/F288-bib-sp2.png) · desktop 1440x900 · two-page spread · theme Book · edition bsb-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Verses running on
 
@@ -19016,7 +19016,7 @@ Caption on the board: Psalm 23 as poetry
 <a id="f290"></a>
 ### F290 — bib-between-sp
 
-[picture](../frames/13-bible/F290-bib-between-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition bsb-en · **new** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/13-bible/F290-bib-between-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition bsb-en · **new** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Malachi ends; Matthew begins
 
@@ -19156,7 +19156,7 @@ Caption on the board: Margin reader
 <a id="f292"></a>
 ### F292 — bib-ps-p
 
-[picture](../frames/13-bible/F292-bib-ps-p.png) · phone 390x844 · phone · theme Book · edition bsb-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/13-bible/F292-bib-ps-p.png) · phone 390x844 · phone · theme Book · edition bsb-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Psalm 23, phone
 
@@ -19227,7 +19227,7 @@ Caption on the board: Psalm 23, phone
 <a id="f293"></a>
 ### F293 — r8-bib-missing-d
 
-[picture](../frames/13-bible/F293-r8-bib-missing-d.png) · desktop 1440x900 · two-page spread · theme Book · edition webc-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/13-bible/F293-r8-bib-missing-d.png) · desktop 1440x900 · two-page spread · theme Book · edition webc-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Tobit: only some translations
 
@@ -19295,7 +19295,7 @@ Caption on the board: Tobit: only some translations
 <a id="f294"></a>
 ### F294 — r8-bib-missing-p
 
-[picture](../frames/13-bible/F294-r8-bib-missing-p.png) · phone 390x844 · phone · theme Book · edition webc-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/13-bible/F294-r8-bib-missing-p.png) · phone 390x844 · phone · theme Book · edition webc-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Phone
 
@@ -19363,7 +19363,7 @@ Caption on the board: Phone
 <a id="f295"></a>
 ### F295 — r8-ed-open-d
 
-[picture](../frames/14-edition/F295-r8-ed-open-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/14-edition/F295-r8-ed-open-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: The edition control
 
@@ -19436,7 +19436,7 @@ Caption on the board: The edition control
 <a id="f296"></a>
 ### F296 — ed-after-sp
 
-[picture](../frames/14-edition/F296-ed-after-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition modern-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel · owner's sample
+[picture](../frames/14-edition/F296-ed-after-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition modern-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural · owner's sample
 
 Caption on the board: Same paragraph; the note says where it was made
 
@@ -19757,7 +19757,7 @@ Caption on the board: Ready
 <a id="f301"></a>
 ### F301 — end-sp
 
-[picture](../frames/15-end/F301-end-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/15-end/F301-end-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: Spread
 
@@ -19975,7 +19975,7 @@ Caption on the board: Phone
 <a id="f304"></a>
 ### F304 — a11y-focus-sp
 
-[picture](../frames/16-access/F304-a11y-focus-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/16-access/F304-a11y-focus-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Focus ring and name on t
 
@@ -20146,7 +20146,7 @@ Caption on the board: Largest text: long words break
 <a id="f307"></a>
 ### F307 — a11y-small-p
 
-[picture](../frames/16-access/F307-a11y-small-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/16-access/F307-a11y-small-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Smallest text
 
@@ -20581,7 +20581,7 @@ Caption on the board: Phone
 <a id="f315"></a>
 ### F315 — r8-empty-chat-d
 
-[picture](../frames/17-empty/F315-r8-empty-chat-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/17-empty/F315-r8-empty-chat-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: No conversations yet
 
@@ -20646,7 +20646,7 @@ Caption on the board: No conversations yet
 <a id="f316"></a>
 ### F316 — th-book
 
-[picture](../frames/18-themes/F316-th-book.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/18-themes/F316-th-book.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: Book
 
@@ -20705,7 +20705,7 @@ Caption on the board: Book
 <a id="f317"></a>
 ### F317 — th-light
 
-[picture](../frames/18-themes/F317-th-light.png) · desktop 1440x900 · two-page spread · theme Light · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/18-themes/F317-th-light.png) · desktop 1440x900 · two-page spread · theme Light · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: Light
 
@@ -20764,7 +20764,7 @@ Caption on the board: Light
 <a id="f318"></a>
 ### F318 — th-white
 
-[picture](../frames/18-themes/F318-th-white.png) · desktop 1440x900 · two-page spread · theme White · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/18-themes/F318-th-white.png) · desktop 1440x900 · two-page spread · theme White · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: White
 
@@ -20823,7 +20823,7 @@ Caption on the board: White
 <a id="f319"></a>
 ### F319 — th-dark
 
-[picture](../frames/18-themes/F319-th-dark.png) · desktop 1440x900 · two-page spread · theme Dark · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/18-themes/F319-th-dark.png) · desktop 1440x900 · two-page spread · theme Dark · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: Dark
 
@@ -20882,7 +20882,7 @@ Caption on the board: Dark
 <a id="f320"></a>
 ### F320 — th-eink
 
-[picture](../frames/18-themes/F320-th-eink.png) · desktop 1440x900 · two-page spread · theme e-ink · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/18-themes/F320-th-eink.png) · desktop 1440x900 · two-page spread · theme e-ink · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: e-ink
 
@@ -20941,7 +20941,7 @@ Caption on the board: e-ink
 <a id="f321"></a>
 ### F321 — th-dark-p
 
-[picture](../frames/18-themes/F321-th-dark-p.png) · phone 390x844 · phone · theme Dark · edition original-en · **restyle** · built in S1 core reading · judged in S1 · compare: pixel · owner's sample
+[picture](../frames/18-themes/F321-th-dark-p.png) · phone 390x844 · phone · theme Dark · edition original-en · **restyle** · built in S1 core reading · judged in S1 · compare: structural · owner's sample
 
 Caption on the board: Dark
 
@@ -21044,7 +21044,7 @@ Caption on the board: e-ink
 <a id="f323"></a>
 ### F323 — cmp-c
 
-[picture](../frames/19-compare/F323-cmp-c.png) · desktop 1440x900 · Compare (two editions on one spread) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/19-compare/F323-cmp-c.png) · desktop 1440x900 · Compare (two editions on one spread) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Aligned paragraphs
 
@@ -21108,7 +21108,7 @@ Caption on the board: Aligned paragraphs
 <a id="f324"></a>
 ### F324 — cmp-c-open
 
-[picture](../frames/19-compare/F324-cmp-c-open.png) · desktop 1440x900 · Compare (two editions on one spread) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/19-compare/F324-cmp-c-open.png) · desktop 1440x900 · Compare (two editions on one spread) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Chapter opening
 
@@ -21177,7 +21177,7 @@ Caption on the board: Chapter opening
 <a id="f325"></a>
 ### F325 — cmp-c-next
 
-[picture](../frames/19-compare/F325-cmp-c-next.png) · desktop 1440x900 · Compare (two editions on one spread) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel · owner's sample
+[picture](../frames/19-compare/F325-cmp-c-next.png) · desktop 1440x900 · Compare (two editions on one spread) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural · owner's sample
 
 Caption on the board: Next spread
 
@@ -21323,7 +21323,7 @@ Caption on the board: Not available for two versions
 <a id="f327"></a>
 ### F327 — fr-margin-d
 
-[picture](../frames/20-free/F327-fr-margin-d.png) · desktop 1440x900 · margin reader · theme Book · edition modern-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/20-free/F327-fr-margin-d.png) · desktop 1440x900 · margin reader · theme Book · edition modern-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Original · Modern
 
@@ -21390,7 +21390,7 @@ Caption on the board: Original · Modern
 <a id="f328"></a>
 ### F328 — cmp-c
 
-[picture](../frames/19-compare/F323-cmp-c.png) · desktop 1440x900 · Compare (two editions on one spread) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/19-compare/F323-cmp-c.png) · desktop 1440x900 · Compare (two editions on one spread) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Both: Compare
 
@@ -21457,7 +21457,7 @@ Caption on the board: Both: Compare
 <a id="f329"></a>
 ### F329 — fr-phone
 
-[picture](../frames/20-free/F329-fr-phone.png) · phone 390x844 · phone · theme Book · edition modern-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/20-free/F329-fr-phone.png) · phone 390x844 · phone · theme Book · edition modern-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Phone
 
@@ -21646,7 +21646,7 @@ Caption on the board: A scan: its pages only
 <a id="f332"></a>
 ### F332 — own-tinct
 
-[picture](../frames/20-free/F332-own-tinct.png) · desktop 1440x900 · margin reader · theme Book · edition tinct-text · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/20-free/F332-own-tinct.png) · desktop 1440x900 · margin reader · theme Book · edition tinct-text · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: As a Tinct book
 
@@ -22039,7 +22039,7 @@ Caption on the board: Score · try another quiz
 <a id="f338"></a>
 ### F338 — e-numbered
 
-[picture](../frames/21-edges/F338-e-numbered.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/21-edges/F338-e-numbered.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Numbered only
 
@@ -22171,7 +22171,7 @@ Caption on the board: A long name set whole
 <a id="f340"></a>
 ### F340 — e-argument-p
 
-[picture](../frames/21-edges/F340-e-argument-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/21-edges/F340-e-argument-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Phone
 
@@ -22230,7 +22230,7 @@ Caption on the board: Phone
 <a id="f341"></a>
 ### F341 — e-quote-p
 
-[picture](../frames/21-edges/F341-e-quote-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel · owner's sample
+[picture](../frames/21-edges/F341-e-quote-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural · owner's sample
 
 Caption on the board: A long book title on two lines
 
@@ -22291,7 +22291,7 @@ Caption on the board: A long book title on two lines
 <a id="f342"></a>
 ### F342 — e-part
 
-[picture](../frames/21-edges/F342-e-part.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/21-edges/F342-e-part.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: A part title faces its chapter
 
@@ -22450,7 +22450,7 @@ Caption on the board: Verse keeps its lines
 <a id="f344"></a>
 ### F344 — e-play-p
 
-[picture](../frames/21-edges/F344-e-play-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/21-edges/F344-e-play-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: A play: no initial
 
@@ -22513,7 +22513,7 @@ Caption on the board: A play: no initial
 <a id="f345"></a>
 ### F345 — e-letter-p
 
-[picture](../frames/21-edges/F345-e-letter-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/21-edges/F345-e-letter-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: A letter: address and date first
 
@@ -22636,7 +22636,7 @@ Caption on the board: Six chapters, six initials
 <a id="f347"></a>
 ### F347 — ini-ch1
 
-[picture](../frames/22-own/F347-ini-ch1.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S1 core reading · judged in S1 · compare: pixel · owner's sample
+[picture](../frames/22-own/F347-ini-ch1.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S1 core reading · judged in S1 · compare: structural · owner's sample
 
 Caption on the board: Chapter 1
 
