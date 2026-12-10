@@ -57,7 +57,7 @@ Related files: [`../DESIGN-RULES.md`](../DESIGN-RULES.md) wins over this file. B
 ### M-01 — First opening: the cover lifts and opens in place (spread layouts)
 
 Frames: F001 (the motion), F002 (the landing). Both pictures predate the owner's ruling: `../ERRATA.md`.
-Applies to: desktop wide window in the two-page layout, tablet lying flat. Trigger: the reader opens a book from the library that has no saved place (production decides; the same test that makes M-03 a "return").
+Applies to: desktop wide window in the two-page layout (the default of a reader who never chose one, owner ruling, Anders, 10 Dec 2026), tablet lying flat. Trigger: the reader opens a book from the library that has no saved place (production decides; the same test that makes M-03 a "return").
 Source: `opening-r2`, with the owner's one change (owner ruling 9 Dec 2026, owner round 1, item 11, option A): the library fades into the reader's room more slowly, finishing at `820 ms` instead of `620 ms`, after the board stands upright (`643 ms`) and before it lies open (`1080 ms`). Times are from the motion's first frame. S is when the front board starts to swing: `400 ms` when the reader's landing is laid out and drawn by then; otherwise the moment it is (the closed book holds until then: DESIGN-RULES 15.1a). The swing is the same either way.
 
 | Step | Time (ms) | What moves | From → to | Easing |
@@ -87,7 +87,7 @@ Where it runs: the library draws none of it. At the tap it stops its scene, writ
 ### M-02a — First opening in the margin reader and Compare
 
 Source: M-02, with the owner ruling 10 Dec 2026 on item 11: "No the margin reader should open the margin reader not the two page spread - and show it as two 'pages'", the two pages one under the other.
-Applies to: a desktop window whose layout for the book is the margin reader or Compare (the reader's choice for the book, else the default: the margin reader, two-page on an iPad lying flat).
+Applies to: a desktop window whose layout for the book is the margin reader or Compare (the reader's choice for the book; since the owner ruling of 10 Dec 2026 the default on a desktop window is the two-page spread, M-01, so this applies only to a reader who chose the margin reader or Compare).
 **For now (owner, 10 Dec 2026, on the cover motion below: "not a fan of margin reader.. should more like. the book lands on the table (here imagine a set of papers that are connected at the spine), rests and then the front page turns like a real turn"): the margin reader and Compare take M-01's (c) settle onto the stacked front matter, with no cover motion, while that motion is designed for the owner's approval.** The cover motion first built here was: the same steps and timings as M-02 below, on the title page's sheet instead of the screen: the board is the visible part of the margin reader's first sheet (`x` the sheet's left edge, `y` 56 + 36 px, the sheet's width, down to 14 px above the window's foot); the cover's art stands as large as the board holds at 2 : 3, centred, on the cover's own ground; the board swings off about the sheet's spine, perspective `2400px`; under it the margin reader's room (`--nr-room-margin`) stands for the paper and goes as the phone's paper does, showing the reader's bar and its front matter (DESIGN-RULES 15.2). No two-page spread appears at any moment.
 End state: the reader's bar, the title page's sheet (iii) with the next page's (iv) under it. Interrupt, (c), reduced motion and e-ink: as M-01.
 

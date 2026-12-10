@@ -26775,7 +26775,7 @@
    "layout": "margin reader",
    "theme": "Book",
    "edition": "original-en",
-   "what_it_shows": "Margin reader, chapter 1 top, undimmed. The Appearance sheet hangs from \"Aa\": LAYOUT rows Margin (checked), Two-page, Compare with hints; THEME swatches Book (ringed), Light, White, Dark; TEXT SIZE slider; \"Advanced settings ›\"; \"restore defaults\".",
+   "what_it_shows": "Margin reader, chapter 1 top, undimmed. The Appearance sheet hangs from \"Aa\": LAYOUT rows Two-page, Margin (checked), Compare with hints (Two-page first: owner ruling, Anders, 10 Dec 2026; the rows redrawn from the built reader); THEME swatches Book (ringed), Light, White, Dark; TEXT SIZE slider; \"Advanced settings ›\"; \"restore defaults\".",
    "production": {
     "status": "changed",
     "components": [
@@ -26823,14 +26823,14 @@
      "note": "production spells it \"Layout\""
     },
     {
-     "text": "Flowing text with room for passage cards.",
-     "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint"
-    },
-    {
      "text": "Turn through two facing pages.",
      "status": "production",
      "source": "app/src/i18n/readerCopy.ts:63 sheet.layoutTwoPageHint"
+    },
+    {
+     "text": "Flowing text with room for passage cards.",
+     "status": "production",
+     "source": "app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint"
     },
     {
      "text": "Read compatible versions side by side.",
@@ -26953,7 +26953,7 @@
    "layout": "two-page spread",
    "theme": "Book",
    "edition": "original-en",
-   "what_it_shows": "The same Appearance sheet over the two-page spread with \"Two-page\" checked; the spread is not dimmed.",
+   "what_it_shows": "The same Appearance sheet over the two-page spread with \"Two-page\" first and checked (owner ruling, Anders, 10 Dec 2026; the rows redrawn from the built reader); the spread is not dimmed.",
    "production": {
     "status": "changed",
     "components": [
@@ -26996,14 +26996,14 @@
      "note": "production spells it \"Layout\""
     },
     {
-     "text": "Flowing text with room for passage cards.",
-     "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint"
-    },
-    {
      "text": "Turn through two facing pages.",
      "status": "production",
      "source": "app/src/i18n/readerCopy.ts:63 sheet.layoutTwoPageHint"
+    },
+    {
+     "text": "Flowing text with room for passage cards.",
+     "status": "production",
+     "source": "app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint"
     },
     {
      "text": "Read compatible versions side by side.",
@@ -54044,14 +54044,14 @@
      "note": "production spells it \"Layout\""
     },
     {
-     "text": "Flowing text with room for passage cards.",
-     "status": "production",
-     "source": "app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint"
-    },
-    {
      "text": "Turn through two facing pages.",
      "status": "production",
      "source": "app/src/i18n/readerCopy.ts:63 sheet.layoutTwoPageHint"
+    },
+    {
+     "text": "Flowing text with room for passage cards.",
+     "status": "production",
+     "source": "app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint"
     },
     {
      "text": "Read compatible versions side by side.",
@@ -54169,6 +54169,11 @@
     "steps": "aa"
    },
    "errata": [
+    {
+     "shows": "Aa → Layout rows in the order Margin, Two-page, Compare",
+     "build": "Two-page first, then Margin, then Compare, on the desktop (owner ruling, Anders, 10 Dec 2026: \"also put two page spread as the first option when Aa is opened on desktop\"). F146 and F147 are redrawn in those rows from the built reader",
+     "rule": "rule 4.1"
+    },
     {
      "shows": "No line under the book while a panel, the chat, Talk or catch me up is open",
      "build": "The line under the book stays (\"14% of chapter\" at the fixture's place). Only the audio ribbon takes its place",

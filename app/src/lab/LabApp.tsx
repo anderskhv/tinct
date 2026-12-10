@@ -714,7 +714,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const savedMode = labBookSavedReaderMode(bookId)
     const linked = readerHandoff ? deepLinkViewForPage() : null
     const device = desktopLayoutDevice()
-    const layout = initialDesktopReaderLayout({ bookId, search: linked ? `?view=${linked}` : (search ?? window.location.search), savedMode, device })
+    const layout = initialDesktopReaderLayout({ bookId, search: linked ? `?view=${linked}` : (search ?? window.location.search), savedMode, device, newReader })
     const phoneCompare = initialLabCompareView({ profile: 'phone', stored: readStoredCompareView('phone', bookId), savedMode })
     return handheldMarginFor(device, layout, phoneCompare)
   })
@@ -849,7 +849,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const desktopLayoutSearch = search ?? (typeof window !== 'undefined' ? window.location.search : '')
   const initialDesktopLayout = () => initialDesktopReaderLayout({
     bookId: desktopLayoutBookId, search: deepLinkDesktopView ? `?view=${deepLinkDesktopView}` : desktopLayoutSearch, kind: userBook?.kind, hex: userBook?.hex,
-    savedMode: labBookSavedReaderMode(desktopLayoutBookId),
+    savedMode: labBookSavedReaderMode(desktopLayoutBookId), newReader,
   })
   const [desktopCompareActive, setDesktopCompareActive] = useState(() => sharedReader ? initialDesktopLayout() === 'compare' : deepLinkDesktopView ? deepLinkDesktopView === 'compare' : initialCompareView('desktop'))
   const [privateDesktopClassic, setPrivateDesktopClassic] = useState(() => sharedReader ? initialDesktopLayout() === 'two-page' : new URLSearchParams(desktopLayoutSearch).get('view') === 'two-page')
@@ -858,10 +858,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!sharedReader || desktopLayoutBookRef.current === desktopLayoutBookId) return
     desktopLayoutBookRef.current = desktopLayoutBookId
     // An in-page book switch must derive that book's layout, never inherit the outgoing one.
-    const layout = initialDesktopReaderLayout({ bookId: desktopLayoutBookId, kind: userBook?.kind, hex: userBook?.hex, savedMode: labBookSavedReaderMode(desktopLayoutBookId) })
+    const layout = initialDesktopReaderLayout({ bookId: desktopLayoutBookId, kind: userBook?.kind, hex: userBook?.hex, savedMode: labBookSavedReaderMode(desktopLayoutBookId), newReader })
     setDesktopCompareActive(layout === 'compare')
     setPrivateDesktopClassic(layout === 'two-page')
-  }, [desktopLayoutBookId, sharedReader, userBook?.hex, userBook?.kind])
+  }, [desktopLayoutBookId, newReader, sharedReader, userBook?.hex, userBook?.kind])
   const desktopLayoutNow: DesktopReaderLayout = desktopCompareActive ? 'compare' : privateDesktopClassic ? 'two-page' : 'margin'
   // The layout this device reads the book in now: the reader's choice for the
   // book, else the device's default (an iPad turned sideways reads Two-page,
@@ -872,7 +872,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!sharedReader) return { layout: desktopLayoutNow, chosen: true }
     const search = deepLinkDesktopView ? `?view=${deepLinkDesktopView}` : (typeof window !== 'undefined' ? window.location.search : '')
     const chosen = chosenDesktopReaderLayout({ bookId: desktopLayoutBookId, search, kind: userBook?.kind, hex: userBook?.hex, savedMode: labBookSavedReaderMode(desktopLayoutBookId) })
-    return chosen ? { layout: chosen, chosen: true } : { layout: defaultDesktopReaderLayout(device), chosen: false }
+    return chosen ? { layout: chosen, chosen: true } : { layout: defaultDesktopReaderLayout(device, { kind: userBook?.kind, newReader }), chosen: false }
   }
   useEffect(() => {
     if (deepLinkDesktopView) storeCompareView('desktop', compareViewBookId, deepLinkDesktopView === 'compare')

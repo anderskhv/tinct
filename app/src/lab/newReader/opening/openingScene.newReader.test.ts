@@ -116,12 +116,17 @@ describe('one geometry for the closed book, the still frame and the landing', ()
   })
 
   it('guesses the layout the reader opens the book in, as labDesktopLayout.ts decides it', () => {
+    // Owner ruling, Anders, 10 Dec 2026: a reader who never chose opens a library book in the spread.
+    expect(openingDesktopLayout(null, '')).toBe('two-page')
+    expect(openingDesktopLayout('two-page', '')).toBe('two-page')
+    expect(openingDesktopLayout('margin', '')).toBe('margin')
+    expect(openingDesktopLayout('compare', '')).toBe('compare')
+    expect(openingDesktopLayout('margin', '?view=two-page')).toBe('two-page')
+    expect(openingDesktopLayout('nonsense', '?view=nonsense')).toBe('two-page')
+    // The older Compare toggle is a choice too (labDesktopLayout.ts chosenDesktopReaderLayout); a stored layout wins over it.
     expect(openingDesktopLayout(null, '', false)).toBe('margin')
-    expect(openingDesktopLayout(null, '', true)).toBe('two-page')
+    expect(openingDesktopLayout(null, '', true)).toBe('compare')
     expect(openingDesktopLayout('two-page', '', false)).toBe('two-page')
-    expect(openingDesktopLayout('compare', '', true)).toBe('compare')
-    expect(openingDesktopLayout('margin', '?view=two-page', false)).toBe('two-page')
-    expect(openingDesktopLayout('nonsense', '?view=nonsense', false)).toBe('margin')
   })
 })
 

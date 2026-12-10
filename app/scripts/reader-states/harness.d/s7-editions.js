@@ -113,6 +113,14 @@
       var url = new URL(window.location.href)
       url.searchParams.set('userBook', hex)
       history.replaceState(history.state, '', url.pathname + '?' + url.searchParams.toString() + url.hash)
+      // `layoutChoice` (harness.js, STATE-PAGE.md § 3): the reader names an own book `userbook-<hex>`, so a stored
+      // layout is kept under that name.
+      var choice = url.searchParams.get('layoutChoice')
+      if (choice === 'margin' || choice === 'two-page' || choice === 'compare') {
+        var layouts = {}
+        layouts['userbook-' + hex] = choice
+        window.localStorage.setItem('tinct:reader-desktop-layout', JSON.stringify(layouts))
+      }
     } catch (e) { /* the address stays */ }
     var pages = own.pages || 24
     var record = { key: 'pdf:' + hex, kind: 'pdf', owner: OWNER, name: ownName + '.pdf', title: own.title, author: own.author || '', pages: pages, cloudId: OWN_FILE_ID }
@@ -123,7 +131,10 @@
           paragraphs: text.paragraphs, kinds: [], links: [], figures: [], pages: text.paragraphs.map(function (_, i) { return 1 + Math.floor(i / 2) }) }] }
       record.layout = { default: 'text' }
       record.scan = { v: 1, pages: pages, textPages: pages, layout: { default: 'text' } }
-      window.localStorage.setItem('tinct-addbook:edition:' + hex, JSON.stringify(F.edition === 'pages' ? 'pages' : 'text'))
+      // `ownEdition=untold` (STATE-PAGE.md § 3): a reader who never chose the PDF's edition on this device.
+      var untold = false
+      try { untold = new URL(window.location.href).searchParams.get('ownEdition') === 'untold' } catch (e) { untold = false }
+      if (!untold) window.localStorage.setItem('tinct-addbook:edition:' + hex, JSON.stringify(F.edition === 'pages' ? 'pages' : 'text'))
     } else if (own.scan) {
       record.layout = { default: 'pages-only' }
       record.scan = { v: 1, pages: pages, textPages: 0, layout: { default: 'pages-only' }, nav: 'pages', entries: [] }

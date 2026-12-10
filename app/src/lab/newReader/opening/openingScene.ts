@@ -312,15 +312,19 @@ export type OpeningDesktopLayout = 'two-page' | 'margin' | 'compare'
 /**
  * The layout the reader will open this book in on a desktop window, as the reader decides it (labDesktopLayout.ts
  * `initialDesktopReaderLayout`), from what the head of the page can read without the app: a `view=` link, the book's
- * stored layout, else the default (two-page on an iPad lying flat, the margin reader everywhere else). A guess the
- * reader does not confirm ends the motion in (c), never on the wrong layout.
+ * stored layout, an older stored Compare toggle (on: Compare, off: the margin reader), else the default. The default is
+ * the two-page spread on a desktop window and on an iPad lying flat (owner ruling, Anders, 10 Dec 2026: "make the
+ * standard desktop mode two page spread"). Only library books are handed an opening (the library's shelf), so an own
+ * PDF's default, the margin reader, never arises here. A guess the reader does not confirm ends the motion in (c),
+ * never on the wrong layout.
  */
-export function openingDesktopLayout(stored: unknown, search: string, ipadLandscape: boolean): OpeningDesktopLayout {
+export function openingDesktopLayout(stored: unknown, search: string, olderCompare: unknown = null): OpeningDesktopLayout {
   const known = (value: unknown): value is OpeningDesktopLayout => value === 'two-page' || value === 'margin' || value === 'compare'
   const linked = new URLSearchParams(search).get('view')
   if (known(linked)) return linked
   if (known(stored)) return stored
-  return ipadLandscape ? 'two-page' : 'margin'
+  if (typeof olderCompare === 'boolean') return olderCompare ? 'compare' : 'margin'
+  return 'two-page'
 }
 
 /**

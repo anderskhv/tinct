@@ -254,13 +254,15 @@ The wait page offers "read the original meanwhile" after production's 30 seconds
 
 ### Address overrides
 
-Three optional address parameters change a fixture for whole-set runs (`COMPARE.md` § 9). They are read by the harness only.
+Five optional address parameters change a fixture for whole-set runs (`COMPARE.md` § 9) or a check. They are read by the harness only.
 
 | Parameter | Effect |
 |---|---|
 | `theme=book\|light\|white\|dark` | Replaces the fixture's `theme` |
 | `eink=1` | Sets `state.eink` to `true` |
 | `textSize=smallest\|largest` | Replaces `state.prefs.fontSize` with the smallest or largest size the Aa panel offers, and marks it as chosen by the reader (`fontSizeExplicit`, `app/src/lab/labPrefs.ts:106-125`) |
+| `layoutChoice=none\|margin\|two-page\|compare` | Desktop fixtures (spread, margin, compare) only: the address carries no `view=`, so the reader decides the layout. `none` stores no layout (a reader who never chose); the others store that layout for the book (`tinct:reader-desktop-layout`, `app/src/lab/labDesktopLayout.ts`; an own book under `userbook-<hex>`). Used by `app/scripts/check-new-reader-default-layouts.mjs` |
+| `ownEdition=untold` | A reader's own PDF with a Tinct text (`own:symposium`): no edition choice is stored on the device (`tinct-addbook:edition:<hex>`), so the PDF opens as production opens an unchosen PDF on the desktop: its original pages (`app/src/lab/userBook/pdfEditions.ts`). Used by the same check |
 
 Example: `/reader?theme=dark&state=F113`.
 
