@@ -38,4 +38,4 @@ The plan the original request asked for: Mortimer Adler's ten-year reading plan 
 
 ## Rebuilding the mock-up
 
-`node lists-mock.cjs <outdir>` writes the canon-list screenshots; `node plan-mock.cjs <outdir>` writes the plan screenshots. Both need network access to tinct.app. `python3 make-plan.py` rebuilds `plan.json` from the LibriVox year pages (paths at the top of the script).
+`node lists-mock.cjs <outdir>` writes the canon-list screenshots; `node plan-mock.cjs <outdir>` writes the plan screenshots. Both need network access to tinct.app. `python3 make-plan.py <dir of year pages> <titles.json>` rebuilds `plan.json` from the LibriVox year pages (raw wiki text saved as yOne.txt … yTen.txt) and the live library titles.
