@@ -4606,7 +4606,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrSpreadSettled = !!nr && desktopSpread && !desktopCompareActive && !initialResolving && !nrLoadingChapter && settleIndex === null
     && readingPages.length > 0 && desktopMeasuredKey === desktopLayoutKey && nativeMeasuredContent === readerParagraphs && !book.chaptersProvisional
   // Not while a landing on the chapter's last page is still to be made (a retreat): the landing sets the pairing.
-  if (nrSpreadSettled && !openAtEnd && chapterLandingRef.current !== 'end') {
+  const nrPairingDecided = nrSpreadSettled && !openAtEnd && chapterLandingRef.current !== 'end'
+  if (nrPairingDecided) {
     // Kept as "the left-hand pages are the odd page indexes": the same as "the first page stands on the right", and for a
     // facing opening's chapter the parity of the page its spreads begin at.
     if (nrFacingFirstLeft != null) nrSides.right.set(book.chapterNumber, nrFacingFirstLeft % 2 === 1)
@@ -9186,7 +9187,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrSpreadFolio = (() => {
     if (!nr || !desktopSpread || desktopCompareActive || book.chaptersProvisional || phoneWordsPerPage == null) return null
     const chain = nrFolioChainRef.current ??= nr.nrFolioChain()
-    const pagesSettled = nrSpreadSettled
+    // Settled and paired: while a landing on the chapter's last page is still to be made, the chapter's side is not yet
+    // known (the landing sets it), and a first folio noted then would keep the wrong parity for the visit (F4: chapter
+    // 41 of 20 pages, turned back into from 42, kept 336 for a first page that the landing put on the right).
+    const pagesSettled = nrPairingDecided
     // Read on from a facing opening, the page holding the next word stands on the left-hand page after the opening's.
     const offset = nrFacingFirstLeft != null ? 1 - nrFacingFirstLeft : 0
     const key = nrFolioKey ?? `${book.bookId || 'bible'}|${capacityKey}|${phoneWordsPerPage}|${bookWordCount ?? ''}|${book.chapters.length}`
