@@ -78,8 +78,8 @@ describe('lab cover art assets', () => {
       expect(book.blurb.length).toBeLessThan(200)
     }
     expect(PRE_READER_CATALOGUE.booksById.get('odyssey')?.blurb).toBe('A long way home, by way of every sea-monster between.')
-    expect(labCoverArt('odyssey')?.srcSet).toBe(`/covers/v2/odyssey.webp?v=${COVER_ART_TAG} 540w, /covers/v2/odyssey%402x.webp?v=${COVER_ART_TAG} 1080w`)
-    expect(labCoverArt('bible')?.srcSet).toBe(`/covers/v2/bible.webp?v=${COVER_ART_TAG} 540w, /covers/v2/bible%402x.webp?v=${COVER_ART_TAG} 1080w`)
+    expect(labCoverArt('odyssey')?.srcSet).toBe(`/covers/v2/odyssey.webp?v=${COVER_ART_TAG} 540w, /covers/v2/odyssey@2x.webp?v=${COVER_ART_TAG} 1080w`)
+    expect(labCoverArt('bible')?.srcSet).toBe(`/covers/v2/bible.webp?v=${COVER_ART_TAG} 540w, /covers/v2/bible@2x.webp?v=${COVER_ART_TAG} 1080w`)
     expect(labCoverArt('lords-of-the-cosmos')?.srcSet).toBe(`/covers/v2/lords-of-the-cosmos.webp?v=${COVER_ART_TAG} 1x`)
     expect(labCoverArt('emma')).toBeNull()
   })

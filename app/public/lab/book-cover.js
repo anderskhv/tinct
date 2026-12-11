@@ -21,14 +21,9 @@
 export const COVER_ART_TAG = '20261201';
 /** The catalogue cover's width in px, and its @2x copy's (2:3, so 540×810 and 1080×1620). */
 export const COVER_ART_WIDTHS = Object.freeze({ oneX: 540, twoX: 1080 });
-/**
- * A Tinct book's catalogue cover URL: /covers/v2/<id>.webp (540 px), or with `twoX` its @2x copy (1080 px). The @2x
- * file is asked for as `%402x`, the address the static assets answer it at: `@2x` was redirected there first (a
- * round trip), and the Worker's cover cache rule matches the address it is served at (src/worker/lib/staticCache.ts).
- */
-export const COVER_ART_TWO_X = '%402x';
+/** A Tinct book's catalogue cover URL: /covers/v2/<id>.webp (540 px), or with `twoX` its @2x copy (1080 px). */
 export function coverArtSrc(bookId, { twoX = false } = {}) {
-  return `/covers/v2/${bookId}${twoX ? COVER_ART_TWO_X : ''}.webp?v=${COVER_ART_TAG}`;
+  return `/covers/v2/${bookId}${twoX ? '@2x' : ''}.webp?v=${COVER_ART_TAG}`;
 }
 
 /**

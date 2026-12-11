@@ -21,8 +21,8 @@
  *   that. An untagged fixed-name module keeps the binding's revalidation.
  * - Cover paintings and scene images change rarely; a day, then a week of
  *   stale-while-revalidate. The 2× covers (`name@2x.webp`, the picture the
- *   book opening draws) included, at the address the assets serve them at
- *   (`name%402x.webp`, which book-cover.js asks for) as well.
+ *   book opening draws) included, at the address the static assets redirect
+ *   `@` to and serve them at (`name%402x.webp`) as well.
  * - Avatar crops (`/lab/library_2/assets/avatars/<name>-<hash>.webp`,
  *   scripts/build-avatar-crops.mjs) carry their content hash in the name: a
  *   year, immutable, like the bundles.
@@ -56,7 +56,7 @@ const CONTENT_TAG = /^[0-9a-f]{10}$/
 // The fonts' stylesheet, tagged by the build with its content hash (scripts/stamp-font-css-tag.cjs), and the font files.
 const FONT_CSS = '/fonts/tinct-fonts.css'
 const FONT_FILE = /^\/fonts\/[0-9a-f]{8}-[\w-]+\.woff2$/
-// `@` as the browser sends it (`name@2x.webp`) or as the static assets serve it (`name%402x.webp`, book-cover.js).
+// `@` as the browser sends it (`name@2x.webp`) or as the static assets redirect it and serve it (`name%402x.webp`).
 const IMAGE_DIRS = [/^\/covers\/(?:[\w\-./@]|%40)+\.(?:webp|jpe?g|png|avif|svg)$/, /^\/lab\/library_2\/(?:assets|shelf-study)\/(?:[\w\-./@]|%40)+\.(?:webp|jpe?g|png|avif|svg)$/]
 
 export function staticCacheControl(url: URL, status: number, contentType: string | null): string | null {
