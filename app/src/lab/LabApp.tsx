@@ -5937,8 +5937,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         if (read && read.exact > nativeExactPagesRef.current) applyNativePages(read.pages, read.paragraphs, true, read.shellHeight, read.exact)
       }
       const now = performance.now()
+      // With the paginator's reader the turn waits from the moment it was asked, also while the reader has nothing to
+      // give (its rest was restarted): the full map, or the next closed page, ends the wait.
       const waiting = needed > nativeExactPagesRef.current && (progress
-        ? (!!progress() && now - (headFirstHoldSinceRef.current || now) < LAB_HEAD_FIRST_HOLD_MS)
+        ? now - (headFirstHoldSinceRef.current || now) < LAB_HEAD_FIRST_HOLD_MS
         : headFirstPending(nativeHeadOnlyRef.current))
       if (waiting) {
         if (!headFirstHoldSinceRef.current) headFirstHoldSinceRef.current = now
