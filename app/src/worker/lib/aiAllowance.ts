@@ -93,9 +93,15 @@ export interface AllowanceProfile {
    */
   premium_grant?: string | null
   premium_granted_at?: string | null
+  /**
+   * Premium by referral (11 Dec 2026): until this time, after the trial.
+   * Set only by public.claim_referral (app/supabase/migrations/20261211_referrals.sql);
+   * absent before that migration has run.
+   */
+  referral_premium_until?: string | null
 }
 
-export type PeriodKind = 'subscription' | 'grant' | 'trial' | 'standard'
+export type PeriodKind = 'subscription' | 'grant' | 'trial' | 'referral' | 'standard'
 
 export interface AllowancePeriod {
   kind: PeriodKind
@@ -167,17 +173,26 @@ export function hasLifetimeGrant(profile: { premium_grant?: unknown; premium_gra
  *    so its billing period and its Stripe controls stay as they are.
  *  - 'grant': Premium for life by grant (hasLifetimeGrant).
  *  - 'trial': the 30-day trial and its extension (trialEndsAt).
+ *  - 'referral': months from an invite link (referralPremiumEndsAt); they
+ *    start when the trial ends (public.claim_referral), so the trial comes first.
  *  - null: a standard account.
  * Every entitlement check (hasPremiumAccess, premiumTier, billingPeriod) goes
  * through here, so a grant gives exactly what Premium gives.
  */
-export type PremiumSource = 'subscription' | 'grant' | 'trial' | null
+export type PremiumSource = 'subscription' | 'grant' | 'trial' | 'referral' | null
 
 export function premiumSource(profile: AllowanceProfile, now: Date): PremiumSource {
   if (isSubscribed(profile, now)) return 'subscription'
   if (hasLifetimeGrant(profile)) return 'grant'
   const end = trialEndsAt(profile, now)
-  return end && now.getTime() < end.getTime() ? 'trial' : null
+  if (end && now.getTime() < end.getTime()) return 'trial'
+  const referralEnd = referralPremiumEndsAt(profile)
+  return referralEnd && now.getTime() < referralEnd.getTime() ? 'referral' : null
+}
+
+/** When Premium by referral ends (null: none). Not a subscription: Stripe and the conversion events never see it. */
+export function referralPremiumEndsAt(profile: Pick<AllowanceProfile, 'referral_premium_until'>): Date | null {
+  return validDate(profile.referral_premium_until)
 }
 
 /**
@@ -237,17 +252,22 @@ export function hasPremiumAccess(profile: AllowanceProfile, now: Date): boolean 
 export const ENTITLEMENT_COLUMNS = 'subscription_status,subscription_period_end,created_at,period_start'
 /** The lifetime grant's columns (20261126_premium_grant.sql). */
 export const PREMIUM_GRANT_COLUMNS = 'premium_grant,premium_granted_at'
+/** Premium by referral (20261211_referrals.sql). */
+export const REFERRAL_PREMIUM_COLUMNS = 'referral_premium_until'
 
 /**
- * Reads one profile's entitlement columns (plus `extra`), the grant's
- * included. Before 20261126_premium_grant.sql has run PostgREST refuses the
- * unknown columns with a 400; the read is then made again without them, so
- * every account keeps exactly the entitlement it had (no grant exists yet).
+ * Reads one profile's entitlement columns (plus `extra`), the grant's and the
+ * referral's included. Before 20261126_premium_grant.sql or
+ * 20261211_referrals.sql has run PostgREST refuses the unknown columns with a
+ * 400; the read is then made again without the newest ones, so every account
+ * keeps exactly the entitlement it had (no grant or referral exists yet).
  */
 export async function fetchEntitlementProfile(env: SupabaseEnv, userId: string, extra = ''): Promise<Response> {
   const columns = [ENTITLEMENT_COLUMNS, extra].filter(Boolean).join(',')
-  const res = await supabaseGet(env, `profiles?id=eq.${userId}&select=${columns},${PREMIUM_GRANT_COLUMNS}`)
+  const res = await supabaseGet(env, `profiles?id=eq.${userId}&select=${columns},${PREMIUM_GRANT_COLUMNS},${REFERRAL_PREMIUM_COLUMNS}`)
   if (res.status !== 400) return res
+  const withGrant = await supabaseGet(env, `profiles?id=eq.${userId}&select=${columns},${PREMIUM_GRANT_COLUMNS}`)
+  if (withGrant.status !== 400) return withGrant
   return supabaseGet(env, `profiles?id=eq.${userId}&select=${columns}`)
 }
 
@@ -273,7 +293,7 @@ export type PremiumTier = 'premium' | 'trial' | 'none'
 
 export function premiumTier(profile: AllowanceProfile, now: Date): PremiumTier {
   const source = premiumSource(profile, now)
-  return source === 'subscription' || source === 'grant' ? 'premium' : source === 'trial' ? 'trial' : 'none'
+  return source === 'subscription' || source === 'grant' || source === 'referral' ? 'premium' : source === 'trial' ? 'trial' : 'none'
 }
 
 /** `premiumTier` for an account, from its profile; null when the profile cannot be read. Never throws. */
@@ -303,6 +323,8 @@ export async function loadPremiumTier(env: SupabaseEnv, userId: string, now: Dat
  *    subscription branch above reads created_at directly, never the reset.
  *  - Lifetime grant (and no paying subscription): Premium's allowance, in
  *    calendar months counted from premium_granted_at, for good.
+ *  - Referral (after the trial): Premium's allowance, in calendar months
+ *    counted back from referral_premium_until.
  *  - Standard: monthly windows from the trial's end, with no allowance; only
  *    top-up credit can pay for paid features.
  */
@@ -340,6 +362,15 @@ export function billingPeriod(profile: AllowanceProfile, now: Date, allowanceUsd
   if (signUpEnd && trialEnd && now.getTime() < trialEnd.getTime()) {
     const window = monthlyWindow(signUpEnd, now)
     return { kind: 'trial', start: window.start, end: window.end.getTime() > trialEnd.getTime() ? trialEnd : window.end, allowanceMicros }
+  }
+  // Premium by referral: Premium's allowance in calendar months counted back
+  // from its end (so the last window ends with it), never reaching back into
+  // the trial (spend there was the trial's).
+  const referralEnd = referralPremiumEndsAt(profile)
+  if (referralEnd && now.getTime() < referralEnd.getTime()) {
+    const window = monthWindowAround(referralEnd, now)
+    const start = trialEnd && trialEnd.getTime() > window.start.getTime() && trialEnd.getTime() <= now.getTime() ? trialEnd : window.start
+    return { kind: 'referral', start, end: window.end, allowanceMicros }
   }
   const anchor = trialEnd ?? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
   return { kind: 'standard', ...monthlyWindow(anchor, now), allowanceMicros: 0 }

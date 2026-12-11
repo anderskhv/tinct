@@ -127,6 +127,15 @@ export const CARDS_COPY = {
   shareText: 'Follow me on Tinct and we can see each other’s reading.',
   close: 'Close',
   back: 'Back',
+  // Invite links (backlog item A, 11 Dec 2026). PLACEHOLDERS, not approved copy: Anders writes every
+  // string below before REFERRALS is turned on (wrangler.jsonc). Until then the Invite row is never shown.
+  inviteRow: '[Wording needed: invite row label]',
+  inviteTitle: '[Wording needed: invite card title]',
+  inviteLine: '[Wording needed: what you and your friend get, 3 months of Premium each]',
+  inviteFoot: '[Wording needed: the small print, one reward per new account, up to 10 a month]',
+  inviteShareTitle: '[Wording needed: share sheet title]',
+  inviteShareText: '[Wording needed: share sheet text]',
+  inviteUnavailable: '[Wording needed: the link could not be loaded]',
 } as const
 
 export const NEUTRAL_READER_NAME = 'Reader'

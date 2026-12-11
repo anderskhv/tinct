@@ -342,7 +342,7 @@ describe('admin account routes', () => {
     expect(Object.keys(body.supabase).sort()).toEqual([
       'ai_usage_events', 'analytics_events', 'analytics_events_device_anonymous', 'blocks', 'email_log', 'follows_followers',
       'follows_following', 'issue_reports', 'leaderboard_7d', 'payments', 'profile_reports_filed', 'profiles', 'reader_profiles',
-      'reading_memory_sessions', 'reading_time', 'site_admins', 'token_usage', 'user_data', 'user_data_audit',
+      'reading_memory_sessions', 'reading_time', 'referral_received', 'referrals_made', 'site_admins', 'token_usage', 'user_data', 'user_data_audit',
     ])
     expect(body.supabase.reading_time).toEqual([{ user_id: userId, day: '2026-10-07', book_id: 'odyssey', read_seconds: 600, listen_seconds: 0 }])
     expect(body.supabase.user_data).toEqual([{ user_id: userId, key: 'tinct:highlights', value: { a: 1 } }])

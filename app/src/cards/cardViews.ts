@@ -42,6 +42,7 @@ import { markRequestsSeen, pendingRequests, requestsLine } from '../social/follo
 import { knownBoard, knownBoardAge, knownDefaultBoard, loadBoard, loadDefaultBoard, onBoardsChanged, rememberPickedBoard, type BoardTab } from './boardMemory'
 import { startTopUpCheckout, type AiAllowance, type TopUpPack } from '../lab/labAiAllowance'
 import { startPremiumCheckout, type PremiumInterval } from '../lab/labPremiumOffer'
+import { fetchReferralLink } from '../lab/labReferral'
 import { socialEnabledFor } from '../social/socialRules'
 
 // ===== Shared state =====
@@ -74,6 +75,8 @@ export interface CardsData {
   findBadge: number
   /** The account has a Stripe subscription, so Stripe's portal has something to manage. */
   billing?: boolean
+  /** Invite links are on (/api/subscription-info `referrals`): Settings shows the Invite row. */
+  referrals?: boolean
   /** Not answered yet (and nothing cached): the You card shows a quiet skeleton there. */
   loading?: { profile?: boolean; reading?: boolean }
 }
@@ -1107,10 +1110,10 @@ async function copyText(text: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(text); return true } catch { return false }
 }
 
-async function shareLink(url: string, clipboard?: (text: string) => Promise<boolean>): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
+async function shareLink(url: string, clipboard?: (text: string) => Promise<boolean>, words: { title: string; text: string } = { title: CARDS_COPY.shareTitle, text: CARDS_COPY.shareText }): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
   const nav = navigator as Navigator & { share?: (data: ShareData) => Promise<void> }
   if (nav.share) {
-    try { await nav.share({ url, title: CARDS_COPY.shareTitle, text: CARDS_COPY.shareText }); return 'shared' } catch (error) { return (error as { name?: string })?.name === 'AbortError' ? 'cancelled' : 'failed' }
+    try { await nav.share({ url, title: words.title, text: words.text }); return 'shared' } catch (error) { return (error as { name?: string })?.name === 'AbortError' ? 'cancelled' : 'failed' }
   }
   return (await (clipboard ?? copyText)(url)) ? 'copied' : 'failed'
 }
@@ -1344,6 +1347,8 @@ export function settingsCard(env: CardsEnv): CardSpec {
       if (password && sendingReset) { password.disabled = true; password.setAttribute('aria-busy', 'true') }
       body.append(group(
         row({ label: CARDS_COPY.account, value: planWord(env), chevron: true, onClick: () => card.stack.push(accountCard(env)), testid: 'settings-account' }),
+        // Invite links (backlog item A): only while the Worker has them on.
+        env.data.referrals === true ? row({ label: CARDS_COPY.inviteRow, chevron: true, onClick: () => card.stack.push(inviteCard(env)), testid: 'settings-invite' }) : null,
         env.session.email ? row({ label: CARDS_COPY.email, value: shortEmail(env.session.email), testid: 'settings-email' }) : null,
         password,
       )!)
@@ -1423,6 +1428,55 @@ export function accountCard(env: CardsEnv): CardSpec {
       body.append(statusLine(status))
       status = ''
       return [navBar(card, CARDS_COPY.account), body]
+    },
+  }
+}
+
+/**
+ * Behind Settings → Invite: the reader's own invite link (tinct.app/?ref=CODE),
+ * made by the Worker the first time it is asked for (worker/routes/referrals.ts).
+ * Every word is a placeholder until Anders writes it (cardsCopy.ts).
+ */
+export function inviteCard(env: CardsEnv, load: (token: string) => Promise<string | null> = fetchReferralLink): CardSpec {
+  // undefined: asking; null: could not be had.
+  let link: string | null | undefined
+  let asked = false
+  let status = ''
+  return {
+    id: 'invite',
+    label: CARDS_COPY.inviteTitle,
+    live: true,
+    render: card => {
+      if (!asked) {
+        asked = true
+        void load(env.session.token).then(value => {
+          link = value
+          if (!card.stack.isClosed) card.refresh()
+        })
+      }
+      const body = el('div', { className: 'tc-body', dataset: { testid: 'invite-body' } })
+      body.append(el('p', { className: 'tc-foot', text: CARDS_COPY.inviteLine }))
+      if (link) {
+        const url = link
+        const copy = button(CARDS_COPY.copy, 'line', async () => {
+          const ok = env.clipboard ? await env.clipboard(url) : await copyText(url)
+          status = ok ? CARDS_COPY.linkCopied : ''
+          card.refresh()
+        }, 'referral-copy')
+        const share = row({
+          label: CARDS_COPY.share, chevron: true, testid: 'referral-share', onClick: async () => {
+            const outcome = await shareLink(url, env.clipboard, { title: CARDS_COPY.inviteShareTitle, text: CARDS_COPY.inviteShareText })
+            status = outcome === 'copied' ? CARDS_COPY.linkCopied : outcome === 'failed' ? CARDS_COPY.shareUnavailable : ''
+            card.refresh()
+          },
+        })
+        body.append(group(row({ label: url.replace(/^https:\/\//, ''), extra: [copy], testid: 'referral-link' }), share)!)
+      } else if (link === null) {
+        body.append(statusLine(CARDS_COPY.inviteUnavailable))
+      }
+      body.append(el('p', { className: 'tc-foot', text: CARDS_COPY.inviteFoot }), statusLine(status))
+      status = ''
+      return [navBar(card, CARDS_COPY.inviteTitle), body]
     },
   }
 }

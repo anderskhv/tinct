@@ -115,6 +115,10 @@ const OPTIONAL_USER_TABLES: { key: string; table: string; column: string; order:
   // Reports about this reader go with the account (ON DELETE CASCADE); they name the reporter and are not exported.
   { key: 'leaderboard_7d', table: 'leaderboard_7d', column: 'user_id', order: 'user_id' },
   { key: 'profile_reports_filed', table: 'profile_reports', column: 'reporter', order: 'created_at,id' },
+  // Invite links (20261211_referrals.sql): the readers this account invited, and the invite that made it.
+  // Invitee rows go with the account (ON DELETE CASCADE); as inviter the row is kept with inviter_id set to null.
+  { key: 'referrals_made', table: 'referrals', column: 'inviter_id', order: 'created_at,id' },
+  { key: 'referral_received', table: 'referrals', column: 'invitee_id', order: 'created_at,id' },
 ]
 
 /** ON DELETE SET NULL tables: rows must be deleted before the auth user goes. */

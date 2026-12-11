@@ -160,7 +160,7 @@ function load(env: CardsEnv, social: boolean): () => void {
     // (not Premium by grant, whose portal would be empty).
     // Premium for life by grant reads as Premium everywhere (top-ups as Premium has them,
     // no plans on sale) and names itself on the plan line.
-    set({ plan: info.premium || paying ? 'premium' : 'free', firstMonthFreeUntil: info.first_month_free_until ?? null, lifetime: info.lifetime === true, intervals: premiumOfferIntervals(info), billing: Boolean(info.stripe) })
+    set({ plan: info.premium || paying ? 'premium' : 'free', firstMonthFreeUntil: info.first_month_free_until ?? null, lifetime: info.lifetime === true, intervals: premiumOfferIntervals(info), billing: Boolean(info.stripe), referrals: info.referrals === true })
   })
   return stopAllowance
 }

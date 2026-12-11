@@ -1750,3 +1750,43 @@ describe('an account that never set up a profile (Anders, 24 Nov 2026: option B)
     expect(byTest('settings-visibility')).toBeTruthy()
   })
 })
+
+describe('Invite (backlog item A, 11 Dec 2026)', () => {
+  it('Settings shows Invite only while the Worker has invite links on', async () => {
+    await open('settings')
+    expect(byTest('settings-invite')).toBeNull()
+  })
+
+  it('the Invite card shows the reader\'s own link with Copy and Share; every word is a placeholder until Anders writes it', async () => {
+    subscription = { subscription_status: null, premium: true, referrals: true }
+    const base = api()
+    const asked: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).startsWith('/api/referral')) {
+        asked.push(new Headers(init?.headers).get('Authorization') ?? '')
+        return Response.json({ code: 'ab2cd3ef', link: 'https://tinct.app/?ref=ab2cd3ef', months: 3 })
+      }
+      return base(input, init)
+    }))
+    await open('settings')
+    click(byTest('settings-invite'))
+    await flush()
+    expect(top().dataset.card).toBe('invite')
+    expect(asked).toEqual(['Bearer tok'])
+    expect(byTest('referral-link')?.textContent).toContain('tinct.app/?ref=ab2cd3ef')
+    expect(byTest('referral-copy')).toBeTruthy()
+    expect(byTest('referral-share')).toBeTruthy()
+    for (const key of ['inviteRow', 'inviteTitle', 'inviteLine', 'inviteFoot', 'inviteShareTitle', 'inviteShareText', 'inviteUnavailable'] as const) {
+      expect(CARDS_COPY[key]).toMatch(/^\[Wording needed: /)
+    }
+  })
+
+  it('says so when the link cannot be had', async () => {
+    subscription = { subscription_status: null, premium: true, referrals: true }
+    await open('settings')
+    click(byTest('settings-invite'))
+    await flush()
+    expect(byTest('referral-link')).toBeNull()
+    expect(top().textContent).toContain(CARDS_COPY.inviteUnavailable)
+  })
+})

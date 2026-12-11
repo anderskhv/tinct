@@ -123,7 +123,7 @@
     <p class="eyebrow">Tinct · tinct.app</p>
     <h1>Privacy Policy</h1>
     <p class="lede">This policy explains what data Tinct collects, why it is collected, how it is stored, and the rights you have over it.</p>
-    <p class="updated">Last updated: 10 December 2026</p>
+    <p class="updated">Last updated: 11 December 2026</p>
 
     <ul class="toc" aria-label="Sections">
       <li><a href="#overview">Overview</a></li>
@@ -166,6 +166,8 @@
       <h3>Payment data</h3>
       <p>We record the start of any free Premium period on your account, and its end if it has one (free Premium given for life has none), so we can show your plan and apply its allowance.</p>
       <p>Payments are processed by Stripe. Tinct does not store card numbers. We give Stripe your email address, your account identifier and, if known, the link or campaign that brought you to Tinct, and Stripe provides us with a customer identifier and transaction records for your subscription and any one-time purchases. To charge the right VAT or sales tax, Stripe asks for your billing address at checkout; Tinct does not store it.</p>
+      <h3 id="invitations">Invitations</h3>
+      <p>Every account has a personal invite link that carries a short code. If you open someone’s invite link, Tinct keeps the code in a first-party <code>tinct_ref</code> cookie for up to 30 days; if you create an account in that time, the code is sent once and the cookie is removed. When an account is created through an invite link, we store on the new account who invited it and when, and record a usage event naming the code and, if any, the link or campaign that brought the new reader. If the reader who invited you pays for Premium, Stripe adds a credit to their Stripe customer balance instead of free Premium; Stripe already holds their customer record, and is told only the amount and an internal reference for the invitation. Tinct does not show the inviting reader who joined. These records are kept for as long as both accounts exist: deleting the new account deletes the record, and deleting the inviting account removes its name from it.</p>
       <h3>Product analytics</h3>
       <p>Tinct records first-party usage events to understand whether the product is useful and where readers get stuck. These events include the page viewed, book and chapter identifiers, time spent reading, your browser's user agent (browser, operating system and device type), the referring page, the link or campaign that brought you (including campaign and ad-click parameters, if present in the link), feature use such as chat, audio and checkout, and timestamps. Events carry a random identifier for your device. It stays the same until you sign out, which gives a fresh one; if you create an account, events from that device before sign-up become linked to your account.</p>
       <p>When you are signed in, events are associated with your user ID and account email, so that we can see how individual readers use Tinct and help them during the beta period. We also record, per reader, how much each AI and audio feature is used and what it costs us (for example tokens, seconds of audio, model and provider), without the content of your messages; for readers who are not signed in, this is recorded under a code derived from your IP address rather than the address itself.</p>
@@ -190,7 +192,7 @@
 
     <section id="cookies">
       <h2>Cookies and local storage</h2>
-      <p>Tinct uses first-party browser storage to make the service work. This includes Supabase authentication storage, reading progress, preferences, offline and cache data (including a small copy of your own profile picture, so the library can show it at once), the device identifier described above, small flags recording that an in-app notice has been shown or dismissed, and which follow requests this browser has already shown you. After sign-in, Tinct sets a first-party <code>tinct_auth</code> cookie, kept for up to a year, so that the homepage can route signed-in readers directly into the application.</p>
+      <p>Tinct uses first-party browser storage to make the service work. This includes Supabase authentication storage, reading progress, preferences, offline and cache data (including a small copy of your own profile picture, so the library can show it at once), the device identifier described above, small flags recording that an in-app notice has been shown or dismissed, and which follow requests this browser has already shown you. After sign-in, Tinct sets a first-party <code>tinct_auth</code> cookie, kept for up to a year, so that the homepage can route signed-in readers directly into the application. If you open an invite link, Tinct sets a first-party <code>tinct_ref</code> cookie holding the invite code for up to 30 days (see <a href="#invitations">Invitations</a>).</p>
       <p>Tinct stores attribution information, such as campaign parameters and the referring site, in browser storage to understand which links bring readers to the service. Signing out removes your reading data and the device identifier from the browser.</p>
       <p>Tinct does not use tracking cookies or third-party advertising cookies, and loads no third-party advertising or analytics scripts.</p>
     </section>

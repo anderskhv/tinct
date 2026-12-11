@@ -91,7 +91,7 @@ describe('own books and the AI features', () => {
     expect(privacyText).toContain('If you choose Listen, the text being read is sent to xAI to make the audio')
     // Continue lists a book after three page turns (10 Dec 2026): an own book joining Currently reading is synced as a shelf choice.
     expect(privacyText).toContain('Your shelf choices for uploaded books (Read later, removal from Currently reading, and joining Currently reading once you have turned a few pages) are synced privately through Supabase using an opaque book identifier, the choice and its time, without the title or text.')
-    expect(privacy).toContain('Last updated: 10 December 2026')
+    expect(privacy).toContain('Last updated: 11 December 2026')
     // Explain a figure (9 Nov 2026): a box dragged on an own PDF's page goes to Anthropic as a picture, like a passage's.
     expect(privacyText).toContain('a picture of the passage, figure or page area you select for an action in the margin of a PDF you added (including a box you drag with Explain a figure), are sent to Anthropic')
     // Crops of an own PDF's formulas, figures and tables for its Tinct text (16 Oct 2026): made and kept on the device.
@@ -116,7 +116,7 @@ describe('own books and the AI features', () => {
 
   // Findable profiles and follow requests (Anders, 19 Oct 2026; an in-app notice instead of an email).
   it('privacy: Friends profiles are findable by name and picture; reading only to accepted friends; Only me unfindable', () => {
-    expect(privacy).toContain('Last updated: 10 December 2026')
+    expect(privacy).toContain('Last updated: 11 December 2026')
     expect(privacyText).toContain('A Friends or Everyone profile can be found by other signed-in readers in Find readers, by your name or link; the results show only your name and picture.')
     expect(privacyText).toContain('With Friends, what you read, your reading time and your place on the leaderboard are shown only to accepted friends: readers you follow who follow you back.')
     expect(privacyText).toContain('When someone follows you, it is a request: until you follow them back, they see only your name and picture.')

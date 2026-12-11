@@ -64,6 +64,15 @@ export const FUNNEL_EVENT_NAMES = new Set<string>([
 const SOCIAL_EVENTS = new Set<string>(SOCIAL_EVENT_NAMES)
 
 /**
+ * Events only the Worker writes (recordServerEvent); a browser batch naming one is
+ * dropped, so a page can never fake them. referral_signup: a new account made
+ * through an invite link (routes/referrals.ts), with the code and the inviter's reward.
+ */
+export const SERVER_ONLY_EVENT_NAMES = ['referral_signup'] as const
+export type ServerOnlyEventName = typeof SERVER_ONLY_EVENT_NAMES[number]
+const SERVER_ONLY_EVENTS = new Set<string>(SERVER_ONLY_EVENT_NAMES)
+
+/**
  * signup_completed's `entry`: what opened the sign-in sheet (lab/signInEntry.ts; Anders, 24 Nov 2026).
  * One of these three words or nothing: never free text, never anything about the reader.
  */
@@ -137,7 +146,7 @@ export function isCheckRequest(request: Request): boolean {
 }
 
 /** Pure: validate a batch and map it onto analytics_events rows. Returns null for a malformed body. */
-export function buildAnalyticsRows(body: unknown, userAgent: string, userId: string | null, options: { internal?: boolean; social?: boolean } = {}): AnalyticsInsertRow[] | null {
+export function buildAnalyticsRows(body: unknown, userAgent: string, userId: string | null, options: { internal?: boolean; social?: boolean; server?: boolean } = {}): AnalyticsInsertRow[] | null {
   if (!body || typeof body !== 'object') return null
   const batch = body as IncomingBatch
   if (typeof batch.deviceId !== 'string' || !ID.test(batch.deviceId)) return null
@@ -149,7 +158,7 @@ export function buildAnalyticsRows(body: unknown, userAgent: string, userId: str
   const attribution = cleanAttribution(batch.attribution)
   const rows: AnalyticsInsertRow[] = []
   for (const item of (batch.events as IncomingEvent[]).slice(0, EVENTS_MAX_BATCH)) {
-    if (!item || typeof item.name !== 'string' || !(FUNNEL_EVENT_NAMES.has(item.name) || (options.social === true && SOCIAL_EVENTS.has(item.name)))) continue
+    if (!item || typeof item.name !== 'string' || !(FUNNEL_EVENT_NAMES.has(item.name) || (options.social === true && SOCIAL_EVENTS.has(item.name)) || (options.server === true && SERVER_ONLY_EVENTS.has(item.name)))) continue
     const props = cleanProps(item.props)
     // `internal` is only ever true: a stray false or string never marks or unmarks a row.
     delete props.internal
@@ -200,12 +209,21 @@ export function insertAnalyticsRows(env: EventsEnv, ctx: { waitUntil(p: Promise<
 export function recordServerEvent(
   env: EventsEnv,
   ctx: { waitUntil(p: Promise<unknown>): void } | undefined,
-  input: { name: 'checkout_started' | 'checkout_completed' | SocialEventName; userId: string | null; props?: Record<string, Primitive> },
+  input: {
+    name: 'checkout_started' | 'checkout_completed' | SocialEventName | ServerOnlyEventName
+    userId: string | null
+    props?: Record<string, Primitive>
+    /** The reader's first and last touch (utm and click ids), as checkout sends them; cleaned like a batch's. */
+    attribution?: unknown
+    /** Tinct's own checks (x-tinct-check: 1): the row is marked internal. */
+    internal?: boolean
+  },
 ): void {
   const rows = buildAnalyticsRows({
     deviceId: `server-${input.userId ?? 'anonymous'}`.slice(0, 64), sessionId: `server-${input.name}`, surface: 'server', path: '/api',
     events: [{ name: input.name, props: input.props ?? {} }],
-  }, 'tinct-worker', input.userId, { social: SOCIAL_EVENTS.has(input.name) })
+    ...(input.attribution ? { attribution: input.attribution } : {}),
+  }, 'tinct-worker', input.userId, { social: SOCIAL_EVENTS.has(input.name), server: SERVER_ONLY_EVENTS.has(input.name), internal: input.internal === true })
   if (rows) insertAnalyticsRows(env, ctx, rows)
 }
 
