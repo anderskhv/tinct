@@ -8136,11 +8136,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   )
 
 
-  // The new reader's Talk (newReader/ai/talk; N-38, N-39): the call's view and production's handlers. A guest whose two
-  // minutes are used sees it in the Talk panel, not in the account sheet.
+  // The new reader's Talk (newReader/ai/talk; N-38, N-39): the call's view and production's handlers, drawn as the
+  // narration ribbon's row in every layout (owner ruling 11 Dec 2026, option A refined; DESIGN-RULES.md 12.5a). A guest
+  // whose two minutes are used sees it in the ribbon, not in the account sheet.
   const nrTalkTrial = !!nrChat && accountPrompt?.action === 'voice'
-  const nrTalkElement = (phone: boolean) => nrChat && <nrChat.NrTalkPanel
-    phone={phone}
+  const nrTalkRow = (layout: NrLayout) => nrChat && <nrChat.NrTalkRibbon
+    layout={layout}
     view={callView}
     getAssistantLevel={ask.getAssistantLevel}
     reducedMotion={reducedMotion}
@@ -8150,9 +8151,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     onReconnect={reconnectCall}
     talkSpeed={ask.talkSpeed}
     onTalkSpeedChange={ask.setTalkSpeed}
-    minimized={callMinimized && !nrTalkTrial}
-    onMinimize={() => setCallMinimized(true)}
-    onExpand={() => setCallMinimized(false)}
     turns={ask.turns}
     moved={nrTalkMove ? { chapter: nrTalkMove.chapter, onUndo: () => {
       const from = nrTalkMove.from
@@ -9622,11 +9620,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ? audioBarActive || (phoneBarPossible && !phoneAsk && nrRibbonLine)
     : desktopAudioBarActive || nrRibbonLine)
   nrRibbonUpRef.current = nrRibbonUp
+  // Talk is the narration ribbon (owner ruling 11 Dec 2026, option A, "Yes A", refined: same frame, size, place and
+  // motion in every layout, phone included): while Talk runs the ribbon holds Talk's row, the foot line steps aside as
+  // for narration, and narration's row comes back when Talk ends (production's hand-over: paused, then resumed).
+  const nrTalkUp = !!nrChat && !!nr && !frontispieceVisible && (showPhoneChrome ? marginPhone && (callOpen || nrTalkTrial) : (desktopVoiceOpen || nrTalkTrial))
   // Where the ribbon lies: along the book's foot on the spread, under the sheet in the margin reader (measurements.md § 2).
   const [nrBookBox, setNrBookBox] = useState<{ left: number; width: number; bottom: number } | null>(null)
   const [nrSheetBox, setNrSheetBox] = useState<{ left: number; width: number } | null>(null)
   useLayoutEffect(() => {
-    if (!nrRibbonUp) return
+    if (!nrRibbonUp && !nrTalkUp) return
     const measure = () => {
       const bookBox = document.querySelector('[data-testid="nr-book"]')?.getBoundingClientRect()
       setNrBookBox(prev => !bookBox ? null : prev && prev.left === bookBox.left && prev.width === bookBox.width && prev.bottom === bookBox.bottom ? prev
@@ -9730,8 +9732,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ? { time: listen.chapterTime, duration: listen.chapterDuration, estimated: listen.chapterDurationEstimated }
     : { ...nr.estimatedChapterClock(listenSource.paragraphs,
       listenSource.bookId === (book.bookId || 'bible') && listenSource.chapterNumber === book.chapterNumber ? placeRef.current : null), estimated: true }
-  const nrRibbon = nr && nrRibbonUp ? <nr.NrRibbon
+  // The toggle between narration and Talk (rule 12.5a): ▶ in Talk's row ends the call and plays the book from the place
+  // (resuming it where Talk paused it); Talk's mark in narration's row opens Talk, which pauses narration as today.
+  const nrTalkToNarration = () => {
+    setCallMinimized(false)
+    ask.setMicMuted(false)
+    restoreCallAnchor()
+    resumeListenAfterAsk(true)
+  }
+  const nrRibbonToggle = nrTalkUp
+    ? (nrTalkTrial ? null : { to: 'narration' as const, onPress: nrTalkToNarration })
+    : nrChat && !FREE_MODE ? { to: 'talk' as const, onPress: () => { setSpeedPopoverOpen(false); handleTalk() } } : null
+  const nrRibbon = nr && (nrRibbonUp || nrTalkUp) ? <nr.NrRibbon
     layout={nrLayout}
+    talk={nrTalkUp ? nrTalkRow(nrLayout) : undefined}
+    toggle={nrRibbonToggle}
     // Only a wait to start shows the spinner and Cancel (R-136). Once the voice has sounded, the gap between two
     // sentence groups, and the look-ahead's "next recording not here yet" (buffering), keep Pause: the button pauses
     // then anyway (triage 11 Dec 2026, bug 16a: "Cancel" flashed at every group change).
@@ -9933,7 +9948,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {nrFrontLand && <button type="button" className="nr-title-back" data-testid="nr-title-back" aria-label={ui('top.backToLibrary')} onClick={nrLeave}>←</button>}
       {nrEndShown && showPhoneChrome && nrEndPage}
       {/* The audio ribbon (S5): a child of the reader root, above the page and its sheets (N-41). */}
-      {nr && nrRibbonUp && nrRibbon}
+      {nrRibbon}
       {nr && !showPhoneChrome && <nr.NrFullScreenHint fullscreen={fullscreen} />}
       {nr && !showPhoneChrome && <nr.NrTooltip />}
       {!frontispieceVisible && nr && !(fullscreen && !showPhoneChrome) && !nrBarHidden && <nr.NrHeader
@@ -9975,6 +9990,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           aa: nrSheetOrigin === 'aa' && (superSheet === 'reading' || superSheet === 'advanced' || superSheet === 'font' || superSheet === 'compareEdition') }}
         // While the ribbon is up the ▶ is ■ and closes it (rule 13.4, N-43); at the end of the book ▶ again, as "replay" (N-46).
         play={FREE_MODE || (privateBook && !ownNarration) ? null : nrBookEnded ? { label: ui('nr.ribbon.replay'), icon: 'play', onPress: nrReplay }
+          : nrTalkUp ? { label: ui('nr.ribbon.stop'), icon: 'stop', onPress: () => { if (nrTalkTrial) closeAccountPrompt(); if (callOpen) endCall() } }
           : nrRibbonUp ? { label: ui('nr.ribbon.stop'), icon: 'stop', onPress: nrStopNarration } : {
           label: narrationInfo?.loading ? ui('top.loadingAudio') : listen.pending ? ui('top.cancelAudio') : listen.playing ? ui('top.pause') : ui('top.play'),
           disabled: narrationInfo?.loading === true,
@@ -9989,7 +10005,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         }}
         t={{ open: superMenuOpen || (superSheet !== null && superSheet !== 'account' && nrSheetOrigin === 'menu')
             // S4: chat and Talk are the t's panels too (F179: the t in ink while chat is open).
-            || (!!nrChat && !showPhoneChrome && (desktopVoiceOpen ? !callMinimized : desktopAskOpen)), spin: superFirstView, onSpinEnd: handleFirstViewEnd,
+            // Talk lives in the bar at the foot (rule 12.5a), not under the t: the t is open for chat only.
+            || (!!nrChat && !showPhoneChrome && !desktopVoiceOpen && desktopAskOpen), spin: superFirstView, onSpinEnd: handleFirstViewEnd,
           onToggle: () => {
             // One panel at a time (R-068); the t closes whatever it opened (R-069).
             setNrEditionOpen(false)
@@ -10905,7 +10922,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           {nr && nrLayout === 'phone' && <nr.NrPageSlide turn={pageTurn} />}
         </div>
         )}
-        {nrChat && !showPhoneChrome && (desktopVoiceOpen || nrTalkTrial) && nrTalkElement(false)}
         {desktopVoiceOpen && !callMinimized && !nrChat && (
           <LabVoiceDesktopPanel
             view={callView}
@@ -11015,7 +11031,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             // S6: a quiet line takes the progress text's place (R-154); the title pages and the phone's End have no foot.
             // While the audio ribbon is up it takes the foot's place (rules 5.8, 7.3): the line is not drawn at all.
             // Free mode on the phone (S7b, rule 7.11): the switch "original · modern" stands at the foot beside the line.
-            nrBarHidden || (nrEndShown && showPhoneChrome) || nrRibbonUp ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
+            nrBarHidden || (nrEndShown && showPhoneChrome) || nrRibbonUp || nrTalkUp ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
               hidden={!footProgressLabel} off={fullscreen && !showPhoneChrome}
               extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : nrUndoLine ?? nrNoticeLine ?? (nrFootHint ? <nr.NrFootHint /> : undefined)} />
               {showPhoneChrome && FREE_MODE && <nr.NrFreeSwitch phone editions={bookEditions} current={prefs.primaryEdition} both={false} onChoose={chooseFreeModeView} />}</>
@@ -11518,7 +11534,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           {askPaneElement}
         </LabPhoneCard>
       )}
-      {marginPhone && (callFullScreen || nrTalkTrial) && nrTalkElement(true)}
       {marginPhone && callFullScreen && !nrChat && (
         <LabPhoneCard label={phoneCardLabel(ui('card.talk'))} kind="talk" onClose={endCall}>
           <PhoneTalkFrame>{orbSize => (
