@@ -246,9 +246,20 @@
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
   text-align: left;
+  position: relative;
+}
+/* A title too long for its box is cut in the text itself, at the last letter that fits with no space before the "…"
+   (NrHeader cutTitle; never the browser's letter-by-letter "Notes …"). The full title stays the button's text and
+   sets its width, unseen; the cut is drawn over it. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title[data-shown] .nr-header-title-text { color: transparent; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title[data-shown]::after {
+  content: attr(data-shown);
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-dot { color: var(--nr-meta); font: 400 16px var(--nr-font-book); flex: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-icons { position: absolute; right: 22px; }

@@ -5,10 +5,11 @@
  * 7.1, 5.4, 9.2a-phone). The order and the type stay, title · pill; the title is the part that gives way, cut with "…".
  *
  * On the state page server (scripts/reader-states/serve.mjs) with the built books and /api stubbed, in Chromium with
- * the iPhone's viewport and touch, at 390 × 844, 360 × 780 and 308 × 667 (Anders's iPhone in Safari; owner ruling 11 Dec
+ * the iPhone's viewport and touch, at 390 × 844, 360 × 780, 340 × 740 and 308 × 667 (Anders's iPhone in Safari; owner ruling 11 Dec
  * 2026: the title may go down to "Notes…" so the chapter stays whole lit), Notes from Underground, Part 1, chapter 1:
  *   1. lit (the bar as the reader opens), quiet (after a page turn) and lit again (a press on the quiet bar), the pill
- *      reads "Part 1, Chapter 1" whole, and the title is cut (its text wider than its box);
+ *      reads "Part 1, Chapter 1" whole, and the title is cut (its text wider than its box) in the text itself, with no
+ *      space or stop before its "…" (never the browser's "Notes …");
  *   2. nothing overlaps: title, dot and pill stand in that order, the pill's words end before ▶ (lit) or the bar's
  *      right margin (quiet), and the page does not scroll sideways;
  *   3. the bar does not jump: the title and the chapter's words start where they stood, lit and quiet;
@@ -49,6 +50,8 @@ async function bar(page) {
       label: label?.textContent?.trim() ?? null,
       titleText: title?.textContent ?? null,
       titleCut: title ? title.scrollWidth > title.clientWidth + .5 : false,
+      // What the reader sees: the cut NrHeader draws (data-shown), or the whole title.
+      titleShown: title ? (title.getAttribute('data-shown') ?? title.textContent) : null,
       title: box(title),
       dot: box(header?.querySelector('[data-testid="nr-header-sep"]')),
       words: box(label),
@@ -61,7 +64,7 @@ async function bar(page) {
 
 const browser = await chromium.launch()
 try {
-  for (const [width, height] of [[390, 844], [360, 780], [308, 667]]) {
+  for (const [width, height] of [[390, 844], [360, 780], [340, 740], [308, 667]]) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' })
     await context.route('**/api/**', route => route.fulfill({ status: 404, body: '' }))
     const page = await context.newPage()
@@ -84,7 +87,8 @@ try {
     for (const [name, s] of Object.entries(states)) {
       const at = `${width}px ${name}`
       check(`${at}: the pill reads "Part 1, Chapter 1" whole`, s.label === 'Part 1, Chapter 1', `"${s.label}"`)
-      check(`${at}: the title gives way, cut with "…"`, s.titleText === 'Notes from Underground' && s.titleCut, `cut ${s.titleCut}, ${s.title?.width.toFixed(1)}px`)
+      check(`${at}: the title gives way, cut with "…"`, s.titleText === 'Notes from Underground' && s.titleCut && /…$/.test(s.titleShown ?? ''), `"${s.titleShown}", ${s.title?.width.toFixed(1)}px`)
+      check(`${at}: no space or stop before the title's "…"`, !/[\s,;:.·—–-]…$/u.test(s.titleShown ?? ''), `"${s.titleShown}"`)
       const ordered = s.title && s.dot && s.words && s.title.right <= s.dot.left + .5 && s.dot.right <= s.words.left + .5
       check(`${at}: title, dot and chapter stand in order without overlap`, !!ordered, JSON.stringify({ title: s.title, dot: s.dot, words: s.words }))
       const end = s.quiet ? s.window - 22 : (s.icon?.left ?? s.window - 22)
