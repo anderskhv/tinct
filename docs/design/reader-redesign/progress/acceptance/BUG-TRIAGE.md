@@ -46,7 +46,7 @@ On the phone and in the margin reader the reader turns the landing into a differ
 | Phone, Bible again | 6 | median 3.8 s |
 | Phone, Frankenstein first opening (control) | 3 | median 6.2 s |
 
-So on a computer it is 15 slow out of 15 first openings, and 0 slow out of 18 later ones on a computer. The phone numbers are about the phone reader's own speed in this test machine's WebKit, not this bug (Frankenstein is just as slow there), and are worth a separate look on a real phone.
+So on a computer it is 15 slow out of 15 first openings, and 0 slow out of 18 later ones. The phone numbers are about the phone reader's own speed in this test machine's WebKit, not this bug (Frankenstein is just as slow there), and are worth a separate look on a real phone.
 
 **Why it was 13.4 s once.** That run (M11) was on the deploy before `9e14b6e26f`. At that time the reader's start waited for three things one after another, up to 1.5 s + 4 s + 4 s, before drawing anything; `9e14b6e26f` (#1044, "the independent startup waits run together") made them run side by side. The 6 s blank is what is left. No run today went over 7 s.
 
