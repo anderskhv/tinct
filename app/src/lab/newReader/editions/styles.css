@@ -41,10 +41,14 @@ html[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-s
 /* The chapter's opening line stands beside the initial, flush. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line[data-nr-poetry]:first-child,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line[data-nr-poetry]:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line[data-nr-poetry]:first-child:not(.lab-native-page-flow *),
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:first-child > .lab-hearing-line[data-nr-poetry] { padding-left: 0; text-indent: 0; }
 /* The lines after it that stand beside the initial too start at its edge (F289, F292): no hanging indent there, which
-   would pull them under the initial; below it they keep their indents. */
+   would pull them under the initial; below it they keep their indents. The margin reader's chapter sets its text in a
+   column (.lab-book-columns): without that path its lines beside the initial ran under it ("he LORD", read-through 2
+   bug B). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line[data-nr-poetry]:nth-child(-n+3),
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line[data-nr-poetry]:nth-child(-n+3):not(.lab-native-page-flow *),
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line[data-nr-poetry]:nth-child(-n+3),
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-desktop-measure-rows > .lab-desktop-measure-row:nth-child(-n+3) > .lab-hearing-line[data-nr-poetry] { text-indent: 0; }
 

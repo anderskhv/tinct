@@ -11,6 +11,8 @@
  *       folios; after an edition change (whose place may stand on the right-hand page) the round trip keeps the page
  *       on its side (bug 7)
  *   F4  turned back from a chapter's first page, the chapter before shows its last spread, the left page even
+ *   F5  a chapter opened directly in a new tab shows the folios it had when turned to (read-through 2, bug 6: Moby-Dick
+ *       42 was 294/295 turned to from 37 and 322/323 opened directly)
  *   B1  a Bible chapter's initial draws its first letter once: no visible text before the first word's second letter
  *       (Psalm 23 BSB "Psalm of David.", Genesis 1 KJV "n the beginning", Psalm 23 WEB "Psalm by David."; bug 5)
  *   B2  no "<<" or ">>" is drawn, in the World English Bible or in its Compare column (bug 10)
@@ -86,6 +88,24 @@ const layout = async (page, which) => {
   const lastSpreads = seen.filter((s, i) => seen[i + 1] && seen[i + 1].chapter !== s.chapter)
   ok('F2: every chapter\'s last spread reads 100% of chapter', lastSpreads.length >= 5 && lastSpreads.every(s => s.percent === '100'), lastSpreads.map(s => [s.chapter, s.left, s.percent]))
   ok('F1, F2: no page errors', errors.length === 0, errors)
+
+  // F5: the same spreads reached another way on this device show the same folios (read-through 2, bug 6: chapter 42's
+  // first spread was 294/295 turned to from 37 and 322/323 opened directly). A new tab of the same browser opens 42 at
+  // its start, then 40 at its start.
+  for (const chapter of [42, 40]) {
+    const turned = seen.find(s => s.chapter === chapter)
+    const direct = await context.newPage()
+    direct.on('pageerror', error => errors.push(error.message))
+    await direct.addInitScript(handoff => { sessionStorage.setItem('tinct:lab-reader-handoff', JSON.stringify(handoff)) }, handoffAt('moby-dick', chapter, 0, 0, 'original-en'))
+    await direct.goto(`${origin}/reader?layout=desktop&view=two-page&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+    await readerReady(direct)
+    await direct.waitForTimeout(1800)
+    const opened = await spread(direct)
+    ok(`F5: chapter ${chapter} opened directly shows the folios it had when turned to`, !!turned && opened.chapter === chapter && opened.left === turned.left && opened.right === turned.right,
+      { turned: turned && [turned.chapter, turned.left, turned.right], opened: [opened.chapter, opened.left, opened.right] })
+    await direct.close()
+  }
+  ok('F5: no page errors', errors.length === 0, errors)
   await context.close()
 }
 
