@@ -14,6 +14,36 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
+## Update 3 — 11 December 2026 — no paragraph numbers in Compare
+
+**What was wrong.** The Compare frames put a small grey "¶n" at the gutter edge of both pages at the start of every paragraph. The owner saw it built (Romeo and Juliet, Act 1 Scene 4) and asked for the numbers to go; everything else in Compare stays as it is.
+
+**What is right now.** `DESIGN-RULES.md` 16.1: no paragraph numbers; nothing stands in the gutter. Paragraphs still start level on both pages, and the pages, labels, folio and foot line are unchanged. This is Compare only: Bible verse numbers (16.2) and the margin reader's numbers are not affected.
+
+**What changed in the package.**
+
+| Path | Change |
+|---|---|
+| `DESIGN-RULES.md` | Rule 16.1: one sentence added |
+| `frames/19-compare/` | F323, F324, F325 redrawn in the gutter only (the marks removed; no other pixel changed). F328 uses F323's picture |
+| `reference/F323-cmp-c.html`, `F324-cmp-c-open.html`, `F325-cmp-c-next.html`, `F328-cmp-c.html` | The `.cmpmk.pn` elements removed |
+| `reference/css/reader.css`, `reference/README.md` | The `.cmpmk` rules and their two rows removed |
+| `tokens/measurements.md`, `tokens/measurements.json` | The paragraph-mark rows removed from the Compare layout and component tables |
+| `states/states.json`, `states/STATES.md`, `states/NEW-BEHAVIOUR.md` | The four frames' descriptions no longer mention "¶n" |
+| `build/compare/skeletons/F323.json`, `F324.json`, `F325.json`, `F328.json` | Regenerated from the changed reference pages |
+| `UPDATES.md` | This entry |
+
+**What to do.**
+
+1. Bring the update across:
+   `git checkout origin/claude/happy-brown-0x2zcz -- docs/design/reader-redesign/DESIGN-RULES.md docs/design/reader-redesign/UPDATES.md docs/design/reader-redesign/frames/19-compare docs/design/reader-redesign/reference docs/design/reader-redesign/tokens/measurements.md docs/design/reader-redesign/tokens/measurements.json docs/design/reader-redesign/states/states.json docs/design/reader-redesign/states/STATES.md docs/design/reader-redesign/states/NEW-BEHAVIOUR.md docs/design/reader-redesign/build/compare/skeletons/F323.json docs/design/reader-redesign/build/compare/skeletons/F324.json docs/design/reader-redesign/build/compare/skeletons/F325.json docs/design/reader-redesign/build/compare/skeletons/F328.json`
+2. Run the checks named at the top of this file.
+3. In your build, remove the paragraph numbers from Compare on both pages, and any element, test id or style that exists only for them. Keep the paragraph alignment exactly as it is.
+4. If your assertion files for F323, F324, F325 or F328 check the numbers, drop those checks; then re-run compare for the four frames.
+5. Record in `PROGRESS.md` that update 3 was taken, with the commit.
+
+---
+
 ## Update 2 — 8 December 2026 — the bar and its panel are exactly the same colour
 
 **What was wrong.** In the frames the top bar was slightly darker than the panel just above it (up to 8 levels per channel in the light theme, 2 in the dark theme, 3 on the phone's t menu). The cause was the panel's own shadow falling upward onto the bar. The owner saw it as "almost the same colour" and wants exactly the same colour.

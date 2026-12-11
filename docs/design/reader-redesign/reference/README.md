@@ -542,8 +542,6 @@ The classes you will meet when you inspect a page. A class marked with a digit (
 |---|---|
 | `.cwin` | Compare text window. |
 | `.edl` | Edition label over a page. |
-| `.cmpmk` | Paragraph mark between the pages. |
-| `.pn` | Paragraph number. |
 | `.ccell` | Compare cell. |
 
 ### Share

@@ -1362,26 +1362,6 @@
 "note":""
 },
 {
-"element":"Paragraph mark, left of the fold",
-"selector":".book > .cmpmk.pn.L",
-"frame":"F323",
-"x":676,
-"y":176,
-"w":34,
-"h":13,
-"note":""
-},
-{
-"element":"Paragraph mark, right of the fold",
-"selector":".book > .cmpmk.pn.R",
-"frame":"F323",
-"x":730,
-"y":176,
-"w":34,
-"h":13,
-"note":""
-},
-{
 "element":"Folio (one, centred on the fold)",
 "selector":".pg.L > .fol",
 "frame":"F323",
@@ -1412,11 +1392,6 @@
 "measure":"Edition labels",
 "value":"in place of the running heads: 14px small caps, box 18px high, 36px below the page top",
 "how":"box of .rh.edl"
-},
-{
-"measure":"Paragraph marks",
-"value":"34px wide boxes each side of the fold (x 676 and 730), 13px figures; one pair at the top of each aligned paragraph",
-"how":"boxes of .cmpmk"
 },
 {
 "measure":"Alignment",
@@ -52583,65 +52558,6 @@
 "padding":"0px",
 "z_index":"1",
 "text_align":"center",
-"frames":[
-"F323",
-"F324"
-]
-},
-{
-"part":"Paragraph number (L)",
-"selector":".book > div.cmpmk.pn.L",
-"layout":"CMP",
-"theme":"book",
-"x":676,
-"y":176,
-"w":34,
-"h":13,
-"text":"¶2",
-"font_family":"book",
-"font_size":"13px",
-"font_weight":"400",
-"font_style":"normal",
-"line_height":"13px",
-"letter_spacing":"0.26px",
-"caps":"none",
-"color":"#8a8273",
-"background":"none",
-"border":"none",
-"radius":"0px",
-"shadow":"none",
-"padding":"0px",
-"z_index":"3",
-"text_align":"right",
-"frames":[
-"F323",
-"F324"
-]
-},
-{
-"part":"Paragraph number (R)",
-"selector":".book > div.cmpmk.pn.R",
-"layout":"CMP",
-"theme":"book",
-"x":730,
-"y":176,
-"w":34,
-"h":13,
-"text":"¶2",
-"font_family":"book",
-"font_size":"13px",
-"font_weight":"400",
-"font_style":"normal",
-"line_height":"13px",
-"letter_spacing":"0.26px",
-"caps":"none",
-"color":"#8a8273",
-"background":"none",
-"border":"none",
-"radius":"0px",
-"shadow":"none",
-"padding":"0px",
-"z_index":"3",
 "frames":[
 "F323",
 "F324"
