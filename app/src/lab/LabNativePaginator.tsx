@@ -486,6 +486,14 @@ export const LabNativePaginator = memo(function LabNativePaginator({
 
     let measurement: Generator<unknown, void> | null = null
     let measureTimer = 0
+    // The stage is laid out only while it is measured (lab.css, the new reader only): between measurements its
+    // thousands of words are skipped by every restyle (a theme, the text size), and the page map is the same.
+    const stageMeasuring = (on: boolean) => {
+      if (on === host.classList.contains('is-measuring')) return
+      host.classList.toggle('is-measuring', on)
+      // Lay the stage out now, so a font only its words use starts loading before `document.fonts.ready` is read.
+      if (on) void host.querySelector('[data-native-page-flow]')?.getBoundingClientRect()
+    }
     const cancelMeasurement = () => {
       window.clearTimeout(measureTimer)
       measurement?.return()
@@ -678,6 +686,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
                 const drainAt = performance.now()
                 const next = nativePaginationSlice(steps)
                 if (!next.done) { rest = pending; pending.timer = window.setTimeout(finish, 0); return }
+                stageMeasuring(false)
                 let full = next.value
                 const fitAt = performance.now()
                 traceLayout('finish-drain', drainAt)
@@ -735,6 +744,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
       const generation = ++generationRef.current
       if (firstFrame) cancelAnimationFrame(firstFrame)
       if (secondFrame) cancelAnimationFrame(secondFrame)
+      stageMeasuring(true)
       void Promise.resolve(document.fonts?.ready).then(() => {
         if (cancelled || generation !== generationRef.current) return
         firstFrame = requestAnimationFrame(() => {
@@ -750,7 +760,11 @@ export const LabNativePaginator = memo(function LabNativePaginator({
               if (cancelled || generation !== generationRef.current) { steps.return(); return }
               const next = nativePaginationSlice(steps)
               if (!next.done) measureTimer = window.setTimeout(run, 0)
-              else measurement = null
+              else {
+                measurement = null
+                // A head-first map lays its rest out after the opening page has painted (`rest`): still measuring.
+                if (!rest) stageMeasuring(false)
+              }
             }
             run()
           })

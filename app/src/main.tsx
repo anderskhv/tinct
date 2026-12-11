@@ -5,7 +5,7 @@ import './utils/internalTraffic'
 import { initializeNativeBooks } from './utils/nativeBooks'
 import { READER_HANDOFF_KEY, preparePublicBooksForReader } from './utils/publicBooks'
 import { nativeEntryDestination } from './utils/nativeEntry'
-import { registerReaderOffline } from './utils/registerReaderOffline'
+import { registerReaderOfflineAfterFirstPage } from './utils/registerReaderOffline'
 import { readEinkProfile } from '../public/lab/display-profile.js'
 // "Added to your shelf", once, when a just-added own book opens here (approved paste flow, 5 Nov 2026).
 import '../public/lab/added-toast.js'
@@ -83,7 +83,8 @@ const userBookOwner = userBookHex ? (readCachedSupabaseUser()?.id ?? null) : nul
 // book in the margin reader instead of the book reader; loaded only on that page.
 const MarginPreview = React.lazy(() => import('./lab/marginPreview/MarginPreview').then(module => ({ default: module.MarginPreview })))
 const UserBookReader = React.lazy(() => import('./lab/userBook/UserBookReader').then(module => ({ default: module.UserBookReader })))
-if (Root === LabApp) void registerReaderOffline(isCapacitor)
+// The offline worker installs once the first page is up and the page is idle (registerReaderOffline.ts).
+if (Root === LabApp) void registerReaderOfflineAfterFirstPage(isCapacitor)
 if (pathname === '/reader') {
   startReaderLoadTrace()
   warmLibraryPreview()
@@ -114,16 +115,29 @@ async function begin() {
   if (nativeDestination) { window.location.replace(nativeDestination); return }
   if (pathname === '/reader' && framedByMarginHost()) { window.top!.location.replace(window.location.href); return }
   if (isCapacitor) await initializeNativeBooks()
+  // The waits below are independent, so they start together, each with its own bound, and are read in the order
+  // they decide: one after another they added up (up to 1.5 s + 4 s + 4 s before the first render, 10 Dec 2026).
+  const libraryReader = Root === LabApp && !userBookHex
+  // Free reading mode (lab/freeMode/freeMode.ts) is the shared reader as a guest, never the margin preview.
+  const sharedEntry = (sharedReader || FREE_MODE) && libraryReader
   // Desktop /reader with no book: an own PDF/EPUB read later than the registered
   // book opens instead, decided before anything paints (lab/continueLatest.ts).
   // Phones and the native app keep today's reader.
-  if (Root === LabApp && !userBookHex && !isCapacitor) {
-    const latest = await continueLatestDestination({ pathname, search: sharedReader ? sharedReaderContinueSearch(window.location.search) : window.location.search }).catch(() => null)
+  const latestWait = libraryReader && !isCapacitor
+    ? continueLatestDestination({ pathname, search: sharedReader ? sharedReaderContinueSearch(window.location.search) : window.location.search }).catch(() => null)
+    : null
+  // Books readers added (pd-…) are registered before the reader reads the registry; bounded wait.
+  const publicBooksWait = libraryReader ? preparePublicBooksForReader() : null
+  publicBooksWait?.catch(() => { /* read below, where a failure still ends in the reader's error flow */ })
+  // The shared reader's stored-data migrations, bounded (they are read only on that path, as before).
+  const sharedMigrations = sharedEntry ? storedContentMigrations() : null
+  const migrationsWait = sharedMigrations ? Promise.race([sharedMigrations, new Promise(resolve => setTimeout(resolve, 4000))]) : null
+  if (latestWait) {
+    const latest = await latestWait
     if (latest) { window.location.replace(sharedReader ? sharedReaderDestination(latest) : latest); return }
   }
-  // Books readers added (pd-…) are registered before the reader reads the registry; bounded wait.
-  if (Root === LabApp && !userBookHex) {
-    const missing = await preparePublicBooksForReader()
+  if (publicBooksWait) {
+    const missing = await publicBooksWait
     // The hand-off opens a book that could not be registered: the library shows that book
     // (its ?book= link) rather than the reader silently opening another one.
     if (missing) {
@@ -139,10 +153,8 @@ async function begin() {
   // The private shared-reader entry must bypass the old preview before it can
   // consume a handoff, store a sticky margin preference or rewrite a deep link.
   // LabApp still owns the same layout and position writer in this first slice.
-  // Free reading mode (lab/freeMode/freeMode.ts) is the shared reader as a guest, never the margin preview.
-  if ((sharedReader || FREE_MODE) && !userBookHex && Root === LabApp) {
-    const contentMigrations = storedContentMigrations()
-    if (contentMigrations) await Promise.race([contentMigrations, new Promise(resolve => setTimeout(resolve, 4000))])
+  if (sharedEntry) {
+    if (migrationsWait) await migrationsWait
     if (newReaderCoreReady) await newReaderCoreReady
     render()
     return

@@ -45,12 +45,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url)
   const isSameOrigin = url.origin === self.location.origin
   if (isSameOrigin && isAppShellNavigation(event.request, url)) {
-    event.respondWith(handleAppShellNavigation(event.request))
+    event.respondWith(handleAppShellNavigation(event.request, event.preloadResponse))
     return
   }
 
   if (isSameOrigin && isLibraryNavigation(event.request, url)) {
-    event.respondWith(handleLibraryNavigation(event.request))
+    event.respondWith(handleLibraryNavigation(event.request, event.preloadResponse))
     return
   }
 
@@ -130,9 +130,23 @@ function isLibraryNavigation(request, url) {
   return url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/library' || url.pathname === '/library/'
 }
 
-async function handleLibraryNavigation(request) {
+// The navigation from the network: the browser's navigation preload (started
+// while this worker woke up; enabled in activate) when there is one, else a
+// fetch. Either is the server's own answer, so a deploy's new page is never
+// held back.
+async function networkNavigation(request, preloadResponse) {
   try {
-    return await fetch(request)
+    const preloaded = await preloadResponse
+    if (preloaded) return preloaded
+  } catch {
+    // The preload failed (offline): the fetch below says so too.
+  }
+  return fetch(request)
+}
+
+async function handleLibraryNavigation(request, preloadResponse) {
+  try {
+    return await networkNavigation(request, preloadResponse)
   } catch {
     // Offline: fall back below.
   }
@@ -148,13 +162,13 @@ async function handleLibraryNavigation(request) {
   )
 }
 
-async function handleAppShellNavigation(request) {
+async function handleAppShellNavigation(request, preloadResponse) {
   // Any answer from the server is the answer: a redirect (navigations use
   // redirect:'manual', so it arrives as an opaqueredirect with ok === false),
   // a 404 or a 5xx must reach the browser untouched. Only a network failure
   // (fetch throws) means the reader is genuinely offline and gets the shell.
   try {
-    return await fetch(request)
+    return await networkNavigation(request, preloadResponse)
   } catch {
     // Offline: fall back below.
   }
@@ -316,13 +330,17 @@ function offlineFallback() {
   )
 }
 
-// Clean up old caches on activation
+// Clean up old caches on activation. Navigation preload: the browser asks the
+// network for a navigation while this worker starts, instead of after it.
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
+  event.waitUntil(Promise.all([
+    self.registration && self.registration.navigationPreload
+      ? self.registration.navigationPreload.enable().catch(() => {})
+      : null,
     caches.keys().then(keys =>
       Promise.all(keys.filter(k => k !== CACHE_NAME && k !== APP_SHELL_CACHE_NAME).map(k => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  )
+    ),
+  ]).then(() => self.clients.claim()))
 })
 
 // Skip waiting — activate immediately
@@ -334,18 +352,30 @@ self.addEventListener('install', (event) => {
 async function precacheAppShell() {
   if (!APP_SHELL_PRECACHE_URLS.length) return
   const cache = await caches.open(APP_SHELL_CACHE_NAME)
-  await Promise.allSettled(APP_SHELL_PRECACHE_URLS.map(async (url) => {
-    const response = await fetch(url, { cache: 'no-store' })
-    if (response.ok) await cache.put(url, await unredirected(response))
-  }))
+  await Promise.allSettled(APP_SHELL_PRECACHE_URLS.map(url => installShellFile(cache, url)))
   // Every book a reader opens is saved for offline reading in the background
   // (src/lab/labOfflineBook.ts), so the bundles it opens on demand (Contents,
   // the sheets) are part of the shell too: a deploy must not leave a flight-mode
   // reader with a reader page whose Contents cannot load. They are small.
-  await Promise.allSettled(APP_SHELL_LAZY_URLS.map(async (url) => {
-    const response = await fetch(url, { cache: 'no-store' })
+  await Promise.allSettled(APP_SHELL_LAZY_URLS.map(url => installShellFile(cache, url)))
+}
+
+// One file of a new shell. A content-hashed file never changes under its name,
+// so the copy the previous shell's cache holds (still there until this worker
+// activates) or the browser's own cache serves it; only a file this device has
+// never had is downloaded. The page and the fixed-name modules always come
+// fresh from the network.
+async function installShellFile(cache, url) {
+  if (url !== READER_SHELL_URL && CONTENT_HASHED.test(url)) {
+    if (await cache.match(url)) return
+    const kept = await caches.match(url)
+    if (kept && kept.ok) { await cache.put(url, kept); return }
+    const response = await fetch(url)
     if (response.ok) await cache.put(url, await unredirected(response))
-  }))
+    return
+  }
+  const response = await fetch(url, { cache: 'no-store' })
+  if (response.ok) await cache.put(url, await unredirected(response))
 }
 
 async function cacheWholeAppShell() {

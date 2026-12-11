@@ -19,7 +19,7 @@ function fakeProduction() {
     const path = new URL(input).pathname
     if (/^\/lab\/[^/]+\.js$/.test(path)) return new Response(entrySource(path), { status: 200 })
     if (path === '/assets/engine-abc123.js') return new Response('export{}', { status: 200 })
-    if (path === '/reader') return new Response('<script src="/assets/reader-boot-1234567890.js"></script><script type="module" src="/assets/index-Build123.js"></script>', { status: 200 })
+    if (path === '/reader') return new Response('<script src="/assets/reader-boot-1234567890.js"></script><script type="module" src="/assets/index-Build123.js"></script><link rel="modulepreload" href="/assets/native-books-Nb_12345.js">', { status: 200 })
     if (path === '/assets/reader-boot-1234567890.js') return new Response('s.src="/assets/reader-opening-abcdef0123.js"', { status: 200 })
     return new Response('Not found', { status: 404 })
   })
@@ -39,6 +39,8 @@ describe('live library release', () => {
     expect(untag(stamped)).toBe(untag(source.replace("/*__READER_OPENING_SCRIPT__*/''", '"/assets/reader-opening-abcdef0123.js"')))
     expect(stamped).toContain(`/lab/library-2-assistant.js?v=${sha10(entrySource('/lab/library-2-assistant.js'))}'`)
     expect(release.files['lab/library_2/boot.js']).toContain('["/assets/engine-abc123.js"]')
+    // catalogue.js names the content-hashed native books module the reader's page preloads (10 Dec 2026).
+    expect(release.files['lab/library_2/catalogue.js']).toContain('import("/assets/native-books-Nb_12345.js")')
     // A file with no chain to a built entry is served as committed.
     expect(release.files['lab/library_2/reviewed-introductions.js']).toBe(readFileSync('public/lab/library_2/reviewed-introductions.js', 'utf8'))
   }, 60_000)

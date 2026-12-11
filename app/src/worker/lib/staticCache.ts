@@ -21,7 +21,8 @@
  *   that. An untagged fixed-name module keeps the binding's revalidation.
  * - Cover paintings and scene images change rarely; a day, then a week of
  *   stale-while-revalidate. The 2× covers (`name@2x.webp`, the picture the
- *   book opening draws) included.
+ *   book opening draws) included, at the address the static assets redirect
+ *   `@` to and serve them at (`name%402x.webp`) as well.
  * - Avatar crops (`/lab/library_2/assets/avatars/<name>-<hash>.webp`,
  *   scripts/build-avatar-crops.mjs) carry their content hash in the name: a
  *   year, immutable, like the bundles.
@@ -34,7 +35,8 @@
  * - The fonts' stylesheet, linked by every built page as `/fonts/tinct-fonts.css?v=<first 10 hex of its sha256>`
  *   (scripts/stamp-font-css-tag.cjs): a year, immutable. It blocks the reader's first frame, so its revalidation was a
  *   round trip on every load (10 Dec 2026). Untagged (the pages the Worker composes) it keeps revalidating.
- * - The font files (`/fonts/<8 hex>-<name>.woff2`): a day, then a week of stale-while-revalidate, like the covers.
+ * - The font files (`/fonts/<8 hex>-<name>.woff2`): named by their content (the 8 hex, and the font host's own file
+ *   name after it), so a year, immutable, like the bundles (10 Dec 2026; a day plus a week of revalidation before).
  *
  * HTML is never touched here (the pages set their own headers), and only a
  * 200 is given a new header: a conditional 304 passes through untouched.
@@ -54,7 +56,8 @@ const CONTENT_TAG = /^[0-9a-f]{10}$/
 // The fonts' stylesheet, tagged by the build with its content hash (scripts/stamp-font-css-tag.cjs), and the font files.
 const FONT_CSS = '/fonts/tinct-fonts.css'
 const FONT_FILE = /^\/fonts\/[0-9a-f]{8}-[\w-]+\.woff2$/
-const IMAGE_DIRS = [/^\/covers\/[\w\-./@]+\.(?:webp|jpe?g|png|avif|svg)$/, /^\/lab\/library_2\/(?:assets|shelf-study)\/[\w\-./@]+\.(?:webp|jpe?g|png|avif|svg)$/]
+// `@` as the browser sends it (`name@2x.webp`) or as the static assets redirect it and serve it (`name%402x.webp`).
+const IMAGE_DIRS = [/^\/covers\/(?:[\w\-./@]|%40)+\.(?:webp|jpe?g|png|avif|svg)$/, /^\/lab\/library_2\/(?:assets|shelf-study)\/(?:[\w\-./@]|%40)+\.(?:webp|jpe?g|png|avif|svg)$/]
 
 export function staticCacheControl(url: URL, status: number, contentType: string | null): string | null {
   if (status !== 200) return null
@@ -63,7 +66,7 @@ export function staticCacheControl(url: URL, status: number, contentType: string
   if (HASHED_BUNDLE.test(path) || READER_HEAD_SCRIPT.test(path) || AVATAR_CROP.test(path)) return IMMUTABLE
   if (READING_PAGE_ASSET.test(path) && CONTENT_TAG.test(url.searchParams.get('v') || '')) return IMMUTABLE
   if (path === FONT_CSS && CONTENT_TAG.test(url.searchParams.get('v') || '')) return IMMUTABLE
-  if (FONT_FILE.test(path)) return ONE_DAY
+  if (FONT_FILE.test(path)) return IMMUTABLE
   if (TAGGED_CODE.test(path) && /^[\w.-]+$/.test(url.searchParams.get('v') || '')) return ONE_DAY
   if (IMAGE_DIRS.some(pattern => pattern.test(path))) return ONE_DAY
   return null
