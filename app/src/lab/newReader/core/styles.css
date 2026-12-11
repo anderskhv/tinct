@@ -592,6 +592,29 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 }
 [data-new-reader="1"] .nr-sep { color: var(--nr-meta); }
 [data-new-reader="1"] .nr-primer-line .nr-sep { color: inherit; }
+/* Primer and Summary are two links, clearly apart (owner ruling 11 Dec 2026: "sit too close"): the dot between them in
+   meta grey with room either side. */
+[data-new-reader="1"] .nr-primer-line .nr-head-link + .nr-sep { margin: 0 .55em; color: var(--nr-meta); }
+
+/* The chapter's AI links are quiet, like an epigraph (owner ruling 11 Dec 2026, mockup opt1: "I like this .. could we do
+   same style at chapter end?"): "Primer · Summary" and the end's "Summary · Next chapter →" in the page's own grey ink,
+   small italic, no ⁂ and no blue; the accent comes only on hover and keyboard focus. Meta grey on every paper is at
+   least 4.5:1 (Book 4.9, Light 6.0, White 6.7, Dark 5.7; e-ink black). The open card's link keeps its underline, grey. */
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-primer-line, .nr-end-line) {
+  font-style: italic;
+  letter-spacing: .01em;
+  color: var(--nr-meta);
+}
+/* The ⁂ goes from sight but keeps its room, so the head and the end keep their heights and no line of the book moves
+   (the head's ⁂ set the line's height; the end's stood over the line). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-primer-line:not(.nr-half-title-primer) .nr-ast { display: inline-block; width: 0; margin: 0; visibility: hidden; }
+/* A biblical book's half-title keeps its ⁂ as the page's ornament over the line, in the same grey (no blue). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-ast { visibility: hidden; }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-primer-line, .nr-end-line) .nr-head-link { color: inherit; font-style: inherit; letter-spacing: inherit; transition: color 200ms; }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-primer-line, .nr-end-line) .nr-head-link:is(:hover, :focus-visible):not(:disabled) { color: var(--nr-accent); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-head-link + .nr-sep,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-sep { margin: 0 .55em; color: inherit; }
+@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-primer-line, .nr-end-line) .nr-head-link { transition: none; } }
 /* The head's bottom room before the text: 38 px × u in the margin reader and on the spread (44 px in the margin reader). */
 
 /* The initial: a float at the end of the head, reaching into the first paragraph (three lines deep). */
@@ -677,8 +700,8 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 }
 /* The markup keeps the spaces of "summary · next chapter →"; they stand for most of the frame's .45 em margins. */
 [data-new-reader="1"] .nr-end-line .nr-sep { margin: 0 .05em; }
-/* "next chapter →" is set a little closer on the desktop layouts (the frames' .nx); the phone sets it as the line. */
-[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="phone"]) .nr-end-line .nr-head-link.is-next { letter-spacing: .12em; }
+/* "Next chapter →" is set as the rest of the line, small italic (owner ruling 11 Dec 2026; it was spaced .12em, the
+   frames' .nx). */
 [data-new-reader="1"] .nr-end-quiet {
   margin: 26px auto 0;
   display: grid;

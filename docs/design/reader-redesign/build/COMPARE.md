@@ -208,6 +208,7 @@ Console line: `12/41 F113 pass   px 0.02% blk 0.00% flow 21.4% accepted 0.4% anc
 |---|---|
 | F023, F238, F243, F305 | A still from the middle of a motion. The browser draws the in-between differently from the design tool. |
 | F177, F326 | The ruling removes the dimming of the whole page (`../ERRATA.md`). |
+| F062, F064, F065, F068, F072, F090, F093, F106, F107, F192, F277 | The owner's rulings of 11 Dec 2026 change the card or bar over more than the accepted share: smaller card text, no × on the phone's card, the phone's one-row selection bar, More without a greyed Define (`../ERRATA.md`). Judged on their assertions, which carry the rulings' measures. |
 | F008 | The picture shows chapter 1 on the right beside a blank left page. That is so when the introduction ends on a right-hand page; when your pagination ends it on a left-hand page, chapter 1 faces the introduction's last page and no page is blank (rule 5.3; `../ERRATA.md`). Assert chapter 1's head, initial and primer line on the right-hand page in both cases; assert nothing about the left-hand page. |
 | F287, F339 | The ruling fills a page the picture draws blank: a chapter reached directly opens on the left-hand page and runs on to the right (rule 5.3; `../ERRATA.md`). |
 | F272 | The frame is reached through contents, so the loading chapter opens on the left-hand page and the right-hand page carries bars (`../states/NEW-BEHAVIOUR.md` N-11). The picture draws the loading chapter on the right beside a blank left page (`../ERRATA.md`, row F272). |

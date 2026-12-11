@@ -483,7 +483,10 @@ export function SelectionPopup({
         fallback={{ x: selection.x, y: selection.y }}
         cursor={{ x: selection.x, y: selection.y + (selection.showBelow ? -12 : 12) }}
         containerProps={{ tabIndex: -1, onKeyDown: trapKeys, 'data-popup-home': homeMode, onClick: (e: React.MouseEvent) => e.stopPropagation(), onMouseUp: (e: React.MouseEvent) => e.stopPropagation(), onTouchEnd: (e: React.TouchEvent) => e.stopPropagation() }}
-        onAsk={() => (onPassageAsk ? onPassageAsk() : onExplain())}
+        onAsk={seed => (onPassageAsk ? onPassageAsk(seed) : onExplain())}
+        // Typing over a selection opens Ask with what was typed in its field (owner ruling 11 Dec 2026, as production's
+        // SelectionDeskBar does in the shared reader).
+        typeToAsk={!!sharedReader && !!onPassageAsk}
         onExplain={() => (ask ? openContextualExplanation() : onExplain())}
         onSimplify={() => (ask ? openContextualExplanation('simplify') : onExplain())}
         onEvaluate={() => (ask ? openContextualExplanation('factcheck') : onExplain())}

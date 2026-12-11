@@ -56,7 +56,9 @@ export function NrChatField(props: NrChatFieldProps) {
   const ref = useRef<HTMLTextAreaElement | null>(null)
   const recording = dictation === 'listening' || dictation === 'starting'
   const writing = dictation === 'transcribing'
-  const status = dictation === 'listening' ? t('nr.dict.listening')
+  // The words dictated so far stand in the field as they come (owner ruling 11 Dec 2026): the status line only while
+  // the field is empty.
+  const status = value.trim() && dictation !== 'transcribing' ? null : dictation === 'listening' ? t('nr.dict.listening')
     : dictation === 'transcribing' ? t('nr.dict.writing')
       : dictation === 'starting' ? t('ai.dictStarting') : null
 

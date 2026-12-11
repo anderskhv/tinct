@@ -1,8 +1,9 @@
 /**
  * More (DESIGN-RULES.md 11.2; INTERACTION.md R-091, R-092, R-097; frames F064, F066–F068): one fixed list in every
- * layout, for new and saved passages: Evaluate, Counterpoint (each with a teal ⁂), a divider, Copy, Share as image,
- * Define, Show page. A row that does not apply is greyed and does nothing; it is never removed, except Show page, which
- * only an own PDF has and which is left out for every other book (owner ruling 10 Dec 2026, F064). On desktop the list
+ * layout, for new and saved passages: Fact check, Counterpoint (each with a teal ⁂), a divider, Copy, Share as image,
+ * Define, Show page. A row that does not apply is greyed and does nothing, except two that are left out: Show page, which
+ * only an own PDF has (owner ruling 10 Dec 2026, F064), and Define when more than one word is selected (owner ruling
+ * 11 Dec 2026: "hide Define when unavailable"). "Fact check" was "Evaluate" (owner ruling 11 Dec 2026). On desktop the list
  * drops from the ··· (production's deskMorePlace); on the phone it is a bottom card over a scrim, with its grab, "more",
  * × and the quoted passage cut to two lines.
  */
@@ -16,7 +17,7 @@ export type NrMoreRowId = 'evaluate' | 'counterpoint' | 'copy' | 'share-image' |
 
 interface Row { id: NrMoreRowId; label: ReaderCopyKey; hint: ReaderCopyKey; ai?: boolean }
 const AI_ROWS: Row[] = [
-  { id: 'evaluate', label: 'more.factcheck', hint: 'more.factcheckHint', ai: true },
+  { id: 'evaluate', label: 'nr.more.factcheck' as ReaderCopyKey, hint: 'more.factcheckHint', ai: true },
   { id: 'counterpoint', label: 'more.counterpoint', hint: 'more.counterpointHint', ai: true },
 ]
 const PASSAGE_ROWS: Row[] = [
@@ -87,7 +88,9 @@ export function NrMoreList(props: NrMoreListProps) {
   }
   const groups = <>
     <div className="nr-more-group" role="group">{AI_ROWS.map(rowButton)}</div>
-    <div className="nr-more-group" role="group">{PASSAGE_ROWS.filter(row => row.id !== 'show-page' || props.pageRow).map(rowButton)}</div>
+    {/* Define is in the list only for one word (owner ruling 11 Dec 2026: "hide Define when unavailable"), Show page only
+        for an own PDF (10 Dec 2026, F064). Any other row that does not apply is greyed. */}
+    <div className="nr-more-group" role="group">{PASSAGE_ROWS.filter(row => (row.id !== 'show-page' || props.pageRow) && (row.id !== 'define' || props.oneWord)).map(rowButton)}</div>
   </>
   if (!sheet) {
     return (

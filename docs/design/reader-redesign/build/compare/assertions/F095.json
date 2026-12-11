@@ -202,7 +202,7 @@
    "count": 0
   },
   {
-   "name": "evaluate card [book margins, 10 Dec 2026] [round 2: merged rulings]",
+   "name": "evaluate card [book margins, 10 Dec 2026] [round 2: merged rulings] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"]",
    "attrs": {
     "data-compare": "anchored"
@@ -214,7 +214,7 @@
     "x": 161.3,
     "y": 376.25,
     "width": 460,
-    "height": 258.4
+    "height": 251.4
    }
   },
   {
@@ -245,16 +245,16 @@
    }
   },
   {
-   "name": "card label [owner ruling 10 Dec 2026]",
+   "name": "card label [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] [data-testid=\"nr-card-label\"]",
-   "text": "⁂ Evaluate",
+   "text": "⁂ Fact check",
    "style": {
     "font-size": "token:nr-type-label-size",
     "color": "token:nr-meta",
     "font-family~": "EB Garamond",
     "font-variant-caps": "normal"
    },
-   "domText": "⁂ Evaluate"
+   "domText": "⁂ Fact check"
   },
   {
    "name": "the ⁂ of the card label",
@@ -291,12 +291,12 @@
    }
   },
   {
-   "name": "the answer",
+   "name": "the answer [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"] [data-testid=\"nr-card-answer\"]",
    "text": "Partly. Studies of “blue space” find people near water report better mood and lower stress, and a large English survey tied two hours a week in nature to better health. A lifelong pull to the sea, for everyone, is Ishmael’s flourish, not a finding.",
    "style": {
-    "font-size": "token:nr-type-card-body-size",
-    "line-height": "token:nr-type-card-body-line",
+    "font-size": "15.5px",
+    "line-height": "22.5px",
     "color": "token:nr-ink",
     "font-family~": "EB Garamond"
    }

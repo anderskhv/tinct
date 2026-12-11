@@ -17,6 +17,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
+import type { ReaderCopyKey } from '../../../../i18n/readerCopy'
 import { parseContextualLookup } from '../../../../components/reader/contextualLookup'
 import type { NrCardPlacement } from '../seam'
 import { NrAiCard, type NrAiCardProps, type NrCardAnchor } from './NrAiCard'
@@ -155,7 +156,7 @@ export function nrPassageCardWidth(kind: NrPassageKind, answered: boolean, pane?
   return answered ? 460 : 440
 }
 
-const LABEL = { explain: 'bar.explain', simplify: 'bar.simplify', evaluate: 'more.factcheck', counterpoint: 'more.counterpoint', define: 'more.define', ask: 'bar.ask' } as const
+const LABEL = { explain: 'bar.explain', simplify: 'bar.simplify', evaluate: 'nr.more.factcheck' as ReaderCopyKey, counterpoint: 'more.counterpoint', define: 'more.define', ask: 'bar.ask' } as const
 
 export function NrPassageCard({ kind, placement, anchor, passage, request, onReady, word, dictionary, turns = [], pending = false, waitLine, field, failure, after, under, onClose, account, turnFailure, kept = false, pane = null }: NrPassageCardProps) {
   const t = useReaderText()
@@ -199,10 +200,12 @@ export function NrPassageCard({ kind, placement, anchor, passage, request, onRea
   // On the phone and in the notes column a question on its way is the card alone, no field, until the answer comes
   // (F110, F109 against F108 on the spread).
   return <NrAiCard kind={kind} placement={placement} label={t(LABEL[kind])} mark={mark} bare={kind === 'define'}
-    anchor={anchor} askFirst={kind === 'ask' && !asked} width={nrPassageCardWidth(kind, kind === 'ask' ? asked || kept : answered, pane)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} account={account}
+    anchor={anchor} asked={shownTurns.filter(turn => turn.role === 'user').length} askFirst={kind === 'ask' && !asked} width={nrPassageCardWidth(kind, kind === 'ask' ? asked || kept : answered, pane)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} account={account}
     lead={kind === 'ask' && !asked && passage ? <p className="nr-card-quote" data-testid="nr-card-quote" data-compare="flow">“{passage}”</p> : null}
-    field={lookingUp || offlineFailed || ((placement === 'sheet' || placement === 'column') && pending) ? null : field} after={<>{thread}{after}</>}>
+    field={lookingUp || offlineFailed || ((placement === 'sheet' || placement === 'column') && pending) ? null : field} after={after}>
     {body}
     {under}
+    {/* Follow-ups above the field, so the field stands under the latest answer (owner ruling 11 Dec 2026). */}
+    {thread}
   </NrAiCard>
 }

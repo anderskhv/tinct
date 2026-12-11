@@ -33,6 +33,7 @@ import {
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import { nrCatchUpEntryLabel, nrCatchUpPlace } from './catchUpModel'
 import { NrAiFailureLine } from './NrQuietLine'
+import { NrWait } from './NrWait'
 import { nrAiNotice } from './nrAiNotice'
 import { LabChatError } from '../../../labCompanion'
 
@@ -163,11 +164,23 @@ export function NrCatchUp(props: NrCatchUpProps) {
 
   const visible = entries.filter(entry => states[entry.key]?.state !== 'empty')
   const latest = visible[visible.length - 1]?.key
+  // The entries fill in reading order, each seen as it fills (owner ruling 11 Dec 2026: they came in "random order",
+  // and filled out of sight). An answer that came early waits for the entries before it; the first one still on its
+  // way shows the wait. An entry that is not asked for yet (far from view in a long book) holds nothing up.
+  let waiting: string | null = null
+  const shownInOrder = new Set<string>()
+  for (const entry of visible) {
+    const state = states[entry.key]?.state ?? 'idle'
+    if (waiting) break
+    if (state === 'ok' || state === 'error') { shownInOrder.add(entry.key); continue }
+    if (state === 'loading' || wanted.has(entry.key)) waiting = entry.key
+  }
   const folds = placement !== 'margin'
   return <div ref={bodyRef} className={`nr-catch-up is-${placement}`} data-testid="nr-catch-up">
     <ol className="nr-catch-up-line">
       {visible.map(entry => {
-        const status = states[entry.key]
+        const arrived = states[entry.key]
+        const status = shownInOrder.has(entry.key) ? arrived : undefined
         const folded = folds && entry.key !== latest && !open.has(entry.key)
         return <li key={entry.key} className="nr-catch-up-entry" data-testid="nr-catch-up-entry" data-key={entry.key} data-state={status?.state ?? 'idle'}
           {...(folds && entry.key !== latest ? { 'data-folded': folded ? 'true' : 'false' } : {})}>
@@ -181,7 +194,9 @@ export function NrCatchUp(props: NrCatchUpProps) {
                 error: status.allowanceUsed ? new LabChatError('allowance_used') : status.resting ? new LabChatError('ai_resting') : null,
                 surface: 'card', action: 'catch-up', online: typeof navigator === 'undefined' || navigator.onLine !== false,
               })} onRetry={() => { setCoolUntil(0); load(entry) }} />
-              // Every entry's slot from the start, so nothing below moves when the text arrives (production).
+              // Every entry's slot from the start, so nothing below moves when the text arrives (production); the one
+              // filling now shows the wait.
+              : entry.key === waiting ? <div className="nr-catch-up-text is-filling" data-testid="nr-catch-up-filling"><NrWait /></div>
               : <p className="nr-catch-up-text is-reserved" aria-hidden="true" />}
         </li>
       })}

@@ -107,7 +107,7 @@
    }
   },
   {
-   "name": "the More list [owner ruling 10 Dec 2026]",
+   "name": "the More list [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-more\"]",
    "attrs": {
     "data-compare": "anchored",
@@ -118,7 +118,7 @@
     "x": 678.5,
     "y": 217.25,
     "width": 300,
-    "height": 267.9
+    "height": 218.5
    }
   },
   {
@@ -193,9 +193,9 @@
    "text": "⁂"
   },
   {
-   "name": "More row Evaluate",
+   "name": "More row Fact check [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-more-row\"][data-row=\"evaluate\"]",
-   "text": "⁂ Evaluate Does it still hold? Searches the web"
+   "text": "⁂ Fact check Does it still hold? Searches the web"
   },
   {
    "name": "More row Counterpoint",
@@ -213,9 +213,9 @@
    "text": "Share as image A card with the passage and the book"
   },
   {
-   "name": "More row Define",
+   "name": "no Define row for more than one word (rule 11.2) [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-more-row\"][data-row=\"define\"]",
-   "text": "Define One word at a time"
+   "count": 0
   },
   {
    "name": "no Show page in More on a library book (rule 11.2) [owner ruling 10 Dec 2026]",
@@ -223,13 +223,9 @@
    "count": 0
   },
   {
-   "name": "the ⁂ of the primer line at 16.1px, no tracking (rule 2.3)",
+   "name": "the ⁂ of the primer line keeps its room, unseen (rule 8.1b) [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line-mark\"]",
-   "text": "⁂",
-   "style": {
-    "font-size": "16.1px",
-    "letter-spacing": "normal"
-   }
+   "visible": false
   }
  ],
  "accept": [

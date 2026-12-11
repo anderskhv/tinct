@@ -97,20 +97,20 @@
   {
    "name": "primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ Primer · Summary",
+   "text": "Primer · Summary",
    "box": {
     "width": 338,
     "height": 21
    }
   },
   {
-   "name": "primer card",
+   "name": "primer card [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"primer\"]",
    "box": {
     "x": 0,
-    "y": 455.5,
+    "y": 495.4,
     "width": 390,
-    "height": 388.75
+    "height": 348.6
    }
   },
   {
@@ -163,19 +163,16 @@
    }
   },
   {
-   "name": "close (×), production's name \"Close card\" (readerCopy card.close)",
+   "name": "no × on the phone's card: it is swiped down (rule 7.5a) [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"primer\"] [data-testid=\"nr-card-close\"]",
-   "text": "×",
-   "attrs": {
-    "aria-label": "Close card"
-   }
+   "count": 0
   },
   {
-   "name": "the answer",
+   "name": "the answer [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"primer\"] [data-testid=\"nr-card-answer\"]",
    "text": "Where you are The first chapter. No ship yet: Ishmael, the narrator, explains why he goes to sea whenever he feels low. Watch for Water as a mirror: the crowds staring out to sea, the painter’s stream, Narcissus at the pool. Words hypos low spirits · spleen gloom · Manhattoes Manhattan",
    "style": {
-    "font-size": "17.5px",
+    "font-size": "16.5px",
     "color": "token:nr-ink",
     "font-family~": "EB Garamond"
    }

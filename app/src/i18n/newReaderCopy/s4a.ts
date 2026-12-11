@@ -10,6 +10,8 @@ import type { ReaderCopyRow } from '../readerCopy'
 export const NR_COPY_S4A = {
   // The define card's field (R-118; F091–F093) and the mark on the sense that fits the passage.
   'nr.ai.defineAsk': { en: 'Ask about this word', da: 'Spørg om ordet' },
+  // While the microphone records, its button is a stop (owner ruling 11 Dec 2026).
+  'nr.ai.stopDictation': { en: 'Stop dictating', da: 'Stop diktering' },
   'nr.ai.defineHere': { en: 'here', da: 'her' },
   // An Evaluate answer's source line (F095; QUESTIONS.md Q-S4-8): "source · {title}" in the text, so Danish reads "kilde · ".
   'nr.ai.source': { en: 'Source', da: 'Kilde' },

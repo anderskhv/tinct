@@ -11,7 +11,7 @@
     {"name": "edition in the top bar [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: 30 px from ▶]", "selector": "[data-testid=\"nr-header-edition\"]", "text": "Original · 1851 ∨", "box": {"x": 1173.1, "y": 18.5, "width": 104.5, "height": 19}},
     {"name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-sheet\"]", "box": {"x": 104, "width": 936}},
     {"name": "text region [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 200, "width": 744}},
-    {"name": "define card [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-card\"][data-kind=\"define\"]", "attrs": {"data-compare": "anchored"}, "anchored": {"dy": -12}, "box": {"x": 1066, "y": 632, "width": 304, "height": 229.5}},
+    {"name": "define card [owner ruling 10 Dec 2026: notes closer to the text] [owner ruling 11 Dec 2026]", "selector": "[data-testid=\"nr-card\"][data-kind=\"define\"]", "attrs": {"data-compare": "anchored"}, "anchored": {"dy": -12}, "box": {"x": 1066, "y": 632, "width": 304, "height": 226.8}},
     {"name": "dot between book title and chapter", "selector": "[data-testid=\"nr-header-sep\"]", "text": "·"},
     {"name": "Aa in the top bar", "selector": "[data-testid=\"nr-header-aa\"]", "text": "Aa"},
     {"name": "the t in the top bar", "selector": "[data-testid=\"nr-header-t\"]", "text": "t", "attrs": {"aria-label": "Tinct menu: chat, talk, settings"}},

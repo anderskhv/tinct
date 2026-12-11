@@ -277,14 +277,14 @@
    "count": 0
   },
   {
-   "name": "ask card [book margins, 10 Dec 2026]",
+   "name": "ask card [book margins, 10 Dec 2026] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"]",
    "attrs": {
     "data-compare": "anchored",
-    "data-anchor-line": "last"
+    "data-anchor-line": null
    },
    "anchored": {
-    "dy": 38
+    "dy": -135
    },
    "box": {
     "x": 762,

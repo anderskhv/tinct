@@ -277,20 +277,20 @@
    "count": 0
   },
   {
-   "name": "ask card (above its line: no room under it, rule 5.6) [book margins, 10 Dec 2026; round 2]",
+   "name": "ask card (above its line: no room under it, rule 5.6) [book margins, 10 Dec 2026; round 2] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"]",
    "attrs": {
     "data-compare": "anchored",
     "data-anchor-line": null
    },
    "anchored": {
-    "dy": -232
+    "dy": -203
    },
    "box": {
     "x": 762,
     "y": 527.75,
     "width": 440,
-    "height": 220
+    "height": 190.5
    }
   },
   {
@@ -358,12 +358,12 @@
    }
   },
   {
-   "name": "the answer",
+   "name": "the answer [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-answer\"]",
    "text": "The pull water has on anyone left to wander. Set a daydreamer walking, he says, and “he will infallibly lead you to water”. It is the chapter’s claim that “meditation and water are wedded for ever”.",
    "style": {
-    "font-size": "token:nr-type-card-body-size",
-    "line-height": "token:nr-type-card-body-line",
+    "font-size": "15.5px",
+    "line-height": "22.5px",
     "color": "token:nr-ink",
     "font-family~": "EB Garamond"
    }

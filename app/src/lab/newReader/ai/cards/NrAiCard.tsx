@@ -6,10 +6,20 @@
  * - `page` (spread, Compare, one pane, tablets, phone sideways): fixed over the page, 12px under its passage or over
  *   it when it would pass the page's foot, with the 17px arrow on the edge that faces the passage (placement.ts). The
  *   rest of the page fades to .78 while it is open (M-15; styles.css).
- * - `column` (margin reader): in the notes column, its top 12px above its line, moving with the text as it scrolls.
+ * - `column` (margin reader): in the notes column, its top 12px above its line, carried by the text's own scroll.
  * - `sheet` (phone): a bottom card over a scrim; the page and the bar dim under it.
  *
- * The card belongs to its line: when the line leaves the screen (a page turn, M-14) the card closes.
+ * Owner rulings 11 Dec 2026 (DESIGN-RULES.md 5.6a, 6.6a, 7.5a):
+ * - A card stays where it opened and never moves by itself. On a page it keeps the side it opened on; as its answer or
+ *   a follow-up grows it, it grows away from its passage up to the page's edge (never over the top bar) and then
+ *   scrolls inside, its ask field always in view at its foot. It never jumps to the other side.
+ * - In the notes column the card lies in the text's scroll, so it moves exactly with its passage, and it stays open when
+ *   its passage scrolls out of view (a summary is read in full by scrolling the book).
+ * - Every card closes on a click outside it (and on Escape). A card is solid from its first frame.
+ * - The phone's card is a bottom sheet sized to its answer, up to the top bar; the page under it stays exactly as it
+ *   was. It is dismissed by swiping it down; it has no ×.
+ *
+ * The card on a page belongs to its line: when the line leaves the screen (a page turn, M-14) the card closes.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -21,6 +31,23 @@ import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardKind, NrCardPlacement } from '../seam'
 import { NR_ARROW_AHEAD, NR_CARD_GAP, nrNumberPlace, nrPagePlace, type NrRect } from './placement'
+import { nrCaretToEnd } from './NrAskField'
+
+/** The room a card on a page is given when it opens, before its answer is in: the side it opens on must hold an answer. */
+const PAGE_ROOM = 220
+
+/** The room a card in the notes column keeps for its answer when it opens low in the window. */
+const COLUMN_ROOM = 300
+
+/** A card's height with nothing holding it in (its contents' height): the room it is given is decided from it. */
+function naturalHeight(card: HTMLElement): number {
+  const previous = card.style.maxHeight
+  if (!previous) return card.offsetHeight
+  card.style.maxHeight = ''
+  const height = card.offsetHeight
+  card.style.maxHeight = previous
+  return height
+}
 
 export interface NrCardAnchor {
   /** The element the card hangs on: a passage's mark, a word, a link. Read afresh at each placement. */
@@ -74,9 +101,24 @@ export interface NrAiCardProps {
   /** An Ask card before its question: the field stands even with the allowance used up; the allowance shows once
    * the question is asked (F283: the question, then the used-up block, no field). */
   askFirst?: boolean
+  /** How many questions the reader has asked in the card: a new one is brought into view in a card that scrolls (the
+   *  reader's own send; an answer arriving never scrolls the card). */
+  asked?: number
 }
 
-type Place = { left: number; top: number; side?: 'below' | 'above'; arrow?: number }
+type Place = { left: number; top: number; side?: 'below' | 'above'; arrow?: number; max?: number; scroll?: boolean }
+
+/** The lowest y a card on the page may rise to: under the top bar (or the window's top when the bar is hidden). */
+function pageTop(): number {
+  const bar = document.querySelector('.lab[data-new-reader="1"] [data-testid="nr-header"]')?.getBoundingClientRect()
+  return Math.max(0, bar && bar.bottom > 0 ? bar.bottom : 0) + NR_CARD_GAP / 2
+}
+
+/** Targets a click on which is not "outside" an open card: they open or toggle a card themselves (a margin number, a
+ *  saved AI passage, the primer line's links, a chapter end's links), are another card or the selection's bar, or are
+ *  the margin reader's blank margin (whose own handler closes the card and starts no note). */
+const NOT_OUTSIDE = '.nr-card, [data-testid="nr-selection-bar"], .nr-more, [data-testid="nr-margin-number"], [data-testid="nr-margin-note"], .nr-margin-notes,'
+  + ' [data-nr-ai], .nr-primer-line, .nr-end-line, .nr-own-whole-line, [data-testid="nr-whole-book-line"], .source-margin-rail, .lab-v2-sheet-layer, [aria-modal="true"]'
 
 function lineBoxes(element: Element): { first: NrRect; last: NrRect } | null {
   // An inline anchor (a passage's mark, the primer line's run) gives one box per line; a block gives its contents'.
@@ -101,7 +143,7 @@ function lineBoxes(element: Element): { first: NrRect; last: NrRect } | null {
   return { first: row(top, 'top'), last: row(bottom, 'bottom') }
 }
 
-export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, busy = false, account = null, askFirst = false }: NrAiCardProps) {
+export function NrAiCard({ kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, busy = false, account = null, askFirst = false, asked = 0 }: NrAiCardProps) {
   const allowance = useNrAllowance({ signedIn: !!account?.signedIn, getToken: account?.getToken })
   const [folded, setFolded] = useState(false)
   const t = useReaderText()
@@ -109,8 +151,15 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
   const [place, setPlace] = useState<Place | null>(null)
   const [columnHost] = useState<Element | null>(() => placement === 'column' && typeof document !== 'undefined'
     ? document.querySelector('.lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface]') : null)
+  // The notes column's card lies in the text's own scroll (owner ruling 11 Dec 2026: "move exactly with their passage"):
+  // the margin reader's scrolling window, inside the surface.
+  const [scrollHost] = useState<HTMLElement | null>(() => anchor?.columnFoot ? null : columnHost?.querySelector<HTMLElement>('.continuous-reader') ?? null)
   const close = useRef(onClose)
   close.current = onClose
+  // A card on a page keeps the side it first opened on; a card in the notes column keeps its place in the text.
+  const opened = useRef<{ side?: 'below' | 'above'; anchorTop?: number; anchorBottom?: number } | null>(null)
+  const placeRef = useRef<Place | null>(null)
+  placeRef.current = place
 
   const measure = useCallback(() => {
     const card = ref.current
@@ -127,19 +176,40 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
       setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 ? current : next)
       return
     }
-    if (!lines) { if (target === null || (target && !target.isConnected)) close.current(); return }
+    if (!lines) {
+      // In the notes column a card that has its place stays in it while its passage is scrolled out of view (owner
+      // ruling 11 Dec 2026: the summary "vanishes on scroll for good"); it is carried by the text's scroll.
+      if (placement === 'column' && placeRef.current?.scroll) return
+      if (target === null || (target && !target.isConnected)) close.current()
+      return
+    }
     if (placement === 'column') {
+      // Placed once, it is carried by the scroll: nothing to do as the text moves (resize places it again).
+      if (placeRef.current?.scroll && opened.current) return
       // The notes column starts 30px right of the sheet; the card stands 4px into the room before it (measurements.md
       // "Card in the notes column", F056 x 1114).
-      const sheet = target!.closest('.book-scroll-chapter') ?? target!.closest('.continuous-reader-paper')
+      const sheet = target ? (target.closest('.book-scroll-chapter') ?? target.closest('.continuous-reader-paper')) : null
       const right = sheet ? sheet.getBoundingClientRect().right : lines.first.right
       // Nor does its head rise past the top of the sheet's window while its line is still in view (the line near the
-      // top at the smallest type, F089): the surface would cut its label and × (COMPARE.md § 9). It stays there until
-      // the line leaves the screen, as it stays at the column's foot.
+      // top at the smallest type, F089): the surface would cut its label and × (COMPARE.md § 9). Where it opens near
+      // the column's foot it opens higher, as far as it is tall then (it then stays there, in the text).
       const columnTop = columnHost ? columnHost.getBoundingClientRect().top : 0
-      const next = { left: right + 26, top: Math.max(columnTop, Math.min(lines.first.top - (anchor?.columnLead ?? 12), columnBottom - card.offsetHeight)) }
+      // Room for an answer: a card opened low in the window opens higher, so an answer has room under its head.
+      const room = Math.min(COLUMN_ROOM, columnBottom - columnTop)
+      const left = right + 26, top = Math.max(columnTop, Math.min(lines.first.top - (anchor?.columnLead ?? 12), columnBottom - Math.max(card.offsetHeight, room)))
+      // Its height is what the window had under it when it opened: past that its answer scrolls inside it, its field in
+      // view at its foot (owner ruling 11 Dec 2026).
+      const max = Math.max(160, columnBottom - top)
       // Its line is the passage's first (the compare anchor: F104, F105, F109).
       anchor?.onPlaced?.('above')
+      opened.current = {}
+      if (scrollHost) {
+        // From the window's coordinates to the scrolling text's.
+        const box = scrollHost.getBoundingClientRect()
+        setPlace({ left: left - box.left + scrollHost.scrollLeft, top: top - box.top + scrollHost.scrollTop, scroll: true, max })
+        return
+      }
+      const next = { left, top }
       setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 ? current : next)
       return
     }
@@ -159,11 +229,23 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     // under a text block ending at 750; F103 fits below, F108 and F255 do not and open above).
     // (The book is the pages' painted paper, a sibling of the text: NrSpreadBook.)
     const bookEl = blockEl ? document.querySelector('.lab[data-new-reader="1"] [data-testid="nr-book"]') : null
-    const foot = bookEl ? bookEl.getBoundingClientRect().bottom - NR_CARD_GAP : block.bottom
-    const next = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot, width, height: card.offsetHeight, prefer: anchor?.prefer, ahead: linked == null ? NR_ARROW_AHEAD : 0 })
-    anchor?.onPlaced?.(next.side)
-    setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - next.arrow) < .25 ? current : next)
-  }, [anchor, placement, width])
+    const bookBox = bookEl ? bookEl.getBoundingClientRect() : null
+    const foot = Math.min(window.innerHeight - NR_CARD_GAP / 2, bookBox ? bookBox.bottom - NR_CARD_GAP : block.bottom)
+    const head = Math.max(pageTop(), bookBox ? bookBox.top : 0)
+    // Its height as it would stand: the room it is given is set below.
+    const natural = naturalHeight(card)
+    // The side is chosen once, for an answer's room (a card still waiting is measured as tall as a short answer), and
+    // kept (owner ruling 11 Dec 2026: a follow-up sent the card over the top bar).
+    const first = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot, width, height: opened.current ? natural : Math.max(natural, PAGE_ROOM), prefer: anchor?.prefer, ahead: linked == null ? NR_ARROW_AHEAD : 0 })
+    const side = opened.current?.side ?? first.side
+    opened.current = { side }
+    const max = Math.max(80, side === 'below' ? foot - (lines.last.bottom + NR_CARD_GAP) : lines.first.top - NR_CARD_GAP - head)
+    const height = Math.min(natural, max)
+    const top = side === 'below' ? lines.last.bottom + NR_CARD_GAP : lines.first.top - NR_CARD_GAP - height
+    const next: Place = { left: first.left, top, side, arrow: first.arrow, max: natural > max ? max : undefined }
+    anchor?.onPlaced?.(side)
+    setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - (next.arrow ?? 0)) < .25 && current.max === next.max ? current : next)
+  }, [anchor, placement, width, columnHost, scrollHost])
 
   // The page under a card on it or a panel card fades (M-15): a flag on the root, not a :has() over the whole reader,
   // which the browser would re-test on every change to the book's pages (S2 review).
@@ -178,62 +260,115 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     measure()
     const card = ref.current
     if (!card || placement === 'sheet' || placement === 'panel') return
+    // Its contents growing (an answer, a follow-up) give it more room on its side, never another side.
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => measure())
+    const body = card.querySelector('.nr-card-body')
+    if (body) observer?.observe(body)
     observer?.observe(card)
     const onMove = () => measure()
-    window.addEventListener('resize', onMove)
-    // The margin reader's text scrolls inside its own box: follow it (capture: scroll does not bubble).
-    document.addEventListener('scroll', onMove, true)
-    return () => { observer?.disconnect(); window.removeEventListener('resize', onMove); document.removeEventListener('scroll', onMove, true) }
-  }, [measure, placement])
+    // A new window size places the card again, on the side it opened on.
+    const onResize = () => { if (placement === 'column') opened.current = null; measure() }
+    window.addEventListener('resize', onResize)
+    // A page card follows its line (and closes when the line goes, M-14); the margin reader's card is carried by the
+    // text's scroll and needs nothing (capture: scroll does not bubble).
+    if (placement !== 'column' || !scrollHost) document.addEventListener('scroll', onMove, true)
+    return () => { observer?.disconnect(); window.removeEventListener('resize', onResize); document.removeEventListener('scroll', onMove, true) }
+  }, [measure, placement, scrollHost])
 
-  // The phone's sheet never covers the passage it answers (read-through 10 Dec 2026, bug 13: "tripod of bones" lay
-  // under the Explain sheet). The sheet stops 12px under the passage, its answer scrolling inside it, while it keeps
-  // 45% of the window; a passage lower than that is lifted above it with the page, which moves on screen only (the
-  // place, the page and the pagination stay as they are) and comes back when the sheet closes.
+  // The caret in a field that opens to be typed in (Ask), once the card is shown: it is hidden while it finds its place
+  // (owner ruling 11 Dec 2026: "field focused immediately, cursor blinking").
+  const placed = !!place || placement === 'sheet' || placement === 'panel'
   useLayoutEffect(() => {
-    // A passage's card only: a chapter's Primer, Summary or catch me up answers no passage on the page (F062).
-    if (placement !== 'sheet' || !anchor || !['ask', 'explain', 'simplify', 'evaluate', 'counterpoint', 'define'].includes(kind)) return
-    const root = document.documentElement
-    let lift = 0
-    let frame = 0
-    const setLift = (next: number) => {
-      if (Math.abs(next - lift) < 1) return
-      lift = next
-      if (next > 0) { root.style.setProperty('--nr-sheet-lift', `${Math.round(next)}px`); root.setAttribute('data-nr-sheet-lift', '') }
-      else { root.style.removeProperty('--nr-sheet-lift'); root.removeAttribute('data-nr-sheet-lift') }
+    if (!placed) return
+    const field = ref.current?.querySelector<HTMLTextAreaElement>('textarea[data-nr-autofocus]')
+    if (field && document.activeElement !== field) nrCaretToEnd(field)
+  }, [placed])
+
+  // A question the reader just sent, in a card that scrolls: it comes to the top of the card's view, so its answer
+  // arrives under it with the field below (owner ruling 11 Dec 2026). Only on the reader's send.
+  const askedBefore = useRef(asked)
+  const bringQuestion = useRef(false)
+  useEffect(() => {
+    if (asked > askedBefore.current) bringQuestion.current = true
+    askedBefore.current = asked
+  }, [asked])
+  // Once the card scrolls (its answer may be needed first: a question on its way hides the field in the column).
+  useEffect(() => {
+    if (!bringQuestion.current) return
+    const card = ref.current
+    const scroller = placement === 'sheet' ? card : card?.querySelector<HTMLElement>('.nr-card-body')
+    const questions = card?.querySelectorAll<HTMLElement>('.nr-card-question')
+    const question = questions?.[questions.length - 1]
+    if (!scroller || !question || scroller.scrollHeight <= scroller.clientHeight + 1) return
+    bringQuestion.current = false
+    const top = question.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 8
+    scroller.scrollTo({ top, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  })
+
+  // Any click outside the card closes it (owner ruling 11 Dec 2026). The phone's sheet has its scrim; a panel its frame.
+  useEffect(() => {
+    if (placement !== 'page' && placement !== 'column') return
+    const outside = (event: PointerEvent) => {
+      if (event.button > 0) return
+      const target = event.target instanceof Element ? event.target : null
+      if (!target || ref.current?.contains(target) || target.closest(NOT_OUTSIDE)) return
+      // The scroll bar of the margin reader's window is not outside the card.
+      if (target === scrollHost && event.clientX > scrollHost.getBoundingClientRect().left + scrollHost.clientWidth) return
+      close.current()
     }
-    const fit = () => {
-      frame = 0
-      const card = ref.current
-      const target = anchor.element()
-      const lines = anchor.lines ? anchor.lines() : target && target.isConnected ? lineBoxes(target) : null
-      if (!card || !lines) return
-      const height = window.innerHeight
-      const bar = document.querySelector('.lab[data-new-reader="1"] [data-testid="nr-header"]')?.getBoundingClientRect().bottom ?? 56
-      // Where the passage stands with the page unlifted.
-      const top = lines.first.top + lift, bottom = lines.last.bottom + lift
-      const previous = card.style.maxHeight
-      card.style.maxHeight = ''
-      const natural = card.offsetHeight
-      card.style.maxHeight = previous
-      const least = Math.min(natural, Math.round(height * 0.45))
-      const room = height - (bottom + NR_CARD_GAP)
-      if (natural <= room) { card.style.maxHeight = ''; setLift(0); return }
-      if (room >= least) { card.style.maxHeight = `${Math.floor(room)}px`; setLift(0); return }
-      card.style.maxHeight = `${least}px`
-      setLift(Math.max(0, Math.min(bottom + NR_CARD_GAP - (height - least), top - bar - 8)))
+    window.addEventListener('pointerdown', outside, true)
+    return () => window.removeEventListener('pointerdown', outside, true)
+  }, [placement, scrollHost])
+
+  // The phone's sheet: sized to its answer up to the top bar, over the page, which stays exactly as it was (owner ruling
+  // 11 Dec 2026; it was lifted above the sheet, read-through 10 Dec bug 13). Swiped down, it goes.
+  useEffect(() => {
+    if (placement !== 'sheet') return
+    const card = ref.current
+    if (!card) return
+    let drag: { y: number; dy: number; at: number; live: boolean } | null = null
+    const start = (event: TouchEvent) => {
+      if (event.touches.length !== 1) { drag = null; return }
+      const target = event.target as Element | null
+      // From the top of its scroll, or from its grab and head: otherwise the finger scrolls the answer. A field keeps
+      // its own touches.
+      if (target?.closest?.('textarea, input')) { drag = null; return }
+      const fromHead = !!target?.closest?.('.nr-card-grab, .nr-card-head')
+      drag = { y: event.touches[0].clientY, dy: 0, at: performance.now(), live: fromHead || card.scrollTop <= 0 }
     }
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(fit) }
-    fit()
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule)
-    if (ref.current?.firstElementChild) for (const child of ref.current.children) observer?.observe(child)
-    window.addEventListener('resize', schedule)
+    const move = (event: TouchEvent) => {
+      if (!drag?.live) return
+      const dy = event.touches[0].clientY - drag.y
+      // Up first: the answer scrolls, this is no swipe.
+      if (dy < 0 && drag.dy === 0) { drag.live = false; return }
+      if (event.cancelable) event.preventDefault()
+      drag.dy = Math.max(0, dy)
+      card.style.transition = 'none'
+      card.style.transform = drag.dy ? `translateY(${drag.dy}px)` : ''
+    }
+    const end = () => {
+      const held = drag
+      drag = null
+      if (!held?.live || !held.dy) return
+      const fast = held.dy > 24 && held.dy / Math.max(1, performance.now() - held.at) > .5
+      if (held.dy > Math.min(120, card.offsetHeight * .25) || fast) {
+        card.style.transition = 'transform 180ms ease-in'
+        card.style.transform = 'translateY(100%)'
+        window.setTimeout(() => close.current(), 170)
+        return
+      }
+      card.style.transition = 'transform 200ms cubic-bezier(.2, .8, .2, 1)'
+      card.style.transform = ''
+    }
+    card.addEventListener('touchstart', start, { passive: true })
+    card.addEventListener('touchmove', move, { passive: false })
+    card.addEventListener('touchend', end)
+    card.addEventListener('touchcancel', end)
     return () => {
-      cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener('resize', schedule)
-      setLift(0)
+      card.removeEventListener('touchstart', start); card.removeEventListener('touchmove', move)
+      card.removeEventListener('touchend', end); card.removeEventListener('touchcancel', end)
     }
-  }, [anchor, placement, kind])
+  }, [placement])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -250,6 +385,8 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     left: place?.left ?? 0,
     top: place?.top ?? 0,
     visibility: place ? undefined : 'hidden' as const,
+    ...(place?.scroll ? { position: 'absolute' as const } : {}),
+    ...(place?.max != null ? { maxHeight: place.max } : {}),
     ...(place?.arrow != null ? { '--nr-arrow-x': `${place.arrow}px` } : {}),
   }
   const anchored = (placement === 'page' || placement === 'column') && anchor?.id
@@ -269,7 +406,7 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
     onClick={event => event.stopPropagation()}
   >
     {placement === 'page' && place?.side && <i className="nr-card-arrow" aria-hidden="true" />}
-    {placement === 'sheet' && <div className="nr-card-grab" aria-hidden="true" />}
+    {placement === 'sheet' && <div className="nr-card-grab" data-testid="nr-card-grab" aria-hidden="true" />}
     <div className={`nr-card-head${bare ? ' is-bare' : ''}`}>
       {!bare && <span className="nr-card-label" data-testid="nr-card-label">
         {mark && <span className="nr-card-label-mark" data-testid="nr-card-label-mark" aria-hidden="true">⁂</span>}
@@ -277,19 +414,22 @@ export function NrAiCard({ kind, placement, label, mark = true, bare = false, an
         {label}
       </span>}
       {minimise && <button type="button" className="nr-card-minimise" data-testid="nr-card-minimise" aria-label={t('rail.minimise')} aria-expanded={!folded} onClick={() => setFolded(value => !value)}>–</button>}
-      <button type="button" className="nr-card-close" data-testid="nr-card-close" aria-label={t('card.close')} onClick={() => close.current()}>×</button>
+      {/* The phone's sheet has no ×: it is swiped down, or closed by its scrim and Escape (owner ruling 11 Dec 2026). */}
+      {placement !== 'sheet' && <button type="button" className="nr-card-close" data-testid="nr-card-close" aria-label={t('card.close')} onClick={() => close.current()}>×</button>}
     </div>
-    {!folded && <>
+    {!folded && <div className="nr-card-body">
       {lead}
       {children}
       {!askFirst && <NrAllowanceBlock allowance={allowance} getToken={account?.getToken} />}
       {/* Used up: no field; the line and the top-ups stand in its place (F285). */}
       {allowance?.state === 'used_up' && !askFirst ? null : field}
       {after}
-    </>}
+    </div>}
   </div>
   // The notes column belongs to the margin reader's surface: the card is drawn inside it, so the surface's fades at
-  // the window's top and foot (core styles.css, the page wrap's mask) fade the card too, as they fade the text.
+  // the window's top and foot (core styles.css, the page wrap's mask) fade the card too, as they fade the text. Inside
+  // the window's own scroll, so it moves with the text (a card that stands at the column's foot stays in the surface).
+  if (placement === 'column' && scrollHost && !anchor?.columnFoot) return createPortal(card, scrollHost)
   if (placement === 'column' && columnHost) return createPortal(card, columnHost)
   // A desktop panel from the t (catch me up on the spread, R-104): S2's frame in S1's one panel shell, joins and all.
   if (placement === 'panel') {

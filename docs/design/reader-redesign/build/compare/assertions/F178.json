@@ -13,7 +13,7 @@
     {"name": "text region [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-text\"]", "box": {"x": 200, "width": 744}},
     {"name": "chapter head [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-chapter-head\"]", "box": {"x": 200, "y": 176, "width": 744, "height": 138}},
     {"name": "drawn initial [owner ruling 10 Dec 2026: notes closer to the text]", "selector": "[data-testid=\"nr-initial\"]", "box": {"x": 200, "y": 360, "width": 79, "height": 79}},
-    {"name": "primer line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings]", "selector": "[data-testid=\"nr-primer-line\"]", "text": "⁂ Primer · Summary", "box": {"width": 744, "height": 21}},
+    {"name": "primer line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings]", "selector": "[data-testid=\"nr-primer-line\"]", "text": "Primer · Summary", "box": {"width": 744, "height": 21}},
     {"name": "chat", "selector": "[data-testid=\"nr-chat\"]", "box": {"x": 1000, "y": 56, "width": 440, "height": 800}},
     {"name": "join between the bar and the panel", "selector": "[data-testid=\"nr-panel-join\"]", "box": {"x": 984, "y": 56, "width": 16, "height": 16}},
     {"name": "dot between book title and chapter", "selector": "[data-testid=\"nr-header-sep\"]", "text": "·"},

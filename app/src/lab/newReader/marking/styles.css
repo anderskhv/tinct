@@ -864,3 +864,8 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-notes-removed, .nr-notes-other) { padding: 2px 56px 8px 86px; font: italic 400 var(--nr-menu-type-book)/1.4 var(--nr-font-book); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-removed { padding-top: 7px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-notes-other { padding: 10px 4px 0; }
+
+/* A verse number inside a selection takes the selection's own wash, not a box of its own (owner ruling 11 Dec 2026,
+   screenshot 9305558c: the "17" in a selection had a grey box). Production paints the verse word's whole box solid
+   (lab.css, for its flat band); the new reader's first pass is a thin wash, so that solid box stood out. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage.has-text-range-highlights .lab-hearing-word.is-selecting:has(> .lab-verse-mark) { background: transparent !important; }
