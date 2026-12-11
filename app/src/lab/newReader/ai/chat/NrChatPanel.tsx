@@ -369,9 +369,9 @@ export function NrChatPanel(props: NrChatPanelProps) {
     </div>
   </section>
 
-  // Open on a desktop layout, the bar takes its open look as for any panel from the t (F179: the shadow, the line at .55).
-  // The margin column is not a panel from the t: the bar keeps the margin reader's own look.
-  useNrPanelOpen(!phone && !minimized && place !== 'margin' ? 'desktop icons' : null)
+  // Open as the panel from the t, the bar takes its open look as for any panel (the shadow, the line at .55).
+  // The docked column and the margin column are not panels from the t: the bar keeps its own look and the page its arrows.
+  useNrPanelOpen(!phone && !minimized && place === 'panel' ? 'desktop icons' : null)
 
   // ── Docked beside the spread: the book slides left as the column slides in, and back as it leaves ──
   const dockRef = useRef<HTMLDivElement | null>(null)
@@ -436,10 +436,13 @@ export function NrChatPanel(props: NrChatPanelProps) {
   }
   if (place === 'dock') {
     const x = Math.max(0, size.width - NR_DOCK_WIDTH)
+    // A column under the bar, not a panel hanging from it: no join, a straight left edge, from under the bar's hairline
+    // to the window's foot.
     return <div className="nr-panel-layer" data-nr-from="line" data-nr-chat-place="dock" ref={dockRef}>
-      <NrPanelShell panel="chat" x={x} width={size.width - x} windowWidth={size.width} height={Math.max(240, size.height - 56)} label={t('menu.chat')}>
-        {body}
-      </NrPanelShell>
+      <div className="nr-panel is-desktop is-flush-right is-docked" data-testid="nr-panel" data-panel="chat" role="dialog" aria-label={t('menu.chat')}
+        style={{ left: x, width: size.width - x }}>
+        <div className="nr-panel-body">{body}</div>
+      </div>
     </div>
   }
   const height = empty ? undefined : Math.max(240, size.height - 56 - NR_CHAT_FOOT)

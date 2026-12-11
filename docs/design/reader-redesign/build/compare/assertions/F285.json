@@ -181,14 +181,9 @@
    }
   },
   {
-   "name": "join between the bar and the panel [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a]",
+   "name": "no join: the chat column stands under the bar, no seam [owner ruling 11 Dec 2026: chat docked beside the book, rule 10.4a]",
    "selector": "[data-testid=\"nr-panel-join\"]",
-   "box": {
-    "x": 1144,
-    "y": 56,
-    "width": 16,
-    "height": 16
-   }
+   "count": 0
   },
   {
    "name": "dot between book title and chapter",

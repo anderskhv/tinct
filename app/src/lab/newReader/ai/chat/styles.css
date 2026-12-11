@@ -302,11 +302,12 @@
   scale: var(--nr-dock-s, 1) 1;
   transform-origin: 0 0;
   transition: translate var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1), scale var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1);
-  will-change: translate, scale;
+  will-change: transform, translate, scale;
 }
 [data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.nr-dock-line, .nr-running-head, .nr-folio, .nr-initial, .nr-head-rule, .lab-book-col img, .lab-book-col figure, .lab-book-col hr) {
   scale: 1 var(--nr-dock-s, 1);
   transition: scale var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1);
+  will-change: transform, scale;
 }
 [data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-wrap[data-nr-surface="spread"] :is(.nr-running-head, .nr-folio, .nr-initial, .nr-head-rule, .lab-book-col img, .lab-book-col figure, .lab-book-col hr) {
   transform-origin: 50% 50%;
@@ -324,9 +325,10 @@
   pointer-events: none;
   -webkit-text-fill-color: currentColor;
 }
-[data-new-reader="1"] .lab[data-nr-chat-dock] .nr-dock-line { position: absolute; left: 0; right: 0; transform-origin: 0 50%; will-change: scale; }
-/* At rest the layers are let go, so the text is drawn afresh at its size (crisp), not as a scaled picture. */
-[data-new-reader="1"] .lab[data-nr-chat-dock="open"] :is(.lab-page-wrap[data-nr-surface="spread"], .nr-dock-line) { will-change: auto; }
+[data-new-reader="1"] .lab[data-nr-chat-dock] .nr-dock-line { position: absolute; left: 0; right: 0; transform-origin: 0 50%; will-change: transform, scale; }
+/* The book and its lines stay their own layers for as long as chat is docked, drawn once at full size and shown
+   scaled: the docked page is the closed page, only smaller, letter for letter. (Drawn afresh at the smaller size the
+   browser snaps every letter to a whole pixel and words run together.) */
 [data-new-reader="1"] .lab[data-nr-chat-dock] .nr-dock-w {
   position: absolute;
   margin: 0;
@@ -335,8 +337,6 @@
   -webkit-text-fill-color: currentColor;
 }
 /* The page-turn arrows and the line under the book move with the book. */
-/* They stay in reach while chat is docked: the reader turns pages beside it (the panels from the t hide them). */
-[data-new-reader="1"][data-nr-open~="desktop"] .lab.lab[data-new-reader="1"][data-nr-chat-dock] .lab-page-turn .lab-page-turn-btn { visibility: visible; }
 [data-new-reader="1"] .lab[data-nr-chat-dock] .lab-page-turn :is(.lab-page-prev, .lab-page-next, .nr-foot) {
   transition: translate var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1);
 }
@@ -351,9 +351,12 @@
 /* The docked chat column: 280 px at the window's right, from under the top bar to the window's foot. It slides in
    with the book and out the same way (NrChatPanel keeps a quiet copy for the way out). */
 [data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"] > .nr-panel[data-panel="chat"] {
-  border-bottom-left-radius: 0;
+  top: var(--nr-header-h);
+  bottom: 0;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
   box-shadow: none;
-  border-left: 1px solid var(--nr-bar-line);
+  clip-path: none;
   animation: nr-chat-dock-in var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1) both;
 }
 [data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"] > .nr-panel[data-panel="chat"] .nr-chat { border-radius: 0; }

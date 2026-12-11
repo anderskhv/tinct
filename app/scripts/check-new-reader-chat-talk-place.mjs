@@ -139,17 +139,56 @@ for (const layout of LAYOUTS) {
   }
 }
 
-// D1: the words, a page turn beside the chat and back, and no trace after closing.
+// The docked page against the closed page, only scaled (owner review, 11 Dec 2026: "pixel-identical to the closed
+// spread, only scaled"): each closed line is scaled by s about its middle and slid to its docked place, and the picture
+// is compared with the docked screen over the lines' boxes (PSNR, dB). Glyphs drawn afresh at the smaller size snap to
+// whole pixels and run words together ("Siamunfurling"), which scores far lower.
+async function dockedLikeClosed(page, closedPng) {
+  const dockedPng = await page.screenshot()
+  return page.evaluate(async ([closed, docked]) => {
+    const load = src => new Promise(resolve => { const image = new Image(); image.onload = () => resolve(image); image.src = src })
+    const [A, B] = await Promise.all([load(closed), load(docked)])
+    const s = parseFloat(getComputedStyle(document.querySelector('.lab[data-new-reader="1"]')).getPropertyValue('--nr-dock-s'))
+    const book = document.querySelector('[data-testid="nr-book"]').getBoundingClientRect()
+    const canvas = document.createElement('canvas')
+    canvas.width = A.width; canvas.height = A.height
+    const draw = canvas.getContext('2d')
+    draw.fillStyle = '#ff00ff'
+    draw.fillRect(0, 0, canvas.width, canvas.height)
+    for (const line of document.querySelectorAll('.lab-page-wrap .lab-book-col .nr-dock-line')) {
+      const words = [...line.querySelectorAll('.nr-dock-w')].map(word => word.getBoundingClientRect())
+      if (!words.length) continue
+      const box = line.getBoundingClientRect()
+      const left = Math.min(...words.map(word => word.left)), right = Math.max(...words.map(word => word.right))
+      const middle = box.top + box.height / 2, height = box.height / s
+      draw.drawImage(A, 64 + (left - book.left) / s, middle - height / 2, (right - left) / s, height, left, box.top, right - left, box.height)
+    }
+    const want = draw.getImageData(0, 0, canvas.width, canvas.height).data
+    draw.drawImage(B, 0, 0)
+    const got = draw.getImageData(0, 0, canvas.width, canvas.height).data
+    let error = 0, count = 0
+    for (let i = 0; i < want.length; i += 4) {
+      if (want[i] === 255 && want[i + 1] === 0 && want[i + 2] === 255) continue
+      for (let k = 0; k < 3; k++) { const e = want[i + k] - got[i + k]; error += e * e; count++ }
+    }
+    return { scale: s, pixels: count / 3, psnr: Math.round(10 * Math.log10(255 * 255 / (error / count)) * 10) / 10 }
+  }, [`data:image/png;base64,${closedPng.toString('base64')}`, `data:image/png;base64,${dockedPng.toString('base64')}`])
+}
+
+// D1: the words, the docked page against the closed one, a page turn beside the chat and back, no trace after closing.
 {
   const { context, page, errors } = await open('F315', false)
   await advance(page, LAYOUTS[0])
   const before = await place(page)
   const words = await pageWords(page)
   const book = await box(page, '[data-testid="nr-book"]')
+  const closedPng = await page.screenshot()
   await page.keyboard.press('c')
   await shown(page, 'nr-chat')
   await docked(page, before)
   ok('spread D1: the words on the pages are the same words', await pageWords(page) === words)
+  const likeness = await dockedLikeClosed(page, closedPng)
+  ok('spread D1: the docked page is the closed page, only scaled (PSNR over the lines at least 34 dB)', likeness.psnr >= 34 && likeness.pixels > 100000, likeness)
   await page.click('[data-testid="lab-page-next"]')
   await page.waitForTimeout(1400)
   const turned = await place(page)
