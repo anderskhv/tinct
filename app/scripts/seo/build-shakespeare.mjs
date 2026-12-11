@@ -25,6 +25,8 @@ const edition = (name) => JSON.parse(readFileSync(join(root, 'public/data/editio
 const assets = {
   tokens: versioned('/lab/tinct-ui.css'), about: versioned('/lab/try/try.css'),
   css: versioned('/lab/shakespeare/shakespeare.css'), js: versioned('/lab/shakespeare/shakespeare.js'),
+  // The page's first-party analytics (src/seo/landingPageClient.ts), built to /read/landing.js by build-scene-pages.mjs.
+  analytics: versioned('/read/landing.js'),
 }
 const { bookId } = page.DEMO_PASSAGE
 const plays = page.shakespearePlays()

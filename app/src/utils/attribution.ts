@@ -73,6 +73,18 @@ function currentSnapshot(): AttributionSnapshot | null {
   }
 }
 
+/**
+ * The previous last touch, less its campaign and click-id tags when the new touch carries its own (11 Dec 2026): a
+ * visit from a second campaign must not keep the first one's keyword, ad or gclid. A visit with only a referrer keeps
+ * the campaign it came back to.
+ */
+export function withoutOlderCampaign(previous: AttributionSnapshot | null, next: AttributionSnapshot): AttributionSnapshot | null {
+  if (!previous || !TRACKED_PARAMS.some(key => next[key])) return previous
+  const kept: AttributionSnapshot = { ...previous }
+  for (const key of TRACKED_PARAMS) delete kept[key]
+  return kept
+}
+
 export function captureAttribution(): void {
   const snapshot = currentSnapshot()
   if (!snapshot) return
@@ -83,7 +95,7 @@ export function captureAttribution(): void {
 
   const previousLastTouch = readSnapshot(LAST_TOUCH_KEY)
   writeSnapshot(LAST_TOUCH_KEY, {
-    ...previousLastTouch,
+    ...withoutOlderCampaign(previousLastTouch, snapshot),
     ...snapshot,
     first_seen_at: previousLastTouch?.first_seen_at || snapshot.first_seen_at,
     last_seen_at: snapshot.last_seen_at,

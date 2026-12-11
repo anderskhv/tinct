@@ -51,7 +51,7 @@ const AVATAR_CROP = /^\/lab\/library_2\/assets\/avatars\/[a-z0-9-]+-[0-9a-f]{8}\
 // Code and styles only: JSON under /lab is data (the catalogue changes with every book release) and keeps revalidating.
 const TAGGED_CODE = /^\/(?:lab|omarchy)\/[\w\-./]+\.(?:js|css)$/
 // The reading pages' assets, tagged by the build with their content hash (never by hand).
-const READING_PAGE_ASSET = /^\/read\/(?:chapter-page\.css|scene-page\.js|scene-layout\.js)$/
+const READING_PAGE_ASSET = /^\/read\/(?:chapter-page\.css|scene-page\.js|scene-layout\.js|landing\.js)$/
 const CONTENT_TAG = /^[0-9a-f]{10}$/
 // The fonts' stylesheet, tagged by the build with its content hash (scripts/stamp-font-css-tag.cjs), and the font files.
 const FONT_CSS = '/fonts/tinct-fonts.css'

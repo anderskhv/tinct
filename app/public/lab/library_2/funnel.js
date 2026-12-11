@@ -8,19 +8,36 @@ import {isInternal} from '../internal-traffic.js';
 const DEVICE_KEY='tinct-lab-device-id',SESSION_KEY='tinct-funnel-session',ONCE_KEY='tinct:funnel-once';
 // Visible time goes up every 5 minutes and in full on hide/pagehide (one analytics row each).
 export const BEAT_MS=5*60_000;
-const FLUSH_MS=4000,BATCH=10,ATTRIBUTION=['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];
+const FLUSH_MS=4000,BATCH=10;
+// The campaign and click-id parameters a touch records: src/utils/attribution.ts TRACKED_PARAMS, same storage keys.
+export const TRACKED_PARAMS=['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','fbclid','msclkid','ttclid','rdt_cid'];
+const FIRST_TOUCH_KEY='tinct:first-touch',LAST_TOUCH_KEY='tinct:last-touch';
 const newId=()=>{try{if(crypto.randomUUID)return crypto.randomUUID();}catch{}return `${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`.padEnd(16,'0');};
 const memory={device:null,session:null,once:new Set()};
 function stored(store,key,make){try{let v=store.getItem(key);if(!v){v=make();store.setItem(key,v);}return v;}catch{return null;}}
 export const deviceId=()=>stored(localStorage,DEVICE_KEY,newId)||(memory.device??=newId());
 export const sessionId=()=>(stored(sessionStorage,SESSION_KEY,()=>newId().replace(/-/g,''))||(memory.session??=newId().replace(/-/g,''))).replace(/-/g,'');
-function attribution(){
-  const params=new URLSearchParams(location.search),touch={};
-  for(const key of ATTRIBUTION)if(params.get(key))touch[key]=params.get(key).slice(0,120);
-  if(document.referrer)touch.landing_referrer=document.referrer.slice(0,200);
-  touch.landing_path=location.pathname;
-  return {last_touch:touch};
+// The visitor's touch is kept on the device as the reader and the scene pages keep it (src/utils/attribution.ts
+// captureAttribution), so an ad's landing on /library?book=… still names its campaign in the reader and at sign-up
+// (11 Dec 2026; before, the library sent only this address's utm tags, no click id, and kept nothing). The landing
+// path is the address and its book, never the rest of the query.
+const readTouch=(store,key)=>{try{const raw=store.getItem(key);return raw?JSON.parse(raw):null;}catch{return null;}};
+export function captureTouch(store,{search,pathname,referrer,now=new Date().toISOString()}){
+  const params=new URLSearchParams(search),captured={};
+  for(const key of TRACKED_PARAMS){const value=params.get(key);if(value)captured[key]=value.slice(0,250);}
+  if(!Object.keys(captured).length&&!referrer)return;
+  const book=params.get('book');
+  const snapshot={landing_path:pathname+(book?`?book=${encodeURIComponent(book.slice(0,80))}`:''),landing_referrer:referrer?referrer.slice(0,250):undefined,first_seen_at:now,last_seen_at:now,...captured};
+  try{
+    if(!readTouch(store,FIRST_TOUCH_KEY))store.setItem(FIRST_TOUCH_KEY,JSON.stringify(snapshot));
+    // A new campaign's touch drops the older campaign's tags (src/utils/attribution.ts withoutOlderCampaign).
+    const previous=readTouch(store,LAST_TOUCH_KEY);
+    if(previous&&TRACKED_PARAMS.some(key=>captured[key]))for(const key of TRACKED_PARAMS)delete previous[key];
+    store.setItem(LAST_TOUCH_KEY,JSON.stringify({...previous,...snapshot,first_seen_at:previous?.first_seen_at||snapshot.first_seen_at,last_seen_at:snapshot.last_seen_at}));
+  }catch{}
 }
+export const storedAttribution=store=>({first_touch:readTouch(store,FIRST_TOUCH_KEY),last_touch:readTouch(store,LAST_TOUCH_KEY)});
+function attribution(){try{return storedAttribution(localStorage);}catch{return {first_touch:null,last_touch:null};}}
 export function createLibraryFunnel(deps){
   let queue=[],timer=null,beat=null,visibleSince=null;
   const flush=()=>{
@@ -71,6 +88,8 @@ function browserDeps(){
   };
 }
 export function startLibraryFunnel(){
+  // Before the library's own script tidies the address (its book link, its add and shelf parameters).
+  try{captureTouch(localStorage,{search:location.search,pathname:location.pathname,referrer:document.referrer});}catch{}
   const client=createLibraryFunnel(browserDeps());
   document.addEventListener('visibilitychange',()=>client.visibility(document.visibilityState!=='hidden'));
   addEventListener('pagehide',()=>client.visibility(false));

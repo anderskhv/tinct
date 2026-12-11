@@ -596,6 +596,8 @@ export function renderShelfHubs(input: {
   <!--/tinct:seo-->
   <link rel="stylesheet" href="/fonts/tinct-fonts.css">
   <link rel="stylesheet" href="/lab/tinct-ui.css?v=20261009rel10">
+  <script type="module" src="/lab/internal-traffic.js"></script>
+  <script type="module" src="${sceneAssetPlaceholder('landing.js')}"></script>
   <style>
     html, body { margin: 0; background: var(--tui-paper); color: var(--tui-ink); }
     body { font-family: var(--tui-font-ui); -webkit-font-smoothing: antialiased; }

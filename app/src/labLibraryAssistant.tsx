@@ -223,7 +223,7 @@ export function LibraryAssistant({ host }: { host?: LibraryAssistantHost } = {})
     recordMessage: () => {},
     appendLocalMessage: appendVoiceMessage,
     onBeforeUserTurn: () => {
-      const decision = gateLabAiAction({ signedIn })
+      const decision = gateLabAiAction({ signedIn, feature: 'librarian' })
       if (!decision.allowed) setAccountAction('voice')
       return decision.allowed
     },
@@ -276,7 +276,7 @@ export function LibraryAssistant({ host }: { host?: LibraryAssistantHost } = {})
     const text = question.trim()
     if (!text || sending || !catalogue) return
     if (auth.isLoading) return
-    const decision = gateLabAiAction({ signedIn })
+    const decision = gateLabAiAction({ signedIn, feature: 'librarian' })
     if (!decision.allowed) { showAccount('chat', text); return }
     const request = ++requestRef.current
     abortRef.current?.abort()

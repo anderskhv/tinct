@@ -221,6 +221,22 @@ function missingFileResponse(requestMethod: string): Response {
   })
 }
 
+/**
+ * The address of a redirect with the request's own query carried over (11 Dec 2026): campaign tags (utm_*,
+ * gclid and the other click ids) and share parameters (`ref`) must reach the page the visitor lands on, or the
+ * landing loses its attribution. The target's own parameters win (the book named by the path); `skip` names
+ * request parameters with an in-app meaning that the target already replaces.
+ */
+export function withRequestQuery(target: URL, from: URL, skip: readonly string[] = []): string {
+  for (const [key, value] of from.searchParams) {
+    if (!skip.includes(key) && !target.searchParams.has(key)) target.searchParams.append(key, value)
+  }
+  return target.pathname + target.search
+}
+
+/** The parameters of older in-app /read/{book} links; their redirects set their own meaning for them. */
+const LEGACY_BOOK_LINK_PARAMS = ['chapter', 'edition', 'from', 'view', 'compare', 'split'] as const
+
 async function serveNotFound(
   requestMethod: string,
   url: URL,
@@ -918,7 +934,7 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
         // The play's first scene is its book page (below), so its chapter-1 goes straight there.
         const scene = retiredMatch[2] ? scenePageForChapter(bookId, Number(retiredMatch[2])) : null
         const target = scene && !isFirstScene(bookId, scene.slice(scene.lastIndexOf('/') + 1)) ? scene : `/read/${bookId}`
-        return new Response(null, { status: 301, headers: { Location: target, 'Cache-Control': 'public, max-age=86400' } })
+        return new Response(null, { status: 301, headers: { Location: withRequestQuery(new URL(target, url.origin), url), 'Cache-Control': 'public, max-age=86400' } })
       }
       return serveNotFound(request.method, url, env)
     }
@@ -972,9 +988,11 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       // app's own parameters below keep their in-app meaning.
       const inApp = ['chapter', 'edition', 'from', 'view'].some(key => url.searchParams.has(key))
       if (!inApp) {
-        // Signed-in readers land on their library with this book in focus.
+        // Signed-in readers land on their library with this book in focus, the link's campaign tags kept.
         if (hasAuthCookie && (publicBook || addedBook)) {
-          return new Response(null, { status: 302, headers: { Location: `/library?book=${encodeURIComponent(bookId)}`, 'Cache-Control': 'no-store' } })
+          const library = new URL('/library', url.origin)
+          library.searchParams.set('book', bookId)
+          return new Response(null, { status: 302, headers: { Location: withRequestQuery(library, url), 'Cache-Control': 'no-store' } })
         }
         if (!hasAuthCookie && !addedBook) {
           // Since 19 Nov 2026 (docs/seo-brief-2026-11-19.md §1) a book with chapter or scene pages opens straight
@@ -999,12 +1017,12 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
           const edition = url.searchParams.get('edition')
           if (edition && /^[a-z0-9-]{1,40}$/.test(edition)) reader.searchParams.set('edition', edition)
           reader.searchParams.set('chapter', String(Number(chapter)))
-          return new Response(null, { status: 302, headers: { Location: reader.pathname + reader.search, 'Cache-Control': 'no-store' } })
+          return new Response(null, { status: 302, headers: { Location: withRequestQuery(reader, url, LEGACY_BOOK_LINK_PARAMS), 'Cache-Control': 'no-store' } })
         }
         const target = new URL('/library', url.origin)
         target.searchParams.set('book', bookId)
         if (inApp) target.searchParams.set('view', 'book-detail')
-        return new Response(null, { status: 302, headers: { Location: target.pathname + target.search, 'Cache-Control': 'no-store' } })
+        return new Response(null, { status: 302, headers: { Location: withRequestQuery(target, url, LEGACY_BOOK_LINK_PARAMS), 'Cache-Control': 'no-store' } })
       }
       return serveNotFound(request.method, url, env)
     }
@@ -1016,7 +1034,7 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       return new Response(null, {
         status: 302,
         headers: {
-          Location: '/library?book=notes-from-underground&start=1.2&edition=modern-en&compare=original-en&direct=reader',
+          Location: withRequestQuery(new URL('/library?book=notes-from-underground&start=1.2&edition=modern-en&compare=original-en&direct=reader', url.origin), url),
           'Cache-Control': 'no-store',
         },
       })
@@ -1034,12 +1052,13 @@ export async function handleSeoAndStaticRequest(request: Request, env: SeoEnv, c
       if (BOOK_META[bookId] || GENERATED_BOOK_META[bookId]) {
         const target = new URL('/library', url.origin)
         target.searchParams.set('book', bookId)
+        const location = withRequestQuery(target, url)
         // Link previews (30 Nov 2026): X's card fetcher does not follow this redirect, so tinct.app/bible posted on X
         // showed no card. A link-preview fetcher gets the book's card at this address; people get the redirect.
-        if (isLinkPreviewFetcher(request)) return bookLinkPreviewPage(request.method, bookId, target.pathname + target.search)
+        if (isLinkPreviewFetcher(request)) return bookLinkPreviewPage(request.method, bookId, location)
         return new Response(null, {
           status: 302,
-          headers: { Location: target.pathname + target.search, 'Cache-Control': 'no-store' },
+          headers: { Location: location, 'Cache-Control': 'no-store' },
         })
       }
     }

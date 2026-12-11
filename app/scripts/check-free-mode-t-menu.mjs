@@ -271,6 +271,9 @@ try {
         await row(page, 'summarize').click()
         const beats = page.getByTestId('lab-chapter-notes-beat')
         await beats.first().waitFor({ timeout: 15000 })
+        // The first beat can be in the page before its words are rendered (read as " " once, 9 Dec 2026): wait for the
+        // summary's own words; the checks below are unchanged.
+        await page.waitForFunction(() => { const text = [...document.querySelectorAll('[data-testid="lab-chapter-notes-beat"]')].map(node => node.innerText).join(' '); return /CANNED SUMMARY ONE/.test(text) && /CANNED SUMMARY TWO/.test(text) }, null, { timeout: 15000 }).catch(() => {})
         const summaryText = (await beats.allInnerTexts()).join(' ')
         ok(`${at}: Summarize this chapter shows the chapter's summary on screen`, /CANNED SUMMARY ONE/.test(summaryText) && /CANNED SUMMARY TWO/.test(summaryText) && await beats.first().isVisible(), summaryText)
         ok(`${at}: it asked the chapter notes route once, for the whole of chapter 3 in the edition read`, sent('/api/lab-chapter-notes').length === 1 && sent('/api/lab-chapter-notes')[0].method === 'POST' && sent('/api/lab-chapter-notes')[0].body?.kind === 'end' && sent('/api/lab-chapter-notes')[0].body?.chapterNumber === 3 && sent('/api/lab-chapter-notes')[0].body?.editionKey === 'modern-en' && sent('/api/lab-chapter-notes')[0].body?.bookId === 'meditations', sent('/api/lab-chapter-notes'))
@@ -434,6 +437,9 @@ try {
       await openMenu(page)
       await row(page, 'summarize').click()
       await page.getByTestId('lab-chapter-notes-beat').first().waitFor({ timeout: 15000 })
+      // The card's first beat can be in the page before its words are rendered: read about half the time, the card was
+      // only "Summary · Book 3 ×" (9 Dec 2026). Wait for the summary's own words; the check below is unchanged.
+      await page.waitForFunction(() => /CANNED SUMMARY ONE/.test(document.querySelector('[data-testid="lab-chapter-notes"]')?.innerText ?? ''), null, { timeout: 15000 }).catch(() => {})
       ok('desktop Both: Summarize this chapter shows its card, counted once', /CANNED SUMMARY ONE/.test(await page.getByTestId('lab-chapter-notes').innerText()) && await count(page) === 1 && api.filter(call => call.path === '/api/lab-chapter-notes').length === 1, await count(page))
       ok('desktop Both: the card offers no Talk', await page.getByTestId('lab-chapter-notes-talk').count() === 0)
       await page.waitForTimeout(300)

@@ -33,6 +33,8 @@ export type FunnelEventName =
   | 'cards_open_failed' | 'cards_open_stuck'
   // The save-your-place box for signed-out readers (lab/labSavePlace.ts): seen, and its link followed.
   | 'save_place_prompt_shown' | 'save_place_prompt_clicked'
+  // Google Ads brief (10 Dec 2026): each gated AI turn that went through, and each scene or chapter the reader shows.
+  | 'ai_action' | 'scene_view'
 
 type Wire = FunnelEventName | 'pageview' | 'page_duration'
 type Props = Record<string, string | number | boolean | null | undefined>

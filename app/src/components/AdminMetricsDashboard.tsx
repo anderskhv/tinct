@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { AdsCampaignReport } from './AdsCampaignReport'
 import type { CSSProperties } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../services/supabase'
@@ -474,6 +475,10 @@ export function AdminMetricsDashboard({ session, onSignIn }: AdminMetricsDashboa
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section style={styles.twoCol}>
+        <AdsCampaignReport days={days} userId={session?.user?.id} styles={styles} />
       </section>
 
       <section style={styles.twoCol}>

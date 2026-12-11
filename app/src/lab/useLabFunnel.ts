@@ -8,9 +8,10 @@ import { readSupabaseAccessToken } from './labAuth'
  * the signed-in account for the Worker, and one `book_opened` per book per
  * page load once its text is on screen. All fire-and-forget (see utils/funnel).
  */
-export function useLabFunnel(input: { bookId: string; ready: boolean; signedIn: boolean; authToken?: string | null }): void {
-  const { bookId, ready, signedIn, authToken } = input
+export function useLabFunnel(input: { bookId: string; ready: boolean; signedIn: boolean; authToken?: string | null; chapter?: number }): void {
+  const { bookId, ready, signedIn, authToken, chapter } = input
   const opened = useRef(new Set<string>())
+  const shown = useRef(new Set<string>())
 
   useEffect(() => {
     setFunnelDeviceId(readLabDeviceId)
@@ -30,6 +31,16 @@ export function useLabFunnel(input: { bookId: string; ready: boolean; signedIn: 
     opened.current.add(bookId)
     trackFunnel('book_opened', { book_id: bookId, signed_in: signedIn })
   }, [bookId, ready, signedIn])
+
+  // One `scene_view` per scene or chapter shown per page load (Google Ads brief, 10 Dec 2026): with the static scene
+  // pages' pageviews, it tells whether a visitor who landed on one scene went on to a second.
+  useEffect(() => {
+    if (!ready || !bookId || chapter === undefined || !Number.isFinite(chapter)) return
+    const key = `${bookId}:${chapter}`
+    if (shown.current.has(key)) return
+    shown.current.add(key)
+    trackFunnel('scene_view', { book_id: bookId, chapter })
+  }, [bookId, chapter, ready])
 }
 
 /**

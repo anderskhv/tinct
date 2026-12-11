@@ -401,7 +401,7 @@ export function useLabAsk(options: UseLabAskOptions) {
   // chat and voice spending the same allowance, and the eleventh shows the
   // account sheet and is not sent. Signed in: never gated.
   const gateAiAction = useCallback((action: LabAiAction, text?: string): boolean => {
-    const decision = gateLabAiAction({ signedIn })
+    const decision = gateLabAiAction({ signedIn, feature: action })
     if (!decision.allowed) optionsRef.current.onAccountPrompt?.({ action, text })
     return decision.allowed
   }, [signedIn])

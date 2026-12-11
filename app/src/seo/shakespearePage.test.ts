@@ -257,7 +257,8 @@ describe('desktop shows both editions with no switch; a phone shows one, behind 
     expect(reader.getAttribute('data-view')).toBe('original')
     expect(originalButton.getAttribute('aria-pressed')).toBe('true')
     expect(modernButton.getAttribute('aria-pressed')).toBe('false')
-    // Nothing on the page calls the server or keeps anything on the device.
+    // The page's own script calls nothing and keeps nothing on the device; its pageview and attribution touch are
+    // landing.js's (src/seo/landingPageClient.ts; Google Ads brief, 10 Dec 2026), the scene pages' first-party analytics.
     expect(script).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|document\.cookie/)
   })
 })
