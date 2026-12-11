@@ -12,7 +12,7 @@ import { editionFileVersion } from './editionUrls'
 export const EDITION_VERSIONS_FORMAT = 'tinct-edition-versions-v1'
 
 /** The head script's request for the map (readerBootEntry.ts). */
-export const EDITION_VERSIONS_PREFETCH = '__tinctEditionVersions'
+export const EDITION_VERSIONS_PREFETCH = '__tinctEV'
 
 export type EditionVersionMap = Record<string, string>
 

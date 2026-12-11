@@ -85,9 +85,11 @@ export function buildReaderBootScript(
     groups.set(suffix, [...(groups.get(suffix) || []), match[1]])
   }
   if (!groups.size) throw new Error('Empty chapter-shard registry')
-  const compact = 'const CHAPTER_SHARDED_EDITION_IDS = [' + [...groups].map(([suffix, books]) =>
-    '...' + JSON.stringify(books.join(' ')) + '.split(" ").map(id => id + ' + JSON.stringify(suffix) + ')',
-  ).join(',') + ']'
+  // One string, groups split by '|', each group's suffix first: `-modern-en odyssey iliad|-bsb-en bible|…`. The same
+  // identities in the same order as the registry's groups, about 330 characters smaller than one map per group.
+  const encoded = [...groups].map(([suffix, books]) => [suffix, ...books].join(' ')).join('|')
+  const compact = 'const CHAPTER_SHARDED_EDITION_IDS = ' + JSON.stringify(encoded)
+    + '.split("|").flatMap(group => { const [suffix, ...books] = group.split(" "); return books.map(id => id + suffix) })'
   const entry = readFileSync(path.resolve(root, 'src/lab/readerBootEntry.ts'), 'utf8')
   const contents = entry.replace(/import \{ CHAPTER_SHARDED_EDITION_IDS \} from '\.\.\/data\/editionShardRegistry'/, compact)
   if (contents === entry) throw new Error('Cannot compact reader boot shard import')
