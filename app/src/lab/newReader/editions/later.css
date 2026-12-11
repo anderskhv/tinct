@@ -260,3 +260,13 @@
 [data-new-reader="1"] .nr-c:not(.is-phone) .nr-bc-head { height: 40px; padding: 0 22px; line-height: 40px; }
 [data-new-reader="1"] .nr-c:not(.is-phone) .nr-c-lst.nr-bc-lst { top: 74px; }
 [data-new-reader="1"] .nr-c:not(.is-phone) .nr-c-lst.nr-bc-lst.has-head { top: 114px; }
+
+/* The phone's one list (owner ruling 11 Dec 2026, mock-up "a"): no crumb line above it, so it starts under the tabs; the
+   shown book's name heads its chapters; every chapter and book row counts its marks in words (NrMarkCounts). */
+[data-new-reader="1"] .nr-c.is-phone .nr-c-lst.nr-bc-lst.is-flat { top: 46px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-heading.is-book { margin-top: 10px; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-heading.is-book > h3 { font: 500 20px var(--nr-font-book); font-style: normal; color: var(--nr-ink); }
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-heading.is-book > span { font-style: italic; }
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-front { margin-top: 14px; }
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-lst.is-flat .nr-bc-row { padding: 8px 0; }
+[data-new-reader="1"] .nr-c.is-phone .nr-bc-lst.is-flat .nr-c-mk { margin-left: 8px; }

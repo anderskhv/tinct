@@ -170,7 +170,13 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   // The spread's front matter is the author block and the introduction (the title page faces chapter 1), unless the
   // layout has no landing spread; the phone's starts with the title page.
   const withTitle = !spread || titleFirst
-  const lastPage = spread ? frontSpreadCount(columns) - 1 : Math.max(0, columns - 1)
+  // The phone's pages (owner ruling 11 Dec 2026: "too much going on in one page"): page 0 is the book's welcome page
+  // alone (author, title, edition pills, difficulty, the quote, the book's primer and summary, the account line);
+  // the introduction's columns follow it as ordinary pages, page 1 on.
+  const phonePages = surface === 'page'
+  const introPresent = offline || !!(data?.primer?.opening || data?.primer?.structure?.some(row => row.title && row.text) || data?.primer?.people?.some(row => row.name && row.text))
+    || (SHOW_AUTHOR_BLOCK && !!data?.intro?.author?.name)
+  const lastPage = spread ? frontSpreadCount(columns) - 1 : phonePages ? (introPresent ? Math.max(0, columns) : 0) : Math.max(0, columns - 1)
 
   // The flow's columns, counted from where its last part ends (fonts and images in).
   const measure = useCallback(() => {
@@ -204,10 +210,10 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
 
   useEffect(() => {
     if (!columns) return
-    onLayout?.({ pages: columns })
+    onLayout?.({ pages: phonePages ? lastPage + 1 : columns })
     if (startAtEnd && !startedAtEnd.current) { startedAtEnd.current = true; setPage(lastPage) }
     else setPage(current => Math.min(current, lastPage))
-  }, [columns, lastPage, onLayout, startAtEnd])
+  }, [columns, lastPage, onLayout, startAtEnd, phonePages])
   // The landing's title page is drawn once its data is in.
   useEffect(() => { if (landing && data) onReady?.() }, [landing, data, onReady])
 
@@ -282,7 +288,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   const nothingBack = spread && !landing && !withTitle && !!data && !authorBlock && !hasIntro && !offline
   useEffect(() => { if (nothingBack) onFinish() }, [nothingBack, onFinish])
 
-  const titleBlock = (ids: boolean, withOpening: boolean): ReactNode => {
+  const titleBlock = (ids: boolean, withOpening: boolean, withLines = true): ReactNode => {
     const id = (value: string) => ids ? value : undefined
     return <div className="nr-tp">
         {author?.name && <div className="nr-tp-author" data-testid={id('nr-title-author')}>{author.name}</div>}
@@ -299,7 +305,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
           <span>{t('nr.title.difficulty')}</span> <span className="nr-tp-dots" aria-hidden="true">{difficultyDots(dots)}</span>
         </div>}
         {withOpening && opening && <div className="nr-tp-opening" data-testid={id('nr-title-opening')}>{opening}</div>}
-        {wholeBook && <div className="nr-primer-line nr-tp-whole" data-testid={id('nr-whole-book-line')}>
+        {withLines && wholeBook && <div className="nr-primer-line nr-tp-whole" data-testid={id('nr-whole-book-line')}>
           <span className="nr-ast" aria-hidden="true">⁂</span>{' '}
           <span>{t('start.wholeBook')}</span>
           {wholeBook.primer && <><span className="nr-sep" aria-hidden="true"> · </span>
@@ -307,7 +313,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
           <span className="nr-sep" aria-hidden="true"> · </span>
           <button type="button" className="nr-head-link" data-testid={id('nr-primer-line-summary')} tabIndex={ids ? 0 : -1} onClick={wholeBook.onSummary}>{t('card.summary')}</button>
         </div>}
-        {notice && <div className="nr-tp-quiet">{ids ? <NrQuietLine notice={notice} /> : <span className="nr-notice"><NrQuietLineCopy notice={notice} /></span>}</div>}
+        {withLines && notice && <div className="nr-tp-quiet">{ids ? <NrQuietLine notice={notice} /> : <span className="nr-notice"><NrQuietLineCopy notice={notice} /></span>}</div>}
       </div>
   }
 
@@ -407,11 +413,27 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   }
 
   const leaf = frontPhonePage(page)
+  // The welcome page: the title block, the book's primer and summary as one quiet grey line, "swipe to turn", and the
+  // account line small at its foot. The introduction's window stays laid out under it (its columns are counted there).
+  const welcome = page === 0
+  const welcomePage = <div className="nr-front-win is-page nr-welcome" data-testid="nr-text" data-welcome="1">
+    <div className="nr-welcome-body" data-testid="nr-title-page">
+      {titleBlock(true, true, false)}
+      {wholeBook && <div className="nr-welcome-primer" data-testid="nr-whole-book-line">
+        {wholeBook.primer && <><button type="button" className="nr-head-link" data-testid="nr-primer-line-primer" onClick={wholeBook.onPrimer}>{t('card.primer')}</button>
+          <span className="nr-sep" aria-hidden="true"> · </span></>}
+        <button type="button" className="nr-head-link" data-testid="nr-primer-line-summary" onClick={wholeBook.onSummary}>{t('card.summary')}</button>
+      </div>}
+      <div className="nr-welcome-swipe" data-testid="nr-welcome-swipe">{t('nr.title.swipe')}</div>
+    </div>
+    {notice && <div className="nr-welcome-quiet"><NrQuietLine notice={notice} /></div>}
+  </div>
   return <div className="nr-front is-page" data-testid="nr-front" data-front-page={page} onClick={onClick} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-    <div className="nr-front-win is-page" data-testid="nr-text">
+    {welcome && welcomePage}
+    <div className="nr-front-win is-page" data-testid={welcome ? undefined : 'nr-text'} style={welcome ? { visibility: 'hidden' } : undefined} aria-hidden={welcome || undefined}>
       {/* A window on paginated columns: the pages to either side are clipped by design (COMPARE.md § 9, data-audit). */}
       <div className="nr-front-clip" data-audit="clip-ok">
-        <div className="nr-front-columns" ref={flowRef} style={{ transform: `translateX(calc(${-(leaf.column ?? 0)} * (100% + var(--nr-front-gap))))` }}>{flow(true, true)}</div>
+        <div className="nr-front-columns" ref={flowRef} style={{ transform: `translateX(calc(${-Math.max(0, page - 1)} * (100% + var(--nr-front-gap))))` }}>{flow(!welcome, false)}</div>
       </div>
     </div>
     <div className="nr-front-folio" data-testid="nr-progress">{leaf.folio}</div>

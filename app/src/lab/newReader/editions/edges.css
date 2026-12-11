@@ -189,10 +189,7 @@
   --nr-phone-block: round(down, calc(100vh - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom) + .01px), var(--nr-phone-line));
 }
 /* 17.4: the two-line initial: three lines less one line of text, at the same text size (measurements.md). */
-[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage-header.nr-chapter-head.has-two-line-initial { --dc: 41.75px; }
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"]) .lab-passage-header.nr-chapter-head.has-two-line-initial { --dc: 46.75px; }
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="sideways"]) .lab-passage-header.nr-chapter-head.has-two-line-initial { --dc: 52.75px; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-passage-header.nr-chapter-head.has-two-line-initial { --dc: 33.5px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage-header.nr-chapter-head.has-two-line-initial { --nr-dl: 2; }
 
 /* ── Free mode (rule 16.2a, 7.11; N-66; measurements.md "Compare", F327, F329) ─────────────────────────────────── */
 

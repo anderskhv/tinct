@@ -74,7 +74,7 @@
    }
   },
   {
-   "name": "author in spaced capitals",
+   "name": "author in spaced capitals [owner ruling 11 Dec 2026, the welcome page]",
    "selector": "[data-testid=\"nr-title-author\"]",
    "text": "HERMAN MELVILLE",
    "domText": "Herman Melville",
@@ -84,12 +84,12 @@
     "font-family~": "EB Garamond"
    },
    "box": {
-    "y": 58,
+    "y": 210.1,
     "height": 18
    }
   },
   {
-   "name": "the title",
+   "name": "the title [owner ruling 11 Dec 2026, the welcome page]",
    "selector": "[data-testid=\"nr-title-title\"]",
    "text": "Moby-Dick",
    "style": {
@@ -98,11 +98,11 @@
     "font-weight": "500"
    },
    "box": {
-    "y": 87
+    "y": 239.2
    }
   },
   {
-   "name": "the subtitle",
+   "name": "the subtitle [owner ruling 11 Dec 2026, the welcome page]",
    "selector": "[data-testid=\"nr-title-subtitle\"]",
    "text": "or, The Whale",
    "style": {
@@ -111,7 +111,7 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "y": 146
+    "y": 297.8
    }
   },
   {
@@ -148,7 +148,7 @@
    }
   },
   {
-   "name": "difficulty as dots only (rule 15.3) [round 2: merged rulings]",
+   "name": "difficulty as dots only (rule 15.3) [round 2: merged rulings] [owner ruling 11 Dec 2026, the welcome page]",
    "selector": "[data-testid=\"nr-difficulty\"]",
    "text": "Difficulty ●●○○○",
    "style": {
@@ -156,12 +156,12 @@
     "color": "token:nr-meta"
    },
    "box": {
-    "y": 227,
+    "y": 378.8,
     "height": 18
    }
   },
   {
-   "name": "the opening line in the chosen edition (rule 15.3)",
+   "name": "the opening line in the chosen edition (rule 15.3) [owner ruling 11 Dec 2026, the welcome page]",
    "selector": "[data-testid=\"nr-title-opening\"]",
    "text": "“Call me Ishmael. Some years ago — never mind exactly how long — with little or no money in my purse…”",
    "style": {
@@ -170,7 +170,7 @@
     "color": "token:nr-ink"
    },
    "box": {
-    "y": 257
+    "y": 408.8
    }
   },
   {
@@ -189,12 +189,17 @@
    "count": 0
   },
   {
-   "name": "the introduction head (no author block above it, owner ruling 10 Dec 2026)",
+   "name": "the title page stands alone: the introduction starts on the next page (rule 15.3) [owner ruling 11 Dec 2026, the welcome page]",
    "selector": "[data-testid=\"nr-intro-head\"]",
-   "text": "INTRODUCTION",
-   "domText": "Introduction",
-   "box": {
-    "y": 405.9
+   "count": 0
+  },
+  {
+   "name": "\"swipe to turn\" under it, quiet (rule 15.3) [owner ruling 11 Dec 2026, the welcome page]",
+   "selector": "[data-testid=\"nr-welcome-swipe\"]",
+   "text": "swipe to turn",
+   "style": {
+    "font-style": "italic",
+    "color": "token:nr-hint"
    }
   },
   {

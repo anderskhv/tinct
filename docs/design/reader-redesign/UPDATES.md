@@ -14,6 +14,21 @@ Then run the three package checks of `README.md` § 9 and `node docs/design/read
 
 ---
 
+## Update 13 — 11 December 2026 — the phone's welcome page, one Bible list, highlights' first lines, the initial spans its lines
+
+**What changed.** Owner rulings of 11 December 2026 on PR #1058 (the phone bundle):
+
+1. The phone's title page is the book's own first page (the welcome mock-up): author, title, subtitle, edition pills, difficulty and the opening line; the book's "Primer · Summary" in page-ink grey italic like the chapter heads, the accent only on press or hover (no blue "Introduction · Begin with chapter 1" line); a quiet "swipe to turn"; the account line small at the foot for a reader not signed in. The introduction follows as ordinary pages from page ii (`DESIGN-RULES.md` 15.3).
+2. The phone's Bible contents is one list (mock-up "a"): the reader's book's chapters, then the title page and introduction, then every book under its testament heading; tapping a book shows its chapters at the top; no groups, no breadcrumb, no "other books", and no way-back link ("remove the 'back to Proverbs 30' link entirely"); every chapter and book row counts its highlights and notes in words when it has any ("that list also needs to show highlights and notes for each line") (rule 10.5).
+3. On the phone each highlight in notes & highlights shows the first line of its passage, cut with "…", in the book's font beside its colour mark (rule 10.7).
+4. The initial spans its lines exactly, top on the first line's capital height and bottom on the last line's baseline, in every layout, text size, line spacing and face; a play's chapter that opens on a stage direction or a speaker's label has no initial (rule 2.8; `tokens/measurements.md`, "Initial (drop cap)").
+
+**The pictures.** No designer redrew them. As in update 6, each phone frame whose picture the ruling changed was redrawn from `compare.cjs --snapshot` of the built reader, in the ruling's region only, full width, every other pixel staying the designer's: the title page and the introduction's pages, picture y 100–1512 (F004, which F009 shares; F010, F011, F012, F015, F016); the Bible's contents and notes & highlights under the bar, picture y 184 to the foot (F124–F127, F136). All stay `pixel`. ERRATA.md has a row for each group.
+
+**Assertions and fixtures.** F004, F009, F015 and F016 take the built places of the title page's parts, assert that the introduction is not on the title page (count 0) and check "swipe to turn"; F015's account line is 13px. F010–F012 find the introduction's pages (`nr-intro-flow`); F010 and F011 take the section heads' built size and ink (rule 15.5, owner ruling 11 Dec 2026, which S6's checks had not followed). F124–F127 assert no breadcrumb, no way-back link and no "other books" (count 0), the book's count in chapters and the shown book's head; F124 and F125 now tap Ruth and Job (`states/fixture-changes.json`), since the crumbs their steps clicked no longer exist. The drawn initial's box in the frames that check it takes the built side (rule 2.8: 69.5px on the phone, was 62; F024, F049, F057, F143–F145, F152–F154, F157, F165, F166, F175, F176, F188–F191, F196, F204–F208, F212, F257, F260, F261, F269, F280, F286, F292, F294, F307, F321, F322, F329, F340, F341, F345), and F033's card stands where its line's words now are. F007's section heads take their built size and ink (rule 15.5). Each changed check names the owner ruling of 11 Dec 2026.
+
+---
+
 ## Update 12 — 10 December 2026 — the reader's margin numbers meet WCAG AA
 
 **What changed.** Coordinator's ruling under the owner's autonomy on the new design (readability first): the reader's own margin numbers (13px, weight 500, so not large text: 4.5:1 is the target) were 2.5–3.1:1 on the light themes. `--nr-note-mine` keeps its hue (43°) and saturation and is darker: Book and White #7c5c0d (was #a67c12; 4.57:1 on the margin room, 5.06:1 on the page, 5.54:1 on the card), Light #70540c (4.57:1 on its darker room). Dark keeps #c2bba9 (9.46:1). The token colours only the numbers (spread, notes column, the chooser), in `tokens/tokens.css`, `tokens/tokens.json` and the app copy. The AI layer's pale numbers stay as they are (rule 2.5).

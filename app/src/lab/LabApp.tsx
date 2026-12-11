@@ -167,6 +167,7 @@ import {
   labLibraryIntroductionUrl,
   bibleEditions,
   labFontFamilyCss,
+  labFontMetrics,
   labReadingFont,
   labDesktopDefaultFontSize,
   labReadingFontSize,
@@ -9186,7 +9187,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrInitialLines: 2 | 3 = (() => {
     if (!nr || typeof window === 'undefined') return 3
     const width = window.innerWidth
-    const side = nrLayout === 'phone' ? 62 : nrLayout === 'margin' || nrLayout === 'sideways' ? 79 : 71
+    // The three-line side follows the text (rule 2.8, owner ruling 11 Dec 2026): two line heights and a capital at the
+    // layout's text size (tokens --nr-text-*-size), the line height and the face's capital height.
+    const text = nrLayout === 'phone' ? 19 : nrLayout === 'margin' ? 21.5 : nrLayout === 'sideways' ? 17.5 : 19.5
+    const side = (2 * 1.5 * labLineHeight(prefs.lineSpacing) / 1.48 + labFontMetrics(readingFont).cap) * text
     const block = nrLayout === 'phone' ? width - 52
       // The margin reader's measure (core/styles.css; owner ruling 10 Dec 2026): 744 px, less where the window is narrow.
       : nrLayout === 'margin' ? Math.min(744, Math.max(620, width - Math.min(112, Math.max(64, width * 104 / 1440)) - 30 - Math.min(300, Math.max(240, 300 - (1440 - width))) - 22 - 192))
@@ -9923,6 +9927,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       data-audio-speed={String(listen.speed)}
       style={{
         ['--lab-font-reader' as string]: labFontFamilyCss(readingFont),
+        ['--lab-font-ascent' as string]: String(labFontMetrics(readingFont).ascent),
+        ['--lab-font-descent' as string]: String(labFontMetrics(readingFont).descent),
+        ['--lab-font-cap' as string]: String(labFontMetrics(readingFont).cap),
         ['--lab-font-size' as string]: String(readingFontSize),
         ['--lab-text-align' as string]: readingAlignment,
         ['--lab-line-height' as string]: String(labLineHeight(prefs.lineSpacing)),
