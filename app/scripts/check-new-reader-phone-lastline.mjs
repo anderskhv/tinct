@@ -157,12 +157,12 @@ for (const [name, engine] of engines) {
         await page.evaluate(time => document.getAnimations().forEach(animation => { if (animation.effect?.target?.classList?.contains('nr-slide-page')) { animation.pause(); animation.currentTime = time } }), at)
         await page.waitForTimeout(40)
         frames.push(await page.evaluate(() => window.__nrState()))
-        if (OUT) await page.screenshot({ path: path.join(OUT, `${name}-${book}-${index + 1}-slide-${at}.png`) })
+        if (OUT) await page.screenshot({ path: path.join(OUT, `${name}-${book}${css ? "-cut" : ""}-${index + 1}-slide-${at}.png`) })
       }
       await page.evaluate(() => document.getAnimations().forEach(animation => { try { animation.finish() } catch { /* done */ } }))
       await page.waitForTimeout(900)
       const settled = await page.evaluate(() => window.__nrState())
-      if (OUT) await page.screenshot({ path: path.join(OUT, `${name}-${book}-${index + 1}-settled.png`) })
+      if (OUT) await page.screenshot({ path: path.join(OUT, `${name}-${book}${css ? "-cut" : ""}-${index + 1}-settled.png`) })
       const turn = `${label} turn ${index + 1} (${direction})`
       ok(`${turn}: the slide ran`, slides === 2, { slides })
       for (const [at, frame] of [[160, frames[0]], [319, frames[1]]]) {
