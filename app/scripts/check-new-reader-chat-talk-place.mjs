@@ -7,6 +7,14 @@
  *   C2  opening Talk and ending the call keeps the place (spread, margin reader, phone);
  *   C3  Talk's "next chapter" moves the book to chapter 2, and "undo" brings back the place before the move (F203);
  *   C4  minimising and reopening Talk keeps the place.
+ * The docked chat (owner, 11 Dec 2026; DESIGN-RULES.md 10.4a):
+ *   D1  on the spread chat is a 280 px column at the window's right; the book shrinks and slides left (scale
+ *       (1440 − 280 − 56) / 1312) and keeps its full height; the words on the pages are the same words; a page turn
+ *       while chat is open turns the page and the way back returns to the place; closing puts every box back and leaves
+ *       no trace (no stand-in lines, no dock attribute, no variables);
+ *   D2  with reduced motion the book stands at its end state at once, and back at once;
+ *   M1  in the margin reader chat takes the notes column under "Margin | Chat": the notes step aside, "Margin" brings
+ *       them back at exactly their boxes, opening chat from the t menu shows Chat again, closing gives the column back.
  * The place is the reader's own read-out (`lab-root` data-chapter and data-place); a paged layout may show the end of
  * the previous paragraph first, so a place is compared by chapter and paragraph.
  *
@@ -22,8 +30,8 @@ const browser = await markInternal(await chromium.launch({ headless: true, args:
 const results = []
 const ok = (label, pass, detail) => { results.push(pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 400) : ''}`) }
 
-async function open(state, phone) {
-  const context = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, deviceScaleFactor: phone ? 2 : 1, hasTouch: phone, serviceWorkers: 'block' })
+async function open(state, phone, reducedMotion) {
+  const context = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, deviceScaleFactor: phone ? 2 : 1, hasTouch: phone, serviceWorkers: 'block', ...(reducedMotion ? { reducedMotion } : {}) })
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
@@ -53,6 +61,31 @@ async function fromMenu(page, row) {
   await page.evaluate(id => document.querySelector(`[data-testid="nr-menu-row"][data-row="${id}"]`)?.click(), row)
 }
 
+const box = (page, selector) => page.evaluate(selector => {
+  const element = document.querySelector(selector)
+  if (!element) return null
+  const { x, y, width, height } = element.getBoundingClientRect()
+  return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, width: Math.round(width * 10) / 10, height: Math.round(height * 10) / 10 }
+}, selector)
+const pageWords = page => page.evaluate(() => [...document.querySelectorAll('.lab-page-wrap .lab-book-col')]
+  .filter(col => !col.closest('.nr-leaf-layer')).map(col => [...col.querySelectorAll('[data-testid="lab-word"]')].map(word => word.textContent).join(' ')).join(' | '))
+const traces = page => page.evaluate(() => ({
+  dock: document.querySelector('.lab[data-new-reader="1"]')?.getAttribute('data-nr-chat-dock') ?? null,
+  lines: document.querySelectorAll('.nr-dock-lines').length,
+  vars: /--nr-dock/.test(document.querySelector('.lab[data-new-reader="1"]')?.getAttribute('style') ?? ''),
+}))
+// D1, while chat is docked on the spread (the caller opened it at `before`).
+async function docked(page, before) {
+  await page.waitForTimeout(700)
+  const chat = await box(page, '[data-testid="nr-chat"]')
+  const book = await box(page, '[data-testid="nr-book"]')
+  const scale = (1440 - 280 - 56) / 1312
+  ok('spread D1: chat is a 280 px column at the window\'s right, under the bar to the foot', !!chat && Math.abs(chat.x - 1160) < 1.5 && Math.abs(chat.y - 56) < 1.5 && Math.abs(chat.x + chat.width - 1440) < 1 && chat.y + chat.height > 895, chat)
+  ok('spread D1: the book shrinks and slides left, full height', !!book && Math.abs(book.x - 28) < 1 && Math.abs(book.width - 1312 * scale) < 1.5 && Math.abs(book.y - 89) < 1 && Math.abs(book.height - 755) < 1, { book, scale })
+  const lines = await page.evaluate(() => document.querySelectorAll('.lab-page-wrap .nr-dock-line').length)
+  ok('spread D1: the text is drawn by its stand-in lines', lines > 20, { lines })
+  return chat
+}
 const LAYOUTS = [
   { name: 'spread', phone: false, chat: 'F315', talk: 'F185' },
   { name: 'margin', phone: false, chat: 'F179', talk: 'F180' },
@@ -68,6 +101,12 @@ for (const layout of LAYOUTS) {
     if (layout.phone) await fromMenu(page, 'chat'); else await page.keyboard.press('c')
     await shown(page, 'nr-chat')
     const during = await place(page)
+    if (layout.name === 'spread') await docked(page, before)
+    if (layout.name === 'margin') {
+      const column = await box(page, '[data-testid="nr-chat-margin"]')
+      ok('margin D: chat stands in the notes column', !!column && Math.abs(column.x - 1070) < 2 && Math.abs(column.width - 300) < 2, column)
+      ok('margin D: Chat is the toggle\'s choice', await page.getAttribute('[data-testid="nr-chat-tab-chat"]', 'aria-selected') === 'true')
+    }
     await page.click('[data-testid="nr-chat-close"]')
     await gone(page, 'nr-chat')
     await page.waitForTimeout(600)
@@ -98,6 +137,81 @@ for (const layout of LAYOUTS) {
     ok(`${layout.name} C2: no page error`, errors.length === 0, errors)
     await context.close()
   }
+}
+
+// D1: the words, a page turn beside the chat and back, and no trace after closing.
+{
+  const { context, page, errors } = await open('F315', false)
+  await advance(page, LAYOUTS[0])
+  const before = await place(page)
+  const words = await pageWords(page)
+  const book = await box(page, '[data-testid="nr-book"]')
+  await page.keyboard.press('c')
+  await shown(page, 'nr-chat')
+  await docked(page, before)
+  ok('spread D1: the words on the pages are the same words', await pageWords(page) === words)
+  await page.click('[data-testid="lab-page-next"]')
+  await page.waitForTimeout(1400)
+  const turned = await place(page)
+  ok('spread D1: a page turn beside the chat turns the page', !same(turned, before) || await pageWords(page) !== words, { before, turned })
+  ok('spread D1: the turned page is drawn docked too', (await traces(page)).lines > 0 && Math.abs((await box(page, '[data-testid="nr-book"]')).x - 28) < 1)
+  await page.click('[data-testid="lab-page-prev"]')
+  await page.waitForTimeout(1400)
+  ok('spread D1: and the way back returns to the place and its words', same(await place(page), before) && await pageWords(page) === words, { before, back: await place(page) })
+  await page.click('[data-testid="nr-chat-close"]')
+  await gone(page, 'nr-chat')
+  await page.waitForTimeout(800)
+  ok('spread D1: closing puts the book back where it stood', JSON.stringify(await box(page, '[data-testid="nr-book"]')) === JSON.stringify(book), { book, after: await box(page, '[data-testid="nr-book"]') })
+  ok('spread D1: closing leaves no trace', JSON.stringify(await traces(page)) === JSON.stringify({ dock: null, lines: 0, vars: false }), await traces(page))
+  ok('spread D1: closing keeps the place', same(await place(page), before), { before, after: await place(page) })
+  ok('spread D1: no page error', errors.length === 0, errors)
+  await context.close()
+}
+
+// D2: reduced motion: the end state at once, and back at once.
+{
+  const { context, page, errors } = await open('F315', false, 'reduce')
+  await page.keyboard.press('c')
+  await shown(page, 'nr-chat')
+  await page.waitForTimeout(120)
+  const book = await box(page, '[data-testid="nr-book"]')
+  ok('spread D2: reduced motion docks the book at once', !!book && Math.abs(book.x - 28) < 1, book)
+  await page.click('[data-testid="nr-chat-close"]')
+  await page.waitForTimeout(150)
+  const back = await box(page, '[data-testid="nr-book"]')
+  ok('spread D2: and puts it back at once', !!back && Math.abs(back.x - 64) < 1 && (await traces(page)).dock === null, back)
+  ok('spread D2: no page error', errors.length === 0, errors)
+  await context.close()
+}
+
+// M1: the margin reader's toggle keeps the notes exactly.
+{
+  const { context, page, errors } = await open('F018', false)
+  const notes = () => page.evaluate(() => [...document.querySelectorAll('[data-testid="nr-margin-note"]')].map(note => {
+    const { x, y, width, height } = note.getBoundingClientRect()
+    return { x, y, width, height, seen: getComputedStyle(note).visibility === 'visible' }
+  }))
+  const before = await place(page)
+  const resting = await notes()
+  await fromMenu(page, 'chat')
+  await shown(page, 'nr-chat')
+  await page.waitForTimeout(300)
+  ok('margin M1: the reader has notes to keep', resting.length > 0 && resting.every(note => note.seen), resting.length)
+  ok('margin M1: Chat takes the column and the notes step aside', (await notes()).every(note => !note.seen) && await page.isVisible('[data-testid="nr-chat-input"]'))
+  await page.click('[data-testid="nr-chat-tab-margin"]')
+  await page.waitForTimeout(200)
+  ok('margin M1: "Margin" brings the notes back exactly', JSON.stringify(await notes()) === JSON.stringify(resting), { resting, now: await notes() })
+  ok('margin M1: "Margin" is shown chosen', await page.getAttribute('[data-testid="nr-chat-tab-margin"]', 'aria-selected') === 'true')
+  await fromMenu(page, 'chat')
+  await page.waitForTimeout(300)
+  ok('margin M1: opening chat from the t menu shows Chat again', await page.getAttribute('[data-testid="nr-chat-tab-chat"]', 'aria-selected') === 'true' && await page.isVisible('[data-testid="nr-chat-input"]'))
+  await page.click('[data-testid="nr-chat-close"]')
+  await gone(page, 'nr-chat-margin')
+  await page.waitForTimeout(300)
+  ok('margin M1: closing gives the column back to the notes', JSON.stringify(await notes()) === JSON.stringify(resting))
+  ok('margin M1: the place is kept', same(await place(page), before), { before, after: await place(page) })
+  ok('margin M1: no page error', errors.length === 0, errors)
+  await context.close()
 }
 
 // C3
